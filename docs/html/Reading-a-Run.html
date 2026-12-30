@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Reading-a-Run.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Read the results of a run</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+<header>
+<p><img src="../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK" width="179" height="179"></p>
+<h1 id="read-the-results-of-a-run">Read the results of a run</h1>
+</header>
+<p>Did the ball reach the wall, or does it just look close? You can answer that from one short run of <a href="README.html#your-first-game">your first game</a>. Use the original rules for StarCatch here. If you changed <code>playerSize</code>, see <a href="#try-a-bigger-ball">what changes with a bigger ball</a>.</p>
+<div class="table"><table>
+<tr><th>CONTENTS</th></tr>
+<tr><td><a href="#take-four-pictures">Take four pictures</a></td></tr>
+<tr><td><a href="#follow-the-ball">Follow the ball</a></td></tr>
+<tr><td><a href="#try-a-bigger-ball">Try a bigger ball</a></td></tr>
+<tr><td><a href="#if-the-result-surprises-you">If the result surprises you</a></td></tr>
+</table></div>
+<hr>
+<h2 id="take-four-pictures">Take four pictures</h2>
+<p>Open a terminal in the game's own folder, the one with <code>engine-folder.txt</code>. Save these three lines as <code>play.txt</code> there. They use the names in <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Starter/src/data/input.json">the starting game's input file</a>.</p>
+<pre><code>press menu-select
+hold move-left for 45 steps
+hold move-up for 30 steps</code></pre>
+<p>Choose an unused folder for the results. A second run with the same output path can replace files there.</p>
+<pre><code>dotnet run --project engine -- run . --input play.txt --screenshots 0,2,47,end --output artifacts/first-run</code></pre>
+<p>Open <code>artifacts/first-run/state.json</code>. The last state is in <code>state</code>. Each entry in <code>screenshots</code> has its own <code>step</code>, <code>file</code> and <code>state</code>. Open the picture named by that entry beside the report.</p>
+<h2 id="follow-the-ball">Follow the ball</h2>
+<p>A press takes two steps, one with the button down and one with it released. The two holds then take 45 and 30 steps. That is why the last picture is numbered 77.</p>
+<div class="table"><table>
+<tr><th>Picture</th><th>What to look for</th><th>What the game reports</th></tr>
+<tr><td><code>step-0.png</code></td><td>The title before any input</td><td><code>screen</code> is <code>title</code></td></tr>
+<tr><td><code>step-2.png</code></td><td>Play has begun</td><td><code>screen</code> is <code>playing</code> and the ball is at the center</td></tr>
+<tr><td><code>step-47.png</code></td><td>The ball has gone left</td><td><code>position.x</code> is about −5.25 and <code>position.y</code> is 0</td></tr>
+<tr><td><code>step-77.png</code></td><td>The ball has gone straight up</td><td>X stays near −5.25, Y is about 3.5 and <code>bumps</code> is 1</td></tr>
+</table></div>
+<p>The <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Starter/src/data/rules.json">field</a> is eight units high. The ball is one unit across. Its center stops half a unit short of the top, at Y = 3.5. At seven units a second and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Starter/src/data/game.json">60 steps a second</a>, the last 30 steps take it just that far.</p>
+<h2 id="try-a-bigger-ball">Try a bigger ball</h2>
+<p>In <code>src/data/rules.json</code>, set <code>playerSize</code> to <code>2</code>. Keep the speed and field size as they were. Run the same script into a different folder.</p>
+<pre><code>dotnet run --project engine -- check .
+dotnet run --project engine -- run . --input play.txt --screenshots 0,2,47,end --output artifacts/bigger-ball</code></pre>
+<p>Compare the two last pictures. The new ball stops at Y = 3. The player keeps pressing up, but there is still only one bump. Look for <code>sounds/bump.wav</code> in the report's <code>sounds</code> list and compare its step in the two runs. The bigger ball touches the top sooner. The report tells you when the sound started. Play in a window to hear it.</p>
+<h2 id="if-the-result-surprises-you">If the result surprises you</h2>
+<ul>
+<li><strong>Still on the title?</strong> Check the first line of the script against <code>src/data/input.json</code>. The menu listens for <code>menu-select</code>. The movement actions steer the ball once play begins.
+</li>
+<li><strong>A different last step?</strong> Check the two hold lengths. If you supplied a step count too, <a href="Command-Line.html#run">run</a> can stop early or wait after the script ends.
+</li>
+<li><strong>A different position?</strong> Check the size, speed and field in <code>src/data/rules.json</code>. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Starter/src/Match.cs">Match.cs</a> shows how the game stops the ball at the edge.
+</li>
+<li><strong>A value is missing?</strong> Each game chooses what to put in <a href="AI-Guide.html#report-the-state">its report</a>. Compare <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Starter/src/StarterGame.cs">StarterGame.cs</a> with <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Starter.Tests/StarterGameTests.cs">the tests for the starting game</a>.
+</li>
+</ul>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

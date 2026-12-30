@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Core;
@@ -353,6 +353,58 @@ public sealed class DataCommandTests : IDisposable
         Assert.Equal(ExitCode.Failed, new PackCommand(output, errors).Run(game.ProgramFolder));
         Assert.Contains("Pack failed. Found 1 problem in 1 file:", errors.ToString());
         Assert.False(File.Exists(game.PackPath));
+    }
+
+    /// <summary>Starter's page fits its game, so each change to one of the files makes a line that the game cannot have.</summary>
+    [Theory]
+    [InlineData("game.json", "\"canBePortable\": true", "\"canBePortable\": false", "the game cannot be portable")]
+    [InlineData("settings-page.json", "\"setting\": \"effectsVolume\"", "\"setting\": \"voicesVolume\"", "the game has no file with voices")]
+    [InlineData("settings-page.json", "\"setting\": \"effectsVolume\"", "\"setting\": \"fullScreen\"", "'fullScreen' more than once")]
+    [InlineData("settings-page.json", "\"id\": \"large\"", "\"id\": \"huge\"", "'huge', which does not exist")]
+    [InlineData("settings-page.json", "\"saveFolder\": \"Your files are in {folder}\",", "", "needs 'saveFolder' in 'texts'")]
+    [InlineData("settings-page.json", "\"setting\": \"textSize\"", "\"name\": \"letters\"", "Add \"letters\" there")]
+    public void ALineForSettingsThatTheGameCannotHaveIsAProblem(string file, string from, string to, string expected)
+    {
+        CopyStarter();
+        Assert.Equal(ExitCode.Success, Check());
+
+        string path = Path.Combine(game.ProgramFolder, "data", file);
+        string contents = File.ReadAllText(path);
+        Assert.Contains(from, contents);
+        File.WriteAllText(path, contents.Replace(from, to));
+
+        Assert.Equal(ExitCode.Failed, Check());
+        Assert.Contains(expected, errors.ToString());
+    }
+
+    [Fact]
+    public void AChoiceOfANewPlayerThatIsNotOnThePageIsAProblem()
+    {
+        CopyStarter();
+        string settings = Path.Combine(game.ProgramFolder, "data", "settings.json");
+        File.WriteAllText(settings, File.ReadAllText(settings).Replace("\"musicVolume\"", "\"textSize\": \"largest\", \"musicVolume\""));
+        Assert.Equal(ExitCode.Success, Check());
+
+        string page = Path.Combine(game.ProgramFolder, "data", "settings-page.json");
+        File.WriteAllText(page, File.ReadAllText(page).Replace("""{ "id": "largest", "text": "Largest" }""", "").Replace(
+            "\"text\": \"Large\" },", "\"text\": \"Large\" }"));
+
+        Assert.Equal(ExitCode.Failed, Check());
+        Assert.Contains("a new player gets 'largest' from settings.json", errors.ToString());
+    }
+
+    /// <summary>Copies the files that the page for settings depends on, with the schemas that they name.</summary>
+    private void CopyStarter()
+    {
+        string repository = SavedSchema.FindRepository();
+
+        foreach (string name in new[] { "game", "settings", "settings-page" })
+        {
+            File.Copy(
+                Path.Combine(repository, "schemas", $"{name}.schema.json"), folder.PathTo("schemas", $"{name}.schema.json"), overwrite: true);
+            string contents = File.ReadAllText(Path.Combine(repository, "games/prototypes/Starter/src/data", $"{name}.json"));
+            game.WriteData($"{name}.json", contents.Replace("../../../../../schemas", "../../../schemas"));
+        }
     }
 
     private void WriteVoices(Func<string, string>? change = null)

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 namespace Shvlchck.Core.Data;
 
 /// <summary>Replaces files so that the old one stays whole until the new one is complete.</summary>
@@ -51,6 +51,12 @@ internal static class FileReplacement
         }
 
         File.Delete(unfinishedPath);
+    }
+
+    /// <summary>Finds out by its name whether a file is what is left of a write that stopped halfway.</summary>
+    public static bool IsUnfinished(string path)
+    {
+        return path.EndsWith(UnfinishedExtension, StringComparison.Ordinal);
     }
 
     /// <summary>The error that made the file useless is the one to report, and not one from cleaning up.</summary>

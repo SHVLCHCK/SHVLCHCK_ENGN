@@ -230,6 +230,18 @@ frame.DrawOnScreen(score);
 
 `score.Measure()` gives its size, `WrapWidth` starts new lines, and `Alignment` centers it. `frame.DrawOnScreen` also draws sprites. A font is a PNG with white characters and a JSON file that says where each one is. `games/prototypes/Breakout/src/data/fonts/plain.json` is a complete example.
 
+## Make the web pages of the manuals
+
+The engine and the editors have their manuals as web pages in `docs/html/`, beside `docs/man/`. A game has none here, because its pages are only in its download. Make the pages again in each round before a release, after the manuals were reviewed:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- manual .
+dotnet run --project tools/Shvlchck.Cli -- manual editors/SFXEDTR
+dotnet run --project tools/Shvlchck.Cli -- manual editors/Shelf
+```
+
+Between two releases they may be older than the manual. A test compares them only when the version of the engine ends with 0, as every version on `main` does. Another test always checks that every manual can become a web page, so it also finds links that lead nowhere.
+
 ## Play a game without a window
 
 The run command plays a game much faster than real time, with a recording or a script as its input. It prints what the game reports about itself and saves pictures of the steps you choose:

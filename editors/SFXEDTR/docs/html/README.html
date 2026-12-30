@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/README.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>SFXEDTR</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<p><img src="../../img/SFXEDTR-Cartridge.png" alt="SFXEDTR" width="346" height="461"></p>
+</header>
+<p>SFXEDTR is an editor for special effects in games, such as fire, rain, magic or an explosion. You open its library, click an effect, and change it while it plays. Then you save it or copy it into a game. You can also build one from nothing. You don't have to be able to program.</p>
+<p>The library has 321 effects, and 77 of them are only heard.</p>
+<p><img src="../man/Make-a-Dragon-Sneeze-5.png" alt="A ball of green fire with sparks and smoke, made in the editor" width="1280" height="674"></p>
+<h2 id="begin-here">Begin here</h2>
+<ol>
+<li><a href="First-Steps.html">Your first five minutes</a> starts the editor on Windows or a Mac, and changes a first effect.
+</li>
+<li><a href="Make-a-Dragon-Sneeze.html">Make a dragon sneeze</a> builds an effect in six steps from parts that are ready.
+</li>
+</ol>
+<p>After that, look up what you need. You don't have to read the pages in order.</p>
+<h2 id="work-with-the-editor">Work with the editor</h2>
+<div class="table"><table>
+<tr><th>Page</th><th>What it is about</th></tr>
+<tr><td><a href="Library.html">The library</a></td><td>Finding an effect: themes, searching, favorites</td></tr>
+<tr><td><a href="Effect-Page.html">The page of an effect</a></td><td>Playing, slow motion, chance, backdrops, styles, sound, and the handles in the view</td></tr>
+<tr><td><a href="Simple-Controls.html">Simple controls</a></td><td>Sliders and colors, and how to make sliders of your own</td></tr>
+<tr><td><a href="Parts.html">Parts</a></td><td>What an effect is made of, and how to change every number</td></tr>
+<tr><td><a href="Timeline-and-Curves.html">Timeline and curves</a></td><td>When each part begins and ends, and how numbers change over time</td></tr>
+<tr><td><a href="Variations.html">Variations</a></td><td>Nine others like it, made by chance</td></tr>
+<tr><td><a href="Saving.html">Saving and new effects</a></td><td>Undo, comparing, saving, beginning a new effect, and the safety copy</td></tr>
+<tr><td><a href="Scenes.html">Scenes and the tour</a></td><td>Several effects at once, and a show that runs by itself</td></tr>
+<tr><td><a href="Into-a-Game.html">Into a game</a></td><td>Copying an effect into a game, and what to tell an AI agent</td></tr>
+</table></div>
+<h2 id="what-the-library-has">What the library has</h2>
+<div class="table"><table>
+<tr><th>Page</th><th>What it is about</th></tr>
+<tr><td><a href="Fire-Hits-and-Magic.html">Fire, hits and magic</a></td><td>Fire, smoke, blasts, swings, shots, spells, things that break, rewards</td></tr>
+<tr><td><a href="Pictures-and-Light.html">Whole pictures, scene changes and light</a></td><td>Old screens, changes from one scene to the next, lamps, blur</td></tr>
+<tr><td><a href="Sky-and-Weather.html">Sky, weather and ground</a></td><td>Skies, wind, grass, rain, snow, footprints</td></tr>
+<tr><td><a href="Water.html">Water</a></td><td>Lakes, the sea, rivers, splashes</td></tr>
+<tr><td><a href="Flat-Games.html">Flat games</a></td><td>Water, weather, slime and jelly without depth</td></tr>
+<tr><td><a href="Materials.html">Materials</a></td><td>Metal, glass, wood, stone, lava, ground</td></tr>
+<tr><td><a href="Sounds.html">Sounds</a></td><td>Sounds, places, rooms and filters</td></tr>
+</table></div>
+<h2 id="make-something-step-by-step">Make something step by step</h2>
+<div class="table"><table>
+<tr><th>Page</th><th>What you make</th><th>What you learn</th></tr>
+<tr><td><a href="Make-a-Dragon-Sneeze.html">Make a dragon sneeze</a></td><td>A burst of green fire</td><td>Beginning with a part that is ready</td></tr>
+<tr><td><a href="Make-a-Star-Burst.html">Make a star burst</a></td><td>A flash, a ring and sparks</td><td>Beginning with nothing, the timeline, a curve of your own</td></tr>
+<tr><td><a href="Make-a-Pixel-Pop.html">Make a pixel pop</a></td><td>A small purple blast in pixel art</td><td>Changing an effect of the library</td></tr>
+<tr><td><a href="Make-Rain-on-a-Hut.html">Make rain on a hut</a></td><td>The sound of rain on wood</td><td>Changing a sound</td></tr>
+</table></div>
+<h2 id="look-something-up">Look something up</h2>
+<div class="table"><table>
+<tr><th>Page</th><th>What it has</th></tr>
+<tr><td><a href="Keys.html">Keys and mouse</a></td><td>Every key in one table</td></tr>
+<tr><td><a href="Problems.html">When something goes wrong</a></td><td>What each message means, and what helps</td></tr>
+<tr><td><a href="Words.html">Words</a></td><td>A short list of words that this manual uses</td></tr>
+<tr><td><a href="Every-Value.html">Every value</a></td><td>Every value of every kind of part, with its limits</td></tr>
+<tr><td><a href="Every-Mistake.html">Every message about a mistake</a></td><td>What the editor says when an effect cannot be saved</td></tr>
+</table></div>
+<p>Bold words in this manual are names that you see on the screen, exactly as they are written there.</p>
+<hr>
+<p>❰ <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/README.md">Back to the editors</a></p>
+</main>
+</body>
+</html>

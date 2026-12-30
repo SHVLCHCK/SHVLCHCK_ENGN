@@ -15,8 +15,8 @@ internal enum GameScreen
     Paused,
     Result,
 
-    /// <summary>The page on which players choose their keys and buttons.</summary>
-    Keys,
+    /// <summary>The page on which players change their settings, with the one for keys and buttons.</summary>
+    Settings,
 }
 
 /// <summary>Leads from the title screen into a round and back. It knows nothing about pictures or sounds, or which key does what.</summary>
@@ -24,23 +24,28 @@ internal sealed class GameFlow
 {
     private readonly MenusFile menus;
     private readonly RulesFile rules;
-    private readonly ControlsKeeper controls;
+    private readonly Func<SettingsMenu> createSettingsPage;
 
-    /// <summary>The menu that opened the page for keys, which shows again after it.</summary>
-    private (GameScreen Screen, Menu<MenuAction>? Menu) beforeKeys;
+    /// <summary>The menu that opened the page for settings, and its selected line. Both show again after it.</summary>
+    private (GameScreen Screen, int SelectedIndex) beforeSettings;
 
+    /// <param name="menus">The texts and places of the menus.</param>
+    /// <param name="rules">The numbers of a round.</param>
+    /// <param name="settings">What keeps the settings.</param>
+    /// <param name="createSettingsPage">Creates the page for settings.</param>
     /// <exception cref="Core.ShvlchckException">Thrown when a menu has a mistake, such as no lines.</exception>
-    public GameFlow(MenusFile menus, RulesFile rules, SettingsKeeper settings, ControlsKeeper controls)
+    public GameFlow(MenusFile menus, RulesFile rules, SettingsKeeper settings, Func<SettingsMenu> createSettingsPage)
     {
         this.menus = menus;
         this.rules = rules;
-        this.controls = controls;
+        this.createSettingsPage = createSettingsPage;
         Settings = settings;
         Match = new Match(rules);
 
         // A mistake in a menu stops the game at the start, and not when the player gets there.
         _ = CreateMenu(GameScreen.Paused);
         _ = CreateMenu(GameScreen.Result);
+        _ = createSettingsPage();
         Open(GameScreen.Title);
     }
 
@@ -48,11 +53,11 @@ internal sealed class GameFlow
 
     public GameScreen Screen { get; private set; }
 
-    /// <summary>The menu on the screen, or null while playing and on the page for keys.</summary>
+    /// <summary>The menu on the screen, or null while playing and on the page for settings.</summary>
     public Menu<MenuAction>? Menu { get; private set; }
 
-    /// <summary>The page for keys and buttons while it is open, or null.</summary>
-    public ControlsMenu? KeysPage { get; private set; }
+    /// <summary>The page for settings while it is open, or null.</summary>
+    public SettingsMenu? SettingsPage { get; private set; }
 
     /// <summary>The round that is played now, or the one that ended last.</summary>
     public Match Match { get; private set; }
@@ -62,6 +67,9 @@ internal sealed class GameFlow
 
     /// <summary>True when the player asked for the licenses in the last step.</summary>
     public bool AreLicensesRequested { get; private set; }
+
+    /// <summary>The folder with the player's files when the player asked to see it in the last step, or null.</summary>
+    public string? RequestedFolder { get; private set; }
 
     public bool IsQuitRequested { get; private set; }
 
@@ -84,15 +92,24 @@ internal sealed class GameFlow
         }
     }
 
-    /// <summary>Lets the player use the page for keys for one step. Call it instead of <see cref="Step"/> while the page is open.</summary>
+    /// <summary>Lets the player use the page for settings for one step. Call it instead of <see cref="Step"/> while the page is open.</summary>
     /// <param name="time">How long the step is.</param>
-    /// <param name="input">What the player does. The page also needs the key that was pressed.</param>
-    public void StepKeysPage(StepTime time, InputState input)
+    /// <param name="input">What the player does. The page also needs a key that was pressed.</param>
+    public void StepSettingsPage(StepTime time, InputState input)
     {
-        if (KeysPage is not null && KeysPage.Step(time, input).IsLeaving)
+        if (SettingsPage is null)
         {
-            KeysPage = null;
-            (Screen, Menu) = beforeKeys;
+            return;
+        }
+
+        SettingsMenuResponse response = SettingsPage.Step(time, input);
+        RequestedFolder = response.FolderToShow;
+
+        if (response.IsLeaving)
+        {
+            SettingsPage = null;
+            Open(beforeSettings.Screen);
+            Menu?.Select(beforeSettings.SelectedIndex);
         }
     }
 
@@ -151,8 +168,8 @@ internal sealed class GameFlow
                 Open(GameScreen.Title);
                 break;
 
-            case MenuAction.Keys:
-                OpenKeysPage();
+            case MenuAction.Settings:
+                OpenSettingsPage();
                 break;
 
             case MenuAction.Licenses:
@@ -173,14 +190,12 @@ internal sealed class GameFlow
         Menu = CreateMenu(screen);
     }
 
-    /// <summary>Keeps the menu as it is, so that the same line is selected when the player comes back.</summary>
-    private void OpenKeysPage()
+    /// <summary>Remembers the selected line, so that it is selected when the player comes back.</summary>
+    private void OpenSettingsPage()
     {
-        Settings.Save();
-        beforeKeys = (Screen, Menu);
-        Screen = GameScreen.Keys;
-        Menu = null;
-        KeysPage = new ControlsMenu(controls, menus.Style);
+        beforeSettings = (Screen, Menu!.SelectedIndex);
+        Open(GameScreen.Settings);
+        SettingsPage = createSettingsPage();
     }
 
     private Menu<MenuAction>? CreateMenu(GameScreen screen)
@@ -192,6 +207,9 @@ internal sealed class GameFlow
             GameScreen.Result => menus.Result,
             _ => null,
         };
-        return menuScreen is null ? null : new Menu<MenuAction>(menuScreen, menus.Style, Settings);
+
+        // A menu keeps the text size that it was made with, and the player can only change it on the page for settings.
+        MenuStyle style = menus.Style.WithTextSize(Settings.Current.TextSize);
+        return menuScreen is null ? null : new Menu<MenuAction>(menuScreen, style, Settings);
     }
 }

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Variations.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Variations</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="variations">Variations</h1>
+<p>This page is for when you want something else, but don't know what. The page <strong>Variations</strong> changes some numbers by chance and shows nine results at once.</p>
+<p><img src="../man/Variations.png" alt="Nine blasts that differ in size and color, with five numbered places" width="1028" height="674"></p>
+<ol>
+<li>The nine. Click the one that you like.
+</li>
+<li><strong>Nine others</strong> makes new ones. <strong>The nine before</strong> goes back.
+</li>
+<li><strong>How much</strong> decides whether they are nearly the same or very different.
+</li>
+<li>What may change: <strong>Numbers</strong>, <strong>Times</strong> and <strong>Colors</strong>.
+</li>
+<li><strong>Leave as it is</strong> keeps a whole part or a color.
+</li>
+</ol>
+<h2 id="come-closer-in-steps">Come closer in steps</h2>
+<p>When you click one, you go on with it, and the next nine are variations of that one.</p>
+<p><img src="../man/Pick-a-Variation.gif" alt="A click on one of nine blasts, and nine new ones like it appear" width="368" height="216"></p>
+<ol>
+<li>Begin with a high <strong>How much</strong>, and click what surprises you.
+</li>
+<li>Lower it, and click what is best.
+</li>
+<li>Do this until you like one. Then save it.
+</li>
+</ol>
+<p><strong>Undo</strong> brings back what you had before each click.</p>
+<h2 id="what-never-changes">What never changes</h2>
+<ul>
+<li>Names, and what a slider does.
+</li>
+<li>Which parts there are.
+</li>
+<li>What you ticked under <strong>Leave as it is</strong>.
+</li>
+<li>Single numbers that you protected. Open a number on the page <strong>Parts</strong> and tick <strong>Keep it in variations</strong>.
+</li>
+</ul>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

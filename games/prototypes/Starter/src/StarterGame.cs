@@ -31,11 +31,14 @@ internal sealed class StarterGame : Game
 
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
-        SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
+        SettingsScreen page = data.Read(SettingsScreen.FileName, SettingsScreen.Format);
+        SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format), page);
 
         // The keys that the player chose count from the first step on.
         controls = start.Controls;
-        Flow = new GameFlow(menus, rules, settings, new ControlsKeeper(playerFiles, controls, menus.Keys));
+        ControlsKeeper keys = new(playerFiles, controls, menus.Keys);
+        Flow = new GameFlow(
+            menus, rules, settings, () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys));
 
         // The whole field stays visible in a window of any shape.
         camera = new Camera { MinimumViewWidth = rules.FieldWidth };
@@ -67,15 +70,23 @@ internal sealed class StarterGame : Game
         Devices loaded = GetDevices();
         bool wasFullScreen = Settings.IsFullScreen;
 
-        // The page for keys and the rest are never stepped together, so that one button press does not do two things.
-        if (Flow.KeysPage is not null)
+        // The page for settings and the rest are never stepped together, so that one button press does not do two things.
+        if (Flow.SettingsPage is not null)
         {
-            Flow.StepKeysPage(time, input);
-            return;
+            Flow.StepSettingsPage(time, input);
+        }
+        else
+        {
+            Flow.Step(ReadDirection(input), MenuInput.Read(input), time.StepSeconds);
         }
 
-        Flow.Step(ReadDirection(input), MenuInput.Read(input), time.StepSeconds);
         ApplySettings(loaded, wasFullScreen);
+        DoRequests(loaded);
+    }
+
+    /// <summary>Does what the player asked for in this step, and plays its sounds.</summary>
+    private void DoRequests(Devices loaded)
+    {
 
         if (Flow.HasBumped)
         {
@@ -86,6 +97,11 @@ internal sealed class StarterGame : Game
         if (Flow.AreLicensesRequested)
         {
             loaded.Window.ShowLicenses();
+        }
+
+        if (Flow.RequestedFolder is string folder)
+        {
+            loaded.Window.ShowFolder(folder);
         }
 
         if (Flow.IsQuitRequested)
@@ -100,21 +116,21 @@ internal sealed class StarterGame : Game
         frame.Clear(look.Background);
         frame.UseCamera(camera);
 
-        // The page for keys is wider than the field, so it has the plain background.
-        if (Flow.Screen != GameScreen.Keys)
+        // The page for keys is wider than the field, so the settings have the plain background.
+        if (Flow.Screen != GameScreen.Settings)
         {
             DrawField(frame, loaded.Parts);
         }
 
         // On the title screen it would shine through the line in the middle.
-        if (Flow.Screen is not (GameScreen.Title or GameScreen.Keys))
+        if (Flow.Screen is not (GameScreen.Title or GameScreen.Settings))
         {
             DrawThing(frame, loaded.Parts);
         }
 
-        if (Flow.KeysPage is ControlsMenu keysPage)
+        if (Flow.SettingsPage is SettingsMenu settingsPage)
         {
-            loaded.MenuPainter.Draw(frame, keysPage);
+            loaded.MenuPainter.Draw(frame, settingsPage);
             loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
         }
         else if (Flow.Menu is Menu<MenuAction> menu)
@@ -150,7 +166,7 @@ internal sealed class StarterGame : Game
     {
         state.Add("screen", Flow.Screen);
         Flow.Menu?.ReportState(state);
-        Flow.KeysPage?.ReportState(state);
+        Flow.SettingsPage?.ReportState(state);
         state.Add("note", Flow.GetNote());
         state.Add("secondsLeft", Flow.Match.SecondsLeft);
         state.Add("position", Flow.Match.Position);
@@ -171,6 +187,7 @@ internal sealed class StarterGame : Game
     {
         loaded.Mixer.MusicVolume = Settings.MusicLoudness;
         loaded.Mixer.EffectsVolume = Settings.EffectsLoudness;
+        loaded.Window.IsSilentInBackground = Settings.IsSilentInBackground == true;
 
         if (Settings.IsFullScreen != wasFullScreen)
         {
@@ -211,7 +228,7 @@ internal sealed class StarterGame : Game
 
         frame.Draw(new Text(font, look.TimeLeftText.Replace("{seconds}", seconds, StringComparison.Ordinal))
         {
-            LineHeight = look.TextLineHeight,
+            LineHeight = look.TextLineHeight * Settings.TextScale,
             Position = new Vector3(0f, look.TextTop, 0f),
             Alignment = TextAlignment.Center,
             Color = look.TextColor,
@@ -223,7 +240,7 @@ internal sealed class StarterGame : Game
     {
         frame.Draw(new Text(font, GetHelp(font.CanDraw))
         {
-            LineHeight = look.HelpLineHeight,
+            LineHeight = look.HelpLineHeight * Settings.TextScale,
             Position = new Vector3(0f, look.HelpTop, 0f),
             Alignment = TextAlignment.Center,
             Color = look.TextColor,

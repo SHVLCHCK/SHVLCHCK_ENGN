@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Saving.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Saving and new effects</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="saving-and-new-effects">Saving and new effects</h1>
+<p>This page is about keeping your work, and about beginning an effect of your own.</p>
+<p><img src="../man/Saving.png" alt="The place at the lower right, with four numbered buttons" width="400" height="126"></p>
+<ol>
+<li><strong>Undo</strong> takes back the last change. <strong>Redo</strong> beside it does it again.
+</li>
+<li><strong>See saved (F2)</strong> jumps between the saved version and yours.
+</li>
+<li><strong>Save</strong> keeps your changes.
+</li>
+<li><strong>Save as a new one</strong> makes a second effect and leaves the first one as it was.
+</li>
+</ol>
+<p>The line in the middle says what you changed last, and whether it is saved.</p>
+<h2 id="undo-and-compare">Undo and compare</h2>
+<p><strong>Undo</strong> goes back as far as you like, one change after the other, also after saving.</p>
+<p><strong>See saved (F2)</strong> shows how the effect was before. Press it again to come back to yours. Nothing is lost, and you see at once whether it got better.</p>
+<p><img src="../man/See-Saved.gif" alt="See saved is pressed, and the fire changes between orange and blue" width="514" height="337"></p>
+<h2 id="save">Save</h2>
+<p>Nothing is saved by itself. When you press <strong>Save</strong>, the editor writes the effect into a file on your computer, and you see your version from then on.</p>
+<ul>
+<li>The downloaded program writes into the folder <code>%APPDATA%\Shovelchick\sfxedtr\effects</code>. Type this into the address line of a folder window to go there. To get the first version of an effect back, delete your file there.
+</li>
+<li>Started from the repository, the editor writes into the library itself, in <code>editors/SFXEDTR/src/data/effects</code>. Git keeps the older versions.
+</li>
+</ul>
+<p><strong>Save as a new one</strong> asks for a <strong>New name</strong>. Then press <strong>Save the new one</strong>. Your new effect is on the same card as the first one.</p>
+<h2 id="begin-a-new-effect">Begin a new effect</h2>
+<p>In the library, press <strong>New effect</strong>.</p>
+<p><img src="../man/New-Effect.png" alt="The page for a new effect, with seven numbered places" width="1280" height="674"></p>
+<ol>
+<li><strong>Name</strong> is what you call it.
+</li>
+<li><strong>Begin with</strong> has three ways to begin.
+</li>
+<li><strong>Kind</strong> says what the first part is. <a href="Parts.html#the-kinds-of-parts">The kinds of parts</a> explains them.
+</li>
+<li>Parts that are ready. The sentence below the list says what the chosen one is.
+</li>
+<li><strong>Theme</strong> says where it is in the library.
+</li>
+<li><strong>Card</strong> puts it on a card of its own or on one that is there already.
+</li>
+<li><strong>Make it</strong> begins, and the effect plays.
+</li>
+</ol>
+<div class="table"><table>
+<tr><th>Begin with</th><th>What you get</th></tr>
+<tr><td><strong>A part that is ready</strong></td><td>Something that looks good at once. This is the best way for a first effect</td></tr>
+<tr><td><strong>Nothing</strong></td><td>An empty effect, to which you add parts</td></tr>
+<tr><td><strong>A copy of an effect</strong></td><td>Everything that another effect of the library has</td></tr>
+</table></div>
+<p><strong>Style</strong> and <strong>For</strong> say for which art style and which games you make it. <strong>What it is</strong> has one sentence about it, and you can write it later.</p>
+<p>Nothing is written into a file until you save it. Until then, the effect is in the library under <strong>Not saved yet</strong>. An effect without parts cannot be saved.</p>
+<h2 id="when-you-close-the-window">When you close the window</h2>
+<p>When something is not saved, the editor asks first.</p>
+<p><img src="../man/Closing.png" alt="The question Close without saving, with the buttons Close and Go on" width="680" height="280"></p>
+<p><strong>Close</strong> throws the changes away. <strong>Go on</strong> brings you back, and you can save them.</p>
+<h2 id="when-the-program-stops-unexpectedly">When the program stops unexpectedly</h2>
+<p>The power can go out. So the editor keeps a copy of your unsaved changes, two seconds after each one. At the next start it asks &quot;Go on where you stopped?&quot;.</p>
+<ul>
+<li><strong>Bring it back</strong> opens your changes as they were. They are still not saved.
+</li>
+<li><strong>Throw it away</strong> removes the copy for good.
+</li>
+<li><strong>Ask me the next time</strong> keeps it and goes on without it.
+</li>
+</ul>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

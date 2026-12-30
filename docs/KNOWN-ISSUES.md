@@ -234,7 +234,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Menus
 
 - A menu is one list of lines. There are no columns, pages or text fields. Text fields are in [a library for tools](#buttons-and-text-fields). A long list needs [a list that scrolls](man/AI-Guide.md#a-list-that-scrolls).
-- The only settings that a menu changes by itself are the three volumes and full screen.
+- The [page for settings](man/AI-Guide.md#a-page-for-settings) has no graphics quality, size of the window, choice of screen or languages yet. Only new games have the page. Our finished games keep the settings that they had.
+- Larger texts change only what the engine's menus and conversations draw. A game has to ask for the size for texts that it draws itself.
 - When a game is paused, moving things can tremble slightly on a fast screen. Fixin' does this. Marble Run does not.
 
 ## Buttons and text fields
@@ -325,6 +326,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 - Programs are not signed. Windows can warn players, and Smart App Control can block a game. [Exporting a game](man/Exporting.md#what-players-see-on-windows) explains it.
 - The export does not notice a game that never lets the player read the licenses of the software inside it. Every game has to [offer that itself](man/Exporting.md#licenses).
+- [Portable games](man/Exporting.md#a-game-that-can-be-taken-along) were tried only on Windows. On a Mac, nobody has checked where the folder `data` lands, or what happens in a freshly downloaded app.
+- A portable game on a slow stick can take a moment to become portable, because everything is copied and read back first.
+- The manual in a download is as large as its pictures. That of SFXEDTR has about 15 MB of them.
 - An exported program holds the paths of the folders it was built in.
 - Each exported zip that is committed makes the repository larger for good.
 

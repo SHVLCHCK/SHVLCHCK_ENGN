@@ -15,10 +15,21 @@ internal sealed class GuideGameData : IDisposable
     /// Files of the effects library to copy in, as the <c>effects</c> command does for a game: from where in the library to where in the data.
     /// </param>
     public GuideGameData(string exampleFolder, params (string From, string To)[] fromLibrary)
+        : this([exampleFolder], fromLibrary)
+    {
+    }
+
+    /// <param name="exampleFolders">The folders with the files of the examples, for one that needs those of an earlier one too.</param>
+    /// <param name="fromLibrary">The same as in the other constructor.</param>
+    public GuideGameData(IReadOnlyList<string> exampleFolders, params (string From, string To)[] fromLibrary)
     {
         string repository = SavedSchema.FindRepository();
         CopyFiles(Path.Combine(repository, "games/prototypes/Starter/src/data"));
-        CopyFiles(Path.Combine(repository, "tests/Shvlchck.Samples.Tests/Guide", exampleFolder));
+
+        foreach (string exampleFolder in exampleFolders)
+        {
+            CopyFiles(Path.Combine(repository, "tests/Shvlchck.Samples.Tests/Guide", exampleFolder));
+        }
 
         foreach ((string from, string to) in fromLibrary)
         {

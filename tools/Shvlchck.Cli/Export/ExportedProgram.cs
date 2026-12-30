@@ -1,5 +1,5 @@
-// 261228_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json;
 using Shvlchck.Cli.External;
 
@@ -42,6 +42,21 @@ internal sealed record ExportedProgram(string ProjectPath, string Name, string D
                 $"Expected '{fullPath}' to be a .csproj file, or a folder with exactly one in it or in its "
                     + $"{SourceFolderName} folder, but found {projects.Length}. Name the program's folder, such as "
                     + "games/prototypes/Window, or . when you are in it.");
+    }
+
+    /// <summary>Whether the project is in a folder <c>src</c>, as those of all games and editors are.</summary>
+    /// <param name="projectPath">The full path of the project.</param>
+    public static bool HasSourceFolder(string projectPath)
+    {
+        return Path.GetFileName(Path.GetDirectoryName(projectPath)) == SourceFolderName;
+    }
+
+    /// <summary>Returns the folder that has everything of the program, also its <c>docs</c>.</summary>
+    /// <param name="projectPath">The full path of the project.</param>
+    public static string FindProgramFolder(string projectPath)
+    {
+        string projectFolder = Path.GetDirectoryName(projectPath)!;
+        return HasSourceFolder(projectPath) ? Path.GetDirectoryName(projectFolder)! : projectFolder;
     }
 
     private static string[] FindProjectsIn(string folder)

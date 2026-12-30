@@ -8,4 +8,5 @@ namespace Shvlchck.Menus;
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(PlayerSettings))]
 [JsonSerializable(typeof(ControlsFile))]
+[JsonSerializable(typeof(SettingsScreen))]
 internal sealed partial class MenusJson : JsonSerializerContext;

@@ -14,7 +14,7 @@ public sealed class ControlsMenuTests : IDisposable
     private static readonly StepTime Time = new(0, 60);
 
     /// <summary>The lines are 40 high from 100 on: move, jump, shoot, pause, reset all, back.</summary>
-    private static readonly ControlsScreen Screen = new()
+    internal static readonly ControlsScreen Screen = new()
     {
         Heading = "Keys",
         HeadingTop = 10f,

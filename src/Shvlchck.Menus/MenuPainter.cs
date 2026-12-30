@@ -10,10 +10,14 @@ namespace Shvlchck.Menus;
 /// <remarks>It stays ready until the game ends. Dispose it only when the game makes another one, such as after reading its data again.</remarks>
 public sealed class MenuPainter : IDisposable
 {
+    /// <summary>How wide the bar is that shows how far a list is scrolled, as a part of the space between texts.</summary>
+    private const float ScrollBarShare = 0.25f;
+
     private readonly MenuStyle style;
     private readonly PlainTexts plainTexts;
     private readonly PlainBoxes boxes;
     private readonly ControlsMenuPainter controlsPainter;
+    private readonly SettingsMenuPainter settingsPainter;
 
     /// <summary>Prepares for drawing. Call this while the game loads.</summary>
     /// <param name="style">The sizes and colors.</param>
@@ -27,7 +31,8 @@ public sealed class MenuPainter : IDisposable
         this.style = style;
         plainTexts = new PlainTexts(font);
         boxes = new PlainBoxes(graphics);
-        controlsPainter = new ControlsMenuPainter(this, font, style);
+        controlsPainter = new ControlsMenuPainter(this, font);
+        settingsPainter = new SettingsMenuPainter(this, font);
     }
 
     /// <summary>Frees what it needs on the graphics card. The font stays.</summary>
@@ -36,7 +41,7 @@ public sealed class MenuPainter : IDisposable
         boxes.Dispose();
     }
 
-    /// <summary>Covers the game with the shade, and draws a menu on it.</summary>
+    /// <summary>Covers the game with the shade, and draws a menu on it. The sizes of its texts are those of the style that the menu has.</summary>
     /// <typeparam name="TAction">The game's enum with everything that a line can do.</typeparam>
     /// <param name="frame">The picture to draw on.</param>
     /// <param name="menu">The menu.</param>
@@ -49,12 +54,13 @@ public sealed class MenuPainter : IDisposable
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(menu);
         MenuScreen<TAction> screen = menu.Screen;
+        MenuStyle look = menu.Style;
         DrawShade(frame);
-        Write(frame, screen.Heading, style.Heading, style.DesignWidth / 2f, screen.HeadingTop);
+        Write(frame, screen.Heading, look.Heading, look.DesignWidth / 2f, screen.HeadingTop);
 
         if ((note ?? screen.Note) is string shownNote)
         {
-            Write(frame, shownNote, style.Note, style.DesignWidth / 2f, screen.NoteTop);
+            Write(frame, shownNote, look.Note, look.DesignWidth / 2f, screen.NoteTop);
         }
 
         for (int index = 0; index < screen.Items.Count; index++)
@@ -72,6 +78,24 @@ public sealed class MenuPainter : IDisposable
         ArgumentNullException.ThrowIfNull(menu);
         DrawShade(frame);
         controlsPainter.Draw(frame, menu);
+    }
+
+    /// <summary>Covers the game with the shade, and draws the page for settings on it, or the one for keys that is open inside it.</summary>
+    /// <param name="frame">The picture to draw on.</param>
+    /// <param name="menu">The page. A text that is too long for its place is written smaller.</param>
+    public void Draw(Frame frame, SettingsMenu menu)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(menu);
+
+        if (menu.KeysPage is ControlsMenu keysPage)
+        {
+            Draw(frame, keysPage);
+            return;
+        }
+
+        DrawShade(frame);
+        settingsPainter.Draw(frame, menu);
     }
 
     /// <summary>Tells the player that something could not be read or saved. Draws nothing when all is well.</summary>
@@ -117,33 +141,34 @@ public sealed class MenuPainter : IDisposable
     {
         MenuItem<TAction> item = menu.Screen.Items[index];
         MenuBox row = menu.GetRow(index);
+        MenuStyle look = menu.Style;
         bool isSelected = index == menu.SelectedIndex;
-        TextStyle textStyle = isSelected ? style.Item with { Color = style.SelectedColor } : style.Item;
+        TextStyle textStyle = isSelected ? look.Item with { Color = look.SelectedColor } : look.Item;
 
         if (isSelected)
         {
-            DrawBox(frame, row, style.SelectedRowColor);
+            DrawBox(frame, row, look.SelectedRowColor);
         }
 
-        float top = row.Center.Y - (style.Item.LineHeight / 2f);
+        float top = row.Center.Y - (look.Item.LineHeight / 2f);
 
-        if (GetValue(item, menu.Settings?.Current) is not string value)
+        if (GetValue(item, look, menu.Settings?.Current) is not string value)
         {
             Write(frame, item.Text, textStyle, row.Center.X, top);
             return;
         }
 
-        Write(frame, item.Text, textStyle, row.Left + style.RowMargin, top, TextAlignment.Left);
-        Write(frame, value, textStyle, row.Right - style.RowMargin, top, TextAlignment.Right);
+        Write(frame, item.Text, textStyle, row.Left + look.RowMargin, top, TextAlignment.Left);
+        Write(frame, value, textStyle, row.Right - look.RowMargin, top, TextAlignment.Right);
 
         if (menu.Settings is SettingsKeeper settings && Menu<TAction>.HasSlider(item.Setting))
         {
-            DrawSlider(frame, menu.GetSlider(index), GetSliderValue(item.Setting, settings.Current) / 100f);
+            DrawSlider(frame, look.Slider, menu.GetSlider(index), GetSliderValue(item.Setting, settings.Current) / 100f);
         }
     }
 
     /// <summary>Gives the text at the right end of a line, or null when the line has only one text.</summary>
-    private string? GetValue<TAction>(MenuItem<TAction> item, PlayerSettings? settings)
+    private static string? GetValue<TAction>(MenuItem<TAction> item, MenuStyle look, PlayerSettings? settings)
         where TAction : struct, Enum
     {
         if (settings is null || item.Setting is null)
@@ -152,7 +177,7 @@ public sealed class MenuPainter : IDisposable
         }
 
         return item.Setting == MenuSetting.FullScreen
-            ? settings.IsFullScreen ? style.On : style.Off
+            ? settings.IsFullScreen ? look.On : look.Off
             : GetSliderValue(item.Setting, settings).ToString();
     }
 
@@ -167,10 +192,33 @@ public sealed class MenuPainter : IDisposable
         };
     }
 
-    private void DrawSlider(Frame frame, MenuBox slider, float fullPart)
+    /// <summary>Draws a bar that shows a number, as full as the number says.</summary>
+    internal void DrawSlider(Frame frame, SliderStyle look, MenuBox slider, float fullPart)
     {
-        DrawBox(frame, slider, style.Slider.EmptyColor);
-        DrawBox(frame, slider with { Width = slider.Width * fullPart }, style.Slider.FullColor);
+        DrawBox(frame, slider, look.EmptyColor);
+        DrawBox(frame, slider with { Width = slider.Width * fullPart }, look.FullColor);
+    }
+
+    /// <summary>Shows beside a list how far it is scrolled. A list that shows completely has no bar.</summary>
+    /// <param name="frame">The picture to draw on.</param>
+    /// <param name="look">The sizes and colors.</param>
+    /// <param name="lines">Which lines show.</param>
+    /// <param name="firstRow">Where the first of them is.</param>
+    internal void DrawScrollBar(Frame frame, MenuStyle look, ScrollingList lines, MenuBox firstRow)
+    {
+        if (!lines.HasMoreAbove && !lines.HasMoreBelow)
+        {
+            return;
+        }
+
+        float height = lines.ShownCount * firstRow.Height;
+        float width = look.RowMargin * ScrollBarShare;
+        MenuBox bar = new(firstRow.Right + width, firstRow.Top, width, height);
+        DrawBox(frame, bar, look.Slider.EmptyColor);
+        DrawBox(
+            frame,
+            bar with { Top = bar.Top + (height * lines.FirstVisible / lines.Count), Height = height * lines.ShownCount / lines.Count },
+            look.Slider.FullColor);
     }
 
     internal void DrawBox(Frame frame, MenuBox box, Color color)

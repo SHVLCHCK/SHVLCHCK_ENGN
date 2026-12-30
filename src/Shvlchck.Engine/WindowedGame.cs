@@ -1,5 +1,6 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
+using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 using Shvlchck.Platform;
@@ -13,6 +14,7 @@ namespace Shvlchck.Engine;
 /// <param name="input">What the player does.</param>
 /// <param name="renderer">Draws into the window.</param>
 /// <param name="frame">The picture that the game draws on.</param>
+/// <param name="mixer">Everything that is heard.</param>
 /// <param name="soundDevice">The speakers, or null when the computer has none.</param>
 /// <param name="silentSpeakers">What lets the music go on when there are no speakers, or null when there are.</param>
 /// <param name="artPixelsPerUnit">How many pixels of the art make one unit of the world, or null for a game that is not pixel art.</param>
@@ -24,6 +26,7 @@ internal sealed class WindowedGame(
     IStepInput input,
     WindowRenderer renderer,
     Frame frame,
+    SoundMixer mixer,
     SoundDevice? soundDevice,
     SilentSpeakers? silentSpeakers,
     VibrationSender vibration,
@@ -62,6 +65,7 @@ internal sealed class WindowedGame(
         // The game can end between two steps of the same frame.
         if (!IsGameOver)
         {
+            mixer.IsSilenced = gameWindow.IsSilentWhen(window.HasFocus);
             silentSpeakers?.PlayStep();
             game.Update(time, input.Next());
             vibration.Step(time.StepSeconds, window.HasFocus);

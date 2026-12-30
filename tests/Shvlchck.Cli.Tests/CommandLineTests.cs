@@ -4,6 +4,7 @@ using System.Net;
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
 using Shvlchck.Cli.Export;
+using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
@@ -73,6 +74,8 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("The sounds command takes the program's folder, or the file of an effect", "sounds", "a.json", "a.wav", "5", "now")]
     [InlineData("The song command takes the song's project file", "song")]
     [InlineData("The song command takes the song's project file", "song", "a.json", "a.wav", "now")]
+    [InlineData("The manual command takes the folder that holds docs/man", "manual")]
+    [InlineData("The manual command takes the folder that holds docs/man", "manual", ".", "a.html", "now")]
     public async Task AMistakeIsExplained(string expectedMessage, params string[] arguments)
     {
         int exitCode = await CreateCommandLine().RunAsync(arguments);
@@ -150,6 +153,7 @@ public sealed class CommandLineTests : IDisposable
             new SoundsCommand(output, errors),
             new SongCommand(output, errors),
             new EffectsCommand(output, errors),
+            new ManualCommand(output, errors),
             output,
             errors);
     }

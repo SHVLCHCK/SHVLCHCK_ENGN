@@ -15,9 +15,9 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 |---|---|
 | Start a project | [Which systems there are](Engine-Systems.md) · [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
-| Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
+| Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Settings](#a-page-for-settings) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
 | Choose the parts of a game | [2D levels](#2d-levels) · [Games seen from above](#games-seen-from-above) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
-| Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
+| Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Files beside the game](#files-beside-the-game) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
 | Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
 | Make an editor or a tool | [Buttons, sliders and text fields](#buttons-sliders-and-text-fields) · `editors/SFXEDTR` |
 | Give the game to players | [Export](#export) · [Before you give it to players](Exporting.md#before-you-give-it-to-players) |
@@ -2805,6 +2805,196 @@ internal sealed class KeysGame : Game
                 """);
 ```
 
+### A page for settings
+
+A new game has a page for settings: `data/settings-page.json` says what is on it, and `GameFlow.cs` opens it. The page changes and saves everything by itself, and your game applies the settings in every step, so that each change is seen and heard at once. Leave out every line that your game does not need. These lines are known to the engine, as the `setting` of a line:
+
+| `setting` | What the player changes | What your game does with it |
+|---|---|---|
+| `mainVolume` | The volume of everything | `Mixer.MainVolume = current.MainLoudness` |
+| `effectsVolume`, `musicVolume`, `voicesVolume` | The volumes of effects, music and voices | `Mixer.EffectsVolume = current.EffectsLoudness`, and the same for the others |
+| `silentInBackground` | Whether nothing is heard while the player uses another program | `Window.IsSilentInBackground = current.IsSilentInBackground == true` |
+| `voices` | Whether people say words, murmur or are silent. It has `choices` | `speech.Mode = (VoiceMode)current.VoicesOrFirst`. See [voices](#speak-with-a-voice) |
+| `fullScreen` | Whether the game covers the screen | `Window.IsFullScreen = current.IsFullScreen`, only when it changes |
+| `calm` | Whether nothing shakes, flashes or flickers | Ask `current.IsCalm == true` wherever something does |
+| `textSize` | How large texts are. It has `choices` | `menus.Style.WithTextSize(current.TextSize)` for each new menu, and `current.TextScale` times the line height of other texts |
+| `textSpeed` | How fast the words of a story appear. It has `choices` | `typing.At(current.TextSpeed)` for the `typing` of a [conversation](#talk-to-people) |
+| `keys` | [Keys and buttons](#let-players-choose-their-keys). That page opens inside this one | Nothing |
+| `vibration` | How strongly a gamepad vibrates | `Vibration.PlayerStrength = current.VibrationShare` |
+| `saveFolder` | Nothing: it shows the folder with the player's files | `Window.ShowFolder(folder)` with `FolderToShow` of the response |
+| `portable` | Whether [the player's files are beside the game](#files-beside-the-game) | `"canBePortable": true` in `game.json` |
+| `originalSettings` | Everything on the page is as for a new player, after a question | Nothing |
+
+A line that only your game has gets a `name` instead of a `setting`, and `choices`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/settings-game/settings-page.json -->
+```json
+        {
+          "text": "Difficulty",
+          "name": "difficulty",
+          "choices": [
+            { "id": "easy", "text": "Easy" },
+            { "id": "normal", "text": "Normal" },
+            { "id": "hard", "text": "Hard" }
+          ],
+          "note": "How fast the wall gets lower. It counts at once."
+        },
+```
+
+`data/settings.json` says what a new player has, also for such a line. Its other new values are optional, so the settings of a player who has an older version of your game stay good:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/settings-game/settings.json -->
+```json
+{
+  "$schema": "../../../../schemas/settings.schema.json",
+  "formatVersion": 1,
+  "mainVolume": 100,
+  "musicVolume": 60,
+  "effectsVolume": 80,
+  "isSilentInBackground": false,
+  "isFullScreen": false,
+  "isCalm": false,
+  "textSize": "normal",
+  "textSpeed": "normal",
+  "vibrationStrength": 100,
+  "choices": { "difficulty": "normal" }
+}
+```
+
+This is a whole game with a page that has nearly every line. It takes the sizes, the colors and the page for keys from the `keys.json` of [the example before](#let-players-choose-their-keys):
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SettingsGame.cs -->
+```csharp
+/// <summary>A wall gets lower while the player waits, as fast as the difficulty says, and the picture shakes. The rest is settings.</summary>
+internal sealed class SettingsGame : Game
+{
+    /// <summary>The plain square in the picture of a new game.</summary>
+    private static readonly PixelRegion WallPart = new(X: 132, Y: 4, Width: 120, Height: 120);
+
+    private readonly GameData data;
+    private readonly PlayerFiles playerFiles;
+    private readonly KeysFile menus;
+    private readonly SettingsScreen screen;
+    private readonly SettingsKeeper settings;
+    private readonly ControlsKeeper keys;
+    private readonly ViewShake shake = new();
+    private GameDevices? devices;
+    private MenuPainter? painter;
+    private SpriteSheet? parts;
+
+    // Null while the game is played.
+    private SettingsMenu? page;
+
+    public SettingsGame(GameStart start)
+    {
+        data = start.Data;
+        playerFiles = start.PlayerFiles;
+        menus = data.Read("keys.json", KeysFile.Format);
+        screen = data.Read(SettingsScreen.FileName, SettingsScreen.Format);
+
+        SafePlayerFiles files = new(playerFiles);
+        settings = new SettingsKeeper(files, data.Read(PlayerSettings.FileName, PlayerSettings.Format), screen);
+        keys = new ControlsKeeper(files, start.Controls, menus.Page);
+    }
+
+    /// <summary>How high the wall still is.</summary>
+    public float WallHeight { get; private set; } = 100f;
+
+    protected override void Load(GameDevices gameDevices)
+    {
+        devices = gameDevices;
+        parts = new SpriteSheet(devices.Graphics.CreateTexture(Image.Load(data, "art/parts.png")), pixelsPerUnit: 1f);
+        painter = new MenuPainter(menus.Style, Font.Load(data, menus.Style.Font, devices.Graphics), devices.Graphics);
+        ApplySettings();
+    }
+
+    protected override void Update(StepTime time, InputState input)
+    {
+        if (page is not null)
+        {
+            SettingsMenuResponse response = page.Step(time, input);
+
+            if (response.FolderToShow is string folder)
+            {
+                devices!.Window.ShowFolder(folder);
+            }
+
+            page = response.IsLeaving ? null : page;
+        }
+        else if (input.WasPressed("pause"))
+        {
+            page = new SettingsMenu(settings, screen, menus.Style, playerFiles, keys);
+        }
+        else
+        {
+            WallHeight -= GetWallSpeed() * time.StepSeconds;
+            shake.Begin(strength: settings.Current.IsCalm == true ? 0f : 0.05f, seconds: 0.1f);
+        }
+
+        shake.Step(time.StepSeconds);
+        ApplySettings();
+    }
+
+    protected override void Draw(Frame frame)
+    {
+        frame.Clear(new Color(0.18f, 0.49f, 0.36f));
+        frame.ShakeView(shake.GetOffset(frame.Blend));
+
+        if (page is not null)
+        {
+            painter!.Draw(frame, page);
+            return;
+        }
+
+        frame.Draw(new Sprite(parts!) { Region = WallPart, Size = new Vector2(3f, WallHeight * 0.05f), Tint = Color.White });
+        TextStyle look = menus.Style.Note.WithTextSize(settings.Current.TextSize);
+        painter!.Write(frame, $"The wall is {WallHeight:0} high", look, menus.Style.DesignWidth / 2f, 60f);
+    }
+
+    protected override void ReportState(GameState state)
+    {
+        state.Add("wallHeight", WallHeight);
+        page?.ReportState(state);
+        settings.Current.ReportState(state.AddGroup("settings"));
+    }
+
+    /// <summary>The line that only this game has. Its names are those in settings-page.json.</summary>
+    private float GetWallSpeed()
+    {
+        return settings.GetChoice("difficulty") switch
+        {
+            "easy" => 1f,
+            "hard" => 4f,
+            _ => 2f,
+        };
+    }
+
+    /// <summary>Called in every step, so that each change is seen and heard at once.</summary>
+    private void ApplySettings()
+    {
+        PlayerSettings current = settings.Current;
+        devices!.Mixer.MainVolume = current.MainLoudness;
+        devices.Mixer.MusicVolume = current.MusicLoudness;
+        devices.Mixer.EffectsVolume = current.EffectsLoudness;
+        devices.Window.IsSilentInBackground = current.IsSilentInBackground == true;
+        devices.Vibration.PlayerStrength = current.VibrationShare;
+
+        if (devices.Window.IsFullScreen != current.IsFullScreen)
+        {
+            devices.Window.IsFullScreen = current.IsFullScreen;
+        }
+    }
+}
+```
+
+- Step the page **or** the game in one `Update`, never both.
+- Give the `SettingsKeeper` the page too. A choice that a later version of your game no longer has then becomes that of a new player.
+- The `MenuStyle` for the page is the one for normal texts. The page makes it larger itself, also while it is open. When texts are larger, fewer lines fit, and the list scrolls.
+- The `note` of a line shows while it is selected. A line that cannot be used now is in `unavailableColor`, and the page says why.
+- **check** finds a line that the game cannot have, such as one for voices in a game without them, a choice that does not exist, or a line without a value in `settings.json`.
+- In a script, use `press menu-down`, `press menu-right` and `press menu-select`. The state report has `selectedMenuItem` with the `setting` or `name` of the line, `question` and `message`. In a test, `SettingsMenu.Select("textSize")` goes to a line. Without a window no folder opens: `OpenedFolders` of the `HeadlessGame` lists what would have.
+- There are no lines for the quality of the picture, the size of the window, a choice of screen or languages.
+
 ### A list that scrolls
 
 A menu always has the same lines. For lines that the game knows only while it runs, such as what somebody carries, use a `ScrollingList`. It only counts, and a `ScrollingListPainter` draws it. Keeping what somebody carries is an inventory, which [the engine does not have](Engine-Systems.md#systems-that-are-missing). For the mouse, `FindLine` says which line is at a place in the picture, and `Select` selects it. How it looks is a `ScrollingListStyle` in a data file. These are parts of `tests/Shvlchck.Samples.Tests/Guide/BagGame.cs`:
@@ -4836,6 +5026,29 @@ public void Offer(int points)
 
 `Write` returns whether it worked, and `Problem` says what went wrong last, so that the game can tell the player. `MenuPainter.DrawProblem` shows it on a menu.
 
+### Files beside the game
+
+A portable game keeps the player's files beside itself, so that somebody can take all of it with them, such as on a USB stick. Your game says that it can be portable with a line in `game.json`, which a new game already has. Without it, nothing changes:
+
+<!-- from games/prototypes/Starter/src/data/game.json -->
+```json
+"canBePortable": true
+```
+
+The engine does the rest when an exported game starts, and the line `portable` on [the page for settings](#a-page-for-settings) lets the player switch. Your code never has to know which folder is used. Go on naming files as before, because **the name decides where a file goes**:
+
+| Name | Normal game | Portable game |
+|---|---|---|
+| `settings.json`, `controls.json`, `preferences.json`, and everything that starts with `settings/` | The player's own folder | `data/config/` beside the game |
+| Everything else, such as `best-score.json` or `saves/first.json` | The player's own folder | `data/save/` beside the game |
+
+- A game is portable when the folder `data` is beside it. On a Mac, that is beside the `.app`.
+- Only an exported game can be portable. While you make a game, it always uses the player's own folder.
+- Files are copied and never moved or deleted. When both places have files, those beside the game count, and nothing is replaced without a question.
+- `PlayerFiles.InFolders(ownFolder, programFolder)` makes both places for a test. Never let a test use the folder of a real player.
+
+[What players see](Exporting.md#a-game-that-can-be-taken-along) is on the page about exporting.
+
 ## Random numbers
 
 `start.Random` has `NextInteger(1, 6)`, which includes both ends, `NextFloat(-5f, 5f)`, `NextBool(chance: 0.2f)`, `Pick(list)` and `Shuffle(list)`. Use it only in `Update` and in the constructor. For something that is only drawn, such as sparks, make a second one with `new RandomNumbers(seed: 1)`, so that pictures never change the game.
@@ -5233,7 +5446,7 @@ protected override void ReportState(GameState state)
 {
     state.Add("screen", Flow.Screen);
     Flow.Menu?.ReportState(state);
-    Flow.KeysPage?.ReportState(state);
+    Flow.SettingsPage?.ReportState(state);
     state.Add("note", Flow.GetNote());
     state.Add("secondsLeft", Flow.Match.SecondsLeft);
     state.Add("position", Flow.Match.Position);

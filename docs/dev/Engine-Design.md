@@ -444,7 +444,7 @@ Each game has a `data/` folder next to its project. During development the game 
 
 JSON is read with .NET's source-generated reader, because exported games cannot use the reflection-based one.
 
-Player settings, high scores and saves go in the player's own folder: `%APPDATA%` on Windows and `~/Library/Application Support` on macOS, in folders named after the publisher and the game's `id`. They never go next to the game.
+Player settings, high scores and saves go in the player's own folder: `%APPDATA%` on Windows and `~/Library/Application Support` on macOS, in folders named after the publisher and the game's `id`. They go next to the game only in a portable game, as [step 101](#what-step-101-settled) says.
 
 Step 4 built this. What it settled:
 
@@ -467,7 +467,8 @@ Exporting turns a game into its own program with its own name, icon and version.
 2. The `data/` folder becomes one pack file, with an index that lets the game read any entry in place.
 3. The game is compiled to native code with .NET's Native AOT, with SDL3 built in as a static library.
 4. The pack is embedded in the program during the build. On Windows the result is one `.exe`, and on macOS the program is inside the `.app`, which players see as one item.
-5. A game is moved into `games/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. A game outside the repository gets a `release/` in its own folder.
+5. The manual becomes `docs/manual.html`, and `README.txt` is written for players, as [step 101](#what-step-101-settled) says. The program needs neither.
+6. Everything is moved into `games/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. A game outside the repository gets a `release/` in its own folder.
 
 The Windows version is built on Windows and the Mac version on a Mac, because Native AOT does not build one from the other. The development commands are left out of exported games.
 
@@ -568,7 +569,8 @@ Step 17 moved the menus from Breakout into the engine, when Marble Run needed th
 - **`SafePlayerFiles` is in `Core`,** because a game without menus needs it too. A damaged file or a full disk gives a warning, and the game goes on.
 - **A list that scrolls** came with [step 46](#what-step-46-settled), as `ScrollingList` and `ScrollingListPainter`. It is not a menu: the game says what its lines are. `DesignFit` fits anything that a game draws on the screen into every window, as `MenuPainter` does.
 - **A page for keys and buttons** came with [step 87b](#what-step-87b-settled), as `ControlsMenu`.
-- **Not there yet:** columns, pages and settings of a game's own. Text fields are in [`Shvlchck.Panels`](#what-step-78-settled), which is for tools and not for a gamepad.
+- **A page for settings** came with [step 101](#what-step-101-settled), as `SettingsMenu`. It also has lines of a game's own.
+- **Not there yet:** columns and pages. Text fields are in [`Shvlchck.Panels`](#what-step-78-settled), which is for tools and not for a gamepad.
 
 ### Physics
 
@@ -6570,7 +6572,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [98. Draw the time](#step-98-draw-the-time) | Done, csb looks at it later | A timeline with a bar for each part, and curves drawn by hand | Opus 5.6 | high | |
 | [99. Finish and release](#step-99-finish-and-release) | Done, csb tries it | Scenes with several effects, a tour through all of them, documents and the release | Sonnet 5.6 | medium | |
 | [100. Write the manual](#step-100-write-the-manual) | Done, csb reads it | A very detailed manual with pictures and animations of every page and control | Opus 5.6 | medium | |
-| [101. Settings and portable games](#step-101-settings-and-portable-games) | Next | One settings page for new games, portable mode, and a manual in the download | Opus 5.6 | high | |
+| [101. Settings and portable games](#step-101-settings-and-portable-games) | Done, csb tries it | One settings page for new games, portable mode, and a manual in the download | Opus 5.6 | high | |
+| [102. The manual inside the game](#step-102-the-manual-inside-the-game) | Next | "How to play" in new games, and the manual inside SFXEDTR and the shelf | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -9424,19 +9427,101 @@ Done when an exported Starter runs from an empty folder on Windows, becomes port
 | Settings page | Sound, Picture, Controls and Game. A game leaves out what it does not need |
 | Web pages | `docs/html/` for the engine and the editors, made from `docs/man/`. Games have none in the repository |
 
-### Step 102: The manual inside the game, outline
+**Result:** done on 2026-12-29 as version 26.12.8.31. A new game was exported on Windows, became portable with one line of its settings, was moved to a folder with another name and still had its settings. [What step 101 settled](#what-step-101-settled) has the reasons and the limits. csb has not tried it yet.
 
-csb agreed to this on 2026-12-29. It comes right after step 101 and before the release. It gets its full text before it begins, with its model and effort.
+#### What step 101 settled
 
-- **Who gets it:** new games, SFXEDTR and the shelf. Finished games do not.
-- **One page in the engine** reads the `.md` files in `docs/man/`, so no program makes its own. It shows headings, lists, tables, pictures and links from page to page.
-- **The export packs the manual into the program,** so it is always there, also without a connection.
-- **"How to play"** in the title menu and the pause menu opens it.
-- It works with the mouse, the keyboard and a gamepad, and uses the text size from the settings.
-- A table of the player's own keys and buttons is at the top, because the text may name keys that the player has changed.
-- Animations are shown as still pictures, because the engine cannot play them.
+**Portable games**
 
-**Still to discuss with csb:** how the text is split into pages inside the game.
+- **`PlayerFiles` decides alone where a file goes.** A game names its files as before. `settings.json`, `controls.json`, `preferences.json` and everything in `settings/` belong to `data/config/`, and everything else to `data/save/`. The rule goes by the name, so no game has to say it twice.
+- **`"canBePortable": true` in `game.json` allows it.** Without the line, a folder `data/` beside a game means nothing, so every finished game goes on as before. A test makes sure that none of them has the line or the new page, and that each still writes only the settings that it always had.
+- **`data/game.txt` says whose folder it is.** Two games in one folder would otherwise overwrite each other's settings.
+- **Copying is done beside the goal.** Everything is written into `data.copying`, read back and compared, and only then does the folder get its name. A copy that stops halfway changes nothing.
+- **Nothing is ever deleted.** "Stop being portable" copies the files back, asks before it replaces others, and renames `data` to `data-unused`.
+- **A game inside a zip or in the folder for temporary files cannot become portable,** because its saves would be gone soon.
+- **On a Mac,** macOS still starts a freshly downloaded app from a hidden folder. There is no supported way to ask for that, so the game looks for the name of that folder in its own path. If Apple renames it, the game says that nothing can be written there, which is true as well.
+
+**The settings page**
+
+- **One data file, `settings-page.json`, says which lines a game has,** with all texts. A line has a setting of the engine or a name of the game's own. `check` finds lines that the game cannot have, such as voices without a file with voices.
+- **All new values of `PlayerSettings` are optional,** so every `settings.json` that exists stays good.
+- **`SettingsMenu` is not a `Menu`.** The types of the menus are part of the schemas of finished games. A new value in one of them would have changed the files of those games.
+- **`VoicesSetting` in Menus has the same names and numbers as `VoiceMode` in Voices,** because neither library may know the other one.
+- **Texts can be 1, 1.25 or 1.5 times as large.** The lines of the page grow with them, and the list scrolls.
+
+**Manuals as web pages**
+
+- **Our own reader knows what our manuals use, and stops at everything else.** A mistake names the file and the line. No library was added.
+- **GitHub decides what is right.** Headings get its names, and what it would show in another way than our reader is a mistake.
+- **In the single file, only the chosen page shows.** The style sheet alone does this, so it needs no JavaScript. An old browser shows all pages below each other.
+- **The pages in `docs/html/` are compared only when the version ends with 0.** Every version on `main` does, so this is the round before a release, and nobody has to make pages after a small change. The test makes the pages again and compares them, which needs no date or mark in them. Another test always turns every manual into a page, which also finds links that lead nowhere.
+- **The manual of SFXEDTR** has 15.3 MB of pictures. As one file it has 21.0 MB. The download of SFXEDTR grows with it from 19.7 to 35.8 MB. The animations are two thirds of the pictures. The manual of a new game has no pictures and adds a few kilobytes. That of our other games is mostly the picture of their cartridge, about 2 MB.
+
+**The download**
+
+- **The manual is made before the game is compiled,** so a mistake in it stops the export after a second.
+- **`README.txt` takes all it says from the game,** also the words of the line that makes it portable. It names the program by its title and not "the game", because editors get it too.
+- **The zip has a folder `docs` beside the program.** On a Mac, `ditto` packs the whole folder now.
+
+**What could not be tried, because it needs a Mac:** where `data/` lands beside an `.app`, what a freshly downloaded app says on the settings page, whether moving it with Finder is enough, whether "Make portable" and "Open the save folder" work, and how the unpacked zip looks.
+
+**For the round before the release:** make the pages in `docs/html/` again, and export SFXEDTR into its `release/` folder, which then has `docs/manual.html`. Its page about the first steps can then say so.
+
+### Step 102: The manual inside the game
+
+csb agreed to the outline on 2026-12-29. It comes right after step 101 and before the release.
+
+**How a manual is split into pages,** which csb decided on 2026-12-29 ("I like the idea of headings = pages"):
+
+- Each main heading of a `README.md`, which is a line with `##`, begins a new page, such as "Controls" or "Tips". What stands before the first one is the first page.
+- These headings are the list of contents, and a button leads to the next page.
+- When a manual has more `.md` files, their headings become pages in the same way.
+- Smaller headings stay inside their page, and a page that is longer than the screen scrolls.
+- Nobody marks or splits anything by hand, and GitHub and the web page go on showing the same text.
+
+**Model:** `claude-opus-5-6`, because the page is a new part of the engine that every new game will have, and it touches the menus, the controls for editors, the export and `check` at once · **Effort:** high, because the text has to fit at every text size and with three ways to control it, which is hard to check
+
+```text
+Do step 102 of the SHVLCHCK game engine: the manual inside the game, as a page "How to play" in new games, and the whole manual inside SFXEDTR and the shelf.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-Export.agent.md, .github/agents/SHVLCHCK-Panels.agent.md, docs/man/AI-Guide.md, docs/man/Command-Line.md, docs/man/Exporting.md and docs/dev/Engine-Design.md, above all "Menus", "What step 78 settled", "What step 87b settled", "What step 101 settled" and "Rules for every step". First compare this text with what the engine can do now, and correct it where the two differ.
+
+csb agreed to this on 2026-12-29. New games get it, and so do Starter, SFXEDTR and the shelf. The finished games stay as they are: their files and pictures do not change, and the test from step 101 says so.
+
+Work in this order, because each part needs the one before.
+
+1. One reader for every manual.
+- tools/Shvlchck.Cli/Manuals reads our Markdown for the web pages. Move the reader, its blocks and the names of headings into a library of src/ that depends only on Shvlchck.Core, and let the tool use it from there. Never write a second reader. What the web pages look like must not change by a single byte.
+- Split a manual into pages in one place. Each main heading, a line with ##, begins a page, and what stands before the first one is the first page. When there are more .md files, their headings become pages in the same way, in the order in which README.md leads to the files. Say in the list of contents which file a page is from when there are several, because two files can have the same heading.
+- Test it with a manual without main headings, with one page, with several files, and with a ## inside a block of code, which is no heading.
+
+2. The manual becomes a part of the game.
+- The export puts the .md files of docs/man/ and their pictures into the pack of the game, so that the manual is always there, also without a connection and when docs/ is gone. A game that is run from its source reads docs/man/ directly.
+- "bringsManual": false in game.json leaves out docs/manual.html. Decide whether the same line leaves out the manual inside, or whether it needs its own, and say why in the design.
+- The engine cannot play GIF files. Of an animation, only its first picture is packed. In the manual of SFXEDTR, the animations are 10.3 of 15.3 MB. Measure how much larger its program gets, and tell csb before and after.
+- check finds a manual that the page could not show: a character that the font of the game lacks, a picture that is missing, and everything that the reader does not know.
+
+3. The page, in Shvlchck.Menus, beside the page for settings.
+- It shows headings, paragraphs, lists, tables, bold, code, quotes, pictures and links in the style of the game's menus. Bold needs no second font: choose a color or draw it twice, look at both, and say why.
+- A table that is too wide is the hard part. Try the tables for controls of all our manuals first. When columns do not fit, show each row as a small block of lines instead.
+- It begins with the list of contents, which has the main headings. One button leads to the next page, another one back to the list.
+- It works with the mouse and its wheel, the keyboard and a gamepad: up and down scroll, left and right change the page, one button follows a link and another one goes back. What is chosen can always be seen.
+- It uses the text size from the settings, and nothing is cut off at the largest one.
+- A link to another page of the manual opens it there. A link that leads out of the manual shows its address, and opens the browser only after a question. In headless tests nothing outside is opened, and the page only says what it would open, as "Open the save folder" does.
+- At the top of the page about controls, or of the first page when there is none, is a table with the player's own keys and buttons. It comes from the page for keys, with GetName, because the text may name keys that the player has changed.
+
+4. Where it is.
+- New games and Starter: a line "How to play" on the title screen and in the pause menu. The game stays paused behind it, and going back leads to where the player came from.
+- SFXEDTR and the shelf: the manual opens from a button and with F1, drawn with Shvlchck.Panels. SFXEDTR opens the page that explains what is on the screen just now, such as the page of an effect. Share everything with the page for games except the drawing.
+
+Tests: every kind of Markdown is drawn, every manual that gets the page is shown page by page at each text size with nothing outside its area, all links are followed with each of the three ways to control it, a changed key is in the table, a program without docs/ beside it still has its manual, and a page that scrolls makes no garbage in each step. Compare a picture of each kind of block.
+
+Write it down: the guide with a complete example, the page for new games, Engine-Systems.md, where the row about the manual still says that it cannot be shown inside, Exporting.md, the agent files of the export and of the panels, and the making-of file of the version. Say in docs/man/New-Game-Prompt.md what a manual of a game should have, so that its pages are good to read on a screen.
+
+Not in this step: playing animations, searching in the manual, several languages, and changes to the texts of the manuals that the page does not need. Do not begin graphics quality, and do not begin the release.
+
+Done when an exported Starter shows its manual with a gamepad alone, from the title and from the pause, and SFXEDTR opens the right page with F1, both without a connection and without docs/ beside them. In your report, show a picture of a page with a table at the smallest and the largest text size, say how much larger the programs became, and name what csb should try on a Mac.
+```
 
 ***
 

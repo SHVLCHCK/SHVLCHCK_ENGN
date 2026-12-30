@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Sounds.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Sounds</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="sounds">Sounds</h1>
+<p>This page is about effects that one only hears, and about the rooms and filters that change how others sound. <a href="Make-Rain-on-a-Hut.html">Make rain on a hut</a> shows how to make a sound of your own, step by step.</p>
+<p>The theme <strong>Sounds</strong> has 77 effects that are only heard. Nine of them are <a href="#rooms-and-a-yard">rooms and filters</a>, which change how others sound. No recording is used: the editor makes them while they play, so rain never begins again and no two steps are the same.</p>
+<p><img src="../man/Sound.png" alt="A sound as a picture of its tones: time goes to the right, and high tones are at the top" width="1028" height="516"></p>
+<p>The picture shows what you hear. Time runs from left to right. High tones are at the top and deep ones at the bottom, and the brighter a square is, the louder is that tone. The bars below show how loud everything together is.</p>
+<div class="table"><table>
+<tr><th>Card</th><th>What it has</th></tr>
+<tr><td>Rain that is heard</td><td>Light to heavy rain, and rain on leaves, wood, a tin roof, a tent and a lake</td></tr>
+<tr><td>Wind that is heard</td><td>Wind over grass and in leaves, a howling wind, a mountain wind and a storm</td></tr>
+<tr><td>Running water that is heard, waves that are heard, drops that are heard</td><td>From a trickle to rapids, from a lake shore to a storm, and a dripping tap</td></tr>
+<tr><td>Fire that is heard</td><td>A torch, a campfire, a fireplace and a large blaze</td></tr>
+<tr><td>Thunder, blasts that are heard, rockets that are heard</td><td>Near and far</td></tr>
+<tr><td>Steps</td><td>Ten grounds, such as gravel, snow and wood, and a heavy person on stone</td></tr>
+<tr><td>Hits that are heard, swings that are heard</td><td>Wood, stone, metal, glass, water and something soft, and blades and a rope</td></tr>
+<tr><td>Magic that is heard, rewards that are heard</td><td>Spells, and short tunes for something that went well</td></tr>
+<tr><td>Sounds that move</td><td>A bee, a passing car, and thunder that comes long after its flash</td></tr>
+<tr><td>Rooms</td><td>A cave, a church, a small room, a forest and a long corridor</td></tr>
+<tr><td>Filters</td><td>Behind a wall, under water, an old radio and a telephone</td></tr>
+</table></div>
+<ul>
+<li>Each has up to four sliders, such as <strong>Near drops</strong> and <strong>Rushing</strong> for rain, or <strong>Distance</strong> for thunder. <strong>Size</strong> makes everything deeper, as if it were larger.
+</li>
+<li>What goes on glides to a new number. You hear a slider while you move it.
+</li>
+<li>What plays once is heard again and again with Repeat, a little different each time, as in a game. Take <strong>Each time new</strong> away to hear the same one again.
+</li>
+<li>The page <strong>Every number</strong> also has what it is made on, and the highest and lowest tones. <code>high</code> with 900 is rain heard from inside a house.
+</li>
+<li>Rain, storms, the sea and rivers that you see are heard too, and so is each step of the figure that leaves footprints. Their sound is on the page <strong>Every number</strong>, and in the same file.
+</li>
+<li><strong>Pause</strong> makes it silent. <strong>Slow motion</strong> does not slow the sound.
+</li>
+<li>The notes of a reward can only be changed in its file.
+</li>
+</ul>
+<h2 id="rooms-and-a-yard">Rooms and a yard</h2>
+<p>For <strong>Backdrop</strong>, choose <strong>Rooms and a yard</strong>. You see a house with two rooms from above, with a yard and a street. The orange thing makes the noise, and the head is you. It looks toward the top of the picture, so its ears are on the left and right.</p>
+<p><img src="../man/Rooms.gif" alt="Somebody drags the orange thing from one room to another, and the dotted line goes through the door" width="368" height="311"></p>
+<ul>
+<li>Drag the orange thing or the head, also through the doors, and listen. With headphones, the side is clearest. A double-click puts it back.
+</li>
+<li>The dotted line is the way of the sound. From another room it comes through the door, so it is duller and comes from the side of the door.
+</li>
+<li><strong>Noise</strong> chooses what is heard. Every sound of the library can be it.
+</li>
+<li>A room takes the place of the left one. The rings show how long it echoes. You hear its echo only while you are in it.
+</li>
+<li>A filter changes the noise. Bright rings show the tones that are left: the outer ones are deep, the inner ones high.
+</li>
+<li>What moves by itself, such as the car, goes past you. Then you drag only the head. The pitch drops when the car has passed.
+</li>
+<li>A forest has no walls, but it echoes a little. Here it is a room too.
+</li>
+</ul>
+<p>In places with depth, fires, waterfalls and thunder are heard from where you see them, so turn the view and listen. The <strong>Old room</strong> and the cave of the slime have an echo of their own.</p>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

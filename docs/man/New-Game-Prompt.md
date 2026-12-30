@@ -123,7 +123,8 @@ SETUP:
 3. In src/data/game.json, "title" is the Title above, "publisher" is Made by and "version" is Version. The title screen, in src/data/menus.json, shows the Title, and the Subtitle if there is one. Change what differs.
 4. Read the game's AGENTS.md, and all of docs/man/AI-Guide.md and docs/man/Engine-Systems.md in the engine's folder, before writing code. Do not guess names from other engines.
 5. If a build says that SDL3 is missing, run this once: dotnet run --project engine -- setup
-6. The game has a page on which players choose their own keys and buttons. Keep it. When the actions in src/data/input.json change, change "keys" in src/data/menus.json to match, and the help line, "helpText" in src/data/art/look.json. Where a text names a key, ask for it with start.Controls.GetName, as the AI guide shows.
+6. The game has a page for settings, src/data/settings-page.json. Keep it, and add a line for everything else that players can set, as "A page for settings" in the AI guide shows. Lines of the engine that the game does not need are left out. Keep "canBePortable" in src/data/game.json too.
+7. The game has a page on which players choose their own keys and buttons. Keep it. When the actions in src/data/input.json change, change "keys" in src/data/menus.json to match, and the help line, "helpText" in src/data/art/look.json. Where a text names a key, ask for it with start.Controls.GetName, as the AI guide shows.
 
 ONLY THE ENGINE'S SYSTEMS:
 The game uses only systems that the engine has. Never build a missing one yourself.
@@ -166,6 +167,7 @@ HOW TO WORK:
 
 WHEN YOU ARE DONE:
 - Run the game's tests and "check".
+- Bring docs/man/README.md up to date, for somebody who only plays. An export puts it into the download as a web page. Run dotnet run --project engine -- manual . artifacts/manual.html to see whether it can become one.
 - Then say how to play it, which values change how it feels, what you could not check, and what you missed in the engine.
 - List every system that is in the game's own code, or say that there is none.
 - List which effect plays at which moment.
@@ -260,12 +262,12 @@ Everything about your game is in its own folder:
 |---|---|
 | `src/` | The game: its code, and its data in `src/data/` |
 | `tests/` | The tests of its rules |
-| `docs/man/README.md` | How to play it |
+| `docs/man/README.md` | How to play it. In the zip for players it is the web page `docs/manual.html` |
 | `AGENTS.md` | What an AI model must know to work on it. Many find it by themselves, so you can also ask for changes later without this page |
 | `engine-folder.txt` | Where the engine is. This is the only line to change when you move the engine |
 | `engine/` and the other files | They connect the game to the engine. Leave them as they are |
 | `resources/` | The files that you gave for the game, if any |
-| `release/` | The zip for players, after an export |
+| `release/` | The zip for players, after an export. It has the game, its manual and a short text on how to start |
 | `artifacts/` | What builds and test runs make. You can delete it at any time |
 
 Open a terminal in the game's folder to use it yourself:

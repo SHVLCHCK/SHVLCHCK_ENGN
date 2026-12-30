@@ -41,6 +41,14 @@
       "type": "string",
       "x-dataFile": ".png"
     },
+    "canBePortable": {
+      "description": "Whether the exported game can be portable: when a folder named data is beside it, it keeps saved games and settings there instead of in the player's own folder. false if it is left out.",
+      "type": "boolean"
+    },
+    "bringsManual": {
+      "description": "Whether the export command puts the manual of the game into the download, as docs/manual.html. true if it is left out.",
+      "type": "boolean"
+    },
     "window": {
       "description": "The size of the window's drawing area when the game starts. The player can resize it.",
       "type": "object",

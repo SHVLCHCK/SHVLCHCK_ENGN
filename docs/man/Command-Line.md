@@ -25,6 +25,7 @@ Not keen on typing? [The shelf](../../editors/Shelf/docs/man/README.md), started
 | [sounds](#sounds) |
 | [song](#song) |
 | [effects](#effects) |
+| [manual](#manual) |
 | [shaders](#shaders) |
 | [help](#help) |
 | [Options of a game](#options-of-a-game) |
@@ -67,6 +68,8 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 | [`sounds <effect> <wav> <seconds>`](#sounds) | Writes the sound of an effect into a WAV file |
 | [`song <file> <wav>`](#song) | Turns a song into a WAV file |
 | [`effects <effect> <program>`](#effects) | Lists the special effects of the library, or copies one into a game |
+| [`manual <folder>`](#manual) | Makes web pages from a manual |
+| [`manual <folder> <file.html>`](#manual) | Makes a single web page from a manual, with everything inside |
 | [`shaders`](#shaders) | Converts the engine's shaders |
 | [`help`](#help) | Lists the commands |
 
@@ -162,7 +165,7 @@ dotnet run --project tools/Shvlchck.Cli -- pack games/prototypes/Breakout
 
 ## export
 
-Makes a game that players can start without installing anything, as a zip in the game's `release` folder. Windows games are exported on Windows, and Mac games on a Mac. [Exporting a game](Exporting.md) says what you need to install, and how to set the name and icon.
+Makes a game that players can start without installing anything, as a zip in the game's `release` folder. The zip also has the game's manual as a web page, and a short text for players. Windows games are exported on Windows, and Mac games on a Mac. [Exporting a game](Exporting.md) says what you need to install, and how to set the name and icon.
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
@@ -215,6 +218,28 @@ dotnet run --project tools/Shvlchck.Cli -- effects heavy-hit games/StarCatch
 This writes `data/effects/heavy-hit.json` and the sounds that the effect uses. The game keeps its copy, also when the library changes later. When the game has another file with one of these names, nothing is copied, and the command says which file it is. Put `--replace` at the end to replace it, which cannot be undone.
 
 [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows how the game plays it.
+
+## manual
+
+Makes web pages from the `.md` files in a folder `docs/man`, which always begin with `README.md`. A browser shows them without a connection, on a phone and on a large screen, and light or dark like the rest of the system. For a game you do not need this command, because [export](#export) puts the manual into the download by itself.
+
+Give the folder that has `docs` in it. For the engine's own manual, that is a dot:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- manual editors/SFXEDTR
+```
+
+This writes one page for each file into `docs/html`, beside `docs/man`. The pages use the pictures in `docs/man`, so keep both folders together. To get a single file that has all pages and pictures inside, add its name:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- manual editors/SFXEDTR artifacts/manual.html
+```
+
+- Never change a page by hand. Each one says at the top which file it was made from. Change that file, and run the command again.
+- The command knows headings, paragraphs, lists, tables, bold and slanted words, code, quotes, pictures, links, lines across the page, and the centered block with a picture at the top. Anything else is a mistake with the file and the line, so nothing is ever left out unnoticed.
+- A link to a page or a heading that does not exist is a mistake too.
+- A link to a file outside the manual leads to its page on GitHub.
+- Pictures are PNG, GIF or JPEG files, and each one needs a text that says what it shows.
 
 ## shaders
 

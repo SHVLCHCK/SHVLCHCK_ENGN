@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Every-Mistake.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Every message about a mistake</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="every-message-about-a-mistake">Every message about a mistake</h1>
+<p>This page is for looking something up. <a href="Problems.html">When something goes wrong</a> comes first, and has the messages that you are likely to see.</p>
+<p>The editor does not let you save an effect that has a mistake. It says &quot;It cannot be saved like this.&quot; and then one of these messages. Each one says what is wrong and what helps. Three dots stand for a name or a number from your effect.</p>
+<p>Names between single quotes are those in the file. <a href="Every-Value.html">Every value</a> says what they are called on the screen.</p>
+<p>A program writes this page from the code that finds the mistakes, so none is missing.</p>
+<h2 id="in-an-effect">In an effect</h2>
+<p>These are about the effect as a whole, its colors, its controls and its curves, and about effects without parts.</p>
+<ul>
+<li>In a world with depth, use a 'material' that shines and lets light through.
+</li>
+<li>It bends a picture, and a world with depth has none.
+</li>
+<li>The file has …
+</li>
+<li>…. It needs exactly one of 'parts', …. Only 'wind' and 'weather' can be together, and with 'parts'. A file that is only heard has a 'sound', a 'room' or a 'filter' instead.
+</li>
+<li>'parts' has … parts. It must have 1 to ….
+</li>
+<li>All parts are switched off, so the effect does nothing. Remove 'isOff' from one of them.
+</li>
+<li>'views' is empty. Write &quot;2d&quot;, &quot;3d&quot; or both.
+</li>
+<li>'….…' changes nothing for &quot;…&quot;, but only for …. Remove it, or change 'form'.
+</li>
+<li>'sky.…' changes nothing with 'hour', because the time says it. Remove it, or remove 'hour'.
+</li>
+<li>'sky' has no '…'. Add it, or write 'hour', so that the time of the day says what the sky and the light look like.
+</li>
+<li>'sky.…' changes nothing without …. Remove it, or add that.
+</li>
+<li>'water' has both 'waveHeight' and 'flowSpeed', but a sea does not flow. Remove one of them.
+</li>
+<li>'water.waveHeight' needs 'waveLength', which says how far it is from one wave to the next.
+</li>
+<li>'water.waveHeight' is …, but waves with a length of … break when they are higher than a seventh of that. Write at most …, or make 'waveLength' longer.
+</li>
+<li>'water.…' changes nothing without waves. Remove it, or add 'waveHeight'.
+</li>
+<li>'water.…' changes nothing in still water. Remove it, or add 'waveHeight' for a sea or 'flowSpeed' for a river.
+</li>
+<li>'material.…' needs '…', which is the name of one of the 'colors'.
+</li>
+<li>'wind.haze' needs 'hazeColor', which is the name of one of the 'colors'.
+</li>
+<li>'grass.dryness' needs 'dryColor', which is the name of one of the 'colors'.
+</li>
+<li>'weather.lightningFar' is less than 'lightningNear'. Write the larger number there.
+</li>
+<li>'wind.haze' and 'weather' are both here, but there is only one haze. Write it as 'weather.haze'.
+</li>
+<li>The kind &quot;fog&quot; is only for a flat view. Write [&quot;2d&quot;] into 'views'. A world with depth has fog in 'sky.groundFog'.
+</li>
+<li>'weather.…' changes nothing for &quot;fog&quot;, because nothing falls. Remove it. 'amount' says how much the fog hides, and 'hazeColor' is its color.
+</li>
+<li>'marks' needs something in which one sees them: a 'material' that is no glass, a 'weather' of the kind &quot;snow&quot;, &quot;hail&quot; or &quot;ash&quot;, 'grass', or a 'sky' with 'groundFog'.
+</li>
+<li>'sound.…' changes nothing for &quot;…&quot;, but only for …. Remove it, or change 'kind'.
+</li>
+<li>'sound' has no 'ground', which says on what one hears a &quot;…&quot;. Add one of ….
+</li>
+<li>'sound.ground' is &quot;…&quot;, which &quot;…&quot; does not have. Write one of ….
+</li>
+<li>'sound.notes' has … notes. It must have 1 to ….
+</li>
+<li>'sound.low' is not lower than 'sound.high', so nothing is left between them. Lower it, or raise 'high'.
+</li>
+<li>'…' is only for a file that is only heard. Put it into a file of its own.
+</li>
+<li>'room' has to be alone in its file, because all sounds near the listener echo in it. Put the 'sound' or the 'filter' into another file.
+</li>
+<li>'filter.low' is not lower than 'filter.high', so nothing is left between them. Lower it, or raise 'high'.
+</li>
+<li>'movement' needs a 'sound' that moves. Add it, or remove 'movement'.
+</li>
+<li>'movement' has no 'speed', which &quot;…&quot; needs. Add it, or write &quot;still&quot;.
+</li>
+<li>'movement.speed' changes nothing for &quot;still&quot;. Remove it, or change 'kind'.
+</li>
+<li>'movement.reach' is not more than 'distance', so the sound would never be heard. Raise it.
+</li>
+<li>… is only for a world with depth. Write [&quot;3d&quot;].
+</li>
+<li>… is only for a flat view. Write [&quot;2d&quot;]. …
+</li>
+<li>'….…' changes something only in a flat view. Remove it, or add &quot;2d&quot; to 'views'.
+</li>
+<li>'….…' changes something only in a world with depth. Remove it, or add &quot;3d&quot; to 'views'.
+</li>
+<li>'….…' changes nothing without …. Remove it, or add that.
+</li>
+<li>'…' changes nothing in this effect. Remove it.
+</li>
+<li>There is no such color in 'colors'.
+</li>
+<li>Nothing uses the color &quot;…&quot;, so changing it would change nothing. Remove it, or use it.
+</li>
+<li>&quot;…&quot; is one of the usual curves, which look the same in every effect. Choose another name.
+</li>
+<li>The curve &quot;…&quot; needs at least two points.
+</li>
+<li>The points of the curve &quot;…&quot; are not in order. Each 'at' must be larger than the one before.
+</li>
+<li>There is no such curve.
+</li>
+<li>'….id' is &quot;…&quot;, which something else is called already. Choose another id.
+</li>
+<li>'…' has both 'startWith' and 'startAfter'. Remove one of them.
+</li>
+<li>There is no part with this id.
+</li>
+<li>No part with this id has things that fly.
+</li>
+<li>The part &quot;…&quot; begins when the game ends the effect, but would then never end. Give it 'seconds'.
+</li>
+<li>The part &quot;…&quot; waits for itself, directly or through other parts, so it would never start. Let one of them start by itself.
+</li>
+<li>'controls' has … controls. It can have …, so that they are seen at once.
+</li>
+<li>'….value' is higher than the control goes. Lower it, or raise 'most'.
+</li>
+<li>The control &quot;…&quot; changes nothing. Write into 'changes' what it changes, such as &quot;smoke.count&quot;.
+</li>
+<li>There is no such value.
+</li>
+<li>'…' is &quot;…&quot;, but the file does not have that value, or it is 0 or no number. The control would change nothing.
+</li>
+<li>There is no such art style.
+</li>
+<li>The effect was made for the style &quot;…&quot;, so its values belong into the parts. Move them there.
+</li>
+<li>The values of '…' do not fit. …
+</li>
+<li>The effect flashes … times in one second. More than … can make people ill, so let some of them start later or at the same moment. Lamps that are bright for a moment count too.
+</li>
+<li>Did you mean &quot;…&quot;?
+</li>
+<li>'…' is &quot;…&quot;. … …
+</li>
+</ul>
+<h2 id="in-a-part">In a part</h2>
+<p>These are about the values of one part, which do not fit each other.</p>
+<ul>
+<li>'…' needs either 'count' for a certain number, or 'perSecond' for a stream, and not both.
+</li>
+<li>'…' has none of 'shake', 'flash', 'freeze', 'zoom', 'blackAndWhite', 'vibrateSlow' and 'vibrateQuick', so nobody feels it. Add one of them.
+</li>
+<li>'….isSwapped' is only for black and white. Remove it, or add 'blackAndWhite'.
+</li>
+<li>'….text' has … letters. It needs from 1 to …, because it is gone after a moment. Write a short word.
+</li>
+<li>'….…' is only for a …. Remove it, or change 'form'.
+</li>
+<li>'….glowColor' is only for a scorch that still glows. Remove it, or add 'heat'.
+</li>
+<li>'….heat' needs a color for the embers. Add 'glowColor'.
+</li>
+<li>'….…' is only for …. Remove it, or change 'form'.
+</li>
+<li>'…' goes over the figure bit by bit, so it must be known how long that takes. Give it 'seconds'.
+</li>
+<li>'….…' is only for two patterns. Remove it, or add 'secondPattern'.
+</li>
+<li>'…' can only be one of these: 'onBall', 'onWall' and 'liesOnGround'. Remove the others.
+</li>
+<li>'….heightForWidth' does not fit 'onBall', because a ball is as high as wide. Remove one of them.
+</li>
+<li>'….changesPerSecond' is only for a beam that flickers. Remove it, or add 'flicker'.
+</li>
+<li>'….…' is only for a pattern that runs along the beam. Remove it, or add 'pattern'.
+</li>
+<li>'….material' is only for the 'own' pieces of a figure. Remove it, or change 'form'.
+</li>
+<li>'….…' does not fit the 'own' pieces of a figure, which all begin at once as they were in it. Remove it, or change 'form'.
+</li>
+<li>'….size' must be 1, or a curve such as &quot;shrink&quot;, because the 'own' pieces of a figure begin as large as they were in it.
+</li>
+<li>'….fromGround' is only for a crystal. Remove it, or change 'form'.
+</li>
+<li>'….full' is only for a circle, a slice or a strip. Remove it, or change 'form'.
+</li>
+<li>'….openDegrees' is only for a slice. Remove it, or change 'form'.
+</li>
+<li>'….isSwing' is only for a ribbon behind the effect itself. Remove it, or 'behind'.
+</li>
+<li>'….color' is only for a flash, and there is none. Remove it, or add 'flash'.
+</li>
+<li>'….changesPerSecond' is only for a light that flickers. Remove it, or add 'flicker'.
+</li>
+<li>'….…' is only for a cone of light. Remove it, or add 'coneDegrees'.
+</li>
+<li>'….ringWidth' is only for a ring. Remove it, or change 'form'.
+</li>
+<li>'….waveLength' is only for heat. Remove it, or change 'form'.
+</li>
+<li>'….rays' is only for a star or lines. Remove it, or change 'form'.
+</li>
+<li>'….heat' needs a color for the fire. Add 'glowColor'.
+</li>
+<li>'….…' is only for fire, and this is smoke. Add 'heat', or remove it.
+</li>
+<li>'….bounce' needs a ground. Say with 'groundBelow' how far below the effect it is.
+</li>
+<li>'….circleWidening' changes nothing without 'circleDegrees'. Add that, or remove it.
+</li>
+<li>'….burstAfter' needs 'burstInto', which says into what they burst.
+</li>
+<li>'….burstAfter' is longer than 'life', so none of them would ever burst. Make it shorter.
+</li>
+<li>…, so that is when it begins. Remove '….…'. 'start' can make it wait.
+</li>
+<li>…, so all of them must begin at once. Give it 'count', without 'perSecond' and 'seconds'.
+</li>
+<li>…, but a ribbon needs something to follow. Write into 'behind' of the ribbon what that is.
+</li>
+<li>…, so it must end by itself. ….
+</li>
+<li>…, so it can begin many times, and &quot;…&quot; cannot wait for it. Let it wait for another part.
+</li>
+<li>&quot;…&quot; has a ribbon behind it already. Only one can be there.
+</li>
+<li>'…' begins with each thing of &quot;…&quot;. Remove 'start'.
+</li>
+</ul>
+<h2 id="in-any-file">In any file</h2>
+<p>These are about how a file is written. You see them when somebody changed it in a text editor.</p>
+<ul>
+<li>The file is larger than … MB. Split it into smaller files.
+</li>
+<li>The file is not saved as UTF-8 text. In a text editor, save it again with the encoding UTF-8.
+</li>
+<li>The whole file must be a group of values. Put { at the start and } at the end.
+</li>
+<li>'…' is …. It must be …. …
+</li>
+<li>'…' does not name a data file. …
+</li>
+<li>'…' is missing. It must be …. Add it to the group that starts on this line.
+</li>
+<li>Remove it, or check its spelling.
+</li>
+<li>Did you mean &quot;…&quot;?
+</li>
+<li>There is no value named &quot;…&quot;…. …
+</li>
+<li>Add it to the file.
+</li>
+<li>Add it to the group that starts on this line.
+</li>
+<li>'…' is missing. It must be …. …
+</li>
+<li>'…' is already on line …. Remove one of them.
+</li>
+</ul>
+<h2 id="in-a-scene">In a scene</h2>
+<p>Only somebody who writes a scene sees these.</p>
+<ul>
+<li>A scene needs at least one effect.
+</li>
+<li>Solid things need a place with depth.
+</li>
+<li>Only a dark or a bright wall can have a crowd in front of it.
+</li>
+<li>There is no effect &quot;…&quot;.
+</li>
+<li>&quot;…&quot; is not made for a ….
+</li>
+<li>&quot;…&quot; sets up a whole place, so it has to be the first effect of the scene.
+</li>
+</ul>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

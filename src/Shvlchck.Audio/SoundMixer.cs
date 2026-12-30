@@ -109,6 +109,55 @@ public sealed class SoundMixer
     private float effectsVolume = 1f;
     private float voicesVolume = 1f;
     private float musicVolume = 1f;
+    private bool isSilenced;
+    private FinalVolume finalVolume = new();
+
+    /// <summary>Gets or sets the volume of everything together, from 0 for silent to 1.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when the volume is not from 0 to 1.
+    /// </exception>
+    public float MainVolume
+    {
+        get
+        {
+            lock (access)
+            {
+                return field;
+            }
+        }
+
+        set
+        {
+            ThrowIfOutside(value, 0f, 1f, nameof(MainVolume));
+
+            lock (access)
+            {
+                field = value;
+            }
+        }
+    } = 1f;
+
+    /// <summary>
+    /// Whether nothing is heard for now, such as while the window is in the background. Every sound goes on meanwhile.
+    /// </summary>
+    internal bool IsSilenced
+    {
+        get
+        {
+            lock (access)
+            {
+                return isSilenced;
+            }
+        }
+
+        set
+        {
+            lock (access)
+            {
+                isSilenced = value;
+            }
+        }
+    }
 
     /// <summary>Gets or sets the volume of all effects, from 0 for silent to 1.</summary>
     /// <exception cref="ArgumentOutOfRangeException">
@@ -588,6 +637,7 @@ public sealed class SoundMixer
             {
                 Span<float> part = output[..Math.Min(output.Length, LongestPart)];
                 MixPart(part);
+                finalVolume.Apply(part, isSilenced ? 0f : MainVolume);
                 output = output[part.Length..];
             }
         }

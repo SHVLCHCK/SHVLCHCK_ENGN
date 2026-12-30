@@ -1,8 +1,9 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
+using Shvlchck.Core.Portable;
 using Shvlchck.Graphics;
 using Shvlchck.Platform;
 
@@ -97,7 +98,7 @@ public static class GameRunner
     {
         GameStart start = new(
             data,
-            PlayerFiles.ForGame(data.ReadGameFile()),
+            OpenPlayerFiles(data.ReadGameFile()),
             new RandomNumbers(ChooseSeed()),
             isExported: !DevelopmentOptions.AreIncluded);
         RunInWindow(createGame(start), data, settings, CreateLiveInput);
@@ -106,6 +107,15 @@ public static class GameRunner
         {
             return new LiveInput(window, start.Controls, settings.ArtPixelsPerUnit, gameWindow);
         }
+    }
+
+    /// <summary>Only an exported game can have its files beside it. While it is being made, its program is in a folder that is made again.</summary>
+    private static PlayerFiles OpenPlayerFiles(GameFile game)
+    {
+        return DevelopmentOptions.AreIncluded
+            ? PlayerFiles.ForGame(game)
+            : new PlayerFilesOpener(SystemDesktop.ShowNotice, SystemDesktop.Ask)
+                .Open(PlayerFiles.ForExportedGame(game, ProgramPlace.FindCurrent()), game.Title);
     }
 
     /// <summary>Runs the game and writes down what the player does.</summary>
@@ -153,6 +163,7 @@ public static class GameRunner
             createInput(window, gameWindow),
             renderer,
             new Frame(graphics),
+            mixer,
             soundDevice,
             silentSpeakers,
             sender,

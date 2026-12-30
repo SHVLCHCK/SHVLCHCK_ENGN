@@ -2,6 +2,7 @@
 // 261228_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.External;
+using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Core;
 
@@ -32,7 +33,7 @@ internal sealed class ExportCommand(
         }
         catch (Exception exception) when (exception
             is ExportException or SetupException or ProgramFailedException or DataProblemsException or ShvlchckException
-                or IOException or UnauthorizedAccessException)
+                or ManualException or IOException or UnauthorizedAccessException)
         {
             errors.WriteLine($"Export failed. {exception.Message}");
             return ExitCode.Failed;
@@ -45,9 +46,10 @@ internal sealed class ExportCommand(
         string projectPath = ExportedProgram.FindProject(programPath);
         Workplace workplace = Workplace.FindFrom(Path.GetDirectoryName(projectPath)!);
 
-        // This stops at once when the data has a problem, before anything slow happens.
+        // This stops at once when the data or the manual has a problem, before anything slow happens.
         string packPath = GamePacker.Pack(workplace.WorkFolder, GameDataFolder.Find(projectPath));
         GameDetails game = GameDetails.Read(packPath);
+        GameDownload download = GameDownload.Prepare(game, projectPath, workplace, output);
         ExportedProgram program = await ExportedProgram.ReadAsync(programs, projectPath, platform);
         string sdl3Folder = await sdl3Builder.BuildAsync(workplace, Sdl3Source.Pinned, platform);
 
@@ -59,25 +61,25 @@ internal sealed class ExportCommand(
         string executablePath = await CompileAsync(workplace, program, game, packPath, sdl3Folder, platform);
         string exportFolder = GetProgramFolder(workplace.WorkFolder, "export", program, platform);
         OutputFolder.Recreate(exportFolder);
-        string exportedPath = await CreateProgramAsync(executablePath, game, exportFolder, platform);
+        await CreateProgramAsync(executablePath, game, exportFolder, platform);
+        download.Write(exportFolder, platform);
 
         return GameRelease.FindFolder(projectPath) is string releaseFolder
-            ? await new GameRelease(programs).MoveToZipAsync(exportedPath, releaseFolder, program.Name, platform)
-            : exportedPath;
+            ? await new GameRelease(programs).MoveToZipAsync(exportFolder, releaseFolder, program.Name, platform)
+            : exportFolder;
     }
 
-    /// <summary>Makes the one file or bundle that players start, and returns its path.</summary>
-    private async Task<string> CreateProgramAsync(
+    /// <summary>Makes the one file or bundle that players start.</summary>
+    private async Task CreateProgramAsync(
         string executablePath, GameDetails game, string exportFolder, ExportPlatform platform)
     {
         if (platform == ExportPlatform.MacOS)
         {
-            return await new MacAppBundle(programs).CreateAsync(executablePath, game, exportFolder);
+            await new MacAppBundle(programs).CreateAsync(executablePath, game, exportFolder);
+            return;
         }
 
-        string exportedPath = Path.Combine(exportFolder, game.FileName + platform.ProgramExtension);
-        File.Copy(executablePath, exportedPath);
-        return exportedPath;
+        File.Copy(executablePath, Path.Combine(exportFolder, game.FileName + platform.ProgramExtension));
     }
 
     private static string GetProgramFolder(

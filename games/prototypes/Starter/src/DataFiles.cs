@@ -1,5 +1,5 @@
 // 261229_code
-// 261226_documentation
+// 261229_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -94,7 +94,7 @@ internal enum MenuAction
     Play,
     Continue,
     Title,
-    Keys,
+    Settings,
     Licenses,
     Quit,
 }
@@ -119,7 +119,7 @@ internal sealed record MenusFile
     [DataValue("The screen after a round. {bumps} in its note is replaced by the number of bumps.")]
     public required MenuScreen<MenuAction> Result { get; init; }
 
-    [DataValue("The page on which players choose their keys and buttons.")]
+    [DataValue("The page on which players choose their keys and buttons. It opens on the page for settings.")]
     public required ControlsScreen Keys { get; init; }
 
     [DataValue("What the menus say when the player's settings are damaged or cannot be saved.")]

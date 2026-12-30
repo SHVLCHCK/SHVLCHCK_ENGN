@@ -120,6 +120,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 98 | [A timeline](../editors/SFXEDTR/docs/man/Timeline-and-Curves.md) in SFXEDTR, on which the parts of an effect are moved and stretched, and [curves drawn by hand](../editors/SFXEDTR/docs/man/Timeline-and-Curves.md#curves) |
 | 99 | [Scenes with several effects](../editors/SFXEDTR/docs/man/Scenes.md) and [a tour](../editors/SFXEDTR/docs/man/Scenes.md#the-tour) in SFXEDTR, a table of all effects for AI models, and the effects in the prompt for a new game |
 | 100 | [A detailed manual of SFXEDTR](../editors/SFXEDTR/docs/man/README.md) with pictures, animations and four walkthroughs, for somebody who has never seen an editor |
+| 101 | [A page for settings](man/AI-Guide.md#a-page-for-settings) in new games, [games that can be taken along](man/Exporting.md#a-game-that-can-be-taken-along) with their saves, and [manuals as web pages](man/Command-Line.md#manual) in every download |
 
 All of it was made and tried on Windows.
 
@@ -144,13 +145,13 @@ It is built in six rounds. After each one the work stops, so that the effects ca
 | 5 | 96 and 97 | Sounds of weather, water, fire and steps, all made by ourselves, rooms for them, and sounds that come from a place |
 | 6 | 98 to 100 | A timeline, scenes with several effects, the finished editor, and a very detailed manual with pictures and animations of every page |
 
-**Steps 101 and 102 come right after them, before the release.** Step 101 gives new games three things:
+**Steps 101 and 102 come right after them, before the release.** Step 101 is built, and has given new games three things:
 
 - **One settings page from the engine,** with the parts Sound, Picture, Controls and Game. A game leaves out what it does not need, and adds its own lines under Game.
 - **Portable mode.** When a folder `data/` is beside the game, saves and settings go in there, and the whole game can be moved with them. A button in the settings turns it on and off.
 - **The manual as a web page, and a short `README.txt`,** beside the game in its download. The engine and the editors get their manuals as web pages too, also here in the repository.
 
-Step 102 puts the manual inside: a "How to play" page in new games, and the manual inside SFXEDTR and the shelf.
+Step 102 is next and puts the manual inside: a "How to play" page in new games, and the manual inside SFXEDTR and the shelf.
 
 Only new games get the settings page, portable mode and "How to play", and Starter, because new games are copied from it. The finished games stay as they are. **Graphics quality** in low, medium and high comes soon after it. Without a date yet: window size, choice of screen, a limit for pictures per second, colors for color-blind players, stick sensitivity, and languages.
 

@@ -3,6 +3,7 @@
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
 using Shvlchck.Cli.Export;
+using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
@@ -24,6 +25,7 @@ internal sealed class CommandLine(
     SoundsCommand sounds,
     SongCommand song,
     EffectsCommand effects,
+    ManualCommand manual,
     TextWriter output,
     TextWriter errors)
 {
@@ -70,6 +72,10 @@ internal sealed class CommandLine(
           effects <effect> <program>
                              Copy an effect with its sounds into the data/effects folder of a game. It never replaces
                              another file, unless --replace is at the end.
+          manual <folder>    Make web pages from the manual in <folder>/docs/man, one for each .md file. They are in
+                             <folder>/docs/html, and the engine's own manual is that of the folder . itself.
+          manual <folder> <file.html>
+                             Make a single web page instead, with all pages and pictures of the manual inside.
           shaders            Convert the shaders in src/Shvlchck.Graphics/Shaders after changing one. Only on Windows.
           help               Show this text.
         """;
@@ -123,6 +129,12 @@ internal sealed class CommandLine(
             case ["effects", string effectName, string programPath, EffectsCommand.ReplaceOption]:
                 return effects.Copy(AppContext.BaseDirectory, effectName, programPath, canReplace: true);
 
+            case ["manual", string manualFolder]:
+                return manual.WritePages(manualFolder);
+
+            case ["manual", string manualFolder, string htmlPath]:
+                return manual.WriteSingle(manualFolder, htmlPath);
+
             case ["shaders"]:
                 return await shaders.RunAsync(AppContext.BaseDirectory);
 
@@ -152,6 +164,7 @@ internal sealed class CommandLine(
             ["sounds", ..] => "The sounds command takes the program's folder, or the file of an effect, the WAV file to save and the seconds.",
             ["song", ..] => "The song command takes the song's project file, and then the WAV file to save if you want to choose it.",
             ["effects", ..] => "The effects command takes nothing, or the name of an effect and the game's folder.",
+            ["manual", ..] => "The manual command takes the folder that holds docs/man, and then the .html file to save if you want only one.",
             ["shaders", ..] => "The shaders command takes no arguments.",
             _ => $"'{arguments[0]}' is not a command.",
         };

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Problems.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>When something goes wrong</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="when-something-goes-wrong">When something goes wrong</h1>
+<p>This page has the messages of the editor and what helps. Look for the words that you see. Three dots stand for a name, a number or a file.</p>
+<h2 id="the-editor-doesnt-start">The editor doesn't start</h2>
+<div class="table"><table>
+<tr><th>What you see</th><th>What helps</th></tr>
+<tr><td>&quot;Windows protected your PC&quot;, or the program is blocked</td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/Exporting.md#what-players-see-on-windows">What players see on Windows</a> explains it. The program is not signed</td></tr>
+<tr><td>&quot;SFXEDTR cannot start, because it needs a graphics card that supports Direct3D 12.&quot;</td><td>Install the newest driver for your graphics card. It is on the page of Nvidia, AMD or Intel</td></tr>
+<tr><td>&quot;SFXEDTR cannot start, because it needs graphics that support Metal.&quot;</td><td>Update macOS</td></tr>
+<tr><td>&quot;SFXEDTR cannot start, because its file is damaged.&quot;</td><td>Download it again</td></tr>
+<tr><td>&quot;SFXEDTR had to stop because of a problem.&quot;</td><td>Start it again. It offers your unsaved changes. If it happens again, <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/issues">tell us</a> with the text of the message</td></tr>
+<tr><td>&quot;Apple could not verify&quot;, on a Mac</td><td><a href="First-Steps.html#start-it-on-a-mac">Start it on a Mac</a> shows what to do</td></tr>
+</table></div>
+<h2 id="you-dont-see-or-hear-the-effect">You don't see or hear the effect</h2>
+<div class="table"><table>
+<tr><th>What happens</th><th>What helps</th></tr>
+<tr><td>The view stays empty</td><td>Press <strong>Play (F3)</strong>, and turn <strong>Repeat</strong> on. Look whether <strong>Pause</strong> or <strong>Off</strong> is pressed</td></tr>
+<tr><td>Only one part is there</td><td><strong>Show alone</strong> is on. Press it again</td></tr>
+<tr><td>It is hard to see</td><td>Choose another <strong>Backdrop</strong>. Smoke needs something bright, and sparks something dark</td></tr>
+<tr><td>It is not where you look</td><td>Double-click its handle in the view, which puts it back</td></tr>
+<tr><td>It is too large for the view</td><td>Set <strong>How high it is</strong> under <strong>Set up this page</strong></td></tr>
+<tr><td>A band shows nothing</td><td>Choose <strong>There and back</strong> at <strong>Moves</strong>, because a band needs something that moves</td></tr>
+<tr><td>There is no sound</td><td>Tick <strong>Sound</strong>. <strong>Pause</strong> makes it silent too</td></tr>
+<tr><td>Nothing shakes or flashes</td><td>Tick <strong>Freeze, shake</strong>, and take <strong>Calm</strong> off</td></tr>
+<tr><td>The gamepad doesn't vibrate</td><td>Connect it, tick <strong>Vibration</strong>, and take <strong>Calm</strong> off</td></tr>
+<tr><td>Everything is slow</td><td>Look at the line in the view. When it says several hundred percent, make smoke and fire smaller or fewer</td></tr>
+</table></div>
+<h2 id="messages-when-you-look-for-an-effect">Messages when you look for an effect</h2>
+<div class="table"><table>
+<tr><th>Message</th><th>What it means and what helps</th></tr>
+<tr><td>&quot;Nothing fits. Take away a word or a filter.&quot;</td><td>No effect has all of your words. Use only one, and set <strong>Show only</strong> back</td></tr>
+<tr><td>&quot;Open an effect in the library first.&quot;</td><td>You are on the page <strong>Effect</strong>, and none is open. Go to <strong>Library</strong> and click a card</td></tr>
+</table></div>
+<h2 id="messages-when-you-change-an-effect">Messages when you change an effect</h2>
+<div class="table"><table>
+<tr><th>Message</th><th>What it means and what helps</th></tr>
+<tr><td>&quot;There is nothing yet. Add a part to begin.&quot;</td><td>Your effect is empty. Press <strong>Add a part</strong></td></tr>
+<tr><td>&quot;Add a part on the left. Its numbers are then here.&quot;</td><td>The same, on the right side</td></tr>
+<tr><td>&quot;Each part gets a bar here.&quot;</td><td>The timeline is empty, because there is no part yet</td></tr>
+<tr><td>&quot;An effect can have 32 parts, and there is no room for more.&quot;</td><td>Delete a part that nobody sees. <strong>Show alone</strong> helps you find it</td></tr>
+<tr><td>&quot;You see another style than the one that the effect was made for. Numbers that you change here count only in this style.&quot;</td><td>Nothing is wrong. To change the numbers for all styles, choose the effect's own <strong>Style</strong> below the view</td></tr>
+<tr><td>&quot;There are four controls, and more would no longer be simple.&quot;</td><td>Press <strong>Remove this control</strong> at one of them, or let one control change more numbers with <strong>Also changes</strong></td></tr>
+<tr><td>&quot;There is no other part into which it could burst.&quot;</td><td>Add the part first into which it should burst</td></tr>
+<tr><td>&quot;It begins wherever the effect is hit.&quot;</td><td>Nothing is wrong. Click on the effect in the view to hit it there</td></tr>
+<tr><td>&quot;It begins wherever one of … bursts.&quot;</td><td>Nothing is wrong. Another part <a href="Parts.html#parts-that-burst-into-others">bursts into</a> this one, and says when it begins</td></tr>
+<tr><td>&quot;The weather begins these parts with each lightning, so there is no time to move through.&quot;</td><td>Nothing is wrong. Wait for the next lightning</td></tr>
+<tr><td>&quot;Only its own controls, its colors and its numbers change it.&quot;</td><td>Nothing is wrong. This effect has no <strong>Size</strong>, <strong>Speed</strong> and <strong>Strength</strong></td></tr>
+<tr><td>&quot;It has one color and no pattern, so only its own controls change it.&quot;</td><td>The same, for a material</td></tr>
+<tr><td>&quot;It makes no sound itself. It is how others are heard, and only its own controls and its numbers change it.&quot;</td><td>The same, for a room or a filter. Choose what you hear at <strong>Noise</strong></td></tr>
+</table></div>
+<h2 id="messages-when-you-save">Messages when you save</h2>
+<p>The line beside the buttons for saving says how things are.</p>
+<div class="table"><table>
+<tr><th>Message</th><th>What it means and what helps</th></tr>
+<tr><td>&quot;Everything is saved.&quot;</td><td>Nothing is wrong</td></tr>
+<tr><td>&quot;It has no file yet.&quot;</td><td>The effect is new. Press <strong>Save</strong> to keep it</td></tr>
+<tr><td>&quot;Last change: …. Not saved yet.&quot; or &quot;Not saved yet.&quot;</td><td>Press <strong>Save</strong> to keep your changes</td></tr>
+<tr><td>&quot;You see the saved version. F2 brings back yours.&quot;</td><td>You compare the two versions. Press <strong>See saved (F2)</strong> to go on with yours</td></tr>
+<tr><td>&quot;Saved in ….&quot; or &quot;Saved as a new effect in ….&quot;</td><td>It worked. This is the file</td></tr>
+<tr><td>&quot;Saved until the editor closes.&quot;</td><td>The editor cannot write a file here, which happens only when a program tests it</td></tr>
+<tr><td>&quot;It cannot be saved like this. …&quot;</td><td>Something in the effect doesn't fit. The rest of the message says what. <a href="Every-Mistake.html">Every message about a mistake</a> lists them all. Often <strong>Undo</strong> is the fastest way out</td></tr>
+<tr><td>&quot;Not saved. …&quot;</td><td>The file could not be written. The rest of the message says why. The next three lines are such reasons</td></tr>
+<tr><td>&quot;Could not write …&quot;</td><td>Look whether the disk is full, or whether another program has the file open. Then save again</td></tr>
+<tr><td>&quot;Another effect has this name now. Save it as a new one.&quot;</td><td>Somebody made a file with the same name. Press <strong>Save as a new one</strong> and choose another name</td></tr>
+<tr><td>&quot;The name needs at least one letter from a to z or a digit.&quot;</td><td>The name becomes the name of a file. Add a letter or a number</td></tr>
+<tr><td>&quot;There is already an effect with this name, in &quot;…&quot;. Choose another name.&quot;</td><td>Two effects cannot have the same name in one theme</td></tr>
+<tr><td>&quot;You already began an effect with this name. Choose another name.&quot;</td><td>The other one is not saved yet. You find it under <strong>Not saved yet</strong> in the library</td></tr>
+<tr><td>&quot;Nothing is written into a file until you save it.&quot;</td><td>Nothing is wrong</td></tr>
+</table></div>
+<h2 id="questions-of-the-editor">Questions of the editor</h2>
+<div class="table"><table>
+<tr><th>Question</th><th>What the answers do</th></tr>
+<tr><td>&quot;Close without saving?&quot;</td><td>It says &quot;These effects have changes that are not saved: …. They would be lost.&quot; <strong>Close</strong> throws them away. <strong>Go on</strong> brings you back. When it says &quot;You changed something on the page for trying the controls. Nothing there is worth keeping.&quot;, you can always close</td></tr>
+<tr><td>&quot;Go on where you stopped?&quot;</td><td>The program stopped before everything was saved. <strong>Bring it back</strong> opens your changes, <strong>Throw it away</strong> removes them for good, and <strong>Ask me the next time</strong> keeps them</td></tr>
+<tr><td>&quot;Replace the game's version?&quot;</td><td>It says &quot;… has other files with these names: … Replacing them cannot be undone here.&quot; <strong>Replace it</strong> writes over them. <strong>Cancel</strong> leaves the game as it is. When an agent or you changed the game's file, keep a copy of it first</td></tr>
+</table></div>
+<h2 id="messages-when-you-copy-into-a-game">Messages when you copy into a game</h2>
+<div class="table"><table>
+<tr><th>Message</th><th>What it means and what helps</th></tr>
+<tr><td>&quot;Save your changes first. A game gets the saved version.&quot;</td><td>Press <strong>Save</strong>, then <strong>Copy</strong></td></tr>
+<tr><td>&quot;Press Copy to put the effect into ….&quot;</td><td>The game is chosen. Press <strong>Copy</strong></td></tr>
+<tr><td>&quot;Copied to ….&quot;</td><td>It worked. The game still has to <a href="Into-a-Game.html#start-it-in-the-game">start the effect</a></td></tr>
+<tr><td>&quot;The game's project does not use Shvlchck.Effects yet. The guide says how to add it.&quot;</td><td>The game cannot play effects yet. Tell your AI agent this sentence, or read <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/AI-Guide.md#play-an-effect-from-the-library">the guide</a></td></tr>
+<tr><td>&quot;… has this version.&quot;</td><td>The game is up to date</td></tr>
+<tr><td>&quot;… has a version that differs from this one.&quot;</td><td>One of the two was changed. <strong>Copy</strong> brings the version of the library into the game</td></tr>
+<tr><td>&quot;There is no game in '…'. Choose the folder of a game, which has game.json in its src/data folder.&quot;</td><td>Press <strong>Another folder</strong> and choose the folder that has the whole game in it</td></tr>
+<tr><td>&quot;The game in '…' has no effect.schema.json, so its engine is older than effects. Bring the engine up to date and build the game once. That also brings the game's schemas up to date.&quot;</td><td>The game was made with an older engine. Do what the message says, or let your AI agent do it</td></tr>
+<tr><td>&quot;Nothing is copied while the editor is only tested. It would go to ….&quot;</td><td>Only a program that tests the editor sees this</td></tr>
+</table></div>
+<h2 id="you-want-everything-back-as-it-was">You want everything back as it was</h2>
+<ul>
+<li><strong>Undo</strong> goes back step by step, also after saving.
+</li>
+<li>To get an effect of the library back, delete your file of it. <a href="Saving.html#save">Save</a> says where it is.
+</li>
+</ul>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

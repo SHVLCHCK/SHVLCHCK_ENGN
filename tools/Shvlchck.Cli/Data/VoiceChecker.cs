@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json;
 using Shvlchck.Core.Data;
 using Shvlchck.Voices;
@@ -20,6 +20,9 @@ internal sealed class VoiceChecker
     private readonly List<IReadOnlyDictionary<string, string>> words = [];
     private readonly List<FileWithVoices> files = [];
     private bool hasBrokenVoices;
+
+    /// <summary>Whether the game has a file with voices, also when it has mistakes.</summary>
+    public bool HasVoices => banks.Count > 0 || hasBrokenVoices;
 
     /// <summary>Reads a file of the voice editor, the way the game does it.</summary>
     /// <exception cref="Core.ShvlchckException">Thrown when it has mistakes.</exception>

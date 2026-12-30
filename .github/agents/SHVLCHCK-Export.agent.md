@@ -6,7 +6,7 @@ description: Guides turning a game into a finished program for Windows and Apple
   SHVLCHCK Export Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261224
+  Last updated: 261229
 -->
 
 # SHVLCHCK Export Agent
@@ -25,7 +25,8 @@ Own how a game becomes something a player can start: building, packing data, nam
 - Windows: one `.exe`. Mac: one `.app`, which players see as a single icon although it is a folder. Apple Silicon only.
 - The game runs without installing .NET or anything else, and from a folder it cannot write to.
 - Game data is read in place from its pack. Never unpack it to disk, so that an update can never run with old data.
-- Saves and settings go in the user's own application data folder, and survive an update.
+- Saves and settings go in the user's own application data folder, and survive an update. A game whose `game.json` has `"canBePortable": true` can keep them in a folder `data` beside itself instead, when the player asks for it. The user decided this on 2026-12-29, for new games only.
+- Beside the program lie `docs/manual.html`, the whole manual as one web page, and `README.txt`, a short text for somebody who only plays. The program never needs them. `"bringsManual": false` in `game.json` leaves the manual out.
 
 ## Approach
 
@@ -33,6 +34,8 @@ The `export` command in `tools/Shvlchck.Cli` does the building. The settings for
 
 - Put an exported game in the `release/` folder of the game, such as `games/prototypes/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. The user decided this on 2026-12-23. The zips are committed, so no test may write there. Test programs get one too, so every program needs a key or a menu line for its licenses.
 - The user builds the Mac versions on their own Mac from time to time, because GitHub often had no free Mac. The user decided this on 2026-12-24, and the GitHub workflow no longer has a Mac job. A release folder without a Mac zip holds `Where-is-the-MacOS-version.md`, which asks visitors to check back later. Give a new release folder that file, and delete it when the Mac zip is added.
+- Make the manual again for every export, from `docs/man`, so that it can never be older than the game. A mistake in it stops the export before anything is compiled. `PlayerNotes` in the export command writes `README.txt`. Keep it true for both systems, and free of words that only programmers know.
+- A finished game gets both files when it is exported the next time. Do not export games only for that.
 - Compile with .NET Native AOT.
 - Build SDL3 from source as a static library and link it into the program, using `DirectPInvoke` and `NativeLibrary` project items. On Windows, compile it with the static C runtime (`/MT`), because Native AOT uses that one.
 - Take the list of system libraries to link from the `sdl3.pc` file that SDL's own build writes. Do not keep a separate list.
@@ -65,6 +68,8 @@ The `export` command in `tools/Shvlchck.Cli` does the building. The settings for
 | Data read in place from the pack | Works for the MixedScene sample, 2026-12-23: .NET SDK 11.0.101, one 7.3 MB `.exe`. It read its settings and pictures from the pack inside it. Breakout does the same from an empty folder it cannot write to | Not tested |
 | Update keeps settings and saves | Works for Breakout, 2026-12-23. A newer export in the place of the old one used its new data at once and showed the old high score | Not tested |
 | Message when the game cannot start | Works, 2026-12-23. Without a usable graphics card, Breakout named the reason and what to do. The missing card was simulated with SDL's `SDL_GPU_DRIVER` setting | Not tested |
+| A portable game | Works for a new game, 2026-12-29. With version 26.12.8.31, **Make portable** made `data` beside the `.exe` and copied the settings. After the folder was moved and renamed, with ä and ß in its name, the game used them again and wrote nothing to the player's own folder | Not tested: whether `data` lands beside the `.app`, what a freshly downloaded app says, whether moving it with Finder is enough, and the line **Make portable** itself |
+| The manual and `README.txt` in the download | Works for a new game and for SFXEDTR, 2026-12-29. `docs/manual.html` opens from the unpacked folder. It made the download of SFXEDTR 16 MB larger, 35.8 MB in place of 19.7 | Not tested. `ditto` now packs the whole folder, not only the `.app` |
 | Licenses for the player | Works for Breakout, 2026-12-23. The line in its settings opened the text file | Not tested |
 | Starts on a computer without developer tools | Not tested. The `.exe` asks only for libraries that are part of Windows | Not tested |
 | Player warnings match the description above | Not tested | Not tested |
@@ -76,5 +81,6 @@ Replace "Not tested" with the result, the date and the versions used. Record fai
 1. Check the game's data. Stop if it has errors.
 2. Build a release export with one command that takes the game and platform and names every output after the game.
 3. Test the exported game, not the development build: copy it alone to an empty, read-only folder on a computer or account without developer tools, then start, play, save, quit and restart it.
-4. Test an update: replace the game with a newer export, and confirm that it uses the new data and keeps the old save.
-5. Report the file list, sizes, versions and the platforms actually checked. A Windows result says nothing about the Mac.
+4. If the game can be portable, unpack it into a folder of your own, make it portable, move the folder, and confirm that the saves are still there.
+5. Test an update: replace the game with a newer export, and confirm that it uses the new data and keeps the old save.
+6. Report the file list, sizes, versions and the platforms actually checked. A Windows result says nothing about the Mac.

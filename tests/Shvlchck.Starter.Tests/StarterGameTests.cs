@@ -5,6 +5,7 @@ using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Starter;
 using Shvlchck.Graphics;
+using Shvlchck.Menus;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Starter.Tests;
@@ -214,7 +215,7 @@ public sealed class StarterGameTests
     }
 
     [Fact]
-    public void LeavingThePageForKeysGoesBackToTheSameLineOfTheTitleScreen()
+    public void LeavingThePagesGoesBackToTheSameLines()
     {
         using HeadlessGame<StarterGame> game = Start();
         OpenKeysFromTitle(game);
@@ -222,15 +223,102 @@ public sealed class StarterGameTests
         Assert.Contains("\"selectedMenuItem\": \"move-up\"", game.GetState().ToJson());
 
         game.Play("press menu-back");
+        Assert.Equal((GameScreen.Settings, "keys"), (game.Game.Flow.Screen, game.Game.Flow.SettingsPage!.SelectedName));
 
+        game.Play("press menu-back");
         Assert.Equal(GameScreen.Title, game.Game.Flow.Screen);
-        Assert.Null(game.Game.Flow.KeysPage);
+        Assert.Null(game.Game.Flow.SettingsPage);
         game.Play("press menu-select");
-        Assert.Equal(GameScreen.Keys, game.Game.Flow.Screen);
+        Assert.Equal(GameScreen.Settings, game.Game.Flow.Screen);
     }
 
     [Fact]
-    public void ThePageForKeysCanBeOpenedInAPauseWhileTheRoundStandsStill()
+    public void ThePageForSettingsHasEveryLineThatStarterNeeds()
+    {
+        using HeadlessGame<StarterGame> game = Start();
+        SettingsMenu page = OpenSettings(game);
+        List<string> names = [];
+
+        while (!names.Contains(page.SelectedName))
+        {
+            names.Add(page.SelectedName);
+            game.Play("press menu-down");
+        }
+
+        Assert.Equal(
+            [
+                "effectsVolume", "silentInBackground", "fullScreen", "textSize", "keys", "saveFolder", "portable", "originalSettings", "back",
+            ],
+            names);
+    }
+
+    [Fact]
+    public void LargerTextsCountInTheMenusToo()
+    {
+        using HeadlessGame<StarterGame> game = Start();
+        float before = game.Game.Flow.Menu!.GetRow(0).Height;
+        OpenSettings(game).Select("textSize");
+
+        game.Play("press menu-right\npress menu-right\npress menu-back");
+
+        Assert.Equal(before * 1.5f, game.Game.Flow.Menu!.GetRow(0).Height);
+        Assert.True(game.Game.Flow.Menu.GetRow(3).Bottom < 670f, "The last line covers the message below the menu.");
+    }
+
+    [Fact]
+    public void TheFolderOfThePlayerIsOnlyNamedWithoutAWindow()
+    {
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("shvlchck-tests-");
+
+        try
+        {
+            using HeadlessGame<StarterGame> game = Start(PlayerFiles.InFolder(folder.FullName));
+            OpenSettings(game).Select("saveFolder");
+            game.Play("press menu-select");
+
+            Assert.Equal(folder.FullName, Assert.Single(game.OpenedFolders));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void StarterBecomesPortableAndGoesOnWithItsSettingsInAnotherFolder()
+    {
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("shvlchck-tests-");
+
+        try
+        {
+            string own = Path.Combine(folder.FullName, "own");
+            string program = Directory.CreateDirectory(Path.Combine(folder.FullName, "program")).FullName;
+
+            using (HeadlessGame<StarterGame> game = Start(PlayerFiles.InFolders(own, program)))
+            {
+                SettingsMenu page = OpenSettings(game);
+                game.Play("press menu-left");
+                page.Select("portable");
+                game.Play("press menu-select");
+                Assert.Contains("\"isPortable\": true", game.GetState().ToJson());
+            }
+
+            string moved = Path.Combine(folder.FullName, "moved");
+            Directory.Move(program, moved);
+            Directory.Delete(own, recursive: true);
+            using HeadlessGame<StarterGame> restarted = Start(PlayerFiles.InFolders(own, moved));
+
+            Assert.Equal(70, restarted.Game.Flow.Settings.Current.EffectsVolume);
+            Assert.False(Directory.Exists(own));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void ThePageForSettingsCanBeOpenedInAPauseWhileTheRoundStandsStill()
     {
         using HeadlessGame<StarterGame> game = StartRound();
         game.Play("hold move-right for 10 steps\npress pause");
@@ -239,7 +327,7 @@ public sealed class StarterGameTests
 
         // The line above Title screen.
         game.Play("press menu-up\npress menu-up\npress menu-select");
-        Assert.Equal(GameScreen.Keys, game.Game.Flow.Screen);
+        Assert.Equal(GameScreen.Settings, game.Game.Flow.Screen);
 
         game.Play("wait 30 steps\npress pause");
 
@@ -257,7 +345,8 @@ public sealed class StarterGameTests
         using (HeadlessGame<StarterGame> game = Start(playerFiles))
         {
             volumeBefore = game.Game.Flow.Settings.Current.EffectsVolume;
-            game.Play("press menu-down\npress menu-left");
+            OpenSettings(game);
+            game.Play("press menu-left");
         }
 
         using HeadlessGame<StarterGame> restarted = Start(playerFiles);
@@ -296,9 +385,12 @@ public sealed class StarterGameTests
             using HeadlessGame<StarterGame> game = HeadlessGame.Start(
                 start => new StarterGame(start), canTakeScreenshots: true);
             Image title = game.TakeScreenshot();
+            OpenSettings(game);
+            Image settings = game.TakeScreenshot();
+            game.Play("press menu-back\npress menu-up");
             OpenKeysFromTitle(game);
             Image keys = game.TakeScreenshot();
-            game.Play("press menu-back\npress menu-up\npress menu-up\npress menu-up\npress menu-select");
+            game.Play("press menu-back\npress menu-back\npress menu-up\npress menu-select");
             game.Play("hold move-right for 30 steps");
             Image playing = game.TakeScreenshot();
             game.Play("press pause");
@@ -307,7 +399,7 @@ public sealed class StarterGameTests
             PlayToTheEnd(game);
             Image result = game.TakeScreenshot();
 
-            Assert.All([title, keys, playing, paused, result], picture => AssertShowsSomething(picture));
+            Assert.All([title, settings, keys, playing, paused, result], picture => AssertShowsSomething(picture));
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {
@@ -330,9 +422,17 @@ public sealed class StarterGameTests
         return HeadlessGame.Start(start => new StarterGame(start), playerFiles: playerFiles);
     }
 
+    /// <summary>Opens the page from the title screen, where the first line is selected.</summary>
+    private static SettingsMenu OpenSettings(HeadlessGame<StarterGame> game)
+    {
+        game.Play("press menu-down\npress menu-select");
+        return game.Game.Flow.SettingsPage!;
+    }
+
     private static void OpenKeysFromTitle(HeadlessGame<StarterGame> game)
     {
-        game.Play("press menu-down\npress menu-down\npress menu-down\npress menu-select");
+        OpenSettings(game).Select("keys");
+        game.Play("press menu-select");
     }
 
     private static string GetHelp(HeadlessGame<StarterGame> game)

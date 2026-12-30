@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Parts.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Parts</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="parts">Parts</h1>
+<p>This page is about what an effect is made of. An explosion is not one thing. It is a flash, a ball of fire, sparks, smoke and a bang, and each of these is a part. The page <strong>Parts</strong> shows them all, and you can change every number in them.</p>
+<p><img src="../man/Parts.png" alt="A big blast on the page Parts, with five numbered places" width="1280" height="674"></p>
+<ol>
+<li>The list of parts, in the order in which they begin. The number in front says after how many seconds.
+</li>
+<li>Buttons for the chosen part.
+</li>
+<li><strong>Add a part</strong>.
+</li>
+<li>The <a href="Timeline-and-Curves.html">timeline</a>, with a bar for each part.
+</li>
+<li>The values of the chosen part.
+</li>
+</ol>
+<p>An effect can have 32 parts. Skies, water, materials and sounds have none. They have the page <strong>Every number</strong> in its place, with the same kinds of fields.</p>
+<h2 id="the-buttons-below-the-list">The buttons below the list</h2>
+<div class="table"><table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td><strong>Copy part</strong></td><td>Makes a second one just like it</td></tr>
+<tr><td><strong>Delete</strong></td><td>Takes the part away. What waited for it still begins at the same moment</td></tr>
+<tr><td><strong>Up</strong>, <strong>Down</strong></td><td>Change which one is drawn in front, when two begin at the same moment</td></tr>
+<tr><td><strong>Off</strong></td><td>Leaves the part out, also in a game, until you press the button again</td></tr>
+<tr><td><strong>Show alone</strong></td><td>Shows only this part, with what it needs. This is only for looking</td></tr>
+</table></div>
+<p><img src="../man/Show-Alone.gif" alt="Show alone is pressed for several parts of a blast, one after the other" width="481" height="324"></p>
+<p><strong>Show alone</strong> is the best way to find out what a part does in an effect of the library.</p>
+<h2 id="add-a-part">Add a part</h2>
+<ol>
+<li>Press <strong>Add a part</strong>.
+</li>
+<li>Choose a <strong>Kind</strong>.
+</li>
+<li>Click one in the list below. All of these look good already.
+</li>
+<li>Press <strong>Add it</strong>.
+</li>
+</ol>
+<p><img src="../man/Add-a-Part.png" alt="The list of parts that are ready, with the button Add it below" width="252" height="674"></p>
+<p>At the end of the choice <strong>Kind</strong>, you also find the parts of every other effect. So you can take the smoke of a campfire for a dragon.</p>
+<h2 id="the-kinds-of-parts">The kinds of parts</h2>
+<p>There are thirteen kinds. A picture shows ten of them:</p>
+<p><img src="../man/Kinds-of-Parts.png" alt="Ten pictures: sparks, fire, splinters of wood, sparks with tails, a magic circle, lightning, a lamp, a ring of bent air, a number, and cracked ground" width="1224" height="386"></p>
+<div class="table"><table>
+<tr><th>Kind</th><th>What it is</th><th>Good for</th></tr>
+<tr><td><strong>Sparks and specks</strong></td><td>Many small points or pictures that fly</td><td>Sparks, glitter, embers, leaves, dust in the light</td></tr>
+<tr><td><strong>Smoke and fire</strong></td><td>Soft clouds</td><td>Fire, smoke, steam, clouds of dust</td></tr>
+<tr><td><strong>Solid pieces</strong></td><td>Pieces with edges that tumble and fall</td><td>Stones, splinters of wood or glass, crystals</td></tr>
+<tr><td><strong>Bands and tails</strong></td><td>A band behind something that flies</td><td>The tail of a rocket, the swing of a blade</td></tr>
+<tr><td><strong>Flash, ring and pattern</strong></td><td>One flat shape or painted pattern</td><td>A flash, a ring that runs outward, a magic circle, a warning area</td></tr>
+<tr><td><strong>Beams and lightning</strong></td><td>A line from one place to another</td><td>Lightning, a ray of light</td></tr>
+<tr><td><strong>Light on the surroundings</strong></td><td>Light that falls on everything around the effect</td><td>A fire that lights the ground, a lamp</td></tr>
+<tr><td><strong>Shake, freeze and flash</strong></td><td>What one feels, and doesn't see</td><td>A strong hit: the view shakes, or everything stands still for a moment</td></tr>
+<tr><td><strong>Sound</strong></td><td>A sound that plays with the effect</td><td>A bang, a hiss, crackling fire</td></tr>
+<tr><td><strong>Bent air</strong></td><td>Bends what is behind it, like glass</td><td>Hot air above a fire, a shock wave</td></tr>
+<tr><td><strong>Numbers and words</strong></td><td>Text that pops up</td><td>Damage, &quot;Miss&quot;</td></tr>
+<tr><td><strong>Marks that stay</strong></td><td>A mark that the effect leaves behind</td><td>Burned or cracked ground</td></tr>
+<tr><td><strong>Changes to a figure</strong></td><td>Changes a figure or a thing, not the space around it</td><td>A white flash on somebody who was hit, a thing that burns away</td></tr>
+</table></div>
+<p><a href="Every-Value.html">Every value</a> lists what each kind can have.</p>
+<h2 id="change-a-value">Change a value</h2>
+<ul>
+<li>Drag the name of a number to the side. This is the fastest way.
+</li>
+<li>Or type into the field.
+</li>
+<li>Rest the mouse on a name to read what it does.
+</li>
+</ul>
+<p>The values that matter most come first. <strong>Show everything</strong> has the rest. In it, <strong>Add a value</strong> gives the part something new, such as wind, and <strong>Remove a value</strong> takes something away.</p>
+<h3 id="look-closer-at-one-number">Look closer at one number</h3>
+<p>Click the name of a number, and more appears below it:</p>
+<p><img src="../man/One-Number.png" alt="The number Size is open, with five numbered places" width="400" height="490"></p>
+<ol>
+<li><strong>It is</strong> says whether the number is always the same, or lies <strong>By chance between two</strong>. Real things are never all of one size, so chance between two often looks better.
+</li>
+<li><strong>Over time</strong> lets it change. The <a href="Timeline-and-Curves.html#curves">curves</a> say how.
+</li>
+<li>The picture of the curve.
+</li>
+<li><strong>Control</strong> says which slider on the page <strong>Simple</strong> changes this number.
+</li>
+<li><strong>Keep it in variations</strong> protects it from <a href="Variations.html">variations</a>.
+</li>
+</ol>
+<p>Click the name again to close it. The small picture beside each name shows whether it has two numbers or a curve.</p>
+<h3 id="colors">Colors</h3>
+<p>A part doesn't have a color of its own. It uses one of the colors of the effect, and these have names. Choose another name to give the part another color. Click the field beside the name to change the color itself, which changes every part that uses it. <strong>A new color</strong> gives this part its own.</p>
+<h2 id="when-a-part-begins">When a part begins</h2>
+<p><img src="../man/Begins.png" alt="The first values of a part, with three numbered places" width="400" height="490"></p>
+<ol>
+<li><strong>Begins</strong> says what the part waits for. <strong>With the effect</strong> is at the beginning. It can also begin with another part, or after another part has ended. When you then make the flash longer, the smoke waits for it.
+</li>
+<li><strong>Wait</strong> adds some seconds.
+</li>
+<li><strong>They come</strong> is there for kinds that have many things, such as sparks.
+</li>
+</ol>
+<div class="table"><table>
+<tr><th>They come</th><th>What happens</th></tr>
+<tr><td><strong>All at once</strong></td><td>Like a burst</td></tr>
+<tr><td><strong>One after the other</strong></td><td>A certain number, spread over some time</td></tr>
+<tr><td><strong>A stream for a while</strong></td><td>New ones all the time, for some seconds</td></tr>
+<tr><td><strong>A stream until the end</strong></td><td>New ones until a game ends the effect, such as for a campfire</td></tr>
+</table></div>
+<h2 id="parts-that-burst-into-others">Parts that burst into others</h2>
+<p>A rocket flies up, and a ball of stars appears where it ends. The rocket bursts into the stars.</p>
+<p><img src="../man/Bursts.png" alt="The heading Bursts into with five parts, and a choice for another one" width="400" height="490"></p>
+<ol>
+<li>Choose the part that flies, and tick <strong>Show everything</strong>.
+</li>
+<li>At <strong>Bursts into</strong>, take <strong>Another part</strong>.
+</li>
+</ol>
+<p>That part then no longer begins by itself. It begins wherever one of the flying things is when its time is over. <strong>Remove</strong> takes it out again. It works for sparks, smoke and pieces.</p>
+<h2 id="bands-behind-things">Bands behind things</h2>
+<p><img src="../man/Bands.png" alt="A band whose value Behind is set to the part Trails" width="1028" height="516"></p>
+<p>A part of the kind <strong>Bands and tails</strong> has the value <strong>Behind</strong>. Choose a part with things that fly, and each of them gets a tail. Without one, the band is behind the effect itself. You then see it only when the effect moves, so choose <strong>There and back</strong> at <strong>Moves</strong> below the view.</p>
+<h2 id="patterns">Patterns</h2>
+<p>Shapes, beams, warning areas and changes to a figure can have a painted pattern. Click the small picture beside <strong>Pattern</strong> to see all 26, and click one to take it.</p>
+<p><img src="../man/Patterns.png" alt="All patterns, such as honeycomb, cracks, runes and clouds" width="1028" height="674"></p>
+<ul>
+<li><strong>Second pattern</strong> and <strong>Mixed</strong> put two together: both at once, either of them, one without the other, or one that bends the other.
+</li>
+<li><strong>Seen where</strong> says which part of the shape is painted, such as a ring or only the edge.
+</li>
+<li><strong>How fine</strong> says how small the pattern is.
+</li>
+<li><strong>Flow right</strong>, <strong>Flow up</strong>, <strong>Stretch</strong> and <strong>Swinging</strong> move it.
+</li>
+<li><strong>Grows for</strong> says how many seconds it takes to grow, and <strong>Grows how</strong> in what order: in spots, outward, upward, piece by piece, or around like the hand of a clock.
+</li>
+<li><strong>On a ball</strong> and <strong>On a wall</strong> lay it on a ball, or let it stand like a wall.
+</li>
+</ul>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

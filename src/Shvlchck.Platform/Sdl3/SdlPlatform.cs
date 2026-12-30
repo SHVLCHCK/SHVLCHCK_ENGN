@@ -35,6 +35,47 @@ internal enum SdlWindowFlags : ulong
 internal enum SdlMessageBoxFlags : uint
 {
     Error = 0x10,
+    Information = 0x40,
+}
+
+/// <summary>SDL_MessageBoxButtonFlags.</summary>
+[Flags]
+internal enum SdlMessageBoxButtonFlags : uint
+{
+    None = 0,
+    PressedByReturn = 0x1,
+    PressedByEscape = 0x2,
+}
+
+/// <summary>SDL_MessageBoxButtonData.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct SdlMessageBoxButton
+{
+    public SdlMessageBoxButtonFlags Flags;
+    public int Id;
+
+    /// <summary>UTF-8 text.</summary>
+    public nint Text;
+}
+
+/// <summary>SDL_MessageBoxData.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct SdlMessageBox
+{
+    public SdlMessageBoxFlags Flags;
+    public SdlWindow* Window;
+
+    /// <summary>UTF-8 text.</summary>
+    public nint Title;
+
+    /// <summary>UTF-8 text.</summary>
+    public nint Message;
+
+    public int ButtonCount;
+    public SdlMessageBoxButton* Buttons;
+
+    /// <summary>Null for the colors of the system.</summary>
+    public nint ColorScheme;
 }
 
 /// <summary>SDL_DialogFileFilter. SDL reads it until the player answers, so it must stay in place until then.</summary>
@@ -233,6 +274,11 @@ internal static unsafe partial class SdlPlatform
     [LibraryImport(LibraryName, EntryPoint = "SDL_ShowSimpleMessageBox", StringMarshalling = StringMarshalling.Utf8)]
     [return: MarshalAs(UnmanagedType.U1)]
     public static partial bool ShowSimpleMessageBox(SdlMessageBoxFlags flags, string title, string message, SdlWindow* window);
+
+    /// <summary>Shows a message with buttons of our own and waits for one. The number is -1 when the player closed it otherwise.</summary>
+    [LibraryImport(LibraryName, EntryPoint = "SDL_ShowMessageBox")]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool ShowMessageBox(in SdlMessageBox messageBox, out int buttonId);
 
     [LibraryImport(LibraryName, EntryPoint = "SDL_PollEvent")]
     [return: MarshalAs(UnmanagedType.U1)]

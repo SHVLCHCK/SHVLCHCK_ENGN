@@ -42,6 +42,7 @@ internal sealed class DataFolderChecker
     private readonly string? iconName;
     private readonly Dictionary<string, DataFileShape> shapesByPath = [];
     private readonly VoiceChecker voices = new();
+    private readonly SettingsPageChecker settingsPage = new();
 
     private DataFolderChecker(string dataFolder, FolderSource source)
     {
@@ -68,7 +69,8 @@ internal sealed class DataFolderChecker
         }
 
         (IReadOnlyList<DataProblem> voiceProblems, IReadOnlyList<DataProblem> warnings) = checker.voices.Compare();
-        return new DataFolderReport(source.FileNames.Count, [.. problems, .. voiceProblems], warnings);
+        IEnumerable<DataProblem> pageProblems = checker.settingsPage.FindMistakes(checker.voices.HasVoices);
+        return new DataFolderReport(source.FileNames.Count, [.. problems, .. pageProblems, .. voiceProblems], warnings);
     }
 
     private IEnumerable<DataProblem> CheckFile(string name)
@@ -147,6 +149,7 @@ internal sealed class DataFolderChecker
 
         if (shape is not null && otherProblems.Count == 0)
         {
+            settingsPage.AddFile(contents, displayName, shape);
             otherProblems = shape.Name == EffectFile.Format.Shape.Name
                 ? CheckEffect(name, contents, displayName)
                 : voices.AddFile(contents, displayName, shape);

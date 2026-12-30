@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 namespace Shvlchck.Core;
 
 /// <summary>The contents of <c>game.json</c>, the file that every game's data folder starts with.</summary>
@@ -45,6 +45,17 @@ public sealed record GameFile
         "The picture that players see on the exported game. It is 1024 by 1024 pixels. Without it, the system shows its own.",
         FileExtension = ".png")]
     public string? Icon { get; init; }
+
+    /// <summary>Gets whether players can keep their saves beside the game, or null when the file does not say so. They cannot then.</summary>
+    [DataValue(
+        "Whether the exported game can be portable: when a folder named data is beside it, it keeps saved games and settings there "
+            + "instead of in the player's own folder. false if it is left out.")]
+    public bool? CanBePortable { get; init; }
+
+    /// <summary>Gets whether the download has the manual, or null when the file does not say so. It has the manual then.</summary>
+    [DataValue(
+        "Whether the export command puts the manual of the game into the download, as docs/manual.html. true if it is left out.")]
+    public bool? BringsManual { get; init; }
 
     /// <summary>Gets the size of the window when the game starts.</summary>
     [DataValue("The size of the window's drawing area when the game starts. The player can resize it.")]

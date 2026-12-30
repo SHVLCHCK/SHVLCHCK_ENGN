@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261226_documentation
 using System.Text.Json.Nodes;
 using Shvlchck.Cli.Tests;
@@ -74,6 +74,81 @@ public sealed class SettingsTests : IDisposable
         Assert.Equal(1f, Changed.VoicesLoudness);
     }
 
+    /// <summary>A file of each version so far: with two volumes, then with voices, then with vibration, and now with everything.</summary>
+    [Theory]
+    [InlineData("""{ "formatVersion": 1, "musicVolume": 0, "effectsVolume": 100, "isFullScreen": true }""")]
+    [InlineData("""{ "formatVersion": 1, "musicVolume": 0, "effectsVolume": 100, "voicesVolume": 70, "isFullScreen": true }""")]
+    [InlineData(
+        """{ "formatVersion": 1, "musicVolume": 0, "effectsVolume": 100, "voicesVolume": 70, "vibrationStrength": 40, "isFullScreen": true }""")]
+    [InlineData(
+        """
+        {
+          "formatVersion": 1, "musicVolume": 0, "effectsVolume": 100, "voicesVolume": 70, "vibrationStrength": 40, "isFullScreen": true,
+          "mainVolume": 90, "isSilentInBackground": true, "voices": "onlyMurmurs", "isCalm": true, "textSize": "large",
+          "textSpeed": "atOnce", "choices": { "difficulty": "hard" }
+        }
+        """)]
+    public void AFileOfEveryVersionGetsWhatIsMissingFromANewPlayer(string file)
+    {
+        PlayerSettings full = Changed with
+        {
+            VoicesVolume = 70,
+            VibrationStrength = 40,
+            MainVolume = 90,
+            IsSilentInBackground = true,
+            Voices = VoicesSetting.OnlyMurmurs,
+            IsCalm = true,
+            TextSize = ReadingSize.Large,
+            TextSpeed = ReadingSpeed.AtOnce,
+        };
+        File.WriteAllText(folder.PathTo(PlayerSettings.FileName), file);
+
+        SettingsKeeper keeper = Open(full with { Choices = new Dictionary<string, string> { ["difficulty"] = "hard" } });
+
+        Assert.Equal(full, keeper.Current with { Choices = null });
+        Assert.Equal("hard", keeper.GetChoice("difficulty"));
+        Assert.Empty(warnings.ToString());
+    }
+
+    [Fact]
+    public void AChoiceThatTheGameNoLongerHasCountsAsNotMade()
+    {
+        File.WriteAllText(
+            folder.PathTo(PlayerSettings.FileName),
+            """
+            {
+              "formatVersion": 1, "musicVolume": 0, "effectsVolume": 100, "isFullScreen": true,
+              "choices": { "difficulty": "nightmare", "weather": "rain" }
+            }
+            """);
+        SafePlayerFiles files = new(PlayerFiles.InFolder(folder.FullPath), warnings);
+
+        SettingsKeeper keeper = new(files, TestSettingsPage.NewPlayer, TestSettingsPage.Screen);
+
+        Assert.Equal("normal", keeper.GetChoice("difficulty"));
+        Assert.Contains("SHV6001", Assert.Throws<ShvlchckException>(() => keeper.GetChoice("weather")).Message);
+    }
+
+    [Fact]
+    public void TheMainVolumeIsFullWhenTheGameDoesNotHaveIt()
+    {
+        Assert.Equal(1f, Changed.MainLoudness);
+        Assert.Equal(0.25f, (Changed with { MainVolume = 50 }).MainLoudness);
+        Assert.Equal(VoicesSetting.WordsAndMurmurs, Changed.VoicesOrFirst);
+    }
+
+    [Fact]
+    public void LargerTextsMakeHigherLinesThatStayOnTheScreen()
+    {
+        Assert.Same(TestMenus.Style, TestMenus.Style.WithTextSize(null));
+        Assert.Same(TestMenus.Style, TestMenus.Style.WithTextSize(ReadingSize.Normal));
+
+        MenuStyle largest = TestMenus.Style.WithTextSize(ReadingSize.Largest);
+        Assert.Equal((45f, 30f, 75f, 580f), (largest.Item.LineHeight, largest.Note.LineHeight, largest.RowHeight, largest.RowWidth));
+        Assert.Equal(TestMenus.Style.Heading, largest.Heading);
+        Assert.Equal(25f, TestMenus.Style.Note.WithTextSize(ReadingSize.Large).LineHeight);
+    }
+
     [Fact]
     public void DamagedSettingsStartAnew()
     {
@@ -144,12 +219,19 @@ public sealed class SettingsTests : IDisposable
         GameState withVoices = new();
         (Changed with { VoicesVolume = 30 }).ReportState(withVoices);
         Assert.Equal(30, (int?)JsonNode.Parse(withVoices.ToJson())!["voicesVolume"]);
+
+        GameState withMore = new();
+        (TestSettingsPage.NewPlayer with { IsCalm = true, TextSize = ReadingSize.Large }).ReportState(withMore);
+        JsonNode more = JsonNode.Parse(withMore.ToJson())!;
+        Assert.Equal((true, "large", "normal"), ((bool?)more["isCalm"], (string?)more["textSize"], (string?)more["difficulty"]));
     }
 
     [Fact]
     public void TheSavedSchemaIsCurrent()
     {
-        SavedSchema.AssertAreCurrent((PlayerSettings.Format.CreateSchema(), "schemas/settings.schema.json"));
+        SavedSchema.AssertAreCurrent(
+            (PlayerSettings.Format.CreateSchema(), "schemas/settings.schema.json"),
+            (SettingsScreen.Format.CreateSchema(), "schemas/settings-page.schema.json"));
     }
 
     private SettingsKeeper Open(PlayerSettings? newPlayer = null)

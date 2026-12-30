@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
@@ -148,6 +148,9 @@ public sealed class HeadlessGame<TGame> : IDisposable
 
     /// <summary>Gets what the program asked with <see cref="GameWindow.AskForFile"/> so far, in order. A script answers.</summary>
     public IReadOnlyList<FileQuestion> FileQuestions => window.FileQuestions;
+
+    /// <summary>Gets the folders that the program would have shown with <see cref="GameWindow.ShowFolder"/> so far, in order.</summary>
+    public IReadOnlyList<string> OpenedFolders => window.UnopenedFolders;
 
     /// <summary>Gets what the program wrote to files that the player chose, by their whole paths. The real files never change.</summary>
     public IReadOnlyDictionary<string, byte[]> WrittenFiles => chosenFiles.Written;

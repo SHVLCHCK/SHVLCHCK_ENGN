@@ -28,6 +28,7 @@ public sealed class WindowedGameTests : IDisposable
     private readonly PlatformWindow window;
     private readonly GameWindow gameWindow;
     private readonly RecordingGame game = new();
+    private readonly SoundMixer mixer = new();
 
     public WindowedGameTests()
     {
@@ -346,10 +347,21 @@ public sealed class WindowedGameTests : IDisposable
     }
 
     /// <summary>Steps do not draw, so this needs no graphics card.</summary>
+    [Fact]
+    public void AGameIsHeardAgainWhenItsWindowHasTheFocus()
+    {
+        mixer.IsSilenced = true;
+        gameWindow.IsSilentInBackground = true;
+
+        RunStep(Create(new LiveInput(window, new ChosenControls(Input))));
+
+        Assert.Equal(!window.HasFocus, mixer.IsSilenced);
+    }
+
     private WindowedGame Create(IStepInput input, SilentSpeakers? silentSpeakers = null)
     {
         return new WindowedGame(
-            game, window, gameWindow, input, renderer: null!, frame: null!, soundDevice: null, silentSpeakers,
+            game, window, gameWindow, input, renderer: null!, frame: null!, mixer, soundDevice: null, silentSpeakers,
             new VibrationSender(new GamepadVibration(), motors: null));
     }
 

@@ -1,5 +1,7 @@
-// 261227_code
+// 261229_code
 // 261227_documentation
+using Shvlchck.Menus;
+
 namespace Shvlchck.Conversations.Tests;
 
 public sealed class ScrollingTextTests
@@ -11,6 +13,22 @@ public sealed class ScrollingTextTests
     {
         LettersPerSecond = StepsPerSecond, SecondsAfterSentence = 0f, SecondsPerScrolledLine = 1f / StepsPerSecond, SecondsBeforeChoosing = 0f,
     };
+
+    [Fact]
+    public void ThePlayerCanReadSlowerFasterOrAtOnce()
+    {
+        TypingSpeed typing = TestConversations.Style.Typing;
+
+        Assert.Same(typing, typing.At(null));
+        Assert.Same(typing, typing.At(ReadingSpeed.Normal));
+        Assert.Equal(typing.LettersPerSecond * 0.6f, typing.At(ReadingSpeed.Slow).LettersPerSecond);
+        Assert.Equal(typing.LettersPerSecond * 2f, typing.At(ReadingSpeed.Fast).LettersPerSecond);
+
+        ScrollingText text = new(["a long line with many words", "b"], visibleLines: 2, typing.At(ReadingSpeed.AtOnce), stepsPerSecond: 60);
+        text.Step();
+        Assert.Equal(["a long line with many words", "b"], Show(text));
+        Assert.Equal(typing.SecondsBeforeChoosing, typing.At(ReadingSpeed.AtOnce).SecondsBeforeChoosing);
+    }
 
     [Fact]
     public void TheLettersAppearOneAfterTheOther()

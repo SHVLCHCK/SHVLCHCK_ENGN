@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Make-a-Pixel-Pop.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Make a pixel pop</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="make-a-pixel-pop">Make a pixel pop</h1>
+<p>You take a small explosion from the library and change it for a game in pixel art: purple, with more sparks and larger puffs. You learn how to look at another style, and how to keep the first version.</p>
+<h2 id="step-1-find-it">Step 1: Find it</h2>
+<ol>
+<li>On the page <strong>Library</strong>, click into the search and type <code>small pop</code>.
+</li>
+<li>Click the card <strong>Explosions</strong>.
+</li>
+</ol>
+<p><img src="../man/Make-a-Pixel-Pop-1.png" alt="One card is left: 1 the search, 2 the card" width="1280" height="674"></p>
+<h2 id="step-2-look-at-it-in-pixel-art">Step 2: Look at it in pixel art</h2>
+<ol>
+<li>At <strong>Style</strong> below the view, choose <strong>Pixel art</strong>.
+</li>
+<li>At <strong>Backdrop</strong>, choose <strong>Garden in pixel art</strong>.
+</li>
+</ol>
+<p><img src="../man/Make-a-Pixel-Pop-2.png" alt="The explosion in a garden in pixel art: 1 the backdrop, 2 the style, 3 how often it is drawn" width="1280" height="674"></p>
+<p>The effect now has whole pixels, and moves in 12 pictures a second, as if somebody had drawn each one.</p>
+<h2 id="step-3-more-sparks-and-purple-fire">Step 3: More sparks, and purple fire</h2>
+<ol>
+<li>On the page <strong>Simple</strong>, type <code>2</code> into the field beside <strong>Sparks</strong>. There are now twice as many.
+</li>
+<li>Scroll down to the colors. Click <strong>Flame</strong> and type <code>#c040ff</code> at <strong>Value</strong>.
+</li>
+<li>Click <strong>Hot</strong> and type <code>#ffb0f0</code>.
+</li>
+</ol>
+<p><img src="../man/Make-a-Pixel-Pop-3.png" alt="The explosion is purple: 1 Sparks, 2 Flame, 3 Hot" width="1028" height="674"></p>
+<h2 id="step-4-fewer-and-larger-puffs">Step 4: Fewer and larger puffs</h2>
+<p>In pixel art, a few large shapes look better than many small ones.</p>
+<ol>
+<li>Go to the page <strong>Parts</strong>.
+</li>
+<li>Click <strong>Puffs</strong> in the list on the left.
+</li>
+<li>At <strong>How many</strong>, type <code>6</code>.
+</li>
+<li>At <strong>Size</strong>, type <code>0.7</code> into the first field and <code>1</code> into the second.
+</li>
+</ol>
+<p><img src="../man/Make-a-Pixel-Pop-4.png" alt="Large puffs of purple smoke: 1 the list of parts, 2 How many, 3 Size" width="1280" height="674"></p>
+<p>The editor says that these numbers count only in this style. That is what you want here. A realistic game still gets the small puffs.</p>
+<h2 id="step-5-save-it-as-a-new-one">Step 5: Save it as a new one</h2>
+<ol>
+<li>Press <strong>Save as a new one</strong>. The small pop of the library stays as it was.
+</li>
+<li>At <strong>New name</strong>, type <code>Pixel pop</code>.
+</li>
+<li>Press <strong>Save the new one</strong>.
+</li>
+</ol>
+<p><img src="../man/Make-a-Pixel-Pop-5.png" alt="The place for saving: 1 Save as a new one, 2 the new name, 3 Save the new one" width="1280" height="674"></p>
+<p>Your effect is on the card <strong>Explosions</strong>, beside the others.</p>
+<h2 id="go-on">Go on</h2>
+<ul>
+<li>Look at it in the style <strong>Realistic</strong> and see what is different.
+</li>
+<li><a href="Variations.html">Variations</a> shows nine others like it.
+</li>
+</ul>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

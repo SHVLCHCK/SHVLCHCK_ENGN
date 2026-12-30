@@ -1,4 +1,4 @@
-// 261227_code
+// 261229_code
 // 261226_documentation
 namespace Shvlchck.Audio.Tests;
 
@@ -76,6 +76,36 @@ public sealed class SoundMixerTests
         mixer.PlayEffect(CreateSound(0.8f), volume: 0.5f);
 
         AssertSimilar([0.2f, 0.2f], Mix(frames: 1));
+    }
+
+    [Fact]
+    public void TheMainVolumeChangesEverythingWithoutAJump()
+    {
+        float[] steady = [.. Enumerable.Repeat(0.5f, Rate)];
+        mixer.PlayEffect(CreateSound(steady));
+        mixer.PlayMusic(CreateSound(steady));
+        float[] before = GetLeft(Mix(frames: 10));
+
+        mixer.MainVolume = 0.25f;
+        float[] changing = GetLeft(Mix(LongEnoughToSettle));
+
+        Assert.Equal(before[0] * 0.25f, changing[^1], tolerance: 0.0001f);
+        Assert.All(changing.Zip(changing.Skip(1)), pair => Assert.InRange(MathF.Abs(pair.First - pair.Second), 0f, 0.01f));
+        Assert.Throws<ArgumentOutOfRangeException>(() => mixer.MainVolume = 1.1f);
+    }
+
+    [Fact]
+    public void ASilencedMixerGoesOnUnheard()
+    {
+        mixer.PlayEffect(CreateSound([.. Enumerable.Repeat(0.5f, 2 * Rate)]));
+        mixer.IsSilenced = true;
+        Assert.Equal(0f, GetLeft(Mix(LongEnoughToSettle))[^1]);
+
+        mixer.IsSilenced = false;
+        Assert.Equal(0.5f, GetLeft(Mix(LongEnoughToSettle))[^1]);
+        Assert.Equal(1f, mixer.MainVolume);
+        Mix(2 * Rate);
+        Assert.Equal(0, mixer.PlayingEffects);
     }
 
     [Fact]

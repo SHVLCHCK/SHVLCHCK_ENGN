@@ -50,7 +50,10 @@ Own what lives outside the engine and how it is laid out, described, checked and
 
 ## Player files
 
-- Keep saves and player settings in the user's own application data folder, never beside the game or in its data. Get the location from the platform layer.
+- Keep saves and player settings in the user's own application data folder, never in the game's data. Get the location from the platform layer. The one exception is a portable game, whose `game.json` has `canBePortable` and which has a folder `data` beside it. `PlayerFiles` in `Shvlchck.Core` decides this alone, so no game and no library ever builds such a path itself.
+- In a portable game, the name of a file decides its place: `settings.json`, `controls.json`, `preferences.json` and everything in `settings/` go to `data/config/`, and everything else goes to `data/save/`. Do not rename a file that players already have.
+- Never move or delete a player's files. Portable games copy them, and ask before they replace anything.
+- No test may use the folder of a real player. `PlayerFiles.InFolders` makes both places for a test.
 - Give saves and settings a format version too. Write to a temporary file and then replace the original, so that a crash cannot destroy a save.
 - An older save is migrated or refused with a clear message. Never overwrite one that could not be read.
 

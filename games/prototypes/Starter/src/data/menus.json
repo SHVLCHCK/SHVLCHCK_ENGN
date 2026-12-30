@@ -27,9 +27,7 @@
     "itemsTop": 290,
     "items": [
       { "text": "Play", "action": "play" },
-      { "text": "Sounds", "setting": "effectsVolume" },
-      { "text": "Full screen", "setting": "fullScreen" },
-      { "text": "Keys and buttons", "action": "keys" },
+      { "text": "Settings", "action": "settings" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }
     ]
@@ -41,9 +39,7 @@
     "itemsTop": 320,
     "items": [
       { "text": "Continue", "action": "continue" },
-      { "text": "Sounds", "setting": "effectsVolume" },
-      { "text": "Full screen", "setting": "fullScreen" },
-      { "text": "Keys and buttons", "action": "keys" },
+      { "text": "Settings", "action": "settings" },
       { "text": "Title screen", "action": "title" }
     ]
   },

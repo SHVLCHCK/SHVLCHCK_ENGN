@@ -67,7 +67,10 @@ These change nothing: giving a system another name, building only a small part o
 | Sounds that come from a place, rooms with an echo, doors, and filters such as under water | `SoundMixer.Space` in `Shvlchck.Audio` | [Sounds that come from a place, and rooms](AI-Guide.md#sounds-that-come-from-a-place-and-rooms) | Finding rooms, doors and walls in a level. The game says where they are |
 | Songs with states that the game can ask for | `Shvlchck.Music` | [Play a song](AI-Guide.md#play-a-song-of-the-soundtrack-editor) | It does not [choose the song or the state](#music-and-scores-until-then) |
 | Voices | `Shvlchck.Voices` | [Speak with a voice](AI-Guide.md#speak-with-a-voice) | Recorded or human voices |
-| Menus, settings, lists that scroll | `Shvlchck.Menus` | [Menus](AI-Guide.md#menus) | Columns and pages |
+| Menus, lists that scroll | `Shvlchck.Menus` | [Menus](AI-Guide.md#menus) | Columns and pages |
+| A page for settings, with lines of the game's own, and a page for keys and buttons | `Shvlchck.Menus` | [A page for settings](AI-Guide.md#a-page-for-settings) · [Let players choose their keys](AI-Guide.md#let-players-choose-their-keys) | Graphics quality, the size of the window, the choice of a screen, and languages |
+| Keeping saves and settings beside the game, so that it can be taken along | `Shvlchck.Core` and the page for settings | [Files beside the game](AI-Guide.md#files-beside-the-game) | It works only in exported games |
+| A manual that comes with the game | The [export](Exporting.md#what-is-in-the-zip), from the game's `docs/man/` | [manual](Command-Line.md#manual) | Showing the manual inside the game |
 | Buttons, sliders and text fields for editors and tools | `Shvlchck.Panels` | [Buttons, sliders and text fields](AI-Guide.md#buttons-sliders-and-text-fields) | [Limits](AI-Guide.md#what-the-controls-cannot-do), such as gamepads |
 | Dragging things to places | `Shvlchck.Dragging` | [Drag things to places](AI-Guide.md#drag-things-to-places) | It moves things, but does not keep them. It is no inventory |
 | Levels made of tiles, with walls, slopes and ledges | `Shvlchck.TileMaps` | [2D levels](AI-Guide.md#2d-levels) | [Limits](AI-Guide.md#what-the-parts-for-levels-cannot-do). Falling and jumping are a few lines in the game, as shown there |

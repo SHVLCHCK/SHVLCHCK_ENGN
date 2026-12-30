@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Platform;
 
@@ -16,6 +16,7 @@ public sealed class GameWindow
     private readonly PlatformWindow? player;
 
     private readonly List<FileQuestion> fileQuestions = [];
+    private readonly List<string> unopenedFolders = [];
 
     /// <param name="window">The window on the desktop, or null when there is none.</param>
     /// <param name="licenses">What <see cref="ShowLicenses"/> shows, or null when nobody is there to read it.</param>
@@ -41,6 +42,47 @@ public sealed class GameWindow
             field = value;
             window?.IsFullScreen = value;
         }
+    }
+
+    /// <summary>Gets or sets whether nothing is heard while the player uses another program. Sounds and music go on unheard.</summary>
+    /// <remarks>While the window is minimized, the sound always stops.</remarks>
+    public bool IsSilentInBackground { get; set; }
+
+    /// <summary>Shows a folder in the program that the system has for folders, such as the one with the player's saved games.</summary>
+    /// <remarks>
+    /// The folder is made when it does not exist yet. Without a window, and while a recording plays, nothing opens and nothing is made. A
+    /// test finds the path in <see cref="HeadlessGame{TGame}.OpenedFolders"/>.
+    /// </remarks>
+    /// <param name="folder">
+    /// The whole path of the folder. For an empty one, which <see cref="PlayerFiles.Folder"/> is when the files are only in memory, nothing
+    /// happens.
+    /// </param>
+    /// <returns>Whether it was opened, or would be if there was a window.</returns>
+    public bool ShowFolder(string folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+
+        if (folder.Length == 0)
+        {
+            return false;
+        }
+
+        if (player is null)
+        {
+            unopenedFolders.Add(folder);
+            return true;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(folder);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+
+        return SystemDesktop.OpenFile(folder);
     }
 
     /// <summary>Shows the licenses of the software inside the exported game, in the player's text program.</summary>
@@ -118,6 +160,15 @@ public sealed class GameWindow
 
     /// <summary>What the program asked while nobody was there to answer.</summary>
     internal IReadOnlyList<FileQuestion> FileQuestions => fileQuestions;
+
+    /// <summary>Finds out whether nothing should be heard now.</summary>
+    internal bool IsSilentWhen(bool hasFocus)
+    {
+        return IsSilentInBackground && !hasFocus;
+    }
+
+    /// <summary>The folders that would have been opened if somebody was there.</summary>
+    internal IReadOnlyList<string> UnopenedFolders => unopenedFolders;
 
     internal bool IsCloseRequested { get; private set; }
 

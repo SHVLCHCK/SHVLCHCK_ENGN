@@ -321,7 +321,9 @@ The engine has menus that work with the keyboard, the mouse and a gamepad. A men
 
 Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, `Shvlchck.Menus`, so a game without them does not carry it. [Menus](AI-Guide.md#menus) shows a whole title screen.
 
-Players can also choose their own keys and buttons on a page of this library. It keeps them, and it never lets anybody lock themselves out of the menus. A game made with the `new` command has it already, on its title screen and in its pause menu. [Let players choose their keys](AI-Guide.md#let-players-choose-their-keys) shows a small game with it, and [Controls](../../games/prototypes/Controls/docs/man/README.md) is a program to try it.
+**A page for settings** is ready too. A data file says which lines it has: volumes, silence in the background, how voices speak, full screen, calm effects, the size and speed of texts, keys and buttons, vibration, the folder with the saves, and going back to the original settings. A game can add lines of its own, such as how hard it is. With one line, players make the game portable, so that it keeps its saves beside itself. A game made with the `new` command has this page already, on its title screen and in its pause menu. [A page for settings](AI-Guide.md#a-page-for-settings) shows all of it.
+
+Players can also choose their own keys and buttons on a page of this library. It keeps them, and it never lets anybody lock themselves out of the menus. In a new game, it opens from the page for settings. [Let players choose their keys](AI-Guide.md#let-players-choose-their-keys) shows a small game with it, and [Controls](../../games/prototypes/Controls/docs/man/README.md) is a program to try it.
 
 The same library has a list that scrolls, for lines that change while the game runs. [A list that scrolls](AI-Guide.md#a-list-that-scrolls) shows one.
 
@@ -372,7 +374,7 @@ Everything a person may want to change goes in `data/`: sizes, speeds, timings, 
 - Every file starts with `$schema` and `formatVersion`.
 - A misspelled name or a missing value is an error that names the file and the line. Nothing is quietly replaced with a default.
 - File names have only lowercase letters, digits, hyphens and dots.
-- Settings, high scores and saves go in the player's own folder, never next to the game.
+- Settings, high scores and saves go in the player's own folder. Only [a portable game](Exporting.md#a-game-that-can-be-taken-along) keeps them next to itself.
 
 [Data files](AI-Guide.md#data-files) shows how to add a new kind of file, and [Troubleshooting](../TROUBLESHOOTING.md) explains every error code.
 
@@ -384,7 +386,7 @@ Exporting makes one program with your game's name, icon and data, which players 
 dotnet run --project engine -- export .
 ```
 
-The result is `release/StarCatch.zip` in the game's folder. [Exporting a game](Exporting.md) covers names, icons, licenses and what players see.
+The result is `release/StarCatch.zip` in the game's folder. The game's manual is in it as a web page, with a short text on how to start the game. [Exporting a game](Exporting.md) covers names, icons, licenses, games that can be taken along and what players see.
 
 ***
 

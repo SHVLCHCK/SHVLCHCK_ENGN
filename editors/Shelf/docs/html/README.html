@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/README.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The shelf</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<p>❰ <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/README.md">Back to the editors</a></p>
+<header>
+<p><img src="../../../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK" width="179" height="179"></p>
+<h1 id="the-shelf">The shelf</h1>
+</header>
+<p>The shelf shows cartridges. A click on one starts an editor or makes a new game, so you do not have to type any commands.</p>
+<header>
+<p><img src="../../img/Shelf.png" alt="The shelf with the cartridges SFXEDTR and Starter" width="720" height="405"></p>
+</header>
+<div class="table"><table>
+<tr><th>CONTENTS</th></tr>
+<tr><td><a href="#start-it">Start it</a></td></tr>
+<tr><td><a href="#sfxedtr">SFXEDTR</a></td></tr>
+<tr><td><a href="#make-a-new-game">Make a new game</a></td></tr>
+<tr><td><a href="#make-it-with-an-ai-agent">Make it with an AI agent</a></td></tr>
+<tr><td><a href="#when-something-goes-wrong">When something goes wrong</a></td></tr>
+<tr><td><a href="#on-a-mac">On a Mac</a></td></tr>
+</table></div>
+<hr>
+<h2 id="start-it">Start it</h2>
+<p>Open the engine's folder, the one with <code>Shvlchck.slnx</code>, then <code>start</code> and <code>Windows</code>, and double-click <strong>Shelf.cmd</strong>. A black window shows what happens, and closes when the shelf opens. The first time takes about a minute, because the shelf is built.</p>
+<p>You need the <a href="https://dotnet.microsoft.com/download/dotnet/11.0">.NET 11 SDK</a>. If it is missing, the black window says so and gives you the address. The first start also downloads SDL3, which opens the window. That needs the internet, once.</p>
+<p>The shelf is not a download of its own, because it needs the engine's source.</p>
+<p>Use the mouse, or the keyboard: <strong>Tab</strong> goes from one control to the next, <strong>Enter</strong> presses it, and <strong>Escape</strong> goes back to the shelf.</p>
+<h2 id="sfxedtr">SFXEDTR</h2>
+<p>The editor for special effects. It starts from the source, so that what you save goes into the engine's folder. The first start builds it, and the line below the cartridges says so while it works. A second click does not start it twice. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/SFXEDTR/docs/man/README.md">The manual of SFXEDTR</a> explains the editor.</p>
+<h2 id="make-a-new-game">Make a new game</h2>
+<p>Choose the <strong>Starter</strong> cartridge. Give the game a name and say where its folder goes. The page shows the whole path of the game's folder before anything is made, and says at once when a name or a folder cannot be used.</p>
+<ul>
+<li>A name starts with a capital letter and has only the letters A to Z and digits, such as <code>StarCatch</code>.
+</li>
+<li>The game gets a folder of its own inside the folder you chose. It is never inside the engine's folder, and nothing is written over.
+</li>
+</ul>
+<header>
+<p><img src="../../img/NewGame.png" alt="The page for a new game after it was made" width="720" height="405"></p>
+</header>
+<p><strong>Make the game</strong> does the same as the <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/Command-Line.md#new"><code>new</code> command</a>. Then the shelf builds the game and plays a moment of it without a window, to see that it runs. After that you can:</p>
+<ul>
+<li><strong>Play it,</strong>
+</li>
+<li><strong>Open its folder,</strong> or
+</li>
+<li><strong>Make it with an AI agent.</strong>
+</li>
+</ul>
+<p>If the game does not run, it stays in its folder, and <strong>Copy the details</strong> gives you what to send when you ask for help.</p>
+<h2 id="make-it-with-an-ai-agent">Make it with an AI agent</h2>
+<p>An AI agent is a program that can change files and run commands on your computer. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/New-Game-Prompt.md">This page</a> explains it, and the shelf shows its steps on the left. On the right, say what your game is, then choose <strong>Copy game generation prompt</strong> and paste the prompt into the agent.</p>
+<header>
+<p><img src="../../img/AgentPage.png" alt="The page about AI agents, with a filled form for a game and two files" width="720" height="540"></p>
+</header>
+<div class="table"><table>
+<tr><th>Field</th><th>What goes in it</th></tr>
+<tr><td><strong>Game title</strong> *</td><td>The name that players see</td></tr>
+<tr><td><strong>Game subtitle</strong></td><td>A line under the title</td></tr>
+<tr><td><strong>Game summary</strong></td><td>What the player does, in a sentence or two. If you leave it and the description empty, the agent asks you</td></tr>
+<tr><td><strong>Author</strong> *</td><td>The name that players see as the maker</td></tr>
+<tr><td><strong>Version</strong> *</td><td>The version of your game. It starts at 1.0.0.0</td></tr>
+<tr><td><strong>Game description</strong></td><td>Everything else about your game. <strong>Enter</strong> begins a new line, the box grows with the text and then scrolls</td></tr>
+<tr><td><strong>Game resources</strong></td><td>Files for the game, see below</td></tr>
+<tr><td><strong>Filename</strong> *</td><td>The name of the game's folder and program. <strong>From title</strong> makes one, so &quot;My Great Game!&quot; becomes <code>MyGreatGame</code>. You can change it</td></tr>
+<tr><td><strong>Location</strong> *</td><td>The folder that the game's folder goes into. <strong>Choose</strong> opens a window for it</td></tr>
+</table></div>
+<p>Fields with * have to be filled in.</p>
+<p><strong>Files for the game.</strong> Drop them on the window, or click the box and choose one. For each file, say what it is for: an example of the art style, a file to use in the game, music or a sound, or something else. A note says more, such as &quot;the calm colors&quot;. The files are copied into a folder <code>resources</code> in the game's folder, and the prompt lists them. No file is written over.</p>
+<ul>
+<li>AI agents match an art style only roughly, and most cannot listen to music.
+</li>
+<li>A game takes PNG pictures, WAV sounds and <code>.song</code> files of the Soundtrack Editor. A JPG is fine as an example, but MP3 and OGG do not play.
+</li>
+<li>Only add files that you are allowed to use.
+</li>
+</ul>
+<p><strong>Copy game generation prompt</strong> first makes the game, if its folder has none yet. That takes about a minute, as with <strong>Make the game</strong>, and the game gets your title, subtitle, author and version. Then the prompt is on the clipboard, and <strong>Open the game's folder</strong> shows you where to start the agent. A game that was made another time is not changed: the prompt tells the agent what to set in it. The title screen's letters are only the common English ones, so a title with other letters is also left to the agent.</p>
+<h2 id="when-something-goes-wrong">When something goes wrong</h2>
+<ul>
+<li><strong>The black window stays and shows a problem.</strong> Copy what it says and ask for help with it.
+</li>
+<li><strong>A cartridge says that it did not start.</strong> Choose <strong>Copy the details</strong>, and paste them where you ask for help.
+</li>
+<li><strong>The shelf does not start a second time.</strong> Close the shelf that is already open first.
+</li>
+</ul>
+<h2 id="on-a-mac">On a Mac</h2>
+<p>Open the engine's folder, then <code>start</code> and <code>MacOS</code>, and double-click <strong>Shelf.command</strong>. It does what Shelf.cmd does on Windows, in a Terminal window. Leave that window open while you use the shelf, because closing it closes the shelf.</p>
+<p>You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. The shelf was started on a real Mac on 2026-12-28, before its file moved to <code>start/MacOS</code>.</p>
+<p><strong>The first start of the shelf on a Mac.</strong> A clone made with <a href="https://desktop.github.com">GitHub Desktop</a> has no problem, so get the engine that way if you can. Files that came as a ZIP from a browser are marked, and macOS says &quot;Apple could not verify&quot; that they are free of malware and does not open them. Then:</p>
+<ol>
+<li>Double-click the file once, and close the message with <strong>Done</strong>.
+</li>
+<li>Open <strong>System Settings</strong>, then <strong>Privacy &amp; Security</strong>, scroll down to <strong>Security</strong> and click <strong>Open Anyway</strong>. The button is there for about an hour after the try.
+</li>
+<li>Confirm, with your password if it asks. From then on the file opens with a double-click.
+</li>
+</ol>
+<p><a href="https://support.apple.com/en-us/102445">Apple explains it here</a>. Do this only for files that you trust, and never turn off the protection as a whole.</p>
+<hr>
+<p>❰ <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/README.md">Back to the editors</a></p>
+</main>
+</body>
+</html>

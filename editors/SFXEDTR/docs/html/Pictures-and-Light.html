@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Pictures-and-Light.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Whole pictures, scene changes and light</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="whole-pictures-scene-changes-and-light">Whole pictures, scene changes and light</h1>
+<p>This page is about effects that change everything one sees: old screens, night vision, frost on the lens, the change from one scene to the next, and light that dazzles or blurs. It also has the lamps.</p>
+<h2 id="change-the-whole-picture">Change the whole picture</h2>
+<p><img src="../man/Whole-Picture.png" alt="An old TV, night vision, and frost at the edges" width="933" height="242"></p>
+<p>These effects change everything that is seen. Three texts of a game are in front of them, so that you see whether they stay easy to read. <strong>Texts change too</strong> on the page <strong>Every number</strong> lets the look cover them as well.</p>
+<div class="table"><table>
+<tr><th>Group</th><th>Effects</th><th>What changes them the most</th><th>Fits best</th></tr>
+<tr><td>Old screens</td><td>Old TV</td><td><strong>Curve</strong> and <strong>Lines</strong></td><td>Pixel art</td></tr>
+<tr><td>Old screens</td><td>Bad signal</td><td><strong>Strength</strong> and <strong>Slipping</strong></td><td>Realistic, cartoon</td></tr>
+<tr><td>Old screens</td><td>Old film</td><td><strong>Strength</strong> and <strong>Scratches</strong></td><td>Realistic</td></tr>
+<tr><td>Views</td><td>Color fringes, night vision, fisheye</td><td><strong>Strength</strong> or <strong>Brightness</strong></td><td>Realistic</td></tr>
+<tr><td>Views</td><td>Danger at the edges</td><td><strong>Strength</strong> and <strong>Reach</strong></td><td>Realistic, cartoon</td></tr>
+<tr><td>Views</td><td>Big pixels</td><td><strong>Rows</strong></td><td>Pixel art</td></tr>
+<tr><td>On the lens</td><td>Rain, frost</td><td><strong>Strength</strong> or <strong>Reach</strong></td><td>Realistic</td></tr>
+</table></div>
+<ul>
+<li>A game can use several at once. They always go in the same order, from the lens to the screen, so that rain never lies on top of the lines of a TV.
+</li>
+<li><strong>Calm</strong> makes the bad signal and the color fringes much weaker, and stops the unrest of the old film and the beat of the danger.
+</li>
+</ul>
+<h2 id="change-from-one-scene-to-the-next">Change from one scene to the next</h2>
+<p><img src="../man/Scene-Change.gif" alt="One place gives way to another, and then comes back" width="307" height="242"></p>
+<p>There are nine changes: closing circle, wipe, through big pixels, melting picture, blinds, slash through the picture, burning picture, shattering picture and TV off.</p>
+<ul>
+<li><strong>From</strong> and <strong>Backdrop</strong> below the view say between which two pictures it goes. One can be a menu. It goes there and back again.
+</li>
+<li>Drag <strong>How far</strong> to stop it anywhere. Take off <strong>Pause</strong> to let it go on.
+</li>
+<li><strong>Time</strong> changes it the most, and then <strong>Border</strong>. <strong>Direction</strong> turns a wipe, blinds and a slash.
+</li>
+<li><strong>Its sound</strong> is on the page <strong>Every number</strong>.
+</li>
+<li>For which style: the closing circle, blinds and the slash fit a cartoon. Big pixels, melting and TV off fit pixel art. The others fit a realistic game.
+</li>
+</ul>
+<h2 id="lamps">Lamps</h2>
+<p><img src="../man/Lamps.png" alt="A street with a lamp, a stage with three colored lights, and two colored lights that mix" width="933" height="242"></p>
+<p>A lamp lights everything around it. <a href="Effect-Page.html#move-the-effect-in-the-view">Drag its handle</a> to see its light in another place.</p>
+<div class="table"><table>
+<tr><th>Effect</th><th>What to try</th></tr>
+<tr><td>Street lamp</td><td><strong>Brightness</strong> changes it the most. <strong>Broken lamp</strong> makes it flicker</td></tr>
+<tr><td>Torch light (3D)</td><td><strong>Reach</strong> decides whether it lights one person or the whole street</td></tr>
+<tr><td>Stage lights</td><td><strong>Width</strong> goes from three narrow spots to a stage that is lit everywhere. Where the three lights meet, their colors add up</td></tr>
+</table></div>
+<p>A lamp throws no shadows, so its light goes through houses and people.</p>
+<h2 id="light-blur-and-bending">Light, blur and bending</h2>
+<p><img src="../man/Blur.png" alt="Sun glare, a world like a toy, and a shock wave" width="933" height="242"></p>
+<p>These effects change how the whole picture looks, so what is behind them matters:</p>
+<div class="table"><table>
+<tr><th>Effect</th><th>What to try</th></tr>
+<tr><td>Sun glare</td><td><strong>Glare</strong> and <strong>Sun</strong>, in front of the low sun. The sun dazzles less when a tree covers it</td></tr>
+<tr><td>Glowing metal</td><td><strong>White from</strong> decides how hot metal must be to look white. More of it leaves the metal orange</td></tr>
+<tr><td>Eyes in the dark</td><td>Wait until the light goes out. After a few seconds, one sees the room again</td></tr>
+<tr><td>Close-up, Toy world</td><td><strong>Blur</strong>, and the distance at which it begins</td></tr>
+<tr><td>Focus that moves</td><td>Play it again to see the focus go from the near figure to what is behind it</td></tr>
+<tr><td>Heat haze</td><td>It needs lines behind it, such as pillars or walls. Above calm ground, it can hardly be seen</td></tr>
+<tr><td>Shock wave</td><td><strong>Force</strong> and <strong>Reach</strong>. Slow motion shows how the ring bends the world</td></tr>
+</table></div>
+<p>The first six need a game with depth. Hot air and shock waves work in flat games too, and move by whole pixels in pixel art.</p>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

@@ -27,6 +27,7 @@ public sealed class ControlsMenu
     private readonly ScrollingList list;
     private readonly int resetAllLine;
     private readonly int backLine;
+    private readonly float rowHeight;
 
     /// <summary>How long the page still waits for a key, or null when it does not.</summary>
     private float? secondsLeft;
@@ -45,7 +46,11 @@ public sealed class ControlsMenu
         Style = style;
         resetAllLine = Screen.Actions.Count;
         backLine = resetAllLine + 1;
-        list = new ScrollingList(Screen.VisibleLines, count: backLine + 1);
+
+        // Texts that are larger than the lines, because the player chose that, need higher lines, and then fewer of them fit.
+        rowHeight = MathF.Max(Screen.RowHeight, style.Item.LineHeight);
+        int visibleLines = Math.Max(1, (int)(Screen.VisibleLines * Screen.RowHeight / rowHeight));
+        list = new ScrollingList(visibleLines, count: backLine + 1);
     }
 
     /// <summary>Gets the number of the selected line, where 0 is the first action. After the actions, there is one that resets everything and one that goes back.</summary>
@@ -85,9 +90,9 @@ public sealed class ControlsMenu
     {
         return new MenuBox(
             (Style.DesignWidth - Screen.RowWidth) / 2f,
-            Screen.ListTop + ((index - list.FirstVisible) * Screen.RowHeight),
+            Screen.ListTop + ((index - list.FirstVisible) * rowHeight),
             Screen.RowWidth,
-            Screen.RowHeight);
+            rowHeight);
     }
 
     /// <summary>Gives the area of the button that resets one action.</summary>

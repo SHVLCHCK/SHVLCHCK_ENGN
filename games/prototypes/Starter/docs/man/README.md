@@ -14,16 +14,40 @@ A small game to start your own from. Steer a ball around a field until the time 
 | Pause | Escape or P | | Start button |
 | Choose a line of a menu | Up and down arrow keys, or W and S | Point at it | Left stick or direction buttons |
 | Do what the line says | Enter or Space | Click | Bottom button |
-| Change the volume | Left and right arrow keys, or A and D | Drag the bar | Left stick or direction buttons |
+| Change a setting that has a bar or choices | Left and right arrow keys, or A and D | Drag the bar, or click the choice | Left stick or direction buttons |
+| Go back from a menu | Escape or Backspace | Click **Back** | Right face button |
 | Go on after a pause | Escape, Backspace or P | | Right face button or Start button |
 
-These are the keys and buttons at the start. The line **Keys and buttons** on the title screen and in the pause menu lets you choose others for moving and pausing, and the game remembers them. The keys of the menus stay as they are. The line under the field names the keys that you have now.
+These are the keys and buttons at the start. You can choose others for moving and pausing in the settings. The keys of the menus stay as they are. The line under the field names the keys that you have now.
 
-The game also pauses when you switch to another window. The volume of the sounds and full screen can be changed on the title screen and in the pause menu, and the game remembers them. The line **Licenses** on the title screen shows the licenses of the software inside the game.
+The game also pauses when you switch to another window. The line **Licenses** on the title screen shows the licenses of the software inside the game.
+
+## Settings
+
+The line **Settings** is on the title screen and in the pause menu. The game remembers what you choose.
+
+| Line | What it does |
+|---|---|
+| Sounds | How loud the sounds are |
+| Silent in the background | Nothing is heard while you use another program |
+| Full screen | Fills the whole screen |
+| Text size | Makes the texts of the menus larger |
+| Keys and buttons | Which key or button does what |
+| Open the save folder | Shows the folder with your files |
+| Make portable | Keeps your files beside the game. The next section explains it |
+| Original settings | Sets everything on this page back, also the keys |
+
+## Take it with you
+
+The game can keep your files beside itself, so that you can play on another computer from a USB stick. Unpack the zip into a folder of your own first, and then choose **Make portable** in the settings.
+
+- Your files are then in the folder `data` beside the game. To take everything with you, copy the whole folder that has the game.
+- To install a new version, replace only the program and leave `data` where it is.
+- **Stop being portable** is in the same place. It copies your files back to your own folder on this computer. Nothing is ever deleted.
 
 ## Start the game
 
-Unpack the zip in the `release` folder next to this one, and start the program inside. It is for 64-bit Windows 10 or newer, and nothing needs to be installed. The export command makes the zip.
+Unpack the zip that you downloaded, and start the program inside. It is for 64-bit Windows 10 or newer, and nothing needs to be installed. The export command makes this zip in the folder `release`.
 
 Windows may warn you, because the program is not signed. [What players see on Windows](../../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
 

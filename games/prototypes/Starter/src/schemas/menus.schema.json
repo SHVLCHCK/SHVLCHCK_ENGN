@@ -265,7 +265,7 @@
                   "play",
                   "continue",
                   "title",
-                  "keys",
+                  "settings",
                   "licenses",
                   "quit"
                 ]
@@ -347,7 +347,7 @@
                   "play",
                   "continue",
                   "title",
-                  "keys",
+                  "settings",
                   "licenses",
                   "quit"
                 ]
@@ -429,7 +429,7 @@
                   "play",
                   "continue",
                   "title",
-                  "keys",
+                  "settings",
                   "licenses",
                   "quit"
                 ]
@@ -472,7 +472,7 @@
       "additionalProperties": false
     },
     "keys": {
-      "description": "The page on which players choose their keys and buttons.",
+      "description": "The page on which players choose their keys and buttons. It opens on the page for settings.",
       "type": "object",
       "properties": {
         "heading": {

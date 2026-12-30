@@ -1,0 +1,58 @@
+// 261229_code
+// 261229_documentation
+using System.Text.Json.Nodes;
+using Shvlchck.Cli.Tests;
+using Shvlchck.Core;
+using Shvlchck.Tests.Shared;
+
+namespace Shvlchck.Menus.Tests;
+
+/// <summary>Only new games got the page for settings and portable files. The games that were finished before stay as they are.</summary>
+public sealed class FinishedGamesTests
+{
+    private static readonly string Repository = SavedSchema.FindRepository();
+
+    /// <summary>All folders with the data of a game that is not Starter, which new games are copies of.</summary>
+    public static TheoryData<string> DataFolders => [
+        .. Directory.EnumerateFiles(Path.Combine(Repository, "games", "prototypes"), GameFile.FileName, SearchOption.AllDirectories)
+            .Select(file => Path.GetRelativePath(Repository, Path.GetDirectoryName(file)!).Replace('\\', '/'))
+            .Where(folder => folder.EndsWith("/src/data", StringComparison.Ordinal) && !folder.Contains("/Starter/")),
+    ];
+
+    [Theory]
+    [MemberData(nameof(DataFolders))]
+    public void AFinishedGameKeepsItsFilesInThePlayersFolderAndHasNoNewPage(string folder)
+    {
+        JsonNode game = JsonNode.Parse(File.ReadAllText(Path.Combine(Repository, folder, GameFile.FileName)))!;
+
+        Assert.Null(game["canBePortable"]);
+        Assert.False(File.Exists(Path.Combine(Repository, folder, SettingsScreen.FileName)));
+    }
+
+    /// <summary>What the player's file gets when something changes is what it always got.</summary>
+    [Theory]
+    [MemberData(nameof(DataFolders))]
+    public void AFinishedGameWritesOnlyTheSettingsThatItAlwaysHad(string folder)
+    {
+        string path = Path.Combine(Repository, folder, PlayerSettings.FileName);
+
+        if (!File.Exists(path))
+        {
+            return;
+        }
+
+        using TemporaryFolder player = new();
+        using GameData data = GameData.OpenFolder(Path.Combine(Repository, folder));
+        PlayerSettings ofNewPlayer = data.Read(PlayerSettings.FileName, PlayerSettings.Format);
+        SettingsKeeper keeper = new(new SafePlayerFiles(PlayerFiles.InFolder(player.FullPath)), ofNewPlayer);
+        keeper.Current = keeper.Current with { IsFullScreen = !keeper.Current.IsFullScreen };
+        keeper.Save();
+
+        Assert.Equal(ReadNames(path), ReadNames(player.PathTo(PlayerSettings.FileName)));
+    }
+
+    private static IEnumerable<string> ReadNames(string path)
+    {
+        return JsonNode.Parse(File.ReadAllText(path))!.AsObject().Select(value => value.Key).Where(name => name != "$schema").Order();
+    }
+}

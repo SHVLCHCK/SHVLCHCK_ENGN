@@ -25,8 +25,6 @@ internal static partial class OutsideGame
     /// <summary>Files of the engine that every game needs just as they are.</summary>
     private static readonly string[] SharedFiles = [".editorconfig", "global.json"];
 
-    private const string DocumentsAddress = "https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/";
-
     /// <param name="engineFolder">The engine's repository.</param>
     /// <param name="gameFolder">The full path of the new folder.</param>
     /// <param name="name">The name of the game.</param>
@@ -63,7 +61,7 @@ internal static partial class OutsideGame
     /// <summary>Links to the engine's documents lead to its pages on GitHub, however deep in the game the page is.</summary>
     private static string AdaptDocumentLinks(string text)
     {
-        return EngineDocumentLinks().Replace(text, DocumentsAddress);
+        return EngineDocumentLinks().Replace(text, EnginePages.DocumentsAddress);
     }
 
     /// <summary>The engine's libraries come from build/Shvlchck.OutsideLibraries.targets instead.</summary>

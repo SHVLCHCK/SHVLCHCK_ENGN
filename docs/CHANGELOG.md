@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions 26.12.8.0 to 26.12.8.30.
+Versions 26.12.8.0 to 26.12.8.31.
 
 ### Added
 
@@ -47,6 +47,10 @@ Versions 26.12.8.0 to 26.12.8.30.
 - Sounds that come from a place in 2D and 3D, rooms that echo, doors, and filters such as behind a wall, under water, an old radio and a telephone.
 - Gamepad vibration, and the test program Controls.
 - A page on which players choose their own keys and buttons, which new games have.
+- A page for settings with sound, picture, controls and lines of the game's own, which new games have. Texts can be larger, and a game can be silent in the background.
+- Portable games, which keep saves and settings beside themselves. New games become portable with one line of their settings.
+- The `manual` command, which makes web pages from a manual, and the manuals of the engine and the editors as web pages.
+- The manual and a short text for players in the download of every game that is exported from now on.
 - The engine's version in exported games, also as `EngineInfo.Version`.
 
 ### Changed
