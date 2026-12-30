@@ -25,6 +25,7 @@ You tell an AI agent what game you want, and it makes it with SHVLCHCK, in a fol
 | [When it is stuck, or says it is done although it is not](#when-it-is-stuck-or-says-it-is-done-although-it-is-not) |
 | [When the engine lacks something](#when-the-engine-lacks-something) |
 | [An example](#an-example) |
+| [Example: a mini golf game](#example-a-mini-golf-game) |
 | [What you get](#what-you-get) |
 | [A manual that is good to read on a screen](#a-manual-that-is-good-to-read-on-a-screen) |
 | [What the AI agent cannot do](#what-the-ai-agent-cannot-do) |
@@ -63,7 +64,7 @@ The [shelf](../../editors/Shelf/docs/man/README.md) is a small program of the en
 
 1. Get the engine: on [its page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN), choose **Code** and then **Download ZIP**, and unpack it into a folder of your choice.
 2. Install the .NET 11 SDK, if you do not have it, and double-click **start/Windows/Shelf.cmd** (on a Mac, **start/MacOS/Shelf.command**) in the engine's folder. The shelf opens.
-3. On the shelf, open **Make it with an AI agent** and fill in the form. A title, an author, a version, a filename and a location are enough.
+3. On the shelf, open **Make it with an AI agent** and fill in the form. A title, an author, a version, a filename and a location are enough. To try it with a finished idea, press **Fill in an example**.
 4. Choose **Copy game generation prompt**. The shelf makes a small game that already works, which takes about a minute, and copies the prompt.
 5. Install an AI agent, and open the folder of your new game in it. The shelf has a button that opens that folder.
 6. Paste the prompt into the agent, and let it work. It asks when it may do something.
@@ -253,6 +254,39 @@ Version: 1.0.0.0
 Name: StarCatch
 Folder of the engine: C:\Games\SHVLCHCK_ENGN
 Folder for the game: C:\Games\StarCatch
+```
+
+## Example: a mini golf game
+
+A larger one, with special effects. The shelf has a button that fills it in, **Fill in an example: a mini golf game**. Without the shelf, copy these lines over the ones of the same name in [the prompt](#the-prompt), and write the lines that are not here yourself.
+
+```text
+THE GAME: A 3D mini golf game. Putt a ball through six small holes in as few strokes as you can, past walls, sand, water and a windmill.
+
+DESCRIPTION:
+The course: six holes, each on its own green with low wooden walls around it, played one after the other. Each has a par and one new idea: a straight line, a corner to bounce around, a slope, a sand trap, a pond with a narrow bridge, and last a windmill whose turning blades block the way. The holes are data files, so that I can change them and add more.
+
+A turn: the arrow keys or the left stick of a gamepad aim, and a line shows the direction. Hold Space or the gamepad's A button, and the power goes up and down. Let go to putt. With the mouse, drag back from the ball and let go. The next stroke begins when the ball lies still.
+
+Rules: every putt is a stroke. A ball that rolls over the hole slowly enough drops in, and a fast one jumps over it. Sand stops the ball quickly. A ball in the water or off the course goes back to where it was hit, and costs one more stroke. After ten strokes the hole ends. A score card shows par and strokes for each hole and the total. Keep the best total.
+
+Look and feel: bright, friendly and a bit like a toy. Short green grass, warm wooden walls, a blue pond, a red flag in each hole, a blue sky with a few clouds and a light breeze. The camera looks down at an angle, follows the ball, and Q and E or the right stick turn it. The ball clicks when it is hit and knocks when it touches a wall, harder or softer with its speed.
+
+Special effects, with their sounds:
+- A putt: small-hit.
+- A hard bounce off a wall: splinters. A hit by a windmill blade: metal-hit.
+- Landing in sand: dust-cloud.
+- Falling into water: small-splash.
+- The ball drops in: confetti if the strokes are par or fewer, small-pop if they are more.
+- A hole in one: victory, with its word changed to HOLE IN ONE!
+- One stroke or more under par, but no hole in one: level-up, with its word changed to UNDER PAR.
+- From one hole to the next: closing-circle, around the ball.
+- The end of the course: finale.
+Small things stay small, and the ball and the aim line are always easy to see.
+
+Title: Windmill Greens
+Subtitle: Six holes and one windmill
+Name: WindmillGreens
 ```
 
 ## What you get

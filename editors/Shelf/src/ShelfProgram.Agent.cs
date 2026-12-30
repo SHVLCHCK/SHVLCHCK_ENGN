@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Text.Json;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -45,6 +45,9 @@ internal sealed partial class ShelfProgram
     /// <summary>Whether the prompt is copied as soon as the game is made.</summary>
     private bool isPromptWaiting;
 
+    /// <summary>The example that waits for the player to say whether it may replace what was written.</summary>
+    private PromptExample? askedExample;
+
     public GameResources Resources => resources;
 
     private GameDetails Details => new(title.Trim(), subtitle.Trim(), author.Trim(), version.Trim());
@@ -75,6 +78,7 @@ internal sealed partial class ShelfProgram
         Screen.BeginArea("prompt", AreaSide.Rest);
         ShowPromptForm();
         Screen.EndArea();
+        AskBeforeReplacing();
     }
 
     private void ShowSteps()
@@ -110,12 +114,85 @@ internal sealed partial class ShelfProgram
         Screen.Heading("Your game");
         Screen.AlignsNamesRight = true;
         Screen.BeginDisabled(isPromptWaiting);
+        ShowExampleButtons();
         ShowAboutTheGame();
         ShowResources();
         ShowFileNameAndLocation();
         Screen.EndDisabled();
         Screen.AlignsNamesRight = false;
         ShowCopyButton();
+    }
+
+    private void ShowExampleButtons()
+    {
+        foreach (PromptExample example in guide?.Examples ?? [])
+        {
+            if (!Screen.Button($"Fill in an example: {example.Label}"))
+            {
+                continue;
+            }
+
+            if (WouldReplace(example))
+            {
+                askedExample = example;
+            }
+            else
+            {
+                FillIn(example);
+            }
+        }
+    }
+
+    /// <summary>Whether the example would write over something that the player wrote.</summary>
+    private bool WouldReplace(PromptExample example)
+    {
+        (string Written, string Offered)[] fields =
+        [
+            (title, example.Title),
+            (subtitle, example.Subtitle),
+            (summary, example.Summary),
+            (description, example.Description),
+            (gameName, example.Name),
+        ];
+
+        return fields.Any(field => field.Written.Trim().Length > 0 && field.Written != field.Offered);
+    }
+
+    private void AskBeforeReplacing()
+    {
+        if (askedExample is null)
+        {
+            return;
+        }
+
+        int? answer = Screen.Question(
+            "replace-with-example",
+            "Replace what you wrote?",
+            "The example writes over the title, subtitle, summary, description and filename.",
+            ["Replace", "Keep mine"]);
+
+        if (answer is null)
+        {
+            return;
+        }
+
+        if (answer == 0)
+        {
+            FillIn(askedExample);
+        }
+
+        askedExample = null;
+    }
+
+    /// <summary>The author, the version, the location and the files stay as they are.</summary>
+    private void FillIn(PromptExample example)
+    {
+        title = example.Title;
+        subtitle = example.Subtitle;
+        summary = example.Summary;
+        description = example.Description;
+        gameName = example.Name;
+        ChangeForm();
     }
 
     /// <summary>The fields about the game itself. A star marks those that have to be filled in.</summary>

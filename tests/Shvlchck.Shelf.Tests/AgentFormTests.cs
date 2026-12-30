@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using Shvlchck.Editors.Shelf;
 using Shvlchck.Engine;
@@ -10,6 +10,7 @@ namespace Shvlchck.Shelf.Tests;
 public sealed class AgentFormTests : IDisposable
 {
     private const string CopyButton = "Copy game generation prompt";
+    private const string ExampleButton = "Fill in an example: a mini golf game";
 
     private static readonly string Repository = Path.TrimEndingDirectorySeparator(SavedSchema.FindRepository());
 
@@ -313,6 +314,54 @@ public sealed class AgentFormTests : IDisposable
         Assert.Contains("not folders", resources.Add(folder.FullPath));
         Assert.Contains("There is no file", resources.Add(folder.PathTo("nothing.png")));
         Assert.Empty(resources.Files);
+    }
+
+    [Fact]
+    public void TheExampleFillsAnEmptyFormAndCanBeCopied()
+    {
+        Type("Author *", "Zoe");
+
+        Press(ExampleButton);
+
+        Assert.False(Shelf.Screen.HasPopup);
+        Assert.Equal("WindmillGreens", Shelf.GameName);
+        Assert.Equal("", Shelf.Missing);
+        PretendGame.Make(folder.PathTo("WindmillGreens"));
+        Press("Back to the shelf");
+        Press("Make it with an AI agent");
+        Press("From title");
+        Press(CopyButton);
+        Assert.Contains("Title: Windmill Greens\nSubtitle: Six holes and one windmill\nMade by: Zoe\n", shelf.CopiedText);
+        Assert.Contains("THE GAME: A 3D mini golf game.", shelf.CopiedText);
+        Assert.Contains("- A hole in one: victory", shelf.CopiedText);
+    }
+
+    [Theory]
+    [InlineData("Replace", "WindmillGreens")]
+    [InlineData("Keep mine", "StarCatch")]
+    public void TheExampleAsksBeforeItWritesOverSomething(string answer, string name)
+    {
+        FillIn();
+
+        Press(ExampleButton);
+
+        Assert.True(Shelf.Screen.HasPopup);
+        Assert.Equal("StarCatch", Shelf.GameName);
+        Press(answer);
+        Assert.False(Shelf.Screen.HasPopup);
+        Assert.Equal(name, Shelf.GameName);
+    }
+
+    [Fact]
+    public void EscapeKeepsWhatWasWrittenAndStaysOnThePage()
+    {
+        FillIn();
+        Press(ExampleButton);
+
+        shelf.Play("press key escape\nwait 1 step");
+
+        Assert.Equal("StarCatch", Shelf.GameName);
+        Assert.Equal(ShelfPage.Agent, Shelf.Page);
     }
 
     private void FillIn()

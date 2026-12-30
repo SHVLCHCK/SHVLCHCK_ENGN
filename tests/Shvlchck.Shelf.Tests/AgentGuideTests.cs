@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Editors.Shelf;
@@ -130,6 +130,53 @@ public sealed partial class AgentGuideTests
     [InlineData("## From nothing to a game\n1. Do it.\n", "block of text")]
     public void ADocumentWithoutAPartSaysWhich(string document, string part)
     {
+        InvalidDataException error = Assert.Throws<InvalidDataException>(() => AgentGuide.Read(document));
+
+        Assert.Contains(part, error.Message);
+    }
+
+    [Fact]
+    public void TheMiniGolfExampleIsReadFromThePage()
+    {
+        PromptExample example = Assert.Single(AgentGuide.Read(Document).Examples);
+
+        Assert.Equal("a mini golf game", example.Label);
+        Assert.Equal("Windmill Greens", example.Title);
+        Assert.Equal("WindmillGreens", example.Name);
+        Assert.StartsWith("The course:", example.Description);
+        Assert.EndsWith("easy to see.", example.Description);
+        Assert.InRange(example.Summary.Length, 1, 200);
+    }
+
+    /// <summary>The effects that the example names are files of the library.</summary>
+    [Theory]
+    [InlineData("small-hit")]
+    [InlineData("splinters")]
+    [InlineData("metal-hit")]
+    [InlineData("dust-cloud")]
+    [InlineData("small-splash")]
+    [InlineData("confetti")]
+    [InlineData("small-pop")]
+    [InlineData("victory")]
+    [InlineData("level-up")]
+    [InlineData("closing-circle")]
+    [InlineData("finale")]
+    public void TheExampleNamesOnlyEffectsOfTheLibrary(string effect)
+    {
+        string library = Path.Combine(SavedSchema.FindRepository(), "editors", "SFXEDTR", "src", "data", "effects");
+
+        Assert.Contains(effect, Assert.Single(AgentGuide.Read(Document).Examples).Description);
+        Assert.Single(Directory.GetFiles(library, effect + ".json", SearchOption.AllDirectories));
+    }
+
+    [Theory]
+    [InlineData("```text\nTitle: A\n```", "DESCRIPTION:")]
+    [InlineData("```text\nDESCRIPTION:\nx\nTitle: A\n```", "Subtitle:")]
+    [InlineData("", "block of text")]
+    public void AnExampleWithoutAPartSaysWhich(string block, string part)
+    {
+        string document = $"## From nothing to a game\n1. Do it.\n## The prompt\n```text\nMake.\n```\n## Example: a test\n{block}\n";
+
         InvalidDataException error = Assert.Throws<InvalidDataException>(() => AgentGuide.Read(document));
 
         Assert.Contains(part, error.Message);

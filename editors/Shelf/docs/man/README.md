@@ -68,6 +68,8 @@ If the game does not run, it stays in its folder, and **Copy the details** gives
 
 An AI agent is a program that can change files and run commands on your computer. [This page](../../../../docs/man/New-Game-Prompt.md) explains it, and the shelf shows its steps on the left. On the right, say what your game is, then choose **Copy game generation prompt** and paste the prompt into the agent.
 
+**Try it with an example.** **Fill in an example: a mini golf game** writes a finished idea with special effects into the form: title, subtitle, summary, description and filename. Change what you like. Your author, version, location and files stay, and the shelf asks before it writes over something that you wrote. [The whole text is here](../../../../docs/man/New-Game-Prompt.md#example-a-mini-golf-game).
+
 <div align="center">
 
   <img src="../../img/AgentPage.png" alt="The page about AI agents, with a filled form for a game and two files" width="720">

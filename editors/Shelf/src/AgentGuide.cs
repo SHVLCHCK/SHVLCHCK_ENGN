@@ -33,8 +33,12 @@ internal sealed record PromptValues
     public required string GameFolder { get; init; }
 }
 
+/// <summary>A finished game idea that fills the form, from a section of the document.</summary>
+/// <param name="Label">What it is, such as "a mini golf game".</param>
+internal sealed record PromptExample(string Label, string Title, string Subtitle, string Summary, string Name, string Description);
+
 /// <summary>
-/// The steps and the prompt of docs/man/New-Game-Prompt.md. They are read from the document while the program runs, and written nowhere
+/// The steps, the examples and the prompt of docs/man/New-Game-Prompt.md. They are read from the document while the program runs, and written nowhere
 /// else, so the two cannot drift apart.
 /// </summary>
 internal sealed partial class AgentGuide
@@ -44,6 +48,10 @@ internal sealed partial class AgentGuide
 
     public const string PromptHeading = "## The prompt";
 
+    /// <summary>Each heading that begins so has an example in the block of text below it.</summary>
+    public const string ExampleHeadingStart = "## Example: ";
+
+    private const string SummaryStart = "THE GAME:";
     private const string DescriptionStart = "DESCRIPTION:";
     private const string ResourcesStart = "RESOURCES:";
 
@@ -56,11 +64,15 @@ internal sealed partial class AgentGuide
 
     public const string RelativePath = "docs/man/New-Game-Prompt.md";
 
-    private AgentGuide(IReadOnlyList<string> steps, string prompt)
+    private AgentGuide(IReadOnlyList<string> steps, string prompt, IReadOnlyList<PromptExample> examples)
     {
         Steps = steps;
         Prompt = prompt;
+        Examples = examples;
     }
+
+    /// <summary>Gets the finished game ideas of the document, in its order.</summary>
+    public IReadOnlyList<PromptExample> Examples { get; }
 
     /// <summary>Gets the steps as plain sentences, without the marks of the document.</summary>
     public IReadOnlyList<string> Steps { get; }
@@ -79,7 +91,7 @@ internal sealed partial class AgentGuide
             throw new InvalidDataException($"{RelativePath} has no numbered list under \"{StepsHeading}\".");
         }
 
-        return new AgentGuide(steps, ReadPrompt(lines));
+        return new AgentGuide(steps, ReadPrompt(lines), ReadExamples(lines));
     }
 
     /// <summary>Puts what is known into the blanks of the prompt.</summary>
@@ -96,7 +108,7 @@ internal sealed partial class AgentGuide
 
         Dictionary<string, string> texts = new(StringComparer.Ordinal)
         {
-            ["THE GAME:"] = FindSummary(values),
+            [SummaryStart] = FindSummary(values),
             ["Title:"] = values.Title.Trim(),
             ["Subtitle:"] = values.Subtitle.Trim(),
             ["Made by:"] = values.Author.Trim(),
@@ -195,13 +207,63 @@ internal sealed partial class AgentGuide
 
     private static string ReadPrompt(string[] lines)
     {
-        int heading = Array.IndexOf(lines, PromptHeading);
+        return string.Join('\n', ReadTextBlock(lines, Array.IndexOf(lines, PromptHeading), PromptHeading));
+    }
+
+    /// <returns>The lines of the first block of text after the heading.</returns>
+    private static string[] ReadTextBlock(string[] lines, int heading, string headingText)
+    {
         int start = heading < 0 ? -1 : Array.IndexOf(lines, "```text", heading);
         int end = start < 0 ? -1 : Array.IndexOf(lines, "```", start + 1);
 
         return end < 0
-            ? throw new InvalidDataException($"{RelativePath} has no block of text under \"{PromptHeading}\".")
-            : string.Join('\n', lines[(start + 1)..end]);
+            ? throw new InvalidDataException($"{RelativePath} has no block of text under \"{headingText}\".")
+            : lines[(start + 1)..end];
+    }
+
+    private static List<PromptExample> ReadExamples(string[] lines)
+    {
+        List<PromptExample> examples = [];
+
+        for (int index = 0; index < lines.Length; index++)
+        {
+            if (lines[index].StartsWith(ExampleHeadingStart, StringComparison.Ordinal))
+            {
+                string label = lines[index][ExampleHeadingStart.Length..].Trim();
+                examples.Add(ReadExample(label, ReadTextBlock(lines, index, lines[index])));
+            }
+        }
+
+        return examples;
+    }
+
+    /// <summary>An example has the lines of the prompt: the summary, the description, and after it the title and the rest.</summary>
+    private static PromptExample ReadExample(string label, string[] block)
+    {
+        int description = Array.IndexOf(block, DescriptionStart);
+        int title = Array.FindIndex(block, line => line.StartsWith("Title:", StringComparison.Ordinal));
+
+        if (description < 0 || title < description)
+        {
+            throw new InvalidDataException(
+                $"The example \"{label}\" in {RelativePath} needs a line \"{DescriptionStart}\" and after it a line \"Title:\".");
+        }
+
+        return new PromptExample(
+            label,
+            FindValue(label, block, "Title:"),
+            FindValue(label, block, "Subtitle:"),
+            FindValue(label, block, SummaryStart),
+            FindValue(label, block, "Name:"),
+            string.Join('\n', block[(description + 1)..title]).Trim());
+    }
+
+    private static string FindValue(string label, string[] block, string start)
+    {
+        string? line = block.FirstOrDefault(line => line.StartsWith(start, StringComparison.Ordinal));
+        return line is null
+            ? throw new InvalidDataException($"The example \"{label}\" in {RelativePath} has no line \"{start}\".")
+            : line[start.Length..].Trim();
     }
 
     /// <summary>Leaves out the marks for links, bold words and code.</summary>
