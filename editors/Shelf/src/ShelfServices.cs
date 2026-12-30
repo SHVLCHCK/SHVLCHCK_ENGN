@@ -39,6 +39,9 @@ internal sealed record ShelfServices(IProgramStarter Programs, Func<string, bool
     /// </summary>
     public bool OffersEngineIntro { get; init; }
 
+    /// <summary>Gets the folder with the pictures of the cartridges and the wood, which is that of the program.</summary>
+    public string PicturesFolder { get; init; } = AppContext.BaseDirectory;
+
     private const string SolutionName = "Shvlchck.slnx";
 
     public static ShelfServices ForThisComputer()

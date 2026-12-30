@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Panels;
@@ -12,7 +12,9 @@ namespace Shvlchck.Editors.SFXEDTR;
 internal sealed record NewEffect(ShelfEffect Effect, string Text);
 
 /// <summary>Asks what a new effect is called and what it begins with.</summary>
-internal sealed class NewEffectForm(EffectLibrary library)
+/// <param name="library">All effects.</param>
+/// <param name="isForSounds">Whether it makes effects that are only heard. They have no parts, so each begins with a copy of another one.</param>
+internal sealed class NewEffectForm(EffectLibrary library, bool isForSounds)
 {
     private const int MostNameCharacters = 60;
     private const int MostSentenceCharacters = 160;
@@ -44,6 +46,9 @@ internal sealed class NewEffectForm(EffectLibrary library)
     private ReadyMadePart[] choices = [];
     private string[] choiceNames = [];
     private IReadOnlyList<ShelfEffect>? knownEffects;
+
+    /// <summary>What can be copied: only what is on the same page.</summary>
+    private ShelfEffect[] originals = [];
     private string[] effectNames = [];
     private string[] groups = [];
     private string[] groupNames = [];
@@ -56,6 +61,8 @@ internal sealed class NewEffectForm(EffectLibrary library)
         Copy,
     }
 
+    private Beginning ChosenBeginning => isForSounds ? Beginning.Copy : (Beginning)beginning;
+
     /// <summary>Describes the form.</summary>
     /// <param name="screen">The screen.</param>
     /// <param name="isTaken">Whether an effect that is open and not saved has a file name already.</param>
@@ -63,13 +70,24 @@ internal sealed class NewEffectForm(EffectLibrary library)
     /// <returns>The new effect when somebody made it in this step, or null.</returns>
     public NewEffect? Show(ToolScreen screen, Func<string, bool> isTaken, out bool wasCancelled)
     {
+        bool isFirstTime = knownEffects is null;
         FindEffects();
-        screen.Heading("A new effect");
-        screen.TextField("Name", ref name, "Such as Blue torch", MostNameCharacters);
 
-        if (screen.Choice("Begin with", BeginningNames, ref beginning) && (Beginning)beginning == Beginning.Copy)
+        if (isForSounds && isFirstTime)
         {
-            TakeOver(library.Effects[copied].File);
+            TakeOverChosen();
+        }
+
+        screen.Heading(isForSounds ? "A new sound" : "A new effect");
+        screen.TextField("Name", ref name, isForSounds ? "Such as Rain on my hut" : "Such as Blue torch", MostNameCharacters);
+
+        if (isForSounds)
+        {
+            screen.Note("It begins as a copy of this one:");
+        }
+        else if (screen.Choice("Begin with", BeginningNames, ref beginning) && ChosenBeginning == Beginning.Copy)
+        {
+            TakeOverChosen();
         }
 
         ShowBeginning(screen);
@@ -84,7 +102,7 @@ internal sealed class NewEffectForm(EffectLibrary library)
         NewEffect? made = screen.Button("Make it") ? Make(isTaken) : null;
         screen.EndDisabled();
         screen.SameLine();
-        wasCancelled = screen.Button("Back to the library");
+        wasCancelled = screen.Button(isForSounds ? "Back to the sounds" : "Back to the library");
         screen.Note("Nothing is written into a file until you save it.");
         return made;
     }
@@ -101,7 +119,8 @@ internal sealed class NewEffectForm(EffectLibrary library)
         if (!ReferenceEquals(knownEffects, library.Effects))
         {
             knownEffects = library.Effects;
-            effectNames = [.. knownEffects.Select(effect => $"{effect.File.Name} ({effect.File.Group})")];
+            originals = [.. knownEffects.Where(effect => effect.File.IsOnlyHeard == isForSounds)];
+            effectNames = [.. originals.Select(effect => $"{effect.File.Name} ({effect.File.Group})")];
             copied = Math.Clamp(copied, 0, Math.Max(0, effectNames.Length - 1));
             groupsTheme = -1;
         }
@@ -117,7 +136,7 @@ internal sealed class NewEffectForm(EffectLibrary library)
 
     private void ShowBeginning(ToolScreen screen)
     {
-        switch ((Beginning)beginning)
+        switch (ChosenBeginning)
         {
             case Beginning.ReadyMadePart:
                 if (screen.Choice("Kind", KindNames, ref kind))
@@ -134,10 +153,10 @@ internal sealed class NewEffectForm(EffectLibrary library)
             case Beginning.Copy when effectNames.Length > 0:
                 if (screen.List("copied effect", effectNames, ref copied, ListHeight))
                 {
-                    TakeOver(library.Effects[copied].File);
+                    TakeOverChosen();
                 }
 
-                screen.Note(library.Effects[copied].File.About);
+                screen.Note(originals[copied].File.About);
                 break;
 
             default:
@@ -156,8 +175,14 @@ internal sealed class NewEffectForm(EffectLibrary library)
     }
 
     /// <summary>A copy belongs beside its original, unless somebody says something else.</summary>
-    private void TakeOver(EffectFile file)
+    private void TakeOverChosen()
     {
+        if (copied >= originals.Length)
+        {
+            return;
+        }
+
+        EffectFile file = originals[copied].File;
         theme = (int)file.Theme;
         style = (int)file.Style;
         world = file.Views.Count > 1 ? 0 : 1 + (int)file.Views[0];
@@ -169,12 +194,12 @@ internal sealed class NewEffectForm(EffectLibrary library)
     private void ShowPlace(ToolScreen screen)
     {
         screen.Heading("Where it belongs");
-        screen.BeginDisabled((Beginning)beginning == Beginning.Copy);
-        screen.Choice("Style", StyleNames, ref style);
-        screen.Hint("The art style that you make it for. The other two can draw it as well.");
-        screen.EndDisabled();
-        screen.Choice("For", WorldNames, ref world);
-        screen.Hint("Where it works: in flat games, or in games with depth.");
+
+        if (!isForSounds)
+        {
+            ShowLook(screen);
+        }
+
         screen.Choice("Theme", ThemeNames, ref theme);
         FindEffects();
         screen.Choice("Card", groupNames, ref group);
@@ -187,6 +212,17 @@ internal sealed class NewEffectForm(EffectLibrary library)
 
         screen.TextField("What it is", ref about, "One sentence", MostSentenceCharacters);
         screen.Hint("The search of the library finds these words too. You can write it later.");
+    }
+
+    /// <summary>Describes what a sound does not have.</summary>
+    private void ShowLook(ToolScreen screen)
+    {
+        screen.BeginDisabled(ChosenBeginning == Beginning.Copy);
+        screen.Choice("Style", StyleNames, ref style);
+        screen.Hint("The art style that you make it for. The other two can draw it as well.");
+        screen.EndDisabled();
+        screen.Choice("For", WorldNames, ref world);
+        screen.Hint("Where it works: in flat games, or in games with depth.");
     }
 
     private NewEffect? Make(Func<string, bool> isTaken)
@@ -225,9 +261,9 @@ internal sealed class NewEffectForm(EffectLibrary library)
             [],
             world == 0 ? [EffectWorld.Flat, EffectWorld.Space] : [(EffectWorld)(world - 1)]);
 
-        if ((Beginning)beginning == Beginning.Copy)
+        if (ChosenBeginning == Beginning.Copy)
         {
-            ShelfEffect original = library.Effects[copied];
+            ShelfEffect original = originals[copied];
             string text = (header with { Tags = original.File.Tags }).PutInto(EffectEdits.ToText(original.Contents));
 
             // Without the copied parts there would be no family, so undoing leads back to the copy.
@@ -236,7 +272,7 @@ internal sealed class NewEffectForm(EffectLibrary library)
 
         string empty = header.CreateEmpty((ArtStyleName)style, SchemaWay);
         ShelfEffect effect = new(fileName, EffectEdits.ToContents(empty), EffectDocument.Read(empty));
-        return new NewEffect(effect, (Beginning)beginning == Beginning.Nothing
+        return new NewEffect(effect, ChosenBeginning == Beginning.Nothing
             ? empty
             : PartEdits.Add(empty, PartSet.Take(choices[ready].Text, (ArtStyleName)style), out _));
     }

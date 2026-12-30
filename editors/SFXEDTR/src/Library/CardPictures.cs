@@ -1,12 +1,16 @@
-// 261229_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Effects;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Editors.SFXEDTR;
 
 /// <summary>The pictures on the cards. Each is drawn once and then stands still, and only the one under the mouse moves.</summary>
-internal sealed class CardPictures(GraphicsDevice graphics, Backdrops backdrops, EditorFile file)
+/// <param name="graphics">The graphics card.</param>
+/// <param name="backdrops">What stands behind the effects.</param>
+/// <param name="file">The sizes of the pictures.</param>
+/// <param name="noises">What is heard in a room or through a filter, which make no sound themselves.</param>
+internal sealed class CardPictures(GraphicsDevice graphics, Backdrops backdrops, EditorFile file, NoiseChoice noises)
 {
     private readonly Dictionary<string, CardPicture> pictures = new(StringComparer.Ordinal);
     private readonly Queue<CardPicture> waiting = new();
@@ -15,6 +19,9 @@ internal sealed class CardPictures(GraphicsDevice graphics, Backdrops backdrops,
     private CardPicture? moving;
 
     public bool IsCalm { get; set; }
+
+    /// <summary>The stage of the card that plays, for its sound, or null.</summary>
+    public EffectStage? Playing => moving is null ? null : movingStage;
 
     /// <summary>Gives the picture of an effect. It is empty for a moment when it is new.</summary>
     public SpriteSheet GetPicture(ShelfEffect effect)
@@ -51,7 +58,7 @@ internal sealed class CardPictures(GraphicsDevice graphics, Backdrops backdrops,
 
             if (wanted is not null)
             {
-                Show(movingStage, wanted.Effect!);
+                Begin(wanted.Effect!);
             }
         }
 
@@ -78,6 +85,19 @@ internal sealed class CardPictures(GraphicsDevice graphics, Backdrops backdrops,
         if (moving is not null)
         {
             movingStage.DrawInto(moving.Drawn, blend);
+        }
+    }
+
+    /// <summary>Lets a card play as the page of an effect does: a sound is a little different each time, and a room has something to hear in it.</summary>
+    private void Begin(ShelfEffect effect)
+    {
+        movingStage.ChangesChance = effect.File.IsOnlyHeard;
+        Show(movingStage, effect);
+
+        if (movingStage.Rooms is RoomsScene rooms)
+        {
+            noises.Begin(effect.File);
+            noises.GiveTo(rooms);
         }
     }
 

@@ -1,5 +1,5 @@
 // 261230_code
-// 261229_documentation
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
@@ -21,12 +21,15 @@ internal enum ShelfPage
 internal sealed partial class ShelfProgram : Game
 {
     private const string CartridgesFolder = "cartridges";
+    private const string WoodFolder = "wood";
     private const float FormWidth = 700f;
     private const string AgentButton = "Use an AI Agent";
+    private const string DetailsButton = "Copy the details";
 
     private readonly ShelfServices services;
     private readonly PanelStyle style;
     private readonly IReadOnlyList<Cartridge> cartridges;
+    private readonly CaseFile caseLook;
     private readonly GameData data;
     private readonly GameMaker maker;
     private readonly GameManual manual;
@@ -61,6 +64,7 @@ internal sealed partial class ShelfProgram : Game
         data = start.Data;
         style = data.Read(PanelStyle.FileName, PanelStyle.Format);
         cartridges = data.Read(CartridgeFile.FileName, CartridgeFile.Format).Cartridges;
+        caseLook = data.Read(CaseFile.FileName, CaseFile.Format);
         maker = new GameMaker(services.Programs, services.EngineFolder);
         manual = GameManual.Open(data);
         parentFolder = services.DocumentsFolder;
@@ -101,7 +105,9 @@ internal sealed partial class ShelfProgram : Game
         window = devices.Window;
         screen = new ToolScreen(style, data, devices.Graphics);
         manualPanel = new ManualPanel(manual, devices.Graphics);
-        cartridgePage = new CartridgePage([.. cartridges.Select(cartridge => CreateShelfCartridge(cartridge, devices.Graphics))]);
+        WoodPictures wood = new(name => LoadPicture(WoodFolder, $"{name}.png", devices.Graphics));
+        cartridgePage = new CartridgePage(
+            [.. cartridges.Select(cartridge => CreateShelfCartridge(cartridge, devices.Graphics))], caseLook, wood);
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -168,13 +174,13 @@ internal sealed partial class ShelfProgram : Game
                         + "Add \"program\".")),
                 services.EngineFolder)
             : null;
-        return new ShelfCartridge(cartridge, LoadPicture(cartridge.Picture, graphics), launcher);
+        return new ShelfCartridge(cartridge, LoadPicture(CartridgesFolder, cartridge.Picture, graphics), launcher);
     }
 
-    /// <summary>The build copies the pictures next to the program. A missing or damaged one gives a plain cartridge.</summary>
-    private static SpriteSheet? LoadPicture(string name, GraphicsDevice graphics)
+    /// <summary>The build copies the pictures next to the program. A plain color stands in for a missing or damaged one.</summary>
+    private SpriteSheet? LoadPicture(string folder, string name, GraphicsDevice graphics)
     {
-        string path = Path.Combine(AppContext.BaseDirectory, CartridgesFolder, name);
+        string path = Path.Combine(services.PicturesFolder, folder, name);
 
         if (!File.Exists(path))
         {
@@ -266,56 +272,6 @@ internal sealed partial class ShelfProgram : Game
         if (response.IsLeaving)
         {
             Page = pageBeforeManual;
-        }
-    }
-
-    private void ShowCartridges()
-    {
-        Screen.BeginArea("shelf", AreaSide.Rest);
-        Screen.Heading("SHVLCHCK");
-        Screen.Note("Pick a cartridge.");
-
-        if (Cartridges.Show(Screen, stepNumber) is ShelfCartridge chosen)
-        {
-            if (chosen.Cartridge.Does == CartridgeAction.NewGame)
-            {
-                Page = ShelfPage.NewGame;
-                UpdateForm();
-            }
-            else
-            {
-                Cartridges.Choose(chosen);
-            }
-        }
-
-        ShowAgentButton();
-
-        if (Screen.Button("Manual"))
-        {
-            OpenOrCloseManual();
-        }
-
-        Screen.Hint("F1 opens it from everywhere.");
-        string status = Cartridges.FindStatus(stepNumber, stepsPerSecond);
-
-        if (status.Length > 0)
-        {
-            Screen.Text(status);
-        }
-
-        ShowDetails(Cartridges.Details);
-        Screen.EndArea();
-    }
-
-    /// <summary>The button for an AI agent stands under the cartridge that makes a new game.</summary>
-    private void ShowAgentButton()
-    {
-        Screen.Indent(Cartridges.FindNewGameLeft(Screen));
-        Screen.SetNextWidth(CartridgePage.CardWidth);
-
-        if (Screen.Button(AgentButton))
-        {
-            OpenAgentPage();
         }
     }
 
@@ -457,7 +413,7 @@ internal sealed partial class ShelfProgram : Game
     /// <summary>A button for what went wrong, which is too long to read on the screen.</summary>
     private void ShowDetails(string details)
     {
-        if (details.Length > 0 && Screen.Button("Copy the details"))
+        if (details.Length > 0 && Screen.Button(DetailsButton))
         {
             window!.CopyText(details);
         }

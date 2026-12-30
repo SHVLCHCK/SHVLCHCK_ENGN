@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
 using Shvlchck.Editors.SFXEDTR.Manual;
@@ -258,7 +258,7 @@ public sealed class ScenesTests : IDisposable
     private void OpenScenes()
     {
         hand.Click("pages");
-        editor.Play("press key left\npress key left\npress key left\npress key right\npress key right\nwait 2 steps");
+        editor.Play("press key left\npress key left\npress key left\npress key left\npress key right\npress key right\npress key right\nwait 2 steps");
         Assert.Equal(EditorPage.Scenes, editor.Game.Page);
     }
 }

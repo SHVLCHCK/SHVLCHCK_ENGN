@@ -8,11 +8,11 @@
 
 </div>
 
-The shelf shows cartridges. A click on one starts an editor or makes a new game, so you do not have to type any commands.
+The shelf is a wooden case with cartridges. A click on one starts an editor or makes a new game, so you do not have to type any commands.
 
 <div align="center">
 
-  <img src="../../img/Shelf.png" alt="The shelf with the cartridges SFXEDTR and Starter, and the button Use an AI Agent" width="720">
+  <img src="../../img/Shelf.png" alt="A wooden shelf with the cartridges SFXEDTR and Starter. SFXEDTR is raised, and a box says what it does. Under Starter is the button Use an AI Agent" width="720">
 
 </div>
 
@@ -35,13 +35,17 @@ You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0). I
 
 The shelf is not a download of its own, because it needs the engine's source.
 
-Use the mouse, or the keyboard: **Tab** goes from one control to the next, **Enter** presses it, and **Escape** goes back to the shelf.
+Point at a cartridge, and it rises from its board and says what it does. Click it or the name below it to choose it.
+
+The keyboard works too: **Tab** or the arrow keys go from one control to the next, **Enter** presses it, and **Escape** goes back to the shelf.
+
+The shelf grows with the window. A wide one has room for more cartridges on each board, and a high one has more boards. In a low window, scroll with the mouse wheel.
 
 Press **F1** for this manual. On the pages for a new game and an AI agent it opens at the steps for that page. Press **F1** again to return. If a question is open, answer it first.
 
 ## SFXEDTR
 
-The editor for special effects. It starts from the source, so that what you save goes into the engine's folder. The first start builds it, and the line below the cartridges says so while it works. A second click does not start it twice. [The manual of SFXEDTR](../../../SFXEDTR/docs/man/README.md) explains the editor.
+The editor for special effects. It starts from the source, so that what you save goes into the engine's folder. The first start builds it, and a box below the cartridges says so while it works. A second click does not start it twice. [The manual of SFXEDTR](../../../SFXEDTR/docs/man/README.md) explains the editor.
 
 ## Make a new game
 
@@ -105,7 +109,7 @@ Fields with * have to be filled in. The boxes grow with the window.
 ## When something goes wrong
 
 - **The black window stays and shows a problem.** Copy what it says and ask for help with it.
-- **A cartridge says that it did not start.** Choose **Copy the details**, and paste them where you ask for help.
+- **A cartridge says that it did not start.** Choose **Copy the details** in the box below the cartridges, and paste them where you ask for help.
 - **The shelf does not start a second time.** Close the shelf that is already open first.
 
 ## On a Mac

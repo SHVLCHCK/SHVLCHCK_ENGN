@@ -486,6 +486,14 @@ The look is compared with saved pictures at 100, 150 and 200 percent. When you c
 
 The shelf in `editors/Shelf` is started with `start/Windows/Shelf.cmd` on Windows and `start/MacOS/Shelf.command` on a Mac (the folder `start` has one such file for each program, see [its README](../../start/README.md)), or with `dotnet run --project editors/Shelf/src`. Its tests are in `tests/Shvlchck.Shelf.Tests`, and one of them makes a real game, so they take about a minute. It reads [New-Game-Prompt.md](../man/New-Game-Prompt.md) while it runs: keep the headings "From nothing to a game" and "The prompt", and write each step on one line.
 
+The sizes and colors of the wooden case are in `src/data/case.json`, in pixels of a screen at 100 percent, and its pictures are in `img/wood`. `art/wood.py` made them from random numbers, so that they can be made again. It needs Python with NumPy and Pillow, which nothing else here does:
+
+```sh
+python editors/Shelf/art/wood.py editors/Shelf/img/wood
+```
+
+A test compares the sizes of the pictures with `case.json`. One pixel of a picture is one unit, so the wood is a little soft on a screen that is set to more than 100 percent.
+
 ## Change scenes and large figures
 
 Scenes (`src/Shvlchck.Scenes`) and large figures (`src/Shvlchck.Figures`) are libraries that only games which name them in their project carry. [Stories with scenes and large figures](../man/AI-Guide.md#stories-with-scenes-and-large-figures) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Scenes.agent.md) say what a change must keep. These tests cover both, with a whole story and the small example:

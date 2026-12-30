@@ -25,6 +25,8 @@
     <None Include="../../*/img/*-Cartridge.png" Link="cartridges/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../games/prototypes/Starter/img/Starter-Cartridge.png" Link="cartridges/Starter-Cartridge.png"
           CopyToOutputDirectory="PreserveNewest" />
+    <!-- The wood of the case. art/wood.py makes these pictures. -->
+    <None Include="../img/wood/*.png" Link="wood/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
