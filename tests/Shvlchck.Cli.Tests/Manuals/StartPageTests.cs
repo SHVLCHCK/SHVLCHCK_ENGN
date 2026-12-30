@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Cli.Manuals;
@@ -86,6 +86,15 @@ public sealed partial class StartPageTests : IDisposable
     }
 
     [Fact]
+    public void TheLogoIsInsideThePageBecauseAWebsiteWouldLackIt()
+    {
+        string html = StartPage.Create(folder.FullPath);
+
+        Assert.Contains("<img src=\"data:image/png;base64,", html);
+        Assert.DoesNotContain(".github/", html);
+    }
+
+    [Fact]
     public void ANewPageAppearsByItself()
     {
         Write("docs/man/Water.md", "# Water\n");
@@ -163,7 +172,7 @@ public sealed partial class StartPageTests : IDisposable
     {
         return Address().Matches(html)
             .Select(match => match.Groups[1].Value)
-            .Where(address => !address.StartsWith("https://", StringComparison.Ordinal));
+            .Where(address => !address.StartsWith("https://", StringComparison.Ordinal) && !address.StartsWith("data:", StringComparison.Ordinal));
     }
 
     private static void AssertInOrder(string text, params string[] parts)

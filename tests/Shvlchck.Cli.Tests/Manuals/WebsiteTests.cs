@@ -10,7 +10,7 @@ namespace Shvlchck.Cli.Tests.Manuals;
 
 /// <summary>
 /// Checks the website of the manuals. GitHub Pages publishes the files of the repository as they are, from its first folder. Unlike Windows,
-/// it tells large and small letters in names apart, and it has no files that git ignores.
+/// it tells large and small letters in names apart, and it has no files that git ignores, and it leaves out the folder <c>.github</c>.
 /// </summary>
 public sealed partial class WebsiteTests
 {
@@ -21,7 +21,7 @@ public sealed partial class WebsiteTests
     [Fact]
     public void GitHubPublishesEveryFileAsItIs()
     {
-        // Without this file GitHub leaves out folders whose name starts with a dot, such as the one with the logo.
+        // Without this file GitHub changes pages before it publishes them, and leaves out some folders.
         Assert.True(File.Exists(Path.Combine(Repository, ".nojekyll")), "The repository needs the empty file .nojekyll.");
     }
 
@@ -108,7 +108,7 @@ public sealed partial class WebsiteTests
             // A file that was deleted and not yet staged is still in the list.
             return
             [
-                .. output.Split('\0', StringSplitOptions.RemoveEmptyEntries).Where(path => File.Exists(Path.Combine(Repository, path))),
+                .. output.Split('\0', StringSplitOptions.RemoveEmptyEntries).Where(path => !path.StartsWith(".github/", StringComparison.Ordinal) && File.Exists(Path.Combine(Repository, path))),
             ];
         }
     }

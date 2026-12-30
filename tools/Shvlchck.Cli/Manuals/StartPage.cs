@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Text;
 using System.Text.RegularExpressions;
@@ -237,7 +237,8 @@ internal static partial class StartPage
         string fullPath = Path.Combine(engineFolder, path);
         PictureFile file = (File.Exists(fullPath) ? PictureFile.Read(fullPath) : null)
             ?? throw new ManualException($"The start page needs the picture '{path}', and there is none.");
-        return $"<img src=\"{FindWay(engineFolder, path)}\" alt=\"{Escape(description)}\" width=\"{file.Width}\" height=\"{file.Height}\">";
+        string address = ManualBook.IsLeftOffTheWebsite(path) ? file.ToAddress() : FindWay(engineFolder, path);
+        return $"<img src=\"{address}\" alt=\"{Escape(description)}\" width=\"{file.Width}\" height=\"{file.Height}\">";
     }
 
     private static string Heading(string address, string words)

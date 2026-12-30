@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Text;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Manuals;
@@ -23,7 +23,20 @@ internal static class ManualBook
 
     private const string Extension = ".html";
 
-    /// <summary>Makes one page for each .md file. They use the pictures of the manual where they are.</summary>
+    /// <summary>
+    /// Says whether GitHub Pages leaves a file out of a website, as it does with everything in <c>.github</c>. A picture from there must be
+    /// inside the page that shows it.
+    /// </summary>
+    /// <param name="path">A path with forward slashes.</param>
+    public static bool IsLeftOffTheWebsite(string path)
+    {
+        return path.Split('/').Contains(".github");
+    }
+
+    /// <summary>
+    /// Makes one page for each .md file. They use the pictures of the manual where they are, and have inside those that a website would
+    /// lack.
+    /// </summary>
     /// <param name="manual">The manual.</param>
     /// <param name="workplace">Where it is.</param>
     /// <param name="pagesFolder">The full path of the folder for the pages.</param>
@@ -110,7 +123,8 @@ internal static class ManualBook
 
         public string GetAddress(ManualPage from, PictureFile picture)
         {
-            return FindWay(from, picture.FullPath);
+            string way = FindWay(from, picture.FullPath);
+            return IsLeftOffTheWebsite(way) ? picture.ToAddress() : way;
         }
 
         private string FindWay(ManualPage from, string target)
