@@ -8,7 +8,7 @@ A game with a corner for each kind of enemy, move or fight that the engine has. 
 
 ## The green
 
-You have a shovel, and rats, boars and toads want you off their green. Nobody is really hurt: the village only trains here.
+You have a shovel, and rats, boars and toads want you off their green. They come in six waves, and a giant badger comes last. Nobody is really hurt: the village only trains here.
 
 **Everybody warns before they attack.** An orange area on the ground shows what will be hit, and fills until it happens. Leave it, or roll through.
 
@@ -17,16 +17,19 @@ You have a shovel, and rats, boars and toads want you off their green. Nobody is
 | Rat | Comes from everywhere, waits a little away from you, and leaps. At most two at once | Step aside, or hit it first |
 | Boar | Strolls at its home until it sees you, then charges far. It also runs over rats | Step aside. When it runs into a wall, it is stunned for a moment |
 | Toad | Keeps away from you and spits | Step aside, or swing at the spit to sweep it away |
+| Badger | Charges across the whole green, digs itself in, and comes out where you stand. In its last stage it also leaves a stink cloud | Its skin is too thick for a shovel. Stand behind one of the holes, so that it charges into it and is stuck, and swing then |
 
-Boars and toads give up when you are far away, and go home. A while after you drove one off, a new one comes to its home.
+**Before you begin,** choose with Q and E, or the shoulder buttons: an easy, normal or hard round, or a crowd. A swing begins it. The line at the top says which wave it is and how many are left.
 
-The hearts at the top show how much you can take. After the last one you are driven off, and a swing begins the green again.
+**Hearts:** the ones at the top show how much you can take. Some enemies leave a heart, which flies to you when you are near and goes away after a while. After the last one you are driven off, and can choose again.
 
-There are 10 rats at the start. The line at the top says how many there are and how many enemies you drove off. You can have from 5 to 800 rats.
+**The bar at the bottom** shows how much the badger can still take, with a line between its three stages.
+
+**A crowd** has from 5 to 800 rats, and boars and toads that stay near their homes. It has no end, and you can change its size while you play.
 
 ## The hillside
 
-You see it from the side. Run and jump to the flag at its other end, and throw clods of earth on the way.
+You see it from the side. Run and jump to the flag at its other end, and throw clods of earth on the way. A boar guards the flag, and you have to drive it off first.
 
 | Who | What they do | What helps |
 |---|---|---|
@@ -34,10 +37,11 @@ You see it from the side. Run and jump to the flag at its other end, and throw c
 | Frog | Sits, crouches and hops | Jump on it, throw, or run past after it has landed |
 | Bee | Flies to and fro in waves | Throw, jump on it, or wait until it is away |
 | Toad | Stands still and spits when you come near. An orange strip shows where | Jump over the spit, throw twice, or jump on it |
+| Boar | Waits in a pit before the flag. It charges, and when half of the bar is empty, it also leaps to where you stand | Jump over it when it charges. It runs into the wall and is stunned: throw, or jump on it. Leave the place where a leap ends, and throw after it has landed |
 
-**Beetles, frogs and bees hurt when you touch them,** except from above: whoever falls on an enemy hits it and bounces. Hold the jump to bounce higher. A toad does not hurt when you touch it.
+**Beetles, frogs and bees hurt when you touch them,** except from above: whoever falls on an enemy hits it and bounces. Hold the jump to bounce higher. Toads and the boar do not hurt when you only touch them.
 
-You have four hearts. After the last one, a throw begins the hillside again, and so it does at the flag. Down and jump together drop you through a wooden ledge.
+You have four hearts. The small flag before the pit gives them all back. After the last one, a throw begins the hillside again, or at the small flag when you were there. At the large flag, a throw begins from the start. Down and jump together drop you through a wooden ledge.
 
 ## Controls
 
@@ -48,8 +52,8 @@ You have four hearts. After the last one, a throw begins the hillside again, and
 | Roll | Space or K | | Bottom or right face button |
 | Jump, on the hillside | Space, W or the up arrow key. Longer for higher | | Bottom face button |
 | Throw, on the hillside | X or J | | Left face button |
-| More rats | E | | Right shoulder button |
-| Fewer rats | Q | | Left shoulder button |
+| Harder, or more rats, on the green | E | | Right shoulder button |
+| Easier, or fewer rats, on the green | Q | | Left shoulder button |
 | Pause | Escape or P | | Start button |
 | Choose a line of a menu | Up and down arrow keys, or W and S | Point at it | Left stick or direction buttons |
 | Do what the line says | Enter or Space | Click | Bottom button |

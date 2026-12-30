@@ -63,6 +63,16 @@ public enum FightEventKind
     /// <see cref="Hit"/> comes right after it, if it counts.
     /// </summary>
     JumpedOn,
+
+    /// <summary>
+    /// Somebody with stages lost all health of one of them, and the next one began. It comes right after the <see cref="Hit"/>.
+    /// </summary>
+    StageBegan,
+
+    /// <summary>
+    /// A weapon that fires by itself began its move. <see cref="FightEvent.Fighter"/> has it, and <see cref="FightEvent.Thing"/> is its name.
+    /// </summary>
+    WeaponFired,
 }
 
 /// <summary>One thing that happened in the last step of a fight, for sounds, effects and points.</summary>
@@ -74,6 +84,6 @@ public enum FightEventKind
 /// <param name="Place">
 /// Where it happened, in tiles. For a hit, this is the place of the body that is nearest to the attacker, the shot or the middle of the cloud.
 /// </param>
-/// <param name="Thing">The name of the shot or the cloud that did it, or null when a fighter did it.</param>
+/// <param name="Thing">The name of the shot, the cloud or the weapon that did it, or null when a fighter did it. A blow of a weapon has none.</param>
 public readonly record struct FightEvent(
     FightEventKind Kind, Fighter Fighter, Fighter? Attacker, string? Move, int Damage, Vector2 Place, string? Thing = null);

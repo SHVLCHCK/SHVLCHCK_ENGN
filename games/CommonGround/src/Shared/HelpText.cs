@@ -2,6 +2,7 @@
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Enemies;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
 
@@ -70,6 +71,22 @@ internal sealed class HelpText
         }
 
         return text;
+    }
+
+    /// <summary>Finds what helps against the first enemy who is after the player and has a hint, or gives null.</summary>
+    /// <param name="hints">The hints, by the names of the enemies.</param>
+    /// <param name="enemies">The enemies.</param>
+    public static string? FindHint(IReadOnlyDictionary<string, string> hints, ReadOnlySpan<Enemy> enemies)
+    {
+        foreach (Enemy enemy in enemies)
+        {
+            if (enemy.Activity == EnemyActivity.Following && hints.TryGetValue(enemy.Name, out string? hint))
+            {
+                return hint;
+            }
+        }
+
+        return null;
     }
 
     /// <param name="frame">The frame.</param>

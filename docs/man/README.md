@@ -204,8 +204,8 @@ Four more libraries are for games such as Deep Sett, and none of them needs anot
 
 Two more are for fights, seen from above or from the side:
 
-- **Fights,** `Shvlchck.Fights`: health, swings, rolls, leaps, warnings, shots, clouds, pushes and jumping on enemies. Every move is described in a data file, and a hit can stop everybody for a moment.
-- **Enemies,** `Shvlchck.Enemies`: a crowd of hundreds that goes around walls and surrounds the player, and enemies that notice somebody, warn, attack and give up. Seen from the side, they walk to and fro, hop, fly or stand and shoot.
+- **Fights,** `Shvlchck.Fights`: health, swings, rolls, leaps, warnings, shots, clouds, pushes and jumping on enemies. Every move is described in a data file, and a hit can stop everybody for a moment. Weapons can also fire by themselves.
+- **Enemies,** `Shvlchck.Enemies`: a crowd of hundreds that goes around walls and surrounds the player, and enemies that notice somebody, warn, attack and give up. Seen from the side, they walk to and fro, hop, fly or stand and shoot. They can come in waves, split, leave hearts, and be bosses with several stages.
 
 [Fights and crowds](AI-Guide.md#fights-and-crowds) shows how, and [Common Ground](../../games/CommonGround/docs/man/README.md) is a game to try and to copy from.
 

@@ -21,6 +21,7 @@
     "barrel": { "part": { "x": 294, "y": 384, "width": 36, "height": 50 }, "below": 6, "isFlat": false },
     "crate": { "part": { "x": 454, "y": 384, "width": 36, "height": 46 }, "below": 6, "isFlat": false },
     "signpost": { "part": { "x": 0, "y": 384, "width": 48, "height": 62 }, "below": 6, "isFlat": false },
+    "hole": { "part": { "x": 404, "y": 450, "width": 40, "height": 34 }, "below": 4, "isFlat": true },
     "flowers": { "part": { "x": 36, "y": 498, "width": 32, "height": 32 }, "below": 0, "isFlat": true },
     "fern": { "part": { "x": 0, "y": 498, "width": 32, "height": 32 }, "below": 0, "isFlat": true },
     "mushrooms": { "part": { "x": 72, "y": 498, "width": 32, "height": 32 }, "below": 0, "isFlat": true }

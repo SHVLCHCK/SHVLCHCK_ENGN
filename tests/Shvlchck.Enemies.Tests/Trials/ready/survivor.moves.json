@@ -1,6 +1,10 @@
 {
   "formatVersion": 1,
+  "shots": {
+    "bolt": { "tilesPerSecond": 9, "tiles": 12, "size": 0.3, "damage": 8, "turnsDegreesPerSecond": 240 }
+  },
   "moves": {
+    "bolt": [{ "kind": "shoot", "seconds": 0.02, "speedShare": 1, "shot": "bolt" }],
     "whip": [
       {
         "kind": "strike", "seconds": 0.1, "speedShare": 1, "damage": 10, "push": { "tiles": 0.3, "seconds": 0.1 },

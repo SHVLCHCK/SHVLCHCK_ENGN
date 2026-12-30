@@ -42,7 +42,7 @@ internal sealed class FightGrid
 
         foreach (Fighter fighter in fighters)
         {
-            if (!fighter.IsBeaten && !fighter.IsGone)
+            if (IsThere(fighter))
             {
                 int drawer = FindDrawer(FindSquare(fighter.Middle.X), FindSquare(fighter.Middle.Y));
                 drawers[count++] = drawer;
@@ -113,13 +113,19 @@ internal sealed class FightGrid
 
         foreach (Fighter fighter in fighters)
         {
-            if (!fighter.IsBeaten && !fighter.IsGone)
+            if (IsThere(fighter))
             {
                 int drawer = drawers[number++];
                 entries[nextPlaces[drawer]++] = new Entry(
                     fighter, fighter.Rectangle, FindSquare(fighter.Middle.X), FindSquare(fighter.Middle.Y));
             }
         }
+    }
+
+    /// <summary>Nobody meets somebody who is beaten, gone, or hidden below the ground.</summary>
+    private static bool IsThere(Fighter fighter)
+    {
+        return !fighter.IsBeaten && !fighter.IsGone && !fighter.IsHidden;
     }
 
     private static int FindSquare(float place)

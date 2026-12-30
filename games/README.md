@@ -8,7 +8,7 @@ The downloads are for 64-bit Windows 10 or newer. Unpack the zip and start the p
 
 ## Common Ground
 
-[Common Ground](CommonGround/docs/man/README.md) is not a prototype. It has a corner for each kind of enemy, move or fight that the engine has, and is made to be copied from. So far there are two corners: a green with rats, boars and toads that attack, and a hillside seen from the side on which you run, jump and throw. It has no download yet. [Manual](CommonGround/docs/man/README.md) · [Source](CommonGround/src)
+[Common Ground](CommonGround/docs/man/README.md) is not a prototype. It has a corner for each kind of enemy, move or fight that the engine has, and is made to be copied from. So far there are two corners: a green with a round of six waves and a giant badger, and a hillside seen from the side on which you run, jump and throw, with a boar before the flag. It has no download yet. [Manual](CommonGround/docs/man/README.md) · [Source](CommonGround/src)
 
 ## Prototypes
 

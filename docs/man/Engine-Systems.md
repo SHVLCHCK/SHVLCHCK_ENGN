@@ -76,9 +76,13 @@ These change nothing: giving a system another name, building only a small part o
 | Dragging things to places | `Shvlchck.Dragging` | [Drag things to places](AI-Guide.md#drag-things-to-places) | It moves things, but does not keep them. It is no inventory |
 | Levels made of tiles, with walls, slopes and ledges | `Shvlchck.TileMaps` | [2D levels](AI-Guide.md#2d-levels) | [Limits](AI-Guide.md#what-the-parts-for-levels-cannot-do) |
 | A hero who runs, jumps, falls and drops through ledges, seen from the side | `Shvlchck.Platforming` | [Run and jump](AI-Guide.md#run-and-jump) | Ladders, swimming, jumping off walls |
-| Health, swings, rolls, leaps and other moves, hits, touches that hurt, jumping on enemies, warnings, shots, clouds, pushes and a short freeze | `Shvlchck.Fights` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | [Weapons that fire by themselves](#systems-that-are-missing) |
-| Enemies seen from above who go around walls and surround the player, up to several hundred at once, or who notice, warn, attack, wait for their turn and give up | `Shvlchck.Enemies` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | [Waves and bosses](#systems-that-are-missing) |
-| Enemies seen from the side who walk to and fro, hop, fly, or stand and shoot | `Shvlchck.Enemies` | [Fights seen from the side](AI-Guide.md#fights-seen-from-the-side) | Following the hero [through a level](#systems-that-are-missing), waves and bosses |
+| Health, swings, rolls, leaps and other moves, hits, touches that hurt, jumping on enemies, warnings, shots, clouds, pushes and a short freeze | `Shvlchck.Fights` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | Battles in turns |
+| Weapons that fire by themselves, beside what the player does | `Shvlchck.Fights` | [Weapons that fire by themselves](AI-Guide.md#weapons-that-fire-by-themselves) | Upgrades that change their numbers while the game runs |
+| Enemies seen from above who go around walls and surround the player, up to several hundred at once, or who notice, warn, attack, wait for their turn and give up | `Shvlchck.Enemies` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | Ways around walls for somebody wider than a tile |
+| Enemies seen from the side who walk to and fro, hop, fly, or stand and shoot | `Shvlchck.Enemies` | [Fights seen from the side](AI-Guide.md#fights-seen-from-the-side) | Following the hero [through a level](#systems-that-are-missing) |
+| Waves of enemies, with easy and hard | `Shvlchck.Enemies` | [Waves and a boss](AI-Guide.md#waves-and-a-boss) | |
+| Bosses with stages, whose moves can be learned, and who call others | `Shvlchck.Enemies` | [Waves and a boss](AI-Guide.md#waves-and-a-boss) | Bosses that find a way around walls |
+| Things that beaten enemies leave, such as hearts, and enemies that split | `Shvlchck.Enemies` | [Things to pick up](AI-Guide.md#things-to-pick-up-and-enemies-that-split) | They work at once. Keeping them would be an [inventory](#systems-that-are-missing) |
 | The boxes of a fight above the picture, and warnings on the ground | `Shvlchck.FightViews` | [See the boxes of a fight](AI-Guide.md#see-the-boxes-of-a-fight) | |
 | Walking seen from above, and finding a way around walls | `Shvlchck.TopDown` | [Games seen from above](AI-Guide.md#games-seen-from-above) | [Limits](AI-Guide.md#what-the-parts-for-games-seen-from-above-cannot-do) |
 | Going from one area to another | `Shvlchck.Travel` | [Go to another area](AI-Guide.md#go-from-one-area-to-another) | |
@@ -100,7 +104,6 @@ The engine has none of these. A game that needs one stops here. This list has th
 
 | Missing system | Also called | Closest parts of the engine | A game that works without it |
 |---|---|---|---|
-| Waves, bosses with stages, and weapons that fire by themselves (planned) | Spawning, stages of a boss, loot, auto-attacks | `Shvlchck.Enemies`, `Shvlchck.Fights` | Enemies that are there from the beginning, or that come back to their homes |
 | An inventory (planned) | Items, equipment, backpack, loot | `Shvlchck.Dragging`, the list in `Shvlchck.Menus`, `Shvlchck.SavedGames` | Things that count or work as soon as they are touched |
 | Quests, doors, keys and chests (planned) | Missions, tasks, journal, locks, treasure chests | Facts in `Shvlchck.Conversations` and `Shvlchck.SavedGames` | One goal for each level, or a story in scenes |
 | High scores and lists of best times (planned) | Leaderboards, rankings | `PlayerFiles` in `Shvlchck.Core` | One best score or time, [as described below](#music-and-scores-until-then) |
@@ -108,7 +111,7 @@ The engine has none of these. A game that needs one stops here. This list has th
 | Shops and money | Trading, currency, upgrades to buy | `Shvlchck.Menus`, `Shvlchck.Conversations` | Points that only count |
 | Experience and skills | Leveling up, skill trees, attributes | `Shvlchck.SavedGames` | Levels that get harder |
 | Crafting, building and farming | Recipes, base building, growing plants | `Shvlchck.Grids`, `Shvlchck.TileMaps` | Levels that are finished from the start |
-| Battles on a map | Units, armies, tactics | `Shvlchck.Grids`, `Shvlchck.TurnPlanning` | A board game with rules of its own |
+| Battles on a map (planned) | Units, armies, tactics | `Shvlchck.Grids`, `Shvlchck.TurnPlanning` | A board game with rules of its own |
 | Races against computer drivers | Opponents, places, overtaking | `Shvlchck.Cars`, `Shvlchck.Roads` | Driving alone against the clock |
 | 2D physics | Falling and stacked boxes, ropes, ragdolls | `Shvlchck.TileMaps`, `Shvlchck.Physics` for balls in 3D | Boxes that stop at walls, or balls in 3D |
 | Turning things that balls hit | Windmill blades, pinball flippers, rotating paddles | `MovingSurface` in `Shvlchck.Physics`, which only slides | A gate or a platform that slides in time. Blades that are only drawn |

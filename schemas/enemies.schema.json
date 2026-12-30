@@ -48,13 +48,13 @@
         "type": "object",
         "properties": {
           "health": {
-            "description": "How much health it has.",
+            "description": "How much health it has. A boss has 'stages' with health of their own instead.",
             "type": "integer",
             "minimum": 1,
             "maximum": 1000000
           },
           "box": {
-            "description": "The box around its feet. Walls stop it, attacks hit it, and others make room for it. To find a way around walls, it can be at most 0.95 tiles wide and high. The picture can be larger.",
+            "description": "The box around its feet. Walls stop it, attacks hit it, and others make room for it. To find a way around walls, it can be at most 0.95 tiles wide and high. A larger one goes straight to the hero, so it needs open ground. The picture can be larger.",
             "type": "object",
             "properties": {
               "tilesWide": {
@@ -397,6 +397,103 @@
               "additionalProperties": false
             }
           },
+          "stages": {
+            "description": "The stages of a boss, instead of 'health' and 'attacks'. In each of them it does its moves one after the other, from any distance, and waits for no other enemy. Leave it out for all others.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "health": {
+                  "description": "How much health it has in this stage. When it is used up, the next stage begins with its own. A blow never takes health from two stages.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000
+                },
+                "beginsWith": {
+                  "description": "A move with which the stage begins, such as a roar. It cuts short whatever goes on. Leave it out when the stage begins without one.",
+                  "type": "string"
+                },
+                "moves": {
+                  "description": "The moves, one after the other, and then from the beginning again, so that the player can learn them. The same move can be in it several times.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "picksByChance": {
+                  "description": "Whether chance picks one of the 'moves' each time instead. One that is in the list twice comes twice as often. Leave it out for no.",
+                  "type": "boolean"
+                },
+                "secondsBetween": {
+                  "description": "How long it waits between two moves, in seconds. 'tempo' does not change it, because each stage has its own.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3600
+                },
+                "tempo": {
+                  "description": "How fast it is in this stage. With 1.25, warnings, dashes and pauses in its moves take 1.25 times less long. No warning gets shorter than 0.4 seconds, and an open rest never gets shorter. Leave it out for 1.",
+                  "type": "number",
+                  "minimum": 0.25,
+                  "maximum": 4
+                }
+              },
+              "required": [
+                "health",
+                "moves",
+                "secondsBetween"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "gameBegins": {
+            "description": "Moves that the code of the game begins by itself, with 'Interrupt', such as 'stuck' when the badger dashes over a hole. A move with an open rest in it counts for 'onlyHitWhenOpen'. Leave it out when there are none.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "splitsInto": {
+            "description": "Others that it becomes after it was beaten, such as a big clod that falls apart. Leave it out when it becomes nothing.",
+            "type": "object",
+            "properties": {
+              "enemy": {
+                "description": "The kind of enemy that it becomes, which is another one of this file. Its box must not be larger.",
+                "type": "string"
+              },
+              "count": {
+                "description": "How many of them.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "enemy",
+              "count"
+            ],
+            "additionalProperties": false
+          },
+          "leaves": {
+            "description": "A thing that it leaves after it was beaten, for the hero to pick up. Leave it out when it leaves nothing.",
+            "type": "object",
+            "properties": {
+              "thing": {
+                "description": "The thing, which is one of the 'things' of this file, such as a heart.",
+                "type": "string"
+              },
+              "chance": {
+                "description": "How likely it is. 1 is always, and 0.1 is once in ten times.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "thing",
+              "chance"
+            ],
+            "additionalProperties": false
+          },
           "secondsBetweenAttacks": {
             "description": "How long it waits after an attack until it wants to attack again, in seconds. After noticing somebody, it waits 'least'. Leave it out for not at all.",
             "type": "object",
@@ -526,11 +623,42 @@
           }
         },
         "required": [
-          "health",
           "box",
           "goes",
           "whenHit",
           "beatenSeconds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "things": {
+      "description": "The things that enemies leave with 'leaves', by names of your own, such as 'heart'. They lie there until the hero comes near. What they do is a rule of the game. Leave it out when there are none.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "fliesWithinTiles": {
+            "description": "From how far away it flies to the hero, in tiles. With 0, the hero has to walk over it.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "tilesPerSecond": {
+            "description": "How fast it flies to the hero, in tiles per second. Make it faster than the hero.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 1000
+          },
+          "seconds": {
+            "description": "How long it lies there until it is gone, in seconds. One that flies already stays. Leave it out when it never goes away.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 3600
+          }
+        },
+        "required": [
+          "fliesWithinTiles",
+          "tilesPerSecond"
         ],
         "additionalProperties": false
       }

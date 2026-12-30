@@ -56,15 +56,15 @@ public sealed class Shot
 
     internal float Radius => Settings.Size / 2f;
 
-    internal void Begin(int number, string name, Fighter owner, MovesFile moves, Vector2 place, Vector2 direction, Fighter? target)
+    internal void Begin(int number, string name, in Attack attack, Vector2 place, Vector2 direction, Fighter? target)
     {
         Number = number;
         Name = name;
-        Settings = moves.GetShot(name);
-        Moves = moves;
-        Owner = owner;
-        Side = owner.Side;
-        Move = owner.Move ?? "";
+        Settings = attack.Moves.GetShot(name);
+        Moves = attack.Moves;
+        Owner = attack.Attacker;
+        Side = Owner.Side;
+        Move = attack.Move;
         Place = place;
         PreviousPlace = Place;
         Direction = direction;

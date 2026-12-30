@@ -94,7 +94,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Fights and crowds
 
-- There are no waves and no bosses with stages yet.
+- A boss that is wider than a tile finds no way around walls. It goes straight to the hero.
+- Things that enemies leave cannot be kept, and the numbers of a weapon cannot change while the game runs.
+- On the green of Common Ground, the badger covers its own warning when it stands on it.
 - Seen from the side, nobody follows the hero through a level, and nobody makes room for others.
 - A hero who jumps cannot climb ladders, swim or jump off walls, and fighters cannot ride on moving platforms.
 - In the pictures of Common Ground, she throws as if she stood still, also while she runs or jumps.

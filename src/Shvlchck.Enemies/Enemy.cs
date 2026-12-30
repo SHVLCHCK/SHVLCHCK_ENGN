@@ -35,6 +35,7 @@ public sealed class Enemy
         Side = side;
         Fighter = null!;
         HasMind = NeedsMind(settings);
+        FindsWays = settings.Box.TilesWide <= WayFinder.LargestBox && settings.Box.TilesHigh <= WayFinder.LargestBox;
         TilesOfLongestAttack = settings.Attacks is { Count: > 0 } attacks ? attacks.Max(attack => attack.WithinTiles) : 0f;
         DashesInAttack = [.. (settings.Attacks ?? []).Select(attack => moves!.GetMove(attack.Move).Any(part => part is DashPart))];
         ShotsInAttack = [.. (settings.Attacks ?? []).Select(attack => moves!.GetMove(attack.Move).Any(part => part is ShootPart))];
@@ -77,6 +78,24 @@ public sealed class Enemy
     /// <summary>Gets whether it does more than follow. Those without a mind cost nothing for it.</summary>
     internal bool HasMind { get; }
 
+    /// <summary>Gets whether it knows the way around walls. One that is wider than a tile goes straight.</summary>
+    internal bool FindsWays { get; }
+
+    /// <summary>Gets or sets in which wave it came, counted from 1, or 0 for one that the game brought by itself.</summary>
+    internal int Wave { get; set; }
+
+    /// <summary>Gets or sets whether it was sent after the hero, so that it neither has to notice her nor gives up because she is far away.</summary>
+    internal bool IsSent { get; set; }
+
+    /// <summary>Gets or sets how long no way has led to the hero, for one that came in a wave.</summary>
+    internal int StepsWithoutWay { get; set; }
+
+    /// <summary>Gets or sets the stage that has begun, or -1 before the first one.</summary>
+    internal int StageBegun { get; set; }
+
+    /// <summary>Gets or sets which of the moves of its stage comes next.</summary>
+    internal int NextMove { get; set; }
+
     internal float TilesOfLongestAttack { get; }
 
     /// <summary>Gets for each attack whether it carries the enemy along, which needs a way that is wide enough for its body.</summary>
@@ -107,7 +126,7 @@ public sealed class Enemy
     /// <summary>Says whether a kind of enemy does more than follow.</summary>
     internal static bool NeedsMind(EnemySettings settings)
     {
-        return settings.Notices is not null || settings.Attacks is not null || settings.WaitsAtTiles is not null;
+        return settings.Notices is not null || settings.Attacks is not null || settings.WaitsAtTiles is not null || settings.Stages is not null;
     }
 
     internal FighterSettings FighterSettings { get; }

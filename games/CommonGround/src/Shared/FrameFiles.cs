@@ -61,6 +61,7 @@ internal sealed record MenusFile
 [JsonSerializable(typeof(MenusFile))]
 [JsonSerializable(typeof(HelpTextFile))]
 [JsonSerializable(typeof(HeartsFile))]
+[JsonSerializable(typeof(BossBarFile))]
 [JsonSerializable(typeof(GroundFile))]
 [JsonSerializable(typeof(SideGroundFile))]
 internal sealed partial class FrameJson : JsonSerializerContext;

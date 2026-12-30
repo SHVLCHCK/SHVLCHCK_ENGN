@@ -120,30 +120,85 @@
       "description": "The heroine.",
       "type": "object",
       "properties": {
-        "animations": {
-          "description": "The files with its animations.",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+        "figure": {
+          "description": "Her pictures and her shadow.",
+          "type": "object",
+          "properties": {
+            "animations": {
+              "description": "The files with its animations.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "shadowTilesWide": {
+              "description": "How wide its shadow is, in tiles.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 20
+            },
+            "shadowTilesDown": {
+              "description": "How far the middle of the shadow is below the middle of its feet, in tiles.",
+              "type": "number",
+              "minimum": -5,
+              "maximum": 5
+            },
+            "moves": {
+              "description": "For somebody with movements of its own, such as a boss: for each of its moves, by name, the movement for each part of the move. When there are more parts than movements, the last one stays. Leave it out for those who only warn, attack, rest and are dazed.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "withoutShadow": {
+              "description": "The movements without a shadow, such as those below the ground. Leave it out when all have one.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "animations",
+            "shadowTilesWide",
+            "shadowTilesDown"
+          ],
+          "additionalProperties": false
         },
-        "shadowTilesWide": {
-          "description": "How wide its shadow is, in tiles.",
+        "runsFrom": {
+          "description": "From which speed on she runs instead of walking, in tiles per second.",
           "type": "number",
-          "minimum": 0.1,
-          "maximum": 20
+          "minimum": 0,
+          "maximum": 100
         },
-        "shadowTilesDown": {
-          "description": "How far the middle of the shadow is below the middle of its feet, in tiles.",
+        "secondsOfWhite": {
+          "description": "How long she is white after a hit.",
           "type": "number",
-          "minimum": -5,
-          "maximum": 5
+          "minimum": 0,
+          "maximum": 2
+        },
+        "secondsOfBlink": {
+          "description": "How long she is pale and then not, while nothing can hit her after a hit.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 1
+        },
+        "opacityOfBlink": {
+          "description": "How much of her is seen while she is pale, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       },
       "required": [
-        "animations",
-        "shadowTilesWide",
-        "shadowTilesDown"
+        "figure",
+        "runsFrom",
+        "secondsOfWhite",
+        "secondsOfBlink",
+        "opacityOfBlink"
       ],
       "additionalProperties": false
     },
@@ -171,6 +226,23 @@
             "type": "number",
             "minimum": -5,
             "maximum": 5
+          },
+          "moves": {
+            "description": "For somebody with movements of its own, such as a boss: for each of its moves, by name, the movement for each part of the move. When there are more parts than movements, the last one stays. Leave it out for those who only warn, attack, rest and are dazed.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "withoutShadow": {
+            "description": "The movements without a shadow, such as those below the ground. Leave it out when all have one.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -182,7 +254,7 @@
       }
     },
     "attacks": {
-      "description": "Warnings and shots.",
+      "description": "Warnings, shots and clouds.",
       "type": "object",
       "properties": {
         "warning": {
@@ -239,6 +311,34 @@
             ],
             "additionalProperties": false
           }
+        },
+        "clouds": {
+          "description": "How each cloud of the moves looks, by its name. Leave it out when no move leaves one.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "edge": {
+                "description": "The color of its edge, up to which it hurts.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "middle": {
+                "description": "The color inside.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              }
+            },
+            "required": [
+              "edge",
+              "middle"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
@@ -249,44 +349,84 @@
       ],
       "additionalProperties": false
     },
-    "runsFrom": {
-      "description": "From which speed on the heroine runs instead of walking, in tiles per second.",
-      "type": "number",
-      "minimum": 0,
-      "maximum": 100
-    },
     "secondsOfWhite": {
-      "description": "How long somebody is white after a hit.",
+      "description": "How long an enemy is white after a hit.",
       "type": "number",
       "minimum": 0,
       "maximum": 2
     },
-    "secondsOfBlink": {
-      "description": "How long the heroine is pale and then not, while nothing can hit her after a hit.",
-      "type": "number",
-      "minimum": 0.02,
-      "maximum": 1
-    },
-    "opacityOfBlink": {
-      "description": "How much of her is seen while she is pale, from 0 to 1.",
-      "type": "number",
-      "minimum": 0,
-      "maximum": 1
-    },
-    "countText": {
-      "description": "The line at the top. {count} is how many rats there are, and {beaten} how many were driven off.",
-      "type": "string"
-    },
-    "overText": {
-      "description": "The line at the top after the heroine was driven off. Names of actions in braces become keys here too.",
-      "type": "string"
-    },
-    "helpText": {
-      "description": "The line at the bottom. The name of an action in braces, such as {swing}, becomes the key that does it now.",
-      "type": "string"
+    "texts": {
+      "description": "The texts.",
+      "type": "object",
+      "properties": {
+        "welcome": {
+          "description": "The line at the top before the first fight.",
+          "type": "string"
+        },
+        "over": {
+          "description": "The line at the top after the heroine was driven off.",
+          "type": "string"
+        },
+        "won": {
+          "description": "The line at the top after the last wave.",
+          "type": "string"
+        },
+        "choice": {
+          "description": "What stands below it while the player chooses what comes next. {game} is the name of it.",
+          "type": "string"
+        },
+        "rounds": {
+          "description": "The name of a round with waves, by its difficulty.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "crowd": {
+          "description": "The name of a crowd. {count} is how many rats are in it.",
+          "type": "string"
+        },
+        "waveCount": {
+          "description": "The line at the top during a round. {wave} is which wave it is, {waves} how many there are, and {left} how many enemies are left.",
+          "type": "string"
+        },
+        "crowdCount": {
+          "description": "The line at the top with a crowd. {count} is how many rats there are, and {beaten} how many were driven off.",
+          "type": "string"
+        },
+        "help": {
+          "description": "The line at the bottom.",
+          "type": "string"
+        },
+        "crowdHelp": {
+          "description": "The line at the bottom with a crowd.",
+          "type": "string"
+        },
+        "hints": {
+          "description": "What helps against an enemy, by its name. It is the line at the bottom while one of them is there.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "welcome",
+        "over",
+        "won",
+        "choice",
+        "rounds",
+        "crowd",
+        "waveCount",
+        "crowdCount",
+        "help",
+        "crowdHelp",
+        "hints"
+      ],
+      "additionalProperties": false
     },
     "sounds": {
-      "description": "The sounds.",
+      "description": "The sounds of the fight.",
       "type": "object",
       "properties": {
         "moves": {
@@ -344,6 +484,21 @@
         "pitchRange"
       ],
       "additionalProperties": false
+    },
+    "waveSound": {
+      "description": "When a wave begins.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "heartSound": {
+      "description": "When the heroine picks up a heart.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "wonSound": {
+      "description": "When all waves are over.",
+      "type": "string",
+      "x-dataFile": ".wav"
     }
   },
   "required": [
@@ -354,14 +509,12 @@
     "heroine",
     "enemies",
     "attacks",
-    "runsFrom",
     "secondsOfWhite",
-    "secondsOfBlink",
-    "opacityOfBlink",
-    "countText",
-    "overText",
-    "helpText",
-    "sounds"
+    "texts",
+    "sounds",
+    "waveSound",
+    "heartSound",
+    "wonSound"
   ],
   "additionalProperties": false
 }

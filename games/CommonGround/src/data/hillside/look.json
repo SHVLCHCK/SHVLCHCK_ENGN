@@ -38,6 +38,14 @@
         "stand": "stand-right", "warn": "warn-right", "attack": "attack-right", "rest": "rest-right", "dazed": "dazed-right",
         "beaten": "beaten-right"
       }
+    },
+    "boar": {
+      "animations": "figures/boar.json",
+      "tilesUp": 0.35,
+      "poses": {
+        "stand": "stand-right", "warn": "warn-right", "attack": "attack-right", "rest": "rest-right", "dazed": "dazed-right",
+        "beaten": "beaten-right"
+      }
     }
   },
   "goal": { "animations": "side/flag.json", "poses": { "stand": "checkpoint", "rise": "checkpoint-rising" } },
@@ -54,12 +62,14 @@
   "secondsOfBlink": 0.07,
   "opacityOfBlink": 0.45,
   "overText": "The hillside has driven you off. Try again: {throw}.",
+  "guardedText": "The boar guards the flag. Go back and drive it off.",
   "goalText": "You crossed the hillside. Once more: {throw}.",
   "helpText": "Throw: {throw}.  Jump: {jump}, longer for higher.  Jump on enemies, but not on spit.  Pause: {pause}.",
   "jumpSound": "sounds/jump.wav",
   "goalSound": "sounds/arrive.wav",
+  "hints": { "boar": "Jump over it when it charges, and leave the place where a leap ends. When it is stunned, throw: {throw}." },
   "sounds": {
-    "moves": { "throw": "sounds/swing.wav", "spit": "sounds/warn.wav" },
+    "moves": { "throw": "sounds/swing.wav", "spit": "sounds/warn.wav", "charge": "sounds/warn.wav", "leap": "sounds/warn.wav", "against-the-wall": "sounds/thud.wav" },
     "enemyHit": "sounds/hit.wav",
     "enemyDrivenOff": "sounds/beaten-enemy.wav",
     "heroineHit": "sounds/hurt.wav",

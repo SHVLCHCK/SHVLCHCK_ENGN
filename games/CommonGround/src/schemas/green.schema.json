@@ -256,25 +256,31 @@
       ],
       "additionalProperties": false
     },
-    "rats": {
-      "description": "The rats.",
+    "startsWith": {
+      "description": "Which of the 'difficulties' in waves.json is chosen at first.",
+      "type": "string"
+    },
+    "crowd": {
+      "description": "The rats, for a player who tries a crowd instead of a round.",
       "type": "object",
       "properties": {
+        "enemy": {
+          "description": "The kind of enemy.",
+          "type": "string"
+        },
         "sizes": {
-          "description": "The numbers of rats that the player can choose, from the smallest to the largest.",
+          "description": "The numbers that the player can choose, from the smallest to the largest.",
           "type": "array",
           "items": {
             "type": "integer"
           }
         },
-        "startsWith": {
-          "description": "The number at the beginning. It has to be one of the sizes.",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 5000
+        "arrivesAt": {
+          "description": "The mark of the map where new ones come.",
+          "type": "string"
         },
         "tilesFromHeroine": {
-          "description": "How far from the heroine rats appear at least, in tiles.",
+          "description": "How far from the heroine they appear at least, in tiles.",
           "type": "number",
           "minimum": 0,
           "maximum": 100
@@ -287,15 +293,16 @@
         }
       },
       "required": [
+        "enemy",
         "sizes",
-        "startsWith",
+        "arrivesAt",
         "tilesFromHeroine",
         "arriveInSecond"
       ],
       "additionalProperties": false
     },
     "residents": {
-      "description": "The enemies who live on the green.",
+      "description": "The enemies who live on the green when a crowd is there.",
       "type": "object",
       "properties": {
         "kinds": {
@@ -325,8 +332,36 @@
       ],
       "additionalProperties": false
     },
+    "holes": {
+      "description": "The holes, which catch the badger.",
+      "type": "object",
+      "properties": {
+        "begins": {
+          "description": "The move that begins when somebody dashes into a hole. Whoever does not know it runs over the hole.",
+          "type": "string"
+        },
+        "tilesInFront": {
+          "description": "How far in front of its middle somebody steps into a hole, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "withinTiles": {
+          "description": "How near the hole has to be to that place, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "begins",
+        "tilesInFront",
+        "withinTiles"
+      ],
+      "additionalProperties": false
+    },
     "map": {
-      "description": "The map. The mark 'heroine' is where she begins, rats come from the marks 'arrival', and each mark with the name of a resident is a home. A solid tile without a mark is a wall. The marks of grounds and things are in ground/ground.json.",
+      "description": "The map. The mark 'heroine' is where she begins, rats come from the marks 'arrival', each mark 'hole' is a hole, and each mark with the name of a resident is a home. The waves can use all marks. A solid tile without a mark is a wall. The marks of grounds and things are in ground/ground.json.",
       "type": "object",
       "properties": {
         "legend": {
@@ -381,8 +416,10 @@
     "formatVersion",
     "walk",
     "heroine",
-    "rats",
+    "startsWith",
+    "crowd",
     "residents",
+    "holes",
     "map"
   ],
   "additionalProperties": false

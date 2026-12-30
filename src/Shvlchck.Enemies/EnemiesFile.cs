@@ -32,6 +32,12 @@ public sealed record EnemiesFile
         "The kinds of enemies, by names of your own, such as 'rat'. A name has only lowercase letters, digits and hyphens.")]
     public required IReadOnlyDictionary<string, EnemySettings> Enemies { get; init; }
 
+    /// <summary>Gets the things that enemies leave by their names, or null for none.</summary>
+    [DataValue(
+        "The things that enemies leave with 'leaves', by names of your own, such as 'heart'. They lie there until the hero comes near. What they "
+            + "do is a rule of the game. Leave it out when there are none.")]
+    public IReadOnlyDictionary<string, ThingSettings>? Things { get; init; }
+
     /// <summary>Gets the moves of the enemies, or null when none of them attacks. <see cref="Load"/> sets it.</summary>
     [JsonIgnore]
     public MovesFile? Moves { get; init; }
@@ -71,7 +77,22 @@ public sealed record EnemiesFile
         return Enemies.TryGetValue(name, out EnemySettings? settings)
             ? settings
             : throw new ArgumentException(
-                $"There is no enemy '{name}'. The enemies are {string.Join(", ", Enemies.Keys.Select(known => $"'{known}'"))}.", nameof(name));
+                $"There is no enemy '{name}'. The enemies are {ListNames(Enemies.Keys)}.", nameof(name));
+    }
+
+    /// <summary>Gives the settings of a thing.</summary>
+    internal ThingSettings GetThing(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        return Things?.GetValueOrDefault(name)
+            ?? throw new ArgumentException($"There is no thing '{name}'. The things are {ListNames(Things?.Keys ?? [])}.", nameof(name));
+    }
+
+    internal static string ListNames(IEnumerable<string> names)
+    {
+        string list = string.Join(", ", names.Select(name => $"'{name}'"));
+        return list.Length == 0 ? "none" : list;
     }
 }
 

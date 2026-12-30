@@ -18,6 +18,14 @@ internal sealed record FigureLook
 
     [DataValue("How far the middle of the shadow is below the middle of its feet, in tiles.", Minimum = -5, Maximum = 5)]
     public required float ShadowTilesDown { get; init; }
+
+    [DataValue(
+        "For somebody with movements of its own, such as a boss: for each of its moves, by name, the movement for each part of the move. When "
+            + "there are more parts than movements, the last one stays. Leave it out for those who only warn, attack, rest and are dazed.")]
+    public IReadOnlyDictionary<string, IReadOnlyList<string>>? Moves { get; init; }
+
+    [DataValue("The movements without a shadow, such as those below the ground. Leave it out when all have one.")]
+    public IReadOnlyList<string>? WithoutShadow { get; init; }
 }
 
 /// <summary>The pictures of one kind of figure on the graphics card, with the shadow on the ground.</summary>
@@ -56,13 +64,16 @@ internal sealed class FigurePicture : IDisposable
     /// <param name="opacity">How much it covers what is behind it, from 0 to 1.</param>
     public void Draw(Frame frame, FigureMotion motion, Vector2 ground, float blend, bool isWhite = false, float opacity = 1f)
     {
-        frame.Draw(new Sprite(shadow)
+        if (look.WithoutShadow?.Contains(motion.Movement) != true)
         {
-            Position = new Vector3(ground - new Vector2(0f, look.ShadowTilesDown), 0f),
-            Size = new Vector2(look.ShadowTilesWide, look.ShadowTilesWide * ShadowHeightShare),
-            Tint = Color.White with { Alpha = opacity },
-            Layer = DrawLayer.Shadows,
-        });
+            frame.Draw(new Sprite(shadow)
+            {
+                Position = new Vector3(ground - new Vector2(0f, look.ShadowTilesDown), 0f),
+                Size = new Vector2(look.ShadowTilesWide, look.ShadowTilesWide * ShadowHeightShare),
+                Tint = Color.White with { Alpha = opacity },
+                Layer = DrawLayer.Shadows,
+            });
+        }
 
         Sprite sprite = pictures[motion.Sheet].CreateSprite(motion.GetCell(blend), ground) with
         {

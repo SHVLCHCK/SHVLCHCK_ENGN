@@ -59,8 +59,8 @@
       { "action": "throw", "text": "Throw" },
       { "action": "swing", "text": "Swing" },
       { "action": "roll", "text": "Roll" },
-      { "action": "more", "text": "More rats" },
-      { "action": "fewer", "text": "Fewer rats" },
+      { "action": "more", "text": "Harder, or more rats" },
+      { "action": "fewer", "text": "Easier, or fewer rats" },
       { "action": "pause", "text": "Pause" }
     ],
     "listTop": 210,

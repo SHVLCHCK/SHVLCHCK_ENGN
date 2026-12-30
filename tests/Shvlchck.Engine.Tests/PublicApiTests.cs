@@ -143,7 +143,7 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(FightsLibrary));
         Assert.Equal(
             ["Shvlchck.Core", "Shvlchck.Fights", "Shvlchck.TileMaps", "Shvlchck.TopDown"], GetEngineReferences(EnemiesLibrary));
-        Assert.Equal(["Shvlchck.Core", "Shvlchck.Fights", "Shvlchck.Graphics"], GetEngineReferences(FightViewsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Enemies", "Shvlchck.Fights", "Shvlchck.Graphics"], GetEngineReferences(FightViewsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.TileMaps"], GetEngineReferences(PlatformingLibrary));
 
         // Scenes work without voices, music and figures, and figures work without scenes.

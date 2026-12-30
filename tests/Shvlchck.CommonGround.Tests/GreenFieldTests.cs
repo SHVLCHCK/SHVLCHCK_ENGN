@@ -12,7 +12,7 @@ using Shvlchck.TileMaps;
 
 namespace Shvlchck.CommonGround.Tests;
 
-/// <summary>The rules of the green, with its real data.</summary>
+/// <summary>The rules of a crowd on the green, with its real data.</summary>
 public sealed class GreenFieldTests : IDisposable
 {
     private const int StepsPerSecond = 60;
@@ -220,13 +220,19 @@ public sealed class GreenFieldTests : IDisposable
         foreach (string file in Directory.GetFiles(DataFolder))
         {
             string text = File.ReadAllText(file)
-                .Replace("\"startsWith\": 10,", $"\"startsWith\": {rats},", StringComparison.Ordinal)
                 .Replace("\"health\": 5,", $"\"health\": {health},", StringComparison.Ordinal);
             File.WriteAllText(folder.PathTo(Path.Combine("green", Path.GetFileName(file))), text);
         }
 
         using GameData data = GameData.OpenFolder(folder.FullPath);
         GreenField field = new(data, new RandomNumbers(seed), StepsPerSecond);
+
+        while (field.WantedCount != rats)
+        {
+            field.Step(new GreenWish(Vector2.Zero, Change: 1));
+        }
+
+        field.Step(new GreenWish(Vector2.Zero, IsSwinging: true));
         Assert.Equal((rats, health), (field.RatCount, field.Heroine.Health));
         return field;
     }
@@ -235,7 +241,7 @@ public sealed class GreenFieldTests : IDisposable
     {
         for (int press = 0; press < Math.Abs(presses); press++)
         {
-            field.Step(new GreenWish(Vector2.Zero, ChangeOfCrowd: Math.Sign(presses)));
+            field.Step(new GreenWish(Vector2.Zero, Change: Math.Sign(presses)));
         }
 
         while (field.RatCount > field.WantedCount)

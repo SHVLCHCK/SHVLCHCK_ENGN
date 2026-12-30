@@ -10,14 +10,14 @@ namespace Shvlchck.Enemies;
 /// <summary>One kind of enemy, for data files.</summary>
 public sealed record EnemySettings
 {
-    /// <summary>Gets how much health it has.</summary>
-    [DataValue("How much health it has.", Minimum = 1, Maximum = 1000000)]
-    public required int Health { get; init; }
+    /// <summary>Gets how much health it has, or null for a boss, whose stages have their own.</summary>
+    [DataValue("How much health it has. A boss has 'stages' with health of their own instead.", Minimum = 1, Maximum = 1000000)]
+    public int? Health { get; init; }
 
     /// <summary>Gets the size of its body.</summary>
     [DataValue(
         "The box around its feet. Walls stop it, attacks hit it, and others make room for it. To find a way around walls, it can be at most "
-            + "0.95 tiles wide and high. The picture can be larger.")]
+            + "0.95 tiles wide and high. A larger one goes straight to the hero, so it needs open ground. The picture can be larger.")]
     public required BoxSize Box { get; init; }
 
     /// <summary>Gets how it gets around.</summary>
@@ -45,6 +45,26 @@ public sealed record EnemySettings
     /// <summary>Gets its attacks, or null for none.</summary>
     [DataValue("Its attacks. When several fit the distance, one of them is picked by chance. Leave it out for one that does not attack.")]
     public IReadOnlyList<EnemyAttack>? Attacks { get; init; }
+
+    /// <summary>Gets the stages of a boss, or null for an enemy without them.</summary>
+    [DataValue(
+        "The stages of a boss, instead of 'health' and 'attacks'. In each of them it does its moves one after the other, from any distance, and "
+            + "waits for no other enemy. Leave it out for all others.")]
+    public IReadOnlyList<BossStage>? Stages { get; init; }
+
+    /// <summary>Gets the moves that the game begins, or null for none.</summary>
+    [DataValue(
+        "Moves that the code of the game begins by itself, with 'Interrupt', such as 'stuck' when the badger dashes over a hole. A move with an "
+            + "open rest in it counts for 'onlyHitWhenOpen'. Leave it out when there are none.")]
+    public IReadOnlyList<string>? GameBegins { get; init; }
+
+    /// <summary>Gets what it becomes after it was beaten, or null for nothing.</summary>
+    [DataValue("Others that it becomes after it was beaten, such as a big clod that falls apart. Leave it out when it becomes nothing.")]
+    public EnemySplit? SplitsInto { get; init; }
+
+    /// <summary>Gets what it leaves after it was beaten, or null for nothing.</summary>
+    [DataValue("A thing that it leaves after it was beaten, for the hero to pick up. Leave it out when it leaves nothing.")]
+    public EnemyLeaves? Leaves { get; init; }
 
     /// <summary>Gets how long it waits between two attacks, or null for not at all.</summary>
     [DataValue(
@@ -88,13 +108,42 @@ public sealed record EnemySettings
     {
         return new FighterSettings
         {
-            Health = Health,
+            // A file was checked already. Settings made in code without any health are refused by the fight.
+            Health = Stages is { Count: > 0 } ? Stages[0].Health : Health ?? 0,
+            HealthOfStages = Stages?.Select(stage => stage.Health).ToArray(),
             WhenHit = WhenHit,
             BeatenSeconds = BeatenSeconds,
             OnlyHitWhenOpen = OnlyHitWhenOpen,
             Touch = Touch,
             CanBeJumpedOn = CanBeJumpedOn,
         };
+    }
+
+    /// <summary>Lists every move that it can do, with its place in the entry of the enemy.</summary>
+    internal IEnumerable<(string Path, string Move)> ListMoves()
+    {
+        return (Attacks ?? []).Select((attack, index) => ($"attacks[{index}].move", attack.Move))
+            .Concat((Stages ?? []).SelectMany((stage, index) => ListMoves(stage, $"stages[{index}]")))
+            .Concat((GameBegins ?? []).Select((move, index) => ($"gameBegins[{index}]", move)));
+    }
+
+    /// <summary>Says how fast it is in a stage. Without stages it is 1.</summary>
+    internal float GetTempo(int stage)
+    {
+        return Stages?[stage].Tempo ?? 1f;
+    }
+
+    private static IEnumerable<(string Path, string Move)> ListMoves(BossStage stage, string path)
+    {
+        if (stage.BeginsWith is string first)
+        {
+            yield return ($"{path}.beginsWith", first);
+        }
+
+        for (int index = 0; index < stage.Moves.Count; index++)
+        {
+            yield return ($"{path}.moves[{index}]", stage.Moves[index]);
+        }
     }
 }
 

@@ -19,7 +19,7 @@ public sealed class HillsideFieldTests : IDisposable
     private const int StepsPerSecond = 60;
     private static readonly string DataFolder = Path.Combine(CornerRulesTests.SourceFolder, "data", "hillside");
     private readonly TemporaryFolder folder = new();
-    private static readonly string[] Kinds = ["beetle", "frog", "bee", "toad"];
+    private static readonly string[] Kinds = ["beetle", "frog", "bee", "toad", "boar"];
 
     public void Dispose()
     {
@@ -363,7 +363,8 @@ public sealed class HillsideFieldTests : IDisposable
         char[][] rows = [.. Enumerable.Range(0, Rows).Select(row => (row < 2 ? new string('#', Columns) : $"#{new string('.', Columns - 2)}#").ToCharArray())];
         rows[2][HeroColumn] = 'S';
         rows[2][Columns - 2] = 'G';
-        rows[2 + tilesUp][HeroColumn + tiles] = kind switch { "beetle" => 'B', "frog" => 'F', "bee" => 'E', _ => 'T' };
+        rows[2][Columns - 3] = 'C';
+        rows[2 + tilesUp][HeroColumn + tiles] = kind switch { "beetle" => 'B', "frog" => 'F', "bee" => 'E', "boar" => 'A', _ => 'T' };
         return Create(seed, health, [.. rows.Reverse().Select(row => new string(row))]);
     }
 

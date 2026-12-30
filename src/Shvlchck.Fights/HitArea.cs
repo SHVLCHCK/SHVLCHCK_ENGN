@@ -26,6 +26,13 @@ public enum HitAreaShape
 /// <param name="Degrees">How far a slice is open. It is 360 for a circle and 0 for a strip.</param>
 public readonly record struct HitArea(HitAreaShape Shape, Vector2 Place, Vector2 Direction, float Tiles, float TilesWide, float Degrees)
 {
+    /// <summary>
+    /// Gets whether this is only a piece of the way through the air of a jump. The pieces cover each other, and the place where the jump ends
+    /// comes after them as an area of its own. So a picture is easier to read when it shows the pieces as a row of dots, and only the end as a
+    /// whole warning.
+    /// </summary>
+    public bool IsWayOfJump { get; init; }
+
     internal static HitArea Circle(Vector2 middle, float tiles)
     {
         return new HitArea(HitAreaShape.Circle, middle, new Vector2(1f, 0f), tiles, TilesWide: 0f, Degrees: 360f);

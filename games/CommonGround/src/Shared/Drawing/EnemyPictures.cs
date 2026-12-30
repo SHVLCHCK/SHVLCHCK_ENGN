@@ -63,7 +63,7 @@ internal sealed class EnemyPictures : IDisposable
         }
 
         // Those who step aside look where they go, and those who are pushed still look at the heroine.
-        (string movement, float? progress) = FindMovement(enemy);
+        (string movement, float? progress) = FindMovement(enemy, kinds[enemy.Name].Moves);
         Vector2 look = movement == Walk ? enemy.Velocity : fighter.Aim;
         motion.Figure.Step(movement, look, Vector2.Distance(fighter.PreviousFeet, fighter.Feet), progress);
     }
@@ -93,14 +93,22 @@ internal sealed class EnemyPictures : IDisposable
 
     private static Kind Load(CornerTools tools, FigureLook look)
     {
-        FigureAnimations animations = new(tools.Data, look.Animations, Stand, Walk, Warn, Attack, Rest, Dazed, Beaten);
-        return new Kind(animations, new FigurePicture(animations, look, tools.Graphics));
+        string[] ofMoves = look.Moves is null ? [Warn, Attack, Rest, Dazed] : [.. look.Moves.Values.SelectMany(parts => parts).Distinct()];
+        FigureAnimations animations = new(tools.Data, look.Animations, [.. ofMoves.Union([Stand, Walk, Beaten])]);
+        return new Kind(animations, new FigurePicture(animations, look, tools.Graphics), look.Moves);
     }
 
     /// <summary>Finds the movement, and how much of it is over when it must end together with a part of a move.</summary>
-    private static (string Movement, float? Progress) FindMovement(Enemy enemy)
+    private static (string Movement, float? Progress) FindMovement(Enemy enemy, IReadOnlyDictionary<string, IReadOnlyList<string>>? moves)
     {
         Fighter fighter = enemy.Fighter;
+
+        if (moves is not null && fighter is { IsBeaten: false, Move: string move })
+        {
+            IReadOnlyList<string> movements = moves[move];
+            return (movements[Math.Min(fighter.PartIndex, movements.Count - 1)], fighter.PartProgress);
+        }
+
         return fighter switch
         {
             { IsBeaten: true } => (Beaten, fighter.BeatenProgress),
@@ -112,7 +120,7 @@ internal sealed class EnemyPictures : IDisposable
         };
     }
 
-    private sealed record Kind(FigureAnimations Animations, FigurePicture Picture);
+    private sealed record Kind(FigureAnimations Animations, FigurePicture Picture, IReadOnlyDictionary<string, IReadOnlyList<string>>? Moves);
 
     private sealed class Motion(FigureMotion figure)
     {

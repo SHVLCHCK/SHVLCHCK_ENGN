@@ -13,6 +13,7 @@ internal static class FightReport
         state.AddList("fighters", fight.Fighters.ToArray(), (group, fighter) => WriteFighter(group, fighter, fight.IsSeenFromTheSide));
         state.AddList("shots", fight.Shots.ToArray(), WriteShot);
         state.AddList("clouds", fight.Clouds.ToArray(), WriteCloud);
+        state.AddList("weapons", fight.Weapons.ToArray(), WriteWeapon);
     }
 
     private static void WriteFighter(GameState state, Fighter fighter, bool isSeenFromTheSide)
@@ -23,6 +24,13 @@ internal static class FightReport
         state.Add("feet", fighter.Feet);
         state.Add("aim", fighter.Aim);
         state.Add("health", fighter.Health);
+
+        if (fighter.StageCount > 1)
+        {
+            state.Add("stage", fighter.Stage);
+            state.Add("stageCount", fighter.StageCount);
+        }
+
         state.Add("doing", Describe(fighter));
         state.Add("move", fighter.Move);
         state.Add("partProgress", fighter.PartProgress);
@@ -47,6 +55,8 @@ internal static class FightReport
             { Part: JumpPart } => "jump",
             { Part: ShootPart } => "shoot",
             { Part: LeavePart } => "leave",
+            { Part: CallPart } => "call",
+            { Part: OwnPart own } => own.Name,
             { Part: RestPart } => "rest",
             _ => "free",
         };
@@ -58,6 +68,15 @@ internal static class FightReport
         state.Add("owner", shot.Owner.Number);
         state.Add("place", shot.Place);
         state.Add("direction", shot.Direction);
+    }
+
+    private static void WriteWeapon(GameState state, Weapon weapon)
+    {
+        state.Add("name", weapon.Name);
+        state.Add("owner", weapon.Owner.Number);
+        state.Add("aim", weapon.Aim);
+        state.Add("isFiring", weapon.IsFiring);
+        state.Add("partProgress", weapon.PartProgress);
     }
 
     private static void WriteCloud(GameState state, Cloud cloud)

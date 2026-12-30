@@ -14,28 +14,34 @@ internal static class HitAreaFinder
     private const int PiecesOfJump = 12;
 
     /// <summary>Adds everything that the move hits between its warning and the next one.</summary>
-    public static void AddWarned(Fighter fighter, FightGround ground, List<HitArea> areas)
+    /// <param name="attack">The attack.</param>
+    /// <param name="parts">The parts of its move.</param>
+    /// <param name="partIndex">Which of them warns.</param>
+    /// <param name="ground">The walls.</param>
+    /// <param name="areas">Gets the areas.</param>
+    public static void AddWarned(in Attack attack, IReadOnlyList<MovePart> parts, int partIndex, FightGround ground, List<HitArea> areas)
     {
-        IReadOnlyList<MovePart> parts = fighter.Parts!;
+        Fighter fighter = attack.Attacker;
+        Vector2 aim = attack.Aim;
         Vector2 feet = fighter.Feet;
 
-        for (int index = fighter.PartIndex + 1; index < parts.Count && parts[index] is not WarnPart; index++)
+        for (int index = partIndex + 1; index < parts.Count && parts[index] is not WarnPart; index++)
         {
             switch (parts[index])
             {
                 case StrikePart strike:
-                    areas.Add(FindArea(strike.Area, Rectangle.OfBody(feet, fighter.Body), fighter.Aim));
+                    areas.Add(FindArea(strike.Area, Rectangle.OfBody(feet, fighter.Body), aim));
                     break;
 
                 case DashPart dash:
-                    float tiles = FindFreeTiles(ground, GetMiddle(feet, fighter), fighter.Aim, dash.Tiles);
+                    float tiles = FindFreeTiles(ground, GetMiddle(feet, fighter), aim, dash.Tiles);
 
                     if (dash.Damage is not null)
                     {
-                        areas.Add(FindWay(Rectangle.OfBody(feet, fighter.Body).Grow(dash.TilesAround ?? 0f), fighter.Aim, tiles));
+                        areas.Add(FindWay(Rectangle.OfBody(feet, fighter.Body).Grow(dash.TilesAround ?? 0f), aim, tiles));
                     }
 
-                    feet += fighter.Aim * tiles;
+                    feet += aim * tiles;
                     break;
 
                 case JumpPart jump:
@@ -43,21 +49,21 @@ internal static class HitAreaFinder
                     break;
 
                 case ShootPart shoot:
-                    AddShots(fighter, shoot.FindBeginning(feet, fighter.Body), shoot, ground, areas);
+                    AddShots(attack, shoot.FindBeginning(feet, fighter.Body), shoot, ground, areas);
                     break;
 
                 case LeavePart leave:
-                    areas.Add(HitArea.Circle(GetMiddle(feet, fighter), fighter.Moves!.GetCloud(leave.Cloud).Tiles));
+                    areas.Add(HitArea.Circle(GetMiddle(feet, fighter), attack.Moves.GetCloud(leave.Cloud).Tiles));
                     break;
             }
         }
     }
 
     /// <summary>Gives the area of an attack that goes on.</summary>
-    public static HitArea FindCurrent(Fighter fighter, Blow blow)
+    public static HitArea FindCurrent(Fighter fighter, Vector2 aim, Blow blow)
     {
         return blow.Area is FightArea area
-            ? FindArea(area, fighter.Rectangle, fighter.Aim)
+            ? FindArea(area, fighter.Rectangle, aim)
             : HitArea.OfRectangle(fighter.Rectangle.Grow(blow.TilesAroundBody));
     }
 
@@ -98,14 +104,18 @@ internal static class HitAreaFinder
     }
 
     /// <summary>
-    /// Adds the way of a jump, piece by piece. At a wall it goes on straight up or down, as whoever jumps does. It ends on the ground.
+    /// Adds the way of a jump, piece by piece, and then the place where it ends. At a wall it goes on straight up or down, as whoever jumps
+    /// does. It ends on the ground.
     /// </summary>
     /// <returns>Where the feet are at its end.</returns>
     private static Vector2 AddJump(Fighter fighter, Vector2 feet, JumpPart jump, FightGround ground, List<HitArea> areas)
     {
+        float tiles = fighter.CountTilesOfJump(jump, feet);
+
         for (int piece = 0; piece < PiecesOfJump; piece++)
         {
-            Vector2 way = jump.GetPlace((piece + 1f) / PiecesOfJump, fighter.Aim) - jump.GetPlace((float)piece / PiecesOfJump, fighter.Aim);
+            Vector2 way = jump.GetPlace((piece + 1f) / PiecesOfJump, fighter.Aim, tiles)
+                - jump.GetPlace((float)piece / PiecesOfJump, fighter.Aim, tiles);
             way = IsFree(feet, way) ? way : new Vector2(0f, way.Y);
 
             if (!IsFree(feet, way))
@@ -116,10 +126,15 @@ internal static class HitAreaFinder
             if (jump.Damage is not null && way != Vector2.Zero)
             {
                 float length = AreaCheck.GetLength(way);
-                areas.Add(FindWay(Rectangle.OfBody(feet, fighter.Body).Grow(jump.TilesAround ?? 0f), way / length, length));
+                areas.Add(FindWay(Rectangle.OfBody(feet, fighter.Body).Grow(jump.TilesAround ?? 0f), way / length, length) with { IsWayOfJump = true });
             }
 
             feet += way;
+        }
+
+        if (jump.Damage is not null)
+        {
+            areas.Add(HitArea.OfRectangle(Rectangle.OfBody(feet, fighter.Body).Grow(jump.TilesAround ?? 0f)));
         }
 
         return feet;
@@ -131,13 +146,13 @@ internal static class HitAreaFinder
         }
     }
 
-    private static void AddShots(Fighter fighter, Vector2 beginning, ShootPart shoot, FightGround ground, List<HitArea> areas)
+    private static void AddShots(in Attack attack, Vector2 beginning, ShootPart shoot, FightGround ground, List<HitArea> areas)
     {
-        ShotSettings shot = fighter.Moves!.GetShot(shoot.Shot);
+        ShotSettings shot = attack.Moves.GetShot(shoot.Shot);
 
         for (int index = 0; index < (shoot.Count ?? 1); index++)
         {
-            Vector2 direction = FlyingShots.GetDirection(shoot, fighter.Aim, index);
+            Vector2 direction = FlyingShots.GetDirection(shoot, attack.Aim, index);
             areas.Add(HitArea.Strip(beginning, direction, FindFreeTiles(ground, beginning, direction, shot.Tiles) + (shot.Size / 2f), shot.Size));
         }
     }

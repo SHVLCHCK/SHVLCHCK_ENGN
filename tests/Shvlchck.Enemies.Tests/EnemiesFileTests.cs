@@ -25,7 +25,7 @@ public sealed class EnemiesFileTests : IDisposable
     [Fact]
     public void TheSavedSchemaIsCurrent()
     {
-        SavedSchema.AssertAreCurrent((EnemiesFile.Format.CreateSchema(), "schemas/enemies.schema.json"));
+        SavedSchema.AssertAreCurrent((EnemiesFile.Format.CreateSchema(), "schemas/enemies.schema.json"), (WavesFile.Format.CreateSchema(), "schemas/waves.schema.json"));
     }
 
     [Theory]
@@ -100,6 +100,53 @@ public sealed class EnemiesFileTests : IDisposable
         Assert.Contains("give it to EnemiesFile.Load as the third value", message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void MistakesOfBossesAreFoundWithTheirPlaces()
+    {
+        string message = Fail("""
+            "onlyHitWhenOpen": true,
+            "gameBegins": ["dig"],
+            "stages": [
+              { "health": 3, "moves": ["open"], "secondsBetween": 1 },
+              { "health": 3, "moves": ["leap", "bite"], "beginsWith": "sudden", "secondsBetween": 1 },
+              { "health": 3, "moves": [], "secondsBetween": 1 }
+            ],
+            """);
+
+        Assert.All(
+            [
+                "line 12, column 15: A boss has the health of its 'stages'",
+                "line 6, column 16: There is no move 'dig'.",
+                "line 9, column 3: Because of 'onlyHitWhenOpen', nobody could ever hit the boss in this stage.",
+                "line 9, column 36: There is no move 'bite'.",
+                "line 9, column 59: The move 'sudden' hurts without a 'warn' before it",
+                "line 10, column 27: This stage has no move",
+            ],
+            mistake => Assert.True(message.Contains(mistake, StringComparison.Ordinal), message));
+    }
+
+    [Fact]
+    public void WhatTheGameOpensCountsAsOpen()
+    {
+        string message = Fail("""
+            "onlyHitWhenOpen": true,
+            "gameBegins": ["open"],
+            "attacks": [{ "move": "bite", "withinTiles": 1 }],
+            """);
+        Assert.DoesNotContain("onlyHitWhenOpen", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MistakesOfWhatIsLeftAreFoundWithTheirPlaces()
+    {
+        string message = Fail("""
+            "leaves": { "thing": "hart", "chance": 0.5 },
+            "splitsInto": { "enemy": "rat", "count": 2 },
+            """);
+        Assert.Contains("line 5, column 22: There is no thing 'hart'. The things are none.", message, StringComparison.Ordinal);
+        Assert.Contains("line 6, column 26: 'rat' comes out of itself again, so the fight would never end.", message, StringComparison.Ordinal);
+    }
+
     /// <summary>Reads a rat with more entries, and gives the message about its mistakes.</summary>
     private string Fail(string entries)
     {
@@ -139,6 +186,13 @@ public sealed class EnemiesFileTests : IDisposable
 
     private static void Read(GameData data, string fileName)
     {
+        if (fileName.EndsWith(".weapons.json", StringComparison.Ordinal))
+        {
+            MovesFile movesOfWeapons = MovesFile.Load(data, fileName.Replace(".weapons.", ".moves.", StringComparison.Ordinal));
+            Assert.NotEmpty(WeaponsFile.Load(data, fileName, movesOfWeapons).Weapons);
+            return;
+        }
+
         if (fileName.EndsWith(".enemies.json", StringComparison.Ordinal))
         {
             string movesName = fileName.Replace(".enemies.", ".moves.", StringComparison.Ordinal);

@@ -18,7 +18,7 @@ internal static class SideViewCheck
             return IsForTheSide(first.Goes);
         }
 
-        return file.Enemies.Values.Any(enemy => enemy.CanBeJumpedOn == true || FindAttackWithJump(enemy, file.Moves) is not null) ? true : null;
+        return file.Enemies.Values.Any(enemy => enemy.CanBeJumpedOn == true || FindMoveWithJump(enemy, file.Moves) is not null) ? true : null;
     }
 
     public static IEnumerable<(string Path, string Message)> FindMistakes(EnemiesFile file)
@@ -81,11 +81,11 @@ internal static class SideViewCheck
                 "Nobody can jump on an enemy that is seen from above, and 'walk' is only for that view. Remove 'canBeJumpedOn'.");
         }
 
-        if (isForTheSide == false && FindAttackWithJump(enemy, moves) is int attack)
+        if (isForTheSide == false && FindMoveWithJump(enemy, moves) is (string movePath, string move))
         {
             yield return (
-                $"{path}.attacks[{attack}].move",
-                $"The move '{enemy.Attacks![attack].Move}' has the part 'jump', which only works when seen from the side, and 'walk' is only for "
+                $"{path}.{movePath}",
+                $"The move '{move}' has the part 'jump', which only works when seen from the side, and 'walk' is only for "
                     + "a view from above. Use 'dash' in the move.");
         }
 
@@ -95,13 +95,13 @@ internal static class SideViewCheck
         }
     }
 
-    private static int? FindAttackWithJump(EnemySettings enemy, MovesFile? moves)
+    private static (string Path, string Move)? FindMoveWithJump(EnemySettings enemy, MovesFile? moves)
     {
-        for (int index = 0; index < (enemy.Attacks?.Count ?? 0); index++)
+        foreach ((string path, string move) in enemy.ListMoves())
         {
-            if (moves?.Moves.GetValueOrDefault(enemy.Attacks![index].Move)?.Any(part => part is JumpPart) == true)
+            if (moves?.Moves.GetValueOrDefault(move)?.Any(part => part is JumpPart) == true)
             {
-                return index;
+                return (path, move);
             }
         }
 

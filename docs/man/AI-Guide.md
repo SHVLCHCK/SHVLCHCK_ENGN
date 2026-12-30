@@ -4081,11 +4081,11 @@ Three parts help a game in which somebody is hit:
 
 | Part | What it does |
 |---|---|
-| `Shvlchck.Fights` | Health, sides, swings, rolls and other moves from a file, areas that hit, warnings, shots, clouds, pushes, and a short freeze after a hit. It works from above and from the side |
-| `Shvlchck.Enemies` | Enemies from a file. Seen from above, they go around walls and make room for each other. Some always come, up to several hundred at once. Others notice somebody, warn, attack and give up. [Seen from the side](#fights-seen-from-the-side), they walk to and fro, hop, fly or stand and shoot |
+| `Shvlchck.Fights` | Health, sides, swings, rolls and other moves from a file, areas that hit, warnings, shots, clouds, pushes, a short freeze after a hit, and [weapons that fire by themselves](#weapons-that-fire-by-themselves). It works from above and from the side |
+| `Shvlchck.Enemies` | Enemies from a file. Seen from above, they go around walls and make room for each other. Some always come, up to several hundred at once. Others notice somebody, warn, attack and give up. [Seen from the side](#fights-seen-from-the-side), they walk to and fro, hop, fly or stand and shoot. It also has [waves, bosses with stages](#waves-and-a-boss) and [things to pick up](#things-to-pick-up-and-enemies-that-split) |
 | `Shvlchck.FightViews` | Draws warnings on the ground, and [the boxes of a fight](#see-the-boxes-of-a-fight) while you make the game |
 
-**What is not there yet:** waves, bosses with stages, and things that enemies leave behind. A game that needs one of them [stops and asks](Engine-Systems.md#the-rule).
+**What is not there yet:** battles in turns, an inventory, and upgrades for weapons. A game that needs one of them [stops and asks](Engine-Systems.md#the-rule).
 
 Each needs a line in the `.csproj` file. Enemies also need `Shvlchck.TileMaps` and `Shvlchck.TopDown`:
 
@@ -4104,7 +4104,7 @@ Each needs a line in the `.csproj` file. Enemies also need `Shvlchck.TileMaps` a
 <ProjectReference Include="../../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
 ```
 
-`games/CommonGround/src/Green` has a heroine who swings and rolls among rats, boars and toads that attack, with pictures, hearts and sounds. The next examples are parts of a smaller game with the same rules. Its code is in `MeadowGame.cs` and `MeadowFile.cs` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `meadow-game` there.
+`games/CommonGround/src/Green` has a heroine who swings and rolls among rats, boars and toads that attack, and a badger with three stages, with pictures, hearts and sounds. The next examples are parts of a smaller game with the same rules. Its code is in `MeadowGame.cs` and `MeadowFile.cs` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `meadow-game` there.
 
 ### Describe moves and enemies
 
@@ -4147,6 +4147,8 @@ Each needs a line in the `.csproj` file. Enemies also need `Shvlchck.TileMaps` a
 | `shoot` | Lets a `shot` fly, or several: `count` of them, spread over `degrees`. 360 is a ring |
 | `leave` | Leaves a `cloud` on the ground |
 | `rest` | Standing or walking until the next move can begin. `next` names a move that follows when the player presses again in time, for several blows in a row. `isOpen` makes a moment in which an enemy with `onlyHitWhenOpen` can be hit |
+
+The parts `call` and `own` are [for bosses](#waves-and-a-boss), and `jump` is for a view [from the side](#fights-seen-from-the-side).
 
 - **Areas** are a `circle` around the fighter, a `slice` ahead with `degrees`, a `strip` ahead, a `box` ahead for a view from the side, or the `body`.
 - **`speedShare`** is how fast the fighter can walk during a part. 0 is standing still.
@@ -4317,6 +4319,167 @@ foreach (FightEvent happened in fight.Events)
 - **The fight freezes, and not the effects.** If your game also uses `EffectFeel` for [strong hits](#make-a-hit-feel-strong), set its `CanFreeze` to false, and let it do only the shaking and the vibration.
 - **How many:** 300 rats take about 0.4 milliseconds of a step on a fast computer, and 2,400 about 5. Enemies without a mind do not pay for those who have one.
 
+### Waves and a boss
+
+A round is a row of waves, often with a boss at the end. The next examples are parts of another small game in the same meadow: rats come through the corners, and then an old boar. Its code is in `RoundGame.cs` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `round-game` there. `games/CommonGround/src/Green` is a whole round with pictures, sounds and three difficulties.
+
+This is `waves.json`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/round-game/waves.json -->
+```json
+{
+  "$schema": "../../../../schemas/waves.schema.json",
+  "formatVersion": 1,
+  "tilesFromHero": 5,
+  "difficulties": {
+    "easy": { "howMany": 0.6, "howFast": 0.8, "tempo": 0.85 },
+    "normal": { "howMany": 1, "howFast": 1, "tempo": 1 }
+  },
+  "waves": [
+    {
+      "begins": { "kind": "afterSeconds", "seconds": 1 },
+      "comes": [{ "enemy": "rat", "count": 5, "overSeconds": 4, "from": { "kind": "marks", "mark": "gate" } }]
+    },
+    {
+      "begins": { "kind": "whenBeaten", "seconds": 2 },
+      "comes": [{ "enemy": "old-boar", "count": 1, "from": { "kind": "marks", "mark": "den" } }]
+    }
+  ]
+}
+```
+
+| Entry | What it decides |
+|---|---|
+| `begins` | `afterSeconds` counts from the beginning of the wave before, even when some of it are left. `whenBeaten` waits until nobody is left |
+| `comes` | Who comes, how many, and over how many seconds. `afterSeconds` lets some of them come later |
+| `from` | `marks` are places in the map. `edges` are just outside of what the camera shows |
+| `tilesFromHero` | Nobody appears closer to the hero than this, and never in a wall |
+| `difficulties` | How many come, how fast they come, and how fast everybody moves and attacks. The names are yours. Somebody who comes alone, such as a boss, always comes alone |
+
+Read the file after the enemies, and make the waves together with the fight:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RoundGame.cs -->
+```csharp
+waveFile = WavesFile.Load(start.Data, "waves.json", kinds, map);
+weapons = WeaponsFile.Load(start.Data, "weapons.json", moves);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RoundGame.cs -->
+```csharp
+waves = new EnemyWaves(enemies, waveFile, random, StepsPerSecond, "normal");
+```
+
+In a step, the waves come right before the enemies:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RoundGame.cs -->
+```csharp
+MoveHero(way);
+waves.Step(hero);
+enemies.Step(hero);
+PickUpHearts();
+fight.EndStep();
+```
+
+- **`Number`, `Count` and `LeftCount`** are for a line such as "Wave 2 of 6". `HasJustBegun` is true for one step, such as for a sound, and `AreOver` when everybody of the last wave is beaten.
+- **With `edges`,** call `waves.SetView` whenever the camera moves.
+- **Every wave ends.** Whoever finds no way to the hero for a while is taken away and comes again somewhere else. Those whom a boss called, and those into which somebody split, belong to the wave too.
+
+**A boss is an enemy with `stages`** instead of `health` and `attacks`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/round-game/enemies.json -->
+```json
+"old-boar": {
+  "box": { "tilesWide": 1.4, "tilesHigh": 0.9 },
+  "goes": { "kind": "walk", "tilesPerSecond": 2, "secondsToFullSpeed": 0.25 },
+  "waitsAtTiles": 4,
+  "onlyHitWhenOpen": true,
+  "whenHit": { "dazedSeconds": 0, "stopsMove": false },
+  "beatenSeconds": 1,
+  "stages": [
+    { "health": 6, "moves": ["charge"], "secondsBetween": 1.2 },
+    { "health": 8, "beginsWith": "snort", "moves": ["call-rats", "charge", "charge"], "secondsBetween": 0.8, "tempo": 1.25 }
+  ]
+}
+```
+
+- **`moves`** come one after the other and then from the beginning, so the player can learn them. With `picksByChance`, chance chooses.
+- **`onlyHitWhenOpen`** lets blows bounce off until a `rest` with `isOpen`. Here that is the move `stunned`, which follows when the charge ends at a wall. Every stage needs such a moment, or the file is refused.
+- **`tempo`** makes warnings, dashes and pauses faster. No warning gets shorter than 0.4 seconds, and no open rest gets shorter at all. `enemies.Tempo` does the same for everybody.
+- **`beginsWith`** is a move with which a stage begins, such as a roar.
+- **For a bar of health,** use `Fighter.Stage`, `StageCount`, `Health` and `MostHealth`. The last two are those of the stage.
+- **A box wider than 0.95 tiles** goes straight to the hero and finds no way around walls, so give it open ground.
+
+Two parts of a move are made for bosses. This one calls three rats, but only while there are fewer than six:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/round-game/moves.json -->
+```json
+"call-rats": [
+  { "kind": "warn", "seconds": 0.8 },
+  { "kind": "call", "seconds": 0.4, "enemy": "rat", "count": 3, "mostAlive": 6 },
+  { "kind": "rest", "seconds": 1 }
+]
+```
+
+- **`own`** is for something that only your game knows, such as walls that close in: `{ "kind": "own", "name": "push-walls", "seconds": 2 }`. While `fighter.Part` is an `OwnPart` with that name, your game does it, and `PartProgress` says how much of it is over.
+- **`fighter.Interrupt("stuck")`** begins a move from outside, such as when the badger of Common Ground dashes into a hole. List such moves in `gameBegins` of the enemy.
+
+### Things to pick up, and enemies that split
+
+A beaten enemy can leave something. The file says what lies there and how it flies to the hero, and your game says what it does. These are the entry `things` of `enemies.json`, and one of the rat:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/round-game/enemies.json -->
+```json
+"things": { "heart": { "fliesWithinTiles": 1.5, "tilesPerSecond": 8, "seconds": 15 } },
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/round-game/enemies.json -->
+```json
+"leaves": { "thing": "heart", "chance": 0.2 }
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RoundGame.cs -->
+```csharp
+foreach (LeftThing thing in enemies.PickedUp)
+{
+    // The engine knows only the name. What a heart does is a rule of the game.
+    if (thing.Name == "heart")
+    {
+        hero.Heal(1);
+    }
+}
+```
+
+- **`enemies.Things`** has everything that lies there, for drawing. `TimeLeft` lets something blink before it goes away.
+- **`enemies.Leave("heart", place)`** puts something there from your code, such as out of a crate.
+- **`"splitsInto": { "enemy": "clod", "count": 3 }`** in the entry of an enemy lets it become three others when it is beaten.
+- **Things cannot be kept.** That would be an inventory, which [is missing](Engine-Systems.md#systems-that-are-missing).
+
+### Weapons that fire by themselves
+
+A weapon runs a move beside whatever the fighter does, again and again. This is `weapons.json`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/round-game/weapons.json -->
+```json
+{
+  "$schema": "../../../../schemas/weapons.schema.json",
+  "formatVersion": 1,
+  "weapons": {
+    "sling": { "move": "fling", "secondsBetween": 1.2, "aims": "nearest" }
+  }
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RoundGame.cs -->
+```csharp
+// The sling fires by itself, whatever the hero does meanwhile.
+fight.AddWeapon(hero, weapons, "sling");
+```
+
+- **`aims`** is `nearest`, which waits while nobody is there, `whereSheLooks`, or `nowhere` for a circle around the fighter.
+- **One fighter can have several weapons,** and `RemoveWeapon` takes one away. `fight.Weapons` has them all, for drawing.
+- **The move** can have every part except `dash`, `jump`, `call` and `own`.
+- **Its numbers do not change while the game runs.** For a better weapon, put a second one into the file, such as `sling-2`, and exchange them.
+
 ### Fights seen from the side
 
 Moves, hits, warnings and `EnemyGroup` work the same way from the side. This is what differs. The examples are parts of a small game with a hero who runs, jumps and throws stones at a beetle. Its code is in `RidgeGame.cs` and `RidgeFile.cs` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `ridge-game` there. `games/CommonGround/src/Hillside` has the same with frogs, bees, toads that spit, pictures and sounds.
@@ -4399,7 +4562,7 @@ Two things are new in `moves.json`:
 ```
 
 - **`tilesUp`** is how high above the feet a shot begins. Without it, it is the middle of the body, and the shot of a tall hero flies over a low beetle.
-- **The part `jump`** leaves the ground, `tilesHigh` and `tiles` far, such as for the leap of an enemy. With `damage` it hurts whoever is in the way. The next part begins on landing.
+- **The part `jump`** leaves the ground, `tilesHigh` and `tiles` far, such as for the leap of an enemy. With `damage` it hurts whoever is in the way. The next part begins on landing. With `landsAtTarget` instead of `tiles`, it lands where the target stood.
 - **A move goes on in the air and when somebody lands.** Only `jump` ends there. In the air, `speedShare` slows nobody down, so a jump gets as far as without the throw.
 - **A push** goes to the side and throws somebody up as well, a third of its `tiles` or as high as its `tilesHigh` says.
 
@@ -4425,6 +4588,7 @@ private void DrawWarning(Frame frame, Fighter fighter)
 
 - **Draw them below everybody,** so that they lie on the ground.
 - **A shot that follows somebody** is shown as if it flew straight.
+- **A leap from the side** gives many small pieces of its way and then the place where it lands. The pieces have `IsWayOfJump` and cover each other, so draw a dot for each, as `AttackPicture.cs` in `games/CommonGround/src/Shared/Drawing` does, and only the last area as a whole.
 - **What hits right now** says `Fight.FindHitArea`, and `fight.Shots` and `fight.Clouds` have the rest. Draw a shot between `PreviousPlace` and `Place`.
 
 ### See the boxes of a fight
@@ -4454,10 +4618,19 @@ dotnet run --project games/CommonGround/src -- green --show-boxes
 | Light blue | Somebody whom nothing can hit now |
 | Orange | What a warning will hit. It fills until the attack begins |
 | Red | What hits right now, and the body of somebody whose touch hurts |
+| Green | Something to pick up, and from how far away it flies to the player |
+
+Dots above somebody show which stage they are in. For things and waves, add two more lines. The second draws the circle of dots in which nobody appears:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RoundGame.cs -->
+```csharp
+boxes?.Draw(frame, enemies);
+boxes?.Draw(frame, waves, hero);
+```
 
 It uses no key, so it takes none from your player, and a recording plays the same with and without it.
 
-**Without a picture,** `fight.ReportState(state.AddGroup("fight"))` in `ReportState` adds everybody, all shots and all clouds to [the state of the game](Reading-a-Run.md), with what each of them does.
+**Without a picture,** `fight.ReportState(state.AddGroup("fight"))` in `ReportState` adds everybody, all shots and all clouds to [the state of the game](Reading-a-Run.md), with what each of them does, and all weapons. `EnemyGroup` and `EnemyWaves` have a `ReportState` too.
 
 ## Games with turns on a grid
 
@@ -6179,7 +6352,7 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 
 ## What the engine does not have
 
-[What the engine has](Engine-Systems.md) lists all systems, and those that are missing, such as enemies with a mind of their own, inventories, quests, shops, battles and races. When a game needs one of them, stop and tell the user. Do not write a small version in your game.
+[What the engine has](Engine-Systems.md) lists all systems, and those that are missing, such as inventories, quests, shops, battles and races. When a game needs one of them, stop and tell the user. Do not write a small version in your game.
 
 These do not exist either, so do not look for them. Choose something else or leave it out, and say so in your report:
 
@@ -6198,7 +6371,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 
 These games show how the parts of the engine work together. Some also have systems of their own, such as the fights and the inventory of `games/prototypes/DeepSett`, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game.
 
-- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [a crowd, and enemies that attack](#fights-and-crowds), and [a hillside seen from the side](#fights-seen-from-the-side). Each corner is a folder of its own that can be copied, such as `src/Green` with `src/data/green`. Its `README.md` names the files that belong to it.
+- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [enemies that attack, waves and a boss](#fights-and-crowds), and [a hillside seen from the side](#fights-seen-from-the-side). Each corner is a folder of its own that can be copied, such as `src/Green` with `src/data/green`. Its `README.md` names the files that belong to it.
 - `games/prototypes/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/prototypes/MixedScene` mixes sprites with a 3D model.
 - `games/prototypes/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.

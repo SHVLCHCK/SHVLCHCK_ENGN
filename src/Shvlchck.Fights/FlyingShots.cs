@@ -22,18 +22,20 @@ internal sealed class FlyingShots(Fight fight, FightGround ground, LeftClouds cl
         }
     }
 
-    public void Fire(Fighter owner, ShootPart part)
+    public void Fire(in Attack attack, ShootPart part)
     {
+        Fighter owner = attack.Attacker;
+
         for (int index = 0; index < (part.Count ?? 1); index++)
         {
             Shot shot = unused.Count > 0 ? unused.Pop() : new Shot();
-            ShotSettings settings = owner.Moves!.GetShot(part.Shot);
-            Fighter? target = settings.TurnsDegreesPerSecond is null ? null : FindTarget(owner, settings.Tiles);
+            ShotSettings settings = attack.Moves.GetShot(part.Shot);
+            Fighter? target = settings.TurnsDegreesPerSecond is null ? null : fight.FindNearestOpponent(owner, settings.Tiles);
             shot.Begin(
-                ++lastNumber, part.Shot, owner, owner.Moves, part.FindBeginning(owner.Feet, owner.Body), GetDirection(part, owner.Aim, index), target);
+                ++lastNumber, part.Shot, attack, part.FindBeginning(owner.Feet, owner.Body), GetDirection(part, attack.Aim, index), target);
             owner.ThingCount++;
             shots.Add(shot);
-            fight.Note(new FightEvent(FightEventKind.ShotFired, owner, owner, owner.Move, 0, shot.Place, shot.Name));
+            fight.Note(new FightEvent(FightEventKind.ShotFired, owner, owner, attack.Move, 0, shot.Place, shot.Name));
         }
     }
 
@@ -56,14 +58,14 @@ internal sealed class FlyingShots(Fight fight, FightGround ground, LeftClouds cl
     }
 
     /// <summary>Takes away every shot that a strike sweeps away.</summary>
-    public void SweepWith(Fighter striker, FightArea area)
+    public void SweepWith(Fighter striker, Vector2 aim, FightArea area)
     {
         foreach (Shot shot in shots)
         {
             bool canSweep = !shot.HasEnded && shot.Settings.CanBeSweptAway == true && shot.Side != striker.Side;
 
             if (canSweep
-                && AreaCheck.Reaches(area, 0f, striker.Rectangle, striker.Aim, FindBody(shot))
+                && AreaCheck.Reaches(area, 0f, striker.Rectangle, aim, FindBody(shot))
                 && ground.IsLineFree(striker.Middle, shot.Place))
             {
                 shot.HasEnded = true;
@@ -90,23 +92,6 @@ internal sealed class FlyingShots(Fight fight, FightGround ground, LeftClouds cl
         return new Rectangle(shot.Place, shot.Place).Grow(shot.Radius);
     }
 
-    /// <summary>Finds whom a shot follows: the nearest one of another side.</summary>
-    private Fighter? FindTarget(Fighter owner, float tiles)
-    {
-        Fighter? nearest = null;
-        float least = tiles;
-
-        foreach (Fighter other in fight.Fighters)
-        {
-            if (other.Side != owner.Side && other.Side != FightSide.Things && !other.IsBeaten && !other.IsGone)
-            {
-                float distance = AreaCheck.GetLength(other.Middle - owner.Middle);
-                (nearest, least) = distance < least ? (other, distance) : (nearest, least);
-            }
-        }
-
-        return nearest;
-    }
 
     private void Fly(Shot shot)
     {

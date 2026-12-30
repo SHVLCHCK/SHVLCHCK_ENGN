@@ -8,7 +8,7 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.CommonGround.Shared.Drawing;
 
-/// <summary>How warnings and shots look.</summary>
+/// <summary>How warnings, shots and clouds look.</summary>
 internal sealed record AttackLook
 {
     [DataValue("The color of a warning on the ground.")]
@@ -22,6 +22,19 @@ internal sealed record AttackLook
 
     [DataValue("How each shot of the moves looks, by its name.")]
     public required IReadOnlyDictionary<string, ShotLook> Shots { get; init; }
+
+    [DataValue("How each cloud of the moves looks, by its name. Leave it out when no move leaves one.")]
+    public IReadOnlyDictionary<string, CloudLook>? Clouds { get; init; }
+}
+
+/// <summary>How one kind of cloud looks.</summary>
+internal sealed record CloudLook
+{
+    [DataValue("The color of its edge, up to which it hurts.")]
+    public required Color Edge { get; init; }
+
+    [DataValue("The color inside.")]
+    public required Color Middle { get; init; }
 }
 
 /// <summary>How one kind of shot looks: a ball above its shadow.</summary>
@@ -38,7 +51,7 @@ internal sealed record ShotLook
 }
 
 /// <summary>
-/// Draws the warnings on the ground and the shots of a fight. A warning is painted with the pattern of the effects for warnings, but with the
+/// Draws the warnings on the ground, the shots and the clouds of a fight. A warning is painted with the pattern of the effects for warnings, but with the
 /// exact size of the attack, which an effect cannot have when a strip ends at a wall.
 /// </summary>
 internal sealed class AttackPicture
@@ -63,8 +76,16 @@ internal sealed class AttackPicture
         {
             fight.FindWarnedAreas(fighter, areas);
 
-            foreach (HitArea area in areas)
+            for (int index = 0; index < areas.Count; index++)
             {
+                HitArea area = areas[index];
+
+                if (area.IsWayOfJump)
+                {
+                    DrawDot(frame, area, isReached: index < fighter.PartProgress * areas.Count);
+                    continue;
+                }
+
                 frame.Draw(HitAreaPainting.Create(area) with
                 {
                     Color = look.Warning,
@@ -78,10 +99,41 @@ internal sealed class AttackPicture
             }
         }
 
+        foreach (Cloud cloud in fight.Clouds)
+        {
+            DrawCloud(frame, cloud);
+        }
+
         foreach (Shot shot in fight.Shots)
         {
             DrawShot(frame, shot, Vector2.Lerp(shot.PreviousPlace, shot.Place, blend));
         }
+    }
+
+    /// <summary>The way through the air is only a row of dots, one after the other. Whole areas would cover each other and all of the picture.</summary>
+    private void DrawDot(Frame frame, in HitArea piece, bool isReached)
+    {
+        const float DotTiles = 0.28f;
+        Vector2 middle = piece.Place + (piece.Direction * (piece.Tiles / 2f));
+        DrawBall(frame, middle, new Vector2(DotTiles), look.Warning, DrawLayer.Warnings);
+        DrawBall(frame, middle, new Vector2(DotTiles * MiddleShare), isReached ? look.Warning : look.WarningEdge, DrawLayer.Warnings);
+    }
+
+    /// <summary>The edge shows where it hurts. While it grows, it is only an edge, because it hurts nobody yet.</summary>
+    private void DrawCloud(Frame frame, Cloud cloud)
+    {
+        CloudLook cloudLook = look.Clouds![cloud.Name];
+        frame.Draw(new Painting(PaintingPattern.Circle, new Vector2(2f * cloud.Settings.Tiles))
+        {
+            Position = new Vector3(cloud.Place, 0f),
+            Color = cloudLook.Middle,
+            HotColor = cloudLook.Edge,
+            Heat = 1f,
+            LightCover = 1f,
+            Detail = cloud.Growth,
+            Look = pixels,
+            Layer = DrawLayer.Flying,
+        });
     }
 
     private void DrawShot(Frame frame, Shot shot, Vector2 place)

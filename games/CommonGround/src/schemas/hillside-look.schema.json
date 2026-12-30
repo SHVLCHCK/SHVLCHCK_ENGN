@@ -203,7 +203,7 @@
       }
     },
     "goal": {
-      "description": "The flag at the goal. It rises when the hero is there.",
+      "description": "The flags at the goal and at the resting place. They rise when the hero was there.",
       "type": "object",
       "properties": {
         "animations": {
@@ -289,6 +289,34 @@
             ],
             "additionalProperties": false
           }
+        },
+        "clouds": {
+          "description": "How each cloud of the moves looks, by its name. Leave it out when no move leaves one.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "edge": {
+                "description": "The color of its edge, up to which it hurts.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "middle": {
+                "description": "The color inside.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              }
+            },
+            "required": [
+              "edge",
+              "middle"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
@@ -321,6 +349,10 @@
       "description": "The line at the top after the hero was driven off. The name of an action in braces, such as {throw}, becomes its key.",
       "type": "string"
     },
+    "guardedText": {
+      "description": "The line at the top when she is at the flag, but somebody still guards it.",
+      "type": "string"
+    },
     "goalText": {
       "description": "The line at the top when she reached the goal.",
       "type": "string"
@@ -328,6 +360,13 @@
     "helpText": {
       "description": "The line at the bottom.",
       "type": "string"
+    },
+    "hints": {
+      "description": "What helps against an enemy, by its name. It is the line at the bottom while one of them is after the hero.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
     },
     "jumpSound": {
       "description": "The sound of a jump.",
@@ -414,8 +453,10 @@
     "secondsOfBlink",
     "opacityOfBlink",
     "overText",
+    "guardedText",
     "goalText",
     "helpText",
+    "hints",
     "jumpSound",
     "goalSound",
     "sounds"

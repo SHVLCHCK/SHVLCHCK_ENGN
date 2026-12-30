@@ -24,6 +24,7 @@ public sealed class Fight
     private readonly LeftClouds clouds;
     private readonly BodyContacts contacts;
     private readonly List<PendingHit> hits = [];
+    private readonly List<Weapon> weapons = [];
 
     /// <summary>The files of moves that were checked already, because looking through one for each rat would make garbage.</summary>
     private readonly List<MovesFile> checkedMoves = [];
@@ -71,11 +72,17 @@ public sealed class Fight
     /// <summary>Gets all clouds, from the oldest to the newest. Do not keep it beyond this step.</summary>
     public ReadOnlySpan<Cloud> Clouds => clouds.All;
 
+    /// <summary>Gets all weapons that fire by themselves, in the order in which they were added. Do not keep it beyond this step.</summary>
+    public ReadOnlySpan<Weapon> Weapons => CollectionsMarshal.AsSpan(weapons);
+
     /// <summary>Gets what happened in the last step, in its order. Do not keep it beyond this step.</summary>
     public ReadOnlySpan<FightEvent> Events => CollectionsMarshal.AsSpan(events);
 
     /// <summary>Gets whether the fight stands still for a moment, because a hit was heavy.</summary>
     public bool IsFrozen => frozenStepsLeft > 0;
+
+    /// <summary>Gets whether the last <see cref="BeginStep"/> said no. Then nothing has moved since the step before.</summary>
+    internal bool StandsStill { get; private set; }
 
     /// <summary>Brings somebody into the fight, who looks down at first, or to the right in a fight that is seen from the side.</summary>
     /// <param name="side">Whom they fight for.</param>
@@ -119,6 +126,51 @@ public sealed class Fight
     }
 
     /// <summary>
+    /// Gives somebody a weapon that fires by itself, beside whatever they do. One fighter can have several, and also the same one twice. It
+    /// goes when its owner does.
+    /// </summary>
+    /// <param name="owner">Who gets it.</param>
+    /// <param name="file">The file with the weapons.</param>
+    /// <param name="name">The name of the weapon in the file.</param>
+    /// <returns>The weapon.</returns>
+    /// <exception cref="ArgumentException">Thrown when there is no such weapon, or a weapon cannot do its move.</exception>
+    public Weapon AddWeapon(Fighter owner, WeaponsFile file, string name)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        ArgumentNullException.ThrowIfNull(file);
+        WeaponSettings settings = file.GetWeapon(name);
+        MovesFile moves = file.Moves
+            ?? throw new ArgumentException("The weapons have no moves. Read them with WeaponsFile.Load, or set 'Moves'.", nameof(file));
+
+        if (!fighters.Contains(owner))
+        {
+            throw new ArgumentException("This fighter is not in the fight.", nameof(owner));
+        }
+
+        if (WeaponsFile.FindObstacle(moves.GetMove(settings.Move)) is string obstacle)
+        {
+            throw new ArgumentException($"The move '{settings.Move}' of the weapon '{name}' {obstacle}.", nameof(name));
+        }
+
+        ThrowIfOnlyForTheSide(owner.Settings, moves);
+        Weapon weapon = new(name, settings, moves, owner, stepsPerSecond);
+        weapons.Add(weapon);
+        return weapon;
+    }
+
+    /// <summary>Takes a weapon away. What it has sent off already flies on.</summary>
+    /// <param name="weapon">The weapon.</param>
+    public void RemoveWeapon(Weapon weapon)
+    {
+        ArgumentNullException.ThrowIfNull(weapon);
+
+        if (!weapons.Remove(weapon))
+        {
+            throw new ArgumentException("This weapon is not in the fight.", nameof(weapon));
+        }
+    }
+
+    /// <summary>
     /// Begins a step: moves go on or begin, and everybody knows how fast to go. When it says no, the fight stands still for a moment after
     /// a heavy hit. Then move nobody, and do not call <see cref="EndStep"/>. What somebody asked for is not forgotten.
     /// </summary>
@@ -132,8 +184,9 @@ public sealed class Fight
         }
 
         events.Clear();
+        StandsStill = frozenStepsLeft > 0;
 
-        if (frozenStepsLeft > 0)
+        if (StandsStill)
         {
             frozenStepsLeft--;
 
@@ -167,6 +220,7 @@ public sealed class Fight
             fighters.RemoveAll(static fighter => fighter.IsGone);
         }
 
+        BeginStepOfWeapons();
         ground.Fill(fighters);
         return true;
     }
@@ -188,7 +242,20 @@ public sealed class Fight
         {
             if (!attacker.IsGone && attacker.Part is MovePart part)
             {
-                Attack(attacker, part);
+                Attack(attacker.Attack, part, attacker.IsPartNew);
+
+                if (part is DashPart dash)
+                {
+                    attacker.NoteWall(dash);
+                }
+            }
+        }
+
+        foreach (Weapon weapon in weapons)
+        {
+            if (!weapon.Owner.IsGone && weapon.Part is MovePart part)
+            {
+                Attack(weapon.Attack, part, weapon.IsPartNew);
             }
         }
 
@@ -217,7 +284,15 @@ public sealed class Fight
 
         if (fighter.Part is WarnPart)
         {
-            HitAreaFinder.AddWarned(fighter, ground, areas);
+            HitAreaFinder.AddWarned(fighter.Attack, fighter.Parts!, fighter.PartIndex, ground, areas);
+        }
+
+        foreach (Weapon weapon in weapons)
+        {
+            if (weapon.Owner == fighter && weapon.Part is WarnPart)
+            {
+                HitAreaFinder.AddWarned(weapon.Attack, weapon.Parts, weapon.PartIndex, ground, areas);
+            }
         }
     }
 
@@ -227,11 +302,20 @@ public sealed class Fight
     public static HitArea? FindHitArea(Fighter fighter)
     {
         ArgumentNullException.ThrowIfNull(fighter);
-        return fighter.Part?.Blow is Blow blow ? HitAreaFinder.FindCurrent(fighter, blow) : null;
+        return fighter.Part?.Blow is Blow blow ? HitAreaFinder.FindCurrent(fighter, fighter.Aim, blow) : null;
+    }
+
+    /// <summary>Gives the area that a weapon hits right now, or null when it hits nobody. Its shots are in <see cref="Shots"/>.</summary>
+    /// <param name="weapon">The weapon.</param>
+    /// <returns>The area of a strike.</returns>
+    public static HitArea? FindHitArea(Weapon weapon)
+    {
+        ArgumentNullException.ThrowIfNull(weapon);
+        return weapon.Part?.Blow is Blow blow ? HitAreaFinder.FindCurrent(weapon.Owner, weapon.Aim, blow) : null;
     }
 
     /// <summary>
-    /// Adds all fighters, shots and clouds to the state of the game, for a run without a window. Call it from <c>ReportState</c> of the game,
+    /// Adds all fighters, shots, clouds and weapons to the state of the game, for a run without a window. Call it from <c>ReportState</c> of the game,
     /// with a group of its own such as <c>state.AddGroup("fight")</c>.
     /// </summary>
     /// <param name="state">The group that gets them.</param>
@@ -278,6 +362,44 @@ public sealed class Fight
         events.Add(happened);
     }
 
+    /// <summary>Finds the nearest one of another side who can be seen and is no thing.</summary>
+    /// <param name="fighter">Who looks.</param>
+    /// <param name="tiles">How far.</param>
+    internal Fighter? FindNearestOpponent(Fighter fighter, float tiles)
+    {
+        Fighter? nearest = null;
+        float least = tiles;
+
+        foreach (Fighter other in fighters)
+        {
+            bool isOpponent = other.Side != fighter.Side && other.Side != FightSide.Things;
+
+            if (isOpponent && !other.IsBeaten && !other.IsGone && !other.IsHidden)
+            {
+                float distance = AreaCheck.GetLength(other.Middle - fighter.Middle);
+                (nearest, least) = distance < least ? (other, distance) : (nearest, least);
+            }
+        }
+
+        return nearest;
+    }
+
+    private void BeginStepOfWeapons()
+    {
+        for (int index = weapons.Count - 1; index >= 0; index--)
+        {
+            if (weapons[index].Owner.IsGone || weapons[index].Owner.Number != weapons[index].OwnerNumber)
+            {
+                weapons.RemoveAt(index);
+            }
+        }
+
+        foreach (Weapon weapon in weapons)
+        {
+            weapon.BeginStep(this);
+        }
+    }
+
     private void ThrowIfOnlyForTheSide(FighterSettings settings, MovesFile? moves)
     {
         if (IsSeenFromTheSide)
@@ -321,24 +443,20 @@ public sealed class Fight
         }
     }
 
-    private void Attack(Fighter attacker, MovePart part)
+    private void Attack(in Attack attack, MovePart part, bool isPartNew)
     {
         if (part.Blow is Blow blow)
         {
-            FindHits(attacker, blow);
+            FindHits(attack, blow);
         }
 
-        if (part is DashPart dash)
+        if (part is ShootPart shoot && isPartNew)
         {
-            attacker.NoteWall(dash);
+            shots.Fire(attack, shoot);
         }
-        else if (part is ShootPart shoot && attacker.IsPartNew)
+        else if (part is LeavePart leave && isPartNew)
         {
-            shots.Fire(attacker, shoot);
-        }
-        else if (part is LeavePart leave && attacker.IsPartNew)
-        {
-            clouds.Leave(attacker, leave.Cloud, attacker.Moves!.GetCloud(leave.Cloud), attacker.Move!, attacker.Middle);
+            clouds.Leave(attack.Attacker, leave.Cloud, attack.Moves.GetCloud(leave.Cloud), attack.Move, attack.Attacker.Middle);
         }
     }
 
@@ -353,23 +471,32 @@ public sealed class Fight
         {
             if (!striker.IsGone && striker.Part is StrikePart strike)
             {
-                shots.SweepWith(striker, strike.Area);
+                shots.SweepWith(striker, striker.Aim, strike.Area);
+            }
+        }
+
+        foreach (Weapon weapon in weapons)
+        {
+            if (!weapon.Owner.IsGone && weapon.Part is StrikePart strike)
+            {
+                shots.SweepWith(weapon.Owner, weapon.Aim, strike.Area);
             }
         }
     }
 
-    private void FindHits(Fighter attacker, Blow blow)
+    private void FindHits(in Attack attack, Blow blow)
     {
+        Fighter attacker = attack.Attacker;
         Rectangle body = attacker.Rectangle;
 
-        foreach (Fighter target in ground.FindNear(AreaCheck.FindBounds(blow.Area, blow.TilesAroundBody, body, attacker.Aim)))
+        foreach (Fighter target in ground.FindNear(AreaCheck.FindBounds(blow.Area, blow.TilesAroundBody, body, attack.Aim)))
         {
             bool canHit = target != attacker && (target.Side != attacker.Side || blow.HitsOwnSide);
 
-            if (canHit && AreaCheck.Reaches(blow.Area, blow.TilesAroundBody, body, attacker.Aim, target.Rectangle)
+            if (canHit && AreaCheck.Reaches(blow.Area, blow.TilesAroundBody, body, attack.Aim, target.Rectangle)
                 && ground.CanReach(attacker.Middle, target))
             {
-                NoteReached(attacker, target, blow);
+                NoteReached(attack, target, blow);
             }
         }
     }
@@ -377,27 +504,29 @@ public sealed class Fight
     /// <summary>
     /// Whoever is safe or closed can still be hit later by the same attack, but the game hears only once that it was avoided or bounced off.
     /// </summary>
-    private void NoteReached(Fighter attacker, Fighter target, Blow blow)
+    private void NoteReached(in Attack attack, Fighter target, Blow blow)
     {
+        Fighter attacker = attack.Attacker;
+
         // Numbers above 0 are for hits, and the same ones below 0 for attacks that did not count.
         if (target.CanBeHit)
         {
-            if (attacker.NoteReached(target.Number))
+            if (attack.Marks.NoteReached(target.Number))
             {
-                Vector2 direction = FindPushDirection(attacker, target, blow);
-                hits.Add(new PendingHit(attacker, target, blow, attacker.Move, Thing: null, attacker.Middle, direction));
+                Vector2 direction = FindPushDirection(attack, target, blow);
+                hits.Add(new PendingHit(attacker, target, blow, attack.Move, Thing: null, attacker.Middle, direction, attack.Marks));
             }
         }
-        else if (!attacker.HasReached(target.Number) && attacker.NoteReached(-target.Number))
+        else if (!attack.Marks.HasReached(target.Number) && attack.Marks.NoteReached(-target.Number))
         {
             FightEventKind kind = target.IsClosed ? FightEventKind.Blocked : FightEventKind.Avoided;
-            Note(new FightEvent(kind, target, attacker, attacker.Move, 0, target.Rectangle.FindNearest(attacker.Middle)));
+            Note(new FightEvent(kind, target, attacker, attack.Move, 0, target.Rectangle.FindNearest(attacker.Middle)));
         }
     }
 
     private void Hit(in PendingHit hit)
     {
-        (Fighter attacker, Fighter target, Blow blow, string? move, string? thing, _, Vector2 direction) = hit;
+        (Fighter attacker, Fighter target, Blow blow, string? move, string? thing, _, Vector2 direction, AttackMarks? marks) = hit;
 
         // Another hit of the same step can have beaten them, or have made them safe.
         if (target.IsBeaten || target.IsSafeAfterHit)
@@ -406,6 +535,7 @@ public sealed class Fight
         }
 
         Vector2 place = hit.Place;
+        int stage = target.Stage;
         target.TakeHit(blow, direction);
         Note(new FightEvent(FightEventKind.Hit, target, attacker, move, blow.Damage, place, thing));
 
@@ -413,28 +543,32 @@ public sealed class Fight
         {
             Note(new FightEvent(FightEventKind.Beaten, target, attacker, move, 0, place, thing));
         }
+        else if (target.Stage != stage)
+        {
+            Note(new FightEvent(FightEventKind.StageBegan, target, attacker, move, 0, target.Middle, thing));
+        }
 
         // With a new stop for each of forty rats, a swing into a crowd would take a second.
-        if (thing is null && blow.FreezeSeconds > 0f && !attacker.HasFrozen)
+        if (blow.FreezeSeconds > 0f && marks is { HasFrozen: false })
         {
-            attacker.HasFrozen = true;
+            marks.HasFrozen = true;
             frozenStepsLeft = Math.Max(frozenStepsLeft, (int)MathF.Round(blow.FreezeSeconds * stepsPerSecond));
         }
     }
 
     /// <summary>Round areas push away from the attacker, and straight ones to where the attacker aims.</summary>
-    private static Vector2 FindPushDirection(Fighter attacker, Fighter target, Blow blow)
+    private static Vector2 FindPushDirection(in Attack attack, Fighter target, Blow blow)
     {
         if (blow.Area is BoxArea)
         {
-            return new Vector2(attacker.Aim.X < 0f ? -1f : 1f, 0f);
+            return new Vector2(attack.Aim.X < 0f ? -1f : 1f, 0f);
         }
 
         if (blow.Area is StripArea)
         {
-            return attacker.Aim;
+            return attack.Aim;
         }
 
-        return FightGround.FindDirection(attacker.Middle, target.Middle, otherwise: attacker.Aim);
+        return FightGround.FindDirection(attack.Attacker.Middle, target.Middle, otherwise: attack.Aim);
     }
 }

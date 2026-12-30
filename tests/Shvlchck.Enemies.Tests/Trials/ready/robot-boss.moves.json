@@ -6,7 +6,7 @@
   "moves": {
     "leap-over": [
       { "kind": "windUp", "seconds": 0.25 },
-      { "kind": "jump", "tilesHigh": 4, "lands": "at-target" },
+      { "kind": "jump", "seconds": 0.9, "tilesHigh": 4, "landsAtTarget": true },
       { "kind": "rest", "seconds": 0.2 }
     ],
     "three-blades": [

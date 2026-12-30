@@ -28,7 +28,7 @@ internal static class MoveMeasure
             {
                 StrikePart strike => GetReach(strike.Area, halfBody),
                 DashPart { Damage: not null } dash => dash.Tiles + halfBody + (dash.TilesAround ?? 0f),
-                JumpPart { Damage: not null } jump => (jump.Tiles ?? 0f) + halfBody + (jump.TilesAround ?? 0f),
+                JumpPart { Damage: not null } jump => GetTiles(jump) + halfBody + (jump.TilesAround ?? 0f),
                 ShootPart shoot => moves.Shots?.GetValueOrDefault(shoot.Shot)?.Tiles,
                 LeavePart leave => moves.Clouds?.GetValueOrDefault(leave.Cloud)?.Tiles,
                 _ => null,
@@ -38,7 +38,7 @@ internal static class MoveMeasure
             gone += part switch
             {
                 DashPart dash => dash.Tiles,
-                JumpPart jump => jump.Tiles ?? 0f,
+                JumpPart jump => GetTiles(jump),
                 _ => 0f,
             };
         }
@@ -71,6 +71,12 @@ internal static class MoveMeasure
         }
 
         return false;
+    }
+
+    /// <summary>One that lands at its target gets anywhere, unless it says how far at most.</summary>
+    private static float GetTiles(JumpPart jump)
+    {
+        return jump.Tiles ?? (jump.LandsAtTarget == true ? float.PositiveInfinity : 0f);
     }
 
     private static bool Hurts(MovePart part)

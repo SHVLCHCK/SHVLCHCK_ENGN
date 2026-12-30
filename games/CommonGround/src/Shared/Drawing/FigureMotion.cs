@@ -17,7 +17,6 @@ internal sealed class FigureMotion
     private readonly AnimationPlayer[] players;
     private readonly float sidesPerStep;
     private float side;
-    private string movement;
 
     /// <param name="animations">The animations of its kind.</param>
     /// <param name="movement">What it does at first.</param>
@@ -25,7 +24,7 @@ internal sealed class FigureMotion
     public FigureMotion(FigureAnimations animations, string movement, int stepsPerSecond)
     {
         this.animations = animations;
-        this.movement = movement;
+        Movement = movement;
         string name = animations.Find(movement, 0).Name;
         Sheet = animations.Find(movement, 0).Sheet;
         players = [.. animations.Sheets.Select((sheet, index) => new AnimationPlayer(sheet, index == Sheet ? name : sheet.Names[0], stepsPerSecond))];
@@ -34,6 +33,9 @@ internal sealed class FigureMotion
 
     /// <summary>Which of the sheets has the picture that shows.</summary>
     public int Sheet { get; private set; }
+
+    /// <summary>What the figure does.</summary>
+    public string Movement { get; private set; }
 
     /// <summary>Gives the place of the picture in the sheet.</summary>
     /// <param name="blend">How far the picture is between the last two steps.</param>
@@ -61,19 +63,21 @@ internal sealed class FigureMotion
             TurnToward(FigureAnimations.FindSide(look));
         }
 
-        if (progress is float share)
+        (int sheet, string name) = animations.Find(nextMovement, NearestSide);
+
+        // An animation that repeats goes on at its own speed, however long the movement is.
+        if (progress is float share && !animations.Sheets[sheet][name].Repeats)
         {
-            (int sheet, string name) = animations.Find(nextMovement, NearestSide);
             int frames = animations.Sheets[sheet][name].FrameCount;
             Play(nextMovement, Math.Min((int)(share * frames), frames - 1));
         }
-        else if (nextMovement != movement)
+        else if (nextMovement != Movement)
         {
             Play(nextMovement, frame: 0);
         }
         else
         {
-            players[Sheet].ContinueAs(animations.Find(movement, NearestSide).Name);
+            players[Sheet].ContinueAs(name);
         }
 
         players[Sheet].Step(way);
@@ -83,7 +87,7 @@ internal sealed class FigureMotion
 
     private void Play(string next, int frame)
     {
-        movement = next;
+        Movement = next;
         (Sheet, string name) = animations.Find(next, NearestSide);
         players[Sheet].Play(name, frame);
     }

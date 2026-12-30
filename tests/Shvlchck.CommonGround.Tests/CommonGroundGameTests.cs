@@ -33,7 +33,7 @@ public sealed class CommonGroundGameTests
         ICorner before = game.Game.Corner!;
         game.Play("press more\nwait 1 step\npress pause\npress menu-down\npress menu-select\nwait 1 step");
         Assert.NotSame(before, game.Game.Corner);
-        Assert.Equal(10, Assert.IsType<GreenCorner>(game.Game.Corner).Field.WantedCount);
+        Assert.Equal("normal", Assert.IsType<GreenCorner>(game.Game.Corner).Field.Choice.Difficulty);
 
         // The last line is the title screen.
         game.Play("press pause\npress menu-up\npress menu-select\nwait 1 step");

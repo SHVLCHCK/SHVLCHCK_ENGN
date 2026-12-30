@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../schemas/enemies.schema.json",
+  "formatVersion": 1,
+  "makesRoom": { "tilesApart": 0.1, "tilesPerSecond": 2.5 },
+  "things": { "heart": { "fliesWithinTiles": 1.5, "tilesPerSecond": 8, "seconds": 15 } },
+  "enemies": {
+    "rat": {
+      "health": 2,
+      "box": { "tilesWide": 0.6, "tilesHigh": 0.4 },
+      "goes": { "kind": "walk", "tilesPerSecond": 3, "varies": 0.1, "secondsToFullSpeed": 0.1 },
+      "whenHit": { "dazedSeconds": 0.4, "stopsMove": true },
+      "beatenSeconds": 0.4,
+      "leaves": { "thing": "heart", "chance": 0.2 }
+    },
+    "old-boar": {
+      "box": { "tilesWide": 1.4, "tilesHigh": 0.9 },
+      "goes": { "kind": "walk", "tilesPerSecond": 2, "secondsToFullSpeed": 0.25 },
+      "waitsAtTiles": 4,
+      "onlyHitWhenOpen": true,
+      "whenHit": { "dazedSeconds": 0, "stopsMove": false },
+      "beatenSeconds": 1,
+      "stages": [
+        { "health": 6, "moves": ["charge"], "secondsBetween": 1.2 },
+        { "health": 8, "beginsWith": "snort", "moves": ["call-rats", "charge", "charge"], "secondsBetween": 0.8, "tempo": 1.25 }
+      ]
+    }
+  }
+}

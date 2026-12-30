@@ -1,6 +1,7 @@
 // 261230_code
 // 261230_documentation
 using System.Numerics;
+using Shvlchck.Fights;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -38,12 +39,25 @@ internal sealed class WaysHome(TileMap? map, Dictionary<BoxSize, WayFinder> ways
 
     public bool IsStraightWayFree(Enemy enemy, Vector2 feet)
     {
-        return map is null || waysToGoal[enemy.Settings.Box].IsStraightWayFree(enemy.Fighter.Feet, feet);
+        if (map is null)
+        {
+            return true;
+        }
+
+        if (!enemy.FindsWays)
+        {
+            Vector2 toMiddle = enemy.Fighter.Middle - enemy.Fighter.Feet;
+            return map.IsLineFree(enemy.Fighter.Middle, feet + toMiddle);
+        }
+
+        return waysToGoal[enemy.Settings.Box].IsStraightWayFree(enemy.Fighter.Feet, feet);
     }
 
-    public bool IsWayToGoalFree(Enemy enemy)
+    /// <param name="enemy">Who wants to dash.</param>
+    /// <param name="goal">To whom.</param>
+    public bool IsWayToGoalFree(Enemy enemy, Fighter goal)
     {
-        return map is null || IsStraightWayFree(enemy, waysToGoal[enemy.Settings.Box].GoalFeet);
+        return map is null || IsStraightWayFree(enemy, enemy.FindsWays ? waysToGoal[enemy.Settings.Box].GoalFeet : goal.Feet);
     }
 
     public bool HasArrived(Enemy enemy)
@@ -89,7 +103,8 @@ internal sealed class WaysHome(TileMap? map, Dictionary<BoxSize, WayFinder> ways
 
     private Vector2? FindNextFeet(Enemy enemy)
     {
-        if (IsStraightWayFree(enemy, enemy.Home))
+        // One that is wider than a tile only knows the straight way.
+        if (!enemy.FindsWays || IsStraightWayFree(enemy, enemy.Home))
         {
             return enemy.Home;
         }

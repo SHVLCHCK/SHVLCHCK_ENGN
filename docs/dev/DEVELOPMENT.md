@@ -390,7 +390,7 @@ dotnet test --project tests/Shvlchck.Conversations.Tests
 
 ## Change fights and enemies
 
-`src/Shvlchck.Fights` knows only `Core`, so it works from above and from the side. `src/Shvlchck.Enemies` moves a crowd with tile maps and `Shvlchck.TopDown`. [Enemies and fights](Engine-Design.md#enemies-and-fights) has the plan, and [what step 103 settled](Engine-Design.md#what-step-103-settled), [step 104](Engine-Design.md#what-step-104-settled) and [step 105](Engine-Design.md#what-step-105-settled) the reasons. `src/Shvlchck.Platforming` runs and jumps, and the fights do not know it. `src/Shvlchck.FightViews` draws both, so the rules need no graphics. Their tests need no game:
+`src/Shvlchck.Fights` knows only `Core`, so it works from above and from the side. `src/Shvlchck.Enemies` moves a crowd with tile maps and `Shvlchck.TopDown`. [Enemies and fights](Engine-Design.md#enemies-and-fights) has the plan, and [what step 103 settled](Engine-Design.md#what-step-103-settled), [step 104](Engine-Design.md#what-step-104-settled), [step 105](Engine-Design.md#what-step-105-settled) and [step 106](Engine-Design.md#what-step-106-settled) the reasons. `src/Shvlchck.Platforming` runs and jumps, and the fights do not know it. `src/Shvlchck.FightViews` draws both, so the rules need no graphics. Their tests need no game:
 
 ```sh
 dotnet test --project tests/Shvlchck.Fights.Tests

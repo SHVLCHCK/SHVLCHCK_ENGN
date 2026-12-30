@@ -6473,7 +6473,7 @@ Three games have fights of their own. All were read for this plan: Deep Sett (`s
 |---|---|---|
 | **`Shvlchck.Fights`** | Health, sides, moves, areas that hit, pushes, shots, clouds, what happened | `Core` |
 | **`Shvlchck.Enemies`** | Getting around, noticing, following, striking, giving up, crowds, bosses, waves, things to pick up | `Core`, `Fights`, `TileMaps`, `TopDown` |
-| **`Shvlchck.FightViews`** | Warnings on the ground, and the boxes of a fight above any game | `Core`, `Fights`, `Graphics` |
+| **`Shvlchck.FightViews`** | Warnings on the ground, and the boxes of a fight above any game | `Core`, `Fights`, `Enemies`, `Graphics` |
 | **`Shvlchck.Platforming`** | Running and jumping, seen from the side. It is Spadework's own character | `Core`, `TileMaps` |
 | **`Shvlchck.Battles`** | [Fights in turns](#fights-in-turns) on a grid | `Core`, `Grids`, `TurnPlanning` |
 | **`Shvlchck.Quests`** | [What to do next](#quests-doors-keys-and-chests) | `Core`, `SavedGames` |
@@ -6497,12 +6497,12 @@ The names are proposals. Each step reads its names again as somebody who knows o
 | `leave` | Leaves something on the ground that hurts for a while, such as a stink cloud |
 | `call` | Calls other enemies |
 | `rest` | Stands still. A boss can be open meanwhile, so that blows count |
-| `jump` | Leaves the ground, seen from the side, and ends on landing. The trial in step 103 showed that it was missing |
+| `jump` | Leaves the ground, seen from the side, and ends on landing. It can land where the target stood. The trial in step 103 showed that it was missing |
 | `own` | The game does something of its own here, such as pushing the walls |
 
 The hero, the smallest rat and the last boss all use the same moves. So there is one thing to learn and not three. A `rest` can also name the next move, so that a second press gives a second blow. Every part says how fast its owner can walk meanwhile, and which other moves may cut it short, as a roll does with a swing.
 
-All but two are built: `call` and `own` come with step 106.
+All of them are built.
 
 #### What each part of the system does
 
@@ -6595,7 +6595,7 @@ More enemies and weapons are written down in [`tests/Shvlchck.Enemies.Tests/Tria
 | Enemy | What its entry says |
 |---|---|
 | A clod in a crowd | No `notices` and no `before`: it always comes |
-| Weapons that fire by themselves, as in Vampire Survivors | A list of their own beside the moves of the fighter, because a fighter does one move at a time. It comes with step 106 |
+| Weapons that fire by themselves, as in Vampire Survivors | A list of their own beside the moves of the fighter, because a fighter does one move at a time |
 | An enemy that must not be touched, as in Mega Man | `"touch": { "damage": 1 }`. Without it, a touch never hurts |
 | A big clod | `"splitsInto": { "enemy": "clod", "count": 4 }` |
 | One that leaves something | `"leaves": { "thing": "heart", "chance": 0.1 }` |
@@ -9993,7 +9993,7 @@ Done when an exported Starter shows its manual with a gamepad alone, from the ti
 
 ### Enemies and fights: steps 103 to 111
 
-[Enemies and fights](#enemies-and-fights) has the plan. csb said on 2026-12-30 that all nine steps can be done one after the other, each with its commit, and that csb tests in the morning. They are released together with ActionRoguelite, without a closing round of their own. Steps 103 to 105 have their full prompts here. The others have an outline, and the step before writes the full prompt, because it knows what the engine can do by then.
+[Enemies and fights](#enemies-and-fights) has the plan. csb said on 2026-12-30 that all nine steps can be done one after the other, each with its commit, and that csb tests in the morning. They are released together with ActionRoguelite, without a closing round of their own. Steps 103 to 107 have their full prompts here. The others have an outline, and the step before writes the full prompt, because it knows what the engine can do by then.
 
 **For every one of them:** the rules for every step count. Engine parts are tested thoroughly, and Common Ground gets only a quick look, without balancing. No other game changes except as [what the finished games keep](#what-the-finished-games-keep) says. Each step writes its part of the guide, brings [Engine-Systems.md](../man/Engine-Systems.md) up to date, and moves its files from `Trials/waiting/` to `Trials/ready/`. Values of a game are in its JSON files and not in its code. Reference projects are for ideas only, never for code.
 
@@ -10302,17 +10302,104 @@ Not in this step: battles in turns, music, lists of scores, upgrades that change
 Done when csb can play a round on the green up to the badger and drive it off, and beat the small boss of the hillside.
 ```
 
+**Result:** done on 2026-12-30 as version 26.12.9.4. A round on the green has six waves and ends with the badger, and a boar with two stages guards the flag of the hillside. An automatic player that reacts after a quarter of a second wins both on easy, normal and hard.
+
+#### What step 106 settled
+
+**Bosses**
+
+- **Every fighter can have several stages of health,** and the boss of a file is only an enemy that uses them. A blow never takes health from two stages.
+- **No warning gets shorter than 0.4 seconds** through a tempo, and an open rest never gets shorter. A faster boss would be harder in two ways at once otherwise.
+- **`secondsBetween` does not follow the tempo of its stage,** because each stage has its own.
+- **A stage without an open moment is a mistake** for a boss with `onlyHitWhenOpen`. Moves in `gameBegins` count, because the game opens it with `Interrupt`.
+- **A boss that is wider than a tile goes straight to the hero,** as Deep Sett's badger does. Ways around walls are for bodies of up to 0.95 tiles.
+- **`landsAtTarget`** is the only thing that a `jump` learned.
+
+**Waves**
+
+- **Whoever has no way to the hero for a while is taken away and comes again somewhere else.** So every wave ends, also with enemies behind walls.
+- **Whoever was called or came out of somebody else belongs to the wave** of the one who brought them.
+- **Somebody who comes alone always comes alone,** whatever the difficulty says. Otherwise there would be two badgers, or none.
+- **When the hero stands beside all marks,** they come from anywhere else after three seconds.
+
+**Things and weapons**
+
+- **The engine knows only the name of a thing.** `PickedUp` has it for one step, and the game says what it does.
+- **`Fighter.Heal`** was not in the plan. Without it, a heart could not give anything back.
+- **A weapon runs any move without `dash`, `jump`, `call` and `own`,** because these need the body of its owner.
+
+**Common Ground**
+
+- **The green got too long,** with 815 lines. The crowd, the walk of the heroine and her picture know nothing of the green, so they are in `src/Shared` now. The green has 646 lines, and the hillside 631.
+- **A round can be easy, normal or hard,** and a crowd of 5 to 800 can still be chosen in its place.
+- **The hillside has a resting place before the boar.** Whoever is driven off by the boar begins there again. The flag does not count while the boar is there.
+- **The hillside has no choice of difficulty.** The test uses the tempo of the group for easy and hard.
+
+**The warning of a leap** was a dense row of twelve strips. The areas now end with the place where it lands, and the pieces of the way say that they are only that, with `IsWayOfJump`. Common Ground draws them as a row of dots.
+
+**From 00GameDevs-VFX-Library,** only the names of the files in `effects/area` were seen. The idea of an area that fills was taken in an earlier step, and nothing was added.
+
+**What it costs:** a step with 300 rats takes 0.23 milliseconds, as it did just before the change on the same day. All places are the same in every digit.
+
+**What is still weak**
+
+- **The badger covers its own warnings and clouds** when it stands on them, because they lie on the ground.
+- **The boar comes from a picture that was made for the view from above.** It fits, but it leaps in the pose of its charge.
+- **The help at the bottom says how to beat a boss** from the first moment. Finding it out alone could be more fun.
+- **Only csb can say** whether the round has the right length. The automatic player needs three to five minutes.
+
 ### Step 107: Take turns
 
-**Outline.** **Model:** `claude-opus-5-6` · **Effort:** medium, because later games keep the format, while Turned Earth shows what works, and the grid and the opponent exist
+**Model:** `claude-opus-5-6` · **Effort:** medium, because later games keep the format, while Turned Earth shows what works, and the grid and the opponent exist
 
-- [Fights in turns](#fights-in-turns) on a grid, in `Shvlchck.Battles`.
-- Before the format is fixed, write down as files: the mill battle of Turned Earth without its earth and grain, a small fight as in XCOM 2 without cover, and a party of four against a boss as in Final Fantasy III. Only the first two have to work. The third shows whether the format leaves room.
-- Checking, foreseeing and doing never disagree. A test compares them in thousands of random battles, and every battle ends.
-- The planner connected, so that a game only says what is good for a side.
-- Choosing an action and a target with mouse, keys and gamepad.
-- The corner "The yard". The guide says when to use this and when to write rules of one's own on `Shvlchck.Grids`.
-- *Look at:* boardgame.io (`src/core/`).
+```text
+Do step 107 of the SHVLCHCK game engine: battles in turns on a grid.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-Turns.agent.md, .github/agents/SHVLCHCK-NewGame.agent.md, docs/man/AI-Guide.md, tests/Shvlchck.Enemies.Tests/Trials/README.md and docs/dev/Engine-Design.md, above all "Fights in turns", "How the corners stay separate", "What step 106 settled" and "Rules for every step". Read src/Shvlchck.Grids, src/Shvlchck.TurnPlanning, games/CommonGround/src, and of Turned Earth src/Rules and src/Opponent with their tests. First compare this text with what the engine can do now, and correct it where the two differ.
+
+This step is large. Do the parts in this order, and let everything run after each one. If it gets too big, stop after a part and say what is left, instead of finishing all of them halfway.
+
+1. Try the format on paper before you write code, as step 103 did. Write these down as files in tests/Shvlchck.Battles.Tests/Trials, beginning with Trials/waiting/raiders.battle.json of the enemies, which moves there:
+- The mill battle of Turned Earth without its earth and grain. It has to work in this step.
+- A small fight as in XCOM 2 without cover and without chance. It has to work too.
+- A party of four in a row against one boss, as in Final Fantasy III. It only has to show whether the format leaves room for a battle without a grid.
+Say in the README beside them what did not fit and what you changed because of it.
+
+2. Shvlchck.Battles, a new library that needs only Core and Grids. It draws nothing, and does not know Shvlchck.Fights.
+- battle.json with a schema: fighters with health, steps, size and actions. Actions go beside, are thrown, or are a charge. They take or give health, push by some tiles, have a reach, can bring a condition, and can be limited to a few uses.
+- Conditions such as dazed, held, stronger and slower: a name, a number of turns, and what changes.
+- One side after the other. Within a side, the player chooses the order.
+- The aim of a battle: drive all off, hold out until a round, or keep somebody safe. Whoever comes later arrives in a certain round, from marks of the map.
+- Somebody large stands on two by two tiles, as the badger of Turned Earth does.
+- Mistakes with line and column, with an error code of its own.
+
+3. Foreseeing.
+- The game can ask what an action would do, to whom, and why one is not allowed. The answer names a reason and is not only "no".
+- Checking, foreseeing and doing use the same code, so that they never disagree.
+- What happened comes as a list of events in their order, for the pictures and the sounds. The state report shows the whole battle.
+- A battle can be written down and continued from there, because saved games come with a later game.
+
+4. The computer opponent, with the TurnPlanner that exists. A game says only what is good for a side, as numbers in a file, and gets a usual set without saying anything. Easy, normal and hard differ in how far it looks and in how careful it is.
+
+5. Choosing an action and a target with mouse, keys and gamepad, with GridPointer. What the choice would do is shown before it is confirmed.
+
+6. Common Ground gets its third corner, "The yard", after the rules under "How the corners stay separate": three villagers against rats, boars and a toad, with the aim to keep somebody safe, on easy, normal and hard. Use pictures that exist: the heroine, the enemies of the green, and people of Turned Earth. BossBar, HeartsPicture and FightSounds are in src/Shared. The corner stays below 700 lines.
+
+Tests:
+- Thousands of random battles: checking, foreseeing and doing agree in every action, nobody stands in a wall or on somebody else, health never leaves its limits, and every battle ends.
+- The same number and choices give the same battle, in every digit.
+- The mill battle as a file is compared with the one of Turned Earth, where both have the same rule: who reaches whom, what a blow takes, and how far a push goes. Turned Earth itself does not change.
+- The computer against itself: hard wins more often than easy. A simple player who knows the aim can win the yard on each difficulty. Do not balance beyond that.
+- How long the longest thinking of the opponent takes on the yard, and that the game goes on meanwhile.
+
+Write it down: the guide with a compiled example of a small battle, and when to use this and when to write rules of one's own on Shvlchck.Grids, Engine-Systems.md, with battles on a map moved to the systems that exist, TROUBLESHOOTING.md, the manual of Common Ground, .github/agents/SHVLCHCK-Turns.agent.md, and the making-of file of the version. Then write the full prompt of step 108 from its outline.
+
+Look at: boardgame.io (src/core/), for how it keeps rules, turns and phases apart, and for ideas only.
+
+Not in this step: chance, cover, hidden people, more than two sides, equipment, experience, battles without a grid, and changes to Turned Earth.
+
+Done when csb can win and lose a battle in the yard with mouse, keys or gamepad, and see before each action what it will do.
+```
 
 ### Step 108: Follow the game
 

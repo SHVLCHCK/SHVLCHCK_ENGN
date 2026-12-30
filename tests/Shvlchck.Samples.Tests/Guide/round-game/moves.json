@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../../schemas/moves.schema.json",
+  "formatVersion": 1,
+  "shots": {
+    "pebble": { "tilesPerSecond": 9, "tiles": 5, "size": 0.25, "damage": 1 }
+  },
+  "moves": {
+    "swing": [
+      { "kind": "windUp", "seconds": 0.05, "speedShare": 0.35 },
+      {
+        "kind": "strike", "seconds": 0.15, "speedShare": 0.35, "damage": 1, "freezeSeconds": 0.05,
+        "area": { "shape": "slice", "tiles": 1.5, "degrees": 180 },
+        "push": { "tiles": 1.4, "seconds": 0.2 }
+      },
+      { "kind": "rest", "seconds": 0.1, "speedShare": 0.35 }
+    ],
+    "fling": [{ "kind": "shoot", "seconds": 0.02, "speedShare": 1, "shot": "pebble" }],
+    "snort": [{ "kind": "rest", "seconds": 1 }],
+    "charge": [
+      { "kind": "warn", "seconds": 0.8, "stopsAimingBefore": 0.25 },
+      {
+        "kind": "dash", "seconds": 1.8, "tiles": 20, "damage": 1, "atWall": "stunned",
+        "push": { "tiles": 2, "seconds": 0.25 }
+      },
+      { "kind": "rest", "seconds": 0.5 }
+    ],
+    "stunned": [{ "kind": "rest", "seconds": 2, "isOpen": true }],
+    "call-rats": [
+      { "kind": "warn", "seconds": 0.8 },
+      { "kind": "call", "seconds": 0.4, "enemy": "rat", "count": 3, "mostAlive": 6 },
+      { "kind": "rest", "seconds": 1 }
+    ]
+  }
+}

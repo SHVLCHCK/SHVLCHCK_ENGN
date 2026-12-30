@@ -44,6 +44,13 @@ public sealed class EnemyGroup
 
     /// <summary>Whether any kind has a mind. A crowd without minds shall not pay for them.</summary>
     private readonly bool hasMinds;
+
+    /// <summary>Whether any move calls others.</summary>
+    private readonly bool hasCalls;
+    private readonly LeftThings things;
+
+    /// <summary>What comes into the fight in this step, because somebody was beaten who becomes others.</summary>
+    private readonly List<(EnemySplit Split, Vector2 Feet, int Wave)> splits = [];
     private int stepCount;
 
     /// <summary>How much ground the crowd needs, as the square of the radius of a circle.</summary>
@@ -87,10 +94,38 @@ public sealed class EnemyGroup
         waysHome = new WaysHome(map, wayFinders, stepsPerSecond);
         minds = new EnemyMinds(map, waysHome, random, stepsPerSecond, file.MostAttackersAtOnce);
         side = fight.IsSeenFromTheSide ? new SideGroup(fight, minds, stepsPerSecond) : null;
+        hasCalls = file.Moves?.Moves.Values.Any(parts => parts.Any(part => part is CallPart)) == true;
+        things = new LeftThings(fight, map, stepsPerSecond);
     }
 
     /// <summary>Gets everybody in the group, also those who were beaten and can still be seen. Do not keep it beyond this step.</summary>
     public ReadOnlySpan<Enemy> All => CollectionsMarshal.AsSpan(enemies);
+
+    /// <summary>Gets all things that lie on the ground or fly to the hero. Do not keep it beyond this step.</summary>
+    public ReadOnlySpan<LeftThing> Things => CollectionsMarshal.AsSpan(things.All);
+
+    /// <summary>Gets the things that the hero got in the last step, so that the game does what they are for. Do not keep it beyond this step.</summary>
+    public ReadOnlySpan<LeftThing> PickedUp => CollectionsMarshal.AsSpan(things.PickedUp);
+
+    /// <summary>
+    /// Gets or sets how fast everybody is, for a game that can be easy or hard. With 1.25, warnings, dashes and pauses take 1.25 times less
+    /// long. No warning gets shorter than 0.4 seconds. The tempo of the stage of a boss is multiplied by it.
+    /// </summary>
+    public float Tempo
+    {
+        get => minds.Tempo;
+
+        set
+        {
+            NumberCheck.ThrowIfNotAboveZero(value, nameof(value));
+            minds.Tempo = value;
+
+            foreach (Enemy enemy in enemies)
+            {
+                enemy.Fighter.SetTempo(value * enemy.Settings.GetTempo(enemy.Fighter.Stage));
+            }
+        }
+    }
 
     /// <summary>Gets whether anybody is after the hero, such as for the music of a fight.</summary>
     public bool IsAnyoneAfterGoal
@@ -117,14 +152,52 @@ public sealed class EnemyGroup
     public Enemy Add(string name, Vector2 feet)
     {
         NumberCheck.ThrowIfNotFinite(feet, nameof(feet));
+
+        return TryAdd(name, feet, out string? obstacle)
+            ?? throw new ArgumentException($"There is no room for '{name}' at {feet}, {obstacle}.", nameof(feet));
+    }
+
+    /// <summary>
+    /// Leaves a thing somewhere, such as for a jar that breaks. Beaten enemies with <see cref="EnemySettings.Leaves"/> do it by themselves.
+    /// </summary>
+    /// <param name="thing">Its name, which is one of the <see cref="EnemiesFile.Things"/>.</param>
+    /// <param name="place">Its middle, in tiles.</param>
+    /// <returns>The thing.</returns>
+    /// <exception cref="ArgumentException">Thrown when there is no such thing.</exception>
+    public LeftThing Leave(string thing, Vector2 place)
+    {
+        NumberCheck.ThrowIfNotFinite(place, nameof(place));
+        return things.Leave(thing, file.GetThing(thing), place);
+    }
+
+    /// <summary>
+    /// Adds all enemies and things to the state of the game, for a run without a window. Call it from <c>ReportState</c> of the game, with a
+    /// group of its own such as <c>state.AddGroup("enemies")</c>. Where everybody is and what they do is in the report of the fight.
+    /// </summary>
+    /// <param name="state">The group that gets them.</param>
+    public void ReportState(GameState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        EnemyReport.Write(this, state);
+    }
+
+    /// <summary>Brings an enemy if there is room.</summary>
+    /// <param name="name">The kind of enemy.</param>
+    /// <param name="feet">Where.</param>
+    /// <param name="obstacle">Gets why there is no room, or null.</param>
+    /// <returns>The enemy, or null when there is no room.</returns>
+    internal Enemy? TryAdd(string name, Vector2 feet, out string? obstacle)
+    {
         EnemySettings settings = file.GetEnemy(name);
         Enemy enemy = unused.TryGetValue(name, out Stack<Enemy>? left) && left.Count > 0 ? left.Pop() : Create(name, settings, feet);
         enemy.Walker?.PlaceAt(feet);
         enemy.Side?.Begin(feet);
+        obstacle = enemy.Walker?.IsFree == false ? "because a wall is there" : enemy.Side?.FindObstacle();
 
-        if ((enemy.Walker?.IsFree == false ? "because a wall is there" : enemy.Side?.FindObstacle()) is string obstacle)
+        if (obstacle is not null)
         {
-            throw new ArgumentException($"There is no room for '{name}' at {feet}, {obstacle}.", nameof(feet));
+            GetUnused(name).Push(enemy);
+            return null;
         }
 
         Vector2 body = new(settings.Box.TilesWide, settings.Box.TilesHigh);
@@ -134,6 +207,10 @@ public sealed class EnemyGroup
         enemy.Drive = Vector2.Zero;
         enemy.NextFeet = null;
         enemy.SeesGoal = false;
+        enemy.Wave = 0;
+        enemy.IsSent = false;
+        enemy.StepsWithoutWay = 0;
+        enemy.Fighter.SetTempo(Tempo * settings.GetTempo(0));
 
         if (settings.Goes is EnemyWalk walk)
         {
@@ -157,6 +234,8 @@ public sealed class EnemyGroup
     {
         ArgumentNullException.ThrowIfNull(goal);
         ForgetThoseGone();
+        BringNewOnes();
+        things.Step(goal);
         stepCount++;
 
         if (side is not null)
@@ -237,6 +316,46 @@ public sealed class EnemyGroup
         }
     }
 
+    /// <summary>Sends an enemy after the hero, and notes in which wave it came.</summary>
+    internal static void Send(Enemy enemy, int wave)
+    {
+        enemy.Wave = wave;
+        EnemyMinds.Send(enemy);
+    }
+
+    /// <summary>
+    /// Says whether a kind of enemy gets from a place to the hero. Seen from the side nobody finds ways, so it only says that there is a map.
+    /// </summary>
+    internal bool IsWayFree(EnemySettings settings, Vector2 feet, Fighter hero)
+    {
+        if (map is null || side is not null)
+        {
+            return true;
+        }
+
+        // One that is wider than a tile goes straight. At least somebody small must be able to get there.
+        bool isSmall = settings.Box.TilesWide <= WayFinder.LargestBox && settings.Box.TilesHigh <= WayFinder.LargestBox;
+        BoxSize box = isSmall ? settings.Box : LargestBoxWithWays;
+
+        if (!wayFinders.TryGetValue(box, out WayFinder? ways))
+        {
+            ways = new WayFinder(map, box);
+            wayFinders.Add(box, ways);
+        }
+
+        ways.SetGoal(hero.Middle);
+        Vector2 middle = feet + new Vector2(0f, settings.Box.TilesHigh / 2f);
+        return ways.CountTilesLeft(middle - new Vector2(0f, box.TilesHigh / 2f)) != WayFinder.NoWay;
+    }
+
+    internal TileMap? Map => map;
+
+    internal EnemiesFile File => file;
+
+    internal Fight Fight => fight;
+
+    private static BoxSize LargestBoxWithWays { get; } = new() { TilesWide = WayFinder.LargestBox, TilesHigh = WayFinder.LargestBox };
+
     private static void ThrowIfViewsDiffer(Fight fight, EnemiesFile file, TileMap? map)
     {
         if (SideViewCheck.IsForTheSide(file) is bool isForTheSide && isForTheSide != fight.IsSeenFromTheSide)
@@ -275,7 +394,9 @@ public sealed class EnemyGroup
             return new Enemy(name, settings, file.Moves, walker: null, side: null);
         }
 
-        if (!wayFinders.ContainsKey(settings.Box))
+        bool findsWays = settings.Box.TilesWide <= WayFinder.LargestBox && settings.Box.TilesHigh <= WayFinder.LargestBox;
+
+        if (findsWays && !wayFinders.ContainsKey(settings.Box))
         {
             wayFinders.Add(settings.Box, new WayFinder(map, settings.Box));
         }
@@ -305,14 +426,13 @@ public sealed class EnemyGroup
 
             if (enemy.Fighter.IsGone || enemy.Fighter.Number != enemy.FighterNumber)
             {
-                if (!unused.TryGetValue(enemy.Name, out Stack<Enemy>? left))
+                if (enemy.Fighter.Number == enemy.FighterNumber && enemy.Fighter.IsBeaten)
                 {
-                    left = [];
-                    unused.Add(enemy.Name, left);
+                    LeaveBehind(enemy);
                 }
 
                 waysHome.GiveBack(enemy);
-                left.Push(enemy);
+                GetUnused(enemy.Name).Push(enemy);
             }
             else
             {
@@ -321,6 +441,92 @@ public sealed class EnemyGroup
         }
 
         enemies.RemoveRange(kept, enemies.Count - kept);
+    }
+
+    private Stack<Enemy> GetUnused(string name)
+    {
+        if (!unused.TryGetValue(name, out Stack<Enemy>? left))
+        {
+            left = [];
+            unused.Add(name, left);
+        }
+
+        return left;
+    }
+
+    /// <summary>Whoever was beaten leaves something, once it can no longer be seen.</summary>
+    private void LeaveBehind(Enemy enemy)
+    {
+        if (enemy.Settings.Leaves is EnemyLeaves leaves && random.NextBool(leaves.Chance))
+        {
+            things.Leave(leaves.Thing, file.GetThing(leaves.Thing), enemy.Fighter.Middle);
+        }
+
+        if (enemy.Settings.SplitsInto is EnemySplit split)
+        {
+            splits.Add((split, enemy.Fighter.Feet, enemy.Wave));
+        }
+    }
+
+    /// <summary>Brings those into whom somebody split, and those whom somebody calls.</summary>
+    private void BringNewOnes()
+    {
+        foreach ((EnemySplit split, Vector2 feet, int wave) in splits)
+        {
+            const float TilesFromMiddle = 0.3f;
+
+            for (int index = 0; index < split.Count; index++)
+            {
+                Vector2 place = feet + PlacesAround.Get(index, TilesFromMiddle, side is not null);
+                Enemy? enemy = TryAdd(split.Enemy, place, out _) ?? TryAdd(split.Enemy, feet, out _);
+
+                if (enemy is not null)
+                {
+                    Send(enemy, wave);
+                }
+            }
+        }
+
+        splits.Clear();
+
+        // Those who come now do not call others in the same step.
+        int count = hasCalls ? enemies.Count : 0;
+
+        for (int index = 0; index < count; index++)
+        {
+            if (enemies[index].Fighter is { Part: CallPart call, IsPartNew: true })
+            {
+                Call(enemies[index], call);
+            }
+        }
+    }
+
+    private void Call(Enemy caller, CallPart call)
+    {
+        const int PlacesForEach = 4;
+        int alive = 0;
+
+        foreach (Enemy enemy in enemies)
+        {
+            alive += enemy.Name == call.Enemy && !enemy.Fighter.IsBeaten ? 1 : 0;
+        }
+
+        int left = Math.Min(call.Count, call.MostAlive - alive);
+        Vector2 middle = caller.Fighter.Middle;
+        BoxSize box = file.GetEnemy(call.Enemy).Box;
+        float besideBody = (MathF.Max(caller.Fighter.Body.X, caller.Fighter.Body.Y) + MathF.Max(box.TilesWide, box.TilesHigh)) / 2f;
+
+        for (int place = 0; left > 0 && place < (call.Count + 1) * PlacesForEach; place++)
+        {
+            Vector2 feet = caller.Fighter.Feet + PlacesAround.Get(place, besideBody, side is not null);
+            bool isInSight = map is null || map.IsLineFree(middle, feet + new Vector2(0f, box.TilesHigh / 2f));
+
+            if (isInSight && TryAdd(call.Enemy, feet, out _) is Enemy enemy)
+            {
+                Send(enemy, caller.Wave);
+                left--;
+            }
+        }
     }
 
     /// <summary>Does what the mind of an enemy decides. It makes room like all others, except during an attack.</summary>
@@ -359,7 +565,7 @@ public sealed class EnemyGroup
     {
         Fighter fighter = enemy.Fighter;
 
-        if (enemy.Walker is null)
+        if (enemy.Walker is null || !enemy.FindsWays)
         {
             enemy.SeesGoal = true;
         }

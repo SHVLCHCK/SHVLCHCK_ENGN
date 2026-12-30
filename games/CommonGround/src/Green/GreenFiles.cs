@@ -17,6 +17,7 @@ internal sealed record GreenFile
     public const string FileName = "green/green.json";
     public const string MovesFileName = "green/moves.json";
     public const string EnemiesFileName = "green/enemies.json";
+    public const string WavesFileName = "green/waves.json";
 
     public static DataFormat<GreenFile> Format { get; } = new(
         "green", version: 1, "The green: the heroine, who comes, and the map.", GreenJson.Default.GreenFile);
@@ -27,32 +28,36 @@ internal sealed record GreenFile
     [DataValue("What the heroine can take, and what happens when she is hit.")]
     public required FighterSettings Heroine { get; init; }
 
-    [DataValue("The rats.")]
-    public required CrowdOfRats Rats { get; init; }
+    [DataValue("Which of the 'difficulties' in waves.json is chosen at first.")]
+    public required string StartsWith { get; init; }
 
-    [DataValue("The enemies who live on the green.")]
+    [DataValue("The rats, for a player who tries a crowd instead of a round.")]
+    public required CrowdSettings Crowd { get; init; }
+
+    [DataValue("The enemies who live on the green when a crowd is there.")]
     public required Residents Residents { get; init; }
 
+    [DataValue("The holes, which catch the badger.")]
+    public required HoleRule Holes { get; init; }
+
     [DataValue(
-        "The map. The mark 'heroine' is where she begins, rats come from the marks 'arrival', and each mark with the name of a resident is a home. A solid tile without a mark is a wall. "
-            + "The marks of grounds and things are in ground/ground.json.")]
+        "The map. The mark 'heroine' is where she begins, rats come from the marks 'arrival', each mark 'hole' is a hole, and each mark with the "
+            + "name of a resident is a home. The waves can use all marks. A solid tile without a mark is a wall. The marks of grounds and things "
+            + "are in ground/ground.json.")]
     public required TileMapEntry Map { get; init; }
 }
 
-/// <summary>How many rats there are, and how new ones come.</summary>
-internal sealed record CrowdOfRats
+/// <summary>When a hole catches somebody. It is the only rule of the badger that the engine does not know.</summary>
+internal sealed record HoleRule
 {
-    [DataValue("The numbers of rats that the player can choose, from the smallest to the largest.")]
-    public required IReadOnlyList<int> Sizes { get; init; }
+    [DataValue("The move that begins when somebody dashes into a hole. Whoever does not know it runs over the hole.")]
+    public required string Begins { get; init; }
 
-    [DataValue("The number at the beginning. It has to be one of the sizes.", Minimum = 1, Maximum = 5000)]
-    public required int StartsWith { get; init; }
+    [DataValue("How far in front of its middle somebody steps into a hole, in tiles.", Minimum = 0, Maximum = 10)]
+    public required float TilesInFront { get; init; }
 
-    [DataValue("How far from the heroine rats appear at least, in tiles.", Minimum = 0, Maximum = 100)]
-    public required float TilesFromHeroine { get; init; }
-
-    [DataValue("How many new ones come in a second at most, while there are too few.", Minimum = 1, Maximum = 1000)]
-    public required float ArriveInSecond { get; init; }
+    [DataValue("How near the hole has to be to that place, in tiles.", Minimum = 0, Maximum = 10)]
+    public required float WithinTiles { get; init; }
 }
 
 /// <summary>The contents of <c>green/look.json</c>: how the green looks and sounds.</summary>
@@ -73,37 +78,68 @@ internal sealed record LookFile
     public required LevelCameraSettings Camera { get; init; }
 
     [DataValue("The heroine.")]
-    public required FigureLook Heroine { get; init; }
+    public required HeroineLook Heroine { get; init; }
 
     [DataValue("Each kind of enemy, by its name.")]
     public required IReadOnlyDictionary<string, FigureLook> Enemies { get; init; }
 
-    [DataValue("Warnings and shots.")]
+    [DataValue("Warnings, shots and clouds.")]
     public required AttackLook Attacks { get; init; }
 
-    [DataValue("From which speed on the heroine runs instead of walking, in tiles per second.", Minimum = 0, Maximum = 100)]
-    public required float RunsFrom { get; init; }
-
-    [DataValue("How long somebody is white after a hit.", Minimum = 0, Maximum = 2)]
+    [DataValue("How long an enemy is white after a hit.", Minimum = 0, Maximum = 2)]
     public required float SecondsOfWhite { get; init; }
 
-    [DataValue("How long the heroine is pale and then not, while nothing can hit her after a hit.", Minimum = 0.02, Maximum = 1)]
-    public required float SecondsOfBlink { get; init; }
+    [DataValue("The texts.")]
+    public required GreenTexts Texts { get; init; }
 
-    [DataValue("How much of her is seen while she is pale, from 0 to 1.", Minimum = 0, Maximum = 1)]
-    public required float OpacityOfBlink { get; init; }
-
-    [DataValue("The line at the top. {count} is how many rats there are, and {beaten} how many were driven off.")]
-    public required string CountText { get; init; }
-
-    [DataValue("The line at the top after the heroine was driven off. Names of actions in braces become keys here too.")]
-    public required string OverText { get; init; }
-
-    [DataValue("The line at the bottom. The name of an action in braces, such as {swing}, becomes the key that does it now.")]
-    public required string HelpText { get; init; }
-
-    [DataValue("The sounds.")]
+    [DataValue("The sounds of the fight.")]
     public required FightSoundsLook Sounds { get; init; }
+
+    [DataValue("When a wave begins.", FileExtension = ".wav")]
+    public required string WaveSound { get; init; }
+
+    [DataValue("When the heroine picks up a heart.", FileExtension = ".wav")]
+    public required string HeartSound { get; init; }
+
+    [DataValue("When all waves are over.", FileExtension = ".wav")]
+    public required string WonSound { get; init; }
+}
+
+/// <summary>The texts on the screen. The name of an action in braces, such as <c>{swing}</c>, becomes the key that does it now.</summary>
+internal sealed record GreenTexts
+{
+    [DataValue("The line at the top before the first fight.")]
+    public required string Welcome { get; init; }
+
+    [DataValue("The line at the top after the heroine was driven off.")]
+    public required string Over { get; init; }
+
+    [DataValue("The line at the top after the last wave.")]
+    public required string Won { get; init; }
+
+    [DataValue("What stands below it while the player chooses what comes next. {game} is the name of it.")]
+    public required string Choice { get; init; }
+
+    [DataValue("The name of a round with waves, by its difficulty.")]
+    public required IReadOnlyDictionary<string, string> Rounds { get; init; }
+
+    [DataValue("The name of a crowd. {count} is how many rats are in it.")]
+    public required string Crowd { get; init; }
+
+    [DataValue("The line at the top during a round. {wave} is which wave it is, {waves} how many there are, and {left} how many enemies are left.")]
+    public required string WaveCount { get; init; }
+
+    [DataValue("The line at the top with a crowd. {count} is how many rats there are, and {beaten} how many were driven off.")]
+    public required string CrowdCount { get; init; }
+
+    [DataValue("The line at the bottom.")]
+    public required string Help { get; init; }
+
+    [DataValue("The line at the bottom with a crowd.")]
+    public required string CrowdHelp { get; init; }
+
+    [DataValue("What helps against an enemy, by its name. It is the line at the bottom while one of them is there.")]
+    public required IReadOnlyDictionary<string, string> Hints { get; init; }
 }
 
 /// <summary>The code that .NET generates for reading and writing the files of the green.</summary>

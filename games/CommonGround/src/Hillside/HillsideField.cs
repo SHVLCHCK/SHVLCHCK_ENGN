@@ -16,19 +16,23 @@ namespace Shvlchck.Games.CommonGround.Hillside;
 /// <param name="IsThrowing">Whether she shall throw a clod of earth.</param>
 internal readonly record struct HillsideWish(PlatformerInput Movement, bool IsThrowing = false);
 
-/// <summary>The rules of the hillside: a hero who runs, jumps and throws clods of earth, and enemies that are seen from the side. It draws nothing.</summary>
+/// <summary>
+/// The rules of the hillside: a hero who runs, jumps and throws clods of earth, enemies that are seen from the side, and a boar that guards the
+/// flag. It draws nothing.
+/// </summary>
 internal sealed class HillsideField
 {
     public const string Throw = "throw";
     private const string HeroMark = "hero";
     private const string GoalMark = "goal";
+    private const string RestingPlaceMark = "resting-place";
 
     /// <summary>Whoever reached the goal may still be throwing, and shall see it before everything begins again.</summary>
     private const float SecondsAtGoal = 1f;
 
     private readonly HillsideFile file;
     private readonly PlatformerFeel feel;
-    private readonly MovesFile moves;
+
     private readonly EnemiesFile enemies;
     private readonly RandomNumbers random;
     private readonly int stepsPerSecond;
@@ -45,19 +49,25 @@ internal sealed class HillsideField
         this.stepsPerSecond = stepsPerSecond;
         file = data.Read(HillsideFile.FileName, HillsideFile.Format);
         feel = PlatformerFeel.Load(data, HillsideFile.FeelFileName, stepsPerSecond);
-        moves = MovesFile.Load(data, HillsideFile.MovesFileName);
-        enemies = EnemiesFile.Load(data, HillsideFile.EnemiesFileName, moves);
+        Moves = MovesFile.Load(data, HillsideFile.MovesFileName);
+        enemies = EnemiesFile.Load(data, HillsideFile.EnemiesFileName, Moves);
         Map = TileMap.Load(data, HillsideFile.FileName, file.Map, "map");
         start = FindMark(HeroMark);
         Goal = FindMark(GoalMark);
-        SecondsOfThrow = moves.GetMove(Throw).Sum(part => part.Seconds);
+        RestingPlace = FindMark(RestingPlaceMark);
+        SecondsOfThrow = Moves.GetMove(Throw).Sum(part => part.Seconds);
         BeginRun();
     }
 
     public TileMap Map { get; }
 
+    public MovesFile Moves { get; }
+
     /// <summary>The place that the hero has to reach.</summary>
     public Vector2 Goal { get; }
+
+    /// <summary>Whoever was here gets all health back, and begins here again after being driven off.</summary>
+    public Vector2 RestingPlace { get; }
 
     /// <summary>How long a throw is.</summary>
     public float SecondsOfThrow { get; }
@@ -80,6 +90,26 @@ internal sealed class HillsideField
 
     public bool HasReachedGoal => stepsAtGoal > 0;
 
+    /// <summary>Whether the hero was at the resting place since she last began at the bottom of the hillside.</summary>
+    public bool HasRested { get; private set; }
+
+    /// <summary>Whether somebody with several stages is still there. The flag does not count before they are driven off.</summary>
+    public bool IsGoalGuarded
+    {
+        get
+        {
+            foreach (Enemy enemy in Enemies.All)
+            {
+                if (enemy.Fighter is { StageCount: > 1, IsBeaten: false })
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     /// <summary>Goes on by one step.</summary>
     /// <returns>Whether everybody moved.</returns>
     public bool Step(in HillsideWish wish)
@@ -101,19 +131,31 @@ internal sealed class HillsideField
         Enemies.Step(Hero);
         Fight.EndStep();
         Bounce(wish.Movement.IsJumpHeld);
-        stepsAtGoal += HasReachedGoal || Hero.Feet.X >= Goal.X ? 1 : 0;
+        Rest();
+        stepsAtGoal += HasReachedGoal || (Hero.Feet.X >= Goal.X && !IsGoalGuarded) ? 1 : 0;
         return true;
+    }
+
+    private void Rest()
+    {
+        if (!HasRested && !Hero.IsBeaten && Hero.Feet.X >= RestingPlace.X)
+        {
+            HasRested = true;
+            Hero.Heal(Hero.MostHealth);
+        }
     }
 
     /// <summary>Puts everybody at their beginning. A new fight is simpler than one that is cleared, because nothing old can be left in it.</summary>
     [MemberNotNull(nameof(Fight), nameof(Enemies), nameof(Hero), nameof(Character))]
     private void BeginRun()
     {
+        HasRested &= !HasReachedGoal;
+        Vector2 beginning = HasRested ? RestingPlace : start;
         Fight = new Fight(stepsPerSecond, Map.IsLineFree, isSeenFromTheSide: true);
         Enemies = new EnemyGroup(Fight, enemies, Map, random, stepsPerSecond);
-        Character = new PlatformerCharacter(Map, feel, start, stepsPerSecond);
+        Character = new PlatformerCharacter(Map, feel, beginning, stepsPerSecond);
         Vector2 body = new(feel.Size.TilesWide, feel.Size.TilesHigh);
-        Hero = Fight.Add(FightSide.Players, file.Hero, moves, body, start, HeroMark);
+        Hero = Fight.Add(FightSide.Players, file.Hero, Moves, body, beginning, HeroMark);
         Hero.TurnTo(Vector2.UnitX);
         stepsAtGoal = 0;
         RunNumber++;

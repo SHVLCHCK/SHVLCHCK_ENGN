@@ -9,7 +9,8 @@ namespace Shvlchck.Enemies;
 /// <summary>Finds mistakes in enemies that no schema can find, also those that only show together with the moves.</summary>
 internal static class EnemiesCheck
 {
-    private const string NamePattern = "^[a-z0-9]+(-[a-z0-9]+)*$";
+    internal const string NamePattern = "^[a-z0-9]+(-[a-z0-9]+)*$";
+    internal const string NamePatternMeaning = "lowercase letters and digits, with hyphens between words";
     private const string EnemiesPath = "enemies";
 
     /// <returns>All mistakes with their places in the file. It is empty when everything is right.</returns>
@@ -18,8 +19,8 @@ internal static class EnemiesCheck
         string[] wrongNames =
         [
             .. file.Enemies.Keys.Where(name => !Regex.IsMatch(name, NamePattern)).Select(name =>
-                $"{JsonPlaceFinder.FindName(contents, EnemiesPath, name)}: An enemy cannot have the name '{name}'. It must be lowercase "
-                    + "letters and digits, with hyphens between words, such as large-rat."),
+                $"{JsonPlaceFinder.FindName(contents, EnemiesPath, name)}: An enemy cannot have the name '{name}'. It must be "
+                    + $"{NamePatternMeaning}, such as large-rat."),
         ];
 
         // A wrong name cannot be a part of a path, so the place of any other mistake could not be found.
@@ -28,6 +29,9 @@ internal static class EnemiesCheck
             :
             [
                 .. file.Enemies.SelectMany(enemy => FindMistakes(enemy.Value, file.Moves, $"{EnemiesPath}.{enemy.Key}"))
+                    .Concat(BossCheck.FindMistakes(file))
+                    .Concat(BossCheck.FindMistakesOfMoves(file))
+                    .Concat(LeavingCheck.FindMistakes(file))
                     .Concat(SideViewCheck.FindMistakes(file))
                     .Select(mistake => $"{JsonPlaceFinder.FindValue(contents, mistake.Path)}: {mistake.Message}"),
             ];
@@ -75,21 +79,13 @@ internal static class EnemiesCheck
     private static IEnumerable<(string Path, string Message)> FindMistakes(
         EnemyAttack attack, EnemySettings enemy, MovesFile? moves, string path)
     {
-        if (moves is null)
+        if (DescribeUnknownMove(moves, attack.Move) is string mistake)
         {
-            yield return (
-                $"{path}.move",
-                "An attack needs the file with the moves. Read it first with MovesFile.Load, and give it to EnemiesFile.Load as the third value.");
+            yield return ($"{path}.move", mistake);
             yield break;
         }
 
-        if (!moves.Moves.TryGetValue(attack.Move, out IReadOnlyList<MovePart>? parts))
-        {
-            yield return (
-                $"{path}.move",
-                $"There is no move '{attack.Move}'. The moves are {string.Join(", ", moves.Moves.Keys.Select(name => $"'{name}'"))}.");
-            yield break;
-        }
+        IReadOnlyList<MovePart> parts = moves!.GetMove(attack.Move);
 
         if (attack.ComesWithoutWarning != true && !MoveMeasure.WarnsBeforeItHurts(parts))
         {
@@ -110,14 +106,26 @@ internal static class EnemiesCheck
 
     private static IEnumerable<(string Path, string Message)> FindOnesNobodyCanHit(EnemySettings enemy, MovesFile? moves, string path)
     {
-        bool isEverOpen = moves is not null && (enemy.Attacks ?? []).Any(attack => MoveMeasure.IsEverOpen(moves, attack.Move));
+        bool isEverOpen = moves is not null && enemy.ListMoves().Any(move => MoveMeasure.IsEverOpen(moves, move.Move));
 
-        if (enemy.OnlyHitWhenOpen == true && !isEverOpen)
+        // For a boss, each stage is looked at, see BossCheck.
+        if (enemy.OnlyHitWhenOpen == true && enemy.Stages is null && !isEverOpen)
         {
             yield return (
                 $"{path}.onlyHitWhenOpen",
                 "No attack of this enemy has a 'rest' with 'isOpen', so nobody could ever hit it. Add 'isOpen' to a 'rest' of one of its moves, "
-                    + "or remove 'onlyHitWhenOpen'.");
+                    + "or remove 'onlyHitWhenOpen'. When the code of the game opens it, name the move in 'gameBegins'.");
         }
+    }
+
+    /// <summary>Says what is wrong with the name of a move that an enemy does, or gives null.</summary>
+    internal static string? DescribeUnknownMove(MovesFile? moves, string move)
+    {
+        if (moves is null)
+        {
+            return "A move needs the file with the moves. Read it first with MovesFile.Load, and give it to EnemiesFile.Load as the third value.";
+        }
+
+        return moves.Moves.ContainsKey(move) ? null : $"There is no move '{move}'. The moves are {EnemiesFile.ListNames(moves.Moves.Keys)}.";
     }
 }

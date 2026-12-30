@@ -563,7 +563,7 @@ internal sealed class FlyMovement : SideMovement
     private Vector2 FindShift(int step)
     {
         double round = (double)step / stepsForRound;
-        return new Vector2(-Waves.GetHeight(round) * fly.TilesToEachSide, Waves.GetHeight(round * fly.WavesInRound) * fly.TilesUpAndDown);
+        return new Vector2(-SineWaves.GetHeight(round) * fly.TilesToEachSide, SineWaves.GetHeight(round * fly.WavesInRound) * fly.TilesUpAndDown);
     }
 
     /// <summary>The middle of turning around is where it changes its direction, a quarter and three quarters into the round.</summary>

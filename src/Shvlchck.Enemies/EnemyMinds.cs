@@ -32,7 +32,11 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
 
     /// <summary>How many of each kind attack now, for kinds with a number of their own.</summary>
     private readonly Dictionary<string, int> attackersOfKind = [];
+    private readonly BossMind bosses = new(random, stepsPerSecond);
     private int attackers;
+
+    /// <summary>Gets or sets how fast everybody is. It makes the pauses between two attacks shorter too.</summary>
+    public float Tempo { get; set; } = 1f;
 
     /// <summary>Counts who attacks. Those who rest after an attack no longer count.</summary>
     public void CountAttackers(ReadOnlySpan<Enemy> enemies)
@@ -60,6 +64,14 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
         enemy.WasAttacking = false;
         enemy.HasJustNoticed = false;
         enemy.HasJustGivenUp = false;
+        BossMind.Begin(enemy);
+    }
+
+    /// <summary>Lets somebody go after the hero from the beginning.</summary>
+    public static void Send(Enemy enemy)
+    {
+        enemy.IsSent = true;
+        enemy.Activity = EnemyActivity.Following;
     }
 
     /// <summary>Looks whether the hero is near enough or too far away. Call it once in each step, before anybody moves.</summary>
@@ -86,7 +98,7 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
                 enemy.StepsUntilAttack = Math.Max(enemy.StepsUntilAttack, CountSteps(enemy.Settings.SecondsBetweenAttacks?.Least ?? 0f));
             }
         }
-        else if (enemy.Fighter.Move is null && !enemy.Fighter.IsDazed && (goal.IsBeaten || IsTooFar(enemy.Fighter, goal, notices)))
+        else if (enemy.Fighter.Move is null && !enemy.Fighter.IsDazed && (goal.IsBeaten || (!enemy.IsSent && IsTooFar(enemy.Fighter, goal, notices))))
         {
             // Whoever does not walk around freely never left its home.
             enemy.Activity = enemy.Settings.Goes is EnemyWalk ? EnemyActivity.GoingHome : EnemyActivity.AtHome;
@@ -136,6 +148,12 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
             return;
         }
 
+        if (enemy.Settings.Stages is not null)
+        {
+            FightAsBossFromTheSide(enemy, goal, toGoal);
+            return;
+        }
+
         RestAfterAttack(enemy);
 
         if (enemy.Side!.CanAttack && WantsToAttack(enemy, goal) && PickAttack(enemy, goal, Lengths.Get(toGoal)) is int attack)
@@ -150,11 +168,50 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
         }
     }
 
+    private void FightAsBossFromTheSide(Enemy enemy, Fighter goal, Vector2 toGoal)
+    {
+        enemy.AimsFreely = false;
+
+        // In the air it could not see the ground on which its first move begins.
+        if (!enemy.Side!.CanAttack || bosses.BeginStage(enemy, Tempo))
+        {
+            return;
+        }
+
+        bosses.RestAfterMove(enemy, Tempo);
+
+        if (bosses.ChooseMove(enemy, goal) is string move)
+        {
+            enemy.AimsFreely = enemy.Settings.Goes is EnemyFly || HasShot(enemy, move);
+            AimFromTheSide(enemy, toGoal);
+            enemy.Fighter.Wish(move);
+        }
+        else if (enemy.Settings.Goes is EnemyStand && toGoal.X != 0f)
+        {
+            enemy.Side.Face(right: toGoal.X > 0f);
+        }
+    }
+
+    private static bool HasShot(Enemy enemy, string move)
+    {
+        // A plain loop, because the ready methods make garbage.
+        foreach (MovePart part in enemy.Fighter.Moves!.GetMove(move))
+        {
+            if (part is ShootPart)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static void AimFromTheSide(Enemy enemy, Vector2 toGoal)
     {
         bool isRight = toGoal.X == 0f ? enemy.Side!.FacesRight : toGoal.X > 0f;
         enemy.Side!.Face(isRight);
         enemy.Fighter.TurnTo(enemy.AimsFreely ? toGoal : new Vector2(isRight ? 1f : -1f, 0f));
+        enemy.Fighter.NoteTarget(enemy.Fighter.Middle + toGoal);
     }
 
     private static bool IsAttacking(Fighter fighter)
@@ -242,6 +299,11 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
             return new MindStep(wayToGoal, 1f, look, IsFirm: fighter.Part is not RestPart);
         }
 
+        if (enemy.Settings.Stages is not null)
+        {
+            return FightAsBoss(enemy, goal, toGoal, look, wayToGoal);
+        }
+
         RestAfterAttack(enemy);
         bool wantsToAttack = WantsToAttack(enemy, goal);
 
@@ -253,6 +315,26 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
         }
 
         return new MindStep(KeepDistance(enemy, toGoal, wayToGoal, wantsToAttack), 1f, look, IsFirm: false);
+    }
+
+    /// <summary>A boss waits for nobody else, and does its moves from any distance. So no stage can hang.</summary>
+    private MindStep FightAsBoss(Enemy enemy, Fighter goal, Vector2 toGoal, Vector2 look, Vector2 wayToGoal)
+    {
+        if (bosses.BeginStage(enemy, Tempo))
+        {
+            return new MindStep(Vector2.Zero, 1f, look, IsFirm: true);
+        }
+
+        bosses.RestAfterMove(enemy, Tempo);
+
+        if (bosses.ChooseMove(enemy, goal) is string move)
+        {
+            enemy.Fighter.TurnTo(look);
+            enemy.Fighter.Wish(move);
+            return new MindStep(Vector2.Zero, 1f, look, IsFirm: true);
+        }
+
+        return new MindStep(KeepDistance(enemy, toGoal, wayToGoal, wantsToAttack: false), 1f, look, IsFirm: false);
     }
 
     private static void GoOnAttacking(Enemy enemy, Fighter goal)
@@ -270,7 +352,7 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
         if (enemy.WasAttacking)
         {
             enemy.WasAttacking = false;
-            enemy.StepsUntilAttack = Pick(enemy.Settings.SecondsBetweenAttacks);
+            enemy.StepsUntilAttack = Pick(enemy.Settings.SecondsBetweenAttacks, Tempo);
         }
     }
 
@@ -352,7 +434,7 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
         }
 
         return distance <= enemy.Settings.Attacks![attack].WithinTiles
-            && (enemy.DashesInAttack[attack] ? ways.IsWayToGoalFree(enemy) : IsLineFree(enemy.Fighter, goal));
+            && (enemy.DashesInAttack[attack] ? ways.IsWayToGoalFree(enemy, goal) : IsLineFree(enemy.Fighter, goal));
     }
 
     /// <summary>Whether two stand at about the same height, so that an attack along the ground can reach.</summary>
@@ -364,12 +446,12 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
 
     private int PickRest(Enemy enemy)
     {
-        return enemy.Settings.Before is StrollBefore stroll ? Pick(stroll.SecondsOfRest) : 0;
+        return enemy.Settings.Before is StrollBefore stroll ? Pick(stroll.SecondsOfRest, tempo: 1f) : 0;
     }
 
-    private int Pick(SecondsBetween? range)
+    private int Pick(SecondsBetween? range, float tempo)
     {
-        return range is null ? 0 : CountSteps(random.NextFloat(range.Least, range.Most));
+        return range is null ? 0 : CountSteps(random.NextFloat(range.Least, range.Most) / tempo);
     }
 
     private int CountSteps(float seconds)

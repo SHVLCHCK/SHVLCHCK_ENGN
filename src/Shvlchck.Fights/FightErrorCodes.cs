@@ -6,4 +6,5 @@ namespace Shvlchck.Fights;
 internal static class FightErrorCodes
 {
     public const string WrongMoves = "SHV19001";
+    public const string WrongWeapons = "SHV19002";
 }

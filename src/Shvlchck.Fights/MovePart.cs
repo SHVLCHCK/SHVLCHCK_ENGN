@@ -15,6 +15,8 @@ namespace Shvlchck.Fights;
 [JsonDerivedType(typeof(JumpPart), "jump")]
 [JsonDerivedType(typeof(ShootPart), "shoot")]
 [JsonDerivedType(typeof(LeavePart), "leave")]
+[JsonDerivedType(typeof(CallPart), "call")]
+[JsonDerivedType(typeof(OwnPart), "own")]
 [JsonDerivedType(typeof(RestPart), "rest")]
 public abstract record MovePart
 {
@@ -39,6 +41,20 @@ public abstract record MovePart
 
     /// <summary>What the part does to whoever it reaches, or null when it hits nobody.</summary>
     internal virtual Blow? Blow => null;
+
+    /// <summary>Whether the part gets shorter with the tempo of a fighter.</summary>
+    /// <remarks>
+    /// These are warnings, dashes and pauses. A strike and a shot stay as they are, because the player has to see them, and so does a jump,
+    /// because it would look as if things fell faster. An open rest is the chance of the player, so nothing makes it shorter either.
+    /// </remarks>
+    internal virtual bool FollowsTempo => false;
+
+    /// <summary>Says how long the part lasts for somebody with a tempo.</summary>
+    /// <param name="tempo">1 is the time in the file, and 2 is half of it.</param>
+    internal virtual float GetSeconds(float tempo)
+    {
+        return FollowsTempo ? Seconds / tempo : Seconds;
+    }
 }
 
 /// <summary>Getting ready. Nothing hits yet.</summary>
@@ -49,6 +65,8 @@ public sealed record WindUpPart : MovePart
     public float? SpeedShare { get; init; }
 
     internal override float SpeedShareLeft => SpeedShare ?? 0f;
+
+    internal override bool FollowsTempo => true;
 }
 
 /// <summary>
@@ -57,6 +75,12 @@ public sealed record WindUpPart : MovePart
 /// </summary>
 public sealed record WarnPart : MovePart
 {
+    /// <summary>No tempo makes a warning shorter than this. A person needs a quarter of a second to answer, and then has to get away.</summary>
+    internal const float LeastSeconds = 0.4f;
+
+    /// <summary>It always aims for this long, or a fast warning would begin with an aim that is too old.</summary>
+    private const float LeastSecondsOfAiming = 0.1f;
+
     /// <summary>Gets how much of the walking speed is left, or null for nothing.</summary>
     [DataValue("How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.", Minimum = 0, Maximum = 1)]
     public float? SpeedShare { get; init; }
@@ -70,6 +94,15 @@ public sealed record WarnPart : MovePart
     public float? StopsAimingBefore { get; init; }
 
     internal override float SpeedShareLeft => SpeedShare ?? 0f;
+
+    internal override bool FollowsTempo => true;
+
+    /// <summary>The time after it stops aiming is what the player needs to get away, so it stays as long as it is.</summary>
+    internal override float GetSeconds(float tempo)
+    {
+        float least = MathF.Max(LeastSeconds, (StopsAimingBefore ?? 0f) + LeastSecondsOfAiming);
+        return MathF.Max(Seconds / tempo, MathF.Min(Seconds, least));
+    }
 }
 
 /// <summary>An area that hits, for as long as the part lasts. It hits each fighter at most once.</summary>
@@ -182,6 +215,8 @@ public sealed record DashPart : BodyPart
             + "Leave it out when a wall only holds it up.")]
     public string? AtWall { get; init; }
 
+    internal override bool FollowsTempo => true;
+
     /// <summary>Says which part of the whole way is done after a part of the time.</summary>
     /// <param name="progress">How much of the time is over, from 0 to 1.</param>
     internal float GetShareOfWay(float progress)
@@ -206,17 +241,24 @@ public sealed record JumpPart : BodyPart
 
     /// <summary>Gets how far it goes to the side to which the fighter aims, or null for straight up.</summary>
     [DataValue(
-        "How far it goes to the side to which the fighter aims, in tiles, until the end of the seconds. Leave it out for straight up.",
+        "How far it goes to the side to which the fighter aims, in tiles, until the end of the seconds. With 'landsAtTarget', this is how far "
+            + "it goes at most. Leave it out for straight up, or for any distance with 'landsAtTarget'.",
         Minimum = 0,
         Maximum = 1000)]
     public float? Tiles { get; init; }
 
+    /// <summary>Gets whether it comes down where the target was, or null for no.</summary>
+    [DataValue(
+        "Whether it comes down where the target stood when the fighter stopped aiming, instead of always going equally far. Leave it out for no.")]
+    public bool? LandsAtTarget { get; init; }
+
     /// <summary>Says how far and how high the feet are after a part of the time.</summary>
     /// <param name="progress">How much of the time is over, from 0 to 1.</param>
     /// <param name="aim">Where the fighter aims. Only the side counts.</param>
-    internal Vector2 GetPlace(float progress, Vector2 aim)
+    /// <param name="tiles">How far this jump goes, see <see cref="Fighter.CountTilesOfJump"/>.</param>
+    internal Vector2 GetPlace(float progress, Vector2 aim, float tiles)
     {
-        return new Vector2((Tiles ?? 0f) * progress * Sides.Of(aim), Arc.GetHeight(TilesHigh, progress));
+        return new Vector2(tiles * progress * Sides.Of(aim), Arc.GetHeight(TilesHigh, progress));
     }
 }
 
@@ -276,6 +318,58 @@ public sealed record LeavePart : MovePart
     internal override float SpeedShareLeft => SpeedShare ?? 0f;
 }
 
+/// <summary>Bringing other enemies. The fight only says that the part began, and <c>EnemyGroup</c> brings them.</summary>
+public sealed record CallPart : MovePart
+{
+    /// <summary>Gets the name of the enemy.</summary>
+    [DataValue("The kind of enemy that comes, which is one of those in the file with the enemies, such as enemies.json.")]
+    public required string Enemy { get; init; }
+
+    /// <summary>Gets how many come.</summary>
+    [DataValue("How many come at once. They appear around the one who calls, where there is room.", Minimum = 1, Maximum = 1000)]
+    public required int Count { get; init; }
+
+    /// <summary>Gets how many of this kind there can be at the same time.</summary>
+    [DataValue(
+        "How many of this kind there can be at the same time. When there are that many, nobody comes, so a fight never fills up.",
+        Minimum = 1,
+        Maximum = 10000)]
+    public required int MostAlive { get; init; }
+
+    /// <summary>Gets how much of the walking speed is left, or null for nothing.</summary>
+    [DataValue("How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.", Minimum = 0, Maximum = 1)]
+    public float? SpeedShare { get; init; }
+
+    internal override float SpeedShareLeft => SpeedShare ?? 0f;
+}
+
+/// <summary>Something that only the game knows, such as pushing the walls together.</summary>
+/// <remarks>
+/// The fight says with <see cref="FightEventKind.PartBegan"/> that it began, and with <see cref="Fighter.PartProgress"/> how much of it is over.
+/// </remarks>
+public sealed record OwnPart : MovePart
+{
+    /// <summary>Gets what the game calls it.</summary>
+    [DataValue("A name of your own, such as 'push-walls'. The code of the game asks for it and does the rest.")]
+    public required string Name { get; init; }
+
+    /// <summary>Gets whether nobody can meet the fighter meanwhile, or null for no.</summary>
+    [DataValue(
+        "Whether the fighter is hidden meanwhile, such as below the ground. Nothing can hit somebody who is hidden, and nobody makes room for "
+            + "them. Leave it out for no.")]
+    public bool? IsHidden { get; init; }
+
+    /// <summary>Gets how much of the walking speed is left, or null for nothing.</summary>
+    [DataValue(
+        "How much of the walking speed is left meanwhile. It can be above 1, such as for a badger that follows the hero below the ground. Leave "
+            + "it out to stand still.",
+        Minimum = 0,
+        Maximum = 10)]
+    public float? SpeedShare { get; init; }
+
+    internal override float SpeedShareLeft => SpeedShare ?? 0f;
+}
+
 /// <summary>Coming to rest after an attack. Whoever rests can be hit, and does not attack.</summary>
 public sealed record RestPart : MovePart
 {
@@ -295,6 +389,8 @@ public sealed record RestPart : MovePart
     public bool? IsOpen { get; init; }
 
     internal override float SpeedShareLeft => SpeedShare ?? 0f;
+
+    internal override bool FollowsTempo => IsOpen != true;
 }
 
 /// <summary>How far a hit pushes somebody.</summary>

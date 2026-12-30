@@ -457,10 +457,14 @@
                   "maximum": 1000
                 },
                 "tiles": {
-                  "description": "How far it goes to the side to which the fighter aims, in tiles, until the end of the seconds. Leave it out for straight up.",
+                  "description": "How far it goes to the side to which the fighter aims, in tiles, until the end of the seconds. With 'landsAtTarget', this is how far it goes at most. Leave it out for straight up, or for any distance with 'landsAtTarget'.",
                   "type": "number",
                   "minimum": 0,
                   "maximum": 1000
+                },
+                "landsAtTarget": {
+                  "description": "Whether it comes down where the target stood when the fighter stopped aiming, instead of always going equally far. Leave it out for no.",
+                  "type": "boolean"
                 },
                 "damage": {
                   "description": "How much health it takes from whoever is in the way. Leave it out when it hurts nobody.",
@@ -634,6 +638,104 @@
               "required": [
                 "kind",
                 "cloud",
+                "seconds"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The kind. It decides which other values there are.",
+                  "enum": [
+                    "call"
+                  ]
+                },
+                "enemy": {
+                  "description": "The kind of enemy that comes, which is one of those in the file with the enemies, such as enemies.json.",
+                  "type": "string"
+                },
+                "count": {
+                  "description": "How many come at once. They appear around the one who calls, where there is room.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "mostAlive": {
+                  "description": "How many of this kind there can be at the same time. When there are that many, nobody comes, so a fight never fills up.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                },
+                "speedShare": {
+                  "description": "How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "seconds": {
+                  "description": "How long the part lasts, in seconds. It is at least one step of the game.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "stopsFor": {
+                  "description": "The names of the moves that can begin before this part is over, such as a roll that gets the hero out of a swing. The rest of this move is then left out. Without it, every move waits until this one is over.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "enemy",
+                "count",
+                "mostAlive",
+                "seconds"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The kind. It decides which other values there are.",
+                  "enum": [
+                    "own"
+                  ]
+                },
+                "name": {
+                  "description": "A name of your own, such as 'push-walls'. The code of the game asks for it and does the rest.",
+                  "type": "string"
+                },
+                "isHidden": {
+                  "description": "Whether the fighter is hidden meanwhile, such as below the ground. Nothing can hit somebody who is hidden, and nobody makes room for them. Leave it out for no.",
+                  "type": "boolean"
+                },
+                "speedShare": {
+                  "description": "How much of the walking speed is left meanwhile. It can be above 1, such as for a badger that follows the hero below the ground. Leave it out to stand still.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "seconds": {
+                  "description": "How long the part lasts, in seconds. It is at least one step of the game.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "stopsFor": {
+                  "description": "The names of the moves that can begin before this part is over, such as a roll that gets the hero out of a swing. The rest of this move is then left out. Without it, every move waits until this one is over.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "name",
                 "seconds"
               ],
               "additionalProperties": false

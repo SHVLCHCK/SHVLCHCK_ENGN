@@ -2,9 +2,11 @@
 
   <ItemGroup>
     <None Include="Trials/**/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/prototypes/DeepSett/src/data/badger.json" Link="DeepSett/badger.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../Shared/BossWatcher.cs" Link="BossWatcher.cs" />
     <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
     <Compile Include="../Shared/GroundCheck.cs" Link="GroundCheck.cs" />
     <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />

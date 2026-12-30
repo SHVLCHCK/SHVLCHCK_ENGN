@@ -249,6 +249,12 @@ public sealed class SideViewTests
                 Assert.Contains(areas, area => Holds(area, target.Middle, slack: 0.1f));
             }
 
+            // The place where it ends is an area of its own, after the pieces of the way.
+            Assert.All(areas.SkipLast(1), area => Assert.True(area.IsWayOfJump));
+            Assert.False(areas[^1].IsWayOfJump);
+            Assert.True(Holds(areas[^1], new Vector2(5f * side, 0.3f), slack: 0f));
+            Assert.False(Holds(areas[^1], new Vector2(3.5f * side, 0.3f), slack: 0f));
+
             // It is not much larger than the way either: right below the top nobody is hit, and nothing is shown.
             Assert.DoesNotContain(areas, area => Holds(area, new Vector2(2.5f * side, 0.9f), slack: 0f));
         }

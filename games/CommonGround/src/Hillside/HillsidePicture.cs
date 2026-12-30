@@ -29,12 +29,14 @@ internal sealed class HillsidePicture : IDisposable
     private readonly Dictionary<Enemy, SideFigure> enemies = [];
     private readonly AttackPicture attacks;
     private readonly HeartsPicture hearts;
+    private readonly BossBar bossBar;
 
     /// <summary>What shows the boxes of the rules, or null when nobody asked for it.</summary>
     private readonly FightView? boxes;
     private readonly LevelCamera camera;
     private SideFigure hero;
     private SideFigure goal;
+    private SideFigure restingPlace;
     private bool isLanding;
     private int shownRun;
 
@@ -53,9 +55,11 @@ internal sealed class HillsidePicture : IDisposable
         enemyPictures = look.Enemies.ToDictionary(kind => kind.Key, kind => new SidePictures(tools, kind.Value));
         attacks = new AttackPicture(look.Attacks);
         hearts = new HeartsPicture(tools.Data, tools.Graphics);
+        bossBar = new BossBar(tools.Data, tools.Graphics);
         boxes = tools.ShowsBoxes ? new FightView() : null;
         hero = new SideFigure(heroPictures, stepsPerSecond);
         goal = new SideFigure(goalPictures, stepsPerSecond);
+        restingPlace = new SideFigure(goalPictures, stepsPerSecond);
         shownRun = field.RunNumber;
 
         Camera view = new() { ViewHeight = look.ViewTilesHigh, MinimumViewWidth = look.ViewTilesWide };
@@ -71,11 +75,13 @@ internal sealed class HillsidePicture : IDisposable
             enemies.Clear();
             hero = new SideFigure(heroPictures, stepsPerSecond);
             goal = new SideFigure(goalPictures, stepsPerSecond);
+            restingPlace = new SideFigure(goalPictures, stepsPerSecond);
             camera.JumpTo(field.Hero.Feet);
         }
 
         StepHero();
         goal.Step(field.HasReachedGoal ? SidePose.Rise : SidePose.Stand, 0f);
+        restingPlace.Step(field.HasRested ? SidePose.Rise : SidePose.Stand, 0f);
 
         foreach (Enemy enemy in field.Enemies.All)
         {
@@ -102,6 +108,7 @@ internal sealed class HillsidePicture : IDisposable
         Vector2 half = view.GetViewSize(frame.ScreenSize) / 2f;
         ground.Draw(frame, TileRange.Find(middle - half, middle + half));
         goalPictures.Draw(frame, goal, field.Goal, blend);
+        goalPictures.Draw(frame, restingPlace, field.RestingPlace, blend);
 
         foreach (Enemy enemy in field.Enemies.All)
         {
@@ -116,6 +123,7 @@ internal sealed class HillsidePicture : IDisposable
         attacks.Draw(frame, field.Fight, blend);
         boxes?.Draw(frame, field.Fight);
         hearts.Draw(frame, field.Hero.Health, field.Hero.MostHealth);
+        bossBar.Draw(frame, field.Enemies.All);
     }
 
     public void Dispose()
@@ -125,6 +133,7 @@ internal sealed class HillsidePicture : IDisposable
         heroPictures.Dispose();
         goalPictures.Dispose();
         hearts.Dispose();
+        bossBar.Dispose();
 
         foreach (SidePictures pictures in enemyPictures.Values)
         {

@@ -54,6 +54,9 @@ public sealed record FighterSettings
     /// <summary>Whether only a fight that is seen from the side can do what the settings say.</summary>
     internal bool NeedsSideView => CanBeJumpedOn == true || JumpsOn is not null;
 
+    /// <summary>Gets how much health there is in each stage of a boss, or null for somebody without stages. The first one is <see cref="Health"/>.</summary>
+    internal IReadOnlyList<int>? HealthOfStages { get; init; }
+
     /// <summary>A file was checked by its schema already, but settings can also be made in code.</summary>
     internal void ThrowIfWrong()
     {

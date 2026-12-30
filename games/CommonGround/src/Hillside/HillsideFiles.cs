@@ -28,8 +28,8 @@ internal sealed record HillsideFile
     public required float BounceTilesHighWithJump { get; init; }
 
     [DataValue(
-        "The map. The hero begins at the mark 'hero' and wants to reach 'goal'. Each mark with the name of an enemy is its home. The marks of "
-            + "the things are in side/ground.json.")]
+        "The map. The hero begins at the mark 'hero' and wants to reach 'goal'. After she was at 'resting-place', she begins again there. Each mark "
+            + "with the name of an enemy is its home. The marks of the things are in side/ground.json.")]
     public required TileMapEntry Map { get; init; }
 }
 
@@ -59,7 +59,7 @@ internal sealed record HillsideLook
     [DataValue("Each kind of enemy, by its name.")]
     public required IReadOnlyDictionary<string, SideFigureLook> Enemies { get; init; }
 
-    [DataValue("The flag at the goal. It rises when the hero is there.")]
+    [DataValue("The flags at the goal and at the resting place. They rise when the hero was there.")]
     public required SideFigureLook Goal { get; init; }
 
     [DataValue("Warnings and shots.")]
@@ -77,11 +77,17 @@ internal sealed record HillsideLook
     [DataValue("The line at the top after the hero was driven off. The name of an action in braces, such as {throw}, becomes its key.")]
     public required string OverText { get; init; }
 
+    [DataValue("The line at the top when she is at the flag, but somebody still guards it.")]
+    public required string GuardedText { get; init; }
+
     [DataValue("The line at the top when she reached the goal.")]
     public required string GoalText { get; init; }
 
     [DataValue("The line at the bottom.")]
     public required string HelpText { get; init; }
+
+    [DataValue("What helps against an enemy, by its name. It is the line at the bottom while one of them is after the hero.")]
+    public required IReadOnlyDictionary<string, string> Hints { get; init; }
 
     [DataValue("The sound of a jump.", FileExtension = ".wav")]
     public required string JumpSound { get; init; }

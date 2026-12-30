@@ -6,4 +6,5 @@ namespace Shvlchck.Enemies;
 internal static class EnemyErrorCodes
 {
     public const string WrongEnemies = "SHV20001";
+    public const string WrongWaves = "SHV20002";
 }

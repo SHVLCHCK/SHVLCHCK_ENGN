@@ -13,10 +13,10 @@ Before the formats of `moves.json` and `enemies.json` were fixed, these enemies 
 | `ready/survivor` | Weapons as in Vampire Survivors, one after the other | Now |
 | `ready/deep-sett` | Rat, boar and toad | Now |
 | `ready/spadework` | Beetle, frog and bee, seen from the side | Now |
-| `waiting/robot-boss` | A boss as in Mega Man, seen from the side | Call the waves and the boss |
-| `waiting/badger` | The giant honey badger of Deep Sett | Call the waves and the boss |
-| `waiting/landlord` | The last boss in the plan of the dungeon game | Call the waves and the boss |
-| `waiting/survivor.weapons` | The same weapons, firing by themselves and at the same time | Call the waves and the boss |
+| `ready/robot-boss` | A boss as in Mega Man, seen from the side | Now |
+| `ready/badger` | The giant honey badger of Deep Sett | Now |
+| `ready/landlord` | The last boss in the plan of the dungeon game | Now |
+| `ready/survivor.weapons` | The same weapons, firing by themselves and at the same time | Now |
 | `waiting/raiders` | The raiders of Turned Earth, who take turns | Take turns |
 
 ## What the trial changed
@@ -33,7 +33,9 @@ Before the formats of `moves.json` and `enemies.json` were fixed, these enemies 
 | The boar is stunned by a wall | A dash has `atWall`, which names the move that follows |
 | A robot jumps over the player | A part `jump`, which the plan did not have |
 | A tall hero shoots over a low beetle | A `shoot` has `tilesUp` |
-| Three weapons fire at the same time, while the player walks | A move of a fighter cannot do that, because everybody does one thing at a time. Weapons get a list of their own, and each runs a move beside the fighter's. It comes with the waves |
+| Three weapons fire at the same time, while the player walks | A move of a fighter cannot do that, because everybody does one thing at a time. Weapons get a list of their own, and each runs a move beside the fighter's |
+| A robot lands where the player stood, however far that is | A `jump` has `landsAtTarget` |
+| The badger is stuck in a hole, which only the game knows | `gameBegins` lists the moves that the game begins |
 | The raiders take turns | They need nothing of this. Their format is the one for battles |
 
 ## Depth and jumping at the same time

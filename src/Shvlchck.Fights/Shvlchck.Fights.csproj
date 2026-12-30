@@ -5,6 +5,7 @@
     <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
     <!-- A crowd notes at each fighter who goes first, because it asks for that very often. -->
     <InternalsVisibleTo Include="Shvlchck.Enemies" />
+    <InternalsVisibleTo Include="Shvlchck.Enemies.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Fights.Tests" />
   </ItemGroup>
 

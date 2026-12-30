@@ -164,7 +164,7 @@
       "maximum": 20
     },
     "map": {
-      "description": "The map. The hero begins at the mark 'hero' and wants to reach 'goal'. Each mark with the name of an enemy is its home. The marks of the things are in side/ground.json.",
+      "description": "The map. The hero begins at the mark 'hero' and wants to reach 'goal'. After she was at 'resting-place', she begins again there. Each mark with the name of an enemy is its home. The marks of the things are in side/ground.json.",
       "type": "object",
       "properties": {
         "legend": {

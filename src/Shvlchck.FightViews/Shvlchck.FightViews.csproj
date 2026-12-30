@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
     <ProjectReference Include="../Shvlchck.Fights/Shvlchck.Fights.csproj" />
     <ProjectReference Include="../Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
   </ItemGroup>

@@ -51,6 +51,12 @@
       "type": "number",
       "minimum": 0,
       "maximum": 0.2
+    },
+    "tilesWideOnGround": {
+      "description": "How wide a heart is that lies on the ground, in tiles.",
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 10
     }
   },
   "required": [
@@ -60,7 +66,8 @@
     "middle",
     "lost",
     "heightShare",
-    "marginShare"
+    "marginShare",
+    "tilesWideOnGround"
   ],
   "additionalProperties": false
 }

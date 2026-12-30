@@ -1,31 +1,39 @@
 // 261230_code
 // 261230_documentation
 using System.Globalization;
-using System.Numerics;
+using Shvlchck.Audio;
 using Shvlchck.Core;
+using Shvlchck.Enemies;
 using Shvlchck.Games.CommonGround.Shared;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.CommonGround.Green;
 
-/// <summary>The green: rats, boars and toads who warn before they attack. It connects the rules to the player.</summary>
+/// <summary>The green: a round of waves with a badger at its end, or a crowd of rats. It connects the rules to the player.</summary>
 internal sealed class GreenCorner : ICorner
 {
     private readonly CornerTools tools;
-    private readonly LookFile look;
+    private readonly GreenTexts texts;
     private readonly GreenPicture picture;
     private readonly FightSounds sounds;
+    private readonly Sound waveSound;
+    private readonly Sound heartSound;
+    private readonly Sound wonSound;
 
-    /// <summary>The line at the top and the numbers in it. It is written again only when one of them changes.</summary>
-    private (int Count, int Beaten, string Text) shownCount = (-1, -1, string.Empty);
+    /// <summary>The line at the top and what it was written from. It is written again only when something in it changes.</summary>
+    private ((string Pattern, GreenChoice Choice, int First, int Second) From, string Text) shownLine;
 
     public GreenCorner(CornerTools tools)
     {
         this.tools = tools;
         Field = new GreenField(tools.Data, tools.Random, tools.StepsPerSecond);
-        look = tools.Data.Read(LookFile.FileName, LookFile.Format);
+        LookFile look = tools.Data.Read(LookFile.FileName, LookFile.Format);
+        texts = look.Texts;
         picture = new GreenPicture(tools, Field, look);
         sounds = new FightSounds(tools, look.Sounds);
+        waveSound = Sound.Load(tools.Data, look.WaveSound);
+        heartSound = Sound.Load(tools.Data, look.HeartSound);
+        wonSound = Sound.Load(tools.Data, look.WonSound);
     }
 
     public GreenField Field { get; }
@@ -33,15 +41,16 @@ internal sealed class GreenCorner : ICorner
     public void Step(InputState input)
     {
         GreenWish wish = new(
-            ReadWay(input),
+            HeroineWalk.Read(input),
             input.WasPressed("swing"),
             input.WasPressed("roll"),
             (input.WasPressed("more") ? 1 : 0) - (input.WasPressed("fewer") ? 1 : 0));
+        bool wasWon = Field.IsWon;
 
         if (Field.Step(wish))
         {
             picture.Step(input.ScreenSize);
-            sounds.Play(Field.Fight, Field.Heroine);
+            PlaySounds(wasWon);
         }
     }
 
@@ -49,18 +58,23 @@ internal sealed class GreenCorner : ICorner
     {
         // While everybody stands still, there is nothing between the last two steps.
         picture.Draw(frame, Field.Fight.IsFrozen ? 1f : blend);
-        tools.Help.Draw(frame, Field.IsOver ? tools.Help.NameControls(look.OverText) : GetCountText(), isAtTop: true);
-        tools.Help.Draw(frame, tools.Help.NameControls(look.HelpText), isAtTop: false);
+        tools.Help.Draw(frame, WriteTopLine(), isAtTop: true);
+        string help = Field.WantedCount > 0 ? texts.CrowdHelp : texts.Help;
+        tools.Help.Draw(frame, tools.Help.NameControls(HelpText.FindHint(texts.Hints, Field.Enemies.All) ?? help), isAtTop: false);
     }
 
     public void ReportState(GameState state)
     {
         GameState green = state.AddGroup("green");
-        green.Add("rats", Field.RatCount);
+        green.Add("difficulty", Field.Choice.Difficulty);
         green.Add("wantedRats", Field.WantedCount);
         green.Add("drivenOff", Field.BeatenCount);
+        green.Add("isChoosing", Field.IsChoosing);
         green.Add("isOver", Field.IsOver);
+        green.Add("isWon", Field.IsWon);
         green.Add("isAnyoneAfterHeroine", Field.Enemies.IsAnyoneAfterGoal);
+        Field.Waves?.ReportState(green.AddGroup("waves"));
+        Field.Enemies.ReportState(green.AddGroup("enemies"));
         Field.Fight.ReportState(green.AddGroup("fight"));
     }
 
@@ -69,26 +83,57 @@ internal sealed class GreenCorner : ICorner
         picture.Dispose();
     }
 
-    private static Vector2 ReadWay(InputState input)
+    private void PlaySounds(bool wasWon)
     {
-        Vector2 way = new(
-            input.GetStrength("move-right") - input.GetStrength("move-left"),
-            input.GetStrength("move-up") - input.GetStrength("move-down"));
-        return way.Length() > 1f ? Vector2.Normalize(way) : way;
-    }
+        sounds.Play(Field.Fight, Field.Heroine);
 
-    private string GetCountText()
-    {
-        (int count, int beatenCount) = (Field.RatCount, Field.BeatenCount);
-
-        if (shownCount.Count != count || shownCount.Beaten != beatenCount)
+        if (Field.Waves is { HasJustBegun: true })
         {
-            string text = look.CountText
-                .Replace("{count}", count.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
-                .Replace("{beaten}", beatenCount.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
-            shownCount = (count, beatenCount, text);
+            tools.Mixer.PlayEffect(waveSound);
         }
 
-        return shownCount.Text;
+        if (Field.Enemies.PickedUp.Length > 0)
+        {
+            tools.Mixer.PlayEffect(heartSound);
+        }
+
+        if (Field.IsWon && !wasWon)
+        {
+            tools.Mixer.PlayEffect(wonSound);
+        }
+    }
+
+    private string WriteTopLine()
+    {
+        if (Field.IsChoosing)
+        {
+            string pattern = Field.IsOver ? texts.Over : Field.IsWon ? texts.Won : texts.Welcome;
+            return tools.Help.NameControls(Write($"{pattern}\n{texts.Choice}", 0, 0));
+        }
+
+        return Field.Waves is EnemyWaves waves
+            ? Write(texts.WaveCount, waves.Number, waves.LeftCount)
+            : Write(texts.CrowdCount, Field.RatCount, Field.BeatenCount);
+    }
+
+    private string Write(string pattern, int first, int second)
+    {
+        (string, GreenChoice, int, int) from = (pattern, Field.Choice, first, second);
+
+        if (shownLine.From != from)
+        {
+            string game = Field.Choice.Difficulty is string difficulty ? texts.Rounds[difficulty] : Fill(texts.Crowd, "count", Field.Choice.Rats);
+            string text = pattern.Replace("{game}", game, StringComparison.Ordinal);
+            text = Fill(Fill(text, "wave", first), "count", first);
+            text = Fill(Fill(Fill(text, "left", second), "beaten", second), "waves", Field.Waves?.Count ?? 0);
+            shownLine = (from, text);
+        }
+
+        return shownLine.Text;
+    }
+
+    private static string Fill(string text, string name, int number)
+    {
+        return text.Replace("{" + name + "}", number.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 }

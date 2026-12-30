@@ -15,11 +15,8 @@ public sealed class Fighter
     private readonly int stepsPerSecond;
     private readonly bool isSeenFromTheSide;
 
-    /// <summary>
-    /// Whom the current part has reached already, by their numbers, because one attack hits everybody only once. It has room for a few from the
-    /// beginning, because each enemy of a large crowd would otherwise make garbage at its first hit.
-    /// </summary>
-    private readonly List<int> reached = new(capacity: 4);
+    /// <summary>What the current part has done so far.</summary>
+    private readonly AttackMarks marks = new();
 
     /// <summary>Those on whom the fighter has just jumped. Their touch does not hurt until the two are apart.</summary>
     private readonly List<Fighter> bouncedOff = [];
@@ -27,6 +24,13 @@ public sealed class Fighter
     private FighterSettings settings = null!;
     private IReadOnlyList<MovePart>? parts;
     private Vector2 wantedAim;
+
+    /// <summary>The place at which the fighter aims, or null when only the direction is known.</summary>
+    private Vector2? target;
+    private Vector2? wantedTarget;
+
+    /// <summary>How far the jump that goes on goes to the side.</summary>
+    private float tilesOfJump;
 
     /// <summary>The move that the player asked for first when several follow each other, such as three blows.</summary>
     private string? askedMove;
@@ -45,8 +49,8 @@ public sealed class Fighter
     private int touchRestStepsLeft;
     private bool wasOnGround;
 
-    /// <summary>The move that begins in the next step, because the dash ran into a wall, or null.</summary>
-    private string? moveAtWall;
+    /// <summary>The move that begins in the next step, whatever goes on, because a dash ran into a wall or the game said so. Or null.</summary>
+    private string? nextMove;
 
     internal Fighter(int stepsPerSecond, bool isSeenFromTheSide)
     {
@@ -92,8 +96,21 @@ public sealed class Fighter
     /// <summary>Gets how much health is left.</summary>
     public int Health { get; private set; }
 
-    /// <summary>Gets how much health there was at the beginning.</summary>
-    public int MostHealth => settings.Health;
+    /// <summary>Gets how much health there was at the beginning. For a boss, this is the beginning of the stage.</summary>
+    public int MostHealth => settings.HealthOfStages is { } stages ? stages[Stage] : settings.Health;
+
+    /// <summary>Gets in which stage a boss is, counted from 0. For everybody else it is 0.</summary>
+    public int Stage { get; private set; }
+
+    /// <summary>Gets how many stages there are. Without stages it is 1.</summary>
+    public int StageCount => settings.HealthOfStages?.Count ?? 1;
+
+    /// <summary>
+    /// Gets how fast the fighter does things. With 1, all times are as in the file. With 2, warnings, dashes and pauses take half as long. No
+    /// warning gets shorter than 0.4 seconds, or than its own time, and it never stops aiming later. An open rest, a strike and a jump stay as
+    /// long as they are. It counts from the next part on.
+    /// </summary>
+    public float Tempo { get; private set; } = 1f;
 
     /// <summary>Gets whether no health is left. The fighter can still be seen until it is <see cref="IsGone"/>.</summary>
     public bool IsBeaten { get; private set; }
@@ -117,6 +134,12 @@ public sealed class Fighter
 
     /// <summary>Gets whether blows bounce off now, see <see cref="FighterSettings.OnlyHitWhenOpen"/>.</summary>
     public bool IsClosed => settings.OnlyHitWhenOpen == true && Part is not RestPart { IsOpen: true };
+
+    /// <summary>
+    /// Gets whether the fighter is hidden, such as below the ground, see <see cref="OwnPart.IsHidden"/>. Nothing can hit them, and
+    /// <see cref="Fight.FindWithin"/> does not find them.
+    /// </summary>
+    public bool IsHidden { get; private set; }
 
     /// <summary>
     /// Gets how long the last hit was ago, in seconds, or infinity when there was none, such as for a white flash. It stands still while
@@ -171,7 +194,7 @@ public sealed class Fighter
     /// <summary>
     /// Gets whether touching the body hurts the other side now, see <see cref="FighterSettings.Touch"/>. Whoever is beaten or dazed hurts nobody.
     /// </summary>
-    public bool HurtsByTouching => settings.Touch is not null && !IsBeaten && !IsGone && !IsDazed;
+    public bool HurtsByTouching => settings.Touch is not null && !IsBeaten && !IsGone && !IsDazed && !IsHidden;
 
     /// <summary>Gets the move that was asked for and did not begin yet, or null.</summary>
     public string? WishedMove { get; private set; }
@@ -189,7 +212,7 @@ public sealed class Fighter
     internal IReadOnlyList<MovePart>? Parts => parts;
 
     /// <summary>Gets whether a blow would count now.</summary>
-    internal bool CanBeHit => !IsSafe && !IsClosed;
+    internal bool CanBeHit => !IsSafe && !IsClosed && !IsHidden;
 
     /// <summary>Gets whether the part has begun in this step, which is when shots fly off.</summary>
     internal bool IsPartNew => partStep == 1;
@@ -202,8 +225,8 @@ public sealed class Fighter
     /// <summary>Gets or sets how far it is to whomever the fighter follows, in about tiles. In a crowd, whoever is nearer goes first.</summary>
     internal float TilesFromGoal { get; set; }
 
-    /// <summary>Gets whether this attack has let the fight stand still already. Once is enough, however many it hits.</summary>
-    internal bool HasFrozen { get; set; }
+    /// <summary>Gets the attack that goes on. Ask only during a move.</summary>
+    internal Attack Attack => new(this, Aim, Move!, Moves!, marks);
 
     /// <summary>
     /// Asks for a move. It begins in the next <see cref="Fight.BeginStep"/>, or as soon as the current move allows it. A press that comes
@@ -225,6 +248,48 @@ public sealed class Fighter
     }
 
     /// <summary>
+    /// Begins a move in the next <see cref="Fight.BeginStep"/>, whatever goes on, for a rule that only the game knows: when the badger dashes
+    /// over a hole, it is stuck. What goes on is cut short, also a daze. Whoever is beaten does nothing anymore.
+    /// </summary>
+    /// <param name="move">The name of the move.</param>
+    /// <exception cref="ArgumentException">Thrown when the fighter does not know the move. The message lists those that it knows.</exception>
+    public void Interrupt(string move)
+    {
+        if (Moves is null)
+        {
+            throw new ArgumentException($"There is no move '{move}', because this fighter was added without moves.", nameof(move));
+        }
+
+        _ = Moves.GetMove(move);
+        WishedMove = null;
+        nextMove = IsBeaten ? null : move;
+    }
+
+    /// <summary>
+    /// Gives health back, such as for a heart that the hero picked up. It never gets more than <see cref="MostHealth"/>, and whoever is beaten
+    /// stays beaten.
+    /// </summary>
+    /// <param name="health">How much.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when it is less than zero.</exception>
+    public void Heal(int health)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(health);
+        Health = IsBeaten ? Health : Health + Math.Min(health, MostHealth - Health);
+    }
+
+    /// <summary>
+    /// Aims at a place, as <see cref="TurnTo"/> does in its direction. A <see cref="JumpPart"/> with <see cref="JumpPart.LandsAtTarget"/> comes
+    /// down there.
+    /// </summary>
+    /// <param name="place">The place, in tiles. Take the middle of whoever is the target.</param>
+    public void AimAt(Vector2 place)
+    {
+        NumberCheck.ThrowIfNotFinite(place, nameof(place));
+        TurnTo(place - Middle);
+        NoteTarget(place);
+    }
+
+    /// <summary>
     /// Aims somewhere else. During a move, or while the fighter is dazed, it counts only from the next move on, so that nobody can turn an
     /// attack that has begun. Only a <see cref="WarnPart"/> turns with it while it <see cref="IsAiming"/>.
     /// </summary>
@@ -238,11 +303,37 @@ public sealed class Fighter
         {
             wantedAim = direction / length;
 
-            if ((Move is null && !IsDazed && !IsBeaten) || IsAiming)
+            if (CanTurn)
             {
                 Aim = wantedAim;
             }
         }
+    }
+
+    private bool CanTurn => (Move is null && !IsDazed && !IsBeaten) || IsAiming;
+
+    /// <summary>Notes the place at which the fighter aims, as long as the fighter can turn.</summary>
+    internal void NoteTarget(Vector2 place)
+    {
+        wantedTarget = place;
+        target = CanTurn ? place : target;
+    }
+
+    /// <summary>Chooses how fast the fighter does things, from the next part on.</summary>
+    internal void SetTempo(float tempo)
+    {
+        Tempo = tempo;
+    }
+
+    /// <summary>Says how far a jump goes to the side that begins at a place.</summary>
+    internal float CountTilesOfJump(JumpPart jump, Vector2 from)
+    {
+        if (jump.LandsAtTarget != true)
+        {
+            return jump.Tiles ?? 0f;
+        }
+
+        return target is Vector2 place ? MathF.Min(MathF.Abs(place.X - from.X), jump.Tiles ?? float.MaxValue) : 0f;
     }
 
     /// <summary>Says where the fighter is now. Call it in each step in which the fighter moved, before <see cref="Fight.EndStep"/>.</summary>
@@ -284,7 +375,11 @@ public sealed class Fighter
         touchRestStepsLeft = 0;
         Aim = isSeenFromTheSide ? new Vector2(1f, 0f) : new Vector2(0f, -1f);
         wantedAim = Aim;
-        Health = settings.Health;
+        target = null;
+        wantedTarget = null;
+        Stage = 0;
+        Tempo = 1f;
+        Health = MostHealth;
         IsBeaten = false;
         IsGone = false;
         IsDazed = false;
@@ -327,8 +422,10 @@ public sealed class Fighter
             return false;
         }
 
-        if (moveAtWall is string move)
+        if (nextMove is string move)
         {
+            dazedStepsLeft = 0;
+            IsDazed = false;
             BeginMove(fight, move, move, Aim);
         }
         else if (parts is not null)
@@ -350,27 +447,10 @@ public sealed class Fighter
         {
             Vector2 way = Feet - PreviousFeet;
             float along = (way.X * Aim.X) + (way.Y * Aim.Y);
-            moveAtWall = along * stepsPerSecond * 2f < AreaCheck.GetLength(Velocity) ? move : null;
+
+            // What the game wants comes first.
+            nextMove ??= along * stepsPerSecond * 2f < AreaCheck.GetLength(Velocity) ? move : null;
         }
-    }
-
-    /// <summary>Says whether the current attack has reached somebody already.</summary>
-    internal bool HasReached(int number)
-    {
-        return reached.Contains(number);
-    }
-
-    /// <summary>Notes that the current attack reached somebody.</summary>
-    /// <returns>False when it had reached them before.</returns>
-    internal bool NoteReached(int number)
-    {
-        if (HasReached(number))
-        {
-            return false;
-        }
-
-        reached.Add(number);
-        return true;
     }
 
     /// <summary>Notes that the fighter fell on top of somebody.</summary>
@@ -409,8 +489,15 @@ public sealed class Fighter
     internal void TakeHit(Blow blow, Vector2 direction)
     {
         Health = Math.Max(Health - blow.Damage, 0);
-        IsBeaten = Health == 0;
         stepsSinceHit = 0;
+
+        if (Health == 0 && Stage + 1 < StageCount)
+        {
+            BeginNextStage();
+            return;
+        }
+
+        IsBeaten = Health == 0;
         safeStepsLeft = CountSteps(settings.WhenHit.SafeSeconds ?? 0f);
         IsSafeAfterHit = safeStepsLeft > 0;
 
@@ -428,6 +515,22 @@ public sealed class Fighter
         pushTilesHigh = isSeenFromTheSide ? (blow.Push?.TilesUp ?? 0f) * pushShare : 0f;
         pushStep = 0;
         pushSteps = blow.Push is null ? 0 : Math.Max(CountSteps(blow.Push.Seconds), 1);
+    }
+
+    /// <summary>
+    /// Whatever went on is over, and nothing else hits in this step and the next one. The rest of the damage is lost, so nobody skips a stage.
+    /// </summary>
+    private void BeginNextStage()
+    {
+        Stage++;
+        Health = MostHealth;
+        EndMove();
+        WishedMove = null;
+        dazedStepsLeft = 0;
+        IsDazed = false;
+        pushSteps = 0;
+        safeStepsLeft = Math.Max(CountSteps(settings.WhenHit.SafeSeconds ?? 0f), 1);
+        IsSafeAfterHit = true;
     }
 
     private static bool CountDown(ref int stepsLeft)
@@ -513,8 +616,9 @@ public sealed class Fighter
         parts = Moves!.GetMove(move);
         Move = move;
         askedMove = asked;
-        moveAtWall = null;
+        nextMove = null;
         Aim = aim;
+        target = wantedTarget;
         SecondsInMove = 1f / stepsPerSecond;
 
         // Whoever begins something new is no longer pushed.
@@ -527,9 +631,11 @@ public sealed class Fighter
     {
         partIndex = index;
         partStep = 1;
-        partSteps = Math.Max(CountSteps(parts![index].Seconds), 1);
-        reached.Clear();
-        HasFrozen = false;
+        MovePart part = parts![index];
+        partSteps = Math.Max(CountSteps(part.GetSeconds(Tempo)), 1);
+        IsHidden = part is OwnPart { IsHidden: true };
+        tilesOfJump = part is JumpPart jump ? CountTilesOfJump(jump, Feet) : 0f;
+        marks.Clear();
         fight.Note(new FightEvent(FightEventKind.PartBegan, this, null, Move, 0, Middle));
     }
 
@@ -538,11 +644,12 @@ public sealed class Fighter
         parts = null;
         Move = null;
         askedMove = null;
-        moveAtWall = null;
+        nextMove = null;
         partIndex = 0;
         partStep = 0;
         SecondsInMove = 0f;
-        reached.Clear();
+        IsHidden = false;
+        marks.Clear();
         Aim = wantedAim;
     }
 
@@ -556,7 +663,8 @@ public sealed class Fighter
         }
         else if (Part is JumpPart jump)
         {
-            Velocity = (jump.GetPlace((float)partStep / partSteps, Aim) - jump.GetPlace((float)(partStep - 1) / partSteps, Aim)) * stepsPerSecond;
+            Vector2 before = jump.GetPlace((float)(partStep - 1) / partSteps, Aim, tilesOfJump);
+            Velocity = (jump.GetPlace((float)partStep / partSteps, Aim, tilesOfJump) - before) * stepsPerSecond;
             IsCarried = true;
         }
         else if (pushStep < pushSteps)

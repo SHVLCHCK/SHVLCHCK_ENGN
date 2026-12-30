@@ -13,35 +13,46 @@ namespace Shvlchck.Games.CommonGround.Green;
 
 /// <summary>What the player wants in one step.</summary>
 /// <param name="Way">Where the heroine goes. It is at most one long, and Y points up.</param>
-/// <param name="IsSwinging">Whether she shall swing her shovel.</param>
+/// <param name="IsSwinging">Whether she shall swing her shovel. Between two fights it begins the next one.</param>
 /// <param name="IsRolling">Whether she shall roll.</param>
-/// <param name="ChangeOfCrowd">1 for the next larger crowd, -1 for the next smaller one, or 0.</param>
-internal readonly record struct GreenWish(Vector2 Way, bool IsSwinging = false, bool IsRolling = false, int ChangeOfCrowd = 0);
+/// <param name="Change">1 for the next choice or the next larger crowd, -1 for the one before, or 0.</param>
+internal readonly record struct GreenWish(Vector2 Way, bool IsSwinging = false, bool IsRolling = false, int Change = 0);
 
-/// <summary>The rules of the green: a heroine with a shovel, as many rats around her as the player wants, and boars and toads. It draws nothing.</summary>
+/// <summary>What a fight on the green can be: a round of waves with a difficulty, or a crowd of rats.</summary>
+/// <param name="Difficulty">How hard the round is, or null for a crowd.</param>
+/// <param name="Rats">How many rats are in the crowd. In a round it is 0.</param>
+internal readonly record struct GreenChoice(string? Difficulty, int Rats);
+
+/// <summary>
+/// The rules of the green: a heroine with a shovel, and either a round of waves with a badger at its end, or as many rats as the player wants.
+/// It draws nothing.
+/// </summary>
 internal sealed class GreenField
 {
     public const string Swing = "swing";
     public const string Roll = "roll";
-    private const string Rat = "rat";
     private const string HeroineMark = "heroine";
-    private const string ArrivalMark = "arrival";
+    private const string HoleMark = "hole";
+
+    /// <summary>Whoever drove off the last one may still be swinging, and shall see it before the next fight begins.</summary>
+    private const float SecondsAfterRound = 1.5f;
 
     private readonly GreenFile file;
-    private readonly CrowdOfRats crowd;
     private readonly EnemiesFile enemies;
+    private readonly WavesFile waves;
     private readonly RandomNumbers random;
     private readonly int stepsPerSecond;
     private readonly Vector2 start;
-    private readonly Vector2[] arrivals;
+    private readonly Vector2[] holes;
+    private readonly GreenChoice[] choices;
     private readonly ResidentHomes homes;
-    private readonly List<Vector2> freePlaces = [];
+    private readonly EnemyCrowd crowd;
     private Walker walker;
-    private int sizeIndex;
-    private float arriving;
+    private int choiceIndex;
+    private int stepsSinceWon;
 
     /// <param name="data">The game's data.</param>
-    /// <param name="random">Decides where rats appear, and when somebody attacks.</param>
+    /// <param name="random">Decides where enemies appear, and when somebody attacks.</param>
     /// <param name="stepsPerSecond">How many steps make one second.</param>
     /// <exception cref="ShvlchckException">Thrown when a file has a mistake.</exception>
     public GreenField(GameData data, RandomNumbers random, int stepsPerSecond)
@@ -49,26 +60,30 @@ internal sealed class GreenField
         this.random = random;
         this.stepsPerSecond = stepsPerSecond;
         file = data.Read(GreenFile.FileName, GreenFile.Format);
-        crowd = file.Rats;
-        sizeIndex = crowd.Sizes.ToList().IndexOf(crowd.StartsWith);
         Map = TileMap.Load(data, GreenFile.FileName, file.Map, "map");
         Map.IsSolidAboveAndBelow = true;
-        arrivals = [.. Map.Marks.Where(mark => mark.Name == ArrivalMark).Select(mark => mark.BottomCenter)];
+        holes = [.. FindMarks(HoleMark).Select(place => place + new Vector2(0f, 0.5f))];
         homes = new ResidentHomes(file.Residents, Map, stepsPerSecond);
-        TileMark? startMark = Map.Marks.FirstOrDefault(mark => mark.Name == HeroineMark);
-
-        if (sizeIndex < 0 || arrivals.Length == 0 || startMark is null || !homes.AreComplete)
-        {
-            throw DataMistake.In(
-                GreenFile.FileName, "'startsWith' has to be one of the 'sizes', and the map needs the marks "
-                    + $"'{HeroineMark}', '{ArrivalMark}' and one for each of the residents.");
-        }
-
+        crowd = new EnemyCrowd(file.Crowd, Map, random, stepsPerSecond);
         Moves = MovesFile.Load(data, GreenFile.MovesFileName);
         enemies = EnemiesFile.Load(data, GreenFile.EnemiesFileName, Moves);
-        start = startMark.BottomCenter;
-        FindFreePlaces();
-        BeginFight();
+        waves = WavesFile.Load(data, GreenFile.WavesFileName, enemies, Map);
+        choices =
+        [
+            .. (waves.Difficulties?.Keys ?? []).Select(difficulty => new GreenChoice(difficulty, 0)),
+            .. file.Crowd.Sizes.Select(size => new GreenChoice(null, size)),
+        ];
+        choiceIndex = Array.FindIndex(choices, choice => choice.Difficulty == file.StartsWith);
+
+        if (choiceIndex < 0 || !crowd.CanArrive || FindMarks(HeroineMark) is not [Vector2 first, ..] || !homes.AreComplete)
+        {
+            throw DataMistake.In(
+                GreenFile.FileName, "'startsWith' has to be one of the 'difficulties' in waves.json, and the map needs the marks "
+                    + $"'{HeroineMark}', '{file.Crowd.ArrivesAt}' and one for each of the residents.");
+        }
+
+        start = first;
+        ClearGreen();
     }
 
     public TileMap Map { get; }
@@ -81,17 +96,29 @@ internal sealed class GreenField
 
     public EnemyGroup Enemies { get; private set; }
 
-    /// <summary>Which fight this is. It is one higher each time the player begins again.</summary>
+    /// <summary>The waves of a round, or null with a crowd and before the first fight.</summary>
+    public EnemyWaves? Waves { get; private set; }
+
+    /// <summary>What the player chose. It is what goes on now, or what comes next.</summary>
+    public GreenChoice Choice => choices[choiceIndex];
+
+    /// <summary>Which fight this is. It is one higher each time the player begins again, and 0 before the first one.</summary>
     public int FightNumber { get; private set; }
 
-    /// <summary>Whether the heroine was driven off. Everything stands still then, until the player swings to begin again.</summary>
+    /// <summary>Whether the heroine was driven off. Everything stands still then, until the player begins the next fight.</summary>
     public bool IsOver => Heroine.IsGone;
 
-    /// <summary>How many rats there should be.</summary>
-    public int WantedCount => crowd.Sizes[sizeIndex];
+    /// <summary>Whether all waves are over.</summary>
+    public bool IsWon => Waves is { AreOver: true };
 
-    /// <summary>How many rats there are.</summary>
-    public int RatCount => Enemies.All.Length - homes.ResidentCount;
+    /// <summary>Whether the player can choose now what comes next.</summary>
+    public bool IsChoosing => FightNumber == 0 || IsOver || IsWon;
+
+    /// <summary>How many rats there should be in a crowd.</summary>
+    public int WantedCount => Choice.Rats;
+
+    /// <summary>How many rats there are in a crowd.</summary>
+    public int RatCount => crowd.Count(Enemies);
 
     /// <summary>How many enemies were driven off in this fight.</summary>
     public int BeatenCount { get; private set; }
@@ -100,53 +127,87 @@ internal sealed class GreenField
     /// <returns>Whether everybody moved. After a heavy hit, all stand still for a moment.</returns>
     public bool Step(in GreenWish wish)
     {
-        if (IsOver)
-        {
-            if (wish.IsSwinging)
-            {
-                BeginFight();
-            }
+        Choose(wish.Change);
 
-            return wish.IsSwinging;
+        if (wish.IsSwinging && IsChoosing && (!IsWon || stepsSinceWon > SecondsAfterRound * stepsPerSecond))
+        {
+            BeginFight();
+            return true;
         }
 
         Listen(wish);
 
-        if (!Fight.BeginStep() || IsOver)
+        if (IsOver || !Fight.BeginStep())
         {
             return false;
         }
 
-        MoveHeroine(wish.Way);
+        HeroineWalk.Step(walker, Heroine, wish.Way);
+        CatchInHoles();
+
+        if (Waves is not null)
+        {
+            Waves.Step(Heroine);
+        }
+        else if (FightNumber > 0)
+        {
+            homes.Step(Enemies, Heroine.Feet);
+            crowd.Step(Fight, Enemies, Heroine.Feet, WantedCount);
+        }
+
         Enemies.Step(Heroine);
-        homes.Step(Enemies, Heroine.Feet);
-        KeepCount();
+        Heroine.Heal(Enemies.PickedUp.Length);
         Fight.EndStep();
         CountBeaten();
+        stepsSinceWon = IsWon ? stepsSinceWon + 1 : 0;
         return true;
     }
 
-    /// <summary>Puts everybody at their beginning. A new fight is simpler than one that is cleared, because nothing old can be left in it.</summary>
-    [MemberNotNull(nameof(Fight), nameof(Enemies), nameof(Heroine), nameof(walker))]
     private void BeginFight()
+    {
+        ClearGreen();
+        FightNumber++;
+
+        if (Choice.Difficulty is string difficulty)
+        {
+            Waves = new EnemyWaves(Enemies, waves, random, stepsPerSecond, difficulty);
+        }
+        else
+        {
+            homes.FillAll(Enemies);
+            crowd.FillAtOnce(Enemies, start, WantedCount);
+        }
+    }
+
+    /// <summary>
+    /// Puts the heroine at her beginning, and nobody else is there. A new fight is simpler than one that is cleared, because nothing old can be
+    /// left in it.
+    /// </summary>
+    [MemberNotNull(nameof(Fight), nameof(Enemies), nameof(Heroine), nameof(walker))]
+    private void ClearGreen()
     {
         Fight = new Fight(stepsPerSecond, Map.IsLineFree);
         Enemies = new EnemyGroup(Fight, enemies, Map, random, stepsPerSecond);
+        Waves = null;
         walker = new Walker(Map, file.Walk, start, stepsPerSecond);
         Vector2 body = new(file.Walk.Box.TilesWide, file.Walk.Box.TilesHigh);
         Heroine = Fight.Add(FightSide.Players, file.Heroine, Moves, body, start, HeroineMark);
-        FightNumber++;
         BeatenCount = 0;
-        arriving = 0f;
-        homes.FillAll(Enemies);
-        FillAtOnce();
+    }
+
+    /// <summary>Between two fights everything can be chosen. During a crowd only its size changes, and a round stays as it is.</summary>
+    private void Choose(int change)
+    {
+        if (IsChoosing || Waves is null)
+        {
+            int first = IsChoosing ? 0 : choices.Length - file.Crowd.Sizes.Count;
+            choiceIndex = Math.Clamp(choiceIndex + change, first, choices.Length - 1);
+        }
     }
 
     /// <summary>The fight remembers what the player wishes, also while everybody stands still.</summary>
     private void Listen(in GreenWish wish)
     {
-        sizeIndex = Math.Clamp(sizeIndex + wish.ChangeOfCrowd, 0, crowd.Sizes.Count - 1);
-
         if (wish.Way != Vector2.Zero)
         {
             Heroine.TurnTo(wish.Way);
@@ -163,55 +224,26 @@ internal sealed class GreenField
         }
     }
 
-    private void MoveHeroine(Vector2 way)
+    /// <summary>Whoever dashes into a hole is stuck in it, when it knows how to be stuck. Only the badger does.</summary>
+    private void CatchInHoles()
     {
-        if (Heroine.IsCarried)
+        foreach (Enemy enemy in Enemies.All)
         {
-            walker.Glide(Heroine.Velocity, helpsAroundCorners: true);
-        }
-        else if (Heroine.SpeedShare < 1f)
-        {
-            walker.StepWithoutTurning(way, Heroine.SpeedShare);
-        }
-        else
-        {
-            walker.Step(way);
-        }
+            Fighter fighter = enemy.Fighter;
 
-        Heroine.MoveTo(walker.Feet);
-    }
-
-    /// <summary>Lets new rats come from the edges while there are too few, and takes away the last ones while there are too many.</summary>
-    private void KeepCount()
-    {
-        int count = RatCount;
-
-        if (count > WantedCount)
-        {
-            RemoveLastRat();
-        }
-
-        arriving = count < WantedCount ? arriving + (crowd.ArriveInSecond / stepsPerSecond) : 0f;
-
-        for (; arriving >= 1f; arriving--)
-        {
-            Vector2 place = random.Pick(arrivals);
-
-            if (Vector2.Distance(place, Heroine.Feet) >= crowd.TilesFromHeroine)
+            if (fighter.Part is not DashPart || enemy.Settings.GameBegins?.Contains(file.Holes.Begins) != true)
             {
-                Enemies.Add(Rat, place);
+                continue;
             }
-        }
-    }
 
-    private void RemoveLastRat()
-    {
-        for (int index = Enemies.All.Length - 1; index >= 0; index--)
-        {
-            if (Enemies.All[index].Name == Rat)
+            Vector2 paws = fighter.Middle + (fighter.Aim * file.Holes.TilesInFront);
+
+            foreach (Vector2 hole in holes)
             {
-                Fight.Remove(Enemies.All[index].Fighter);
-                return;
+                if (Vector2.Distance(paws, hole) <= file.Holes.WithinTiles)
+                {
+                    fighter.Interrupt(file.Holes.Begins);
+                }
             }
         }
     }
@@ -224,32 +256,8 @@ internal sealed class GreenField
         }
     }
 
-    private void FindFreePlaces()
+    private Vector2[] FindMarks(string name)
     {
-        const float InsideTile = 0.3f;
-
-        for (int row = 0; row < Map.Rows; row++)
-        {
-            for (int column = 0; column < Map.Columns; column++)
-            {
-                Vector2 place = new(column + 0.5f, row + InsideTile);
-
-                if (Map.GetShape(column, row) == TileShape.Empty && Vector2.Distance(place, start) >= crowd.TilesFromHeroine)
-                {
-                    freePlaces.Add(place);
-                }
-            }
-        }
-    }
-
-    /// <summary>At the beginning the rats are everywhere, so that nobody has to wait for them.</summary>
-    private void FillAtOnce()
-    {
-        random.Shuffle(freePlaces);
-
-        for (int index = 0; index < WantedCount; index++)
-        {
-            Enemies.Add(Rat, freePlaces[index % freePlaces.Count]);
-        }
+        return [.. Map.Marks.Where(mark => mark.Name == name).Select(mark => mark.BottomCenter)];
     }
 }

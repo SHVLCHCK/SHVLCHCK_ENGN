@@ -1,6 +1,6 @@
 # The hillside
 
-Seen from the side: the heroine runs and jumps across a hillside, throws clods of earth and jumps on enemies. Beetles walk to and fro, frogs hop, bees fly, and toads stand still and spit after a warning. Only beetles, frogs and bees hurt when she touches them.
+Seen from the side: the heroine runs and jumps across a hillside, throws clods of earth and jumps on enemies. Beetles walk to and fro, frogs hop, bees fly, and toads stand still and spit after a warning. Only beetles, frogs and bees hurt when she touches them. A boar with two stages guards the flag, and before it is a place at which she begins again.
 
 It shows the libraries `Shvlchck.Platforming`, `Shvlchck.Fights`, `Shvlchck.Enemies` and `Shvlchck.FightViews`. The guide explains [running and jumping](../../../../docs/man/AI-Guide.md#run-and-jump) and [fights seen from the side](../../../../docs/man/AI-Guide.md#fights-seen-from-the-side).
 
@@ -12,7 +12,7 @@ It shows the libraries `Shvlchck.Platforming`, `Shvlchck.Fights`, `Shvlchck.Enem
 | [HillsideFiles.cs](HillsideFiles.cs) | What is in the data files |
 | [data/hillside/](../data/hillside) | How she runs and jumps, the moves, the enemies, the level and the look |
 
-To use it in a game of your own, copy this folder, `data/hillside/`, `data/side/`, `data/figures/toad.json` and `toad.png`, from [Shared/Drawing](../Shared/Drawing) the files `SideGround.cs`, `SideFigure.cs`, `AttackPicture.cs` and `DrawLayer.cs`, and from [Shared](../Shared) the files `CornerTools.cs`, `DataMistake.cs`, `FightSounds.cs`, and `HeartsPicture.cs` with `data/hearts.json`.
+To use it in a game of your own, copy this folder, `data/hillside/`, `data/side/`, `toad` and `boar` of `data/figures/`, each with its `.json` and `.png`, from [Shared/Drawing](../Shared/Drawing) the files `SideGround.cs`, `SideFigure.cs`, `AttackPicture.cs` and `DrawLayer.cs`, and from [Shared](../Shared) the files `CornerTools.cs`, `DataMistake.cs`, `FightSounds.cs`, `HelpText.cs`, `HeartsPicture.cs` with `data/hearts.json`, and `BossBar.cs` with `data/boss-bar.json`.
 
 Start the game right here:
 

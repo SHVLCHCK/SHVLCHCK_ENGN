@@ -38,12 +38,12 @@ internal sealed class HillsideCorner : ICorner
             IsJumpPressed: input.WasPressed("jump"),
             IsJumpHeld: input.IsDown("jump"),
             Down: input.GetStrength("move-down"));
-        bool wasAtGoal = Field.HasReachedGoal;
+        (bool wasAtGoal, bool hadRested) = (Field.HasReachedGoal, Field.HasRested);
 
         if (Field.Step(new HillsideWish(movement, input.WasPressed("throw"))))
         {
             picture.Step(input.ScreenSize);
-            PlaySounds(wasAtGoal);
+            PlaySounds(hasFlagRisen: (Field.HasReachedGoal && !wasAtGoal) || (Field.HasRested && !hadRested));
         }
     }
 
@@ -52,12 +52,16 @@ internal sealed class HillsideCorner : ICorner
         // While everybody stands still, there is nothing between the last two steps.
         picture.Draw(frame, Field.IsOver || Field.Fight.IsFrozen ? 1f : blend);
 
-        if (Field.IsOver || Field.HasReachedGoal)
+        string? topText = Field.IsOver ? look.OverText
+            : Field.HasReachedGoal ? look.GoalText
+            : Field.Hero.Feet.X >= Field.Goal.X ? look.GuardedText : null;
+
+        if (topText is not null)
         {
-            tools.Help.Draw(frame, tools.Help.NameControls(Field.IsOver ? look.OverText : look.GoalText), isAtTop: true);
+            tools.Help.Draw(frame, tools.Help.NameControls(topText), isAtTop: true);
         }
 
-        tools.Help.Draw(frame, tools.Help.NameControls(look.HelpText), isAtTop: false);
+        tools.Help.Draw(frame, tools.Help.NameControls(HelpText.FindHint(look.Hints, Field.Enemies.All) ?? look.HelpText), isAtTop: false);
     }
 
     public void ReportState(GameState state)
@@ -65,7 +69,9 @@ internal sealed class HillsideCorner : ICorner
         GameState hillside = state.AddGroup("hillside");
         hillside.Add("isOver", Field.IsOver);
         hillside.Add("hasReachedGoal", Field.HasReachedGoal);
-        hillside.Add("enemies", Field.Enemies.All.Length);
+        hillside.Add("isGoalGuarded", Field.IsGoalGuarded);
+        hillside.Add("hasRested", Field.HasRested);
+        Field.Enemies.ReportState(hillside.AddGroup("enemies"));
         Field.Fight.ReportState(hillside.AddGroup("fight"));
     }
 
@@ -74,7 +80,7 @@ internal sealed class HillsideCorner : ICorner
         picture.Dispose();
     }
 
-    private void PlaySounds(bool wasAtGoal)
+    private void PlaySounds(bool hasFlagRisen)
     {
         sounds.Play(Field.Fight, Field.Hero);
 
@@ -83,7 +89,7 @@ internal sealed class HillsideCorner : ICorner
             tools.Mixer.PlayEffect(jumpSound);
         }
 
-        if (Field.HasReachedGoal && !wasAtGoal)
+        if (hasFlagRisen)
         {
             tools.Mixer.PlayEffect(goalSound);
         }

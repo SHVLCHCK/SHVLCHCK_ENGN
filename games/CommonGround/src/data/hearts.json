@@ -14,5 +14,6 @@
   "middle": "#ff4f58",
   "lost": "#10141ea0",
   "heightShare": 0.05,
-  "marginShare": 0.012
+  "marginShare": 0.012,
+  "tilesWideOnGround": 0.4
 }

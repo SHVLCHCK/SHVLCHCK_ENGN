@@ -3,7 +3,7 @@
 namespace Shvlchck.Enemies;
 
 /// <summary>Sine waves with only plain arithmetic, because the ready ones can differ in the last digit from one computer to another.</summary>
-internal static class Waves
+internal static class SineWaves
 {
     /// <summary>Gives the height of a wave, from -1 to 1. It begins at 0 and goes up first.</summary>
     /// <param name="turns">How many whole waves are over.</param>
