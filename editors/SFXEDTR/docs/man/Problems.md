@@ -71,6 +71,8 @@ The line beside the buttons for saving says how things are.
 | "Another effect has this name now. Save it as a new one." | Somebody made a file with the same name. Press **Save as a new one** and choose another name |
 | "The name needs at least one letter from a to z or a digit." | The name becomes the name of a file. Add a letter or a number |
 | "There is already an effect with this name, in "…". Choose another name." | Two effects cannot have the same name in one theme |
+| "The file … has this name already, and it has a mistake. Choose another name." | A file that the editor cannot read has the name. The library says what is wrong with it. Correct that file, or choose another name |
+| "There is a file with this name already. Choose another name." | Somebody made a file with this name after the editor looked last. Choose another name. The file stays as it is |
 | "You already began an effect with this name. Choose another name." | The other one is not saved yet. You find it under **Not saved yet** in the library |
 | "Nothing is written into a file until you save it." | Nothing is wrong |
 
