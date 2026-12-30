@@ -22,6 +22,7 @@ The entries come from what each step wrote down about its own weak spots, checke
 |---|---|---|---|---|---|
 | Fire | Candle | Only a small shape in pixel art | A larger flame of two or three clear colors in pixel art | 82, seen in 87 | Open |
 | Bending | Heat haze | Hardly visible over calm, even ground. Easy to see above a fire | Add a little pale shimmer, or show it in front of a backdrop with more detail | 80 | Open |
+| Embers and ash | Falling ash | Close to Ash from a far fire in Weather and sky: both are gray flakes, some still glowing | csb decides whether one is enough | 99 | Open |
 
 ## Hits
 
@@ -148,6 +149,9 @@ Nobody has listened to these yet. The rows come from measurements and from what 
 | Anything very bright, such as lit windows | Small steps at its edges, also with smooth edges | Tame the four samples of an edge before they are mixed | 80 | Open |
 | Backdrops with roofs | Ragged edges of the shadows below roofs | Softer edges, or a finer picture of the shadows near the camera | 80 | Open |
 | Bright light in pixel art | The glare is smooth, while everything else has large pixels | Draw the glare in the pixels of the art, with few colors | 80 | csb decides |
+| The timeline of SFXEDTR | A sound is only a short mark, so one cannot see when it ends | Read how long the file is, and give it a bar | 98 | Open |
+| The timeline of SFXEDTR | What bursts or is hit has one bar, although it begins many times | A mark for each time that it began while playing | 98 | Look first |
+| Drawn curves | Straight lines between the points, so a soft swing needs many points | Offer round lines, which needs a new value in the file | 98 | csb decides |
 | All of Water and Materials | They look realistic in cartoon and pixel art too | Decide first whether these styles need their own look | 88, 90 | csb decides |
 
 ## Left out, because it was improved
