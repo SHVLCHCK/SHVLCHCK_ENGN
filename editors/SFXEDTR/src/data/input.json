@@ -3,6 +3,7 @@
   "formatVersion": 1,
   "actions": {
     "press": ["mouseLeft"],
+    "manual": ["keyF1"],
     "compare": ["keyF2"],
     "playAgain": ["keyF3"],
     "reload": ["keyF5"]

@@ -24,26 +24,38 @@ internal sealed class GuideGameData : IDisposable
     public GuideGameData(IReadOnlyList<string> exampleFolders, params (string From, string To)[] fromLibrary)
     {
         string repository = SavedSchema.FindRepository();
-        CopyFiles(Path.Combine(repository, "games/prototypes/Starter/src/data"));
+        FolderPath = Path.Combine(folder.FullName, "src", "data");
+        CopyFiles(Path.Combine(repository, "games/prototypes/Starter/src/data"), FolderPath);
 
         foreach (string exampleFolder in exampleFolders)
         {
-            CopyFiles(Path.Combine(repository, "tests/Shvlchck.Samples.Tests/Guide", exampleFolder));
+            CopyFiles(Path.Combine(repository, "tests/Shvlchck.Samples.Tests/Guide", exampleFolder), FolderPath);
         }
 
         foreach ((string from, string to) in fromLibrary)
         {
-            string target = Path.Combine(folder.FullName, to);
+            string target = Path.Combine(FolderPath, to);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(Path.Combine(repository, "editors/SFXEDTR/src/data", from), target, overwrite: true);
         }
 
-        Data = GameData.OpenFolder(folder.FullName);
+        Data = GameData.OpenFolder(FolderPath);
     }
 
     public GameData Data { get; }
 
-    public string FolderPath => folder.FullName;
+    /// <summary>The data folder, which is where a new game has it.</summary>
+    public string FolderPath { get; }
+
+    /// <summary>The folder for the manual, which only an example that shows one has.</summary>
+    public string ManualPath => Path.Combine(folder.FullName, "docs", "man");
+
+    /// <summary>Gives the game a manual.</summary>
+    /// <param name="manualFolder">The folder with the .md files.</param>
+    public void AddManual(string manualFolder)
+    {
+        CopyFiles(Path.Combine(SavedSchema.FindRepository(), "tests/Shvlchck.Samples.Tests/Guide", manualFolder), ManualPath);
+    }
 
     public void Dispose()
     {
@@ -51,11 +63,11 @@ internal sealed class GuideGameData : IDisposable
         folder.Delete(recursive: true);
     }
 
-    private void CopyFiles(string source)
+    private static void CopyFiles(string source, string targetFolder)
     {
         foreach (string file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
         {
-            string target = Path.Combine(folder.FullName, Path.GetRelativePath(source, file));
+            string target = Path.Combine(targetFolder, Path.GetRelativePath(source, file));
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(file, target, overwrite: true);
         }

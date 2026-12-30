@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Editors.Shelf;
 using Shvlchck.Engine;
 using Shvlchck.Tests.Shared;
@@ -61,6 +61,23 @@ public sealed class ShelfProgramTests : IDisposable
         Assert.Contains("did not start", Shelf.Cartridges.Message);
         Press("Copy the details");
         Assert.Contains("CS1002", shelf.CopiedText);
+    }
+
+    [Fact]
+    public void TheManualOpensAtThePageThatIsNeededAndLeadsBack()
+    {
+        Press("Manual");
+        Assert.Equal((ShelfPage.Manual, "Manual"), (Shelf.Page, Shelf.Manual.PageTitle));
+        shelf.Play("press key escape\nwait 1 step");
+        Assert.Equal(ShelfPage.Cartridges, Shelf.Page);
+
+        Press("Starter");
+        shelf.Play("press manual\nwait 1 step");
+        Assert.Equal("Make a new game", Shelf.Manual.PageTitle);
+        shelf.Play("press manual\nwait 1 step");
+        Assert.Equal(ShelfPage.NewGame, Shelf.Page);
+        Assert.Empty(opened);
+        Assert.Empty(shelf.OpenedWebPages);
     }
 
     [Fact]

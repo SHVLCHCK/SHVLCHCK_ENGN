@@ -328,7 +328,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The export does not notice a game that never lets the player read the licenses of the software inside it. Every game has to [offer that itself](man/Exporting.md#licenses).
 - [Portable games](man/Exporting.md#a-game-that-can-be-taken-along) were tried only on Windows. On a Mac, nobody has checked where the folder `data` lands, or what happens in a freshly downloaded app.
 - A portable game on a slow stick can take a moment to become portable, because everything is copied and read back first.
-- The manual in a download is as large as its pictures. That of SFXEDTR has about 15 MB of them.
+- The manual in a download is as large as its pictures. That of SFXEDTR has about 15 MB of them, and 6 MB more are inside the program for F1.
+- The manual inside a program shows only the first picture of an animation, and it cannot be searched. The web page in the download plays them.
+- The page **How to play** and F1 in the editors were not tried on a Mac yet.
 - An exported program holds the paths of the folders it was built in.
 - Each exported zip that is committed makes the repository larger for good.
 

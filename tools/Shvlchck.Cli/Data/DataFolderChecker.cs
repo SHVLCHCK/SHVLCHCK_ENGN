@@ -43,12 +43,14 @@ internal sealed class DataFolderChecker
     private readonly Dictionary<string, DataFileShape> shapesByPath = [];
     private readonly VoiceChecker voices = new();
     private readonly SettingsPageChecker settingsPage = new();
+    private readonly ManualChecker manual;
 
     private DataFolderChecker(string dataFolder, FolderSource source)
     {
         this.dataFolder = dataFolder;
         this.source = source;
         index = new DataFileIndex(source.FileNames);
+        manual = new ManualChecker(dataFolder, source);
         schemaAdvice = "The check command needs it to know what the file must look like, for example "
             + $"\"$schema\": \"{FindSchemasFolder()}/game.schema.json\".";
         iconName = FindIconName();
@@ -69,7 +71,8 @@ internal sealed class DataFolderChecker
         }
 
         (IReadOnlyList<DataProblem> voiceProblems, IReadOnlyList<DataProblem> warnings) = checker.voices.Compare();
-        IEnumerable<DataProblem> pageProblems = checker.settingsPage.FindMistakes(checker.voices.HasVoices);
+        IEnumerable<DataProblem> pageProblems = checker.settingsPage.FindMistakes(checker.voices.HasVoices)
+            .Concat(checker.manual.FindMistakes());
         return new DataFolderReport(source.FileNames.Count, [.. problems, .. pageProblems, .. voiceProblems], warnings);
     }
 
@@ -150,6 +153,7 @@ internal sealed class DataFolderChecker
         if (shape is not null && otherProblems.Count == 0)
         {
             settingsPage.AddFile(contents, displayName, shape);
+            manual.AddFile(contents, displayName, shape);
             otherProblems = shape.Name == EffectFile.Format.Shape.Name
                 ? CheckEffect(name, contents, displayName)
                 : voices.AddFile(contents, displayName, shape);

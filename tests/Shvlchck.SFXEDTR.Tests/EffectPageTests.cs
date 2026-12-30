@@ -1,5 +1,5 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 using System.Globalization;
 using System.Numerics;
 using System.Text;
@@ -24,6 +24,12 @@ public sealed class EffectPageTests : IDisposable
     public EffectPageTests()
     {
         dataFolder = games.AddCopy(Path.Combine(SavedSchema.FindRepository(), "editors/SFXEDTR/src/data"), "editors/SFXEDTR/src/data");
+
+        // The editor opens its manual at the start. These tests need only that it is there.
+        string manual = Path.Combine(games.Folder, "editors/SFXEDTR/docs/man");
+        Directory.CreateDirectory(manual);
+        File.WriteAllText(Path.Combine(manual, "README.md"), "# SFXEDTR\n");
+
         games.AddGame("First");
         editor = Start();
         editor.Play("wait 2 steps");

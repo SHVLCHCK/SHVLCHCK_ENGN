@@ -13,6 +13,7 @@
     <Project Path="src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
     <Project Path="src/Shvlchck.Floating/Shvlchck.Floating.csproj" />
     <Project Path="src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
+    <Project Path="src/Shvlchck.Manuals/Shvlchck.Manuals.csproj" />
     <Project Path="src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
     <Project Path="src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <Project Path="src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
@@ -83,6 +84,7 @@
     <Project Path="tests/Shvlchck.Floating.Tests/Shvlchck.Floating.Tests.csproj" />
     <Project Path="tests/Shvlchck.Grids.Tests/Shvlchck.Grids.Tests.csproj" />
     <Project Path="tests/Shvlchck.Measuring.Tests/Shvlchck.Measuring.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Manuals.Tests/Shvlchck.Manuals.Tests.csproj" />
     <Project Path="tests/Shvlchck.Menus.Tests/Shvlchck.Menus.Tests.csproj" />
     <Project Path="tests/Shvlchck.Music.Tests/Shvlchck.Music.Tests.csproj" />
     <Project Path="tests/Shvlchck.Panels.Tests/Shvlchck.Panels.Tests.csproj" />

@@ -6,6 +6,7 @@ On a Mac, use the Command key instead of Ctrl.
 
 | Key | What it does |
 |---|---|
+| F1 | Opens this manual at the page about what is on the screen now, and closes it again |
 | F2 | Jumps between the saved version and yours |
 | F3 | Plays the effect again |
 | F5 | Reads all files again, for example after you changed one in a text editor. Your unsaved changes stay |
@@ -34,6 +35,10 @@ These keys count only in one place. Go there with the Tab key first.
 | The picture of a curve | Arrow keys | Move the point |
 | The picture of a curve | Delete | Removes the point |
 | The tour | Any key | Ends it |
+| This manual | Up, Down | Go through the page and choose a link |
+| This manual | Left, Right | Turn the pages |
+| This manual | Enter | Follows the link |
+| This manual | Backspace, Escape | Go back, and in the end out of the manual |
 
 ## With the mouse
 

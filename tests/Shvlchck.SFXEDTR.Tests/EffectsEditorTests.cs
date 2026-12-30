@@ -147,7 +147,7 @@ public sealed class EffectsEditorTests : IDisposable
             start => new EffectsEditor(start), screenSize: new ScreenSize(width, height) { DisplayScale = 2f });
 
         resized.Play(
-            "press key tab\npress key tab\npress key tab\npress key right\npress key right\npress key right\nwait 1 step\npress key tab\npress key enter\nwait 5 steps");
+            "press key tab\npress key tab\npress key tab\npress key tab\npress key right\npress key right\npress key right\nwait 1 step\npress key tab\npress key enter\nwait 5 steps");
 
         Assert.Equal(EditorPage.Controls, resized.Game.Page);
         resized.Game.Open(resized.Game.Library.Find("effects/light-and-moods/torch.json")!);

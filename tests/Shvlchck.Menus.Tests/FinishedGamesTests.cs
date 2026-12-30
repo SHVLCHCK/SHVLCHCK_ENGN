@@ -7,7 +7,7 @@ using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Menus.Tests;
 
-/// <summary>Only new games got the page for settings and portable files. The games that were finished before stay as they are.</summary>
+/// <summary>Only new games got the pages for settings and for the manual, and portable files. The games that were finished before stay as they are.</summary>
 public sealed class FinishedGamesTests
 {
     private static readonly string Repository = SavedSchema.FindRepository();
@@ -26,6 +26,8 @@ public sealed class FinishedGamesTests
         JsonNode game = JsonNode.Parse(File.ReadAllText(Path.Combine(Repository, folder, GameFile.FileName)))!;
 
         Assert.Null(game["canBePortable"]);
+        Assert.Null(game["showsManual"]);
+        Assert.False(File.Exists(Path.Combine(Repository, folder, ManualScreen.FileName)));
         Assert.False(File.Exists(Path.Combine(Repository, folder, SettingsScreen.FileName)));
     }
 

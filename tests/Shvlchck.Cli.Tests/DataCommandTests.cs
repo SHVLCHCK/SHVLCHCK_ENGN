@@ -403,7 +403,9 @@ public sealed class DataCommandTests : IDisposable
             File.Copy(
                 Path.Combine(repository, "schemas", $"{name}.schema.json"), folder.PathTo("schemas", $"{name}.schema.json"), overwrite: true);
             string contents = File.ReadAllText(Path.Combine(repository, "games/prototypes/Starter/src/data", $"{name}.json"));
-            game.WriteData($"{name}.json", contents.Replace("../../../../../schemas", "../../../schemas"));
+
+            // The manual has tests of its own, in ManualInProgramTests.
+            game.WriteData($"{name}.json", contents.Replace("../../../../../schemas", "../../../schemas").Replace("\"showsManual\": true", "\"showsManual\": false"));
         }
     }
 

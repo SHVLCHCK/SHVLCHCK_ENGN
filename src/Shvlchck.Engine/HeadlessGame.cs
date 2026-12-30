@@ -152,6 +152,9 @@ public sealed class HeadlessGame<TGame> : IDisposable
     /// <summary>Gets the folders that the program would have shown with <see cref="GameWindow.ShowFolder"/> so far, in order.</summary>
     public IReadOnlyList<string> OpenedFolders => window.UnopenedFolders;
 
+    /// <summary>Gets the pages on the web that the program would have shown with <see cref="GameWindow.ShowWebPage"/> so far, in order.</summary>
+    public IReadOnlyList<string> OpenedWebPages => window.UnopenedWebPages;
+
     /// <summary>Gets what the program wrote to files that the player chose, by their whole paths. The real files never change.</summary>
     public IReadOnlyDictionary<string, byte[]> WrittenFiles => chosenFiles.Written;
 

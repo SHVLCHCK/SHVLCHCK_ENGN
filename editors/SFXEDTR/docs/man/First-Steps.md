@@ -77,6 +77,8 @@ You cannot break anything. **Undo** takes back every change, and nothing is save
 
 The size of everything can be changed too. **Size** at the top right makes all texts and controls larger or smaller. It comes on top of the size that is set in Windows. **Licenses** beside it shows whose work is in the program.
 
+**Manual** at the top right opens this manual inside the editor. The key F1 opens it at the page about what is on the screen now.
+
 ***
 
 ❰ [Back to the manual](README.md)

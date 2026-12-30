@@ -1,8 +1,6 @@
 // 261229_code
 // 261229_documentation
-using Shvlchck.Cli.Setup;
-
-namespace Shvlchck.Cli.Manuals;
+namespace Shvlchck.Manuals;
 
 /// <summary>Where a link leads.</summary>
 /// <param name="Page">The page of the manual, or null when it leads out of it.</param>
@@ -12,8 +10,8 @@ internal sealed record LinkGoal(ManualPage? Page, string? HeadingName, string? A
 
 /// <summary>Finds out where the links and pictures of a manual lead, and stops at one that leads nowhere.</summary>
 /// <param name="manual">The manual.</param>
-/// <param name="workplace">Where the manual is. Only the engine's repository can be read on the web.</param>
-internal sealed class LinkFinder(Manual manual, Workplace workplace)
+/// <param name="engineFolder">The engine's repository, whose files can be read on the web, or null when the manual is somewhere else.</param>
+internal sealed class LinkFinder(Manual manual, string? engineFolder)
 {
     /// <summary>Finds where a link leads.</summary>
     /// <param name="page">The page that has the link.</param>
@@ -64,9 +62,9 @@ internal sealed class LinkFinder(Manual manual, Workplace workplace)
             throw At(page, link.Line, $"The link leads to '{link.Target}', which does not exist. Write the path from this page to the file.");
         }
 
-        string path = Path.GetRelativePath(workplace.EngineFolder, fullPath).Replace('\\', '/');
+        string? path = engineFolder is null ? null : Path.GetRelativePath(engineFolder, fullPath).Replace('\\', '/');
 
-        if (path.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(path))
+        if (path is null || path.StartsWith("..", StringComparison.Ordinal) || Path.IsPathRooted(path))
         {
             return new LinkGoal(null, null, Address: null);
         }

@@ -8,5 +8,6 @@
   "icon": "art/icon.png",
   "window": { "width": 1280, "height": 720 },
   "windowGrowsWithDisplay": true,
-  "stepsPerSecond": 60
+  "stepsPerSecond": 60,
+  "showsManual": true
 }

@@ -6,7 +6,7 @@ description: Guides changes to buttons, sliders, text fields and undo for editor
   SHVLCHCK Panels Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261228
+  Last updated: 261229
 -->
 
 # SHVLCHCK Panels Agent
@@ -21,8 +21,9 @@ Own `src/Shvlchck.Panels` with its test project, `src/Shvlchck.Graphics/Fonts` a
 
 ## Boundaries
 
-- **`Panels` depends on `Core` and `Graphics`,** which `PublicApiTests` checks. It knows no window: the program hands over `Typing` and `CopiedText`.
+- **`Panels` depends on `Core`, `Graphics` and `Manuals`,** which `PublicApiTests` checks. It knows no window: the program hands over `Typing` and `CopiedText`.
 - **It is for editors and tools.** Menus of a game are in `Shvlchck.Menus`, which also works with a gamepad.
+- **`ToolScreen.Manual` shows a manual.** Everything except the drawing is shared with the page for games: reading, pages, places on the page and going around in it are in `Shvlchck.Manuals`. A change there needs a look at both. The page asks before it leads to the web, and the program opens the address.
 - **Add a control only when a program uses it.** SFXEDTR and the Soundtrack Editor decide what is needed.
 - **It should stay easy to bring the Soundtrack Editor here.** Its way to describe controls is the model: a call changes a value and says so, `##` hides the end of a name, and `SameLine` and `SetNextWidth` say where things go.
 

@@ -262,7 +262,7 @@ public sealed class StarterGameTests
         game.Play("press menu-right\npress menu-right\npress menu-back");
 
         Assert.Equal(before * 1.5f, game.Game.Flow.Menu!.GetRow(0).Height);
-        Assert.True(game.Game.Flow.Menu.GetRow(3).Bottom < 670f, "The last line covers the message below the menu.");
+        Assert.True(game.Game.Flow.Menu.GetRow(4).Bottom < 670f, "The last line covers the message below the menu.");
     }
 
     [Fact]
@@ -336,6 +336,41 @@ public sealed class StarterGameTests
         Assert.Equal(secondsLeft, match.SecondsLeft);
     }
 
+    /// <summary>The gamepad has no other way through the manual than these actions.</summary>
+    [Fact]
+    public void TheManualOpensOnTheTitleScreenAndLeadsBackToItsLine()
+    {
+        using HeadlessGame<StarterGame> game = Start();
+
+        game.Play("press menu-down\npress menu-select");
+        Assert.Equal(GameScreen.Manual, game.Game.Flow.Screen);
+        Assert.True(game.Game.ManualPage.IsInContents);
+
+        game.Play("press menu-down\npress menu-select");
+        Assert.Equal("Controls", game.Game.ManualPage.PageTitle);
+        Assert.Contains("\"manualPage\": \"Controls\"", game.GetState().ToJson());
+
+        game.Play("press menu-back\npress menu-back");
+        Assert.Equal((GameScreen.Title, 1), (game.Game.Flow.Screen, game.Game.Flow.Menu!.SelectedIndex));
+    }
+
+    [Fact]
+    public void TheManualCanBeReadInAPauseWhileTheRoundStandsStill()
+    {
+        using HeadlessGame<StarterGame> game = StartRound();
+        game.Play("hold move-right for 10 steps\npress pause");
+        Match match = game.Game.Flow.Match;
+        float secondsLeft = match.SecondsLeft;
+
+        game.Play("press menu-down\npress menu-select\nhold menu-down for 100 steps\npress menu-right");
+        Assert.Equal(GameScreen.Manual, game.Game.Flow.Screen);
+        game.Play("press pause\npress pause");
+
+        Assert.Equal((GameScreen.Paused, 1), (game.Game.Flow.Screen, game.Game.Flow.Menu!.SelectedIndex));
+        Assert.Same(match, game.Game.Flow.Match);
+        Assert.Equal(secondsLeft, match.SecondsLeft);
+    }
+
     [Fact]
     public void AChangedSettingIsStillThereAfterARestart()
     {
@@ -387,10 +422,14 @@ public sealed class StarterGameTests
             Image title = game.TakeScreenshot();
             OpenSettings(game);
             Image settings = game.TakeScreenshot();
-            game.Play("press menu-back\npress menu-up");
+            game.Play("press menu-back\npress menu-up\npress menu-select");
+            Image contents = game.TakeScreenshot();
+            game.Play("press menu-select");
+            Image manual = game.TakeScreenshot();
+            game.Play("press menu-back\npress menu-back\npress menu-up");
             OpenKeysFromTitle(game);
             Image keys = game.TakeScreenshot();
-            game.Play("press menu-back\npress menu-back\npress menu-up\npress menu-select");
+            game.Play("press menu-back\npress menu-back\npress menu-up\npress menu-up\npress menu-select");
             game.Play("hold move-right for 30 steps");
             Image playing = game.TakeScreenshot();
             game.Play("press pause");
@@ -399,7 +438,7 @@ public sealed class StarterGameTests
             PlayToTheEnd(game);
             Image result = game.TakeScreenshot();
 
-            Assert.All([title, settings, keys, playing, paused, result], picture => AssertShowsSomething(picture));
+            Assert.All([title, contents, manual, settings, keys, playing, paused, result], picture => AssertShowsSomething(picture));
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {
@@ -425,7 +464,7 @@ public sealed class StarterGameTests
     /// <summary>Opens the page from the title screen, where the first line is selected.</summary>
     private static SettingsMenu OpenSettings(HeadlessGame<StarterGame> game)
     {
-        game.Play("press menu-down\npress menu-select");
+        game.Play("press menu-down\npress menu-down\npress menu-select");
         return game.Game.Flow.SettingsPage!;
     }
 

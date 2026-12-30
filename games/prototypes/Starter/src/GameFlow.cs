@@ -17,6 +17,9 @@ internal enum GameScreen
 
     /// <summary>The page on which players change their settings, with the one for keys and buttons.</summary>
     Settings,
+
+    /// <summary>The page on which players read the manual.</summary>
+    Manual,
 }
 
 /// <summary>Leads from the title screen into a round and back. It knows nothing about pictures or sounds, or which key does what.</summary>
@@ -26,8 +29,8 @@ internal sealed class GameFlow
     private readonly RulesFile rules;
     private readonly Func<SettingsMenu> createSettingsPage;
 
-    /// <summary>The menu that opened the page for settings, and its selected line. Both show again after it.</summary>
-    private (GameScreen Screen, int SelectedIndex) beforeSettings;
+    /// <summary>The menu that opened the page for settings or the manual, and its selected line. Both show again after it.</summary>
+    private (GameScreen Screen, int SelectedIndex) beforePage;
 
     /// <param name="menus">The texts and places of the menus.</param>
     /// <param name="rules">The numbers of a round.</param>
@@ -53,7 +56,7 @@ internal sealed class GameFlow
 
     public GameScreen Screen { get; private set; }
 
-    /// <summary>The menu on the screen, or null while playing and on the page for settings.</summary>
+    /// <summary>The menu on the screen, or null while playing, on the page for settings and in the manual.</summary>
     public Menu<MenuAction>? Menu { get; private set; }
 
     /// <summary>The page for settings while it is open, or null.</summary>
@@ -108,8 +111,16 @@ internal sealed class GameFlow
         if (response.IsLeaving)
         {
             SettingsPage = null;
-            Open(beforeSettings.Screen);
-            Menu?.Select(beforeSettings.SelectedIndex);
+            GoBackToMenu();
+        }
+    }
+
+    /// <summary>Shows the menu again that opened the manual. A paused round is still paused.</summary>
+    public void CloseManual()
+    {
+        if (Screen == GameScreen.Manual)
+        {
+            GoBackToMenu();
         }
     }
 
@@ -168,8 +179,13 @@ internal sealed class GameFlow
                 Open(GameScreen.Title);
                 break;
 
+            case MenuAction.Manual:
+                OpenPage(GameScreen.Manual);
+                break;
+
             case MenuAction.Settings:
-                OpenSettingsPage();
+                OpenPage(GameScreen.Settings);
+                SettingsPage = createSettingsPage();
                 break;
 
             case MenuAction.Licenses:
@@ -191,11 +207,16 @@ internal sealed class GameFlow
     }
 
     /// <summary>Remembers the selected line, so that it is selected when the player comes back.</summary>
-    private void OpenSettingsPage()
+    private void OpenPage(GameScreen page)
     {
-        beforeSettings = (Screen, Menu!.SelectedIndex);
-        Open(GameScreen.Settings);
-        SettingsPage = createSettingsPage();
+        beforePage = (Screen, Menu!.SelectedIndex);
+        Open(page);
+    }
+
+    private void GoBackToMenu()
+    {
+        Open(beforePage.Screen);
+        Menu?.Select(beforePage.SelectedIndex);
     }
 
     private Menu<MenuAction>? CreateMenu(GameScreen screen)

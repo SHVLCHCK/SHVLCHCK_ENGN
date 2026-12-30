@@ -4,7 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Shvlchck.Cli.Manuals;
+namespace Shvlchck.Manuals;
 
 /// <summary>Reads what is inside a line of Markdown: bold words, code, links and pictures.</summary>
 /// <remarks>

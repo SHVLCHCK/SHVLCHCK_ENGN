@@ -18,6 +18,7 @@ public sealed class MenuPainter : IDisposable
     private readonly PlainBoxes boxes;
     private readonly ControlsMenuPainter controlsPainter;
     private readonly SettingsMenuPainter settingsPainter;
+    private readonly ManualMenuPainter manualPainter;
 
     /// <summary>Prepares for drawing. Call this while the game loads.</summary>
     /// <param name="style">The sizes and colors.</param>
@@ -33,6 +34,7 @@ public sealed class MenuPainter : IDisposable
         boxes = new PlainBoxes(graphics);
         controlsPainter = new ControlsMenuPainter(this, font);
         settingsPainter = new SettingsMenuPainter(this, font);
+        manualPainter = new ManualMenuPainter(this, boxes);
     }
 
     /// <summary>Frees what it needs on the graphics card. The font stays.</summary>
@@ -96,6 +98,17 @@ public sealed class MenuPainter : IDisposable
 
         DrawShade(frame);
         settingsPainter.Draw(frame, menu);
+    }
+
+    /// <summary>Covers the game with the shade, and draws the page with the manual on it.</summary>
+    /// <param name="frame">The picture to draw on.</param>
+    /// <param name="menu">The page.</param>
+    public void Draw(Frame frame, ManualMenu menu)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(menu);
+        DrawShade(frame);
+        manualPainter.Draw(frame, menu);
     }
 
     /// <summary>Tells the player that something could not be read or saved. Draws nothing when all is well.</summary>

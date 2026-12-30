@@ -272,6 +272,19 @@ A recording that is already there is replaced only when the new one is complete,
 
 A recording starts like a new player and does not change the settings or high scores that are kept. It also holds the number that the random numbers follow from. It gives the same game only with the same program and data files. `tests/Shvlchck.Breakout.Tests/Recordings/` therefore has its own copy of the data that its recordings were made with. Changing a level of the real game does not break that test, but changing the rules in the code does. `RecordedGameTests.cs` says how to replace the recording.
 
+## Change how manuals are read and shown
+
+`src/Shvlchck.Manuals` reads a manual, splits it into pages, puts them on the screen line by line and moves around in them. `Shvlchck.Menus` draws the pages in games and `Shvlchck.Panels` in editors, and the `manual` command makes web pages with the same reader. These tests cover all of it:
+
+```sh
+dotnet test --project tests/Shvlchck.Manuals.Tests
+dotnet test --project tests/Shvlchck.Menus.Tests
+dotnet test --project tests/Shvlchck.Panels.Tests
+dotnet test --project tests/Shvlchck.Cli.Tests
+```
+
+One of them shows every manual that a program has inside, page by page and at every text size. After a change to the reader, make the web pages before and after, and compare them. The pictures that the tests compare are changed as for [buttons and text fields](#change-buttons-and-text-fields).
+
 ## Change the guide for AI models
 
 Every C# and JSON example in `docs/man/AI-Guide.md` is copied from a file that the tests build. The comment above an example names that file. Change the file first, then copy the new lines into the guide. `GuideTests.cs` in `tests/Shvlchck.Samples.Tests/Guide/` fails when the two differ, plays the examples and tries every script. `GuideCommandTests.cs` looks for commands and options that do not exist.

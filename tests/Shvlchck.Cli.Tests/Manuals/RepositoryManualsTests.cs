@@ -3,6 +3,7 @@
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Core;
+using Shvlchck.Manuals;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Cli.Tests.Manuals;

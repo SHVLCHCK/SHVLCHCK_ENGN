@@ -1,6 +1,6 @@
 // 261229_code
 // 261229_documentation
-namespace Shvlchck.Cli.Manuals;
+namespace Shvlchck.Manuals;
 
 /// <summary>All pages of a manual: the .md files in a folder <c>docs/man</c>, which always begins with <c>README.md</c>.</summary>
 /// <param name="Folder">The full path of the folder.</param>
@@ -52,6 +52,18 @@ internal sealed record Manual(string Folder, IReadOnlyList<ManualPage> Pages)
         return DescribeFile(Path.Combine(Folder, page.FileName));
     }
 
+    /// <summary>Reads one page.</summary>
+    /// <param name="fileName">Its path from the folder, with / between folders.</param>
+    /// <param name="describedFile">The path that messages name.</param>
+    /// <param name="source">The text of the file.</param>
+    /// <exception cref="ManualException">Thrown when it has something that manuals do not use.</exception>
+    public static ManualPage ReadPage(string fileName, string describedFile, string source)
+    {
+        IReadOnlyList<MarkdownBlock> blocks = new MarkdownReader(describedFile).Read(source);
+        string title = FindTitle(blocks) ?? Path.GetFileNameWithoutExtension(fileName).Replace('-', ' ');
+        return new ManualPage(fileName, title, blocks) { Source = source };
+    }
+
     private static string DescribeFile(string path)
     {
         return Path.GetRelativePath(Directory.GetCurrentDirectory(), path).Replace('\\', '/');
@@ -59,9 +71,7 @@ internal sealed record Manual(string Folder, IReadOnlyList<ManualPage> Pages)
 
     private static ManualPage ReadPage(string folder, string path)
     {
-        IReadOnlyList<MarkdownBlock> blocks = new MarkdownReader(DescribeFile(path)).Read(File.ReadAllText(path));
-        string fileName = Path.GetRelativePath(folder, path).Replace('\\', '/');
-        return new ManualPage(fileName, FindTitle(blocks) ?? Path.GetFileNameWithoutExtension(path).Replace('-', ' '), blocks);
+        return ReadPage(Path.GetRelativePath(folder, path).Replace('\\', '/'), DescribeFile(path), File.ReadAllText(path));
     }
 
     /// <summary>The first large heading, or what the picture at the top shows.</summary>

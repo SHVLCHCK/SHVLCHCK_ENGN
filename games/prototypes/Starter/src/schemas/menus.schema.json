@@ -265,6 +265,7 @@
                   "play",
                   "continue",
                   "title",
+                  "manual",
                   "settings",
                   "licenses",
                   "quit"
@@ -347,6 +348,7 @@
                   "play",
                   "continue",
                   "title",
+                  "manual",
                   "settings",
                   "licenses",
                   "quit"
@@ -429,6 +431,7 @@
                   "play",
                   "continue",
                   "title",
+                  "manual",
                   "settings",
                   "licenses",
                   "quit"

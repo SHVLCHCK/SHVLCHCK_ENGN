@@ -2,6 +2,7 @@
 // 261229_documentation
 using System.Text;
 using Shvlchck.Cli.Setup;
+using Shvlchck.Manuals;
 
 namespace Shvlchck.Cli.Manuals;
 
@@ -30,7 +31,7 @@ internal static class ManualBook
     /// <exception cref="ManualException">Thrown when a link or a picture leads nowhere.</exception>
     public static IReadOnlyList<WebPage> CreatePages(Manual manual, Workplace workplace, string pagesFolder, List<string> notes)
     {
-        HtmlWriter writer = new(manual, new LinkFinder(manual, workplace), new SeparatePages(pagesFolder));
+        HtmlWriter writer = new(manual, new LinkFinder(manual, workplace.EngineFolder), new SeparatePages(pagesFolder));
         List<WebPage> pages = [.. manual.Pages.Select(page => new WebPage(
             page.Name + Extension,
             Wrap(DescribeFile(manual, page), page.Title, $"<main>\n{writer.Write(page)}</main>")))];
@@ -46,7 +47,7 @@ internal static class ManualBook
     public static string CreateSingle(Manual manual, Workplace workplace, List<string> notes)
     {
         OnePage places = new();
-        HtmlWriter writer = new(manual, new LinkFinder(manual, workplace), places);
+        HtmlWriter writer = new(manual, new LinkFinder(manual, workplace.EngineFolder), places);
         StringBuilder html = new();
         bool hasSeveral = manual.Pages.Count > 1;
         html.Append(hasSeveral ? $"<main id=\"{OnePage.AllId}\" class=\"book\">\n" : "<main>\n");

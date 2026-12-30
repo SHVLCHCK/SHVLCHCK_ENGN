@@ -115,6 +115,8 @@ In a game with [effects](#effects), it also finds what would never play right: a
 
 In a game with [voices](AI-Guide.md#speak-with-a-voice), it also reads `voices.json` and looks at every text that a voice says. A name of a voice that does not exist is a problem. A line that starts with `Warning` is not: it lists words that no pronunciation is known for, and digits, which a voice leaves out. The game works anyway, and the command still ends with success.
 
+In a game that [shows its manual](AI-Guide.md#the-manual-inside-the-game), it also finds what the page could not show: a character that the font does not have, a picture that is missing, a link that leads nowhere, and Markdown that the engine does not know.
+
 For your own data files, follow [CastFile.cs](../../games/prototypes/Voices/src/CastFile.cs). Mark the voice name with `IsVoiceName` and the lines with `IsSpoken` in `DataValue`. The checker looks for the voice in the same group as the line, then in the nearest enclosing group that names one. A curved apostrophe can split a word. Try a straight apostrophe before adding a [pronunciation](Voices.md).
 
 ```sh
@@ -221,7 +223,7 @@ This writes `data/effects/heavy-hit.json` and the sounds that the effect uses. T
 
 ## manual
 
-Makes web pages from the `.md` files in a folder `docs/man`, which always begin with `README.md`. A browser shows them without a connection, on a phone and on a large screen, and light or dark like the rest of the system. For a game you do not need this command, because [export](#export) puts the manual into the download by itself.
+Makes web pages from the `.md` files in a folder `docs/man`, which always begin with `README.md`. A browser shows them without a connection, on a phone and on a large screen, and light or dark like the rest of the system. For a game you do not need this command, because [export](#export) puts the manual into the download by itself, and [into the game](AI-Guide.md#the-manual-inside-the-game) too.
 
 Give the folder that has `docs` in it. For the engine's own manual, that is a dot:
 
@@ -239,7 +241,7 @@ dotnet run --project tools/Shvlchck.Cli -- manual editors/SFXEDTR artifacts/manu
 - The command knows headings, paragraphs, lists, tables, bold and slanted words, code, quotes, pictures, links, lines across the page, and the centered block with a picture at the top. Anything else is a mistake with the file and the line, so nothing is ever left out unnoticed.
 - A link to a page or a heading that does not exist is a mistake too.
 - A link to a file outside the manual leads to its page on GitHub.
-- Pictures are PNG, GIF or JPEG files, and each one needs a text that says what it shows.
+- Pictures are PNG, GIF or JPEG files, and each one needs a text that says what it shows. A manual that a program shows inside itself can have only PNG and GIF, which `check` tells you.
 
 ## shaders
 

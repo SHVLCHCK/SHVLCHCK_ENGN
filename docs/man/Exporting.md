@@ -8,7 +8,7 @@
 
 </div>
 
-Exporting turns a game into one program that players start by its own name. They need neither .NET nor anything else, and the engine's name does not appear unless the game shows it. The game's manual comes along as a web page.
+Exporting turns a game into one program that players start by its own name. They need neither .NET nor anything else, and the engine's name does not appear unless the game shows it. The game's manual is inside the game, and comes along as a web page too.
 
 **Windows is tested. On a Mac, only the editor SFXEDTR has been exported and started, on 2026-12-28. No game has been started on a real Mac yet.**
 
@@ -71,11 +71,19 @@ A new export replaces the zip for its system. Give players only this zip. The zi
 
 The command makes the manual anew each time from the `.md` files in the game's `docs/man/`. [What such a file can have](Command-Line.md#manual) is on the page about the tool. A game without a `docs/man/README.md` is exported without a manual, and the command says so.
 
-The manual makes the download larger by about the size of its pictures. To leave it out, add this line to `game.json`:
+The manual makes the download larger by about the size of its pictures. To leave the web page out, add this line to `game.json`:
 
 ```json
 "bringsManual": false
 ```
+
+The page **How to play** inside the game is something else, and has a line of its own:
+
+```json
+"showsManual": true
+```
+
+With it, the export puts the manual into the program: its text, its pictures, and the first picture of each animation. The game can then always show it, also without a connection and when the folder `docs` is gone. The program grows by about the size of these pictures. New games have this line. [The manual inside the game](AI-Guide.md#the-manual-inside-the-game) says how a game shows it.
 
 `README.txt` always comes along. It takes everything it says from `game.json` and the page for settings, so there is nothing to write. The games in `games/` get both files when they are exported the next time.
 
@@ -151,7 +159,7 @@ A new version replaces the old file. It uses its own data at once, and the playe
 1. Raise `version` in `game.json`, and export.
 2. Unpack the zip in another folder, better still on another computer, and play it. Open `docs/manual.html` too.
 3. Put it over an older version, and check that your settings and saves are still there.
-4. Bring `docs/man/README.md` in the game's folder up to date before you export. It explains the game and its controls to players, and becomes the manual in the zip.
+4. Bring `docs/man/README.md` in the game's folder up to date before you export. It explains the game and its controls to players, and becomes the page **How to play** and the manual in the zip.
 5. Tell players what the game needs, and which warning to expect. The next two sections have the facts.
 
 | System | Needs |

@@ -2,7 +2,7 @@
 
 <div align="center">
 
-  <img src="../../../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK">
+  <img src="../../img/Logo.png" alt="SHVLCHCK">
 
   <h1>The shelf</h1>
 

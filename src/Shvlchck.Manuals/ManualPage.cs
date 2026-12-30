@@ -1,6 +1,6 @@
 // 261229_code
 // 261229_documentation
-namespace Shvlchck.Cli.Manuals;
+namespace Shvlchck.Manuals;
 
 /// <summary>One .md file of a manual.</summary>
 /// <param name="FileName">Its path from the folder <c>docs/man</c>, with / between folders, such as "First-Steps.md".</param>
@@ -8,6 +8,9 @@ namespace Shvlchck.Cli.Manuals;
 /// <param name="Blocks">What is on the page.</param>
 internal sealed record ManualPage(string FileName, string Title, IReadOnlyList<MarkdownBlock> Blocks)
 {
+    /// <summary>The text of the file, from which the pack of an exported program is made.</summary>
+    public string Source { get; init; } = "";
+
     /// <summary>The path without the ending, such as "First-Steps".</summary>
     public string Name { get; } = Path.ChangeExtension(FileName, null);
 

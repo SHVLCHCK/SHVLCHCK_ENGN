@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Manuals/Shvlchck.Manuals.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
     <InternalsVisibleTo Include="Shvlchck.Shelf.Tests" />
   </ItemGroup>

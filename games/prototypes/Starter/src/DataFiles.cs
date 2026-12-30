@@ -94,6 +94,7 @@ internal enum MenuAction
     Play,
     Continue,
     Title,
+    Manual,
     Settings,
     Licenses,
     Quit,

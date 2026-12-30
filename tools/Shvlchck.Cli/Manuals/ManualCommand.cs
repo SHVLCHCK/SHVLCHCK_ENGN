@@ -1,6 +1,7 @@
 // 261229_code
 // 261229_documentation
 using Shvlchck.Cli.Setup;
+using Shvlchck.Manuals;
 
 namespace Shvlchck.Cli.Manuals;
 

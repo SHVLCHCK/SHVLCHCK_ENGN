@@ -1,5 +1,5 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -32,7 +32,10 @@ public sealed class NewCommandTests : IDisposable
     public NewCommandTests()
     {
         File.WriteAllText(folder.PathTo("Shvlchck.slnx"), Solution);
-        RepositoryCopy.Add(folder, "schemas", "games/prototypes/Starter", "tests/Shvlchck.Starter.Tests");
+
+        // The manual of Starter has links to the two pages of the engine.
+        RepositoryCopy.Add(
+            folder, "schemas", "games/prototypes/Starter", "tests/Shvlchck.Starter.Tests", "docs/man/Exporting.md", "docs/dev/DEVELOPMENT.md");
         Directory.CreateDirectory(folder.PathTo("games", "prototypes", "Starter", "src", "bin"));
         Directory.CreateDirectory(folder.PathTo("games", "prototypes", "Starter", "release"));
         File.WriteAllText(folder.PathTo("games", "prototypes", "Starter", "src", "bin", "Starter.dll"), "");

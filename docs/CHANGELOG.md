@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions 26.12.8.0 to 26.12.8.31.
+Versions 26.12.8.0 to 26.12.8.32.
 
 ### Added
 
@@ -51,6 +51,7 @@ Versions 26.12.8.0 to 26.12.8.31.
 - Portable games, which keep saves and settings beside themselves. New games become portable with one line of their settings.
 - The `manual` command, which makes web pages from a manual, and the manuals of the engine and the editors as web pages.
 - The manual and a short text for players in the download of every game that is exported from now on.
+- The manual inside the game, on a page "How to play" that new games have, and inside SFXEDTR and the shelf with F1.
 - The engine's version in exported games, also as `EngineInfo.Version`.
 
 ### Changed

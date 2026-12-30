@@ -26,7 +26,8 @@ Own how a game becomes something a player can start: building, packing data, nam
 - The game runs without installing .NET or anything else, and from a folder it cannot write to.
 - Game data is read in place from its pack. Never unpack it to disk, so that an update can never run with old data.
 - Saves and settings go in the user's own application data folder, and survive an update. A game whose `game.json` has `"canBePortable": true` can keep them in a folder `data` beside itself instead, when the player asks for it. The user decided this on 2026-12-29, for new games only.
-- Beside the program lie `docs/manual.html`, the whole manual as one web page, and `README.txt`, a short text for somebody who only plays. The program never needs them. `"bringsManual": false` in `game.json` leaves the manual out.
+- Beside the program lie `docs/manual.html`, the whole manual as one web page, and `README.txt`, a short text for somebody who only plays. The program never needs them. `"bringsManual": false` in `game.json` leaves the web page out.
+- A program with `"showsManual": true` carries its manual in its pack, in the folder `manual/`: the text, the pictures and the first picture of each animation. It never needs `docs/` or a connection for its own page. The line is separate from `bringsManual`, because finished games have no page for it and their packs must not grow.
 
 ## Approach
 
@@ -35,6 +36,7 @@ The `export` command in `tools/Shvlchck.Cli` does the building. The settings for
 - Put an exported game in the `release/` folder of the game, such as `games/prototypes/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. The user decided this on 2026-12-23. The zips are committed, so no test may write there. Test programs get one too, so every program needs a key or a menu line for its licenses.
 - The user builds the Mac versions on their own Mac from time to time, because GitHub often had no free Mac. The user decided this on 2026-12-24, and the GitHub workflow no longer has a Mac job. A release folder without a Mac zip holds `Where-is-the-MacOS-version.md`, which asks visitors to check back later. Give a new release folder that file, and delete it when the Mac zip is added.
 - Make the manual again for every export, from `docs/man`, so that it can never be older than the game. A mistake in it stops the export before anything is compiled. `PlayerNotes` in the export command writes `README.txt`. Keep it true for both systems, and free of words that only programmers know.
+- `DataWithManual` adds the manual to the pack, and `ManualChecker` finds what the page could not show. Both read it with `Shvlchck.Manuals`, as the web pages do. Never write a second reader.
 - A finished game gets both files when it is exported the next time. Do not export games only for that.
 - Compile with .NET Native AOT.
 - Build SDL3 from source as a static library and link it into the program, using `DirectPInvoke` and `NativeLibrary` project items. On Windows, compile it with the static C runtime (`/MT`), because Native AOT uses that one.
@@ -70,6 +72,7 @@ The `export` command in `tools/Shvlchck.Cli` does the building. The settings for
 | Message when the game cannot start | Works, 2026-12-23. Without a usable graphics card, Breakout named the reason and what to do. The missing card was simulated with SDL's `SDL_GPU_DRIVER` setting | Not tested |
 | A portable game | Works for a new game, 2026-12-29. With version 26.12.8.31, **Make portable** made `data` beside the `.exe` and copied the settings. After the folder was moved and renamed, with ä and ß in its name, the game used them again and wrote nothing to the player's own folder | Not tested: whether `data` lands beside the `.app`, what a freshly downloaded app says, whether moving it with Finder is enough, and the line **Make portable** itself |
 | The manual and `README.txt` in the download | Works for a new game and for SFXEDTR, 2026-12-29. `docs/manual.html` opens from the unpacked folder. It made the download of SFXEDTR 16 MB larger, 35.8 MB in place of 19.7 | Not tested. `ditto` now packs the whole folder, not only the `.app` |
+| The manual inside the program | Works, 2026-12-29, with version 26.12.8.32. Starter and SFXEDTR were exported, and their packs were played without a window and without `docs`: "How to play" with the actions of a gamepad, and F1. SFXEDTR.exe grew from 35.9 to 42.6 MB, of which 6.0 MB are the manual. In Starter it is 2.2 MB, nearly all of it the picture of the cartridge, which new games do not have | Not tested |
 | Licenses for the player | Works for Breakout, 2026-12-23. The line in its settings opened the text file | Not tested |
 | Starts on a computer without developer tools | Not tested. The `.exe` asks only for libraries that are part of Windows | Not tested |
 | Player warnings match the description above | Not tested | Not tested |

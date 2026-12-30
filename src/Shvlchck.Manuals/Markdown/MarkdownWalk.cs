@@ -1,6 +1,6 @@
 // 261229_code
 // 261229_documentation
-namespace Shvlchck.Cli.Manuals;
+namespace Shvlchck.Manuals;
 
 /// <summary>Goes through everything on a page, also what is inside something else.</summary>
 internal static class MarkdownWalk

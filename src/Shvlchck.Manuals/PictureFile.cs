@@ -2,7 +2,7 @@
 // 261229_documentation
 using System.Buffers.Binary;
 
-namespace Shvlchck.Cli.Manuals;
+namespace Shvlchck.Manuals;
 
 /// <summary>A picture of a manual, with its size, so that a browser can leave room for it before it is loaded.</summary>
 /// <param name="FullPath">The full path of the file.</param>
@@ -20,7 +20,18 @@ internal sealed record PictureFile(string FullPath, int Width, int Height, strin
     /// <returns>The picture, or null when the file is not a PNG, a GIF or a JPEG.</returns>
     public static PictureFile? Read(string fullPath)
     {
-        byte[] content = File.ReadAllBytes(fullPath);
+        return Read(fullPath, File.ReadAllBytes(fullPath));
+    }
+
+    /// <summary>Reads the kind and the size of a picture that is in memory already. It has no path then.</summary>
+    /// <returns>The picture, or null when it is not a PNG, a GIF or a JPEG.</returns>
+    public static PictureFile? ReadSize(byte[] content)
+    {
+        return Read("", content);
+    }
+
+    private static PictureFile? Read(string fullPath, byte[] content)
+    {
         return ReadPng(fullPath, content) ?? ReadGif(fullPath, content) ?? ReadJpeg(fullPath, content);
     }
 

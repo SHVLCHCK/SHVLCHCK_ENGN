@@ -110,6 +110,7 @@ src/
   Shvlchck.Music/       songs of the Soundtrack Editor, only for games that ask for them
   Shvlchck.Voices/      voices that are made while the game runs, only for games that ask for them
   Shvlchck.Physics/     balls, bodies and what they touch, only for games that ask for it
+  Shvlchck.Manuals/     reading a manual, its pages and going around in them, for menus, tools and the command line
   Shvlchck.Menus/       menus, scrolling lists and the player's settings, only for games that ask for them
   Shvlchck.TileMaps/    levels made of tiles and boxes that move through them, only for games that ask for them
   Shvlchck.Animation/   pictures with many frames, only for games that ask for them
@@ -6573,7 +6574,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [99. Finish and release](#step-99-finish-and-release) | Done, csb tries it | Scenes with several effects, a tour through all of them, documents and the release | Sonnet 5.6 | medium | |
 | [100. Write the manual](#step-100-write-the-manual) | Done, csb reads it | A very detailed manual with pictures and animations of every page and control | Opus 5.6 | medium | |
 | [101. Settings and portable games](#step-101-settings-and-portable-games) | Done, csb tries it | One settings page for new games, portable mode, and a manual in the download | Opus 5.6 | high | |
-| [102. The manual inside the game](#step-102-the-manual-inside-the-game) | Next | "How to play" in new games, and the manual inside SFXEDTR and the shelf | Opus 5.6 | high | |
+| [102. The manual inside the game](#step-102-the-manual-inside-the-game) | Done, csb tries it | "How to play" in new games, and the manual inside SFXEDTR and the shelf | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -9522,6 +9523,41 @@ Not in this step: playing animations, searching in the manual, several languages
 
 Done when an exported Starter shows its manual with a gamepad alone, from the title and from the pause, and SFXEDTR opens the right page with F1, both without a connection and without docs/ beside them. In your report, show a picture of a page with a table at the smallest and the largest text size, say how much larger the programs became, and name what csb should try on a Mac.
 ```
+
+**Result:** done on 2026-12-29 as version 26.12.8.32. New games and Starter have "How to play" on the title screen and in the pause menu, and SFXEDTR and the shelf open their manual with a button and F1. Starter and SFXEDTR were exported, and their packs were played without a window, with the actions of a gamepad and without `docs/`. csb has not tried it yet.
+
+#### What step 102 settled
+
+**One reader**
+
+- **`Shvlchck.Manuals` has everything except the drawing:** reading Markdown, splitting it into pages, where each line stands on a page, and going around in it. It knows only `Core`. `Menus` and `Panels` draw with it, and the `manual` command writes web pages with it. All 58 web pages stayed the same byte for byte.
+- **A page is a main heading,** and what stands before the first one is a page too. The list of contents names the file only when there are several.
+- **Lines that lead back, such as "❰ Back to the manual", are left out inside a program,** because it has a button for that.
+
+**The manual in the pack**
+
+- **`"showsManual"` is a line of its own, and not the same as `bringsManual`.** Finished games have no page, so their packs and what `check` says about them must not change. And somebody may want only one of the two: the page without the web page to keep the download small, or the web page without the page.
+- **The pack has a folder `manual/`** with the text and the pictures. From the source, `docs/man/` is read directly, so a change is seen at the next start.
+- **Of a GIF, only the first picture is packed,** as PNG. A JPEG is a mistake that `check` names.
+- **Sizes:** `SFXEDTR.exe` grew from 35.9 to 42.6 MB. 6.0 MB of that are the manual, in place of the 15.3 MB that its pictures have with all animations. The download grew from 35.8 to 41.8 MB. In Starter the manual is 2.2 MB, nearly all of it the picture of its cartridge. A new game does not have that picture, so its manual is a few kilobytes.
+
+**How it looks and moves**
+
+- **Bold words have a color in games.** Both ways were looked at. Drawn twice, the thin letters of the games get blurry and hardly stand out. A color is clear, and each game chooses its own in `manual-page.json`. In editors, bold words use the real bold font that is there anyway.
+- **A table first gets the widths that its words want, then narrower columns, and in the end one block of lines for each row,** such as "Keyboard: Arrow keys". The tables for the controls of all our manuals were tried at every text size.
+- **Up and down choose the next link that can be seen, or scroll by three lines when there is none.** So a gamepad needs no pointer. Left and right turn the pages.
+- **Back goes the way that the player came:** first through the links that were followed, then to the list of contents, then out. A page that was opened directly, as F1 does, is left at once.
+- **The question before a web page has "Stay here" chosen,** so nobody opens a browser by pressing twice.
+- **The player's own keys are a table above the text of the page Controls,** called "Your keys and buttons now". Columns for devices that no action uses are left out. Editors have no such table, because their keys cannot be changed.
+- **Titles do not grow with the text size,** because they are large already. Texts and small headings do.
+
+**In SFXEDTR and the shelf**
+
+- **F1 opens the page about what is on the screen:** the library, the page of an effect, its parts, its variations, scenes, or the keys. F1 or Escape leads back, and everything is as it was. It does nothing while a question is open or the tour runs.
+- **The manual covers the whole window,** because a page with pictures needs the room. The effect below stands still and is silent.
+- **The shelf had a logo that is a JPEG with the name of a PNG,** which its manual shows. It has a copy as a real PNG now.
+
+**What could not be tried:** a real gamepad, and everything on a Mac: the wheel of a trackpad, F1 on a keyboard whose F keys have other functions, and opening a web page from the manual.
 
 ***
 

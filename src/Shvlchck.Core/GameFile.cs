@@ -57,6 +57,12 @@ public sealed record GameFile
         "Whether the export command puts the manual of the game into the download, as docs/manual.html. true if it is left out.")]
     public bool? BringsManual { get; init; }
 
+    /// <summary>Gets whether the program shows its manual on a page of its own, or null when the file does not say so. It has no such page then.</summary>
+    [DataValue(
+        "Whether the game shows its manual on a page of its own, for which the export command puts docs/man into the program. false if it is "
+            + "left out.")]
+    public bool? ShowsManual { get; init; }
+
     /// <summary>Gets the size of the window when the game starts.</summary>
     [DataValue("The size of the window's drawing area when the game starts. The player can resize it.")]
     public required WindowSize Window { get; init; }

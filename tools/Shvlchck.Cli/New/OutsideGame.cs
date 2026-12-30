@@ -2,6 +2,7 @@
 // 261229_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Cli.Setup;
+using Shvlchck.Manuals;
 
 namespace Shvlchck.Cli.New;
 

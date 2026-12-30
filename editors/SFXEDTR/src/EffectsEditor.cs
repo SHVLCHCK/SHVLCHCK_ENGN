@@ -1,9 +1,10 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
+using Shvlchck.Manuals;
 using Shvlchck.Panels;
 
 namespace Shvlchck.Editors.SFXEDTR;
@@ -32,6 +33,7 @@ internal sealed class EffectsEditor : Game
     private readonly BackdropsFile backdropsFile;
     private readonly int stepsPerSecond;
     private readonly ControlsPage controlsPage;
+    private readonly GameManual manual;
     private readonly string[] zoomNames;
     private Loaded? loaded;
     private int page;
@@ -50,6 +52,7 @@ internal sealed class EffectsEditor : Game
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         Library = new EffectLibrary(start);
         controlsPage = new ControlsPage();
+        manual = GameManual.Open(data);
         safety = new SafetyCopy(start.PlayerFiles, SecondsUntilCopy * stepsPerSecond);
         zoomNames = [.. file.Zooms.Select(percent => $"{percent} %")];
         zoom = Math.Max(0, file.Zooms.ToList().IndexOf(100));
@@ -71,6 +74,11 @@ internal sealed class EffectsEditor : Game
 
     public ToolScreen Screen => GetLoaded().Screen;
 
+    /// <summary>Whether the manual covers the page. The page is the same as before when it is closed.</summary>
+    public bool IsManualOpen { get; private set; }
+
+    public ManualPanel ManualPanel => GetLoaded().ManualPanel;
+
     /// <summary>Opens an effect, as a click on its card does.</summary>
     public void Open(ShelfEffect effect)
     {
@@ -91,7 +99,8 @@ internal sealed class EffectsEditor : Game
             new LibraryPage(Library, pictures, file),
             new EffectPage(Library, file, backdrops, devices),
             new ScenesPage(Library, file, backdrops, devices, data),
-            new Tour(Library, backdrops, devices, chosenControls, data));
+            new Tour(Library, backdrops, devices, chosenControls, data),
+            new ManualPanel(manual, graphics));
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -102,6 +111,12 @@ internal sealed class EffectsEditor : Game
         if (input.WasPressed("reload"))
         {
             Reload(parts);
+        }
+
+        // While something is asked, the answer comes first.
+        if (input.WasPressed("manual") && !parts.Tour.IsRunning && !screen.HasPopup)
+        {
+            OpenOrCloseManual(parts);
         }
 
         screen.Zoom = file.Zooms[zoom] / 100f;
@@ -116,9 +131,13 @@ internal sealed class EffectsEditor : Game
                 parts.Tour.Show(screen);
             }
         }
+        else if (IsManualOpen)
+        {
+            ShowManual(parts);
+        }
         else
         {
-            ShowTopBar(parts.Window, screen);
+            ShowTopBar(parts);
             ShowPage(parts, input);
             AskAboutTheLastTime(parts);
         }
@@ -142,7 +161,11 @@ internal sealed class EffectsEditor : Game
         Loaded parts = GetLoaded();
 
         // These draw their own pictures, which the controls then show.
-        if (Page == EditorPage.Library)
+        if (IsManualOpen)
+        {
+            // The manual covers all of them.
+        }
+        else if (Page == EditorPage.Library)
         {
             parts.Pictures.Draw(frame.Blend);
         }
@@ -167,6 +190,8 @@ internal sealed class EffectsEditor : Game
         state.Add("page", Page);
         state.Add("zoom", file.Zooms[zoom]);
         state.Add("isAskingToClose", isAskingToClose);
+        state.Add("isManualOpen", IsManualOpen);
+        parts.ManualPanel.ReportState(state.AddGroup("manual"));
         parts.LibraryPage.ReportState(state.AddGroup("library"));
         parts.EffectPage.ReportState(state.AddGroup("effect"));
         parts.ScenesPage.ReportState(state.AddGroup("scenes"));
@@ -181,6 +206,43 @@ internal sealed class EffectsEditor : Game
         parts.EffectPage.TakeOverFiles();
         parts.LibraryPage.Refresh();
         parts.ScenesPage.Reload(data);
+    }
+
+    private void OpenOrCloseManual(Loaded parts)
+    {
+        IsManualOpen = !IsManualOpen;
+
+        if (IsManualOpen)
+        {
+            parts.ManualPanel.Open(FindManualPage(parts));
+        }
+    }
+
+    /// <summary>Finds the page of the manual that explains what is on the screen now.</summary>
+    private string FindManualPage(Loaded parts)
+    {
+        return Page switch
+        {
+            EditorPage.Library => "Library.md",
+            EditorPage.Effect => parts.EffectPage.ManualPage,
+            EditorPage.Scenes => "Scenes.md",
+            _ => "Keys.md",
+        };
+    }
+
+    private void ShowManual(Loaded parts)
+    {
+        parts.Screen.BeginArea("manual", AreaSide.Rest);
+        ManualPanelResponse response = parts.Screen.Manual(parts.ManualPanel);
+        parts.Screen.EndArea();
+
+        // The panel asked the person already.
+        if (response.AddressToOpen is string address)
+        {
+            parts.Window.ShowWebPage(address);
+        }
+
+        IsManualOpen = !response.IsLeaving;
     }
 
     private void ShowPage(Loaded parts, InputState input)
@@ -235,9 +297,10 @@ internal sealed class EffectsEditor : Game
     {
         parts.Backdrops.Step();
         parts.Pictures.IsCalm = Library.Memory.IsCalm;
-        parts.Pictures.Step(Page == EditorPage.Library ? parts.LibraryPage.Hovered : null);
+        parts.Pictures.Step(Page == EditorPage.Library && !IsManualOpen ? parts.LibraryPage.Hovered : null);
+        bool isPageCovered = parts.Tour.IsRunning || IsManualOpen;
 
-        if (Page == EditorPage.Effect && !parts.Tour.IsRunning)
+        if (Page == EditorPage.Effect && !isPageCovered)
         {
             parts.EffectPage.Step();
         }
@@ -246,7 +309,7 @@ internal sealed class EffectsEditor : Game
             parts.EffectPage.Silence();
         }
 
-        if (Page == EditorPage.Scenes && !parts.Tour.IsRunning)
+        if (Page == EditorPage.Scenes && !isPageCovered)
         {
             parts.ScenesPage.Step();
         }
@@ -256,8 +319,9 @@ internal sealed class EffectsEditor : Game
         }
     }
 
-    private void ShowTopBar(GameWindow window, ToolScreen screen)
+    private void ShowTopBar(Loaded parts)
     {
+        ToolScreen screen = parts.Screen;
         PanelSizes sizes = style.Sizes;
         screen.BeginArea(
             "top", AreaSide.Top, sizes.ControlHeight + (2 * sizes.Spacing), options: AreaOptions.FixedSize | AreaOptions.NoPadding);
@@ -265,16 +329,24 @@ internal sealed class EffectsEditor : Game
         AreaOptions plain = AreaOptions.FixedSize | AreaOptions.NoPadding | AreaOptions.NoLine;
         screen.BeginArea("top left", AreaSide.Left, sizes.AreaPadding, options: plain);
         screen.EndArea();
-        screen.BeginArea("top right", AreaSide.Right, 340f, options: plain);
+        screen.BeginArea("top right", AreaSide.Right, 430f, options: plain);
         screen.SetNextWidth(232f);
         screen.Choice("Size##zoom", zoomNames, ref zoom);
         screen.Hint("How large all texts and controls are. It comes on top of the setting of Windows.");
         screen.SameLine();
 
+        if (screen.Button("Manual"))
+        {
+            OpenOrCloseManual(parts);
+        }
+
+        screen.Hint("F1 opens it at the page about what is on the screen now.");
+        screen.SameLine();
+
         // Everybody who gets the program must be able to read these.
         if (screen.Button("Licenses"))
         {
-            window.ShowLicenses();
+            parts.Window.ShowLicenses();
         }
 
         screen.EndArea();
@@ -368,5 +440,6 @@ internal sealed class EffectsEditor : Game
         LibraryPage LibraryPage,
         EffectPage EffectPage,
         ScenesPage ScenesPage,
-        Tour Tour);
+        Tour Tour,
+        ManualPanel ManualPanel);
 }

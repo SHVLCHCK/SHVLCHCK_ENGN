@@ -26,6 +26,7 @@ You tell an AI agent what game you want, and it makes it with SHVLCHCK, in a fol
 | [When the engine lacks something](#when-the-engine-lacks-something) |
 | [An example](#an-example) |
 | [What you get](#what-you-get) |
+| [A manual that is good to read on a screen](#a-manual-that-is-good-to-read-on-a-screen) |
 | [What the AI agent cannot do](#what-the-ai-agent-cannot-do) |
 
 ***
@@ -167,7 +168,7 @@ HOW TO WORK:
 
 WHEN YOU ARE DONE:
 - Run the game's tests and "check".
-- Bring docs/man/README.md up to date, for somebody who only plays. An export puts it into the download as a web page. Run dotnet run --project engine -- manual . artifacts/manual.html to see whether it can become one.
+- Bring docs/man/README.md up to date, for somebody who only plays. The game shows it under "How to play", one page for each heading with ##, and an export also puts it into the download as a web page. Keep pages short, name every key, and leave out what only programmers need. "check" finds what the page cannot show.
 - Then say how to play it, which values change how it feels, what you could not check, and what you missed in the engine.
 - List every system that is in the game's own code, or say that there is none.
 - List which effect plays at which moment.
@@ -262,7 +263,7 @@ Everything about your game is in its own folder:
 |---|---|
 | `src/` | The game: its code, and its data in `src/data/` |
 | `tests/` | The tests of its rules |
-| `docs/man/README.md` | How to play it. In the zip for players it is the web page `docs/manual.html` |
+| `docs/man/README.md` | How to play it. The game shows it under **How to play**, and in the zip for players it is also the web page `docs/manual.html` |
 | `AGENTS.md` | What an AI model must know to work on it. Many find it by themselves, so you can also ask for changes later without this page |
 | `engine-folder.txt` | Where the engine is. This is the only line to change when you move the engine |
 | `engine/` and the other files | They connect the game to the engine. Leave them as they are |
@@ -281,6 +282,18 @@ dotnet run --project engine -- export .
 ```
 
 The first one plays the game. [The command line tool](Command-Line.md) explains the others. Building the game needs the engine's folder, but the zip for players does not.
+
+## A manual that is good to read on a screen
+
+Players read `docs/man/README.md` inside the game, often with a gamepad and from a sofa. Ask for these:
+
+- **A few words at the top** about what the game is and how it is won. They are the first page.
+- **A main heading, with `##`, for each thing that a player looks up,** such as Controls, Rules and Tips. Each one becomes a page and a line in the list of contents, so it needs a short and clear name.
+- **Short pages.** What fits on one screen is read. A long page scrolls.
+- **Tables with two to four narrow columns.** A wider one is shown as a list of small blocks when the text is large.
+- **The keys of a new player.** The game adds a table with the keys that this player has now at the top of the page **Controls**.
+- **Pictures as PNG, only where they help.** They make the game larger. Of an animation, only the first picture is seen.
+- **Few links to web pages.** The game has to open a browser for them, and asks before it does.
 
 ## What the AI agent cannot do
 

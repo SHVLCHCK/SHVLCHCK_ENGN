@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Globalization;
 using System.Numerics;
@@ -63,6 +63,8 @@ internal sealed class TestTool : IDisposable
     }
 
     public ToolScreen Screen => game.Game.Screen;
+
+    public GraphicsDevice Graphics => game.Game.Graphics;
 
     /// <summary>What the program copied last.</summary>
     public string? CopiedText => game.CopiedText;
@@ -163,6 +165,8 @@ internal sealed class TestTool : IDisposable
 
         public ToolScreen Screen => screen!;
 
+        public GraphicsDevice Graphics { get; private set; } = null!;
+
         public bool IsGarbageChecked { get; set; }
 
         public void RunStillSteps(int count)
@@ -176,6 +180,7 @@ internal sealed class TestTool : IDisposable
         protected override void Load(GameDevices devices)
         {
             window = devices.Window;
+            Graphics = devices.Graphics;
             screen = new ToolScreen(start.Data.Read(PanelStyle.FileName, PanelStyle.Format), start.Data, devices.Graphics);
         }
 

@@ -231,7 +231,8 @@ public sealed class SettingsTests : IDisposable
     {
         SavedSchema.AssertAreCurrent(
             (PlayerSettings.Format.CreateSchema(), "schemas/settings.schema.json"),
-            (SettingsScreen.Format.CreateSchema(), "schemas/settings-page.schema.json"));
+            (SettingsScreen.Format.CreateSchema(), "schemas/settings-page.schema.json"),
+            (ManualScreen.Format.CreateSchema(), "schemas/manual-page.schema.json"));
     }
 
     private SettingsKeeper Open(PlayerSettings? newPlayer = null)

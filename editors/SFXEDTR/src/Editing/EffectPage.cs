@@ -112,6 +112,14 @@ internal sealed class EffectPage
     /// <summary>What is heard on this page.</summary>
     public HeardSounds Sounds => sounds;
 
+    /// <summary>The page of the manual about what is open here. The first one explains the whole page, with links to all others.</summary>
+    public string ManualPage => controls.Way switch
+    {
+        EditingWay.Parts => "Parts.md",
+        EditingWay.Variations => "Variations.md",
+        _ => "Effect-Page.md",
+    };
+
     /// <summary>Whether somebody is in the middle of a change that is one step for undo.</summary>
     private bool IsDragging => controls.IsDragging || timeline.IsDragging;
 

@@ -1,9 +1,9 @@
 // 261229_code
 // 261229_documentation
-using Shvlchck.Cli.Manuals;
+using Shvlchck.Cli.Tests;
 using Shvlchck.Graphics;
 
-namespace Shvlchck.Cli.Tests.Manuals;
+namespace Shvlchck.Manuals.Tests;
 
 public sealed class PictureFileTests : IDisposable
 {

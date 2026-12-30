@@ -71,4 +71,12 @@ internal static unsafe class SystemDesktop
         string fullPath = Path.GetFullPath(path);
         return SdlPlatform.OpenUrl(OperatingSystem.IsWindows() ? fullPath : new Uri(fullPath).AbsoluteUri);
     }
+
+    /// <summary>Opens a page on the web in the player's browser.</summary>
+    /// <param name="address">The address, which begins with http:// or https://. The caller makes sure of that.</param>
+    /// <returns>False when the system could not do it.</returns>
+    public static bool OpenWebPage(string address)
+    {
+        return SdlPlatform.OpenUrl(address);
+    }
 }

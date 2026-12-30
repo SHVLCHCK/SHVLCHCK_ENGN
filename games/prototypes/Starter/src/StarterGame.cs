@@ -6,6 +6,7 @@ using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
+using Shvlchck.Manuals;
 using Shvlchck.Menus;
 
 namespace Shvlchck.Games.Starter;
@@ -20,6 +21,9 @@ internal sealed class StarterGame : Game
     private readonly SafePlayerFiles playerFiles;
     private readonly Camera camera;
     private readonly ChosenControls controls;
+    private readonly ControlsKeeper keys;
+    private readonly GameManual manual;
+    private readonly ManualScreen manualScreen;
     private Devices? devices;
 
     public StarterGame(GameStart start)
@@ -36,7 +40,9 @@ internal sealed class StarterGame : Game
 
         // The keys that the player chose count from the first step on.
         controls = start.Controls;
-        ControlsKeeper keys = new(playerFiles, controls, menus.Keys);
+        keys = new ControlsKeeper(playerFiles, controls, menus.Keys);
+        manual = GameManual.Open(data);
+        manualScreen = data.Read(ManualScreen.FileName, ManualScreen.Format);
         Flow = new GameFlow(
             menus, rules, settings, () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys));
 
@@ -46,6 +52,9 @@ internal sealed class StarterGame : Game
 
     /// <summary>The screens that lead through the game.</summary>
     public GameFlow Flow { get; }
+
+    /// <summary>The page with the manual, which the player opens from a menu.</summary>
+    public ManualMenu ManualPage => GetDevices().ManualPage;
 
     private PlayerSettings Settings => Flow.Settings.Current;
 
@@ -61,6 +70,8 @@ internal sealed class StarterGame : Game
             new SpriteSheet(picture, pixelsPerUnit: 1f),
             Font.Load(data, look.Font, graphics),
             new MenuPainter(menus.Style, menuFont, graphics),
+            new ManualMenu(
+                manual, manualScreen, menus.Style, Font.Load(data, manualScreen.Font, graphics), graphics, Flow.Settings, keys),
             Sound.Load(data, look.BumpSound));
         devices.Window.IsFullScreen = Settings.IsFullScreen;
     }
@@ -70,24 +81,53 @@ internal sealed class StarterGame : Game
         Devices loaded = GetDevices();
         bool wasFullScreen = Settings.IsFullScreen;
 
-        // The page for settings and the rest are never stepped together, so that one button press does not do two things.
-        if (Flow.SettingsPage is not null)
+        // A page and the rest are never stepped together, so that one button press does not do two things.
+        if (Flow.Screen == GameScreen.Manual)
+        {
+            StepManual(loaded, time, input);
+        }
+        else if (Flow.SettingsPage is not null)
         {
             Flow.StepSettingsPage(time, input);
         }
         else
         {
-            Flow.Step(ReadDirection(input), MenuInput.Read(input), time.StepSeconds);
+            StepFlow(loaded, time, input);
         }
 
         ApplySettings(loaded, wasFullScreen);
         DoRequests(loaded);
     }
 
+    private void StepFlow(Devices loaded, StepTime time, InputState input)
+    {
+        Flow.Step(ReadDirection(input), MenuInput.Read(input), time.StepSeconds);
+
+        if (Flow.Screen == GameScreen.Manual)
+        {
+            loaded.ManualPage.Open();
+        }
+    }
+
+    private void StepManual(Devices loaded, StepTime time, InputState input)
+    {
+        ManualMenuResponse response = loaded.ManualPage.Step(time, input);
+
+        // The page asked the player already.
+        if (response.AddressToOpen is string address)
+        {
+            loaded.Window.ShowWebPage(address);
+        }
+
+        if (response.IsLeaving)
+        {
+            Flow.CloseManual();
+        }
+    }
+
     /// <summary>Does what the player asked for in this step, and plays its sounds.</summary>
     private void DoRequests(Devices loaded)
     {
-
         if (Flow.HasBumped)
         {
             loaded.Mixer.PlayEffect(loaded.BumpSound);
@@ -116,19 +156,23 @@ internal sealed class StarterGame : Game
         frame.Clear(look.Background);
         frame.UseCamera(camera);
 
-        // The page for keys is wider than the field, so the settings have the plain background.
-        if (Flow.Screen != GameScreen.Settings)
+        // Pages are wider than the field, so they have the plain background.
+        if (Flow.Screen is not (GameScreen.Settings or GameScreen.Manual))
         {
             DrawField(frame, loaded.Parts);
         }
 
         // On the title screen it would shine through the line in the middle.
-        if (Flow.Screen is not (GameScreen.Title or GameScreen.Settings))
+        if (Flow.Screen is not (GameScreen.Title or GameScreen.Settings or GameScreen.Manual))
         {
             DrawThing(frame, loaded.Parts);
         }
 
-        if (Flow.SettingsPage is SettingsMenu settingsPage)
+        if (Flow.Screen == GameScreen.Manual)
+        {
+            loaded.MenuPainter.Draw(frame, loaded.ManualPage);
+        }
+        else if (Flow.SettingsPage is SettingsMenu settingsPage)
         {
             loaded.MenuPainter.Draw(frame, settingsPage);
             loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
@@ -167,6 +211,12 @@ internal sealed class StarterGame : Game
         state.Add("screen", Flow.Screen);
         Flow.Menu?.ReportState(state);
         Flow.SettingsPage?.ReportState(state);
+
+        if (Flow.Screen == GameScreen.Manual)
+        {
+            ManualPage.ReportState(state);
+        }
+
         state.Add("note", Flow.GetNote());
         state.Add("secondsLeft", Flow.Match.SecondsLeft);
         state.Add("position", Flow.Match.Position);
@@ -255,5 +305,11 @@ internal sealed class StarterGame : Game
 
     /// <summary>What exists only after loading.</summary>
     private sealed record Devices(
-        GameWindow Window, SoundMixer Mixer, SpriteSheet Parts, Font Font, MenuPainter MenuPainter, Sound BumpSound);
+        GameWindow Window,
+        SoundMixer Mixer,
+        SpriteSheet Parts,
+        Font Font,
+        MenuPainter MenuPainter,
+        ManualMenu ManualPage,
+        Sound BumpSound);
 }

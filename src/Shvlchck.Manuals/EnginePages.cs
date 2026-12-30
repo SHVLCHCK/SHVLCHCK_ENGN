@@ -1,8 +1,8 @@
 // 261229_code
 // 261229_documentation
-namespace Shvlchck.Cli;
+namespace Shvlchck.Manuals;
 
-/// <summary>Where the files of the engine's repository can be read on the web. No other place in the tools has the address.</summary>
+/// <summary>Where the files of the engine's repository can be read on the web. No other place in the code has the address.</summary>
 internal static class EnginePages
 {
     /// <summary>The folder with the engine's documents.</summary>

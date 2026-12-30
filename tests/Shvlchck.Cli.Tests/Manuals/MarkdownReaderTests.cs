@@ -1,6 +1,7 @@
 // 261229_code
 // 261229_documentation
 using Shvlchck.Cli.Manuals;
+using Shvlchck.Manuals;
 
 namespace Shvlchck.Cli.Tests.Manuals;
 
@@ -158,7 +159,7 @@ public sealed class MarkdownReaderTests
     {
         ManualPage page = new(Manual.FirstPageName, "Test", new MarkdownReader(FileName).Read(markdown));
         Manual manual = new(Path.GetTempPath(), [page]);
-        return new HtmlWriter(manual, new LinkFinder(manual, new(Path.GetTempPath(), null)), new NoPlaces()).Write(page).TrimEnd();
+        return new HtmlWriter(manual, new LinkFinder(manual, Path.GetTempPath()), new NoPlaces()).Write(page).TrimEnd();
     }
 
     private sealed class NoPlaces : IHtmlPlaces

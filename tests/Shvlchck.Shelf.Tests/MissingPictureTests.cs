@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Editors.Shelf;
 using Shvlchck.Engine;
@@ -21,6 +21,10 @@ public sealed class MissingPictureTests
             Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
             File.Copy(file, copy);
         }
+
+        // The real manual names pictures that are not here.
+        Directory.CreateDirectory(folder.PathTo("docs", "man"));
+        File.WriteAllText(folder.PathTo("docs", "man", "README.md"), "# Shelf\n\n## Make a new game\n");
 
         string cartridges = folder.PathTo("data", CartridgeFile.FileName);
         File.WriteAllText(cartridges, File.ReadAllText(cartridges).Replace("Starter-Cartridge.png", "No-Such-Picture.png"));

@@ -1,10 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <Compile Include="../Shared/ManualPictures.cs" Link="ManualPictures.cs" />
     <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
     <ProjectReference Include="../Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../Shvlchck.Manuals/Shvlchck.Manuals.csproj" />
     <InternalsVisibleTo Include="Shvlchck.Conversations" />
     <InternalsVisibleTo Include="Shvlchck.Menus.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Samples.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Scenes" />
   </ItemGroup>
 

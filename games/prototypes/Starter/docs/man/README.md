@@ -16,11 +16,14 @@ A small game to start your own from. Steer a ball around a field until the time 
 | Do what the line says | Enter or Space | Click | Bottom button |
 | Change a setting that has a bar or choices | Left and right arrow keys, or A and D | Drag the bar, or click the choice | Left stick or direction buttons |
 | Go back from a menu | Escape or Backspace | Click **Back** | Right face button |
+| Turn the pages of **How to play** | Left and right arrow keys, or A and D | Click **< Previous** and **Next >** | Left stick or direction buttons |
 | Go on after a pause | Escape, Backspace or P | | Right face button or Start button |
 
 These are the keys and buttons at the start. You can choose others for moving and pausing in the settings. The keys of the menus stay as they are. The line under the field names the keys that you have now.
 
-The game also pauses when you switch to another window. The line **Licenses** on the title screen shows the licenses of the software inside the game.
+The game also pauses when you switch to another window.
+
+The line **How to play** shows this manual inside the game. It is on the title screen and in the pause menu. The line **Licenses** on the title screen shows the licenses of the software inside the game.
 
 ## Settings
 

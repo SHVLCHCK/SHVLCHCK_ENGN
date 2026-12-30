@@ -49,6 +49,10 @@
       "description": "Whether the export command puts the manual of the game into the download, as docs/manual.html. true if it is left out.",
       "type": "boolean"
     },
+    "showsManual": {
+      "description": "Whether the game shows its manual on a page of its own, for which the export command puts docs/man into the program. false if it is left out.",
+      "type": "boolean"
+    },
     "window": {
       "description": "The size of the window's drawing area when the game starts. The player can resize it.",
       "type": "object",

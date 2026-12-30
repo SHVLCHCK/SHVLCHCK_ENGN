@@ -2,6 +2,7 @@
 // 261229_documentation
 using System.Globalization;
 using System.Text;
+using Shvlchck.Manuals;
 
 namespace Shvlchck.Cli.Manuals;
 

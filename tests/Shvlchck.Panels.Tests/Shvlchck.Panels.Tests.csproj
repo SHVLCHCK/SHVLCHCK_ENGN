@@ -7,6 +7,7 @@
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
     <ProjectReference Include="../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Manuals/Shvlchck.Manuals.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
   </ItemGroup>
 

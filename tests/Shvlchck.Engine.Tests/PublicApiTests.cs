@@ -13,6 +13,7 @@ using Shvlchck.Figures;
 using Shvlchck.Floating;
 using Shvlchck.Graphics;
 using Shvlchck.Grids;
+using Shvlchck.Manuals;
 using Shvlchck.Menus;
 using Shvlchck.Music;
 using Shvlchck.Panels;
@@ -42,6 +43,7 @@ public sealed class PublicApiTests
     private static readonly Assembly GraphicsLibrary = typeof(Frame).Assembly;
     private static readonly Assembly EngineLibrary = typeof(Game).Assembly;
     private static readonly Assembly AnimationLibrary = typeof(AnimationSheet).Assembly;
+    private static readonly Assembly ManualsLibrary = typeof(GameManual).Assembly;
     private static readonly Assembly MenusLibrary = typeof(MenuPainter).Assembly;
     private static readonly Assembly MusicLibrary = typeof(Song).Assembly;
     private static readonly Assembly PhysicsLibrary = typeof(PhysicsWorld).Assembly;
@@ -76,7 +78,7 @@ public sealed class PublicApiTests
     {
         Assembly[] libraries =
         [
-            CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary, MenusLibrary, MusicLibrary,
+            CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary, ManualsLibrary, MenusLibrary, MusicLibrary,
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
             CarsLibrary, ChaseCamerasLibrary, FloatingLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
@@ -104,7 +106,8 @@ public sealed class PublicApiTests
 
         // Only games know these, so a game carries only the ones that it uses.
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(AnimationLibrary));
-        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(MenusLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(ManualsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Manuals"], GetEngineReferences(MenusLibrary));
         Assert.Equal(["Shvlchck.Audio", "Shvlchck.Core"], GetEngineReferences(MusicLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(PhysicsLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(TileMapsLibrary));
@@ -117,7 +120,7 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Graphics", "Shvlchck.Physics"], GetEngineReferences(FloatingLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RoadsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(ParticlesLibrary));
-        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(PanelsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Manuals"], GetEngineReferences(PanelsLibrary));
 
         // An effect asks for sounds, and the game plays them.
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Particles"], GetEngineReferences(EffectsLibrary));

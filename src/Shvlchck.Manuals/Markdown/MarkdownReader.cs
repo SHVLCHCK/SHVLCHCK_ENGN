@@ -3,7 +3,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace Shvlchck.Cli.Manuals;
+namespace Shvlchck.Manuals;
 
 /// <summary>Reads a page of a manual: headings, paragraphs, lists, tables, code, quotes and the centered block at the top.</summary>
 /// <remarks>It stops with a message at everything that it does not know, instead of leaving it out.</remarks>

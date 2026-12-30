@@ -1,8 +1,9 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
+using Shvlchck.Manuals;
 using Shvlchck.Panels;
 
 namespace Shvlchck.Editors.Shelf;
@@ -13,6 +14,7 @@ internal enum ShelfPage
     Cartridges,
     NewGame,
     Agent,
+    Manual,
 }
 
 /// <summary>A shelf of cartridges. A click on one starts an editor or makes a new game.</summary>
@@ -26,8 +28,13 @@ internal sealed partial class ShelfProgram : Game
     private readonly IReadOnlyList<Cartridge> cartridges;
     private readonly GameData data;
     private readonly GameMaker maker;
+    private readonly GameManual manual;
     private readonly FileQuestion folderQuestion = new("game-folder", FileQuestionKind.ChooseFolder);
     private ToolScreen? screen;
+    private ManualPanel? manualPanel;
+
+    /// <summary>The page that shows again after the manual.</summary>
+    private ShelfPage pageBeforeManual;
     private GameWindow? window;
     private CartridgePage? cartridgePage;
     private ProgramLauncher? player;
@@ -57,6 +64,7 @@ internal sealed partial class ShelfProgram : Game
         style = data.Read(PanelStyle.FileName, PanelStyle.Format);
         cartridges = data.Read(CartridgeFile.FileName, CartridgeFile.Format).Cartridges;
         maker = new GameMaker(services.Programs, services.EngineFolder);
+        manual = GameManual.Open(data);
         parentFolder = services.DocumentsFolder;
         UpdateForm();
     }
@@ -70,6 +78,8 @@ internal sealed partial class ShelfProgram : Game
     public CartridgePage Cartridges => cartridgePage ?? throw NotLoaded();
 
     public ToolScreen Screen => screen ?? throw NotLoaded();
+
+    public ManualPanel Manual => manualPanel ?? throw NotLoaded();
 
     public string Problem => problem;
 
@@ -88,6 +98,7 @@ internal sealed partial class ShelfProgram : Game
     {
         window = devices.Window;
         screen = new ToolScreen(style, data, devices.Graphics);
+        manualPanel = new ManualPanel(manual, devices.Graphics);
         cartridgePage = new CartridgePage([.. cartridges.Select(cartridge => CreateShelfCartridge(cartridge, devices.Graphics))]);
     }
 
@@ -100,11 +111,17 @@ internal sealed partial class ShelfProgram : Game
         player?.Step();
         Cartridges.Step();
         TakeFiles(input);
+
+        if (input.WasPressed("manual") && !Screen.HasPopup)
+        {
+            OpenOrCloseManual();
+        }
+
         Screen.Begin(time, input);
         ShowPage();
 
         // Asked after all controls, so that a field keeps the key for itself.
-        if (Page != ShelfPage.Cartridges && Screen.WasKeyPressed(EditingKey.Escape))
+        if (Page is not (ShelfPage.Cartridges or ShelfPage.Manual) && Screen.WasKeyPressed(EditingKey.Escape))
         {
             Page = ShelfPage.Cartridges;
         }
@@ -130,6 +147,7 @@ internal sealed partial class ShelfProgram : Game
         state.Add("making", maker.State);
         state.Add("message", Cartridges.Message);
         state.Add("problem", problem);
+        Manual.ReportState(state.AddGroup("manual"));
         Screen.ReportState(state.AddGroup("controls"));
     }
 
@@ -202,9 +220,49 @@ internal sealed partial class ShelfProgram : Game
                 ShowAgent();
                 break;
 
+            case ShelfPage.Manual:
+                ShowManual();
+                break;
+
             default:
                 ShowCartridges();
                 break;
+        }
+    }
+
+    private void OpenOrCloseManual()
+    {
+        if (Page == ShelfPage.Manual)
+        {
+            Page = pageBeforeManual;
+            return;
+        }
+
+        pageBeforeManual = Page;
+        Manual.Open(Page switch
+        {
+            ShelfPage.NewGame => "#make-a-new-game",
+            ShelfPage.Agent => "#make-it-with-an-ai-agent",
+            _ => null,
+        });
+        Page = ShelfPage.Manual;
+    }
+
+    private void ShowManual()
+    {
+        Screen.BeginArea("manual", AreaSide.Rest);
+        ManualPanelResponse response = Screen.Manual(Manual);
+        Screen.EndArea();
+
+        // The panel asked the person already.
+        if (response.AddressToOpen is string address)
+        {
+            window!.ShowWebPage(address);
+        }
+
+        if (response.IsLeaving)
+        {
+            Page = pageBeforeManual;
         }
     }
 
@@ -232,6 +290,14 @@ internal sealed partial class ShelfProgram : Game
             OpenAgentPage();
         }
 
+        Screen.SameLine();
+
+        if (Screen.Button("Manual"))
+        {
+            OpenOrCloseManual();
+        }
+
+        Screen.Hint("F1 opens it from everywhere.");
         string status = Cartridges.FindStatus(stepNumber, stepsPerSecond);
 
         if (status.Length > 0)

@@ -17,6 +17,7 @@ public sealed class GameWindow
 
     private readonly List<FileQuestion> fileQuestions = [];
     private readonly List<string> unopenedFolders = [];
+    private readonly List<string> unopenedWebPages = [];
 
     /// <param name="window">The window on the desktop, or null when there is none.</param>
     /// <param name="licenses">What <see cref="ShowLicenses"/> shows, or null when nobody is there to read it.</param>
@@ -83,6 +84,34 @@ public sealed class GameWindow
         }
 
         return SystemDesktop.OpenFile(folder);
+    }
+
+    /// <summary>Shows a page on the web in the player's browser. Ask the player first, because the game goes behind another window.</summary>
+    /// <remarks>
+    /// Without a window, and while a recording plays, nothing opens. A test finds the address in
+    /// <see cref="HeadlessGame{TGame}.OpenedWebPages"/>.
+    /// </remarks>
+    /// <param name="address">The whole address, such as "https://example.com/". Never one that comes from another player or the internet.</param>
+    /// <returns>Whether it was opened, or would be if there was a window.</returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when it does not begin with http:// or https://. The system would start programs for some other addresses.
+    /// </exception>
+    public bool ShowWebPage(string address)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+
+        if (!Uri.TryCreate(address, UriKind.Absolute, out Uri? page) || (page.Scheme != Uri.UriSchemeHttps && page.Scheme != Uri.UriSchemeHttp))
+        {
+            throw new ArgumentException($"'{address}' is no page on the web. Its address must begin with https:// or http://.", nameof(address));
+        }
+
+        if (player is null)
+        {
+            unopenedWebPages.Add(address);
+            return true;
+        }
+
+        return SystemDesktop.OpenWebPage(page.AbsoluteUri);
     }
 
     /// <summary>Shows the licenses of the software inside the exported game, in the player's text program.</summary>
@@ -169,6 +198,9 @@ public sealed class GameWindow
 
     /// <summary>The folders that would have been opened if somebody was there.</summary>
     internal IReadOnlyList<string> UnopenedFolders => unopenedFolders;
+
+    /// <summary>The addresses that would have been opened if there was a window.</summary>
+    internal IReadOnlyList<string> UnopenedWebPages => unopenedWebPages;
 
     internal bool IsCloseRequested { get; private set; }
 

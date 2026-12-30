@@ -2,7 +2,7 @@
 // 261229_documentation
 using System.Text;
 
-namespace Shvlchck.Cli.Manuals;
+namespace Shvlchck.Manuals;
 
 /// <summary>Gives the headings of one page the names that they have on GitHub, so that the same links work.</summary>
 internal sealed class HeadingNames

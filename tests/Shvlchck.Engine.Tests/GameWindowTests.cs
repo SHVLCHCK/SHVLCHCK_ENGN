@@ -44,4 +44,28 @@ public sealed class GameWindowTests : IDisposable
         Assert.False(window.ShowFolder(Core.PlayerFiles.InMemory().Folder));
         Assert.Empty(window.UnopenedFolders);
     }
+
+    [Fact]
+    public void WithoutAWindowAWebPageIsOnlyRemembered()
+    {
+        GameWindow window = new(window: null, licenses: null);
+
+        Assert.True(window.ShowWebPage("https://example.com/a#b"));
+
+        Assert.Equal(["https://example.com/a#b"], window.UnopenedWebPages);
+    }
+
+    /// <summary>The system would start a program for some of these.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("example.com")]
+    [InlineData("file:///C:/Windows/notepad.exe")]
+    [InlineData("mailto:somebody@example.com")]
+    public void OnlyPagesOnTheWebAreShown(string address)
+    {
+        GameWindow window = new(window: null, licenses: null);
+
+        Assert.Throws<ArgumentException>(() => window.ShowWebPage(address));
+        Assert.Empty(window.UnopenedWebPages);
+    }
 }

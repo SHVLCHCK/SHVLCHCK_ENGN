@@ -9,4 +9,5 @@ namespace Shvlchck.Menus;
 [JsonSerializable(typeof(PlayerSettings))]
 [JsonSerializable(typeof(ControlsFile))]
 [JsonSerializable(typeof(SettingsScreen))]
+[JsonSerializable(typeof(ManualScreen))]
 internal sealed partial class MenusJson : JsonSerializerContext;

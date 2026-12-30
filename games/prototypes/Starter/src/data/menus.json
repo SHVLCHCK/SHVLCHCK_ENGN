@@ -21,12 +21,13 @@
   },
   "title": {
     "heading": "Starter",
-    "headingTop": 90,
+    "headingTop": 50,
     "note": "Move around until the time is up",
-    "noteTop": 220,
-    "itemsTop": 290,
+    "noteTop": 170,
+    "itemsTop": 240,
     "items": [
       { "text": "Play", "action": "play" },
+      { "text": "How to play", "action": "manual" },
       { "text": "Settings", "action": "settings" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }
@@ -39,6 +40,7 @@
     "itemsTop": 320,
     "items": [
       { "text": "Continue", "action": "continue" },
+      { "text": "How to play", "action": "manual" },
       { "text": "Settings", "action": "settings" },
       { "text": "Title screen", "action": "title" }
     ]
