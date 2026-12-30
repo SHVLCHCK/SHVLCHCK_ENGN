@@ -21,7 +21,9 @@ public sealed record EnemySettings
     public required BoxSize Box { get; init; }
 
     /// <summary>Gets how it gets around.</summary>
-    [DataValue("How it gets around.")]
+    [DataValue(
+        "How it gets around. 'walk' is for a game that is seen from above, 'patrol', 'hop' and 'fly' are for one that is seen from the side, "
+            + "and 'stand' works in both. All enemies of a file are for the same view.")]
     public required EnemyMovement Goes { get; init; }
 
     /// <summary>Gets what it does before it notices anybody, or null for standing.</summary>
@@ -63,6 +65,14 @@ public sealed record EnemySettings
             + "always count.")]
     public bool? OnlyHitWhenOpen { get; init; }
 
+    /// <summary>Gets what touching its body does, or null for nothing.</summary>
+    [DataValue("What it does to whoever touches its body, without a warning. Leave it out when touching it hurts nobody.")]
+    public FightTouch? Touch { get; init; }
+
+    /// <summary>Gets whether somebody can jump on top of it, or null for no.</summary>
+    [DataValue("Whether the hero can jump on top of it, in a game that is seen from the side. Leave it out for no.")]
+    public bool? CanBeJumpedOn { get; init; }
+
     /// <summary>Gets what a hit does to it.</summary>
     [DataValue("What a hit does to it, apart from taking health.")]
     public required WhenHit WhenHit { get; init; }
@@ -76,13 +86,25 @@ public sealed record EnemySettings
 
     internal FighterSettings CreateFighterSettings()
     {
-        return new FighterSettings { Health = Health, WhenHit = WhenHit, BeatenSeconds = BeatenSeconds, OnlyHitWhenOpen = OnlyHitWhenOpen };
+        return new FighterSettings
+        {
+            Health = Health,
+            WhenHit = WhenHit,
+            BeatenSeconds = BeatenSeconds,
+            OnlyHitWhenOpen = OnlyHitWhenOpen,
+            Touch = Touch,
+            CanBeJumpedOn = CanBeJumpedOn,
+        };
     }
 }
 
 /// <summary>How an enemy gets around, for data files.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(EnemyWalk), "walk")]
+[JsonDerivedType(typeof(EnemyStand), "stand")]
+[JsonDerivedType(typeof(EnemyPatrol), "patrol")]
+[JsonDerivedType(typeof(EnemyHop), "hop")]
+[JsonDerivedType(typeof(EnemyFly), "fly")]
 public abstract record EnemyMovement
 {
     private protected EnemyMovement()

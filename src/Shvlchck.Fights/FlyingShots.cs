@@ -29,7 +29,8 @@ internal sealed class FlyingShots(Fight fight, FightGround ground, LeftClouds cl
             Shot shot = unused.Count > 0 ? unused.Pop() : new Shot();
             ShotSettings settings = owner.Moves!.GetShot(part.Shot);
             Fighter? target = settings.TurnsDegreesPerSecond is null ? null : FindTarget(owner, settings.Tiles);
-            shot.Begin(++lastNumber, part.Shot, owner, owner.Moves, GetDirection(part, owner.Aim, index), target);
+            shot.Begin(
+                ++lastNumber, part.Shot, owner, owner.Moves, part.FindBeginning(owner.Feet, owner.Body), GetDirection(part, owner.Aim, index), target);
             owner.ThingCount++;
             shots.Add(shot);
             fight.Note(new FightEvent(FightEventKind.ShotFired, owner, owner, owner.Move, 0, shot.Place, shot.Name));

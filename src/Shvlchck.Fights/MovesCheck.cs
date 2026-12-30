@@ -66,9 +66,9 @@ internal static class MovesCheck
                 yield return mistake;
             }
 
-            if (parts[index] is DashPart dash && FindValueWithoutDamage(dash) is string value)
+            if (parts[index] is BodyPart body && FindValueWithoutDamage(body) is string value)
             {
-                yield return ($"{partPath}.{value}", $"A dash hurts nobody without 'damage', so '{value}' does nothing. Add 'damage', or remove it.");
+                yield return ($"{partPath}.{value}", $"It hurts nobody without 'damage', so '{value}' does nothing. Add 'damage', or remove it.");
             }
         }
     }
@@ -144,9 +144,9 @@ internal static class MovesCheck
         return $"There is no move '{name}'. The moves are {MovesFile.ListNames(file.Moves.Keys)}.";
     }
 
-    private static string? FindValueWithoutDamage(DashPart dash)
+    private static string? FindValueWithoutDamage(BodyPart part)
     {
-        return dash switch
+        return part switch
         {
             { Damage: not null } => null,
             { TilesAround: not null } => "tilesAround",

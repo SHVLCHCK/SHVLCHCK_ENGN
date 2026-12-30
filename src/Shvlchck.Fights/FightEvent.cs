@@ -57,13 +57,19 @@ public enum FightEventKind
 
     /// <summary>Somebody or a shot left a cloud. It hurts nobody until it has grown.</summary>
     CloudLeft,
+
+    /// <summary>
+    /// Somebody fell on top of somebody who can be jumped on, and bounces. <see cref="FightEvent.Attacker"/> is the one who jumped. The
+    /// <see cref="Hit"/> comes right after it, if it counts.
+    /// </summary>
+    JumpedOn,
 }
 
 /// <summary>One thing that happened in the last step of a fight, for sounds, effects and points.</summary>
 /// <param name="Kind">What happened.</param>
 /// <param name="Fighter">Whom it is about: who began, who was hit, who was beaten, or whose shot or cloud it is.</param>
 /// <param name="Attacker">Who hit, or null when nobody did. For a shot or a cloud, this is the one who sent it off or left it.</param>
-/// <param name="Move">The name of the move that began or that hit, or null.</param>
+/// <param name="Move">The name of the move that began or that hit, or null. A hit without one was a touch, or a jump on top of somebody.</param>
 /// <param name="Damage">How much health it took.</param>
 /// <param name="Place">
 /// Where it happened, in tiles. For a hit, this is the place of the body that is nearest to the attacker, the shot or the middle of the cloud.

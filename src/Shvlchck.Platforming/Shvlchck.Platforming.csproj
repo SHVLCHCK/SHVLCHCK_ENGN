@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/NumberCheck.cs" Link="NumberCheck.cs" />
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Platforming.Tests" />
+  </ItemGroup>
+
+</Project>

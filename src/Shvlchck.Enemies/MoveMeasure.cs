@@ -28,13 +28,19 @@ internal static class MoveMeasure
             {
                 StrikePart strike => GetReach(strike.Area, halfBody),
                 DashPart { Damage: not null } dash => dash.Tiles + halfBody + (dash.TilesAround ?? 0f),
+                JumpPart { Damage: not null } jump => (jump.Tiles ?? 0f) + halfBody + (jump.TilesAround ?? 0f),
                 ShootPart shoot => moves.Shots?.GetValueOrDefault(shoot.Shot)?.Tiles,
                 LeavePart leave => moves.Clouds?.GetValueOrDefault(leave.Cloud)?.Tiles,
                 _ => null,
             };
 
             reach = own is float tiles ? MathF.Max(reach ?? 0f, gone + tiles) : reach;
-            gone += part is DashPart way ? way.Tiles : 0f;
+            gone += part switch
+            {
+                DashPart dash => dash.Tiles,
+                JumpPart jump => jump.Tiles ?? 0f,
+                _ => 0f,
+            };
         }
 
         return reach;
@@ -69,7 +75,7 @@ internal static class MoveMeasure
 
     private static bool Hurts(MovePart part)
     {
-        return part is StrikePart or DashPart { Damage: not null } or ShootPart or LeavePart;
+        return part is StrikePart or BodyPart { Damage: not null } or ShootPart or LeavePart;
     }
 
     private static float GetReach(FightArea area, float halfBody)

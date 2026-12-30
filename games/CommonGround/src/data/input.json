@@ -6,6 +6,8 @@
     "move-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickSteerRight"],
     "move-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickSteerUp"],
     "move-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickSteerDown"],
+    "jump": ["keySpace", "keyUp", "keyW", "gamepadSouth"],
+    "throw": ["keyX", "keyJ", "gamepadWest"],
     "swing": ["keyX", "keyJ", "gamepadWest"],
     "roll": ["keySpace", "keyK", "gamepadSouth", "gamepadEast"],
     "more": ["keyE", "gamepadRightShoulder"],

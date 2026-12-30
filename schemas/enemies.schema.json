@@ -13,7 +13,7 @@
       "const": 1
     },
     "makesRoom": {
-      "description": "How the enemies make room for each other and for whomever they follow.",
+      "description": "How the enemies make room for each other and for whomever they follow. Those who go with 'walk' need it. Leave it out in a game that is seen from the side, where nobody makes room.",
       "type": "object",
       "properties": {
         "tilesApart": {
@@ -77,7 +77,7 @@
             "additionalProperties": false
           },
           "goes": {
-            "description": "How it gets around.",
+            "description": "How it gets around. 'walk' is for a game that is seen from above, 'patrol', 'hop' and 'fly' are for one that is seen from the side, and 'stand' works in both. All enemies of a file are for the same view.",
             "x-kind": "kind",
             "oneOf": [
               {
@@ -112,6 +112,157 @@
                   "kind",
                   "tilesPerSecond",
                   "secondsToFullSpeed"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "stand"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "patrol"
+                    ]
+                  },
+                  "tilesPerSecond": {
+                    "description": "The speed, in tiles per second.",
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 100
+                  },
+                  "secondsToTurn": {
+                    "description": "How long it stands while it turns around at a wall or an edge, in seconds.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "kind",
+                  "tilesPerSecond",
+                  "secondsToTurn"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "hop"
+                    ]
+                  },
+                  "secondsSitting": {
+                    "description": "How long it sits between two hops, in seconds.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 60
+                  },
+                  "secondsCrouching": {
+                    "description": "How long it crouches before a hop, in seconds. It shows that the hop is coming.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 60
+                  },
+                  "tilesHigh": {
+                    "description": "How high it hops, in tiles.",
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 50
+                  },
+                  "tilesFar": {
+                    "description": "How far it hops on level ground, in tiles. Without room on either side it hops on the spot.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 50
+                  },
+                  "hopsOneWay": {
+                    "description": "How often it hops before it turns around. Without room for the next hop it turns earlier.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  "secondsToTurn": {
+                    "description": "How long it takes to turn around, in seconds.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "kind",
+                  "secondsSitting",
+                  "secondsCrouching",
+                  "tilesHigh",
+                  "tilesFar",
+                  "hopsOneWay",
+                  "secondsToTurn"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "fly"
+                    ]
+                  },
+                  "tilesToEachSide": {
+                    "description": "How far it flies from its home to each side, in tiles.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "secondsForRound": {
+                    "description": "How long it takes to fly to both sides and back to its home, in seconds.",
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 600
+                  },
+                  "tilesUpAndDown": {
+                    "description": "How far its waves go up and down, in tiles.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 50
+                  },
+                  "wavesInRound": {
+                    "description": "How many waves it makes on the way to both sides and back.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "secondsToTurn": {
+                    "description": "How long it takes to turn around, in seconds. It is only for the picture, and does not change the way.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "kind",
+                  "tilesToEachSide",
+                  "secondsForRound",
+                  "tilesUpAndDown",
+                  "wavesInRound",
+                  "secondsToTurn"
                 ],
                 "additionalProperties": false
               }
@@ -279,6 +430,61 @@
             "description": "Whether blows count only during a 'rest' with 'isOpen' in one of its moves. At all other times they bounce off. Leave it out when blows always count.",
             "type": "boolean"
           },
+          "touch": {
+            "description": "What it does to whoever touches its body, without a warning. Leave it out when touching it hurts nobody.",
+            "type": "object",
+            "properties": {
+              "damage": {
+                "description": "How much health it takes. 0 only pushes.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "push": {
+                "description": "How far it pushes somebody away. Leave it out for not at all.",
+                "type": "object",
+                "properties": {
+                  "tiles": {
+                    "description": "How far it pushes, in tiles, when no wall is in the way.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "seconds": {
+                    "description": "How long the push takes, in seconds. It begins fast and gets slower.",
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 60
+                  },
+                  "tilesHigh": {
+                    "description": "How high the push throws somebody as well, in tiles, in a game that is seen from the side. Leave it out for a third of 'tiles'. Seen from above, it does nothing.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  }
+                },
+                "required": [
+                  "tiles",
+                  "seconds"
+                ],
+                "additionalProperties": false
+              },
+              "dazedSeconds": {
+                "description": "How long it dazes somebody, in seconds. Leave it out for the 'dazedSeconds' of the one who is hit.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 60
+              }
+            },
+            "required": [
+              "damage"
+            ],
+            "additionalProperties": false
+          },
+          "canBeJumpedOn": {
+            "description": "Whether the hero can jump on top of it, in a game that is seen from the side. Leave it out for no.",
+            "type": "boolean"
+          },
           "whenHit": {
             "description": "What a hit does to it, apart from taking health.",
             "type": "object",
@@ -332,7 +538,6 @@
   },
   "required": [
     "formatVersion",
-    "makesRoom",
     "enemies"
   ],
   "additionalProperties": false

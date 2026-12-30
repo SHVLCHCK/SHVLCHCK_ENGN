@@ -13,12 +13,16 @@ namespace Shvlchck.Fights;
 public sealed class Fighter
 {
     private readonly int stepsPerSecond;
+    private readonly bool isSeenFromTheSide;
 
     /// <summary>
     /// Whom the current part has reached already, by their numbers, because one attack hits everybody only once. It has room for a few from the
     /// beginning, because each enemy of a large crowd would otherwise make garbage at its first hit.
     /// </summary>
     private readonly List<int> reached = new(capacity: 4);
+
+    /// <summary>Those on whom the fighter has just jumped. Their touch does not hurt until the two are apart.</summary>
+    private readonly List<Fighter> bouncedOff = [];
 
     private FighterSettings settings = null!;
     private IReadOnlyList<MovePart>? parts;
@@ -34,15 +38,19 @@ public sealed class Fighter
     private int safeStepsLeft;
     private int beatenStep;
     private Vector2 push;
+    private float pushTilesHigh;
     private int pushStep;
     private int pushSteps;
     private int stepsSinceHit;
+    private int touchRestStepsLeft;
+    private bool wasOnGround;
 
     /// <summary>The move that begins in the next step, because the dash ran into a wall, or null.</summary>
     private string? moveAtWall;
 
-    internal Fighter(int stepsPerSecond)
+    internal Fighter(int stepsPerSecond, bool isSeenFromTheSide)
     {
+        this.isSeenFromTheSide = isSeenFromTheSide;
         this.stepsPerSecond = stepsPerSecond;
     }
 
@@ -63,6 +71,17 @@ public sealed class Fighter
 
     /// <summary>Gets where the feet were before this step, for smooth drawing.</summary>
     public Vector2 PreviousFeet { get; private set; }
+
+    /// <summary>
+    /// Gets whether the fighter stands on the ground, as <see cref="MoveTo"/> said. It only matters in a fight that is seen from the side.
+    /// </summary>
+    public bool IsOnGround { get; private set; }
+
+    /// <summary>
+    /// Gets how high the fighter bounces after this step, in tiles, or 0. It is above 0 only after an <see cref="Fight.EndStep"/> in which
+    /// the fighter fell on top of somebody. Then the game throws them up, such as with <c>PlatformerCharacter.Throw</c>.
+    /// </summary>
+    public float BounceTilesHigh { get; private set; }
 
     /// <summary>Gets the middle of the body, in tiles.</summary>
     public Vector2 Middle => Feet + new Vector2(0f, Body.Y / 2f);
@@ -124,15 +143,18 @@ public sealed class Fighter
     public float SecondsInMove { get; private set; }
 
     /// <summary>
-    /// Gets whether something else than walking moves the fighter in this step: a dash or a push. Then move it by <see cref="Velocity"/>,
-    /// such as with <c>Walker.Glide</c>.
+    /// Gets whether something else than walking moves the fighter in this step: a dash, a jump of a move, or a push. Then move it by
+    /// <see cref="Velocity"/>, such as with <c>Walker.Glide</c> or <c>PlatformerCharacter.Glide</c>.
     /// </summary>
     public bool IsCarried { get; private set; }
 
-    /// <summary>Gets how far a dash or a push would carry the fighter in one second, in tiles. Without one it is zero.</summary>
+    /// <summary>Gets how far a dash, a jump or a push would carry the fighter in one second, in tiles. Without one it is zero.</summary>
     public Vector2 Velocity { get; private set; }
 
-    /// <summary>Gets how much of the walking speed is left in this step. It is 1 without a move, and 0 for somebody who is dazed.</summary>
+    /// <summary>
+    /// Gets how much of the walking speed is left in this step. It is 1 without a move, and 0 for somebody who is dazed. Seen from the side,
+    /// a move slows nobody down who is in the air, so a jump always gets as far as without it.
+    /// </summary>
     public float SpeedShare
     {
         get
@@ -142,14 +164,27 @@ public sealed class Fighter
                 return 0f;
             }
 
-            return Part?.SpeedShareLeft ?? 1f;
+            return isSeenFromTheSide && !IsOnGround ? 1f : Part?.SpeedShareLeft ?? 1f;
         }
     }
+
+    /// <summary>
+    /// Gets whether touching the body hurts the other side now, see <see cref="FighterSettings.Touch"/>. Whoever is beaten or dazed hurts nobody.
+    /// </summary>
+    public bool HurtsByTouching => settings.Touch is not null && !IsBeaten && !IsGone && !IsDazed;
 
     /// <summary>Gets the move that was asked for and did not begin yet, or null.</summary>
     public string? WishedMove { get; private set; }
 
+    internal FighterSettings Settings => settings;
+
     internal MovesFile? Moves { get; private set; }
+
+    /// <summary>Gets whether the fighter fell in this step, also when it landed at its end.</summary>
+    internal bool ComesDown => Feet.Y < PreviousFeet.Y && !(IsOnGround && wasOnGround);
+
+    /// <summary>Gets whether a touch would hurt in this step. After one that did, it takes a moment.</summary>
+    internal bool CanTouch => HurtsByTouching && touchRestStepsLeft == 0;
 
     internal IReadOnlyList<MovePart>? Parts => parts;
 
@@ -212,10 +247,16 @@ public sealed class Fighter
 
     /// <summary>Says where the fighter is now. Call it in each step in which the fighter moved, before <see cref="Fight.EndStep"/>.</summary>
     /// <param name="feet">The middle of the lower side of the body, in tiles.</param>
-    public void MoveTo(Vector2 feet)
+    /// <param name="isOnGround">
+    /// Whether the fighter stands on something. In a fight that is seen from the side, always say it, such as with
+    /// <c>PlatformerCharacter.IsOnGround</c>, because a jump of a move ends on landing. For somebody who flies, say yes. Seen from above, it
+    /// changes nothing.
+    /// </param>
+    public void MoveTo(Vector2 feet, bool isOnGround = true)
     {
         NumberCheck.ThrowIfNotFinite(feet, nameof(feet));
         Feet = feet;
+        IsOnGround = isOnGround;
     }
 
     /// <summary>Stops the move that goes on, such as when a warning makes no sense anymore. A wish is forgotten too.</summary>
@@ -236,7 +277,12 @@ public sealed class Fighter
         Body = body;
         Feet = feet;
         PreviousFeet = feet;
-        Aim = new Vector2(0f, -1f);
+        IsOnGround = true;
+        wasOnGround = true;
+        BounceTilesHigh = 0f;
+        bouncedOff.Clear();
+        touchRestStepsLeft = 0;
+        Aim = isSeenFromTheSide ? new Vector2(1f, 0f) : new Vector2(0f, -1f);
         wantedAim = Aim;
         Health = settings.Health;
         IsBeaten = false;
@@ -269,6 +315,9 @@ public sealed class Fighter
     internal bool BeginStep(Fight fight)
     {
         PreviousFeet = Feet;
+        wasOnGround = IsOnGround;
+        BounceTilesHigh = 0f;
+        _ = CountDown(ref touchRestStepsLeft);
         stepsSinceHit += stepsSinceHit == int.MaxValue ? 0 : 1;
         IsDazed = CountDown(ref dazedStepsLeft);
         IsSafeAfterHit = CountDown(ref safeStepsLeft);
@@ -324,6 +373,36 @@ public sealed class Fighter
         return true;
     }
 
+    /// <summary>Notes that the fighter fell on top of somebody.</summary>
+    internal void Bounce(float tilesHigh, Fighter from)
+    {
+        BounceTilesHigh = tilesHigh;
+        bouncedOff.Add(from);
+    }
+
+    internal bool HasBouncedOff(Fighter other)
+    {
+        return bouncedOff.Contains(other);
+    }
+
+    /// <summary>Forgets those on whom the fighter jumped and whom it no longer touches.</summary>
+    internal void ForgetThoseLeft()
+    {
+        for (int index = bouncedOff.Count - 1; index >= 0; index--)
+        {
+            if (bouncedOff[index].IsGone || !bouncedOff[index].Rectangle.Overlaps(Rectangle))
+            {
+                bouncedOff.RemoveAt(index);
+            }
+        }
+    }
+
+    /// <summary>Lets the touch of the fighter hurt nobody for a while.</summary>
+    internal void RestFromTouching(int steps)
+    {
+        touchRestStepsLeft = Math.Max(steps, 1);
+    }
+
     /// <summary>Takes a hit. The caller has made sure that it counts.</summary>
     /// <param name="blow">What the attack does.</param>
     /// <param name="direction">Where a push goes, one tile long.</param>
@@ -344,7 +423,9 @@ public sealed class Fighter
         WishedMove = IsBeaten ? null : WishedMove;
         dazedStepsLeft = CountSteps(blow.DazedSeconds ?? settings.WhenHit.DazedSeconds);
         IsDazed = dazedStepsLeft > 0;
-        push = direction * ((blow.Push?.Tiles ?? 0f) * (settings.WhenHit.PushShare ?? 1f));
+        float pushShare = settings.WhenHit.PushShare ?? 1f;
+        push = (isSeenFromTheSide ? new Vector2(Sides.Of(direction), 0f) : direction) * ((blow.Push?.Tiles ?? 0f) * pushShare);
+        pushTilesHigh = isSeenFromTheSide ? (blow.Push?.TilesUp ?? 0f) * pushShare : 0f;
         pushStep = 0;
         pushSteps = blow.Push is null ? 0 : Math.Max(CountSteps(blow.Push.Seconds), 1);
     }
@@ -369,7 +450,9 @@ public sealed class Fighter
     {
         SecondsInMove += 1f / stepsPerSecond;
 
-        if (partStep < partSteps)
+        bool hasLanded = Part is JumpPart && IsOnGround;
+
+        if (partStep < partSteps && !hasLanded)
         {
             partStep++;
         }
@@ -471,12 +554,20 @@ public sealed class Fighter
             Velocity = Aim * (share * dash.Tiles * stepsPerSecond);
             IsCarried = true;
         }
+        else if (Part is JumpPart jump)
+        {
+            Velocity = (jump.GetPlace((float)partStep / partSteps, Aim) - jump.GetPlace((float)(partStep - 1) / partSteps, Aim)) * stepsPerSecond;
+            IsCarried = true;
+        }
         else if (pushStep < pushSteps)
         {
             // A push gets slower until it stands still. What is left of the way is the square of what is left of the time.
             float before = (float)(pushSteps - pushStep) / pushSteps;
             float after = (float)(pushSteps - ++pushStep) / pushSteps;
             Velocity = push * (((before * before) - (after * after)) * stepsPerSecond);
+
+            // It throws somebody up and down again in the same time. The arc is the same from both ends.
+            Velocity += new Vector2(0f, (Arc.GetHeight(pushTilesHigh, after) - Arc.GetHeight(pushTilesHigh, before)) * stepsPerSecond);
             IsCarried = true;
         }
         else

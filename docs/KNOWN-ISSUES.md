@@ -94,7 +94,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Fights and crowds
 
-- There are no waves and no bosses with stages yet, and no enemies seen from the side.
+- There are no waves and no bosses with stages yet.
+- Seen from the side, nobody follows the hero through a level, and nobody makes room for others.
+- A hero who jumps cannot climb ladders, swim or jump off walls, and fighters cannot ride on moving platforms.
+- In the pictures of Common Ground, she throws as if she stood still, also while she runs or jumps.
 - An enemy that dashes along a wall can slide a little beside the area that its warning showed.
 - The warning of a shot that follows somebody shows it as if it flew straight.
 - In a large crowd, those in front partly cover the warnings on the ground.

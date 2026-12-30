@@ -1,0 +1,36 @@
+{
+  "formatVersion": 1,
+  "enemies": {
+    "beetle": {
+      "health": 1,
+      "box": { "tilesWide": 0.8, "tilesHigh": 0.65 },
+      "goes": { "kind": "patrol", "tilesPerSecond": 1.5, "secondsToTurn": 0.3 },
+      "touch": { "damage": 1, "push": { "tiles": 1.5, "seconds": 0.3 } },
+      "canBeJumpedOn": true,
+      "whenHit": { "dazedSeconds": 0, "stopsMove": true },
+      "beatenSeconds": 0.5
+    },
+    "frog": {
+      "health": 1,
+      "box": { "tilesWide": 0.8, "tilesHigh": 0.7 },
+      "goes": {
+        "kind": "hop", "secondsSitting": 0.9, "secondsCrouching": 0.4, "tilesHigh": 1.5, "tilesFar": 2, "hopsOneWay": 2, "secondsToTurn": 0.3
+      },
+      "touch": { "damage": 1, "push": { "tiles": 1.5, "seconds": 0.3 } },
+      "canBeJumpedOn": true,
+      "whenHit": { "dazedSeconds": 0, "stopsMove": true },
+      "beatenSeconds": 0.5
+    },
+    "bee": {
+      "health": 1,
+      "box": { "tilesWide": 0.75, "tilesHigh": 0.65 },
+      "goes": {
+        "kind": "fly", "tilesToEachSide": 2.5, "secondsForRound": 5, "tilesUpAndDown": 0.4, "wavesInRound": 3, "secondsToTurn": 0.4
+      },
+      "touch": { "damage": 1, "push": { "tiles": 1.5, "seconds": 0.3 } },
+      "canBeJumpedOn": true,
+      "whenHit": { "dazedSeconds": 0, "stopsMove": true },
+      "beatenSeconds": 0.5
+    }
+  }
+}

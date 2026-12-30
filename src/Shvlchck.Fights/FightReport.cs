@@ -10,12 +10,12 @@ internal static class FightReport
     public static void Write(Fight fight, GameState state)
     {
         state.Add("isFrozen", fight.IsFrozen);
-        state.AddList("fighters", fight.Fighters.ToArray(), WriteFighter);
+        state.AddList("fighters", fight.Fighters.ToArray(), (group, fighter) => WriteFighter(group, fighter, fight.IsSeenFromTheSide));
         state.AddList("shots", fight.Shots.ToArray(), WriteShot);
         state.AddList("clouds", fight.Clouds.ToArray(), WriteCloud);
     }
 
-    private static void WriteFighter(GameState state, Fighter fighter)
+    private static void WriteFighter(GameState state, Fighter fighter, bool isSeenFromTheSide)
     {
         state.Add("number", fighter.Number);
         state.Add("name", fighter.Name);
@@ -27,6 +27,11 @@ internal static class FightReport
         state.Add("move", fighter.Move);
         state.Add("partProgress", fighter.PartProgress);
         state.Add("isSafe", fighter.IsSafe);
+
+        if (isSeenFromTheSide)
+        {
+            state.Add("isOnGround", fighter.IsOnGround);
+        }
     }
 
     private static string Describe(Fighter fighter)
@@ -39,6 +44,7 @@ internal static class FightReport
             { Part: WarnPart } => "warn",
             { Part: StrikePart } => "strike",
             { Part: DashPart } => "dash",
+            { Part: JumpPart } => "jump",
             { Part: ShootPart } => "shoot",
             { Part: LeavePart } => "leave",
             { Part: RestPart } => "rest",

@@ -1,5 +1,6 @@
 // 261230_code
 // 261230_documentation
+using System.Numerics;
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -11,6 +12,7 @@ namespace Shvlchck.Fights;
 [JsonDerivedType(typeof(WarnPart), "warn")]
 [JsonDerivedType(typeof(StrikePart), "strike")]
 [JsonDerivedType(typeof(DashPart), "dash")]
+[JsonDerivedType(typeof(JumpPart), "jump")]
 [JsonDerivedType(typeof(ShootPart), "shoot")]
 [JsonDerivedType(typeof(LeavePart), "leave")]
 [JsonDerivedType(typeof(RestPart), "rest")]
@@ -32,7 +34,7 @@ public abstract record MovePart
             + "move is then left out. Without it, every move waits until this one is over.")]
     public IReadOnlyList<string>? StopsFor { get; init; }
 
-    /// <summary>How much of the walking speed is left. Somebody who dashes does not walk.</summary>
+    /// <summary>How much of the walking speed is left. Somebody who dashes or jumps does not walk.</summary>
     internal virtual float SpeedShareLeft => 0f;
 
     /// <summary>What the part does to whoever it reaches, or null when it hits nobody.</summary>
@@ -113,24 +115,12 @@ public sealed record StrikePart : MovePart
     internal override Blow? Blow => new Blow(Area, 0f, Damage, Push, DazedSeconds, FreezeSeconds ?? 0f, HitsOwnSide == true);
 }
 
-/// <summary>Going fast in one direction, such as a roll or a leap. It can hurt whoever is in the way.</summary>
-public sealed record DashPart : MovePart
+/// <summary>Going somewhere fast with the whole body, which can hurt whoever is in the way. It is a dash or a jump.</summary>
+public abstract record BodyPart : MovePart
 {
-    /// <summary>Gets how far it goes when nothing is in the way.</summary>
-    [DataValue("How far it goes when no wall is in the way, in tiles.", Minimum = 0, Maximum = 1000)]
-    public required float Tiles { get; init; }
-
-    /// <summary>Gets how much of the first speed is left at the end, or null for all of it.</summary>
-    [DataValue(
-        "How much of the speed at the beginning is left at the end. It gets slower evenly, and the length of the way stays the same. Leave "
-            + "it out for 1, which is always equally fast.",
-        Minimum = 0,
-        Maximum = 1)]
-    public float? EndSpeedShare { get; init; }
-
-    /// <summary>Gets how long nothing can hit meanwhile, or null for not at all.</summary>
-    [DataValue("How long nothing can hit, in seconds from the beginning of the part. Leave it out for not at all.", Minimum = 0, Maximum = MostSeconds)]
-    public float? SafeSeconds { get; init; }
+    private protected BodyPart()
+    {
+    }
 
     /// <summary>Gets how much health it takes from whoever is in the way, or null when it hurts nobody.</summary>
     [DataValue("How much health it takes from whoever is in the way. Leave it out when it hurts nobody.", Minimum = 0, Maximum = 1000000)]
@@ -162,15 +152,35 @@ public sealed record DashPart : MovePart
     [DataValue("Whether it also hits those who are on the side of the attacker. It needs 'damage'. Leave it out for no.")]
     public bool? HitsOwnSide { get; init; }
 
+    internal override Blow? Blow => Damage is int damage
+        ? new Blow(Area: null, TilesAround ?? 0f, damage, Push, DazedSeconds, FreezeSeconds ?? 0f, HitsOwnSide == true)
+        : null;
+}
+
+/// <summary>Going fast in one direction, such as a roll. It can hurt whoever is in the way.</summary>
+public sealed record DashPart : BodyPart
+{
+    /// <summary>Gets how far it goes when nothing is in the way.</summary>
+    [DataValue("How far it goes when no wall is in the way, in tiles.", Minimum = 0, Maximum = 1000)]
+    public required float Tiles { get; init; }
+
+    /// <summary>Gets how much of the first speed is left at the end, or null for all of it.</summary>
+    [DataValue(
+        "How much of the speed at the beginning is left at the end. It gets slower evenly, and the length of the way stays the same. Leave "
+            + "it out for 1, which is always equally fast.",
+        Minimum = 0,
+        Maximum = 1)]
+    public float? EndSpeedShare { get; init; }
+
+    /// <summary>Gets how long nothing can hit meanwhile, or null for not at all.</summary>
+    [DataValue("How long nothing can hit, in seconds from the beginning of the part. Leave it out for not at all.", Minimum = 0, Maximum = MostSeconds)]
+    public float? SafeSeconds { get; init; }
+
     /// <summary>Gets the move that follows when it runs into a wall, or null when it goes on against the wall.</summary>
     [DataValue(
         "The move that follows when it runs into a wall, such as a rest in which it can be hit. The rest of this move is then left out. "
             + "Leave it out when a wall only holds it up.")]
     public string? AtWall { get; init; }
-
-    internal override Blow? Blow => Damage is int damage
-        ? new Blow(Area: null, TilesAround ?? 0f, damage, Push, DazedSeconds, FreezeSeconds ?? 0f, HitsOwnSide == true)
-        : null;
 
     /// <summary>Says which part of the whole way is done after a part of the time.</summary>
     /// <param name="progress">How much of the time is over, from 0 to 1.</param>
@@ -178,6 +188,35 @@ public sealed record DashPart : MovePart
     {
         float end = EndSpeedShare ?? 1f;
         return (progress - ((1f - end) / 2f * progress * progress)) * 2f / (1f + end);
+    }
+}
+
+/// <summary>
+/// Leaving the ground, in a game that is seen from the side. The next part begins when the fighter lands, or after the seconds of this one.
+/// </summary>
+/// <remarks>
+/// The fight says in <see cref="Fighter.Velocity"/> how to go through the air, up and down again within the seconds. Whoever is still in the
+/// air afterward falls as the game lets everybody fall.
+/// </remarks>
+public sealed record JumpPart : BodyPart
+{
+    /// <summary>Gets how high the feet get.</summary>
+    [DataValue("How high the feet get, in tiles, when no ceiling is in the way. The top is in the middle of the seconds.", Minimum = 0.1, Maximum = 1000)]
+    public required float TilesHigh { get; init; }
+
+    /// <summary>Gets how far it goes to the side to which the fighter aims, or null for straight up.</summary>
+    [DataValue(
+        "How far it goes to the side to which the fighter aims, in tiles, until the end of the seconds. Leave it out for straight up.",
+        Minimum = 0,
+        Maximum = 1000)]
+    public float? Tiles { get; init; }
+
+    /// <summary>Says how far and how high the feet are after a part of the time.</summary>
+    /// <param name="progress">How much of the time is over, from 0 to 1.</param>
+    /// <param name="aim">Where the fighter aims. Only the side counts.</param>
+    internal Vector2 GetPlace(float progress, Vector2 aim)
+    {
+        return new Vector2((Tiles ?? 0f) * progress * Sides.Of(aim), Arc.GetHeight(TilesHigh, progress));
     }
 }
 
@@ -202,11 +241,25 @@ public sealed record ShootPart : MovePart
         Maximum = 360)]
     public float? Degrees { get; init; }
 
+    /// <summary>Gets how high above the feet the shots begin, or null for the middle of the body.</summary>
+    [DataValue(
+        "How high above the feet the shots begin, in tiles, in a game that is seen from the side. A tall hero needs it to hit something low. "
+            + "Leave it out for the middle of the body.",
+        Minimum = 0,
+        Maximum = 100)]
+    public float? TilesUp { get; init; }
+
     /// <summary>Gets how much of the walking speed is left, or null for nothing.</summary>
     [DataValue("How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.", Minimum = 0, Maximum = 1)]
     public float? SpeedShare { get; init; }
 
     internal override float SpeedShareLeft => SpeedShare ?? 0f;
+
+    /// <summary>Gives the place where the shots begin.</summary>
+    internal Vector2 FindBeginning(Vector2 feet, Vector2 body)
+    {
+        return feet + new Vector2(0f, TilesUp ?? (body.Y / 2f));
+    }
 }
 
 /// <summary>Leaving a cloud where the fighter is at the beginning of the part.</summary>
@@ -254,6 +307,16 @@ public sealed record FightPush
     /// <summary>Gets how long it takes.</summary>
     [DataValue("How long the push takes, in seconds. It begins fast and gets slower.", Minimum = 0.01, Maximum = MovePart.MostSeconds)]
     public required float Seconds { get; init; }
+
+    /// <summary>Gets how high it throws somebody in a fight that is seen from the side, or null for a third of the way.</summary>
+    [DataValue(
+        "How high the push throws somebody as well, in tiles, in a game that is seen from the side. Leave it out for a third of 'tiles'. Seen "
+            + "from above, it does nothing.",
+        Minimum = 0,
+        Maximum = 1000)]
+    public float? TilesHigh { get; init; }
+
+    internal float TilesUp => TilesHigh ?? (Tiles / 3f);
 }
 
 /// <summary>What an attack does to whoever it reaches, whatever kind of part it comes from.</summary>

@@ -74,9 +74,11 @@ These change nothing: giving a system another name, building only a small part o
 | The manual as a web page in the download | The [export](Exporting.md#what-is-in-the-zip), from the game's `docs/man/` | [manual](Command-Line.md#manual) | |
 | Buttons, sliders and text fields for editors and tools | `Shvlchck.Panels` | [Buttons, sliders and text fields](AI-Guide.md#buttons-sliders-and-text-fields) | [Limits](AI-Guide.md#what-the-controls-cannot-do), such as gamepads |
 | Dragging things to places | `Shvlchck.Dragging` | [Drag things to places](AI-Guide.md#drag-things-to-places) | It moves things, but does not keep them. It is no inventory |
-| Levels made of tiles, with walls, slopes and ledges | `Shvlchck.TileMaps` | [2D levels](AI-Guide.md#2d-levels) | [Limits](AI-Guide.md#what-the-parts-for-levels-cannot-do). Falling and jumping are a few lines in the game, as shown there |
-| Health, swings, rolls and other moves, hits, warnings, shots, clouds, pushes and a short freeze | `Shvlchck.Fights` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | [Weapons that fire by themselves](#systems-that-are-missing) |
-| Enemies seen from above who go around walls and surround the player, up to several hundred at once, or who notice, warn, attack, wait for their turn and give up | `Shvlchck.Enemies` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | [Waves, bosses and the view from the side](#systems-that-are-missing) |
+| Levels made of tiles, with walls, slopes and ledges | `Shvlchck.TileMaps` | [2D levels](AI-Guide.md#2d-levels) | [Limits](AI-Guide.md#what-the-parts-for-levels-cannot-do) |
+| A hero who runs, jumps, falls and drops through ledges, seen from the side | `Shvlchck.Platforming` | [Run and jump](AI-Guide.md#run-and-jump) | Ladders, swimming, jumping off walls |
+| Health, swings, rolls, leaps and other moves, hits, touches that hurt, jumping on enemies, warnings, shots, clouds, pushes and a short freeze | `Shvlchck.Fights` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | [Weapons that fire by themselves](#systems-that-are-missing) |
+| Enemies seen from above who go around walls and surround the player, up to several hundred at once, or who notice, warn, attack, wait for their turn and give up | `Shvlchck.Enemies` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | [Waves and bosses](#systems-that-are-missing) |
+| Enemies seen from the side who walk to and fro, hop, fly, or stand and shoot | `Shvlchck.Enemies` | [Fights seen from the side](AI-Guide.md#fights-seen-from-the-side) | Following the hero [through a level](#systems-that-are-missing), waves and bosses |
 | The boxes of a fight above the picture, and warnings on the ground | `Shvlchck.FightViews` | [See the boxes of a fight](AI-Guide.md#see-the-boxes-of-a-fight) | |
 | Walking seen from above, and finding a way around walls | `Shvlchck.TopDown` | [Games seen from above](AI-Guide.md#games-seen-from-above) | [Limits](AI-Guide.md#what-the-parts-for-games-seen-from-above-cannot-do) |
 | Going from one area to another | `Shvlchck.Travel` | [Go to another area](AI-Guide.md#go-from-one-area-to-another) | |
@@ -99,7 +101,6 @@ The engine has none of these. A game that needs one stops here. This list has th
 | Missing system | Also called | Closest parts of the engine | A game that works without it |
 |---|---|---|---|
 | Waves, bosses with stages, and weapons that fire by themselves (planned) | Spawning, stages of a boss, loot, auto-attacks | `Shvlchck.Enemies`, `Shvlchck.Fights` | Enemies that are there from the beginning, or that come back to their homes |
-| Enemies and a jumping hero seen from the side (planned) | Platformer character, patrols | `Shvlchck.TileMaps`, `Shvlchck.Fights` | Things that move on a fixed way or fall, and cost a life when touched |
 | An inventory (planned) | Items, equipment, backpack, loot | `Shvlchck.Dragging`, the list in `Shvlchck.Menus`, `Shvlchck.SavedGames` | Things that count or work as soon as they are touched |
 | Quests, doors, keys and chests (planned) | Missions, tasks, journal, locks, treasure chests | Facts in `Shvlchck.Conversations` and `Shvlchck.SavedGames` | One goal for each level, or a story in scenes |
 | High scores and lists of best times (planned) | Leaderboards, rankings | `PlayerFiles` in `Shvlchck.Core` | One best score or time, [as described below](#music-and-scores-until-then) |

@@ -169,6 +169,84 @@
         "onlyHitWhenOpen": {
           "description": "Whether blows count only during a 'rest' with 'isOpen'. At all other times they bounce off. Leave it out when blows always count.",
           "type": "boolean"
+        },
+        "touch": {
+          "description": "What it does to whoever touches the body, such as that of a beetle. Leave it out when touching hurts nobody.",
+          "type": "object",
+          "properties": {
+            "damage": {
+              "description": "How much health it takes. 0 only pushes.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "push": {
+              "description": "How far it pushes somebody away. Leave it out for not at all.",
+              "type": "object",
+              "properties": {
+                "tiles": {
+                  "description": "How far it pushes, in tiles, when no wall is in the way.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "seconds": {
+                  "description": "How long the push takes, in seconds. It begins fast and gets slower.",
+                  "type": "number",
+                  "minimum": 0.01,
+                  "maximum": 60
+                },
+                "tilesHigh": {
+                  "description": "How high the push throws somebody as well, in tiles, in a game that is seen from the side. Leave it out for a third of 'tiles'. Seen from above, it does nothing.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "tiles",
+                "seconds"
+              ],
+              "additionalProperties": false
+            },
+            "dazedSeconds": {
+              "description": "How long it dazes somebody, in seconds. Leave it out for the 'dazedSeconds' of the one who is hit.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "damage"
+          ],
+          "additionalProperties": false
+        },
+        "canBeJumpedOn": {
+          "description": "Whether somebody with 'jumpsOn' can jump on top of it, in a game that is seen from the side. Then the jump counts, and the touch does not. Leave it out for no.",
+          "type": "boolean"
+        },
+        "jumpsOn": {
+          "description": "What happens when this fighter falls on top of somebody with 'canBeJumpedOn', in a game that is seen from the side. Leave it out for nothing.",
+          "type": "object",
+          "properties": {
+            "damage": {
+              "description": "How much health it takes from the one below.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "bounceTilesHigh": {
+              "description": "How high the one who jumped bounces, in tiles. The fight says it in 'BounceTilesHigh', and the game does it.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "damage",
+            "bounceTilesHigh"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [

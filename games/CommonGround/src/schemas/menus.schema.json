@@ -263,6 +263,7 @@
                 "description": "What it does when it is chosen. A line has either this or 'setting'.",
                 "enum": [
                   "green",
+                  "hillside",
                   "continue",
                   "again",
                   "title",
@@ -347,6 +348,7 @@
                 "description": "What it does when it is chosen. A line has either this or 'setting'.",
                 "enum": [
                   "green",
+                  "hillside",
                   "continue",
                   "again",
                   "title",

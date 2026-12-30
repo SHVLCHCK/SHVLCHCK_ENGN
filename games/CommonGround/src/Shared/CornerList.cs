@@ -1,6 +1,7 @@
 // 261230_code
 // 261230_documentation
 using Shvlchck.Games.CommonGround.Green;
+using Shvlchck.Games.CommonGround.Hillside;
 
 namespace Shvlchck.Games.CommonGround.Shared;
 
@@ -15,6 +16,7 @@ internal static class CornerList
     public static IReadOnlyList<CornerEntry> All { get; } =
     [
         new("green", MenuAction.Green, tools => new GreenCorner(tools)),
+        new("hillside", MenuAction.Hillside, tools => new HillsideCorner(tools)),
     ];
 
     /// <summary>Finds the corner with a name, or gives null.</summary>

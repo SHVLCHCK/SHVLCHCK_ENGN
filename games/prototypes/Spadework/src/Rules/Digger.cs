@@ -1,7 +1,7 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
-using Shvlchck.Games.Spadework.Platforming;
+using Shvlchck.Platforming;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spadework.Rules;
@@ -38,7 +38,7 @@ internal sealed class Digger(
     /// <param name="hero">Who digs.</param>
     /// <param name="input">What the player wants.</param>
     /// <returns>How the hero can move in this step.</returns>
-    public CharacterInput Step(PlatformerCharacter hero, HeroInput input)
+    public PlatformerInput Step(PlatformerCharacter hero, HeroInput input)
     {
         stepsUntilNext = Math.Max(0, stepsUntilNext - 1);
 

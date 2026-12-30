@@ -56,6 +56,21 @@ public sealed class FightViewDrawingTests(GraphicsCard graphicsCard) : DrawingTe
         Assert.DoesNotContain(picture.GetPixel(0, 0), colors);
     }
 
+    /// <summary>The body of a beetle hurts as long as somebody can touch it, and not anymore when it is beaten or dazed.</summary>
+    [Fact]
+    public void ABodyWhoseTouchHurtsIsRed()
+    {
+        FighterSettings beetle = CreateSettings(isClosed: false) with { Touch = new FightTouch { Damage = 1 } };
+        Fight fight = new(StepsPerSecond, isSeenFromTheSide: true);
+        fight.Add(FightSide.Enemies, beetle, null, new Vector2(12f, 12f), new Vector2(-20f, 0f));
+        fight.Add(FightSide.Enemies, CreateSettings(isClosed: false), null, new Vector2(12f, 12f), new Vector2(20f, 0f));
+        new FightView().Draw(Frame, fight);
+        Image picture = Draw();
+
+        // Inside their boxes, and not at the edges.
+        Assert.True(picture.GetPixel(Middle - 20, Middle - 6).Red > picture.GetPixel(Middle + 20, Middle - 6).Red + 0.1f);
+    }
+
     /// <summary>A warning fills, and what hits then has the color of something that hits.</summary>
     [Fact]
     public void AWarningFillsAndThenShowsThatItHits()

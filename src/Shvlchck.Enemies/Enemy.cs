@@ -26,16 +26,19 @@ public enum EnemyActivity
 /// </remarks>
 public sealed class Enemy
 {
-    internal Enemy(string name, EnemySettings settings, MovesFile? moves, Walker? walker)
+    internal Enemy(string name, EnemySettings settings, MovesFile? moves, Walker? walker, SideMovement? side)
     {
         Name = name;
         Settings = settings;
         FighterSettings = settings.CreateFighterSettings();
         Walker = walker;
+        Side = side;
         Fighter = null!;
         HasMind = NeedsMind(settings);
         TilesOfLongestAttack = settings.Attacks is { Count: > 0 } attacks ? attacks.Max(attack => attack.WithinTiles) : 0f;
         DashesInAttack = [.. (settings.Attacks ?? []).Select(attack => moves!.GetMove(attack.Move).Any(part => part is DashPart))];
+        ShotsInAttack = [.. (settings.Attacks ?? []).Select(attack => moves!.GetMove(attack.Move).Any(part => part is ShootPart))];
+        JumpsInAttack = [.. (settings.Attacks ?? []).Select(attack => moves!.GetMove(attack.Move).Any(part => part is JumpPart))];
     }
 
     /// <summary>Gets the kind of enemy, which is its name in the file.</summary>
@@ -49,6 +52,15 @@ public sealed class Enemy
 
     /// <summary>Gets how fast it really went in the last step, in tiles per second, such as for choosing a picture.</summary>
     public Vector2 Velocity { get; internal set; }
+
+    /// <summary>
+    /// Gets what its body does in a game that is seen from the side, such as for choosing a picture. During an attack, look at
+    /// <see cref="Fighter.Part"/> first. Seen from above, it always stands.
+    /// </summary>
+    public EnemyPosture Posture => Side?.Posture ?? EnemyPosture.Standing;
+
+    /// <summary>Gets whether it looks to the right in a game that is seen from the side. Seen from above, <see cref="Fighter.Aim"/> says it.</summary>
+    public bool FacesRight => Side?.FacesRight ?? Fighter.Aim.X > 0f;
 
     /// <summary>Gets what it is about. Somebody without <see cref="EnemySettings.Notices"/> follows from the beginning.</summary>
     public EnemyActivity Activity { get; internal set; } = EnemyActivity.Following;
@@ -69,6 +81,15 @@ public sealed class Enemy
 
     /// <summary>Gets for each attack whether it carries the enemy along, which needs a way that is wide enough for its body.</summary>
     internal bool[] DashesInAttack { get; }
+
+    /// <summary>Gets for each attack whether it shoots, so that it can aim up and down in a view from the side.</summary>
+    internal bool[] ShotsInAttack { get; }
+
+    /// <summary>Gets for each attack whether it leaps, so that it can reach somebody who stands higher.</summary>
+    internal bool[] JumpsInAttack { get; }
+
+    /// <summary>Gets or sets whether the attack that goes on aims up and down too, in a view from the side.</summary>
+    internal bool AimsFreely { get; set; }
 
     internal int StepsUntilAttack { get; set; }
 
@@ -93,6 +114,9 @@ public sealed class Enemy
 
     /// <summary>Gets what keeps it out of walls, or null on open ground without a map.</summary>
     internal Walker? Walker { get; }
+
+    /// <summary>Gets what moves it in a view from the side, or null in one from above.</summary>
+    internal SideMovement? Side { get; }
 
     /// <summary>Gets or sets the number of the fighter, which tells whether the fighter is still the same.</summary>
     internal int FighterNumber { get; set; }

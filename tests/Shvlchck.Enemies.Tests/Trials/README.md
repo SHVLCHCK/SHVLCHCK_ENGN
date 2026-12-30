@@ -12,7 +12,7 @@ Before the formats of `moves.json` and `enemies.json` were fixed, these enemies 
 | `ready/three-blows` | Three blows that follow each other, and one after a run, as in Streets of Rage | Now |
 | `ready/survivor` | Weapons as in Vampire Survivors, one after the other | Now |
 | `ready/deep-sett` | Rat, boar and toad | Now |
-| `waiting/spadework` | Beetle, frog and bee, seen from the side | Jump and shoot |
+| `ready/spadework` | Beetle, frog and bee, seen from the side | Now |
 | `waiting/robot-boss` | A boss as in Mega Man, seen from the side | Call the waves and the boss |
 | `waiting/badger` | The giant honey badger of Deep Sett | Call the waves and the boss |
 | `waiting/landlord` | The last boss in the plan of the dungeon game | Call the waves and the boss |
@@ -31,7 +31,8 @@ Before the formats of `moves.json` and `enemies.json` were fixed, these enemies 
 | A blow of a fighting game holds the other one long enough for the next blow | A `strike` can have its own `dazedSeconds` |
 | The boar runs into its friends | `hitsOwnSide` |
 | The boar is stunned by a wall | A dash has `atWall`, which names the move that follows |
-| A robot jumps over the player | A part `jump` is needed that the plan did not have. It comes with the view from the side |
+| A robot jumps over the player | A part `jump`, which the plan did not have |
+| A tall hero shoots over a low beetle | A `shoot` has `tilesUp` |
 | Three weapons fire at the same time, while the player walks | A move of a fighter cannot do that, because everybody does one thing at a time. Weapons get a list of their own, and each runs a move beside the fighter's. It comes with the waves |
 | The raiders take turns | They need nothing of this. Their format is the one for battles |
 
@@ -44,4 +45,4 @@ In Streets of Rage, people walk to the left, the right, the back and the front, 
 - **Falling and lying on the ground** as something other than being dazed, because nobody can be hit in the same way there.
 - **Holding and throwing somebody,** which ties two fighters to each other. Nothing here can do that yet.
 
-So the format stays open for it: a new value for areas, a height in `Fighter`, and one part `jump`, which comes anyway. It is not built, because none of our games needs it. csb pinned it.
+So the format stays open for it: a new value for areas, a height in `Fighter`, and the part `jump`, which exists. It is not built, because none of our games needs it. csb pinned it.

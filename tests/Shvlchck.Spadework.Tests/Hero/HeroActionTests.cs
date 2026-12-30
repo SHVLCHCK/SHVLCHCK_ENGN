@@ -1,11 +1,11 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Hero;
-using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.Rules;
-using Shvlchck.Spadework.Tests.Platforming;
+using Shvlchck.Platforming;
+using Shvlchck.Platforming.Tests;
 using Shvlchck.Tests.Shared;
 using Shvlchck.TileMaps;
 
@@ -79,7 +79,7 @@ public sealed class HeroActionTests
     {
         for (int step = 0; step < steps; step++)
         {
-            character.Step(new CharacterInput(isHeld ? 0f : direction, IsJumpPressed: false, IsJumpHeld: false, Down: 0f));
+            character.Step(new PlatformerInput(isHeld ? 0f : direction, IsJumpPressed: false, IsJumpHeld: false, Down: 0f));
             hero.Step(character, direction, startedAction, isHeld);
         }
     }

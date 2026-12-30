@@ -28,6 +28,7 @@ internal static class EnemiesCheck
             :
             [
                 .. file.Enemies.SelectMany(enemy => FindMistakes(enemy.Value, file.Moves, $"{EnemiesPath}.{enemy.Key}"))
+                    .Concat(SideViewCheck.FindMistakes(file))
                     .Select(mistake => $"{JsonPlaceFinder.FindValue(contents, mistake.Path)}: {mistake.Message}"),
             ];
     }

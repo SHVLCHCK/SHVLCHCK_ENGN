@@ -22,7 +22,11 @@ public sealed class Fight
     private readonly FightGround ground;
     private readonly FlyingShots shots;
     private readonly LeftClouds clouds;
+    private readonly BodyContacts contacts;
     private readonly List<PendingHit> hits = [];
+
+    /// <summary>The files of moves that were checked already, because looking through one for each rat would make garbage.</summary>
+    private readonly List<MovesFile> checkedMoves = [];
 
     /// <summary>
     /// Those who are gone. Their objects are used again only in the step after, so that the game can still look at them, and not as long as
@@ -40,14 +44,23 @@ public sealed class Fight
     /// Says whether an attack can get from one place to another, so that nobody hits through a wall. For a tile map, give
     /// <c>map.IsLineFree</c>. Null when there are no walls.
     /// </param>
-    public Fight(int stepsPerSecond, Func<Vector2, Vector2, bool>? isLineFree = null)
+    /// <param name="isSeenFromTheSide">
+    /// Whether up is up, as in a game in which somebody jumps. Then pushes go to the side and throw somebody up a little, moves can jump, and
+    /// somebody can fall on top of somebody else. In a view from above, up is only another direction.
+    /// </param>
+    public Fight(int stepsPerSecond, Func<Vector2, Vector2, bool>? isLineFree = null, bool isSeenFromTheSide = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(stepsPerSecond);
+        IsSeenFromTheSide = isSeenFromTheSide;
         this.stepsPerSecond = stepsPerSecond;
         ground = new FightGround(isLineFree);
         clouds = new LeftClouds(this, ground, hits, stepsPerSecond);
         shots = new FlyingShots(this, ground, clouds, hits, stepsPerSecond);
+        contacts = new BodyContacts(this, ground, hits, stepsPerSecond);
     }
+
+    /// <summary>Gets whether the fight is seen from the side, where up is up. Otherwise it is seen from above.</summary>
+    public bool IsSeenFromTheSide { get; }
 
     /// <summary>Gets everybody in the fight, in the order in which they came. Do not keep it beyond this step.</summary>
     public ReadOnlySpan<Fighter> Fighters => CollectionsMarshal.AsSpan(fighters);
@@ -64,7 +77,7 @@ public sealed class Fight
     /// <summary>Gets whether the fight stands still for a moment, because a hit was heavy.</summary>
     public bool IsFrozen => frozenStepsLeft > 0;
 
-    /// <summary>Brings somebody into the fight, who looks down at first.</summary>
+    /// <summary>Brings somebody into the fight, who looks down at first, or to the right in a fight that is seen from the side.</summary>
     /// <param name="side">Whom they fight for.</param>
     /// <param name="settings">What they can take.</param>
     /// <param name="moves">What they can do, or null for nothing.</param>
@@ -79,8 +92,10 @@ public sealed class Fight
         NumberCheck.ThrowIfNotAboveZero(body.X, nameof(body));
         NumberCheck.ThrowIfNotAboveZero(body.Y, nameof(body));
         NumberCheck.ThrowIfNotFinite(feet, nameof(feet));
+        ThrowIfOnlyForTheSide(settings, moves);
+        contacts.NoteSettings(settings);
 
-        Fighter fighter = unused.Count > 0 ? unused.Pop() : new Fighter(stepsPerSecond);
+        Fighter fighter = unused.Count > 0 ? unused.Pop() : new Fighter(stepsPerSecond, IsSeenFromTheSide);
         fighter.Enter(++lastNumber, name, side, settings, moves, body, feet);
         fighters.Add(fighter);
         return fighter;
@@ -178,6 +193,7 @@ public sealed class Fight
         }
 
         SweepShotsAway();
+        contacts.Step(fighters);
         shots.Step();
         clouds.Step();
 
@@ -260,6 +276,37 @@ public sealed class Fight
     internal void Note(FightEvent happened)
     {
         events.Add(happened);
+    }
+
+    private void ThrowIfOnlyForTheSide(FighterSettings settings, MovesFile? moves)
+    {
+        if (IsSeenFromTheSide)
+        {
+            return;
+        }
+
+        if (settings.NeedsSideView)
+        {
+            throw new ArgumentException(DescribeSideView("'canBeJumpedOn' or 'jumpsOn'"), nameof(settings));
+        }
+
+        if (moves is null || checkedMoves.Contains(moves))
+        {
+            return;
+        }
+
+        if (moves.FindWhatNeedsSideView() is string part)
+        {
+            throw new ArgumentException(DescribeSideView(part), nameof(moves));
+        }
+
+        checkedMoves.Add(moves);
+    }
+
+    private static string DescribeSideView(string what)
+    {
+        return $"This fighter has {what}, which only works in a fight that is seen from the side. Create the fight with "
+            + "'isSeenFromTheSide: true', or remove it from the file.";
     }
 
     private void ReuseThoseGone()
@@ -368,7 +415,7 @@ public sealed class Fight
         }
 
         // With a new stop for each of forty rats, a swing into a crowd would take a second.
-        if (thing is null && !attacker.HasFrozen)
+        if (thing is null && blow.FreezeSeconds > 0f && !attacker.HasFrozen)
         {
             attacker.HasFrozen = true;
             frozenStepsLeft = Math.Max(frozenStepsLeft, (int)MathF.Round(blow.FreezeSeconds * stepsPerSecond));

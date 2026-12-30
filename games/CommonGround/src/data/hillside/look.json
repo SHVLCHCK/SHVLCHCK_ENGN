@@ -1,0 +1,71 @@
+{
+  "$schema": "../../schemas/hillside-look.schema.json",
+  "formatVersion": 1,
+  "viewTilesWide": 20,
+  "viewTilesHigh": 11.25,
+  "camera": {
+    "waitingArea": { "width": 1.5, "up": 3.75, "down": 0.5 },
+    "lookAhead": { "distance": 4, "secondsBehind": 0.4 },
+    "heightAboveFeet": 1.5,
+    "secondsBehind": 0.15,
+    "secondsBehindInHeight": 0.3,
+    "edgeSpace": 3
+  },
+  "background": [
+    { "speed": 0.2, "picture": "side/far.png" },
+    { "speed": 0.5, "picture": "side/near.png" }
+  ],
+  "hero": {
+    "animations": "side/hero.json",
+    "poses": {
+      "stand": "stand", "walk": "walk", "run": "run", "rise": "rise", "fall": "fall", "land": "land",
+      "attack": "dig-front", "dazed": "hurt", "beaten": "hurt"
+    }
+  },
+  "enemies": {
+    "beetle": { "animations": "side/beetle.json", "poses": { "walk": "walk", "turn": "turn", "beaten": "squashed" } },
+    "frog": {
+      "animations": "side/frog.json",
+      "poses": {
+        "stand": "sit", "turn": "turn", "crouch": "crouch", "rise": "rise", "fall": "fall", "land": "land", "beaten": "squashed"
+      }
+    },
+    "bee": { "animations": "side/bee.json", "poses": { "fly": "fly", "turn": "turn", "beaten": "squashed" } },
+    "toad": {
+      "animations": "figures/toad.json",
+      "tilesUp": 0.28,
+      "poses": {
+        "stand": "stand-right", "warn": "warn-right", "attack": "attack-right", "rest": "rest-right", "dazed": "dazed-right",
+        "beaten": "beaten-right"
+      }
+    }
+  },
+  "goal": { "animations": "side/flag.json", "poses": { "stand": "checkpoint", "rise": "checkpoint-rising" } },
+  "attacks": {
+    "warning": "#ff5a14e0",
+    "warningEdge": "#fff6d8",
+    "pixelsPerTile": 32,
+    "shots": {
+      "clod": { "edge": "#3b2419", "middle": "#8a5a3a", "tilesUp": 0 },
+      "spit": { "edge": "#5b2a66", "middle": "#c46bd6", "tilesUp": 0 }
+    }
+  },
+  "runsFrom": 4,
+  "secondsOfBlink": 0.07,
+  "opacityOfBlink": 0.45,
+  "overText": "The hillside has driven you off. Try again: {throw}.",
+  "goalText": "You crossed the hillside. Once more: {throw}.",
+  "helpText": "Throw: {throw}.  Jump: {jump}, longer for higher.  Jump on enemies, but not on spit.  Pause: {pause}.",
+  "jumpSound": "sounds/jump.wav",
+  "goalSound": "sounds/arrive.wav",
+  "sounds": {
+    "moves": { "throw": "sounds/swing.wav", "spit": "sounds/warn.wav" },
+    "enemyHit": "sounds/hit.wav",
+    "enemyDrivenOff": "sounds/beaten-enemy.wav",
+    "heroineHit": "sounds/hurt.wav",
+    "heroineDrivenOff": "sounds/beaten.wav",
+    "shotFired": "sounds/spit.wav",
+    "shotSweptAway": "sounds/sweep.wav",
+    "pitchRange": 0.08
+  }
+}

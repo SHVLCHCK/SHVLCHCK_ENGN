@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../schemas/moves.schema.json",
+  "formatVersion": 1,
+  "shots": {
+    "stone": { "tilesPerSecond": 12, "tiles": 7, "size": 0.4, "damage": 1 }
+  },
+  "moves": {
+    "throw": [
+      { "kind": "shoot", "seconds": 0.05, "shot": "stone", "tilesUp": 0.5, "speedShare": 1 },
+      { "kind": "rest", "seconds": 0.2, "speedShare": 1 }
+    ]
+  }
+}

@@ -37,6 +37,10 @@ public sealed class EnemyGroup
     private readonly Dictionary<BoxSize, WayFinder> wayFinders = [];
     private readonly EnemyMinds minds;
     private readonly WaysHome waysHome;
+    private readonly MakingRoom makesRoom;
+
+    /// <summary>What moves everybody in a view from the side, or null in one from above.</summary>
+    private readonly SideGroup? side;
 
     /// <summary>Whether any kind has a mind. A crowd without minds shall not pay for them.</summary>
     private readonly bool hasMinds;
@@ -56,11 +60,12 @@ public sealed class EnemyGroup
     /// <param name="fight">The fight that they take part in.</param>
     /// <param name="file">The kinds of enemies.</param>
     /// <param name="map">
-    /// The map with the walls. It must be closed on all sides, so set <see cref="TileMap.IsSolidAboveAndBelow"/> first. Null for open ground,
-    /// where everybody goes straight.
+    /// The map with the walls. Seen from above, it must be closed on all sides, so set <see cref="TileMap.IsSolidAboveAndBelow"/> first. Null for
+    /// open ground, where everybody goes straight. A view from the side always needs a map.
     /// </param>
     /// <param name="random">The random numbers of the game.</param>
     /// <param name="stepsPerSecond">How many steps make one second, which is <c>stepsPerSecond</c> in <c>game.json</c>.</param>
+    /// <exception cref="ArgumentException">Thrown when the fight is seen from the side and the file is for a view from above, or the other way around.</exception>
     public EnemyGroup(Fight fight, EnemiesFile file, TileMap? map, RandomNumbers random, int stepsPerSecond)
     {
         ArgumentNullException.ThrowIfNull(fight);
@@ -68,16 +73,20 @@ public sealed class EnemyGroup
         ArgumentNullException.ThrowIfNull(random);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(stepsPerSecond);
 
+        ThrowIfViewsDiffer(fight, file, map);
+
         this.fight = fight;
         this.file = file;
+        makesRoom = file.MakesRoom ?? new MakingRoom { TilesApart = 0f, TilesPerSecond = 0f };
         this.map = map;
         this.random = random;
         this.stepsPerSecond = stepsPerSecond;
         stepsBetweenLooks = Math.Max((int)MathF.Round(SecondsBetweenLooks * stepsPerSecond), 1);
-        room = new CrowdRoom(fight, file.MakesRoom);
+        room = new CrowdRoom(fight, makesRoom);
         hasMinds = file.Enemies.Values.Any(Enemy.NeedsMind);
         waysHome = new WaysHome(map, wayFinders, stepsPerSecond);
         minds = new EnemyMinds(map, waysHome, random, stepsPerSecond, file.MostAttackersAtOnce);
+        side = fight.IsSeenFromTheSide ? new SideGroup(fight, minds, stepsPerSecond) : null;
     }
 
     /// <summary>Gets everybody in the group, also those who were beaten and can still be seen. Do not keep it beyond this step.</summary>
@@ -111,10 +120,11 @@ public sealed class EnemyGroup
         EnemySettings settings = file.GetEnemy(name);
         Enemy enemy = unused.TryGetValue(name, out Stack<Enemy>? left) && left.Count > 0 ? left.Pop() : Create(name, settings, feet);
         enemy.Walker?.PlaceAt(feet);
+        enemy.Side?.Begin(feet);
 
-        if (enemy.Walker?.IsFree == false)
+        if ((enemy.Walker?.IsFree == false ? "because a wall is there" : enemy.Side?.FindObstacle()) is string obstacle)
         {
-            throw new ArgumentException($"There is no room for '{name}' at {feet}, because a wall is there.", nameof(feet));
+            throw new ArgumentException($"There is no room for '{name}' at {feet}, {obstacle}.", nameof(feet));
         }
 
         Vector2 body = new(settings.Box.TilesWide, settings.Box.TilesHigh);
@@ -131,6 +141,11 @@ public sealed class EnemyGroup
             enemy.TilesPerSecond = walk.TilesPerSecond * random.NextFloat(1f - varies, 1f + varies);
         }
 
+        if (enemy.Side is not null)
+        {
+            enemy.Fighter.TurnTo(new Vector2(-1f, 0f));
+        }
+
         minds.Begin(enemy);
         enemies.Add(enemy);
         return enemy;
@@ -143,6 +158,13 @@ public sealed class EnemyGroup
         ArgumentNullException.ThrowIfNull(goal);
         ForgetThoseGone();
         stepCount++;
+
+        if (side is not null)
+        {
+            minds.CountAttackers(All);
+            side.Step(All, goal);
+            return;
+        }
 
         foreach (WayFinder wayFinder in wayFinders.Values)
         {
@@ -215,6 +237,24 @@ public sealed class EnemyGroup
         }
     }
 
+    private static void ThrowIfViewsDiffer(Fight fight, EnemiesFile file, TileMap? map)
+    {
+        if (SideViewCheck.IsForTheSide(file) is bool isForTheSide && isForTheSide != fight.IsSeenFromTheSide)
+        {
+            throw new ArgumentException(
+                isForTheSide
+                    ? "These enemies are for a game that is seen from the side. Create the fight with 'isSeenFromTheSide: true'."
+                    : "These enemies go with 'walk', which is for a game that is seen from above, but the fight is seen from the side. Let them go "
+                        + "with 'patrol', 'hop', 'fly' or 'stand', or create the fight without 'isSeenFromTheSide'.",
+                nameof(file));
+        }
+
+        if (fight.IsSeenFromTheSide && map is null)
+        {
+            throw new ArgumentNullException(nameof(map), "Seen from the side, enemies need a map, because without ground they would fall forever.");
+        }
+    }
+
     /// <summary>Those who are after the hero go first. Of the others, the one who is nearer to its home does.</summary>
     private static void LetOthersGoFirst(Enemy enemy)
     {
@@ -225,9 +265,14 @@ public sealed class EnemyGroup
 
     private Enemy Create(string name, EnemySettings settings, Vector2 feet)
     {
+        if (side is not null)
+        {
+            return new Enemy(name, settings, file.Moves, walker: null, SideMovement.Create(settings, map!, stepsPerSecond));
+        }
+
         if (map is null)
         {
-            return new Enemy(name, settings, file.Moves, walker: null);
+            return new Enemy(name, settings, file.Moves, walker: null, side: null);
         }
 
         if (!wayFinders.ContainsKey(settings.Box))
@@ -247,7 +292,7 @@ public sealed class EnemyGroup
             CornerHelp = new CornerHelp { TilesAside = 0.35f, MostLean = 0.3f },
             LeanToTurn = 1f,
         };
-        return new Enemy(name, settings, file.Moves, new Walker(map, walk, feet, stepsPerSecond));
+        return new Enemy(name, settings, file.Moves, new Walker(map, walk, feet, stepsPerSecond), side: null);
     }
 
     private void ForgetThoseGone()
@@ -288,7 +333,7 @@ public sealed class EnemyGroup
             : room.FindStep(enemy, goal, mind.Direction, FindWayAround(enemy, goal, mind.Direction));
         enemy.Drive = Approach(enemy.Drive, step.Drive * (enemy.TilesPerSecond * mind.SpeedShare * fighter.SpeedShare), enemy);
         fighter.TurnTo(mind.Look);
-        Move(enemy, enemy.Drive + step.Aside);
+        Move(enemy, enemy.Drive + (enemy.Settings.Goes is EnemyStand ? Vector2.Zero : step.Aside));
     }
 
     /// <summary>Gives the direction to the next place on the way. Nearer than one step, there is nothing left to go.</summary>
@@ -306,7 +351,7 @@ public sealed class EnemyGroup
         CrowdStep step = room.FindStep(enemy, goal, direction, FindWayAround(enemy, goal, direction));
         enemy.Drive = Approach(enemy.Drive, step.Drive * (enemy.TilesPerSecond * fighter.SpeedShare), enemy);
         fighter.TurnTo(direction);
-        Move(enemy, enemy.Drive + step.Aside);
+        Move(enemy, enemy.Drive + (enemy.Settings.Goes is EnemyStand ? Vector2.Zero : step.Aside));
     }
 
     /// <summary>Looks for the way now and then. Not everybody looks in the same step.</summary>
@@ -344,7 +389,7 @@ public sealed class EnemyGroup
         {
             if (enemy.SeesGoal && !enemy.Fighter.IsBeaten)
             {
-                Vector2 body = enemy.Fighter.Body + new Vector2(file.MakesRoom.TilesApart, file.MakesRoom.TilesApart);
+                Vector2 body = enemy.Fighter.Body + new Vector2(makesRoom.TilesApart, makesRoom.TilesApart);
                 sum += enemy.Fighter.PreviousFeet;
                 ground += body.X * body.Y;
                 count++;
@@ -354,7 +399,7 @@ public sealed class EnemyGroup
         middleOfCrowd = count > 0 ? sum / count : Vector2.Zero;
 
         // The goal takes room in the middle. Without it, a single enemy would walk around it forever.
-        roomOfGoal = MathF.Max(goal.Body.X, goal.Body.Y) + (2f * file.MakesRoom.TilesApart);
+        roomOfGoal = MathF.Max(goal.Body.X, goal.Body.Y) + (2f * makesRoom.TilesApart);
         squareOfCrowd = ground / MathF.PI;
         tilesOfFullCircle = MathF.Sqrt(squareOfCrowd + (roomOfGoal * roomOfGoal));
     }

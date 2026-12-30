@@ -1,8 +1,9 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Files;
+using Shvlchck.Platforming;
 
 namespace Shvlchck.Spadework.Tests;
 
@@ -25,6 +26,6 @@ internal static class TestData
     public static RoomRules ReadRules(GameData data)
     {
         return new RoomRules(
-            FeelFile.Read(data, data.ReadGameFile().StepsPerSecond), RulesFile.Read(data), CreaturesFile.Read(data).Rules);
+            PlatformerFeel.Load(data, "feel.json", data.ReadGameFile().StepsPerSecond), RulesFile.Read(data), CreaturesFile.Read(data).Rules);
     }
 }

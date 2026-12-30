@@ -13,6 +13,7 @@ namespace Shvlchck.Games.CommonGround.Shared;
 internal enum MenuAction
 {
     Green,
+    Hillside,
     Continue,
     Again,
     Title,
@@ -61,4 +62,5 @@ internal sealed record MenusFile
 [JsonSerializable(typeof(HelpTextFile))]
 [JsonSerializable(typeof(HeartsFile))]
 [JsonSerializable(typeof(GroundFile))]
+[JsonSerializable(typeof(SideGroundFile))]
 internal sealed partial class FrameJson : JsonSerializerContext;

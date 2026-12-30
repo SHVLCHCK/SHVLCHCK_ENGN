@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/feel.schema.json",
+  "$schema": "../../../../../schemas/platformer.schema.json",
   "formatVersion": 1,
   "size": { "tilesWide": 0.625, "tilesHigh": 1.875 },
   "run": {

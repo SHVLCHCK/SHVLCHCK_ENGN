@@ -390,15 +390,16 @@ dotnet test --project tests/Shvlchck.Conversations.Tests
 
 ## Change fights and enemies
 
-`src/Shvlchck.Fights` knows only `Core`, so it works from above and from the side. `src/Shvlchck.Enemies` moves a crowd with tile maps and `Shvlchck.TopDown`. [Enemies and fights](Engine-Design.md#enemies-and-fights) has the plan, and [what step 103 settled](Engine-Design.md#what-step-103-settled) and [step 104](Engine-Design.md#what-step-104-settled) the reasons. `src/Shvlchck.FightViews` draws both, so the rules need no graphics. Their tests need no game:
+`src/Shvlchck.Fights` knows only `Core`, so it works from above and from the side. `src/Shvlchck.Enemies` moves a crowd with tile maps and `Shvlchck.TopDown`. [Enemies and fights](Engine-Design.md#enemies-and-fights) has the plan, and [what step 103 settled](Engine-Design.md#what-step-103-settled), [step 104](Engine-Design.md#what-step-104-settled) and [step 105](Engine-Design.md#what-step-105-settled) the reasons. `src/Shvlchck.Platforming` runs and jumps, and the fights do not know it. `src/Shvlchck.FightViews` draws both, so the rules need no graphics. Their tests need no game:
 
 ```sh
 dotnet test --project tests/Shvlchck.Fights.Tests
+dotnet test --project tests/Shvlchck.Platforming.Tests
 dotnet test --project tests/Shvlchck.Enemies.Tests
 dotnet test --project tests/Shvlchck.CommonGround.Tests
 ```
 
-[The trials](../../tests/Shvlchck.Enemies.Tests/Trials/README.md) are enemies and weapons of many kinds of games as files. Look at them before you change a format. `RandomFightTests` play an hour of random fights, and `SameEnemiesTests` in `tests/Shvlchck.DeepSett.Tests` compare rat, boar and toad with those of Deep Sett. Start a game with `--show-boxes` to [see the boxes](../man/AI-Guide.md#see-the-boxes-of-a-fight). A corner of `games/CommonGround` has a folder of its own in `src` and in `src/data` and one line in `src/Shared/CornerList.cs`, and uses no other corner. `CornerRulesTests` checks it.
+[The trials](../../tests/Shvlchck.Enemies.Tests/Trials/README.md) are enemies and weapons of many kinds of games as files. Look at them before you change a format. `RandomFightTests` play an hour of random fights, and `SameEnemiesTests` in `tests/Shvlchck.DeepSett.Tests` compare rat, boar and toad with those of Deep Sett. `SameCreaturesTests` in `tests/Shvlchck.Spadework.Tests` do the same with beetle, frog and bee. `Spadework.txt` in `artifacts/recorded-runs` shows whether a change alters how somebody runs and jumps: compare it from before and after. Start a game with `--show-boxes` to [see the boxes](../man/AI-Guide.md#see-the-boxes-of-a-fight). A corner of `games/CommonGround` has a folder of its own in `src` and in `src/data` and one line in `src/Shared/CornerList.cs`, and uses no other corner. `CornerRulesTests` checks it.
 
 ## Change the physics
 

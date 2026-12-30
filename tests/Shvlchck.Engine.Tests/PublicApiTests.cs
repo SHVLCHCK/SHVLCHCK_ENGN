@@ -22,6 +22,7 @@ using Shvlchck.Music;
 using Shvlchck.Panels;
 using Shvlchck.Particles;
 using Shvlchck.Physics;
+using Shvlchck.Platforming;
 using Shvlchck.Roads;
 using Shvlchck.SavedGames;
 using Shvlchck.Scenes;
@@ -72,6 +73,7 @@ public sealed class PublicApiTests
     private static readonly Assembly FightsLibrary = typeof(Fight).Assembly;
     private static readonly Assembly EnemiesLibrary = typeof(EnemyGroup).Assembly;
     private static readonly Assembly FightViewsLibrary = typeof(FightView).Assembly;
+    private static readonly Assembly PlatformingLibrary = typeof(PlatformerCharacter).Assembly;
 
     [Fact]
     public void PlatformLibraryShowsNothingToGames()
@@ -88,7 +90,7 @@ public sealed class PublicApiTests
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
             CarsLibrary, ChaseCamerasLibrary, FloatingLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
-            FightsLibrary, EnemiesLibrary, FightViewsLibrary,
+            FightsLibrary, EnemiesLibrary, FightViewsLibrary, PlatformingLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -142,6 +144,7 @@ public sealed class PublicApiTests
         Assert.Equal(
             ["Shvlchck.Core", "Shvlchck.Fights", "Shvlchck.TileMaps", "Shvlchck.TopDown"], GetEngineReferences(EnemiesLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Fights", "Shvlchck.Graphics"], GetEngineReferences(FightViewsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.TileMaps"], GetEngineReferences(PlatformingLibrary));
 
         // Scenes work without voices, music and figures, and figures work without scenes.
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(FiguresLibrary));

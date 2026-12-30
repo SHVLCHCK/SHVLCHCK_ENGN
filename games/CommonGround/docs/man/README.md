@@ -4,7 +4,7 @@
 
 </div>
 
-A game with a corner for each kind of enemy, move or fight that the engine has. Try one, look at its data, and copy it into a game of your own. There is one corner so far.
+A game with a corner for each kind of enemy, move or fight that the engine has. Try one, look at its data, and copy it into a game of your own. So far there are two corners.
 
 ## The green
 
@@ -24,6 +24,21 @@ The hearts at the top show how much you can take. After the last one you are dri
 
 There are 10 rats at the start. The line at the top says how many there are and how many enemies you drove off. You can have from 5 to 800 rats.
 
+## The hillside
+
+You see it from the side. Run and jump to the flag at its other end, and throw clods of earth on the way.
+
+| Who | What they do | What helps |
+|---|---|---|
+| Beetle | Walks to and fro | Jump on it, jump over it, or throw |
+| Frog | Sits, crouches and hops | Jump on it, throw, or run past after it has landed |
+| Bee | Flies to and fro in waves | Throw, jump on it, or wait until it is away |
+| Toad | Stands still and spits when you come near. An orange strip shows where | Jump over the spit, throw twice, or jump on it |
+
+**Beetles, frogs and bees hurt when you touch them,** except from above: whoever falls on an enemy hits it and bounces. Hold the jump to bounce higher. A toad does not hurt when you touch it.
+
+You have four hearts. After the last one, a throw begins the hillside again, and so it does at the flag. Down and jump together drop you through a wooden ledge.
+
 ## Controls
 
 | | Keyboard | Mouse | Gamepad |
@@ -31,6 +46,8 @@ There are 10 rats at the start. The line at the top says how many there are and 
 | Move | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
 | Swing | X or J | | Left face button |
 | Roll | Space or K | | Bottom or right face button |
+| Jump, on the hillside | Space, W or the up arrow key. Longer for higher | | Bottom face button |
+| Throw, on the hillside | X or J | | Left face button |
 | More rats | E | | Right shoulder button |
 | Fewer rats | Q | | Left shoulder button |
 | Pause | Escape or P | | Start button |
@@ -72,6 +89,7 @@ The name of a corner starts the game right there:
 
 ```sh
 dotnet run --project games/CommonGround/src -- green
+dotnet run --project games/CommonGround/src -- hillside
 ```
 
 With `--show-boxes` you see what the rules see: everybody's box, what a warning will hit, and what hits right now. [The guide](../../../../docs/man/AI-Guide.md#see-the-boxes-of-a-fight) explains the colors:

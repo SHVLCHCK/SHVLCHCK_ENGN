@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../schemas/enemies.schema.json",
+  "formatVersion": 1,
+  "enemies": {
+    "beetle": {
+      "health": 2,
+      "box": { "tilesWide": 0.8, "tilesHigh": 0.6 },
+      "goes": { "kind": "patrol", "tilesPerSecond": 1.5, "secondsToTurn": 0.3 },
+      "touch": { "damage": 1, "push": { "tiles": 1.5, "seconds": 0.3 } },
+      "canBeJumpedOn": true,
+      "whenHit": { "dazedSeconds": 0.3, "stopsMove": true },
+      "beatenSeconds": 0.4
+    }
+  }
+}

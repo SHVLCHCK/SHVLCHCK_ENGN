@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Diagnostics.CodeAnalysis;
 using Shvlchck.Animation;
@@ -8,11 +8,11 @@ using Shvlchck.Engine;
 using Shvlchck.Games.Spadework.Drawing;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Hero;
-using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.Playback;
 using Shvlchck.Games.Spadework.Rules;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using Shvlchck.Platforming;
 
 namespace Shvlchck.Games.Spadework;
 
@@ -266,7 +266,7 @@ internal sealed class SpadeworkGame : Game
     private void StepLevel(InputState input)
     {
         float direction = input.GetStrength("move-right") - input.GetStrength("move-left");
-        CharacterInput movement = new(
+        PlatformerInput movement = new(
             direction,
             IsJumpPressed: input.WasPressed("jump"),
             IsJumpHeld: input.IsDown("jump"),

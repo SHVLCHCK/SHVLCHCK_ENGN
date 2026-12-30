@@ -17,8 +17,10 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 - Fights for any game, with health, swings, rolls, pushes and a short freeze, all described in data files.
 - Crowds of several hundred enemies that go around walls, make room for each other and surround the player.
 - Enemies that notice somebody, warn, attack, wait for their turn and give up, with shots and clouds.
+- Running and jumping for any game seen from the side, with a file that says how it feels.
+- Fights seen from the side, with throwing in the air, touches that hurt, jumping on enemies, and enemies that walk to and fro, hop, fly or stand and shoot.
 - `--show-boxes`, which draws the boxes, warnings and hits of a fight above the picture of a game.
-- Common Ground, an example game to try and to copy from. In its first corner, rats, boars and toads attack.
+- Common Ground, an example game to try and to copy from. On the green, rats, boars and toads attack. On the hillside, a heroine runs, jumps and throws clods of earth.
 
 ## [26.12.9.0] - 2026-12-30
 

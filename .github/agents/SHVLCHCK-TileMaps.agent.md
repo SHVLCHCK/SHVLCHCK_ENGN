@@ -23,7 +23,7 @@ Spadework proved this library. [What step 25 settled](../../docs/dev/Engine-Desi
 
 - The library depends on `Shvlchck.Core` and on nothing else. It never draws, plays a sound or knows a game. Animations and the camera for levels are in other libraries, and neither side knows the other.
 - No other engine library depends on it. A game names it in its own project, so that other games do not carry it.
-- **It has no gravity, no speed and no time.** A game says how far a box goes. Jumping and enemies belong in the game, walking seen from above is in `Shvlchck.TopDown`, and a game that is seen from above must work without any of them.
+- **It has no gravity, no speed and no time.** A game says how far a box goes. Running and jumping are in `Shvlchck.Platforming`, enemies in `Shvlchck.Enemies`, walking seen from above is in `Shvlchck.TopDown`, and a game that is seen from above must work without any of them.
 - What a tile means beyond its shape is a mark, which is only a name. Never give a mark a meaning here.
 - A tile is one unit wide and high. Row 0 is the lowest one, and Y points up.
 

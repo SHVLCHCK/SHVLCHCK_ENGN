@@ -16,7 +16,7 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 | Start a project | [Which systems there are](Engine-Systems.md) · [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
 | Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Settings](#a-page-for-settings) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
-| Choose the parts of a game | [2D levels](#2d-levels) · [Games seen from above](#games-seen-from-above) · [Fights and crowds](#fights-and-crowds) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
+| Choose the parts of a game | [2D levels](#2d-levels) · [Run and jump](#run-and-jump) · [Games seen from above](#games-seen-from-above) · [Fights and crowds](#fights-and-crowds) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
 | Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Files beside the game](#files-beside-the-game) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
 | Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
 | Make an editor or a tool | [Buttons, sliders and text fields](#buttons-sliders-and-text-fields) · `editors/SFXEDTR` |
@@ -3400,11 +3400,12 @@ Nothing is really written then. In a test, `WrittenFiles` of `HeadlessGame` has 
 
 ## 2D levels
 
-Three parts help a game with levels that are larger than the window. Use only what you need:
+Four parts help a game with levels that are larger than the window. Use only what you need:
 
 | Part | What it does | Line for the `.csproj` file |
 |---|---|---|
 | `Shvlchck.TileMaps` | Reads levels made of tiles, and moves boxes through them | The first one below |
+| `Shvlchck.Platforming` | A character that runs and jumps, seen from the side | [Run and jump](#run-and-jump) has it |
 | `Shvlchck.Animation` | Plays animations from a picture with many frames | The second one |
 | `LevelCamera` and `ScrollingBackground` in `Shvlchck.Graphics` | A view that follows a character, and pictures behind the level that scroll more slowly | None, every game has them |
 
@@ -3534,7 +3535,7 @@ return new PixelRegion(x, y, QuarterPixels, QuarterPixels);
 
 ### A character that walks on it
 
-`TileBox` is a box that moves through the map. Say how far it goes in this step, and it stops at walls, walks up and down slopes and stands on ledges. **It has no speed and no gravity.** Those are yours, so that each game can feel its own way:
+`TileBox` is a box that moves through the map. Say how far it goes in this step, and it stops at walls, walks up and down slopes and stands on ledges. **It has no speed and no gravity.** For a hero who runs and jumps, take [the character that has them](#run-and-jump). For something simpler, a few lines are enough:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
 ```csharp
@@ -3557,9 +3558,78 @@ if (!isFree)
 - `TryDropThroughLedge` falls through a ledge. `HasGroundAhead` tells an enemy when to turn around. `MoveUp` can slip past a corner that the head only just hits.
 - `MovingLedge` is a platform. Give its boxes the list of them, and in each step move the platforms first, then call `RideMovingLedge` for a box that stands, and `LiftOntoMovingLedge` after the box has moved and did not rise.
 - After `SetShape` a box can be inside new ground. Then `IsFree` is false and it cannot move. Use `TileBox.Fits` before you close a door.
-- `games/prototypes/Spadework/src/Platforming` shows what makes jumps feel good, such as jumping a moment too late. Read it for ideas, and write the few lines that your game needs.
 
 Slopes and ledges are for the view from the side. For a map that is seen from above, there is a [`Walker`](#walk-in-every-direction).
+
+### Run and jump
+
+`Shvlchck.Platforming` has a character that is seen from the side, with speed, gravity and everything that makes jumps feel good. Use it instead of writing your own. It needs the tile maps too:
+
+<!-- from games/prototypes/Spadework/src/Spadework.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Platforming/Shvlchck.Platforming.csproj" />
+```
+
+Its feel is a file of your game. You say how high a jump goes and how long it takes, and gravity follows from that:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ridge-game/feel.json -->
+```json
+{
+  "$schema": "../../../../schemas/platformer.schema.json",
+  "formatVersion": 1,
+  "size": { "tilesWide": 0.6, "tilesHigh": 1.8 },
+  "run": {
+    "tilesPerSecond": 7,
+    "onGround": { "secondsToFullSpeed": 0.12, "secondsToStop": 0.08, "secondsToTurn": 0.06 },
+    "inAir": { "secondsToFullSpeed": 0.18, "secondsToStop": 0.2, "secondsToTurn": 0.1 }
+  },
+  "jump": {
+    "tilesHigh": 3.2,
+    "shortestTilesHigh": 1,
+    "secondsToTop": 0.38,
+    "secondsToFall": 0.32,
+    "fastestFallTilesPerSecond": 20,
+    "downToDrop": 0.6
+  },
+  "helps": {
+    "secondsToJumpAfterEdge": 0.1,
+    "secondsToJumpBeforeLanding": 0.12,
+    "cornerNudgeTiles": 0.2
+  }
+}
+```
+
+Read it once, and make the character from it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
+```csharp
+feel = PlatformerFeel.Load(start.Data, "feel.json", StepsPerSecond);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
+```csharp
+character = new PlatformerCharacter(map, feel, feet, StepsPerSecond);
+```
+
+In each step, give it what the player wants. Call `character.Step(wish)`, and draw it between `PreviousFeet` and `Feet`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
+```csharp
+PlatformerInput wish = new(
+    Direction: input.GetStrength("move-right") - input.GetStrength("move-left"),
+    IsJumpPressed: input.WasPressed("jump"),
+    IsJumpHeld: input.IsDown("jump"),
+    Down: input.GetStrength("move-down"));
+```
+
+- **A jump is higher the longer the button is held,** from `shortestTilesHigh` to `tilesHigh`.
+- **`helps` forgives the player:** a jump a moment after an edge or a moment before landing still counts, and a head that just hits a corner slips past it. 0 turns each of them off.
+- **Down and jump** drop through a ledge.
+- **For animations and sounds** it says `IsOnGround`, `HasJumped`, `HasLanded`, `FacesRight`, `Speed` and `WalkedDistance`.
+- **`Throw`** sends it up, such as from a spring. **`Glide`** moves it for one step in another way, such as for a push or a dash, and walls and the ground still stop it.
+- **It cannot** climb ladders, swim or jump off walls. A game that needs that [stops and asks](Engine-Systems.md#the-rule).
+
+[Fights seen from the side](#fights-seen-from-the-side) adds enemies and throwing. `games/prototypes/Spadework` and `games/CommonGround/src/Hillside` use it with pictures and sounds.
 
 ### An animation
 
@@ -3679,7 +3749,7 @@ background.Draw(frame, view, layer: -1);
 
 ### What the parts for levels cannot do
 
-- Boxes do not notice each other. Compare their places yourself, such as for an enemy that touches the player.
+- Boxes do not notice each other. Compare their places yourself, such as for a coin that the player touches. [Fights](#fights-seen-from-the-side) do it for enemies.
 - There are no walls between two tiles, no ceilings with a slope, and no tiles that turn or have another size.
 - A map has one layer. Draw more of them from maps or marks of your own.
 - All frames of an animation sheet have the same size and are in one picture.
@@ -4012,10 +4082,10 @@ Three parts help a game in which somebody is hit:
 | Part | What it does |
 |---|---|
 | `Shvlchck.Fights` | Health, sides, swings, rolls and other moves from a file, areas that hit, warnings, shots, clouds, pushes, and a short freeze after a hit. It works from above and from the side |
-| `Shvlchck.Enemies` | Enemies from a file, seen from above. They go around walls and make room for each other. Some always come, up to several hundred at once. Others notice somebody, warn, attack and give up |
+| `Shvlchck.Enemies` | Enemies from a file. Seen from above, they go around walls and make room for each other. Some always come, up to several hundred at once. Others notice somebody, warn, attack and give up. [Seen from the side](#fights-seen-from-the-side), they walk to and fro, hop, fly or stand and shoot |
 | `Shvlchck.FightViews` | Draws warnings on the ground, and [the boxes of a fight](#see-the-boxes-of-a-fight) while you make the game |
 
-**What is not there yet:** waves, bosses with stages, things that enemies leave behind, and enemies seen from the side. A game that needs one of them [stops and asks](Engine-Systems.md#the-rule).
+**What is not there yet:** waves, bosses with stages, and things that enemies leave behind. A game that needs one of them [stops and asks](Engine-Systems.md#the-rule).
 
 Each needs a line in the `.csproj` file. Enemies also need `Shvlchck.TileMaps` and `Shvlchck.TopDown`:
 
@@ -4247,6 +4317,92 @@ foreach (FightEvent happened in fight.Events)
 - **The fight freezes, and not the effects.** If your game also uses `EffectFeel` for [strong hits](#make-a-hit-feel-strong), set its `CanFreeze` to false, and let it do only the shaking and the vibration.
 - **How many:** 300 rats take about 0.4 milliseconds of a step on a fast computer, and 2,400 about 5. Enemies without a mind do not pay for those who have one.
 
+### Fights seen from the side
+
+Moves, hits, warnings and `EnemyGroup` work the same way from the side. This is what differs. The examples are parts of a small game with a hero who runs, jumps and throws stones at a beetle. Its code is in `RidgeGame.cs` and `RidgeFile.cs` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `ridge-game` there. `games/CommonGround/src/Hillside` has the same with frogs, bees, toads that spit, pictures and sounds.
+
+**Say that the fight is seen from the side.** Everything else follows from that. An `enemies.json` for the other view is refused:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
+```csharp
+fight = new Fight(StepsPerSecond, map.IsLineFree, isSeenFromTheSide: true);
+enemies = new EnemyGroup(fight, kinds, map, random, StepsPerSecond);
+```
+
+The hero is a [`PlatformerCharacter`](#run-and-jump). **Always say whether they stand on the ground:**
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
+```csharp
+private void MoveHero(PlatformerInput wish)
+{
+    if (hero.IsCarried)
+    {
+        // A push or a dash carries the hero. Walls and the ground still stop them.
+        character.Glide(hero.Velocity);
+    }
+    else
+    {
+        // Without control the hero still falls, and comes to a stop.
+        character.Step(hero.IsDazed || hero.IsBeaten ? default : wish, hero.SpeedShare);
+    }
+
+    hero.MoveTo(character.Feet, character.IsOnGround);
+}
+```
+
+After `EndStep`, let the hero bounce who jumped on somebody:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
+```csharp
+if (hero.BounceTilesHigh > 0f)
+{
+    // The hero jumped on somebody in this step, and goes up again.
+    character.Throw(hero.BounceTilesHigh, character.Speed.X);
+}
+```
+
+An enemy goes in one of four ways. This one walks to and fro:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ridge-game/enemies.json -->
+```json
+"beetle": {
+  "health": 2,
+  "box": { "tilesWide": 0.8, "tilesHigh": 0.6 },
+  "goes": { "kind": "patrol", "tilesPerSecond": 1.5, "secondsToTurn": 0.3 },
+  "touch": { "damage": 1, "push": { "tiles": 1.5, "seconds": 0.3 } },
+  "canBeJumpedOn": true,
+  "whenHit": { "dazedSeconds": 0.3, "stopsMove": true },
+  "beatenSeconds": 0.4
+}
+```
+
+| `goes` | What it does |
+|---|---|
+| `patrol` | Walks to and fro, and turns at walls and edges |
+| `hop` | Sits, crouches and hops, `hopsOneWay` times to each side. It never hops into a wall or a pit |
+| `fly` | Flies around its home in waves. The level must leave room for the whole way |
+| `stand` | Stays where it is. With `notices` and `attacks` it can shoot |
+
+- **`touch`** hurts whoever touches the body. Without it, a touch never hurts. It works from above too.
+- **`canBeJumpedOn`** lets a hero with `jumpsOn` jump on it, such as `"jumpsOn": { "damage": 1, "bounceTilesHigh": 1.4 }`. It counts only while falling and from above.
+- **`notices`, `attacks`, `mostAttackersAtOnce` and giving up** work as from above. Between two attacks an enemy goes on as `goes` says. Nobody follows the hero through the level, so `before`, `waitsAtTiles` and `makesRoom` are mistakes here.
+- **Which picture** fits says `Enemy.Posture`, with `Enemy.FacesRight`.
+
+Two things are new in `moves.json`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ridge-game/moves.json -->
+```json
+"throw": [
+  { "kind": "shoot", "seconds": 0.05, "shot": "stone", "tilesUp": 0.5, "speedShare": 1 },
+  { "kind": "rest", "seconds": 0.2, "speedShare": 1 }
+]
+```
+
+- **`tilesUp`** is how high above the feet a shot begins. Without it, it is the middle of the body, and the shot of a tall hero flies over a low beetle.
+- **The part `jump`** leaves the ground, `tilesHigh` and `tiles` far, such as for the leap of an enemy. With `damage` it hurts whoever is in the way. The next part begins on landing.
+- **A move goes on in the air and when somebody lands.** Only `jump` ends there. In the air, `speedShare` slows nobody down, so a jump gets as far as without the throw.
+- **A push** goes to the side and throws somebody up as well, a third of its `tiles` or as high as its `tilesHigh` says.
+
 ### Show the warnings
 
 **Every attack of an enemy needs a `warn`,** or the player cannot avoid it. The file counts one without it as a mistake, unless the attack says `"comesWithoutWarning": true`. `FindWarnedAreas` gives exactly the areas that will hit, up to the next wall, and `HitAreaPainting` turns them into something to draw:
@@ -4297,7 +4453,7 @@ dotnet run --project games/CommonGround/src -- green --show-boxes
 | Purple | An enemy |
 | Light blue | Somebody whom nothing can hit now |
 | Orange | What a warning will hit. It fills until the attack begins |
-| Red | What hits right now |
+| Red | What hits right now, and the body of somebody whose touch hurts |
 
 It uses no key, so it takes none from your player, and a recording plays the same with and without it.
 
@@ -6042,7 +6198,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 
 These games show how the parts of the engine work together. Some also have systems of their own, such as the fights and the inventory of `games/prototypes/DeepSett`, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game.
 
-- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [a crowd, and enemies that attack](#fights-and-crowds). Each corner is a folder of its own that can be copied, such as `src/Green` with `src/data/green`. Its `README.md` names the files that belong to it.
+- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [a crowd, and enemies that attack](#fights-and-crowds), and [a hillside seen from the side](#fights-seen-from-the-side). Each corner is a folder of its own that can be copied, such as `src/Green` with `src/data/green`. Its `README.md` names the files that belong to it.
 - `games/prototypes/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/prototypes/MixedScene` mixes sprites with a 3D model.
 - `games/prototypes/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.
@@ -6052,7 +6208,7 @@ These games show how the parts of the engine work together. Some also have syste
 - `games/prototypes/WellSpoken` is a complete visual novel with a whole story and three endings. `Shvlchck.Scenes` and `Shvlchck.Figures` [were made for it](#stories-with-scenes-and-large-figures). `src/data/story` has the scenes, and `src/Telling/StoryRules.cs` has the two rules that decide the ending. `src/Files/WellSpokenDirection.cs` adds directions of its own, and `src/Playback/SceneDirections.cs` gives them sounds and lets the player open a jar. `src/Reading/JarOpening.cs` does that with the mouse or with one button. `src/data/places.json` makes 35 places out of four painted ones, with a light, things, lamps and weather, `src/Showing/PlaceShow.cs` goes softly from one to the next, and `src/Drawing/PlacePainter.cs` draws the layers. Its people are large pixel art with many parts, which `art` draws, and `src/Showing/StageShow.cs` puts them on the stage together with the jars. `src/Files/GameFilesCheck.cs` finds mistakes between files when the game starts. `tests/Shvlchck.WellSpoken.Tests/StoryWaysTests.cs` counts the words, minutes and choices of each ending. `src/GameFlow.cs` has its menus, with settings of its own behind the lines, three saved stories and chapters that can be begun again. `src/Playback/MusicDirector.cs` gives the song a state from the place and who is there and keeps a quiet sound going per place, and `LineSpeaker.cs` gives every voice a `MusicDip` that fits who speaks.
 - `games/prototypes/Voices` is a small program that lets twelve [voices](#speak-with-a-voice) speak. `src/ListeningDesk.cs` starts lines with a feeling and an echo, and `src/DeskPainter.cs` draws a face whose mouth follows the voice.
 - `games/prototypes/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
-- `games/prototypes/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
+- `games/prototypes/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Platforming`, which [was made for it](#run-and-jump), `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
 - `games/prototypes/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

@@ -27,6 +27,7 @@
     "itemsTop": 240,
     "items": [
       { "text": "The green", "action": "green" },
+      { "text": "The hillside", "action": "hillside" },
       { "text": "How to play", "action": "manual" },
       { "text": "Settings", "action": "settings" },
       { "text": "Licenses", "action": "licenses" },
@@ -54,6 +55,8 @@
       { "action": "move-down", "text": "Move down" },
       { "action": "move-left", "text": "Move left" },
       { "action": "move-right", "text": "Move right" },
+      { "action": "jump", "text": "Jump" },
+      { "action": "throw", "text": "Throw" },
       { "action": "swing", "text": "Swing" },
       { "action": "roll", "text": "Roll" },
       { "action": "more", "text": "More rats" },

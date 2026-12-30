@@ -1,10 +1,11 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Animation;
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework.Drawing;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Graphics;
+using Shvlchck.Platforming;
 
 namespace Shvlchck.Games.Spadework;
 
@@ -54,7 +55,7 @@ internal sealed record RoomFiles(
     {
         LevelListFile levelList = LevelListFile.Read(data);
         CreaturesFile creatures = CreaturesFile.Read(data);
-        RoomRules rules = new(FeelFile.Read(data, stepsPerSecond), RulesFile.Read(data), creatures.Rules);
+        RoomRules rules = new(PlatformerFeel.Load(data, "feel.json", stepsPerSecond), RulesFile.Read(data), creatures.Rules);
         LookFile look = LookFile.Read(data);
         TilePicturesFile tiles = TilePicturesFile.Read(data, look.Tiles);
         CheckDecorations(look, tiles);

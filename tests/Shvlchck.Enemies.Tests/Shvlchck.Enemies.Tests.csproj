@@ -10,8 +10,10 @@
     <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <Compile Include="../Shared/TestWalk.cs" Link="TestWalk.cs" />
+    <Compile Include="../Shvlchck.Platforming.Tests/TestFeel.cs" Link="TestFeel.cs" />
     <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
     <ProjectReference Include="../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Platforming/Shvlchck.Platforming.csproj" />
   </ItemGroup>
 
 </Project>

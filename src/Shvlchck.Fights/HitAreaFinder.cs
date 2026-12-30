@@ -10,6 +10,9 @@ internal static class HitAreaFinder
     /// <summary>How exactly the end of a way at a wall is found, in tiles.</summary>
     private const float StepAlongWay = 0.125f;
 
+    /// <summary>In how many straight pieces the way of a jump is shown.</summary>
+    private const int PiecesOfJump = 12;
+
     /// <summary>Adds everything that the move hits between its warning and the next one.</summary>
     public static void AddWarned(Fighter fighter, FightGround ground, List<HitArea> areas)
     {
@@ -35,8 +38,12 @@ internal static class HitAreaFinder
                     feet += fighter.Aim * tiles;
                     break;
 
+                case JumpPart jump:
+                    feet = AddJump(fighter, feet, jump, ground, areas);
+                    break;
+
                 case ShootPart shoot:
-                    AddShots(fighter, GetMiddle(feet, fighter), shoot, ground, areas);
+                    AddShots(fighter, shoot.FindBeginning(feet, fighter.Body), shoot, ground, areas);
                     break;
 
                 case LeavePart leave:
@@ -90,14 +97,48 @@ internal static class HitAreaFinder
         return HitArea.Strip(middle - (aim * halfLength), aim, tiles + (2f * halfLength), width);
     }
 
-    private static void AddShots(Fighter fighter, Vector2 middle, ShootPart shoot, FightGround ground, List<HitArea> areas)
+    /// <summary>
+    /// Adds the way of a jump, piece by piece. At a wall it goes on straight up or down, as whoever jumps does. It ends on the ground.
+    /// </summary>
+    /// <returns>Where the feet are at its end.</returns>
+    private static Vector2 AddJump(Fighter fighter, Vector2 feet, JumpPart jump, FightGround ground, List<HitArea> areas)
+    {
+        for (int piece = 0; piece < PiecesOfJump; piece++)
+        {
+            Vector2 way = jump.GetPlace((piece + 1f) / PiecesOfJump, fighter.Aim) - jump.GetPlace((float)piece / PiecesOfJump, fighter.Aim);
+            way = IsFree(feet, way) ? way : new Vector2(0f, way.Y);
+
+            if (!IsFree(feet, way))
+            {
+                break;
+            }
+
+            if (jump.Damage is not null && way != Vector2.Zero)
+            {
+                float length = AreaCheck.GetLength(way);
+                areas.Add(FindWay(Rectangle.OfBody(feet, fighter.Body).Grow(jump.TilesAround ?? 0f), way / length, length));
+            }
+
+            feet += way;
+        }
+
+        return feet;
+
+        bool IsFree(Vector2 from, Vector2 way)
+        {
+            Vector2 middle = GetMiddle(from, fighter);
+            return ground.IsLineFree(middle, middle + way);
+        }
+    }
+
+    private static void AddShots(Fighter fighter, Vector2 beginning, ShootPart shoot, FightGround ground, List<HitArea> areas)
     {
         ShotSettings shot = fighter.Moves!.GetShot(shoot.Shot);
 
         for (int index = 0; index < (shoot.Count ?? 1); index++)
         {
             Vector2 direction = FlyingShots.GetDirection(shoot, fighter.Aim, index);
-            areas.Add(HitArea.Strip(middle, direction, FindFreeTiles(ground, middle, direction, shot.Tiles) + (shot.Size / 2f), shot.Size));
+            areas.Add(HitArea.Strip(beginning, direction, FindFreeTiles(ground, beginning, direction, shot.Tiles) + (shot.Size / 2f), shot.Size));
         }
     }
 

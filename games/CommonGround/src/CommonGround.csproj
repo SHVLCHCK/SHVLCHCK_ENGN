@@ -12,6 +12,7 @@
     <ProjectReference Include="../../../src/Shvlchck.Fights/Shvlchck.Fights.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Platforming/Shvlchck.Platforming.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
     <InternalsVisibleTo Include="Shvlchck.CommonGround.Tests" />

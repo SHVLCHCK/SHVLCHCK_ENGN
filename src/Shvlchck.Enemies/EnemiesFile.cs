@@ -13,9 +13,11 @@ namespace Shvlchck.Enemies;
 /// </remarks>
 public sealed record EnemiesFile
 {
-    /// <summary>Gets how the enemies make room for each other.</summary>
-    [DataValue("How the enemies make room for each other and for whomever they follow.")]
-    public required MakingRoom MakesRoom { get; init; }
+    /// <summary>Gets how the enemies make room for each other, or null in a view from the side.</summary>
+    [DataValue(
+        "How the enemies make room for each other and for whomever they follow. Those who go with 'walk' need it. Leave it out in a game that "
+            + "is seen from the side, where nobody makes room.")]
+    public MakingRoom? MakesRoom { get; init; }
 
     /// <summary>Gets how many can attack at the same time, or null for all.</summary>
     [DataValue(

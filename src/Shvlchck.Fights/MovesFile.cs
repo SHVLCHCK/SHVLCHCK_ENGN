@@ -70,6 +70,26 @@ public sealed record MovesFile
             : throw new ArgumentException($"There is no move '{name}'. The moves are {ListNames(Moves.Keys)}.", nameof(name));
     }
 
+    /// <summary>Finds a move that only works in a fight that is seen from the side, or gives null.</summary>
+    /// <returns>Such as "the part 'jump' in the move 'leap'", or null.</returns>
+    internal string? FindWhatNeedsSideView()
+    {
+        foreach ((string name, IReadOnlyList<MovePart> parts) in Moves)
+        {
+            if (parts.Any(part => part is JumpPart))
+            {
+                return $"the part 'jump' in the move '{name}'";
+            }
+
+            if (parts.Any(part => part is ShootPart { TilesUp: not null }))
+            {
+                return $"'tilesUp' in the move '{name}'";
+            }
+        }
+
+        return null;
+    }
+
     internal ShotSettings GetShot(string name)
     {
         return Shots?.GetValueOrDefault(name)

@@ -1142,7 +1142,7 @@ Step 25 made Spadework with the `new` command on 2026-12-25, took the star-catch
 
 - **`feel.json` has every value of moving,** and the picture is made from the same heights as the ground, so what the player sees is what holds the box.
 - **F5 reads the data again** and starts the room anew. With a mistake, the message is on the screen and the game goes on with the old values. An exported game does not have the key. The engine had no way to tell a game that it was exported, so `GameStart.IsExported` is new, and `HeadlessGame.Start` can set it for a test.
-- **The folders `TileMaps` and `Platforming` know nothing about the game,** because they were meant for the engine. In step 33 `TileMaps` moved there, and `Platforming` stayed. A test looks for names of the rest of the game in them. `JsonPlaceFinder`, which finds the line and column of a mistake, went to `Shvlchck.Core`.
+- **The folders `TileMaps` and `Platforming` know nothing about the game,** because they were meant for the engine. In step 33 `TileMaps` moved there, and in step 105 `Platforming` followed. Until then, a test looked for names of the rest of the game in them. `JsonPlaceFinder`, which finds the line and column of a mistake, went to `Shvlchck.Core`.
 
 **How it was tested:** a box walks over every three pieces of ground in a row, in both directions and in three widths, and is compared with the line of the ground at every subpixel. More than 300,000 steps of random buttons in the test room and in 160 random maps never leave the character in the ground, according to a separate calculation. A recorded tour of 15 seconds uses every kind of tile and every help. The rules were then broken on purpose in 12 ways, and the tests noticed all that made a difference. One that they missed led to a stricter check, and one that changed nothing led to a simpler rule.
 
@@ -1397,7 +1397,7 @@ Step 33 moved the reusable parts of Spadework into the engine on 2026-12-26, and
 - **Wrong numbers are refused where they come in,** such as a distance below 0 for `MoveUp`, with what to use instead.
 - **Subpixels stay inside.** The public types speak only of tiles, and `TileBox.SmallestMove` says how small a move can be.
 
-**What stayed in the game:** the puppet program, creatures, digging, collecting, level rules, how tiles look (`TileEdges`), and running and jumping (`src/Platforming`). The part that steps through all animations for a person who judges them (`AnimationViewer`) stayed too, until [step 36](#what-step-36-settled) needed it for a second game. Running and jumping knows nothing about the game either, but one platformer is not enough to know which of its many values another one needs.
+**What stayed in the game:** the puppet program, creatures, digging, collecting, level rules, how tiles look (`TileEdges`), and running and jumping (`src/Platforming`), which moved to the engine in step 105. The part that steps through all animations for a person who judges them (`AnimationViewer`) stayed too, until [step 36](#what-step-36-settled) needed it for a second game. Running and jumping knows nothing about the game either, but one platformer is not enough to know which of its many values another one needs.
 
 **What these parts cannot do**
 
@@ -6465,14 +6465,14 @@ Three games have fights of their own. All were read for this plan: Deep Sett (`s
 - A press that comes a little too early still counts.
 - In turns, the game can say beforehand exactly what a blow will do.
 
-**A gap that showed up on the way:** the engine has no character that jumps. The guide points to Spadework's own code for it. With the new rule, nobody could make a good platformer. So running and jumping belong into this plan.
+**A gap that showed up on the way:** the engine has no character that jumps. The guide points to Spadework's own code for it. With the new rule, nobody could make a good platformer. So running and jumping belong into this plan. Step 105 has built it.
 
 ### The new libraries
 
 | Library | What it does | Needs |
 |---|---|---|
 | **`Shvlchck.Fights`** | Health, sides, moves, areas that hit, pushes, shots, clouds, what happened | `Core` |
-| **`Shvlchck.Enemies`** | Getting around, noticing, following, striking, giving up, crowds, bosses, waves, things to pick up | `Core`, `Fights`, `TileMaps`, `TopDown`, and `Platforming` from step 105 on |
+| **`Shvlchck.Enemies`** | Getting around, noticing, following, striking, giving up, crowds, bosses, waves, things to pick up | `Core`, `Fights`, `TileMaps`, `TopDown` |
 | **`Shvlchck.FightViews`** | Warnings on the ground, and the boxes of a fight above any game | `Core`, `Fights`, `Graphics` |
 | **`Shvlchck.Platforming`** | Running and jumping, seen from the side. It is Spadework's own character | `Core`, `TileMaps` |
 | **`Shvlchck.Battles`** | [Fights in turns](#fights-in-turns) on a grid | `Core`, `Grids`, `TurnPlanning` |
@@ -6497,12 +6497,12 @@ The names are proposals. Each step reads its names again as somebody who knows o
 | `leave` | Leaves something on the ground that hurts for a while, such as a stink cloud |
 | `call` | Calls other enemies |
 | `rest` | Stands still. A boss can be open meanwhile, so that blows count |
-| `jump` | Leaves the ground, seen from the side. The trial in step 103 showed that it was missing |
+| `jump` | Leaves the ground, seen from the side, and ends on landing. The trial in step 103 showed that it was missing |
 | `own` | The game does something of its own here, such as pushing the walls |
 
 The hero, the smallest rat and the last boss all use the same moves. So there is one thing to learn and not three. A `rest` can also name the next move, so that a second press gives a second blow. Every part says how fast its owner can walk meanwhile, and which other moves may cut it short, as a roll does with a swing.
 
-All but three are built: `jump` comes with step 105, and `call` and `own` with step 106.
+All but two are built: `call` and `own` come with step 106.
 
 #### What each part of the system does
 
@@ -6549,7 +6549,7 @@ The rule from the design stays: **what can be tuned or added is in files, and wh
 
 The engine has the schemas, so an editor and `check` find mistakes with file, line and column. What only the game knows, such as pictures, sounds and points, is in files of the game, under the same names.
 
-**The heroine and a rat.** The heroine is as the green has her. The rat is as step 104 will read it. Today an enemy has everything here except `before`, `notices`, `waitsAtTiles`, `attacks` and `secondsBetweenAttacks`:
+**The heroine and a rat.** The heroine is as the green has her. The rat is as the file of Deep Sett's enemies has it:
 
 ```json
 {
@@ -6997,8 +6997,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [102. The manual inside the game](#step-102-the-manual-inside-the-game) | Done, csb tries it | "How to play" in new games, and the manual inside SFXEDTR and the shelf | Opus 5.6 | high | |
 | [103. Raise the crowd](#step-103-raise-the-crowd) | Done, csb tries it | The heroine on the green of Common Ground, swinging at 300 rats | Opus 5.6 | high | recastnavigation, Nez |
 | [104. Give them minds](#step-104-give-them-minds) | Done, csb tries it | Rats, boars and toads that notice, warn, strike and give up | Opus 5.6 | medium | Nez, pixelfx |
-| [105. Jump and shoot](#step-105-jump-and-shoot) | Next | A hillside seen from the side: jump, throw, and three kinds of enemy | Opus 5.6 | medium | godot, Nez |
-| [106. Call the waves and the boss](#step-106-call-the-waves-and-the-boss) | Outline | A complete round on the green, with waves, things to pick up and the badger | Opus 5.6 | medium | 00GameDevs-VFX-Library |
+| [105. Jump and shoot](#step-105-jump-and-shoot) | Done | A hillside seen from the side: jump, throw, and three kinds of enemy | Opus 5.6 | medium | |
+| [106. Call the waves and the boss](#step-106-call-the-waves-and-the-boss) | Next | A complete round on the green, with waves, things to pick up and the badger | Opus 5.6 | medium | 00GameDevs-VFX-Library |
 | [107. Take turns](#step-107-take-turns) | Outline | A battle on a grid against the computer | Opus 5.6 | medium | boardgame.io |
 | [108. Follow the game](#step-108-follow-the-game) | Outline | Music that changes with the fight, and lists of the best results | Opus 5.6 | medium | |
 | [109. Open the chest](#step-109-open-the-chest) | Outline | A lane with a quest, a chest, a key and a gate | Sonnet 5.6 | high | YarnSpinner |
@@ -10207,18 +10207,100 @@ Not in this step: ladders, moving platforms for fighters, waves, bosses with sta
 Done when csb can run, jump and throw their way across the hillside, and Spadework plays exactly as before.
 ```
 
+**Result:** done on 2026-12-30 as version 26.12.9.3. On the hillside, the heroine runs, jumps and throws clods of earth among beetles, frogs, bees and toads. Spadework plays as before, and its recorded tour is the same in every digit.
+
+#### What step 105 settled
+
+**Running and jumping**
+
+- **`PlatformerCharacter` is Spadework's character under a new name.** `PlatformerFeel` is its file, and mistakes that no schema can find have the code `SHV21001`.
+- **`Glide` moves it for one step in another way,** as `Walker.Glide` does from above. Afterward it falls again.
+
+**Fights from the side**
+
+- **The fight is told once, with `isSeenFromTheSide`,** and `EnemyGroup` asks the fight. Pushes, touches and jumps on enemies need to know it anyway, and a second switch could disagree. A file for the other view is refused. Which view a file is for follows from `goes`.
+- **A `jump` ends on landing or after its seconds, whichever comes first.** Every other part goes on when somebody lands.
+- **In the air, `speedShare` slows nobody down.** Otherwise a throw would end a jump in the gap.
+- **A push throws somebody up by a third of its way,** or by `tilesHigh`.
+- **Jumping on somebody counts while falling and from above,** with 0.35 tiles to spare. Whoever was jumped on does not hurt by touching until the two are apart. The fight says how high to bounce, and the game does it.
+- **After a touch that hurt, the same body hurts nobody for half a second.** Otherwise somebody without `safeSeconds` would be hurt in every step.
+- **`shoot` has `tilesUp`,** which was not in the plan. The shot of a tall hero flew over low enemies.
+
+**Enemies**
+
+- **`patrol`, `hop` and `fly` need no mind.** With one, they attack between two hops or on their way, and go on.
+- **Nobody follows,** so `before`, `waitsAtTiles` and `makesRoom` are mistakes in a file for the side. `makesRoom` can be left out now.
+- **`Shvlchck.Enemies` does not need `Shvlchck.Platforming`.** Its enemies move a `TileBox` and need no helps for a player.
+
+**Common Ground**
+
+- **The hillside has 569 lines.** Drawing a level and figures from the side is in `src/Shared/Drawing`, because it knows nothing of the corner.
+- **The toad of the green stands and spits,** because Spadework has nobody who shoots.
+
+**Godot and Nez were not opened.** No question came up, so nothing was added to the list of inspirations.
+
+**What it costs:** a step with 300 rats takes 0.20 milliseconds, and took 0.21 before on the same day. All places from above are the same in every digit.
+
+**What is still weak**
+
+- **Throwing always shows the pose of somebody who stands,** also while she runs or jumps. Spadework has no picture for it.
+- **The warning of a leap** is a row of overlapping strips, which looks dense. No enemy of ours leaps yet. The small boss of step 106 will show whether it is good enough.
+- **Only csb can say** whether it feels good and whether it is too hard or too easy.
+
 ### Step 106: Call the waves and the boss
 
-**Outline.** **Model:** `claude-opus-5-6` · **Effort:** medium, because later games keep the file for bosses, and two finished bosses show what it needs
+**Model:** `claude-opus-5-6` · **Effort:** medium, because later games keep the file for bosses, while two finished bosses show what it needs
 
-- Stages, repeating moves, open moments, `tempo`, `call` and `own`. A boss can use chance, but does not have to.
-- The badger's fight as a file, with the hole as the only rule in C#. Also the small boss of the hillside, seen from the side.
-- Waves in `waves.json`: after a time, or when the last one is beaten. How many, over how long, and from which marks or edges. Easy, normal and hard.
-- Splitting, and things that are left behind and fly to the hero when she is near.
-- Weapons that fire by themselves, each beside what the fighter does.
-- Tests as for the badger: random play first, then a player who knows how. Every stage can be won, and every wave comes to an end.
-- The green becomes a whole round with waves, things to pick up and the badger.
-- *Look at:* 00GameDevs-VFX-Library (`effects/area`), for warnings that are easy to read.
+```text
+Do step 106 of the SHVLCHCK game engine: waves, bosses with stages, things that are left behind, and weapons that fire by themselves.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-NewGame.agent.md, docs/man/AI-Guide.md, tests/Shvlchck.Enemies.Tests/Trials/README.md and docs/dev/Engine-Design.md, above all "Enemies and fights", "What step 103 settled", "What step 104 settled", "What step 105 settled" and "Rules for every step". Read src/Shvlchck.Fights, src/Shvlchck.Enemies, src/Shvlchck.FightViews and games/CommonGround/src, and the badger of Deep Sett in src/Fighting with its tests. First compare this text with what the engine can do now, and correct it where the two differ.
+
+This step is large. Do the parts in this order, and let everything run after each one. If it gets too big, stop after a part and say what is left, instead of finishing all of them halfway.
+
+1. Bosses, in Shvlchck.Enemies, with the names of Trials/waiting/badger and robot-boss.
+- stages, each with health, moves that repeat in their order, secondsBetween, beginsWith and tempo. A stage can also choose its moves by chance, when the file says so.
+- tempo makes warnings, dashes and pauses faster, and never makes a warning shorter than a limit. Easy, normal and hard use the same number, from outside.
+- The part call brings other enemies, with a limit for how many are there at once. The part own does something that only the game knows: the fight says that it began and how much of it is over.
+- A game can begin a move of somebody from outside, such as "stuck" when the badger dashes over a hole.
+- It works from above and from the side. The file of robot-boss was written before step 105, so bring it up to what a jump is now. When a jump has to land where the hero stands, add that and nothing more.
+- Mistakes with line and column: a stage without moves, a move that nobody has, a boss with onlyHitWhenOpen and a stage in which it is never open, unless the file says that the game opens it.
+
+2. Waves, in waves.json with a schema.
+- After a time, or when the last wave is beaten. Which enemies, how many, over how many seconds, and from which marks or edges of the view. Nobody appears in a wall or right beside the hero.
+- The game can ask which wave it is, how many are left and whether all are over. Every wave has to come to an end.
+- Easy, normal and hard change how many come and how fast, with numbers in the file.
+
+3. Left behind.
+- splitsInto: a beaten enemy becomes several others.
+- leaves: a thing with a chance, such as a heart. Things lie there, fly to the hero when she is near, and can go away after a time. The engine knows only the name of a thing. What it does is a rule of the game.
+- Not in this step: things that are kept. They come with step 109.
+
+4. Weapons that fire by themselves, with the names of Trials/waiting/survivor.weapons: each runs a move beside what the fighter does, after its own time, and aims at the nearest, where the fighter looks, or nowhere. One fighter can have several.
+
+5. The state report and the view of the boxes show stages, waves, things and weapons too.
+
+6. Common Ground.
+- The green becomes a whole round: waves, hearts to pick up, and the badger at the end. Its hole is the only rule of the badger in C#. The number of rats can still be chosen for trying a crowd.
+- The hillside gets a small boss before the flag, seen from the side, with a pattern that can be learned. Use pictures that exist. Its best time comes with step 108.
+- Each corner stays below 700 lines. When the green does not, say what belongs into the engine or into src/Shared, and do not raise the limit.
+- Look at how the warning of a leap looks from the side. In step 105 it was a dense row of strips.
+
+Tests:
+- The badger as a file moves to Trials/ready/ and is compared with the one of Deep Sett: its moves in each stage, its times, and what helps against it. Robot-boss and survivor.weapons move there too.
+- For both bosses, random play first: nobody in a wall, nothing hurts without its full warning, no attack hits twice, and no stage hangs. Then a player who reacts after a quarter of a second and knows what helps can win every stage on easy, normal and hard. Do not balance beyond that.
+- Every wave ends, also when enemies stand behind walls, and also with the largest numbers that the file allows.
+- Fights without any of this are the same in every digit and cost no more: measure 300 rats before and after. A crowd in which everybody leaves something makes no garbage in a step.
+- The same number and keys give the same round.
+
+Write it down: the guide with a compiled example of a boss with two stages and one of a wave, Engine-Systems.md, with waves, bosses and weapons moved to the systems that exist, TROUBLESHOOTING.md, the manual of Common Ground, and the making-of file of the version. Then write the full prompt of step 107 from its outline.
+
+Look at: 00GameDevs-VFX-Library (effects/area), for warnings that are easy to read, and for ideas only.
+
+Not in this step: battles in turns, music, lists of scores, upgrades that change numbers, an inventory, and bosses that find a way around walls.
+
+Done when csb can play a round on the green up to the badger and drive it off, and beat the small boss of the hillside.
+```
 
 ### Step 107: Take turns
 

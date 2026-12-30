@@ -1,6 +1,7 @@
 // 261230_code
 // 261230_documentation
 using Shvlchck.Games.CommonGround.Green;
+using Shvlchck.Games.CommonGround.Hillside;
 using Shvlchck.Games.CommonGround.Shared;
 using Shvlchck.Games.CommonGround.Shared.Drawing;
 using Shvlchck.Tests.Shared;
@@ -18,6 +19,9 @@ public sealed class SchemaTests
             (HeartsFile.Format.CreateSchema(), "games/CommonGround/src/schemas/hearts.schema.json"),
             (GroundFile.Format.CreateSchema(), "games/CommonGround/src/schemas/ground.schema.json"),
             (GreenFile.Format.CreateSchema(), "games/CommonGround/src/schemas/green.schema.json"),
-            (LookFile.Format.CreateSchema(), "games/CommonGround/src/schemas/green-look.schema.json"));
+            (LookFile.Format.CreateSchema(), "games/CommonGround/src/schemas/green-look.schema.json"),
+            (HillsideFile.Format.CreateSchema(), "games/CommonGround/src/schemas/hillside.schema.json"),
+            (SideGroundFile.Format.CreateSchema(), "games/CommonGround/src/schemas/side-ground.schema.json"),
+            (HillsideLook.Format.CreateSchema(), "games/CommonGround/src/schemas/hillside-look.schema.json"));
     }
 }

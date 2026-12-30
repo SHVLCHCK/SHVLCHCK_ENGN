@@ -179,14 +179,15 @@ One camera shows the world flat or in perspective. Sprites and 3D shapes can be 
 
 ### 2D levels
 
-For a game with 2D levels, seen from the side or from above, the engine has four parts. Use any of them on its own:
+For a game with 2D levels, seen from the side or from above, the engine has these parts. Use any of them on its own:
 
 - **Tile maps:** a level is a drawing made of text in a data file. Boxes move through it, stop at walls and walk up slopes, and the game can change a tile while it plays.
+- **Running and jumping,** `Shvlchck.Platforming`: a character seen from the side whose jumps feel good. How high and how fast is in a data file.
 - **Animations:** a picture has all frames of a character, and a file says which ones make up each movement.
 - **A camera** that waits, looks ahead and stays inside the level.
 - **Backgrounds** that repeat and scroll more slowly than the level.
 
-The game decides how things fall and jump. Tile maps and animations are in libraries of their own, `Shvlchck.TileMaps` and `Shvlchck.Animation`, so a game without them does not carry them. [2D levels](AI-Guide.md#2d-levels) builds a small game with all four, and [Spadework](../../games/prototypes/Spadework/docs/man/README.md) is a whole one. [Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md), which is seen from above, has a village, a forest and a burrow with fights, a boss, conversations, items and quests, and can be played from start to end.
+Tile maps, running and jumping, and animations are in libraries of their own, `Shvlchck.TileMaps`, `Shvlchck.Platforming` and `Shvlchck.Animation`, so a game without them does not carry them. [2D levels](AI-Guide.md#2d-levels) builds small games with them, and [Spadework](../../games/prototypes/Spadework/docs/man/README.md) is a whole one. [Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md), which is seen from above, has a village, a forest and a burrow with fights, a boss, conversations, items and quests, and can be played from start to end.
 
 ### Games seen from above
 
@@ -203,8 +204,8 @@ Four more libraries are for games such as Deep Sett, and none of them needs anot
 
 Two more are for fights, seen from above or from the side:
 
-- **Fights,** `Shvlchck.Fights`: health, swings, rolls, warnings, shots, clouds and pushes. Every move is described in a data file, and a hit can stop everybody for a moment.
-- **Enemies,** `Shvlchck.Enemies`: a crowd of hundreds that goes around walls and surrounds the player, and enemies that notice somebody, warn, attack and give up.
+- **Fights,** `Shvlchck.Fights`: health, swings, rolls, leaps, warnings, shots, clouds, pushes and jumping on enemies. Every move is described in a data file, and a hit can stop everybody for a moment.
+- **Enemies,** `Shvlchck.Enemies`: a crowd of hundreds that goes around walls and surrounds the player, and enemies that notice somebody, warn, attack and give up. Seen from the side, they walk to and fro, hop, fly or stand and shoot.
 
 [Fights and crowds](AI-Guide.md#fights-and-crowds) shows how, and [Common Ground](../../games/CommonGround/docs/man/README.md) is a game to try and to copy from.
 

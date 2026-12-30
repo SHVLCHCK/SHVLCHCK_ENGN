@@ -8,8 +8,8 @@ using Shvlchck.Graphics;
 namespace Shvlchck.FightViews;
 
 /// <summary>
-/// Draws what the rules of a fight see above the picture of any game: the boxes of all fighters, what hits right now, what a warning will hit,
-/// shots and clouds. It is for the time in which a game is made.
+/// Draws what the rules of a fight see above the picture of any game: the boxes of all fighters, what hits right now, whose touch hurts, what a
+/// warning will hit, shots and clouds. It is for the time in which a game is made.
 /// </summary>
 /// <remarks>
 /// Start the game with <c>--show-boxes</c>, and draw this only when <c>GameStart.ShowsBoxes</c> is true. It shows everybody where the last step
@@ -26,6 +26,7 @@ public sealed class FightView
     private static readonly Color EnemyColor = new(0.72f, 0.36f, 1f);
     private static readonly Color SafeColor = new(0.5f, 0.9f, 1f);
     private static readonly Color HittingColor = new(1f, 0.13f, 0.13f, 0.75f);
+    private static readonly Color TouchingColor = new(1f, 0.13f, 0.13f, 0.35f);
     private static readonly Color WarnedColor = new(1f, 0.55f, 0.1f, 0.75f);
 
     private readonly List<HitArea> areas = [];
@@ -80,11 +81,19 @@ public sealed class FightView
         {
             DrawArea(frame, area, HittingColor, Filled);
         }
+        else if (fighter.HurtsByTouching)
+        {
+            DrawPainting(frame, CreateBox(fighter), TouchingColor, Filled);
+        }
 
         bool cannotBeHit = fighter.IsSafe || fighter.IsClosed;
         Color color = cannotBeHit ? SafeColor : fighter.Side == FightSide.Players ? PlayerColor : EnemyColor;
-        Painting box = new(PaintingPattern.Strip, fighter.Body) { Position = new Vector3(fighter.Middle, 0f) };
-        DrawPainting(frame, box, color, Outline);
+        DrawPainting(frame, CreateBox(fighter), color, Outline);
+    }
+
+    private static Painting CreateBox(Fighter fighter)
+    {
+        return new Painting(PaintingPattern.Strip, fighter.Body) { Position = new Vector3(fighter.Middle, 0f) };
     }
 
     private void DrawArea(Frame frame, in HitArea area, Color color, float fullness)

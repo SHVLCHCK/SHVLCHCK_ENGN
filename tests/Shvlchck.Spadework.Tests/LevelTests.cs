@@ -1,9 +1,10 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Files;
+using Shvlchck.Platforming;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests;
@@ -125,9 +126,9 @@ public sealed class LevelTests : IDisposable
     {
         files.Change("feel.json", "\"shortestTilesHigh\": 1,", "\"shortestTilesHigh\": 4,");
 
-        ShvlchckException error = Assert.Throws<ShvlchckException>(() => FeelFile.Read(files.Data, stepsPerSecond: 60));
+        ShvlchckException error = Assert.Throws<ShvlchckException>(() => PlatformerFeel.Load(files.Data, "feel.json", stepsPerSecond: 60));
 
-        Assert.StartsWith("SPADEWORK1: feel.json: 'shortestTilesHigh' is 4, which is more than 'tilesHigh'", error.Message);
+        Assert.StartsWith("SHV21001: feel.json: 'shortestTilesHigh' is 4, which is more than 'tilesHigh'", error.Message);
     }
 
     private void AssertMistake(string expected, string code = DataMistake.ErrorCode)

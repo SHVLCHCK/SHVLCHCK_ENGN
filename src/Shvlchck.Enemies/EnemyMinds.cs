@@ -88,7 +88,8 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
         }
         else if (enemy.Fighter.Move is null && !enemy.Fighter.IsDazed && (goal.IsBeaten || IsTooFar(enemy.Fighter, goal, notices)))
         {
-            enemy.Activity = EnemyActivity.GoingHome;
+            // Whoever does not walk around freely never left its home.
+            enemy.Activity = enemy.Settings.Goes is EnemyWalk ? EnemyActivity.GoingHome : EnemyActivity.AtHome;
             enemy.HasJustGivenUp = true;
         }
     }
@@ -112,6 +113,48 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
             default:
                 return Fight(enemy, goal, wayToGoal);
         }
+    }
+
+    /// <summary>
+    /// Lets somebody attack in a view from the side, who otherwise goes on as always. It looks to the side of the hero, and only shots and
+    /// those who fly also aim up and down.
+    /// </summary>
+    public void AttackFromTheSide(Enemy enemy, Fighter goal)
+    {
+        Fighter fighter = enemy.Fighter;
+        Vector2 toGoal = goal.Middle - fighter.Middle;
+
+        if (fighter.Move is not null)
+        {
+            GoOnAttacking(enemy, goal);
+
+            if (fighter.IsAiming)
+            {
+                AimFromTheSide(enemy, toGoal);
+            }
+
+            return;
+        }
+
+        RestAfterAttack(enemy);
+
+        if (enemy.Side!.CanAttack && WantsToAttack(enemy, goal) && PickAttack(enemy, goal, Lengths.Get(toGoal)) is int attack)
+        {
+            enemy.AimsFreely = enemy.ShotsInAttack[attack] || enemy.Settings.Goes is EnemyFly;
+            AimFromTheSide(enemy, toGoal);
+            BeginAttack(enemy, attack);
+        }
+        else if (enemy.Settings.Goes is EnemyStand && toGoal.X != 0f)
+        {
+            enemy.Side.Face(right: toGoal.X > 0f);
+        }
+    }
+
+    private static void AimFromTheSide(Enemy enemy, Vector2 toGoal)
+    {
+        bool isRight = toGoal.X == 0f ? enemy.Side!.FacesRight : toGoal.X > 0f;
+        enemy.Side!.Face(isRight);
+        enemy.Fighter.TurnTo(enemy.AimsFreely ? toGoal : new Vector2(isRight ? 1f : -1f, 0f));
     }
 
     private static bool IsAttacking(Fighter fighter)
@@ -195,33 +238,51 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
 
         if (fighter.Move is not null)
         {
-            enemy.WasAttacking = true;
-
-            if (goal.IsBeaten && fighter.Part is WarnPart)
-            {
-                fighter.StopMove();
-            }
-
+            GoOnAttacking(enemy, goal);
             return new MindStep(wayToGoal, 1f, look, IsFirm: fighter.Part is not RestPart);
         }
 
+        RestAfterAttack(enemy);
+        bool wantsToAttack = WantsToAttack(enemy, goal);
+
+        if (wantsToAttack && PickAttack(enemy, goal, Lengths.Get(toGoal)) is int attack)
+        {
+            fighter.TurnTo(look);
+            BeginAttack(enemy, attack);
+            return new MindStep(Vector2.Zero, 1f, look, IsFirm: true);
+        }
+
+        return new MindStep(KeepDistance(enemy, toGoal, wayToGoal, wantsToAttack), 1f, look, IsFirm: false);
+    }
+
+    private static void GoOnAttacking(Enemy enemy, Fighter goal)
+    {
+        enemy.WasAttacking = true;
+
+        if (goal.IsBeaten && enemy.Fighter.Part is WarnPart)
+        {
+            enemy.Fighter.StopMove();
+        }
+    }
+
+    private void RestAfterAttack(Enemy enemy)
+    {
         if (enemy.WasAttacking)
         {
             enemy.WasAttacking = false;
             enemy.StepsUntilAttack = Pick(enemy.Settings.SecondsBetweenAttacks);
         }
+    }
 
-        bool wantsToAttack = enemy.Settings.Attacks is not null && enemy.StepsUntilAttack == 0 && !goal.IsBeaten && CanAttackNow(enemy);
+    private bool WantsToAttack(Enemy enemy, Fighter goal)
+    {
+        return enemy.Settings.Attacks is not null && enemy.StepsUntilAttack == 0 && !goal.IsBeaten && CanAttackNow(enemy);
+    }
 
-        if (wantsToAttack && PickAttack(enemy, goal, Lengths.Get(toGoal)) is string move)
-        {
-            fighter.TurnTo(look);
-            fighter.Wish(move);
-            NoteAttacker(enemy);
-            return new MindStep(Vector2.Zero, 1f, look, IsFirm: true);
-        }
-
-        return new MindStep(KeepDistance(enemy, toGoal, wayToGoal, wantsToAttack), 1f, look, IsFirm: false);
+    private void BeginAttack(Enemy enemy, int attack)
+    {
+        enemy.Fighter.Wish(enemy.Settings.Attacks![attack].Move);
+        NoteAttacker(enemy);
     }
 
     /// <summary>Goes closer, steps back, or stands.</summary>
@@ -258,7 +319,7 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
     }
 
     /// <summary>Picks one of the attacks that would reach the hero from here, or gives null when there is none.</summary>
-    private string? PickAttack(Enemy enemy, Fighter goal, float distance)
+    private int? PickAttack(Enemy enemy, Fighter goal, float distance)
     {
         IReadOnlyList<EnemyAttack> attacks = enemy.Settings.Attacks!;
         int count = 0;
@@ -274,7 +335,7 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
         {
             if (Fits(enemy, index, goal, distance) && left-- == 0)
             {
-                return attacks[index].Move;
+                return index;
             }
         }
 
@@ -283,8 +344,22 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
 
     private bool Fits(Enemy enemy, int attack, Fighter goal, float distance)
     {
+        if (enemy.Side is not null)
+        {
+            return distance <= enemy.Settings.Attacks![attack].WithinTiles
+                && IsLineFree(enemy.Fighter, goal)
+                && (IsLevel(enemy.Fighter, goal) || enemy.ShotsInAttack[attack] || enemy.JumpsInAttack[attack] || enemy.Settings.Goes is EnemyFly);
+        }
+
         return distance <= enemy.Settings.Attacks![attack].WithinTiles
             && (enemy.DashesInAttack[attack] ? ways.IsWayToGoalFree(enemy) : IsLineFree(enemy.Fighter, goal));
+    }
+
+    /// <summary>Whether two stand at about the same height, so that an attack along the ground can reach.</summary>
+    private static bool IsLevel(Fighter fighter, Fighter goal)
+    {
+        const float SmallStep = 0.5f;
+        return goal.Feet.Y < fighter.Feet.Y + fighter.Body.Y + SmallStep && fighter.Feet.Y < goal.Feet.Y + goal.Body.Y + SmallStep;
     }
 
     private int PickRest(Enemy enemy)
