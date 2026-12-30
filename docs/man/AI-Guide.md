@@ -4801,6 +4801,7 @@ public static float GetHardestHit(Body sled)
 - Bodies go through balls, through moving surfaces and through areas. They touch only surfaces that never move, and each other.
 - Nothing can be removed from a world. For a new level, make a new `PhysicsWorld`.
 - Platforms go through the ground and through each other, and balls never push them.
+- A moving surface only slides and never turns, so there are no windmill blades, flippers or paddles that turn and hit balls. A `Body` turns, but balls go through it. A gate or a platform that slides in time can often take their place.
 - It is made for some dozens of balls. A big heap of them takes much time and never lies completely still.
 - It cannot tell what is inside a space. It can only look [along a line](#a-body-and-a-look-along-a-line), and that finds only surfaces.
 

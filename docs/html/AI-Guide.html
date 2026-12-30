@@ -3993,6 +3993,8 @@ public static float GetHardestHit(Body sled)
 </li>
 <li>Platforms go through the ground and through each other, and balls never push them.
 </li>
+<li>A moving surface only slides and never turns, so there are no windmill blades, flippers or paddles that turn and hit balls. A <code>Body</code> turns, but balls go through it. A gate or a platform that slides in time can often take their place.
+</li>
 <li>It is made for some dozens of balls. A big heap of them takes much time and never lies completely still.
 </li>
 <li>It cannot tell what is inside a space. It can only look <a href="#a-body-and-a-look-along-a-line">along a line</a>, and that finds only surfaces.

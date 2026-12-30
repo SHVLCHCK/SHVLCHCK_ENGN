@@ -83,7 +83,7 @@ These change nothing: giving a system another name, building only a small part o
 | Large people with feelings | `Shvlchck.Figures` | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | The same limits |
 | Reach, sight and pointing on a grid, and the view over a map | `Shvlchck.Grids` | [Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) | [Limits](AI-Guide.md#what-the-parts-for-games-with-turns-cannot-do), such as hexagons |
 | A computer opponent for games with turns | `Shvlchck.TurnPlanning` | [A computer opponent](AI-Guide.md#a-computer-opponent) | More than two sides, and good chess |
-| Balls and turning bodies on 3D ground | `Shvlchck.Physics` | [Physics](AI-Guide.md#physics) | [Limits](AI-Guide.md#what-the-physics-cannot-do), such as 2D physics |
+| Balls and turning bodies on 3D ground | `Shvlchck.Physics` | [Physics](AI-Guide.md#physics) | [Limits](AI-Guide.md#what-the-physics-cannot-do), such as 2D physics and surfaces that turn |
 | Cars | `Shvlchck.Cars` | [A car](AI-Guide.md#a-car) | [Limits](AI-Guide.md#what-the-parts-for-cars-and-roads-cannot-do) |
 | A camera behind a car or something else that turns | `Shvlchck.ChaseCameras` | [A camera behind the car](AI-Guide.md#a-camera-behind-the-car) | |
 | Things that float on water: crates, logs, boats and balls | `Shvlchck.Floating` | [Waves, rivers and things that float](AI-Guide.md#waves-rivers-and-things-that-float) | Boats that steer or fill with water, and people that swim |
@@ -107,6 +107,7 @@ The engine has none of these. A game that needs one stops here. This list has th
 | Battles on a map | Units, armies, tactics | `Shvlchck.Grids`, `Shvlchck.TurnPlanning` | A board game with rules of its own |
 | Races against computer drivers | Opponents, places, overtaking | `Shvlchck.Cars`, `Shvlchck.Roads` | Driving alone against the clock |
 | 2D physics | Falling and stacked boxes, ropes, ragdolls | `Shvlchck.TileMaps`, `Shvlchck.Physics` for balls in 3D | Boxes that stop at walls, or balls in 3D |
+| Turning things that balls hit | Windmill blades, pinball flippers, rotating paddles | `MovingSurface` in `Shvlchck.Physics`, which only slides | A gate or a platform that slides in time. Blades that are only drawn |
 | Finding a way in a level seen from the side | Platformer AI | `Shvlchck.TileMaps` | Things that turn around at an edge |
 | Several players | Networks, online play, split screen, two gamepads | `Shvlchck.Platform` | Players who take turns |
 
