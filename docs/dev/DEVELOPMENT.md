@@ -211,6 +211,12 @@ The figure in the training yard of SFXEDTR is the hero of Turned Earth with othe
 dotnet run --project editors/SFXEDTR/art -- editors/SFXEDTR
 ```
 
+The pictures and animations of the [manual of SFXEDTR](../../editors/SFXEDTR/docs/man/README.md) are taken by a program too, which uses the editor without a window. It also writes the two pages with every value and every mistake, and the effects that come out of the walkthroughs. It takes about 90 seconds. A word at the end, such as `-- Library`, makes only the files with that word in their name. After a change to the editor, run it, look at what changed in `git status`, and then read the text beside each changed picture:
+
+```sh
+dotnet run --project editors/SFXEDTR/manual
+```
+
 The icons of Deep Sett and Turned Earth are drawn by the same programs, in `IconArt.cs` of each.
 
 All six programs use `tools/Shvlchck.PixelArt`. Most of those of Deep Sett and Turned Earth is there, and its folder `Portraits` has the painter for Call a Spade and Well, Spoken. After a change there, run all six and look at `git status`: a picture that changed is listed, and so are the files with the animations.

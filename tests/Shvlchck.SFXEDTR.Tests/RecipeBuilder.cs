@@ -1,9 +1,10 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Text;
 using System.Text.Json.Nodes;
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
+using Shvlchck.Editors.SFXEDTR.Manual;
 using Shvlchck.Effects;
 
 namespace Shvlchck.SFXEDTR.Tests;

@@ -1,8 +1,9 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
+using Shvlchck.Editors.SFXEDTR.Manual;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
 

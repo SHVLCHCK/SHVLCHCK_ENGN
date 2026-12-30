@@ -2,6 +2,7 @@
 // 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
+using Shvlchck.Editors.SFXEDTR.Manual;
 using Shvlchck.Effects;
 using Shvlchck.Engine;
 using Shvlchck.Tests.Shared;

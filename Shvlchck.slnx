@@ -63,6 +63,7 @@
   </Folder>
   <Folder Name="/editors/">
     <Project Path="editors/SFXEDTR/art/SFXEDTR.Art.csproj" />
+    <Project Path="editors/SFXEDTR/manual/SFXEDTR.Manual.csproj" />
     <Project Path="editors/Shelf/src/Shelf.csproj" />
     <Project Path="editors/SFXEDTR/src/SFXEDTR.csproj" />
   </Folder>

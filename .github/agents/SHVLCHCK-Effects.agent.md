@@ -107,6 +107,15 @@ Each of these has tests.
 - The table of all effects in docs/man/AI-Guide.md is made from the files by `EffectTableTests`. After a recipe is added, renamed or moved, run that test and copy the file that it names. A new group gets its purpose, cost and limit in `tests/Shvlchck.SFXEDTR.Tests/EffectTable.cs`.
 - No two effects have the same name.
 
+## The manual of SFXEDTR
+
+- It is in `editors/SFXEDTR/docs/man`, one short page for each subject, for somebody who does not program. A change to the editor changes its page in the same change.
+- `dotnet run --project editors/SFXEDTR/manual` makes all pictures and animations, `Every-Value.md` and `Every-Mistake.md`, and the effects of the walkthroughs. Never change these by hand. A word after `--` makes only the files with that word in their name. Look at every picture that changed.
+- **Bold is only for names on the screen,** exactly as they are written there. `ManualTests` compares each one with the editor.
+- A new message of the editor gets its line in `Problems.md`, and a new picture a function in `editors/SFXEDTR/manual/Pictures`. The tests say when one is missing.
+- A step of a walkthrough is done by `Walkthrough.cs` and told by its page. Change both together.
+- No picture shows a path with the name of a user. Take the picture of saving before the button is pressed.
+
 ## Verification
 
 Run the tests of `Effects`, `SoundMaking`, `Audio`, `SFXEDTR`, `Cli`, `Core`, `Graphics` and `Samples`, and `check editors/SFXEDTR`. The tests play every file of the library in all styles, and move every control to both ends. Then open SFXEDTR in a real window and look, because no test can say whether an effect is beautiful.

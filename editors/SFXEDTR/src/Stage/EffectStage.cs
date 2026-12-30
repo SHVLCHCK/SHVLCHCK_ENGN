@@ -2107,6 +2107,13 @@ internal sealed class EffectStage
         {
             backdrops.DrawWall(frame, Backdrop == BackdropKind.Dark ? backdrops.File.Dark : backdrops.File.Bright, isLit: HasLamp);
             backdrops.DrawFlatProps(frame, Spot, new Vector2(0f, FlatGround));
+
+            if (show?.Scene.Crowd is SceneCrowdEntry crowd)
+            {
+                Vector2 ground = new(0f, FlatGround);
+                float viewWidth = flatCamera.ViewHeight * frame.ScreenSize.AspectRatio;
+                backdrops.Crowd.Draw(frame, crowd, ground.Y, show.Lanterns.Select(lantern => ground + lantern), viewWidth);
+            }
         }
 
         Figures?.Draw(frame, backdrops, TrainingLayer);
@@ -2200,6 +2207,11 @@ internal sealed class EffectStage
 
         backdrops.DrawSpace(frame, space, hasLamps: !((space.LampsMakeRoom ?? false) && CountCones(file!) > 0), HasWeather);
         backdrops.DrawSolidProps(frame, Spot);
+
+        foreach (SolidEntry thing in show?.Scene.Things ?? [])
+        {
+            backdrops.DrawSolid(frame, thing);
+        }
 
         // While a change shows two places, the water belongs only to the one that was chosen.
         if (space.Water is not null)

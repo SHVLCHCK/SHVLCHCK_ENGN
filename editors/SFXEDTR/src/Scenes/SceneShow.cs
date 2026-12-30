@@ -36,6 +36,9 @@ internal sealed class SceneShow
 
     public bool HasLamp { get; }
 
+    /// <summary>The lamps that the crowd of the scene holds up, seen from the middle of the ground.</summary>
+    public IReadOnlyList<Vector2> Lanterns { get; private init; } = [];
+
     /// <summary>How many of its effects have parts, which a player plays.</summary>
     public int ActorCount => actors.Length;
 
@@ -47,6 +50,7 @@ internal sealed class SceneShow
     {
         List<Actor> actors = [];
         List<SceneSound> sounds = [];
+        List<Vector2> lanterns = [];
         RoomValues? room = null;
         EffectFile? main = null;
         bool hasLamp = false;
@@ -68,14 +72,27 @@ internal sealed class SceneShow
             // The parts of a thunderstorm are its lightning, which the weather starts.
             if (file.Parts is { Count: > 0 } && file.Weather?.Lightning is null)
             {
+                bool hasLampPart = file.Parts.Any(part => part is LampPart);
+                file = entry.Reach is float reach ? ChangeReach(file, reach) : file;
                 Effect ready = new(file, fit(ArtStyle.Get(file.Style)));
                 Vector3 place = new(entry.X ?? 0f, entry.Y ?? 0f, entry.Z ?? 0f);
                 actors.Add(new Actor(ready, place, entry.At ?? 0f, entry.Every, (index + 1) * ChanceBetweenEffects));
-                hasLamp |= file.Parts.Any(part => part is LampPart);
+                hasLamp |= hasLampPart;
+
+                if (hasLampPart && scene.Crowd is not null && entry.Every is null)
+                {
+                    lanterns.Add(new Vector2(place.X, place.Y));
+                }
             }
         }
 
-        return new SceneShow(scene, main!, [.. actors], sounds, room, hasLamp);
+        return new SceneShow(scene, main!, [.. actors], sounds, room, hasLamp) { Lanterns = lanterns };
+    }
+
+    /// <summary>Lets the lamps of an effect shine farther or less far. The file in the library stays as it is.</summary>
+    private static EffectFile ChangeReach(EffectFile file, float share)
+    {
+        return file with { Parts = [.. file.Parts!.Select(part => part is LampPart lamp ? lamp with { Reach = lamp.Reach with { From = lamp.Reach.From * share, To = lamp.Reach.To * share } } : part)] };
     }
 
     /// <summary>Lets all of them begin again.</summary>

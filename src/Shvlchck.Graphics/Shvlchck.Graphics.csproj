@@ -27,6 +27,7 @@
     <InternalsVisibleTo Include="Shvlchck.Engine" />
     <InternalsVisibleTo Include="Shvlchck.Effects.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Graphics.Tests" />
+    <InternalsVisibleTo Include="SFXEDTR.Manual" />
   </ItemGroup>
 
 </Project>

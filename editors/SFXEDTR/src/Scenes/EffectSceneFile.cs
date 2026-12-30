@@ -28,6 +28,25 @@ internal sealed record SceneEntry
 
     [DataValue("How loud a sound that goes on is, compared with its file.", Minimum = 0, Maximum = 1)]
     public float? Volume { get; init; }
+
+    [DataValue("How far the light of its lamps goes, compared with its file.", Minimum = 0.1, Maximum = 4)]
+    public float? Reach { get; init; }
+}
+
+/// <summary>People who watch a scene in a flat place. They are seen from behind.</summary>
+internal sealed record SceneCrowdEntry
+{
+    [DataValue("How many there are, besides those who hold up the lamps of the scene.", Minimum = 1, Maximum = 200)]
+    public required int People { get; init; }
+
+    [DataValue("How high somebody in the front row is, in units.", Minimum = 0.1, Maximum = 20)]
+    public required float Height { get; init; }
+
+    [DataValue("The color of the people.")]
+    public required Color Color { get; init; }
+
+    [DataValue("The color of the ground on which they stand.")]
+    public required Color Ground { get; init; }
 }
 
 /// <summary>A scene: several effects of the library that play together in one place.</summary>
@@ -56,6 +75,12 @@ internal sealed record EffectSceneFile
 
     [DataValue("Whether it stays evening, although its weather would bring the light of day.")]
     public bool? IsEvening { get; init; }
+
+    [DataValue("Solid things that stand here besides those of the place, such as the post of a lamp. Only places with depth have them.")]
+    public IReadOnlyList<SolidEntry>? Things { get; init; }
+
+    [DataValue("People who watch from the ground and hold up the lamps of the scene. Only a dark or a bright wall can have them.")]
+    public SceneCrowdEntry? Crowd { get; init; }
 
     [DataValue("Its effects. The first one sets up the place.")]
     public required IReadOnlyList<SceneEntry> Effects { get; init; }

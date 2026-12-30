@@ -5,6 +5,7 @@
     <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
     <ProjectReference Include="../Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
     <InternalsVisibleTo Include="Shvlchck.Panels.Tests" />
+    <InternalsVisibleTo Include="SFXEDTR.Manual" />
   </ItemGroup>
 
 </Project>

@@ -41,6 +41,7 @@ internal sealed class Backdrops
     private readonly Dictionary<SpaceMeadowEntry, MeadowPlace> meadows = new(ReferenceEqualityComparer.Instance);
     private PondPlace? pond;
     private RoomPictures? roomPictures;
+    private CrowdPicture? crowd;
     private readonly GraphicsDevice graphics;
     private readonly GameData data;
     private readonly Texture white;
@@ -119,6 +120,9 @@ internal sealed class Backdrops
 
     /// <summary>The round things of the house with the rooms. They are painted when somebody sees them first.</summary>
     public RoomPictures RoomPictures => roomPictures ??= new RoomPictures(graphics);
+
+    /// <summary>The people of a flat scene. They are painted when somebody sees them first.</summary>
+    public CrowdPicture Crowd => crowd ??= new CrowdPicture(graphics, plain);
 
     /// <summary>The flat pond. Its pictures are loaded when somebody sees it first.</summary>
     public PondPlace Pond => pond ??= new PondPlace(File.Pond, data, graphics, plain);

@@ -6569,8 +6569,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [97. Put sounds into rooms](#step-97-put-sounds-into-rooms) | Done, csb listens | A noise that csb drags from room to room, and one way for every game to say where a sound comes from | Opus 5.6 | high | godot, MonoSound, Duack, DOOM-3-BFG |
 | [98. Draw the time](#step-98-draw-the-time) | Done, csb looks at it later | A timeline with a bar for each part, and curves drawn by hand | Opus 5.6 | high | |
 | [99. Finish and release](#step-99-finish-and-release) | Done, csb tries it | Scenes with several effects, a tour through all of them, documents and the release | Sonnet 5.6 | medium | |
-| [100. Write the manual](#step-100-write-the-manual) | Waiting | A very detailed manual with pictures and animations of every page and control | Opus 5.6 | medium | |
-| [101. Settings and portable games](#step-101-settings-and-portable-games-outline) | Outline | One settings page for new games, portable mode, and a manual in the download | | | |
+| [100. Write the manual](#step-100-write-the-manual) | Done, csb reads it | A very detailed manual with pictures and animations of every page and control | Opus 5.6 | medium | |
+| [101. Settings and portable games](#step-101-settings-and-portable-games) | Next | One settings page for new games, portable mode, and a manual in the download | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -8476,7 +8476,7 @@ Done when the exported game runs on Windows from an empty folder and all tests p
 | Work | When |
 |---|---|
 | Move to SDL 3.6 | On its own, after its first bug-fix release. The platformer does not wait for it. [SDL3](#sdl3) has the reasons, among them a search for gamepads that no window has to wait for |
-| Graphics quality: low, medium and high | Soon after [step 101](#step-101-settings-and-portable-games-outline). Water, grass and weather were never tried on a weak graphics card |
+| Graphics quality: low, medium and high | Soon after [step 101](#step-101-settings-and-portable-games). Water, grass and weather were never tried on a weak graphics card |
 | More for the settings page: window size, choice of screen, a limit for pictures per second, colors for color-blind players, stick sensitivity, languages | Later, without a date |
 | Rebuild the Soundtrack Editor with SHVLCHCK | When csb says so. It then lives in `editors/`. Step 78 gave the engine most of what such a program uses, and [says what is still missing](#what-step-78-settled) |
 
@@ -9334,49 +9334,95 @@ Done when csb can hand it to somebody who has never seen the editor. In your rep
 This is the last step of SFXEDTR. Before step 101 begins, its full text is written.
 ```
 
-**Until step 100,** each step keeps the short [manual](../../editors/SFXEDTR/docs/man/README.md) up to date.
+**Result:** done on 2026-12-29 as version 26.12.8.30. [The manual](../../editors/SFXEDTR/docs/man/README.md) has 27 pages, and a program takes its pictures. [What step 100 settled](#what-step-100-settled) has the reasons and the limits. csb has not read it yet.
+
+#### What step 100 settled
+
+- **One short page for each subject,** and `README.md` links to all of them. Nobody has to read them in order.
+- **Bold is only for names on the screen.** So a test can compare every bold name with the texts of the editor and the names in its files, and finds a control that was renamed or removed.
+- **One program makes everything that is not written by hand:** `dotnet run --project editors/SFXEDTR/manual`. It uses the editor without a window, as the tests do, and takes about 90 seconds. A word after it, such as `Library`, makes only the files with that word in their name.
+- **It writes PNG and GIF itself.** The engine can read PNG files and nothing else, and no other program had to be installed. A GIF has 256 colors for the whole animation, which is enough for the dark window of the editor.
+- **SDL draws only on one thread of a program,** so the program starts up to four copies of itself.
+- **Two pages are made from the engine:** every value with its limits, from the same shapes as the schemas, and every message about a mistake, from the code that finds the mistakes. The other messages are explained by hand, and a test finds one that is missing.
+- **The four walkthroughs are scripts,** and only use the mouse and the keyboard. The effects that come out are kept in `editors/SFXEDTR/manual/Results`. A test follows each one again, compares the effect, and checks that the text of each step names everything that is clicked or typed.
+- **Animations are checked as files:** below 2 MB, without an end, and never more than three flashes in one second in any sixteenth of the picture, also where the end meets the beginning.
+- **Three flaws of the scenes are gone,** which step 99 had reported. Street lamps glow on their posts, the torch at the lake has a stick, and people hold up the lanterns at the fireworks. A scene can now name solid things, a crowd, and how far a lamp reaches. No effect of the library changed.
+- **The hardest part to explain was what waits for what.** A part can begin with another one, after it, by a wait, when something bursts, or when the effect is hit, and the timeline shows all of these as the same bar. How a style changes numbers comes next. Both may be weak spots of the editor.
+
+**A later step that changes SFXEDTR** changes its [manual](../../editors/SFXEDTR/docs/man/README.md) too, and makes its pictures again.
 
 **Where the rest of the old plan went:** 78 is now 79. 79 is now 80. The lamps of 82 are now 81. 86 is now 82 and 84. The lightning of 87 is now in 85. 88 is now 84 and 86. The command of 91 is now in 79.
 
-### Step 101: Settings and portable games, outline
+### Step 101: Settings and portable games
 
-csb agreed to this on 2026-12-29. It comes right after step 100 and before the release. It gets its full text when step 100 is done, with its model and effort.
+csb agreed to the outline on 2026-12-29. It comes right after step 100 and before the release.
 
-**What a download brings along**
+**Model:** `claude-opus-5-6`, because the folders of a portable game and the settings page are public names and formats that every new game will rely on · **Effort:** high, because a mistake can cost a player their saved games, and it touches the engine, the menus, the export and the command line tool at once
 
+```text
+Do step 101 of the SHVLCHCK game engine: one settings page for new games, games that can be carried along with their saves, and manuals as web pages.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-Export.agent.md, docs/man/AI-Guide.md, docs/man/Exporting.md, docs/man/Engine-Systems.md and docs/dev/Engine-Design.md, above all "Menus", "Exporting a game", "What step 87b settled", "What step 100 settled" and "Rules for every step". First compare this text with what the engine can do now, and correct it where the two differ.
+
+csb agreed to all of this on 2026-12-29. Only new games get it, and so does Starter, because the new command copies it. The finished games stay as they are: their files, settings and pictures do not change, and a test says so.
+
+Work in this order, because each part needs the one before.
+
+1. Portable mode, in PlayerFiles of Shvlchck.Core and where the engine starts a game.
+- When a folder data/ is beside the program as it starts, saved games go into data/save and settings into data/config. The game makes both folders. Without data/, everything stays in the player's own folder, as now.
+- A game says in its game.json that it can be portable. Without that line nothing changes, so a finished game that happens to have a folder data/ beside it goes on as before. The new command writes the line.
+- Decide by the name of a file which of the two folders it belongs to, in one place, and write the rule into the guide. A game goes on naming its files as today, such as "settings.json" or "saves/first.json".
+- A development build has its game data in a folder data/ beside the program. That is not portable mode. Only an exported game can be portable.
+- When data/ cannot be written, the game says so once in words for a player, and uses the player's own folder.
+- When data/ is there without saves, and the player's own folder has some, the game offers to copy them. It copies, and never moves or deletes. When both have files, data/ wins, and nothing is overwritten without a question.
+- Copying writes everything first, reads it back, and only then counts as done. A copy that stops in the middle leaves the old files as they were, and the game goes on with them.
+- On a Mac, data/ is beside the .app. macOS may run a freshly downloaded app from a hidden place in which nothing can be written, until somebody moves it with Finder. Find out whether that is so now, and with it say why it is not possible yet. Check the current rules in Apple's documentation first.
+
+2. The settings page, in Shvlchck.Menus, beside the page for keys.
+- Sound: a main volume, volumes for effects, music and voices, silence while the window is in the background, and how voices speak.
+- Picture: full screen, calm effects, text size and text speed.
+- Controls: the page for choosing keys and buttons, which exists, and vibration.
+- Game: the game's own lines, such as difficulty. Then "Open save folder", "Make portable", and back to the original settings, which asks first.
+- A game says in a data file which lines it has. It leaves out what it does not need, such as voices, and a part without lines is not shown. check finds a line that the game cannot have.
+- PlayerSettings has the volumes, vibration and full screen today. New values are optional, so that every settings.json that exists stays good. Calm effects and how voices speak exist only in single programs: look at how SFXEDTR, Call a Spade and Well, Spoken do it, then design one way for the engine.
+- Every change is seen or heard at once. It works with the mouse, the keyboard and a gamepad, at every text size, and with calm effects.
+- "Make portable" makes data/, copies saves and settings into it, and uses it from then on. It then becomes "Stop being portable", which copies them back. It is gray where it cannot work, and says why. On a Mac in the hidden place, it says to move the game to another folder first.
+- "Open save folder" shows the folder that is in use. In headless tests nothing outside may be opened: the page then only says what it would open.
+
+3. Manuals as web pages, as a command of the command line tool.
+- It makes HTML from the .md files in a docs/man/ folder, beginning with README.md, so that nobody writes HTML by hand. A note at the top of each file says which command made it, and that changes belong into the .md file.
+- It can make one page for each .md file, which uses the pictures of docs/man/, or one single file with all pages and pictures inside. Links between pages work in both, also those to a heading. Headings get the names that GitHub gives them.
+- It knows what our manuals use: headings, paragraphs, lists also inside lists, tables, bold, code, blocks of code, quotes, pictures, links, lines, and the centered header with its picture that is written as HTML. Anything else is an error that names the file and the line, and is never left out silently.
+- A link to something that is not in the download, such as another manual of the repository, leads to its page on GitHub. Take the address from one place.
+- The pages can be read on a phone and a large screen, in the dark and by daylight, without a connection and without JavaScript. Pictures keep their texts for people who cannot see them.
+- In the repository, the engine and the editors have the pages in docs/html/ beside docs/man/. They are made in this step for the first time, and then again in each release round, after ChatGPT has reviewed the manuals. A test says when a page is older than its .md file only in that round, so that nobody has to make them after every small change. Say in the design how you solved it.
+- The manual of SFXEDTR is the hard test. It has 27 pages, two of them with long tables, and 84 pictures and animations with together about 15 MB. In a single file they get a third larger. Measure it, and tell csb the size of the download before and after.
+
+4. What a download brings along, in the export command.
 - The game as a single file, as today.
-- `docs/manual.html`, the manual as one single file, with its pictures inside. A line in the game's settings file can turn it off. It is on by default, so that a player whose game does not start can still read the manual.
-- A short `README.txt` that says how to start the game, where saves and settings are, and how portable mode works.
+- docs/manual.html, the manual as one single file, made fresh each time. A line in the game's settings for the export can turn it off. It is on by default, because a player whose game does not start can still read it.
+- A short README.txt: how to start the game, where saves and settings are, and how portable mode works. It is in the words of somebody who only plays.
+- SFXEDTR gets docs/manual.html too. The other finished games get both files only when somebody exports them again, and stay as they are otherwise.
 
-**HTML manuals**
+Tests: portable mode with real folders on the disk, a folder that cannot be written, a copy that is interrupted, both folders with different saves, the name of a player's folder with letters such as ß and ä, the page with every set of lines, a settings.json of each version so far, every kind of Markdown that a manual has, and the exported Starter that is moved to another folder and still has its saves. Nothing may touch the real folder of a player.
 
-- A command makes HTML from the `.md` files of a manual in `docs/man/`, so nobody writes or changes HTML by hand. A note at the top of each file says so.
-- In the repository, the engine and the editors have it in `docs/html/` beside `docs/man/`, and it uses the pictures there. It is made again in each release round, after ChatGPT has reviewed the manuals.
-- A download of a game or of SFXEDTR has `docs/manual.html`, which the export makes fresh each time. Games have no HTML in the repository.
+Write it down: the guide with a complete example of a game that adds a line of its own, Exporting.md, the page for new games, Engine-Systems.md, the agent files of the export and the menus, and the making-of file of the version.
 
-**Portable mode**
+csb runs programs on a Mac too, and this computer is Windows. Name everything about the Mac that you wrote and could not try, as a list that csb can go through: where data/ is, what a freshly downloaded app says, moving it with Finder, and the button.
 
-- When a folder `data/` is beside the program as it starts, saves go to `data/save` and settings to `data/config`. The game makes both folders.
-- Without `data/`, everything stays in the player's own folder, as now.
-- When the game cannot write into `data/`, it says so and uses the player's own folder.
-- When there are saves in the player's own folder already, the game offers to copy them.
-- **A button "Make portable" in the settings** makes `data/`, copies saves and settings into it, and uses it from then on. It then becomes "Stop being portable", which copies them back.
-- **On a Mac,** `data/` is beside the `.app`. A Mac may run a freshly downloaded app from a hidden place where nothing can be written, until somebody moves it with Finder. The button is gray until then, and says to move the game to another folder first. csb tests this on their Mac.
+Not in this step: graphics quality, which comes soon after it, window size, choice of screen, languages, and the manual inside the game, which is step 102. Do not begin step 102.
 
-**One settings page from the engine**
+Done when an exported Starter runs from an empty folder on Windows, becomes portable with one click, is moved to another folder with its saves, and its manual opens from docs/manual.html without a connection. At the end, write the full text of step 102 from its outline. In your report, say which lines the settings page has, where the saves are in every case, how large the manuals make a download, and what csb should try on a Mac.
+```
+
+**What was agreed for it, in short:**
 
 | Part | What is in it |
 |---|---|
-| Sound | A main volume, volumes for effects, music and voices, silence while the window is in the background, and how voices speak |
-| Picture | Full screen, calm effects, text size and text speed |
-| Controls | Choosing keys and buttons, and vibration |
-| Game | The game's own lines, such as difficulty, then "Open save folder", "Make portable", and back to the original settings |
-
-A game leaves out what it does not need, such as voices. Volumes, full screen, vibration and [the page for keys](#what-step-87b-settled) are in the engine today. Calm effects and how voices speak are only in single programs.
-
-**Who gets it:** only new games, so also Starter, because the `new` command copies it. The finished games stay as they are.
-
-**Not in this step:** graphics quality, which comes soon after it, and the other settings [without a step](#not-in-a-step-yet).
+| A download | The game as a single file, `docs/manual.html`, and `README.txt` |
+| Portable mode | `data/save` and `data/config` beside the program, when a folder `data/` is there |
+| Settings page | Sound, Picture, Controls and Game. A game leaves out what it does not need |
+| Web pages | `docs/html/` for the engine and the editors, made from `docs/man/`. Games have none in the repository |
 
 ### Step 102: The manual inside the game, outline
 

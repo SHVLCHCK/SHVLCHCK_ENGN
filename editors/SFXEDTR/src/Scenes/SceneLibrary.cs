@@ -36,6 +36,16 @@ internal static class SceneLibrary
             problems.Add("A scene needs at least one effect.");
         }
 
+        if (isFlat && scene.Things is { Count: > 0 })
+        {
+            problems.Add("Solid things need a place with depth.");
+        }
+
+        if (scene.Crowd is not null && scene.Backdrop is not (BackdropKind.Dark or BackdropKind.Bright))
+        {
+            problems.Add("Only a dark or a bright wall can have a crowd in front of it.");
+        }
+
         for (int index = 0; index < scene.Effects.Count; index++)
         {
             string name = scene.Effects[index].Effect;

@@ -2,6 +2,7 @@
 // 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
+using Shvlchck.Editors.SFXEDTR.Manual;
 using Shvlchck.Effects;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
@@ -60,6 +61,34 @@ public sealed class ScenesTests : IDisposable
         Assert.Contains(problems, problem => problem.Contains("has to be the first effect"));
     }
 
+    [Theory]
+    [InlineData(nameof(BackdropKind.Dark), true, false, "Solid things need a place with depth.")]
+    [InlineData(nameof(BackdropKind.Lake), true, false, null)]
+    [InlineData(nameof(BackdropKind.Lake), false, true, "Only a dark or a bright wall can have a crowd in front of it.")]
+    [InlineData(nameof(BackdropKind.Dark), false, true, null)]
+    public void OnlySomePlacesHaveSolidThingsAndACrowd(string backdrop, bool hasThings, bool hasCrowd, string? expected)
+    {
+        EffectSceneFile scene = Page.Scenes[0].Scene with
+        {
+            Backdrop = Enum.Parse<BackdropKind>(backdrop),
+            Things = hasThings ? Page.Scenes.First(found => found.Scene.Things is not null).Scene.Things : null,
+            Crowd = hasCrowd ? Page.Scenes.First(found => found.Scene.Crowd is not null).Scene.Crowd : null,
+        };
+
+        IEnumerable<string> problems = SceneLibrary.FindProblems(scene, editor.Game.Library)
+            .Where(problem => problem.Contains("Solid things") || problem.Contains("crowd"));
+
+        Assert.Equal(expected is null ? [] : [expected], problems);
+    }
+
+    [Fact]
+    public void EveryLampAndTorchOfASceneStandsOnSomething()
+    {
+        // The torch at the lake and both street lamps have a post. The lanterns are held up by the crowd.
+        Assert.Equal(["Storm at the lake", "Winter evening"], Page.Scenes.Where(scene => scene.Scene.Things is { Count: > 0 }).Select(scene => scene.Scene.Name));
+        Assert.Equal(["Night of fireworks"], Page.Scenes.Where(scene => scene.Scene.Crowd is not null).Select(scene => scene.Scene.Name));
+    }
+
     [Fact]
     public void EverySceneStartsAndIsSeen()
     {
@@ -70,7 +99,6 @@ public sealed class ScenesTests : IDisposable
             Page.Choose(scene);
             editor.Play("wait 90 steps");
             EffectStage stage = Page.Stage!;
-
 
             Assert.True(stage.ThingCount > 0 || stage.HasWeather, Page.Scenes[scene].Name);
             Assert.True(editor.TakeScreenshot().Width > 0);

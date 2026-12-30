@@ -13,6 +13,7 @@
     <ProjectReference Include="../../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
     <InternalsVisibleTo Include="Shvlchck.SFXEDTR.Tests" />
+    <InternalsVisibleTo Include="SFXEDTR.Manual" />
   </ItemGroup>
 
 </Project>

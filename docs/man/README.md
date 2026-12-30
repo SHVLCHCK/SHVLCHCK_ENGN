@@ -341,7 +341,7 @@ Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`
 
 Bring your own sounds, or describe simple ones in JSON and let the `sounds` command make the files. [Sound](AI-Guide.md#sound) has the calls, and [Make sounds](AI-Guide.md#make-sounds) the command.
 
-Rain, wind, water, waves, fire, thunder, blasts, steps, hits, magic and rewards can be made while the game runs, from a few numbers in a file. They never repeat, and rain gets stronger and weaker without a click. [Sounds that are made while they play](AI-Guide.md#sounds-that-are-made-while-they-play) shows how, and [SFXEDTR](../../editors/SFXEDTR/docs/man/README.md#sounds) has 68 to begin with.
+Rain, wind, water, waves, fire, thunder, blasts, steps, hits, magic and rewards can be made while the game runs, from a few numbers in a file. They never repeat, and rain gets stronger and weaker without a click. [Sounds that are made while they play](AI-Guide.md#sounds-that-are-made-while-they-play) shows how, and [SFXEDTR](../../editors/SFXEDTR/docs/man/Sounds.md) has 68 to begin with.
 
 A sound can come from a place, in 2D and 3D: quieter and duller far away, louder on one ear, and with a changing pitch when it moves. Rooms have an echo, sounds from another room come through its door, and filters make a sound like behind a wall, under water, on an old radio or on the telephone. [Sounds that come from a place, and rooms](AI-Guide.md#sounds-that-come-from-a-place-and-rooms) shows how.
 
