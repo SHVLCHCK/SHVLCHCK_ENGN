@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Effects;
@@ -166,6 +166,8 @@ internal sealed record Walkthrough(string Page, Action<Walk> Follow)
     {
         Studio studio = walk.Studio;
         walk.BeginStep();
+        studio.GoTo(EditorPage.Sounds);
+        walk.Say("Sounds");
         walk.Search("downpour roar");
         walk.Show(BelowTabs, "search", "Rain that is heard");
         walk.Click("Rain that is heard");

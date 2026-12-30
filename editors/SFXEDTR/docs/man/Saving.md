@@ -50,7 +50,9 @@ In the library, press **New effect**.
 
 **Style** and **For** say for which art style and which games you make it. **What it is** has one sentence about it, and you can write it later.
 
-Nothing is written into a file until you save it. Until then, the effect is in the library under **Not saved yet**. An effect without parts cannot be saved.
+A sound of your own begins on the page **Sounds** with [**New sound**](Sounds.md#find-a-sound).
+
+Nothing is written into a file until you save it. Until then, the effect is in the library under **Not saved yet**, or a sound on the page **Sounds**. An effect without parts cannot be saved.
 
 ## When you close the window
 

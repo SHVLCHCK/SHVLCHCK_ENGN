@@ -33,6 +33,8 @@ This page has the messages of the editor and what helps. Look for the words that
 | Message | What it means and what helps |
 |---|---|
 | "Nothing fits. Take away a word or a filter." | No effect has all of your words. Use only one, and set **Show only** back |
+| "Nothing fits here, but something on the page Sounds does." | What you look for is only heard. Go to **Sounds** and type the same words |
+| "Nothing fits here, but something on the page Library does." | What you look for can be seen. Go to **Library** and type the same words |
 | "Open an effect in the library first." | You are on the page **Effect**, and none is open. Go to **Library** and click a card |
 
 ## Messages when you change an effect
@@ -73,7 +75,8 @@ The line beside the buttons for saving says how things are.
 | "There is already an effect with this name, in "…". Choose another name." | Two effects cannot have the same name in one theme |
 | "The file … has this name already, and it has a mistake. Choose another name." | A file that the editor cannot read has the name. The library says what is wrong with it. Correct that file, or choose another name |
 | "There is a file with this name already. Choose another name." | Somebody made a file with this name after the editor looked last. Choose another name. The file stays as it is |
-| "You already began an effect with this name. Choose another name." | The other one is not saved yet. You find it under **Not saved yet** in the library |
+| "You already began an effect with this name. Choose another name." | The other one is not saved yet. You find it under **Not saved yet** in the library, or on the page **Sounds** |
+| "It begins as a copy of this one:" | Choose the sound that yours begins with, in the list below |
 | "Nothing is written into a file until you save it." | Nothing is wrong |
 
 ## Questions of the editor

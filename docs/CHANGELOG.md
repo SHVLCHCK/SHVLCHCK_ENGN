@@ -27,6 +27,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 - `--show-boxes`, which draws the boxes, warnings and hits of a fight above the picture of a game.
 - Common Ground, an example game to try and to copy from. On the green, a round of six waves ends with a giant badger. On the hillside, a heroine runs, jumps and throws clods of earth, and a boar guards the flag. In the yard, three villagers keep the baker safe in a battle in turns. Its music follows the fights, and it keeps the best times of the green and the hillside.
 - [The shelf](../editors/Shelf/docs/man/README.md) is a wooden case now, whose cartridges rise when you point at them, and Starter has a new cartridge.
+- A page [Sounds](../editors/SFXEDTR/docs/man/Sounds.md#find-a-sound) in SFXEDTR for the effects that are only heard. A card there is heard while the mouse rests on it.
 
 ## [26.12.9.0] - 2026-12-30
 

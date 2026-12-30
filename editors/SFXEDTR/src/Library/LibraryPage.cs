@@ -352,7 +352,8 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
             (false, 1) => "effect",
             _ => "effects",
         };
-        return $"{Cards.Count} {kind} with {versions} {(versions == 1 ? "version" : "versions")}. Click one to open it.";
+        string whatToDo = hasSounds ? "Rest the mouse on one to hear it, and click it to open it." : "Click one to open it.";
+        return $"{Cards.Count} {kind} with {versions} {(versions == 1 ? "version" : "versions")}. {whatToDo}";
     }
 
     /// <summary>Says that nothing fits, and also when the words fit something on the other page.</summary>

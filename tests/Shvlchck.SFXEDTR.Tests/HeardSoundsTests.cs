@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
@@ -61,9 +61,9 @@ public sealed class HeardSoundsTests : IDisposable
             Assert.Single(GoingOn);
         }
 
-        hand.Click("pages");
-        editor.Play("press key left\nwait 20 steps");
-        Assert.NotEqual(EditorPage.Effect, editor.Game.Page);
+        Assert.True(editor.Game.Screen.GiveKeyboardTo("pages"));
+        editor.Play("move mouse to 640 14\npress key left\nwait 20 steps");
+        Assert.Equal(EditorPage.Sounds, editor.Game.Page);
         Assert.Empty(GoingOn);
     }
 

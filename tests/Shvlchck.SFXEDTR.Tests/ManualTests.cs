@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Globalization;
 using System.Text.Json.Nodes;
@@ -88,7 +88,7 @@ public sealed partial class ManualTests
         string all = string.Concat(pages.Values);
         string[] names =
         [
-            "Library", "Effect", "Scenes", "Try the controls", "Simple", "Parts", "Every number", "Variations",
+            "Library", "Sounds", "Effect", "Scenes", "Try the controls", "Simple", "Parts", "Every number", "Variations",
             .. PartKind.All.Select(kind => kind.ShownName),
             .. Enum.GetValues<EffectTheme>().Select(EffectNames.Describe),
         ];
@@ -116,7 +116,7 @@ public sealed partial class ManualTests
     [InlineData("Editing/PartsList.cs", "Draws it ", "…   ……")]
     [InlineData("Library/EffectLibrary.cs")]
     [InlineData("Library/NewEffect.cs")]
-    [InlineData("Library/LibraryPage.cs", "… … with ")]
+    [InlineData("Library/LibraryPage.cs", "… … with ", "Rest the mouse", "Click one")]
     [InlineData("EffectsEditor.cs", "The editor has not", "The program stopped", ", ")]
     [InlineData("../../../src/Shvlchck.Effects/Files/GameEffects.cs", "Could not write")]
     public void EveryMessageIsExplained(string file, params string[] leftOut)
