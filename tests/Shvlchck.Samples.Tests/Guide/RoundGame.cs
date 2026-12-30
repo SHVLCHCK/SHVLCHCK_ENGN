@@ -125,7 +125,7 @@ internal sealed class RoundGame : Game
 
     private void PickUpHearts()
     {
-        foreach (LeftThing thing in enemies.PickedUp)
+        foreach (DroppedThing thing in enemies.PickedUp)
         {
             // The engine knows only the name. What a heart does is a rule of the game.
             if (thing.Name == "heart")
@@ -161,7 +161,7 @@ internal sealed class RoundGame : Game
             DrawWarning(frame, fighter);
         }
 
-        foreach (LeftThing thing in enemies.Things)
+        foreach (DroppedThing thing in enemies.Things)
         {
             DrawBox(frame, Vector2.Lerp(thing.PreviousPlace, thing.Place, frame.Blend), new Vector2(0.25f), new Color(1f, 0.3f, 0.4f));
         }

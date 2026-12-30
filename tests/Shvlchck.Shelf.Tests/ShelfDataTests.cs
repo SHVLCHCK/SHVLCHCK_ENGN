@@ -30,12 +30,14 @@ public sealed class ShelfDataTests
     }
 
     [Fact]
-    public void TheShelfHasTheEditorAndTheNewGame()
+    public void TheShelfHasTheEditorTheNewGameAndCommonGround()
     {
         IReadOnlyList<Cartridge> cartridges = Cartridges.Cartridges;
 
-        Assert.Equal(["SFXEDTR", "Starter"], cartridges.Select(cartridge => cartridge.Name));
-        Assert.Equal([CartridgeAction.StartProgram, CartridgeAction.NewGame], cartridges.Select(cartridge => cartridge.Does));
+        Assert.Equal(["SFXEDTR", "Starter", "Common Ground"], cartridges.Select(cartridge => cartridge.Name));
+        Assert.Equal(
+            [CartridgeAction.StartProgram, CartridgeAction.NewGame, CartridgeAction.StartProgram],
+            cartridges.Select(cartridge => cartridge.Does));
     }
 
     [Fact]

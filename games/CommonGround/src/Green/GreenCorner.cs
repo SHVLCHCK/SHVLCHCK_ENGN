@@ -83,7 +83,7 @@ internal sealed class GreenCorner : ICorner
         green.Add("isChoosing", Field.IsChoosing);
         green.Add("isOver", Field.IsOver);
         green.Add("isWon", Field.IsWon);
-        green.Add("isAnyoneAfterHeroine", Field.Enemies.IsAnyoneAfterGoal);
+        green.Add("isAnyoneAfterHeroine", Field.Enemies.IsAnyoneFollowing);
         Field.Waves?.ReportState(green.AddGroup("waves"));
         Field.Enemies.ReportState(green.AddGroup("enemies"));
         Field.Fight.ReportState(green.AddGroup("fight"));
@@ -134,7 +134,7 @@ internal sealed class GreenCorner : ICorner
         }
 
         return Field.Waves is EnemyWaves waves
-            ? Write(texts.WaveCount, waves.Number, waves.LeftCount)
+            ? Write(texts.WaveCount, waves.Number, waves.RemainingCount)
             : Write(texts.CrowdCount, Field.RatCount, Field.BeatenCount);
     }
 

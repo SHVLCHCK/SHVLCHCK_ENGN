@@ -61,13 +61,13 @@ public sealed class WoodenCaseTests : IDisposable
     {
         List<string> reached = [];
 
-        for (int press = 0; press < 4; press++)
+        for (int press = 0; press < 5; press++)
         {
             shelf.Play("press key tab\nwait 1 step");
             reached.Add(shelf.GetState().ToJson().Split("\"keyboard\": \"")[1].Split('"')[0]);
         }
 
-        Assert.Equal(["Manual", "SFXEDTR", "Starter", "Use an AI Agent"], reached);
+        Assert.Equal(["Manual", "SFXEDTR", "Starter", "Common Ground", "Use an AI Agent"], reached);
     }
 
     /// <summary>A click gives the keyboard to the cartridge, but nobody sees that.</summary>

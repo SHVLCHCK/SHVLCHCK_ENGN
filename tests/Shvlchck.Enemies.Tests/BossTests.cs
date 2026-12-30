@@ -48,7 +48,7 @@ public sealed class BossTests
             DashPart dash = (DashPart)charge[1];
 
             Assert.Equal(old.GetProperty("hits").GetInt32(), stage.Health);
-            Assert.Equal(old.GetProperty("secondsBetweenAttacks").GetSingle(), stage.SecondsBetween);
+            Assert.Equal(old.GetProperty("secondsBetweenAttacks").GetSingle(), stage.SecondsBetweenMoves);
             Assert.Equal(
                 old.GetProperty("attacks").EnumerateArray().Select(attack => attack.GetString()),
                 stage.Moves.Select(move => move.Replace("-and-stink", "", StringComparison.Ordinal)));
@@ -102,7 +102,7 @@ public sealed class BossTests
     {
         EnemiesFile file = TrialArena.LoadEnemies("badger");
         EnemySettings badger = file.GetEnemy("badger");
-        BossStage stage = badger.Stages![0] with { PicksByChance = true, Moves = ["charge", "dig"], SecondsBetween = 0.1f };
+        BossStage stage = badger.Stages![0] with { PicksByChance = true, Moves = ["charge", "dig"], SecondsBetweenMoves = 0.1f };
         file = file with { Enemies = new Dictionary<string, EnemySettings> { ["badger"] = badger with { Stages = [stage] } } };
         TrialArena arena = CreateArena(file);
         arena.Enemies.Add("badger", new Vector2(12f, 8f));

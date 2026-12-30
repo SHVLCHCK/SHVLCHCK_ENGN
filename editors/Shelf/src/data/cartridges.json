@@ -14,6 +14,13 @@
       "sentence": "Make a new game of your own.",
       "picture": "Starter-Cartridge.png",
       "does": "newGame"
+    },
+    {
+      "name": "Common Ground",
+      "sentence": "Play a corner for each kind of fight, and a small quest.",
+      "picture": "CommonGround-Cartridge.png",
+      "does": "startProgram",
+      "program": "games/CommonGround/src"
     }
   ]
 }

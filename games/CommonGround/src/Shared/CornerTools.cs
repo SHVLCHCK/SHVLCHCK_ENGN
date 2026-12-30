@@ -16,8 +16,6 @@ namespace Shvlchck.Games.CommonGround.Shared;
 /// <param name="Help">Writes the texts on the screen.</param>
 /// <param name="StepsPerSecond">How many steps make one second.</param>
 /// <param name="ShowsBoxes">Whether to show the boxes of the rules, for whoever changes the game.</param>
-/// <param name="Story">The saved game of the lane.</param>
-/// <param name="FindQuestSentenceMistake">Says what is wrong with a sentence on the page with the quests, or null.</param>
 internal sealed record CornerTools(
     GameData Data,
     GraphicsDevice Graphics,
@@ -26,6 +24,9 @@ internal sealed record CornerTools(
     RandomNumbers Random,
     HelpText Help,
     int StepsPerSecond,
-    bool ShowsBoxes,
-    Story Story,
-    Func<string, string?> FindQuestSentenceMistake);
+    bool ShowsBoxes)
+{
+    // Only with the lane.
+    /// <summary>What a corner with a story needs.</summary>
+    public StoryTools? Story { get; init; }
+}

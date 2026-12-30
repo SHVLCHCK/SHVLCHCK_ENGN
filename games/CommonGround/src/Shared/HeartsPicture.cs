@@ -87,13 +87,13 @@ internal sealed class HeartsPicture : IDisposable
     /// <param name="frame">The frame. It already uses the camera.</param>
     /// <param name="things">The things.</param>
     /// <param name="blend">How far the picture is between the last two steps.</param>
-    public void DrawOnGround(Frame frame, ReadOnlySpan<LeftThing> things, float blend)
+    public void DrawOnGround(Frame frame, ReadOnlySpan<DroppedThing> things, float blend)
     {
         const float ShareWithBlinking = 0.3f;
         const float BlinksInAll = 60f;
         Vector2 size = new(look.TilesWideOnGround, look.TilesWideOnGround * look.Rows.Count / look.Rows[0].Length);
 
-        foreach (LeftThing thing in things)
+        foreach (DroppedThing thing in things)
         {
             // It blinks before it goes away, so that nobody is surprised.
             bool isPale = !thing.IsFlying && thing.TimeLeft < ShareWithBlinking && (int)(thing.TimeLeft * BlinksInAll) % 2 == 0;

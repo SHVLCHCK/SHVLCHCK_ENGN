@@ -6,14 +6,14 @@ using Shvlchck.TileMaps;
 
 namespace Shvlchck.Enemies;
 
-/// <summary>A thing that lies on the ground or flies to the hero, such as a heart.</summary>
+/// <summary>A thing that an enemy left or the game dropped, such as a heart. It lies on the ground or flies to the hero.</summary>
 /// <remarks>The group uses the object again for another thing after this one is gone, so do not keep it beyond the step.</remarks>
-public sealed class LeftThing
+public sealed class DroppedThing
 {
     private readonly Fight fight;
     private Vector2 previousPlace;
 
-    internal LeftThing(Fight fight)
+    internal DroppedThing(Fight fight)
     {
         this.fight = fight;
     }
@@ -68,7 +68,7 @@ public sealed class LeftThing
 /// <param name="fight">The fight.</param>
 /// <param name="map">The map, or null on open ground.</param>
 /// <param name="stepsPerSecond">How many steps make one second.</param>
-internal sealed class LeftThings(Fight fight, TileMap? map, int stepsPerSecond)
+internal sealed class DroppedThings(Fight fight, TileMap? map, int stepsPerSecond)
 {
     /// <summary>How fast a thing falls that is left in the air, in tiles per second, in a view from the side.</summary>
     private const float FallSpeed = 8f;
@@ -76,19 +76,19 @@ internal sealed class LeftThings(Fight fight, TileMap? map, int stepsPerSecond)
     /// <summary>How far above the ground its middle comes to rest, in tiles.</summary>
     private const float HalfThing = 0.25f;
 
-    private readonly List<LeftThing> things = [];
-    private readonly List<LeftThing> pickedUp = [];
-    private readonly Stack<LeftThing> unused = [];
+    private readonly List<DroppedThing> things = [];
+    private readonly List<DroppedThing> pickedUp = [];
+    private readonly Stack<DroppedThing> unused = [];
     private readonly TileBox? box = map is null || !fight.IsSeenFromTheSide ? null : new TileBox(map, 2f * HalfThing, 2f * HalfThing, Vector2.Zero);
     private int lastNumber;
 
-    public List<LeftThing> All => things;
+    public List<DroppedThing> All => things;
 
-    public List<LeftThing> PickedUp => pickedUp;
+    public List<DroppedThing> PickedUp => pickedUp;
 
-    public LeftThing Leave(string name, ThingSettings settings, Vector2 place)
+    public DroppedThing Drop(string name, ThingSettings settings, Vector2 place)
     {
-        LeftThing thing = unused.Count > 0 ? unused.Pop() : new LeftThing(fight);
+        DroppedThing thing = unused.Count > 0 ? unused.Pop() : new DroppedThing(fight);
         thing.Begin(++lastNumber, name, settings, place, stepsPerSecond);
         things.Add(thing);
         return thing;
@@ -97,7 +97,7 @@ internal sealed class LeftThings(Fight fight, TileMap? map, int stepsPerSecond)
     /// <summary>Lets things fall, fly and vanish, and finds those that the hero has now.</summary>
     public void Step(Fighter hero)
     {
-        foreach (LeftThing thing in pickedUp)
+        foreach (DroppedThing thing in pickedUp)
         {
             unused.Push(thing);
         }
@@ -107,7 +107,7 @@ internal sealed class LeftThings(Fight fight, TileMap? map, int stepsPerSecond)
 
         for (int index = 0; index < things.Count; index++)
         {
-            LeftThing thing = things[index];
+            DroppedThing thing = things[index];
             thing.GoOn();
             Vector2 way = hero.Rectangle.FindNearest(thing.Place) - thing.Place;
             bool canTake = !hero.IsBeaten && !hero.IsGone;
@@ -131,7 +131,7 @@ internal sealed class LeftThings(Fight fight, TileMap? map, int stepsPerSecond)
         things.RemoveRange(kept, things.Count - kept);
     }
 
-    private void Move(LeftThing thing, Fighter hero)
+    private void Move(DroppedThing thing, Fighter hero)
     {
         if (thing.IsFlying)
         {

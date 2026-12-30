@@ -116,7 +116,7 @@ internal sealed class SideArena
             CanBeJumpedOn = true,
             Notices = attack is null ? null : new EnemyNotices { WithinTiles = 6f, GivesUpBeyondTiles = 9f },
             Attacks = attack is null ? null : [new EnemyAttack { Move = attack, WithinTiles = attack == "spit" ? 6f : 4f }],
-            SecondsBetweenAttacks = attack is null ? null : new SecondsBetween { Least = 0.2f, Most = 0.8f },
+            SecondsBetweenAttacks = attack is null ? null : new SecondsRange { Least = 0.2f, Most = 0.8f },
             WhenHit = WhenHit,
             BeatenSeconds = 0.4f,
         };

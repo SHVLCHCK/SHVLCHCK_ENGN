@@ -2,6 +2,6 @@
   "$schema": "../../../../schemas/weapons.schema.json",
   "formatVersion": 1,
   "weapons": {
-    "sling": { "move": "fling", "secondsBetween": 1.2, "aims": "nearest" }
+    "sling": { "move": "fling", "secondsBetweenAttacks": 1.2, "aims": "nearest" }
   }
 }

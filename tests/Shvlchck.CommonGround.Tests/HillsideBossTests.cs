@@ -152,7 +152,7 @@ public sealed class HillsideBossTests : IDisposable
     /// <summary>Makes the hillside with its real files, in which she can begin at the resting place.</summary>
     private HillsideField Create(int seed = 1, int health = 4, bool beginsAtRestingPlace = true)
     {
-        string source = Path.Combine(CornerRulesTests.SourceFolder, "data", "hillside");
+        string source = Path.Combine(GameFolder.Source, "data", "hillside");
         Directory.CreateDirectory(folder.PathTo("hillside"));
 
         foreach (string file in Directory.GetFiles(source))

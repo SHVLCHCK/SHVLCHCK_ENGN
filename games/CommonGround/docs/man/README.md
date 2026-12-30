@@ -1,6 +1,8 @@
 <div align="center">
 
-<h1>Common Ground</h1>
+  <img src="../../img/CommonGround-Cartridge.png" alt="Common Ground" width="346">
+
+  <h1>Common Ground</h1>
 
 </div>
 
@@ -94,7 +96,13 @@ A second after the end, a page shows your new place. **Best results** on the tit
 
 ## Music
 
-One song plays in all corners. On the green and the hillside it is calm until somebody is after you, then drums join in, and against the badger and the boar it gets darker. In the yard it is calm in your turn and a fight in theirs, and in the lane it stays calm. A short tune says that you have won or were driven off. It is quieter in menus and pauses. [`music.json`](../../src/data/music.json) says when what is heard.
+One song plays all the time, and follows what happens. A short tune says that you have won or were driven off. It is quieter in menus and pauses.
+
+On the green and the hillside, it is calm until somebody is after you. Then drums join in, and against somebody with a bar at the bottom of the screen it gets darker.
+
+In the yard, it is calm in your turn and a fight in theirs.
+
+In the lane, it stays calm.
 
 ## Controls
 
@@ -103,8 +111,8 @@ One song plays in all corners. On the green and the hillside it is calm until so
 | Move | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
 | Talk and open, in the lane | E, X, Enter or Space | | Bottom or left face button |
 | What is to do, in the lane | Q | | Top face button |
-| Swing | X or J | | Left face button |
-| Roll | Space or K | | Bottom or right face button |
+| Swing, on the green | X or J | | Left face button |
+| Roll, on the green | Space or K | | Bottom or right face button |
 | Jump, on the hillside | Space, W or the up arrow key. Longer for higher | | Bottom face button |
 | Throw, on the hillside | X or J | | Left face button |
 | Harder, or more rats, on the green | E | | Right shoulder button |
@@ -121,12 +129,12 @@ One song plays in all corners. On the green and the hillside it is calm until so
 | Change a setting that has a bar or choices | Left and right arrow keys, or A and D | Drag the bar, or click the choice | Left stick or direction buttons |
 | Go back from a menu | Escape or Backspace | Click **Back** | Right face button |
 | Turn the pages of **How to play** | Left and right arrow keys, or A and D | Click **< Previous** and **Next >** | Left stick or direction buttons |
-| Another list of **Best results** | Left and right arrow keys, or A and D | Click **<** and **>** | Left stick or direction buttons |
+| Another list of **Best results**, for the green and the hillside | Left and right arrow keys, or A and D | Click **<** and **>** | Left stick or direction buttons |
 | Go on after a pause | Escape, Backspace or P | | Right face button or Start button |
 
 These are the keys and buttons at the start. You can choose others for playing in the settings. The keys of the menus stay as they are.
 
-The game also pauses when you switch to another window. **Start again** in the pause menu begins the corner anew.
+The game also pauses when you switch to another window. **Start again** in the pause menu begins anew.
 
 ## Settings
 
@@ -152,7 +160,7 @@ There is no download yet. Run this in the folder of the repository. [Build and r
 dotnet run --project games/CommonGround/src
 ```
 
-The name of a corner starts the game right there:
+The name of a place starts the game right there, without the title screen:
 
 ```sh
 dotnet run --project games/CommonGround/src -- green
@@ -165,4 +173,5 @@ On the green and the hillside, `--show-boxes` shows what the rules see: everybod
 
 ```sh
 dotnet run --project games/CommonGround/src -- green --show-boxes
+dotnet run --project games/CommonGround/src -- hillside --show-boxes
 ```

@@ -121,12 +121,14 @@ Folder for the game: <a folder outside the engine's folder, new or with this gam
 SETUP:
 1. If the folder for the game has no game in it yet, run this once in the engine's folder. If the game is already there, do not run it:
    dotnet run --project tools/Shvlchck.Cli -- new <GameName> "<folder for the game>"
+   If the game has fights, enemies, jumping, battles in turns or a quest, look at the table under "Fights and enemies" in docs/man/AI-Guide.md in the engine's folder first. It says which corner of Common Ground is closest. Add that at the end, such as: --like green
+   If the folder already has the small game with a ball and a corner would be a better start, make a second game with --like in an empty folder beside it, and copy from there what this game needs.
 2. From then on, run all commands in the game's folder.
 3. In src/data/game.json, "title" is the Title above, "publisher" is Made by and "version" is Version. The title screen, in src/data/menus.json, shows the Title, and the Subtitle if there is one. Change what differs.
 4. Read the game's AGENTS.md, and all of docs/man/AI-Guide.md and docs/man/Engine-Systems.md in the engine's folder, before writing code. Do not guess names from other engines.
 5. If a build says that SDL3 is missing, run this once: dotnet run --project engine -- setup
 6. The game has a page for settings, src/data/settings-page.json. Keep it, and add a line for everything else that players can set, as "A page for settings" in the AI guide shows. Lines of the engine that the game does not need are left out. Keep "canBePortable" in src/data/game.json too.
-7. The game has a page on which players choose their own keys and buttons. Keep it. When the actions in src/data/input.json change, change "keys" in src/data/menus.json to match, and the help line, "helpText" in src/data/art/look.json. Where a text names a key, ask for it with start.Controls.GetName, as the AI guide shows.
+7. The game has a page on which players choose their own keys and buttons. Keep it. When the actions in src/data/input.json change, change "keys" in src/data/menus.json to match, and the texts that name keys, in the look.json that AGENTS.md names. Where a text names a key, ask for it with start.Controls.GetName, as the AI guide shows.
 
 ONLY THE ENGINE'S SYSTEMS:
 The game uses only systems that the engine has. Never build a missing one yourself.
@@ -138,7 +140,7 @@ Do this before you write any code:
 2. Look for each one in docs/man/Engine-Systems.md in the engine's folder. A system that is not on that page, or is only planned there, is missing.
 3. If the engine has all of them, show the list and go on.
 4. If one is missing, STOP. Write no code, not even for the other parts. Tell the user which system is missing, suggest a version of the game that works without it, and fill in the request from that page. Then end your turn and wait for the user's answer.
-This also holds when the description asks for the system, when it would be small or only for this game, and when you would give it another name. Do not copy it from the games in the engine's folder: some have systems of their own that the engine does not have.
+This also holds when the description asks for the system, when it would be small or only for this game, and when you would give it another name. Do not copy it from the games in the engine's folder: some have older systems of their own that the engine does not have. Only `games/CommonGround` there is made to be copied from, because all of its systems are the engine's.
 It holds for every later wish too, such as "add enemies", and when you notice only halfway that a system is missing.
 When you are done, list every system that is in the game's own code, or say that there is none.
 
@@ -230,7 +232,7 @@ Before you ask for something big, keep a copy of the game as it is now. Close th
 
 ## When the engine lacks something
 
-The AI agent compares your game with [what the engine has](Engine-Systems.md) before it writes code. If your game needs something that is missing, such as quests or an inventory, it stops and tells you. You can then:
+The AI agent compares your game with [what the engine has](Engine-Systems.md) before it writes code. If your game needs something that is missing, such as a shop or an inventory, it stops and tells you. You can then:
 
 - **Choose the version without it** that the AI agent suggests.
 - **Ask us for it.** The AI agent fills in [a short text](Engine-Systems.md#ask-for-a-missing-system) that you can send us as [an issue on GitHub](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/issues).

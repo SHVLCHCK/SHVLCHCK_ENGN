@@ -10,10 +10,11 @@ namespace Shvlchck.Games.CommonGround.Shared;
 /// </summary>
 internal interface ICorner : IDisposable
 {
+    // Only with the green or the hillside.
     /// <summary>
     /// The result of what has just ended well, until the player begins again. It is null in the meantime, and always in a corner without a list.
     /// </summary>
-    CornerResult? Result { get; }
+    CornerResult? Result => null;
 
     /// <summary>Whether the player has won here, which the story of the game remembers.</summary>
     bool IsWon { get; }

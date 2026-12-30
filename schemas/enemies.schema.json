@@ -424,7 +424,7 @@
                   "description": "Whether chance picks one of the 'moves' each time instead. One that is in the list twice comes twice as often. Leave it out for no.",
                   "type": "boolean"
                 },
-                "secondsBetween": {
+                "secondsBetweenMoves": {
                   "description": "How long it waits between two moves, in seconds. 'tempo' does not change it, because each stage has its own.",
                   "type": "number",
                   "minimum": 0,
@@ -440,7 +440,7 @@
               "required": [
                 "health",
                 "moves",
-                "secondsBetween"
+                "secondsBetweenMoves"
               ],
               "additionalProperties": false
             }

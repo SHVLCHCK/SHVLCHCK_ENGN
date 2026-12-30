@@ -80,7 +80,7 @@ public sealed class FightView
         ArgumentNullException.ThrowIfNull(enemies);
         const float ThingRadius = 0.15f;
 
-        foreach (LeftThing thing in enemies.Things)
+        foreach (DroppedThing thing in enemies.Things)
         {
             DrawCircle(frame, thing.Place, ThingRadius, ThingColor, Filled);
             DrawCircle(frame, thing.Place, thing.Settings.FliesWithinTiles + ThingRadius, ThingColor, Outline);

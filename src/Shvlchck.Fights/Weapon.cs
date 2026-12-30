@@ -84,7 +84,7 @@ public sealed class Weapon
         {
             Aim = aim;
             IsFiring = true;
-            stepsUntilNext = Math.Max(CountSteps(Settings.SecondsBetween), 1);
+            stepsUntilNext = Math.Max(CountSteps(Settings.SecondsBetweenAttacks), 1);
             BeginPart(0);
             fight.Note(new FightEvent(FightEventKind.WeaponFired, Owner, null, Settings.Move, 0, Owner.Middle, Name));
         }
@@ -122,7 +122,7 @@ public sealed class Weapon
     {
         return Settings.Aims switch
         {
-            WeaponAim.WhereSheLooks => Owner.Aim,
+            WeaponAim.Ahead => Owner.Aim,
             WeaponAim.Nearest => fight.FindNearestOpponent(Owner, float.MaxValue) is Fighter nearest
                 ? FightGround.FindDirection(Owner.Middle, nearest.Middle, otherwise: Owner.Aim)
                 : null,

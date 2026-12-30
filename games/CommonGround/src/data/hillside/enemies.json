@@ -53,8 +53,8 @@
       "whenHit": { "dazedSeconds": 0, "stopsMove": false },
       "beatenSeconds": 1.2,
       "stages": [
-        { "health": 5, "moves": ["charge"], "secondsBetween": 0.7, "tempo": 1 },
-        { "health": 7, "beginsWith": "snort", "moves": ["charge", "leap"], "secondsBetween": 0.6, "tempo": 1.2 }
+        { "health": 5, "moves": ["charge"], "secondsBetweenMoves": 0.7, "tempo": 1 },
+        { "health": 7, "beginsWith": "snort", "moves": ["charge", "leap"], "secondsBetweenMoves": 0.6, "tempo": 1.2 }
       ]
     }
   }

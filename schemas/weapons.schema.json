@@ -22,24 +22,24 @@
             "description": "The move that it runs, which is one of those in the file with the moves, such as moves.json. It can have every part except 'dash', 'jump', 'call' and 'own'.",
             "type": "string"
           },
-          "secondsBetween": {
+          "secondsBetweenAttacks": {
             "description": "How long it takes from the beginning of one attack to the beginning of the next, in seconds. A move that takes longer ends first.",
             "type": "number",
             "minimum": 0,
             "maximum": 3600
           },
           "aims": {
-            "description": "Where it aims: 'nearest' is the nearest one of another side, and the weapon waits while there is none. 'whereSheLooks' is where the fighter aims. 'nowhere' is for a weapon that reaches equally far on all sides.",
+            "description": "Where it aims: 'nearest' is the nearest one of another side, and the weapon waits while there is none. 'ahead' is where the fighter aims. 'nowhere' is for a weapon that reaches equally far on all sides.",
             "enum": [
               "nearest",
-              "whereSheLooks",
+              "ahead",
               "nowhere"
             ]
           }
         },
         "required": [
           "move",
-          "secondsBetween",
+          "secondsBetweenAttacks",
           "aims"
         ],
         "additionalProperties": false

@@ -16,6 +16,23 @@ public sealed class YardTests(ITestOutputHelper output)
     private const int BattlesPerLevel = 20;
     private const float StepSeconds = 1f / 60f;
 
+    [Fact]
+    public void TheYardIsAFightInTheTurnOfTheOthersAndHasNoResult()
+    {
+        using HeadlessGame<CommonGroundGame> game = HeadlessGame.Start(
+            start => new CommonGroundGame(start, CornerList.Find("yard")));
+        YardCorner corner = (YardCorner)game.Game.Corner!;
+        game.Play("press choose\nwait 120 steps");
+        Assert.Equal("calm", game.Game.Music.Mood);
+
+        game.Play("press end-turn\nwait 60 steps");
+        Assert.True(corner.Field.IsRaidersTurn);
+        Assert.Equal("fight", game.Game.Music.Mood);
+
+        // Only with the green or the hillside. They have lists of results, and the yard has none.
+        Assert.Null(((ICorner)corner).Result);
+    }
+
     /// <summary>Somebody who knows the aim, but thinks only of the next action, wins now and then on every level, and rarely loses on easy.</summary>
     [Theory]
     [InlineData(BattleLevel.Easy, 16)]
@@ -132,7 +149,7 @@ public sealed class YardTests(ITestOutputHelper output)
         Assert.Empty(look.Sounds.Events.Keys.Except(Enum.GetValues<BattleEventKind>().Select(BattleWords.ToKey)));
     }
 
-    private static string DataFolder => Path.Combine(CornerRulesTests.SourceFolder, "data");
+    private static string DataFolder => Path.Combine(GameFolder.Source, "data");
 
     private static string[] GetKeys<T>()
         where T : struct, Enum

@@ -5,6 +5,11 @@ using Shvlchck.SavedGames;
 
 namespace Shvlchck.Games.CommonGround.Shared;
 
+/// <summary>What the frame of the game gives to a corner with a story.</summary>
+/// <param name="Saved">The saved game of the story.</param>
+/// <param name="FindQuestSentenceMistake">Says what is wrong with a sentence on the page with the quests, or null.</param>
+internal sealed record StoryTools(Story Saved, Func<string, string?> FindQuestSentenceMistake);
+
 /// <summary>
 /// The one saved game of the lane: the facts, what the heroine carries, and where she stands. The frame tells it which places were won,
 /// and the lane does the rest. The corners know nothing about it.

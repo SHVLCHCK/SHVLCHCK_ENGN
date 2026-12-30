@@ -60,6 +60,7 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 |---|---|
 | [`setup`](#setup) | Downloads SDL3, which the engine needs |
 | [`new <Name> <folder>`](#new) | Makes a new game that works right away |
+| [`new <Name> <folder> --like <corner>`](#start-from-a-corner-of-common-ground) | Makes a new game with fights, jumping, a battle or a quest |
 | [`check <program>`](#check) | Lists every mistake in a game's data |
 | [`run <program> <options>`](#run) | Plays a game without a window |
 | [`pack <program>`](#pack) | Puts a game's data into one file |
@@ -102,6 +103,23 @@ dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 The name starts with a capital letter and has only the letters A to Z and digits. A name that C# or the engine already uses, such as `Camera`, is refused.
 
 In both places the new game gets `engine-version.json`, which says which version of the engine it was started with. Nothing reads it while the game runs. It helps later, when the engine has moved on and something behaves differently.
+
+### Start from a corner of Common Ground
+
+[Common Ground](../../games/CommonGround/README.md) is the game that shows how the engine's fights, enemies, battles and quests are used. With `--like` and the name of one of its corners, the new game starts from there and not from the ball. It works with and without a folder:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" --like green
+```
+
+| Corner | The new game has |
+|---|---|
+| `green` | A hero seen from above with a swing and a roll, enemies in six waves, a boss, and the best times |
+| `hillside` | A hero seen from the side who runs, jumps and throws, enemies, a small boss, and a best time |
+| `yard` | A battle in turns on tiles against the computer |
+| `lane` | People to talk to, a quest, a chest, a key and a gate, with all four corners, because the quest leads through them |
+
+It also has the title screen, the settings, the pause, the manual, the music and the tests of that corner, and nothing of the others. `README.md` beside the code of the corner, such as `src/Green/README.md`, says what is in which file. [The guide](AI-Guide.md#fights-and-enemies) says which corner is closest to which kind of game.
 
 ## check
 

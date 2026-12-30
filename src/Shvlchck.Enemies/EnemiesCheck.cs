@@ -71,7 +71,7 @@ internal static class EnemiesCheck
         }
     }
 
-    private static string DescribeWrongRange(SecondsBetween range)
+    private static string DescribeWrongRange(SecondsRange range)
     {
         return $"'most' is {range.Most}, but 'least' is {range.Least}. 'most' must not be less.";
     }

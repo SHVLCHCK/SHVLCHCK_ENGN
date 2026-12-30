@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Text.RegularExpressions;
 
@@ -14,9 +14,10 @@ internal sealed partial class GameName
     /// <summary>A game's namespace ends with its name, which would hide the thing with the same name from the game's code.</summary>
     private static readonly string[] TakenNames =
     [
-        "Array", "Audio", "Camera", "Color", "Console", "Convert", "Core", "Engine", "Enum", "Environment", "Exception", "File",
-        "Font", "Frame", "Func", "Action", "Game", "Graphics", "Image", "Math", "Mesh", "Object", "Path", "Platform", "Random",
-        "Rules", "Shvlchck", "Sound", "Sprite", "String", "System", "Task", "Text", "Texture", "Type",
+        "Array", "Audio", "Battle", "Camera", "Color", "Console", "Convert", "Core", "Enemy", "Engine", "Enum", "Environment", "Exception",
+        "Fight", "Fighter", "File", "Font", "Frame", "Func", "Action", "Game", "Graphics", "Image", "Math", "Menu", "Mesh", "Music",
+        "Object", "Path", "Platform", "Random",
+        "Rules", "Shot", "Shvlchck", "Sound", "Sprite", "Story", "String", "System", "Task", "Text", "Texture", "Type", "Weapon",
     ];
 
     /// <exception cref="NewGameException">The name cannot be used.</exception>

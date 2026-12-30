@@ -39,8 +39,11 @@ internal static class CornerMusic
     /// <summary>Goes on by one step. It follows the corner, which has said already what is true there.</summary>
     public static void Step(GameMusic music, GameScreen screen, bool isInCorner)
     {
-        // The page with results opens over the corner while the music of the last fight still fades.
-        bool isGoingOn = screen is GameScreen.Playing or GameScreen.Results;
+        bool isGoingOn = screen == GameScreen.Playing;
+
+        // Only with the green or the hillside. The page with results opens over the corner while the music of the last fight still fades.
+        isGoingOn |= screen == GameScreen.Results;
+
         music.Step(isInCorner ? Corners : Menus, !isInCorner ? MusicScreen.Menu : isGoingOn ? MusicScreen.Playing : MusicScreen.Pause, isGoingOn);
     }
 
@@ -58,7 +61,7 @@ internal static class CornerMusic
         }
 
         music.SetMood(Boss, isBossThere && !isOver);
-        music.SetMood(Fight, enemies.IsAnyoneAfterGoal && !isOver);
+        music.SetMood(Fight, enemies.IsAnyoneFollowing && !isOver);
     }
 
     /// <summary>Plays the short tune for an end, or its sound for players without music.</summary>

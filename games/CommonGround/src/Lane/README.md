@@ -16,7 +16,7 @@ Before it begins, `LaneField` walks through the story in thought, with `FindsChe
 
 The corners know nothing of the lane. What the frame learns from them becomes a fact: `won-green`, `won-hillside` and `won-yard`, in [Story.cs](../Shared/Story.cs). A corner of your own that shall be a step of a quest needs nothing but its `IsWon`.
 
-To use it in a game of your own, copy this folder, `data/lane/`, the folder [Shared/Drawing](../Shared/Drawing) with `data/figures/` and `data/ground/`, and from [Shared](../Shared) the files `Story.cs`, `StoryCheck.cs`, `StoryPerson.cs`, `Notice.cs`, `IStoryCorner.cs`, `HeroineWalk.cs` and `HelpText.cs`, with the page of the quests in [GameFlow.cs](../Shared/GameFlow.cs).
+To use it in a game of your own, make one that starts from it: `dotnet run --project tools/Shvlchck.Cli -- new <Name> <folder> --like lane`. Such a game has all four corners, because the quest leads through them. For a game that you have already, make one beside it and take the parts that you want from there.
 
 Start the game right here:
 

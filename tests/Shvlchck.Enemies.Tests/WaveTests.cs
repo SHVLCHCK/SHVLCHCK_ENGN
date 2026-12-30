@@ -35,17 +35,17 @@ public sealed class WaveTests : IDisposable
         Assert.Equal((0, 0), (waves.Number, crowd.Enemies.All.Length));
 
         Step(crowd, waves, seconds: 0.2f);
-        Assert.Equal((1, 3, 3), (waves.Number, waves.LeftCount, crowd.Enemies.All.Length));
+        Assert.Equal((1, 3, 3), (waves.Number, waves.RemainingCount, crowd.Enemies.All.Length));
         Assert.All(crowd.Enemies.All.ToArray(), rat => Assert.Equal(EnemyActivity.Following, rat.Activity));
 
         Step(crowd, waves, seconds: 2f);
-        Assert.Equal((2, 5), (waves.Number, waves.LeftCount));
+        Assert.Equal((2, 5), (waves.Number, waves.RemainingCount));
         Assert.Equal(float.PositiveInfinity, waves.SecondsUntilNext);
 
         Step(crowd, waves, seconds: 5f);
         Assert.Equal(2, waves.Number);
         BeatAll(crowd, waves);
-        Assert.Equal((2, 0), (waves.Number, waves.LeftCount));
+        Assert.Equal((2, 0), (waves.Number, waves.RemainingCount));
         Step(crowd, waves, seconds: 1.1f);
         Assert.Equal((3, false), (waves.Number, waves.AreOver));
 
@@ -60,7 +60,7 @@ public sealed class WaveTests : IDisposable
             Wave(new BeginsAfterSeconds { Seconds = 0f }, Rats(5) with { OverSeconds = 5f, AfterSeconds = 1f }));
 
         Step(crowd, waves, seconds: 0.9f);
-        Assert.Equal((0, 5), (crowd.Enemies.All.Length, waves.LeftCount));
+        Assert.Equal((0, 5), (crowd.Enemies.All.Length, waves.RemainingCount));
 
         for (int count = 1; count <= 5; count++)
         {
@@ -164,7 +164,7 @@ public sealed class WaveTests : IDisposable
         map.SetShape(9, 3, TileShape.Solid);
         crowd.Enemies.UpdateAfterMapChange();
         Step(crowd, waves, seconds: 9f);
-        Assert.Equal(4, waves.LeftCount);
+        Assert.Equal(4, waves.RemainingCount);
         Assert.All(crowd.Enemies.All.ToArray(), rat => Assert.InRange(rat.Fighter.Feet.X, 0f, 9f));
 
         BeatAll(crowd, waves);
@@ -193,7 +193,7 @@ public sealed class WaveTests : IDisposable
         TestCrowd crowd = new(TestWalk.CreateField(60, 60), new Vector2(30f, 30f));
         EnemyWaves waves = new(crowd.Enemies, file, new RandomNumbers(1), StepsPerSecond, "most");
         Step(crowd, waves, seconds: 0.05f);
-        Assert.Equal((5000, 5000), (waves.LeftCount, crowd.Enemies.All.Length));
+        Assert.Equal((5000, 5000), (waves.RemainingCount, crowd.Enemies.All.Length));
         BeatAll(crowd, waves);
         Assert.True(waves.AreOver);
     }
@@ -313,7 +313,7 @@ public sealed class WaveTests : IDisposable
         FighterSettings settings = new() { Health = 1, WhenHit = new WhenHit { DazedSeconds = 0f, StopsMove = false }, BeatenSeconds = 0f };
         Fighter helper = crowd.Fight.Add(FightSide.Players, settings, storm, TestCrowd.HeroBody, crowd.Hero.Feet);
 
-        for (int step = 0; step < 30 * StepsPerSecond && waves.LeftCount > 0 && waves.Number == wave; step++)
+        for (int step = 0; step < 30 * StepsPerSecond && waves.RemainingCount > 0 && waves.Number == wave; step++)
         {
             helper.Wish("storm");
             StepOnce(crowd, waves);

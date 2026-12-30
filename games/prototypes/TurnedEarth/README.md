@@ -10,6 +10,8 @@ A small turn-based strategy game. It has a story with sounds and music, saving a
 
 Returning to a battle? Check [what the game saves](docs/man/README.md#the-story-the-menus-and-saving) before choosing another battle. For a sign you do not recognize, look up [the marks on the ground and above each person](docs/man/README.md#what-the-marks-and-signs-mean).
 
+**Do not copy its battles into a new game.** They are in `src/Rules`, and older than those of the engine. The game keeps them because it is finished. New games take [the engine's](../../../docs/man/AI-Guide.md#battles-in-turns), and copy from [Common Ground](../../CommonGround/README.md).
+
 - [Manual](docs/man/README.md)
 - [How fair are the battles?](docs/balance.md)
 - [Source code](src)

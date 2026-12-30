@@ -25,7 +25,7 @@ public sealed record StrollBefore : EnemyBefore
 
     /// <summary>Gets how long it rests between two ways.</summary>
     [DataValue("How long it stands still between two ways, in seconds. Each time it is different.")]
-    public required SecondsBetween SecondsOfRest { get; init; }
+    public required SecondsRange SecondsOfRest { get; init; }
 
     /// <summary>Gets how much of its speed it uses, or null for 0.4.</summary>
     [DataValue("How much of its speed it uses meanwhile. Leave it out for 0.4, which looks calm.", Minimum = 0.05, Maximum = 1)]
@@ -74,7 +74,7 @@ public sealed record EnemyAttack
 }
 
 /// <summary>A time that is chosen anew each time, for data files.</summary>
-public sealed record SecondsBetween
+public sealed record SecondsRange
 {
     /// <summary>Gets the shortest time.</summary>
     [DataValue("The shortest time, in seconds.", Minimum = 0, Maximum = 3600)]

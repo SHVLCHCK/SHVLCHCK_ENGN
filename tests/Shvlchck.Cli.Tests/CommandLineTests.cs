@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261226_documentation
 using System.Net;
 using Shvlchck.Cli.Data;
@@ -63,6 +63,8 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("The setup command takes no arguments.", "setup", "now")]
     [InlineData("The new command takes the game's name", "new")]
     [InlineData("The new command takes the game's name", "new", "Space", "Rocks", "Here")]
+    [InlineData("With --like and the name of a corner", "new", "SpaceRocks", "--like")]
+    [InlineData("With --like and the name of a corner", "new", "SpaceRocks", "C:/Games/Rocks", "--like")]
     [InlineData("The run command takes the program's folder first", "run")]
     [InlineData("The run command takes the program's folder first", "run", "--steps", "5")]
     [InlineData("The check command takes one argument", "check")]

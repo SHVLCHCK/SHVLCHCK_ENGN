@@ -23,7 +23,8 @@ internal sealed class LaneCorner : IStoryCorner
     {
         this.tools = tools;
         look = tools.Data.Read(LaneLook.FileName, LaneLook.Format);
-        Field = new LaneField(tools.Data, tools.Story, look, tools.StepsPerSecond, tools.FindQuestSentenceMistake);
+        StoryTools story = tools.Story ?? throw new ArgumentException("The lane needs the tools for a story.", nameof(tools));
+        Field = new LaneField(tools.Data, story.Saved, look, tools.StepsPerSecond, story.FindQuestSentenceMistake);
         picture = new LanePicture(tools, Field, look);
         talkPainter = new ConversationPainter(look.Box, Font.Load(tools.Data, look.Box.Font, tools.Graphics), tools.Graphics);
         sounds = new StorySounds(tools, look.Sounds);
@@ -32,8 +33,6 @@ internal sealed class LaneCorner : IStoryCorner
     public LaneField Field { get; }
 
     /// <summary>The lane has no list of best results.</summary>
-    public CornerResult? Result => null;
-
     /// <summary>The lane is where the story is told, not a place that is won.</summary>
     public bool IsWon => false;
 

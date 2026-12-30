@@ -6618,7 +6618,7 @@ More enemies and weapons are written down in [`tests/Shvlchck.Enemies.Tests/Tria
 - may begin a move itself. Deep Sett's hole would be such a rule: "when the boss dashes over a hole, begin `stuck`"
 - may change a move, such as a longer reach after an upgrade. The changed move is handed over, and the file stays as it is
 
-The goal is that the fighting of a small game needs about 150 lines of C#. Step 110 counts them. The rules of the green, `GreenField.cs`, have 203 lines without the drawing.
+The goal is that the fighting of a small game needs about 150 lines of C#. Step 110 counted them: the examples of the guide, which are whole small games without pictures, need between 90 and 234. The rules of the green, `GreenField.cs`, have 203 lines without the drawing.
 
 ### Fights in turns
 
@@ -6750,7 +6750,7 @@ A small game whose only purpose is to show the systems. **It becomes the one gam
 - **Every place is a corner of its own.** How they stay separate is [below](#how-the-corners-stay-separate).
 - **The code stays small and plain,** because AI models will read it as the pattern.
 - **The guide's examples** are smaller still, and the tests build them: a hero and one enemy, a crowd, a jumping character that shoots, a boss, a battle in turns, and a chest with a key.
-- **`new` can start from it.** Today, a new game is always a copy of Starter. With a choice such as `--like green`, it starts with a hero, one enemy and a wave.
+- **`new` can start from it.** With `--like green`, a new game is a copy of that corner instead of Starter.
 
 A search on 2026-12-28 found a page on itch.io with the title "Common Ground". It was not opened, and this was no trademark search. For an example inside the repository that should not matter. csb said yes to the name.
 
@@ -6781,7 +6781,7 @@ csb agreed to this on 2026-12-28. **Whenever a system moves into the engine, Com
 | **The frame knows the corners from a list,** one line for each | A new corner changes no old one |
 | **A corner tells the frame only facts and results,** such as "the round is won" | So the quest in the lane can lead through all of them, although they do not know each other |
 | **Each corner can be started alone,** without the title and the lane | For testing, for pictures, and for `new --like` |
-| **About 500 lines of C# at most for each corner.** Step 110 checks whether this number is right. The test allows 700, because the green, one of the simplest, already has 658 with its drawing | What does not fit is either too much for an example, or belongs into the engine |
+| **700 lines of C# at most for each corner.** Step 110 looked at the number again and kept it: the four have between 643 and 683, with their drawing | What does not fit is either too much for an example, or belongs into the engine |
 | **The same thing is done in the same way everywhere,** with the same names and folders | Whoever knows one corner finds the way in all |
 
 When two corners need the same code, that is a sign: it belongs into the engine or the frame, and is not copied.
@@ -7004,8 +7004,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [107. Take turns](#step-107-take-turns) | Done, csb tries it | A battle on a grid against the computer | Opus 5.6 | medium | boardgame.io |
 | [108. Follow the game](#step-108-follow-the-game) | Done, csb tries it | Music that changes with the fight, and lists of the best results | Opus 5.6 | medium | |
 | [109. Open the chest](#step-109-open-the-chest) | Done, csb tries it | A lane with a quest, a chest, a key and a gate | Sonnet 5.6 | high | YarnSpinner |
-| [110. Write down enemies and fights](#step-110-write-down-enemies-and-fights) | Next | The guide, and new games that start from Common Ground | Opus 5.6 | medium | |
-| [111. Let a new AI try](#step-111-let-a-new-ai-try) | Outline | Three small games that an AI made from the prompt alone | Sonnet 5.6 | medium | |
+| [110. Write down enemies and fights](#step-110-write-down-enemies-and-fights) | Done, csb tries it | The guide, and new games that start from Common Ground | Opus 5.6 | medium | |
+| [111. Let a new AI try](#step-111-let-a-new-ai-try) | Next | Three small games that an AI made from the prompt alone | Sonnet 5.6 | medium | |
 | [112. Let players change a game's files](#step-112-let-players-change-a-games-files) | Outline | A game whose files players can change, and a way back | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
@@ -10669,15 +10669,89 @@ Not in this step: new systems, balancing, and the trial by another AI model, whi
 Done when csb finds the cartridge of Common Ground on the shelf, `new --like green` makes a game that runs, and the guide answers which parts a given kind of game needs. Write the full prompt of step 111 from its outline.
 ```
 
+**Result:** done on 2026-12-30 as version 26.12.9.8. csb has not tried it yet.
+
+#### What step 110 settled
+
+**Names.** Older parts of this document keep the names that were right when they were written.
+
+| Before | Now | Why |
+|---|---|---|
+| `LeftThing`, `EnemyGroup.Leave` | `DroppedThing`, `Drop` | "Left" reads like a direction or like what remains |
+| `EnemyWaves.LeftCount` | `RemainingCount` | The same |
+| `IsAnyoneAfterGoal` | `IsAnyoneFollowing` | "After" reads like a time or a place |
+| `SecondsBetween`, a type | `SecondsRange` | It is a shortest and a longest time |
+| `secondsBetween` of a boss and of a weapon | `secondsBetweenMoves`, `secondsBetweenAttacks` | It did not say between what |
+| `WeaponAim.WhereSheLooks` | `Ahead` | Not every hero is a she |
+
+No finished game used them. Those of finds, quests, battles, results, running and jumping, and music stayed.
+
+**How much code a game needs**
+
+- **The guide's examples** need 234 lines for a crowd seen from above, 220 for a round of waves with a boss, 193 for a level seen from the side, 200 for a battle in turns, 90 for a chest with a key and 120 for a duel with a boss. The goal was about 150. Those above it have several systems at once.
+- **The limit of 700 for a corner stays.** The four have between 643 and 683 lines with their drawing. 500 would only move code out of sight, and none needed more than 700.
+
+**`new --like`**
+
+- **It copies the real files** and keeps no second version of a corner, so a copy cannot be out of date.
+- **Whatever nobody uses any more is left out by itself:** other corners, their data, pictures, sounds, songs, schemas, texts and libraries. Only where one file belongs to several corners does a mark in a comment say so. There are three kinds of marks.
+- **A game like the lane gets all four corners,** because its quest leads through them. The others get only their own.
+- **The new game has its own manual, menus and tests,** and its tests pass before anything is changed.
+- **One test builds, plays and tests a game from each corner,** in a folder of its own. It takes about five minutes, so the four share the engine that was built for the first.
+
+**Documents**
+
+- **A specialist file of its own,** `SHVLCHCK-Fights.agent.md`. The one for games seen from above would have become twice as long, and half of this is not seen from above.
+- **Quests, music and lists of results** already had chapters that were enough. The table at the start of "Fights and enemies" leads to them.
+
+**The export**
+
+- **For Windows it is a download of 19.3 MB.** It starts, and the lane remembers where the heroine stood after it was closed and started again. The rest of the quest was only played in the tests, which do not use the exported program.
+
+**What is still weak**
+
+- **No other AI model has read any of it.** That is step 111.
+- **Two corners of one's choice** cannot be combined. Somebody who wants the green and the yard starts from one and copies the other by hand.
+- **The marks are easy to forget** when somebody adds a paragraph to a shared file. `NewLikeCornerTests` and `LikeCornerBuildTests` find what does not build or is not used, but not a sentence that makes no sense in the copy.
+- **On a Mac, nothing of this was tried.**
+
 ### Step 111: Let a new AI try
 
-**Outline.** **Model:** `claude-sonnet-5-6`, because it should be no stronger than what other people use · **Effort:** medium
+**Model:** `claude-sonnet-5-6`, because it should be no stronger than what other people use · **Effort:** medium, for the three games and for the step itself
 
-- Three games in folders of their own, each made only from the prompt and the guide: a small platformer with shooting, a survival game seen from above with a crowd, and a small role-playing game with a quest, a key and one battle in turns. Three separate threads, so that none learns from another.
-- For each: did it build a system of its own, although it should not? What did it look for and not find? Which mistakes did it make twice?
-- Small gaps in the guide and in error messages are fixed right away. The rest becomes a list with a verdict for each point.
-- csb can give the same prompt to ChatGPT. That is the real test, because ChatGPT is where this began.
-- The three games are not kept, unless csb likes one.
+```text
+Do step 111 of the SHVLCHCK game engine: find out whether an AI model that knows nothing about the engine can make games with its fights and enemies.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-AIFirst.agent.md, .github/agents/SHVLCHCK-Fights.agent.md, docs/man/New-Game-Prompt.md, docs/man/AI-Guide.md from "Fights and enemies" on, docs/man/Engine-Systems.md, and in docs/dev/Engine-Design.md "Enemies and fights", "What step 110 settled" and "Rules for every step". First compare this text with what the engine can do now, and correct it where the two differ. No new system is built in this step.
+
+1. Three games, each made by a thread of its own with Claude Sonnet 5.6 at medium effort. None of them knows about the others, about this step or about being a test. Each gets only the filled-in prompt from New-Game-Prompt.md, as a stranger would paste it, and a new, empty folder outside the repository. Do not help them, and do not name a library, a corner or --like yourself. The prompt has to do that.
+   - A small platformer: somebody runs, jumps and shoots through one level with three kinds of enemy and a boss at its end.
+   - A survival game seen from above: a crowd that grows for five minutes, a weapon that fires by itself, things to pick up, and a list of the best results.
+   - A small role-playing game: a village with two people to talk to, one quest, a locked door with its key, a saved game, and one battle in turns.
+   If you cannot start such threads yourself, ask the coordinator for them, with the three finished prompts. Subagents are not the same, because they are told about this step.
+
+2. Read what each of them did, and not only what it says about itself. For each game, write down:
+   - Does it build, do its tests pass, does the check command find nothing, and can it be played from start to end? Try it with key scripts and look at pictures.
+   - Which systems of the engine does it use, and did it build one of its own that the engine has? Quote the place.
+   - Did it start from a corner of Common Ground? Did it copy from another game, although it should not?
+   - What did it look for and not find? Which mistakes did it make twice, and which error message did not help? Where did it ask or stop, and was that right?
+   - Did it change anything in the engine's folder? It must not.
+   - How many lines of C# did it need, and how long did it take?
+
+3. Correct small gaps right away: a missing sentence or example in the guide, a wrong or unclear error message, a wrong link, a missing check in the check command. Every changed example and message has its test. Whatever needs a new public name, a new format or more than about an hour goes on a list with a verdict for each point: do it now, do it in the step of a later game, or leave it, and why. Put the list into "What step 111 settled".
+
+4. When a gap was corrected, let a fresh thread try only that part again, so that we know that the new words help.
+
+5. Write for csb how to give the same prompt to ChatGPT, in a few lines: which prompt to copy, what to upload or connect, and which questions from point 2 to look at afterward. That is the real test, because ChatGPT is where this began. Do not wait for it.
+
+6. The three games are not kept, unless csb likes one. Leave them in their folders, tell csb where they are and how to start each, and delete nothing. They do not go into games/, and nothing in the repository links to them.
+
+Test what this step can affect, and nothing else.
+
+Not in this step: new systems, balancing, improving the three games, a review or refactoring of the engine, and any release. The release waits for ActionRoguelite.
+
+Done when csb can start the three games, knows for each whether it built something of its own that the engine has, and the small gaps are closed. Write the full prompt of step 112 from its outline.
+```
 
 ### Step 112: Let players change a game's files
 

@@ -46,7 +46,7 @@ internal static class BossCheck
 
         if (enemy.SecondsBetweenAttacks is not null)
         {
-            yield return ("secondsBetweenAttacks", "A boss waits as long as 'secondsBetween' of its stage says, so this does nothing. Remove it.");
+            yield return ("secondsBetweenAttacks", "A boss waits as long as 'secondsBetweenMoves' of its stage says, so this does nothing. Remove it.");
         }
 
         if (enemy.MostAttackersAtOnce is not null)

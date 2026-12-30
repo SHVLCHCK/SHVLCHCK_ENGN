@@ -11,29 +11,27 @@ using Shvlchck.Music;
 namespace Shvlchck.Games.CommonGround.Shared;
 
 /// <summary>The small frame around the corners: the title screen, the settings, the manual, and the corner where the player is.</summary>
-internal sealed class CommonGroundGame : Game
+internal sealed partial class CommonGroundGame : Game
 {
-    /// <summary>The player shall see the end of a corner before the lane comes back.</summary>
-    private const int SecondsBeforeReturn = 3;
-
     private readonly GameData data;
     private readonly MenusFile menus;
     private readonly SafePlayerFiles playerFiles;
     private readonly RandomNumbers random;
     private readonly ChosenControls controls;
     private readonly ControlsKeeper keys;
-    private readonly ResultsBook results;
     private readonly GameManual manual;
     private readonly ManualScreen manualScreen;
-    private readonly Story story;
-    private readonly SettingsKeeper settingsKeeper;
-    private readonly Font menuFont;
     private readonly int stepsPerSecond;
     private readonly bool showsBoxes;
-    private bool hasRecordedWin;
-    private int stepsUntilBack;
     private Devices? devices;
     private int shownVisit;
+
+    // Only with the green or the hillside.
+    private readonly ResultsBook results;
+
+    // Only with the lane.
+    private readonly Story story;
+    private readonly Font menuFont;
 
     /// <param name="start">What the engine gives to a game.</param>
     /// <param name="firstCorner">The corner to begin in, or null for the title screen.</param>
@@ -49,25 +47,23 @@ internal sealed class CommonGroundGame : Game
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
         SettingsScreen page = data.Read(SettingsScreen.FileName, SettingsScreen.Format);
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format), page);
-        settingsKeeper = settings;
-        story = new Story(start.PlayerFiles);
-
-        // This one only measures the words on the page with the quests.
-        menuFont = Font.Load(data, menus.Style.Font, graphics: null);
 
         // The keys that the player chose count from the first step on.
         controls = start.Controls;
         keys = new ControlsKeeper(playerFiles, controls, menus.Keys);
-        results = new ResultsBook(data, playerFiles, menus, settings, stepsPerSecond);
         manual = GameManual.Open(data);
         manualScreen = data.Read(ManualScreen.FileName, ManualScreen.Format);
         Flow = new GameFlow(
-            menus,
-            settings,
-            () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys),
-            results.CreatePage,
-            CreateQuestsPage,
-            firstCorner);
+            menus, settings, () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys), firstCorner);
+
+        // Only with the green or the hillside.
+        results = new ResultsBook(data, playerFiles, menus, settings, stepsPerSecond);
+        Flow.AddResults(results.CreatePage);
+
+        // Only with the lane. The font only measures the words on the page with the quests.
+        story = new Story(start.PlayerFiles);
+        menuFont = Font.Load(data, menus.Style.Font, graphics: null);
+        Flow.AddStory(CreateQuestsPage);
     }
 
     /// <summary>The screens that lead through the game.</summary>
@@ -75,9 +71,6 @@ internal sealed class CommonGroundGame : Game
 
     /// <summary>The corner where the player is, or null on the title screen.</summary>
     public ICorner? Corner { get; private set; }
-
-    /// <summary>The saved game of the lane.</summary>
-    public Story Story => story;
 
     /// <summary>The music, which exists only after loading.</summary>
     public GameMusic Music => GetDevices().Music;
@@ -121,15 +114,14 @@ internal sealed class CommonGroundGame : Game
         }
         else if (isPlaying)
         {
-            Corner!.Step(input);
-            ShowNewResult(Corner.Result);
-            FollowStory();
+            StepCorner(Corner!, input);
         }
         else if (Flow.Screen == GameScreen.Manual)
         {
             loaded.ManualPage.Open();
         }
 
+        // Only with the lane.
         if (Flow.IsStoryRestartRequested)
         {
             story.StartAgain();
@@ -147,10 +139,22 @@ internal sealed class CommonGroundGame : Game
         frame.Clear(menus.Background);
 
         // Behind a menu nothing moves, and drawing between the last two steps would make everything tremble.
-        if (Flow.Screen is GameScreen.Playing or GameScreen.Paused
-            || Flow is { Screen: GameScreen.Results or GameScreen.Quests, Corner: not null })
+        if (Flow.IsCornerVisible)
         {
             Corner!.Draw(frame, Flow.Screen == GameScreen.Playing ? frame.Blend : 1f);
+        }
+
+        // Only with the green or the hillside.
+        if (Flow.ResultsPage is ResultsMenu resultsPage)
+        {
+            loaded.MenuPainter.Draw(frame, resultsPage);
+            loaded.MenuPainter.DrawProblem(frame, FindProblem(), menus.PlayerFiles);
+        }
+
+        // Only with the lane.
+        if (Flow.QuestsPage is QuestsMenu questsPage)
+        {
+            loaded.MenuPainter.Draw(frame, questsPage);
         }
 
         if (Flow.Screen == GameScreen.Manual)
@@ -161,15 +165,6 @@ internal sealed class CommonGroundGame : Game
         {
             loaded.MenuPainter.Draw(frame, settingsPage);
             loaded.MenuPainter.DrawProblem(frame, FindProblem(), menus.PlayerFiles);
-        }
-        else if (Flow.ResultsPage is ResultsMenu resultsPage)
-        {
-            loaded.MenuPainter.Draw(frame, resultsPage);
-            loaded.MenuPainter.DrawProblem(frame, FindProblem(), menus.PlayerFiles);
-        }
-        else if (Flow.QuestsPage is QuestsMenu questsPage)
-        {
-            loaded.MenuPainter.Draw(frame, questsPage);
         }
         else if (Flow.Menu is Menu<MenuAction> menu)
         {
@@ -184,7 +179,12 @@ internal sealed class CommonGroundGame : Game
         state.Add("corner", Flow.Corner?.Name);
         Flow.Menu?.ReportState(state);
         Flow.SettingsPage?.ReportState(state);
+
+        // Only with the green or the hillside.
         Flow.ResultsPage?.ReportState(state);
+        results.ReportState(state.AddGroup("records"));
+
+        // Only with the lane.
         Flow.QuestsPage?.ReportState(state);
 
         if (Flow.Screen == GameScreen.Manual)
@@ -194,67 +194,34 @@ internal sealed class CommonGroundGame : Game
 
         Corner?.ReportState(state);
         devices?.Music.ReportState(state.AddGroup("music"));
-        results.ReportState(state.AddGroup("records"));
         state.Add("playerFileProblem", FindProblem());
         Settings.ReportState(state.AddGroup("settings"));
     }
 
-    /// <summary>
-    /// Follows the ways of the lane, and remembers in the story what was won. After a win in a corner that was entered from the lane,
-    /// the player comes back there.
-    /// </summary>
-    private void FollowStory()
+    /// <summary>Goes on by one step in the corner, and follows what comes of it.</summary>
+    private void StepCorner(ICorner corner, InputState input)
     {
-        if (Corner is IStoryCorner lane)
-        {
-            if (lane.WantedCorner is string name)
-            {
-                Flow.EnterFromLane(CornerList.Find(name) ?? throw DataMistake.In("lane/lane.json", $"There is no corner '{name}'."));
-            }
-            else if (lane.IsQuestPageWanted)
-            {
-                Flow.ShowQuests();
-            }
+        corner.Step(input);
 
-            return;
+        // Only with the green or the hillside.
+        if (results.Follow(corner.Result) is ResultsMenu page)
+        {
+            Flow.ShowResult(page);
         }
 
-        if (Corner!.IsWon && !hasRecordedWin)
-        {
-            hasRecordedWin = true;
-            story.Win(Flow.Corner!.Name);
-            stepsUntilBack = Flow.IsFromLane ? SecondsBeforeReturn * stepsPerSecond : 0;
-        }
-
-        if (stepsUntilBack > 0 && --stepsUntilBack == 0 && Flow.IsFromLane)
-        {
-            Flow.ReturnToLane();
-        }
+        // Only with the lane.
+        FollowStory();
     }
 
     private PlayerFileProblem FindProblem()
     {
-        return playerFiles.Problem != PlayerFileProblem.None ? playerFiles.Problem : story.Problem;
-    }
-
-    private QuestsMenu CreateQuestsPage()
-    {
-        // The frame makes one before there is a corner, so that a mistake in the page stops the game at the start.
-        IReadOnlyList<QuestLine> quests = Corner is IStoryCorner lane ? lane.ListQuests() : [];
-        return new QuestsMenu(menus.Quests, menus.Style, menuFont, quests, settingsKeeper.Current.TextSize);
-    }
-
-    private string? FindSentenceMistake(string sentence)
-    {
-        return QuestsMenu.FindMistake(menus.Quests, menus.Style, menuFont, sentence);
-    }
-
-    private void ShowNewResult(CornerResult? result)
-    {
-        if (results.Follow(result) is ResultsMenu page)
+        // Only with the lane.
+        if (playerFiles.Problem == PlayerFileProblem.None)
         {
-            Flow.ShowResult(page);
+            return story.Problem;
         }
+
+        return playerFiles.Problem;
     }
 
     private void StepManual(Devices loaded, StepTime time, InputState input)
@@ -287,11 +254,13 @@ internal sealed class CommonGroundGame : Game
         if (isOther)
         {
             shownVisit = Flow.VisitNumber;
-            hasRecordedWin = false;
-            stepsUntilBack = 0;
             loaded.Music.CalmDown();
             CornerTools tools = new(
-                data, loaded.Graphics, loaded.Mixer, loaded.Music, random, loaded.Help, stepsPerSecond, showsBoxes, story, FindSentenceMistake);
+                data, loaded.Graphics, loaded.Mixer, loaded.Music, random, loaded.Help, stepsPerSecond, showsBoxes);
+
+            // Only with the lane.
+            tools = tools with { Story = BeginStory() };
+
             Corner = Flow.Corner!.Create(tools);
         }
     }

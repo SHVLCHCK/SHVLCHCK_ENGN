@@ -422,7 +422,14 @@ dotnet test --project tests/Shvlchck.Enemies.Tests
 dotnet test --project tests/Shvlchck.CommonGround.Tests
 ```
 
-[The trials](../../tests/Shvlchck.Enemies.Tests/Trials/README.md) are enemies and weapons of many kinds of games as files. Look at them before you change a format. `RandomFightTests` play an hour of random fights, and `SameEnemiesTests` in `tests/Shvlchck.DeepSett.Tests` compare rat, boar and toad with those of Deep Sett. `SameCreaturesTests` in `tests/Shvlchck.Spadework.Tests` do the same with beetle, frog and bee. `Spadework.txt` in `artifacts/recorded-runs` shows whether a change alters how somebody runs and jumps: compare it from before and after. Start a game with `--show-boxes` to [see the boxes](../man/AI-Guide.md#see-the-boxes-of-a-fight). A corner of `games/CommonGround` has a folder of its own in `src` and in `src/data` and one line in `src/Shared/CornerList.cs`, and uses no other corner. `CornerRulesTests` checks it.
+[The trials](../../tests/Shvlchck.Enemies.Tests/Trials/README.md) are enemies and weapons of many kinds of games as files. Look at them before you change a format. `RandomFightTests` play an hour of random fights, and `SameEnemiesTests` in `tests/Shvlchck.DeepSett.Tests` compare rat, boar and toad with those of Deep Sett. `SameCreaturesTests` in `tests/Shvlchck.Spadework.Tests` do the same with beetle, frog and bee. `Spadework.txt` in `artifacts/recorded-runs` shows whether a change alters how somebody runs and jumps: compare it from before and after. Start a game with `--show-boxes` to [see the boxes](../man/AI-Guide.md#see-the-boxes-of-a-fight). A corner of `games/CommonGround` has a folder of its own in `src` and in `src/data` and one line in `src/Shared/CornerList.cs`, and uses no other corner. `CornerRulesTests` checks it. [The Fights agent](../../.github/agents/SHVLCHCK-Fights.agent.md#rules-for-common-ground) has the rules.
+
+`new --like green` makes a game from the real files of a corner, so a change to Common Ground changes such games too. `tools/Shvlchck.Cli/New/Corners` leaves out the other corners and whatever nobody uses any more. Paragraphs that belong to some corners only have a mark above them, such as `// Only with the lane.`. After a change to `games/CommonGround`, run these too. The second one builds and plays a game from each corner and takes a few minutes:
+
+```sh
+dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*NewLikeCornerTests"
+dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*LikeCornerBuildTests"
+```
 
 ## Change the physics
 

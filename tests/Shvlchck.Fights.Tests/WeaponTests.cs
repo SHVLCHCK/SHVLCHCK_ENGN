@@ -40,7 +40,7 @@ public sealed class WeaponTests : IDisposable
     {
         Fighter hero = Add(FightSide.Players, 0f);
         Fighter rat = Add(FightSide.Enemies, 1.5f, health: 1000);
-        WeaponsFile weapons = Create(("whip", 0.5f, WeaponAim.WhereSheLooks), ("garlic", 0.3f, WeaponAim.Nowhere), ("bolt", 1f, WeaponAim.Nearest));
+        WeaponsFile weapons = Create(("whip", 0.5f, WeaponAim.Ahead), ("garlic", 0.3f, WeaponAim.Nowhere), ("bolt", 1f, WeaponAim.Nearest));
         Weapon whip = fight.AddWeapon(hero, weapons, "whip");
         fight.AddWeapon(hero, weapons, "garlic");
         fight.AddWeapon(hero, weapons, "bolt");
@@ -110,9 +110,9 @@ public sealed class WeaponTests : IDisposable
             {
               "formatVersion": 1,
               "weapons": {
-                "Whip": { "move": "whip", "secondsBetween": 1, "aims": "nearest" },
-                "wand": { "move": "wand", "secondsBetween": 1, "aims": "nearest" },
-                "boots": { "move": "roll", "secondsBetween": 1, "aims": "nowhere" }
+                "Whip": { "move": "whip", "secondsBetweenAttacks": 1, "aims": "nearest" },
+                "wand": { "move": "wand", "secondsBetweenAttacks": 1, "aims": "nearest" },
+                "boots": { "move": "roll", "secondsBetweenAttacks": 1, "aims": "nowhere" }
               }
             }
             """);
@@ -130,7 +130,7 @@ public sealed class WeaponTests : IDisposable
     {
         Fighter hero = Add(FightSide.Players, 0f);
         Add(FightSide.Enemies, 1.5f, health: 1000000);
-        WeaponsFile weapons = Create(("whip", 0.5f, WeaponAim.WhereSheLooks), ("garlic", 0.3f, WeaponAim.Nowhere), ("bolt", 0.2f, WeaponAim.Nearest));
+        WeaponsFile weapons = Create(("whip", 0.5f, WeaponAim.Ahead), ("garlic", 0.3f, WeaponAim.Nowhere), ("bolt", 0.2f, WeaponAim.Nearest));
 
         foreach (string name in weapons.Weapons.Keys)
         {
@@ -141,14 +141,14 @@ public sealed class WeaponTests : IDisposable
         GarbageCheck.AssertMakesNone(() => fight.Step(100));
     }
 
-    private static WeaponsFile Create(params (string Move, float SecondsBetween, WeaponAim Aims)[] weapons)
+    private static WeaponsFile Create(params (string Move, float SecondsBetweenAttacks, WeaponAim Aims)[] weapons)
     {
         return new WeaponsFile
         {
             Moves = Moves,
             Weapons = weapons.ToDictionary(
                 weapon => weapon.Move,
-                weapon => new WeaponSettings { Move = weapon.Move, SecondsBetween = weapon.SecondsBetween, Aims = weapon.Aims }),
+                weapon => new WeaponSettings { Move = weapon.Move, SecondsBetweenAttacks = weapon.SecondsBetweenAttacks, Aims = weapon.Aims }),
         };
     }
 

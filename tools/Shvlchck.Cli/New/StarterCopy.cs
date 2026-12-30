@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -143,7 +143,7 @@ internal static partial class StarterCopy
     }
 
     /// <summary>Writes today's local date in the two date lines that a C# file begins with.</summary>
-    private static string DateToday(string code)
+    public static string DateToday(string code)
     {
         string today = DateTime.Now.ToString("yyMMdd", CultureInfo.InvariantCulture);
         return DateLines().Replace(code, $"// {today}_code${{newline}}// {today}_documentation");

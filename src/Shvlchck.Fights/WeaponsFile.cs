@@ -117,11 +117,11 @@ public sealed record WeaponSettings
         "How long it takes from the beginning of one attack to the beginning of the next, in seconds. A move that takes longer ends first.",
         Minimum = 0,
         Maximum = 3600)]
-    public required float SecondsBetween { get; init; }
+    public required float SecondsBetweenAttacks { get; init; }
 
     /// <summary>Gets where it aims.</summary>
     [DataValue(
-        "Where it aims: 'nearest' is the nearest one of another side, and the weapon waits while there is none. 'whereSheLooks' is where the "
+        "Where it aims: 'nearest' is the nearest one of another side, and the weapon waits while there is none. 'ahead' is where the "
             + "fighter aims. 'nowhere' is for a weapon that reaches equally far on all sides.")]
     public required WeaponAim Aims { get; init; }
 }
@@ -134,7 +134,7 @@ public enum WeaponAim
     Nearest,
 
     /// <summary>Where the fighter aims who has it.</summary>
-    WhereSheLooks,
+    Ahead,
 
     /// <summary>In no direction, because it reaches equally far on all sides.</summary>
     Nowhere,

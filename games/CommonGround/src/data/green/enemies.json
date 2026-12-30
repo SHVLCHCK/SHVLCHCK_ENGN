@@ -54,9 +54,9 @@
       "whenHit": { "dazedSeconds": 0, "stopsMove": false },
       "beatenSeconds": 1.8,
       "stages": [
-        { "health": 8, "beginsWith": "roar", "moves": ["badger-charge", "badger-charge", "dig"], "secondsBetween": 1.8, "tempo": 1 },
-        { "health": 10, "beginsWith": "roar", "moves": ["dig", "badger-charge", "badger-charge"], "secondsBetween": 1.5, "tempo": 1.15 },
-        { "health": 12, "beginsWith": "roar", "moves": ["dig-and-stink", "badger-charge"], "secondsBetween": 1.3, "tempo": 1.35 }
+        { "health": 8, "beginsWith": "roar", "moves": ["badger-charge", "badger-charge", "dig"], "secondsBetweenMoves": 1.8, "tempo": 1 },
+        { "health": 10, "beginsWith": "roar", "moves": ["dig", "badger-charge", "badger-charge"], "secondsBetweenMoves": 1.5, "tempo": 1.15 },
+        { "health": 12, "beginsWith": "roar", "moves": ["dig-and-stink", "badger-charge"], "secondsBetweenMoves": 1.3, "tempo": 1.35 }
       ]
     }
   }

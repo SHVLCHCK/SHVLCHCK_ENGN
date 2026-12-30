@@ -6,7 +6,8 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 
 - Run the commands as this page shows them from the repository folder, the one with `Shvlchck.slnx`. A game in a folder of its own has [other commands](#where-the-game-is).
 - Do not add packages or other libraries, and do not change the engine in `src/` to make a game work.
-- **Use only systems that the engine has.** Before you write code, compare what the game needs with [the list of systems](Engine-Systems.md). If one is missing, such as quests or an inventory, stop and tell the user. Never build it in the game, and do not copy it from a game in `games/`.
+- **Use only systems that the engine has.** Before you write code, compare what the game needs with [the list of systems](Engine-Systems.md). If one is missing, such as a shop or an inventory, stop and tell the user. Never build it in the game, and do not copy it from an older game.
+- **Copy from `games/CommonGround`, and from no other game.** It shows how the systems of the engine are used, and all of its systems are the engine's. A new game can [start from one of its corners](#start-from-a-corner). The games in `games/prototypes` are older, and some have systems of their own.
 - `AGENTS.md` has the rules for the folder that it is in. That of the repository also counts for the games in it.
 
 **Find your place again**
@@ -16,7 +17,7 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 | Start a project | [Which systems there are](Engine-Systems.md) · [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
 | Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Settings](#a-page-for-settings) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
-| Choose the parts of a game | [2D levels](#2d-levels) · [Run and jump](#run-and-jump) · [Games seen from above](#games-seen-from-above) · [Fights and crowds](#fights-and-crowds) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
+| Choose the parts of a game | [2D levels](#2d-levels) · [Run and jump](#run-and-jump) · [Games seen from above](#games-seen-from-above) · [Which parts for which game](#fights-and-enemies) · [Quests and chests](#quests-doors-keys-and-chests) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
 | Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Files beside the game](#files-beside-the-game) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
 | Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
 | Make an editor or a tool | [Buttons, sliders and text fields](#buttons-sliders-and-text-fields) · `editors/SFXEDTR` |
@@ -50,6 +51,23 @@ This guide shows the paths and commands of a game in the repository. For a game 
 | A line in `games/README.md` | Nothing |
 
 All other paths, such as `src/Shvlchck.Engine`, `schemas/` and `games/prototypes/Breakout`, are in the engine's folder. Read them there.
+
+### Start from a corner
+
+A new game is a small one with a ball. When yours has fights, jumping, battles or a story, let it start from the corner of `games/CommonGround` that is closest to it. The end of the command says which one:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" --like green
+```
+
+| `--like` | What the new game has |
+|---|---|
+| `green` | Seen from above: a hero who swings and rolls, rats, boars and toads, six waves, a boss with three stages, and a list of the best times |
+| `hillside` | Seen from the side: a hero who runs, jumps and throws, enemies that walk, hop, fly and spit, a small boss, and a best time |
+| `yard` | A battle in turns on tiles against the computer, on three levels |
+| `lane` | People to talk to, a quest, a chest, a key, a gate and one saved game. It has all four corners, because the quest leads through them |
+
+The game has its title screen, settings, pause, manual, music and tests, and nothing of the other corners. The `README.md` beside its code, such as `src/Green/README.md`, says which file to read first. Then change its data in `src/data`, and its rules in the file whose name ends in `Field.cs`.
 
 ## Commands
 
@@ -4077,7 +4095,7 @@ slots.Save(0, memory, place);
 - `AreaJourney` and `ExitWatcher` only count and compare. Your game loads the area, puts somebody into it and draws the cover.
 - Conversations have no pictures of faces, which [large figures](#a-person-with-two-feelings) have, no words in another color and no numbers in a text. They speak only when your game [lets a voice speak](#speak-with-a-voice). The box is at the lower edge.
 - A saved game has no picture, no date and no texts of yours. A slot can be saved again, but not emptied.
-- What somebody carries is only [a list of names and numbers](#quests-doors-keys-and-chests), and of [fights and enemies](#fights-and-crowds) only a part is there. A game that needs them [stops and asks](Engine-Systems.md#the-rule).
+- What somebody carries is only [a list of names and numbers](#quests-doors-keys-and-chests), and is no inventory. A game that needs one [stops and asks](Engine-Systems.md#the-rule).
 
 ## Quests, doors, keys and chests
 
@@ -4225,29 +4243,61 @@ quests.ThrowIfWrong(result.Facts);
 },
 ```
 
-<!-- from games/CommonGround/src/Shared/CommonGroundGame.cs -->
+<!-- from games/CommonGround/src/Shared/CommonGroundGame.Story.cs -->
 ```csharp
-return new QuestsMenu(menus.Quests, menus.Style, menuFont, quests, settingsKeeper.Current.TextSize);
+return new QuestsMenu(menus.Quests, menus.Style, menuFont, quests, Settings.TextSize);
 ```
 
-<!-- from games/CommonGround/src/Shared/CommonGroundGame.cs -->
+<!-- from games/CommonGround/src/Shared/CommonGroundGame.Story.cs -->
 ```csharp
 return QuestsMenu.FindMistake(menus.Quests, menus.Style, menuFont, sentence);
 ```
 
 Give `FindMistake` to `quests.ThrowIfWrong`, so that a sentence that does not fit is found when the game loads. [The lane in Common Ground](../../games/CommonGround/src/Lane/README.md) uses all of it: a quest, a chest, a gate and two people who give and take.
 
-## Fights and crowds
+## Fights and enemies
 
-Three parts help a game in which somebody is hit:
+**Find your kind of game first.** Take the parts of its row, and start from its corner. The last column is what the engine does not have. A game that needs that [stops and asks](Engine-Systems.md#the-rule).
+
+| Your game | Parts | `--like` | Not there |
+|---|---|---|---|
+| **Run, jump and shoot,** as in Mega Man | `TileMaps`, `Platforming`, `Fights`, `Enemies` · [Run and jump](#run-and-jump), [Fights seen from the side](#fights-seen-from-the-side), [A boss](#waves-and-a-boss) | `hillside` | Ladders, enemies that follow through a level, new weapons with other numbers |
+| **Run and jump without fights** | `TileMaps`, `Platforming` · [Run and jump](#run-and-jump) | `hillside`, without its enemies | Ladders, swimming, ropes |
+| **Stay alive in a crowd,** as in Vampire Survivors | `TileMaps`, `TopDown`, `Fights`, `Enemies` · [Weapons that fire by themselves](#weapons-that-fire-by-themselves), [Waves](#waves-and-a-boss), [Things to pick up](#things-to-pick-up-and-enemies-that-split) | `green` | Experience, levels, and upgrades to choose |
+| **Rounds against waves and a boss,** seen from above | The same, with [moves of the hero](#describe-moves-and-enemies) | `green` | |
+| **An adventure with fights,** as in Zelda | The same, and `Travel`, `Conversations`, `Finds`, `Quests`, `SavedGames` · [Areas](#go-from-one-area-to-another), [Quests and chests](#quests-doors-keys-and-chests) | `lane` | An inventory, shops |
+| **Talk and explore, without fights** | `TileMaps`, `TopDown`, `Conversations`, `Finds`, `Quests`, `SavedGames` · [Talk to people](#talk-to-people), [Quests and chests](#quests-doors-keys-and-chests) | `lane` | An inventory, shops |
+| **Battles in turns on a map,** as in Fire Emblem | `Battles` · [Battles in turns](#battles-in-turns) | `yard` | Hit chances, cover, levels of a character |
+| **A role-playing game with a party in a row,** as in the first Final Fantasy | | | Battles without a map, a party, experience, shops |
+| **Beat up one after the other in a street,** as in Streets of Rage | | | Walking into the depth of a street seen from the side |
+| **Two players who fight each other** | | | A gamepad for each player |
+
+- **Best results, music and a manual** go with every row: [a list of the best results](#a-list-of-the-best-results), [music that follows the game](#music-that-follows-the-game) and [the manual inside the game](#the-manual-inside-the-game).
+- **When two rows fit,** start from the one with the harder part, and take the other's parts from a second new game that you make beside it.
+- **A game that is in no row** may still work. Look for each of its systems in [the list](Engine-Systems.md#systems-that-the-engine-has).
+
+**How much code is it?** The small games of this guide are whole games with drawing, which the tests build and play. They show what a game needs for itself when the engine does the rest:
+
+| Small game | What is in it | Lines of C# |
+|---|---|---|
+| `MeadowGame.cs`, `MeadowFile.cs` | From above: a swing, and enemies with a mind | 234 |
+| `RoundGame.cs` | From above: a weapon that fires by itself, waves, a boss, things to pick up | 220 |
+| `RidgeGame.cs`, `RidgeFile.cs` | From the side: running, jumping, throwing, and a beetle | 193 |
+| `GateGame.cs` | A battle in turns against the computer | 200 |
+| `CellarStory.cs` | A chest, a key, a door and a quest, without pictures | 90 |
+| `BearGame.cs` | Music that follows the game, and a list of the best results | 120 |
+
+They are in `tests/Shvlchck.Samples.Tests/Guide`. A corner of Common Ground has about 650 to 680 lines, because it also has pictures, sounds, choices and texts. When your own fighting code gets much longer than that, look for a part of the engine that you missed.
+
+### The three parts
+
+These are for every game in which somebody is hit:
 
 | Part | What it does |
 |---|---|
 | `Shvlchck.Fights` | Health, sides, swings, rolls and other moves from a file, areas that hit, warnings, shots, clouds, pushes, a short freeze after a hit, and [weapons that fire by themselves](#weapons-that-fire-by-themselves). It works from above and from the side |
 | `Shvlchck.Enemies` | Enemies from a file. Seen from above, they go around walls and make room for each other. Some always come, up to several hundred at once. Others notice somebody, warn, attack and give up. [Seen from the side](#fights-seen-from-the-side), they walk to and fro, hop, fly or stand and shoot. It also has [waves, bosses with stages](#waves-and-a-boss) and [things to pick up](#things-to-pick-up-and-enemies-that-split) |
 | `Shvlchck.FightViews` | Draws warnings on the ground, and [the boxes of a fight](#see-the-boxes-of-a-fight) while you make the game |
-
-**What is not there yet:** battles in turns, an inventory, and upgrades for weapons. A game that needs one of them [stops and asks](Engine-Systems.md#the-rule).
 
 Each needs a line in the `.csproj` file. Enemies also need `Shvlchck.TileMaps` and `Shvlchck.TopDown`:
 
@@ -4473,7 +4523,7 @@ foreach (FightEvent happened in fight.Events)
 }
 ```
 
-- **Which enemy** it was says `FightEvent.Fighter.Name`. `Enemy.HasJustNoticed` and `HasJustGivenUp` are true for one step, such as for a sound. `EnemyGroup.IsAnyoneAfterGoal` says whether anybody is after the hero, such as for the music.
+- **Which enemy** it was says `FightEvent.Fighter.Name`. `Enemy.HasJustNoticed` and `HasJustGivenUp` are true for one step, such as for a sound. `EnemyGroup.IsAnyoneFollowing` says whether anybody is after the hero, such as for the music.
 - **How somebody looks** follows from the fighter: `Move`, `Part`, `PartProgress`, `Aim`, `IsDazed`, `IsSafe` and `BeatenProgress`. Draw them between `PreviousFeet` and `Feet` with `frame.Blend`.
 - **After `Gone`, do not keep a `Fighter`.** The fight uses the object again for the next one. When something of yours belongs to a fighter, remember its `Number`.
 - **Without a map,** leave out `map.IsLineFree` and give `null` to `EnemyGroup`. Everybody goes straight then.
@@ -4542,7 +4592,7 @@ PickUpHearts();
 fight.EndStep();
 ```
 
-- **`Number`, `Count` and `LeftCount`** are for a line such as "Wave 2 of 6". `HasJustBegun` is true for one step, such as for a sound, and `AreOver` when everybody of the last wave is beaten.
+- **`Number`, `Count` and `RemainingCount`** are for a line such as "Wave 2 of 6". `HasJustBegun` is true for one step, such as for a sound, and `AreOver` when everybody of the last wave is beaten.
 - **With `edges`,** call `waves.SetView` whenever the camera moves.
 - **Every wave ends.** Whoever finds no way to the hero for a while is taken away and comes again somewhere else. Those whom a boss called, and those into which somebody split, belong to the wave too.
 
@@ -4558,8 +4608,8 @@ fight.EndStep();
   "whenHit": { "dazedSeconds": 0, "stopsMove": false },
   "beatenSeconds": 1,
   "stages": [
-    { "health": 6, "moves": ["charge"], "secondsBetween": 1.2 },
-    { "health": 8, "beginsWith": "snort", "moves": ["call-rats", "charge", "charge"], "secondsBetween": 0.8, "tempo": 1.25 }
+    { "health": 6, "moves": ["charge"], "secondsBetweenMoves": 1.2 },
+    { "health": 8, "beginsWith": "snort", "moves": ["call-rats", "charge", "charge"], "secondsBetweenMoves": 0.8, "tempo": 1.25 }
   ]
 }
 ```
@@ -4601,7 +4651,7 @@ A beaten enemy can leave something. The file says what lies there and how it fli
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/RoundGame.cs -->
 ```csharp
-foreach (LeftThing thing in enemies.PickedUp)
+foreach (DroppedThing thing in enemies.PickedUp)
 {
     // The engine knows only the name. What a heart does is a rule of the game.
     if (thing.Name == "heart")
@@ -4612,7 +4662,7 @@ foreach (LeftThing thing in enemies.PickedUp)
 ```
 
 - **`enemies.Things`** has everything that lies there, for drawing. `TimeLeft` lets something blink before it goes away.
-- **`enemies.Leave("heart", place)`** puts something there from your code, such as out of a crate.
+- **`enemies.Drop("heart", place)`** puts something there from your code, such as out of a crate.
 - **`"splitsInto": { "enemy": "clod", "count": 3 }`** in the entry of an enemy lets it become three others when it is beaten.
 - **Things cannot be kept.** That would be an inventory, which [is missing](Engine-Systems.md#systems-that-are-missing).
 
@@ -4626,7 +4676,7 @@ A weapon runs a move beside whatever the fighter does, again and again. This is 
   "$schema": "../../../../schemas/weapons.schema.json",
   "formatVersion": 1,
   "weapons": {
-    "sling": { "move": "fling", "secondsBetween": 1.2, "aims": "nearest" }
+    "sling": { "move": "fling", "secondsBetweenAttacks": 1.2, "aims": "nearest" }
   }
 }
 ```
@@ -4637,7 +4687,7 @@ A weapon runs a move beside whatever the fighter does, again and again. This is 
 fight.AddWeapon(hero, weapons, "sling");
 ```
 
-- **`aims`** is `nearest`, which waits while nobody is there, `whereSheLooks`, or `nowhere` for a circle around the fighter.
+- **`aims`** is `nearest`, which waits while nobody is there, `ahead`, or `nowhere` for a circle around the fighter.
 - **One fighter can have several weapons,** and `RemoveWeapon` takes one away. `fight.Weapons` has them all, for drawing.
 - **The move** can have every part except `dash`, `jump`, `call` and `own`.
 - **Its numbers do not change while the game runs.** For a better weapon, put a second one into the file, such as `sling-2`, and exchange them.
@@ -5139,7 +5189,7 @@ The report is a table in Markdown. It says for each question what came out, betw
 |---|---|
 | `Shvlchck.Battles` | A few people on each side go some tiles and do one thing in a turn, as in most tactics games |
 | `Shvlchck.Grids` with rules of your own | A board game, a puzzle, or anything in which the ground changes, pieces are put down, or a turn is something else. The computer opponent above works there too |
-| `Shvlchck.Fights` | Everybody moves at the same time. See [Fights and crowds](#fights-and-crowds) |
+| `Shvlchck.Fights` | Everybody moves at the same time. See [Fights and enemies](#fights-and-enemies) |
 
 Add it to the `.csproj` file of the game:
 
@@ -5306,7 +5356,7 @@ It plays without any settings. The level that the battle was made with says how 
 - **Test it without a window:** `ReportState` writes the whole battle into the state of the game. The same files, commands and random numbers always give the same battle.
 - With `driveOff`, a clever opponent may keep the last one away from the heroes until the rounds run out, because then it wins. `holdOut` and `keepSafe` make it come.
 
-[The yard of Common Ground](../../games/CommonGround/docs/man/README.md#the-yard) is a battle with pictures, sounds and texts. It can be copied: `games/CommonGround/src/Yard`.
+[The yard of Common Ground](../../games/CommonGround/docs/man/README.md#the-yard) is a battle with pictures, sounds and texts. [A new game can start from it](#start-from-a-corner) with `--like yard`.
 
 ### What the parts for games with turns cannot do
 
@@ -6837,7 +6887,7 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 
 ## What the engine does not have
 
-[What the engine has](Engine-Systems.md) lists all systems, and those that are missing, such as inventories, quests, shops, battles and races. When a game needs one of them, stop and tell the user. Do not write a small version in your game.
+[What the engine has](Engine-Systems.md) lists all systems, and those that are missing, such as inventories, shops, experience and races. When a game needs one of them, stop and tell the user. Do not write a small version in your game.
 
 These do not exist either, so do not look for them. Choose something else or leave it out, and say so in your report:
 
@@ -6847,16 +6897,16 @@ These do not exist either, so do not look for them. Choose something else or lea
 - Vehicles that are not [cars](#cars-and-roads).
 - Cloth that wraps around things, ground that really gets lower under a foot, waves that break on a beach, clouds that one can fly through, and a day longer in summer than in winter. There are [skies with a time of day](#sun-moon-clouds-and-the-time-of-day), [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, things that mirror each other while they move, model files such as glTF, and shaders made by a game.
-- MP3 and OGG files, recorded or human voices, sounds that come from a place in the world, and choosing which sound belongs to what happens.
+- MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.
 - Hiding the mouse pointer, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
 
 ## Larger examples
 
-These games show how the parts of the engine work together. Some also have systems of their own, such as the fights and the inventory of `games/prototypes/DeepSett`, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game.
+These games show how the parts of the engine work together. **Copy only from `games/CommonGround`.** The others are finished games to play and to look at. Some have systems of their own, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game. The fights of `DeepSett`, `Spadework` and `TurnedEarth`, and the quests and the inventory of `DeepSett`, are older than those of the engine and were left as they are.
 
-- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [enemies that attack, waves and a boss](#fights-and-crowds), [a hillside seen from the side](#fights-seen-from-the-side), and [a battle in turns](#battles-in-turns). Its music follows all corners, and its best results have a page. Each corner is a folder of its own that can be copied, such as `src/Green` with `src/data/green`. Its `README.md` names the files that belong to it.
+- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [enemies that attack, waves and a boss](#fights-and-enemies), [a hillside seen from the side](#fights-seen-from-the-side), [a battle in turns](#battles-in-turns), and [a lane with a quest](#quests-doors-keys-and-chests) that leads through the other three. Its music follows all corners, and its best results have a page. Each corner is a folder of its own, such as `src/Green` with `src/data/green`, and [a new game can start from it](#start-from-a-corner).
 - `games/prototypes/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/prototypes/MixedScene` mixes sprites with a 3D model.
 - `games/prototypes/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.

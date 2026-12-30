@@ -47,7 +47,7 @@ public sealed class EnemyGroup
 
     /// <summary>Whether any move calls others.</summary>
     private readonly bool hasCalls;
-    private readonly LeftThings things;
+    private readonly DroppedThings things;
 
     /// <summary>What comes into the fight in this step, because somebody was beaten who becomes others.</summary>
     private readonly List<(EnemySplit Split, Vector2 Feet, int Wave)> splits = [];
@@ -95,17 +95,17 @@ public sealed class EnemyGroup
         minds = new EnemyMinds(map, waysHome, random, stepsPerSecond, file.MostAttackersAtOnce);
         side = fight.IsSeenFromTheSide ? new SideGroup(fight, minds, stepsPerSecond) : null;
         hasCalls = file.Moves?.Moves.Values.Any(parts => parts.Any(part => part is CallPart)) == true;
-        things = new LeftThings(fight, map, stepsPerSecond);
+        things = new DroppedThings(fight, map, stepsPerSecond);
     }
 
     /// <summary>Gets everybody in the group, also those who were beaten and can still be seen. Do not keep it beyond this step.</summary>
     public ReadOnlySpan<Enemy> All => CollectionsMarshal.AsSpan(enemies);
 
     /// <summary>Gets all things that lie on the ground or fly to the hero. Do not keep it beyond this step.</summary>
-    public ReadOnlySpan<LeftThing> Things => CollectionsMarshal.AsSpan(things.All);
+    public ReadOnlySpan<DroppedThing> Things => CollectionsMarshal.AsSpan(things.All);
 
     /// <summary>Gets the things that the hero got in the last step, so that the game does what they are for. Do not keep it beyond this step.</summary>
-    public ReadOnlySpan<LeftThing> PickedUp => CollectionsMarshal.AsSpan(things.PickedUp);
+    public ReadOnlySpan<DroppedThing> PickedUp => CollectionsMarshal.AsSpan(things.PickedUp);
 
     /// <summary>
     /// Gets or sets how fast everybody is, for a game that can be easy or hard. With 1.25, warnings, dashes and pauses take 1.25 times less
@@ -128,7 +128,7 @@ public sealed class EnemyGroup
     }
 
     /// <summary>Gets whether anybody is after the hero, such as for the music of a fight.</summary>
-    public bool IsAnyoneAfterGoal
+    public bool IsAnyoneFollowing
     {
         get
         {
@@ -158,16 +158,16 @@ public sealed class EnemyGroup
     }
 
     /// <summary>
-    /// Leaves a thing somewhere, such as for a jar that breaks. Beaten enemies with <see cref="EnemySettings.Leaves"/> do it by themselves.
+    /// Drops a thing somewhere, such as for a jar that breaks. Beaten enemies with <see cref="EnemySettings.Leaves"/> do it by themselves.
     /// </summary>
     /// <param name="thing">Its name, which is one of the <see cref="EnemiesFile.Things"/>.</param>
     /// <param name="place">Its middle, in tiles.</param>
     /// <returns>The thing.</returns>
     /// <exception cref="ArgumentException">Thrown when there is no such thing.</exception>
-    public LeftThing Leave(string thing, Vector2 place)
+    public DroppedThing Drop(string thing, Vector2 place)
     {
         NumberCheck.ThrowIfNotFinite(place, nameof(place));
-        return things.Leave(thing, file.GetThing(thing), place);
+        return things.Drop(thing, file.GetThing(thing), place);
     }
 
     /// <summary>
@@ -459,7 +459,7 @@ public sealed class EnemyGroup
     {
         if (enemy.Settings.Leaves is EnemyLeaves leaves && random.NextBool(leaves.Chance))
         {
-            things.Leave(leaves.Thing, file.GetThing(leaves.Thing), enemy.Fighter.Middle);
+            things.Drop(leaves.Thing, file.GetThing(leaves.Thing), enemy.Fighter.Middle);
         }
 
         if (enemy.Settings.SplitsInto is EnemySplit split)

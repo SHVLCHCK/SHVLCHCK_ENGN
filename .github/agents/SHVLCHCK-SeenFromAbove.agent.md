@@ -23,7 +23,7 @@ Deep Sett proved them. [What step 35 settled](../../docs/dev/Engine-Design.md#wh
 
 - **None of the four knows another.** `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` only on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. `PublicApiTests` checks it. Of the other engine libraries, only `Shvlchck.Enemies` depends on one of them, which is `TopDown`.
 - **A game names each one in its project,** so that other games do not carry it.
-- **They know no story.** A fact, a mark and a kind of change are only names. Items and quests belong in the game, and fights and enemies in `Shvlchck.Fights` and `Shvlchck.Enemies`.
+- **They know no story.** A fact, a mark and a kind of change are only names. Things and quests are in `Shvlchck.Finds` and `Shvlchck.Quests`, and fights and enemies in `Shvlchck.Fights` and `Shvlchck.Enemies`, which the [Fights agent](SHVLCHCK-Fights.agent.md) owns.
 - **They play no sound, load no area and open no window.** They say what happened, such as `HasNewWords`, and the game does the rest.
 
 ## Rules to keep

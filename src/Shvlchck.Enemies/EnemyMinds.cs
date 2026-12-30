@@ -449,7 +449,7 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
         return enemy.Settings.Before is StrollBefore stroll ? Pick(stroll.SecondsOfRest, tempo: 1f) : 0;
     }
 
-    private int Pick(SecondsBetween? range, float tempo)
+    private int Pick(SecondsRange? range, float tempo)
     {
         return range is null ? 0 : CountSteps(random.NextFloat(range.Least, range.Most) / tempo);
     }

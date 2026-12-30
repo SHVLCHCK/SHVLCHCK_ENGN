@@ -95,10 +95,10 @@ public sealed class EnemyWaves
     /// Gets how many enemies of the waves so far are left: those who are there, and those who still come. Whoever was beaten counts until it can
     /// no longer be seen, because others can still come out of it.
     /// </summary>
-    public int LeftCount { get; private set; }
+    public int RemainingCount { get; private set; }
 
     /// <summary>Gets whether all waves have come and everybody in them is beaten.</summary>
-    public bool AreOver => Number == Count && LeftCount == 0;
+    public bool AreOver => Number == Count && RemainingCount == 0;
 
     /// <summary>
     /// Gets how long it takes until the next wave, in seconds. It is infinite after the last one, and while somebody has to be beaten first.
@@ -107,7 +107,7 @@ public sealed class EnemyWaves
     {
         get
         {
-            if (Number == Count || (file.Waves[Number].Begins is BeginsWhenBeaten && LeftCount > 0))
+            if (Number == Count || (file.Waves[Number].Begins is BeginsWhenBeaten && RemainingCount > 0))
             {
                 return float.PositiveInfinity;
             }
@@ -143,8 +143,8 @@ public sealed class EnemyWaves
         stepCount++;
         stepsSinceBeginning++;
         TakeThoseWithoutWay(hero);
-        LeftCount = CountLeft();
-        stepsSinceBeaten = LeftCount == 0 ? stepsSinceBeaten + 1 : 0;
+        RemainingCount = CountLeft();
+        stepsSinceBeaten = RemainingCount == 0 ? stepsSinceBeaten + 1 : 0;
         HasJustBegun = false;
 
         if (Number < Count && IsTimeForNext())
@@ -163,7 +163,7 @@ public sealed class EnemyWaves
             }
         }
 
-        LeftCount = CountLeft();
+        RemainingCount = CountLeft();
     }
 
     /// <summary>
@@ -186,7 +186,7 @@ public sealed class EnemyWaves
     private bool IsTimeForNext()
     {
         WaveBeginning begins = file.Waves[Number].Begins;
-        return (begins is not BeginsWhenBeaten || LeftCount == 0) && StepsWaited >= CountStepsUntil(begins);
+        return (begins is not BeginsWhenBeaten || RemainingCount == 0) && StepsWaited >= CountStepsUntil(begins);
     }
 
     private int CountStepsUntil(WaveBeginning begins)

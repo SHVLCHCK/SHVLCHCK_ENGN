@@ -16,7 +16,7 @@ namespace Shvlchck.CommonGround.Tests;
 public sealed class GreenFieldTests : IDisposable
 {
     private const int StepsPerSecond = 60;
-    private static readonly string DataFolder = Path.Combine(CornerRulesTests.SourceFolder, "data", "green");
+    private static readonly string DataFolder = Path.Combine(GameFolder.Source, "data", "green");
     private readonly TemporaryFolder folder = new();
 
     public void Dispose()

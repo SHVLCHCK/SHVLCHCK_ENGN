@@ -17,7 +17,7 @@ namespace Shvlchck.CommonGround.Tests;
 public sealed class HillsideFieldTests : IDisposable
 {
     private const int StepsPerSecond = 60;
-    private static readonly string DataFolder = Path.Combine(CornerRulesTests.SourceFolder, "data", "hillside");
+    private static readonly string DataFolder = Path.Combine(GameFolder.Source, "data", "hillside");
     private readonly TemporaryFolder folder = new();
     private static readonly string[] Kinds = ["beetle", "frog", "bee", "toad", "boar"];
 

@@ -16,17 +16,21 @@ internal enum MenuAction
     Hillside,
     Yard,
     Lane,
-    Results,
     Continue,
     Again,
     Title,
-    Quests,
-    StartStory,
-    BackToLane,
     Manual,
     Settings,
     Licenses,
     Quit,
+
+    // Only with the green or the hillside.
+    Results,
+
+    // Only with the lane.
+    Quests,
+    StartStory,
+    BackToLane,
 }
 
 /// <summary>The contents of <c>menus.json</c>: the texts, places, sizes and colors of all menus.</summary>
@@ -46,21 +50,26 @@ internal sealed record MenusFile
     [DataValue("The pause menu.")]
     public required MenuScreen<MenuAction> Paused { get; init; }
 
+    // Only with the lane.
     [DataValue("The pause menu in the lane.")]
     public required MenuScreen<MenuAction> PausedInLane { get; init; }
 
+    // Only with the lane.
     [DataValue("The pause menu in a corner that was entered from the lane.")]
     public required MenuScreen<MenuAction> PausedFromLane { get; init; }
 
+    // Only with the lane.
     [DataValue("The page with what is open and what is done. It opens from the pause menu of the lane, and with its key.")]
     public required QuestsScreen Quests { get; init; }
 
     [DataValue("The page on which players choose their keys and buttons. It opens on the page for settings.")]
     public required ControlsScreen Keys { get; init; }
 
+    // Only with the green or the hillside.
     [DataValue("The page with the best results. It opens from the title screen, and after a round.")]
     public required ResultsScreen Results { get; init; }
 
+    // Only with the green or the hillside.
     [DataValue("The lists on the page with the best results, in their order.")]
     public required IReadOnlyList<ShownResults> ResultLists { get; init; }
 

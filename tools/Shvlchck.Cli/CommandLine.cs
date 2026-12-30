@@ -1,5 +1,5 @@
 // 261230_code
-// 261228_documentation
+// 261230_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
 using Shvlchck.Cli.Export;
@@ -29,6 +29,9 @@ internal sealed class CommandLine(
     TextWriter output,
     TextWriter errors)
 {
+    /// <summary>Comes before the corner of Common Ground from which a new game starts.</summary>
+    private const string LikeOption = "--like";
+
     private const string Usage = """
         Usage: dotnet run --project tools/Shvlchck.Cli -- <command>
         In the folder of a game outside the engine's: dotnet run --project engine -- <command>, with . as the <program>.
@@ -42,6 +45,10 @@ internal sealed class CommandLine(
                              Make a small game that works right away, with a test. The name looks like this: StarCatch.
                              Without <folder>, it is in games/<Name> of the engine. With <folder>, an empty or new one
                              outside the engine, the game is there and never changes the engine.
+                               --like <corner>        Start from a corner of games/CommonGround, such as --like green:
+                                                      green (seen from above, with waves of enemies), hillside (seen
+                                                      from the side, with jumps), yard (a battle in turns) or lane (a
+                                                      story with a quest, which has all four).
           run <program> <options>
                              Build a game and play it without a window, faster than real time. Prints the game's state,
                              and saves it with the screenshots in artifacts/runs. It needs --steps, --input or both:
@@ -89,10 +96,16 @@ internal sealed class CommandLine(
             case ["setup"]:
                 return await setup.RunAsync(AppContext.BaseDirectory);
 
+            case ["new", string name, LikeOption, string corner]:
+                return newGame.Run(AppContext.BaseDirectory, name, cornerName: corner);
+
+            case ["new", string name, string gameFolder, LikeOption, string corner]:
+                return newGame.Run(AppContext.BaseDirectory, name, gameFolder, corner);
+
             case ["new", string name]:
                 return newGame.Run(AppContext.BaseDirectory, name);
 
-            case ["new", string name, string gameFolder]:
+            case ["new", string name, string gameFolder] when gameFolder != LikeOption:
                 return newGame.Run(AppContext.BaseDirectory, name, gameFolder);
 
             case ["run", string programPath, .. string[] options] when !programPath.StartsWith('-'):
@@ -158,7 +171,8 @@ internal sealed class CommandLine(
         {
             [] => "No command was given.",
             ["setup", ..] => "The setup command takes no arguments.",
-            ["new", ..] => "The new command takes the game's name, such as StarCatch, and then a folder if the game should be outside the engine's.",
+            ["new", ..] => "The new command takes the game's name, such as StarCatch, and then a folder if the game should be outside the engine's. "
+                + "With --like and the name of a corner at the end, such as --like green, it starts from that corner of games/CommonGround.",
             ["run", ..] => "The run command takes the program's folder first, and then its options.",
             ["check", ..] => "The check command takes one argument, the program's folder.",
             ["pack", ..] => "The pack command takes one argument, the program's folder.",

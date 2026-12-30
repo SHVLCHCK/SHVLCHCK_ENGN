@@ -20,8 +20,8 @@
       "whenHit": { "dazedSeconds": 0, "stopsMove": false },
       "beatenSeconds": 1,
       "stages": [
-        { "health": 6, "moves": ["charge"], "secondsBetween": 1.2 },
-        { "health": 8, "beginsWith": "snort", "moves": ["call-rats", "charge", "charge"], "secondsBetween": 0.8, "tempo": 1.25 }
+        { "health": 6, "moves": ["charge"], "secondsBetweenMoves": 1.2 },
+        { "health": 8, "beginsWith": "snort", "moves": ["call-rats", "charge", "charge"], "secondsBetweenMoves": 0.8, "tempo": 1.25 }
       ]
     }
   }

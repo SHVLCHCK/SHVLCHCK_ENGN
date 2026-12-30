@@ -27,7 +27,7 @@ public sealed class MindTests
             farthest = MathF.Max(farthest, Vector2.Distance(rat.Fighter.Feet, home));
             way += rat.Velocity.Length() / TrialArena.StepsPerSecond;
             Assert.InRange(rat.Velocity.Length(), 0f, 1.7f);
-            Assert.False(arena.Enemies.IsAnyoneAfterGoal);
+            Assert.False(arena.Enemies.IsAnyoneFollowing);
         });
 
         Assert.InRange(farthest, 0.5f, 1.5f * 1.5f);
@@ -54,7 +54,7 @@ public sealed class MindTests
         noticed += toad.HasJustNoticed ? 1 : 0;
         arena.StepSeconds(1f, afterStep: () => noticed += toad.HasJustNoticed ? 1 : 0);
         Assert.Equal(1, noticed);
-        Assert.True(arena.Enemies.IsAnyoneAfterGoal);
+        Assert.True(arena.Enemies.IsAnyoneFollowing);
 
         TrialArena behind = new(TestWalk.CreateField(12, 5), hero: new Vector2(2f, 2f), file: ChangeRat(rat =>
             rat with { Before = new StandBefore(), Notices = new EnemyNotices { WithinTiles = 0.1f, GivesUpBeyondTiles = 9f } }));
@@ -85,7 +85,7 @@ public sealed class MindTests
         arena.StepUntil(() => rat.HasJustNoticed, new HeroWish(new Vector2(0f, 1f)));
         arena.StepSeconds(1f, new HeroWish(new Vector2(0f, -1f)));
         arena.StepUntil(() => rat.HasJustGivenUp, Left);
-        Assert.False(arena.Enemies.IsAnyoneAfterGoal);
+        Assert.False(arena.Enemies.IsAnyoneFollowing);
 
         arena.StepUntil(() => rat.Activity == EnemyActivity.AtHome, Left);
         Assert.InRange(Vector2.Distance(rat.Fighter.Feet, home), 0f, 0.5f);

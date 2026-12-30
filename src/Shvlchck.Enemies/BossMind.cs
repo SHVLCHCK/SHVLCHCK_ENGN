@@ -34,7 +34,7 @@ internal sealed class BossMind(RandomNumbers random, int stepsPerSecond)
         enemy.StageBegun = stage;
         enemy.NextMove = 0;
         enemy.WasAttacking = false;
-        enemy.StepsUntilAttack = CountSteps(settings.SecondsBetween / tempo);
+        enemy.StepsUntilAttack = CountSteps(settings.SecondsBetweenMoves / tempo);
         enemy.Fighter.SetTempo(tempo * enemy.Settings.GetTempo(stage));
 
         if (settings.BeginsWith is not string move)
@@ -52,7 +52,7 @@ internal sealed class BossMind(RandomNumbers random, int stepsPerSecond)
         if (enemy.WasAttacking)
         {
             enemy.WasAttacking = false;
-            enemy.StepsUntilAttack = CountSteps(enemy.Settings.Stages![enemy.StageBegun].SecondsBetween / tempo);
+            enemy.StepsUntilAttack = CountSteps(enemy.Settings.Stages![enemy.StageBegun].SecondsBetweenMoves / tempo);
         }
     }
 

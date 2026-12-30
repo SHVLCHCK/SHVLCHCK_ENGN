@@ -70,7 +70,7 @@ public sealed record EnemySettings
     [DataValue(
         "How long it waits after an attack until it wants to attack again, in seconds. After noticing somebody, it waits 'least'. Leave it out "
             + "for not at all.")]
-    public SecondsBetween? SecondsBetweenAttacks { get; init; }
+    public SecondsRange? SecondsBetweenAttacks { get; init; }
 
     /// <summary>Gets how many of its kind can attack at the same time, or null for all.</summary>
     [DataValue(

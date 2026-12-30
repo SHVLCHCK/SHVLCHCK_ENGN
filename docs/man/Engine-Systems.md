@@ -29,7 +29,9 @@ Before writing any code, list every system that the game needs and find each one
 - **The engine has all of them:** show the list, and make the game.
 - **One is missing, or is not on this page:** stop and write no code. Tell the user which one it is, suggest a version of the game that works without it, and fill in [the request](#ask-for-a-missing-system). Then wait for the answer.
 
-Never build a missing system in the game, also not a small one, and also not when the description of the game asks for it. Never copy one from a game in `games/`. When the game is done, list every system that is in its own code. There should be none.
+Never build a missing system in the game, also not a small one, and also not when the description of the game asks for it. Never copy one from an older game. When the game is done, list every system that is in its own code. There should be none.
+
+**The one game to copy from is [Common Ground](../../games/CommonGround/README.md).** It shows how the systems on this page are used, and has none of its own. [A new game can start from one of its corners](AI-Guide.md#start-from-a-corner), and [this table](AI-Guide.md#fights-and-enemies) says which parts each kind of game needs.
 
 ## A system or a rule of the game?
 
@@ -78,9 +80,9 @@ These change nothing: giving a system another name, building only a small part o
 | Dragging things to places | `Shvlchck.Dragging` | [Drag things to places](AI-Guide.md#drag-things-to-places) | It moves things, but does not keep them. It is no inventory |
 | Levels made of tiles, with walls, slopes and ledges | `Shvlchck.TileMaps` | [2D levels](AI-Guide.md#2d-levels) | [Limits](AI-Guide.md#what-the-parts-for-levels-cannot-do) |
 | A hero who runs, jumps, falls and drops through ledges, seen from the side | `Shvlchck.Platforming` | [Run and jump](AI-Guide.md#run-and-jump) | Ladders, swimming, jumping off walls |
-| Health, swings, rolls, leaps and other moves, hits, touches that hurt, jumping on enemies, warnings, shots, clouds, pushes and a short freeze | `Shvlchck.Fights` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | Fights in which everybody waits for their turn: see `Shvlchck.Battles` |
+| Health, swings, rolls, leaps and other moves, hits, touches that hurt, jumping on enemies, warnings, shots, clouds, pushes and a short freeze | `Shvlchck.Fights` | [Fights and enemies](AI-Guide.md#fights-and-enemies) | Fights in which everybody waits for their turn: see `Shvlchck.Battles` |
 | Weapons that fire by themselves, beside what the player does | `Shvlchck.Fights` | [Weapons that fire by themselves](AI-Guide.md#weapons-that-fire-by-themselves) | Upgrades that change their numbers while the game runs |
-| Enemies seen from above who go around walls and surround the player, up to several hundred at once, or who notice, warn, attack, wait for their turn and give up | `Shvlchck.Enemies` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | Ways around walls for somebody wider than a tile |
+| Enemies seen from above who go around walls and surround the player, up to several hundred at once, or who notice, warn, attack, wait for their turn and give up | `Shvlchck.Enemies` | [Fights and enemies](AI-Guide.md#fights-and-enemies) | Ways around walls for somebody wider than a tile |
 | Enemies seen from the side who walk to and fro, hop, fly, or stand and shoot | `Shvlchck.Enemies` | [Fights seen from the side](AI-Guide.md#fights-seen-from-the-side) | Following the hero [through a level](#systems-that-are-missing) |
 | Waves of enemies, with easy and hard | `Shvlchck.Enemies` | [Waves and a boss](AI-Guide.md#waves-and-a-boss) | |
 | Bosses with stages, whose moves can be learned, and who call others | `Shvlchck.Enemies` | [Waves and a boss](AI-Guide.md#waves-and-a-boss) | Bosses that find a way around walls |
@@ -91,7 +93,7 @@ These change nothing: giving a system another name, building only a small part o
 | Talking to people, with answers to choose | `Shvlchck.Conversations` | [Talk to people](AI-Guide.md#talk-to-people) | |
 | Quests with steps, which can be done in any order, and a page with what is open and done | `Shvlchck.Quests`, shown by `Shvlchck.Menus` | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | Arrows or a map that show the way to the goal |
 | Chests, doors and keys, things that somebody carries, and a check that the game can be finished | `Shvlchck.Finds` | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | What is carried is only names and numbers. It is no [inventory](#systems-that-are-missing) |
-| Saved games, and remembering facts and numbers | `Shvlchck.SavedGames` | [Save the game](AI-Guide.md#save-the-game) | It remembers what the game tells it. It is no inventory. Quests have a row of their own below |
+| Saved games, and remembering facts and numbers | `Shvlchck.SavedGames` | [Save the game](AI-Guide.md#save-the-game) | It remembers what the game tells it. It is no inventory |
 | Stories in scenes, with choices | `Shvlchck.Scenes` | [Stories](AI-Guide.md#stories-with-scenes-and-large-figures) | [Limits](AI-Guide.md#what-the-parts-for-stories-cannot-do) |
 | Large people with feelings | `Shvlchck.Figures` | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | The same limits |
 | Reach, sight and pointing on a grid, and the view over a map | `Shvlchck.Grids` | [Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) | [Limits](AI-Guide.md#what-the-parts-for-games-with-turns-cannot-do), such as hexagons |
@@ -109,19 +111,25 @@ The engine has none of these. A game that needs one stops here. This list has th
 
 | Missing system | Also called | Closest parts of the engine | A game that works without it |
 |---|---|---|---|
-| An inventory (planned) | Items, equipment, backpack, loot | `Shvlchck.Finds`, which only counts, `Shvlchck.Dragging`, the list in `Shvlchck.Menus`, `Shvlchck.SavedGames` | Things that count or work as soon as they are touched |
+| An inventory (planned) | Items, equipment, armor, backpack, loot | `Shvlchck.Finds`, which only counts, `Shvlchck.Dragging`, the list in `Shvlchck.Menus`, `Shvlchck.SavedGames` | Things that count or work as soon as they are touched |
+| Upgrades that change numbers while the game runs (planned) | Stronger weapons, power-ups to choose, perks | `Shvlchck.Fights`, in which one weapon can be exchanged for another from the file | A few finished weapons, one after the other |
 | Shops and money | Trading, currency, upgrades to buy | `Shvlchck.Menus`, `Shvlchck.Conversations` | Points that only count |
-| Experience and skills | Leveling up, skill trees, attributes | `Shvlchck.SavedGames` | Levels that get harder |
+| Experience, levels of a character and skills | Leveling up, skill trees, attributes | `Shvlchck.SavedGames` | Levels that get harder |
 | Crafting, building and farming | Recipes, base building, growing plants | `Shvlchck.Grids`, `Shvlchck.TileMaps` | Levels that are finished from the start |
 | Battles with chance, cover, hidden people, or more than two sides | Hit chances, fog of war, overwatch | `Shvlchck.Battles` | A battle in which everything can be foreseen |
-| Battles in turns without a map | A party in a row, as in many role-playing games | `Shvlchck.Battles`, which needs a map | A battle on a small map |
-| Races against computer drivers | Opponents, places, overtaking | `Shvlchck.Cars`, `Shvlchck.Roads` | Driving alone against the clock |
+| A party of heroes, and battles in turns without a map | A row of heroes against a row of monsters, as in many role-playing games | `Shvlchck.Battles`, which needs a map | One hero, or a battle on a small map |
+| Fights in a street with depth, seen from the side | Beat 'em ups, walking up and down as well as left and right | `Shvlchck.Fights`, from above or from the side | A fight on a green, or on a hillside |
+| Hands and piles of cards | Card games, drawing, shuffling, decks | `Shvlchck.Dragging`, `Shvlchck.TurnPlanning` | A board game in which nothing is drawn |
+| Places that are painted in one piece | Hand-painted rooms to click on, point and click | `Shvlchck.TileMaps`, `Shvlchck.Scenes` | Places made of tiles, or a story in scenes |
+| Races against computer drivers | Opponents, places, laps, overtaking | `Shvlchck.Cars`, `Shvlchck.Roads` | Driving alone against the clock |
 | 2D physics | Falling and stacked boxes, ropes, ragdolls | `Shvlchck.TileMaps`, `Shvlchck.Physics` for balls in 3D | Boxes that stop at walls, or balls in 3D |
 | Turning things that balls hit | Windmill blades, pinball flippers, rotating paddles | `MovingSurface` in `Shvlchck.Physics`, which only slides | A gate or a platform that slides in time. Blades that are only drawn |
 | Finding a way in a level seen from the side | Platformer AI | `Shvlchck.TileMaps` | Things that turn around at an edge |
+| Checkpoints and lives | Beginning again at a flag, three lives | `Shvlchck.SavedGames`. Counting lives is [a rule of the game](#a-system-or-a-rule-of-the-game) | Beginning a short level again |
+| Ladders, ropes and swimming | Climbing, swinging, diving | `Shvlchck.Platforming` | Ledges and slopes |
 | Several players | Networks, online play, split screen, two gamepads | `Shvlchck.Platform` | Players who take turns |
 
-Some of our games in `games/prototypes/` have such systems of their own, because [the engine grows through them](#the-engines-own-games). They are not part of the engine, so do not use or copy them.
+Some of our games in `games/prototypes/` have such systems of their own, because [the engine grows through them](#the-engines-own-games). They are not part of the engine, so do not use or copy them. Deep Sett, Spadework and Turned Earth also have fights of their own, which are older than `Shvlchck.Fights`, `Shvlchck.Enemies` and `Shvlchck.Battles`.
 
 ## Ask for a missing system
 
@@ -142,11 +150,13 @@ Engine version: <the version on the badge in the engine's README.md>
 
 ## A game that begins as a copy
 
-The rule is the same for a game that somebody starts by copying one from `games/`. A prototype that is copied to `games/<Name>` ends up one folder less deep, so every path in it that leads out of the game's folder needs one `../` less. A copy may keep what the copied game has, and you may change its rules, data, levels, texts and pictures. Do not add a system that the engine does not have, do not bring one over from another game, and do not grow one that came with the copy. In the list at the end, name the systems that came with the copy.
+The best copy is made by [`new` with `--like`](Command-Line.md#start-from-a-corner-of-common-ground), from a corner of Common Ground. It has only the engine's systems.
+
+The rule is the same for a game that somebody starts by copying another one from `games/`. A prototype that is copied to `games/<Name>` ends up one folder less deep, so every path in it that leads out of the game's folder needs one `../` less. A copy may keep what the copied game has, and you may change its rules, data, levels, texts and pictures. Do not add a system that the engine does not have, do not bring one over from another game, and do not grow one that came with the copy. In the list at the end, name the systems that came with the copy.
 
 ## The engine's own games
 
-There is one exception. The games with which we grow the engine build new systems first, and what proves itself moves into the engine later. This is only for a game with steps of its own in [the plan of the engine](../dev/Engine-Design.md#steps), which its owner has agreed to. [How we add a game](../dev/Adding-a-Game.md) describes that.
+There is one exception. The games with which we grow the engine build new systems first, and what proves itself moves into the engine later. This is only for a game with steps of its own in [the plan of the engine](../dev/Engine-Design.md#steps), which its owner has agreed to. [How we add a game](../dev/Adding-a-Game.md) describes that. When a system moves into the engine, Common Ground gets a corner that shows it in the same step.
 
 A game in a folder of its own is never one of them. Neither is a game only because it is in `games/`, or because its description asks for something new.
 

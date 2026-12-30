@@ -2,13 +2,15 @@
 
 # Games
 
-Everything we have made with the SHVLCHCK engine so far, from the first test program to a complete game. We call these our prototypes, because we made each one to build and prove a part of the engine. They are in the folder [prototypes](prototypes), and each one has its source and a simple manual. The finished ones also have a download, so you can play them and then see how they work.
+Everything we have made with the SHVLCHCK engine so far, from the first test program to a complete game. We call these our prototypes, because we made each one to build and prove a part of the engine. Some have systems of their own that are older than the engine's, so do not copy those. They are in the folder [prototypes](prototypes), and each one has its source and a simple manual. The finished ones also have a download, so you can play them and then see how they work.
 
 The downloads are for 64-bit Windows 10 or newer. Unpack the zip and start the program inside. Windows may warn you, because the programs are not signed. [What players see on Windows](../docs/man/Exporting.md#what-players-see-on-windows) explains the warning. There are no downloads for Macs yet.
 
 ## Common Ground
 
-[Common Ground](CommonGround/docs/man/README.md) is not a prototype. It has a corner for each kind of enemy, move or fight that the engine has, and is made to be copied from. So far there are three corners: a green with a round of six waves and a giant badger, a hillside seen from the side on which you run, jump and throw, with a boar before the flag, and a yard with a battle in turns. It has no download yet. [Manual](CommonGround/docs/man/README.md) · [Source](CommonGround/src)
+<a href="CommonGround/README.md"><img src="CommonGround/img/CommonGround-Cartridge.png" alt="Common Ground" width="192"></a>
+
+[Common Ground](CommonGround/README.md) is not a prototype. It has a corner for each kind of enemy, move or fight that the engine has, and is **the one game here that is made to be copied from**. There are four corners: a green with a round of six waves and a giant badger, a hillside seen from the side on which you run, jump and throw, with a boar before the flag, a yard with a battle in turns, and a lane with a quest that leads through the other three. [A new game can start from one of them](../docs/man/Command-Line.md#start-from-a-corner-of-common-ground). It has no download yet, but [the shelf](../editors/Shelf/docs/man/README.md) starts it. [Manual](CommonGround/docs/man/README.md) · [Source](CommonGround/src)
 
 ## Prototypes
 

@@ -60,7 +60,7 @@ public sealed class GreenRoundTests : IDisposable
             Assert.True(field.Waves!.Number == WaveOfBadger || !Array.Exists(field.Enemies.All.ToArray(), enemy => enemy.Name == "badger"));
         }
 
-        Assert.True(field.IsWon, $"Wave {field.Waves!.Number} has {field.Waves.LeftCount} left.");
+        Assert.True(field.IsWon, $"Wave {field.Waves!.Number} has {field.Waves.RemainingCount} left.");
 
         // Whoever still swings does not begin the next round at once.
         field.Step(new GreenWish(Vector2.Zero, IsSwinging: true));
@@ -172,7 +172,7 @@ public sealed class GreenRoundTests : IDisposable
         }
 
         int health = field.Heroine.Health;
-        field.Enemies.Leave("heart", field.Heroine.Feet + new Vector2(1f, 0f));
+        field.Enemies.Drop("heart", field.Heroine.Feet + new Vector2(1f, 0f));
         int mostSteps = StepsPerSecond;
 
         while (field.Enemies.PickedUp.Length == 0 && mostSteps-- > 0)
@@ -201,7 +201,7 @@ public sealed class GreenRoundTests : IDisposable
             for (int step = 0; step < 60 * StepsPerSecond; step++)
             {
                 field.Step(player.Choose());
-                places.Add($"{field.Heroine.Feet} {field.Heroine.Health} {field.Waves!.Number} {field.Waves.LeftCount} {field.Enemies.Things.Length}");
+                places.Add($"{field.Heroine.Feet} {field.Heroine.Health} {field.Waves!.Number} {field.Waves.RemainingCount} {field.Enemies.Things.Length}");
             }
 
             return string.Join('\n', places);
@@ -258,7 +258,7 @@ public sealed class GreenRoundTests : IDisposable
     /// <param name="onlyBadger">Whether the last wave is the only one.</param>
     private GreenField Create(int seed = 1, int heroHealth = 5, bool onlyBadger = false)
     {
-        string source = Path.Combine(CornerRulesTests.SourceFolder, "data", "green");
+        string source = Path.Combine(GameFolder.Source, "data", "green");
         Directory.CreateDirectory(folder.PathTo("green"));
 
         foreach (string file in Directory.GetFiles(source))

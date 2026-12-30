@@ -18,7 +18,7 @@ internal static class EnemyReport
     {
         state.Add("wave", waves.Number);
         state.Add("waveCount", waves.Count);
-        state.Add("left", waves.LeftCount);
+        state.Add("remaining", waves.RemainingCount);
         state.Add("secondsUntilNext", waves.SecondsUntilNext);
         state.Add("areOver", waves.AreOver);
     }
@@ -31,7 +31,7 @@ internal static class EnemyReport
         state.Add("wave", enemy.Wave);
     }
 
-    private static void WriteThing(GameState state, LeftThing thing)
+    private static void WriteThing(GameState state, DroppedThing thing)
     {
         state.Add("name", thing.Name);
         state.Add("place", thing.Place);

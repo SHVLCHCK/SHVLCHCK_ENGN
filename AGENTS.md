@@ -25,6 +25,7 @@ Use this file to coordinate specialist agents for .NET and C# repositories. Thes
 Put our own spin on things. Study other projects for ideas, then write our own design and code.
 
 - Do not copy code from another project, whatever its license allows. That includes translating it line by line from another language or only renaming and rearranging it.
+- Inside this repository, [Common Ground](games/CommonGround/README.md) is the one game to copy from, for people and for AI models. It uses only the engine's systems, and `new <Name> <folder> --like green` starts a game from one of its corners. The other games are older, and some have systems of their own, so do not copy from them.
 - When a design or implementation takes inspiration from another project, record it in `docs/dev/Inspiration.md` as part of the same change. Create the file if it does not exist.
 - Give each entry the project's name, link and license, the idea we took, where we use it and how our version differs.
 
@@ -104,6 +105,7 @@ Read this master file first, then the relevant specialist before acting. Special
 | Libraries for games seen from above: walking and finding a way, going between areas, saved games and conversations | [SHVLCHCK-SeenFromAbove.agent.md](.github/agents/SHVLCHCK-SeenFromAbove.agent.md) |
 | Libraries for games with cars: how a car drives, the camera behind it, and building roads and land from points | [SHVLCHCK-Driving.agent.md](.github/agents/SHVLCHCK-Driving.agent.md) |
 | Parts for games with turns: ways and sight on a grid, pointing at tiles, the view over a map, battles in turns, the computer opponent, and the tool that measures games | [SHVLCHCK-Turns.agent.md](.github/agents/SHVLCHCK-Turns.agent.md) |
+| Fights, enemies, waves and bosses, running and jumping, chests, keys and quests, best results, music that follows the game, and Common Ground with the copies of its corners | [SHVLCHCK-Fights.agent.md](.github/agents/SHVLCHCK-Fights.agent.md) |
 | Drag and drop, and the values, turns and poses that follow a goal softly | [SHVLCHCK-Dragging.agent.md](.github/agents/SHVLCHCK-Dragging.agent.md) |
 | Voices: how they are made from the file of the voice editor, word times and mouths, feelings, and their public API | [SHVLCHCK-Voices.agent.md](.github/agents/SHVLCHCK-Voices.agent.md) |
 | Stories in scenes and large people: the scene format, the reader, the stage, saving a way, trying every way, faces and movement, and their public API | [SHVLCHCK-Scenes.agent.md](.github/agents/SHVLCHCK-Scenes.agent.md) |

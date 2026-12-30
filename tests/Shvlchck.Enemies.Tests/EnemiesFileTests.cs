@@ -96,9 +96,9 @@ public sealed class EnemiesFileTests : IDisposable
             "onlyHitWhenOpen": true,
             "gameBegins": ["dig"],
             "stages": [
-              { "health": 3, "moves": ["open"], "secondsBetween": 1 },
-              { "health": 3, "moves": ["leap", "bite"], "beginsWith": "sudden", "secondsBetween": 1 },
-              { "health": 3, "moves": [], "secondsBetween": 1 }
+              { "health": 3, "moves": ["open"], "secondsBetweenMoves": 1 },
+              { "health": 3, "moves": ["leap", "bite"], "beginsWith": "sudden", "secondsBetweenMoves": 1 },
+              { "health": 3, "moves": [], "secondsBetweenMoves": 1 }
             ],
             """);
 

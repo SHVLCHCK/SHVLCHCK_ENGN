@@ -6,7 +6,7 @@ description: Guides the games built to grow the engine, and decides when a featu
   SHVLCHCK Prototypes Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261223
+  Last updated: 261230
 -->
 
 # SHVLCHCK Prototypes Agent
@@ -47,6 +47,7 @@ Then:
 - Move only the parts another game would reuse. Leave the rest in the game.
 - Make it a separate module only when a game would really want to leave it out. Otherwise add it to the module it fits.
 - Switch the original game to the engine's version in the same change, delete the old copy, and confirm that the game still behaves the same.
+- Give [Common Ground](../../games/CommonGround/README.md) a corner that shows the system, in the same step. Without it, the step is not done. The [Fights agent](SHVLCHCK-Fights.agent.md#rules-for-common-ground) has the rules for corners.
 - If a feature does not meet the conditions, leave it in the game and say which condition it misses.
 
 ## Keeping games working

@@ -31,7 +31,7 @@ public sealed record BossStage
 
     /// <summary>Gets how long it waits between two moves.</summary>
     [DataValue("How long it waits between two moves, in seconds. 'tempo' does not change it, because each stage has its own.", Minimum = 0, Maximum = 3600)]
-    public required float SecondsBetween { get; init; }
+    public required float SecondsBetweenMoves { get; init; }
 
     /// <summary>Gets how fast it is, or null for 1.</summary>
     [DataValue(

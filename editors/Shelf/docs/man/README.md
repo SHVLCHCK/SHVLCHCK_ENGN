@@ -8,11 +8,11 @@
 
 </div>
 
-The shelf is a wooden case with cartridges. A click on one starts an editor or makes a new game, so you do not have to type any commands.
+The shelf is a wooden case with cartridges. A click on one starts an editor or a game, or makes a new game, so you do not have to type any commands.
 
 <div align="center">
 
-  <img src="../../img/Shelf.png" alt="A wooden shelf with the cartridges SFXEDTR and Starter. SFXEDTR is raised, and a box says what it does. Under Starter is the button Use an AI Agent" width="720">
+  <img src="../../img/Shelf.png" alt="A wooden shelf with the cartridges SFXEDTR, Starter and Common Ground. SFXEDTR is raised, and a box says what it does. Under Starter is the button Use an AI Agent" width="720">
 
 </div>
 
@@ -22,6 +22,7 @@ The shelf is a wooden case with cartridges. A click on one starts an editor or m
 | [SFXEDTR](#sfxedtr) |
 | [Make a new game](#make-a-new-game) |
 | [Use an AI agent](#use-an-ai-agent) |
+| [Common Ground](#common-ground) |
 | [When something goes wrong](#when-something-goes-wrong) |
 | [On a Mac](#on-a-mac) |
 
@@ -105,6 +106,10 @@ Fields with * have to be filled in. The boxes grow with the window.
 - AI agents match an art style only roughly, and most cannot listen to music.
 - A game takes PNG pictures, WAV sounds and `.song` files of the Soundtrack Editor. JPG, GIF, BMP, WEBP, MP3, OGG, FLAC, M4A and MIDI files are fine as examples, but a game cannot use them.
 - Only add files that you are allowed to use.
+
+## Common Ground
+
+A game with a corner for each kind of fight that the engine has, and a small quest that leads through them. It starts from the source, like SFXEDTR, and the first start builds it. It is made to be copied from: [a new game can start from one of its corners](../../../../docs/man/Command-Line.md#start-from-a-corner-of-common-ground). [Its manual](../../../../games/CommonGround/docs/man/README.md) explains how to play.
 
 ## When something goes wrong
 

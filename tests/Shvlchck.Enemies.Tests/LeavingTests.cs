@@ -45,7 +45,7 @@ public sealed class LeavingTests
     [Fact]
     public void AThingLiesThereUntilTheHeroIsNearAndThenFliesToHer()
     {
-        LeftThing heart = enemies.Leave("heart", new Vector2(5f, 0f));
+        DroppedThing heart = enemies.Drop("heart", new Vector2(5f, 0f));
         Step(count: 60);
         Assert.Equal((new Vector2(5f, 0f), false), (heart.Place, heart.IsFlying));
         Assert.Equal(2f / 3f, heart.TimeLeft, 2);
@@ -70,8 +70,8 @@ public sealed class LeavingTests
     [Fact]
     public void AThingGoesAwayAfterItsTimeAndOneWithoutATimeStays()
     {
-        enemies.Leave("heart", new Vector2(9f, 0f));
-        enemies.Leave("key", new Vector2(1f, 0.2f));
+        enemies.Drop("heart", new Vector2(9f, 0f));
+        enemies.Drop("key", new Vector2(1f, 0.2f));
         Step(count: 179);
         Assert.Equal(2, enemies.Things.Length);
         Step(count: 1);
@@ -147,10 +147,10 @@ public sealed class LeavingTests
         for (int step = 0; step < 40; step++)
         {
             StepWave();
-            least = Math.Min(least, waves.LeftCount);
+            least = Math.Min(least, waves.RemainingCount);
         }
 
-        Assert.Equal((1, 3), (least, waves.LeftCount));
+        Assert.Equal((1, 3), (least, waves.RemainingCount));
 
         void StepWave()
         {
@@ -169,7 +169,7 @@ public sealed class LeavingTests
         EnemiesFile file = SideArena.File with { Things = File.Things };
         EnemyGroup group = new(side, file, map, new RandomNumbers(1), StepsPerSecond);
         Fighter runner = AddHero(side, new Vector2(1f, 1f));
-        LeftThing key = group.Leave("key", new Vector2(6f, 3f));
+        DroppedThing key = group.Drop("key", new Vector2(6f, 3f));
 
         for (int step = 0; step < 60; step++)
         {

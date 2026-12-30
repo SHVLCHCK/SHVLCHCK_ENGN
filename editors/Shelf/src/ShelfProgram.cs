@@ -17,7 +17,7 @@ internal enum ShelfPage
     Manual,
 }
 
-/// <summary>A shelf of cartridges. A click on one starts an editor or makes a new game.</summary>
+/// <summary>A shelf of cartridges. A click on one starts an editor or a game, or makes a new game.</summary>
 internal sealed partial class ShelfProgram : Game
 {
     private const string CartridgesFolder = "cartridges";
