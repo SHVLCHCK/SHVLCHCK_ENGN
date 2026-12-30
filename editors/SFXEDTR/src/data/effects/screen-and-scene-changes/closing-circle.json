@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Closing circle",
+  "about": "The picture closes to a circle around a place, such as the hero, and the new one opens there.",
+  "theme": "screenAndSceneChanges",
+  "group": "Scene changes",
+  "tags": ["iris", "round", "cartoon", "open", "close", "transition", "scene"],
+  "views": ["2d", "3d"],
+  "style": "cartoon",
+  "colors": { "black": "#0c0a14", "gold": "#ffd76a", "pale": "#fff6d8" },
+  "controls": [
+    { "name": "Time", "about": "How long it takes.", "most": 2.5, "changes": ["change.seconds"] },
+    { "name": "Border", "about": "How wide the glowing border is.", "most": 3, "changes": ["change.edgeWidth"] }
+  ],
+  "change": { "form": "circle", "seconds": 1.1, "color": "gold", "hotColor": "pale", "between": "black", "edgeWidth": 0.12, "sound": "sounds/change-circle.wav" }
+}

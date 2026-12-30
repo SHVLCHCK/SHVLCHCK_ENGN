@@ -1,8 +1,9 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
+using Shvlchck.Core.Portable;
 using Shvlchck.Graphics;
 using Shvlchck.Platform;
 
@@ -82,7 +83,8 @@ public static class GameRunner
                     createGame(CreateRepeatableStart(data, recording.Seed)),
                     data,
                     settings,
-                    _ => new RecordedInput(recording, input));
+                    (_, _) => new RecordedInput(recording, input),
+                    isPlayingRecording: true);
                 break;
 
             default:
@@ -96,10 +98,24 @@ public static class GameRunner
     {
         GameStart start = new(
             data,
-            PlayerFiles.ForGame(data.ReadGameFile()),
+            OpenPlayerFiles(data.ReadGameFile()),
             new RandomNumbers(ChooseSeed()),
             isExported: !DevelopmentOptions.AreIncluded);
-        RunInWindow(createGame(start), data, settings, window => new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit));
+        RunInWindow(createGame(start), data, settings, CreateLiveInput);
+
+        IStepInput CreateLiveInput(PlatformWindow window, GameWindow gameWindow)
+        {
+            return new LiveInput(window, start.Controls, settings.ArtPixelsPerUnit, gameWindow);
+        }
+    }
+
+    /// <summary>Only an exported game can have its files beside it. While it is being made, its program is in a folder that is made again.</summary>
+    private static PlayerFiles OpenPlayerFiles(GameFile game)
+    {
+        return DevelopmentOptions.AreIncluded
+            ? PlayerFiles.ForGame(game)
+            : new PlayerFilesOpener(SystemDesktop.ShowNotice, SystemDesktop.Ask)
+                .Open(PlayerFiles.ForExportedGame(game, ProgramPlace.FindCurrent()), game.Title);
     }
 
     /// <summary>Runs the game and writes down what the player does.</summary>
@@ -107,20 +123,26 @@ public static class GameRunner
     {
         int seed = ChooseSeed();
         InputRecorder recorder = new(settings.ActionNames, settings.StepsPerSecond, seed);
+        GameStart start = CreateRepeatableStart(data, seed);
 
         new RecordingSession(path, Console.Error).Run(recorder, () => RunInWindow(
-            createGame(CreateRepeatableStart(data, seed)),
+            createGame(start),
             data,
             settings,
-            window => new RecordingInput(new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit), recorder)));
+            (window, gameWindow) => new RecordingInput(
+                new LiveInput(window, start.Controls, settings.ArtPixelsPerUnit, gameWindow), recorder)));
     }
 
     private static void RunInWindow(
-        Game game, GameData data, GameSettings settings, Func<PlatformWindow, IStepInput> createInput)
+        Game game,
+        GameData data,
+        GameSettings settings,
+        Func<PlatformWindow, GameWindow, IStepInput> createInput,
+        bool isPlayingRecording = false)
     {
         // These close in the opposite order, which SDL needs: the devices, then the window, then SDL itself.
         using PlatformSession platform = new();
-        using PlatformWindow window = new(settings.Title, settings.WindowWidth, settings.WindowHeight);
+        using PlatformWindow window = new(settings.Title, settings.WindowWidth, settings.WindowHeight, settings.WindowGrowsWithDisplay);
         using GraphicsDevice graphics = new(debugMode: false);
         using WindowRenderer renderer = new(graphics, window, new EdgeSmoothing(settings.SmoothsEdges, Console.Error));
 
@@ -128,19 +150,33 @@ public static class GameRunner
         using SoundDevice? soundDevice = Speakers.TryOpen(mixer, Console.Error);
         SilentSpeakers? silentSpeakers = soundDevice is null ? new SilentSpeakers(mixer, settings.StepsPerSecond) : null;
 
-        GameWindow gameWindow = new(window, LicenseNotices.For(game.GetType().Assembly, data.ReadGameFile().Id));
-        game.Load(new GameDevices(graphics, mixer, gameWindow));
+        GameWindow gameWindow = new(window, LicenseNotices.For(game.GetType().Assembly, data.ReadGameFile().Id), isPlayingRecording);
+        GamepadVibration vibration = new();
+        game.Load(new GameDevices(graphics, mixer, gameWindow, vibration));
+
+        // Whoever watches a recording did not play it, so their gamepad stays still.
+        VibrationSender sender = new(vibration, isPlayingRecording ? null : window.Input.Vibrate);
         WindowedGame windowedGame = new(
             game,
             window,
             gameWindow,
-            createInput(window),
+            createInput(window, gameWindow),
             renderer,
             new Frame(graphics),
+            mixer,
             soundDevice,
             silentSpeakers,
+            sender,
             settings.ArtPixelsPerUnit);
-        new GameLoop(windowedGame, TimeProvider.System, settings.StepsPerSecond).Run();
+
+        try
+        {
+            new GameLoop(windowedGame, TimeProvider.System, settings.StepsPerSecond).Run();
+        }
+        finally
+        {
+            sender.Stop();
+        }
     }
 
     /// <summary>The player's own files could be different each time, so a game that must repeat never sees them. Only development repeats games.</summary>

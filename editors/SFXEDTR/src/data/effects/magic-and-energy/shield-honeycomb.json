@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Honeycomb shield",
+  "about": "A technical shield of six-sided cells, which light up around each hit.",
+  "theme": "magicAndEnergy",
+  "group": "Shields",
+  "tags": ["shield", "honeycomb", "technology", "force field", "protection", "cells"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "shield",
+  "colors": { "cell": "#18d0b0", "line": "#d8fff4", "light": "#5affdc" },
+  "controls": [
+    { "name": "Size", "about": "How large it is.", "most": 1.6, "changes": ["cells.size"] },
+    { "name": "Cells", "about": "How many cells there are.", "changes": ["cells.repeat"] },
+    { "name": "Filling", "about": "How much color is inside of the cells.", "most": 3, "changes": ["cells.fill"] },
+    { "name": "Shine", "about": "How bright it is.", "changes": ["cells.shine", "flash.strength"] }
+  ],
+  "parts": [
+    {
+      "id": "cells", "kind": "shape", "form": "painted", "color": "cell", "hotColor": "line", "size": 2.7, "opacity": 0.85,
+      "pattern": "honeycomb", "mask": "edge", "repeat": 4.2, "fill": 0.07, "growSeconds": 0.55, "grows": "pieces", "onBall": true,
+      "groundBelow": 1.15, "groundGlow": 0.2, "shine": 1.15, "halo": 0.3
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "square", "onHit": true, "color": "line", "endColor": "cell", "count": 9,
+      "life": [0.25, 0.5], "size": ["shrink", 0.05, 0.1], "outwardSpeed": [0.8, 2.4], "slowing": 2, "turnDegrees": [-300, 300], "shine": 2,
+      "halo": 0.3
+    },
+    { "id": "flash", "kind": "lamp", "onHit": true, "color": "light", "strength": ["fade", 4], "reach": 3.5, "seconds": 0.3 },
+    { "id": "rise", "kind": "sound", "file": "sounds/shield-up.wav", "volume": 0.6, "pitch": 1.2 },
+    { "id": "ring", "kind": "sound", "file": "sounds/shield-hit.wav", "onHit": true, "volume": 0.7, "pitch": [1.2, 1.35] }
+  ]
+}

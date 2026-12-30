@@ -1,7 +1,8 @@
-// 261227_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Tests.Shared;
@@ -25,7 +26,7 @@ public sealed class GuideTests
         Assert.All(examples, example =>
         {
             Assert.True(example.SourcePath is not null, $"The example in line {example.LineNumber} has no comment that names its file.");
-            string source = Simplify(File.ReadAllText(Path.Combine(Repository, example.SourcePath)));
+            string source = Simplify(AsInANewGame(example.SourcePath, File.ReadAllText(Path.Combine(Repository, example.SourcePath))));
             Assert.True(
                 source.Contains(Simplify(example.Code), StringComparison.Ordinal),
                 $"The example in line {example.LineNumber} of {GuideDocument.GuidePath} is not the same as in {example.SourcePath}. "
@@ -48,10 +49,10 @@ public sealed class GuideTests
     {
         string name = GuideDocument.ReadExampleName();
 
-        Assert.False(
-            Directory.Exists(Path.Combine(Repository, "games", name)),
-            $"games/{name} exists, so the command in {GuideDocument.GuidePath} that makes a new game fails. Use another name in the "
-                + "guide, and in the help and errors of tools/Shvlchck.Cli.");
+        Assert.All(["games", "games/prototypes"], folder => Assert.False(
+            Directory.Exists(Path.Combine(Repository, folder, name)),
+            $"{folder}/{name} exists, so the command in {GuideDocument.GuidePath} that makes a new game fails. Use another name in "
+                + "the guide, and in the help and errors of tools/Shvlchck.Cli."));
     }
 
     [Fact]
@@ -112,7 +113,7 @@ public sealed class GuideTests
     [Fact]
     public void OneSongFadesIntoTheOther()
     {
-        using GameData data = GameData.OpenFolder(Path.Combine(Repository, "games/DeepSett/src/data"));
+        using GameData data = GameData.OpenFolder(Path.Combine(Repository, "games/prototypes/DeepSett/src/data"));
         using HeadlessGame<TwoSongsGame> game = HeadlessGame.Start(start => new TwoSongsGame(start), data: data);
 
         game.Play("wait 60 steps\npress use\nwait 60 steps");
@@ -147,7 +148,7 @@ public sealed class GuideTests
     {
         using GameData data = OpenJukeboxData();
         using HeadlessGame<DropGame> game = HeadlessGame.Start(_ => new DropGame(), data: data);
-        string songs = Path.Combine(Repository, "games/Jukebox/src/data");
+        string songs = Path.Combine(Repository, "games/prototypes/Jukebox/src/data");
 
         game.Play($"drop file {songs}/songs/test1.song\nwait 1 step");
         Assert.Equal("Playing", GetText(game.GetState(), "message"));
@@ -225,6 +226,8 @@ public sealed class GuideTests
             AssertShowsSomething(HeadlessGame.Start(_ => new BallGame(), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(_ => new CarryGame(), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(_ => new ValleyGame(), canTakeScreenshots: true, data: data));
+            using GameData editorData = OpenEditorData();
+            AssertShowsSomething(HeadlessGame.Start(start => new NoteTool(start), canTakeScreenshots: true, data: editorData));
             using GameData jukeboxData = OpenJukeboxData();
             AssertShowsSomething(HeadlessGame.Start(start => new SongGame(start), canTakeScreenshots: true, data: jukeboxData));
             using GuideGameData folder = new("menu-game");
@@ -284,6 +287,24 @@ public sealed class GuideTests
     }
 
     /// <summary>The guide may leave out indentation, and Git may change line endings.</summary>
+    /// <summary>
+    /// The guide shows paths as a new game in games/&lt;Name&gt; has them. A prototype is one folder deeper, so each of its paths that
+    /// leaves the game has one "../" more.
+    /// </summary>
+    private static string AsInANewGame(string sourcePath, string code)
+    {
+        const string Prototypes = "games/prototypes/";
+
+        if (!sourcePath.StartsWith(Prototypes, StringComparison.Ordinal))
+        {
+            return code;
+        }
+
+        // The folders between the file and the folder of its game.
+        int depth = sourcePath[Prototypes.Length..].Count(character => character == '/') - 1;
+        return Regex.Replace(code, @"(\.\./)+", way => way.Length / "../".Length > depth ? way.Value["../".Length..] : way.Value);
+    }
+
     private static string Simplify(string code)
     {
         return string.Join('\n', code.ReplaceLineEndings("\n").Split('\n').Select(line => line.Trim())).Trim();
@@ -291,12 +312,18 @@ public sealed class GuideTests
 
     internal static GameData OpenStarterData()
     {
-        return GameData.OpenFolder(Path.Combine(Repository, "games/Starter/src/data"));
+        return GameData.OpenFolder(Path.Combine(Repository, "games/prototypes/Starter/src/data"));
+    }
+
+    /// <summary>Opens data with the look and the fonts of controls. The guide says to copy them from there.</summary>
+    internal static GameData OpenEditorData()
+    {
+        return GameData.OpenFolder(Path.Combine(Repository, "editors/SFXEDTR/src/data"));
     }
 
     private static GameData OpenJukeboxData()
     {
-        return GameData.OpenFolder(Path.Combine(Repository, "games/Jukebox/src/data"));
+        return GameData.OpenFolder(Path.Combine(Repository, "games/prototypes/Jukebox/src/data"));
     }
 
     private static (string? Section, float Bar, float Beat) GetSongPosition(GameState state)

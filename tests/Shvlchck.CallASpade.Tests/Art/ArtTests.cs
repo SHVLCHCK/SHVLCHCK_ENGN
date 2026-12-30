@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.CallASpade;
@@ -13,7 +13,7 @@ namespace Shvlchck.CallASpade.Tests.Art;
 /// <summary>The pictures come from code, so a change by hand would be lost the next time.</summary>
 public sealed class ArtTests
 {
-    private const string HowToDrawThem = "Run this from the repository folder:\ndotnet run --project games/CallASpade/art -- games/CallASpade/src/data";
+    private const string HowToDrawThem = "Run this from the repository folder:\ndotnet run --project games/prototypes/CallASpade/art -- games/prototypes/CallASpade/src/data";
 
     private static readonly CardPictures Cells = TestFiles.Game.Look.Cards;
     private static readonly Image Cards = CardArt.Draw();

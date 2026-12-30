@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Text;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -8,17 +8,24 @@ namespace Shvlchck.Graphics;
 
 /// <summary>Pictures of characters, for drawing a <see cref="Text"/>.</summary>
 /// <remarks>
-/// A font is a JSON file and a PNG picture in the game's data folder. The JSON file says where each character is in the
-/// picture. Its schema is <c>schemas/font.schema.json</c>.
+/// Most games use a JSON file and a PNG picture in their data folder. The JSON file says where each character is in the picture. Its
+/// schema is <c>schemas/font.schema.json</c>. One picture serves texts of all sizes.<br/>
+/// Programs with much small text use a TrueType file instead, and load it once for each size that they need. Its letters are then as sharp
+/// as they can be.
 /// </remarks>
-public sealed class Font
+public sealed class Font : IDisposable
 {
     private readonly string name;
     private readonly Dictionary<Rune, FontCharacter> characters;
     private readonly SpriteSheet? sheet;
 
-    private Font(string name, int lineHeight, Dictionary<Rune, FontCharacter> characters, SpriteSheet? sheet)
+    /// <summary>What stands for a character that the font does not have, or null when that is a mistake.</summary>
+    private readonly FontCharacter? missing;
+
+    private Font(
+        string name, int lineHeight, Dictionary<Rune, FontCharacter> characters, SpriteSheet? sheet, FontCharacter? missing = null)
     {
+        this.missing = missing;
         this.name = name;
         this.characters = characters;
         this.sheet = sheet;
@@ -49,9 +56,63 @@ public sealed class Font
         return Create(name, file, picture.Width, picture.Height, sheet);
     }
 
+    /// <summary>Reads a TrueType font from the game's data, and paints its characters for one size.</summary>
+    /// <remarks>
+    /// Draw its texts with exactly this line height, at whole pixels, and they are as sharp as possible. It has the letters of all European
+    /// languages, as far as the file has them, but no Chinese, Japanese or Korean ones. A character that it does not have is drawn as an
+    /// empty box and is no mistake, because players can type anything.
+    /// </remarks>
+    /// <param name="data">The game's data.</param>
+    /// <param name="name">The name of the font's file, such as "fonts/roboto-regular.ttf".</param>
+    /// <param name="lineHeight">The height of a line in pixels, from 4 to 400. The letters are smaller.</param>
+    /// <param name="graphics">The graphics card, or null for a font that can only measure, such as in a test.</param>
+    /// <returns>The font.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when the line height is outside its limits.
+    /// </exception>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when the file is missing or damaged, or is another kind of font.
+    /// </exception>
+    public static Font LoadTrueType(GameData data, string name, int lineHeight, GraphicsDevice? graphics)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentOutOfRangeException.ThrowIfLessThan(lineHeight, 4);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(lineHeight, 400);
+
+        PaintedFont painted = TrueTypePainter.PaintFile(data.ReadBytes(name), name, lineHeight);
+        SpriteSheet? sheet = graphics is null ? null : new SpriteSheet(graphics.CreateTexture(painted.Picture), pixelsPerUnit: 1f);
+        return new Font(name, lineHeight, painted.Characters, sheet, painted.Missing);
+    }
+
+    /// <summary>Frees the picture on the graphics card. The font can no longer draw after this, but still measure.</summary>
+    /// <remarks>Only a program that changes the size of its fonts needs this. The engine frees all others when the game ends.</remarks>
+    public void Dispose()
+    {
+        sheet?.Texture.Dispose();
+    }
+
+    /// <summary>Finds out how wide a part of a line is, without making a new text for it.</summary>
+    /// <param name="content">The characters, without line breaks.</param>
+    /// <param name="lineHeight">The line height that the text is drawn with.</param>
+    /// <returns>The width.</returns>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when the font does not have one of the characters.
+    /// </exception>
+    public float MeasureWidth(ReadOnlySpan<char> content, float lineHeight)
+    {
+        float width = 0f;
+
+        foreach (Rune character in content.EnumerateRunes())
+        {
+            width += GetCharacter(character).Advance;
+        }
+
+        return width * lineHeight / LineHeight;
+    }
+
     /// <summary>Finds out whether the font has all the characters of a text.</summary>
     /// <param name="content">The text.</param>
-    /// <returns>True when the text can be measured and drawn.</returns>
+    /// <returns>True when each one has a picture of its own. A TrueType font can draw all others too, as empty boxes.</returns>
     public bool CanDraw(string content)
     {
         ArgumentNullException.ThrowIfNull(content);
@@ -95,7 +156,7 @@ public sealed class Font
 
     internal FontCharacter GetCharacter(Rune character)
     {
-        return characters.TryGetValue(character, out FontCharacter? found) ? found : throw new ShvlchckException(
+        return characters.TryGetValue(character, out FontCharacter? found) ? found : missing ?? throw new ShvlchckException(
             GraphicsErrorCodes.MissingCharacter,
             $"The font '{name}' has no character '{character}' (U+{character.Value:X4}). Add it to the font, or use other words. "
                 + "For words that the player can choose, ask Font.CanDraw first.");

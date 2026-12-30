@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Cold morning",
+  "about": "Pale light before the sun is up, with the colors still asleep.",
+  "theme": "lightAndMoods",
+  "group": "Moods",
+  "tags": ["dawn", "winter", "fog", "pale"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#c9d8ea", "tint": "#f0f6ff" },
+  "controls": [
+    { "name": "Colorfulness", "about": "From gray to strong colors.", "changes": ["mood.colorfulness"] },
+    { "name": "Contrast", "about": "How far bright and dark are apart.", "changes": ["mood.contrast"] },
+    { "name": "Dark corners", "about": "How dark the corners of the picture are.", "changes": ["mood.darkCorners"] }
+  ],
+  "mood": { "light": "light", "tint": "tint", "colorfulness": 0.7, "contrast": 0.94, "darkCorners": 0.15 }
+}

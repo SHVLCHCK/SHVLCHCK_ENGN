@@ -1,0 +1,187 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_Bend
+{
+    float2 HalfSize;
+    float Strength;
+    float Shape;
+    float RingWidth;
+    float WaveLength;
+    float Seconds;
+    float BlockSize;
+    float2 BlockStart;
+    float PixelsPerUnit;
+    float OwnDistance;
+    float Softness;
+    packed_float3 Unused;
+};
+
+struct main0_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0)]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], constant type_Bend& Bend [[buffer(2)]], texture2d<float> PictureBehind [[texture(0)]], texture2d<float> Distances [[texture(2)]], sampler PictureSampler [[sampler(0)]], float4 gl_FragCoord [[position]])
+{
+    main0_out out = {};
+    bool _91 = Bend.BlockSize > 0.0;
+    float2 _104;
+    if (_91)
+    {
+        _104 = ((floor((in.in_var_TEXCOORD0 - Bend.BlockStart) / float2(Bend.BlockSize)) + float2(0.5)) * Bend.BlockSize) + Bend.BlockStart;
+    }
+    else
+    {
+        _104 = in.in_var_TEXCOORD0;
+    }
+    float2 _497;
+    if (Bend.Shape == 1.0)
+    {
+        float _114 = length(_104 / Bend.HalfSize);
+        float _122 = sin(fast::clamp((_114 - (1.0 - Bend.RingWidth)) / Bend.RingWidth, 0.0, 1.0) * 3.1415927410125732421875);
+        float2 _134;
+        if (_114 > 9.9999997473787516355514526367188e-05)
+        {
+            _134 = (-fast::normalize(_104)) * ((Bend.Strength * _122) * _122);
+        }
+        else
+        {
+            _134 = float2(0.0);
+        }
+        _497 = _134;
+    }
+    else
+    {
+        float2 _137 = _104 / Bend.HalfSize;
+        float _142 = _137.y;
+        float2 _150 = _104 / float2(Bend.WaveLength);
+        float2 _155 = _150 - float2(0.0, Bend.Seconds * 1.39999997615814208984375);
+        float2 _159 = (_150 * 2.099999904632568359375) - float2(7.30000019073486328125, Bend.Seconds * 4.339999675750732421875);
+        int2 _161 = int2(floor(_155));
+        float2 _163 = _155 - float2(_161);
+        float2 _170 = ((_163 * _163) * _163) * ((_163 * ((_163 * 6.0) - float2(15.0))) + float2(10.0));
+        uint _177 = (uint(_161.x) * 374761393u) + (uint(_161.y) * 668265263u);
+        uint _180 = (_177 ^ (_177 >> 13u)) * 1274126177u;
+        int2 _186 = _161 + int2(1, 0);
+        uint _193 = (uint(_186.x) * 374761393u) + (uint(_186.y) * 668265263u);
+        uint _196 = (_193 ^ (_193 >> 13u)) * 1274126177u;
+        float _202 = _170.x;
+        int2 _204 = _161 + int2(0, 1);
+        uint _211 = (uint(_204.x) * 374761393u) + (uint(_204.y) * 668265263u);
+        uint _214 = (_211 ^ (_211 >> 13u)) * 1274126177u;
+        int2 _220 = _161 + int2(1);
+        uint _227 = (uint(_220.x) * 374761393u) + (uint(_220.y) * 668265263u);
+        uint _230 = (_227 ^ (_227 >> 13u)) * 1274126177u;
+        int2 _242 = int2(floor(_159));
+        float2 _244 = _159 - float2(_242);
+        float2 _251 = ((_244 * _244) * _244) * ((_244 * ((_244 * 6.0) - float2(15.0))) + float2(10.0));
+        uint _258 = (uint(_242.x) * 374761393u) + (uint(_242.y) * 668265263u);
+        uint _261 = (_258 ^ (_258 >> 13u)) * 1274126177u;
+        int2 _267 = _242 + int2(1, 0);
+        uint _274 = (uint(_267.x) * 374761393u) + (uint(_267.y) * 668265263u);
+        uint _277 = (_274 ^ (_274 >> 13u)) * 1274126177u;
+        float _283 = _251.x;
+        int2 _285 = _242 + int2(0, 1);
+        uint _292 = (uint(_285.x) * 374761393u) + (uint(_285.y) * 668265263u);
+        uint _295 = (_292 ^ (_292 >> 13u)) * 1274126177u;
+        int2 _301 = _242 + int2(1);
+        uint _308 = (uint(_301.x) * 374761393u) + (uint(_301.y) * 668265263u);
+        uint _311 = (_308 ^ (_308 >> 13u)) * 1274126177u;
+        float2 _324 = _155 + float2(31.700000762939453125);
+        int2 _326 = int2(floor(_324));
+        float2 _328 = _324 - float2(_326);
+        float2 _335 = ((_328 * _328) * _328) * ((_328 * ((_328 * 6.0) - float2(15.0))) + float2(10.0));
+        uint _342 = (uint(_326.x) * 374761393u) + (uint(_326.y) * 668265263u);
+        uint _345 = (_342 ^ (_342 >> 13u)) * 1274126177u;
+        int2 _351 = _326 + int2(1, 0);
+        uint _358 = (uint(_351.x) * 374761393u) + (uint(_351.y) * 668265263u);
+        uint _361 = (_358 ^ (_358 >> 13u)) * 1274126177u;
+        float _367 = _335.x;
+        int2 _369 = _326 + int2(0, 1);
+        uint _376 = (uint(_369.x) * 374761393u) + (uint(_369.y) * 668265263u);
+        uint _379 = (_376 ^ (_376 >> 13u)) * 1274126177u;
+        int2 _385 = _326 + int2(1);
+        uint _392 = (uint(_385.x) * 374761393u) + (uint(_385.y) * 668265263u);
+        uint _395 = (_392 ^ (_392 >> 13u)) * 1274126177u;
+        float2 _406 = _159 + float2(17.8999996185302734375);
+        int2 _408 = int2(floor(_406));
+        float2 _410 = _406 - float2(_408);
+        float2 _417 = ((_410 * _410) * _410) * ((_410 * ((_410 * 6.0) - float2(15.0))) + float2(10.0));
+        uint _424 = (uint(_408.x) * 374761393u) + (uint(_408.y) * 668265263u);
+        uint _427 = (_424 ^ (_424 >> 13u)) * 1274126177u;
+        int2 _433 = _408 + int2(1, 0);
+        uint _440 = (uint(_433.x) * 374761393u) + (uint(_433.y) * 668265263u);
+        uint _443 = (_440 ^ (_440 >> 13u)) * 1274126177u;
+        float _449 = _417.x;
+        int2 _451 = _408 + int2(0, 1);
+        uint _458 = (uint(_451.x) * 374761393u) + (uint(_451.y) * 668265263u);
+        uint _461 = (_458 ^ (_458 >> 13u)) * 1274126177u;
+        int2 _467 = _408 + int2(1);
+        uint _474 = (uint(_467.x) * 374761393u) + (uint(_467.y) * 668265263u);
+        uint _477 = (_474 ^ (_474 >> 13u)) * 1274126177u;
+        float _490 = 0.4000000059604644775390625 * (((mix(mix(float((_345 ^ (_345 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_361 ^ (_361 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _367), mix(float((_379 ^ (_379 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_395 ^ (_395 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _367), _335.y) * 2.0) - 1.0) + (0.5 * ((mix(mix(float((_427 ^ (_427 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_443 ^ (_443 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _449), mix(float((_461 ^ (_461 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_477 ^ (_477 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _449), _417.y) * 2.0) - 1.0)));
+        float2 _491 = float2(((mix(mix(float((_180 ^ (_180 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_196 ^ (_196 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _202), mix(float((_214 ^ (_214 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_230 ^ (_230 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _202), _170.y) * 2.0) - 1.0) + (0.5 * ((mix(mix(float((_261 ^ (_261 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_277 ^ (_277 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _283), mix(float((_295 ^ (_295 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_311 ^ (_311 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _283), _251.y) * 2.0) - 1.0)), _490);
+        _497 = _491 * ((Bend.Strength * (1.0 - smoothstep(0.4000000059604644775390625, 1.0, abs(_137.x)))) * (smoothstep(-1.0, -0.60000002384185791015625, _142) * (1.0 - smoothstep(-0.4000000059604644775390625, 1.0, _142))));
+    }
+    float2 _505;
+    if (_91)
+    {
+        _505 = rint(_497 / float2(Bend.BlockSize)) * Bend.BlockSize;
+    }
+    else
+    {
+        _505 = _497;
+    }
+    uint2 _507 = uint2(PictureBehind.get_width(), PictureBehind.get_height());
+    float2 _512 = float2(float(_507.x), float(_507.y));
+    bool _522 = Bend.Softness > 0.0;
+    float _540;
+    if (_522)
+    {
+        _540 = fast::clamp((Distances.read(uint2(int3(int(gl_FragCoord.x), int(gl_FragCoord.y), 0).xy), 0).x - Bend.OwnDistance) / Bend.Softness, 0.0, 1.0);
+    }
+    else
+    {
+        _540 = 1.0;
+    }
+    float2 _541 = (float2(_505.x, -_505.y) * Bend.PixelsPerUnit) * _540;
+    float2 _548 = _541 / precise::max(mix(gl_FragCoord.xy, _512 - gl_FragCoord.xy, step(float2(0.0), _541)) * 0.5, float2(9.9999997473787516355514526367188e-05));
+    float2 _549 = _548 * _548;
+    float2 _554 = _541 / sqrt(sqrt(float2(1.0) + (_549 * _549)));
+    float2 _555 = gl_FragCoord.xy + _554;
+    float _573;
+    if (_522)
+    {
+        _573 = fast::clamp((Distances.read(uint2(int3(int(_555.x), int(_555.y), 0).xy), 0).x - Bend.OwnDistance) / Bend.Softness, 0.0, 1.0);
+    }
+    else
+    {
+        _573 = 1.0;
+    }
+    float2 _574 = _554 * _573;
+    float2 _588;
+    if (_91)
+    {
+        float _577 = Bend.BlockSize * Bend.PixelsPerUnit;
+        _588 = rint(trunc((_574 / float2(_577)) + (float2(int2(sign(_574))) * 0.001000000047497451305389404296875)) * _577);
+    }
+    else
+    {
+        _588 = _574;
+    }
+    if (dot(_588, _588) < 9.9999997473787516355514526367188e-05)
+    {
+        discard_fragment();
+    }
+    out.out_var_SV_Target0 = PictureBehind.sample(PictureSampler, ((gl_FragCoord.xy + _588) / _512), level(0.0));
+    return out;
+}
+

@@ -1,0 +1,279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "panels",
+  "description": "The fonts, sizes and colors of the controls of a program.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "fonts": {
+      "description": "The fonts.",
+      "type": "object",
+      "properties": {
+        "normal": {
+          "description": "The font for nearly everything.",
+          "type": "string",
+          "x-dataFile": ".ttf"
+        },
+        "bold": {
+          "description": "The font for headings.",
+          "type": "string",
+          "x-dataFile": ".ttf"
+        }
+      },
+      "required": [
+        "normal",
+        "bold"
+      ],
+      "additionalProperties": false
+    },
+    "sizes": {
+      "description": "The sizes, in pixels of a screen that is set to 100 percent.",
+      "type": "object",
+      "properties": {
+        "textHeight": {
+          "description": "The height of a line of text. The letters are smaller.",
+          "type": "number",
+          "minimum": 8,
+          "maximum": 100
+        },
+        "headingHeight": {
+          "description": "The height of a line in a heading.",
+          "type": "number",
+          "minimum": 8,
+          "maximum": 100
+        },
+        "controlHeight": {
+          "description": "The height of buttons, fields and all other controls with one line.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 200
+        },
+        "controlPadding": {
+          "description": "The space between the side of a control and its text.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "spacing": {
+          "description": "The space between two controls.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "areaPadding": {
+          "description": "The space between the side of an area and what is in it.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "cornerRadius": {
+          "description": "How round the corners are. 0 makes them square.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "lineWidth": {
+          "description": "How thick the line around a control is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "focusWidth": {
+          "description": "How thick the line around the control is that the keyboard steers.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "borderWidth": {
+          "description": "How wide the border between two areas is for the mouse. The line on it is thinner.",
+          "type": "number",
+          "minimum": 2,
+          "maximum": 50
+        },
+        "scrollBarWidth": {
+          "description": "The width of the bar that shows how far an area is scrolled.",
+          "type": "number",
+          "minimum": 2,
+          "maximum": 50
+        },
+        "namePart": {
+          "description": "Which part of a line the name of a slider or field takes, from 0.1 to 0.8.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 0.8
+        },
+        "numberWidth": {
+          "description": "The width of the number beside a slider.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 500
+        },
+        "questionWidth": {
+          "description": "The widest that a question or a hint can be.",
+          "type": "number",
+          "minimum": 50,
+          "maximum": 2000
+        }
+      },
+      "required": [
+        "textHeight",
+        "headingHeight",
+        "controlHeight",
+        "controlPadding",
+        "spacing",
+        "areaPadding",
+        "cornerRadius",
+        "lineWidth",
+        "focusWidth",
+        "borderWidth",
+        "scrollBarWidth",
+        "namePart",
+        "numberWidth",
+        "questionWidth"
+      ],
+      "additionalProperties": false
+    },
+    "colors": {
+      "description": "The colors.",
+      "type": "object",
+      "properties": {
+        "background": {
+          "description": "What is behind everything.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "popup": {
+          "description": "The lists that open, the questions and the hints.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "shade": {
+          "description": "What covers the program while it asks something.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "line": {
+          "description": "The lines around controls and between areas.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "text": {
+          "description": "The texts.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "faintText": {
+          "description": "The texts that matter less, such as notes and the example in an empty field.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "button": {
+          "description": "The buttons.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "field": {
+          "description": "The fields and the lists.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "hovered": {
+          "description": "A control under the mouse, and the empty part of sliders.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "pressed": {
+          "description": "A control while it is pressed.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "on": {
+          "description": "What is on, chosen or full.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "onText": {
+          "description": "The texts on what is on, chosen or full.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "focus": {
+          "description": "The line around the control that the keyboard steers.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "marked": {
+          "description": "What is behind marked text.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "disabledStrength": {
+          "description": "How much of a control can be seen that cannot be used at the moment, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "background",
+        "popup",
+        "shade",
+        "line",
+        "text",
+        "faintText",
+        "button",
+        "field",
+        "hovered",
+        "pressed",
+        "on",
+        "onText",
+        "focus",
+        "marked",
+        "disabledStrength"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "fonts",
+    "sizes",
+    "colors"
+  ],
+  "additionalProperties": false
+}

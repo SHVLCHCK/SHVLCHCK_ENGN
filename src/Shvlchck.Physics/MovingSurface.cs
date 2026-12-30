@@ -1,5 +1,5 @@
 // 261228_code
-// 261226_documentation
+// 261228_documentation
 using System.Numerics;
 
 namespace Shvlchck.Physics;
@@ -55,8 +55,8 @@ public sealed class MovingSurface
     public Vector3 Velocity => ExactVelocity.ToVector3();
 
     /// <summary>
-    /// Gets how much of its way the surface went in the last step, from 0 to 1. It is below 1 only when the surface had to wait
-    /// for a ball. Let its timetable wait too, or it has to hurry afterwards.
+    /// Gets how much of its way the surface went in the last step, from 0 to 1. Before the first step it is 0, and after it, it is
+    /// below 1 only when the surface had to wait for a ball. Let its timetable wait too, or it has to hurry afterwards.
     /// </summary>
     public float MovedShare => (float)movesMade / movesPlanned;
 

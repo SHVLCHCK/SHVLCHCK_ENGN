@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core.Data;
 using Shvlchck.Core.Input;
@@ -44,7 +44,7 @@ public sealed class InputRecording
             RecordingFile file = RecordingFile.Format.Read(
                 File.ReadAllBytes(path), path, otherFiles: null, InputErrorCodes.RecordingFailed);
             ThrowIfOutOfOrder(file, path);
-            return new InputRecording(FindDroppedFiles(file, path));
+            return new InputRecording(FindFiles(file, path));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -121,17 +121,18 @@ public sealed class InputRecording
     /// <param name="input">
     /// The input of the game, with all of its actions. An action that the recording does not have is never done.
     /// </param>
+    /// <param name="files">Keeps what the program writes to files that the player chose, or null to forget it at the end.</param>
     /// <returns>The same object each time, moved on by one step.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the recording has an action that the game does not have.
     /// </exception>
-    internal IEnumerable<InputState> Play(InputState input)
+    internal IEnumerable<InputState> Play(InputState input, ChosenFiles? files = null)
     {
         ThrowIfActionIsMissing(input.ActionNames);
-        return PlaySteps(input);
+        return PlaySteps(input, files ?? ChosenFiles.InMemory());
     }
 
-    private IEnumerable<InputState> PlaySteps(InputState input)
+    private IEnumerable<InputState> PlaySteps(InputState input, ChosenFiles files)
     {
         float[] strengths = new float[input.ActionNames.Count];
         Vector2? pointer = input.MousePosition;
@@ -142,6 +143,7 @@ public sealed class InputRecording
         {
             bool wasFocusLost = false;
             DroppedFile[]? droppedFiles = null;
+            ToolInput? toolInput = null;
 
             while (nextChange < file.Changes.Count && file.Changes[nextChange].Step == step)
             {
@@ -149,12 +151,14 @@ public sealed class InputRecording
                 ApplyStrengths(change, input.ActionNames, strengths);
                 pointer = change.Pointer is RecordedPointer place ? new Vector2(place.X, place.Y) : pointer;
                 screen = change.Screen is WindowSize size ? screen with { Width = size.Width, Height = size.Height } : screen;
+                screen = screen with { DisplayScale = change.DisplayScale ?? screen.DisplayScale };
                 wasFocusLost = change.FocusLost ?? false;
                 droppedFiles = change.DroppedFiles is null ? null : [.. change.DroppedFiles.Select(path => new DroppedFile(path))];
+                toolInput = ToolInputRecords.Play(change, files);
                 nextChange++;
             }
 
-            input.Advance(strengths, pointer, screen, wasFocusLost, droppedFiles);
+            input.Advance(strengths, pointer, screen, wasFocusLost, droppedFiles, toolInput);
             yield return input;
         }
     }
@@ -209,10 +213,29 @@ public sealed class InputRecording
         }
     }
 
-    /// <summary>Gives every dropped file its whole path.</summary>
-    private static RecordingFile FindDroppedFiles(RecordingFile file, string path)
+    /// <summary>Gives every dropped or chosen file its whole path.</summary>
+    private static RecordingFile FindFiles(RecordingFile file, string path)
     {
-        return file with { Changes = [.. file.Changes.Select((change, index) => FindDroppedFiles(change, index, path))] };
+        return file with
+        {
+            Changes = [.. file.Changes.Select((change, index) => FindChosenFiles(FindDroppedFiles(change, index, path), path))],
+        };
+    }
+
+    /// <summary>A chosen file does not have to exist, because the program may be about to save it.</summary>
+    private static RecordedChange FindChosenFiles(RecordedChange change, string path)
+    {
+        string folder = DroppedPaths.FindFolder(path);
+        return change.FileAnswers is null
+            ? change
+            : change with
+            {
+                FileAnswers =
+                [
+                    .. change.FileAnswers.Select(
+                        answer => answer.Path is null ? answer : answer with { Path = Path.GetFullPath(answer.Path, folder) }),
+                ],
+            };
     }
 
     private static RecordedChange FindDroppedFiles(RecordedChange change, int index, string path)
@@ -249,6 +272,11 @@ public sealed class InputRecording
         if (change.Step >= file.StepCount)
         {
             return $"is for step {change.Step}, but the recording ends after step {file.StepCount - 1}. Raise 'stepCount' or remove the change.";
+        }
+
+        if (change.Keystrokes?.Any(keystroke => !ToolInputRecords.IsComplete(keystroke)) ?? false)
+        {
+            return "has a keystroke that is not clear. Each one has exactly one of 'text', 'paste', 'key' and 'shortcut', and no empty text.";
         }
 
         string? unknownAction = change.Strengths?.Keys.FirstOrDefault(name => !file.Actions.Contains(name));

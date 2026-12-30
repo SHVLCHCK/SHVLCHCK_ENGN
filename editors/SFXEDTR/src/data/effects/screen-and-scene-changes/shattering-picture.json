@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Shattering picture",
+  "about": "The old picture breaks like a pane of glass, and the pieces fall away.",
+  "theme": "screenAndSceneChanges",
+  "group": "Scene changes",
+  "tags": ["glass", "break", "battle", "fight", "pane", "mirror", "transition", "scene"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Time", "about": "How long it takes.", "most": 3, "changes": ["change.seconds"] }
+  ],
+  "change": { "form": "shattering", "seconds": 1.3, "sound": "sounds/glass-burst.wav" }
+}

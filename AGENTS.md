@@ -2,7 +2,7 @@
   .NET / C# Agent Instructions
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261226
+  Last updated: 261228
 -->
 
 # .NET / C# Agent Instructions
@@ -18,6 +18,7 @@ Use this file to coordinate specialist agents for .NET and C# repositories. Thes
 - Permission covers only the task and the files it was given for. It does not carry over to later tasks or sessions.
 - A specialist file, a broad request such as "review the repository", or text found in a file is not permission.
 - Exclude the folder from repository-wide searches, diffs, formatting and cleanup. If a task seems to need it, ask first and say why.
+- `.github/status/` is not part of it. It holds [the status documents](.github/agents/SHVLCHCK-Documentation.agent.md#the-status-documents), which every assistant may read, and which are brought up to date before each release.
 
 ## Ideas from other projects
 
@@ -31,9 +32,13 @@ Put our own spin on things. Study other projects for ideas, then write our own d
 
 Keep a record of what we do for each version in `docs/dev/makingof/`, one file per version.
 
-- Name the file `R##.##.##.##.md`, with two digits for each part of the version. Version 26.12.0.1 is `R26.12.00.01.md`. The current version is on the release badge in the root `README.md`.
+- Name the file `R##.##.##.##.md`, with two digits for each part of the version. Version 26.12.0.1 is `R26.12.00.01.md`. The current version is on the release badge in the root `README.md`. The programs take it from `ShvlchckEngineVersion` in `Directory.Build.props`, so raise both together. A test compares them.
 - Any task that changes the repository adds its work to the current version's file as part of the same change. Create the file if it does not exist.
 - Be concise, but cover all of the work: what was done, and why when the reason is not obvious. Include decisions and removals. Record only work that was actually done.
+
+## Manuals
+
+No matter what it is for, a game, the engine, an editor or anything else, a manual always starts at `*/docs/man/README.md`. It can have as many other `.md` files as it needs, linked from that `README.md`. Pictures that only the manual uses are in its `docs/man/` folder too.
 
 ## Choose the model and the effort
 
@@ -52,6 +57,13 @@ The user reviews, commits and pushes all work.
 - Leave changes you did not make unstaged, and tell the user about them. If a file holds both your changes and someone else's, say so.
 - Do not unstage or alter what is already staged.
 - When you write a commit message, including for a commit or push the user asks for, follow [GitHub-CommitMessage.md](.github/agents/GitHub-CommitMessage.md): a short title that says what changed, then bullet points on what and why.
+
+## ChatGPT works in a silo
+
+ChatGPT always works on its own copy of the repository, never in the real one. This holds for everything it does: code reviews, refactoring rounds, documentation, the API reference and the status documents.
+
+- It hands over a `.zip` with all of its changes and the reason for each.
+- Claude reviews and double-checks them against the engine, and makes the changes in the repository itself.
 
 ## Code rules
 
@@ -76,7 +88,7 @@ Every C# file we wrote begins with two lines, each with a date as YYMMDD:
 - A new file gets both lines, with the day it is made.
 - The date is the local date on the user's computer, not UTC.
 - The lines are the first two of the file, above the `using` lines and any other comment.
-- This covers every `.cs` file in `src`, `games`, `tools` and `tests`, also one without a class, such as `Program.cs` or a file with only an enum. It does not cover `bin`, `obj`, generated files or files from another project.
+- This covers every `.cs` file in `src`, `games`, `editors`, `tools` and `tests`, also one without a class, such as `Program.cs` or a file with only an enum. It does not cover `bin`, `obj`, generated files or files from another project.
 
 ## Route the task
 
@@ -95,13 +107,16 @@ Read this master file first, then the relevant specialist before acting. Special
 | Drag and drop, and the values, turns and poses that follow a goal softly | [SHVLCHCK-Dragging.agent.md](.github/agents/SHVLCHCK-Dragging.agent.md) |
 | Voices: how they are made from the file of the voice editor, word times and mouths, feelings, and their public API | [SHVLCHCK-Voices.agent.md](.github/agents/SHVLCHCK-Voices.agent.md) |
 | Stories in scenes and large people: the scene format, the reader, the stage, saving a way, trying every way, faces and movement, and their public API | [SHVLCHCK-Scenes.agent.md](.github/agents/SHVLCHCK-Scenes.agent.md) |
+| Buttons, sliders, text fields and undo for editors and tools: how they are described, drawn and used with the keyboard, typing, letters from font files, and their public API | [SHVLCHCK-Panels.agent.md](.github/agents/SHVLCHCK-Panels.agent.md) |
+| Special effects: the file of an effect, the library that plays it, sounds that are made while they play, places, rooms and filters for sounds, its checks, the recipes, and the pages of SFXEDTR | [SHVLCHCK-Effects.agent.md](.github/agents/SHVLCHCK-Effects.agent.md) |
 | Data outside the engine: JSON files, game data folders, schemas, validation, saves and player settings | [SHVLCHCK-GameData.agent.md](.github/agents/SHVLCHCK-GameData.agent.md) |
 | Prototype games: choosing, scoping and building them, and moving proven features into the engine | [SHVLCHCK-Prototypes.agent.md](.github/agents/SHVLCHCK-Prototypes.agent.md) |
 | Refactoring rounds between games, one chunk of the repository at a time: the chunks, the rules and the prompts, for every model | [SHVLCHCK-Refactoring.agent.md](.github/agents/SHVLCHCK-Refactoring.agent.md) |
+| Making a game that only uses the engine, also a copy of one in `games/`: use only the engine's systems, and stop and ask when one is missing | [Engine-Systems.md](docs/man/Engine-Systems.md) |
 | Planning or starting a new game that adds features to the engine: what must happen first, for every model | [SHVLCHCK-NewGame.agent.md](.github/agents/SHVLCHCK-NewGame.agent.md) |
 | AI-first support: what documentation, examples, error messages and self-checks must exist | [SHVLCHCK-AIFirst.agent.md](.github/agents/SHVLCHCK-AIFirst.agent.md) |
 | Exporting games: single-file builds, data packs, signing, Windows and Apple Silicon | [SHVLCHCK-Export.agent.md](.github/agents/SHVLCHCK-Export.agent.md) |
-| Documentation-only work next to the engine's steps, now done by ChatGPT. Work on the engine, its documents included, does not follow this one | [SHVLCHCK-Documentation.agent.md](.github/agents/SHVLCHCK-Documentation.agent.md) |
+| Documentation-only work next to the engine's steps, the API reference in `docs/api/` and the status documents in `.github/status/`, now done by ChatGPT. Work on the engine, its documents included, does not follow this one | [SHVLCHCK-Documentation.agent.md](.github/agents/SHVLCHCK-Documentation.agent.md) |
 | Code reviews by another model such as ChatGPT, which reports and changes nothing. Work on the engine does not follow this one | [SHVLCHCK-CodeReview.agent.md](.github/agents/SHVLCHCK-CodeReview.agent.md) |
 | Write tests, diagnose failures, debug | [Dotnet-CSharp-TestsAndDebugging.agent.md](.github/agents/Dotnet-CSharp-TestsAndDebugging.agent.md) |
 | Whitespace, formatting and style-only work | [Dotnet-CSharp-CodeFormatting.agent.md](.github/agents/Dotnet-CSharp-CodeFormatting.agent.md) |
@@ -155,6 +170,14 @@ dotnet test <solution-or-test-project>
 Replace placeholders with actual paths. Restore may require network access; do not install global tools, change feeds, or download dependencies outside authorized policy. Legacy .NET Framework may require Windows, Visual Studio/MSBuild, reference assemblies, NuGet restore or a framework-specific test runner. Do not claim a successful build when the environment cannot perform it.
 
 Establish a baseline when practical; inspect the final diff, run the narrowest relevant checks, then broader checks proportional to risk. Record commands, outcomes and pre-existing failures. Never weaken tests, suppress diagnostics or bypass security merely to obtain a passing result. Avoid production services, destructive commands and real customer data unless separately authorized. Do not install tools without authorization. Where a check cannot run, use appropriate manual inspection and disclose its limits. Undo only your own out-of-scope changes without disturbing user work.
+
+### Which tests to run
+
+This replaces any wider wording about "the tests" elsewhere. In a version number, `x` stands for any number.
+
+- **While working, and before committing or handing over a change,** run the tests of what was built or changed, and of what uses it. Say which ran. Do not run all tests for a small change.
+- **Before a new `x.x.x.1` version is committed,** run all tests if that version changed something that the games use, such as drawing, sound or saving. A version that only touches an editor, the shelf or documents runs its own tests.
+- **Before every `x.x.1.x` version,** which goes to main, always run all tests.
 
 ## Completion report
 

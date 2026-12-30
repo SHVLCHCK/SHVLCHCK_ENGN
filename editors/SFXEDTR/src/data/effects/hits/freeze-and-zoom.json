@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Freeze and zoom",
+  "about": "The game stands still for a moment and the view jumps closer, then everything shakes. It makes any other hit heavy.",
+  "theme": "hits",
+  "group": "Heavy hit",
+  "tags": ["hitstop", "hit stop", "impact", "strong", "punch", "critical"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "hit",
+  "weapon": "axe",
+  "colors": { "flash": "#fff2dc" },
+  "controls": [
+    { "name": "Freeze", "about": "For how long the game stands still.", "most": 2.5, "changes": ["hold.freeze"] },
+    { "name": "Zoom", "about": "How much closer the view jumps.", "most": 4, "changes": ["hold.zoom"] },
+    { "name": "Shaking", "about": "How far the view shakes after the freeze.", "most": 3, "changes": ["shake.shake"] },
+    { "name": "Flash", "about": "How bright the ring and the star are.", "most": 1.1, "changes": ["ring.opacity", "star.opacity"] }
+  ],
+  "parts": [
+    { "id": "hold", "kind": "feel", "freeze": 0.1, "zoom": 0.07, "seconds": 0.32 },
+    { "id": "shake", "kind": "feel", "start": 0.1, "shake": 0.17, "seconds": 0.4 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.8, "vibrateQuick": 0.5, "seconds": 0.25 },
+    {
+      "id": "star", "kind": "shape", "form": "star", "rays": 6, "color": "flash", "size": ["pop", 1.9],
+      "opacity": ["lateFade", 0.9], "seconds": 0.13, "turnedDegrees": [0, 60], "shine": 2.5, "halo": 0.5
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "start": 0.06, "color": "flash", "size": ["swell", 2.8],
+      "opacity": ["fade", 0.8], "seconds": 0.24, "ringWidth": 0.12, "wear": ["grow", 0.5]
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/heavy-hit.wav", "volume": 0.7, "pitch": [0.9, 1] }
+  ]
+}

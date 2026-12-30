@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -76,6 +76,19 @@ internal readonly struct CameraPose
         origin += way;
     }
 
+    /// <summary>Copies a pose, and shows less of the world.</summary>
+    private CameraPose(in CameraPose from, float zoom, Vector3 toward)
+    {
+        this = from;
+        ViewHeight = from.ViewHeight / zoom;
+
+        // What is at that place stays there on the picture, and everything else moves away from it.
+        Vector3 way = (toward - from.Target) * (1f - (1f / zoom));
+        Vector3 aside = way - (Forward * Vector3.Dot(way, Forward));
+        Target += aside;
+        origin += aside;
+    }
+
     /// <summary>What puts the view and its sprites on whole pixels, or null when the view is not drawn as pixel art.</summary>
     public PixelArtGrid? Grid { get; }
 
@@ -87,6 +100,12 @@ internal readonly struct CameraPose
 
     /// <summary>Where the viewer is, or null for a flat view, which has no distances.</summary>
     public Vector3? Eye => isFlat ? null : origin;
+
+    /// <summary>The nearest visible distance of a perspective view, or 0 for a flat one. Its depth is this number divided by the distance.</summary>
+    public float NearestDistance => isFlat ? 0f : targetDistance * NearestPart;
+
+    /// <summary>How far a flat view reaches in front of the target and behind it, in units of the world.</summary>
+    public float FlatReachInUnits => FlatReach * ViewHeight;
 
     /// <summary>The way that the camera looks, with a length of 1.</summary>
     public Vector3 Forward { get; }
@@ -102,6 +121,14 @@ internal readonly struct CameraPose
     public CameraPose Move(Vector2 offset)
     {
         return new CameraPose(this, offset);
+    }
+
+    /// <summary>Gives a view that shows everything larger. Pixel art stays as it is, because its pixels could only get twice as large at once.</summary>
+    /// <param name="zoom">How much larger it is. 1 changes nothing.</param>
+    /// <param name="toward">The place that stays where it is on the picture. In a perspective view, this is exact as far away as the target.</param>
+    public CameraPose Zoom(float zoom, Vector3 toward)
+    {
+        return Grid is null ? new CameraPose(this, zoom, toward) : this;
     }
 
     /// <summary>Gives the matrix that places the world on the picture, for multiplying with a row vector on the left.</summary>
@@ -136,6 +163,25 @@ internal readonly struct CameraPose
     public float GetDistance(Vector3 position)
     {
         return MakeSortable(Vector3.Dot(position - origin, Forward));
+    }
+
+    /// <summary>Gives how much of the world fits between the bottom and the top of the picture as far away as a point is.</summary>
+    public float GetViewHeightAt(Vector3 position)
+    {
+        return isFlat ? ViewHeight : ViewHeight * MathF.Max(GetDistance(position), NearestDistance) / targetDistance;
+    }
+
+    /// <summary>Gives where a point is on the picture, or null when it is not in front of the viewer.</summary>
+    /// <param name="position">The point.</param>
+    /// <param name="screen">The size of the picture.</param>
+    /// <returns>The place in pixels from the top left corner.</returns>
+    public Vector2? FindOnPicture(Vector3 position, ScreenSize screen)
+    {
+        Vector4 clip = Vector4.Transform(new Vector4(position, 1f), GetWorldToClip(screen.AspectRatio));
+
+        return clip.W > NearestDistance
+            ? new Vector2((clip.X / clip.W) + 1f, 1f - (clip.Y / clip.W)) / 2f * new Vector2(screen.Width, screen.Height)
+            : null;
     }
 
     /// <summary>Gives how far along the middle of the view a sprite's plane is.</summary>
@@ -248,7 +294,7 @@ internal readonly struct CameraPose
 
     private Matrix4x4 GetFlatProjection(float aspectRatio)
     {
-        float reach = FlatReach * ViewHeight;
+        float reach = FlatReachInUnits;
 
         return new Matrix4x4(
             2f / (ViewHeight * aspectRatio), 0f, 0f, 0f,
@@ -266,6 +312,6 @@ internal readonly struct CameraPose
             scale / aspectRatio, 0f, 0f, 0f,
             0f, scale, 0f, 0f,
             0f, 0f, 0f, -1f,
-            0f, 0f, targetDistance * NearestPart, 0f);
+            0f, 0f, NearestDistance, 0f);
     }
 }

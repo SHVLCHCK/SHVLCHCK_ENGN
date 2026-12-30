@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Quiet river",
+  "about": "Clear water that flows slowly over stones and around rocks. Logs swim down with it.",
+  "theme": "water",
+  "group": "River",
+  "tags": ["river", "stream", "brook", "flow", "clear", "calm"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "river",
+  "colors": { "water": "#1c5554", "foam": "#eef6f4" },
+  "controls": [
+    { "name": "Flow", "about": "How fast the river flows. It is faster in the middle and in narrow places.", "most": 4, "changes": ["water.flowSpeed", "sound.strength"] },
+    { "name": "Clear", "about": "How far one sees into the water.", "changes": ["water.clearDistance"] },
+    { "name": "Ripples", "about": "How steep the ripples are.", "changes": ["water.rippleStrength"] },
+    { "name": "Foam", "about": "How much foam there is behind the rocks and below the waterfall.", "changes": ["water.foam"] }
+  ],
+  "water": {
+    "deepColor": "water", "clearDistance": 1.1, "rippleStrength": 0.3, "rippleSize": 0.8, "rippleSpeed": 0.5, "gusts": 0.4, "gustSize": 4,
+    "flowSpeed": 0.7, "foam": 0.8, "foamColor": "foam", "lightPatterns": 0.7, "glitter": 0.9, "shoreDepth": 0.06, "ringSpeed": 1.4, "ringHalfSeconds": 0.7
+  },
+  "sound": {
+    "kind": "stream", "strength": 0.4, "size": 1.8, "grains": 80, "rush": 0.35, "gusts": 0.3
+  }
+}

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261229_code
+// 261229_documentation
 using System.Globalization;
 
 namespace Shvlchck.Core.Data;
@@ -23,6 +23,9 @@ internal sealed record TextShape(
     public static TextShape Color { get; } =
         new(DataColorConverter.Pattern, DataColorConverter.PatternMeaning, EditorHint: "color-hex");
 
+    /// <summary>Gets another kind of data file that the text can name instead, or null.</summary>
+    public string? OtherFileExtension { get; init; }
+
     /// <summary>Gets whether a voice says the text aloud.</summary>
     public bool IsSpoken { get; init; }
 
@@ -32,9 +35,18 @@ internal sealed record TextShape(
     public override string Expected => (PatternMeaning, FileExtension) switch
     {
         (string meaning, _) => meaning,
+        (_, string extension) when OtherFileExtension is not null =>
+            $"the name of a {extension} or {OtherFileExtension} file in the data folder, such as folder/name{extension}",
         (_, string extension) => $"the name of a {extension} file in the data folder, such as folder/name{extension}",
         _ => "text in double quotes",
     };
+
+    /// <summary>Whether a text ends as one of the files that it can name.</summary>
+    public bool NamesFile(string text)
+    {
+        return (FileExtension is not null && text.EndsWith(FileExtension, StringComparison.Ordinal))
+            || (OtherFileExtension is not null && text.EndsWith(OtherFileExtension, StringComparison.Ordinal));
+    }
 }
 
 /// <summary>One name from a fixed list.</summary>
@@ -74,6 +86,16 @@ internal sealed record NumberShape(bool IsWhole, double? Minimum = null, double?
     }
 }
 
+/// <summary>An <see cref="Amount"/>: a number, a range, or a curve if the value can change over time.</summary>
+/// <param name="Number">What each number must be.</param>
+/// <param name="CanUseCurve">Whether the name of a curve is allowed.</param>
+internal sealed record AmountShape(NumberShape Number, bool CanUseCurve) : DataShape
+{
+    public override string Expected => CanUseCurve
+        ? $"{Number.Expected}, a range such as [1, 2], or a curve such as \"fade\" or [\"fade\", 2]"
+        : $"{Number.Expected}, or a range such as [1, 2]";
+}
+
 /// <summary>True or false.</summary>
 internal sealed record SwitchShape : DataShape
 {
@@ -96,6 +118,24 @@ internal sealed record NamedValuesShape(DataShape Value) : DataShape
 internal sealed record GroupShape(IReadOnlyList<DataProperty> Properties) : DataShape
 {
     public override string Expected => "a group of values in { }";
+}
+
+/// <summary>A group of values that can be of several kinds. One of its values names the kind, which decides about the others.</summary>
+/// <param name="KindName">The name of the value that names the kind.</param>
+/// <param name="Kinds">What the group must look like for each kind. The value that names the kind is one of its properties.</param>
+internal sealed record KindsShape(string KindName, IReadOnlyDictionary<string, GroupShape> Kinds) : DataShape
+{
+    public override string Expected => "a group of values in { }";
+
+    /// <summary>Gets what the value that names the kind must be.</summary>
+    public ChoiceShape Choice { get; } = new([.. Kinds.Keys]);
+
+    /// <summary>Describes one kind, whose group gets the value that names it.</summary>
+    public static GroupShape CreateKind(string kindName, string kind, GroupShape values)
+    {
+        DataProperty property = new(kindName, "The kind. It decides which other values there are.", new ChoiceShape([kind]), IsRequired: true);
+        return new GroupShape([property, .. values.Properties]);
+    }
 }
 
 /// <summary>One value in a <see cref="GroupShape"/>.</summary>

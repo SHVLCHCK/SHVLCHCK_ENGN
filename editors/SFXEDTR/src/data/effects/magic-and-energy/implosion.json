@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Implosion",
+  "about": "Everything rushes into one point, it is dark for a moment, and then a ring runs outward.",
+  "theme": "magicAndEnergy",
+  "group": "Black hole",
+  "tags": ["implosion", "suck", "gravity", "collapse", "blast", "dark", "ring"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "height": 5,
+  "colors": { "violet": "#7038ff", "pale": "#f0e8ff", "black": "#05020c", "blue": "#48b0ff" },
+  "controls": [
+    { "name": "Size", "about": "How far it reaches.", "most": 1.6, "changes": ["pull-ring.size", "wave.size", "out.size", "streaks.spread"] },
+    { "name": "Bending", "about": "How much it bends the picture.", "changes": ["in.strength", "out.strength"] },
+    { "name": "Matter", "about": "How much rushes in and flies out.", "most": 2.5, "changes": ["streaks.count", "sparks.count"] },
+    { "name": "Shaking", "about": "How much the view shakes.", "most": 2.5, "changes": ["feel.shake"] }
+  ],
+  "parts": [
+    { "id": "in", "kind": "bend", "form": "ring", "strength": ["grow", -0.4], "size": ["shrink", 5.6], "ringWidth": 0.9, "seconds": 0.75 },
+    {
+      "id": "pull-ring", "kind": "shape", "form": "painted", "color": "violet", "hotColor": "blue", "size": ["burn", 4.6],
+      "opacity": ["grow", 0.9], "pattern": "swirl", "mask": "disk", "repeat": 2, "turnDegrees": -240, "seconds": 0.75, "shine": 1.7,
+      "halo": 0.3
+    },
+    {
+      "id": "streaks", "kind": "particles", "picture": "glow", "color": "violet", "endColor": "pale", "count": 60, "seconds": 0.4,
+      "life": [0.35, 0.45], "size": ["shrink", 0.07, 0.15], "spread": 2.8, "hollow": 0.6, "spreadUp": [-1.8, 1.8], "pull": 26, "shine": 2.6,
+      "halo": 0.4
+    },
+    {
+      "id": "tails", "kind": "ribbon", "behind": "streaks", "color": "pale", "endColor": "violet", "width": ["shrink", 0.07], "life": 0.14,
+      "shine": 2
+    },
+    {
+      "id": "point", "kind": "shape", "form": "painted", "start": 0.25, "color": "black", "size": ["comeAndGo", 1.5], "pattern": "clouds",
+      "mask": "whole", "repeat": 1, "fill": 1, "onBall": true, "seconds": 0.65, "shine": 0
+    },
+    {
+      "id": "flash", "kind": "shape", "form": "star", "start": 0.86, "rays": 8, "color": "blue", "hotColor": "pale", "size": ["pop", 4.4],
+      "opacity": "lateFade", "turnedDegrees": [0, 360], "seconds": 0.24, "shine": 3.4, "halo": 0.6
+    },
+    { "id": "out", "kind": "bend", "form": "ring", "start": 0.86, "strength": ["fade", 0.5], "size": ["swell", 7], "seconds": 0.5 },
+    {
+      "id": "wave", "kind": "shape", "form": "ring", "start": 0.88, "color": "violet", "hotColor": "pale", "size": ["swell", 6.4],
+      "opacity": "fade", "ringWidth": 0.12, "seconds": 0.55, "shine": 2.4, "halo": 0.4
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "glow", "start": 0.87, "color": "pale", "endColor": "violet", "count": 54,
+      "life": [0.4, 1], "size": ["shrink", 0.06, 0.15], "outwardSpeed": [3, 9], "slowing": 3, "shine": 2.8, "halo": 0.5
+    },
+    { "id": "light", "kind": "lamp", "start": 0.86, "color": "blue", "strength": ["flare", 4], "reach": 9, "seconds": 0.6 },
+    { "id": "feel", "kind": "feel", "start": 0.86, "shake": 0.13, "seconds": 0.45, "vibrateSlow": 0.9, "vibrateQuick": 0.4 },
+    { "id": "pull", "kind": "sound", "file": "sounds/implosion.wav", "volume": 0.9 },
+    { "id": "blast", "kind": "sound", "file": "sounds/plasma-blast.wav", "start": 0.86, "volume": 0.8, "pitch": 0.75 }
+  ]
+}

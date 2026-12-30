@@ -1,0 +1,80 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_Air
+{
+    float4x4 WorldToShadow;
+    packed_float3 Eye;
+    float FogTop;
+    packed_float3 Forward;
+    float FogFadeHeight;
+    packed_float3 ToRightEdge;
+    float FogHalvings;
+    packed_float3 ToTopEdge;
+    float FogStrength;
+    packed_float3 FogColor;
+    float FogLumps;
+    float2 FogOffset;
+    float LumpsPerUnit;
+    float WaterHeight;
+    float2 WaterLow;
+    float2 WaterHigh;
+    packed_float3 TowardLight;
+    float BeamReach;
+    packed_float3 BeamLight;
+    float BeamTowardLight;
+    float2 PictureSize;
+    float BeamDust;
+    float DustSeconds;
+    float IsLinear;
+    float IsOwnColors;
+    float2 UnusedByAir;
+};
+
+struct main0_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0)]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], constant type_Air& Air [[buffer(0)]], texture2d<float> Distances [[texture(0)]], texture2d<float> Samples [[texture(1)]], sampler DistancesSampler [[sampler(0)]], sampler SamplesSampler [[sampler(1)]])
+{
+    main0_out out = {};
+    uint2 _50 = uint2(Samples.get_width(), Samples.get_height());
+    float2 _55 = float2(float(_50.x), float(_50.y));
+    int2 _57 = int2(in.in_var_TEXCOORD0 * _55);
+    int2 _64 = int2(Air.PictureSize) - int2(1);
+    float _72 = precise::min(Distances.sample(DistancesSampler, ((float2(clamp(_57 * int2(2), int2(0), _64)) + float2(0.5)) / Air.PictureSize), level(0.0)).x, 20000.0);
+    float _74;
+    float2 _77;
+    int _79;
+    _74 = 0.0;
+    _77 = float2(0.0);
+    _79 = -2;
+    float _75;
+    float2 _78;
+    for (; _79 < 2; _74 = _75, _77 = _78, _79++)
+    {
+        _75 = _74;
+        _78 = _77;
+        for (int _88 = -2; _88 < 2; )
+        {
+            int2 _96 = clamp(_57 + int2(_88, _79), int2(0), int2(_55) - int2(1));
+            float _113 = 1.0 / (1.0 + (abs(precise::min(Distances.sample(DistancesSampler, ((float2(clamp(_96 * int2(2), int2(0), _64)) + float2(0.5)) / Air.PictureSize), level(0.0)).x, 20000.0) - _72) / (_72 * 0.039999999105930328369140625)));
+            float _114 = _113 * _113;
+            _75 += _114;
+            _78 += (Samples.sample(SamplesSampler, ((float2(_96) + float2(0.5)) / _55), level(0.0)).xy * _114);
+            _88++;
+            continue;
+        }
+    }
+    out.out_var_SV_Target0 = float4(_77 / float2(_74), 0.0, 1.0);
+    return out;
+}
+

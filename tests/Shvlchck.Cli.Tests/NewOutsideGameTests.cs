@@ -1,10 +1,11 @@
-// 261226_code
+// 261229_code
 // 261226_documentation
 using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Shvlchck.Cli.Data;
+using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Core;
@@ -28,7 +29,7 @@ public sealed partial class NewOutsideGameTests : IDisposable
             ".editorconfig",
             "global.json",
             "schemas",
-            "games/Starter",
+            "games/prototypes/Starter",
             "tests/Shvlchck.Starter.Tests",
             "tools/Shvlchck.Cli/New/OutsideGame");
     }
@@ -52,7 +53,7 @@ public sealed partial class NewOutsideGameTests : IDisposable
         Assert.Equal(
             [
                 ".editorconfig", ".gitignore", "AGENTS.md", "Directory.Build.props", "Directory.Build.targets", "SpaceRocks.slnx",
-                "docs", "engine", "engine-folder.txt", "global.json", "src", "tests",
+                "docs", "engine", "engine-folder.txt", "engine-version.json", "global.json", "src", "tests",
             ],
             Directory.GetFileSystemEntries(GameFolder).Select(Path.GetFileName).Order(StringComparer.Ordinal));
         Assert.True(File.Exists(Path.Combine(GameFolder, "src", "SpaceRocks.csproj")));
@@ -71,7 +72,7 @@ public sealed partial class NewOutsideGameTests : IDisposable
         Assert.All(files.Where(IsText), file =>
             Assert.DoesNotContain("starter", File.ReadAllText(file), StringComparison.OrdinalIgnoreCase));
         Assert.StartsWith("# Space Rocks", File.ReadAllText(Path.Combine(GameFolder, "AGENTS.md")));
-        Assert.StartsWith("# Space Rocks", File.ReadAllText(Path.Combine(GameFolder, "docs", "manual.md")));
+        Assert.StartsWith("# Space Rocks", File.ReadAllText(Path.Combine(GameFolder, "docs", "man", "README.md")));
     }
 
     [Fact]
@@ -136,6 +137,18 @@ public sealed partial class NewOutsideGameTests : IDisposable
     }
 
     [Fact]
+    public void TheFolderSaysWhichEngineVersionTheGameWasStartedWith()
+    {
+        Create();
+
+        string path = Path.Combine(GameFolder, EngineVersionFile.FileName);
+        JsonNode values = JsonNode.Parse(File.ReadAllText(path))!;
+        string schemaPath = values["$schema"]!.GetValue<string>();
+        Assert.Equal(EngineInfo.Version, values["startedWith"]!.GetValue<string>());
+        Assert.Equal(EngineVersionFile.Format.CreateSchema(), File.ReadAllText(Path.GetFullPath(schemaPath, GameFolder)).ReplaceLineEndings("\n"));
+    }
+
+    [Fact]
     public void TheDataHasNoProblems()
     {
         Create();
@@ -164,11 +177,36 @@ public sealed partial class NewOutsideGameTests : IDisposable
     {
         Create();
 
-        string manual = File.ReadAllText(Path.Combine(GameFolder, "docs", "manual.md"));
+        string manual = File.ReadAllText(Path.Combine(GameFolder, "docs", "man", "README.md"));
         Assert.DoesNotContain("](..", manual);
         Assert.DoesNotContain("<img", manual);
         Assert.Contains("dotnet run --project src", manual);
         Assert.Contains("](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/", manual);
+    }
+
+    /// <summary>Everybody who exports the new game gives this page to players.</summary>
+    [Fact]
+    public void TheManualCanBecomeAWebPage()
+    {
+        Create();
+        string path = folder.PathTo("manual.html");
+
+        Assert.Equal(ExitCode.Success, new ManualCommand(output, errors).WriteSingle(GameFolder, path));
+
+        Assert.DoesNotContain("not on the web", output.ToString());
+        Assert.Contains("<h1 id=\"space-rocks\">Space Rocks</h1>", File.ReadAllText(path));
+    }
+
+    /// <summary>The page for settings and a portable game are for every new game.</summary>
+    [Fact]
+    public void TheNewGameHasAPageForSettingsAndCanBePortable()
+    {
+        Create();
+
+        string data = Path.Combine(GameFolder, "src", "data");
+        Assert.Contains("\"canBePortable\": true", File.ReadAllText(Path.Combine(data, "game.json")));
+        Assert.Contains("\"setting\": \"portable\"", File.ReadAllText(Path.Combine(data, "settings-page.json")));
+        Assert.True(File.Exists(Path.Combine(GameFolder, "engine", "schemas", "settings-page.schema.json")));
     }
 
     [Fact]
@@ -200,6 +238,18 @@ public sealed partial class NewOutsideGameTests : IDisposable
         Directory.CreateDirectory(Path.Combine(GameFolder, ".git"));
 
         Assert.Equal(ExitCode.Success, Create());
+    }
+
+    [Fact]
+    public void AFolderWithOnlyTheFilesForTheGameIsEmptyEnough()
+    {
+        string picture = Path.Combine(GameFolder, "resources", "hero.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(picture)!);
+        File.WriteAllText(picture, "mine");
+
+        Assert.Equal(ExitCode.Success, Create());
+
+        Assert.Equal("mine", File.ReadAllText(picture));
     }
 
     [Fact]

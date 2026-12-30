@@ -19,16 +19,16 @@ dotnet run --project tools/Shvlchck.Cli -- setup
 Play Fixin', the game formerly called Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. Space, Enter, the left mouse button or the bottom gamepad button starts the ball and goes on after a level. Escape, P or the gamepad's Start button pauses. The menus work with the same keys, the mouse and a gamepad:
 
 ```sh
-dotnet run --project games/Breakout/src
+dotnet run --project games/prototypes/Breakout/src
 ```
 
-Play Marble Run. [Its manual](../../games/MarbleRun/docs/manual.md) has the controls:
+Play Marble Run. [Its manual](../../games/prototypes/MarbleRun/docs/man/README.md) has the controls:
 
 ```sh
-dotnet run --project games/MarbleRun/src
+dotnet run --project games/prototypes/MarbleRun/src
 ```
 
-Make a new game that runs right away. It is a copy of `games/Starter`, a small game with a title screen, a pause menu and a result screen, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/StarCatch/src`:
+Make a new game that runs right away. It is a copy of `games/prototypes/Starter`, a small game with a title screen, a pause menu and a result screen, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/StarCatch/src`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch
@@ -43,25 +43,25 @@ With a folder after the name, such as `new StarCatch "C:/Games/Star Catch"`, the
 Open the Window sample. Its background slowly changes color, and closing the window ends it:
 
 ```sh
-dotnet run --project games/Window/src
+dotnet run --project games/prototypes/Window/src
 ```
 
 Open the MixedScene sample. It shows sprites behind, in front of and passing through a turning crate, and the space bar switches between the flat and perspective views:
 
 ```sh
-dotnet run --project games/MixedScene/src
+dotnet run --project games/prototypes/MixedScene/src
 ```
 
 Save pictures of both views without opening a window:
 
 ```sh
-dotnet run --project games/MixedScene/src -- --save artifacts/pictures
+dotnet run --project games/prototypes/MixedScene/src -- --save artifacts/pictures
 ```
 
 Measure how many sprites the computer can draw. The number at the end is how many to try:
 
 ```sh
-dotnet run -c Release --project games/ManySprites/src -- 180000
+dotnet run -c Release --project games/prototypes/ManySprites/src -- 180000
 ```
 
 Build everything and run all the tests. They open no windows, and the ones that draw are skipped on a computer without a suitable graphics card and on a Mac:
@@ -70,20 +70,20 @@ Build everything and run all the tests. They open no windows, and the ones that 
 dotnet test
 ```
 
-Everything here has been tried by a person only on Windows. For macOS on Apple Silicon, GitHub's Mac has built and signed the Window sample and run it for 5 seconds, but nobody has started a program on a real Mac yet.
+Everything here has been tried by a person only on Windows. For macOS on Apple Silicon, GitHub's Mac has built and signed the Window sample and run it for 5 seconds, and on 2026-12-28 the editor SFXEDTR was exported and started on a real Mac, where it looked and sounded good.
 
 ## Game data
 
 Everything a person might want to change in a game is in the `data/` folder next to its project, and starts with `game.json`. Read all of a program's data without starting it, and list every problem at once:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- check games/MixedScene
+dotnet run --project tools/Shvlchck.Cli -- check games/prototypes/MixedScene
 ```
 
 Put the data into one file, which is `artifacts/pack/mixed-scene-sample.pack` here. The export command does this by itself, so it is only useful for looking at a pack:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- pack games/MixedScene
+dotnet run --project tools/Shvlchck.Cli -- pack games/prototypes/MixedScene
 ```
 
 The engine opens the data, which works the same for the folder and for a pack. `Program.cs` only starts the game:
@@ -98,7 +98,7 @@ File names use only lowercase letters, digits, hyphens and dots, with `/` betwee
 
 ### Add a kind of data file
 
-`games/MixedScene/src/SceneArt.cs` is a complete example. A new kind of file needs four things:
+`games/prototypes/MixedScene/src/SceneArt.cs` is a complete example. A new kind of file needs four things:
 
 1. A record with `required` properties. Each one has a `[DataValue]` attribute that says what it means and what is allowed. Make a property nullable, and leave out `required`, when a file may leave it out. The types can be `string`, `bool`, `int`, `float`, `double`, `Color`, other records, lists, dictionaries with `string` keys, and enums that have a `DataEnumConverter`.
 2. A `JsonSerializerContext` class for the record, with camel case names. .NET fills it in during the build.
@@ -111,7 +111,7 @@ Run the test again after changing a record. It fails until the new schemas are s
 
 ### Connect keys and buttons to actions
 
-`data/input.json` names what a player can do and lists the keys, mouse buttons and gamepad controls for it. `games/Breakout/src/data/input.json` is a complete example, and `schemas/input.schema.json` lists every control. The game asks for the action by its name in `Update`:
+`data/input.json` names what a player can do and lists the keys, mouse buttons and gamepad controls for it. `games/prototypes/Breakout/src/data/input.json` is a complete example, and `schemas/input.schema.json` lists every control. The game asks for the action by its name in `Update`:
 
 ```csharp
 protected override void Update(StepTime time, InputState input)
@@ -147,13 +147,13 @@ In `Update`, `mixer.PlayEffect(hit, volume: 0.8f, pan: -0.5f)` plays a sound a l
 The `sounds` command makes simple WAV files from the descriptions in a game's `src/sounds` folder. The same description always gives the same file, so a changed WAV file always has a changed description beside it in Git. A test fails when those of Marble Run or Spadework do not match:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- sounds games/MarbleRun
+dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/MarbleRun
 ```
 
 A project file of the Soundtrack Editor can also play live. Copy it into the game's data with a name such as `songs/castle.song`, and give `mixer.PlayMusic` a `SongPlayer` from `Shvlchck.Music`. [The guide](../man/AI-Guide.md#play-a-song-of-the-soundtrack-editor) has examples, also for changing the song while it plays. The jukebox plays one, or any project that you drag onto its window, with a button for every change:
 
 ```sh
-dotnet run --project games/Jukebox/src
+dotnet run --project games/prototypes/Jukebox/src
 ```
 
 The `song` command plays a project file of the Soundtrack Editor into a WAV file in `artifacts/songs`, to listen to it. It holds the intro and then the loop twice, like the editor's own export in the state "boss":
@@ -162,52 +162,64 @@ The `song` command plays a project file of the Soundtrack Editor into a WAV file
 dotnet run -c Release --project tools/Shvlchck.Cli -- song "<project file>"
 ```
 
-The pictures of Marble Run, with its icon, are drawn by a program in `games/MarbleRun/art`, and a test compares them too:
+The pictures of Marble Run, with its icon, are drawn by a program in `games/prototypes/MarbleRun/art`, and a test compares them too:
 
 ```sh
-dotnet run --project games/MarbleRun/art -- games/MarbleRun/src/data/art
+dotnet run --project games/prototypes/MarbleRun/art -- games/prototypes/MarbleRun/src/data/art
 ```
 
 The icon of the jukebox has a program too, which shares the drawing code of Marble Run:
 
 ```sh
-dotnet run --project games/Jukebox/art -- games/Jukebox/src/data/art
+dotnet run --project games/prototypes/Jukebox/art -- games/prototypes/Jukebox/src/data/art
 ```
 
-The icon of Roadworks is a picture of its buggy, taken with the game's own shapes. After a change to the buggy, a test fails and names the file with the new picture. Look at it, and copy it to `games/Roadworks/src/data/art/icon.png`:
+The icon of Roadworks is a picture of its buggy, taken with the game's own shapes. After a change to the buggy, a test fails and names the file with the new picture. Look at it, and copy it to `games/prototypes/Roadworks/src/data/art/icon.png`:
 
 ```sh
 dotnet test --project tests/Shvlchck.Roadworks.Tests
 ```
 
-The hero of Spadework is a puppet in text files, in `games/Spadework/art/hero`. The creatures and everything to touch are in `games/Spadework/art/pieces`, and the ground, plants and backgrounds in `games/Spadework/art/world`. One program draws all of it, and writes the files that name the animations and the pieces of the tiles. [The manual of Spadework](../../games/Spadework/docs/manual.md#change-how-she-looks-and-moves) says how to change a color or a pose:
+The hero of Spadework is a puppet in text files, in `games/prototypes/Spadework/art/hero`. The creatures and everything to touch are in `games/prototypes/Spadework/art/pieces`, and the ground, plants and backgrounds in `games/prototypes/Spadework/art/world`. One program draws all of it, and writes the files that name the animations and the pieces of the tiles. [The manual of Spadework](../../games/prototypes/Spadework/docs/man/README.md#change-how-she-looks-and-moves) says how to change a color or a pose:
 
 ```sh
-dotnet run --project games/Spadework/art -- games/Spadework
+dotnet run --project games/prototypes/Spadework/art -- games/prototypes/Spadework
 ```
 
-The hero of Deep Sett is a puppet too, with round parts that can be seen from every side. Her text files are in `games/DeepSett/art/hero`, and [the manual of Deep Sett](../../games/DeepSett/docs/manual.md#how-she-is-drawn) explains them. The same program draws the animals and villagers in `games/DeepSett/art/figures`, and the ground and all things in `games/DeepSett/art/world`:
+The hero of Deep Sett is a puppet too, with round parts that can be seen from every side. Her text files are in `games/prototypes/DeepSett/art/hero`, and [the manual of Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md#how-she-is-drawn) explains them. The same program draws the animals and villagers in `games/prototypes/DeepSett/art/figures`, and the ground and all things in `games/prototypes/DeepSett/art/world`:
 
 ```sh
-dotnet run --project games/DeepSett/art -- games/DeepSett
+dotnet run --project games/prototypes/DeepSett/art -- games/prototypes/DeepSett
 ```
 
-The people, raiders and places of Turned Earth are drawn in the same way, from its own copies of such files in `games/TurnedEarth/art`:
+The people, raiders and places of Turned Earth are drawn in the same way, from its own copies of such files in `games/prototypes/TurnedEarth/art`:
 
 ```sh
-dotnet run --project games/TurnedEarth/art -- games/TurnedEarth
+dotnet run --project games/prototypes/TurnedEarth/art -- games/prototypes/TurnedEarth
 ```
 
 The guests, cards and room of Call a Spade and the people, places and jars of Well, Spoken are drawn by two more programs. They take the data folder of the game:
 
 ```sh
-dotnet run --project games/CallASpade/art -- games/CallASpade/src/data
-dotnet run --project games/WellSpoken/art -- games/WellSpoken/src/data
+dotnet run --project games/prototypes/CallASpade/art -- games/prototypes/CallASpade/src/data
+dotnet run --project games/prototypes/WellSpoken/art -- games/prototypes/WellSpoken/src/data
+```
+
+The figure in the training yard of SFXEDTR is the hero of Turned Earth with other weapons in her hands. Its text files are in `editors/SFXEDTR/art/fighter`. The program also draws the icon, and writes where each weapon is in every picture into `weapon-places.json`:
+
+```sh
+dotnet run --project editors/SFXEDTR/art -- editors/SFXEDTR
+```
+
+The pictures and animations of the [manual of SFXEDTR](../../editors/SFXEDTR/docs/man/README.md) are taken by a program too, which uses the editor without a window. It also writes the two pages with every value and every mistake, and the effects that come out of the walkthroughs. It takes about 90 seconds. A word at the end, such as `-- Library`, makes only the files with that word in their name. After a change to the editor, run it, look at what changed in `git status`, and then read the text beside each changed picture:
+
+```sh
+dotnet run --project editors/SFXEDTR/manual
 ```
 
 The icons of Deep Sett and Turned Earth are drawn by the same programs, in `IconArt.cs` of each.
 
-All five programs use `tools/Shvlchck.PixelArt`. Most of those of Deep Sett and Turned Earth is there, and its folder `Portraits` has the painter for Call a Spade and Well, Spoken. After a change there, run all five and look at `git status`: a picture that changed is listed, and so are the files with the animations.
+All six programs use `tools/Shvlchck.PixelArt`. Most of those of Deep Sett and Turned Earth is there, and its folder `Portraits` has the painter for Call a Spade and Well, Spoken. After a change there, run all six and look at `git status`: a picture that changed is listed, and so are the files with the animations.
 
 In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:
 
@@ -216,19 +228,33 @@ Text score = new(font, "Score 100") { Position = new Vector3(20f, 10f, 0f), Line
 frame.DrawOnScreen(score);
 ```
 
-`score.Measure()` gives its size, `WrapWidth` starts new lines, and `Alignment` centers it. `frame.DrawOnScreen` also draws sprites. A font is a PNG with white characters and a JSON file that says where each one is. `games/Breakout/src/data/fonts/plain.json` is a complete example.
+`score.Measure()` gives its size, `WrapWidth` starts new lines, and `Alignment` centers it. `frame.DrawOnScreen` also draws sprites. A font is a PNG with white characters and a JSON file that says where each one is. `games/prototypes/Breakout/src/data/fonts/plain.json` is a complete example.
+
+## Make the web pages of the manuals
+
+The engine and the editors have their manuals as web pages in `docs/html/`, beside `docs/man/`. A game has none here, because its pages are only in its download. Make the pages again in each round before a release, after the manuals were reviewed:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- manual .
+dotnet run --project tools/Shvlchck.Cli -- manual editors/SFXEDTR
+dotnet run --project tools/Shvlchck.Cli -- manual editors/Shelf
+```
+
+The first and each of the other commands also make `docs/index.html`, the start page that links to all of these pages. It is made from the manuals that exist and from the sentences in `docs/index.json`, so nobody changes it by hand. A new page of the engine's manual needs a sentence there, and a test says so.
+
+Between two releases they may be older than the manual. A test compares them only when the version of the engine ends with 0, as every version on `main` does. Another test always checks that every manual can become a web page, so it also finds links that lead nowhere.
 
 ## Play a game without a window
 
 The run command plays a game much faster than real time, with a recording or a script as its input. It prints what the game reports about itself and saves pictures of the steps you choose:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- run games/Breakout --input tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json --screenshots 0,450,end
+dotnet run --project tools/Shvlchck.Cli -- run games/prototypes/Breakout --input tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json --screenshots 0,450,end
 ```
 
 The result is in `artifacts/runs/Breakout/`. The same program, data, input and `--seed` give the same `state.json` every time on the same computer. [The command line tool](../man/Command-Line.md) lists the options and every other command, and [the guide for AI models](../man/AI-Guide.md#play-without-a-window) explains them and the scripts.
 
-A game decides what it reports in `ReportState`. `games/Breakout/src/StateReport.cs` is a complete example. In a test, `HeadlessGame.Start(start => new MyGame(start))` plays the real game the same way.
+A game decides what it reports in `ReportState`. `games/prototypes/Breakout/src/StateReport.cs` is a complete example. In a test, `HeadlessGame.Start(start => new MyGame(start))` plays the real game the same way.
 
 The list `sounds` in `state.json` says which effects and music started, in which step, and how loud, and when a sound that goes on stopped. In a test, `PlayedSounds` of `HeadlessGame` has the same list. Nothing is collected while a person plays.
 
@@ -237,16 +263,29 @@ The list `sounds` in `state.json` says which effects and music started, in which
 Every game can write down what the player does and play it back in the window. The recording ends when the window closes:
 
 ```sh
-dotnet run --project games/Breakout/src -- --record artifacts/my-game.json
+dotnet run --project games/prototypes/Breakout/src -- --record artifacts/my-game.json
 ```
 
 ```sh
-dotnet run --project games/Breakout/src -- --play artifacts/my-game.json
+dotnet run --project games/prototypes/Breakout/src -- --play artifacts/my-game.json
 ```
 
 A recording that is already there is replaced only when the new one is complete, so it stays when the game cannot start.
 
 A recording starts like a new player and does not change the settings or high scores that are kept. It also holds the number that the random numbers follow from. It gives the same game only with the same program and data files. `tests/Shvlchck.Breakout.Tests/Recordings/` therefore has its own copy of the data that its recordings were made with. Changing a level of the real game does not break that test, but changing the rules in the code does. `RecordedGameTests.cs` says how to replace the recording.
+
+## Change how manuals are read and shown
+
+`src/Shvlchck.Manuals` reads a manual, splits it into pages, puts them on the screen line by line and moves around in them. `Shvlchck.Menus` draws the pages in games and `Shvlchck.Panels` in editors, and the `manual` command makes web pages with the same reader. These tests cover all of it:
+
+```sh
+dotnet test --project tests/Shvlchck.Manuals.Tests
+dotnet test --project tests/Shvlchck.Menus.Tests
+dotnet test --project tests/Shvlchck.Panels.Tests
+dotnet test --project tests/Shvlchck.Cli.Tests
+```
+
+One of them shows every manual that a program has inside, page by page and at every text size. After a change to the reader, make the web pages before and after, and compare them. The pictures that the tests compare are changed as for [buttons and text fields](#change-buttons-and-text-fields).
 
 ## Change the guide for AI models
 
@@ -291,6 +330,49 @@ The recorded run of Spadework shows whether a change alters how boxes move. Keep
 
 ```sh
 dotnet test --project tests/Shvlchck.Particles.Tests
+```
+
+## Change the special effects
+
+`src/Shvlchck.Effects` plays the effects of SFXEDTR, and the command line tool compiles its folder `Files` too. [Their rules](../../.github/agents/SHVLCHCK-Effects.agent.md) say what a change must keep. After changing the C# types of the file, the tests say how to copy the new schemas. These tests cover all of it:
+
+```sh
+dotnet test --project tests/Shvlchck.Effects.Tests
+dotnet test --project tests/Shvlchck.SFXEDTR.Tests
+dotnet test --project tests/Shvlchck.Cli.Tests
+```
+
+Sounds that are made while they play are in `src/Shvlchck.SoundMaking`, and its folder `Making` has one class for each kind. The command line tool compiles that folder too. `SoundRules` in `src/Shvlchck.Effects` says which kind uses which values. After a change, run the tests, and then write a few sounds into WAV files and listen, because no test can say whether rain sounds like rain:
+
+```sh
+dotnet test --project tests/Shvlchck.SoundMaking.Tests
+dotnet run --project tools/Shvlchck.Cli -- sounds editors/SFXEDTR/src/data/effects/sounds/steady-rain.json artifacts/steady-rain.wav
+```
+
+Places, rooms, doors and filters are in `src/Shvlchck.Audio/Rooms`. `SoundSpace` is what a game sees, `DoorWays` finds the way through the doors, `SoundWay` changes one sound on its way, and `RoomEcho` is the echo. A sound without a place never gets there, and a test compares it sample for sample with a mixer that has no rooms.
+
+Water is drawn by `Water.frag.hlsl`, and `WaterRenderer` in `src/Shvlchck.Graphics/Rendering` gives it what it needs: the picture behind it, the distances, the mirror, which `WaterMirror` draws, and the rings. `WaterRipples` has the 24 waves of which the ripples consist, and the same number is in the shader. `BrightWater.frag.hlsl` is the same for bright light. A new number of `WaterLook` goes through `WaterLookPose` and `WaterUniforms`, and for effects into `WaterValues` and `EffectWater`. Look at a change in SFXEDTR, close to the water and far away, because the tests only find what is wrong and not what is ugly.
+
+The sea and rivers have shaders of their own, `Sea`, `River` and `PatternedWater`, which compile `Water.frag.hlsl` with more switched on, so that a lake costs nothing for them. `SeaShape.hlsli` and `SeaWaves` work out the same waves from the same numbers, and a test compares the picture with C#: change both together. The number of waves is in both. `River` builds the mesh of a river, with the speed and the direction of the water at each corner. `MovingWater.hlsli` carries the ripples along, `Foam.hlsli` draws foam, and `LightPatterns.hlsli` the net of light on the ground.
+
+Things with a `Material` have shaders of their own, `Material`, `BrightMaterial` and `BrightGlowingMaterial`, and glass has `Glass` and `BrightGlass`. A thing without a material never uses them. `MaterialRenderer` gives them the numbers, in `MaterialUniforms` and `MaterialViewUniforms`, whose sizes a test checks. `MaterialSurface.hlsli` puts them together: `MaterialPatterns.hlsli` has the patterns, `MaterialLight.hlsli` how the surface gives back light, and `MirroredSurroundings.hlsli` what it mirrors. `SurroundingsRenderer` draws the six sides of the surroundings with the same painters as the picture itself, `SwapSides` turns them the right way around, and `SoftenSurroundings` makes the soft copies for rough things.
+
+To add a pattern, write its formula in `MaterialPatterns.hlsli` with the average that it becomes far away, and add its name to `MaterialPattern` in `src/Shvlchck.Graphics` and to `SurfacePattern` in `src/Shvlchck.Effects/Files/MaterialValues.cs`. Tests compare the two lists, and the average near and far.
+
+A sky with only colors has the shader `Sky`. With a sun, clouds or anything else it has `PaintedSky` or `BrightPaintedSky`. `SkyLights.hlsli` has the sun, the moon, the stars, the northern lights and the rainbow, and `SkyClouds.hlsli` the clouds, which the sea reads from a small picture that `SkyMap` draws. `TimeOfDay` works out the numbers of a moment, and `DayColors` has the colors for each height of the sun: change a color there. `AirRenderer` draws fog and beams after the world: `AirSamples` walks along each way of sight at half size and reads the picture of the shadows, `AirBlur` takes the grain away, and `AirResult` makes it large again without edges. `PaintedSkyUniforms` and `AirUniforms` have tests for their sizes.
+
+The wind is in `Rendering/WindState.cs` for C# and in `Wind.hlsli` for shaders. Change both together: `FoliageTests` compares them. `FoliageRenderer` draws copies of a mesh, grass and flags. Each has a vertex shader for its color and one that ends in `Place` for shadows and distances, because Direct3D 12 joins two shaders only when what the second one leaves out comes last. `CopySorter` puts copies into groups of neighbors, and `ViewLimits` leaves out the groups that nobody sees. `GrassScatterer` puts blades on a ground, and `Grass.vert.hlsl` bends them.
+
+What falls is worked out in `Falling.vert.hlsl` from a number for each drop, and `WeatherRenderer` draws it. `RoofMap` is a picture of the world from straight above, taken once, and `OpenSky.hlsli` asks it what has no roof. Only pictures with a weather use the shaders whose names have `Weathered` in them, which share their formulas in `WeatheredGround.hlsli` and `SnowOnSurface.hlsli`. The others are untouched, so games without a weather look as before.
+
+What the ground remembers is kept in C#, in three layers on one square of tiles: `DentLayer`, `TroddenLayer` and `StirredLayer`. A tile has a fixed place in the world and only changes its owner when the square moves, so nothing is ever copied. `GroundMemoryRenderer` sends the tiles that changed to the graphics card, and `GroundMemoryNumbers.hlsli` finds the cell for a place. `GroundMarks.hlsli` turns depths into light and shadow. Only pictures with a memory use the shaders with `Marked`, `Stirred` or `Trodden` in their names.
+
+Water, falling things, fog, slime and jelly of a flat view count in C#: `WaterLine`, `FlatWeather`, `Slime` and `JellyWobble`. In a frame, each becomes a `FlatThing` in `FlatList`, and `FlatRenderer` draws it between the sprites of its layer. Water needs a copy of the picture below it, for the mirror and for what sways. `FlatStyle.hlsli` has what the three styles share: the pixel of the art for a place, steps of color, and edges that are hard or soft. A picture without any of them makes no copy and uses none of these shaders.
+
+`src/Shvlchck.Floating` lets bodies of the physics float. It is a library of its own, because it needs the physics and the water, and neither needs the other:
+
+```sh
+dotnet test --project tests/Shvlchck.Floating.Tests
 ```
 
 ## Change the parts for games seen from above
@@ -341,7 +423,7 @@ dotnet test --project tests/Shvlchck.Measuring.Tests
 The battles of Turned Earth show whether a change alters how the opponent plays. Run this before and after the change with two different folders, and compare `battles.csv` in them. When every line is the same, the computer plays the same:
 
 ```sh
-dotnet run --project games/TurnedEarth/balance -- --battles 6 --output artifacts/balance-before
+dotnet run --project games/prototypes/TurnedEarth/balance -- --battles 6 --output artifacts/balance-before
 ```
 
 ## Change drag and drop and the soft movements
@@ -354,6 +436,24 @@ dotnet test --project tests/Shvlchck.Graphics.Tests
 ```
 
 `SmoothedValue` also moves the camera of a 2D level (`LevelCamera`), which Spadework and Deep Sett use. After a change to it, compare the pictures of these games and their recorded runs in `artifacts/recorded-runs` from before and after, as for the physics. The cards of Call a Spade have no recorded run. Its tests play whole games with the mouse, and single cards with clicks and keys.
+
+## Change buttons and text fields
+
+The controls for editors and tools are in `src/Shvlchck.Panels`, and [their rules](../../.github/agents/SHVLCHCK-Panels.agent.md) say what a change must keep. Typing, the mouse wheel and windows for files go through `Shvlchck.Platform`, `Shvlchck.Core` and `Shvlchck.Engine`, and letters from `.ttf` files are in `src/Shvlchck.Graphics/Fonts`. These tests cover all of it:
+
+```sh
+dotnet test --project tests/Shvlchck.Panels.Tests
+dotnet test --project tests/Shvlchck.SFXEDTR.Tests
+dotnet test --project tests/Shvlchck.Core.Tests
+dotnet test --project tests/Shvlchck.Platform.Tests
+dotnet test --project tests/Shvlchck.Graphics.Tests
+```
+
+The look is compared with saved pictures at 100, 150 and 200 percent. When you change it on purpose, look at the new pictures `actual-*.png` beside the test program, and then copy them to `tests/Shvlchck.Panels.Tests/Pictures` without `actual-`. To see the real program, run `dotnet run --project editors/SFXEDTR/src` and open "Try the controls".
+
+## Change the shelf
+
+The shelf in `editors/Shelf` is started with `start/Windows/Shelf.cmd` on Windows and `start/MacOS/Shelf.command` on a Mac (the folder `start` has one such file for each program, see [its README](../../start/README.md)), or with `dotnet run --project editors/Shelf/src`. Its tests are in `tests/Shvlchck.Shelf.Tests`, and one of them makes a real game, so they take about a minute. It reads [New-Game-Prompt.md](../man/New-Game-Prompt.md) while it runs: keep the headings "From nothing to a game" and "The prompt", and write each step on one line.
 
 ## Change scenes and large figures
 
@@ -387,12 +487,66 @@ This works on Windows only, and needs Visual Studio with **Desktop development w
 
 The download addresses and checksums are in `tools/Shvlchck.Cli/Shaders/ShaderConverterSource.cs`. `Converted/converted-from.txt` records which shaders and converter made the files, and a test fails when it is out of date.
 
+Three things about the converter are easy to miss:
+
+- **It leaves out what a pixel shader does not read.** Direct3D can connect the two shaders only when what is missing comes last. So a vertex shader that is used with several pixel shaders puts what only some of them read at the end, as `BrightMeshCorner.hlsli` does. Otherwise the pipeline cannot be made, and the message says only that a parameter is incorrect.
+- **On a Mac, a texture that is only read with `Load` can get a wrong number,** because the converter counts it differently from the ones with a sampler. A test of the command line tool compares the numbers in the `.msl` files with those in the `.hlsl` files.
+- **A row of a matrix that is read both in a branch and after it can become a pointer,** such as `constant float4*(...)`. A Mac refuses that, and Windows does not notice. Read the row once, before the branch, as `PatternPainting.vert.hlsl` does. The same tests find this mistake.
+
+Bright light has shaders of its own, whose names begin with `Bright`. When you change how something is drawn in plain light, look at both. `ScreenLight.hlsli` has the curve that turns bright light into colors for the screen. [What step 80 settled](Engine-Design.md#what-step-80-settled) says how the picture is put together.
+
+Things that lamps light have shaders of their own too, so that a picture without lamps needs none of them: `LampLitMesh`, `LitSprite`, and the same with `Hazy` and `Bright`. `WorldLighting.hlsli` adds up the light for all of them. Its lamps come from `LampLight.cs` and `LampLightUniforms.cs`, in the same order.
+
+### Add a painted pattern
+
+Honeycomb, cracks, runes and the other patterns of magic have no picture files. `MixedPatterns.hlsli` has a formula for each. A formula says only how high the pattern is at a place, from 0 to 1. Colors, edges, the three styles, mixing, masks, growing and hits are done for it, and the same formula works on the ground, a wall, a ball, a band and a figure. To add one, such as ripples of sand:
+
+1. Add a name and the next free number to `PatternForm` in `src/Shvlchck.Graphics/PatternForm.cs`, and the same name and number to `EffectPattern` in `src/Shvlchck.Effects/Files/PatternNames.cs`. That is 27. The sentence of the second one is shown in the editor. A test compares the two lists.
+2. Add the number at the top of `MixedPatterns.hlsli`, a function such as `FindSand`, and a `case` in `FindHeight`. 0 is nothing, 0.5 is the edge in a style with hard edges, and 1 is the brightest place.
+3. Choose where the function looks:
+   - **`place.Solid`** is a place in a room. It has no seam on a ball, so take it when you can. `FindLumpsAt` and `FindCellAt` use it. Then name the pattern in `Lift`, so that it can flow up through a ball.
+   - **`FindTile`** gives rows of tiles, for signs that repeat.
+   - **`FindAround`** gives the direction and the distance from the middle, for what has a middle. When `Repeat` counts something, such as the rays, name the pattern in `IsCount`, so that a large figure does not get more of them.
+4. Draw lines with `FindLine`. It keeps them at least as wide as a pixel of the art. When the pattern has pieces, give each a number for chance in `Piece`, and it can grow piece by piece.
+5. Say in `FindPixelsOfPiece` how many pixels one piece needs in pixel art. Without that, small pieces turn into noise.
+6. A sign that repeats needs a place in the middle of a band: add it to `isRowOfSigns` in `PatternPainting.frag.hlsl`.
+7. Convert the shaders, as above, and save the schemas again, which a failed test explains.
+8. Look at the pattern in the chooser of SFXEDTR. When its small picture shows too much or too little, give it a line in `FindRepeat` of `PatternPictures`.
+
+`PatternDrawingTests` then checks the new pattern by itself: whether it is seen in all three styles, keeps to whole pixels in pixel art and has no seam on a ball.
+
+**A mask** says which part of a painting shows its pattern, such as a ring. To add one, give it the next number in `PatternMask` and in `EffectPatternMask`, and a `case` in `PaintFlat` of `PatternPainting.frag.hlsl`. The next number is 7, which `BandMask` has now. That one is only for bands and in no file, so move it up by one, in `PatternInstance.cs` and in the shader.
+
+### Add a look of the whole picture
+
+An old TV, rain on the lens and the others are in one shader, `PictureLooks.frag.hlsl`. To add one, such as a kaleidoscope:
+
+1. Write a record struct with its numbers in `src/Shvlchck.Graphics`, like `FisheyeLens`, and add it to `PictureLooks`. Say there and in [the guide](../man/AI-Guide.md#break-dissolve-and-change-the-picture) at which place in the fixed order it comes.
+2. Add its numbers to `PictureLooksUniforms` and to the shader, in the same order. At strength 0, the picture must stay the same.
+3. For effects, add the name to `ScreenForm` and the numbers to `ScreenValues` in `src/Shvlchck.Effects/Files/PictureValues.cs`, with the list that says which numbers belong to it, and use them in `EffectScreen`. Decide there what calm effects do.
+4. Say in `FindBestBackdrop` of `EffectStage` in the editor where it is seen best, and write a recipe.
+5. Convert the shaders, as above, and save the schemas again, which a failed test explains.
+
+**A change from one scene to the next** is in `PictureChange.frag.hlsl`. It gets a name in `ChangeForm`, and one in `PictureValues.cs`. At 0 it must show exactly the old picture, and at 1 exactly the new one. `PictureChangeDrawingTests` checks this for every name.
+
+### Add a painted shape
+
+Clouds, glows, rings, stars, bands, marks and warning areas are not mixed. `PaintingPatterns.hlsli` has a formula for each, and one formula is enough for every way in which they are drawn. To add one that is not a pattern but a shape of its own:
+
+1. Add a name and the next free number to `PaintingPattern` in `src/Shvlchck.Graphics`. That is 13. 4 and 5 are not free, because they are the two kinds of bands (`BandPattern` and `BladePattern` in `PaintingInstance`).
+2. Add the same number at the top of `PaintingPatterns.hlsli`, a method such as `PaintSpiral`, and a `case` in `Paint`. The method gets a place from -1 to 1 to the right and up. In pixel art, it is already the middle of a pixel of the art.
+3. Use the methods there for edges and steps: `FindInside` makes an edge soft or hard, and `StepAlong` cuts a change into the few colors of a style. Then all three styles work.
+4. Say in `Painting.Detail` what that number means for the new pattern, and use `Wear` for how it goes away.
+5. Convert the shaders, as above.
+6. For effects, add the name to `ShapeForm` in `src/Shvlchck.Effects/Files/PaintedParts.cs` and to `ReadyShape` in `src/Shvlchck.Effects/Playing/ReadyPart.cs`, which turns it into a `PaintingPattern`. A value that only this pattern has gets a check in `PartChecker`. Save the schema again, which a failed test explains.
+7. Add it to `PaintingDrawingTests`: they check every pattern for whole pixels in pixel art, few colors in a cartoon, and no garbage.
+
 ## Change what MixedScene looks like
 
 The tests compare MixedScene and an example of the guide with the pictures in `tests/Shvlchck.Samples.Tests/Pictures/`. When a picture should change, save new ones, look at them, and only then replace the old ones:
 
 ```sh
-dotnet run --project games/MixedScene/src -- --save tests/Shvlchck.Samples.Tests/Pictures
+dotnet run --project games/prototypes/MixedScene/src -- --save tests/Shvlchck.Samples.Tests/Pictures
 ```
 
 The `Forest` pictures show light, shadows and standing sprites. They come from `Guide/ForestGame.cs`, an example in the guide. When they differ, the test saves the new ones as `actual-Forest-*.png` in its build folder, and its message says where. Look at them, and then copy them over the old ones without `actual-`.
@@ -407,15 +561,15 @@ Exporting makes a program that runs on its own, without .NET or any other file. 
 - **On a Mac:** Apple's command line tools (`xcode-select --install`) and [CMake](https://cmake.org/download).
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- export games/Breakout
+dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
 ```
 
 The data is checked first, and a problem stops the export. The first export downloads SDL3's source and builds it, which can take a few minutes. [Exporting a game](../man/Exporting.md) explains names, icons, licenses and what players see. The zip is named after the project, and the program inside after the `title` in `game.json`:
 
 | System | Exported program |
 |---|---|
-| Windows | `games/Breakout/release/Breakout.zip` |
-| macOS | `games/Breakout/release/Breakout-macOS.zip` |
+| Windows | `games/prototypes/Breakout/release/Breakout.zip` |
+| macOS | `games/prototypes/Breakout/release/Breakout-macOS.zip` |
 
 The zips are committed, so that visitors can download the games. Git keeps every version, so commit a new one only when it is worth its size.
 
@@ -430,7 +584,7 @@ A game that `new` makes in another folder may never change a file of the engine,
 3. The game uses the finished libraries from there. An export leaves out those that the game does not use.
 4. The `engine` project in the game's folder does the same with `tools/Shvlchck.Cli` and starts it. The commands find out with `Setup/Workplace.cs` where the game is, and save everything there.
 
-An editor knows the engine's types after the first build. The files that every such game gets are in `tools/Shvlchck.Cli/New/OutsideGame/`, and the rest is a copy of `games/Starter`. A new library needs no change here. `OutsideGameBuildTests` really makes, builds, tests and plays such a game, and compares every file of the engine before and after.
+An editor knows the engine's types after the first build. The files that every such game gets are in `tools/Shvlchck.Cli/New/OutsideGame/`, and the rest is a copy of `games/prototypes/Starter`. A new library needs no change here. `OutsideGameBuildTests` really makes, builds, tests and plays such a game, and compares every file of the engine before and after.
 
 ## Automatic builds
 

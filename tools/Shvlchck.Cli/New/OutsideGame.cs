@@ -1,13 +1,14 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Cli.Setup;
+using Shvlchck.Manuals;
 
 namespace Shvlchck.Cli.New;
 
 /// <summary>Makes a new game in a folder of its own, which uses the engine without ever changing it.</summary>
 /// <remarks>
-/// The game's files come from games/Starter, like those of a game in the repository. The files around them come from
+/// The game's files come from games/prototypes/Starter, like those of a game in the repository. The files around them come from
 /// New/OutsideGame. build/Shvlchck.OutsideGame.targets says how such a game is built.
 /// </remarks>
 internal static partial class OutsideGame
@@ -25,55 +26,24 @@ internal static partial class OutsideGame
     /// <summary>Files of the engine that every game needs just as they are.</summary>
     private static readonly string[] SharedFiles = [".editorconfig", "global.json"];
 
-    /// <summary>A new Git repository without any files is empty enough.</summary>
-    private const string GitFolderName = ".git";
-
-    private const string DocumentsAddress = "https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/";
-
     /// <param name="engineFolder">The engine's repository.</param>
     /// <param name="gameFolder">The full path of the new folder.</param>
     /// <param name="name">The name of the game.</param>
     /// <exception cref="NewGameException">The folder cannot be used. The message says why, and nothing was made.</exception>
     public static void Create(string engineFolder, string gameFolder, GameName name)
     {
-        ThrowIfUnusable(engineFolder, gameFolder, name);
+        NewGameFolder.ThrowIfUnusable(engineFolder, gameFolder, name);
 
-        string sourceFolder = Path.Combine(engineFolder, StarterCopy.StarterFolder);
-        string testsFolder = Path.Combine(engineFolder, StarterCopy.StarterTestsFolder);
+        string sourceFolder = Path.Combine(engineFolder, StarterCopy.StarterFolderBesideNewGames);
         StarterCopy.CopyGame(engineFolder, gameFolder, name, (path, text) => Adapt(path, text, engineFolder, sourceFolder));
-        StarterCopy.CopyFolder(
-            testsFolder, Path.Combine(gameFolder, "tests"), name, (path, text) => Adapt(path, text, engineFolder, sourceFolder));
+        StarterCopy.CopyTests(
+            engineFolder, Path.Combine(gameFolder, "tests"), name, (path, text) => Adapt(path, text, engineFolder, sourceFolder));
 
         CopyTemplates(Path.Combine(engineFolder, TemplatesFolder), gameFolder, name);
         CopyFiles(Directory.GetFiles(Path.Combine(engineFolder, "schemas"), "*.json"), Path.Combine(gameFolder, SchemasFolder));
         CopyFiles(SharedFiles.Select(file => Path.Combine(engineFolder, file)), gameFolder);
         File.WriteAllText(Path.Combine(gameFolder, Workplace.EngineFolderFileName), engineFolder + Environment.NewLine);
-    }
-
-    private static void ThrowIfUnusable(string engineFolder, string gameFolder, GameName name)
-    {
-        string wayFromEngine = Path.GetRelativePath(engineFolder, gameFolder);
-        bool isInEngine = !Path.IsPathRooted(wayFromEngine) && wayFromEngine.Split(Path.DirectorySeparatorChar)[0] != "..";
-
-        if (isInEngine)
-        {
-            throw new NewGameException(
-                $"'{gameFolder}' is in the engine's folder. Choose a folder somewhere else, or leave the folder out to make the game "
-                    + $"in games/{name.Code}.");
-        }
-
-        if (File.Exists(gameFolder))
-        {
-            throw new NewGameException($"'{gameFolder}' is a file. Choose another name for the folder.");
-        }
-
-        if (Directory.Exists(gameFolder)
-            && Directory.EnumerateFileSystemEntries(gameFolder).Any(path => Path.GetFileName(path) != GitFolderName))
-        {
-            throw new NewGameException(
-                $"The folder '{gameFolder}' is not empty, and nothing in it was changed. Choose an empty folder, or one that does "
-                    + "not exist yet.");
-        }
+        EngineVersionFile.Write(gameFolder, SchemasFolder);
     }
 
     /// <summary>Changes the paths in a file of Starter to those of a game in a folder of its own.</summary>
@@ -83,18 +53,23 @@ internal static partial class OutsideGame
         {
             ".csproj" => AdaptProject(text),
             ".json" => AdaptSchemaPath(path, text, engineFolder, starterFolder),
-            _ => text
+            _ => AdaptDocumentLinks(text)
                 .Replace("in the folder of the repository", "in the folder of the game")
-                .Replace("](../../../docs/", $"]({DocumentsAddress}")
-                .Replace($"{StarterCopy.StarterFolder}/", ""),
+                .Replace($"{StarterCopy.StarterFolderBesideNewGames}/", ""),
         };
+    }
+
+    /// <summary>Links to the engine's documents lead to its pages on GitHub, however deep in the game the page is.</summary>
+    private static string AdaptDocumentLinks(string text)
+    {
+        return EngineDocumentLinks().Replace(text, EnginePages.DocumentsAddress);
     }
 
     /// <summary>The engine's libraries come from build/Shvlchck.OutsideLibraries.targets instead.</summary>
     private static string AdaptProject(string text)
     {
         return EngineReferences().Replace(text, "")
-            .Replace($"../../{StarterCopy.StarterFolder}/", "../")
+            .Replace($"../../{StarterCopy.StarterFolderBesideNewGames}/", "../")
             .Replace("\"../Shared/", "\"$(RepositoryRoot)tests/Shared/");
     }
 
@@ -139,6 +114,10 @@ internal static partial class OutsideGame
     /// <summary>Whole lines, such as one that names Shvlchck.Engine.csproj in the engine's src folder.</summary>
     [GeneratedRegex(@"(?m)^[ \t]*<ProjectReference Include=""\.\./\.\./\.\./src/[^>]*/>\r?\n")]
     private static partial Regex EngineReferences();
+
+    /// <summary>The way up from a file of a game to the engine's docs folder, in a link. It takes at least three folders.</summary>
+    [GeneratedRegex(@"(?<=\]\()(\.\./){3,}docs/")]
+    private static partial Regex EngineDocumentLinks();
 
     /// <summary>The path in the "$schema" line of a data file.</summary>
     [GeneratedRegex(@"(?<=""\$schema"": "")\.\.?/[^""]+")]

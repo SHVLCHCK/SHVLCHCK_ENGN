@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Shell hits",
+  "about": "A short, hard blast where a shell strikes, with a burned spot on the ground below.",
+  "theme": "hits",
+  "group": "Shots",
+  "tags": ["cannon", "explosion", "impact", "grenade", "blast"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "hit",
+  "weapon": "cannon",
+  "colors": { "smoke": "#4e4844", "flame": "#ff7a1e", "hot": "#ffe08a", "flash": "#fff4dc", "ember": "#ffb050", "light": "#ffb060", "burn": "#1c1613", "ash": "#3a302a" },
+  "controls": [
+    { "name": "Size", "about": "How large the blast is.", "most": 2, "changes": ["fireball.size", "flash.size", "ring.size"] },
+    { "name": "Freeze", "about": "For how long the game stands still.", "most": 2.5, "changes": ["hold.freeze"] },
+    { "name": "Shaking", "about": "How far the view shakes.", "most": 3, "changes": ["shake.shake"] },
+    { "name": "Sparks", "about": "How many sparks fly.", "most": 4, "changes": ["sparks.count"] }
+  ],
+  "styles": {
+    "cartoon": { "fireball.count": 12 }
+  },
+  "parts": [
+    { "id": "hold", "kind": "feel", "freeze": 0.08, "zoom": 0.06, "flash": 0.25, "color": "flash", "seconds": 0.3 },
+    { "id": "shake", "kind": "feel", "start": 0.08, "shake": 0.26, "seconds": 0.5 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 1, "vibrateQuick": 0.7, "seconds": 0.35 },
+    { "id": "light", "kind": "lamp", "color": "light", "strength": ["flare", 2.5], "reach": 6, "seconds": 0.5 },
+    {
+      "id": "flash", "kind": "shape", "form": "star", "rays": 7, "color": "flash", "size": ["pop", 2.6], "opacity": "lateFade",
+      "seconds": 0.12, "turnedDegrees": [0, 60], "shine": 3, "halo": 0.6
+    },
+    {
+      "id": "fireball", "kind": "puffs", "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": "burn",
+      "count": [14, 18], "life": [0.4, 0.95], "size": ["swell", 0.6, 1.15], "outwardSpeed": [1.4, 4], "slowing": 4.5,
+      "rising": [0.3, 0.8], "shine": 2, "halo": 0.3, "ragged": 0.6
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "start": 0.03, "color": "ember", "hotColor": "flash", "size": ["swell", 3.4],
+      "opacity": ["fade", 0.8], "seconds": 0.28, "ringWidth": 0.14
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "disk", "color": "hot", "endColor": "flame", "count": [24, 32],
+      "life": [0.4, 0.9], "size": ["shrink", 0.03, 0.07], "outwardSpeed": [3, 8], "slowing": 2, "gravity": 8, "shine": 3,
+      "halo": 0.5
+    },
+    {
+      "id": "scorch", "kind": "mark", "form": "scorch", "up": -0.75, "color": "burn", "hotColor": "ash", "glowColor": "flame",
+      "heat": 0.5, "size": 2, "depth": 1.2, "seconds": 10
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/firework-boom.wav", "volume": 0.9, "pitch": [0.8, 0.9] }
+  ]
+}

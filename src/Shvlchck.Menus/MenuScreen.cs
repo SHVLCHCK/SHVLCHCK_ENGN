@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -20,6 +20,9 @@ public enum MenuSetting
 
     /// <summary>The volume of the voices, with a bar. Only a game with voices needs it.</summary>
     VoicesVolume,
+
+    /// <summary>How strongly the gamepad vibrates, with a bar. At 0 it is off. Only a game that vibrates needs it.</summary>
+    VibrationStrength,
 }
 
 /// <summary>A line of a menu, for data files. It has either an action or a setting.</summary>

@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Gravel",
+  "about": "Pebbles in two sizes, such as on a path in a park.",
+  "theme": "materials",
+  "group": "Ground",
+  "tags": ["path", "pebbles", "stones", "park", "ground", "road"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "floor",
+  "colors": { "light": "#999489", "dark": "#807061" },
+  "controls": [
+    { "name": "Wet", "about": "How wet it is, from dry to as after a long rain.", "value": 0, "most": 1, "changes": ["material.wetness"] },
+    { "name": "Bumps", "about": "How deep the bumps are.", "changes": ["material.bumps"] },
+    { "name": "Contrast", "about": "How strongly its colors differ.", "most": 1, "changes": ["material.patternStrength"] },
+    { "name": "Piece size", "about": "How large its pieces are.", "changes": ["material.patternSize"] }
+  ],
+  "material": { "color": "light", "roughness": 0.85, "pattern": "gravel", "patternColor": "dark", "patternSize": 0.06, "bumps": 1, "wetness": 1, "patternStrength": 1 }
+}

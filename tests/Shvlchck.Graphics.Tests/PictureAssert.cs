@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Graphics.Tests;
@@ -16,6 +16,27 @@ internal static class PictureAssert
             for (int x = 0; x < picture.Width; x++)
             {
                 AssertColor(expected, picture, x, y);
+            }
+        }
+    }
+
+    /// <summary>Compares two pictures, where each color may differ by a few of its 255 steps.</summary>
+    public static void AssertAlike(Image expected, Image actual, int mostDifference)
+    {
+        ReadOnlySpan<byte> first = expected.Pixels;
+        ReadOnlySpan<byte> second = actual.Pixels;
+        Assert.Equal(first.Length, second.Length);
+
+        for (int index = 0; index < first.Length; index++)
+        {
+            int pixel = index / Image.BytesPerPixel;
+
+            if (Math.Abs(first[index] - second[index]) > mostDifference)
+            {
+                Assert.Fail(
+                    $"The pixel at ({pixel % expected.Width}, {pixel / expected.Width}) should be about "
+                        + $"{expected.GetPixel(pixel % expected.Width, pixel / expected.Width)}, but it is "
+                        + $"{actual.GetPixel(pixel % expected.Width, pixel / expected.Width)}.");
             }
         }
     }

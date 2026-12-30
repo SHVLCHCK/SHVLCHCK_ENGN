@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Bullet hole",
+  "about": "A small dark hole with a pale edge stays where a bullet struck.",
+  "theme": "hits",
+  "group": "Marks",
+  "tags": ["gun", "shot", "wall", "decal", "dent"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "hit",
+  "weapon": "pistol",
+  "colors": { "dark": "#16110e", "rim": "#d8cbb8", "dust": "#cfc6b8" },
+  "controls": [
+    { "name": "Size", "about": "How large the hole is.", "most": 4, "changes": ["hole.size"] },
+    { "name": "Dust", "about": "How much dust comes out of it.", "most": 4, "changes": ["dust.count"] }
+  ],
+  "parts": [
+    {
+      "id": "hole", "kind": "mark", "form": "hole", "color": "dark", "hotColor": "rim", "size": 0.24, "onWall": true, "seconds": 14,
+      "ragged": 0.5
+    },
+    {
+      "id": "dust", "kind": "puffs", "color": "dust", "count": [3, 4], "life": [0.2, 0.5], "size": ["swell", 0.15, 0.3],
+      "opacity": ["fade", 0.5], "forwardSpeed": [0.4, 1.6], "slowing": 4
+    }
+  ]
+}

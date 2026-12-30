@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Copies behind a dash",
+  "about": "Pale copies stay behind a figure that dashes, and go out one after the other.",
+  "theme": "hits",
+  "group": "Hit on a figure",
+  "tags": ["afterimage", "ghost", "dodge", "speed", "blur", "teleport"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "copy": "#6cc6ff" },
+  "controls": [
+    { "name": "Strength", "about": "How well the copies are seen.", "most": 1.2, "changes": ["copies.opacity"] }
+  ],
+  "parts": [
+    {
+      "id": "copies", "kind": "look", "form": "copies", "color": "copy", "opacity": ["lateFade", 0.8], "seconds": 0.75, "copies": 6,
+      "gap": 0.045
+    }
+  ]
+}

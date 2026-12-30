@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Engine;
@@ -49,6 +49,9 @@ internal sealed record GameSettings
         }
     } = 720;
 
+    /// <summary>Gets whether the window opens larger when the system shows everything larger.</summary>
+    public bool WindowGrowsWithDisplay { get; init; }
+
     /// <summary>Gets how many simulation steps make one second of game time, from 1 to 1000.</summary>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when the number is less than 1 or more than 1000.
@@ -94,6 +97,7 @@ internal sealed record GameSettings
             Title = game.Title,
             WindowWidth = game.Window.Width,
             WindowHeight = game.Window.Height,
+            WindowGrowsWithDisplay = game.WindowGrowsWithDisplay ?? false,
             StepsPerSecond = game.StepsPerSecond,
             SmoothsEdges = game.SmoothEdges ?? false,
             ArtPixelsPerUnit = game.PixelArt?.PixelsPerUnit,

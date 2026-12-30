@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Effect-Page.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The page of an effect</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="the-page-of-an-effect">The page of an effect</h1>
+<p>This page is about looking at an effect. The page <strong>Effect</strong> shows it large, with its controls on the right. Nothing on this page of the manual changes the effect itself, only how you see it.</p>
+<p><img src="../man/Below-the-View.png" alt="What is below the view, with three numbered rows" width="618" height="158"></p>
+<ol>
+<li>Buttons that play the effect.
+</li>
+<li>Switches.
+</li>
+<li>Choices for what is around the effect.
+</li>
+</ol>
+<h2 id="play-it">Play it</h2>
+<div class="table"><table>
+<tr><th>Button</th><th>What it does</th></tr>
+<tr><td><strong>Play (F3)</strong></td><td>Plays it again from the beginning. It looks exactly as before</td></tr>
+<tr><td><strong>New chance</strong></td><td>Plays it with other luck, so every spark flies elsewhere</td></tr>
+<tr><td><strong>Pause</strong></td><td>Stops it. Press it again to go on</td></tr>
+<tr><td><strong>Slow motion</strong></td><td>Shows it slowly, so that you see how it is made</td></tr>
+<tr><td><strong>Repeat</strong></td><td>Plays it again and again</td></tr>
+</table></div>
+<p><img src="../man/Slow-Motion.gif" alt="A blast in slow motion: first the flash, then the ball of fire, then smoke" width="368" height="290"></p>
+<h3 id="chance">Chance</h3>
+<p>No two real fires look the same. So an effect rolls dice: how far each spark flies, how large it is, how long it glows. One number decides how all the dice fall. The same number always gives the same picture, and you can compare your changes. <strong>New chance</strong> takes the next number, as a game does each time.</p>
+<p><img src="../man/New-Chance.gif" alt="New chance is pressed again and again, and the sparks fly differently each time" width="368" height="342"></p>
+<p><strong>Each time new</strong> does this for every repeat. The line at the bottom of the view says which number it is.</p>
+<h3 id="what-the-line-in-the-view-says">What the line in the view says</h3>
+<p>The line at the bottom of the view says how many <a href="Words.html">particles</a> there are at most, and how much of the view they paint. 100 % is as if they covered the whole view once. An effect that covers it many times over can make a game slow.</p>
+<h2 id="the-switches">The switches</h2>
+<div class="table"><table>
+<tr><th>Switch</th><th>What it does</th></tr>
+<tr><td><strong>Each time new</strong></td><td>Each repeat takes another number for chance</td></tr>
+<tr><td><strong>Freeze, shake</strong></td><td>Lets the view stand still, shake, zoom, flash and vibrate, as the effect asks for</td></tr>
+<tr><td><strong>Calm</strong></td><td>Shows what players see who turned on calm effects: less shaking and flashing, no flicker, no zoom, and nothing in black and white</td></tr>
+<tr><td><strong>Sound</strong></td><td>Turns the sounds on or off</td></tr>
+<tr><td><strong>Vibration</strong></td><td>Lets a gamepad vibrate, when one is connected</td></tr>
+</table></div>
+<h2 id="choose-a-backdrop">Choose a backdrop</h2>
+<p><strong>Backdrop</strong> puts the effect in front of something else. Smoke is easy to see in front of a bright wall, and sparks at night.</p>
+<p><img src="../man/Backdrops.png" alt="One campfire in front of six backdrops" width="933" height="490"></p>
+<p>Each effect offers only the backdrops on which one can see it. Hot air, for example, has no plain wall, because it needs something behind it that bends. The first in the list are flat, and the others have depth. Some effects bring something along: a chimney has its house below it, and a torch its post. On the street and on the small stage, the lamps of an effect light everything around them.</p>
+<p>Some places have more to try: <a href="Fire-Hits-and-Magic.html#swings-shots-and-hits">the training yard</a>, <a href="Fire-Hits-and-Magic.html#break-and-dissolve">the row of bricks</a>, <a href="Water.html">the lake</a>, <a href="Sky-and-Weather.html#wind-and-grass">the meadow</a>, <a href="Flat-Games.html">the pond</a> and <a href="Sounds.html#rooms-and-a-yard">the rooms</a>.</p>
+<p>In a place with depth that has its own sky, hold the mouse button and drag to look from another side.</p>
+<h2 id="choose-a-style">Choose a style</h2>
+<p><strong>Style</strong> shows how a game of another art style draws the effect.</p>
+<p><img src="../man/Styles.png" alt="The same blast three times: realistic, as a cartoon, and in pixel art" width="933" height="242"></p>
+<ul>
+<li><strong>Realistic</strong> has soft edges and many tones.
+</li>
+<li><strong>Cartoon</strong> has hard edges and few colors.
+</li>
+<li><strong>Pixel art</strong> has whole pixels.
+</li>
+</ul>
+<p>An effect is made for one style, and the other two draw it as well. When you look at another style than its own and change numbers on the page <strong>Parts</strong>, they count only in the style that you see. The editor reminds you.</p>
+<p><strong>Redraw</strong> says how often the effect is painted anew in one second. Pixel art has 12 pictures and cartoons 15, as if somebody had drawn each one. <strong>Smooth</strong> moves in every picture. A game can choose its own number, as <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/AI-Guide.md#how-often-an-effect-moves">the guide</a> shows.</p>
+<h2 id="move-the-effect-in-the-view">Move the effect in the view</h2>
+<p>Rest the mouse on the view, and handles appear.</p>
+<p><img src="../man/Handles.gif" alt="Somebody drags the white handle over the ground, and then the small one above it" width="368" height="290"></p>
+<ul>
+<li>Drag the white handle to move the effect over the ground.
+</li>
+<li>Drag the small handle above it to raise or lower the effect. It is there in places with depth.
+</li>
+<li>A double-click on a handle puts it back.
+</li>
+</ul>
+<p><strong>Moves</strong> lets the effect fly, such as a fireball. It can go <strong>There and back</strong>, <strong>In an arc</strong> or <strong>Around</strong>. A blue handle then sets how far it flies. <strong>Stands still</strong> ends it.</p>
+<p><img src="../man/Second-Point.gif" alt="A campfire flies in an arc, and somebody drags the blue handle" width="368" height="290"></p>
+<p>Without a mouse, go to the handles with the Tab key. The arrow keys move one, Page Up and Page Down raise and lower it, Home puts it back, and Enter goes to the other one.</p>
+<p>The place is only for trying and is not saved. In a game, the game decides where an effect begins.</p>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

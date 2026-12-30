@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Drawing;
@@ -88,12 +88,12 @@ public sealed class GameArtTests
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
-            (ColorsFile.Format.CreateSchema(), "games/TurnedEarth/art/schemas/colors.schema.json"),
-            (PuppetFile.Format.CreateSchema(), "games/TurnedEarth/art/schemas/puppet.schema.json"),
-            (MotionFile.Format.CreateSchema(), "games/TurnedEarth/art/schemas/motion.schema.json"),
-            (FigureFile.Format.CreateSchema(), "games/TurnedEarth/art/schemas/figure.schema.json"),
-            (GroundsFile.Format.CreateSchema(), "games/TurnedEarth/art/schemas/grounds.schema.json"),
-            (ThingsFile.Format.CreateSchema(), "games/TurnedEarth/art/schemas/things.schema.json"));
+            (ColorsFile.Format.CreateSchema(), "games/prototypes/TurnedEarth/art/schemas/colors.schema.json"),
+            (PuppetFile.Format.CreateSchema(), "games/prototypes/TurnedEarth/art/schemas/puppet.schema.json"),
+            (MotionFile.Format.CreateSchema(), "games/prototypes/TurnedEarth/art/schemas/motion.schema.json"),
+            (FigureFile.Format.CreateSchema(), "games/prototypes/TurnedEarth/art/schemas/figure.schema.json"),
+            (GroundsFile.Format.CreateSchema(), "games/prototypes/TurnedEarth/art/schemas/grounds.schema.json"),
+            (ThingsFile.Format.CreateSchema(), "games/prototypes/TurnedEarth/art/schemas/things.schema.json"));
     }
 
     private static double GetBrightness(Color color)

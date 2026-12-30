@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Fisheye",
+  "about": "The picture is round like seen through the hole in a door.",
+  "theme": "screenAndSceneChanges",
+  "group": "Views",
+  "tags": ["lens", "round", "ball", "door", "peephole", "camera"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "How round the picture is.", "most": 1.6, "changes": ["screen.strength"] }
+  ],
+  "screen": { "form": "fisheye", "strength": 0.6, "growSeconds": 0.4 }
+}

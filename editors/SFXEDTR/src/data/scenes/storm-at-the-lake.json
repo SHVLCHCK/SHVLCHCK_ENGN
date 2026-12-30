@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schemas/effect-scene.schema.json",
+  "formatVersion": 1,
+  "name": "Storm at the lake",
+  "about": "Rain and wind over a mountain lake, and lightning whose thunder comes seconds after its light.",
+  "order": 1,
+  "backdrop": "lake",
+  "things": [
+    { "x": 0.4, "z": -2.2, "bottom": 0.44, "width": 0.07, "height": 1.0, "color": "#4e3826" },
+    { "x": 0.4, "z": -2.2, "bottom": 1.38, "width": 0.15, "height": 0.13, "color": "#33302e" }
+  ],
+  "effects": [
+    { "effect": "effects/weather-and-sky/thunderstorm.json" },
+    { "effect": "effects/sounds/howling-wind.json", "volume": 0.55 },
+    { "effect": "effects/sounds/rain-on-lake.json", "volume": 0.6 },
+    { "effect": "effects/light-and-moods/flickering-torch.json", "x": 0.4, "y": 1.52, "z": -2.2 }
+  ]
+}

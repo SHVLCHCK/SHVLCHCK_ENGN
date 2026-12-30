@@ -4,15 +4,27 @@
     <!-- The check and pack commands use the same code as games, so that they can never disagree. -->
     <InternalsVisibleTo Include="Shvlchck.Cli" />
     <InternalsVisibleTo Include="Shvlchck.Core.Tests" />
+    <!-- Effects are saved as the text that a person wrote, and their controls need the limits of each value. -->
+    <InternalsVisibleTo Include="Shvlchck.Effects" />
+    <InternalsVisibleTo Include="Shvlchck.Effects.Tests" />
     <!-- The engine fills in what the player does, which games can only read. -->
     <InternalsVisibleTo Include="Shvlchck.Engine" />
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+    <!-- The list of the pages of a manual is written into the pack of a game. -->
+    <InternalsVisibleTo Include="Shvlchck.Manuals" />
+    <InternalsVisibleTo Include="Shvlchck.Manuals.Tests" />
+    <!-- The page for keys and buttons keeps their names in the player's files, and its tests make controls without a game. -->
+    <InternalsVisibleTo Include="Shvlchck.Menus" />
+    <InternalsVisibleTo Include="Shvlchck.Menus.Tests" />
     <!-- Songs are JSON files of another program, and are checked like the engine's own. -->
     <InternalsVisibleTo Include="Shvlchck.Music" />
     <InternalsVisibleTo Include="Shvlchck.Music.Tests" />
     <!-- Voices are a JSON file of another program too. -->
     <InternalsVisibleTo Include="Shvlchck.Voices" />
+    <InternalsVisibleTo Include="Shvlchck.SoundMaking" />
+    <InternalsVisibleTo Include="Shvlchck.SoundMaking.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Voices.Tests" />
+    <InternalsVisibleTo Include="SFXEDTR.Manual" />
   </ItemGroup>
 
 </Project>

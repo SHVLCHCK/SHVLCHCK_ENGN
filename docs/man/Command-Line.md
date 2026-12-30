@@ -10,6 +10,8 @@
 
 SHVLCHCK comes with one tool that you type commands into. It sets up the repository, makes new games, checks and tries them, and packages them for players. This page lists every command with an example.
 
+Not keen on typing? [The shelf](../../editors/Shelf/docs/man/README.md), started with `start/Windows/Shelf.cmd` or on a Mac `start/MacOS/Shelf.command`, makes new games with the same `new` command and starts the editors.
+
 | CONTENTS |
 |---|
 | [How to use it](#how-to-use-it) |
@@ -22,6 +24,8 @@ SHVLCHCK comes with one tool that you type commands into. It sets up the reposit
 | [export](#export) |
 | [sounds](#sounds) |
 | [song](#song) |
+| [effects](#effects) |
+| [manual](#manual) |
 | [shaders](#shaders) |
 | [help](#help) |
 | [Options of a game](#options-of-a-game) |
@@ -46,7 +50,7 @@ dotnet run --project engine -- check .
 
 Everything that a command makes is then saved in the game's folder, also where this page says `artifacts/`. Nothing in the engine's folder is ever changed.
 
-Where a command asks for a `<program>`, give the folder of a game, such as `games/Breakout`. Its `src` folder or its `.csproj` file work too.
+Where a command asks for a `<program>`, give the folder of a game, such as `games/prototypes/Breakout`. Its `src` folder or its `.csproj` file work too.
 
 When a command cannot do its job, it says why. It returns 0 when all went well, 1 when something failed and 2 when the command was typed wrongly. [run](#run) has two more.
 
@@ -61,7 +65,11 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 | [`pack <program>`](#pack) | Puts a game's data into one file |
 | [`export <program>`](#export) | Makes the zip that you give to players |
 | [`sounds <program>`](#sounds) | Makes simple sounds from descriptions |
+| [`sounds <effect> <wav> <seconds>`](#sounds) | Writes the sound of an effect into a WAV file |
 | [`song <file> <wav>`](#song) | Turns a song into a WAV file |
+| [`effects <effect> <program>`](#effects) | Lists the special effects of the library, or copies one into a game |
+| [`manual <folder>`](#manual) | Makes web pages from a manual |
+| [`manual <folder> <file.html>`](#manual) | Makes a single web page from a manual, with everything inside |
 | [`shaders`](#shaders) | Converts the engine's shaders |
 | [`help`](#help) | Lists the commands |
 
@@ -77,7 +85,7 @@ dotnet run --project tools/Shvlchck.Cli -- setup
 
 Makes a small game and a test project for it. The game has a title screen, a ball that the player steers until the time is up, a pause menu and a result screen. Change it into your own game. [Your first game](README.md#your-first-game) walks through this.
 
-With a folder after the name, the game gets that folder for itself, anywhere on the computer. This is the way for most games. The folder must be new or empty, and outside the engine's folder:
+With a folder after the name, the game gets that folder for itself, anywhere on the computer. This is the way for most games. The folder must be new or empty, and outside the engine's folder. A folder that only has `.git` or a folder `resources`, with the files collected for the game, counts as empty:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch"
@@ -91,22 +99,28 @@ Without a folder, the game becomes a part of the engine's repository, in `games/
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 ```
 
-The name starts with a capital letter, has only the letters A to Z and digits, and does not end in `Game`. A name that C# or the engine already uses, such as `Camera`, is refused.
+The name starts with a capital letter and has only the letters A to Z and digits. A name that C# or the engine already uses, such as `Camera`, is refused.
+
+In both places the new game gets `engine-version.json`, which says which version of the engine it was started with. Nothing reads it while the game runs. It helps later, when the engine has moved on and something behaves differently.
 
 ## check
 
 Reads all of a game's data without starting the game, and lists every problem at once, such as a misspelled name or a missing value. [Troubleshooting](../TROUBLESHOOTING.md) explains each error code.
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- check games/Breakout
+dotnet run --project tools/Shvlchck.Cli -- check games/prototypes/Breakout
 ```
+
+In a game with [effects](#effects), it also finds what would never play right: a part that waits for itself, a color or curve that does not exist, a control that changes nothing, and more than three flashes in one second.
 
 In a game with [voices](AI-Guide.md#speak-with-a-voice), it also reads `voices.json` and looks at every text that a voice says. A name of a voice that does not exist is a problem. A line that starts with `Warning` is not: it lists words that no pronunciation is known for, and digits, which a voice leaves out. The game works anyway, and the command still ends with success.
 
-For your own data files, follow [CastFile.cs](../../games/Voices/src/CastFile.cs). Mark the voice name with `IsVoiceName` and the lines with `IsSpoken` in `DataValue`. The checker looks for the voice in the same group as the line, then in the nearest enclosing group that names one. A curved apostrophe can split a word. Try a straight apostrophe before adding a [pronunciation](Voices.md).
+In a game that [shows its manual](AI-Guide.md#the-manual-inside-the-game), it also finds what the page could not show: a character that the font does not have, a picture that is missing, a link that leads nowhere, and Markdown that the engine does not know.
+
+For your own data files, follow [CastFile.cs](../../games/prototypes/Voices/src/CastFile.cs). Mark the voice name with `IsVoiceName` and the lines with `IsSpoken` in `DataValue`. The checker looks for the voice in the same group as the line, then in the nearest enclosing group that names one. A curved apostrophe can split a word. Try a straight apostrophe before adding a [pronunciation](Voices.md).
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- check games/Voices
+dotnet run --project tools/Shvlchck.Cli -- check games/prototypes/Voices
 ```
 
 ## run
@@ -116,13 +130,13 @@ Builds a game and plays it without a window, much faster than real time. It prin
 This plays two seconds and saves a picture at the end:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- run games/Breakout --steps 120 --screenshots end
+dotnet run --project tools/Shvlchck.Cli -- run games/prototypes/Breakout --steps 120 --screenshots end
 ```
 
 This plays a recording that is part of the repository, and saves three pictures:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- run games/Breakout --input tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json --screenshots 0,450,end
+dotnet run --project tools/Shvlchck.Cli -- run games/prototypes/Breakout --input tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json --screenshots 0,450,end
 ```
 
 Give `--steps`, `--input` or both.
@@ -134,6 +148,7 @@ Give `--steps`, `--input` or both.
 | `--seed <number>` | What the random numbers follow from. It is 0 if you leave it out |
 | `--screenshots <steps>` | After which steps to save a picture, such as `0,60,end` |
 | `--size <size>` | The size of the pictures, such as `640x360` |
+| `--display-scale <number>` | How large the system shows everything, in percent, such as `150`. It matters for programs whose texts and window grow with it, such as an editor |
 | `--output <folder>` | Where to save. Files there with the same names are replaced |
 
 Without `--output`, the results are in `artifacts/runs/<Name>/`, which is emptied first. A script is a text file that says which actions to press and for how long. [The guide](AI-Guide.md#play-without-a-window) shows how to write one.
@@ -147,15 +162,15 @@ To compare two runs, give each a different output folder. [Read the results of a
 Checks a game's data and puts it into one file in `artifacts/pack/`. `export` does this by itself, so you only need `pack` to look at the file.
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- pack games/Breakout
+dotnet run --project tools/Shvlchck.Cli -- pack games/prototypes/Breakout
 ```
 
 ## export
 
-Makes a game that players can start without installing anything, as a zip in the game's `release` folder. Windows games are exported on Windows, and Mac games on a Mac. [Exporting a game](Exporting.md) says what you need to install, and how to set the name and icon.
+Makes a game that players can start without installing anything, as a zip in the game's `release` folder. The zip also has the game's manual as a web page, and a short text for players. Windows games are exported on Windows, and Mac games on a Mac. [Exporting a game](Exporting.md) says what you need to install, and how to set the name and icon.
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- export games/Breakout
+dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
 ```
 
 This replaces the game's earlier zip for the same system.
@@ -165,7 +180,13 @@ This replaces the game's earlier zip for the same system.
 Makes WAV files from the sound descriptions in a game's `src/sounds` folder, and saves them in `src/data/sounds`. Only files that change are written. Run it again after you change a description. [Make sounds](AI-Guide.md#make-sounds) shows what a description looks like.
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- sounds games/MarbleRun
+dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/MarbleRun
+```
+
+With the file of an effect, it writes the sound that a game would make [while it plays](AI-Guide.md#sounds-that-are-made-while-they-play), such as rain or a step, so that you can listen to it. The last number is how many seconds of it you want. Without it, a sound that goes on has 20. A [filter and a movement](AI-Guide.md#sounds-that-come-from-a-place-and-rooms) in the file are heard too, so a car comes from the left and passes. A file with only a room or a filter makes no sound, and the command says so:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- sounds editors/SFXEDTR/src/data/effects/sounds/heavy-rain.json artifacts/rain.wav 30
 ```
 
 ## song
@@ -173,14 +194,55 @@ dotnet run --project tools/Shvlchck.Cli -- sounds games/MarbleRun
 Turns a project file of the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR) into a WAV file, so that you can listen to it without a game. The file has the intro, and then the loop twice.
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- song games/Jukebox/src/data/songs/test1.song
+dotnet run --project tools/Shvlchck.Cli -- song games/prototypes/Jukebox/src/data/songs/test1.song
 ```
 
 This saves `artifacts/songs/test1.wav`. To choose the file, give its path after the song. It must end in `.wav`:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- song games/Jukebox/src/data/songs/test1.song artifacts/songs/castle.wav
+dotnet run --project tools/Shvlchck.Cli -- song games/prototypes/Jukebox/src/data/songs/test1.song artifacts/songs/castle.wav
 ```
+
+## effects
+
+Lists the special effects in the library of [SFXEDTR](../../editors/SFXEDTR/docs/man/README.md), each with a sentence that says what it is, and whether it works in 2D or 3D:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects
+```
+
+To copy one into a game, give its name from the list and the game's folder:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects heavy-hit games/StarCatch
+```
+
+This writes `data/effects/heavy-hit.json` and the sounds that the effect uses. The game keeps its copy, also when the library changes later. When the game has another file with one of these names, nothing is copied, and the command says which file it is. Put `--replace` at the end to replace it, which cannot be undone.
+
+[Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows how the game plays it.
+
+## manual
+
+Makes web pages from the `.md` files in a folder `docs/man`, which always begin with `README.md`. A browser shows them without a connection, on a phone and on a large screen, and light or dark like the rest of the system. For a game you do not need this command, because [export](#export) puts the manual into the download by default. In `game.json`, `bringsManual` controls the web page and `showsManual` controls the copy [inside the game](AI-Guide.md#the-manual-inside-the-game). A new game has both.
+
+Give the folder that has `docs` in it. For the engine's own manual, that is a dot:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- manual editors/SFXEDTR
+```
+
+This writes one page for each file into `docs/html`, beside `docs/man`. The pages use the pictures in `docs/man`, so keep both folders together. To get a single file that has all pages and pictures inside, add its name:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- manual editors/SFXEDTR artifacts/manual.html
+```
+
+- In the engine's repository, the command also makes `docs/index.html`, a start page that links to the pages of all manuals there.
+- Never change a page by hand. Each one says at the top which file it was made from. Change that file, and run the command again.
+- The command knows headings, paragraphs, lists, tables, bold and slanted words, code, quotes, pictures, links, lines across the page, and the centered block with a picture at the top. Anything else is a mistake with the file and the line, so nothing is ever left out unnoticed.
+- A link to a page or a heading that does not exist is a mistake too.
+- A link to a file outside the manual leads to its page on GitHub.
+- Pictures are PNG, GIF or JPEG files, and each one needs a text that says what it shows. A manual that a program shows inside itself can have only PNG and GIF, which `check` tells you.
 
 ## shaders
 
@@ -203,11 +265,11 @@ dotnet run --project tools/Shvlchck.Cli -- help
 A game has two options of its own. They are not commands of the tool: you give them to the game, and it opens a window. `--record` saves what you do while you play, and `--play` shows it again. Exported games ignore both.
 
 ```sh
-dotnet run --project games/Breakout/src -- --record artifacts/my-game.json
+dotnet run --project games/prototypes/Breakout/src -- --record artifacts/my-game.json
 ```
 
 ```sh
-dotnet run --project games/Breakout/src -- --play artifacts/my-game.json
+dotnet run --project games/prototypes/Breakout/src -- --play artifacts/my-game.json
 ```
 
 ***

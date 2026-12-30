@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/First-Steps.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Your first five minutes</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="your-first-five-minutes">Your first five minutes</h1>
+<p>This page starts the editor and changes a first effect. You need nothing else to begin.</p>
+<h2 id="start-it-on-windows">Start it on Windows</h2>
+<ol>
+<li>Download <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/SFXEDTR/release/SFXEDTR.zip">SFXEDTR.zip</a>.
+</li>
+<li>Click the file with the right mouse button and choose &quot;Extract All&quot;, so that the program is in a folder of its own.
+</li>
+<li>Double-click <code>SFXEDTR.exe</code> in that folder. Nothing has to be installed.
+</li>
+</ol>
+<p>You need 64-bit Windows 10 or newer, and a graphics card with Direct3D 12. The download is version 26.12.9.0.</p>
+<p>The program is not signed, which means that Windows does not know who made it. So Windows can <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/Exporting.md#what-players-see-on-windows">warn you or block it</a>.</p>
+<h2 id="start-it-on-a-mac">Start it on a Mac</h2>
+<p>There is no download for Macs yet. You start the editor from the source of the engine:</p>
+<ol>
+<li>Install the <a href="https://dotnet.microsoft.com/download/dotnet/11.0">.NET 11 SDK</a>. The editor is built with it.
+</li>
+<li>Get the engine with <a href="https://desktop.github.com">GitHub Desktop</a>. This way, macOS does not block its files.
+</li>
+<li>In the engine's folder, double-click <code>start/MacOS/SFXEDTR.command</code>. The first start takes a while.
+</li>
+</ol>
+<p>Files that came as a ZIP from a browser are marked. macOS says that it could not verify them, and does not open them. Then:</p>
+<ol>
+<li>Double-click the file once, and close the message.
+</li>
+<li>Open &quot;System Settings&quot;, then &quot;Privacy &amp; Security&quot;. Scroll down to &quot;Security&quot; and click &quot;Open Anyway&quot;. The button is there for about an hour after the try.
+</li>
+<li>Confirm, with your password if it asks. From then on the file opens with a double-click.
+</li>
+</ol>
+<p><a href="https://support.apple.com/en-us/102445">Apple explains it here</a>. Do this only for files that you trust, and never turn off the protection as a whole.</p>
+<h2 id="start-it-from-the-source-on-windows">Start it from the source on Windows</h2>
+<p>Double-click <code>start/Windows/SFXEDTR.cmd</code> in the engine's folder. This needs the <a href="https://dotnet.microsoft.com/download/dotnet/11.0">.NET 11 SDK</a>.</p>
+<p>To change the library of the engine itself, start the editor from the folder of the repository. It then saves into the library:</p>
+<pre><code>dotnet run --project editors/SFXEDTR/src</code></pre>
+<h2 id="open-an-effect">Open an effect</h2>
+<p>The editor begins with the page <strong>Library</strong>. Each card is a group of effects.</p>
+<ol>
+<li>Rest the mouse on a card. The effect plays.
+</li>
+<li>Click the card <strong>Fire</strong>.
+</li>
+</ol>
+<p><img src="../man/First-Click.gif" alt="The mouse rests on the card Fire, which plays, and then clicks it" width="640" height="360"></p>
+<h2 id="the-window">The window</h2>
+<p>You are now on the page <strong>Effect</strong>. All other pages of this manual use these places:</p>
+<p><img src="../man/Window.png" alt="The window with a big blast, and six numbered places" width="1280" height="720"></p>
+<ol>
+<li>The pages of the editor. You are on <strong>Effect</strong>.
+</li>
+<li>The versions of this effect. Below them, you copy it into a game.
+</li>
+<li>The view, in which the effect plays.
+</li>
+<li>How you look at it: slow motion, another backdrop, and more. Nothing here changes the effect.
+</li>
+<li>The controls that change the effect.
+</li>
+<li>Undo and saving.
+</li>
+</ol>
+<h2 id="change-it">Change it</h2>
+<ol>
+<li>Drag the slider <strong>Size</strong> to the right. The fire grows while you drag.
+</li>
+<li>Press <strong>Undo</strong>. The fire is as before.
+</li>
+</ol>
+<p><img src="../man/First-Slider.gif" alt="The slider Size is dragged, and the campfire grows" width="565" height="371"></p>
+<p>You cannot break anything. <strong>Undo</strong> takes back every change, and nothing is saved before you press <strong>Save</strong>.</p>
+<h2 id="go-on">Go on</h2>
+<ul>
+<li>Try the other sliders, and then the colors below them. <a href="Simple-Controls.html">Simple controls</a> explains them.
+</li>
+<li>Go back to the <strong>Library</strong> and open something else, such as <strong>Lightning</strong> or <strong>Fireworks</strong>.
+</li>
+<li>Build your own: <a href="Make-a-Dragon-Sneeze.html">Make a dragon sneeze</a> shows how, in six steps.
+</li>
+</ul>
+<p>The size of everything can be changed too. <strong>Size</strong> at the top right makes all texts and controls larger or smaller. It comes on top of the size that is set in Windows. <strong>Licenses</strong> beside it shows whose work is in the program.</p>
+<p><strong>Manual</strong> at the top right opens this manual inside the editor. The key F1 opens it at the page about what is on the screen now. Press F1 again to return. To see an animation move, open the web page of the manual. The editor shows its first picture.</p>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

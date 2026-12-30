@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 namespace Shvlchck.Grids;
 
 /// <summary>
@@ -15,7 +15,7 @@ namespace Shvlchck.Grids;
 /// </remarks>
 public sealed class GridWays
 {
-    /// <summary>The number of steps of a tile that cannot be entered.</summary>
+    /// <summary>The number of steps of a tile that cannot be entered. A game can give any number below 0 for such a tile.</summary>
     public const int Closed = -1;
 
     private const int NoTile = -1;

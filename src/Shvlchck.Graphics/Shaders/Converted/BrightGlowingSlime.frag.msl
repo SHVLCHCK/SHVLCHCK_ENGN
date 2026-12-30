@@ -1,0 +1,344 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+#pragma clang diagnostic ignored "-Wmissing-braces"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+template<typename T, size_t Num>
+struct spvUnsafeArray
+{
+    T elements[Num ? Num : 1];
+    
+    thread T& operator [] (size_t pos) thread
+    {
+        return elements[pos];
+    }
+    constexpr const thread T& operator [] (size_t pos) const thread
+    {
+        return elements[pos];
+    }
+    
+    device T& operator [] (size_t pos) device
+    {
+        return elements[pos];
+    }
+    constexpr const device T& operator [] (size_t pos) const device
+    {
+        return elements[pos];
+    }
+    
+    constexpr const constant T& operator [] (size_t pos) const constant
+    {
+        return elements[pos];
+    }
+    
+    threadgroup T& operator [] (size_t pos) threadgroup
+    {
+        return elements[pos];
+    }
+    constexpr const threadgroup T& operator [] (size_t pos) const threadgroup
+    {
+        return elements[pos];
+    }
+};
+
+struct type_SlimeNumbers
+{
+    float4 Color;
+    float4 EdgeColor;
+    float4 ShineColor;
+    float4 Heat;
+    float4 Limits;
+    float4 Style;
+    float4 Drops[48];
+};
+
+constant spvUnsafeArray<float, 16> _110 = spvUnsafeArray<float, 16>({ 0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0 });
+
+struct main0_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+    float4 out_var_SV_Target1 [[color(1)]];
+};
+
+struct main0_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0)]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], constant type_SlimeNumbers& SlimeNumbers [[buffer(2)]])
+{
+    main0_out out = {};
+    bool _128 = SlimeNumbers.Style.x > 0.0;
+    float2 _138;
+    if (_128)
+    {
+        _138 = (floor((in.in_var_TEXCOORD0 / float2(SlimeNumbers.Style.x)) + float2(0.0005000000237487256526947021484375)) + float2(0.5)) * SlimeNumbers.Style.x;
+    }
+    else
+    {
+        _138 = in.in_var_TEXCOORD0;
+    }
+    float _140;
+    float2 _143;
+    _140 = 0.0;
+    _143 = float2(0.0);
+    for (int _145 = 0; _145 < int(SlimeNumbers.Heat.w); )
+    {
+        float2 _155 = _138 - SlimeNumbers.Drops[_145].xy;
+        float _159 = precise::max(SlimeNumbers.Drops[_145].z * 2.2000000476837158203125, 9.9999997473787516355514526367188e-05);
+        float _161 = _159 * _159;
+        float _164 = fast::clamp(1.0 - (dot(_155, _155) / _161), 0.0, 1.0);
+        _140 += (((_164 * _164) * _164) * 2.0021221637725830078125);
+        _143 -= (_155 * (((6.0 * _164) * _164) / (_161 * 0.4994699954986572265625)));
+        _145++;
+        continue;
+    }
+    float _174 = precise::max(length(_143), 9.9999997473787516355514526367188e-05);
+    float _176 = (_140 - 1.0) / _174;
+    float _188;
+    if (_128)
+    {
+        _188 = step(0.0, _176);
+    }
+    else
+    {
+        _188 = fast::clamp((_176 / precise::max(fwidth(in.in_var_TEXCOORD0.x), 9.9999997473787516355514526367188e-06)) + 0.5, 0.0, 1.0);
+    }
+    float _207;
+    if ((SlimeNumbers.EdgeColor.w > 0.0) ? _128 : false)
+    {
+        _207 = precise::max(SlimeNumbers.EdgeColor.w, SlimeNumbers.Style.x);
+    }
+    else
+    {
+        _207 = SlimeNumbers.EdgeColor.w;
+    }
+    float _235;
+    if (_207 > 0.0)
+    {
+        float _233;
+        do
+        {
+            if (SlimeNumbers.Style.x > 0.0)
+            {
+                _233 = step(_207, _176);
+                break;
+            }
+            float _228;
+            if (SlimeNumbers.Style.z > 0.0)
+            {
+                _228 = precise::max(fwidth(_176), 9.9999997473787516355514526367188e-06);
+            }
+            else
+            {
+                _228 = precise::max(_207, 9.9999997473787516355514526367188e-06);
+            }
+            float _229 = _228 * 0.5;
+            _233 = smoothstep(_207 - _229, _207 + _229, _176);
+            break;
+        } while(false);
+        _235 = 1.0 - _233;
+    }
+    else
+    {
+        _235 = 0.0;
+    }
+    float _252;
+    bool _253;
+    float _241 = 1.0 - fast::clamp(_176 * 2.22222232818603515625, 0.0, 1.0);
+    float _242 = _241 * _241;
+    float _245 = dot((-_143) / float2(_174), fast::normalize(float2(-0.550000011920928955078125, 0.829999983310699462890625))) * _242;
+    float _248 = fast::clamp(0.5 + (_245 * 0.60000002384185791015625), 0.0, 1.0);
+    spvUnsafeArray<float, 16> Pattern;
+    bool _281;
+    float _282;
+    do
+    {
+        _252 = SlimeNumbers.Style.y;
+        _253 = _252 < 1.0;
+        if (_253)
+        {
+            _281 = false;
+            _282 = _248;
+            break;
+        }
+        bool _257 = SlimeNumbers.Style.x > 0.0;
+        float _275;
+        if (_257)
+        {
+            Pattern = _110;
+            int2 _265 = int2(floor(_138 / float2(SlimeNumbers.Style.x))) & int2(3);
+            _275 = mix(0.5, (Pattern[(_265.y * 4) + _265.x] + 0.5) * 0.0625, 0.4000000059604644775390625);
+        }
+        else
+        {
+            _275 = 0.5;
+        }
+        _281 = _257;
+        _282 = fast::clamp(floor((_248 * _252) + _275) / _252, 0.0, 1.0);
+        break;
+    } while(false);
+    float _350;
+    if (SlimeNumbers.Style.z > 0.0)
+    {
+        bool _313;
+        float _329;
+        do
+        {
+            _313 = SlimeNumbers.Style.x > 0.0;
+            if (_313)
+            {
+                _329 = step(0.300000011920928955078125, _245);
+                break;
+            }
+            float _324;
+            if (SlimeNumbers.Style.z > 0.0)
+            {
+                _324 = precise::max(fwidth(_245), 9.9999997473787516355514526367188e-06);
+            }
+            else
+            {
+                _324 = 0.100000001490116119384765625;
+            }
+            float _325 = _324 * 0.5;
+            _329 = smoothstep(0.300000011920928955078125 - _325, 0.300000011920928955078125 + _325, _245);
+            break;
+        } while(false);
+        float _347;
+        do
+        {
+            if (_313)
+            {
+                _347 = step(0.62000000476837158203125, _245);
+                break;
+            }
+            float _342;
+            if (SlimeNumbers.Style.z > 0.0)
+            {
+                _342 = precise::max(fwidth(_245), 9.9999997473787516355514526367188e-06);
+            }
+            else
+            {
+                _342 = 0.100000001490116119384765625;
+            }
+            float _343 = _342 * 0.5;
+            _347 = smoothstep(0.62000000476837158203125 - _343, 0.62000000476837158203125 + _343, _245);
+            break;
+        } while(false);
+        _350 = _329 * (1.0 - _347);
+    }
+    else
+    {
+        _350 = powr(fast::clamp(1.0 - (abs(_245 - 0.4199999868869781494140625) * 3.2000000476837158203125), 0.0, 1.0), 3.0);
+    }
+    float _357 = fast::clamp(_350 * SlimeNumbers.ShineColor.w, 0.0, 1.0);
+    float _711;
+    if (SlimeNumbers.Heat.x > 0.0)
+    {
+        float2 _373 = float2(_138.x * 1.7000000476837158203125, (_138.y * 1.7000000476837158203125) + (SlimeNumbers.Style.w * 0.119999997317790985107421875));
+        float2 _377 = (_373 * 0.89999997615814208984375) + float2(SlimeNumbers.Style.w * 0.070000000298023223876953125);
+        int2 _379 = int2(floor(_377));
+        float2 _381 = _377 - float2(_379);
+        float2 _385 = (_381 * _381) * (float2(3.0) - (_381 * 2.0));
+        uint _393 = ((uint(_379.x) * 374761393u) + (uint(_379.y) * 668265263u)) + 2918798773u;
+        uint _396 = (_393 ^ (_393 >> 13u)) * 1274126177u;
+        uint _399 = (_396 ^ (_396 >> 15u)) * 2246822519u;
+        int2 _405 = _379 + int2(1, 0);
+        uint _413 = ((uint(_405.x) * 374761393u) + (uint(_405.y) * 668265263u)) + 2918798773u;
+        uint _416 = (_413 ^ (_413 >> 13u)) * 1274126177u;
+        uint _419 = (_416 ^ (_416 >> 15u)) * 2246822519u;
+        float _425 = _385.x;
+        int2 _427 = _379 + int2(0, 1);
+        uint _435 = ((uint(_427.x) * 374761393u) + (uint(_427.y) * 668265263u)) + 2918798773u;
+        uint _438 = (_435 ^ (_435 >> 13u)) * 1274126177u;
+        uint _441 = (_438 ^ (_438 >> 15u)) * 2246822519u;
+        int2 _447 = _379 + int2(1);
+        uint _455 = ((uint(_447.x) * 374761393u) + (uint(_447.y) * 668265263u)) + 2918798773u;
+        uint _458 = (_455 ^ (_455 >> 13u)) * 1274126177u;
+        uint _461 = (_458 ^ (_458 >> 15u)) * 2246822519u;
+        float2 _473 = _373 + float2((mix(mix(float((_399 ^ (_399 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_419 ^ (_419 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _425), mix(float((_441 ^ (_441 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_461 ^ (_461 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _425), _385.y) - 0.5) * 1.2999999523162841796875);
+        float2 _474 = _473 * 1.39999997615814208984375;
+        int2 _476 = int2(floor(_474));
+        float2 _478 = _474 - float2(_476);
+        float2 _482 = (_478 * _478) * (float2(3.0) - (_478 * 2.0));
+        uint _490 = ((uint(_476.x) * 374761393u) + (uint(_476.y) * 668265263u)) + 870653996u;
+        uint _493 = (_490 ^ (_490 >> 13u)) * 1274126177u;
+        uint _496 = (_493 ^ (_493 >> 15u)) * 2246822519u;
+        int2 _502 = _476 + int2(1, 0);
+        uint _510 = ((uint(_502.x) * 374761393u) + (uint(_502.y) * 668265263u)) + 870653996u;
+        uint _513 = (_510 ^ (_510 >> 13u)) * 1274126177u;
+        uint _516 = (_513 ^ (_513 >> 15u)) * 2246822519u;
+        float _522 = _482.x;
+        int2 _524 = _476 + int2(0, 1);
+        uint _532 = ((uint(_524.x) * 374761393u) + (uint(_524.y) * 668265263u)) + 870653996u;
+        uint _535 = (_532 ^ (_532 >> 13u)) * 1274126177u;
+        uint _538 = (_535 ^ (_535 >> 15u)) * 2246822519u;
+        int2 _544 = _476 + int2(1);
+        uint _552 = ((uint(_544.x) * 374761393u) + (uint(_544.y) * 668265263u)) + 870653996u;
+        uint _555 = (_552 ^ (_552 >> 13u)) * 1274126177u;
+        uint _558 = (_555 ^ (_555 >> 15u)) * 2246822519u;
+        float2 _571 = _473 * 3.2999999523162841796875;
+        int2 _573 = int2(floor(_571));
+        float2 _575 = _571 - float2(_573);
+        float2 _579 = (_575 * _575) * (float2(3.0) - (_575 * 2.0));
+        uint _587 = ((uint(_573.x) * 374761393u) + (uint(_573.y) * 668265263u)) + 3117476515u;
+        uint _590 = (_587 ^ (_587 >> 13u)) * 1274126177u;
+        uint _593 = (_590 ^ (_590 >> 15u)) * 2246822519u;
+        int2 _599 = _573 + int2(1, 0);
+        uint _607 = ((uint(_599.x) * 374761393u) + (uint(_599.y) * 668265263u)) + 3117476515u;
+        uint _610 = (_607 ^ (_607 >> 13u)) * 1274126177u;
+        uint _613 = (_610 ^ (_610 >> 15u)) * 2246822519u;
+        float _619 = _579.x;
+        int2 _621 = _573 + int2(0, 1);
+        uint _629 = ((uint(_621.x) * 374761393u) + (uint(_621.y) * 668265263u)) + 3117476515u;
+        uint _632 = (_629 ^ (_629 >> 13u)) * 1274126177u;
+        uint _635 = (_632 ^ (_632 >> 15u)) * 2246822519u;
+        int2 _641 = _573 + int2(1);
+        uint _649 = ((uint(_641.x) * 374761393u) + (uint(_641.y) * 668265263u)) + 3117476515u;
+        uint _652 = (_649 ^ (_649 >> 13u)) * 1274126177u;
+        uint _655 = (_652 ^ (_652 >> 15u)) * 2246822519u;
+        float _675 = smoothstep(1.0499999523162841796875 - (SlimeNumbers.Heat.x * 0.75), 1.25 - (SlimeNumbers.Heat.x * 0.60000002384185791015625), ((1.0 - abs((mix(mix(float((_496 ^ (_496 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_516 ^ (_516 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _522), mix(float((_538 ^ (_538 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_558 ^ (_558 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _522), _482.y) * 2.0) - 1.0)) * 0.75) + ((1.0 - abs((mix(mix(float((_593 ^ (_593 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_613 ^ (_613 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _619), mix(float((_635 ^ (_635 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_655 ^ (_655 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _619), _579.y) * 2.0) - 1.0)) * 0.25));
+        float _678 = _675 * (1.0 - (_235 * 0.60000002384185791015625));
+        float _710;
+        do
+        {
+            if (_253)
+            {
+                _710 = _678;
+                break;
+            }
+            float _704;
+            if (SlimeNumbers.Style.x > 0.0)
+            {
+                if (!_281)
+                {
+                    Pattern = _110;
+                }
+                int2 _694 = int2(floor(_138 / float2(SlimeNumbers.Style.x))) & int2(3);
+                _704 = mix(0.5, (Pattern[(_694.y * 4) + _694.x] + 0.5) * 0.0625, 0.4000000059604644775390625);
+            }
+            else
+            {
+                _704 = 0.5;
+            }
+            _710 = fast::clamp(floor((_678 * _252) + _704) / _252, 0.0, 1.0);
+            break;
+        } while(false);
+        _711 = _710;
+    }
+    else
+    {
+        _711 = 0.0;
+    }
+    float3 _713 = float3(_711);
+    float3 _720 = fast::clamp(mix(mix(mix((SlimeNumbers.Color.xyz * mix(0.550000011920928955078125, 1.2999999523162841796875, _282)) + (SlimeNumbers.Color.xyz * ((fast::clamp(-_245, 0.0, 1.0) * 0.3499999940395355224609375) * (1.0 - (SlimeNumbers.Color.w * 0.5)))), SlimeNumbers.ShineColor.xyz, float3(_357)), SlimeNumbers.EdgeColor.xyz, float3(_235)), mix(SlimeNumbers.ShineColor.xyz * float3(1.0, 0.449999988079071044921875, 0.25), SlimeNumbers.ShineColor.xyz, _713), _713), float3(0.0), float3(1.0));
+    float _726 = (_188 * (step(SlimeNumbers.Limits.x, _138.y) * step(_138.y, SlimeNumbers.Limits.y))) * mix(mix(SlimeNumbers.Color.w, 1.0, precise::max(_242 * 0.449999988079071044921875, _357)), 1.0, precise::max(_235, _711));
+    float3 _735 = mix(powr((precise::max(_720, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _720 * float3(0.077399380505084991455078125), step(_720, float3(0.040449999272823333740234375))) * (_726 * _711);
+    out.out_var_SV_Target0 = float4(_735 * SlimeNumbers.Heat.y, _726);
+    out.out_var_SV_Target1 = float4(_735 * (precise::max(SlimeNumbers.Heat.y, 1.0) * SlimeNumbers.Heat.z), _726);
+    return out;
+}
+

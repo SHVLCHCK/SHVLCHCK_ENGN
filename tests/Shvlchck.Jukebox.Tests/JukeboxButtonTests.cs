@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Globalization;
 using System.Numerics;
@@ -170,7 +170,7 @@ public sealed class JukeboxButtonTests : IDisposable
     [Fact]
     public void KeyboardAndGamepadHaveEveryAction()
     {
-        string path = Path.Combine(SavedSchema.FindRepository(), "games/Jukebox/src/data/input.json");
+        string path = Path.Combine(SavedSchema.FindRepository(), "games/prototypes/Jukebox/src/data/input.json");
         JsonObject actions = JsonNode.Parse(File.ReadAllText(path))!["actions"]!.AsObject();
 
         foreach ((string action, JsonNode? controls) in actions.Where(pair => pair.Key is not ("click" or "menu-click")))

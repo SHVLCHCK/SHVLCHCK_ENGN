@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Zoom",
+  "about": "The view jumps a little closer and goes back.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "parts": [
+    { "id": "zoom", "kind": "feel", "zoom": 0.06, "seconds": 0.3 }
+  ]
+}

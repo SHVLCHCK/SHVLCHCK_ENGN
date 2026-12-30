@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Cars;
@@ -23,8 +23,8 @@ public sealed record CarEngineSettings
     [DataValue("The gear below comes back at this part of its top speed. It is less than for shifting up, so that the gears do not flutter.", Minimum = 0.05, Maximum = 1)]
     public required float ShiftDownAt { get; init; }
 
-    /// <summary>Gets how long the engine does not pull while a gear changes.</summary>
-    [DataValue("How long the engine does not pull while a gear changes.", Minimum = 0, Maximum = 5)]
+    /// <summary>Gets how many seconds the engine does not pull while it shifts up. Shifting down takes no time.</summary>
+    [DataValue("How many seconds the engine does not pull while it shifts up a gear. Shifting down takes no time.", Minimum = 0, Maximum = 5)]
     public required float ShiftSeconds { get; init; }
 
     /// <summary>Gets the part of the pull that goes to the front wheels.</summary>

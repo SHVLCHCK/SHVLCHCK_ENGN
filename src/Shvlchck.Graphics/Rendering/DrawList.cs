@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261229_code
+// 261229_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -12,7 +12,22 @@ internal sealed class DrawList
     private readonly List<SpriteInstance> sprites = [];
     private readonly List<Texture> spriteTextures = [];
     private readonly List<MeshInstance> meshes = [];
-    private readonly List<LampInstance> lamps = [];
+    private readonly List<Lamp> lamps = [];
+    private readonly List<Bend> bends = [];
+    private readonly List<PaintingInstance> paintings = [];
+    private readonly List<SilhouetteInstance> silhouettes = [];
+    private readonly List<PatternInstance> patterns = [];
+    private readonly List<GuiseInstance> guises = [];
+    private readonly List<WaterInstance> waters = [];
+
+    /// <summary>Is there only from the first thing in it, so that other games do not have it.</summary>
+    private FoliageList? foliage;
+
+    /// <summary>Is there only from the first thing in it, so that other games do not have it.</summary>
+    private FlatList? flat;
+
+    /// <summary>Stays empty until a mesh has a material, so that other games do not fill it.</summary>
+    private readonly List<MaterialUniforms> materials = [];
 
     /// <summary>Stays empty until something shines, so that other games do not fill it.</summary>
     private readonly List<Glow> glows = [];
@@ -26,33 +41,213 @@ internal sealed class DrawList
 
     public ReadOnlySpan<MeshInstance> Meshes => CollectionsMarshal.AsSpan(meshes);
 
-    public ReadOnlySpan<LampInstance> Lamps => CollectionsMarshal.AsSpan(lamps);
+    public ReadOnlySpan<Lamp> Lamps => CollectionsMarshal.AsSpan(lamps);
+
+    public ReadOnlySpan<Bend> Bends => CollectionsMarshal.AsSpan(bends);
+
+    public ReadOnlySpan<PaintingInstance> Paintings => CollectionsMarshal.AsSpan(paintings);
+
+    public ReadOnlySpan<SilhouetteInstance> Silhouettes => CollectionsMarshal.AsSpan(silhouettes);
+
+    public ReadOnlySpan<PatternInstance> Patterns => CollectionsMarshal.AsSpan(patterns);
+
+    public ReadOnlySpan<GuiseInstance> Guises => CollectionsMarshal.AsSpan(guises);
+
+    public ReadOnlySpan<WaterInstance> Waters => CollectionsMarshal.AsSpan(waters);
+
+    /// <summary>The copied meshes, meadows and flags, or null when there never were any.</summary>
+    public FoliageList? Foliage => foliage;
+
+    /// <summary>True when there are copied meshes, meadows or flags on this frame.</summary>
+    public bool HasFoliage => foliage is not null && !foliage.Items.IsEmpty;
+
+    /// <summary>What only a flat view shows, or null when there never was any.</summary>
+    public FlatList? Flat => flat;
+
+    /// <summary>True when there is something on this frame that only a flat view shows.</summary>
+    public bool HasFlatThings => flat is not null && !flat.Things.IsEmpty;
 
     /// <summary>How each sprite in <see cref="Sprites"/> shines by itself, or nothing when none of them does.</summary>
     public ReadOnlySpan<Glow> Glows => CollectionsMarshal.AsSpan(glows);
 
+    /// <summary>What each mesh in <see cref="Meshes"/> is made of, or nothing when none of them has a material.</summary>
+    public ReadOnlySpan<MaterialUniforms> Materials => CollectionsMarshal.AsSpan(materials);
+
+    /// <summary>True when at least one mesh is glass, for which somebody has to find the distances.</summary>
+    public bool HasGlass { get; private set; }
+
+    /// <summary>True when something bends the picture behind it. Water does that by itself.</summary>
+    public bool BendsPicture { get; private set; }
+
+    /// <summary>The weather, or null when the frame has none.</summary>
+    public WeatherPose? Weather { get; private set; }
+
+    /// <summary>What remembers who went over the ground, or null when the frame has none.</summary>
+    public GroundMemory? Memory { get; set; }
+
+    /// <summary>True when at least one mesh is ground that can show marks.</summary>
+    public bool HasGroundWithMarks { get; private set; }
+
     /// <summary>True when at least one sprite is upright. Without any, nobody has to look for them.</summary>
     public bool HasUprightSprites { get; private set; }
 
-    public void Add(in SpriteInstance sprite, Texture texture, int layer, Glow glow = default)
+    /// <summary>True when at least one sprite takes the light of the world.</summary>
+    public bool HasLitSprites { get; private set; }
+
+    /// <summary>True when at least one painting takes the light of the world.</summary>
+    public bool HasLitPaintings { get; private set; }
+
+    /// <summary>
+    /// True when at least one painting or pattern changes where it meets something solid, for which somebody has to find the distances.
+    /// </summary>
+    public bool HasSoftPaintings { get; private set; }
+
+    public void Add(in SpriteInstance sprite, Texture texture, int layer, Glow glow = default, bool isLit = false)
     {
         AddGlow(glow);
         HasUprightSprites |= sprite.Facing == SpriteFacing.Upright;
-        items.Add(new DrawItem(DrawKind.Sprite, sprites.Count, layer));
+        HasLitSprites |= isLit;
+        items.Add(new DrawItem(DrawKind.Sprite, sprites.Count, layer, isLit));
         sprites.Add(sprite);
         spriteTextures.Add(texture);
     }
 
     public void Add(in MeshInstance mesh)
     {
+        AddMaterial(mesh);
+        bool isGlass = mesh.Material is not null && materials[^1].IsGlass;
         bool isSeeThrough = mesh.Mesh.IsSeeThrough || mesh.Texture.IsSeeThrough || mesh.Tint.Alpha < 1f;
-        items.Add(new DrawItem(isSeeThrough ? DrawKind.SeeThroughMesh : DrawKind.SolidMesh, meshes.Count, mesh.Layer));
+        DrawKind kind = isGlass ? DrawKind.Glass : isSeeThrough ? DrawKind.SeeThroughMesh : DrawKind.SolidMesh;
+        HasGlass |= isGlass;
+        HasGroundWithMarks |= mesh.Marks != GroundMarks.None;
+        items.Add(new DrawItem(kind, meshes.Count, mesh.Layer));
         meshes.Add(mesh);
     }
 
-    public void Add(in LampInstance lamp)
+    public void Add(in Lamp lamp)
     {
         lamps.Add(lamp);
+    }
+
+    public void Add(in Bend bend)
+    {
+        items.Add(new DrawItem(DrawKind.Bend, bends.Count, bend.Layer));
+        bends.Add(bend);
+        BendsPicture = true;
+    }
+
+    public void Add(in PaintingInstance painting, int layer, bool isLit, bool isOnSurface = false)
+    {
+        HasLitPaintings |= isLit;
+        HasSoftPaintings |= painting.IsSoft;
+        items.Add(new DrawItem(DrawKind.Painting, paintings.Count, layer, isLit, isOnSurface));
+        paintings.Add(painting);
+    }
+
+    public void Add(in SilhouetteInstance silhouette)
+    {
+        items.Add(new DrawItem(DrawKind.Silhouette, silhouettes.Count, silhouette.Layer));
+        silhouettes.Add(silhouette);
+    }
+
+    /// <param name="pattern">The pattern.</param>
+    /// <param name="layer">Its draw layer.</param>
+    /// <param name="isInSpace">Whether the camera has a perspective view. Only then there are distances.</param>
+    public void Add(in PatternInstance pattern, int layer, bool isInSpace)
+    {
+        HasSoftPaintings |= isInSpace && pattern.NeedsDistances;
+        items.Add(new DrawItem(DrawKind.Pattern, patterns.Count, layer, IsOnSurface: isInSpace && pattern.IsBall));
+        patterns.Add(pattern);
+    }
+
+    public void Add(in GuiseInstance guise)
+    {
+        BendsPicture |= guise.IsShimmer;
+        items.Add(new DrawItem(guise.IsShimmer ? DrawKind.Shimmer : DrawKind.Guise, guises.Count, guise.Layer));
+        guises.Add(guise);
+    }
+
+    public void Add(in WaterInstance water)
+    {
+        items.Add(new DrawItem(DrawKind.Water, waters.Count, water.Layer));
+        waters.Add(water);
+    }
+
+    public void Add(in CopiedMesh mesh, in WindPose wind)
+    {
+        AddFoliage(mesh.Layer).Add(mesh, wind);
+    }
+
+    public void Add(in Grass grass, in WindPose wind, ReadOnlySpan<GrassPush> pushes)
+    {
+        AddFoliage(grass.Layer).Add(grass, wind, pushes);
+    }
+
+    public void Add(in Flag flag, in WindPose wind)
+    {
+        AddFoliage(flag.Layer).Add(flag, wind);
+    }
+
+    /// <summary>Gives the list for things that only a flat view shows. They come in the order at the place where they are added.</summary>
+    /// <param name="bendsPicture">Whether water comes, which reads the picture behind it.</param>
+    public FlatList GetFlat(bool bendsPicture = false)
+    {
+        BendsPicture |= bendsPicture;
+        return flat ??= new FlatList(items);
+    }
+
+    /// <summary>Uses a weather in place of the one before. Only what falls in it is a thing to draw.</summary>
+    public void Use(in WeatherPose weather)
+    {
+        if (Weather is not null)
+        {
+            items.RemoveAll(static item => item.Kind == DrawKind.Falling);
+        }
+
+        Weather = weather;
+
+        if (weather.Count > 0)
+        {
+            items.Add(new DrawItem(DrawKind.Falling, 0, weather.Layer));
+        }
+    }
+
+    /// <summary>Whether something in the list shows a texture.</summary>
+    public bool Uses(Texture texture)
+    {
+        foreach (Texture used in SpriteTextures)
+        {
+            if (used == texture)
+            {
+                return true;
+            }
+        }
+
+        foreach (ref readonly MeshInstance mesh in Meshes)
+        {
+            if (mesh.Texture == texture)
+            {
+                return true;
+            }
+        }
+
+        foreach (ref readonly SilhouetteInstance silhouette in Silhouettes)
+        {
+            if (silhouette.Texture == texture)
+            {
+                return true;
+            }
+        }
+
+        foreach (ref readonly GuiseInstance guise in Guises)
+        {
+            if (guise.Texture == texture)
+            {
+                return true;
+            }
+        }
+
+        return foliage?.Uses(texture) == true || flat?.Uses(texture) == true;
     }
 
     public void Clear()
@@ -62,8 +257,55 @@ internal sealed class DrawList
         spriteTextures.Clear();
         meshes.Clear();
         lamps.Clear();
+        bends.Clear();
+        paintings.Clear();
+        silhouettes.Clear();
+        patterns.Clear();
+        guises.Clear();
+        waters.Clear();
+        foliage?.Clear();
+        flat?.Clear();
         glows.Clear();
+        materials.Clear();
+        Weather = null;
+        Memory = null;
+        HasGroundWithMarks = false;
+        HasGlass = false;
+        BendsPicture = false;
         HasUprightSprites = false;
+        HasLitSprites = false;
+        HasLitPaintings = false;
+        HasSoftPaintings = false;
+    }
+
+    /// <summary>Remembers where the next thing comes in the order, and gives the list for it.</summary>
+    private FoliageList AddFoliage(int layer)
+    {
+        foliage ??= new FoliageList();
+        items.Add(new DrawItem(DrawKind.Foliage, foliage.Items.Length, layer));
+        return foliage;
+    }
+
+    /// <summary>Copies the material of the next mesh. The first one that has any also needs an entry for each mesh before it.</summary>
+    private void AddMaterial(in MeshInstance mesh)
+    {
+        if (mesh.Material is not Material material)
+        {
+            if (materials.Count > 0)
+            {
+                materials.Add(default);
+            }
+
+            return;
+        }
+
+        if (materials.Count == 0)
+        {
+            CollectionsMarshal.SetCount(materials, meshes.Count);
+            CollectionsMarshal.AsSpan(materials).Clear();
+        }
+
+        materials.Add(MaterialUniforms.From(material, mesh));
     }
 
     /// <summary>Remembers how the next sprite shines. The first one that does also needs an entry for each sprite before it.</summary>

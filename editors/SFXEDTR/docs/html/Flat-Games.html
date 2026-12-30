@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Flat-Games.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Flat games</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="flat-games">Flat games</h1>
+<p>A flat game shows its world from the side or from above, without depth. Another word for it is 2D. This page is about water, weather, slime and jelly for such games. Fire, hits, magic and most other effects work there too.</p>
+<p>Twelve effects are for flat games. All are shown at one place: a pond in pixel art, with ledges and a cave.</p>
+<p><img src="../man/Flat-Pond.png" alt="A pond in pixel art with ledges and a cave, into which a figure has jumped" width="933" height="242"></p>
+<ul>
+<li>Click on the water, and the figure runs, jumps in there, and climbs out again. The faster the fall, the higher the splash. While it is on its way, a click throws in a pebble.
+</li>
+<li>Click on the slime to push it away, and click beside the jelly to hit it from that side. Without a mouse, go to the view with the Tab key and press Enter.
+</li>
+<li>Hold the mouse button and drag to look around.
+</li>
+<li>Styles change a lot here. <strong>Realistic</strong> is smooth, <strong>Cartoon</strong> has hard edges and few colors, and <strong>Pixel art</strong> keeps to the pixels of the place. Water, snow and slime that are drawn also move in fewer pictures a second.
+</li>
+</ul>
+<p><img src="../man/Flat-Styles.png" alt="The same splash three times: in pixel art, realistic, and as a cartoon" width="933" height="242"></p>
+<div class="table"><table>
+<tr><th>Effect</th><th>Card</th><th>What changes it the most</th></tr>
+<tr><td>Calm pond, stream, waves with splashes, under water</td><td><strong>Seen from the side</strong> in <strong>Water</strong></td><td><strong>Mirror</strong>, <strong>Current</strong>, <strong>Waves</strong> and <strong>Beams</strong></td></tr>
+<tr><td>Drizzle, downpour, soft snow, blizzard</td><td><strong>Rain and snow in 2D</strong> in <strong>Weather and sky</strong></td><td><strong>Rain</strong> or <strong>Snow</strong>, and <strong>Wind</strong></td></tr>
+<tr><td>Ground fog</td><td><strong>Fog in 2D</strong> in <strong>Weather and sky</strong></td><td><strong>Height</strong> and <strong>Thickness</strong></td></tr>
+<tr><td>Green slime, lava slime</td><td><strong>Slime and jelly</strong> in <strong>Nature and ground</strong></td><td><strong>Lumps</strong> and <strong>Drops</strong>, and <strong>Heat</strong> for lava</td></tr>
+<tr><td>Wobbling jelly</td><td><strong>Slime and jelly</strong></td><td><strong>Softness</strong></td></tr>
+</table></div>
+<ul>
+<li>Rain falls into the pond and splashes on every ledge. <strong>Play</strong> begins with clean ledges, and snow gets higher from then on.
+</li>
+<li>Jelly is a picture of the game. The effect only bends it, and gives it a color.
+</li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/AI-Guide.md#water-weather-slime-and-jelly-in-2d">In a game</a>, the game says where the water, the ledges and the slime are.
+</li>
+</ul>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

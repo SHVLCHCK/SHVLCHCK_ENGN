@@ -6,7 +6,7 @@ description: Rules for an outside assistant such as ChatGPT that reviews code an
   SHVLCHCK Code Review Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261227
+  Last updated: 261229
 -->
 
 # SHVLCHCK Code Review Agent
@@ -26,7 +26,7 @@ The rest of `AGENTS.md` still counts, above all **Off-limits paths**: never read
 These rules replace the ones in `AGENTS.md`:
 
 - **Do not change, stage, commit or push anything in the repository.** Others may be working in it.
-- **Work in a copy** outside the repository, such as a local clone. A clone has only what is committed. If you are asked to review changes that are not, copy those files into it.
+- **[Work in a silo](../../AGENTS.md#chatgpt-works-in-a-silo)**: a copy outside the repository, such as a local clone. A clone has only what is committed. If you are asked to review changes that are not, copy those files into it.
 - **Do not record your work** in `docs/dev/makingof/` or `docs/dev/Inspiration.md`.
 - A test that you write to reproduce a finding stays in your copy.
 
@@ -45,6 +45,10 @@ Most important first:
 5. Important behavior of the engine that no test covers.
 
 Leave out style, formatting, taste in names, game balance and ideas for new features.
+
+### Comments that no longer match
+
+In the review before a release, also look for `///` comments that no longer match the code. Cover what changed in `src/` since the last release, which is what `main` holds. Report each one as a finding.
 
 ## Check each finding
 
@@ -74,3 +78,5 @@ Write one Markdown document, outside the repository. It has:
 - what you covered, and what you did not
 - for each finding: a number, a title, how serious it is (high, medium or low), the file and line, what goes wrong and when, how to reproduce it, a suggested fix in words, and whether you confirmed it by running it or only by reading
 - at the end, the tests you ran and their results
+
+Hand it over in a `.zip`, with any test or other file that you changed or added in your copy and the reason for each. Claude checks the findings against the engine and makes the changes in the repository.

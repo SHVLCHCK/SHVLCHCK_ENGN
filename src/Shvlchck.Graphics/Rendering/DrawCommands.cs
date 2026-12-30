@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -44,12 +44,17 @@ internal static unsafe class DrawCommands
     {
         MeshUniforms uniforms = MeshUniforms.From(mesh);
         SdlGpu.PushVertexUniformData(commandBuffer, MeshUniformSlot, &uniforms, (uint)sizeof(MeshUniforms));
+        DrawTriangles(renderPass, mesh.Mesh, copies: 1);
+    }
 
-        SdlGpuBufferBinding vertices = new() { Buffer = mesh.Mesh.VertexBuffer };
-        SdlGpuBufferBinding indices = new() { Buffer = mesh.Mesh.IndexBuffer };
+    /// <summary>Draws the triangles of a mesh. The caller has said where it is.</summary>
+    public static void DrawTriangles(SdlGpuRenderPass* renderPass, Mesh mesh, uint copies, uint firstCopy = 0)
+    {
+        SdlGpuBufferBinding vertices = new() { Buffer = mesh.VertexBuffer };
+        SdlGpuBufferBinding indices = new() { Buffer = mesh.IndexBuffer };
         SdlGpu.BindVertexBuffers(renderPass, firstSlot: 0, in vertices, bindingCount: 1);
         SdlGpu.BindIndexBuffer(renderPass, in indices, SdlGpuIndexElementSize.ThirtyTwoBits);
         SdlGpu.DrawIndexedPrimitives(
-            renderPass, (uint)mesh.Mesh.IndexCount, instanceCount: 1, firstIndex: 0, vertexOffset: 0, firstInstance: 0);
+            renderPass, (uint)mesh.IndexCount, instanceCount: copies, firstIndex: 0, vertexOffset: 0, firstInstance: firstCopy);
     }
 }

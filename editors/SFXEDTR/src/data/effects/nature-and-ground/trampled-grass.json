@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Trampled grass",
+  "about": "A path where somebody went through high grass. It lies the way that they went, and gets up slowly.",
+  "theme": "natureAndGround",
+  "group": "Footprints and tracks",
+  "tags": ["tracks", "trail", "path", "meadow", "flat", "walk"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": { "root": "#2e4717", "tip": "#759a34", "dry": "#c2ae61" },
+  "controls": [
+    { "name": "Path", "about": "How wide the path is.", "most": 2.5, "changes": ["marks.width"] },
+    { "name": "Flatness", "about": "How flat the grass lies.", "most": 1, "changes": ["marks.flatness"] },
+    { "name": "Time", "about": "How long it takes until the grass stands again.", "most": 4, "changes": ["marks.seconds"] },
+    { "name": "Length", "about": "How long the blades are.", "most": 2, "changes": ["grass.height"] }
+  ],
+  "grass": {
+    "rootColor": "root", "tipColor": "tip", "dryColor": "dry", "dryness": 0.12, "amount": 1, "height": 0.42,
+    "heightDifference": 0.5, "width": 0.022, "softness": 0.6, "lean": 0.4, "shine": 0.5
+  },
+  "marks": { "shape": "round", "width": 0.5, "flatness": 1, "seconds": 45 }
+}

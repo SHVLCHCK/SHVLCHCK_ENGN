@@ -107,7 +107,7 @@ public sealed class VoicesTests
     public void AnEchoCanBeChangedAgainAndAgainWhileItIsHeard()
     {
         using TemporaryFolder folder = new();
-        CopyFolder(Path.Combine(SavedSchema.FindRepository(), "games", "Voices", "src", "data"), folder.FullPath);
+        CopyFolder(Path.Combine(SavedSchema.FindRepository(), "games", "prototypes", "Voices", "src", "data"), folder.FullPath);
         string file = folder.PathTo("listening.json");
         string saved = File.ReadAllText(file);
         using GameData data = GameData.OpenFolder(folder.FullPath);
@@ -153,9 +153,9 @@ public sealed class VoicesTests
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
-            (CastFile.Format.CreateSchema(), "games/Voices/src/schemas/cast.schema.json"),
-            (ListeningFile.Format.CreateSchema(), "games/Voices/src/schemas/listening.schema.json"),
-            (LookFile.Format.CreateSchema(), "games/Voices/src/schemas/look.schema.json"));
+            (CastFile.Format.CreateSchema(), "games/prototypes/Voices/src/schemas/cast.schema.json"),
+            (ListeningFile.Format.CreateSchema(), "games/prototypes/Voices/src/schemas/listening.schema.json"),
+            (LookFile.Format.CreateSchema(), "games/prototypes/Voices/src/schemas/look.schema.json"));
     }
 
     private static void CopyFolder(string from, string to)

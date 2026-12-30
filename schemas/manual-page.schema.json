@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "manual-page",
+  "description": "The page on which players read the manual.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "heading": {
+      "description": "The heading of the list of all pages, such as \"How to play\".",
+      "type": "string"
+    },
+    "font": {
+      "description": "The font of the page. The one of the menus fits, when it has every character of the manual.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "left": {
+      "description": "Where the left side of the text is.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "top": {
+      "description": "Where the top of the text is.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "width": {
+      "description": "The width of the text. The bar that shows how far it is scrolled is to the right of it.",
+      "type": "number",
+      "minimum": 100,
+      "maximum": 10000
+    },
+    "height": {
+      "description": "The height of what shows at once. A longer page scrolls.",
+      "type": "number",
+      "minimum": 100,
+      "maximum": 10000
+    },
+    "buttonsTop": {
+      "description": "Where the top of the buttons is, which stand beside each other.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "buttonsHeight": {
+      "description": "The height of the buttons.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "title": {
+      "description": "The title of a page. It has the same size for every text size of the player, so make it one and a half times as large as 'text'.",
+      "type": "object",
+      "properties": {
+        "lineHeight": {
+          "description": "The distance from one line to the next. The letters are a bit smaller.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1000
+        },
+        "color": {
+          "description": "The color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "lineHeight",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "smallHeading": {
+      "description": "A smaller heading inside a page.",
+      "type": "object",
+      "properties": {
+        "lineHeight": {
+          "description": "The distance from one line to the next. The letters are a bit smaller.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1000
+        },
+        "color": {
+          "description": "The color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "lineHeight",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "text": {
+      "description": "The text, for the text size \"normal\".",
+      "type": "object",
+      "properties": {
+        "lineHeight": {
+          "description": "The distance from one line to the next. The letters are a bit smaller.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1000
+        },
+        "color": {
+          "description": "The color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "lineHeight",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "colors": {
+      "description": "The colors of everything else.",
+      "type": "object",
+      "properties": {
+        "bold": {
+          "description": "Bold words. A game has only one font, so they stand out by their color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "code": {
+          "description": "Code, such as the name of a file.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "codeBack": {
+          "description": "What is behind code that has lines of its own.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "link": {
+          "description": "Links, which also have a line below them. A selected one has the colors of a selected line in a menu.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "label": {
+          "description": "The headings of a table.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "line": {
+          "description": "Lines between the rows of a table and across the page, and the bar beside a quote.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "bold",
+        "code",
+        "codeBack",
+        "link",
+        "label",
+        "line"
+      ],
+      "additionalProperties": false
+    },
+    "keysHeading": {
+      "description": "The heading below which the page shows the keys and buttons that the player has now, in lowercase and with hyphens, as a link names it. \"controls\" if it is left out. In a manual without such a heading, they are on its first page.",
+      "type": "string"
+    },
+    "texts": {
+      "description": "The texts of the buttons and of the question.",
+      "type": "object",
+      "properties": {
+        "back": {
+          "description": "The button that goes back: to where the last link was, to the list of pages, or out of the manual.",
+          "type": "string"
+        },
+        "previous": {
+          "description": "The button for the page before. The key for left does the same, so an arrow such as < helps players.",
+          "type": "string"
+        },
+        "next": {
+          "description": "The button for the next page. The key for right does the same, so an arrow such as > helps players.",
+          "type": "string"
+        },
+        "contents": {
+          "description": "The button for the list of all pages.",
+          "type": "string"
+        },
+        "yourKeys": {
+          "description": "What stands above the table with the keys and buttons that the player has now.",
+          "type": "string"
+        },
+        "webQuestion": {
+          "description": "The question before a page on the web is opened. The address stands below it.",
+          "type": "string"
+        },
+        "openWeb": {
+          "description": "The answer that opens the page on the web.",
+          "type": "string"
+        },
+        "stay": {
+          "description": "The answer that stays in the manual.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "back",
+        "previous",
+        "next",
+        "contents",
+        "yourKeys",
+        "webQuestion",
+        "openWeb",
+        "stay"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "heading",
+    "font",
+    "left",
+    "top",
+    "width",
+    "height",
+    "buttonsTop",
+    "buttonsHeight",
+    "title",
+    "smallHeading",
+    "text",
+    "colors",
+    "texts"
+  ],
+  "additionalProperties": false
+}

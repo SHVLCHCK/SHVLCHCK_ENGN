@@ -33,13 +33,25 @@
     "version": {
       "description": "The game's own version.",
       "type": "string",
-      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
-      "patternErrorMessage": "three numbers with dots between them, such as 0.1.0"
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(\\.[0-9]+)?$",
+      "patternErrorMessage": "three or four numbers with dots between them, such as 0.1.0 or 1.0.0.0"
     },
     "icon": {
       "description": "The picture that players see on the exported game. It is 1024 by 1024 pixels. Without it, the system shows its own.",
       "type": "string",
       "x-dataFile": ".png"
+    },
+    "canBePortable": {
+      "description": "Whether the exported game can be portable: when a folder named data is beside it, it keeps saved games and settings there instead of in the player's own folder. false if it is left out.",
+      "type": "boolean"
+    },
+    "bringsManual": {
+      "description": "Whether the export command puts the manual of the game into the download, as docs/manual.html. true if it is left out.",
+      "type": "boolean"
+    },
+    "showsManual": {
+      "description": "Whether the game shows its manual on a page of its own, for which the export command puts docs/man into the program. false if it is left out.",
+      "type": "boolean"
     },
     "window": {
       "description": "The size of the window's drawing area when the game starts. The player can resize it.",
@@ -63,6 +75,10 @@
         "height"
       ],
       "additionalProperties": false
+    },
+    "windowGrowsWithDisplay": {
+      "description": "Whether the window opens larger when the system shows everything larger, such as at 150 percent in Windows. It suits programs with much text that also use the scale of the display. false if it is left out.",
+      "type": "boolean"
     },
     "stepsPerSecond": {
       "description": "How many simulation steps make one second of game time. 60 suits most games.",

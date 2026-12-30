@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -13,8 +13,12 @@ internal sealed class InputDevices : IDisposable
 {
     private readonly uint windowId;
     private readonly ControlStrengths keyboardAndMouse = new();
+    private readonly TypingKeyboard typing = new();
     private readonly Dictionary<uint, Gamepad> gamepads = [];
     private bool isDisposed;
+
+    /// <summary>The gamepad on which something was pressed last, or null when it was the keyboard or the mouse.</summary>
+    private Gamepad? gamepadInUse;
 
     public InputDevices(uint windowId)
     {
@@ -31,6 +35,9 @@ internal sealed class InputDevices : IDisposable
     /// <summary>Where the mouse last was, in units of the window, or null when it has not been over the window.</summary>
     public Vector2? MousePosition { get; private set; }
 
+    /// <summary>Gets whether something was last pressed on a gamepad. Moving the mouse is not enough to change it back.</summary>
+    public bool IsGamepadInUse => gamepadInUse is not null;
+
     /// <summary>Gets whether the window lost the focus since the last <see cref="EndStep"/>.</summary>
     public bool HasLostFocus { get; private set; }
 
@@ -38,6 +45,28 @@ internal sealed class InputDevices : IDisposable
     /// Gets the paths of the files that were dragged onto the window since the last <see cref="EndStep"/>. Each list stays as it is.
     /// </summary>
     public IReadOnlyList<string> DroppedFiles { get; private set; } = [];
+
+    /// <summary>Gets what was typed since the last <see cref="EndStep"/>. Each list stays as it is.</summary>
+    public IReadOnlyList<Keystroke> Keystrokes => typing.Keystrokes;
+
+    /// <summary>Gets how far the wheel was turned since the last <see cref="EndStep"/>, in notches. X points right and Y points up.</summary>
+    public Vector2 WheelTurn { get; private set; }
+
+    /// <summary>Gets or sets what the keyboard is for. The window has to turn typed text on as well.</summary>
+    public TypingMode Typing
+    {
+        get => typing.Mode;
+
+        set
+        {
+            if (value == TypingMode.Text && typing.Mode != TypingMode.Text)
+            {
+                keyboardAndMouse.ReleaseTypingKeys();
+            }
+
+            typing.Mode = value;
+        }
+    }
 
     /// <summary>Says how far a control is pressed, from 0 to 1. A tap counts until <see cref="EndStep"/>.</summary>
     public float GetStrength(InputControl control)
@@ -52,11 +81,37 @@ internal sealed class InputDevices : IDisposable
         return strength;
     }
 
+    /// <summary>Gives what is printed on a key or button of the player, or null when that is not known.</summary>
+    /// <returns>A single character for a key, and a name for a button.</returns>
+    public string? FindPrint(InputControl control)
+    {
+        if (ControlTable.FindScancode(control) is SdlScancode scancode)
+        {
+            return IsPrintedWithACharacter(control) ? FindCharacter(scancode) : null;
+        }
+
+        Gamepad? gamepad = gamepadInUse ?? gamepads.Values.FirstOrDefault();
+        return gamepad?.FindPrint(control);
+    }
+
+    /// <summary>Runs the motors of all gamepads for a short while, because they work together as if they were one.</summary>
+    /// <param name="slow">How strongly the slow motor runs, from 0 to 1.</param>
+    /// <param name="quick">The same for the quick motor.</param>
+    public void Vibrate(float slow, float quick)
+    {
+        foreach (Gamepad gamepad in gamepads.Values)
+        {
+            gamepad.Vibrate(slow, quick);
+        }
+    }
+
     /// <summary>Call this after a simulation step has seen the input.</summary>
     public void EndStep()
     {
         HasLostFocus = false;
         DroppedFiles = [];
+        WheelTurn = Vector2.Zero;
+        typing.EndStep();
         keyboardAndMouse.EndStep();
 
         foreach (Gamepad gamepad in gamepads.Values)
@@ -76,11 +131,10 @@ internal sealed class InputDevices : IDisposable
                 RemoveGamepad(sdlEvent.GamepadId);
                 break;
             case SdlEventType.GamepadButtonDown or SdlEventType.GamepadButtonUp:
-                gamepads.GetValueOrDefault(sdlEvent.GamepadId)
-                    ?.SetButton(sdlEvent.GamepadButton, sdlEvent.Type == SdlEventType.GamepadButtonDown);
+                SetGamepadButton(sdlEvent);
                 break;
             case SdlEventType.GamepadAxisMotion:
-                gamepads.GetValueOrDefault(sdlEvent.GamepadId)?.SetAxis(sdlEvent.GamepadAxis, sdlEvent.GamepadAxisValue);
+                MoveGamepadAxis(sdlEvent);
                 break;
             case SdlEventType.DropFile when sdlEvent.WindowId == windowId:
                 AddDroppedFile(sdlEvent.DropData);
@@ -120,12 +174,62 @@ internal sealed class InputDevices : IDisposable
         SdlPlatform.SetHint(SdlPlatform.DirectInputHint, "0");
     }
 
+    /// <summary>All other keys, such as Space, are called the same on every keyboard.</summary>
+    private static bool IsPrintedWithACharacter(InputControl key)
+    {
+        return key is <= InputControl.Key0 or (>= InputControl.KeyMinus and <= InputControl.KeySlash);
+    }
+
+    private static string? FindCharacter(SdlScancode scancode)
+    {
+        uint character = SdlPlatform.GetKeyFromScancode(scancode, SdlKeyModifiers.None, isForKeyEvent: true);
+        return character is > ' ' and <= char.MaxValue && !char.IsControl((char)character) ? ((char)character).ToString() : null;
+    }
+
+    private void SetGamepadButton(in SdlEvent sdlEvent)
+    {
+        if (!gamepads.TryGetValue(sdlEvent.GamepadId, out Gamepad? gamepad))
+        {
+            return;
+        }
+
+        bool isDown = sdlEvent.Type == SdlEventType.GamepadButtonDown;
+        gamepad.SetButton(sdlEvent.GamepadButton, isDown);
+        gamepadInUse = isDown ? gamepad : gamepadInUse;
+    }
+
+    private void MoveGamepadAxis(in SdlEvent sdlEvent)
+    {
+        // A stick that rests is never quite still, so only a real push means that the player uses it.
+        const int RealPush = short.MaxValue / 2;
+
+        if (gamepads.TryGetValue(sdlEvent.GamepadId, out Gamepad? gamepad))
+        {
+            gamepad.SetAxis(sdlEvent.GamepadAxis, sdlEvent.GamepadAxisValue);
+            gamepadInUse = Math.Abs((int)sdlEvent.GamepadAxisValue) > RealPush ? gamepad : gamepadInUse;
+        }
+    }
+
     private void HandleKeyboardAndMouse(in SdlEvent sdlEvent)
     {
         switch (sdlEvent.Type)
         {
-            case SdlEventType.KeyDown or SdlEventType.KeyUp when sdlEvent.WindowId == windowId:
-                Set(ControlTable.Find(sdlEvent.Scancode), sdlEvent.Type == SdlEventType.KeyDown);
+            case SdlEventType.KeyDown when sdlEvent.WindowId == windowId:
+                if (typing.HandleKeyDown(sdlEvent))
+                {
+                    Set(ControlTable.Find(sdlEvent.Scancode), isDown: true);
+                }
+
+                break;
+            case SdlEventType.KeyUp when sdlEvent.WindowId == windowId:
+                typing.HandleKeyUp(sdlEvent);
+                Set(ControlTable.Find(sdlEvent.Scancode), isDown: false);
+                break;
+            case SdlEventType.TextInput when sdlEvent.WindowId == windowId:
+                typing.HandleText(sdlEvent.Text);
+                break;
+            case SdlEventType.MouseWheel when sdlEvent.WindowId == windowId:
+                WheelTurn += new Vector2(sdlEvent.WheelX, sdlEvent.WheelY);
                 break;
             case SdlEventType.MouseButtonDown or SdlEventType.MouseButtonUp when sdlEvent.WindowId == windowId:
                 Set(ControlTable.Find(sdlEvent.MouseButton), sdlEvent.Type == SdlEventType.MouseButtonDown);
@@ -136,6 +240,7 @@ internal sealed class InputDevices : IDisposable
             case SdlEventType.WindowFocusLost when sdlEvent.WindowId == windowId:
                 // Another window gets the news when these are let go, so they would seem to be held down forever.
                 keyboardAndMouse.ReleaseAll();
+                typing.ReleaseAll();
                 HasLostFocus = true;
                 break;
         }
@@ -155,6 +260,7 @@ internal sealed class InputDevices : IDisposable
         if (control is InputControl knownControl)
         {
             keyboardAndMouse.Set(knownControl, isDown ? 1f : 0f);
+            gamepadInUse = isDown ? null : gamepadInUse;
         }
     }
 
@@ -171,6 +277,7 @@ internal sealed class InputDevices : IDisposable
         if (gamepads.Remove(id, out Gamepad? gamepad))
         {
             gamepad.Dispose();
+            gamepadInUse = gamepadInUse == gamepad ? null : gamepadInUse;
         }
     }
 }

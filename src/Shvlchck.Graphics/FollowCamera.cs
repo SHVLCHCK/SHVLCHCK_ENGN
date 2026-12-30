@@ -1,5 +1,5 @@
 // 261226_code
-// 261226_documentation
+// 261228_documentation
 using System.Numerics;
 
 namespace Shvlchck.Graphics;
@@ -75,6 +75,7 @@ public sealed class FollowCamera
 
     /// <summary>Gets the camera for drawing.</summary>
     /// <param name="blend">How far the drawn moment is between the last two steps, from <see cref="Frame.Blend"/>.</param>
+    /// <returns>The camera. It is the same one each time, so do not keep it for later.</returns>
     public Camera GetCamera(float blend)
     {
         camera.Target = Vector3.Lerp(previousTarget, Target, blend);

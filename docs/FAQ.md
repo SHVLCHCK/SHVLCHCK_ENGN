@@ -14,7 +14,7 @@ An open source game engine for 2D and 3D desktop games in C# and .NET 11. You ma
 
 ## Is there an editor?
 
-No, and none is planned for now.
+Use [SFXEDTR](../editors/SFXEDTR/docs/man/README.md) to try effects and copy them into a game. [The shelf](../editors/Shelf/docs/man/README.md) starts the editor or makes a new game. There is no editor for whole games.
 
 ## Which computers does it work on?
 
@@ -38,7 +38,7 @@ See [A gamepad does not work](TROUBLESHOOTING.md#a-gamepad-does-not-work).
 
 ## Where are my settings and saves?
 
-On Windows, in `%APPDATA%`, in folders named after the publisher and the game, such as `%APPDATA%\Shovelchick\breakout`. Delete a file there to start fresh.
+On Windows, in `%APPDATA%`, in folders named after the publisher and the game, such as `%APPDATA%\Shovelchick\breakout`. On a Mac the same folders are under `~/Library/Application Support`. In a new game, choose **Settings** and then **Open the save folder**. A [portable game](man/Exporting.md#a-game-that-can-be-taken-along) keeps saves in `data/save` and settings in `data/config` beside the program. Back up the files before starting over.
 
 ## How do I make a game?
 

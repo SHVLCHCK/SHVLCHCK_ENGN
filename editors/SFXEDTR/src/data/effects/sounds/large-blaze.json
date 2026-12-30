@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Large blaze",
+  "about": "A house or a forest in flames.",
+  "theme": "sounds",
+  "group": "Fire that is heard",
+  "tags": ["fire", "blaze", "burning", "house", "forest", "roar"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Fire", "about": "From embers to a blaze.", "most": 1.05, "changes": ["sound.strength"] },
+    { "name": "Crackles", "about": "How often the wood crackles.", "most": 3, "changes": ["sound.grains"] },
+    { "name": "Hiss", "about": "How much it hisses.", "most": 1.43, "changes": ["sound.rush"] },
+    { "name": "Size", "about": "How large the fire is. A large one roars deeper.", "most": 3, "changes": ["sound.size"] }
+  ],
+  "sound": { "kind": "fire", "volume": 0.5, "strength": 0.95, "size": 2.5, "grains": 26, "rush": 0.7, "gusts": 0.55 }
+}

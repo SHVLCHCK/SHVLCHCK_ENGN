@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Black and white",
+  "about": "The picture is only black and white for a moment. It counts as a flash.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "parts": [
+    { "id": "blackAndWhite", "kind": "feel", "blackAndWhite": 1, "seconds": 0.08 }
+  ]
+}

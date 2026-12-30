@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Roads;
@@ -7,7 +7,7 @@ namespace Shvlchck.Roads;
 /// <summary>A building beside a road, for data files. It has straight walls and a flat roof.</summary>
 public sealed record RoadBuilding
 {
-    /// <summary>Gets how high its roof is above the highest ground below it.</summary>
+    /// <summary>Gets how high its roof is above the highest ground below it, which is measured along its walls.</summary>
     [DataValue("How high its roof is above the highest ground below it.", Minimum = 0.5, Maximum = 500)]
     public required float Height { get; init; }
 

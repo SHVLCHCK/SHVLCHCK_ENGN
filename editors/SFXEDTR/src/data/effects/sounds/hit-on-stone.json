@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Hit on stone",
+  "about": "A hammer or a pick on rock.",
+  "theme": "sounds",
+  "group": "Hits that are heard",
+  "tags": ["hit", "stone", "hammer", "pick", "rock", "mine"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "How hard it hits.", "most": 1.25, "changes": ["sound.strength"] },
+    { "name": "Size", "about": "How large the thing is. Large things sound deeper.", "most": 3, "changes": ["sound.size"] },
+    { "name": "Ringing", "about": "How long it rings.", "most": 2.22, "changes": ["sound.tone"] },
+    { "name": "Pieces", "about": "How many small pieces fly off.", "most": 3, "changes": ["sound.grains"] }
+  ],
+  "sound": { "kind": "hit", "ground": "stone", "strength": 0.8, "size": 0.9, "tone": 0.45, "grains": 35, "variety": 0.5 }
+}

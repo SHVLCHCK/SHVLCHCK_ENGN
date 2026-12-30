@@ -13,7 +13,7 @@ Start with [VoiceGame.cs](../../tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs)
 ## Set up one voice
 
 1. Add the [project reference for Shvlchck.Voices](AI-Guide.md#speak-with-a-voice) to the game. Adjust the path from your project to the engine.
-2. Put [these three files](../../games/Voices/src/data/voices) in `data/voices/` to try the example. When you export your own voices from the editor, keep the name `voices.json`. The check command finds the file by that name.
+2. Put [these three files](../../games/prototypes/Voices/src/data/voices) in `data/voices/` to try the example. When you export your own voices from the editor, keep the name `voices.json`. The check command finds the file by that name.
 3. In `Load`, call `VoiceBank.Load(start.Data, "voices/voices.json", "voices/words.json")`. Leave out the last argument if you have no extra words. Read `voices/feelings.json` separately with `FeelingsFile.Format` if you want to change how a line sounds.
 4. Keep a `SpeechPlayer` made with `devices.Mixer` and the bank. Call `Say` once when a line begins. Try the voice `badger` and the feeling `proud`. Leave out the feeling to hear the difference. A second call cuts off the first line, so give two people who speak at once separate players.
 
@@ -25,9 +25,9 @@ Pass `MouthOpenness` to [the figure](Figures.md) each step. Try `VoiceMode.Silen
 
 ## When a name sounds wrong
 
-Check `SaysWords` first. A murmuring voice cannot pronounce a name. For a speaking voice, call `FindGuessedWords` with the voice name and the line. Try a spelling of the sounds like those in [words.json](../../games/Voices/src/data/voices/words.json). Extra files override the editor's pronunciations in the order you pass them to `Load`, with the last one winning.
+Check `SaysWords` first. A murmuring voice cannot pronounce a name. For a speaking voice, call `FindGuessedWords` with the voice name and the line. Try a spelling of the sounds like those in [words.json](../../games/prototypes/Voices/src/data/voices/words.json). Extra files override the editor's pronunciations in the order you pass them to `Load`, with the last one winning.
 
-Use `MeasureSeconds` with the same voice, text, feeling and mode to plan a pause. Listen in [Voices](../../games/Voices/docs/manual.md) to judge the result. For a whole [story](Scenes.md), see how [LineSpeaker](../../games/WellSpoken/src/Playback/LineSpeaker.cs) connects the player to the reader.
+Use `MeasureSeconds` with the same voice, text, feeling and mode to plan a pause. Listen in [Voices](../../games/prototypes/Voices/docs/man/README.md) to judge the result. For a whole [story](Scenes.md), see how [LineSpeaker](../../games/prototypes/WellSpoken/src/Playback/LineSpeaker.cs) connects the player to the reader.
 
 ***
 

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Forest",
+  "about": "Trunks and leaves send back a little of each sound, softly and from far away.",
+  "theme": "sounds",
+  "group": "Rooms",
+  "tags": ["room", "forest", "wood", "outside", "trees", "echo", "nature"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Size", "about": "How far apart the trees are.", "most": 2.5, "changes": ["room.size"] },
+    { "name": "Bare trees", "about": "With fewer leaves, more comes back.", "most": 3, "changes": ["room.hardness"] },
+    { "name": "Echo", "about": "How loud the echo is.", "most": 3, "changes": ["room.strength"] }
+  ],
+  "room": { "size": 35, "hardness": 0.22, "strength": 0.28 }
+}

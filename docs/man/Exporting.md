@@ -8,15 +8,17 @@
 
 </div>
 
-Exporting turns a game into one file that players start by its own name. They need neither .NET nor anything else, and the engine's name does not appear unless the game shows it.
+Exporting turns a game into one program that players start by its own name. They need neither .NET nor anything else, and the engine's name does not appear unless the game shows it. A game made with `new` includes its manual both inside the game and as a web page. You can choose each copy separately.
 
-**Windows is tested. The Mac export is written, but nobody has started an exported game on a real Mac yet.**
+**Windows is tested. On a Mac, only the editor SFXEDTR has been exported and started, on 2026-12-28. No game has been started on a real Mac yet.**
 
 | CONTENTS |
 |---|
 | [What you need](#what-you-need) |
 | [Export](#export) |
+| [What is in the zip](#what-is-in-the-zip) |
 | [Name, version and icon](#name-version-and-icon) |
+| [A game that can be taken along](#a-game-that-can-be-taken-along) |
 | [Licenses](#licenses) |
 | [What differs from the development build](#what-differs-from-the-development-build) |
 | [Before you give it to players](#before-you-give-it-to-players) |
@@ -43,21 +45,47 @@ dotnet run --project engine -- export .
 For a game in the engine's `games/` folder, run this in the engine's folder:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- export games/Breakout
+dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
 ```
 
-The command first checks the game's data, and any problem stops it. It then packs the data, compiles the game and puts the data inside. The first export also downloads and builds SDL3, which can take a few minutes.
+The command first checks the game's data and its manual, and any problem stops it. It then packs the data, compiles the game and puts the data inside. The first export also downloads and builds SDL3, which can take a few minutes.
 
 | System | Result |
 |---|---|
-| Windows | `games/Breakout/release/Breakout.zip`, with `Fixin'.exe` inside |
-| macOS | `games/Breakout/release/Breakout-macOS.zip`, with `Fixin'.app` inside |
+| Windows | `games/prototypes/Breakout/release/Breakout.zip` |
+| macOS | `games/prototypes/Breakout/release/Breakout-macOS.zip` |
 
 A game with a folder of its own has its zip in `release/` there. Its export never writes into the engine's folder: it uses the SDL3 that the engine has already built, or builds one in the game's `artifacts/`.
 
 A release folder that has no Mac zip yet has a `Where-is-the-MacOS-version.md` instead, which asks visitors to check back later. Delete it when you add the Mac zip.
 
-A new export replaces the zip for its system. Give players only this file. The zips in `games/` are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
+A new export replaces the zip for its system. Give players only this zip. The zips in `games/` are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
+
+## What is in the zip
+
+| File | What it is |
+|---|---|
+| `Fixin'.exe`, or `Fixin'.app` on a Mac | The game. It needs none of the other files |
+| `docs/manual.html` | The whole manual as one web page with its pictures inside. It opens in every browser, also without a connection |
+| `README.txt` | How to start the game, and where its saves and settings are. It is for somebody who only wants to play |
+
+The command makes the manual anew each time from the `.md` files in the game's `docs/man/`. [What such a file can have](Command-Line.md#manual) is on the page about the tool. If `docs/man/README.md` is missing, the command skips the web page and says so. With `"showsManual": true` the missing file stops the export.
+
+The manual makes the download larger by about the size of its pictures. To leave the web page out, add this line to `game.json`:
+
+```json
+"bringsManual": false
+```
+
+The page **How to play** inside the game is something else, and has a line of its own:
+
+```json
+"showsManual": true
+```
+
+With it, the export puts the manual into the program: its text, its pictures, and the first picture of each animation. The game can then always show it, also without a connection and when the folder `docs` is gone. The program grows by about the size of these pictures. New games have this line. [The manual inside the game](AI-Guide.md#the-manual-inside-the-game) says how a game shows it.
+
+`README.txt` always comes along. It takes everything it says from `game.json` and the page for settings, so there is nothing to write. The games in `games/` get both files when they are exported the next time.
 
 ## Name, version and icon
 
@@ -70,7 +98,43 @@ They come from the game's `data/game.json`:
 | `version` | The file's properties |
 | `icon` | The program's icon. It names a PNG of 1024 by 1024 pixels in the data folder, such as `"art/icon.png"`. It can be left out, and then the system shows a plain icon |
 
+The program also says which version of the engine made it, such as `Made with SHVLCHCK 26.12.8.8`. Windows shows it in the file's properties, under **Details**, as **Legal trademarks**. A Mac app has it in its `Info.plist`, as `SHVLCHCKEngineVersion`. The export does this by itself.
+
 Do not change `publisher` or `id` after players have the game. Their saves are in a folder with these names, so the game would no longer find them.
+
+## A game that can be taken along
+
+Players often want to take a game with them, such as on a USB stick. A game made with the `new` command can do that. It then keeps the player's files in a folder `data` beside itself. This line in `game.json` allows it:
+
+```json
+"canBePortable": true
+```
+
+The line **Make portable** on [the page for settings](AI-Guide.md#a-page-for-settings) does everything with one click. You can also make an empty folder `data` beside the exported game. At the next start, if you already have saves or settings in your own folder, choose **Copy them** to take them along or **Start anew** to leave them there and begin with an empty folder.
+
+| Folder | What is in it |
+|---|---|
+| `data/save/` | Saved games |
+| `data/config/` | Settings, and the player's keys |
+
+Here is what happens then:
+
+- Files are copied and never moved. The player's own folder keeps all it had, and **Stop being portable** copies the files back. If other files are there by now, the game asks before it replaces them. The folder `data` then gets the name `data-unused`, so that nothing is lost.
+- If a copy fails halfway, everything stays as it was.
+- To take the game along, the player copies the whole folder. To install a new version, they replace only the program.
+- Two different games cannot use the same `data`, so each game needs a folder of its own. The game says so.
+
+The game cannot be portable everywhere. The page for settings then says why, and what to do:
+
+| Where the game is | What the player does |
+|---|---|
+| Still inside the zip, or in the system's folder for temporary files | Unpack it to a folder of their own |
+| In a folder where nothing can be written, such as `C:\Program Files`, or on a write-protected stick | Move the game to a folder that belongs to them |
+| On a Mac, just downloaded | Quit the game, move it to another folder with Finder, and start it again |
+
+The last one is a protection of macOS. It starts a downloaded app from a hidden folder until somebody has moved it with Finder. Nothing beside the app can be found from there. A game that has a `data` folder but cannot write to it says so at the start, and uses the player's own folder that time.
+
+**This works on Windows. Nobody has tried it on a Mac yet.**
 
 ## Licenses
 
@@ -78,13 +142,14 @@ An exported game contains the engine, SDL3 and parts of .NET. Their licenses ask
 
 The game must offer a way to read them. Call `ShowLicenses()` on the window that `Load` gets as `devices.Window`. It opens the texts in the player's text program. Fixin' has a **Licenses** line in its settings, and a game made with the `new` command has one on its title screen. The command cannot notice when a game leaves this out.
 
-If your game uses pictures, sounds or fonts by other people, take care of their licenses yourself.
+If your game uses pictures, sounds or fonts by other people, put each license into the game's data as `<name>-license.txt`, such as `fonts/roboto-license.txt`. The export command adds all of them to the texts. Whether a license allows what you do with it is still yours to find out.
 
 ## What differs from the development build
 
-- It reads its data from inside the program. A `data` folder next to it is ignored, and nothing is ever unpacked.
+- It reads its own data from inside the program, and nothing is ever unpacked. A `data` folder next to it is only for the saves of [a portable game](#a-game-that-can-be-taken-along).
+- It has only the shaders that its own system reads. A game run from the source has those for Windows and for a Mac.
 - It ignores all options, such as `--headless`, `--record` and `--play`.
-- It never writes next to itself. Settings and saves are in `%APPDATA%` on Windows and in `~/Library/Application Support` on a Mac, in folders named after the publisher and the game's `id`. The licenses are written to the temporary folder when the player asks for them.
+- Settings and saves are in `%APPDATA%` on Windows and in `~/Library/Application Support` on a Mac, in folders named after the publisher and the game's `id`. Only [a portable game](#a-game-that-can-be-taken-along) writes next to itself. The licenses are written to the temporary folder when the player asks for them.
 - When it cannot start, or an error ends it, it shows a message. The message says what the player can do and has the error text for you.
 
 A new version replaces the old file. It uses its own data at once, and the player's settings and saves stay.
@@ -92,9 +157,9 @@ A new version replaces the old file. It uses its own data at once, and the playe
 ## Before you give it to players
 
 1. Raise `version` in `game.json`, and export.
-2. Unpack the zip in another folder, better still on another computer, and play it.
+2. Unpack the zip in another folder, better still on another computer, and play it. If you included the web page, open `docs/manual.html` too.
 3. Put it over an older version, and check that your settings and saves are still there.
-4. Bring `docs/manual.md` in the game's folder up to date. It explains the game and its controls to players.
+4. Bring `docs/man/README.md` in the game's folder up to date before you export. It explains the game and its controls to players, and becomes the page **How to play** and the manual in the zip.
 5. Tell players what the game needs, and which warning to expect. The next two sections have the facts.
 
 | System | Needs |
@@ -113,11 +178,13 @@ The game is not signed, because a certificate costs money. This part comes from 
 
 The game has only the free kind of signature that Apple Silicon requires, which does not say who made it. This part comes from Apple's documents and has not been tried with Fixin'.
 
-1. The player opens the game. macOS refuses and says that it could not check it. The player closes the message.
+1. The player opens the game. macOS refuses and says "Apple could not verify" that it is free of malware. The player closes the message.
 2. In **System Settings** they choose **Privacy & Security**, scroll down to **Security** and click **Open Anyway**. The button is there for about an hour after the attempt.
 3. They confirm with their password. From then on the game opens normally.
 
-Holding Control while clicking the game no longer gets around this since macOS 15. [Apple explains the steps here](https://support.apple.com/guide/mac-help/mh40616/mac).
+This happens to files that a browser downloaded. Tell players these steps with your download, and never tell them to turn off the protection as a whole.
+
+Holding Control while clicking the game no longer gets around this since macOS 15. [Apple explains the steps here](https://support.apple.com/en-us/102445).
 
 Give players the `.zip` as the export command made it. Unpacking and packing it again on another system can lose the information that the program may be run.
 

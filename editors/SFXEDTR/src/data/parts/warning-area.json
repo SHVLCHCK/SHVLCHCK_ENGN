@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Warning area",
+  "about": "A circle on the ground fills up until the hit comes.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "area": "#ff7a1a", "edge": "#fff6d8" },
+  "parts": [
+    {
+      "id": "area", "kind": "shape", "form": "circle", "liesOnGround": true, "color": "area", "hotColor": "edge", "size": 3,
+      "opacity": 0.7, "seconds": 1.4
+    }
+  ]
+}

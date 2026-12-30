@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Golden willow",
+  "about": "A rocket bursts into golden streaks that hang down like the branches of a willow.",
+  "theme": "fireAndBlasts",
+  "group": "Fireworks",
+  "tags": ["firework", "rocket", "gold", "willow", "party", "night"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 14,
+  "colors": { "gold": "#ffb648", "white": "#fff6dc", "smoke": "#5a4a3a", "ember": "#d86a1c", "dark": "#4a2408" },
+  "controls": [
+    { "name": "Width", "about": "How far the streaks fly.", "changes": ["streaks.outwardSpeed"] },
+    { "name": "Streaks", "about": "How many streaks there are.", "most": 2, "changes": ["streaks.count"] },
+    { "name": "Length", "about": "How long they hang in the sky.", "most": 1.8, "changes": ["streaks.life", "branches.life"] },
+    { "name": "Glitter", "about": "How much glitter falls off.", "most": 3, "changes": ["glitter.count"] }
+  ],
+  "parts": [
+    {
+      "id": "rocket", "kind": "particles", "picture": "disk", "color": "gold", "count": 1, "life": 1.15, "size": ["hold", 0.13], "up": 0.1,
+      "sidewaysSpeed": [0, 0.8], "upwardSpeed": [13, 14], "gravity": 6.5,
+      "burstInto": ["flash", "light", "streaks", "glitter", "boom", "crackling"], "shine": 4, "halo": 0.6, "importance": "high"
+    },
+    {
+      "id": "trail", "kind": "ribbon", "behind": "rocket", "color": "gold", "endColor": "smoke", "hotColor": "white",
+      "width": ["shrink", 0.13], "opacity": ["fade", 0.9], "life": 0.5, "shine": 2.4, "halo": 0.4
+    },
+    {
+      "id": "flash", "kind": "shape", "form": "glow", "color": "gold", "hotColor": "white", "size": ["pop", 4.5], "opacity": "quickFade",
+      "seconds": 0.22, "shine": 4, "halo": 0.8
+    },
+    { "id": "light", "kind": "lamp", "color": "gold", "strength": ["flare", 9], "reach": 26, "seconds": 1.8 },
+    {
+      "id": "streaks", "kind": "particles", "picture": "disk", "color": "white", "endColor": "ember", "count": 64, "life": [2, 3.1],
+      "size": ["shrink", 0.09, 0.14], "outwardSpeed": [7, 11], "slowing": 1.6, "gravity": 3, "shine": 4, "halo": 0.5, "importance": "high"
+    },
+    {
+      "id": "branches", "kind": "ribbon", "behind": "streaks", "color": "gold", "endColor": "dark", "hotColor": "white",
+      "width": ["shrink", 0.1], "opacity": "fade", "life": 1.1, "shine": 2.4, "halo": 0.35
+    },
+    {
+      "id": "glitter", "kind": "particles", "picture": "star", "start": 0.7, "color": "white", "otherColor": "gold", "count": 70,
+      "life": [1, 2.6], "size": ["pulse", 0.06, 0.15], "spread": 6, "spreadUp": [-4.6, 2], "gravity": 0.7, "shine": 3, "halo": 0.5
+    },
+    { "id": "whistle", "kind": "sound", "file": "sounds/rocket.wav", "volume": 0.6, "pitch": [0.92, 1.08] },
+    { "id": "boom", "kind": "sound", "file": "sounds/firework-boom.wav", "volume": 0.9, "pitch": [0.92, 1.08] },
+    { "id": "crackling", "kind": "sound", "file": "sounds/firework-crackle.wav", "start": 0.8, "volume": 0.4, "pitch": [0.95, 1.1] }
+  ]
+}

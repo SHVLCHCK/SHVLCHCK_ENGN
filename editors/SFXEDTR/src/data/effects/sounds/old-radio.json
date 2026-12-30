@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Old radio",
+  "about": "A small loudspeaker that is turned up too far.",
+  "theme": "sounds",
+  "group": "Filters",
+  "tags": ["filter", "radio", "loudspeaker", "old", "scratchy", "thin", "music"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Radio", "about": "From the real sound to only the radio.", "most": 1, "changes": ["filter.strength"] },
+    { "name": "Scratching", "about": "How much it scratches.", "most": 2, "changes": ["filter.grit"] },
+    { "name": "Low tones", "about": "Where the deep tones end. Higher is a smaller loudspeaker.", "most": 3, "changes": ["filter.low"] },
+    { "name": "High tones", "about": "Where the high tones end.", "most": 3, "changes": ["filter.high"] }
+  ],
+  "filter": { "kind": "radio", "strength": 1, "low": 350, "high": 3800, "grit": 0.45, "volume": 0.5 }
+}

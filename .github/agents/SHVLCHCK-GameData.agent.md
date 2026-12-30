@@ -26,7 +26,7 @@ Own what lives outside the engine and how it is laid out, described, checked and
 
 ## Files and folders
 
-- Keep each game's data in one root folder, `games/<Name>/src/data/`, grouped by kind, such as `levels/`, `items/` and `art/`. Do not mix it with the C# files or build output next to it.
+- Keep each game's data in one root folder, `src/data/` in the game's folder, grouped by kind, such as `levels/`, `items/` and `art/`. Do not mix it with the C# files or build output next to it.
 - Use lowercase names with hyphens and forward slashes, and match case exactly. A path that works on Windows can fail on a system that is strict about case.
 - Prefer several small files with one subject each over one large file.
 - Refer to things by a stable text ID, not by position or display name. Refer to files by path relative to the data root.
@@ -50,7 +50,10 @@ Own what lives outside the engine and how it is laid out, described, checked and
 
 ## Player files
 
-- Keep saves and player settings in the user's own application data folder, never beside the game or in its data. Get the location from the platform layer.
+- Keep saves and player settings in the user's own application data folder, never in the game's data. Get the location from the platform layer. The one exception is a portable game, whose `game.json` has `canBePortable` and which has a folder `data` beside it. `PlayerFiles` in `Shvlchck.Core` decides this alone, so no game and no library ever builds such a path itself.
+- In a portable game, the name of a file decides its place: `settings.json`, `controls.json`, `preferences.json` and everything in `settings/` go to `data/config/`, and everything else goes to `data/save/`. Do not rename a file that players already have.
+- Never move or delete a player's files. Portable games copy them, and ask before they replace anything.
+- No test may use the folder of a real player. `PlayerFiles.InFolders` makes both places for a test.
 - Give saves and settings a format version too. Write to a temporary file and then replace the original, so that a crash cannot destroy a save.
 - An older save is migrated or refused with a clear message. Never overwrite one that could not be read.
 

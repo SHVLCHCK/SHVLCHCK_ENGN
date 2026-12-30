@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Melting picture",
+  "about": "The old picture runs down in columns like wax.",
+  "theme": "screenAndSceneChanges",
+  "group": "Scene changes",
+  "tags": ["wax", "drip", "doom", "horror", "down", "transition", "scene"],
+  "views": ["2d", "3d"],
+  "style": "pixelArt",
+  "colors": {},
+  "controls": [
+    { "name": "Time", "about": "How long it takes.", "most": 2.5, "changes": ["change.seconds"] },
+    { "name": "Columns", "about": "How many columns there are.", "most": 2, "changes": ["change.count"] }
+  ],
+  "change": { "form": "melting", "seconds": 1.5, "count": 32, "sound": "sounds/change-melt.wav" }
+}

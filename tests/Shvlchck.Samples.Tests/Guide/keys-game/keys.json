@@ -1,0 +1,50 @@
+{
+  "formatVersion": 1,
+  "help": "{jump} jumps",
+  "style": {
+    "font": "fonts/plain.json",
+    "designWidth": 1280,
+    "designHeight": 720,
+    "shade": "#10231cc0",
+    "heading": { "lineHeight": 110, "color": "#ffffff" },
+    "note": { "lineHeight": 36, "color": "#d5e6da" },
+    "item": { "lineHeight": 42, "color": "#d5e6da" },
+    "selectedColor": "#ffffff",
+    "selectedRowColor": "#3f8f6ccc",
+    "rowWidth": 680,
+    "rowHeight": 56,
+    "rowMargin": 24,
+    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
+    "volumeStep": 10,
+    "on": "On",
+    "off": "Off"
+  },
+  "page": {
+    "heading": "Keys and buttons",
+    "headingTop": 40,
+    "actions": [
+      { "action": "jump", "text": "Jump" },
+      { "action": "pause", "text": "Keys" }
+    ],
+    "listTop": 210,
+    "visibleLines": 4,
+    "rowHeight": 50,
+    "rowWidth": 1160,
+    "nameWidth": 230,
+    "resetWidth": 120,
+    "messageTop": 610,
+    "warningColor": "#ffb454",
+    "texts": {
+      "keyboard": "Keyboard",
+      "mouse": "Mouse",
+      "gamepad": "Gamepad",
+      "reset": "Reset",
+      "resetAll": "Reset all",
+      "back": "Back",
+      "press": "Press a key or button for \"{action}\". Escape or waiting {seconds} seconds changes nothing.",
+      "usedTwice": "{control} is also used for \"{action}\".",
+      "usedElsewhere": "{control} also does something else.",
+      "neededInMenus": "{control} is needed in the menus. Press something else."
+    }
+  }
+}

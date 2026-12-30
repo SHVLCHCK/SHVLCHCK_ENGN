@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Meadow",
+  "about": "High green grass, blade by blade, that waves in the wind.",
+  "theme": "natureAndGround",
+  "group": "Grass",
+  "tags": ["lawn", "green", "field", "summer", "blades"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": { "root": "#2e4717", "tip": "#759a34", "dry": "#c2ae61" },
+  "controls": [
+    { "name": "Length", "about": "How long the blades are.", "most": 2.5, "changes": ["grass.height"] },
+    { "name": "Amount", "about": "How much grass there is.", "most": 1, "changes": ["grass.amount"] },
+    { "name": "Dry blades", "about": "How many blades are dry.", "most": 8, "changes": ["grass.dryness"] },
+    { "name": "Softness", "about": "How far the wind bends it.", "most": 1.4, "changes": ["grass.softness"] }
+  ],
+  "grass": {
+    "rootColor": "root", "tipColor": "tip", "dryColor": "dry", "dryness": 0.12, "amount": 1, "height": 0.45,
+    "heightDifference": 0.5, "width": 0.022, "softness": 0.7, "lean": 0.4, "shine": 0.5
+  }
+}

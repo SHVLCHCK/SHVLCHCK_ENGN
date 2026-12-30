@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 namespace Shvlchck.Core.Data;
 
 /// <summary>Reads data straight from a folder, which is how a game runs while it is being made.</summary>
@@ -34,6 +34,8 @@ internal sealed class FolderSource : IDataSource
                 .Order(StringComparer.Ordinal),
         ];
     }
+
+    public string Folder => folder;
 
     public IReadOnlyCollection<string> FileNames { get; }
 

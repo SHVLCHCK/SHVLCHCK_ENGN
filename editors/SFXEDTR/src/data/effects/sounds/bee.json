@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Bee",
+  "about": "It hums around the head, comes close and flies off again.",
+  "theme": "sounds",
+  "group": "Sounds that move",
+  "tags": ["bee", "insect", "buzz", "fly", "wasp", "garden", "nature"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Hurry", "about": "How fast it flies.", "most": 3, "changes": ["movement.speed"] },
+    { "name": "Space", "about": "How large the place is in which it flies.", "most": 4, "changes": ["movement.distance"] },
+    { "name": "Sharpness", "about": "How sharp its hum is.", "most": 1.4, "changes": ["sound.tone"] },
+    { "name": "Restlessness", "about": "How much its hum goes up and down.", "most": 2, "changes": ["sound.gusts"] }
+  ],
+  "sound": { "kind": "buzz", "strength": 0.6, "size": 1, "gusts": 0.5, "tone": 0.7 },
+  "movement": { "kind": "wander", "speed": 3, "distance": 2.5, "reach": 12 }
+}

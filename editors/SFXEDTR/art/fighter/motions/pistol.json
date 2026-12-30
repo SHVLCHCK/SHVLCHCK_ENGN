@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../games/prototypes/TurnedEarth/art/schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "fighter",
+  "sides": "four",
+  "frames": 36,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "moments": [],
+  "keys": [
+    { "at": 0, "hips": { "x": -0.5, "y": 29 }, "hipTwist": 0, "shoulderTwist": 0, "lean": 4, "curl": 3, "shrug": 0, "headTilt": 2, "eyesClosed": 0, "air": { "x": -10, "y": 0 }, "rightFoot": { "x": -5, "y": 0, "side": 3.4, "tilt": 0, "out": 10 }, "leftFoot": { "x": 5, "y": 0, "side": 3.4, "tilt": 0, "out": 10 }, "rightArm": { "swing": 10, "bend": 80, "out": 4 }, "leftArm": { "swing": 16, "bend": 60, "out": 14 }, "shovel": { "from": "shoulder", "x": 14, "y": -8, "side": 2, "turn": 0, "lift": -26, "around": 0 }, "rightGrip": { "at": 1, "hold": 1 }, "leftGrip": { "at": 0, "hold": 0 } },
+    { "at": 8, "shoulderTwist": -8, "lean": 2, "shovel": { "from": "shoulder", "x": 17.5, "y": 0, "side": 2, "turn": 0, "lift": 0, "around": 0 } },
+    { "at": 12, "shoulderTwist": -8, "lean": 2, "shovel": { "from": "shoulder", "x": 17.5, "y": 0, "side": 2, "turn": 0, "lift": 0, "around": 0 } },
+    { "at": 14, "shoulderTwist": -14, "lean": -4, "hips": { "x": -1.4, "y": 29 }, "shovel": { "from": "shoulder", "x": 13, "y": 5, "side": 2, "turn": 0, "lift": 34, "around": 0 } },
+    { "at": 22, "shoulderTwist": -8, "lean": 2, "hips": { "x": -0.5, "y": 29 }, "shovel": { "from": "shoulder", "x": 17, "y": 0, "side": 2, "turn": 0, "lift": 2, "around": 0 } },
+    { "at": 35, "hips": { "x": -0.5, "y": 29 }, "hipTwist": 0, "shoulderTwist": 0, "lean": 4, "curl": 3, "shrug": 0, "headTilt": 2, "eyesClosed": 0, "air": { "x": -10, "y": 0 }, "rightFoot": { "x": -5, "y": 0, "side": 3.4, "tilt": 0, "out": 10 }, "leftFoot": { "x": 5, "y": 0, "side": 3.4, "tilt": 0, "out": 10 }, "rightArm": { "swing": 10, "bend": 80, "out": 4 }, "leftArm": { "swing": 16, "bend": 60, "out": 14 }, "shovel": { "from": "shoulder", "x": 14, "y": -8, "side": 2, "turn": 0, "lift": -26, "around": 0 }, "rightGrip": { "at": 1, "hold": 1 }, "leftGrip": { "at": 0, "hold": 0 } }
+  ]
+}

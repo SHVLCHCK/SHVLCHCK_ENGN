@@ -1,5 +1,5 @@
 // 261226_code
-// 261226_documentation
+// 261228_documentation
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
@@ -149,7 +149,7 @@ public sealed class GameState
         }
     }
 
-    /// <summary>Gives everything as JSON. The same state always gives the same text.</summary>
+    /// <summary>Gives everything as JSON. The same values, added in the same order, always give the same text.</summary>
     /// <returns>The JSON.</returns>
     public string ToJson()
     {

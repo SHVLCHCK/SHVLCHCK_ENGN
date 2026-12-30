@@ -1,7 +1,5 @@
-// 261227_code
-// 261227_documentation
-using System.Numerics;
-using Shvlchck.Core;
+// 261228_code
+// 261228_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -16,28 +14,19 @@ internal sealed unsafe class HazeRenderer(
 
     private const uint UniformSlot = 1;
 
-    private LitPipelines? litPipelines;
-
-    /// <summary>The ways to draw without a light.</summary>
+    /// <summary>The ways to draw without a light. <see cref="LightRenderer"/> has the others.</summary>
     public ScenePipelines Pipelines { get; } = new(device, targetFormat, sampleCount, hasHaze: true);
-
-    /// <summary>The ways to draw with a light. They exist only from the first frame with both.</summary>
-    public LitPipelines LitPipelines => litPipelines ??= new LitPipelines(device, targetFormat, sampleCount, hasHaze: true);
 
     /// <summary>Gives the haze to the shaders.</summary>
     /// <param name="commandBuffer">Where the commands go.</param>
-    /// <param name="haze">The haze.</param>
-    /// <param name="eye">Where the viewer is.</param>
-    /// <param name="horizon">The color of a haze that has none of its own.</param>
-    public static void Push(SdlGpuCommandBuffer* commandBuffer, in HazePose haze, Vector3 eye, Color horizon)
+    /// <param name="uniforms">The haze.</param>
+    public static void Push(SdlGpuCommandBuffer* commandBuffer, HazeUniforms uniforms)
     {
-        HazeUniforms uniforms = HazeUniforms.From(haze, eye, horizon);
         SdlGpu.PushFragmentUniformData(commandBuffer, UniformSlot, &uniforms, (uint)sizeof(HazeUniforms));
     }
 
     public void Dispose()
     {
-        litPipelines?.Dispose();
         Pipelines.Dispose();
     }
 }

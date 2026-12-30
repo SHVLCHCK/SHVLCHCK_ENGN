@@ -19,3 +19,14 @@ float3 AddHaze(float3 color, float alpha, float3 worldPosition)
     float amount = min(1.0 - exp2(-way * HalvingsPerUnit), MostHaze);
     return lerp(color, HazeColor * alpha, amount);
 }
+
+#ifdef HAS_BRIGHT_LIGHT
+
+// Gives how much the haze takes from what is at a place. In bright light, the color of the haze is on the linear scale already.
+float FindHazeShare(float3 worldPosition)
+{
+    float way = max(distance(worldPosition, Eye) - HazeStart, 0.0);
+    return min(1.0 - exp2(-way * HalvingsPerUnit), MostHaze);
+}
+
+#endif

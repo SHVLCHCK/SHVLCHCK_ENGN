@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Engine;
 using Shvlchck.Games.Pong;
@@ -137,10 +137,10 @@ public sealed class PongGameTests
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
-            (RulesFile.Format.CreateSchema(), "games/Pong/src/schemas/rules.schema.json"),
-            (LookFile.Format.CreateSchema(), "games/Pong/src/schemas/look.schema.json"),
-            (TextsFile.Format.CreateSchema(), "games/Pong/src/schemas/texts.schema.json"),
-            (SoundsFile.Format.CreateSchema(), "games/Pong/src/schemas/sounds.schema.json"));
+            (RulesFile.Format.CreateSchema(), "games/prototypes/Pong/src/schemas/rules.schema.json"),
+            (LookFile.Format.CreateSchema(), "games/prototypes/Pong/src/schemas/look.schema.json"),
+            (TextsFile.Format.CreateSchema(), "games/prototypes/Pong/src/schemas/texts.schema.json"),
+            (SoundsFile.Format.CreateSchema(), "games/prototypes/Pong/src/schemas/sounds.schema.json"));
     }
 
     private static HeadlessGame<PongGame> StartGame()

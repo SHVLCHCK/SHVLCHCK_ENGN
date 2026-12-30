@@ -1,0 +1,95 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct main0_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+    float4 out_var_SV_Target1 [[color(1)]];
+};
+
+struct main0_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0)]];
+    float4 in_var_TEXCOORD1 [[user(locn1), flat]];
+    float2 in_var_TEXCOORD2 [[user(locn2), flat]];
+    float4 in_var_TEXCOORD3 [[user(locn3)]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], texture2d<float> ShapeTexture [[texture(0)]], sampler ShapeSampler [[sampler(0)]])
+{
+    main0_out out = {};
+    float _154;
+    if (any(in.in_var_TEXCOORD1 != float4(0.0)))
+    {
+        float _148;
+        do
+        {
+            uint2 _69 = uint2(ShapeTexture.get_width(), ShapeTexture.get_height());
+            float2 _75 = float2(0.5) / float2(float(_69.x), float(_69.y));
+            float2 _79 = in.in_var_TEXCOORD1.xy + _75;
+            float2 _81 = in.in_var_TEXCOORD1.zw - _75;
+            bool _92;
+            if (all(in.in_var_TEXCOORD0 >= in.in_var_TEXCOORD1.xy))
+            {
+                _92 = all(in.in_var_TEXCOORD0 <= in.in_var_TEXCOORD1.zw);
+            }
+            else
+            {
+                _92 = false;
+            }
+            float _93 = _92 ? ShapeTexture.sample(ShapeSampler, fast::clamp(in.in_var_TEXCOORD0, _79, _81), level(0.0)).w : 0.0;
+            if (!any(in.in_var_TEXCOORD2 != float2(0.0)))
+            {
+                _148 = _93;
+                break;
+            }
+            float _100;
+            _100 = 0.0;
+            float _101;
+            for (int _103 = 0; _103 < 16; _100 = _101, _103++)
+            {
+                float _109 = float(_103) * 0.3926990926265716552734375;
+                float2 _113 = float2(cos(_109), sin(_109)) * in.in_var_TEXCOORD2;
+                float2 _114 = in.in_var_TEXCOORD0 + _113;
+                bool _127;
+                if (all(_114 >= in.in_var_TEXCOORD1.xy))
+                {
+                    _127 = all(_114 <= in.in_var_TEXCOORD1.zw);
+                }
+                else
+                {
+                    _127 = false;
+                }
+                float2 _131 = in.in_var_TEXCOORD0 + (_113 * 0.5);
+                bool _144;
+                if (all(_131 >= in.in_var_TEXCOORD1.xy))
+                {
+                    _144 = all(_131 <= in.in_var_TEXCOORD1.zw);
+                }
+                else
+                {
+                    _144 = false;
+                }
+                _101 = precise::max(precise::max(_100, _127 ? ShapeTexture.sample(ShapeSampler, fast::clamp(_114, _79, _81), level(0.0)).w : 0.0), _144 ? ShapeTexture.sample(ShapeSampler, fast::clamp(_131, _79, _81), level(0.0)).w : 0.0);
+            }
+            _148 = _100 * (1.0 - _93);
+            break;
+        } while(false);
+        _154 = _148;
+    }
+    else
+    {
+        _154 = ShapeTexture.sample(ShapeSampler, in.in_var_TEXCOORD0, level(0.0)).w;
+    }
+    float _157 = _154 * in.in_var_TEXCOORD3.w;
+    if ((_157 - 0.00200000009499490261077880859375) < 0.0)
+    {
+        discard_fragment();
+    }
+    out.out_var_SV_Target0 = float4(mix(powr((precise::max(in.in_var_TEXCOORD3.xyz, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), in.in_var_TEXCOORD3.xyz * float3(0.077399380505084991455078125), step(in.in_var_TEXCOORD3.xyz, float3(0.040449999272823333740234375))) * _157, _157);
+    out.out_var_SV_Target1 = float4(0.0, 0.0, 0.0, _157);
+    return out;
+}
+

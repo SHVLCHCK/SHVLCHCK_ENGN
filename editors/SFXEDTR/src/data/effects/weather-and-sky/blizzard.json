@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Blizzard",
+  "about": "A storm drives snow across the land and takes away the view.",
+  "theme": "weatherAndSky",
+  "group": "Rain and snow",
+  "tags": ["snow", "winter", "cold", "white", "storm", "wind"],
+  "views": ["3d"],
+  "spot": "meadow",
+  "style": "realistic",
+  "colors": { "flake": "#eef2f8" },
+  "controls": [
+    { "name": "White world", "about": "From a green world to a white one.", "most": 1, "changes": ["weather.cover"] },
+    { "name": "Snow", "about": "How much falls.", "most": 1.05, "changes": ["weather.amount"] },
+    { "name": "Wind", "about": "How fast the storm is.", "most": 1.7, "changes": ["wind.speed", "sound.strength"] },
+    { "name": "View", "about": "How far one can see.", "most": 4, "changes": ["weather.hazeHalf"] }
+  ],
+  "wind": { "speed": 14, "degrees": 180, "gusts": 0.7, "gustSize": 20 },
+  "weather": {
+    "kind": "snow", "amount": 0.95, "color": "flake", "dropSize": 0.8, "fallSpeed": 1.5, "sway": 0.6, "cover": 1, "secondsToChange": 20, "secondsToEnd": 150,
+    "clouds": 1, "darkness": 0.25, "haze": 0.96, "hazeHalf": 13
+  },
+  "sound": {
+    "kind": "wind", "volume": 0.6, "strength": 0.9, "size": 0.9, "gusts": 0.2, "tone": 0.35, "pitch": 460
+  }
+}

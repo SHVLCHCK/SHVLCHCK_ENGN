@@ -1,0 +1,121 @@
+❰ [Back to the editors](../../../README.md)
+
+<div align="center">
+
+  <img src="../../img/Logo.png" alt="SHVLCHCK">
+
+  <h1>The shelf</h1>
+
+</div>
+
+The shelf shows cartridges. A click on one starts an editor or makes a new game, so you do not have to type any commands.
+
+<div align="center">
+
+  <img src="../../img/Shelf.png" alt="The shelf with the cartridges SFXEDTR and Starter" width="720">
+
+</div>
+
+| CONTENTS |
+|---|
+| [Start it](#start-it) |
+| [SFXEDTR](#sfxedtr) |
+| [Make a new game](#make-a-new-game) |
+| [Make it with an AI agent](#make-it-with-an-ai-agent) |
+| [When something goes wrong](#when-something-goes-wrong) |
+| [On a Mac](#on-a-mac) |
+
+***
+
+## Start it
+
+Open the engine's folder, the one with `Shvlchck.slnx`, then `start` and `Windows`, and double-click **Shelf.cmd**. A black window shows what happens, and closes when the shelf opens. The first time takes about a minute, because the shelf is built.
+
+You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0). If it is missing, the black window says so and gives you the address. The first start also downloads SDL3, which opens the window. That needs the internet, once.
+
+The shelf is not a download of its own, because it needs the engine's source.
+
+Use the mouse, or the keyboard: **Tab** goes from one control to the next, **Enter** presses it, and **Escape** goes back to the shelf.
+
+Press **F1** for this manual. On the pages for a new game and an AI agent it opens at the steps for that page. Press **F1** again to return. If a question is open, answer it first.
+
+## SFXEDTR
+
+The editor for special effects. It starts from the source, so that what you save goes into the engine's folder. The first start builds it, and the line below the cartridges says so while it works. A second click does not start it twice. [The manual of SFXEDTR](../../../SFXEDTR/docs/man/README.md) explains the editor.
+
+## Make a new game
+
+Choose the **Starter** cartridge. Give the game a name and say where its folder goes. The page shows the whole path of the game's folder before anything is made, and says at once when a name or a folder cannot be used.
+
+- A name starts with a capital letter and has only English letters and digits, such as `StarCatch`.
+- The game gets a folder of its own inside the folder you chose. It is never inside the engine's folder, and nothing is written over.
+
+<div align="center">
+
+  <img src="../../img/NewGame.png" alt="The page for a new game after it was made" width="720">
+
+</div>
+
+**Make the game** does the same as the [`new` command](../../../../docs/man/Command-Line.md#new). Then the shelf builds the game and plays a moment of it without a window, to see that it runs. After that you can:
+
+- **Play it,**
+- **Open its folder,** or
+- **Make it with an AI agent.**
+
+If the game does not run, it stays in its folder, and **Copy the details** gives you what to send when you ask for help.
+
+## Make it with an AI agent
+
+An AI agent is a program that can change files and run commands on your computer. [This page](../../../../docs/man/New-Game-Prompt.md) explains it, and the shelf shows its steps on the left. On the right, say what your game is, then choose **Copy game generation prompt** and paste the prompt into the agent.
+
+<div align="center">
+
+  <img src="../../img/AgentPage.png" alt="The page about AI agents, with a filled form for a game and two files" width="720">
+
+</div>
+
+| Field | What goes in it |
+|---|---|
+| **Game title** * | The name that players see |
+| **Game subtitle** | A line under the title |
+| **Game summary** | What the player does, in a sentence or two. If you leave it and the description empty, the agent asks you |
+| **Author** * | The name that players see as the maker |
+| **Version** * | The version of your game. It starts at 1.0.0.0 |
+| **Game description** | Everything else about your game. **Enter** begins a new line, the box grows with the text and then scrolls |
+| **Game resources** | Files for the game, see below |
+| **Filename** * | The name of the game's folder and program. **From title** makes one, so "My Great Game!" becomes `MyGreatGame`. You can change it |
+| **Location** * | The folder that the game's folder goes into. **Choose** opens a window for it |
+
+Fields with * have to be filled in.
+
+**Files for the game.** Drop them on the window, or click the box and choose one. For each file, say what it is for: an example of the art style, a file to use in the game, music or a sound, or something else. A note says more, such as "the calm colors". The files are copied into a folder `resources` in the game's folder, and the prompt lists them. No file is written over.
+
+- AI agents match an art style only roughly, and most cannot listen to music.
+- A game takes PNG pictures, WAV sounds and `.song` files of the Soundtrack Editor. A JPG is fine as an example, but MP3 and OGG do not play.
+- Only add files that you are allowed to use.
+
+**Copy game generation prompt** first makes the game, if its folder has none yet. That takes about a minute, as with **Make the game**, and the game gets your title, subtitle, author and version. Then the prompt is on the clipboard, and **Open the game's folder** shows you where to start the agent. A game that was made another time is not changed: the prompt tells the agent what to set in it. The title screen's letters are only the common English ones, so a title with other letters is also left to the agent.
+
+## When something goes wrong
+
+- **The black window stays and shows a problem.** Copy what it says and ask for help with it.
+- **A cartridge says that it did not start.** Choose **Copy the details**, and paste them where you ask for help.
+- **The shelf does not start a second time.** Close the shelf that is already open first.
+
+## On a Mac
+
+Open the engine's folder, then `start` and `MacOS`, and double-click **Shelf.command**. It does what Shelf.cmd does on Windows, in a Terminal window. Leave that window open while you use the shelf, because closing it closes the shelf.
+
+You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. The shelf was started on a real Mac on 2026-12-28, before its file moved to `start/MacOS`.
+
+**The first start of the shelf on a Mac.** A clone made with [GitHub Desktop](https://desktop.github.com) has no problem, so get the engine that way if you can. Files that came as a ZIP from a browser are marked, and macOS says "Apple could not verify" that they are free of malware and does not open them. Then:
+
+1. Double-click the file once, and close the message with **Done**.
+2. Open **System Settings**, then **Privacy & Security**, scroll down to **Security** and click **Open Anyway**. The button is there for about an hour after the try.
+3. Confirm, with your password if it asks. From then on the file opens with a double-click.
+
+[Apple explains it here](https://support.apple.com/en-us/102445). Do this only for files that you trust, and never turn off the protection as a whole.
+
+***
+
+❰ [Back to the editors](../../../README.md)

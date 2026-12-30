@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Burning house",
+  "about": "Flames break out of the windows and the roof, beams fall, and black smoke goes up.",
+  "theme": "fireAndBlasts",
+  "group": "Fire",
+  "tags": ["fire", "flame", "house", "smoke", "building", "disaster"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "house",
+  "height": 7.4,
+  "colors": {
+    "light": "#ff8a3c", "flame": "#ff4c10", "hot": "#ffc860", "smoke": "#3a3430", "pale": "#5a514b", "wood": "#5a3d28", "ember": "#ffa040",
+    "ash": "#7a2410", "gray": "#8a837c"
+  },
+  "curves": {
+    "cooling": [{ "at": 0, "value": 0.85 }, { "at": 0.3, "value": 0.68 }, { "at": 0.6, "value": 0.54 }, { "at": 0.85, "value": 0.42 }, { "at": 1, "value": 0.3 }]
+  },
+  "controls": [
+    { "name": "Fire", "about": "How large the flames are.", "changes": ["roof.size", "roof.rising", "door.size", "window.size"] },
+    { "name": "Smoke", "about": "How thick the smoke is.", "most": 2, "changes": ["smoke.perSecond", "smoke.opacity"] },
+    { "name": "Sparks", "about": "How many sparks fly.", "most": 4, "changes": ["sparks.perSecond"] },
+    { "name": "Beams", "about": "How often burning beams fall.", "most": 5, "changes": ["beams.perSecond"] }
+  ],
+  "styles": {
+    "cartoon": { "roof.perSecond": 22, "door.perSecond": 9, "window.perSecond": 8, "smoke.perSecond": 5 },
+    "pixelArt": { "roof.perSecond": 26, "door.perSecond": 10, "window.perSecond": 10, "smoke.perSecond": 6 }
+  },
+  "parts": [
+    { "id": "light", "kind": "lamp", "color": "light", "strength": 7, "reach": 17, "up": 3.6, "flicker": 0.35, "changesPerSecond": 5 },
+    { "id": "inside", "kind": "lamp", "color": "light", "strength": 3, "reach": 8, "right": -0.6, "up": 1, "flicker": 0.5, "changesPerSecond": 5 },
+    { "id": "air", "kind": "bend", "form": "heat", "strength": 0.1, "size": 4, "heightForWidth": 1.1, "waveLength": 0.8, "up": 5.4 },
+    {
+      "id": "smoke", "kind": "puffs", "color": "smoke", "otherColor": "pale", "perSecond": 9, "life": [2.6, 4.4], "size": ["grow", 2.2, 3.8],
+      "opacity": ["comeAndGo", 0.7], "up": 4, "spread": 1.1, "rising": [1, 1.9], "wind": [0.1, 0.7], "followsWind": 1,
+      "turnDegrees": [-20, 20]
+    },
+    {
+      "id": "roof", "kind": "puffs", "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": "cooling", "perSecond": 54,
+      "life": [0.6, 1.2], "size": ["shrink", 0.9, 1.7], "heightForWidth": 1.5, "up": 2.9, "spread": 2.2, "spreadUp": [-0.4, 0.6],
+      "opacity": "lateFade", "rising": [1.4, 2.9], "bendDegrees": [-50, 50], "followsWind": 0.4, "shine": 1.7, "halo": 0.3, "ragged": 0.8,
+      "importance": "high"
+    },
+    {
+      "id": "door", "kind": "puffs", "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": "cooling", "perSecond": 16,
+      "life": [0.5, 0.9], "size": ["shrink", 0.6, 0.95], "heightForWidth": 1.6, "right": -0.84, "up": 0.5, "spread": 0.2,
+      "opacity": "lateFade", "rising": [1.1, 2.1], "followsWind": 0.3, "shine": 1.7, "halo": 0.3, "ragged": 0.7
+    },
+    {
+      "id": "window", "kind": "puffs", "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": "cooling", "perSecond": 16,
+      "life": [0.5, 0.9], "size": ["shrink", 0.5, 0.85], "heightForWidth": 1.6, "right": 0.84, "up": 1.05, "spread": 0.22,
+      "opacity": "lateFade", "rising": [1.1, 2], "followsWind": 0.3, "shine": 1.7, "halo": 0.3, "ragged": 0.7
+    },
+    {
+      "id": "beams", "kind": "pieces", "form": "plank", "color": "wood", "perSecond": 0.7, "life": [1.6, 2.6], "size": ["hold", 0.5, 1],
+      "up": 3.1, "spread": 1.7, "sidewaysSpeed": [0.3, 1.4], "upwardSpeed": [0, 1.4], "gravity": 9, "turnDegrees": [-260, 260],
+      "groundBelow": 0, "bounce": 0.25
+    },
+    {
+      "id": "burning", "kind": "ribbon", "behind": "beams", "color": "hot", "endColor": "smoke", "hotColor": "hot",
+      "width": ["shrink", 0.35], "opacity": ["fade", 0.8], "life": 0.45, "shine": 1.6, "halo": 0.3
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "disk", "color": "ember", "endColor": "ash", "perSecond": 38, "life": [1.2, 3],
+      "size": ["shrink", 0.03, 0.07], "up": 3, "spread": 1.9, "sidewaysSpeed": [0.1, 0.8], "rising": [1.3, 3.2], "bendDegrees": [-160, 160],
+      "followsWind": 0.8, "shine": 4, "halo": 0.5
+    },
+    {
+      "id": "flakes", "kind": "particles", "picture": "square", "color": "gray", "perSecond": 5, "life": [3, 5],
+      "size": ["hold", 0.03, 0.06], "up": 4.5, "spread": 2.6, "rising": [-0.8, -0.3], "bendDegrees": [-90, 90], "turnDegrees": [-120, 120],
+      "followsWind": 1, "isLit": true
+    },
+    { "id": "roar", "kind": "sound", "file": "sounds/fire-roar.wav", "repeatAfter": [2.8, 3.1], "volume": 0.9, "pitch": [0.9, 1.05] },
+    {
+      "id": "crackle", "kind": "sound", "file": "sounds/fire-crackle.wav", "start": 0.4, "repeatAfter": [2.1, 2.8], "volume": 0.6,
+      "pitch": [0.75, 0.95]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../games/prototypes/TurnedEarth/art/schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "fighter",
+  "sides": "four",
+  "frames": 66,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "moments": [],
+  "keys": [
+    { "at": 0, "hips": { "x": -0.5, "y": 29 }, "hipTwist": 0, "shoulderTwist": 0, "lean": 4, "curl": 3, "shrug": 0, "headTilt": 2, "eyesClosed": 0, "air": { "x": -10, "y": 0 }, "rightFoot": { "x": -5, "y": 0, "side": 3.4, "tilt": 0, "out": 10 }, "leftFoot": { "x": 5, "y": 0, "side": 3.4, "tilt": 0, "out": 10 }, "rightArm": { "swing": 10, "bend": 80, "out": 4 }, "leftArm": { "swing": 16, "bend": 60, "out": 14 }, "shovel": { "from": "shoulder", "x": 8, "y": -7, "side": 2, "turn": 0, "lift": 56, "around": 0 }, "rightGrip": { "at": 17, "hold": 1 }, "leftGrip": { "at": 5, "hold": 1 } },
+    { "at": 20, "hips": { "x": -3.5, "y": 28.6 }, "shoulderTwist": -12, "lean": -12, "shovel": { "from": "shoulder", "x": -3, "y": 11, "side": 2, "turn": 0, "lift": 158, "around": 0 }, "leftFoot": { "x": 5, "y": 3, "side": 3.4, "tilt": 10, "out": 10 } },
+    { "at": 26, "hips": { "x": 4, "y": 26.4 }, "shoulderTwist": 4, "lean": 24, "shovel": { "from": "shoulder", "x": 12, "y": -9, "side": 2, "turn": 0, "lift": -6, "around": 0 }, "leftFoot": { "x": 10, "y": 0, "side": 3.4, "tilt": 0, "out": 10 } },
+    { "at": 28, "hips": { "x": 4.4, "y": 26 }, "shovel": { "from": "shoulder", "x": 12, "y": -10, "side": 2, "turn": 0, "lift": -9, "around": 0 } },
+    { "at": 40, "hips": { "x": 4, "y": 26.4 }, "shoulderTwist": 4, "lean": 22, "shovel": { "from": "shoulder", "x": 12, "y": -10, "side": 2, "turn": 0, "lift": -8, "around": 0 }, "leftFoot": { "x": 10, "y": 0, "side": 3.4, "tilt": 0, "out": 10 } },
+    { "at": 50, "hips": { "x": 0, "y": 28.4 }, "lean": 8, "shovel": { "from": "shoulder", "x": 9, "y": -8, "side": 2, "turn": 0, "lift": 30, "around": 0 } },
+    { "at": 65, "hips": { "x": -0.5, "y": 29 }, "hipTwist": 0, "shoulderTwist": 0, "lean": 4, "curl": 3, "shrug": 0, "headTilt": 2, "eyesClosed": 0, "air": { "x": -10, "y": 0 }, "rightFoot": { "x": -5, "y": 0, "side": 3.4, "tilt": 0, "out": 10 }, "leftFoot": { "x": 5, "y": 0, "side": 3.4, "tilt": 0, "out": 10 }, "rightArm": { "swing": 10, "bend": 80, "out": 4 }, "leftArm": { "swing": 16, "bend": 60, "out": 14 }, "shovel": { "from": "shoulder", "x": 8, "y": -7, "side": 2, "turn": 0, "lift": 56, "around": 0 }, "rightGrip": { "at": 17, "hold": 1 }, "leftGrip": { "at": 5, "hold": 1 } }
+  ]
+}

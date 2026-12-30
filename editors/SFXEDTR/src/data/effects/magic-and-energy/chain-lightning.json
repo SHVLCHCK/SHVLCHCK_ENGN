@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Chain lightning",
+  "about": "A bolt that jumps on from one enemy to the next, a little weaker each time.",
+  "theme": "magicAndEnergy",
+  "group": "Lightning",
+  "tags": ["lightning", "chain", "jump", "electric", "enemies", "several"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "beam",
+  "colors": { "bolt": "#3fd0c8", "white": "#f0fffa" },
+  "controls": [
+    { "name": "Width", "about": "How wide the bolts are.", "most": 2.5, "changes": ["bolt.width", "bolt.endGlow"] },
+    { "name": "Jump", "about": "How long it waits before it jumps on.", "most": 3, "changes": ["bolt.jumpSeconds"] },
+    { "name": "Ragged", "about": "How wild its way is.", "most": 2.5, "changes": ["bolt.jagged"] },
+    { "name": "Time", "about": "For how long it is there.", "changes": ["bolt.seconds"] }
+  ],
+  "parts": [
+    {
+      "id": "bolt", "kind": "beam", "form": "lightning", "color": "bolt", "hotColor": "white", "width": 0.3, "core": 0.34,
+      "opacity": "lateFade", "seconds": 1, "growSeconds": 0.06, "jagged": 0.5, "forks": 2, "waysPerSecond": 4, "startGlow": 0.6,
+      "endGlow": 1.1, "jumpSeconds": 0.14, "flicker": 0.3, "changesPerSecond": 5, "shine": 3, "halo": 0.4
+    },
+    { "id": "light", "kind": "lamp", "color": "bolt", "strength": ["lateFade", 5], "reach": 7, "seconds": 1 },
+    { "id": "feel", "kind": "feel", "shake": 0.03, "seconds": 0.5, "vibrateQuick": 0.6 },
+    { "id": "crack", "kind": "sound", "file": "sounds/lightning-crack.wav", "volume": 0.7, "pitch": 1.15 },
+    { "id": "second", "kind": "sound", "file": "sounds/electric-crackle.wav", "start": 0.2, "volume": 0.7, "pitch": [1, 1.15] }
+  ]
+}

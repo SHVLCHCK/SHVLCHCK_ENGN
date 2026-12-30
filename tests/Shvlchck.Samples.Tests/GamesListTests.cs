@@ -1,39 +1,48 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Samples.Tests;
 
-/// <summary>Visitors find the games through games/README.md, so every game must be in it, and its links must work.</summary>
+/// <summary>
+/// Visitors find the games through games/README.md and the editors through editors/README.md, so every program must be in its list,
+/// and the links must work.
+/// </summary>
 public sealed partial class GamesListTests
 {
-    private static readonly string GamesFolder = Path.Combine(SavedSchema.FindRepository(), "games");
+    private static readonly string Repository = SavedSchema.FindRepository();
 
-    [Fact]
-    public void EveryGameIsInTheListAndHasAManual()
+    [Theory]
+    [InlineData("games")]
+    [InlineData("editors")]
+    public void EveryProgramIsInTheListAndHasAManual(string programs)
     {
-        string list = File.ReadAllText(Path.Combine(GamesFolder, "README.md"));
+        string folder = Path.Combine(Repository, programs);
+        string list = File.ReadAllText(Path.Combine(folder, "README.md"));
 
-        Assert.All(Directory.GetDirectories(GamesFolder).Select(folder => Path.GetFileName(folder)), name =>
+        Assert.All(FindPrograms(folder), name =>
         {
             Assert.True(
-                File.Exists(Path.Combine(GamesFolder, name, "docs", "manual.md")),
-                $"games/{name} has no docs/manual.md. Write a simple one that explains the game and its controls.");
+                File.Exists(Path.Combine(folder, name, "docs", "man", "README.md")),
+                $"{programs}/{name} has no docs/man/README.md. Write a simple one that explains the program and its controls.");
             Assert.True(
-                list.Contains($"({name}/docs/manual.md)", StringComparison.Ordinal),
-                $"games/{name} is not in games/README.md. Add a row with what it is, and links to {name}/docs/manual.md, "
-                    + $"{name}/src and, after the first export, {name}/release/{name}.zip.");
+                list.Contains($"({name}/docs/man/README.md)", StringComparison.Ordinal),
+                $"{programs}/{name} is not in {programs}/README.md. Add a row with what it is, and links to {name}/docs/man/README.md, "
+                    + $"{name}/src and, after the first export, {name}/release/{Path.GetFileName(name)}.zip.");
         });
     }
 
-    [Fact]
-    public void EveryLinkInTheListAndTheManualsLeadsToAFile()
+    [Theory]
+    [InlineData("games")]
+    [InlineData("editors")]
+    public void EveryLinkInTheListAndTheManualsLeadsToAFile(string programs)
     {
+        string folder = Path.Combine(Repository, programs);
         string[] documents =
         [
-            Path.Combine(GamesFolder, "README.md"),
-            .. Directory.GetDirectories(GamesFolder).Select(folder => Path.Combine(folder, "docs", "manual.md")),
+            Path.Combine(folder, "README.md"),
+            .. FindPrograms(folder).SelectMany(program => FindManualPages(Path.Combine(folder, program))),
         ];
 
         Assert.All(documents.Where(File.Exists), document =>
@@ -44,6 +53,48 @@ public sealed partial class GamesListTests
                     Path.Exists(Path.Combine(Path.GetDirectoryName(document)!, path)),
                     $"{document} has a link to '{path}', which does not exist.");
             }));
+    }
+
+    /// <summary>A manual begins with docs/man/README.md, and a reader gets from there to each of its other pages.</summary>
+    [Theory]
+    [InlineData(".")]
+    [InlineData("games")]
+    [InlineData("editors")]
+    public void EveryPageOfAManualIsLinkedFromItsFirstPage(string programs)
+    {
+        string folder = Path.Combine(Repository, programs);
+        string[] owners = programs == "." ? [folder] : [.. FindPrograms(folder).Select(program => Path.Combine(folder, program))];
+
+        Assert.All(owners, owner =>
+        {
+            string firstPage = Path.Combine(owner, "docs", "man", "README.md");
+            HashSet<string> linked =
+            [
+                .. Links().Matches(File.ReadAllText(firstPage))
+                    .Select(link => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(firstPage)!, link.Groups["path"].Value))),
+            ];
+
+            Assert.All(
+                FindManualPages(owner).Select(Path.GetFullPath).Where(page => page != Path.GetFullPath(firstPage)),
+                page => Assert.True(linked.Contains(page), $"{firstPage} has no link to {page}. Link every page of a manual there."));
+        });
+    }
+
+    private static string[] FindManualPages(string owner)
+    {
+        string folder = Path.Combine(owner, "docs", "man");
+        return Directory.Exists(folder) ? Directory.GetFiles(folder, "*.md", SearchOption.AllDirectories) : [];
+    }
+
+    /// <summary>
+    /// Gets the way to every program from the folder of its list. Our own games are one folder deeper than other programs, in
+    /// games/prototypes.
+    /// </summary>
+    private static IEnumerable<string> FindPrograms(string folder)
+    {
+        return Directory.GetDirectories(folder)
+            .SelectMany(program => Path.GetFileName(program) == "prototypes" ? Directory.GetDirectories(program) : [program])
+            .Select(program => Path.GetRelativePath(folder, program).Replace('\\', '/'));
     }
 
     /// <summary>The links to files of the repository, without the part of the page after a #.</summary>

@@ -1,0 +1,235 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_Drops
+{
+    float4 Style;
+    float4 Depth;
+};
+
+struct main0_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0)]];
+    float4 in_var_TEXCOORD1 [[user(locn1), flat]];
+    float4 in_var_TEXCOORD2 [[user(locn2), flat]];
+    float3 in_var_TEXCOORD3 [[user(locn3), flat]];
+    float4 in_var_TEXCOORD4 [[user(locn4), flat]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], constant type_Drops& Drops [[buffer(2)]])
+{
+    main0_out out = {};
+    int _81 = int(in.in_var_TEXCOORD2.z);
+    bool _84 = Drops.Style.x > 0.0;
+    float _406;
+    float _407;
+    if (_84)
+    {
+        float _240;
+        do
+        {
+            float2 _99;
+            if (_84)
+            {
+                _99 = (floor((in.in_var_TEXCOORD0 / float2(Drops.Style.x)) + float2(0.0005000000237487256526947021484375)) + float2(0.5)) * Drops.Style.x;
+            }
+            else
+            {
+                _99 = in.in_var_TEXCOORD0;
+            }
+            float2 _110;
+            if (_84)
+            {
+                _110 = (floor((in.in_var_TEXCOORD1.xy / float2(Drops.Style.x)) + float2(0.0005000000237487256526947021484375)) + float2(0.5)) * Drops.Style.x;
+            }
+            else
+            {
+                _110 = in.in_var_TEXCOORD1.xy;
+            }
+            float2 _111 = _99 - _110;
+            if (_81 == 0)
+            {
+                float _118 = abs(in.in_var_TEXCOORD2.y);
+                float _123 = _111.y;
+                float _124 = _123 * (in.in_var_TEXCOORD2.x / ((_118 > 0.0500000007450580596923828125) ? in.in_var_TEXCOORD2.y : 0.0500000007450580596923828125));
+                float _132;
+                if (_84)
+                {
+                    _132 = floor((_124 / Drops.Style.x) + 0.5) * Drops.Style.x;
+                }
+                else
+                {
+                    _132 = _124;
+                }
+                float _133 = _111.x - _132;
+                float _147;
+                if (in.in_var_TEXCOORD1.z > (Drops.Style.x * 0.60000002384185791015625))
+                {
+                    _147 = Drops.Style.x * 1.10000002384185791015625;
+                }
+                else
+                {
+                    _147 = Drops.Style.x * 0.5;
+                }
+                _240 = (step(_133, _147) * step(Drops.Style.x * (-0.5), _133)) * step(abs(_123), precise::max(in.in_var_TEXCOORD1.w * _118, Drops.Style.x));
+                break;
+            }
+            if (_81 == 2)
+            {
+                int _164 = _84 ? 2 : 5;
+                float _166;
+                _166 = 1000.0;
+                float _167;
+                for (int _169 = 0; _169 < _164; _166 = _167, _169++)
+                {
+                    float _174 = float(_169);
+                    float2 _192 = float2(((((_174 + 0.5) / float(_164)) * 2.0) - 1.0) * (0.20000000298023223876953125 + (0.800000011920928955078125 * in.in_var_TEXCOORD2.w)), in.in_var_TEXCOORD2.w * (mix(1.39999997615814208984375, 2.7999999523162841796875, fract((in.in_var_TEXCOORD3.x * 17.0) + (_174 * 0.617999970912933349609375))) - (2.7999999523162841796875 * in.in_var_TEXCOORD2.w))) * in.in_var_TEXCOORD1.z;
+                    float2 _206;
+                    if (_84)
+                    {
+                        float2 _205;
+                        if (_84)
+                        {
+                            _205 = (floor((_192 / float2(Drops.Style.x)) + float2(0.0005000000237487256526947021484375)) + float2(0.5)) * Drops.Style.x;
+                        }
+                        else
+                        {
+                            _205 = _192;
+                        }
+                        _206 = _205;
+                    }
+                    else
+                    {
+                        _206 = _192;
+                    }
+                    float2 _207 = _111 - _206;
+                    _167 = precise::min(_166, (precise::max(abs(_207.x), abs(_207.y)) * float(_84)) + (length(_207) * (_84 ? 0.0 : 1.0)));
+                }
+                _240 = step(_166, Drops.Style.x * 0.5) * step(Drops.Style.x * (-0.100000001490116119384765625), _111.y);
+                break;
+            }
+            float _230 = precise::max(in.in_var_TEXCOORD1.w - in.in_var_TEXCOORD1.z, 0.0);
+            _240 = step(length(_111 - (in.in_var_TEXCOORD2.xy * fast::clamp(dot(_111, in.in_var_TEXCOORD2.xy), -_230, _230))), precise::max(in.in_var_TEXCOORD1.z, Drops.Style.x * 0.550000011920928955078125));
+            break;
+        } while(false);
+        _406 = 0.0;
+        _407 = _240;
+    }
+    else
+    {
+        float _401;
+        float _402;
+        do
+        {
+            float2 _244 = in.in_var_TEXCOORD0 - in.in_var_TEXCOORD1.xy;
+            float2 _254 = float2(dot(_244, float2(in.in_var_TEXCOORD2.y, -in.in_var_TEXCOORD2.x)), dot(_244, in.in_var_TEXCOORD2.xy)) / in.in_var_TEXCOORD1.zw;
+            float _260 = Drops.Depth.y / precise::max(in.in_var_TEXCOORD1.z, 9.9999997473787516355514526367188e-06);
+            bool _263 = Drops.Style.z > 0.0;
+            if (_81 == 0)
+            {
+                float _280;
+                if (_263)
+                {
+                    float _270 = _254.y;
+                    _280 = sqrt(fast::clamp((1.0 + _270) * 0.5, 0.0, 1.0)) * sqrt(fast::clamp((1.0 - _270) * 6.0, 0.0, 1.0));
+                }
+                else
+                {
+                    _280 = 1.0;
+                }
+                float _291;
+                if (_263)
+                {
+                    _291 = step(abs(_254.y), 1.0);
+                }
+                else
+                {
+                    float _287 = _254.y;
+                    _291 = smoothstep(-1.0, 0.60000002384185791015625, _287) * smoothstep(1.0, 0.800000011920928955078125, _287);
+                }
+                float _293 = abs(_254.x);
+                float _303;
+                if (_263)
+                {
+                    _303 = 1.0 - smoothstep(_280 - _260, _280, _293);
+                }
+                else
+                {
+                    _303 = fast::clamp(1.0 - (_293 * _293), 0.0, 1.0);
+                }
+                _401 = 0.0;
+                _402 = _291 * _303;
+                break;
+            }
+            if (_81 == 2)
+            {
+                int _312 = _84 ? 2 : 5;
+                float _314;
+                _314 = 1000.0;
+                float _315;
+                for (int _317 = 0; _317 < _312; _314 = _315, _317++)
+                {
+                    float _322 = float(_317);
+                    float2 _340 = float2(((((_322 + 0.5) / float(_312)) * 2.0) - 1.0) * (0.20000000298023223876953125 + (0.800000011920928955078125 * in.in_var_TEXCOORD2.w)), in.in_var_TEXCOORD2.w * (mix(1.39999997615814208984375, 2.7999999523162841796875, fract((in.in_var_TEXCOORD3.x * 17.0) + (_322 * 0.617999970912933349609375))) - (2.7999999523162841796875 * in.in_var_TEXCOORD2.w))) * in.in_var_TEXCOORD1.z;
+                    float2 _354;
+                    if (_84)
+                    {
+                        float2 _353;
+                        if (_84)
+                        {
+                            _353 = (floor((_340 / float2(Drops.Style.x)) + float2(0.0005000000237487256526947021484375)) + float2(0.5)) * Drops.Style.x;
+                        }
+                        else
+                        {
+                            _353 = _340;
+                        }
+                        _354 = _353;
+                    }
+                    else
+                    {
+                        _354 = _340;
+                    }
+                    float2 _355 = _244 - _354;
+                    _315 = precise::min(_314, (precise::max(abs(_355.x), abs(_355.y)) * float(_84)) + (length(_355) * (_84 ? 0.0 : 1.0)));
+                }
+                float _367 = _263 ? 0.0449999980628490447998046875 : 0.02199999988079071044921875;
+                _401 = 0.0;
+                _402 = (1.0 - smoothstep(_367 - (_263 ? Drops.Depth.y : _367), _367, _314)) * (1.0 - (in.in_var_TEXCOORD2.w * in.in_var_TEXCOORD2.w));
+                break;
+            }
+            float _375 = length(_254);
+            if (_263)
+            {
+                _401 = smoothstep(0.7200000286102294921875 - _260, 0.7200000286102294921875, _375) * ((_81 == 1) ? 0.39999997615814208984375 : 1.0);
+                _402 = 1.0 - smoothstep(1.0 - _260, 1.0, _375);
+                break;
+            }
+            float _397;
+            if (_81 == 3)
+            {
+                _397 = precise::max(in.in_var_TEXCOORD3.y, _260);
+            }
+            else
+            {
+                _397 = precise::max(in.in_var_TEXCOORD3.y * 1.10000002384185791015625, _260);
+            }
+            _401 = 0.0;
+            _402 = 1.0 - smoothstep(1.0 - _397, 1.0, _375);
+            break;
+        } while(false);
+        _406 = _401;
+        _407 = _402 * in.in_var_TEXCOORD3.z;
+    }
+    float _410 = in.in_var_TEXCOORD4.w * _407;
+    float3 _414 = mix(in.in_var_TEXCOORD4.xyz, in.in_var_TEXCOORD4.xyz * float3(0.449999988079071044921875, 0.579999983310699462890625, 0.75), float3(_406));
+    out.out_var_SV_Target0 = float4(mix(powr((precise::max(_414, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _414 * float3(0.077399380505084991455078125), step(_414, float3(0.040449999272823333740234375))) * _410, _410);
+    return out;
+}
+

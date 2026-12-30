@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Makes the pictures, animations and tables of the manual of SFXEDTR. The editor itself does not need it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Editors.SFXEDTR.Manual</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../src/SFXEDTR.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.SFXEDTR.Tests" />
+  </ItemGroup>
+
+</Project>

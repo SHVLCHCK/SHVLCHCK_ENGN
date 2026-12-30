@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Countdown",
+  "about": "Three, two, one and go, each with a ring and a tone.",
+  "theme": "rewardsAndSigns",
+  "group": "Combo and countdown",
+  "tags": ["countdown", "start", "ready", "race", "timer", "go"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "white": "#f4f8ff", "go": "#5cf08a", "edge": "#101c40" },
+  "controls": [
+    { "name": "Words", "about": "How large the letters are.", "most": 1.8, "changes": ["three.size", "two.size", "one.size", "go.size"] },
+    { "name": "Rings", "about": "How large the rings are.", "most": 2, "changes": ["ring-three.size", "ring-two.size", "ring-one.size", "ring-go.size"] },
+    { "name": "Sparks", "about": "How many sparks fly at go.", "most": 3, "changes": ["sparks.count"] }
+  ],
+  "parts": [
+    { "id": "three", "kind": "word", "text": "3", "color": "white", "edgeColor": "edge", "size": ["pop", 2], "start": 0, "seconds": 0.9 },
+    { "id": "two", "kind": "word", "text": "2", "color": "white", "edgeColor": "edge", "size": ["pop", 2], "start": 1, "seconds": 0.9 },
+    { "id": "one", "kind": "word", "text": "1", "color": "white", "edgeColor": "edge", "size": ["pop", 2], "start": 2, "seconds": 0.9 },
+    { "id": "go", "kind": "word", "text": "GO!", "color": "go", "edgeColor": "edge", "size": ["pop", 2.3], "start": 3, "seconds": 0.9 },
+    { "id": "ring-three", "kind": "shape", "form": "ring", "color": "white", "start": 0, "size": ["swell", 3.6], "opacity": "fade", "ringWidth": 0.1, "seconds": 0.45, "shine": 1.5 },
+    { "id": "ring-two", "kind": "shape", "form": "ring", "color": "white", "start": 1, "size": ["swell", 3.6], "opacity": "fade", "ringWidth": 0.1, "seconds": 0.45, "shine": 1.5 },
+    { "id": "ring-one", "kind": "shape", "form": "ring", "color": "white", "start": 2, "size": ["swell", 3.6], "opacity": "fade", "ringWidth": 0.1, "seconds": 0.45, "shine": 1.5 },
+    { "id": "ring-go", "kind": "shape", "form": "ring", "color": "go", "start": 3, "size": ["swell", 5.5], "opacity": "fade", "ringWidth": 0.1, "seconds": 0.45, "shine": 1.5 },
+    { "id": "sparks", "kind": "particles", "picture": "star", "color": "go", "start": 3, "count": 24, "life": [0.3, 0.7], "size": ["shrink", 0.14, 0.26], "spread": 0.4, "hollow": 1, "outwardSpeed": [2.5, 5], "slowing": 3.5, "shine": 2.2, "halo": 0.4 },
+    { "id": "tick-three", "kind": "sound", "file": "sounds/count-tick.wav", "volume": 0.65 },
+    { "id": "tick-two", "kind": "sound", "file": "sounds/count-tick.wav", "start": 1, "volume": 0.65 },
+    { "id": "tick-one", "kind": "sound", "file": "sounds/count-tick.wav", "start": 2, "volume": 0.65 },
+    { "id": "horn", "kind": "sound", "file": "sounds/count-go.wav", "start": 3, "volume": 0.7 }
+  ]
+}

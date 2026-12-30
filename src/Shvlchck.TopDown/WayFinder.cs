@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.TileMaps;
 
@@ -158,6 +158,12 @@ public sealed class WayFinder
         Vector2 way = to - from;
         float longerPart = MathF.Max(MathF.Abs(way.X), MathF.Abs(way.Y));
         int checks = (int)MathF.Ceiling(longerPart / CheckDistance);
+
+        // The start is checked on its own, because a line without a length has no other place.
+        if (!HasRoomAt(from))
+        {
+            return false;
+        }
 
         for (int check = 1; check <= checks; check++)
         {

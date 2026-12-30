@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Net;
 using System.Text.RegularExpressions;
@@ -19,7 +19,7 @@ public sealed partial class GuideCommandTests
         string[] commands = [.. Commands().Matches(Guide).Select(match => match.Groups["command"].Value).Distinct()];
         string[] options = [.. Options().Matches(Guide).Select(match => match.Value).Distinct()];
 
-        Assert.Equal(["check", "export", "new", "run", "setup", "sounds"], commands.Order());
+        Assert.Equal(["check", "effects", "export", "new", "run", "setup", "sounds"], commands.Order());
         Assert.All(commands, command => Assert.Matches($@"(?m)^  {command}\b", help));
         Assert.Contains("--steps", options);
         Assert.All(options, option => Assert.Contains($"{option} <", help));
@@ -55,6 +55,6 @@ public sealed partial class GuideCommandTests
     private static partial Regex NewName();
 
     /// <summary>The options of the run command. The others belong to dotnet, and to a game that is started directly.</summary>
-    [GeneratedRegex("--(?!project|record|play)[a-z]+")]
+    [GeneratedRegex("--(?!project|record|play)[a-z]+(-[a-z]+)*")]
     private static partial Regex Options();
 }

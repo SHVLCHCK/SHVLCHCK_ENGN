@@ -173,7 +173,8 @@ public sealed class SpokenSoundTests
     {
         Assert.Throws<ArgumentException>(() => Sound.FromSamples("a", [], Rate));
         Assert.Throws<ArgumentException>(() => Sound.FromSamples("a", [0f], Rate, channelCount: 2));
-        Assert.Throws<ArgumentException>(() => Sound.FromSamples("a", [float.NaN], Rate));
+        ArgumentException notFinite = Assert.Throws<ArgumentException>(() => Sound.FromSamples("a", [float.NaN], Rate));
+        Assert.Contains("not a finite number", notFinite.Message);
         Assert.Throws<ArgumentException>(() => Sound.FromSamples(" ", [0f], Rate));
         Assert.Throws<ArgumentOutOfRangeException>(() => Sound.FromSamples("a", [0f, 0f, 0f], Rate, channelCount: 3));
         Assert.Throws<ArgumentOutOfRangeException>(() => Sound.FromSamples("a", [0f], samplesPerSecond: 10));

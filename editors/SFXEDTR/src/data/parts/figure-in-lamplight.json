@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Figure in lamplight",
+  "about": "A figure is there only in the light of a lamp.",
+  "theme": "breakingAndChanging",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "gold": "#ffcf7a" },
+  "parts": [
+    { "id": "seen", "kind": "look", "form": "light", "color": "gold", "edgeWidth": 0.1, "ragged": 0.35, "halo": 0.3 }
+  ]
+}

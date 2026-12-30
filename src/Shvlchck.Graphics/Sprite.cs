@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -10,8 +10,8 @@ namespace Shvlchck.Graphics;
 /// <see cref="Frame.DrawOnScreen(in Sprite)"/>.
 /// </summary>
 /// <remarks>
-/// A <see cref="Light"/> changes only meshes. A sprite gets darker with its <see cref="Tint"/>, or in a picture with
-/// <see cref="WorldEffects"/>.
+/// A <see cref="Light"/> changes only sprites with <see cref="IsLit"/>. Others get darker with their <see cref="Tint"/>, or in a
+/// picture with <see cref="WorldEffects"/>.
 /// </remarks>
 /// <param name="Sheet">The sheet that the picture comes from.</param>
 public readonly record struct Sprite(SpriteSheet Sheet)
@@ -39,7 +39,14 @@ public readonly record struct Sprite(SpriteSheet Sheet)
     /// <summary>Gets the color that the picture is multiplied by. White changes nothing, and a lower alpha fades it.</summary>
     public Color Tint { get; init; } = Color.White;
 
-    /// <summary>Gets how the sprite shines by itself in a dark world. It counts only for pictures with <see cref="WorldEffects"/>.</summary>
+    /// <summary>Gets whether the light of <see cref="Frame.UseLight"/> changes the sprite, with its shadows and lamps. Without a choice it does not.</summary>
+    /// <remarks>
+    /// Turn it on for people and things that stand in a world with depth. A sprite is flat but shows something round, so light from behind
+    /// still reaches a fifth of it. Without <see cref="Frame.UseLight"/> and on the screen, it makes no difference.
+    /// </remarks>
+    public bool IsLit { get; init; }
+
+    /// <summary>Gets how the sprite shines by itself in a dark world. It counts only for pictures with <see cref="WorldEffects"/> and for lit sprites.</summary>
     public Glow Glow { get; init; }
 
     /// <summary>Gets the draw layer. A higher layer always covers a lower one, whatever their positions are.</summary>

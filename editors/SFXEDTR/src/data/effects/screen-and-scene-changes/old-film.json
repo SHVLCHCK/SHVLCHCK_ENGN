@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Old film",
+  "about": "The picture is brown, shaky and scratched like a very old film.",
+  "theme": "screenAndSceneChanges",
+  "group": "Old screens",
+  "tags": ["cinema", "movie", "sepia", "grain", "scratches", "flashback", "history"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "sepia": "#d8b27c" },
+  "controls": [
+    { "name": "Strength", "about": "How much of it is seen.", "most": 1, "changes": ["screen.strength"] },
+    { "name": "Grain", "about": "How much grain there is.", "most": 2, "changes": ["screen.grain"] },
+    { "name": "Scratches", "about": "How many scratches and how much dust there are.", "most": 2, "changes": ["screen.scratches"] },
+    { "name": "Unrest", "about": "How much the picture and its light shake.", "most": 2, "changes": ["screen.unrest"] }
+  ],
+  "screen": { "form": "film", "strength": 1, "growSeconds": 0.6, "color": "sepia", "grain": 0.5, "scratches": 0.5, "unrest": 0.45, "darkEdge": 0.6 }
+}

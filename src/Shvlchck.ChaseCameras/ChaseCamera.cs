@@ -1,5 +1,5 @@
 // 261227_code
-// 261226_documentation
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Graphics;
 using Shvlchck.Physics;
@@ -7,7 +7,8 @@ using Shvlchck.Physics;
 namespace Shvlchck.ChaseCameras;
 
 /// <summary>
-/// Follows something that drives, such as a car, from behind, and turns with it. It stays in front of walls and above the ground.
+/// Follows something that drives, such as a car, from behind, and turns with it. It stays in front of walls and above the ground, but a
+/// wall that is closer than half a meter to the thing can end up between them.
 /// </summary>
 /// <remarks>
 /// Call <see cref="Follow"/> in each step, and <see cref="GetCamera"/> when drawing. When the thing is put somewhere else, call

@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 namespace Shvlchck.Dragging;
 
 /// <summary>How the way of a carried thing ended. Only <see cref="Dropped"/> should change the game. In all other cases the thing goes back.</summary>
@@ -17,7 +17,7 @@ public enum DragEnd
     /// <summary>It was let go where there is no place.</summary>
     LetGoElsewhere,
 
-    /// <summary>The mouse carried it out of the window.</summary>
+    /// <summary>It was carried with the button held, and the mouse left the window.</summary>
     LeftWindow,
 
     /// <summary>The game called <see cref="DragAndDrop{TThing, TPlace}.Interrupt"/>, such as for a pause or a lost focus.</summary>

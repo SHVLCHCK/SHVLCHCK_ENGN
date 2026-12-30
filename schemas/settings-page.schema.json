@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "settings-page",
+  "description": "The page on which players change their settings.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "heading": {
+      "description": "The large text.",
+      "type": "string"
+    },
+    "headingTop": {
+      "description": "Where the top of the heading is.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "parts": {
+      "description": "The parts of the page from top to bottom. Leave out every line that the game does not need.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "description": "The text above the lines, such as \"Sound\".",
+            "type": "string"
+          },
+          "lines": {
+            "description": "The lines from top to bottom. A part without lines does not show.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "description": "What players read, such as \"Music\".",
+                  "type": "string"
+                },
+                "setting": {
+                  "description": "The setting that the line shows and changes. A line has either this or 'name'.",
+                  "enum": [
+                    "mainVolume",
+                    "effectsVolume",
+                    "musicVolume",
+                    "voicesVolume",
+                    "silentInBackground",
+                    "voices",
+                    "fullScreen",
+                    "calm",
+                    "textSize",
+                    "textSpeed",
+                    "keys",
+                    "vibration",
+                    "saveFolder",
+                    "portable",
+                    "originalSettings"
+                  ]
+                },
+                "name": {
+                  "description": "The name of a line that only this game has, such as \"difficulty\". The game asks its SettingsKeeper for it, and settings.json has what a new player gets. A line has either this or 'setting'.",
+                  "type": "string",
+                  "pattern": "^[a-z][a-zA-Z0-9]*$",
+                  "patternErrorMessage": "letters and digits with a small letter at the start, such as difficulty or gameSpeed"
+                },
+                "choices": {
+                  "description": "What the line can be set to, in their order. Only \"voices\", \"textSize\", \"textSpeed\" and lines with a 'name' have choices, and they need at least two.",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "description": "The name that the game knows. For \"voices\" it is wordsAndMurmurs, onlyMurmurs or silent, for \"textSize\" normal, large or largest, and for \"textSpeed\" slow, normal, fast or atOnce.",
+                        "type": "string"
+                      },
+                      "text": {
+                        "description": "What players read, such as \"Hard\".",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "note": {
+                  "description": "What the page says while the line is selected, such as what calm effects are. Without it, it says nothing.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "heading",
+          "lines"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "listTop": {
+      "description": "Where the top of the first line is.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "listHeight": {
+      "description": "The height of all lines that show at once. When there are more, the list scrolls. Fewer lines fit when the player chose larger texts.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "rowHeight": {
+      "description": "The height of a line with texts of normal size.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "rowWidth": {
+      "description": "The width of a line.",
+      "type": "number",
+      "minimum": 10,
+      "maximum": 10000
+    },
+    "messageTop": {
+      "description": "Where the top of the message is, which explains the selected line. A long one gets several lines.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "messageHeight": {
+      "description": "The height that the message can have. One that needs more is written smaller. Three lines of texts of normal size are a good height.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "unavailableColor": {
+      "description": "The color of a line that cannot be used now.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "warningColor": {
+      "description": "The color of a message that the player should notice, such as why a line cannot be used.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "texts": {
+      "description": "The texts that belong to no line.",
+      "type": "object",
+      "properties": {
+        "back": {
+          "description": "The line that leaves the page.",
+          "type": "string"
+        },
+        "yes": {
+          "description": "The answer to a question that does it.",
+          "type": "string"
+        },
+        "no": {
+          "description": "The answer to a question that changes nothing.",
+          "type": "string"
+        },
+        "saveFolder": {
+          "description": "What the page says about the line \"saveFolder\", which needs it. {folder} becomes the folder.",
+          "type": "string"
+        },
+        "originalSettingsQuestion": {
+          "description": "The question before everything on the page is as for a new player, which the line \"originalSettings\" needs.",
+          "type": "string"
+        },
+        "originalSettingsDone": {
+          "description": "The message after that, which the line \"originalSettings\" needs too.",
+          "type": "string"
+        },
+        "portable": {
+          "description": "What the line \"portable\" needs.",
+          "type": "object",
+          "properties": {
+            "stop": {
+              "description": "The line in a game that is portable, such as \"Stop being portable\".",
+              "type": "string"
+            },
+            "stopNote": {
+              "description": "What the page says about that line while it is selected, instead of the 'note' of the line.",
+              "type": "string"
+            },
+            "started": {
+              "description": "The message after the game became portable. {folder} becomes the folder that it uses now.",
+              "type": "string"
+            },
+            "stopped": {
+              "description": "The message after the game stopped being portable. {folder} becomes the folder that it uses now.",
+              "type": "string"
+            },
+            "replaceQuestion": {
+              "description": "The question when the player's own folder has other files that would be replaced.",
+              "type": "string"
+            },
+            "failed": {
+              "description": "The message when the files could not be copied. Say that nothing is lost.",
+              "type": "string"
+            },
+            "hiddenPlace": {
+              "description": "Why it is impossible while macOS runs a fresh download from a hidden place. Say that the game has to be moved with Finder first.",
+              "type": "string"
+            },
+            "temporaryPlace": {
+              "description": "Why it is impossible when the game was started from inside its download. Say that it has to be unpacked first.",
+              "type": "string"
+            },
+            "cannotWrite": {
+              "description": "Why it is impossible where nothing can be written beside the game.",
+              "type": "string"
+            },
+            "otherGame": {
+              "description": "Why it is impossible when another game keeps its files in the same place.",
+              "type": "string"
+            },
+            "hasFilesAlready": {
+              "description": "Why it is impossible when there are saved games beside the game already. The game uses them after a restart.",
+              "type": "string"
+            },
+            "notExported": {
+              "description": "Why it is impossible in a game that is not exported yet. Players never read this.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "stop",
+            "stopNote",
+            "started",
+            "stopped",
+            "replaceQuestion",
+            "failed",
+            "hiddenPlace",
+            "temporaryPlace",
+            "cannotWrite",
+            "otherGame",
+            "hasFilesAlready",
+            "notExported"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "back",
+        "yes",
+        "no"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "heading",
+    "headingTop",
+    "parts",
+    "listTop",
+    "listHeight",
+    "rowHeight",
+    "rowWidth",
+    "messageTop",
+    "messageHeight",
+    "unavailableColor",
+    "warningColor",
+    "texts"
+  ],
+  "additionalProperties": false
+}

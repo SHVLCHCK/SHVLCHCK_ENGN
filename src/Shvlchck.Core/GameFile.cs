@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 namespace Shvlchck.Core;
 
 /// <summary>The contents of <c>game.json</c>, the file that every game's data folder starts with.</summary>
@@ -33,11 +33,11 @@ public sealed record GameFile
         PatternMeaning = "at most 60 letters, digits, spaces and . , & ' - characters, with a letter or digit at each end")]
     public required string Publisher { get; init; }
 
-    /// <summary>Gets the game's own version, such as 0.1.0.</summary>
+    /// <summary>Gets the game's own version, such as 0.1.0 or 1.0.0.0.</summary>
     [DataValue(
         "The game's own version.",
-        Pattern = @"^[0-9]+\.[0-9]+\.[0-9]+$",
-        PatternMeaning = "three numbers with dots between them, such as 0.1.0")]
+        Pattern = @"^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$",
+        PatternMeaning = "three or four numbers with dots between them, such as 0.1.0 or 1.0.0.0")]
     public required string Version { get; init; }
 
     /// <summary>Gets the name of the picture that players see on the exported game, or null when it has none.</summary>
@@ -46,9 +46,32 @@ public sealed record GameFile
         FileExtension = ".png")]
     public string? Icon { get; init; }
 
+    /// <summary>Gets whether players can keep their saves beside the game, or null when the file does not say so. They cannot then.</summary>
+    [DataValue(
+        "Whether the exported game can be portable: when a folder named data is beside it, it keeps saved games and settings there "
+            + "instead of in the player's own folder. false if it is left out.")]
+    public bool? CanBePortable { get; init; }
+
+    /// <summary>Gets whether the download has the manual, or null when the file does not say so. It has the manual then.</summary>
+    [DataValue(
+        "Whether the export command puts the manual of the game into the download, as docs/manual.html. true if it is left out.")]
+    public bool? BringsManual { get; init; }
+
+    /// <summary>Gets whether the program shows its manual on a page of its own, or null when the file does not say so. It has no such page then.</summary>
+    [DataValue(
+        "Whether the game shows its manual on a page of its own, for which the export command puts docs/man into the program. false if it is "
+            + "left out.")]
+    public bool? ShowsManual { get; init; }
+
     /// <summary>Gets the size of the window when the game starts.</summary>
     [DataValue("The size of the window's drawing area when the game starts. The player can resize it.")]
     public required WindowSize Window { get; init; }
+
+    /// <summary>Gets whether the window opens larger when the system shows everything larger, or null when the file does not say so.</summary>
+    [DataValue(
+        "Whether the window opens larger when the system shows everything larger, such as at 150 percent in Windows. It suits programs "
+            + "with much text that also use the scale of the display. false if it is left out.")]
+    public bool? WindowGrowsWithDisplay { get; init; }
 
     /// <summary>Gets how many simulation steps make one second of game time.</summary>
     [DataValue("How many simulation steps make one second of game time. 60 suits most games.", Minimum = 1, Maximum = 1000)]

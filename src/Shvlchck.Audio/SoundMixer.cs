@@ -1,11 +1,11 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 namespace Shvlchck.Audio;
 
 /// <summary>Plays sounds, many at once. A game gets it when it loads.</summary>
 /// <remarks>
 /// There are three groups with a volume each: effects, voices and music. Most effects play once, and <see cref="PlayLoop"/> starts
-/// one that goes on until it is stopped. Music always does. It comes from a WAV file or is made while it plays. Voices are always made
+/// one that goes on until it is stopped. An effect can also be made while it plays, such as rain. Music always goes on. It comes from a WAV file or is made while it plays. Voices are always made
 /// while they play.<br/>
 /// On a computer without a sound device everything works the same, but nothing is heard.<br/>
 /// It can be used from several threads at once.
@@ -19,6 +19,12 @@ public sealed class SoundMixer
     /// The most loops from <see cref="PlayLoop"/> at once. They have their own places, so that other effects never end them.
     /// </summary>
     public const int MostLoops = 32;
+
+    /// <summary>
+    /// The most effects at once that are made while they play. They have their own places. One more that plays once takes the place of
+    /// the one that started first, but never of one that goes on.
+    /// </summary>
+    public const int MostLiveEffects = 32;
 
     /// <summary>The most voices that speak at once. One more takes the place of the one that started first.</summary>
     public const int MostVoices = 8;
@@ -64,9 +70,14 @@ public sealed class SoundMixer
 
     private readonly Voice[] loops = CreateVoices(MostLoops);
 
+    private readonly LiveEffectVoice[] liveEffects = [.. Enumerable.Range(0, MostLiveEffects).Select(_ => new LiveEffectVoice())];
+
     private readonly LiveSoundVoice[] speakingVoices = [.. Enumerable.Range(0, MostVoices).Select(_ => new LiveSoundVoice())];
 
     private readonly ActiveEchoes echoes = new();
+
+    /// <summary>Null until the game asks for it, so that other games pay nothing.</summary>
+    private SoundSpace? space;
 
     private readonly Voice[] music = CreateVoices(MusicVoiceCount);
 
@@ -83,7 +94,9 @@ public sealed class SoundMixer
 
     /// <summary>The number of the sound that each place for effects or voices has or had. A sound that started later has a higher one.</summary>
     private readonly long[] effectNumbers = new long[MostEffects];
+    private readonly long[] liveEffectNumbers = new long[MostLiveEffects];
     private readonly long[] voiceNumbers = new long[MostVoices];
+    private readonly long[] loopNumbers = new long[MostLoops];
 
     /// <summary>The number of the last sound, which <see cref="SoundStopped"/> tells again.</summary>
     private long lastSoundNumber;
@@ -96,6 +109,55 @@ public sealed class SoundMixer
     private float effectsVolume = 1f;
     private float voicesVolume = 1f;
     private float musicVolume = 1f;
+    private bool isSilenced;
+    private FinalVolume finalVolume = new();
+
+    /// <summary>Gets or sets the volume of everything together, from 0 for silent to 1.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when the volume is not from 0 to 1.
+    /// </exception>
+    public float MainVolume
+    {
+        get
+        {
+            lock (access)
+            {
+                return field;
+            }
+        }
+
+        set
+        {
+            ThrowIfOutside(value, 0f, 1f, nameof(MainVolume));
+
+            lock (access)
+            {
+                field = value;
+            }
+        }
+    } = 1f;
+
+    /// <summary>
+    /// Whether nothing is heard for now, such as while the window is in the background. Every sound goes on meanwhile.
+    /// </summary>
+    internal bool IsSilenced
+    {
+        get
+        {
+            lock (access)
+            {
+                return isSilenced;
+            }
+        }
+
+        set
+        {
+            lock (access)
+            {
+                isSilenced = value;
+            }
+        }
+    }
 
     /// <summary>Gets or sets the volume of all effects, from 0 for silent to 1.</summary>
     /// <exception cref="ArgumentOutOfRangeException">
@@ -172,6 +234,19 @@ public sealed class SoundMixer
         }
     }
 
+    /// <summary>Gets where sounds with a place are heard, with a listener, rooms and doors.</summary>
+    /// <remarks>It is made when a game asks for it the first time, which is best while the game loads.</remarks>
+    public SoundSpace Space
+    {
+        get
+        {
+            lock (access)
+            {
+                return space ??= new SoundSpace(this, access);
+            }
+        }
+    }
+
     /// <summary>Called for each effect and voice, and for music that was not playing yet. It is null while a person plays.</summary>
     internal Action<StartedSound>? SoundStarted { get; init; }
 
@@ -200,6 +275,7 @@ public sealed class SoundMixer
     /// </param>
     /// <param name="echo">The echo of the place where it is, or null for none.</param>
     /// <returns>The playing sound. Only a game that wants to stop it early needs it.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when there is no sound.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is outside its limits.
     /// </exception>
@@ -220,14 +296,50 @@ public sealed class SoundMixer
         {
             AddEcho(echo);
             place = FindPlace(effects, effectNumbers);
+            number = NumberNextSound(effectNumbers, place);
             effects[place].Start(sound, volume, pan, pitch, loops: false, effectsVolume, echo);
-            lastSoundNumber++;
-            number = lastSoundNumber;
-            effectNumbers[place] = number;
         }
 
         SoundStarted?.Invoke(new StartedSound(sound.Name, IsMusic: false, volume, pan, pitch) { Number = number });
-        return new PlayingSound(this, isVoice: false, place, number);
+        return new PlayingSound(this, SoundGroup.Effects, place, number);
+    }
+
+    /// <summary>Plays an effect that is made while it plays, such as one that <c>Shvlchck.SoundMaking</c> makes.</summary>
+    /// <remarks>
+    /// Keep what this returns for an effect that goes on, because only that can stop it. Such an effect fades in within a hundredth
+    /// of a second.
+    /// </remarks>
+    /// <param name="effect">What makes the sound. It must not be playing already.</param>
+    /// <param name="volume">How loud it is, from 0 for silent to 1 for as loud as it was made.</param>
+    /// <param name="pan">Where it is, from -1 for only left to 1 for only right.</param>
+    /// <param name="echo">The echo of the place where it is, or null for none.</param>
+    /// <returns>The playing effect.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when there is no effect.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when one of the numbers is outside its limits.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when <see cref="MostLiveEffects"/> that go on are playing already, or <see cref="MostEchoes"/> other echoes are heard.
+    /// </exception>
+    public PlayingSound PlayEffect(LiveEffect effect, float volume = 1f, float pan = 0f, SoundEcho? echo = null)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        ThrowIfOutside(volume, 0f, 1f, nameof(volume));
+        ThrowIfOutside(pan, -1f, 1f, nameof(pan));
+        int place;
+        long number;
+
+        lock (access)
+        {
+            place = FindPlaceForLiveEffect();
+            AddEcho(echo);
+            number = NumberNextSound(liveEffectNumbers, place);
+            liveEffects[place].Start(effect, volume, pan, echo, effectsVolume);
+        }
+
+        SoundStarted?.Invoke(
+            new StartedSound(effect.Name, IsMusic: false, volume, pan, Pitch: 1f) { IsLoop = effect.GoesOn, Number = number });
+        return new PlayingSound(this, SoundGroup.LiveEffects, place, number);
     }
 
     /// <summary>Plays a voice once, such as a line that <c>Shvlchck.Voices</c> speaks.</summary>
@@ -237,6 +349,7 @@ public sealed class SoundMixer
     /// <param name="echo">The echo of the place where it is, or null for none.</param>
     /// <param name="musicDip">How the music gets quieter meanwhile, or null when it stays. A silent voice never changes the music.</param>
     /// <returns>The playing voice.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when there is no voice.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is outside its limits.
     /// </exception>
@@ -257,13 +370,11 @@ public sealed class SoundMixer
             AddEcho(echo);
             place = FindPlace(speakingVoices, voiceNumbers);
             speakingVoices[place].Start(voice, volume, pan, echo, volume > 0f ? musicDip : null, voicesVolume);
-            lastSoundNumber++;
-            number = lastSoundNumber;
-            voiceNumbers[place] = number;
+            number = NumberNextSound(voiceNumbers, place);
         }
 
         SoundStarted?.Invoke(new StartedSound(voice.Name, IsMusic: false, volume, pan, Pitch: 1f) { IsVoice = true, Number = number });
-        return new PlayingSound(this, isVoice: true, place, number);
+        return new PlayingSound(this, SoundGroup.Voices, place, number);
     }
 
     /// <summary>Plays an effect again and again until it is stopped, such as a motor or a rolling ball.</summary>
@@ -280,11 +391,13 @@ public sealed class SoundMixer
     /// </param>
     /// <param name="echo">The echo of the place where it is, or null for none.</param>
     /// <returns>The playing sound.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when there is no sound.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is outside its limits.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// Thrown when <see cref="MostLoops"/> are playing already, or <see cref="MostEchoes"/> other echoes are heard.
+    /// Thrown when <see cref="MostLoops"/> are playing already and none of them is fading out, or <see cref="MostEchoes"/> other echoes
+    /// are heard.
     /// </exception>
     public SoundLoop PlayLoop(Sound sound, float volume = 1f, float pan = 0f, float pitch = 1f, SoundEcho? echo = null)
     {
@@ -298,10 +411,11 @@ public sealed class SoundMixer
         lock (access)
         {
             AddEcho(echo);
-            voice = FindVoiceForLoop();
+            int place = FindPlaceForLoop();
+            voice = loops[place];
+            NumberNextSound(loopNumbers, place);
             voice.Start(sound, volume, pan, pitch, loops: true, effectsVolume, echo);
             voice.FadeIn();
-            lastSoundNumber++;
             started = new StartedSound(sound.Name, IsMusic: false, volume, pan, pitch) { IsLoop = true, Number = lastSoundNumber };
         }
 
@@ -407,6 +521,110 @@ public sealed class SoundMixer
         TellThatMusicStopped(number);
     }
 
+    /// <summary>Plays an effect once that comes from a place. <see cref="Space"/> exists when this is called.</summary>
+    internal PlayingSound PlayPlacedEffect(Sound sound, in SoundPlace soundPlace, float volume, float pitch)
+    {
+        ArgumentNullException.ThrowIfNull(sound);
+        ThrowIfOutside(volume, 0f, 1f, nameof(volume));
+        ThrowIfOutside(pitch, LowestPitch, HighestPitch, nameof(pitch));
+        int place;
+        long number;
+
+        lock (access)
+        {
+            place = FindPlace(effects, effectNumbers);
+            number = NumberNextSound(effectNumbers, place);
+            SoundWay way = StartWay(SoundGroup.Effects, place, number, soundPlace, volume);
+            effects[place].Start(sound, newVolume: 1f, newPan: 0f, pitch, loops: false, effectsVolume, way: way);
+        }
+
+        return TellThatStarted(new StartedSound(sound.Name, IsMusic: false, volume, Pan: 0f, pitch) { Number = number }, SoundGroup.Effects, place);
+    }
+
+    /// <summary>Plays an effect that is made while it plays and comes from a place.</summary>
+    internal PlayingSound PlayPlacedEffect(LiveEffect effect, in SoundPlace soundPlace, float volume)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        ThrowIfOutside(volume, 0f, 1f, nameof(volume));
+        int place;
+        long number;
+
+        lock (access)
+        {
+            place = FindPlaceForLiveEffect();
+            number = NumberNextSound(liveEffectNumbers, place);
+            SoundWay way = StartWay(SoundGroup.LiveEffects, place, number, soundPlace, volume);
+            liveEffects[place].Start(effect, newVolume: 1f, newPan: 0f, echo: null, effectsVolume, way);
+        }
+
+        StartedSound started = new(effect.Name, IsMusic: false, volume, Pan: 0f, Pitch: 1f) { IsLoop = effect.GoesOn, Number = number };
+        return TellThatStarted(started, SoundGroup.LiveEffects, place);
+    }
+
+    /// <summary>Plays an effect again and again that comes from a place.</summary>
+    internal PlayingSound PlayPlacedLoop(Sound sound, in SoundPlace soundPlace, float volume, float pitch)
+    {
+        ArgumentNullException.ThrowIfNull(sound);
+        ThrowIfOutside(volume, 0f, 1f, nameof(volume));
+        ThrowIfOutside(pitch, LowestPitch, HighestPitch, nameof(pitch));
+        int place;
+        long number;
+
+        lock (access)
+        {
+            place = FindPlaceForLoop();
+            number = NumberNextSound(loopNumbers, place);
+            SoundWay way = StartWay(SoundGroup.Loops, place, number, soundPlace, volume);
+            loops[place].Start(sound, newVolume: 1f, newPan: 0f, pitch, loops: true, effectsVolume, way: way);
+            loops[place].FadeIn();
+        }
+
+        StartedSound started = new(sound.Name, IsMusic: false, volume, Pan: 0f, pitch) { IsLoop = true, Number = number };
+        return TellThatStarted(started, SoundGroup.Loops, place);
+    }
+
+    /// <summary>Changes a sound that has a place. When it is over, this does nothing.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when it was played without a place.</exception>
+    internal void ChangeWay<TValue>(in PlayingSound sound, TValue value, Action<SoundWay, TValue> change)
+    {
+        lock (access)
+        {
+            if (IsStillPlaying(sound))
+            {
+                change(FindWay(sound), value);
+            }
+        }
+    }
+
+    /// <summary>Changes the pitch of a sound that has a place. One from a file is read faster or slower, as every loop is.</summary>
+    internal void ChangePitch(in PlayingSound sound, float pitch)
+    {
+        ThrowIfOutside(pitch, LowestPitch, HighestPitch, nameof(pitch));
+
+        lock (access)
+        {
+            if (!IsStillPlaying(sound))
+            {
+                return;
+            }
+
+            SoundWay way = FindWay(sound);
+
+            switch (sound.Group)
+            {
+                case SoundGroup.Effects:
+                    effects[sound.Place].ChangePitch(pitch);
+                    break;
+                case SoundGroup.Loops:
+                    loops[sound.Place].ChangePitch(pitch);
+                    break;
+                default:
+                    way.ChangePitch(pitch);
+                    break;
+            }
+        }
+    }
+
     /// <summary>Makes the next part of what is heard. The sound device calls this on its own thread.</summary>
     /// <param name="output">Gets left and right samples in turns, from -1 to 1. What was in it is replaced.</param>
     internal void Mix(Span<float> output)
@@ -419,6 +637,7 @@ public sealed class SoundMixer
             {
                 Span<float> part = output[..Math.Min(output.Length, LongestPart)];
                 MixPart(part);
+                finalVolume.Apply(part, isSilenced ? 0f : MainVolume);
                 output = output[part.Length..];
             }
         }
@@ -434,7 +653,22 @@ public sealed class SoundMixer
                 return null;
             }
 
-            return (float)(sound.IsVoice ? speakingVoices[sound.Place].SecondsPlayed : effects[sound.Place].SecondsPlayed);
+            return (float)(sound.Group switch
+            {
+                SoundGroup.Voices => speakingVoices[sound.Place].SecondsPlayed,
+                SoundGroup.LiveEffects => liveEffects[sound.Place].SecondsPlayed,
+                SoundGroup.Loops => loops[sound.Place].SecondsPlayed,
+                _ => effects[sound.Place].SecondsPlayed,
+            });
+        }
+    }
+
+    /// <summary>Says whether an effect or a voice was told to stop and is still heard.</summary>
+    internal bool IsFadingOut(in PlayingSound sound)
+    {
+        lock (access)
+        {
+            return IsStillPlaying(sound) && IsStopping(sound);
         }
     }
 
@@ -451,20 +685,25 @@ public sealed class SoundMixer
                 return;
             }
 
-            bool isStopping = sound.IsVoice ? speakingVoices[sound.Place].IsStopping : effects[sound.Place].IsStopping;
-
-            if (isStopping && !hurries)
+            if (IsStopping(sound) && !hurries)
             {
                 return;
             }
 
-            if (sound.IsVoice)
+            switch (sound.Group)
             {
-                speakingVoices[sound.Place].Stop(fadeSeconds);
-            }
-            else
-            {
-                effects[sound.Place].Stop(fadeSeconds);
+                case SoundGroup.Voices:
+                    speakingVoices[sound.Place].Stop(fadeSeconds);
+                    break;
+                case SoundGroup.LiveEffects:
+                    liveEffects[sound.Place].Stop(fadeSeconds);
+                    break;
+                case SoundGroup.Loops:
+                    loops[sound.Place].Stop(fadeSeconds);
+                    break;
+                default:
+                    effects[sound.Place].Stop(fadeSeconds);
+                    break;
             }
         }
 
@@ -479,6 +718,18 @@ public sealed class SoundMixer
             if (IsStillPlaying(voice))
             {
                 speakingVoices[voice.Place].Cut();
+            }
+        }
+    }
+
+    /// <summary>Ends an effect that is made while it plays at once, so that what makes it can be used again.</summary>
+    internal void CutLiveEffect(in PlayingSound effect)
+    {
+        lock (access)
+        {
+            if (IsStillPlaying(effect))
+            {
+                liveEffects[effect.Place].Cut();
             }
         }
     }
@@ -540,14 +791,18 @@ public sealed class SoundMixer
     {
         Span<float> volumes = groupVolumes.AsSpan(0, output.Length / ChannelCount);
         volumes.Fill(effectsVolume);
+        space?.BeginPart(effectsVolume, volumes.Length);
         AddVoices(effects, volumes, output);
         AddVoices(loops, volumes, output);
+        AddVoices(liveEffects, volumes, output);
+        space?.AddEcho(output);
 
         // Looked at before the voices go on, so that also the last part of a line counts.
-        MusicDip? dip = FindMusicDip();
+        MusicDip? dip = FindQuietest(FindMusicDip(), space?.StepBackDip);
         volumes.Fill(voicesVolume);
         AddVoices(speakingVoices, volumes, output);
         echoes.AddTo(output);
+        space?.Finish(output);
 
         musicDipper.Fill(volumes, musicVolume, dip);
         AddVoices(music, volumes, output);
@@ -559,7 +814,11 @@ public sealed class SoundMixer
     {
         foreach (TVoice voice in voices)
         {
-            if (voice.Echo is SoundEcho echo && voice.IsPlaying)
+            if (voice.Way is SoundWay way && voice.IsPlaying)
+            {
+                way.AddTo(voice, space!, output);
+            }
+            else if (voice.Echo is SoundEcho echo && voice.IsPlaying)
             {
                 AddEchoingVoice(voice, echo, volumes, output);
             }
@@ -603,20 +862,56 @@ public sealed class SoundMixer
 
         foreach (LiveSoundVoice voice in speakingVoices)
         {
-            if (voice.IsPlaying && voice.MusicDip is MusicDip dip && !(dip.Volume >= quietest?.Volume))
+            if (voice.IsPlaying)
             {
-                quietest = dip;
+                quietest = FindQuietest(quietest, voice.MusicDip);
             }
         }
 
         return quietest;
     }
 
+    private static MusicDip? FindQuietest(MusicDip? one, MusicDip? other)
+    {
+        return other is null || one?.Volume <= other.Volume ? one : other;
+    }
+
+    /// <summary>Gives the next number to the sound that starts in a place.</summary>
+    private long NumberNextSound(long[] numbers, int place)
+    {
+        lastSoundNumber++;
+        numbers[place] = lastSoundNumber;
+        return lastSoundNumber;
+    }
+
+    /// <summary>Gets the way of a sound that starts ready.</summary>
+    private SoundWay StartWay(SoundGroup group, int place, long number, in SoundPlace soundPlace, float volume)
+    {
+        SoundWay way = space!.GetWay(group, place);
+        way.Start(number, soundPlace, volume);
+        return way;
+    }
+
     private bool IsStillPlaying(in PlayingSound sound)
     {
-        return sound.IsVoice
-            ? voiceNumbers[sound.Place] == sound.Number && speakingVoices[sound.Place].IsPlaying
-            : effectNumbers[sound.Place] == sound.Number && effects[sound.Place].IsPlaying;
+        return sound.Group switch
+        {
+            SoundGroup.Voices => voiceNumbers[sound.Place] == sound.Number && speakingVoices[sound.Place].IsPlaying,
+            SoundGroup.LiveEffects => liveEffectNumbers[sound.Place] == sound.Number && liveEffects[sound.Place].IsPlaying,
+            SoundGroup.Loops => loopNumbers[sound.Place] == sound.Number && loops[sound.Place].IsPlaying,
+            _ => effectNumbers[sound.Place] == sound.Number && effects[sound.Place].IsPlaying,
+        };
+    }
+
+    private bool IsStopping(in PlayingSound sound)
+    {
+        return sound.Group switch
+        {
+            SoundGroup.Voices => speakingVoices[sound.Place].IsStopping,
+            SoundGroup.LiveEffects => liveEffects[sound.Place].IsStopping,
+            SoundGroup.Loops => loops[sound.Place].IsStopping,
+            _ => effects[sound.Place].IsStopping,
+        };
     }
 
     /// <summary>Adds the live music to the other sounds, and makes sure that the result is not too loud.</summary>
@@ -731,6 +1026,25 @@ public sealed class SoundMixer
         return number;
     }
 
+    private SoundWay FindWay(in PlayingSound sound)
+    {
+        IMixedVoice voice = sound.Group switch
+        {
+            SoundGroup.Voices => speakingVoices[sound.Place],
+            SoundGroup.LiveEffects => liveEffects[sound.Place],
+            SoundGroup.Loops => loops[sound.Place],
+            _ => effects[sound.Place],
+        };
+        return voice.Way
+            ?? throw new InvalidOperationException("This sound was played without a place, so it cannot move. Play it with the Space of the mixer and a SoundPlace.");
+    }
+
+    private PlayingSound TellThatStarted(in StartedSound started, SoundGroup group, int place)
+    {
+        SoundStarted?.Invoke(started);
+        return new PlayingSound(this, group, place, started.Number);
+    }
+
     private void TellThatMusicStopped(long number)
     {
         if (number != 0)
@@ -739,12 +1053,44 @@ public sealed class SoundMixer
         }
     }
 
-    /// <summary>Finds a voice that is free, or else one that only fades out.</summary>
-    private Voice FindVoiceForLoop()
+    /// <summary>Finds a place that is free, or else the one whose effect started first, but never of one that has to go on.</summary>
+    private int FindPlaceForLiveEffect()
     {
-        return Array.Find(loops, voice => !voice.IsPlaying)
-            ?? Array.Find(loops, voice => voice.IsStopping)
-            ?? throw new InvalidOperationException(
+        int oldest = -1;
+
+        for (int index = 0; index < liveEffects.Length; index++)
+        {
+            if (!liveEffects[index].IsPlaying)
+            {
+                return index;
+            }
+
+            if (!liveEffects[index].MustGoOn && (oldest < 0 || liveEffectNumbers[index] < liveEffectNumbers[oldest]))
+            {
+                oldest = index;
+            }
+        }
+
+        return oldest >= 0
+            ? oldest
+            : throw new InvalidOperationException(
+                $"{MostLiveEffects} effects that go on are playing, and more are not possible. Start each one once, not in every step, "
+                    + "keep what PlayEffect returns, and call its Stop method at the end.");
+    }
+
+    /// <summary>Finds a place that is free, or else one whose loop only fades out.</summary>
+    private int FindPlaceForLoop()
+    {
+        int place = Array.FindIndex(loops, voice => !voice.IsPlaying);
+
+        if (place < 0)
+        {
+            place = Array.FindIndex(loops, voice => voice.IsStopping);
+        }
+
+        return place >= 0
+            ? place
+            : throw new InvalidOperationException(
                 $"{MostLoops} loops are playing, and more are not possible. Keep the SoundLoop that PlayLoop returns, change that in "
                     + "every step instead of starting a new one, and call its Stop method at the end.");
     }

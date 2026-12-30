@@ -1,0 +1,20 @@
+{
+  "$schema": "../schemas/tour.schema.json",
+  "formatVersion": 1,
+  "sceneSeconds": 12,
+  "effectSeconds": 6,
+  "effects": [
+    "effects/fire-and-blasts/big-blast.json",
+    "effects/hits/sword.json",
+    "effects/magic-and-energy/portal-ring.json",
+    "effects/breaking-and-changing/shattering-glass.json",
+    "effects/rewards-and-signs/victory.json",
+    "effects/screen-and-scene-changes/old-film.json",
+    "effects/light-and-moods/neon-sign.json",
+    "effects/water/gentle-sea.json",
+    "effects/weather-and-sky/northern-lights.json",
+    "effects/materials/lava.json",
+    "effects/nature-and-ground/fireflies.json",
+    "effects/sounds/near-thunder.json"
+  ]
+}

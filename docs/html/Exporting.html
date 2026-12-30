@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Exporting.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Exporting a game</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<p>❰ <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/README.md">Back to repository main page</a></p>
+<header>
+<p><img src="../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK" width="179" height="179"></p>
+<h1 id="exporting-a-game">Exporting a game</h1>
+</header>
+<p>Exporting turns a game into one program that players start by its own name. They need neither .NET nor anything else, and the engine's name does not appear unless the game shows it. A game made with <code>new</code> includes its manual both inside the game and as a web page. You can choose each copy separately.</p>
+<p><strong>Windows is tested. On a Mac, only the editor SFXEDTR has been exported and started, on 2026-12-28. No game has been started on a real Mac yet.</strong></p>
+<div class="table"><table>
+<tr><th>CONTENTS</th></tr>
+<tr><td><a href="#what-you-need">What you need</a></td></tr>
+<tr><td><a href="#export">Export</a></td></tr>
+<tr><td><a href="#what-is-in-the-zip">What is in the zip</a></td></tr>
+<tr><td><a href="#name-version-and-icon">Name, version and icon</a></td></tr>
+<tr><td><a href="#a-game-that-can-be-taken-along">A game that can be taken along</a></td></tr>
+<tr><td><a href="#licenses">Licenses</a></td></tr>
+<tr><td><a href="#what-differs-from-the-development-build">What differs from the development build</a></td></tr>
+<tr><td><a href="#before-you-give-it-to-players">Before you give it to players</a></td></tr>
+<tr><td><a href="#what-players-see-on-windows">What players see on Windows</a></td></tr>
+<tr><td><a href="#what-players-see-on-a-mac">What players see on a Mac</a></td></tr>
+</table></div>
+<hr>
+<h2 id="what-you-need">What you need</h2>
+<p>A Windows game is exported on Windows, and a Mac game on a Mac with Apple Silicon. Besides the .NET 11 SDK you need:</p>
+<ul>
+<li><strong>On Windows:</strong> Visual Studio with <strong>Desktop development with C++</strong>.
+</li>
+<li><strong>On a Mac:</strong> Apple's command line tools (<code>xcode-select --install</code>) and <a href="https://cmake.org/download">CMake</a>.
+</li>
+</ul>
+<h2 id="export">Export</h2>
+<p>In the folder of a game that has <a href="README.html#where-a-game-can-be">a folder of its own</a>, run this:</p>
+<pre><code>dotnet run --project engine -- export .</code></pre>
+<p>For a game in the engine's <code>games/</code> folder, run this in the engine's folder:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout</code></pre>
+<p>The command first checks the game's data and its manual, and any problem stops it. It then packs the data, compiles the game and puts the data inside. The first export also downloads and builds SDL3, which can take a few minutes.</p>
+<div class="table"><table>
+<tr><th>System</th><th>Result</th></tr>
+<tr><td>Windows</td><td><code>games/prototypes/Breakout/release/Breakout.zip</code></td></tr>
+<tr><td>macOS</td><td><code>games/prototypes/Breakout/release/Breakout-macOS.zip</code></td></tr>
+</table></div>
+<p>A game with a folder of its own has its zip in <code>release/</code> there. Its export never writes into the engine's folder: it uses the SDL3 that the engine has already built, or builds one in the game's <code>artifacts/</code>.</p>
+<p>A release folder that has no Mac zip yet has a <code>Where-is-the-MacOS-version.md</code> instead, which asks visitors to check back later. Delete it when you add the Mac zip.</p>
+<p>A new export replaces the zip for its system. Give players only this zip. The zips in <code>games/</code> are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. <code>artifacts/publish/</code> has files for finding the cause of a crash, which players do not need.</p>
+<h2 id="what-is-in-the-zip">What is in the zip</h2>
+<div class="table"><table>
+<tr><th>File</th><th>What it is</th></tr>
+<tr><td><code>Fixin'.exe</code>, or <code>Fixin'.app</code> on a Mac</td><td>The game. It needs none of the other files</td></tr>
+<tr><td><code>docs/manual.html</code></td><td>The whole manual as one web page with its pictures inside. It opens in every browser, also without a connection</td></tr>
+<tr><td><code>README.txt</code></td><td>How to start the game, and where its saves and settings are. It is for somebody who only wants to play</td></tr>
+</table></div>
+<p>The command makes the manual anew each time from the <code>.md</code> files in the game's <code>docs/man/</code>. <a href="Command-Line.html#manual">What such a file can have</a> is on the page about the tool. If <code>docs/man/README.md</code> is missing, the command skips the web page and says so. With <code>&quot;showsManual&quot;: true</code> the missing file stops the export.</p>
+<p>The manual makes the download larger by about the size of its pictures. To leave the web page out, add this line to <code>game.json</code>:</p>
+<pre><code>&quot;bringsManual&quot;: false</code></pre>
+<p>The page <strong>How to play</strong> inside the game is something else, and has a line of its own:</p>
+<pre><code>&quot;showsManual&quot;: true</code></pre>
+<p>With it, the export puts the manual into the program: its text, its pictures, and the first picture of each animation. The game can then always show it, also without a connection and when the folder <code>docs</code> is gone. The program grows by about the size of these pictures. New games have this line. <a href="AI-Guide.html#the-manual-inside-the-game">The manual inside the game</a> says how a game shows it.</p>
+<p><code>README.txt</code> always comes along. It takes everything it says from <code>game.json</code> and the page for settings, so there is nothing to write. The games in <code>games/</code> get both files when they are exported the next time.</p>
+<h2 id="name-version-and-icon">Name, version and icon</h2>
+<p>They come from the game's <code>data/game.json</code>:</p>
+<div class="table"><table>
+<tr><th>Value</th><th>Where players see it</th></tr>
+<tr><td><code>title</code></td><td>The file's name, the window's title and the file's properties. Characters that a file name cannot have are left out</td></tr>
+<tr><td><code>publisher</code></td><td>The file's properties, and the folder with the player's saves</td></tr>
+<tr><td><code>version</code></td><td>The file's properties</td></tr>
+<tr><td><code>icon</code></td><td>The program's icon. It names a PNG of 1024 by 1024 pixels in the data folder, such as <code>&quot;art/icon.png&quot;</code>. It can be left out, and then the system shows a plain icon</td></tr>
+</table></div>
+<p>The program also says which version of the engine made it, such as <code>Made with SHVLCHCK 26.12.8.8</code>. Windows shows it in the file's properties, under <strong>Details</strong>, as <strong>Legal trademarks</strong>. A Mac app has it in its <code>Info.plist</code>, as <code>SHVLCHCKEngineVersion</code>. The export does this by itself.</p>
+<p>Do not change <code>publisher</code> or <code>id</code> after players have the game. Their saves are in a folder with these names, so the game would no longer find them.</p>
+<h2 id="a-game-that-can-be-taken-along">A game that can be taken along</h2>
+<p>Players often want to take a game with them, such as on a USB stick. A game made with the <code>new</code> command can do that. It then keeps the player's files in a folder <code>data</code> beside itself. This line in <code>game.json</code> allows it:</p>
+<pre><code>&quot;canBePortable&quot;: true</code></pre>
+<p>The line <strong>Make portable</strong> on <a href="AI-Guide.html#a-page-for-settings">the page for settings</a> does everything with one click. You can also make an empty folder <code>data</code> beside the exported game. At the next start, if you already have saves or settings in your own folder, choose <strong>Copy them</strong> to take them along or <strong>Start anew</strong> to leave them there and begin with an empty folder.</p>
+<div class="table"><table>
+<tr><th>Folder</th><th>What is in it</th></tr>
+<tr><td><code>data/save/</code></td><td>Saved games</td></tr>
+<tr><td><code>data/config/</code></td><td>Settings, and the player's keys</td></tr>
+</table></div>
+<p>Here is what happens then:</p>
+<ul>
+<li>Files are copied and never moved. The player's own folder keeps all it had, and <strong>Stop being portable</strong> copies the files back. If other files are there by now, the game asks before it replaces them. The folder <code>data</code> then gets the name <code>data-unused</code>, so that nothing is lost.
+</li>
+<li>If a copy fails halfway, everything stays as it was.
+</li>
+<li>To take the game along, the player copies the whole folder. To install a new version, they replace only the program.
+</li>
+<li>Two different games cannot use the same <code>data</code>, so each game needs a folder of its own. The game says so.
+</li>
+</ul>
+<p>The game cannot be portable everywhere. The page for settings then says why, and what to do:</p>
+<div class="table"><table>
+<tr><th>Where the game is</th><th>What the player does</th></tr>
+<tr><td>Still inside the zip, or in the system's folder for temporary files</td><td>Unpack it to a folder of their own</td></tr>
+<tr><td>In a folder where nothing can be written, such as <code>C:\Program Files</code>, or on a write-protected stick</td><td>Move the game to a folder that belongs to them</td></tr>
+<tr><td>On a Mac, just downloaded</td><td>Quit the game, move it to another folder with Finder, and start it again</td></tr>
+</table></div>
+<p>The last one is a protection of macOS. It starts a downloaded app from a hidden folder until somebody has moved it with Finder. Nothing beside the app can be found from there. A game that has a <code>data</code> folder but cannot write to it says so at the start, and uses the player's own folder that time.</p>
+<p><strong>This works on Windows. Nobody has tried it on a Mac yet.</strong></p>
+<h2 id="licenses">Licenses</h2>
+<p>An exported game contains the engine, SDL3 and parts of .NET. Their licenses ask you to pass their notices on, so the export command puts all of them in the game.</p>
+<p>The game must offer a way to read them. Call <code>ShowLicenses()</code> on the window that <code>Load</code> gets as <code>devices.Window</code>. It opens the texts in the player's text program. Fixin' has a <strong>Licenses</strong> line in its settings, and a game made with the <code>new</code> command has one on its title screen. The command cannot notice when a game leaves this out.</p>
+<p>If your game uses pictures, sounds or fonts by other people, put each license into the game's data as <code>&lt;name&gt;-license.txt</code>, such as <code>fonts/roboto-license.txt</code>. The export command adds all of them to the texts. Whether a license allows what you do with it is still yours to find out.</p>
+<h2 id="what-differs-from-the-development-build">What differs from the development build</h2>
+<ul>
+<li>It reads its own data from inside the program, and nothing is ever unpacked. A <code>data</code> folder next to it is only for the saves of <a href="#a-game-that-can-be-taken-along">a portable game</a>.
+</li>
+<li>It has only the shaders that its own system reads. A game run from the source has those for Windows and for a Mac.
+</li>
+<li>It ignores all options, such as <code>--headless</code>, <code>--record</code> and <code>--play</code>.
+</li>
+<li>Settings and saves are in <code>%APPDATA%</code> on Windows and in <code>~/Library/Application Support</code> on a Mac, in folders named after the publisher and the game's <code>id</code>. Only <a href="#a-game-that-can-be-taken-along">a portable game</a> writes next to itself. The licenses are written to the temporary folder when the player asks for them.
+</li>
+<li>When it cannot start, or an error ends it, it shows a message. The message says what the player can do and has the error text for you.
+</li>
+</ul>
+<p>A new version replaces the old file. It uses its own data at once, and the player's settings and saves stay.</p>
+<h2 id="before-you-give-it-to-players">Before you give it to players</h2>
+<ol>
+<li>Raise <code>version</code> in <code>game.json</code>, and export.
+</li>
+<li>Unpack the zip in another folder, better still on another computer, and play it. If you included the web page, open <code>docs/manual.html</code> too.
+</li>
+<li>Put it over an older version, and check that your settings and saves are still there.
+</li>
+<li>Bring <code>docs/man/README.md</code> in the game's folder up to date before you export. It explains the game and its controls to players, and becomes the page <strong>How to play</strong> and the manual in the zip.
+</li>
+<li>Tell players what the game needs, and which warning to expect. The next two sections have the facts.
+</li>
+</ol>
+<div class="table"><table>
+<tr><th>System</th><th>Needs</th></tr>
+<tr><td>Windows</td><td>64-bit Windows 10 or newer, and a graphics card with Direct3D 12</td></tr>
+<tr><td>macOS</td><td>macOS 14 or newer on Apple Silicon. Intel Macs do not work</td></tr>
+</table></div>
+<h2 id="what-players-see-on-windows">What players see on Windows</h2>
+<p>The game is not signed, because a certificate costs money. This part comes from the documents of Microsoft and has not been tried with Fixin'.</p>
+<ul>
+<li><strong>&quot;Windows protected your PC&quot;</strong> can appear when the file was downloaded. The player clicks <strong>More info</strong>, then <strong>Run anyway</strong>. Windows can stop showing it once many people have downloaded the same file. Every new version is a new file and starts again. <a href="https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation">Microsoft explains it here</a>.
+</li>
+<li><strong>Smart App Control</strong>, which is on for some Windows 11 computers, can block the game completely. It has no exception for a single program. <a href="https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003">Microsoft's answers are here</a>. Do not ask players to turn off protection for your game.
+</li>
+</ul>
+<h2 id="what-players-see-on-a-mac">What players see on a Mac</h2>
+<p>The game has only the free kind of signature that Apple Silicon requires, which does not say who made it. This part comes from Apple's documents and has not been tried with Fixin'.</p>
+<ol>
+<li>The player opens the game. macOS refuses and says &quot;Apple could not verify&quot; that it is free of malware. The player closes the message.
+</li>
+<li>In <strong>System Settings</strong> they choose <strong>Privacy &amp; Security</strong>, scroll down to <strong>Security</strong> and click <strong>Open Anyway</strong>. The button is there for about an hour after the attempt.
+</li>
+<li>They confirm with their password. From then on the game opens normally.
+</li>
+</ol>
+<p>This happens to files that a browser downloaded. Tell players these steps with your download, and never tell them to turn off the protection as a whole.</p>
+<p>Holding Control while clicking the game no longer gets around this since macOS 15. <a href="https://support.apple.com/en-us/102445">Apple explains the steps here</a>.</p>
+<p>Give players the <code>.zip</code> as the export command made it. Unpacking and packing it again on another system can lose the information that the program may be run.</p>
+<hr>
+<p>❰ <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/README.md">Back to repository main page</a></p>
+</main>
+</body>
+</html>

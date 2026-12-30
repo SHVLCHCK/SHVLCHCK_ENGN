@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 namespace Shvlchck.Animation.Tests;
 
@@ -75,6 +75,7 @@ public sealed class AnimationViewerTests
         // What comes after the end is not a frame of the chosen animation.
         Play(6);
         Assert.Equal(("b", 2), GetShown());
+        Assert.Throws<ArgumentException>(() => viewer.ChooseAtSameFrame("nothing"));
         viewer.ChooseAtSameFrame("c");
         Assert.Equal(("c", 0), GetShown());
         Assert.Throws<ArgumentException>(() => viewer.ChooseAtSameFrame("nothing"));

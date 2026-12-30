@@ -2,22 +2,24 @@
 
 You have not seen this engine before, so do not guess names from other engines. This page has what you need for a small game. Read all of it once before you write code.
 
-SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and macOS. It has no editor. A game is a normal C# program with a folder of JSON files, pictures and sounds next to it.
+SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and macOS. It has no editor for whole games. A game is a normal C# program with a folder of JSON files, pictures and sounds next to it.
 
 - Run the commands as this page shows them from the repository folder, the one with `Shvlchck.slnx`. A game in a folder of its own has [other commands](#where-the-game-is).
-- Do not add packages or other libraries, and do not change the engine in `src/` to make a game work. If something is missing, say so.
+- Do not add packages or other libraries, and do not change the engine in `src/` to make a game work.
+- **Use only systems that the engine has.** Before you write code, compare what the game needs with [the list of systems](Engine-Systems.md). If one is missing, such as fighting, enemies or an inventory, stop and tell the user. Never build it in the game, and do not copy it from a game in `games/`.
 - `AGENTS.md` has the rules for the folder that it is in. That of the repository also counts for the games in it.
 
 **Find your place again**
 
 | When you need to | Read |
 |---|---|
-| Start a project | [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
+| Start a project | [Which systems there are](Engine-Systems.md) · [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
-| Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Sound](#sound) |
+| Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Settings](#a-page-for-settings) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
 | Choose the parts of a game | [2D levels](#2d-levels) · [Games seen from above](#games-seen-from-above) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
-| Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
+| Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Files beside the game](#files-beside-the-game) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
 | Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
+| Make an editor or a tool | [Buttons, sliders and text fields](#buttons-sliders-and-text-fields) · `editors/SFXEDTR` |
 | Give the game to players | [Export](#export) · [Before you give it to players](Exporting.md#before-you-give-it-to-players) |
 
 ## Where the game is
@@ -25,7 +27,7 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 A game is in one of two places, and works the same in both:
 
 - **In a folder of its own**, anywhere on the computer. Choose this unless you were asked to add a game to the engine's repository. The folder has an `AGENTS.md` and a file `engine-folder.txt` with the path of the engine. Never change anything in the engine's folder. If you cannot read it, or the engine lacks something, say so.
-- **In the engine's repository**, in `games/<Name>`, like the games that come with the engine.
+- **In the engine's repository**, in `games/<Name>`, beside the folder `games/prototypes` with the games that come with the engine. The rule about missing systems is the same there. Only [the games with which the engine grows](Engine-Systems.md#the-engines-own-games) are an exception.
 
 This makes a game in a folder of its own. Run it in the engine's folder, and everything else in the game's folder. The folder must be new or empty:
 
@@ -47,7 +49,7 @@ This guide shows the paths and commands of a game in the repository. For a game 
 | `"$schema": "../../../../schemas/input.schema.json"` in `data/` | `"$schema": "../../engine/schemas/input.schema.json"` |
 | A line in `games/README.md` | Nothing |
 
-All other paths, such as `src/Shvlchck.Engine`, `schemas/` and `games/Breakout`, are in the engine's folder. Read them there.
+All other paths, such as `src/Shvlchck.Engine`, `schemas/` and `games/prototypes/Breakout`, are in the engine's folder. Read them there.
 
 ## Commands
 
@@ -124,6 +126,8 @@ wait 1 step
 - `move mouse` takes no step, so another instruction must follow. The numbers are pixels from the left and from the top.
 - `drop file songs/castle.txt` is the player dragging a file onto the window. The path starts at the folder of the script, or is a whole one, and can have spaces. It takes no step either. [Files that the player drags onto the window](#files-that-the-player-drags-onto-the-window) says what a game does with it.
 - `lose focus` is the player switching to another window. It takes no step either. In the next step, `input.WasFocusLost` is true, and a game that can be paused should pause then. It must not go on by itself when the player comes back.
+- `press control keyJ` presses a key while a page waits for one. Only [the page for choosing keys](#let-players-choose-their-keys) needs it.
+- Programs with text fields also have [instructions for typing, the mouse wheel and files](#type-without-a-window).
 
 A person can also record a game with `dotnet run --project games/StarCatch/src -- --record my-game.json`, and `--play my-game.json` shows it again. Runs, recordings and tests always start like a new player. They never read or change the player's real files.
 
@@ -131,7 +135,7 @@ A person can also record a game with `dotnet run --project games/StarCatch/src -
 
 ```sh
 games/StarCatch/
-  docs/manual.md        explains the game and its controls to players
+  docs/man/README.md    explains the game and its controls to players
   release/              the exported game, made by the export command
   src/
     Program.cs          starts the game
@@ -149,7 +153,7 @@ Keep everything that is needed to work on the game in `src/`. Change the manual 
 
 `Program.cs` only starts the game. Do not open windows or read arguments yourself:
 
-<!-- from games/Starter/src/Program.cs -->
+<!-- from games/prototypes/Starter/src/Program.cs -->
 ```csharp
 return GameRunner.Run(args, start => new StarterGame(start));
 ```
@@ -214,17 +218,18 @@ In a real game the speed and the colors belong in a data file. `GameStart` gives
 - **The world has units, not pixels.** X points right, Y points **up**, and Z points toward the viewer. A new `Camera` looks at 0,0 and shows 10 units from bottom to top, so Y goes from -5 to 5. The width depends on the window: at 16:9, X goes from about -8.9 to 8.9.
 - **The screen has pixels.** For `DrawOnScreen` and the mouse, 0,0 is the top left corner and Y points **down**.
 - **Numbers belong in data files.** Every size, place, speed, time, color and count that a person may want to change goes in `data/`, not in the code.
+- **The engine has a version of its own.** `EngineInfo.Version` says it, such as for a game's credits or an error message. It is not the game's version in `game.json`. An exported program carries it without any work, and `engine-version.json` in the game's folder says which version the game was started with.
 
 ## Draw
 
 Pictures are PNG files. Draw several parts of one picture instead of loading many pictures. A white or gray part can have any color with `Tint`:
 
-<!-- from games/Starter/src/StarterGame.cs -->
+<!-- from games/prototypes/Starter/src/StarterGame.cs -->
 ```csharp
 Texture picture = graphics.CreateTexture(Image.Load(data, look.Picture));
 ```
 
-<!-- from games/Starter/src/StarterGame.cs -->
+<!-- from games/prototypes/Starter/src/StarterGame.cs -->
 ```csharp
 frame.Draw(new Sprite(parts)
 {
@@ -308,6 +313,7 @@ internal sealed class AimGame(GameStart start) : Game
 
 - The `Position` of a text is the **top** of its first line, and `Alignment` says what X is. `\n` starts a new line, and so does `WrapWidth`. `Measure()` gives the size, and `SplitIntoLines()` the lines as they are drawn, to show a long text a few lines at a time.
 - The font of a new game has the characters of a US keyboard, without accented letters. Any other character is an error. `font.CanDraw(text)` finds out.
+- `Font.LoadTrueType(data, "fonts/roboto-regular.ttf", lineHeight, graphics)` makes a font from a `.ttf` file, with the accented, Greek and Cyrillic letters that the file has. It is sharp only when `LineHeight` is the same number of whole pixels and the position is whole too, so it suits texts on the screen. It shows an empty box for a character that the file does not have. Put the license of the font beside it as `<name>-license.txt`, and the export adds it to the licenses of the game.
 - The player can make the window larger. Work with `frame.ScreenSize`, never with fixed pixel sizes.
 - The width of the world changes with the shape of the window. To keep a whole field visible in every window, set `ViewHeight` to the height of the field and `MinimumViewWidth` to its width. In a narrow window the camera then shows more height. Without `MinimumViewWidth`, the sides are cut off there.
 
@@ -449,13 +455,13 @@ frame.UseCamera(Camera);
 frame.UseLight(sun);
 ```
 
-- There is one light in a picture, for all layers. Like the camera, the last one given counts. `AmbientStrength` and `AmbientColor` are the softer light from everywhere, which also reaches the shadows.
+- There is one such light in a picture, for all layers. [Lamps](#lamps-in-a-world-with-depth) come on top of it. Like the camera, the last one given counts. `AmbientStrength` and `AmbientColor` are the softer light from everywhere, which also reaches the shadows.
 - Where both strengths together are 1, a surface that faces the light has its own color. More makes it brighter, up to white.
 - `IsLit = false` on a `MeshInstance` keeps its own color, for things that glow. It also throws no shadow.
 - A shape of your own needs nothing extra: the engine works out which way its triangles face, and the sides have sharp edges. For a round shape, set `Normal` of each `MeshVertex` to the direction away from the surface.
 - Shadows are drawn around the `Target` of the camera. `ShadowDistance` says how far, in units, and is twice the height of the view when you leave it out. Farther shadows are less sharp.
 - Shadows show how high something is. A shadow needs ground below it: over a gap there is none to see.
-- Sprites and texts are never lit, and see-through models throw no shadow.
+- Texts are never lit, and sprites only with [`IsLit`](#lamps-in-a-world-with-depth). See-through models throw no shadow.
 
 ### Sky and haze
 
@@ -481,11 +487,351 @@ frame.UseHaze(haze);
 ```
 
 - Both need a camera with `CameraView.Perspective`. There is one of each in a picture, for all layers, and the last one given counts.
-- The sky takes the place of the color from `Clear`. It is only colors. For clouds, draw models of your own.
+- The sky takes the place of the color from `Clear`. Without more it is only colors. [A sun, clouds and the time of day](#sun-moon-clouds-and-the-time-of-day) can be added.
 - The haze has the color of the sky's horizon, so far things fade into the sky. Set `Color` for another one, such as brown for dust.
 - `MostHaze` below 1 keeps mountains visible, however far away they are.
 - `HasHaze = false` on a `MeshInstance` takes it out of the haze, such as a cloud or the sun.
 - The haze changes models, sprites and texts of the world, but nothing on the screen. A game that uses neither looks exactly as it would without them.
+
+### Sun, moon, clouds and the time of day
+
+A sky can have a sun, a moon, stars, clouds, northern lights, shooting stars and a rainbow. Each is optional, and a sky without any of them is drawn as before. The easiest way is a sky from the library, which brings the light and the haze that belong to it. This copies one with a whole day:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects whole-day games/StarCatch
+```
+
+The parts below are from a game in which a day goes by in a minute, with fog in the morning and a lantern at night:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DayGame.cs -->
+```csharp
+sky = EffectSky.Read(start.Data, "effects/whole-day.json");
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DayGame.cs -->
+```csharp
+sky!.Step(time.StepSeconds * (input.IsDown("wait") ? TimesFaster : 1f));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DayGame.cs -->
+```csharp
+// This gives the frame the sky, the light with its shadows, and the haze.
+sky!.Use(frame);
+frame.UseGroundFog(morningFog);
+```
+
+- **`Day` is the time,** a `TimeOfDay`, when the file has an `hour`. Set `Hours` at any time, or call `Day.SetClock(TimeOnly.FromDateTime(DateTime.Now))` in each step for a world in which it is as late as for the player. `SecondsPerDay` lets it run, and 0 stops it.
+- **The rules of a game can ask it.** `Day.Hours` and `Day.SunHeightDegrees` count in steps and need no picture. Below 0 degrees it is night.
+- **The sun rises at 6 and sets at 18.** It rises on the left and sets on the right for a viewer who looks to where it stands at noon, which `sunToward` in the file says. At night the moon gives the light. They change places when neither gives any, so nobody sees shadows jump.
+- **Save a sky** with its `Seconds`, and go back with `GoTo`.
+- **`Mood`** makes nights colder. Give it to the `Mood` of your `WorldEffects` when you use them.
+- **Use [bright light](#light-that-is-brighter-than-white) with it.** The skies of the library are made for it. Without it everything works, but the sun cannot dazzle. Then a `sunStrength` of about 0.85 fits.
+- **Connect `IsCalm` to a setting.** Stars then twinkle less, and shooting stars are weaker.
+
+**Without a file,** use `TimeOfDay` alone, or give a `Sky` of your own a `SkySun`, `SkyMoon`, `SkyStars`, `SkyClouds`, `SkyNorthernLights`, `SkyShootingStars` or `SkyRainbow`. Give the sun the same `Direction` as the light. The rainbow always stands opposite the sun. Add the length of a step to `Sky.Seconds` in each step, so that the clouds move.
+
+**Fog on the ground** fills a world up to a height and gets thinner above it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DayGame.cs -->
+```csharp
+private readonly GroundFog morningFog = new() { Top = 0.2f, FadeHeight = 0.8f, HalfDistance = 8f };
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DayGame.cs -->
+```csharp
+// The fog is thickest at 7 in the morning, and gone two hours before and after.
+morningFog.Strength = Math.Clamp(1f - (MathF.Abs(Hours - 7f) / 2f), 0f, 1f);
+morningFog.Offset += new Vector2(0.3f, 0.1f) * time.StepSeconds;
+```
+
+- **It has no edges** where it meets things or the ground, and lies in every valley below `Top`. `Lumps` makes banks of it, and `Offset` lets them drift.
+- **Beams of light** are `Sunbeams`, with `frame.UseSunbeams`. They are seen where something throws a shadow into the air, so they need `UseLight`, and things such as trees or a wall with a window between the light and the camera. In the open they are only a haze toward the sun. `Dust` lets specks hang in them.
+- **Water** mirrors the new sky. A lake draws all of it. The sea has its colors, its clouds and its sun or moon, but no stars, northern lights, shooting stars or rainbow.
+- **The wind can carry the clouds.** Give `SkyClouds.Wind` [the wind of the world](#wind-grass-trees-and-flags).
+- **What they cannot do:** clouds are painted on the sky, so nobody flies through them, and they throw no shadows. Fog and beams are not seen in mirrors. Something see-through gets the fog of what is behind it. Beams come only from the light that throws shadows, not from lamps, and only as far as shadows are drawn. A day always has twelve hours of light.
+- **While the sun moves, shadows move.** The picture of the shadows turns with the sun, so their edges stay calm in a day of several minutes. In a day of one minute, they still crawl a little.
+
+### Wind, grass, trees and flags
+
+One `Wind` blows over the whole world. It has a direction, a speed and gusts that travel over the land. Everything that moves in it asks the same wind, in the picture and in the rules of the game. The library has winds and grass to begin with:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects gusts games/StarCatch
+dotnet run --project tools/Shvlchck.Cli -- effects meadow games/StarCatch
+```
+
+The parts below are from a game with a lawn, three trees and a flag, in which gusts carry a light ball:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+wind = EffectWind.Read(start.Data, "effects/gusts.json");
+grass = EffectGrass.Read(start.Data, "effects/meadow.json");
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+wind.Step(time.StepSeconds);
+
+// The rules ask the same wind that bends the grass.
+BallPosition += wind.Wind.FindVelocity(BallPosition) * (0.2f * time.StepSeconds);
+```
+
+- **`FindVelocity(place)`** gives the wind at a place now, and with a second number the wind so many seconds later. `FindSpeed` gives only how fast it is. Both count in game steps and need no picture.
+- **`Speed`** is the average in units per second: 3 is a breeze, 8 is fresh and 20 is a storm. `Gusts` is how uneven it is, from 0 to 1, and `GustSize` how far it is from one gust to the next.
+- **Direction and speed can change at any time,** and no gust jumps. Turn the wind slowly, over some seconds. A new `GustSize` makes other gusts at once, so change it only when nobody looks.
+- **`EffectWind.Share`** from 0 to 1 lets a wind come up and go to rest, together with the dust of a sandstorm.
+- **The wind is level and the same at every height.** Hills and houses do not stop it. A game that wants a calm corner uses less of it there.
+
+**Grass** grows on any mesh. The game says how many blades there are, and a `GrassLook` what they look like:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+// Blades grow only where the ground is not steep, so the sides and the bottom of this box stay bare.
+MeshData land = Lift(MeshData.CreateBox(new Vector3(HalfLawn * 2f, 1f, HalfLawn * 2f)), -0.5f);
+ground = devices.Graphics.CreateMesh(land);
+lawn = devices.Graphics.CreateGrassField(land, new GrassPlan { BladesPerUnit = 80f });
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+// Give the ground the average color of the grass, and nobody sees where the blades end.
+frame.Draw(new MeshInstance(ground!, white!) { Tint = grass!.Look.GroundColor });
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+pushes[0] = new GrassPush(BallPosition, BallRadius);
+frame.Draw(new Grass(lawn!, grass.Look) { Wind = wind!.Wind }, pushes);
+```
+
+- **`GrassPlan.FindAmount`** says for each place how much grows there, from 0 to 1, for paths and bare spots. The same `Chance` gives the same meadow in each run.
+- **Up to eight things push the grass aside.** It stands up again as soon as they are gone. For grass that stays down, use [a memory of the ground](#footprints-tracks-and-fog-that-parts).
+- **In the distance there are fewer and wider blades,** without a jump. `FullDistance` is where that begins, and `Reach` where they end. Color the ground with `GroundColor`, and nobody sees that end.
+- **How much a game can afford:** a million blades around the camera cost under half a millisecond at 2560 by 1440 on a good graphics card. Without one, begin with 100,000. 20 bytes on the graphics card for each blade, at most 2 million in one field. Making a million takes about a quarter of a second, so do it in `Load`.
+- Grass throws no shadow unless `ThrowsShadow` is set, which costs about as much again. It always takes shadows.
+
+**Many things with one command.** `MeshCopies` holds a place, a turn, a size and a color for each copy of a mesh, and a `CopiedMesh` draws all of them. Copies far outside the picture are left out. With a `Sway` they bend in the wind:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+// A trunk and its leaves are two shapes with the same foot. Every tree is a copy of them.
+trunk = devices.Graphics.CreateMesh(Lift(MeshData.CreateBox(new Vector3(0.3f, 2.4f, 0.3f)), 1.2f));
+crown = devices.Graphics.CreateMesh(Lift(MeshData.CreateBall(1.2f), 3f));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+// Both parts of a tree bend together, and only the leaves flutter.
+Sway tree = new(TreeHeight, Bend: 8f);
+frame.Draw(new CopiedMesh(trunk!, white!, trunks!) { Wind = wind.Wind, Sway = tree });
+frame.Draw(new CopiedMesh(crown!, white!, crowns!) { Wind = wind.Wind, Sway = tree with { Flutter = 0.05f } });
+```
+
+- **Give a trunk and its leaves the same foot, `Height` and `Bend`,** and they stay together. Only the leaves get `Flutter`.
+- **Without `Sway`,** copies stand still. Use them for stones, posts and fences. `Replace` changes them all, which is for now and then and not for each step.
+- Copies are always solid. Something see-through is drawn one by one.
+
+**A flag** hangs down without wind, and waves faster and flatter in a strong one:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+frame.Draw(new Flag(white!, new Vector3(-2f, 3f, 0f), new Vector2(1.5f, 1f)) { Wind = wind.Wind });
+```
+
+- **It is a formula and no simulation.** It does not wrap around its pole, touch anything or tear. `Weight` makes the cloth heavier.
+
+**The rest of the world** takes the wind when you give it: `SkyClouds.Wind`, `Water.Wind` and `Sea.Wind`, and `UseWind(wind)` of an `EffectPlayer` or a `ParticleCloud`. Without it, they keep their own numbers. The waves of the sea do not get higher in a strong wind. Choose them yourself.
+
+**A whirlwind and a sandstorm** are in the library too:
+
+- The whirlwind is an effect that a game plays and moves with `MoveTo`. It only looks like one: what it does to things is a rule of your game. Push the grass at its foot.
+- The sandstorm is a wind and an effect in one file. Read it with `EffectWind` and give its `Haze` to `frame.UseHaze`. Play it with an `EffectPlayer`, and move it to the camera in each step. Give the sky the color of the haze, because haze does not cover the sky.
+
+### Rain, snow and thunderstorms
+
+A `Weather` lets rain, hail, snow or ash fall around the camera, and makes the world wet or white. The library has seven to begin with: `drizzle`, `downpour`, `hail`, `soft-snow`, `blizzard`, `falling-ash` and `thunderstorm`:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects thunderstorm games/StarCatch
+```
+
+The parts below are from a game with a yard and a roof on posts, over which a thunderstorm comes:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+effects = new EffectPlayer(devices.Graphics, ParticleView.Space);
+storm = EffectWeather.Read(start.Data, "effects/thunderstorm.json");
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+float change = time.StepSeconds / SecondsToClear;
+storm!.Share = Math.Clamp(storm.Share + (input.IsDown("fair") ? -change : change), 0f, 1f);
+
+// The weather starts the lightning, so its step comes before that of the player.
+storm.Step(time.StepSeconds, Eye, effects!);
+effects!.Step(time.StepSeconds);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+frame.UseCamera(camera);
+frame.UseSky(sky);
+frame.UseHaze(haze);
+frame.UseLight(sun);
+
+// After the sky, the haze and the light, because it makes them darker.
+storm!.Use(frame, sky, haze, sun);
+```
+
+- **`Share`** lets a weather come up and go away. The world stays wet or white for a while after it.
+- **A game that keeps its own sky** calls `Use(frame)` instead, and the weather changes no sky, haze or light.
+- **Nothing falls under a roof, and it stays dry there.** The engine finds roofs by itself, by looking at the world once from above. Call `Weather.FindRoofs()` after a house was built or a roof moved.
+- **Everything that takes light gets wet and white,** with a [material](#metal-glass-wood-and-ground) and without one, and grass too. Glass, sprites, 2D figures and meshes without light stay as they are.
+- **What falls costs almost nothing,** and the heaviest rain on wet ground cost about 0.6 milliseconds at 2560 by 1440 on a good graphics card.
+
+**Wet and white** are two numbers from 0 to 1, `Weather.Wetness` and `Weather.SnowCover`. They change slowly by themselves. A game can read them for its rules, set them, and has to save nothing else:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+/// <summary>What a saved game keeps of the weather.</summary>
+public SavedWorld World => new(storm!.Weather.Wetness, storm.Weather.SnowCover);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+storm!.Weather.Wetness = saved.Wetness;
+storm.Weather.SnowCover = saved.SnowCover;
+```
+
+- **`Settle()`** makes the world at once as wet or as white as it can get, for a scene in which it has rained for hours.
+- **`SecondsToWet`, `SecondsToDry`, `SecondsToCover` and `SecondsToMelt`** say how fast it goes. A very large `SecondsToMelt` is a winter.
+- **Puddles** fill the low places of flat ground when it is more than half wet, and show the surroundings. For one flat area, such as a street, they can mirror the world exactly, which draws it a second time while it is wet:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+storm.Weather.MirrorArea = new PuddleArea(new Vector2(-30f, -30f), new Vector2(30f, 30f), Height: 0f);
+```
+
+- **One picture has one such mirror.** Where [water](#water-that-mirrors-the-world) is seen, the water has it.
+
+**Lightning** strikes at moments that are the same in each run, never more than three times in a second, and lights the clouds and the world. Thunder comes later, because sound is slower than light. It is a wish, as with [other effects](#play-an-effect-from-the-library):
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+foreach (EffectWish wish in storm.Wishes)
+{
+    if (wish.Kind == EffectWishKind.Sound)
+    {
+        sounds!.Play(thunder!, wish.Volume, distance: wish.Distance);
+    }
+}
+```
+
+- **Thunder and rain are heard** with `Shvlchck.SoundMaking`, which makes them while they play. [Sounds that are made while they play](#sounds-that-are-made-while-they-play) shows the lines for it. Thunder from far away is deeper and rolls longer.
+- **`thunder` in the file** names what is heard: the file of an effect with a sound that plays once, or a WAV file of your own.
+- **`LightningDegrees` and `LightningSpread`** say where it strikes. Without them it is all around, and often behind the camera.
+- **Connect `IsCalm`** to the same setting as `EffectPlayer.IsCalm`. Then lightning lights the world only a little.
+
+**A weather without a file** is a `Weather` with a `Kind`, an `Amount` and, if you like, the `Wind` of the world. Call its `Step` in each step, and `frame.UseWeather(weather)` in each picture. Change the `Kind` only while the `Amount` is 0.
+
+### Footprints, tracks and fog that parts
+
+A `GroundMemory` remembers what went over the ground around a place, mostly around the player. Three things show it: snow, sand, mud and soil get dents with a raised edge, [grass](#wind-grass-trees-and-flags) stays down, and [fog on the ground](#sun-moon-clouds-and-the-time-of-day) opens and swirls. The library has five to begin with: `footprints-in-snow`, `footprints-in-sand`, `wheel-marks-in-mud`, `trampled-grass` and `fog-that-parts`:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects footprints-in-snow games/StarCatch
+```
+
+The parts below are from a game in which somebody walks over a snowy field with low fog:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TrailGame.cs -->
+```csharp
+memory = new GroundMemory(reach: 10f, cellSize: 0.025f);
+footprints = EffectMarks.Read(start.Data, "effects/footprints-in-snow.json");
+footprints.SetUp(memory);
+```
+
+In each step, the memory follows the player, and the game presses a foot whenever one comes down:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TrailGame.cs -->
+```csharp
+// The area goes along with the player. What gets too far away is forgotten.
+memory!.Follow(Player);
+
+if (walked >= (steps + 1) * StepLength)
+{
+    steps++;
+    LeaveFootprint(isLeft: steps % 2 == 0);
+    sounds!.Play(stepInSnow!);
+}
+
+if (velocity != Vector2.Zero)
+{
+    memory.Stir(Player, velocity, Opening);
+}
+
+memory.Step(time.StepSeconds);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TrailGame.cs -->
+```csharp
+private void LeaveFootprint(bool isLeft)
+{
+    Vector2 left = new(Direction.Y, -Direction.X);
+    Vector2 foot = Player + (left * (isLeft ? FootAside : -FootAside));
+    footprints!.Press(memory!, foot - Direction, foot, isLeft);
+}
+```
+
+Each picture gets the memory, and the ground says that it shows marks:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TrailGame.cs -->
+```csharp
+frame.UseGroundMemory(memory!);
+frame.Draw(new MeshInstance(ground!, white!) { Position = new Vector3(0f, -0.5f, 0f), Marks = GroundMarks.InSnow });
+```
+
+- **The marks are only seen.** Light and shadow show them, but the ground keeps its shape. Nothing in the physics sinks in, stumbles over an edge or gets slower. When mud should slow a car down, that is a rule of your game. `memory.Find(place)` says what is there.
+- **`Marks` is for the ground only.** `InSnow` shows marks where a [weather](#rain-snow-and-thunderstorms) has made it white, such as on a street. `InGround` shows them in the ground itself, for sand, mud and soil. Grass and fog need nothing but the memory.
+- **It needs a perspective camera,** and ground that takes light. Low light from the side shows marks best, and light from straight above hardly shows them.
+
+**What to press.** Without a file, give `Press` a shape with a `Depth`, and `Flattens` for the grass:
+
+| Shape | For | When |
+|---|---|---|
+| `GroundPress.Foot` | Shoes and paws | Once, when the foot comes down |
+| `GroundPress.Wheel` | Wheels, with a tread. One for each wheel | In each step, from where the wheel was to where it is |
+| `GroundPress.Round` | Balls, bodies, and whoever walks through high grass | In each step, from the last place to this one |
+
+`Stir` opens the fog. Call it in each step in which somebody moves.
+
+**How long marks stay.** `SecondsToFill` is for dents, and null means for good, which is how it begins. `SecondsToRise` is for grass, and `SecondsToClose` for fog. Pressing the same place twice makes it no deeper than the deepest press, and nothing gets deeper than `MostDepth`.
+
+**How large and how fine.** A memory is a square, and `reach` is how far it goes to each side. It has at most 1024 cells along one side:
+
+| Size of a cell | Reaches at most | Good for |
+|---|---|---|
+| 0.01 | 4.8 | Paws of small animals, close to the camera |
+| 0.025, the usual one | 12 | Shoes, wheels |
+| 0.05 | 24 | Trucks, tanks, giants |
+| 0.1 | 48 | Grass, fog and wide tracks |
+
+- **A foot needs cells of at most a tenth of its length,** or it looks like a box with steps.
+- **What leaves the square is forgotten.** The marks fade out before its end, and the rest do not move or get softer when it goes along. Somebody who comes back finds fresh snow.
+- **One picture has one memory.** With several players, put it in the middle of them, or around the one who is seen.
+- **The usual size takes about 10 MB,** and half of that on the graphics card. Make it once in `Load`. Then it makes no garbage.
+- **It is the same in each run,** because it lives in the steps of the game. A saved game does not keep it.
+- **What it costs:** nothing while nothing changes, and under 0.2 milliseconds for each step while a car, a figure and fog move at once. Snow, grass and fog each added at most 0.41 milliseconds to a picture on a good graphics card.
+
+**Or a mark of an effect?** Effects can leave [marks](#make-a-hit-feel-strong) too, such as burned ground, cracks and bullet holes. They are painted colors and lie on anything solid, also on walls and roofs:
+
+| Take a mark of an effect | Take a `GroundMemory` |
+|---|---|
+| Something hits or burns a place, now and then | Something walks or rolls on and on |
+| On a wall, a floor or a thing | On level ground, in grass or in fog |
+| At most 64 at once, unless the game asks for more | Any number, but only around one place |
+| In 2D and 3D | Only in 3D |
 
 ### Night, lamps and glow
 
@@ -519,18 +865,523 @@ frame.Draw(new Lamp(Reach: 4f)
 ```
 
 - **`LightColor`** is the light where no lamp shines. White changes nothing, and a dark blue is a night.
-- **A `Lamp`** lights only what is already there. Draw the lantern itself as a sprite. Lamps add up, shine through walls, and need `UseEffects` in the same picture and a camera with `CameraView.Flat`.
+- **A `Lamp`** lights only what is already there. Draw the lantern itself as a sprite. Lamps add up, shine through walls, and need `UseEffects` in the same picture.
 - **`Glow`** of a `Sprite` or `Text` keeps its own brightness in the dark. With `Halo` it also gets a soft shine around it. Something in front covers it.
 - **`Mood`** changes all colors: a tint, how colorful, how much contrast. `ColorMood.Blend` goes from one to another. `DarkCorners` and `Flash` do what their names say.
 - **`LastLayer`** is the highest layer that is changed. Whatever is above it, and everything from `DrawOnScreen`, keeps its colors.
 - **Never flash more than three times in one second,** and let players turn flashes and flickering off. `LampFlicker` stays below that limit by itself.
-- Only sprites, models and texts of the world are changed. Everything but lamps also works with `CameraView.Perspective`. A game that uses none of this looks exactly as it would without it.
+- Only sprites, models and texts of the world are changed. All of it also works with `CameraView.Perspective`, but [lamps](#lamps-in-a-world-with-depth) light things there in another way. A game that uses none of this looks exactly as it would without it.
+
+### Lamps in a world with depth
+
+With `CameraView.Perspective`, the same `Lamp` lights the things around it from its side, together with the [light](#light-and-shadows) of the picture. Give that light little strength for a night:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/AlleyGame.cs -->
+```csharp
+// What is left of the light where no lamp shines.
+private readonly Light moon = new()
+{
+    Direction = new Vector3(0.4f, -1f, -0.5f),
+    Color = new Color(0.6f, 0.7f, 1f),
+    Strength = 0.1f,
+    AmbientColor = new Color(0.5f, 0.6f, 1f),
+    AmbientStrength = 0.08f,
+};
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/AlleyGame.cs -->
+```csharp
+// A street lamp: a cone that shines down from 4 units above the ground.
+frame.Draw(new Lamp(Reach: 9f)
+{
+    Position = new Vector3(-3f, 4f, 0f),
+    Color = WarmWhite,
+    Strength = 5f,
+    Direction = -Vector3.UnitY,
+    ConeDegrees = 80f,
+});
+
+// A torch: a lamp that shines to all sides and flickers.
+frame.Draw(new Lamp(Reach: 6f)
+{
+    Position = new Vector3(4f, 1.5f, 0f),
+    Color = Orange,
+    Strength = 2f * flame.GetBrightness(seconds, lampNumber: 1),
+});
+
+// Somebody stands below the street lamp. Without IsLit, they would be as bright as by day.
+frame.Draw(new Sprite(person!)
+{
+    Position = new Vector3(-3f, 0.9f, 0f),
+    Size = new Vector2(0.8f, 1.8f),
+    Facing = SpriteFacing.Upright,
+    IsLit = true,
+});
+```
+
+- **Lamps need `UseLight` in the same picture,** and not `UseEffects`. They work with shadows of the sun, haze, moods, glow and [bright light](#light-that-is-brighter-than-white).
+- **They light meshes, and sprites with `IsLit`.** Particles are sprites, so `IsLit` works for them too. Leave it out for what shines by itself, such as sparks. `MeshInstance.IsLit = false` and `OwnLight` stay as they are.
+- **`Strength` has to be higher than in a flat world,** often 2 to 8. The light gets weaker as real light does, and ends softly at `Reach`.
+- **A `Direction` makes a cone.** `ConeDegrees` is its whole width, and `ConeSoftness` says how much of it fades toward the edge.
+- **One picture has 32 lamps, and all of them can light the same thing.** When you draw more, those that matter least go out softly, so nothing jumps. Lamps that light nothing in view do not count.
+- **Lamps throw no shadows.** Their light goes through walls and below tables. Keep `Reach` short near a wall, or use a cone that points away from it.
+- A lamp cannot be seen. Draw a bulb or a flame at its place, with `OwnLight` or a `Glow`.
+
+### Light that is brighter than white
+
+Without help, every color ends at white, and a fire is no brighter than paper. `UseBrightLight` changes that for a picture: a fire can be 5 times as bright as white, light adds up as it really does, and very bright things glare. A last pass turns all of it into colors for the screen.
+
+These parts are from a dark forge in 3D with a glowing bar of iron:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForgeGame.cs -->
+```csharp
+// The eyes get used to the dark, but a forge should never look more than twice as bright as it is.
+private readonly BrightLight brightLight = new()
+{
+    GlareStrength = 0.15f,
+    Eyes = new EyeAdaptation(StepsPerSecond) { MostBrighter = 2f },
+};
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForgeGame.cs -->
+```csharp
+seconds += time.StepSeconds;
+brightLight.Eyes!.Step();
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForgeGame.cs -->
+```csharp
+frame.UseCamera(camera);
+frame.UseLight(light);
+frame.UseBrightLight(brightLight);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForgeGame.cs -->
+```csharp
+// With 1, the iron would have the color of its texture. With 5, it glows.
+frame.Draw(new MeshInstance(box!, iron!) { Position = IronPlace, Scale = new Vector3(2f, 0.3f, 0.3f), OwnLight = 5f });
+```
+
+- **What can be brighter than white:** a mesh with `OwnLight`, a sprite or text with a `Glow` above 1, a `Light` or `Lamp` with a high `Strength`, and the sun. A bright color gets whiter as it gets brighter, so red metal turns orange, then yellow, then white.
+- **`Brightness`** works like the exposure of a camera. **`Eyes`** changes it slowly by itself: dark places get brighter after a while, and bright ones dazzle at first. Call `Step` in every step, and `AdaptAtOnce` after a jump to another place. Leave `Eyes` out when the brightness must always be the same.
+- **`WhiteFrom`** is the brightness that becomes the white of the screen. More keeps the differences between very bright things.
+- **`GlareStrength`** lets light run out of everything brighter than `GlareFrom`, far over the picture. A `Halo` belongs to a single sprite and stays near it.
+- **A sun** appears with a `SunBrightness` above 0, together with `UseSky`, `UseLight` and a perspective camera. It stands where the light comes from, and does not glare when something covers it. Above 100, it glares no more than at 100.
+- It works with `UseEffects` and everything in it. `LastLayer` and `DrawOnScreen` keep things out of moods as before. What is drawn on the screen keeps its exact colors.
+
+**Some colors of your files look different with bright light:**
+
+| What | How it looks |
+|---|---|
+| Solid colors in which red, green and blue are all 203 or less, out of 255 | Exactly as in the file |
+| Solid colors with a higher part | A little darker, to leave room for what is brighter than white. White becomes 238 |
+| Everything see-through, such as smoke, soft edges and haze | Mixed like real light, which is brighter. Half of a white over black is 188 and not 128 |
+| Whatever is drawn on the screen, such as texts and menus | Exactly as in the file |
+
+With a `WhiteFrom` of 1, all solid colors stay exact, and what is brighter than white is only white. It can still glare. Decide early whether a game uses bright light, because its see-through pictures have to be judged with it.
+
+**A 2D game in pixel art usually should not use it.** It would gain lamps that add up without a hard end, and glare. But its light colors and its soft shadows change, and the glare is smooth and not made of the pixels of the art. `LightColor`, `Lamp` and `Glow` with a `Halo` give a pixel art game nearly the same look with its exact colors, and [bending](#blur-the-background-and-bend-the-picture) works without bright light. If you want the glare all the same, set `WhiteFrom` to 1, and make glowing things brighter than 1.
+
+### Blur the background, and bend the picture
+
+`UseBackgroundBlur` blurs what is far away, as a camera does. Only a perspective camera can do that. `GetDistance` finds how far away something is, so that it stays sharp:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForgeGame.cs -->
+```csharp
+// Everything up to a little behind the iron stays sharp.
+blur.SharpUntil = camera.GetDistance(IronPlace, frame.ScreenSize) + 1f;
+frame.UseBackgroundBlur(blur);
+```
+
+A `Bend` moves the picture behind it: `BendShape.Heat` for hot air, and `BendShape.Ring` for a blast, whose `Size` the game lets grow. It works in 2D and 3D:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForgeGame.cs -->
+```csharp
+// The air above the iron bends what is behind it.
+frame.Draw(new Bend(BendShape.Heat, new Vector2(2.4f, 2f))
+{
+    Position = IronPlace + new Vector3(0f, 1.1f, 0f),
+    Strength = 0.08f,
+    Seconds = seconds,
+});
+```
+
+- **Both work with and without bright light.** A game that uses neither pays nothing for them.
+- **Near things stay sharp,** also when they are closer than what the player looks at. There is no blur in front.
+- **Something see-through has no distance of its own.** It is as blurred as what is behind it.
+- **A bend needs something behind it that can move.** Nobody sees it in front of a plain wall. It bends its own layer and those below it, and solid things in front of it stay as they are in 3D.
+- **In pixel art,** set `PixelSize` to the size of one pixel, such as 1/16 with 16 pixels in a unit. Then every pixel of the art moves by whole pixels.
+- **Several bends on one layer do not bend each other.** Give them different layers if they should.
+- With `UseEffects`, a bend cannot be on a layer above `LastLayer`.
+- Finished versions of all this are in [the library of effects](#play-an-effect-from-the-library), such as sun glare, a toy world, heat haze and a shock wave.
+
+### Water that mirrors the world
+
+A lake, a pool or a puddle in a world with depth: water mirrors what stands around it, and shows its ground where one looks down. The library has five, and this copies one:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects mountain-lake games/StarCatch
+```
+
+The parts below are from a game in which each click throws a stone into the lake. The game gives the outline of the water as a mesh, so a pond can have any shape:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LakeGame.cs -->
+```csharp
+// The outline of the water: a flat mesh whose corners all have the same Y. Seen from above, they run counterclockwise.
+private static MeshData CreateShore()
+{
+    Vector2 end = LakeCorner + LakeSize;
+    return new MeshData(
+        [
+            new MeshVertex(new Vector3(LakeCorner.X, 0f, end.Y), Vector2.Zero, Color.White),
+            new MeshVertex(new Vector3(end.X, 0f, end.Y), Vector2.Zero, Color.White),
+            new MeshVertex(new Vector3(end.X, 0f, LakeCorner.Y), Vector2.Zero, Color.White),
+            new MeshVertex(new Vector3(LakeCorner.X, 0f, LakeCorner.Y), Vector2.Zero, Color.White),
+        ],
+        [0, 1, 2, 0, 2, 3]);
+}
+```
+
+Read the water, and say where rings can run:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LakeGame.cs -->
+```csharp
+lake = EffectWater.Read(start.Data, "effects/mountain-lake.json");
+lake.AddRings(LakeCorner, LakeSize, cellSize: 0.1f, IsWater);
+```
+
+Step it, and touch it where something hits it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LakeGame.cs -->
+```csharp
+if (input.WasPressed("throw") && input.MousePosition is Vector2 mouse
+    && camera.ScreenToGround(mouse, input.ScreenSize, height: 0f) is Vector3 place)
+{
+    lake!.Touch(new Vector2(place.X, place.Z), radius: 0.4f, depth: 0.3f);
+}
+
+lake!.Step(time.StepSeconds);
+```
+
+Draw it like everything else. The ground belongs to the game:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LakeGame.cs -->
+```csharp
+// The ground of the lake is drawn too, 1.5 units below the water. The water shows it.
+frame.Draw(new MeshInstance(box!, white!) { Position = new Vector3(0f, -2f, 0f), Scale = new Vector3(20f, 1f, 12f), Tint = Sand });
+frame.Draw(new MeshInstance(box!, white!) { Position = new Vector3(0f, 0f, -6.5f), Scale = new Vector3(20f, 5f, 1f), Tint = Red });
+frame.Draw(new MeshInstance(box!, white!) { Position = new Vector3(4f, -0.5f, 0f), Scale = new Vector3(0.5f, 3f, 0.5f) });
+
+lake!.Draw(frame, shore!);
+```
+
+- **It needs `CameraView.Perspective`.** With a flat camera, drawing water is an error that says so. For water in a flat game, paint it.
+- **`Look` has its numbers,** and all can change at any time: how clear it is, its color, how steep and long the ripples are, how strongly it mirrors, and how soft the shore is. Without a file, use `Water` with a `WaterLook` and `Frame.Draw`.
+- **The mirror draws the world a second time.** That costs about as much as the world itself at `MirrorSize`, so 0.5 has a quarter of the pixels. `Mirror = 0` draws it only once.
+- **All water at the same height shares one mirror,** such as all puddles of a yard. Water at a second height mirrors only the sky. The first water that is drawn and in view has the mirror, so draw the most important one first.
+- **Under water there is no special picture.** Seen from below, the surface shows what is above it for a steep look, and the color of the deep water for a flat one. Nothing under water gets hazy or blue. Keep the camera above it, or use a haze of your own.
+- **The surface stays flat.** It has ripples, but no waves that lift a boat. For those, take [a sea](#waves-rivers-and-things-that-float). `Rings.GetHeight` says how high a ring lifts something that swims.
+- **`LightPatterns`** is the net of light that the sun throws onto the ground of shallow water. It gets weaker with depth, and is not seen in the shade. At 0, which counts without it, the water costs nothing more.
+- **Rings** are the same in each run. Call `Touch` in every step a little for a wake. Calm water costs nothing. A ring is smooth when it is at least six cells wide, and one side can have 512 cells.
+- **Smoke and sparks above the water** are drawn after it, and those below its surface before it. Give the water the layer of the ground, and flat things that belong on top of it a higher one.
+- **Not in the mirror:** marks on the ground, shields, bends and the soft edges of smoke. Lamps glitter on the water, but have no glow of their own in it.
+- **`IsCalm`** makes the glitter and the net of light weaker. Connect it to the setting that the effects use.
+
+### Waves, rivers and things that float
+
+A sea has large waves up to the horizon, and a river flows along a line. In both, a game can ask how high the water is at a place, which way it leans and where it flows. `Shvlchck.Floating` uses that, so that bodies of the [physics](#physics) float. A game that wants it needs both in its `.csproj` file:
+
+<!-- from editors/SFXEDTR/src/SFXEDTR.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Floating/Shvlchck.Floating.csproj" />
+```
+
+<!-- from games/prototypes/Roadworks/src/Roadworks.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
+```
+
+**A sea** needs no mesh. The parts below are from a game in which a crate falls into it. This copies the water, and `stormy-sea` is the other one:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects gentle-sea games/StarCatch
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SeaGame.cs -->
+```csharp
+sea = EffectWater.Read(start.Data, "effects/gentle-sea.json");
+sea.AddRings(corner: new Vector2(-10f), size: new Vector2(20f), cellSize: 0.1f, isWater: _ => true);
+```
+
+The body says how the crate moves, and the shape where it takes up room in the water:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SeaGame.cs -->
+```csharp
+crate = new Body(
+    new BodyShape { Mass = 500f, Size = new Vector3(CrateSize), Balls = [new BodyBall(Vector3.Zero, CrateSize / 2f)] }, highestSpeed: 20f);
+world.Add(crate);
+floating = new FloatingBodies(world, sea.FindPoint);
+floating.Add(crate, FloatShape.CreateBox(new Vector3(CrateSize)), density: 0.5f);
+```
+
+Step the water first, then what floats, and then the world. Where something fell in, start a ring, and an effect such as `large-splash`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SeaGame.cs -->
+```csharp
+sea!.Step(time.StepSeconds);
+floating!.Step(time.StepSeconds);
+world.Step(time.StepSeconds);
+
+foreach (Splash splash in floating.Splashes)
+{
+    sea.Touch(new Vector2(splash.Place.X, splash.Place.Z), radius: 0.5f, depth: 0.3f);
+    SplashCount++;
+}
+```
+
+Draw the sea after what stands in it, as with a lake:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SeaGame.cs -->
+```csharp
+sea!.DrawSea(frame);
+```
+
+- **Large waves mirror the sky,** with its colors and the sun, and not every single thing. A boat has no mirror image on them. That is so because each wave looks another way, and one picture from below cannot be right for all of them.
+- **The waves in C# are those in the picture.** `FindPoint` of an `EffectWater` gives a `WaterPoint` with `Height`, `Slope` and `Velocity`. The small ripples are only seen, and lift nothing.
+- **Waves cannot cut through themselves.** A wave can be at most a seventh as high as it is long, and the steepness has a limit. The check of the file says what to write instead.
+- **`IsCalm` does not make waves lower,** because things float on them.
+- **For waves of your own,** give `SeaWaves` up to 16 of them, each with a length, a height, a direction and a steepness. `SeaWaves.CreateWind` makes them from a few numbers. Draw them with `Frame.Draw(new Sea(waves, look))`.
+- **The sea goes to the horizon,** and has a ground only where the game draws one. Give a scene with it a [sky with haze](#sky-and-haze).
+- **`density`** is how heavy something is compared with water: 0.5 floats half in the water, and more than 1 sinks. Use the `Mass` that belongs to it for the body, which decides how hard it pushes others.
+
+**A river** is a line of points, each with a width. It is faster in the middle, in narrow places and before a fall, and white behind rocks and below a fall:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RiverGame.cs -->
+```csharp
+River river = new(
+    [
+        new RiverPoint(new Vector3(-8f, 2f, -16f), Width: 5f),
+        new RiverPoint(new Vector3(0f, 1.9f, -10f), Width: 4.4f),
+        new RiverPoint(new Vector3(0f, 1.8f, -4f), Width: 4.4f) { Fall = 1.6f },
+        new RiverPoint(new Vector3(0f, 0.1f, 3f), Width: 5f),
+        new RiverPoint(new Vector3(8f, 0f, 9f), Width: 4f),
+    ],
+    [new RiverRock(new Vector2(0.8f, 1f), Radius: 0.5f)]);
+water = EffectWater.Read(start.Data, "effects/quiet-river.json");
+water.River = river;
+surface = devices.Graphics.CreateMesh(river.CreateSurface(cellSize: 0.2f));
+```
+
+Draw it with that mesh. The bed, the banks and the rocks belong to the game:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RiverGame.cs -->
+```csharp
+water!.Draw(frame, surface!);
+```
+
+- **Water runs down.** A point that is higher than the one before it is an error that says which one.
+- **`Fall`** is how far the water drops at a point. The river leaves a gap there, and an effect fills it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RiverGame.cs -->
+```csharp
+// The effect of the waterfall begins at the foot of the fall and looks the way that the water goes.
+effects = new EffectPlayer(devices.Graphics, ParticleView.Space);
+Effect waterfall = Effect.Read(start.Data, "effects/waterfall.json");
+effects.Start(waterfall, new Vector3(0f, 0.2f, -4f)).PointAlong(Vector3.UnitZ);
+```
+
+- **`waterfall` is made for a fall of 1.6 units that is 4.4 wide.** For another one, change its size with `Adjust`, or its numbers in SFXEDTR.
+- **Things float down a river too.** Give `water.FindPoint` to `FloatingBodies`. The banks and rocks must be ground of the physics, or a log leaves the river and falls. The game decides what happens to it at the end.
+- **What floats is the same in each run,** when the game steps everything in the same order. It makes no garbage. 50 crates on a stormy sea take 1.2 milliseconds in each step on a fast PC.
+- **What it cannot do:** water does not lift or stop somebody who walks, a boat does not keep water out of its inside, things that float make no waves, and waves do not break on a beach.
+
+### Water, weather, slime and jelly in 2D
+
+Everything here is for a flat camera. The library has twelve to begin with: `calm-pond-2d`, `stream-2d`, `waves-2d`, `under-water-2d`, `drizzle-2d`, `downpour-2d`, `soft-snow-2d`, `blizzard-2d`, `ground-fog-2d`, `green-slime-2d`, `lava-slime-2d` and `wobbling-jelly-2d`:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects calm-pond-2d games/StarCatch
+```
+
+The parts below are from a flat level with a pond, rain, slime and a hero of jelly who jumps into the water:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+ArtStyle style = ArtStyle.PixelArt with { PixelsPerUnit = 32f };
+water = EffectSideWater.Read(start.Data, "effects/calm-pond-2d.json", style);
+Pond = water.AddLine(left: -4f, right: 6f, height: -0.5f);
+
+rain = EffectFlatWeather.Read(start.Data, "effects/downpour-2d.json", style);
+rain.Falling.SetLedges(Ledges);
+rain.Falling.AddWater(Pond);
+
+slime = EffectSlime.Read(start.Data, "effects/green-slime-2d.json", style);
+slime.Place = new Vector2(-9f, 0f);
+jelly = EffectJelly.Read(start.Data, "effects/wobbling-jelly-2d.json", style);
+```
+
+- **The style decides how all of it looks:** `ArtStyle.Realistic` is smooth, `Cartoon` has hard edges and few colors, and `PixelArt` keeps to the pixels of the art. Set `PixelsPerUnit` to that of your pictures, or the pixels do not fit together.
+- **Your own pictures are never blurred.** In pixel art, water moves them by whole pixels.
+
+In each step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+// The weather starts the lightning, so its step comes before that of the player.
+rain!.Step(time.StepSeconds, new Vector2(0f, 1f), new Vector2(16f, 9f), effects!);
+effects!.Step(time.StepSeconds);
+water!.Step(time.StepSeconds);
+slime.Step(time.StepSeconds);
+jelly!.Step(time.StepSeconds);
+```
+
+The two vectors are the middle and the size of what the camera shows. In each picture, water comes after what it mirrors:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+// Whatever is on a lower layer is mirrored in the water, and colored below its surface.
+water!.Draw(frame, WaterLayer, bottom: -4f);
+rain.Draw(frame);
+effects!.Draw(frame, WaterLayer);
+```
+
+**Water.** A `WaterLine` is the surface of one pond. Tell it what falls in:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+// The faster the fall, the higher the splash and the waves.
+Pond.Splash(Hero.X, width: 1f, fallSpeed: -speed.Y);
+```
+
+- **`Splash`** throws drops as high as the thing fell. **`Push`** makes only waves, for somebody who wades or climbs out.
+- **`FindHeight(x)`** says how high the water is, for a boat, or to see who is in it. Nothing floats by itself.
+- **It comes to rest,** is the same in each run, and is a part of the game. It costs almost nothing when it is still.
+- **A camera inside the water** needs nothing else. Give the pond a view of its own with `under-water-2d`.
+
+**Rain, snow and fog.** `FlatWeather`, as `Falling`, has four depths, and only the one of the game lands on something. Where it lands, the game says with ledges:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+/// <summary>What rain can land on: a bank, whose right end is the shore, and a thin ledge above it.</summary>
+private static readonly Ledge[] Ledges = [new Ledge(-12f, -4f, 0f), new Ledge(-11f, -9f, 2.5f) { Thickness = 0.3f }];
+```
+
+- **For a level of tiles,** `Ledge.FindInTiles` finds them all. At most 512 are known at once, so give those near the camera when a level has more.
+- **Nothing lands below another ledge,** so the ground under a roof stays dry and free of snow. `Thickness` says how far down the ground is solid, and nothing falls inside it.
+- **Snow gets higher on every ledge.** `Settle()` puts all of it there at once. It is only seen, and nobody stands higher.
+- **`FindLight`** makes the world gray or lights it with a flash:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+world.LightColor = rain!.FindLight(Color.White);
+frame.UseEffects(world);
+```
+
+- **`Ground`** is how high the ground is, for fog and for where lightning strikes.
+- **`Share`, `IsCalm`, the wish for thunder and the sounds** work as in [a world with depth](#rain-snow-and-thunderstorms).
+
+**Slime** lies around its `Place`. With a `Ceiling`, which is how high above the ground that is, it drips. `Push` pushes it away, such as from feet. Where slime hurts somebody is a rule of your game. **Without a file,** `frame.Draw(slime, drops)` draws any drops that the game moves by itself.
+
+**Jelly** bends one picture. Tell its `Wobble` what happens, with `Land`, `Jump`, `Push` or `Hit`, and let the effect draw the sprite:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+jelly!.Draw(frame, CreateBox(Hero + new Vector2(0f, 0.5f), Vector2.One, Color.White));
+```
+
+- **The size of the thing in the game does not change.** Its lower edge stays where it is, so it does not sink into the ground.
+- **Each thing that wobbles needs an `EffectJelly` of its own.**
+
+**What it costs** on a good graphics card at 2560 by 1440: a pond 0.15 milliseconds, a view full of water 0.4, fog 0.1, and rain, snow, slime and jelly less than 0.1 each.
+
+### Metal, glass, wood and ground
+
+In a world with depth, a thing can be made of something. It then shines in the sun and in the light of lamps, and mirrors what is around it. The library has 17 materials, and this copies one:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects gold games/StarCatch
+```
+
+The parts below are from a game with a yard of paving stones that gets wet, a golden ball, a ball of glass and lava. A material is read once, and many things can wear it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+gold = EffectSurface.Read(start.Data, "effects/gold.json");
+glass = EffectSurface.Read(start.Data, "effects/clear-glass.json");
+paving = EffectSurface.Read(start.Data, "effects/paving.json");
+lava = EffectSurface.Read(start.Data, "effects/lava.json");
+```
+
+Give it to a mesh in place of a texture:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+frame.Draw(new MeshInstance(ball!, gold!.Material) { Position = new Vector3(-1.2f, 0.5f, 0f) });
+```
+
+**What it mirrors** is a picture that the engine takes at a place of the game, from what the game draws anyway. Say where, and use it in every `Draw`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+private readonly Surroundings surroundings = new() { Place = new Vector3(0f, 1f, 0f) };
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+frame.UseSurroundings(surroundings);
+```
+
+- **It is taken once,** on the first picture with it, and costs nothing after that. After a door opened or the night came, call `TakeAgain`. For the next room, change `Place` too.
+- **Without it, things mirror only the sky.** Metal has no color but what it mirrors, so without a sky and surroundings it is nearly black.
+- **`SetRoom`** says where the walls and the floor are, so that a floor and large things mirror each thing at the right place:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+// The floor mirrors what is around it at the right place, when it knows how large the yard is.
+surroundings.SetRoom(new Vector3(-20f, 0f, -20f), new Vector3(20f, 12f, 20f));
+```
+
+- **Taking it again while the game runs** takes less than a millisecond on a fast PC. `IsSpread` spreads it over seven pictures.
+- **What moves is not seen in it,** and things do not mirror each other or themselves. Water, glass and what is on the screen are not in it either.
+
+**Glass** shows what is behind it, bent and in its color. It needs a perspective camera, and has to know how thick it is:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+// A solid ball of glass is as thick as it is wide.
+glass.Material.Thickness = BallSize;
+```
+
+- **Several panes** show the ones behind them. They are drawn from far to near, as other see-through things on the same `Layer`.
+- **What glass cannot do:** it shows neither its back nor what is inside it, throws no shadow, and is not seen in water. It can only show what is on the picture, or in the surroundings.
+
+**Anything can be wet.** `Wetness` goes from 0 to 1, and can change in every step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+float change = time.StepSeconds / SecondsUntilWet * (input.IsDown("rain") ? 1f : -1f);
+paving!.Material.Wetness = Math.Clamp(paving.Material.Wetness + change, 0f, 1f);
+```
+
+**Lava** moves only when the game steps it, and lights nothing by itself. Put a [lamp](#lamps-in-a-world-with-depth) beside it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+lava!.Step(time.StepSeconds);
+```
+
+- **For a material of your own,** make a `Material` with a color, `Roughness`, `Metalness`, `Coat` for varnish, `Bumps`, a glow and a `MaterialPattern`, or change a copy in SFXEDTR.
+- **`PatternSize` is in units of the world:** a ring of wood, a pebble, or the height of a row of paving stones. It stays the same when the thing is scaled.
+- **Ground goes on from one piece to the next.** The materials for a floor, gravel, grass, paving and soil, stay in their place in the world. For anything else, set `IsPatternInWorld`.
+- **Patterns cost,** because the graphics card works them out for each pixel. A plain material costs little more than a texture, and a floor of gravel that fills half of a full HD picture about 2 milliseconds on a fast card. Lava is the most expensive.
+- **A texture that is seen from far away** can also get smaller copies, with `smallerCopies` of `CreateTexture`. No material needs that.
+- **A thing without a material is drawn as before.** Materials always look realistic, in every art style.
 
 ### Particles and shaking
 
 `Shvlchck.Particles` lets many little pictures fly: dust, sparks, smoke, leaves or fireflies. It works in 2D and 3D, and needs a line in the `.csproj` file:
 
-<!-- from games/TurnedEarth/src/TurnedEarth.csproj -->
+<!-- from games/prototypes/TurnedEarth/src/TurnedEarth.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
 ```
@@ -595,18 +1446,602 @@ frame.ShakeView(shake.GetOffset(frame.Blend));
 maker.Cloud.Draw(frame, white!, frame.Blend, layer: 1);
 ```
 
-- **Put bursts and streams into a data file.** `ParticleBurst` and `ParticleStream` describe themselves for the schema. `games/TurnedEarth/src/data/effects.json` is an example.
+- **Put bursts and streams into a data file.** `ParticleBurst` and `ParticleStream` describe themselves for the schema. `games/prototypes/TurnedEarth/src/data/effects.json` is an example.
 - **`ParticleView`** is `Flat` for a game seen from the side, `FromAbove` for one seen from above, where a particle has a place on the ground and a height, and `Space` for 3D. `ParticleCloud.GetPlace` makes a place from the ground and a height.
 - **They have random numbers of their own,** so a recorded game plays the same with and without them. Never let a rule depend on them.
 - **`ShakeView` comes after `UseCamera`.** It moves only the picture. The camera stays, so the mouse still finds the right place, and `DrawOnScreen` stands still. The strength is in units of the world.
 - **Let players turn shaking off,** as `IsCalm` does here.
-- To sort particles with people and trees, do not call `Draw` of the cloud. Take each one with `CreateSprite`, as `games/TurnedEarth/src/Drawing/BattlePicture.cs` does.
+- To sort particles with people and trees, do not call `Draw` of the cloud. Take each one with `CreateSprite`, as `games/prototypes/TurnedEarth/src/Drawing/BattlePicture.cs` does.
+
+### Things that burst, painted clouds and bands
+
+**For fire, smoke, explosions and fireworks, [take an effect from the library](#play-an-effect-from-the-library).** It has all of this in one file, and is drawn in three art styles. What follows is for a game that needs something of its own.
+
+A particle can have habits: it can bounce, circle around a point, be pulled to one, follow the wind of its cloud, and burst into others. In this game, a rocket bursts into stars:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/FireworkGame.cs -->
+```csharp
+// A rocket flies like every particle. When its time is over, it bursts into the stars.
+private static readonly ParticleHabits BurstsAtTheTop = new() { Burst = Stars, WindShare = 0.5f };
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/FireworkGame.cs -->
+```csharp
+maker.Cloud.UseWind(Vector3.UnitX, strength: 1f);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/FireworkGame.cs -->
+```csharp
+// The maker steps its cloud, and lets things burst.
+maker.Step(time.StepSeconds);
+secondsUntilRocket -= time.StepSeconds;
+
+if (secondsUntilRocket <= 0.0)
+{
+    secondsUntilRocket += SecondsBetweenRockets;
+    maker.Add(Rocket, new Vector3(0f, -3f, 0f), habits: BurstsAtTheTop);
+}
+```
+
+A `Painting` is a cloud, a glow, a ring or a star that the graphics card paints by itself, without a picture file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/FireworkGame.cs -->
+```csharp
+// A real fire has many small clouds that rise and cool down. The part "puffs" of an effect does that.
+frame.Draw(new Painting(PaintingPattern.Cloud, new Vector2(1.5f, 2f))
+{
+    Position = new Vector3(0f, -3.5f, 0f),
+    Facing = SpriteFacing.Front,
+    Color = new Color(0.2f, 0.18f, 0.18f),
+    GlowColor = new Color(1f, 0.35f, 0.05f),
+    HotColor = new Color(1f, 0.85f, 0.45f),
+    Heat = 0.8f,
+    Seconds = (float)seconds,
+});
+```
+
+A `Ribbon` is a band along places that the game remembers, such as the last twenty of a comet:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/FireworkGame.cs -->
+```csharp
+// A place in memory that is used once and makes no garbage. The first point is the front.
+Span<RibbonPoint> points = stackalloc RibbonPoint[TailLength];
+
+for (int index = 0; index < tail.Count; index++)
+{
+    float rest = 1f - ((float)index / TailLength);
+    points[index] = new RibbonPoint(tail[index], Width: 0.4f * rest, new Color(0.3f, 0.6f, 1f, rest));
+}
+
+frame.Draw(new Ribbon(), points[..tail.Count]);
+```
+
+- **`Step` of the maker takes the place of `Step` of its cloud.** Without it, nothing bursts.
+- **`Heat` turns smoke into fire,** and `Wear` makes holes until nothing is left. Give each cloud another `Chance`, or all of them look the same.
+- **`Softness` lets a cloud fade where it meets the ground,** in a world with depth. `IsLit` gives it the light of the sun and of lamps. The first cloud with softness makes the engine draw the distances, which costs a little.
+- **`Look` is for art styles:** few colors, hard edges, a dark outline, or pixels of one size. A band has no pixels. In pixel art, draw small squares instead, as the effects do.
+
+### Play an effect from the library
+
+[SFXEDTR](../../editors/SFXEDTR/docs/man/README.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes, water and materials. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects
+dotnet run --project tools/Shvlchck.Cli -- effects heavy-hit games/StarCatch
+```
+
+A game in the engine's repository needs two lines in its `.csproj` file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Shvlchck.Samples.Tests.csproj -->
+```xml
+<ProjectReference Include="../../src/Shvlchck.Effects/Shvlchck.Effects.csproj" />
+```
+
+<!-- from games/prototypes/TurnedEarth/src/TurnedEarth.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
+```
+
+In `games/StarCatch/src`, both begin with `../../../src/`. The parts below are from a game in which each click makes a heavy hit. Load the effect once:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGame.cs -->
+```csharp
+effects = new EffectPlayer(devices.Graphics, ParticleView.Flat);
+heavyHit = Effect.Read(data, "effects/heavy-hit.json");
+effects.Prepare(heavyHit);
+sounds["sounds/heavy-hit.wav"] = Sound.Load(data, "sounds/heavy-hit.wav");
+```
+
+Start it at a place, and step everything in `Update`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGame.cs -->
+```csharp
+if (input.WasPressed("hit") && input.MousePosition is Vector2 mouse
+    && camera.ScreenToWorld(mouse, input.ScreenSize) is Vector3 place)
+{
+    effects!.Start(heavyHit!, place);
+}
+
+effects!.IsCalm = IsCalm;
+effects.Step(time.StepSeconds);
+shake.Step(time.StepSeconds);
+flash.Step(time.StepSeconds);
+DoWhatEffectsWishFor();
+```
+
+An effect never changes the game. It says what it would like, and the game does it or not. [`EffectFeel`](#make-a-hit-feel-strong) does all of it but the sounds. To decide for yourself, read the wishes:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGame.cs -->
+```csharp
+foreach (EffectWish wish in effects!.Wishes)
+{
+    switch (wish.Kind)
+    {
+        case EffectWishKind.Shake:
+            shake.Begin(wish.Strength, wish.Seconds);
+            break;
+
+        case EffectWishKind.Flash:
+            flash.Begin(wish);
+            break;
+
+        case EffectWishKind.Sound:
+            mixer!.PlayEffect(sounds[wish.File!], wish.Volume, pan: 0f, wish.Pitch);
+            break;
+    }
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGame.cs -->
+```csharp
+world.Flash = flash.GetColor(frame.Blend);
+frame.UseEffects(world);
+frame.ShakeView(shake.GetOffset(frame.Blend));
+effects!.Draw(frame, frame.Blend, layer: 1);
+```
+
+- **`Start` gives back the playing effect.** `MoveTo` lets it follow something, `PointAlong` turns what flies forward, and `Adjust` makes it larger, faster or stronger. `End` lets it finish softly, which an effect without an end needs, such as a torch. `Stop` takes it away at once.
+- **The same number for chance looks the same.** Give it to `Start` as `chance`. Without it, each start looks a little different. Never let a rule of the game depend on an effect.
+- **The art style** is the one in the file. For another one, give `Effect.Read` a style: `ArtStyle.Realistic`, `ArtStyle.Cartoon` or `ArtStyle.PixelArt`. [A game can also have its own](#how-often-an-effect-moves).
+- **There is a limit:** 1,000 particles and 32 effects at once, unless you give the player other numbers. When there is no room, the least important goes first: smoke, puffs of fire, lamps and bends, then particles and pieces, and rings and flashes last. A part can say `"importance": "high"` in its file. An effect that goes on until the game ends it, such as a campfire, keeps its place. For very many hits at once, give the player more: 200 small explosions within one second need room for about 120 effects and 2,500 things.
+- **Wind:** `UseWind` of the player gives a direction and a strength. Smoke, embers and ash follow it.
+- **Fire goes on until you call `End`.** An explosion ends by itself. The files say in `height` how high an effect is, in units, so that you can choose a fitting `Adjust`.
+- **Lamps need `UseEffects` in 2D and `UseLight` in 3D.** Without it, they do not shine, and the rest of the effect plays. Moods are read with `EffectMood.Read` and used with `Apply` on a `WorldEffects`. A [sky](#sun-moon-clouds-and-the-time-of-day) is read with `EffectSky.Read`. It has a `Step` for `Update` and `Use(frame)` for `Draw`, which also brings its light, haze, fog and beams.
+- **[Bright light](#light-that-is-brighter-than-white) and [background blur](#blur-the-background-and-bend-the-picture)** are read with `EffectBrightLight.Read` and `EffectBlur.Read`. Both have a `Step` for `Update` and a `Use(frame)` for `Draw`. `FocusOn` of the blur moves the focus softly to another distance. A file does not make things bright: give your lamps and hot things a high `Glow` or `OwnLight`.
+- **[Water](#water-that-mirrors-the-world)** is read with `EffectWater.Read`. It has a `Step` for `Update`, and `Draw` for each area.
+- **[Materials](#metal-glass-wood-and-ground)** are read with `EffectSurface.Read`. Give their `Material` to a mesh. Only lava needs a `Step`.
+- **Bends are drawn with the particles.** In 2D, the `layer` that you give to `Draw` decides what they bend: everything on it and below it.
+- **Connect `IsCalm` to a setting** that players can find.
+- **To change an effect or build one from parts,** use SFXEDTR, or change your copy. `"isOff": true` leaves a part out. `check` finds mistakes. The library never changes your copy.
+- **Some files have a `sound`,** such as rain, the sea and footprints. The effect player does not play it, but a [`SoundMaker`](#sounds-that-are-made-while-they-play) does.
+- **Is the effect not there?** Then it belongs into the library too, as [the rules for a new game](../../.github/agents/SHVLCHCK-NewGame.agent.md#special-effects) say.
+
+### What the library has
+
+<!-- effect table: made from the files of the library, see EffectTableTests -->
+The library has 321 effects. 244 of them are seen, and [77 are only heard](#sounds-that-are-made-while-they-play). The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once. The sentence that says what one effect is for is listed by the `effects` command, and [Play an effect from the library](#play-an-effect-from-the-library) shows a tested game that uses one.
+
+#### Hits
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Bullets | Bright trail (`bright-trail`), Ricochet (`ricochet`) | Seeing where a shot goes | 52 particles, 2% | Find what the bullet hits |
+| Comic hit | Black and white moment (`black-and-white-moment`), Speed lines (`speed-lines`) | Drawn-film drama at a hit | No particles | Look right in a calm game. Calm effects leave it out |
+| Digging | Burst from the ground (`burst-from-the-ground`), Soil from a shovel (`flying-soil`), Running mound (`running-mound`) | Something under or out of the ground | 108 particles, 10% | Change the ground of the game |
+| Heavy hit | Freeze and zoom (`freeze-and-zoom`), Ground slam (`ground-slam`) | A blow that stops the game for a moment | 40 particles, 34% | Freeze a game that does not leave out its steps |
+| Hit on a figure | Copies behind a dash (`copies-behind-a-dash`), Outline (`outline`), Outline through walls (`outline-through-walls`), White flash (`white-flash`) | A sign on the figure that was hit | No particles | Work without a `FigureLook` |
+| Hit sparks | Earth hit (`earth-hit`), Metal hit (`metal-hit`), Wood hit (`splinters`), Stone hit (`stone-chips`), Water hit (`water-splash`) | What flies off the material that is hit | 43 particles, 5% | Know the material. The game picks the effect |
+| Marks | Bullet hole (`bullet-hole`), Crack (`crack`), Scorch mark (`scorch-mark`) | What stays after a hit | 55 particles, 2% | Move along with a thing, and more than 64 at once unless the game asks for more |
+| Numbers and words | Critical hit (`critical-hit`), Damage number (`damage`), Healing (`healing`), Miss (`miss`) | Damage, healing and words | 43 particles, 15% | Draw anything but numbers and short words, and need a font |
+| Shaking and flashes | Earthquake (`earthquake`), Heavy hit (`heavy-hit`), Small hit (`small-hit`) | A felt knock | 39 particles, 38% | Flash more than three times in a second |
+| Shots | Cannon (`cannon-shot`), Flying shell (`flying-shell`), Pistol (`pistol-shot`), Shell hits (`shell-hit`), Shotgun (`shotgun-shot`) | The muzzle and where a shell strikes | 110 particles, 98% | Choose the weapon or hit |
+| Swings | Claws (`claws`), Double cut (`double-cut`), Heavy axe (`heavy-axe`), Sword (`sword`), Whip (`whip`) | A crescent behind a blade | 68 particles, 11% | Work without the game saying where the blade is |
+| Warning areas | Warning circle (`warning-circle`), Warning slice (`warning-slice`), Warning strip (`warning-strip`) | A hit that is announced | 0 particles, 30% | Damage anybody when it fills |
+
+#### Breaking and changing
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Dissolving | Appearing (`appearing`), Blown to dust (`blown-to-dust`), Burning away (`burning-away`), Melting into light (`melting-into-light`) | A thing that vanishes or appears | 109 particles, 24% | Take it out of the rules. The game does that |
+| Hidden things | Invisible shimmer (`invisible-shimmer`), Scanner (`scanner`), Seen in lamplight (`seen-in-lamplight`) | What one should not or only barely see | 10 particles, 0% | Hide a thing from the rules, only from the eye |
+| Shattering | Breaking clay (`breaking-clay`), Bursting metal (`bursting-metal`), Crumbling earth (`crumbling-earth`), Shattering glass (`shattering-glass`) | Things that break into pieces of themselves | 84 particles, 19% | Break a mesh without a `BrokenMesh` |
+| Teleport and hologram | Hologram (`hologram`), Lost signal (`lost-signal`), Teleport (`teleport`) | A figure that jumps or is only light | 42 particles, 20% | Move the figure. The game does that between |
+
+#### Fire and blasts
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Bending | Heat haze (`heat-haze`), Shock wave (`shock-wave`) | Heat and the wave of a blast | 14 particles, 36% | Bend what is drawn above its layer |
+| Embers and ash | Falling ash (`falling-ash`), Rising embers (`rising-embers`) | A mood after or near a fire | 176 particles, 2% | Set anything on fire |
+| Explosions | Big blast (`big-blast`), Magic burst (`magic-burst`), Plasma blast (`plasma-blast`), Poison cloud (`poison-cloud`), Small pop (`small-pop`) | Bombs, spells and pops | 141 particles, 319% | Hurt anybody, or break real things |
+| Fire | Burning house (`burning-house`), Torch fire (`burning-torch`), Campfire (`campfire`), Candle (`candle`) | Flames that go on | 222 particles, 122% | Spread. The game starts one effect for each place |
+| Fireworks | Colored ball (`colored-ball`), Crackling stars (`crackling-stars`), Finale (`finale`), Golden willow (`golden-willow`) | Parties and finales | 541 particles, 5% | Light a world by day |
+| Smoke | Chimney smoke (`chimney-smoke`), Dust cloud (`dust-cloud`), Steam (`steam`) | Smoke, steam and dust | 43 particles, 98% | Fill a room, or block sight in the rules |
+
+#### Magic and energy
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Beams | Charged beam (`charged-beam`), Draining beam (`draining-beam`), Steady beam (`steady-beam`) | A ray that joins two places | 22 particles, 8% | Stop at walls. The game says where it ends |
+| Black hole | Black hole (`black-hole`), Implosion (`implosion`) | Matter that is pulled in | 58 particles, 112% | Pull the things of the game. That is a rule of the game |
+| Charging up | Charge released (`charge-released`), Large charge (`charging-large`), Small charge (`charging-small`) | Gathering strength before a blow | 84 particles, 139% | Move a figure or raise the stones of a real floor |
+| Conditions | Asleep (`asleep`), Burning (`burning`), Cursed (`cursed`), Frozen (`frozen`), Poisoned (`poisoned`), Stunned (`stunned`), Turned to stone (`turned-to-stone`) | A state that stays on a figure | 46 particles, 27% | Choose when it ends. The game calls `End` |
+| Flying magic | Comet (`comet`), Fireball (`fireball`), Magic missile (`magic-missile`), Meteor (`meteor`), Rain of arrows (`rain-of-arrows`) | Missiles that the game moves | 136 particles, 63% | Aim or hit. The game moves it with `MoveTo` and ends it |
+| Healing and strength | Aura (`aura`), Healing light (`healing-light`), Stronger (`stronger`), Weaker (`weaker`) | Good and bad changes to a figure | 26 particles, 70% | Change a number of the game |
+| Ice | Cold breath (`cold-breath`), Creeping frost (`creeping-frost`), Crystals from the ground (`ice-crystals`) | Cold that freezes what it meets | 76 particles, 138% | Slow anybody. That is a rule of the game |
+| Lightning | Chain lightning (`chain-lightning`), Electric arc (`electric-arc`), Far flicker (`far-flicker`), Forked bolt (`forked-bolt`) | A strike between places | 29 particles, 118% | Pick who is hit |
+| Magic circles | Turning magic circle (`large-circle`), Simple magic circle (`simple-circle`), Warning runes (`warning-runes`) | A mark on the ground for a spell | 57 particles, 72% | Lie on a wall in 3D |
+| Portals | Portal on the ground (`portal-on-the-ground`), Portal ring (`portal-ring`), Tear in the air (`tear-in-the-air`) | A way into another place | 37 particles, 97% | Carry anybody. The game does that |
+| Shields | Breaking shield (`breaking-shield`), Bubble shield (`shield-bubble`), Honeycomb shield (`shield-honeycomb`), Shield wall (`shield-wall`) | Protection that shows where it is hit | 108 particles, 103% | Stop anything. That is a rule of the game |
+
+#### Rewards and signs
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Celebration | Confetti (`confetti`), Level up (`level-up`), Victory (`victory`) | A win or a new level | 135 particles, 36% | Draw the game's own letters. The words are plain text |
+| Combo and countdown | Combo (`combo`), Countdown (`countdown`) | Counts and starting signals | 14 particles, 13% | Keep the count. The game says the number with `Say` or stops the effect |
+| Picking up | Coin picked up (`coin`), Gem picked up (`gem`), Heart picked up (`heart`) | A reward that flies to its counter | 13 particles, 6% | Count. The game counts and says where the counter is |
+| Shine | Card shine (`card-shine`), Soft pulsing (`soft-pulsing`) | Drawing the eye to a card | 3 particles, 68% | Work in a world with depth |
+| Treasure | Opening chest (`opening-chest`), Treasure light (`treasure-light`) | Something precious and a chest that opens | 48 particles, 38% | Draw the chest. The game draws it and picks the moment |
+
+#### Weather and sky
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Fog and sunbeams | Beams through the trees (`beams-through-trees`), Dusty room (`dusty-room`), Fog that parts (`fog-that-parts`), Morning mist (`morning-mist`) | Mist over a lake, fog that parts, and light that is seen in the air | No particles. Passes over the picture at half its size | Be seen in mirrors, or come from lamps |
+| Fog in 2D | Ground fog in 2D (`ground-fog-2d`) | Fog that lies on the ground of a flat level | No particles. At most 0.1 milliseconds on a good graphics card | Flow around walls |
+| Rain and snow | Blizzard (`blizzard`), Downpour (`downpour`), Drizzle (`drizzle`), Ash from a far fire (`falling-ash`), Hail (`hail`), Soft snow (`soft-snow`), Thunderstorm (`thunderstorm`) | Drizzle, a downpour, hail, soft snow, a blizzard, falling ash and a thunderstorm | No particles, but one for a bolt. Up to 0.6 milliseconds on a good graphics card | Come in at the side of a roof, or play its sounds by itself |
+| Rain and snow in 2D | Blizzard in 2D (`blizzard-2d`), Downpour in 2D (`downpour-2d`), Drizzle in 2D (`drizzle-2d`), Soft snow in 2D (`soft-snow-2d`) | Drizzle, a downpour with lightning, soft snow and a blizzard for a flat level | No particles, but one for a bolt. Hardly to be measured on a good graphics card | Know the ledges. The game says where they are |
+| Sky and haze | Clear day (`clear-day`), Hazy evening (`hazy-evening`) | A plain sky with its air, for a world with depth | Nearly nothing | Show clouds or the time |
+| Sky at night | Northern lights (`northern-lights`), Shooting stars (`shooting-stars`), Starry night (`starry-night`) | Stars, northern lights and shooting stars | Little. Northern lights cost the most | Light the ground in the colors of the northern lights |
+| Sky by day | Clear noon (`clear-noon`), Gray day (`gray-day`), Rainbow after the rain (`rainbow`), Sunset (`sunset`), Whole day in a minute (`whole-day`) | Noon, sunset, clouds, a rainbow and a whole day | Little | Rain by itself, or throw the shadows of clouds |
+| Wind | Gusts (`gusts`), Light breeze (`light-breeze`), Sandstorm (`sandstorm`), Storm (`storm`), Whirlwind (`whirlwind`) | A breeze, gusts, a storm, a whirlwind and a sandstorm | Whirlwind 421 particles, 138%. Sandstorm 171 particles, 342%. The others nearly nothing | Move the things of the game. The rules ask the wind and do that |
+
+#### Water
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Lake | Light under water (`light-under-water`), Mountain lake (`mountain-lake`), Muddy pond (`muddy-pond`), Puddle (`puddle`), Swimming pool (`swimming-pool`) | A lake, a pond, a pool, puddles and light on the ground under water, in a world with depth | No particles. The world is drawn a second time for the mirror | Have waves, flow, or work with a flat camera. "Seen from the side" does |
+| River | Quiet river (`quiet-river`), Rapids (`rapids`), Waterfall (`waterfall`) | Water that flows, and a waterfall | 143 particles, 75% | Know its way. The game brings the line |
+| Sea | Gentle sea (`gentle-sea`), Stormy sea (`stormy-sea`) | Waves up to the horizon | No particles, but every pixel of the water costs | Break on a beach |
+| Seen from the side | Calm pond in 2D (`calm-pond-2d`), Stream in 2D (`stream-2d`), Under water in 2D (`under-water-2d`), Waves with splashes in 2D (`waves-2d`) | A calm pond, a stream, waves with splashes, and a view from under water, for a flat level | No particles. Up to 0.4 milliseconds when water fills the view | Let things float, or know who falls in. The game says it |
+| Splash | Large splash (`large-splash`), Small splash (`small-splash`) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
+
+#### Nature and ground
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Dust and sparks | Drifting dust (`drifting-dust`), Falling leaves (`falling-leaves`), Fireflies (`fireflies`), Metal sparks (`metal-sparks`) | Air that is alive in a quiet place | 91 particles, 4% | Collide with anything but the ground |
+| Footprints and tracks | Footprints in sand (`footprints-in-sand`), Footprints in snow (`footprints-in-snow`), Trampled grass (`trampled-grass`), Wheel marks in mud (`wheel-marks-in-mud`) | Marks of shoes and wheels in snow, sand and mud, and trodden grass | No particles. Under half a millisecond on a good graphics card | Change the ground for the physics, or press by itself. The game says where a foot is |
+| Grass | Dry grass (`dry-grass`), Meadow (`meadow`) | A meadow or dry grass that moves in the wind | No particles. Under half a millisecond for a million blades on a good graphics card | Know what pushes it, or stay down by itself. The game says both |
+| Slime and jelly | Green slime (`green-slime-2d`), Lava slime (`lava-slime-2d`), Wobbling jelly (`wobbling-jelly-2d`) | Green slime, slime of lava, and jelly that wobbles, for a flat game | No particles. Under 0.1 milliseconds | Hurt anybody, or change the size that counts for hits |
+
+#### Materials
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Glass | Clear glass (`clear-glass`), Colored glass (`colored-glass`), Frosted glass (`frosted-glass`) | Clear, colored and frosted glass | No particles, but every pixel of it costs | Show its back, or throw a shadow |
+| Ground | Grass (`grass`), Gravel (`gravel`), Paving (`paving`), Soil (`soil`) | Gravel, grass, paving and soil, dry or wet | No particles, but every pixel of it costs | Have blades or stones that stand out at the edge |
+| Lava | Glowing cracks (`glowing-cracks`), Lava (`lava`) | Lava that moves, and a crust with glowing cracks | No particles, but it is the most expensive material | Light anything. The game puts a lamp beside it |
+| Metal | Brushed metal (`brushed-metal`), Gold (`gold`), Polished metal (`polished-metal`), Scratched metal (`scratched-metal`) | Polished, brushed and scratched metal, and gold | No particles | Mirror what moves |
+| Wood and stone | Dry stone (`dry-stone`), Polished wood (`polished-wood`), Raw wood (`raw-wood`), Wet stone (`wet-stone`) | Varnished and raw wood, dry and wet stone | No particles, but every pixel of it costs | Change the outline of a thing |
+
+#### Light and moods
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Bright light | Eyes in the dark (`eyes-in-the-dark`), Glowing metal (`glowing-metal`), Sun glare (`sun-glare`) | Dazzle in the dark and hot things | One or more passes over the whole picture | Make a thing bright by itself. The game gives it `Glow` |
+| Lamps and glow | Lantern (`lantern`), Magic stone (`magic-stone`), Neon sign (`neon-sign`), Torch light (2D) (`torch`) | Small lights in a flat world | 35 particles, 4% | Cast shadows |
+| Lamps in 3D | Torch light (3D) (`flickering-torch`), Stage lights (`stage-lights`), Street lamp (`street-lamp`) | Lamps that light a world with depth | 170 particles, 14% | Light a flat picture |
+| Moods | Blue night (`blue-night`), Burrow (`burrow-battle`), Cold morning (`cold-morning`), Golden evening (`golden-evening`), Mill at night (`mill-battle`), Old photo (`old-photo`), Orchard (`orchard-battle`) | The light of a time of day | Nearly nothing | Replace the lamps of the game |
+
+#### Screen and scene changes
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Background blur | Close-up (`close-up`), Focus that moves (`focus-that-moves`), Toy world (`toy-world`) | Guiding the eye to what is near or far | One or more passes over the whole picture | Blur one figure and keep another sharp at the same distance |
+| Old screens | Bad signal (`bad-signal`), Old film (`old-film`), Old TV (`old-tv`) | A look of an old picture | One or more passes over the whole picture | Leave texts alone when its file covers them |
+| On the lens | Frost on the lens (`frost-on-the-lens`), Rain on the lens (`rain-on-the-lens`) | Weather on the camera | One or more passes over the whole picture | Leave every pixel of pixel art whole |
+| Scene changes | Blinds (`blinds`), Burning picture (`burning-picture`), Closing circle (`closing-circle`), Melting picture (`melting-picture`), Shattering picture (`shattering-picture`), Slash through the picture (`slash-through-the-picture`), Through big pixels (`through-big-pixels`), TV off (`tv-off`), Wipe (`wipe`) | From one scene to the next | One or more passes over the whole picture | Hold the game still. The game does that with `IsOver` |
+| Views | Big pixels (`big-pixels`), Color fringes (`color-fringes`), Danger at the edges (`danger-at-the-edges`), Fisheye (`fisheye`), Night vision (`night-vision`) | A look through something | One or more passes over the whole picture | Keep texts clear when its file covers them |
+
+#### Sounds
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Blasts that are heard | Far blast (`far-blast`), Huge blast (`huge-blast`), Small blast (`small-blast`) | Bangs from small to far away | No particles. At most 8 of a kind at once | Hurt anybody or shake the view. The game does that |
+| Drops that are heard | After the rain (`after-the-rain`), Drops in a cave (`cave-drops`), Dripping tap (`dripping-tap`) | Single drops in a cave, at a tap or after rain | No particles. At most 8 of a kind at once | Ring where a drop is seen to fall. The game does that |
+| Filters | Behind a wall (`behind-a-wall`), Old radio (`old-radio`), Telephone (`telephone`), Under water (`under-water`) | Behind a wall, under water, on a radio and on a telephone | No particles. One filter | Know where the wall or the water is. The game says it |
+| Fire that is heard | Fireplace (`fireplace`), Large blaze (`large-blaze`), Crackling campfire (`small-campfire`), Fluttering torch (`torch`) | Fires from a torch to a burning house | No particles. At most 8 of a kind at once | Be louder near a fire that is seen unless the game gives it a place |
+| Hits that are heard | Dull hit (`dull-hit`), Breaking glass (`hit-on-glass`), Hit on metal (`hit-on-metal`), Hit on stone (`hit-on-stone`), Splash (`hit-on-water`), Hit on wood (`hit-on-wood`) | Blows on wood, stone, metal, glass, water and something soft | No particles. At most 8 of a kind at once | Know the material. The game picks the sound |
+| Magic that is heard | Bright spell (`bright-spell`), Dark spell (`dark-spell`), Healing spell (`healing-spell`), Quick charm (`quick-charm`) | Spells that glitter, sink or heal | No particles. At most 8 of a kind at once | Cast anything. The game does that |
+| Rain that is heard | Heavy rain (`heavy-rain`), Light rain (`light-rain`), Rain on a lake (`rain-on-lake`), Rain on leaves (`rain-on-leaves`), Rain on a tent (`rain-on-tent`), Rain on a tin roof (`rain-on-tin-roof`), Rain on wood (`rain-on-wood`), Steady rain (`steady-rain`) | Rain on earth, leaves, cloth, tin, wood and water | No particles. At most 8 of a kind at once | Know what it falls on. The game picks the sound |
+| Rewards that are heard | Good news (`good-news`), Great victory (`great-victory`), Secret found (`secret-found`), Small reward (`small-reward`) | Short tunes for good news and wins | No particles. At most 8 of a kind at once | Be a song. The Soundtrack Editor makes those |
+| Rockets that are heard | Falling shell (`falling-shell`), Hissing rocket (`hissing-rocket`), Whistling rocket (`whistling-rocket`) | Whistling and hissing before a bang | No particles. At most 8 of a kind at once | Bang by itself. The game plays a blast after it |
+| Rooms | Cave (`cave`), Church (`church`), Forest (`forest`), Long corridor (`long-corridor`), Small room (`small-room`) | The echo of a room, a church, a cave, a corridor or a forest | No particles. One echo, for the room of the listener | Know the walls. The game says who is in which room |
+| Running water that is heard | Forest stream (`forest-stream`), Trickle (`trickle`), Roaring rapids (`white-water`), Wide river (`wide-river`) | A trickle, a stream, rapids and a wide river | No particles. At most 8 of a kind at once | Follow a river on the screen. The game gives it places |
+| Sounds that move | Bee (`bee`), Passing car (`passing-car`), Thunder after the flash (`thunder-after-the-flash`) | A bee, a car that passes and thunder that comes late | No particles. At most 8 of a kind at once | Follow a figure by itself. The game moves it |
+| Steps | Heavy person on stone (`heavy-step-on-stone`), Step on grass (`step-on-grass`), Step on gravel (`step-on-gravel`), Step on leaves (`step-on-leaves`), Step on metal (`step-on-metal`), Step in mud (`step-on-mud`), Step on sand (`step-on-sand`), Step in snow (`step-on-snow`), Step on stone (`step-on-stone`), Step in water (`step-on-water`), Step on wood (`step-on-wood`) | Steps on the ground that the game names | No particles. At most 8 of a kind at once | Know the ground or the moment of a step. The game says both |
+| Swings that are heard | Heavy swing (`heavy-swing`), Light swing (`light-swing`), Whirling rope (`rope-swing`) | A blade, an axe or a rope that pushes the air | No particles. At most 8 of a kind at once | Hit. The game plays a hit too |
+| Thunder | Distant thunder (`distant-thunder`), Near thunder (`near-thunder`), Thunder over the hills (`thunder-over-the-hills`) | Thunder that is near or far away | No particles. At most 8 of a kind at once | Flash. The game shows the lightning first |
+| Waves that are heard | Lake shore (`lake-shore`), Ocean beach (`ocean-beach`), Quiet beach (`quiet-beach`), Waves in a storm (`storm-waves`) | Small waves on a shore up to a storm | No particles. At most 8 of a kind at once | Break where a wave is seen |
+| Wind that is heard | Breeze in the leaves (`breeze-in-leaves`), Howling wind (`howling-wind`), Cold mountain wind (`mountain-wind`), Storm wind (`storm-wind`), Wind over grass (`wind-over-grass`) | A breeze, a howling wind and a storm | No particles. At most 8 of a kind at once | Bend the grass. The wind of the engine does that |
+<!-- end of effect table -->
+
+### Rewards and signs
+
+A coin that is picked up flies to where the game counts coins. The effect gets that place as its second point, with `ReachTo`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RewardGame.cs -->
+```csharp
+effects!.Start(coin!, table).ReachTo(counter);
+```
+
+- **The game counts at once,** and the picture only flies. The effect never changes the game.
+- **For any other thing that should fly to a place,** a particle of a copy can say `"fliesToEnd"`: after which part of its life it leaves its own way and sets out, such as 0.35.
+- **A shine over a card** (`card-shine`) and a soft pulse (`soft-pulsing`) are started with `ShowOn` on the look of the card, as [a condition](#cast-a-spell) is.
+
+**A bar that follows late,** such as for health, is no effect. The bar shows the health at once, and a pale bar behind it follows with [`BlendedValue`](#a-value-that-follows-a-goal), so that one sees how much was lost:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RewardGame.cs -->
+```csharp
+private readonly BlendedValue lateHealth = new(SecondsBehind, stepsPerSecond: 60);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RewardGame.cs -->
+```csharp
+lateHealth.StepTo(Health);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RewardGame.cs -->
+```csharp
+DrawBar(frame, lateHealth.Get(frame.Blend), new Color(1f, 0.9f, 0.7f));
+DrawBar(frame, Health, new Color(0.85f, 0.2f, 0.25f));
+```
+
+### Make a hit feel strong
+
+A strong hit is a small sequence, and not one large effect:
+
+1. **Contact.** Sparks, a bright star and a sound, at the place of the hit.
+2. **A freeze** of a few hundredths of a second. The game stands still, and only the effects move.
+3. **Then the shake,** and whoever was hit is thrown back. Both are seen well then, because everything was still before.
+
+The library has all of it, in the groups Swings, Hit sparks, Heavy hit and Numbers and words. `EffectFeel` does for a game what effects wish for: it shakes, zooms, flashes, makes a picture black and white, [vibrates the gamepad](#make-the-gamepad-vibrate), and says when to stand still. Only the sounds are left to the game, as in the example above. The parts below are from a game in which somebody swings an axe at a post.
+
+**Stand still.** Leave out everything of the game while `IsFrozen` is true, but never the effects:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+if (!feel.IsFrozen)
+{
+    StepWorld(time.StepSeconds, input);
+}
+
+effects!.IsCalm = IsCalm;
+effects.Step(time.StepSeconds);
+feel.Step(time.StepSeconds, effects.Wishes);
+```
+
+In `Draw`, call `Show` after `UseCamera` and before `UseEffects`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+frame.UseCamera(camera);
+feel.Show(frame, frame.Blend, world);
+frame.UseEffects(world);
+```
+
+- **Recordings stay right,** because a freeze is counted in steps, and calm effects do not change it. A key that is pressed for the first time during a freeze is lost. When a game must not lose it, remember it and use it in the next step that is not frozen.
+- **To leave the freeze out,** set `CanFreeze` to false, such as in a game for several people at once. Everything else stays. Do not make it a setting of the player: a recording would go on differently.
+- **Two hits at once** do not stop the game for twice as long.
+- **To let the hits be felt,** give `EffectFeel` the gamepad once, as below.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+feel.Vibration = devices.Vibration;
+```
+
+**A swing leaves a crescent.** Start its effect when the blade begins to move, and say in each step where the blade begins and ends. The band turns with the blade, so it is round even when a swing takes only four steps:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+band = effects!.Start(swing!, FindOnAxe(distance: 1.5f));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+band.Swing(handle: FindOnAxe(distance: 0.5f), tip: FindOnAxe(distance: 1.5f));
+```
+
+**The hit itself** is several effects at one place. What flies off differs by what is hit: `metal-hit`, `stone-chips`, `splinters`, `earth-hit` and `water-splash`.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+effects!.Start(splinters!, place).PointAlong(-Vector3.UnitX);
+effects.Start(heavy!, place);
+effects.Start(damage!, place).Say(points);
+effects.Start(flash!, place).ShowOn(postLook);
+```
+
+- **Words and numbers** need a font. Give the player one as `WordFont`. `Say` takes a number or a short word. Words move aside for each other, stay inside the picture and have an edge, so that they can be read in front of anything.
+- **A `look` changes a figure:** a flash of one color, an outline, or copies behind a fast move. Make one `FigureLook` for each figure, give it to the effect with `ShowOn`, and draw the figure with it in place of `frame.Draw`. It takes a sprite, a mesh or several of them. Without an effect, it draws the same as before.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+private readonly FigureLook postLook = new();
+```
+
+- **An outline can show through walls,** in a game with depth. `Thickness` says how far in front of the figure something must be to count as a wall.
+- **Marks stay** when their effect is over, such as burned ground, cracks and bullet holes. There are at most 64, unless you give the player `mostMarks`. The oldest fade first, and `ClearMarks` removes all, such as in a new level.
+- **In a game with depth, a mark lies on whatever solid thing is there,** up to its edge. For a wall, give the effect the direction away from it with `PointAlong`. A mark needs a camera with a perspective view and ground that is drawn as meshes. It also colors another solid thing that is within its reach and faces the same way, and it does not move along with a thing.
+- **Warning areas** fill up until the hit comes: `warning-circle`, `warning-slice` and `warning-strip`. Their edge and the moving front can be told apart without colors. Use `Adjust` to make the time and the size fit your attack.
+- **`IsCalm` leaves out the black and white and the zoom,** and makes shaking and flashes softer. For everybody, a picture in black and white counts as a flash, and there are at most three in one second.
+
+### Cast a spell
+
+The library has beams, lightning, shields, portals, magic circles, ice, and conditions such as burning or cursed. They are played like every other effect. Some of them also need to know from the game where something is. The parts below are from a game in which a witch casts lightning, a beam and ice.
+
+**Lightning and beams** go from the place of the effect to another place. `ReachTo` names one place, and `ReachAlong` several, over which lightning jumps from one to the next:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SpellGame.cs -->
+```csharp
+effects!.Start(chain!, witch).ReachAlong(others);
+```
+
+Both ends can move. For a beam that goes on, say in each step where it begins and ends:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SpellGame.cs -->
+```csharp
+ray.MoveTo(witch);
+ray.ReachTo(onShield);
+```
+
+- **A beam goes through everything.** The game finds out what it hits, and says where it ends.
+- **A beam goes on** until `End`. Lightning ends by itself.
+- **The same number for chance gives the same lightning.** It is only a picture: decide first who is hit, and then start it.
+- **Lightning counts as a flash.** When there are too many in one second, the next is only half as bright, so that a player still sees where it goes.
+
+**A shield ripples where it is hit.** Say where, and the ripple, the sparks and the sound come from there. Up to 8 ripples are seen at once:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SpellGame.cs -->
+```csharp
+shield.Hit(onShield);
+```
+
+- **The shield stays** until `End`. The place can also be inside or outside of the ball, because only the direction counts.
+- **It is only a picture too.** Whether something is stopped is a rule of the game.
+- **Where a shield or a portal meets the ground, it glows.** In a game with depth, the ground must be drawn as meshes. In 2D, the file says with `groundBelow` how far below the middle the ground is.
+
+**A condition** changes a figure with a `FigureLook`, as [a hit does](#make-a-hit-feel-strong). It goes on until the game ends it. Ice then bursts, and stone crumbles:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SpellGame.cs -->
+```csharp
+frozen = effects!.Start(ice!, others[1]);
+frozen.ShowOn(looks[1]);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SpellGame.cs -->
+```csharp
+frozen.End();
+```
+
+- **The place of a condition is the middle** of the figure. The library expects one that is two units tall, with its feet one unit lower. For another size, use `Adjust`.
+- **One figure can have several at once.** It shows up to three tints. Each condition also has a sign of its own, such as crystals at the feet, so that nobody has to tell colors apart.
+- **A figure needs a picture or a mesh of its own.** The tint covers only what is drawn with its `FigureLook`.
+
+**What flies,** such as a fireball, is moved by the game with `MoveTo` and turned with `PointAlong`. Call `End` when it arrives, and its burst begins there.
+
+**To draw a pattern without an effect,** such as runes on a door, use `PatternPainting`. A `MixedPattern` says which of the 26 patterns it has, how two are mixed, and how much of it has grown:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SpellGame.cs -->
+```csharp
+MixedPattern runes = new(PatternForm.RuneRing) { Repeat = 12f, Spin = 0.4f };
+frame.Draw(new PatternPainting(runes, new Vector2(2.4f))
+{
+    Position = witch,
+    Color = new Color(0.5f, 0.3f, 1f),
+    HotColor = Color.White,
+    Seconds = seconds,
+});
+```
+
+### Break, dissolve and change the picture
+
+The library has effects with which things break into pieces of themselves, burn away, appear, turn into a hologram or hide. It also has looks of the whole picture, such as an old TV, and ways from one scene to the next. The parts below are from a game with a pot that breaks, a letter that burns and a ghost that only a lamp shows.
+
+**A thing breaks** with a `FigureLook`, as [a condition](#cast-a-spell) has one. Start the effect at the place of the hit, and draw the thing with its look:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+PlayingEffect pieces = effects!.Start(breaking!, hit);
+pieces.PointAlong(Vector3.UnitX);
+pieces.ShowOn(pot);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+pot.Draw(frame, CreateThing(potPlace, new Color(0.7f, 0.35f, 0.2f)));
+```
+
+- **Go on drawing the thing** also when it is broken. The look draws nothing whole any more, and `IsGone` is true. Its pieces are drawn with the effects.
+- **`Restore` makes it whole again,** such as at the beginning of a new round. An effect that lets a thing appear does the same.
+- **Whether it is broken is a rule of the game.** Take it out of the walls and other rules yourself, at the moment of the hit.
+- **The effects expect a thing about two units tall for a figure, and half a unit for a brick.** For another size, use `Adjust`.
+- **A mesh needs its pieces before.** Make a `BrokenMesh` from its `MeshData` while the game loads, and give it to `BreaksInto`. It cuts boxes, balls and other solid shapes without holes and dents. Without it, a figure of several meshes falls apart into these. Dispose of it at the end.
+
+**What burns, crumbles or melts into light** works the same way. It is gone when the effect has covered all of it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+effects!.Start(burning!, letterPlace).ShowOn(letter);
+```
+
+**What is seen only in the light of a lamp** has to know the lamp. Without it, the first lamp of the effect counts:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+ghost.Lamp = new Lamp(3f) { Position = ghostPlace + new Vector3(MathF.Sin(seconds) * 4f, 0f, 1f) };
+```
+
+For a scan, call `Hide` of the look first. The thing is then seen only while the scan passes.
+
+**A look of the whole picture** is an `EffectScreen`. It is there at once, unless you call `HideAtOnce`, and comes and goes with `Show` and `Hide`. Call `Step` in every step. Several work together, and their order makes no difference:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+EffectScreen.Use(frame, tv!, danger!);
+```
+
+- **The engine always goes from the lens to the screen:** rain drops, frost, fisheye, color fringes, big pixels, night vision, danger at the edges, old film, broken signal and old TV. So a drop of rain is grainy on an old film, and never lies on top of the lines of a TV.
+- **What is drawn with `DrawOnScreen` stays easy to read,** such as texts and menus. A look covers it only when its file has `"coversTexts": true`. One look that wants this counts for all of them.
+- **Which look fits which style:** the old TV and big pixels are made for pixel art. The film, color fringes, danger, night vision, fisheye and what is on the lens look best in a realistic game. The bad signal and danger also fit a cartoon. In pixel art, choose neither a fisheye nor rain when every pixel should stay whole.
+- **Set `IsCalm`** when the player wants calm effects. Then the signal and the fringes are weak, the danger does not beat, and the old film stands still.
+
+**A change of scenes** starts before the game changes anything, because it keeps a picture of what is seen now. The game then goes on at once with the new scene, and only the picture takes its time:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+change!.Start(changer!, lastSize, Draw);
+IsInCave = !IsInCave;
+```
+
+In each picture, `Draw` shows it over the new scene:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+changer!.Use(frame);
+```
+
+- **One `PictureChanger` is enough for a game.** Make it while the game loads, and call its `Step` in every step.
+- **`lastSize` is the `ScreenSize` of the last picture.** Keep it in `Draw`.
+- **It starts from anything,** also from a menu or in the middle of another change. `Stop` ends it at once, and it always ends exactly on the new picture.
+- **To hold the game still meanwhile,** look at `IsOver`. Players wait for a change, so about one second is long enough.
+- **Give `point`** to begin at a place, such as at the hero: from (0, 0) at the top left to (1, 1).
+- **Its sound** has its name in `SoundName`. The game plays it.
+
+### How often an effect moves
+
+In the pixel art style, effects move 12 times in one second, and in the cartoon style 15 times, as if somebody had drawn each picture. Realistic ones move in every picture. This is only the look of the effect: the game, its figures and its camera always move as smoothly as the screen can show. A game can have a style with a number of its own:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGameTests.cs -->
+```csharp
+// Pixel art that moves 24 times in one second, and one that moves in every picture.
+ArtStyle faster = ArtStyle.PixelArt with { PicturesPerSecond = 24f };
+ArtStyle smooth = ArtStyle.PixelArt with { PicturesPerSecond = null };
+```
+
+Give it to `Effect.Read` for every effect. A game that changes more of a style can keep it in a data file, read with `ArtStyle.Format`. In SFXEDTR, **Redraw** beside **Style** shows an effect with another number.
+
+### A picture that the game draws itself
+
+`DrawnPicture` is a texture that is filled like the window: with a camera, sprites, 3D shapes and light of its own. Use it for a small map, a mirror or a preview. Make it in `Load`, call its `Draw` with a method that fills it, and give its `Texture` to a `SpriteSheet`. It keeps what was drawn last. Every pixel is solid. `editors/SFXEDTR/src/Library/CardPictures.cs` draws the cards of the library in this way.
 
 ### Smooth edges
 
 The slanted edges of 3D shapes have small steps. Add `"smoothEdges": true` to `data/game.json` to smooth them, in the window and in screenshots. The graphics card then works harder. Without the value it is off, which suits 2D games.
 
-It changes nothing about texts, menus, the outlines inside the pictures of sprites, or shadows. A graphics card that cannot do it gives a warning, and the game goes on without it.
+It changes nothing about texts, menus, the outlines inside the pictures of sprites, or shadows. In [bright light](#light-that-is-brighter-than-white), small steps stay beside something very bright. A graphics card that cannot do it gives a warning, and the game goes on without it.
 
 ### Pixel art
 
@@ -696,6 +2131,8 @@ frame.Draw(new Sprite(sprites!)
 
 `Position` is the middle of the sprite, so lift it by half its height to stand it on the ground.
 
+In a dark world, give it `IsLit = true`, so that the light, its shadows and [lamps](#lamps-in-a-world-with-depth) change it as they change models.
+
 ### Free what is no longer needed
 
 Textures and meshes stay on the graphics card until the game ends. A game with many levels can free those of the last one:
@@ -714,9 +2151,11 @@ Drawing something that was freed is an `ObjectDisposedException`, and so is free
 
 ## Input
 
+To let the player feel something, see [vibration](#make-the-gamepad-vibrate).
+
 The code asks for actions, never for keys. `data/input.json` connects the two:
 
-<!-- from games/Starter/src/data/input.json -->
+<!-- from games/prototypes/Starter/src/data/input.json -->
 ```json
 {
   "$schema": "../../../../schemas/input.schema.json",
@@ -744,9 +2183,29 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 - `input.IsDown("jump")` is true in every step while it is held.
 - `input.WasReleased("jump")` is true only in the first step after it. Use it for [putting down what the mouse carries](#carry-something-with-the-mouse).
 - `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
-- A stick can be read in two ways. `gamepadLeftStickLeft` and its three neighbors ignore a small movement to the side, which suits menus and games that move along one line. `gamepadLeftStickSteerLeft`, `Right`, `Up` and `Down` keep the exact direction, which suits moving freely in every direction. Use all four of them together, and the plain ones for the `menu-` actions. [Marble Run](../../games/MarbleRun/src/data/input.json) does both.
+- A stick can be read in two ways. `gamepadLeftStickLeft` and its three neighbors ignore a small movement to the side, which suits menus and games that move along one line. `gamepadLeftStickSteerLeft`, `Right`, `Up` and `Down` keep the exact direction, which suits moving freely in every direction. Use all four of them together, and the plain ones for the `menu-` actions. [Marble Run](../../games/prototypes/MarbleRun/src/data/input.json) does both.
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
+- Players can [choose their own keys](#let-players-choose-their-keys) on a page for it. A game made with `new` has that page.
+- `input.WheelTurn.Y` says how far the mouse wheel was turned in this step. It is above 0 when it is turned up, away from the player. One notch is 1.
+- For a name that the player types, set `devices.Window.Typing` to `TypingMode.Text` and read `input.Keystrokes`. [Text fields](#buttons-sliders-and-text-fields) do all of that for you.
 - To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
+
+### Make the gamepad vibrate
+
+`devices.Vibration` of `Load` runs the two motors of a gamepad. Ask in the step in which something happens:
+
+<!-- from games/prototypes/Controls/src/ControlsGame.cs -->
+```csharp
+loaded.Vibration.Vibrate(buzz.Slow, buzz.Quick, buzz.Seconds);
+```
+
+- **The slow motor** is felt as a heavy shudder, and **the quick one** as a fine buzz. Both go from 0 to 1. A motor needs about 0.05 seconds to be felt.
+- **It ends by itself,** counted in the steps of the game. Several at once do not add up: each motor runs as strongly as the strongest request.
+- **Call `Stop` when your game pauses.** The engine cannot know that. It does stop by itself when the window loses the focus or is minimized, and when the game ends.
+- **Let the player change it.** Add a line with `"setting": "vibrationStrength"` to a menu and `"vibrationStrength": 100` to `settings.json`, and set `PlayerStrength` to `VibrationShare` of the settings in every step. At 0 it is off. A game without this line has no such setting.
+- **Nothing is felt** without a gamepad, in a run without a window or while a recording plays. Your code is the same in all cases. `HeadlessGame` lists what was asked for in `PlayedVibrations`, and `run` writes it into `state.json`.
+- **Effects can ask for it** with `vibrateSlow` and `vibrateQuick` in a `feel` part. [`EffectFeel`](#make-a-hit-feel-strong) passes it on.
+- A person has to judge how it feels. Say in your report that somebody has to try it. [Controls](../../games/prototypes/Controls/docs/man/README.md) is a test program with a line for each kind.
 
 ### Carry something with the mouse
 
@@ -835,7 +2294,7 @@ internal sealed class CarryGame : Game
 
 `Shvlchck.Dragging` lets the player move things to places that accept them: cards into holes, things into the squares of an inventory, or pieces on a board. It needs a line in the `.csproj` file of the game:
 
-<!-- from games/CallASpade/src/CallASpade.csproj -->
+<!-- from games/prototypes/CallASpade/src/CallASpade.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Dragging/Shvlchck.Dragging.csproj" />
 ```
@@ -904,7 +2363,7 @@ internal sealed class Inventory(Camera camera) : IDragGame<int, int>
 }
 ```
 
-The two names in `IDragGame<int, int>` are what you call a thing and a place: a number, an enum or a small struct. A thing is named by its square here, because there could be two apples.
+The two names in `IDragGame<int, int>` are what you call a thing and a place: a number, an enum or a small struct. A thing is named by its square here, because there could be two apples. This row only shows dragging. A game in which somebody keeps, uses or wears things needs an inventory, which [the engine does not have](Engine-Systems.md#systems-that-are-missing).
 
 The game asks `Step` once in each `Update` and moves something only when the answer is `Dropped`:
 
@@ -964,7 +2423,7 @@ private Vector2 FindItem(int square)
 - `GrabbedAt` is where the mouse was when it picked the thing up, in pixels. The distance from there to the middle of the thing keeps it from jumping to the mouse.
 - To stop dragging, such as while the computer plays, make `Things` empty. What is carried then goes back by itself.
 - Leave `IsGrabPressed` false while the mouse is over a button of your own.
-- In a 3D game, only `FindThing` and `FindPlace` differ. `games/CallASpade/src/CardDragTable.cs` answers them for cards on a table.
+- In a 3D game, only `FindThing` and `FindPlace` differ. `games/prototypes/CallASpade/src/CardDragTable.cs` answers them for cards on a table.
 
 What it cannot do:
 
@@ -993,15 +2452,15 @@ foreach (DroppedFile file in input.DroppedFiles)
 }
 ```
 
-Players drag anything, so always catch `ShvlchckException` and tell them. `Song.Load` takes a project of the Soundtrack Editor with any file name. Its error codes say why one cannot be played, and [Troubleshooting](../TROUBLESHOOTING.md) lists them. For other kinds of files, `file.ReadBytes()` gives the contents, up to 64 MB. `Name` and `Path` can have characters that the font does not have. `src/DrawableText.cs` in `games/Jukebox` changes them so that they can be drawn.
+Players drag anything, so always catch `ShvlchckException` and tell them. `Song.Load` takes a project of the Soundtrack Editor with any file name. Its error codes say why one cannot be played, and [Troubleshooting](../TROUBLESHOOTING.md) lists them. For other kinds of files, `file.ReadBytes()` gives the contents, up to 64 MB. `Name` and `Path` can have characters that the font does not have. `src/DrawableText.cs` in `games/prototypes/Jukebox` changes them so that they can be drawn.
 
 The file is read when you ask, so one that is dragged again is read again. Keep the `DroppedFile` if you want to read it later. A recording holds only the path.
 
 ## Menus
 
-The library `Shvlchck.Menus` has menus for the keyboard, the mouse and a gamepad, and settings for two volumes and full screen. A new game already uses it, in `GameFlow.cs` and `data/menus.json`. To change a text, place, size or color of a menu, change `menus.json`. A new line or screen also needs an action or a value in `GameScreen`. For a game without it, add the second of these lines to its `.csproj` file:
+The library `Shvlchck.Menus` has menus for the keyboard, the mouse and a gamepad, and settings for the volumes, full screen and the strength of [vibration](#make-the-gamepad-vibrate). A new game already uses it, in `GameFlow.cs` and `data/menus.json`. To change a text, place, size or color of a menu, change `menus.json`. A new line or screen also needs an action or a value in `GameScreen`. For a game without it, add the second of these lines to its `.csproj` file:
 
-<!-- from games/MarbleRun/src/MarbleRun.csproj -->
+<!-- from games/prototypes/MarbleRun/src/MarbleRun.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
 <ProjectReference Include="../../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
@@ -1202,9 +2661,490 @@ internal sealed class MenuGame : Game
 - To make lines in code, such as one for each level, use `menus.Title with { Items = [...] }`. The `Value` of a line is a second text at its right end.
 - In a script, use `press menu-down` and `press menu-select`.
 
+### Let players choose their keys
+
+`Shvlchck.Menus` has a page on which players see what each action is on the keyboard, the mouse and the gamepad, choose an action, and press the new key or button. `data/input.json` stays what a new player starts with.
+
+Say in a data file which actions can be changed, and what players read. This is the page of a game with two:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/keys-game/keys.json -->
+```json
+  "page": {
+    "heading": "Keys and buttons",
+    "headingTop": 40,
+    "actions": [
+      { "action": "jump", "text": "Jump" },
+      { "action": "pause", "text": "Keys" }
+    ],
+    "listTop": 210,
+    "visibleLines": 4,
+    "rowHeight": 50,
+    "rowWidth": 1160,
+    "nameWidth": 230,
+    "resetWidth": 120,
+    "messageTop": 610,
+    "warningColor": "#ffb454",
+    "texts": {
+      "keyboard": "Keyboard",
+      "mouse": "Mouse",
+      "gamepad": "Gamepad",
+      "reset": "Reset",
+      "resetAll": "Reset all",
+      "back": "Back",
+      "press": "Press a key or button for \"{action}\". Escape or waiting {seconds} seconds changes nothing.",
+      "usedTwice": "{control} is also used for \"{action}\".",
+      "usedElsewhere": "{control} also does something else.",
+      "neededInMenus": "{control} is needed in the menus. Press something else."
+    }
+  }
+```
+
+**A game made with `new` has the page already,** under **Settings** on its title screen and in its pause menu. Choose **Keys and buttons** there. It is `keys` in `data/menus.json`. When you add, rename or remove an action in `input.json`, change its `actions` to match, and `helpText` in `data/art/look.json`, which names the keys under the field. An action on the page that `input.json` does not have stops the game at the start with a message.
+
+For another game, the class of the data file has the `MenuStyle` of your other menus, and a `ControlsScreen`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/KeysGame.cs -->
+```csharp
+internal sealed record KeysFile
+{
+    public static DataFormat<KeysFile> Format { get; } = new(
+        "keys", version: 1, "The page for keys and buttons.", KeysFileJson.Default.KeysFile);
+
+    [DataValue("The sizes and colors that all menus share.")]
+    public required MenuStyle Style { get; init; }
+
+    [DataValue("The page for keys and buttons.")]
+    public required ControlsScreen Page { get; init; }
+
+    [DataValue("The help line. {jump} becomes the name of the key or button.")]
+    public required string Help { get; init; }
+}
+```
+
+The game makes a `ControlsKeeper` when it starts, and the player's choices count from then on. It makes a new `ControlsMenu` each time the page opens:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/KeysGame.cs -->
+```csharp
+internal sealed class KeysGame : Game
+{
+    private readonly GameData data;
+    private readonly KeysFile keys;
+    private readonly ChosenControls controls;
+    private readonly ControlsKeeper keeper;
+    private MenuPainter? painter;
+    private Font? font;
+
+    // Null while the game is played.
+    private ControlsMenu? page;
+
+    public KeysGame(GameStart start)
+    {
+        data = start.Data;
+        keys = data.Read("keys.json", KeysFile.Format);
+        controls = start.Controls;
+        keeper = new ControlsKeeper(new SafePlayerFiles(start.PlayerFiles), controls, keys.Page);
+    }
+
+    public int Jumps { get; private set; }
+
+    protected override void Load(GameDevices devices)
+    {
+        font = Font.Load(data, keys.Style.Font, devices.Graphics);
+        painter = new MenuPainter(keys.Style, font, devices.Graphics);
+    }
+
+    protected override void Update(StepTime time, InputState input)
+    {
+        if (page is not null)
+        {
+            page = page.Step(time, input).IsLeaving ? null : page;
+        }
+        else if (input.WasPressed("pause"))
+        {
+            page = new ControlsMenu(keeper, keys.Style);
+        }
+        else if (input.WasPressed("jump"))
+        {
+            Jumps++;
+        }
+    }
+
+    protected override void Draw(Frame frame)
+    {
+        frame.Clear(new Color(0.18f, 0.49f, 0.36f));
+
+        if (page is not null)
+        {
+            painter!.Draw(frame, page);
+            return;
+        }
+
+        string help = keys.Help.Replace("{jump}", controls.GetName("jump", font!.CanDraw), StringComparison.Ordinal);
+        painter!.Write(frame, help, keys.Style.Note, keys.Style.DesignWidth / 2f, 60f);
+    }
+```
+
+- The new key takes the place of all that did the action on the same device. The other devices stay as they are.
+- **Name keys in help lines with `start.Controls.GetName("jump", font.CanDraw)`,** and ask again in every picture. It gives the key that is chosen now, or the button while the player uses a gamepad. Use it only for what is drawn, never for the rules, because a recording does not know it.
+- The page says when a key does two things. Players may keep that.
+- Nobody can lock themselves out. The `menu-` actions cannot be on the page, and `pause` cannot get a key that menus need. Escape and waiting 8 seconds change nothing.
+- Step the page **or** the game in one `Update`, never both.
+- The choices are in `controls.json` among [the player's files](#what-is-kept-for-the-player). It has only what differs from `input.json`, so you can still change everything else in a new version. An action or key that the game no longer has is left out, and a damaged file counts as none.
+- [Text fields](#buttons-sliders-and-text-fields) and shortcuts are typed and are no actions, so a chosen key changes nothing about them.
+- Recordings hold actions and not keys, so they play the same whatever a player chose.
+- In a script, `press control keyJ` presses a key while the page waits for one. The names are those of `input.json`. Everywhere else, use `press` and the name of the action:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/KeysGameTests.cs -->
+```csharp
+            game.Play(
+                """
+                press pause            # opens the page, where "Jump" is selected
+                press menu-select      # now the page waits for a key
+                press control keyJ
+                wait 1 step
+                """);
+```
+
+### A page for settings
+
+A new game has a page for settings: `data/settings-page.json` says what is on it, and `GameFlow.cs` opens it. The page changes and saves everything by itself, and your game applies the settings in every step, so that each change is seen and heard at once. Leave out every line that your game does not need. These lines are known to the engine, as the `setting` of a line:
+
+| `setting` | What the player changes | What your game does with it |
+|---|---|---|
+| `mainVolume` | The volume of everything | `Mixer.MainVolume = current.MainLoudness` |
+| `effectsVolume`, `musicVolume`, `voicesVolume` | The volumes of effects, music and voices | `Mixer.EffectsVolume = current.EffectsLoudness`, and the same for the others |
+| `silentInBackground` | Whether nothing is heard while the player uses another program | `Window.IsSilentInBackground = current.IsSilentInBackground == true` |
+| `voices` | Whether people say words, murmur or are silent. It has `choices` | `speech.Mode = (VoiceMode)current.VoicesOrFirst`. See [voices](#speak-with-a-voice) |
+| `fullScreen` | Whether the game covers the screen | `Window.IsFullScreen = current.IsFullScreen`, only when it changes |
+| `calm` | Whether nothing shakes, flashes or flickers | Ask `current.IsCalm == true` wherever something does |
+| `textSize` | How large texts are. It has `choices` | `menus.Style.WithTextSize(current.TextSize)` for each new menu, and `current.TextScale` times the line height of other texts |
+| `textSpeed` | How fast the words of a story appear. It has `choices` | `typing.At(current.TextSpeed)` for the `typing` of a [conversation](#talk-to-people) |
+| `keys` | [Keys and buttons](#let-players-choose-their-keys). That page opens inside this one | Nothing |
+| `vibration` | How strongly a gamepad vibrates | `Vibration.PlayerStrength = current.VibrationShare` |
+| `saveFolder` | Nothing: it shows the folder with the player's files | `Window.ShowFolder(folder)` with `FolderToShow` of the response |
+| `portable` | Whether [the player's files are beside the game](#files-beside-the-game) | `"canBePortable": true` in `game.json` |
+| `originalSettings` | Everything on the page is as for a new player, after a question | Nothing |
+
+A line that only your game has gets a `name` instead of a `setting`, and `choices`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/settings-game/settings-page.json -->
+```json
+        {
+          "text": "Difficulty",
+          "name": "difficulty",
+          "choices": [
+            { "id": "easy", "text": "Easy" },
+            { "id": "normal", "text": "Normal" },
+            { "id": "hard", "text": "Hard" }
+          ],
+          "note": "How fast the wall gets lower. It counts at once."
+        },
+```
+
+`data/settings.json` says what a new player has, also for such a line. Its other new values are optional, so the settings of a player who has an older version of your game stay good:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/settings-game/settings.json -->
+```json
+{
+  "$schema": "../../../../schemas/settings.schema.json",
+  "formatVersion": 1,
+  "mainVolume": 100,
+  "musicVolume": 60,
+  "effectsVolume": 80,
+  "isSilentInBackground": false,
+  "isFullScreen": false,
+  "isCalm": false,
+  "textSize": "normal",
+  "textSpeed": "normal",
+  "vibrationStrength": 100,
+  "choices": { "difficulty": "normal" }
+}
+```
+
+This is a whole game with a page that has nearly every line. It takes the sizes, the colors and the page for keys from the `keys.json` of [the example before](#let-players-choose-their-keys):
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SettingsGame.cs -->
+```csharp
+/// <summary>A wall gets lower while the player waits, as fast as the difficulty says, and the picture shakes. The rest is settings.</summary>
+internal sealed class SettingsGame : Game
+{
+    /// <summary>The plain square in the picture of a new game.</summary>
+    private static readonly PixelRegion WallPart = new(X: 132, Y: 4, Width: 120, Height: 120);
+
+    private readonly GameData data;
+    private readonly PlayerFiles playerFiles;
+    private readonly KeysFile menus;
+    private readonly SettingsScreen screen;
+    private readonly SettingsKeeper settings;
+    private readonly ControlsKeeper keys;
+    private readonly ViewShake shake = new();
+    private GameDevices? devices;
+    private MenuPainter? painter;
+    private SpriteSheet? parts;
+
+    // Null while the game is played.
+    private SettingsMenu? page;
+
+    public SettingsGame(GameStart start)
+    {
+        data = start.Data;
+        playerFiles = start.PlayerFiles;
+        menus = data.Read("keys.json", KeysFile.Format);
+        screen = data.Read(SettingsScreen.FileName, SettingsScreen.Format);
+
+        SafePlayerFiles files = new(playerFiles);
+        settings = new SettingsKeeper(files, data.Read(PlayerSettings.FileName, PlayerSettings.Format), screen);
+        keys = new ControlsKeeper(files, start.Controls, menus.Page);
+    }
+
+    /// <summary>How high the wall still is.</summary>
+    public float WallHeight { get; private set; } = 100f;
+
+    protected override void Load(GameDevices gameDevices)
+    {
+        devices = gameDevices;
+        parts = new SpriteSheet(devices.Graphics.CreateTexture(Image.Load(data, "art/parts.png")), pixelsPerUnit: 1f);
+        painter = new MenuPainter(menus.Style, Font.Load(data, menus.Style.Font, devices.Graphics), devices.Graphics);
+        ApplySettings();
+    }
+
+    protected override void Update(StepTime time, InputState input)
+    {
+        if (page is not null)
+        {
+            SettingsMenuResponse response = page.Step(time, input);
+
+            if (response.FolderToShow is string folder)
+            {
+                devices!.Window.ShowFolder(folder);
+            }
+
+            page = response.IsLeaving ? null : page;
+        }
+        else if (input.WasPressed("pause"))
+        {
+            page = new SettingsMenu(settings, screen, menus.Style, playerFiles, keys);
+        }
+        else
+        {
+            WallHeight -= GetWallSpeed() * time.StepSeconds;
+            shake.Begin(strength: settings.Current.IsCalm == true ? 0f : 0.05f, seconds: 0.1f);
+        }
+
+        shake.Step(time.StepSeconds);
+        ApplySettings();
+    }
+
+    protected override void Draw(Frame frame)
+    {
+        frame.Clear(new Color(0.18f, 0.49f, 0.36f));
+        frame.ShakeView(shake.GetOffset(frame.Blend));
+
+        if (page is not null)
+        {
+            painter!.Draw(frame, page);
+            return;
+        }
+
+        frame.Draw(new Sprite(parts!) { Region = WallPart, Size = new Vector2(3f, WallHeight * 0.05f), Tint = Color.White });
+        TextStyle look = menus.Style.Note.WithTextSize(settings.Current.TextSize);
+        painter!.Write(frame, $"The wall is {WallHeight:0} high", look, menus.Style.DesignWidth / 2f, 60f);
+    }
+
+    protected override void ReportState(GameState state)
+    {
+        state.Add("wallHeight", WallHeight);
+        page?.ReportState(state);
+        settings.Current.ReportState(state.AddGroup("settings"));
+    }
+
+    /// <summary>The line that only this game has. Its names are those in settings-page.json.</summary>
+    private float GetWallSpeed()
+    {
+        return settings.GetChoice("difficulty") switch
+        {
+            "easy" => 1f,
+            "hard" => 4f,
+            _ => 2f,
+        };
+    }
+
+    /// <summary>Called in every step, so that each change is seen and heard at once.</summary>
+    private void ApplySettings()
+    {
+        PlayerSettings current = settings.Current;
+        devices!.Mixer.MainVolume = current.MainLoudness;
+        devices.Mixer.MusicVolume = current.MusicLoudness;
+        devices.Mixer.EffectsVolume = current.EffectsLoudness;
+        devices.Window.IsSilentInBackground = current.IsSilentInBackground == true;
+        devices.Vibration.PlayerStrength = current.VibrationShare;
+
+        if (devices.Window.IsFullScreen != current.IsFullScreen)
+        {
+            devices.Window.IsFullScreen = current.IsFullScreen;
+        }
+    }
+}
+```
+
+- Step the page **or** the game in one `Update`, never both.
+- Give the `SettingsKeeper` the page too. A choice that a later version of your game no longer has then becomes that of a new player.
+- The `MenuStyle` for the page is the one for normal texts. The page makes it larger itself, also while it is open. When texts are larger, fewer lines fit, and the list scrolls.
+- The `note` of a line shows while it is selected. A line that cannot be used now is in `unavailableColor`, and the page says why.
+- **check** finds a line that the game cannot have, such as one for voices in a game without them, a choice that does not exist, or a line without a value in `settings.json`.
+- In a script, use `press menu-down`, `press menu-right` and `press menu-select`. The state report has `selectedMenuItem` with the `setting` or `name` of the line, `question` and `message`. In a test, `SettingsMenu.Select("textSize")` goes to a line. Without a window no folder opens: `OpenedFolders` of the `HeadlessGame` lists what would have.
+- There are no lines for the quality of the picture, the size of the window, a choice of screen or languages.
+
+### The manual inside the game
+
+A new game has a line **How to play** on its title screen and in its pause menu. It shows `docs/man/README.md`, the same file that GitHub shows and that becomes `docs/manual.html` in the download. You write it once, and an export puts it into the program. This is in `Shvlchck.Menus`, and the library `Shvlchck.Manuals` reads the text.
+
+- Each main heading, a line with `##`, begins a page. What stands before the first one is the first page. Smaller headings stay inside their page, and a long page scrolls.
+- When the manual has more `.md` files, their headings become pages too, in the order in which `README.md` leads to them.
+- The page works with the keyboard, the mouse and its wheel, and a gamepad. It uses the actions of the menus: up and down go through the text and its links, left and right turn the pages, `menu-select` follows a link and `menu-back` goes back.
+- The player's own keys and buttons are a table at the top of the page **Controls**. They come from [the page for keys](#let-players-choose-their-keys), so the text may name the keys that a new player has.
+- [What a manual should have](New-Game-Prompt.md#a-manual-that-is-good-to-read-on-a-screen) to be good to read on a screen is on another page.
+
+A game needs three things. `game.json` says that the manual belongs into the program:
+
+<!-- from games/prototypes/Starter/src/data/game.json -->
+```json
+  "showsManual": true
+```
+
+`data/manual-page.json` says where the page is and how it looks. Copy it from `games/prototypes/Starter/src/data`. `"keysHeading"` names the heading that gets the table with the keys, when yours is not **Controls**. These are its places and colors:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/manual-game/manual-page.json -->
+```json
+  "heading": "How to play",
+  "font": "fonts/plain.json",
+  "left": 140,
+  "top": 40,
+  "width": 1000,
+  "height": 580,
+  "buttonsTop": 644,
+  "buttonsHeight": 52,
+  "title": { "lineHeight": 60, "color": "#ffffff" },
+  "smallHeading": { "lineHeight": 38, "color": "#ffffff" },
+  "text": { "lineHeight": 32, "color": "#c9d1e6" },
+  "colors": {
+    "bold": "#ffd257",
+    "code": "#9fe0c0",
+    "codeBack": "#ffffff14",
+    "link": "#8fc4ff",
+    "label": "#ffffff",
+    "line": "#ffffff30"
+  },
+```
+
+Then the game opens the page. This is a whole game with nothing else. It takes the sizes, the colors and the page for keys from [an example before](#let-players-choose-their-keys):
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ManualGame.cs -->
+```csharp
+/// <summary>Time passes, and the player can stop it to read the manual.</summary>
+internal sealed class ManualGame : Game
+{
+    private readonly GameData data;
+    private readonly KeysFile menus;
+    private readonly ManualScreen screen;
+    private readonly GameManual manual;
+    private readonly SettingsKeeper settings;
+    private readonly ControlsKeeper keys;
+    private GameDevices? devices;
+    private MenuPainter? painter;
+    private ManualMenu? page;
+
+    public ManualGame(GameStart start)
+    {
+        data = start.Data;
+        menus = data.Read("keys.json", KeysFile.Format);
+        screen = data.Read(ManualScreen.FileName, ManualScreen.Format);
+
+        // This reads the whole manual, so a mistake in it stops the game here and not later.
+        manual = GameManual.Open(data);
+
+        SafePlayerFiles files = new(start.PlayerFiles);
+        settings = new SettingsKeeper(files, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
+        keys = new ControlsKeeper(files, start.Controls, menus.Page);
+    }
+
+    public float Seconds { get; private set; }
+
+    public bool IsReading { get; private set; }
+
+    public ManualMenu Page => page!;
+
+    protected override void Load(GameDevices gameDevices)
+    {
+        devices = gameDevices;
+        painter = new MenuPainter(menus.Style, Font.Load(data, menus.Style.Font, devices.Graphics), devices.Graphics);
+        Font font = Font.Load(data, screen.Font, devices.Graphics);
+        page = new ManualMenu(manual, screen, menus.Style, font, devices.Graphics, settings, keys);
+    }
+
+    protected override void Update(StepTime time, InputState input)
+    {
+        if (IsReading)
+        {
+            ManualMenuResponse response = page!.Step(time, input);
+
+            // The page asked the player already.
+            if (response.AddressToOpen is string address)
+            {
+                devices!.Window.ShowWebPage(address);
+            }
+
+            IsReading = !response.IsLeaving;
+        }
+        else if (input.WasPressed("pause"))
+        {
+            // With the name of a page, such as page.Open("#tips"), it begins there.
+            page!.Open();
+            IsReading = true;
+        }
+        else
+        {
+            Seconds += time.StepSeconds;
+        }
+    }
+
+    protected override void Draw(Frame frame)
+    {
+        frame.Clear(new Color(0.06f, 0.16f, 0.13f));
+
+        if (IsReading)
+        {
+            painter!.Draw(frame, page!);
+        }
+        else
+        {
+            painter!.Write(frame, $"{Seconds:0} seconds", menus.Style.Note, menus.Style.DesignWidth / 2f, 60f);
+        }
+    }
+
+    protected override void ReportState(GameState state)
+    {
+        state.Add("seconds", Seconds);
+
+        if (IsReading)
+        {
+            page!.ReportState(state);
+        }
+    }
+}
+```
+
+- Step the page **or** the game in one `Update`, never both. The game stands still behind the page, and goes on where it was.
+- Bold words have a color, `bold` in `manual-page.json`, so one font is enough.
+- A table that is too wide for the page becomes a small block of lines for each row, for example with the largest texts.
+- Of an animation, the page shows the first picture. JPEG pictures cannot be shown, so save them as PNG.
+- **check** finds what the page could not show: a character that the font does not have, a missing picture, a link that leads nowhere, and Markdown that the engine does not know. An export stops at the same mistakes.
+- In a script, use `press menu-down`, `press menu-right` and `press menu-select`. The state report has `manualPage`, `selectedLink` and `askedAddress`. Without a window no browser opens: `OpenedWebPages` of the `HeadlessGame` lists what would have.
+- The page plays no animations and has no search.
+
 ### A list that scrolls
 
-A menu always has the same lines. For lines that the game knows only while it runs, such as what somebody carries, use a `ScrollingList`. It only counts, and a `ScrollingListPainter` draws it. For the mouse, `FindLine` says which line is at a place in the picture, and `Select` selects it. How it looks is a `ScrollingListStyle` in a data file. These are parts of `tests/Shvlchck.Samples.Tests/Guide/BagGame.cs`:
+A menu always has the same lines. For lines that the game knows only while it runs, such as what somebody carries, use a `ScrollingList`. It only counts, and a `ScrollingListPainter` draws it. Keeping what somebody carries is an inventory, which [the engine does not have](Engine-Systems.md#systems-that-are-missing). For the mouse, `FindLine` says which line is at a place in the picture, and `Select` selects it. How it looks is a `ScrollingListStyle` in a data file. These are parts of `tests/Shvlchck.Samples.Tests/Guide/BagGame.cs`:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/bag-game/bag.json -->
 ```json
@@ -1256,6 +3196,208 @@ painter!.Draw(frame, list, fit, place: new Vector2(340f, 200f), width: 600f, get
 - `DesignFit` is what menus use too: it fits a picture of a size that you choose into every window. Use it for every screen of your own. `ToScreen` gives the pixel of a place, `FromScreen` the place of a pixel, and `Scale` the size of one unit.
 - The list has no panel behind it. For the mouse, `FindLine` says which line is below it, and `Select` selects that one.
 
+## Buttons, sliders and text fields
+
+For an editor or another program with many controls, use `Shvlchck.Panels`. For the title screen and settings of a game, [menus](#menus) are simpler and also work with a gamepad.
+
+Name the library in the project file, as `editors/SFXEDTR` does:
+
+<!-- from editors/SFXEDTR/src/SFXEDTR.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
+```
+
+Then copy `panels.json` and the folder `fonts` from `editors/SFXEDTR/src/data` into the program's `data` folder. `panels.json` has all colors, sizes and fonts. Sizes are in units: one unit is a pixel at 100 percent of Windows, and two at 200 percent. `game.json` needs `"windowGrowsWithDisplay": true`, so that the window grows in the same way. `input.json` needs an action `press` with `mouseLeft`.
+
+These are parts of `tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs`, a tool that writes a note:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+screen = new ToolScreen(data.Read(PanelStyle.FileName, PanelStyle.Format), data, devices.Graphics);
+```
+
+**Describe all controls anew in every step,** from the top to the bottom, in `Update` and never in `Draw`. There is nothing to keep: a button is a question, and the answer is whether it was pressed.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+protected override void Update(StepTime time, InputState input)
+{
+    ReadAnswers(input);
+    screen.Begin(time, input);
+
+    screen.BeginArea("note", AreaSide.Left, 380f, 200f);
+    ShowNote();
+    screen.EndArea();
+
+    screen.BeginArea("view", AreaSide.Rest);
+    screen.Heading(history.Current.Title);
+    screen.Note(message);
+    screen.EndArea();
+
+    screen.End();
+    window.Typing = screen.Typing;
+
+    if (screen.CopiedText is string copied)
+    {
+        window.CopyText(copied);
+    }
+}
+```
+
+- `BeginArea` takes a part away from the room that is left: `Left`, `Right`, `Top` or `Bottom` with a size, and `Rest` for what remains. The border can be dragged. Areas can be inside each other, and one with more than fits gets a bar for scrolling.
+- Set `window.Typing` in every step. Without it, nobody can type. While the cursor is in a field, the keys do no actions of `input.json`, apart from F1 to F12.
+- `screen.Draw(frame)` in `Draw` shows what the last step described.
+
+A control changes your value and says so:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+if (screen.TextField("Title", ref title))
+{
+    history.Change("Title", note with { Title = title });
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+if (screen.Slider("Size", ref size, 0.5f, 3f))
+{
+    history.Change("Size", note with { Size = size });
+}
+
+screen.Hint("How large the title is printed.");
+```
+
+| Call | What it is |
+|---|---|
+| `Heading`, `Text`, `Note`, `Separator` | Words and a line |
+| `Button`, `ToggleButton`, `CheckBox`, `Tabs` | Things to press |
+| `Slider`, `NumberField` | Numbers. A slider has a field beside it for typing the number |
+| `TextField`, `SearchField` | One line of text |
+| `TextArea` | Several lines of text. Long lines break between words, Enter begins a new line, and it scrolls. With `mostLines` it grows with its text, and with `isNameBeside` its name stands as for other fields |
+| `List`, `Choice` | One of several lines, always shown or after a click |
+| `ColorField` | A color, with a square, sliders and a typed value |
+| `Question` | Asks something above everything else. Call it in every step until it gives an answer |
+| `Hint` | Explains the control before it when the mouse rests there |
+| `SameLine`, `SetNextWidth`, `Space`, `BeginNames` | Where the next control goes |
+| `LeaveRoomRight` | Keeps room beside the next field for a button, which `SameLine` then puts there |
+| `AlignsNamesRight` | Puts the names of fields against their fields, as in a form |
+| `BeginDisabled` | Everything up to `EndDisabled` is faint and cannot be used |
+| `AddOwnControl`, `AddNamedOwnControl`, `PaintBox`, `PaintText`, `PaintSprite` | A control of your own. The second has its name beside it |
+| `ScrollTo` | Scrolls the area to a place in an own control, such as the line of something that was just chosen |
+
+- The name of a control also tells it apart from the others in its area. Write `Delete##smoke` when the same word comes twice. Only what is before `##` is shown.
+- Everything works with the keyboard alone: Tab goes on, the arrow keys move, Enter and the space bar press.
+- Do not make new texts or lists in every step. Make them when something changes, and a screen that nobody touches makes no garbage.
+- `editors/SFXEDTR/src/ControlsPage.cs` uses every control once, apart from `TextArea`, which `editors/Shelf/src/ShelfProgram.Agent.cs` uses in a form.
+
+### The manual in an editor
+
+An editor shows its manual with `ManualPanel`, as SFXEDTR does with F1. `game.json` needs `"showsManual": true`, and the program a line for `Shvlchck.Manuals` in its project file. Make the panel once in `Load`, and describe it in place of the other controls while the manual is open:
+
+<!-- from editors/SFXEDTR/src/EffectsEditor.cs -->
+```csharp
+ManualPanelResponse response = parts.Screen.Manual(parts.ManualPanel);
+```
+
+The response says when the person leaves, and which web page to open with `Window.ShowWebPage`. `Open` takes the name of a page, such as `"Library.md"` or `"Keys.md#with-the-mouse"`, so F1 can lead to what is on the screen now.
+
+### Undo a change
+
+`ChangeHistory` keeps a value and the ones before it. Use a record that is never changed, only replaced by a new one:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+private readonly ChangeHistory<Note> history = new(new Note("New note", 1f));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+if (!screen.IsChanging)
+{
+    history.Settle();
+}
+
+if (screen.WasShortcutPressed('z'))
+{
+    history.Undo();
+}
+```
+
+`Change` keeps a new value under a name. Changes with the same name are one change until `Settle`, so dragging a slider can be undone at once. `HasUnsavedChanges` says whether something was not saved, and `MarkSaved` says that it is now. To ask before the window closes, set `window.AsksBeforeClosing` to it and look at `input.WasCloseRequested`, as `editors/SFXEDTR/src/EffectsEditor.cs` does.
+
+### Open and save files
+
+The windows of the system for files answer later. The program goes on in the meantime:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+private static readonly FileQuestion SaveQuestion =
+    new("save", FileQuestionKind.SaveFile) { FilesName = "Notes", Endings = [".txt"] };
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+if (screen.Button("Save as"))
+{
+    window.AskForFile(SaveQuestion);
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+foreach (FileAnswer answer in input.FileAnswers)
+{
+    if (answer.Path is null)
+    {
+        continue;
+    }
+
+    try
+    {
+        answer.WriteBytes(Encoding.UTF8.GetBytes(history.Current.Title));
+        history.MarkSaved();
+        message = "Saved";
+    }
+    catch (ShvlchckException exception)
+    {
+        message = exception.Message;
+    }
+}
+```
+
+`Path` is null when the player chose nothing. `FileQuestionKind` also has `OpenFile` and `ChooseFolder`. With several questions, `answer.Question` has the name of the one that was asked.
+
+### Type without a window
+
+Scripts and tests can type, turn the wheel and answer questions. Each line with `type`, `paste`, `press key` or `turn wheel` takes one step. The others take none:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteToolTests.cs -->
+```csharp
+tool.Play("""
+    press key tab
+    type "Für Zoë"
+    press key tab
+    press key end
+    """);
+```
+
+| Instruction | What it does |
+|---|---|
+| `type "Für Zoë"`, `paste "two words"` | Types or pastes text into the field with the cursor |
+| `press key enter`, `press key left with shift and control`, `press key z with control` | Presses a key or a shortcut. The names of the keys are `enter`, `escape`, `tab`, `backspace`, `delete`, `space`, `left`, `right`, `up`, `down`, `home`, `end`, `pageUp` and `pageDown` |
+| `turn wheel down 3` | Turns the mouse wheel |
+| `answer save with my-note.txt`, `cancel save` | Answers the question named "save", or closes its window |
+| `ask to close` | The player closes the window |
+
+Nothing is really written then. In a test, `WrittenFiles` of `HeadlessGame` has what the program wrote, `FileQuestions` what it asked and `CopiedText` what it copied. `run --display-scale 200` shows everything as at 200 percent of Windows.
+
+### What the controls cannot do
+
+- A field has one line. There are no tables, trees of files, progress bars, pictures on buttons, or menus with a right click.
+- A gamepad does not reach the controls. Nothing can be dragged from one list to another, but [your own things can](#drag-things-to-places).
+- Letters go from left to right. The fonts have Latin, Greek and Cyrillic letters. Others are shown as an empty box, but are kept.
+
 ## 2D levels
 
 Three parts help a game with levels that are larger than the window. Use only what you need:
@@ -1266,12 +3408,12 @@ Three parts help a game with levels that are larger than the window. Use only wh
 | `Shvlchck.Animation` | Plays animations from a picture with many frames | The second one |
 | `LevelCamera` and `ScrollingBackground` in `Shvlchck.Graphics` | A view that follows a character, and pictures behind the level that scroll more slowly | None, every game has them |
 
-<!-- from games/Spadework/src/Spadework.csproj -->
+<!-- from games/prototypes/Spadework/src/Spadework.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
 ```
 
-<!-- from games/Spadework/src/Spadework.csproj -->
+<!-- from games/prototypes/Spadework/src/Spadework.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
 ```
@@ -1388,7 +3530,7 @@ return new PixelRegion(x, y, QuarterPixels, QuarterPixels);
 
 - It looks at the tiles anew each time, so ground that changes while the game runs has the right edges at once.
 - A ground goes on below walls and past the edge of the map. `FindCaseOfWall` does the same for the upper side of walls.
-- It draws nothing. `GroundPainter` in `games/DeepSett/src/Drawing` and in `games/TurnedEarth/src/Drawing` show how to.
+- It draws nothing. `GroundPainter` in `games/prototypes/DeepSett/src/Drawing` and in `games/prototypes/TurnedEarth/src/Drawing` show how to.
 
 ### A character that walks on it
 
@@ -1415,7 +3557,7 @@ if (!isFree)
 - `TryDropThroughLedge` falls through a ledge. `HasGroundAhead` tells an enemy when to turn around. `MoveUp` can slip past a corner that the head only just hits.
 - `MovingLedge` is a platform. Give its boxes the list of them, and in each step move the platforms first, then call `RideMovingLedge` for a box that stands, and `LiftOntoMovingLedge` after the box has moved and did not rise.
 - After `SetShape` a box can be inside new ground. Then `IsFree` is false and it cannot move. Use `TileBox.Fits` before you close a door.
-- `games/Spadework/src/Platforming` has a character with everything that good jumps need, such as jumping a moment too late.
+- `games/prototypes/Spadework/src/Platforming` shows what makes jumps feel good, such as jumping a moment too late. Read it for ideas, and write the few lines that your game needs.
 
 Slopes and ledges are for the view from the side. For a map that is seen from above, there is a [`Walker`](#walk-in-every-direction).
 
@@ -1483,9 +3625,9 @@ frame.Draw(picture!.CreateSprite(player.GetCellBetweenSteps(frame.Blend), feet, 
 - `originX` and `originY` are the point between the feet, in pixels from the top left of a frame. `CreateSprite` puts this point at the place that you give it.
 - `framesPerSecond` plays by time. `framesPerUnit` plays by the distance that you pass to `Step`, so that feet do not slide over the ground.
 - `player.Moments` has the names of the moments that this step reached. Play the sound of a step there. `HasEnded` says that an animation without `repeats` is over, and `next` in the file names one that follows by itself.
-- Seen from above, a character has the same movement from several sides, such as `walk-down` and `walk-right`. When it turns while it walks, call `player.ContinueAs("walk-right")` instead of `Play`. It then goes on in the same place of its step, and the feet do not slide. Both animations need the same timing and number of frames. `src/Animating` in `games/DeepSett` chooses between 16 sides.
-- `sheet.Picture` is the picture with all frames, for a game that needs a copy in another color. `games/DeepSett` makes a white one for the flash of a hit, in `src/Drawing/FigurePicture.cs`.
-- To judge animations, a person needs to see each one slowly. `AnimationViewer` shows one after the other at any speed or frame by frame. The game reads the keys, calls its `Step` once in every step, and draws the cell of its `Player`. Both `games/Spadework` and `games/DeepSett` have such a screen, for development only.
+- Seen from above, a character has the same movement from several sides, such as `walk-down` and `walk-right`. When it turns while it walks, call `player.ContinueAs("walk-right")` instead of `Play`. It then goes on in the same place of its step, and the feet do not slide. Both animations need the same timing and number of frames. `src/Animating` in `games/prototypes/DeepSett` chooses between 16 sides.
+- `sheet.Picture` is the picture with all frames, for a game that needs a copy in another color. `games/prototypes/DeepSett` makes a white one for the flash of a hit, in `src/Drawing/FigurePicture.cs`.
+- To judge animations, a person needs to see each one slowly. `AnimationViewer` shows one after the other at any speed or frame by frame. The game reads the keys, calls its `Step` once in every step, and draws the cell of its `Player`. Both `games/prototypes/Spadework` and `games/prototypes/DeepSett` have such a screen, for development only.
 - The file can have `"$schema"` with the path to `schemas/animations.schema.json`, which explains every value. The **check** command then checks the file too.
 
 ### A camera for a level
@@ -1556,12 +3698,12 @@ Four parts help a game in which somebody walks around, talks to people and goes 
 
 Each needs a line in the `.csproj` file. Besides them, a tile map needs `Shvlchck.TileMaps`, and a menu needs `Shvlchck.Menus`:
 
-<!-- from games/DeepSett/src/DeepSett.csproj -->
+<!-- from games/prototypes/DeepSett/src/DeepSett.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
 ```
 
-<!-- from games/DeepSett/src/DeepSett.csproj -->
+<!-- from games/prototypes/DeepSett/src/DeepSett.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
 <ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
@@ -1569,7 +3711,7 @@ Each needs a line in the `.csproj` file. Besides them, a tile map needs `Shvlchc
 <ProjectReference Include="../../../src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
 ```
 
-The next examples are parts of one small game. Its code is in the files that begin with `Village` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `village-game` there. `games/DeepSett` is a large one.
+The next examples are parts of one small game. Its code is in the files that begin with `Village` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `village-game` there. `games/prototypes/DeepSett` is a large one.
 
 ### Walk in every direction
 
@@ -1801,7 +3943,7 @@ talkPainter!.Draw(frame, talk);
 
 When facts decide how a talk goes on, and not the player, a part has `ways` instead of `goTo` or `choices`. The first one whose facts are right counts, and the last one asks for nothing:
 
-<!-- from games/WellSpoken/src/data/story/first-jar.json -->
+<!-- from games/prototypes/WellSpoken/src/data/story/first-jar.json -->
 ```json
 "ways": [
   { "needs": ["boasted"], "goTo": "smith-after-boast" },
@@ -1861,7 +4003,7 @@ slots.Save(0, memory, place);
 - `AreaJourney` and `ExitWatcher` only count and compare. Your game loads the area, puts somebody into it and draws the cover.
 - Conversations have no pictures of faces, which [large figures](#a-person-with-two-feelings) have, no words in another color and no numbers in a text. They speak only when your game [lets a voice speak](#speak-with-a-voice). The box is at the lower edge.
 - A saved game has no picture, no date and no texts of yours. A slot can be saved again, but not emptied.
-- What somebody carries, quests, fights and enemies are not in the engine. `games/DeepSett` has them in its own folders.
+- What somebody carries, quests, fights and enemies are not in the engine. A game that needs them [stops and asks](Engine-Systems.md#the-rule).
 
 ## Games with turns on a grid
 
@@ -1875,12 +4017,12 @@ Two parts help a game in which everybody stands on tiles or takes turns, such as
 
 The first two each need a line in the `.csproj` file of the game:
 
-<!-- from games/TurnedEarth/src/TurnedEarth.csproj -->
+<!-- from games/prototypes/TurnedEarth/src/TurnedEarth.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
 ```
 
-<!-- from games/TurnedEarth/src/TurnedEarth.csproj -->
+<!-- from games/prototypes/TurnedEarth/src/TurnedEarth.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
 ```
@@ -2140,11 +4282,11 @@ public int ChooseBox(bool[] ownKeys, int otherKeyCount)
 - When something hidden comes to light in the middle of a turn, such as a new card on the table, forget the rest of the plan and begin again with new guesses.
 - **Take the random numbers for the guesses from another seed than the one that shuffled the cards.** Otherwise a guess can be the real thing.
 - `Outcomes` of a plan has the answer and the score in each guess. `Answer` and `Situation` are those of the first one, and `Score` is the average.
-- Test that it cannot cheat: change only what is hidden, and check that it still makes the same plan. `games/CallASpade` does this in `ComputerPlayerTests`.
+- Test that it cannot cheat: change only what is hidden, and check that it still makes the same plan. `games/prototypes/CallASpade` does this in `ComputerPlayerTests`.
 
 ### Measure whether a game is fair
 
-A few games by hand do not show whether the first player has an advantage, or whether a new number helps. Let the computer play against itself. Make a small console program beside the game that refers to `tools/Shvlchck.Measuring`. `games/TurnedEarth/balance` is a large one. The game itself never refers to it.
+A few games by hand do not show whether the first player has an advantage, or whether a new number helps. Let the computer play against itself. Make a small console program beside the game that refers to `tools/Shvlchck.Measuring`. `games/prototypes/TurnedEarth/balance` is a large one. The game itself never refers to it.
 
 The program needs one method that plays a whole game without a window. It gets what is compared and the number of the game, and everything in it must follow from the two, so that any game can be played again:
 
@@ -2208,11 +4350,11 @@ The report is a table in Markdown. It says for each question what came out, betw
 
 ## Stories with scenes and large figures
 
-A **scene** is a talk in which something also happens: people come in and leave, look at each other, feel something, and the picture waits a moment. The player can go back to the last choice, let it go on by itself, and skip what was read before. A **large figure** is a person in big pixel art, made of parts, who blinks, breathes, turns to whoever speaks and moves the mouth. Both come from the visual novel in `games/WellSpoken`, but they fit any game in which people talk.
+A **scene** is a talk in which something also happens: people come in and leave, look at each other, feel something, and the picture waits a moment. The player can go back to the last choice, let it go on by itself, and skip what was read before. A **large figure** is a person in big pixel art, made of parts, who blinks, breathes, turns to whoever speaks and moves the mouth. Both come from the visual novel in `games/prototypes/WellSpoken`, but they fit any game in which people talk.
 
 They are two libraries, and neither needs the other. Take only what your game uses:
 
-<!-- from games/WellSpoken/src/WellSpoken.csproj -->
+<!-- from games/prototypes/WellSpoken/src/WellSpoken.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Figures/Shvlchck.Figures.csproj" />
 <ProjectReference Include="../../../src/Shvlchck.Scenes/Shvlchck.Scenes.csproj" />
@@ -2280,8 +4422,8 @@ if (scene.Progress.Ending is not null)
 Draw `reader.Box` with a `ConversationPainter` while `IsBoxVisible` is true. `reader.Stage` says who is there, where, and what they look at and feel.
 
 - **A direction of your own** is a record that inherits `StageDirection`, as `MarketDirection` in `MarketFiles.cs` shows. What the story has to remember of it is a *mark* on somebody: `stage.Mark("girl", "bucket")`. Going back, skipping, saved games and the test below then know it.
-- **Sounds, and things to do in the middle of a scene**, are the work of an `IDirectionHandler`, which goes into `Directions` of the settings. `games/WellSpoken/src/Playback/SceneDirections.cs` plays sounds and lets the player open a jar by hand.
-- **Voices** need an `ILineSpeaker` in `Speaker`, a small class around your [`SpeechPlayer`](#speak-with-a-voice). `games/WellSpoken/src/Playback/LineSpeaker.cs` is one.
+- **Sounds, and things to do in the middle of a scene**, are the work of an `IDirectionHandler`, which goes into `Directions` of the settings. `games/prototypes/WellSpoken/src/Playback/SceneDirections.cs` plays sounds and lets the player open a jar by hand.
+- **Voices** need an `ILineSpeaker` in `Speaker`, a small class around your [`SpeechPlayer`](#speak-with-a-voice). `games/prototypes/WellSpoken/src/Playback/LineSpeaker.cs` is one.
 - **Saving**: `reader.Progress.Position` is the whole story in a few numbers. `StoryBook` saves it in slots, `StoryProgress.Continue` goes on with it, `ReadLines` remembers what can be skipped, and `Chapters` remembers the way to each chapter. Save whenever `reader.IsTimeToSave` is true: then whatever has not happened yet, such as a task for the player, still happens after loading.
 - **Everything said so far** is `reader.Progress.ListSaid()`. A `SaidPage` lets the player move in it, and a `SaidPagePainter` draws it.
 - A `StoryRule` sets a fact when several others are right, for what a file cannot say, such as "two of these three".
@@ -2364,7 +4506,7 @@ A figure is one picture with all parts, and a `FigureFile` that says what is whe
 - A story is told line by line. There are no lines that several people say at once, no choice with a time limit, and no more than three choices.
 - Facts are set by parts, by a `StoryRule` or before the story begins. Nothing in a scene counts or calculates, and your game cannot set a fact in the middle of a scene.
 - The stage has five spots, and people do not walk between them. They leave and come in again.
-- The reader draws no places and plays no music. `games/WellSpoken` has painted places, jars and a `MusicDirector` of its own.
+- The reader draws no places and plays no music. Draw the places in your game. For music, see [what a game may do itself](Engine-Systems.md#music-and-scores-until-then).
 - A figure stands at the lower edge and shows its upper body. It has no legs that walk, no profile and no back, and its arms have only the pictures that you draw. Small people who walk are [animations](#an-animation).
 - Text is in one language, and no word in it can have another color.
 
@@ -2372,7 +4514,7 @@ A figure is one picture with all parts, and a `FigureFile` that says what is whe
 
 The library `Shvlchck.Physics` moves balls and bodies. Balls roll, slide, bounce, spin and push each other on a ground of any shape. [Bodies](#a-body-and-a-look-along-a-line) are things that turn and are pushed at several points. [Cars](#cars-and-roads) are made with them. There are no people that walk and no 2D physics. A new game does not have the library. Add this line to the `.csproj` file of your game, and `using Shvlchck.Physics;` to the code:
 
-<!-- from games/MarbleRun/src/MarbleRun.csproj -->
+<!-- from games/prototypes/MarbleRun/src/MarbleRun.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
 ```
@@ -2529,7 +4671,7 @@ frame.Draw(new MeshInstance(ball!, stripes!)
 
 ### A body and a look along a line
 
-A `Body` does nothing by itself but fall, turn and slide along the ground. Everything else comes from your game. This crate floats, because each corner looks down for the ground and pushes the crate away from it. The car of `games/Roadworks` stands on its wheels in the same way.
+A `Body` does nothing by itself but fall, turn and slide along the ground. Everything else comes from your game. This crate floats, because each corner looks down for the ground and pushes the crate away from it. The car of `games/prototypes/Roadworks` stands on its wheels in the same way.
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/HoverWorld.cs -->
 ```csharp
@@ -2589,7 +4731,7 @@ public void Step(float seconds)
 - `Size` is the box that decides how hard the body is to turn. `Balls` are what touches the ground. A thing that is thinner than the gap between two balls can get in there, so let them overlap.
 - `Roughness` and `Springiness` of the shape multiply the friction and the bounciness of what the body touches.
 - `LookAlong` sees surfaces from their front only, also moving ones, and no balls, bodies or areas. It is fast: a car of `Shvlchck.Cars` looks four times in each small step, once for each wheel.
-- Computer drivers and other opponents use the same `Body` and the same pushes as the player. `games/Roadworks/src/Racing` has drivers that only steer and use the pedals.
+- In the engine's own racing game, computer drivers use the same `Body` and the same pushes as the player. They [are not in the engine](Engine-Systems.md#systems-that-are-missing).
 - With springs, several small steps of the world in one step of the game are calmer than one long one. Then keep the position from before the first of them for drawing, because `PreviousPosition` belongs to the last small step.
 
 ### Bodies that push each other
@@ -2674,19 +4816,19 @@ Three parts help a game in which somebody drives. They do not know each other, s
 
 Each needs a line in the `.csproj` file, and so does the physics:
 
-<!-- from games/Roadworks/src/Roadworks.csproj -->
+<!-- from games/prototypes/Roadworks/src/Roadworks.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
 <ProjectReference Include="../../../src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
 ```
 
-<!-- from games/Roadworks/src/Roadworks.csproj -->
+<!-- from games/prototypes/Roadworks/src/Roadworks.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
 <ProjectReference Include="../../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
 ```
 
-The next examples are parts of one small game with a road that goes around, a car of boxes and laps. Its code is in the files that begin with `Drive` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `drive-game` there. `games/Roadworks` is a large one.
+The next examples are parts of one small game with a road that goes around, a car of boxes and laps. Its code is in the files that begin with `Drive` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `drive-game` there. `games/prototypes/Roadworks` is a large one.
 
 ### A road from a few points
 
@@ -2837,7 +4979,7 @@ private void CountLap(Vector3 before, Vector3 after)
 - `FindNearest` gives the place on the middle line and how far to the right of it something is. `IsOnRoad` says whether that is still on the road.
 - `GetWayAhead` is how far it is from one place to another in the direction of driving, also past the first point. `GetPlace` takes any distance, also one that is longer than the road.
 - `Land.GetDistanceOf("hill")` finds a point of the plan by its name.
-- A computer driver looks at `GetPlace` a little ahead and steers there. `DriveAlong` in `DriveGameTests.cs` is one in four lines, and `games/Roadworks/src/Racing` has better ones.
+- A computer driver looks at `GetPlace` a little ahead and steers there. `DriveAlong` in `DriveGameTests.cs` does this in four lines, for a test. Opponents in a race [are not in the engine](Engine-Systems.md#systems-that-are-missing).
 
 ### A car
 
@@ -2935,11 +5077,12 @@ frame.UseCamera(world.Camera.GetCamera(frame.Blend));
 - A car has four wheels, and the front ones steer. There are no motorcycles, trucks with trailers, handbrakes or damage, and nobody can change the gears by hand.
 - Wheels stand on surfaces that never move. They do not stand on a moving platform or on another car.
 - Roads have no crossings, bridges, tunnels, forks or loose ends, and do not lean in corners.
-- Races, computer drivers, a map, trees beside the road, engine sounds and the picture of a road with its lines are not in the engine. `games/Roadworks` has them in its own folders.
+- Races and computer drivers are not in the engine. A game that needs them [stops and asks](Engine-Systems.md#the-rule).
+- A map, trees beside the road, engine sounds and the picture of a road with its lines are not in the engine either. They are the look and sound of your game, so make your own.
 
 ## Data files
 
-Each kind of file is a C# record. `DataFormat` reads and checks it, and a mistake in a file names the line and how to fix it. This is a complete kind of file, with a list by name, a choice and a value that can be left out:
+Each kind of file is a C# record. `DataFormat` reads and checks it, and a mistake in a file names the line and how to fix it. This is a complete kind of file, with a list by name, a choice and a value that can be left out. It only shows the file: [enemies are not in the engine](Engine-Systems.md#systems-that-are-missing).
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/EnemiesFile.cs -->
 ```csharp
@@ -3041,6 +5184,29 @@ public void Offer(int points)
 
 `Write` returns whether it worked, and `Problem` says what went wrong last, so that the game can tell the player. `MenuPainter.DrawProblem` shows it on a menu.
 
+### Files beside the game
+
+A portable game keeps the player's files beside itself, so that somebody can take all of it with them, such as on a USB stick. Your game says that it can be portable with a line in `game.json`, which a new game already has. Without it, nothing changes:
+
+<!-- from games/prototypes/Starter/src/data/game.json -->
+```json
+"canBePortable": true
+```
+
+The engine does the rest when an exported game starts, and the line `portable` on [the page for settings](#a-page-for-settings) lets the player switch. Your code never has to know which folder is used. Go on naming files as before, because **the name decides where a file goes**:
+
+| Name | Normal game | Portable game |
+|---|---|---|
+| `settings.json`, `controls.json`, `preferences.json`, and everything that starts with `settings/` | The player's own folder | `data/config/` beside the game |
+| Everything else, such as `best-score.json` or `saves/first.json` | The player's own folder | `data/save/` beside the game |
+
+- A game is portable when the folder `data` is beside it. On a Mac, that is beside the `.app`.
+- Only an exported game can be portable. While you make a game, it always uses the player's own folder.
+- Files are copied and never moved or deleted. When both places have files, those beside the game count, and nothing is replaced without a question.
+- `PlayerFiles.InFolders(ownFolder, programFolder)` makes both places for a test. Never let a test use the folder of a real player.
+
+[What players see](Exporting.md#a-game-that-can-be-taken-along) is on the page about exporting.
+
 ## Random numbers
 
 `start.Random` has `NextInteger(1, 6)`, which includes both ends, `NextFloat(-5f, 5f)`, `NextBool(chance: 0.2f)`, `Pick(list)` and `Shuffle(list)`. Use it only in `Update` and in the constructor. For something that is only drawn, such as sparks, make a second one with `new RandomNumbers(seed: 1)`, so that pictures never change the game.
@@ -3049,7 +5215,7 @@ public void Offer(int points)
 
 Sounds are WAV files. Load them with `Sound.Load(data, "sounds/hit.wav")` in `Load`, keep `devices.Mixer`, and play them in `Update`:
 
-<!-- from games/Starter/src/StarterGame.cs -->
+<!-- from games/prototypes/Starter/src/StarterGame.cs -->
 ```csharp
 if (Flow.HasBumped)
 {
@@ -3104,7 +5270,7 @@ Assert.Contains(
 
 A project file of the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR) can play as it is. The engine makes the sound from its notes, exactly as the editor does. Only games that ask for the library `Shvlchck.Music` have it, so add it to the project of the game:
 
-<!-- from games/Jukebox/src/Jukebox.csproj -->
+<!-- from games/prototypes/Jukebox/src/Jukebox.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
 ```
@@ -3196,12 +5362,12 @@ You cannot record voices, but the engine can make them while the game runs. A vo
 
 Only games that ask for the library `Shvlchck.Voices` have it:
 
-<!-- from games/Voices/src/Voices.csproj -->
+<!-- from games/prototypes/Voices/src/Voices.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
 ```
 
-The voices are in `data/voices/voices.json`, which the [voice editor](https://github.com/SHVLCHCK/SHVLCHCK_VSYNTHEDTR) exports. The file must have this name. Copy the one of `games/Voices` for a start: it has six voices that murmur (`"engine": "babble"`) and six that say words (`"formant"`), and its numbers can also be changed by hand. Two more files are yours: `words.json` with pronunciations, and `feelings.json`. Load them all in `Load`, with `using Shvlchck.Voices;` at the top of the file:
+The voices are in `data/voices/voices.json`, which the [voice editor](https://github.com/SHVLCHCK/SHVLCHCK_VSYNTHEDTR) exports. The file must have this name. Copy the one of `games/prototypes/Voices` for a start: it has six voices that murmur (`"engine": "babble"`) and six that say words (`"formant"`), and its numbers can also be changed by hand. Two more files are yours: `words.json` with pronunciations, and `feelings.json`. Load them all in `Load`, with `using Shvlchck.Voices;` at the top of the file:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
 ```csharp
@@ -3256,25 +5422,155 @@ English spelling says little about how a word sounds. A voice knows only 27 very
 
 **check** finds words that no list knows, when it can see which texts are spoken. Mark them in your record. The name of the voice can be beside the text, or in a group around it:
 
-<!-- from games/Voices/src/CastFile.cs -->
+<!-- from games/prototypes/Voices/src/CastFile.cs -->
 ```csharp
 [DataValue("The name of the voice in voices.json.", IsVoiceName = true)]
 public required string Voice { get; init; }
 ```
 
-<!-- from games/Voices/src/CastFile.cs -->
+<!-- from games/prototypes/Voices/src/CastFile.cs -->
 ```csharp
 [DataValue("What they say. There is room for 6 lines.", IsSpoken = true)]
 public required IReadOnlyList<string> Lines { get; init; }
 ```
 
-A person has to judge how a voice sounds. Say in your report which file has the numbers. `games/Voices` is a program for listening, which reads the files again with F5.
+A person has to judge how a voice sounds. Say in your report which file has the numbers. `games/prototypes/Voices` is a program for listening, which reads the files again with F5.
+
+### Sounds that are made while they play
+
+`Shvlchck.SoundMaking` makes rain, wind, running water, waves, drops, fire, buzzing, motors, thunder, blasts, rockets, steps, hits, swings, magic and rewards while the game runs. Nothing is recorded, so nothing repeats: rain never begins again, and no two steps are the same. A sound is described by a few numbers in the file of an effect, and the library has 68 to begin with. This copies one:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects step-on-gravel games/StarCatch
+```
+
+Effects of weather and water, and the two of footprints, have a sound in the same file. A game in the engine's repository needs one more line in its `.csproj` file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Shvlchck.Samples.Tests.csproj -->
+```xml
+<ProjectReference Include="../../src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
+```
+
+The parts below are from the game with [the thunderstorm](#rain-snow-and-thunderstorms). Make one `SoundMaker` in `Load`, read the recipes, and start what goes on:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+sounds = new SoundMaker(devices.Mixer);
+rain = sounds.Start(SoundRecipe.Read(start.Data, "effects/thunderstorm.json"), share: storm.Share);
+thunder = SoundRecipe.Read(start.Data, "effects/sounds/thunder-over-the-hills.json");
+```
+
+Then change it in `Update`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+// Less rain is not only softer, but has fewer drops.
+rain!.Share = storm.Share;
+```
+
+- **What goes on** is `rain`, `wind`, `stream`, `waves`, `drops`, `fire`, `buzz` and `motor`. `Start` begins it, with a `volume` and a `pan` that stay, and gives an `OngoingSound` with `Share` and `Stop(fadeSeconds)`. At most 8 of one kind go on at once, and one more is an error.
+- **What plays once** is `thunder`, `blast`, `rocket`, `step`, `hit`, `swing`, `magic` and `reward`. `Play` starts it, with a `volume`, a `pan` and a `share`. Of one kind, 8 are heard at once. When there is one more, the oldest fades away.
+- **`Share` is how much of it there is,** from 0 to 2, and 1 is as in the file. A stronger wind howls higher, and a harder step has more crumbs. `volume` only makes it softer.
+- **`distance`** in meters makes thunder, blasts and rockets duller, as air does.
+- **Every game that runs with the same seed and input asks for the same sounds.** What is heard changes no rule, and `PlayedSounds` lists a sound by the file of its effect.
+- **They can echo,** like any other sound, and belong to `EffectsVolume`.
+- **Slow motion does not slow them.** They follow the clock of the loudspeakers. Those with [a place](#sounds-that-come-from-a-place-and-rooms) can follow the game.
+
+**The section `sound`** of a file has the numbers. This is all that a step on gravel needs:
+
+<!-- from editors/SFXEDTR/src/data/effects/sounds/step-on-gravel.json -->
+```json
+"sound": { "kind": "step", "ground": "gravel", "strength": 0.55, "size": 1, "grains": 170, "variety": 0.5 }
+```
+
+- **`kind`** is what is heard, and **`ground`** what it is made on: `leaves`, `grass`, `stone`, `wood`, `metal`, `cloth`, `water`, `gravel`, `sand`, `mud`, `snow` or `glass`. Steps and hits need one.
+- **`strength`, `size`, `low` and `high`** work for every kind. Something large sounds deeper. `low` and `high` cut off tones in Hertz, such as `"high": 900` for rain that is heard inside a house.
+- **The other values** are explained in `schemas/effect.schema.json`, and `check` names those that do nothing for a kind.
+- **To hear one without a game,** write it into a WAV file, here with 30 seconds:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- sounds games/StarCatch/src/data/effects/thunderstorm.json artifacts/storm.wav 30
+```
+
+SFXEDTR plays all of them, with sliders and a picture of their tones. Say in your report that a person has to listen.
+
+### Sounds that come from a place, and rooms
+
+`mixer.Space` lets sounds come from a place, in 2D and in 3D. Only a game that uses it has it, and sounds without a place stay as they are. Say in each step where the listener is, and play a sound with a `SoundPlace`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
+```csharp
+Space.MoveListener(Player);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
+```csharp
+sounds!.Play(footstep!, new SoundPlace(Player, reach: 25f, room));
+```
+
+- **`reach`** is how far away it is still heard, in units of the game. There it is silent, and on the way it gets quieter and duller. Its side makes it louder on one ear.
+- **For a WAV file,** use `Space.Play(sound, place)`, or `Space.PlayLoop(sound, place)` for one that goes on. `SoundMaker` takes a place in `Play` and `Start`.
+- **To move it,** keep what these give and call `MoveTo` in each step. Movement changes the pitch, as with a car that passes. A jump does not. `PitchOfMovement` makes this stronger, or turns it off with 0.
+- **In 3D,** use `MoveListener(position, forward, up)` with the camera.
+- **A game that counts in pixels** sets `MetersPerUnit` once, such as `1f / 32f`.
+- **Rain, wind and music are all around.** Play them without a place. A step of the player's own figure can have the place of the listener.
+
+**A room** has an echo. Give the listener and each sound the room in which they are, or null for outside. The parts below are from a church with a door to a yard, in which a fire burns:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
+```csharp
+church = new SoundRoom(RoomReader.Read(start.Data, "effects/sounds/church.json"));
+door = mixer.Space.AddDoor(from: church, to: null, DoorPlace);
+
+SoundRecipe fire = SoundRecipe.Read(start.Data, "effects/sounds/fireplace.json");
+Fire = sounds.Start(fire, new SoundPlace(FirePlace, reach: 25f, church));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
+```csharp
+SoundRoom? room = Player.Y > WallY ? church : null;
+Space.MoveListener(Player);
+Space.ListenerRoom = room;
+```
+
+- **A sound in another room comes through the doors:** from the side of the nearest one, duller, and from as far as the way is long. `door.Openness` goes from 0 for closed to 1. When no door leads there, the sound is not heard.
+- **Only the room of the listener echoes.** Somebody outside a church does not hear the echo in it. Going from one room to the next takes a moment.
+- **The numbers can be your own:** `new RoomSettings { Size = 6f, Hardness = 0.7f, Strength = 0.4f }`, with the size in meters.
+
+**A filter** changes the tones of one sound with `new SoundPlace(…) { Filter = SoundFilter.BehindWall }`, or of everything except the music. `SoundFilter` also has `UnderWater`, `OldRadio` and `Telephone`, and `FilterReader` reads one from a file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
+```csharp
+Space.Filter = Space.Filter is null ? SoundFilter.UnderWater : null;
+```
+
+**A bang gets room** when music steps back for it, together with every sound whose place has `StepsBack = true`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
+```csharp
+sounds!.Play(blast!, new SoundPlace(new Vector2(60f, -40f), reach: 400f));
+Space.StepBack(new MusicDip { Volume = 0.4f, SecondsDown = 0.05f, SecondsHeld = 0.3f, SecondsUp = 1f });
+```
+
+- **In slow motion,** set `Space.Speed` to the speed of the game, and all sounds with a place get lower and slower.
+- **`Space.ArrivesLate = true`** lets far sounds come later, by three seconds for each kilometer. The thunder of `EffectWeather` is late already, so do not use both for it.
+- **`SoundPlace.Everywhere`** is for a sound that is all around but needs a filter.
+- **Above, below and behind** sound like in front, only as far away as they are.
+
+Three sections of a file go with this. `room` stands alone, `filter` stands alone or beside a `sound`, and `movement` says how a `sound` moves:
+
+<!-- from editors/SFXEDTR/src/data/effects/sounds/church.json -->
+```json
+"room": { "size": 18, "length": 45, "hardness": 0.6, "strength": 0.5 }
+```
+
+SFXEDTR has a house with two rooms and a yard, where a person drags the noise and the listener. The `sounds` command plays a movement and a filter too, but no room.
 
 ### Make sounds
 
 You cannot record sounds, but you can describe simple ones. Put a JSON file for each in `src/sounds` of the game, beside `data` and not in it, so that it is not exported. This one is a bumper, whose pitch goes up:
 
-<!-- from games/MarbleRun/src/sounds/bumper.json -->
+<!-- from games/prototypes/MarbleRun/src/sounds/bumper.json -->
 ```json
 {
   "$schema": "../../../../schemas/sound.schema.json",
@@ -3294,20 +5590,27 @@ Then run this, which writes `src/data/sounds/bumper.wav`:
 dotnet run --project tools/Shvlchck.Cli -- sounds games/StarCatch
 ```
 
-A sound is one or more `tones` at the same time. Each has a `kind`, which is `sine`, `triangle`, `square` or `noise`, and either a `pitch` in Hertz, which can move to an `endPitch`, or `notes` such as `"E5 A5 C#6"` with `secondsPerNote`. `schemas/sound.schema.json` explains every value. The same description always makes the same file. `games/MarbleRun/src/sounds` has 14 examples, among them a short tune. Say in your report that a person has to listen to the sounds, and which file to change when one is wrong.
+A sound is one or more `tones` at the same time. Each has a `kind`, which is `sine`, `triangle`, `square` or `noise`, and either a `pitch` in Hertz, which can move to an `endPitch`, or `notes` such as `"E5 A5 C#6"` with `secondsPerNote`. `schemas/sound.schema.json` explains every value. The same description always makes the same file. `games/prototypes/MarbleRun/src/sounds` has 14 examples, among them a short tune. Say in your report that a person has to listen to the sounds, and which file to change when one is wrong.
 
-The engine does not make pictures. The new game brings one. Draw others with a program of your own and keep it in the repository, as `games/MarbleRun/art` does. `games/Spadework/art` draws a person who moves, from key poses in text files, small creatures made of parts, and tiles, plants and backgrounds that repeat without a seam. `games/DeepSett/art` draws the same person with round parts, seen from 16 sides, for a game seen from above, and also animals, villagers, houses, trees, and ground with edges that fit in every shape. `games/TurnedEarth/art` draws people, animals and places from its own text files with the same program, which shows how a new game can use it: its `Program.cs` only calls `GameArt.Save`. What they share is in `tools/Shvlchck.PixelArt`. [An animation](#an-animation) says how to play pictures with many frames.
+The engine does not make pictures. The new game brings one. Draw others with a program of your own and keep it in the repository, as `games/prototypes/MarbleRun/art` does. `games/prototypes/Spadework/art` draws a person who moves, from key poses in text files, small creatures made of parts, and tiles, plants and backgrounds that repeat without a seam. `games/prototypes/DeepSett/art` draws the same person with round parts, seen from 16 sides, for a game seen from above, and also animals, villagers, houses, trees, and ground with edges that fit in every shape. `games/prototypes/TurnedEarth/art` draws people, animals and places from its own text files with the same program, which shows how a new game can use it: its `Program.cs` only calls `GameArt.Save`. What they share is in `tools/Shvlchck.PixelArt`. [An animation](#an-animation) says how to play pictures with many frames.
 
 ## Report the state
 
 Override `ReportState` and add what someone who cannot see the picture needs: the screen, the score, and where things are. It is what **run** prints, and it must not change the game:
 
-<!-- from games/Starter/src/StarterGame.cs -->
+<!-- from games/prototypes/Starter/src/StarterGame.cs -->
 ```csharp
 protected override void ReportState(GameState state)
 {
     state.Add("screen", Flow.Screen);
     Flow.Menu?.ReportState(state);
+    Flow.SettingsPage?.ReportState(state);
+
+    if (Flow.Screen == GameScreen.Manual)
+    {
+        ManualPage.ReportState(state);
+    }
+
     state.Add("note", Flow.GetNote());
     state.Add("secondsLeft", Flow.Match.SecondsLeft);
     state.Add("position", Flow.Match.Position);
@@ -3325,7 +5628,7 @@ The file gets its name, publisher, version and icon from `game.json`. A new game
 
 An exported game must let the player read the licenses of the software inside it. A new game does this with the line "Licenses" on its title screen, and a key works too. Keep `devices.Window` in `Load`, and call `ShowLicenses` in `Update`:
 
-<!-- from games/Starter/src/StarterGame.cs -->
+<!-- from games/prototypes/Starter/src/StarterGame.cs -->
 ```csharp
 if (Flow.AreLicensesRequested)
 {
@@ -3382,9 +5685,14 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | Pixel art is blurred, shimmers, or has thin lines between tiles | Use `TextureFilter.Pixelated`, and turn on `pixelArt` in `data/game.json`. See [Pixel art](#pixel-art) |
 | Things are upside down or outside the picture | In the world Y points up and 0,0 is the middle. On the screen Y points down and 0,0 is the top left |
 | Moving or counting in `Draw` | `Draw` only shows. Do it in `Update` |
+| `SoundMaker` stops the game with an error that names `Start` or `Play` | Rain, wind, water, waves, drops and fire go on: call `Start` once, and keep what it returns. Everything else plays once, with `Play` |
 | Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`, or in `Update` when a new level starts. Free the old ones with `Dispose` |
 | `ObjectDisposedException` when drawing | A texture or mesh was used after `Dispose`. Forget it when you free it, and never free anything in `Draw` |
-| A lamp stops the game with an error | Call `UseEffects` in every picture with lamps, and use a flat camera |
+| A lamp stops the game with an error | Call `UseEffects` in every picture with lamps when the camera is flat, and `UseLight` when it shows depth. A lamp with a `Direction` needs a camera that shows depth |
+| Water stops the game with an error | Its camera is flat. Water needs `CameraView.Perspective` |
+| Something of metal is nearly black | It has nothing to mirror. Give the picture a sky with `UseSky`, and use `UseSurroundings` |
+| Glass stops the game with an error | Its camera is flat. Glass needs `CameraView.Perspective` |
+| Water cannot be seen at all | The corners of its mesh run the wrong way around, or do not have the same Y. Seen from above, they run counterclockwise |
 | Marks, bars or letters are too dark at night | Give them a `Glow`, put them above `LastLayer`, or use `DrawOnScreen` |
 | A model is black or very dark | The light comes from the other side, or `AmbientStrength` is 0. `Direction` is the way that the light travels, so Y is negative for a sun |
 | A ball falls through the floor | The corners of the triangles run the wrong way around. Seen from above, they must run counterclockwise |
@@ -3416,31 +5724,35 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 
 ## What the engine does not have
 
-Do not look for these. Write a small version in your game, or leave it out:
+[What the engine has](Engine-Systems.md) lists all systems, and those that are missing, such as fighting, enemies, inventories, quests, shops, battles and races. When a game needs one of them, stop and tell the user. Do not write a small version in your game.
+
+These do not exist either, so do not look for them. Choose something else or leave it out, and say so in your report:
 
 - Physics for anything but [balls and bodies on 3D ground](#physics). [Tile maps](#2d-levels) stop boxes at walls, but nothing falls, pushes or bounces by itself.
 - Entities, components, trees of scenes and nodes as in other engines, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
-- Inventories, quests, fights and enemies. `games/DeepSett` has some of its own, and [things can be dragged](#drag-things-to-places) to squares.
-- Battles, hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is, and `games/TurnedEarth` has a battle.
-- Races, computer drivers and vehicles that are not [cars](#cars-and-roads). `games/Roadworks` has the first two.
-- More than one light from a direction, lamps in 3D, walls that stop the light of a [lamp](#night-lamps-and-glow), model files such as glTF, shaders made by a game, and letters from TTF files.
-- MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
-- Menus with columns or pages, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
-- The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
+- Hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is.
+- Vehicles that are not [cars](#cars-and-roads).
+- Cloth that wraps around things, ground that really gets lower under a foot, waves that break on a beach, clouds that one can fly through, and a day longer in summer than in winter. There are [skies with a time of day](#sun-moon-clouds-and-the-time-of-day), [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
+- More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, things that mirror each other while they move, model files such as glTF, and shaders made by a game.
+- MP3 and OGG files, recorded or human voices, sounds that come from a place in the world, and choosing which sound belongs to what happens.
+- Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.
+- Hiding the mouse pointer, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
 
 ## Larger examples
 
-- `games/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
-- `games/MixedScene` mixes sprites with a 3D model.
-- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.
-- `games/Roadworks` is a complete 3D racing game. It uses `Shvlchck.Cars`, `Shvlchck.ChaseCameras` and `Shvlchck.Roads`, which [were made for it](#cars-and-roads). A key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel. All its models are made by code in `art`: `ShapeBuilder.cs` has boxes, bars, cones and balls, and the other files build a buggy, its driver, trees, signs and houses from them. `src/Scenery` places thousands of things beside a road from a few lines of data, so that none hides the road, and `src/Drawing` puts them into a few large models. It has a [sky and a haze](#sky-and-haze). Its menus are in `src/GameFlow.cs`, which knows no window, car or sound, so that tests can go through every screen. `src/Drawing/Instruments` makes a speed dial and a map from lines and discs in the exact size of the window, and moves only the needle and the dots. `src/Playback` has engine sounds: `EngineRevs.cs` turns speed and gear into a pitch, and `ChangingSound.cs` starts, changes and stops a [sound that goes on](#sound). `HitSounds.cs` there turns the `HardestHits` of a car into sounds. `src/Playback/MusicPlayer.cs` plays one song, asks it for a state, begins it again with its intro for a new drive and ends it after the finish, as `src/data/music.json` says.
-- `games/TurnedEarth` is a complete turn-based strategy game on a grid in pixel art. `src/Animating` lets everybody move in the picture after the rules have already decided, so that a blow lands at the right moment and a click ends every movement at once. `src/Rules` has a battle that can be copied quickly, commands, and what a blow will do, without knowing anything about drawing or input. `SideView` there is what one side knows of a battle: the picture is drawn from it and never from the battle, so nothing hidden can be seen by mistake, and `RandomBattleTests` changes hidden things to prove it. It uses `Shvlchck.Grids` and `Shvlchck.TurnPlanning`, which [were made for it](#games-with-turns-on-a-grid). `src/Drawing/HudLayout.cs` has buttons over the picture for the mouse. `src/Opponent` connects [the planner](#a-computer-opponent) with the battle and says how good a situation is. The planner gets an imagined battle made from a `SideView`, so it cannot know what is hidden. `balance` is a program that lets the computer play whole battles against itself on several cores without a window, [says how sure each result is](#measure-whether-a-game-is-fair), and shows any battle again by its number. `src/Rules/Badgers.cs` has an enemy that announces what it will do one round before: the announcement is part of the battle, both sides know it, and `RandomBadgerTests` compares each one with what happened. `src/Drawing/BattleEffects.cs` lets earth, dust and fireflies fly and the view shake, from `src/data/effects.json` and only from what the player can see. Its three battles are data files with a map, a goal, holes and what differs on each level, and `src/Files/BattleChecks.cs` finds a battle that cannot be won when the files are read.
-- `games/CallASpade` is a complete card game on a 3D table with pixel art cards. `src/Rules` has a duel that can be copied quickly, commands, and what a card will do, and `SideView` there is what one side may know. `src/Opponent` is a computer player that [guesses hidden cards](#guess-what-is-hidden) on three levels, and `src/WatchedTurn.cs` plays its turn so slowly that a person can follow it. `Shvlchck.Dragging` and `SmoothedPose` were made for it, and `src/CardDragTable.cs` says [what can be dragged where](#drag-things-to-places). `src/Drawing/CardMeshes.cs` makes thin cards with round corners and a picture on each side, and `src/Drawing/TableLayout.cs` finds the card and the hole below the mouse. `src/Saving` keeps an interrupted game without writing down a single card: the number of the shuffling and the played commands give the same game again. `src/Lessons.cs` teaches rules one sentence at a time, when each is first needed. `src/Showing` deals, turns over and drops cards while the rules are already a step ahead. `GuestMovement` there shows feelings without telling a secret: it gets only what everybody sees, and each feeling has a way in, a loop and a way out. `src/Drawing/RoomPicture.cs` puts flat pixel art behind a 3D table so that each of its pixels has the same size in the window.
-- `games/WellSpoken` is a complete visual novel with a whole story and three endings. `Shvlchck.Scenes` and `Shvlchck.Figures` [were made for it](#stories-with-scenes-and-large-figures). `src/data/story` has the scenes, and `src/Telling/StoryRules.cs` has the two rules that decide the ending. `src/Files/WellSpokenDirection.cs` adds directions of its own, and `src/Playback/SceneDirections.cs` gives them sounds and lets the player open a jar. `src/Reading/JarOpening.cs` does that with the mouse or with one button. `src/data/places.json` makes 35 places out of four painted ones, with a light, things, lamps and weather, `src/Showing/PlaceShow.cs` goes softly from one to the next, and `src/Drawing/PlacePainter.cs` draws the layers. Its people are large pixel art with many parts, which `art` draws, and `src/Showing/StageShow.cs` puts them on the stage together with the jars. `src/Files/GameFilesCheck.cs` finds mistakes between files when the game starts. `tests/Shvlchck.WellSpoken.Tests/StoryWaysTests.cs` counts the words, minutes and choices of each ending. `src/GameFlow.cs` has its menus, with settings of its own behind the lines, three saved stories and chapters that can be begun again. `src/Playback/MusicDirector.cs` gives the song a state from the place and who is there and keeps a quiet sound going per place, and `LineSpeaker.cs` gives every voice a `MusicDip` that fits who speaks.
-- `games/Voices` is a small program that lets twelve [voices](#speak-with-a-voice) speak. `src/ListeningDesk.cs` starts lines with a feeling and an echo, and `src/DeskPainter.cs` draws a face whose mouth follows the voice.
-- `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
-- `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
-- `games/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.
+These games show how the parts of the engine work together. Some also have systems of their own, such as the fights and the inventory of `games/prototypes/DeepSett`, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game.
+
+- `games/prototypes/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
+- `games/prototypes/MixedScene` mixes sprites with a 3D model.
+- `games/prototypes/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.
+- `games/prototypes/Roadworks` is a complete 3D racing game. It uses `Shvlchck.Cars`, `Shvlchck.ChaseCameras` and `Shvlchck.Roads`, which [were made for it](#cars-and-roads). A key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel. All its models are made by code in `art`: `ShapeBuilder.cs` has boxes, bars, cones and balls, and the other files build a buggy, its driver, trees, signs and houses from them. `src/Scenery` places thousands of things beside a road from a few lines of data, so that none hides the road, and `src/Drawing` puts them into a few large models. It has a [sky and a haze](#sky-and-haze). Its menus are in `src/GameFlow.cs`, which knows no window, car or sound, so that tests can go through every screen. `src/Drawing/Instruments` makes a speed dial and a map from lines and discs in the exact size of the window, and moves only the needle and the dots. `src/Playback` has engine sounds: `EngineRevs.cs` turns speed and gear into a pitch, and `ChangingSound.cs` starts, changes and stops a [sound that goes on](#sound). `HitSounds.cs` there turns the `HardestHits` of a car into sounds. `src/Playback/MusicPlayer.cs` plays one song, asks it for a state, begins it again with its intro for a new drive and ends it after the finish, as `src/data/music.json` says.
+- `games/prototypes/TurnedEarth` is a complete turn-based strategy game on a grid in pixel art. `src/Animating` lets everybody move in the picture after the rules have already decided, so that a blow lands at the right moment and a click ends every movement at once. `src/Rules` has a battle that can be copied quickly, commands, and what a blow will do, without knowing anything about drawing or input. `SideView` there is what one side knows of a battle: the picture is drawn from it and never from the battle, so nothing hidden can be seen by mistake, and `RandomBattleTests` changes hidden things to prove it. It uses `Shvlchck.Grids` and `Shvlchck.TurnPlanning`, which [were made for it](#games-with-turns-on-a-grid). `src/Drawing/HudLayout.cs` has buttons over the picture for the mouse. `src/Opponent` connects [the planner](#a-computer-opponent) with the battle and says how good a situation is. The planner gets an imagined battle made from a `SideView`, so it cannot know what is hidden. `balance` is a program that lets the computer play whole battles against itself on several cores without a window, [says how sure each result is](#measure-whether-a-game-is-fair), and shows any battle again by its number. `src/Rules/Badgers.cs` has an enemy that announces what it will do one round before: the announcement is part of the battle, both sides know it, and `RandomBadgerTests` compares each one with what happened. `src/Drawing/BattleEffects.cs` lets earth, dust and fireflies fly and the view shake, from `src/data/effects.json` and only from what the player can see. Its three battles are data files with a map, a goal, holes and what differs on each level, and `src/Files/BattleChecks.cs` finds a battle that cannot be won when the files are read.
+- `games/prototypes/CallASpade` is a complete card game on a 3D table with pixel art cards. `src/Rules` has a duel that can be copied quickly, commands, and what a card will do, and `SideView` there is what one side may know. `src/Opponent` is a computer player that [guesses hidden cards](#guess-what-is-hidden) on three levels, and `src/WatchedTurn.cs` plays its turn so slowly that a person can follow it. `Shvlchck.Dragging` and `SmoothedPose` were made for it, and `src/CardDragTable.cs` says [what can be dragged where](#drag-things-to-places). `src/Drawing/CardMeshes.cs` makes thin cards with round corners and a picture on each side, and `src/Drawing/TableLayout.cs` finds the card and the hole below the mouse. `src/Saving` keeps an interrupted game without writing down a single card: the number of the shuffling and the played commands give the same game again. `src/Lessons.cs` teaches rules one sentence at a time, when each is first needed. `src/Showing` deals, turns over and drops cards while the rules are already a step ahead. `GuestMovement` there shows feelings without telling a secret: it gets only what everybody sees, and each feeling has a way in, a loop and a way out. `src/Drawing/RoomPicture.cs` puts flat pixel art behind a 3D table so that each of its pixels has the same size in the window.
+- `games/prototypes/WellSpoken` is a complete visual novel with a whole story and three endings. `Shvlchck.Scenes` and `Shvlchck.Figures` [were made for it](#stories-with-scenes-and-large-figures). `src/data/story` has the scenes, and `src/Telling/StoryRules.cs` has the two rules that decide the ending. `src/Files/WellSpokenDirection.cs` adds directions of its own, and `src/Playback/SceneDirections.cs` gives them sounds and lets the player open a jar. `src/Reading/JarOpening.cs` does that with the mouse or with one button. `src/data/places.json` makes 35 places out of four painted ones, with a light, things, lamps and weather, `src/Showing/PlaceShow.cs` goes softly from one to the next, and `src/Drawing/PlacePainter.cs` draws the layers. Its people are large pixel art with many parts, which `art` draws, and `src/Showing/StageShow.cs` puts them on the stage together with the jars. `src/Files/GameFilesCheck.cs` finds mistakes between files when the game starts. `tests/Shvlchck.WellSpoken.Tests/StoryWaysTests.cs` counts the words, minutes and choices of each ending. `src/GameFlow.cs` has its menus, with settings of its own behind the lines, three saved stories and chapters that can be begun again. `src/Playback/MusicDirector.cs` gives the song a state from the place and who is there and keeps a quiet sound going per place, and `LineSpeaker.cs` gives every voice a `MusicDip` that fits who speaks.
+- `games/prototypes/Voices` is a small program that lets twelve [voices](#speak-with-a-voice) speak. `src/ListeningDesk.cs` starts lines with a feeling and an echo, and `src/DeskPainter.cs` draws a face whose mouth follows the voice.
+- `games/prototypes/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
+- `games/prototypes/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
+- `games/prototypes/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

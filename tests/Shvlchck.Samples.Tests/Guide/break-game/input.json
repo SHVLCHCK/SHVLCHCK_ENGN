@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/input.schema.json",
+  "formatVersion": 1,
+  "actions": {
+    "hit": ["keyH"],
+    "burn": ["keyB"],
+    "restore": ["keyR"],
+    "danger": ["keyD"],
+    "cave": ["keyC"]
+  }
+}

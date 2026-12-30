@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -51,8 +51,8 @@ public sealed record ConversationFile
     /// <param name="otherFacts">The facts that the code of the game sets, or null for none.</param>
     /// <returns>The conversations, by the names of their files.</returns>
     /// <exception cref="ShvlchckException">
-    /// Thrown when a file is missing or has a mistake. The message lists all mistakes with their lines and columns, and says how to correct
-    /// them.
+    /// Thrown when a file is missing or has a mistake. The message lists the mistakes with their lines and columns, and says how to correct
+    /// them. A file that cannot be read stops it before the conversations are checked together.
     /// </exception>
     public static IReadOnlyDictionary<string, ConversationFile> LoadAll(
         GameData data, IEnumerable<string> fileNames, ConversationStyle style, IEnumerable<string>? otherFacts = null)

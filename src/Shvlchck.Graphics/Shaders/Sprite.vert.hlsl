@@ -37,9 +37,24 @@ struct SpriteCorner
 #ifdef HAS_GLOW
     nointerpolation float2 Glow : TEXCOORD4;
 #endif
+#ifdef HAS_LIGHT
+    nointerpolation float4 NormalAndHalfWidth : TEXCOORD5;
+#endif
     float4 Position : SV_Position;
 };
 
+#ifdef HAS_LIGHT
+static const uint TowardCamera = 1;
+
+// Gives which way the visible side of a sprite looks. One that faces the front can be seen from behind.
+float3 FindNormal(uint facing)
+{
+    float3 normal = cross(RightOf[facing].xyz, UpOf[facing].xyz);
+    float3 towardViewer = cross(RightOf[TowardCamera].xyz, UpOf[TowardCamera].xyz);
+    return dot(normal, towardViewer) < 0.0 ? -normal : normal;
+}
+
+#endif
 SpriteCorner main(SpriteInput input)
 {
     // The four corners in the order of a triangle strip: bottom left, bottom right, top left, top right.
@@ -67,6 +82,9 @@ SpriteCorner main(SpriteInput input)
 #endif
 #ifdef HAS_GLOW
     output.Glow = input.Glow;
+#endif
+#ifdef HAS_LIGHT
+    output.NormalAndHalfWidth = float4(FindNormal(input.Facing), abs(input.Size.x) * 0.5);
 #endif
     return output;
 }

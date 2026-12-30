@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Platform.Sdl3;
 
@@ -171,6 +171,21 @@ internal static unsafe partial class SdlGpu
         in SdlGpuTextureRegion source,
         in SdlGpuTextureTransferInfo destination);
 
+    /// <summary>Copies a part of a texture to another one of the same kind. Cycling keeps what earlier commands still read.</summary>
+    [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_CopyGPUTextureToTexture")]
+    public static partial void CopyTexture(
+        SdlGpuCopyPass* copyPass,
+        in SdlGpuTextureLocation source,
+        in SdlGpuTextureLocation destination,
+        uint width,
+        uint height,
+        uint depth,
+        [MarshalAs(UnmanagedType.U1)] bool cycle);
+
+    /// <summary>Fills all smaller copies of a texture from its largest one. Only allowed between passes.</summary>
+    [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_GenerateMipmapsForGPUTexture")]
+    public static partial void GenerateMipmaps(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* texture);
+
     [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_EndGPUCopyPass")]
     public static partial void EndCopyPass(SdlGpuCopyPass* copyPass);
 
@@ -204,6 +219,13 @@ internal static unsafe partial class SdlGpu
         SdlGpuRenderPass* renderPass,
         in SdlGpuBufferBinding binding,
         SdlGpuIndexElementSize elementSize);
+
+    [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_BindGPUVertexSamplers")]
+    public static partial void BindVertexSamplers(
+        SdlGpuRenderPass* renderPass,
+        uint firstSlot,
+        in SdlGpuTextureSamplerBinding bindings,
+        uint bindingCount);
 
     [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_BindGPUFragmentSamplers")]
     public static partial void BindFragmentSamplers(

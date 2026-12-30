@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Small splash",
+  "about": "A stone or a ball falls in: a few drops jump up. The game starts a ring on the water at the same moment.",
+  "theme": "water",
+  "group": "Splash",
+  "tags": ["splash", "drops", "stone", "ball", "fish", "ring"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "pool",
+  "colors": { "water": "#9fd6ea", "deep": "#4d9dbd", "foam": "#f4fbff" },
+  "controls": [
+    { "name": "Drops", "about": "How many drops fly.", "most": 4, "changes": ["drops.count", "fine.count"] },
+    { "name": "Height", "about": "How high the drops fly.", "changes": ["drops.upwardSpeed", "fine.upwardSpeed"] },
+    { "name": "Width", "about": "How far they fly to the sides.", "changes": ["drops.sidewaysSpeed", "fine.sidewaysSpeed"] },
+    { "name": "Spray", "about": "How much fine spray there is.", "most": 4, "changes": ["spray.count"] }
+  ],
+  "parts": [
+    {
+      "id": "drops", "kind": "particles", "picture": "disk", "color": "water", "otherColor": "foam", "endColor": "deep",
+      "count": [16, 22], "life": [0.45, 0.8], "size": ["shrink", 0.03, 0.07], "opacity": ["lateFade", 0.85], "spread": 0.12, "hollow": 0.6,
+      "sidewaysSpeed": [0.3, 1.1], "upwardSpeed": [1.4, 3.1], "gravity": 9.8, "groundBelow": 0.02, "isLit": true
+    },
+    {
+      "id": "fine", "kind": "particles", "picture": "disk", "color": "foam", "count": [26, 34], "life": [0.3, 0.6],
+      "size": ["shrink", 0.012, 0.03], "opacity": ["lateFade", 0.9], "spread": 0.16, "hollow": 0.5,
+      "sidewaysSpeed": [0.4, 1.6], "upwardSpeed": [1, 2.8], "gravity": 9.8, "groundBelow": 0.02, "isLit": true
+    },
+    {
+      "id": "spray", "kind": "puffs", "color": "foam", "count": [4, 6], "life": [0.25, 0.5], "size": ["swell", 0.25, 0.42],
+      "opacity": ["fade", 0.4], "spread": 0.1, "sidewaysSpeed": [0.2, 0.6], "upwardSpeed": [0.4, 1.1], "slowing": 4
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/plop.wav", "volume": [0.55, 0.7], "pitch": [0.9, 1.15] }
+  ]
+}

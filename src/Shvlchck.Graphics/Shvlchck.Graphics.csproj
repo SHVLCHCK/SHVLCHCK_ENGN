@@ -3,13 +3,21 @@
   <PropertyGroup>
     <!-- Needed to call SDL3. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!--
+      The export command sets ShvlchckShaderFormat to the format of the system it exports for: dxil or msl. It is part of the constants
+      so that a change of it compiles the library anew, and no build keeps what an earlier one put inside.
+    -->
+    <DefineConstants Condition="'$(ShvlchckShaderFormat)' != ''">$(DefineConstants);SHVLCHCK_SHADERS_$(ShvlchckShaderFormat)</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="../Shared/NumberCheck.cs" Link="NumberCheck.cs" />
-    <!-- The converted shaders are part of the library, so that an exported game stays one file. -->
-    <EmbeddedResource Include="Shaders/Converted/*.dxil" LogicalName="Shaders/%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Shaders/Converted/*.msl" LogicalName="Shaders/%(Filename)%(Extension)" />
+    <!--
+      The converted shaders are part of the library, so that an exported game stays one file. A library built from the source has them for
+      Windows (dxil) and for a Mac (msl). An exported game gets only those of its own system.
+    -->
+    <EmbeddedResource Condition="'$(ShvlchckShaderFormat)' != 'msl'" Include="Shaders/Converted/*.dxil" LogicalName="Shaders/%(Filename)%(Extension)" />
+    <EmbeddedResource Condition="'$(ShvlchckShaderFormat)' != 'dxil'" Include="Shaders/Converted/*.msl" LogicalName="Shaders/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -17,7 +25,9 @@
     <ProjectReference Include="../Shvlchck.Platform/Shvlchck.Platform.csproj" />
     <InternalsVisibleTo Include="Shvlchck.Animation.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Engine" />
+    <InternalsVisibleTo Include="Shvlchck.Effects.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Graphics.Tests" />
+    <InternalsVisibleTo Include="SFXEDTR.Manual" />
   </ItemGroup>
 
 </Project>

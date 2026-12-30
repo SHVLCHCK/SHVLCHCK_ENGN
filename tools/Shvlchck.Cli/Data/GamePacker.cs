@@ -1,11 +1,12 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
+using Shvlchck.Manuals;
 
 namespace Shvlchck.Cli.Data;
 
-/// <summary>Checks a game's data and puts it into one pack file.</summary>
+/// <summary>Checks a game's data and puts it into one pack file, with the manual when the game shows it.</summary>
 internal static class GamePacker
 {
     /// <summary>Makes the pack in artifacts/pack of the work folder, named after the game's id.</summary>
@@ -24,13 +25,22 @@ internal static class GamePacker
             throw new DataProblemsException(report);
         }
 
-        using FolderSource source = new(dataFolder);
         using GameData data = GameData.OpenFolder(dataFolder);
-        string packPath = Path.Combine(workFolder, "artifacts", "pack", data.ReadGameFile().Id + ".pack");
+        GameFile game = data.ReadGameFile();
+        using IDataSource source = OpenSource(dataFolder, game);
+        string packPath = Path.Combine(workFolder, "artifacts", "pack", game.Id + ".pack");
         Directory.CreateDirectory(Path.GetDirectoryName(packPath)!);
 
         using FileStream pack = File.Create(packPath);
         PackWriter.Write(pack, source);
         return packPath;
+    }
+
+    private static IDataSource OpenSource(string dataFolder, GameFile game)
+    {
+        FolderSource source = new(dataFolder);
+        return game.ShowsManual == true
+            ? new DataWithManual(source, PackedManual.CreateFiles(FolderManual.Read(dataFolder)))
+            : source;
     }
 }

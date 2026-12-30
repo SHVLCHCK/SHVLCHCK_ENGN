@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Platform;
 
@@ -14,6 +14,10 @@ internal static class WindowScreenSize
     public static ScreenSize Read(PlatformWindow window, int? artPixelsPerUnit)
     {
         (int width, int height) = window.GetSizeInPixels();
-        return new ScreenSize(Math.Max(1, width), Math.Max(1, height)) { ArtPixelsPerUnit = artPixelsPerUnit };
+        return new ScreenSize(Math.Max(1, width), Math.Max(1, height))
+        {
+            ArtPixelsPerUnit = artPixelsPerUnit,
+            DisplayScale = window.GetDisplayScale(),
+        };
     }
 }

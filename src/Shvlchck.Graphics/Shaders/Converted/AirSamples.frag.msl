@@ -1,0 +1,276 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+template <typename T>
+static inline depth2d<T> spvDepthCast(texture2d<T> t)
+{
+    return reinterpret_cast<thread const depth2d<T> &>(t);
+}
+
+template <typename T>
+static inline depth2d_array<T> spvDepthCast(texture2d_array<T> t)
+{
+    return reinterpret_cast<thread const depth2d_array<T> &>(t);
+}
+
+template <typename T>
+static inline depthcube<T> spvDepthCast(texturecube<T> t)
+{
+    return reinterpret_cast<thread const depthcube<T> &>(t);
+}
+
+template <typename T>
+static inline depthcube_array<T> spvDepthCast(texturecube_array<T> t)
+{
+    return reinterpret_cast<thread const depthcube_array<T> &>(t);
+}
+
+struct type_Air
+{
+    float4x4 WorldToShadow;
+    packed_float3 Eye;
+    float FogTop;
+    packed_float3 Forward;
+    float FogFadeHeight;
+    packed_float3 ToRightEdge;
+    float FogHalvings;
+    packed_float3 ToTopEdge;
+    float FogStrength;
+    packed_float3 FogColor;
+    float FogLumps;
+    float2 FogOffset;
+    float LumpsPerUnit;
+    float WaterHeight;
+    float2 WaterLow;
+    float2 WaterHigh;
+    packed_float3 TowardLight;
+    float BeamReach;
+    packed_float3 BeamLight;
+    float BeamTowardLight;
+    float2 PictureSize;
+    float BeamDust;
+    float DustSeconds;
+    float IsLinear;
+    float IsOwnColors;
+    float2 UnusedByAir;
+};
+
+struct main0_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0)]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], constant type_Air& Air [[buffer(0)]], texture2d<float> Distances [[texture(0)]], texture2d<float> ShadowMap [[texture(1)]], sampler DistancesSampler [[sampler(0)]], sampler ShadowSampler [[sampler(1)]])
+{
+    main0_out out = {};
+    uint2 _129 = uint2(in.in_var_TEXCOORD0 * ceil(Air.PictureSize * 0.5));
+    int2 _131 = int2(_129) * int2(2);
+    float2 _136 = (((float2(_131) + float2(0.5)) / Air.PictureSize) * 2.0) - float2(1.0);
+    float3 _148 = (float3(Air.Forward) + (float3(Air.ToRightEdge) * _136.x)) - (float3(Air.ToTopEdge) * _136.y);
+    float _149 = length(_148);
+    float3 _151 = _148 / float3(_149);
+    float _164 = precise::min(Distances.sample(DistancesSampler, ((float2(clamp(_131, int2(0), int2(Air.PictureSize) - int2(1))) + float2(0.5)) / Air.PictureSize), level(0.0)).x * _149, 20000.0);
+    float _165 = _151.y;
+    float _200;
+    if (_165 < 0.0)
+    {
+        float _175 = (Air.WaterHeight - Air.Eye[1]) / _165;
+        float2 _180 = float2(Air.Eye[0], Air.Eye[2]) + (_151.xz * _175);
+        bool _188;
+        if (_175 > 0.0)
+        {
+            _188 = all(_180 > Air.WaterLow);
+        }
+        else
+        {
+            _188 = false;
+        }
+        bool _195;
+        if (_188)
+        {
+            _195 = all(_180 < Air.WaterHigh);
+        }
+        else
+        {
+            _195 = false;
+        }
+        float _199;
+        if (_195)
+        {
+            _199 = precise::min(_164, _175);
+        }
+        else
+        {
+            _199 = _164;
+        }
+        _200 = _199;
+    }
+    else
+    {
+        _200 = _164;
+    }
+    uint _203 = _129.y;
+    uint _205 = (_129.x & 3u) ^ (_203 & 3u);
+    float _218 = (float(((((_205 & 1u) << 3u) | ((_203 & 1u) << 2u)) | (_205 & 2u)) | ((_203 & 2u) >> 1u)) + 0.5) * 0.0625;
+    float _491;
+    if (any(float3(Air.BeamLight) > float3(0.0)))
+    {
+        float _228 = precise::min(_200, Air.BeamReach);
+        float _230;
+        _230 = 0.0;
+        float _231;
+        for (int _233 = 0; _233 < 24; _230 = _231, _233++)
+        {
+            float _243 = ((float(_233) + _218) * 0.0416666679084300994873046875) * _228;
+            float3 _245 = float3(Air.Eye) + (_151 * _243);
+            float _251 = _245.y;
+            float4 _254 = Air.WorldToShadow * float4(_245.x, _251, _245.z, 1.0);
+            float _275 = mix(spvDepthCast(ShadowMap).sample_compare(ShadowSampler, float2(0.5 + (_254.x * 0.5), 0.5 - (_254.y * 0.5)), _254.z, level(0.0)), 1.0, fast::clamp((length(float3(_254.xy, (_254.z * 2.0) - 1.0)) - 0.89999997615814208984375) * 10.0, 0.0, 1.0)) * (1.0 - (_243 / Air.BeamReach));
+            float _486;
+            if (Air.BeamDust > 0.0)
+            {
+                float2 _282 = _245.xz;
+                float2 _289 = ((_282 * 0.89999997615814208984375) + (float2(0.699999988079071044921875, -0.5) * _251)) + (float2(0.0500000007450580596923828125, 0.02999999932944774627685546875) * Air.DustSeconds);
+                float2 _294 = ((_282 * 2.2999999523162841796875) + (float2(-1.10000002384185791015625, 1.7000000476837158203125) * _251)) - (float2(0.0599999986588954925537109375, -0.07999999821186065673828125) * Air.DustSeconds);
+                int2 _296 = int2(floor(_289));
+                float2 _298 = _289 - float2(_296);
+                float2 _302 = (_298 * _298) * (float2(3.0) - (_298 * 2.0));
+                uint _310 = ((uint(_296.x) * 374761393u) + (uint(_296.y) * 668265263u)) + 610608897u;
+                uint _313 = (_310 ^ (_310 >> 13u)) * 1274126177u;
+                uint _316 = (_313 ^ (_313 >> 15u)) * 2246822519u;
+                int2 _322 = _296 + int2(1, 0);
+                uint _330 = ((uint(_322.x) * 374761393u) + (uint(_322.y) * 668265263u)) + 610608897u;
+                uint _333 = (_330 ^ (_330 >> 13u)) * 1274126177u;
+                uint _336 = (_333 ^ (_333 >> 15u)) * 2246822519u;
+                float _342 = _302.x;
+                int2 _344 = _296 + int2(0, 1);
+                uint _352 = ((uint(_344.x) * 374761393u) + (uint(_344.y) * 668265263u)) + 610608897u;
+                uint _355 = (_352 ^ (_352 >> 13u)) * 1274126177u;
+                uint _358 = (_355 ^ (_355 >> 15u)) * 2246822519u;
+                int2 _364 = _296 + int2(1);
+                uint _372 = ((uint(_364.x) * 374761393u) + (uint(_364.y) * 668265263u)) + 610608897u;
+                uint _375 = (_372 ^ (_372 >> 13u)) * 1274126177u;
+                uint _378 = (_375 ^ (_375 >> 15u)) * 2246822519u;
+                int2 _389 = int2(floor(_294));
+                float2 _391 = _294 - float2(_389);
+                float2 _395 = (_391 * _391) * (float2(3.0) - (_391 * 2.0));
+                uint _403 = ((uint(_389.x) * 374761393u) + (uint(_389.y) * 668265263u)) + 2857431416u;
+                uint _406 = (_403 ^ (_403 >> 13u)) * 1274126177u;
+                uint _409 = (_406 ^ (_406 >> 15u)) * 2246822519u;
+                int2 _415 = _389 + int2(1, 0);
+                uint _423 = ((uint(_415.x) * 374761393u) + (uint(_415.y) * 668265263u)) + 2857431416u;
+                uint _426 = (_423 ^ (_423 >> 13u)) * 1274126177u;
+                uint _429 = (_426 ^ (_426 >> 15u)) * 2246822519u;
+                float _435 = _395.x;
+                int2 _437 = _389 + int2(0, 1);
+                uint _445 = ((uint(_437.x) * 374761393u) + (uint(_437.y) * 668265263u)) + 2857431416u;
+                uint _448 = (_445 ^ (_445 >> 13u)) * 1274126177u;
+                uint _451 = (_448 ^ (_448 >> 15u)) * 2246822519u;
+                int2 _457 = _389 + int2(1);
+                uint _465 = ((uint(_457.x) * 374761393u) + (uint(_457.y) * 668265263u)) + 2857431416u;
+                uint _468 = (_465 ^ (_465 >> 13u)) * 1274126177u;
+                uint _471 = (_468 ^ (_468 >> 15u)) * 2246822519u;
+                float _484 = mix(1.0, 2.0 * smoothstep(0.25, 0.75, (mix(mix(float((_316 ^ (_316 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_336 ^ (_336 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _342), mix(float((_358 ^ (_358 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_378 ^ (_378 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _342), _302.y) * 0.60000002384185791015625) + (mix(mix(float((_409 ^ (_409 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_429 ^ (_429 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _435), mix(float((_451 ^ (_451 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_471 ^ (_471 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _435), _395.y) * 0.4000000059604644775390625)), Air.BeamDust);
+                _486 = _275 * _484;
+            }
+            else
+            {
+                _486 = _275;
+            }
+            _231 = _230 + _486;
+        }
+        _491 = ((_230 * 2.0) * _228) / (24.0 * Air.BeamReach);
+    }
+    else
+    {
+        _491 = 0.0;
+    }
+    bool _500;
+    if (Air.FogStrength > 0.0)
+    {
+        _500 = Air.FogLumps > 0.0;
+    }
+    else
+    {
+        _500 = false;
+    }
+    float _743;
+    if (_500)
+    {
+        float _507 = precise::min(_200, 3.0 / Air.FogHalvings);
+        float _509;
+        float _512;
+        _509 = 9.9999997473787516355514526367188e-05;
+        _512 = 0.0;
+        for (int _514 = 0; _514 < 10; )
+        {
+            float3 _525 = float3(Air.Eye) + (_151 * ((_507 * (float(_514) + _218)) * 0.100000001490116119384765625));
+            float _526 = _525.y;
+            float _535 = exp2((-precise::max(_526 - Air.FogTop, 0.0)) / Air.FogFadeHeight);
+            float2 _542 = (_525.xz - Air.FogOffset) * Air.LumpsPerUnit;
+            float _543 = _526 * Air.LumpsPerUnit;
+            float2 _545 = _542 + (float2(0.60000002384185791015625, 0.4000000059604644775390625) * _543);
+            int2 _547 = int2(floor(_545));
+            float2 _549 = _545 - float2(_547);
+            float2 _553 = (_549 * _549) * (float2(3.0) - (_549 * 2.0));
+            uint _561 = ((uint(_547.x) * 374761393u) + (uint(_547.y) * 668265263u)) + 1603997607u;
+            uint _564 = (_561 ^ (_561 >> 13u)) * 1274126177u;
+            uint _567 = (_564 ^ (_564 >> 15u)) * 2246822519u;
+            int2 _573 = _547 + int2(1, 0);
+            uint _581 = ((uint(_573.x) * 374761393u) + (uint(_573.y) * 668265263u)) + 1603997607u;
+            uint _584 = (_581 ^ (_581 >> 13u)) * 1274126177u;
+            uint _587 = (_584 ^ (_584 >> 15u)) * 2246822519u;
+            float _593 = _553.x;
+            int2 _595 = _547 + int2(0, 1);
+            uint _603 = ((uint(_595.x) * 374761393u) + (uint(_595.y) * 668265263u)) + 1603997607u;
+            uint _606 = (_603 ^ (_603 >> 13u)) * 1274126177u;
+            uint _609 = (_606 ^ (_606 >> 15u)) * 2246822519u;
+            int2 _615 = _547 + int2(1);
+            uint _623 = ((uint(_615.x) * 374761393u) + (uint(_615.y) * 668265263u)) + 1603997607u;
+            uint _626 = (_623 ^ (_623 >> 13u)) * 1274126177u;
+            uint _629 = (_626 ^ (_626 >> 15u)) * 2246822519u;
+            float2 _644 = ((_542 * 2.2999999523162841796875) - ((Air.FogOffset * Air.LumpsPerUnit) * 0.699999988079071044921875)) + (float2(-0.89999997615814208984375, 1.2999999523162841796875) * _543);
+            int2 _646 = int2(floor(_644));
+            float2 _648 = _644 - float2(_646);
+            float2 _652 = (_648 * _648) * (float2(3.0) - (_648 * 2.0));
+            uint _660 = ((uint(_646.x) * 374761393u) + (uint(_646.y) * 668265263u)) + 3850820126u;
+            uint _663 = (_660 ^ (_660 >> 13u)) * 1274126177u;
+            uint _666 = (_663 ^ (_663 >> 15u)) * 2246822519u;
+            int2 _672 = _646 + int2(1, 0);
+            uint _680 = ((uint(_672.x) * 374761393u) + (uint(_672.y) * 668265263u)) + 3850820126u;
+            uint _683 = (_680 ^ (_680 >> 13u)) * 1274126177u;
+            uint _686 = (_683 ^ (_683 >> 15u)) * 2246822519u;
+            float _692 = _652.x;
+            int2 _694 = _646 + int2(0, 1);
+            uint _702 = ((uint(_694.x) * 374761393u) + (uint(_694.y) * 668265263u)) + 3850820126u;
+            uint _705 = (_702 ^ (_702 >> 13u)) * 1274126177u;
+            uint _708 = (_705 ^ (_705 >> 15u)) * 2246822519u;
+            int2 _714 = _646 + int2(1);
+            uint _722 = ((uint(_714.x) * 374761393u) + (uint(_714.y) * 668265263u)) + 3850820126u;
+            uint _725 = (_722 ^ (_722 >> 13u)) * 1274126177u;
+            uint _728 = (_725 ^ (_725 >> 15u)) * 2246822519u;
+            float _741 = (_535 * smoothstep(0.2800000011920928955078125, 0.7200000286102294921875, (mix(mix(float((_567 ^ (_567 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_587 ^ (_587 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _593), mix(float((_609 ^ (_609 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_629 ^ (_629 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _593), _553.y) * 0.62000000476837158203125) + (mix(mix(float((_666 ^ (_666 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_686 ^ (_686 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _692), mix(float((_708 ^ (_708 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_728 ^ (_728 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _692), _652.y) * 0.37999999523162841796875))) * 2.0;
+            _509 += _535;
+            _512 += _741;
+            _514++;
+            continue;
+        }
+        _743 = _512 / _509;
+    }
+    else
+    {
+        _743 = 1.0;
+    }
+    out.out_var_SV_Target0 = float4(_491, _743, 0.0, 1.0);
+    return out;
+}
+

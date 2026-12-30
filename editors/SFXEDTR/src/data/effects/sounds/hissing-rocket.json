@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Hissing rocket",
+  "about": "A heavy rocket that only hisses away.",
+  "theme": "sounds",
+  "group": "Rockets that are heard",
+  "tags": ["rocket", "firework", "whistle", "launch", "heavy", "missile"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Whistle", "about": "How clearly it whistles.", "most": 4, "changes": ["sound.tone"] },
+    { "name": "Height", "about": "How high it whistles.", "most": 2, "changes": ["sound.pitch"] },
+    { "name": "Length", "about": "How long it flies.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Hiss", "about": "How much it hisses.", "most": 1.11, "changes": ["sound.rush"] }
+  ],
+  "sound": {
+    "kind": "rocket", "strength": 0.9, "size": 1.6, "seconds": 2.2, "tone": 0.12, "pitch": 520, "rise": 7, "rush": 0.9,
+    "grains": 60
+  }
+}

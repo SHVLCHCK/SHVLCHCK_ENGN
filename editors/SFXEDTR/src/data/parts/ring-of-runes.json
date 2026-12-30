@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Ring of runes",
+  "about": "Signs that stand in a ring on the ground.",
+  "theme": "magicAndEnergy",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 3.2,
+  "colors": { "line": "#ffa51c", "core": "#fff6d8" },
+  "parts": [
+    {
+      "id": "runes", "kind": "shape", "form": "painted", "color": "line", "hotColor": "core", "size": 3.2, "liesOnGround": true,
+      "pattern": "runeRing", "mask": "whole", "repeat": 16, "turnDegrees": -20, "growSeconds": 1, "grows": "around", "shine": 1.7,
+      "halo": 0.3
+    }
+  ]
+}

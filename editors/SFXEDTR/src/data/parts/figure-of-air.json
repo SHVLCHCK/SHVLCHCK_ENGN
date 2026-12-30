@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Figure of air",
+  "about": "A figure only bends what is behind it.",
+  "theme": "breakingAndChanging",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "air": "#dff2ff" },
+  "parts": [
+    { "id": "shimmer", "kind": "look", "form": "shimmer", "color": "air", "growSeconds": 0.5 }
+  ]
+}

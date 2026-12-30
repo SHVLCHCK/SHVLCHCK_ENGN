@@ -1,5 +1,5 @@
 // 261226_code
-// 261226_documentation
+// 261228_documentation
 using System.Numerics;
 
 namespace Shvlchck.TileMaps;
@@ -35,8 +35,8 @@ public readonly record struct TileRange(int FirstColumn, int LastColumn, int Fir
     }
 
     /// <summary>Adds the same number of tiles on every side, such as for pictures that are larger than their tile.</summary>
-    /// <param name="tiles">How many tiles.</param>
-    /// <returns>The larger range.</returns>
+    /// <param name="tiles">How many tiles. Below 0, the range gets smaller.</param>
+    /// <returns>The range with the tiles added.</returns>
     public TileRange Grow(int tiles)
     {
         return new TileRange(FirstColumn - tiles, LastColumn + tiles, FirstRow - tiles, LastRow + tiles);

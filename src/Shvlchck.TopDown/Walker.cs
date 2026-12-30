@@ -1,5 +1,5 @@
 // 261226_code
-// 261226_documentation
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.TileMaps;
 
@@ -87,9 +87,9 @@ public sealed class Walker
     }
 
     /// <summary>
-    /// Walks for one step to a place in a straight line, and slows down in time to stop there. It never swings to a side, because
-    /// somebody who does that in front of a narrow gap would never get in. It knows no way around a wall: ask
-    /// <see cref="WayFinder.FindNextFeet"/> for the place in each step.
+    /// Walks for one step to a place in a straight line, and slows down in time to stop there. It does not swing out to a side as it
+    /// turns, because somebody who does that in front of a narrow gap would never get in. Only past a corner that is in the way can it
+    /// slip a little sideways. It knows no way around a wall: ask <see cref="WayFinder.FindNextFeet"/> for the place in each step.
     /// </summary>
     /// <param name="feet">Where the feet have to be at the end.</param>
     /// <param name="isSlow">Whether to go slowly.</param>

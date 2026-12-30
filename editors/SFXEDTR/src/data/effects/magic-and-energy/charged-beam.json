@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Charged beam",
+  "about": "Light gathers at a hand, and then a wide ray breaks out and gets thin again.",
+  "theme": "magicAndEnergy",
+  "group": "Beams",
+  "tags": ["beam", "ray", "charge", "strong", "energy", "blast", "orange"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "beam",
+  "colors": { "ray": "#ff7a1c", "hot": "#ffe9b0", "ember": "#ff4a10" },
+  "controls": [
+    { "name": "Width", "about": "How wide the ray gets.", "changes": ["ray.width", "ray.startGlow", "ray.endGlow", "ring.size"] },
+    { "name": "Gathering", "about": "How much light gathers before it.", "most": 2.5, "changes": ["gather.count", "ball.size"] },
+    { "name": "Force", "about": "How much the view shakes and how much flies off.", "changes": ["feel.shake", "sparks.count", "sparks.outwardSpeed"] },
+    { "name": "Shine", "about": "How bright it is.", "changes": ["ray.shine", "light.strength"] }
+  ],
+  "curves": {
+    "surge": [{ "at": 0, "value": 0.25 }, { "at": 0.12, "value": 1 }, { "at": 0.55, "value": 0.85 }, { "at": 1, "value": 0 }]
+  },
+  "parts": [
+    {
+      "id": "gather", "kind": "particles", "picture": "glow", "color": "hot", "endColor": "ray", "count": 34, "seconds": 0.5,
+      "life": [0.25, 0.35], "size": ["shrink", 0.07, 0.13], "spread": 1.1, "hollow": 0.5, "spreadUp": [-0.7, 0.7], "pull": 18, "shine": 2.2,
+      "halo": 0.5
+    },
+    {
+      "id": "ball", "kind": "shape", "form": "glow", "color": "ray", "hotColor": "hot", "size": "grow", "seconds": 0.68, "shine": 2.4,
+      "halo": 0.35
+    },
+    {
+      "id": "ray", "kind": "beam", "form": "straight", "start": 0.66, "color": "ray", "hotColor": "hot", "width": ["surge", 1.15],
+      "core": 0.4, "seconds": 0.85, "growSeconds": 0.06, "pattern": "waves", "repeat": 0.7, "flow": 14, "startWidth": 0.6, "startGlow": 1.5,
+      "endGlow": 2.2, "shine": 3, "halo": 0.4
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "startWith": "ray", "color": "ember", "hotColor": "hot", "size": ["swell", 2.2],
+      "opacity": "fade", "seconds": 0.35, "ringWidth": 0.16, "shine": 2, "halo": 0.4
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "glow", "atEnd": true, "startWith": "ray", "start": 0.06, "color": "hot",
+      "endColor": "ember", "count": 44, "seconds": 0.5, "life": [0.3, 0.8], "size": ["shrink", 0.07, 0.16], "outwardSpeed": [2, 6],
+      "slowing": 2, "gravity": 6, "shine": 2.8, "halo": 0.5
+    },
+    {
+      "id": "smoke", "kind": "puffs", "atEnd": true, "startWith": "ray", "start": 0.15, "color": "ember", "glowColor": "ember",
+      "hotColor": "hot", "heat": ["burn", 0.8], "count": 9, "seconds": 0.45, "life": [0.4, 0.8], "size": ["swell", 0.5, 0.9],
+      "outwardSpeed": [0.6, 1.8], "rising": 0.8, "slowing": 3, "opacity": ["fade", 0.8], "shine": 1.6
+    },
+    {
+      "id": "light", "kind": "lamp", "atEnd": true, "startWith": "ray", "color": "ray", "strength": ["flare", 6], "reach": 7,
+      "seconds": 0.9
+    },
+    { "id": "feel", "kind": "feel", "startWith": "ray", "shake": 0.07, "seconds": 0.7, "vibrateSlow": 0.6, "vibrateQuick": 0.4 },
+    { "id": "rise", "kind": "sound", "file": "sounds/magic-gather.wav", "volume": 0.7, "pitch": 0.85 },
+    { "id": "blast", "kind": "sound", "file": "sounds/beam-blast.wav", "startWith": "ray", "volume": 0.9, "pitch": [0.97, 1.03] }
+  ]
+}

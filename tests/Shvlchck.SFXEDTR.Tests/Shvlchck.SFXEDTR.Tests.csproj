@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <Compile Include="../Shared/TemporaryFolderOfPlayer.cs" Link="TemporaryFolderOfPlayer.cs" />
+    <Compile Include="../Shared/TemporaryGames.cs" Link="TemporaryGames.cs" />
+    <ProjectReference Include="../../editors/SFXEDTR/art/SFXEDTR.Art.csproj" />
+    <ProjectReference Include="../../editors/SFXEDTR/manual/SFXEDTR.Manual.csproj" />
+    <ProjectReference Include="../../editors/SFXEDTR/src/SFXEDTR.csproj" />
+  </ItemGroup>
+
+</Project>

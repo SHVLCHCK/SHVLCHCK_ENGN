@@ -12,8 +12,11 @@ struct type_Effects
     float4 Flash;
     float Contrast;
     float DarkCorners;
-    float2 Unused;
+    float HasSoftLight;
+    float BlackAndWhite;
 };
+
+constant float _93 = {};
 
 struct main0_out
 {
@@ -28,38 +31,78 @@ struct main0_in
 fragment main0_out main0(main0_in in [[stage_in]], constant type_Effects& Effects [[buffer(0)]], texture2d<float> World [[texture(0)]], texture2d<float> OwnColors [[texture(1)]], texture2d<float> Lamps [[texture(2)]], texture2d<float> Halos [[texture(3)]], sampler WorldSampler [[sampler(0)]], sampler OwnColorsSampler [[sampler(1)]], sampler LampsSampler [[sampler(2)]], sampler HalosSampler [[sampler(3)]], float4 gl_FragCoord [[position]])
 {
     main0_out out = {};
-    float4 _89 = World.sample(WorldSampler, in.in_var_TEXCOORD0);
-    float3 _94 = OwnColors.sample(OwnColorsSampler, in.in_var_TEXCOORD0).xyz;
-    float3 _99 = Lamps.sample(LampsSampler, in.in_var_TEXCOORD0).xyz;
-    float3 _107 = Halos.sample(HalosSampler, in.in_var_TEXCOORD0).xyz * Effects.HaloStrength;
-    float3 _110 = precise::max(_89.xyz - _94, float3(0.0));
-    float3 _122 = fast::clamp(mix(powr((precise::max(_110, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _110 * float3(0.077399380505084991455078125), step(_110, float3(0.040449999272823333740234375))) * (float3(Effects.LightEverywhere) + _99), float3(0.0), float3(1.0));
-    float3 _130 = mix((powr(precise::max(_122, float3(0.003130800090730190277099609375)), float3(0.4166666567325592041015625)) * 1.05499994754791259765625) - float3(0.054999999701976776123046875), _122 * 12.9200000762939453125, step(_122, float3(0.003130800090730190277099609375))) + _94;
-    float3 _139 = fast::clamp(mix(powr((precise::max(_130, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _130 * float3(0.077399380505084991455078125), step(_130, float3(0.040449999272823333740234375))) + _107, float3(0.0), float3(1.0));
-    float3 _149 = mix((powr(precise::max(_139, float3(0.003130800090730190277099609375)), float3(0.4166666567325592041015625)) * 1.05499994754791259765625) - float3(0.054999999701976776123046875), _139 * 12.9200000762939453125, step(_139, float3(0.003130800090730190277099609375))) * float3(Effects.MoodTint);
-    float _169 = Effects.DarkCorners * smoothstep(0.4000000059604644775390625, 1.0, length((in.in_var_TEXCOORD0 * 2.0) - float2(1.0)) * 0.707106769084930419921875);
-    bool _186;
-    if (!any((_99 + _107) != float3(0.0)))
+    float4 _100 = World.sample(WorldSampler, in.in_var_TEXCOORD0);
+    float3 _105 = OwnColors.sample(OwnColorsSampler, in.in_var_TEXCOORD0).xyz;
+    float3 _110 = Lamps.sample(LampsSampler, in.in_var_TEXCOORD0).xyz;
+    float3 _118 = Halos.sample(HalosSampler, in.in_var_TEXCOORD0).xyz * Effects.HaloStrength;
+    float3 _121 = precise::max(_100.xyz - _105, float3(0.0));
+    float3 _133 = fast::clamp(mix(powr((precise::max(_121, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _121 * float3(0.077399380505084991455078125), step(_121, float3(0.040449999272823333740234375))) * (float3(Effects.LightEverywhere) + _110), float3(0.0), float3(1.0));
+    float3 _141 = mix((powr(precise::max(_133, float3(0.003130800090730190277099609375)), float3(0.4166666567325592041015625)) * 1.05499994754791259765625) - float3(0.054999999701976776123046875), _133 * 12.9200000762939453125, step(_133, float3(0.003130800090730190277099609375))) + _105;
+    float3 _150 = fast::clamp(mix(powr((precise::max(_141, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _141 * float3(0.077399380505084991455078125), step(_141, float3(0.040449999272823333740234375))) + _118, float3(0.0), float3(1.0));
+    float _158 = _100.w;
+    float3 _166 = mix((powr(precise::max(_150, float3(0.003130800090730190277099609375)), float3(0.4166666567325592041015625)) * 1.05499994754791259765625) - float3(0.054999999701976776123046875), _150 * 12.9200000762939453125, step(_150, float3(0.003130800090730190277099609375))) * float3(Effects.MoodTint);
+    float3 _171 = float3(Effects.Colorfulness);
+    float3 _178 = fast::clamp(((mix(float3(dot(_166, float3(0.2125999927520751953125, 0.715200006961822509765625, 0.072200000286102294921875))), _166, _171) - float3(0.5)) * Effects.Contrast) + float3(0.5), float3(0.0), float3(1.0));
+    float _191 = Effects.DarkCorners * smoothstep(0.4000000059604644775390625, 1.0, length((in.in_var_TEXCOORD0 * 2.0) - float2(1.0)) * 0.707106769084930419921875);
+    bool _207;
+    if (!any(((_110 + _118) + float3(Effects.HasSoftLight)) != float3(0.0)))
     {
-        _186 = _169 == 0.0;
+        _207 = _191 == 0.0;
     }
     else
     {
-        _186 = false;
+        _207 = false;
     }
-    float _217;
-    if (_186)
+    float _238;
+    if (_207)
     {
-        _217 = 0.0;
+        _238 = 0.0;
     }
     else
     {
-        uint2 _191 = uint2(gl_FragCoord.xy);
-        uint _193 = _191.y;
-        uint _194 = _191.x ^ _193;
-        _217 = (((float(((((((_194 & 1u) << 5u) | ((_193 & 1u) << 4u)) | ((_194 & 2u) << 2u)) | ((_193 & 2u) << 1u)) | ((_194 & 4u) >> 1u)) | ((_193 & 4u) >> 2u)) + 0.5) * 0.015625) - 0.5) * 0.0039215688593685626983642578125;
+        uint2 _212 = uint2(gl_FragCoord.xy);
+        uint _214 = _212.y;
+        uint _215 = _212.x ^ _214;
+        _238 = (((float(((((((_215 & 1u) << 5u) | ((_214 & 1u) << 4u)) | ((_215 & 2u) << 2u)) | ((_214 & 2u) << 1u)) | ((_215 & 4u) >> 1u)) | ((_214 & 4u) >> 2u)) + 0.5) * 0.015625) - 0.5) * 0.0039215688593685626983642578125;
     }
-    out.out_var_SV_Target0 = float4(mix(fast::clamp(((mix(float3(dot(_149, float3(0.2125999927520751953125, 0.715200006961822509765625, 0.072200000286102294921875))), _149, float3(Effects.Colorfulness)) - float3(0.5)) * Effects.Contrast) + float3(0.5), float3(0.0), float3(1.0)) * (1.0 - _169), Effects.Flash.xyz, float3(Effects.Flash.w)) + float3(_217), _89.w);
+    float3 _240 = mix(float4(_178, _158).xyz * (1.0 - _191), Effects.Flash.xyz, float3(Effects.Flash.w)) + float3(_238);
+    float3 _351;
+    if (Effects.BlackAndWhite != 0.0)
+    {
+        float _248;
+        _248 = 0.0;
+        for (int _251 = 0; _251 < 16; )
+        {
+            float2 _261 = (float2(float(_251 - 4 * (_251 / 4)), float(_251 / 4)) + float2(0.5)) * float2(0.25);
+            float3 _270 = OwnColors.sample(OwnColorsSampler, _261).xyz;
+            float3 _284 = precise::max(World.sample(WorldSampler, _261).xyz - _270, float3(0.0));
+            float3 _294 = fast::clamp(mix(powr((precise::max(_284, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _284 * float3(0.077399380505084991455078125), step(_284, float3(0.040449999272823333740234375))) * (float3(Effects.LightEverywhere) + Lamps.sample(LampsSampler, _261).xyz), float3(0.0), float3(1.0));
+            float3 _302 = mix((powr(precise::max(_294, float3(0.003130800090730190277099609375)), float3(0.4166666567325592041015625)) * 1.05499994754791259765625) - float3(0.054999999701976776123046875), _294 * 12.9200000762939453125, step(_294, float3(0.003130800090730190277099609375))) + _270;
+            float3 _311 = fast::clamp(mix(powr((precise::max(_302, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _302 * float3(0.077399380505084991455078125), step(_302, float3(0.040449999272823333740234375))) + (Halos.sample(HalosSampler, _261).xyz * Effects.HaloStrength), float3(0.0), float3(1.0));
+            float3 _319 = mix((powr(precise::max(_311, float3(0.003130800090730190277099609375)), float3(0.4166666567325592041015625)) * 1.05499994754791259765625) - float3(0.054999999701976776123046875), _311 * 12.9200000762939453125, step(_311, float3(0.003130800090730190277099609375))) * float3(Effects.MoodTint);
+            _248 += dot(float4(fast::clamp(((mix(float3(dot(_319, float3(0.2125999927520751953125, 0.715200006961822509765625, 0.072200000286102294921875))), _319, _171) - float3(0.5)) * Effects.Contrast) + float3(0.5), float3(0.0), float3(1.0)), _93).xyz, float3(0.2125999927520751953125, 0.715200006961822509765625, 0.072200000286102294921875));
+            _251++;
+            continue;
+        }
+        float _335 = dot(_240, float3(0.2125999927520751953125, 0.715200006961822509765625, 0.072200000286102294921875)) - fast::clamp(_248 * 0.0625, 0.0599999986588954925537109375, 0.800000011920928955078125);
+        float _336 = fwidth(_335);
+        float _340 = fast::clamp((_335 / precise::max(_336, 0.0040000001899898052215576171875)) + 0.5, 0.0, 1.0);
+        float _346;
+        if (Effects.BlackAndWhite < 0.0)
+        {
+            _346 = 1.0 - _340;
+        }
+        else
+        {
+            _346 = _340;
+        }
+        _351 = mix(_240, float3(_346), float3(abs(Effects.BlackAndWhite)));
+    }
+    else
+    {
+        _351 = _240;
+    }
+    out.out_var_SV_Target0 = float4(_351, _158);
     return out;
 }
 

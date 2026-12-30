@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Damage number",
+  "about": "A number jumps out of a hit and falls. The game says which number.",
+  "theme": "hits",
+  "group": "Numbers and words",
+  "tags": ["number", "points", "hurt", "score"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "hit",
+  "colors": { "word": "#ffffff", "edge": "#1a1420" },
+  "controls": [
+    { "name": "Size", "about": "How large the letters are.", "most": 3, "changes": ["word.size"] },
+    { "name": "Height", "about": "How high it flies.", "most": 2, "changes": ["word.upwardSpeed"] },
+    { "name": "Time", "about": "For how long it is there.", "most": 2.5, "changes": ["word.seconds"] }
+  ],
+  "parts": [
+    {
+      "id": "word", "kind": "word", "text": "12", "up": 0.35, "color": "word", "edgeColor": "edge", "size": ["pop", 0.42],
+      "seconds": 0.8, "upwardSpeed": [2.6, 3.2], "sidewaysSpeed": [0.4, 1], "gravity": 7
+    }
+  ]
+}

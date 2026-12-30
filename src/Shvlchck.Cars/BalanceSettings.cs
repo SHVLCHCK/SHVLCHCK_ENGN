@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Cars;
@@ -7,8 +7,10 @@ namespace Shvlchck.Cars;
 /// <summary>What keeps a car on its wheels, for data files.</summary>
 public sealed record BalanceSettings
 {
-    /// <summary>Gets how many degrees the car leans at most.</summary>
-    [DataValue("The car never leans further than this many degrees.", Minimum = 10, Maximum = 80)]
+    /// <summary>
+    /// Gets how many degrees the car leans before it is turned back. It is no hard limit: a hard hit can take it further for a moment.
+    /// </summary>
+    [DataValue("From this many degrees of lean on, the car is turned back, so that it does not fall over.", Minimum = 10, Maximum = 80)]
     public required float MostDegrees { get; init; }
 
     /// <summary>Gets how quickly the car turns level while no more than one wheel is on the ground.</summary>

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Quiet beach",
+  "about": "Small waves that run up the sand and back.",
+  "theme": "sounds",
+  "group": "Waves that are heard",
+  "tags": ["waves", "sea", "beach", "sand", "calm", "holiday"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Waves", "about": "How strong the waves are.", "most": 2.22, "changes": ["sound.strength"] },
+    { "name": "Size", "about": "How high they are. High waves sound deeper.", "most": 2.5, "changes": ["sound.size"] },
+    { "name": "Between waves", "about": "How long it takes from one wave to the next.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Foam", "about": "How much the water hisses when it runs back.", "most": 1.82, "changes": ["sound.rush"] }
+  ],
+  "sound": { "kind": "waves", "strength": 0.45, "size": 0.8, "seconds": 7, "grains": 80, "rush": 0.55, "gusts": 0.4 }
+}

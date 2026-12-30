@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261229_code
+// 261229_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Graphics.Sdl3;
 
@@ -11,6 +11,9 @@ internal static unsafe class PipelineFactory
     /// <summary>Where a pipeline for glowing sprites expects how each one shines.</summary>
     public const uint GlowBufferSlot = 1;
 
+    /// <summary>Where a pipeline for copied meshes expects the places of the copies.</summary>
+    public const uint CopyBufferSlot = 1;
+
     private static readonly SdlGpuVertexAttribute[] SpriteAttributes =
     [
         Attribute<SpriteInstance>(0, nameof(SpriteInstance.Center), SdlGpuVertexElementFormat.Float3),
@@ -19,6 +22,14 @@ internal static unsafe class PipelineFactory
         Attribute<SpriteInstance>(3, nameof(SpriteInstance.TextureArea), SdlGpuVertexElementFormat.Float4),
         Attribute<SpriteInstance>(4, nameof(SpriteInstance.Tint), SdlGpuVertexElementFormat.NormalizedByte4),
         Attribute<SpriteInstance>(5, nameof(SpriteInstance.Facing), SdlGpuVertexElementFormat.UnsignedInteger1),
+    ];
+
+    private static readonly SdlGpuVertexAttribute[] MeshAttributes =
+    [
+        Attribute<GpuMeshVertex>(0, nameof(GpuMeshVertex.Position), SdlGpuVertexElementFormat.Float3),
+        Attribute<GpuMeshVertex>(1, nameof(GpuMeshVertex.TextureCoordinates), SdlGpuVertexElementFormat.Float2),
+        Attribute<GpuMeshVertex>(2, nameof(GpuMeshVertex.Color), SdlGpuVertexElementFormat.NormalizedByte4),
+        Attribute<GpuMeshVertex>(3, nameof(GpuMeshVertex.Normal), SdlGpuVertexElementFormat.Float3),
     ];
 
     /// <summary>Makes a pipeline for a buffer of <see cref="SpriteInstance"/>.</summary>
@@ -35,22 +46,53 @@ internal static unsafe class PipelineFactory
     /// <summary>Makes a pipeline for a buffer of <see cref="GpuMeshVertex"/>.</summary>
     public static SdlGpuPipeline* CreateForMeshes(GraphicsDevice device, in PipelineSettings settings)
     {
-        SdlGpuVertexBufferDescription buffer = new()
-        {
-            Pitch = (uint)sizeof(GpuMeshVertex),
-            InputRate = SdlGpuVertexInputRate.Vertex,
-        };
+        // A shader does not have to read all of the attributes.
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleList, [DescribeMeshVertices()], MeshAttributes);
+    }
 
-        // A shader does not have to read all of them.
+    /// <summary>Makes a pipeline for a buffer of <see cref="GpuMeshVertex"/> and one of <see cref="GpuMeshCopy"/>.</summary>
+    public static SdlGpuPipeline* CreateForCopiedMeshes(GraphicsDevice device, in PipelineSettings settings)
+    {
         ReadOnlySpan<SdlGpuVertexAttribute> attributes =
         [
-            Attribute<GpuMeshVertex>(0, nameof(GpuMeshVertex.Position), SdlGpuVertexElementFormat.Float3),
-            Attribute<GpuMeshVertex>(1, nameof(GpuMeshVertex.TextureCoordinates), SdlGpuVertexElementFormat.Float2),
-            Attribute<GpuMeshVertex>(2, nameof(GpuMeshVertex.Color), SdlGpuVertexElementFormat.NormalizedByte4),
-            Attribute<GpuMeshVertex>(3, nameof(GpuMeshVertex.Normal), SdlGpuVertexElementFormat.Float3),
+            .. MeshAttributes,
+            Attribute<GpuMeshCopy>(4, nameof(GpuMeshCopy.Position), SdlGpuVertexElementFormat.Float3, CopyBufferSlot),
+            Attribute<GpuMeshCopy>(5, nameof(GpuMeshCopy.Rotation), SdlGpuVertexElementFormat.Float4, CopyBufferSlot),
+            Attribute<GpuMeshCopy>(6, nameof(GpuMeshCopy.Scale), SdlGpuVertexElementFormat.Float3, CopyBufferSlot),
+            Attribute<GpuMeshCopy>(7, nameof(GpuMeshCopy.Tint), SdlGpuVertexElementFormat.NormalizedByte4, CopyBufferSlot),
         ];
 
-        return Create(device, settings, SdlGpuPrimitiveType.TriangleList, [buffer], attributes);
+        return Create(
+            device,
+            settings,
+            SdlGpuPrimitiveType.TriangleList,
+            [DescribeMeshVertices(), DescribeInstances<GpuMeshCopy>(slot: CopyBufferSlot)],
+            attributes);
+    }
+
+    /// <summary>Makes a pipeline for a buffer of <see cref="GrassBlade"/>. The shader makes the corners of each blade.</summary>
+    public static SdlGpuPipeline* CreateForGrass(GraphicsDevice device, in PipelineSettings settings)
+    {
+        ReadOnlySpan<SdlGpuVertexAttribute> attributes =
+        [
+            Attribute<GrassBlade>(0, nameof(GrassBlade.Position), SdlGpuVertexElementFormat.Float3),
+            Attribute<GrassBlade>(1, nameof(GrassBlade.Chances), SdlGpuVertexElementFormat.NormalizedByte4),
+            Attribute<GrassBlade>(2, nameof(GrassBlade.GroundAndOrder), SdlGpuVertexElementFormat.NormalizedByte4),
+        ];
+
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<GrassBlade>(slot: 0)], attributes);
+    }
+
+    /// <summary>Makes a pipeline for the cloth of a flag. The shader makes its triangles.</summary>
+    public static SdlGpuPipeline* CreateForFlags(GraphicsDevice device, in PipelineSettings settings)
+    {
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleList, [], []);
+    }
+
+    /// <summary>Makes a pipeline for what falls from the sky. The shader makes the four corners of each drop.</summary>
+    public static SdlGpuPipeline* CreateForFalling(GraphicsDevice device, in PipelineSettings settings)
+    {
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [], []);
     }
 
     /// <summary>Makes a pipeline for a buffer of <see cref="SpriteInstance"/> and one of <see cref="Glow"/>.</summary>
@@ -90,6 +132,91 @@ internal static unsafe class PipelineFactory
         return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<LampInstance>(slot: 0)], attributes);
     }
 
+    /// <summary>Makes a pipeline for a buffer of <see cref="PaintingInstance"/>.</summary>
+    public static SdlGpuPipeline* CreateForPaintings(GraphicsDevice device, in PipelineSettings settings)
+    {
+        ReadOnlySpan<SdlGpuVertexAttribute> attributes =
+        [
+            Attribute<PaintingInstance>(0, nameof(PaintingInstance.BottomLeft), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(1, nameof(PaintingInstance.BottomRight), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(2, nameof(PaintingInstance.TopLeft), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(3, nameof(PaintingInstance.TopRight), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(4, nameof(PaintingInstance.Area), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(5, nameof(PaintingInstance.Blocks), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(6, nameof(PaintingInstance.BlockStart), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(7, nameof(PaintingInstance.Look), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(8, nameof(PaintingInstance.Shine), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(9, nameof(PaintingInstance.Color), SdlGpuVertexElementFormat.NormalizedByte4),
+            Attribute<PaintingInstance>(10, nameof(PaintingInstance.GlowColor), SdlGpuVertexElementFormat.NormalizedByte4),
+            Attribute<PaintingInstance>(11, nameof(PaintingInstance.HotColor), SdlGpuVertexElementFormat.NormalizedByte4),
+            Attribute<PaintingInstance>(12, nameof(PaintingInstance.Turned), SdlGpuVertexElementFormat.Float1),
+        ];
+
+        return Create(
+            device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<PaintingInstance>(slot: 0)], attributes);
+    }
+
+    /// <summary>Makes a pipeline for a buffer of <see cref="PatternInstance"/>.</summary>
+    public static SdlGpuPipeline* CreateForPatterns(GraphicsDevice device, in PipelineSettings settings)
+    {
+        ReadOnlySpan<SdlGpuVertexAttribute> attributes =
+        [
+            Attribute<PatternInstance>(0, nameof(PatternInstance.BottomLeft), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(1, nameof(PatternInstance.BottomRight), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(2, nameof(PatternInstance.TopLeft), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(3, nameof(PatternInstance.TopRight), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(4, nameof(PatternInstance.Area), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(5, nameof(PatternInstance.ToPattern), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(6, nameof(PatternInstance.Blocks), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(7, nameof(PatternInstance.Repeats), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(8, nameof(PatternInstance.Motion), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(9, nameof(PatternInstance.Shape), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(10, nameof(PatternInstance.Shine), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(11, nameof(PatternInstance.Surroundings), SdlGpuVertexElementFormat.Float4),
+
+            // The three colors and what completes them. The shader takes them apart, because there is room for only 16 of these lines.
+            Attribute<PatternInstance>(12, nameof(PatternInstance.Color), SdlGpuVertexElementFormat.UnsignedInteger4),
+            Attribute<PatternInstance>(13, nameof(PatternInstance.FirstHits), SdlGpuVertexElementFormat.UnsignedInteger4),
+            Attribute<PatternInstance>(14, nameof(PatternInstance.LastHits), SdlGpuVertexElementFormat.UnsignedInteger4),
+        ];
+
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<PatternInstance>(slot: 0)], attributes);
+    }
+
+    /// <summary>Makes a pipeline for places that bend the picture. Solid things in front hide them, but they hide nothing.</summary>
+    public static SdlGpuPipeline* CreateForBends(GraphicsDevice device, in PipelineSettings settings)
+    {
+        return Create(device, settings with { HidesNothing = true }, SdlGpuPrimitiveType.TriangleStrip, [], []);
+    }
+
+    /// <summary>Makes a pipeline for a rectangle in a flat view, whose corners the shader makes.</summary>
+    public static SdlGpuPipeline* CreateForFlatAreas(GraphicsDevice device, in PipelineSettings settings)
+    {
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [], []);
+    }
+
+    /// <summary>Makes a pipeline for a buffer of <see cref="FlatDrop"/>.</summary>
+    public static SdlGpuPipeline* CreateForFlatDrops(GraphicsDevice device, in PipelineSettings settings)
+    {
+        ReadOnlySpan<SdlGpuVertexAttribute> attributes =
+        [
+            Attribute<FlatDrop>(0, nameof(FlatDrop.Place), SdlGpuVertexElementFormat.Float2),
+            Attribute<FlatDrop>(1, nameof(FlatDrop.HalfSize), SdlGpuVertexElementFormat.Float2),
+            Attribute<FlatDrop>(2, nameof(FlatDrop.Direction), SdlGpuVertexElementFormat.Float2),
+            Attribute<FlatDrop>(3, nameof(FlatDrop.KindAndAge), SdlGpuVertexElementFormat.Float2),
+            Attribute<FlatDrop>(4, nameof(FlatDrop.ChanceAndBlur), SdlGpuVertexElementFormat.Float2),
+            Attribute<FlatDrop>(5, nameof(FlatDrop.Color), SdlGpuVertexElementFormat.NormalizedByte4),
+        ];
+
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<FlatDrop>(slot: 0)], attributes);
+    }
+
+    /// <summary>Makes a pipeline for the shape of one sprite, whose corners the shader makes.</summary>
+    public static SdlGpuPipeline* CreateForSpriteSilhouettes(GraphicsDevice device, in PipelineSettings settings)
+    {
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [], []);
+    }
+
     /// <summary>Makes a pipeline for one triangle that covers the picture behind everything. The shader makes its corners.</summary>
     public static SdlGpuPipeline* CreateForWholePicture(GraphicsDevice device, in PipelineSettings settings)
     {
@@ -119,7 +246,7 @@ internal static unsafe class PipelineFactory
                 device,
                 settings.VertexShader + ".vert",
                 SdlGpuShaderStage.Vertex,
-                samplerCount: 0,
+                settings.VertexSamplerCount,
                 settings.VertexUniformBufferCount);
             fragmentShader = ShaderLoader.Load(
                 device,
@@ -145,7 +272,7 @@ internal static unsafe class PipelineFactory
                     PrimitiveType = primitiveType,
                     RasterizerState = new SdlGpuRasterizerState
                     {
-                        CullMode = settings.HidesBacks ? SdlGpuCullMode.Back : SdlGpuCullMode.None,
+                        CullMode = settings.HidesBacks ? SdlGpuCullMode.Back : settings.HidesFronts ? SdlGpuCullMode.Front : SdlGpuCullMode.None,
                         EnableDepthClip = (byte)(settings.KeepsWhatIsOutOfReach ? 0 : 1),
                     },
                     MultisampleState = new SdlGpuMultisampleState { SampleCount = settings.SampleCount },
@@ -173,6 +300,15 @@ internal static unsafe class PipelineFactory
         }
     }
 
+    private static SdlGpuVertexBufferDescription DescribeMeshVertices()
+    {
+        return new SdlGpuVertexBufferDescription
+        {
+            Pitch = (uint)sizeof(GpuMeshVertex),
+            InputRate = SdlGpuVertexInputRate.Vertex,
+        };
+    }
+
     /// <summary>One entry of such a buffer is a whole sprite or lamp, and the shader makes its four corners.</summary>
     private static SdlGpuVertexBufferDescription DescribeInstances<TInstance>(uint slot)
         where TInstance : unmanaged
@@ -191,12 +327,13 @@ internal static unsafe class PipelineFactory
     }
 
     private static SdlGpuVertexAttribute Attribute<TBuffer>(
-        uint location, string fieldName, SdlGpuVertexElementFormat format)
+        uint location, string fieldName, SdlGpuVertexElementFormat format, uint bufferSlot = 0)
         where TBuffer : unmanaged
     {
         return new SdlGpuVertexAttribute
         {
             Location = location,
+            BufferSlot = bufferSlot,
             Format = format,
             Offset = (uint)Marshal.OffsetOf<TBuffer>(fieldName),
         };
@@ -205,14 +342,14 @@ internal static unsafe class PipelineFactory
     /// <summary>Everything is hidden by solid things in front of it, but only solid things hide others.</summary>
     private static SdlGpuDepthStencilState CreateDepthState(in PipelineSettings settings)
     {
-        bool ignoresDepth = settings.IsBehindEverything || !KeepsDepth(settings);
+        bool ignoresDepth = settings.IsBehindEverything || settings.IgnoresDepth || !KeepsDepth(settings);
 
         return new SdlGpuDepthStencilState
         {
             // Nearer things have a larger depth. CameraPose explains why.
-            CompareOperation = SdlGpuCompareOperation.GreaterOrEqual,
+            CompareOperation = settings.ShowsOnlyWhatIsHidden ? SdlGpuCompareOperation.Less : SdlGpuCompareOperation.GreaterOrEqual,
             EnableDepthTest = (byte)(ignoresDepth ? 0 : 1),
-            EnableDepthWrite = (byte)(settings.IsSeeThrough || ignoresDepth ? 0 : 1),
+            EnableDepthWrite = (byte)(settings.IsSeeThrough || settings.HidesNothing || ignoresDepth ? 0 : 1),
         };
     }
 

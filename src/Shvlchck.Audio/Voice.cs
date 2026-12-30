@@ -1,4 +1,4 @@
-// 261227_code
+// 261229_code
 // 261227_documentation
 namespace Shvlchck.Audio;
 
@@ -32,6 +32,8 @@ internal sealed class Voice : IMixedVoice
 
     public SoundEcho? Echo { get; private set; }
 
+    public SoundWay? Way { get; private set; }
+
     /// <summary>Gets how much of the sound was played, at its normal pitch.</summary>
     public double SecondsPlayed => sound is null ? 0d : position / sound.SamplesPerSecond;
 
@@ -43,9 +45,11 @@ internal sealed class Voice : IMixedVoice
 
     /// <summary>Starts a sound from its beginning, whatever this voice did before.</summary>
     public void Start(
-        Sound newSound, float newVolume, float newPan, float newPitch, bool loops, float groupVolume, SoundEcho? echo = null)
+        Sound newSound, float newVolume, float newPan, float newPitch, bool loops, float groupVolume, SoundEcho? echo = null,
+        SoundWay? way = null)
     {
         Echo = echo;
+        Way = way;
         sound = newSound;
         volume = new GlidingValue(newVolume);
         pan = new GlidingValue(newPan);

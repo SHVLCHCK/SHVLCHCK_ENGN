@@ -1,17 +1,18 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
 namespace Shvlchck.Graphics;
 
 /// <summary>
-/// The light on a picture's meshes: one that shines everywhere from the same direction, like the sun, and a softer one that
+/// The light on a picture's meshes and lit sprites: one that shines everywhere from the same direction, like the sun, and a softer one that
 /// comes from everywhere. Use it with <see cref="Frame.UseLight"/>.
 /// </summary>
 /// <remarks>
 /// A surface that gets a full light of 1 from the two together shows exactly the color of its texture. Strengths are added up
-/// the way real light is, so the result looks right to the eye. More than 1 makes the surface brighter than its texture, but never brighter than white.
+/// the way real light is, so the result looks right to the eye. More than 1 makes the surface brighter than its texture. Only a
+/// picture with <see cref="Frame.UseBrightLight"/> can show more than white.
 /// <br/>
 /// A new light comes from the upper left behind the viewer, and is a good start for most games.
 /// </remarks>
@@ -67,7 +68,8 @@ public sealed class Light
 
     /// <summary>Gets or sets whether things throw shadows.</summary>
     /// <remarks>
-    /// Solid lit meshes and <see cref="SpriteFacing.Upright"/> sprites throw shadows, and every lit mesh shows them.
+    /// Solid lit meshes and <see cref="SpriteFacing.Upright"/> sprites throw shadows, and every lit mesh and sprite shows them. A
+    /// <see cref="Lamp"/> throws none.
     /// </remarks>
     public bool HasShadows { get; set; } = true;
 
@@ -92,6 +94,28 @@ public sealed class Light
             }
 
             field = value;
+        }
+    }
+
+    /// <summary>Gets or sets the axis around which the light turns, or null for a light that stays or turns in no order.</summary>
+    /// <remarks>
+    /// Set it for a sun that moves, and keep it the same. The edges of the shadows then move only the way that the shadows go, and do not crawl to the
+    /// side. <see cref="TimeOfDay"/> sets it. Only the part of it that is at a right angle to <see cref="Direction"/> counts.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the value is not a direction, such as when all its parts are 0.
+    /// </exception>
+    public Vector3? TurnAxis
+    {
+        get;
+        set
+        {
+            if (value is Vector3 axis)
+            {
+                NumberCheck.ThrowIfNotDirection(axis, nameof(TurnAxis));
+            }
+
+            field = value is Vector3 direction ? Vector3.Normalize(direction) : null;
         }
     }
 }

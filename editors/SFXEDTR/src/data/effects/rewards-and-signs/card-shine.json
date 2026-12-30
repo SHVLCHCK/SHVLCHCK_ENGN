@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Card shine",
+  "about": "A slanted band of light runs once over a card, in its own shape.",
+  "theme": "rewardsAndSigns",
+  "group": "Shine",
+  "tags": ["shine", "gleam", "foil", "rare", "card", "polish", "new"],
+  "views": ["2d"],
+  "style": "realistic",
+  "spot": "card",
+  "colors": { "light": "#fff2c0", "white": "#ffffff" },
+  "controls": [
+    { "name": "Bright", "about": "How bright the band is.", "most": 1.1, "changes": ["band.opacity"] },
+    { "name": "Speed", "about": "How fast it runs.", "most": 1.6, "changes": ["band.flowUp"] },
+    { "name": "Bands", "about": "How many bands there are.", "most": 2.5, "changes": ["band.repeat"] },
+    { "name": "Sparks", "about": "How many glints it leaves.", "most": 3, "changes": ["glints.count"] }
+  ],
+  "parts": [
+    { "id": "band", "kind": "look", "form": "tint", "color": "light", "hotColor": "white", "pattern": "gleam", "repeat": 1, "opacity": 0.75, "fill": 0, "flowUp": 3, "glows": 1, "seconds": 1.5 },
+    { "id": "glints", "kind": "particles", "picture": "star", "color": "white", "endColor": "light", "count": 4, "start": 0.5, "seconds": 0.6, "life": [0.3, 0.6], "size": ["pulse", 0.14, 0.28], "spread": 0.45, "spreadUp": [-0.7, 0.7], "shine": 2.4, "halo": 0.4 },
+    { "id": "ting", "kind": "sound", "file": "sounds/card-shine.wav", "volume": 0.5 }
+  ]
+}

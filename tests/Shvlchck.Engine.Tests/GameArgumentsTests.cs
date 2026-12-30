@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Engine.Tests;
@@ -20,7 +20,7 @@ public sealed class GameArgumentsTests
     {
         HeadlessArguments arguments = HeadlessArguments.ParseOptions(
         [
-            "--steps", "90", "--input", "a.txt", "--seed", "7", "--screenshots", "60,end,0,60", "--size", "640x360",
+            "--steps", "90", "--input", "a.txt", "--seed", "7", "--screenshots", "60,end,0,60", "--size", "640x360", "--display-scale", "150",
             "--output", "results",
         ]);
 
@@ -28,6 +28,7 @@ public sealed class GameArgumentsTests
         Assert.Equal([0, 60], arguments.ScreenshotSteps);
         Assert.True(arguments.HasLastScreenshot);
         Assert.Equal(new ScreenSize(640, 360), arguments.ScreenSize);
+        Assert.Equal(150, arguments.DisplayPercent);
         Assert.Equal("results", arguments.OutputFolder);
     }
 
@@ -44,6 +45,7 @@ public sealed class GameArgumentsTests
     [InlineData("--headless --steps 1 --seed -1 --output r", "--seed is '-1'.")]
     [InlineData("--headless --steps 9 --screenshots 1,last --output r", "--screenshots has 'last'.")]
     [InlineData("--headless --steps 1 --size 640 --output r", "--size is '640'.")]
+    [InlineData("--headless --steps 1 --display-scale 50 --output r", "--display-scale is 50.")]
     [InlineData("--headless --steps 1 --size 0x10 --output r", "--size is '0x10'.")]
     public void WrongOptionsAreExplained(string commandLine, string expected)
     {

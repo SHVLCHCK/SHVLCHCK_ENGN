@@ -1,0 +1,19 @@
+{
+  "$schema": "../schemas/cartridges.schema.json",
+  "formatVersion": 1,
+  "cartridges": [
+    {
+      "name": "SFXEDTR",
+      "sentence": "Make fire, smoke, explosions and other special effects.",
+      "picture": "SFXEDTR-Cartridge.png",
+      "does": "startProgram",
+      "program": "editors/SFXEDTR/src"
+    },
+    {
+      "name": "Starter",
+      "sentence": "Make a new game of your own.",
+      "picture": "Starter-Cartridge.png",
+      "does": "newGame"
+    }
+  ]
+}

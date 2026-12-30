@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Lightning",
+  "about": "A bolt with forks that is gone in a moment.",
+  "theme": "magicAndEnergy",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "beam",
+  "colors": { "bolt": "#6a7cff", "core": "#f4f6ff" },
+  "parts": [
+    {
+      "id": "bolt", "kind": "beam", "form": "lightning", "color": "bolt", "hotColor": "core", "width": 0.2, "seconds": 0.45,
+      "opacity": "fade", "growSeconds": 0.06, "forks": 5, "flicker": 0.4, "startGlow": 0.4, "endGlow": 0.9, "shine": 2.6, "halo": 0.4
+    }
+  ]
+}

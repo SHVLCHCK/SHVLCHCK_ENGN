@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../schemas/settings.schema.json",
+  "formatVersion": 1,
+  "mainVolume": 100,
+  "musicVolume": 60,
+  "effectsVolume": 80,
+  "isSilentInBackground": false,
+  "isFullScreen": false,
+  "isCalm": false,
+  "textSize": "normal",
+  "textSpeed": "normal",
+  "vibrationStrength": 100,
+  "choices": { "difficulty": "normal" }
+}

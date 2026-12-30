@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -16,7 +16,7 @@ public sealed class SampleDataTests
     [Fact]
     public void TheSavedSchemaOfTheSceneIsCurrent()
     {
-        SavedSchema.AssertAreCurrent((SceneArt.Format.CreateSchema(), "games/MixedScene/src/schemas/scene-art.schema.json"));
+        SavedSchema.AssertAreCurrent((SceneArt.Format.CreateSchema(), "games/prototypes/MixedScene/src/schemas/scene-art.schema.json"));
     }
 
     [Fact]

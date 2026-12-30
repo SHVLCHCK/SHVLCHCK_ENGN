@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Crackling stars",
+  "about": "Silver stars fly out, and each one crackles into a small burst at its end.",
+  "theme": "fireAndBlasts",
+  "group": "Fireworks",
+  "tags": ["firework", "rocket", "crackle", "stars", "silver", "party", "night"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 14,
+  "colors": { "gold": "#ffb648", "white": "#fff6dc", "smoke": "#5a4a3a", "silver": "#dfe8ff", "spark": "#fff0b0", "blue": "#6a8aff" },
+  "controls": [
+    { "name": "Width", "about": "How far the stars fly.", "changes": ["stars.outwardSpeed"] },
+    { "name": "Stars", "about": "How many stars there are.", "most": 2, "changes": ["stars.count"] },
+    { "name": "Crackle", "about": "How many sparks each star gives.", "most": 2.5, "changes": ["sparks.count", "sparks.outwardSpeed"] }
+  ],
+  "parts": [
+    {
+      "id": "rocket", "kind": "particles", "picture": "disk", "color": "gold", "count": 1, "life": 1.15, "size": ["hold", 0.13], "up": 0.1,
+      "sidewaysSpeed": [0, 0.8], "upwardSpeed": [13, 14], "gravity": 6.5, "burstInto": ["flash", "light", "stars", "boom", "crackling"],
+      "shine": 4, "halo": 0.6, "importance": "high"
+    },
+    {
+      "id": "trail", "kind": "ribbon", "behind": "rocket", "color": "gold", "endColor": "smoke", "hotColor": "white",
+      "width": ["shrink", 0.13], "opacity": ["fade", 0.9], "life": 0.5, "shine": 2.4, "halo": 0.4
+    },
+    {
+      "id": "flash", "kind": "shape", "form": "glow", "color": "silver", "hotColor": "white", "size": ["pop", 4], "opacity": "quickFade",
+      "seconds": 0.2, "shine": 4, "halo": 0.8
+    },
+    { "id": "light", "kind": "lamp", "color": "silver", "strength": ["flare", 8], "reach": 26, "seconds": 1.2 },
+    {
+      "id": "stars", "kind": "particles", "picture": "disk", "color": "silver", "endColor": "blue", "count": 52, "life": [0.9, 2],
+      "size": ["lateFade", 0.08, 0.13], "outwardSpeed": [6, 12], "slowing": 1.9, "gravity": 1.6, "burstInto": ["snap", "sparks"], "shine": 4,
+      "halo": 0.5, "importance": "high"
+    },
+    {
+      "id": "rays", "kind": "ribbon", "behind": "stars", "color": "silver", "endColor": "blue", "width": ["shrink", 0.07],
+      "opacity": ["fade", 0.8], "life": 0.35, "shine": 2, "halo": 0.3
+    },
+    {
+      "id": "snap", "kind": "shape", "form": "star", "rays": 6, "color": "spark", "hotColor": "white", "size": ["pop", 1.5],
+      "opacity": "lateFade", "seconds": 0.14, "turnedDegrees": [0, 360], "shine": 4, "halo": 0.6, "importance": "medium"
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "disk", "color": "white", "endColor": "gold", "count": 9, "life": [0.25, 0.6],
+      "size": ["shrink", 0.04, 0.07], "outwardSpeed": [2.4, 5.4], "slowing": 3, "gravity": 2, "shine": 4, "halo": 0.5
+    },
+    { "id": "whistle", "kind": "sound", "file": "sounds/rocket.wav", "volume": 0.6, "pitch": [0.92, 1.08] },
+    { "id": "boom", "kind": "sound", "file": "sounds/firework-boom.wav", "volume": 0.9, "pitch": [0.92, 1.08] },
+    { "id": "crackling", "kind": "sound", "file": "sounds/firework-crackle.wav", "start": 0.8, "volume": 0.8, "pitch": [0.95, 1.1] }
+  ]
+}

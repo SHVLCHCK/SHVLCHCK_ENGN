@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Beams through the trees",
+  "about": "The morning sun falls through the leaves and draws lines into the misty air.",
+  "theme": "weatherAndSky",
+  "group": "Fog and sunbeams",
+  "tags": ["god rays", "forest", "wood", "light", "mist", "morning"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": { "top": "#7f9a86", "horizon": "#58725c", "below": "#4f5f42", "sun": "#ffe6ae", "shade": "#8fb0a4" },
+  "controls": [
+    { "name": "Beams", "about": "How bright they are.", "most": 2.5, "changes": ["sky.sunbeams"] },
+    { "name": "Height of the sun", "about": "How steep the light falls in.", "most": 1.7, "changes": ["sky.sunDegrees"] },
+    { "name": "Mist", "about": "How much far trees disappear.", "most": 1.25, "changes": ["sky.haze"] },
+    { "name": "Light in the shade", "about": "How dark the wood is.", "most": 3, "changes": ["sky.shadeStrength"] }
+  ],
+  "sky": {
+    "top": "top", "horizon": "horizon", "below": "below", "horizonDegrees": 40, "haze": 0.8,
+    "hazeStart": 5, "hazeHalf": 27, "sun": "sun", "sunStrength": 2.4, "sunDegrees": 52,
+    "sunToward": 120, "sunWidth": 2, "sunGlow": 0.4, "shade": "shade", "shadeStrength": 0.3,
+    "groundFog": 0.3, "fogTop": 0, "fogHeight": 0.6, "fogHalf": 14, "fogLumps": 0.7,
+    "sunbeams": 0.3, "beamReach": 30
+  }
+}

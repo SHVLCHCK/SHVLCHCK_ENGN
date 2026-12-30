@@ -13,7 +13,7 @@
       "const": 1
     },
     "usual": {
-      "description": "The face without a feeling, for everybody. It needs all numbers except 'ears'.",
+      "description": "The face without a feeling, for everybody. A number that is left out is 1 for lids, mouthWidth and attention, 4 for breathSeconds, and 0 for the others.",
       "type": "object",
       "properties": {
         "lids": {

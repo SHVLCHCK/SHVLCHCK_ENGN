@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -22,6 +22,7 @@ public sealed class SdlGpuDrawingLayoutTests
         { typeof(SdlGpuTextureTransferInfo), 24, "TransferBuffer 0, Offset 8, PixelsPerRow 12, RowsPerLayer 16" },
         { typeof(SdlGpuTransferBufferLocation), 16, "TransferBuffer 0, Offset 8" },
         { typeof(SdlGpuTextureRegion), 40, "Texture 0, MipLevel 8, Layer 12, X 16, Y 20, Z 24, Width 28, Height 32, Depth 36" },
+        { typeof(SdlGpuTextureLocation), 32, "Texture 0, MipLevel 8, Layer 12, X 16, Y 20, Z 24" },
         { typeof(SdlGpuBufferRegion), 16, "Buffer 0, Offset 8, Size 12" },
         { typeof(SdlGpuBufferBinding), 16, "Buffer 0, Offset 8" },
         { typeof(SdlGpuTextureSamplerBinding), 16, "Texture 0, Sampler 8" },

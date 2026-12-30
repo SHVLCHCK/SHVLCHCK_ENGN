@@ -1,15 +1,22 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Shvlchck.Cli.New;
 
-/// <summary>Copies files of games/Starter for a new game, and gives them its name.</summary>
+/// <summary>Copies files of games/prototypes/Starter for a new game, and gives them its name.</summary>
 internal static partial class StarterCopy
 {
     public const string StarterName = "Starter";
-    public const string StarterFolder = "games/Starter";
+    public const string StarterFolder = "games/prototypes/Starter";
+
+    /// <summary>
+    /// Where Starter would be if it were beside new games. It is one folder deeper than they are, so every path in its files is
+    /// first rewritten as if it were here.
+    /// </summary>
+    public const string StarterFolderBesideNewGames = "games/Starter";
+
     public const string StarterTestsFolder = "tests/Shvlchck.Starter.Tests";
 
     /// <summary>What a build and an export make. It belongs to Starter and not to the new game.</summary>
@@ -25,17 +32,46 @@ internal static partial class StarterCopy
     /// <param name="engineFolder">The engine's repository.</param>
     /// <param name="target">The full path of the new game's folder.</param>
     /// <param name="name">The name of the new game.</param>
-    /// <param name="adapt">The same as for <see cref="CopyFolder"/>.</param>
+    /// <param name="adapt">
+    /// The same as for <see cref="CopyFolder"/>, except that the path and the text are those of Starter in
+    /// <see cref="StarterFolderBesideNewGames"/>.
+    /// </param>
     public static void CopyGame(string engineFolder, string target, GameName name, Func<string, string, string>? adapt = null)
     {
+        string starterFolder = Path.Combine(engineFolder, StarterFolder);
+
         foreach (string folder in GameFolders)
         {
             CopyFolder(
-                Path.Combine(engineFolder, StarterFolder, folder),
+                Path.Combine(starterFolder, folder),
                 Path.Combine(target, folder),
                 name,
-                (path, text) => ReplaceCartridge(path, adapt?.Invoke(path, text) ?? text));
+                (path, text) =>
+                {
+                    string pathInStarter = Path.GetRelativePath(starterFolder, path);
+                    string pathBesideNewGames = Path.Combine(engineFolder, StarterFolderBesideNewGames, pathInStarter);
+                    string moved = MoveBesideNewGames(pathInStarter, text);
+                    return ReplaceCartridge(path, adapt?.Invoke(pathBesideNewGames, moved) ?? moved);
+                });
         }
+    }
+
+    /// <summary>Copies the tests of Starter.</summary>
+    /// <param name="engineFolder">The engine's repository.</param>
+    /// <param name="target">The full path of the folder for the tests.</param>
+    /// <param name="name">The name of the new game.</param>
+    /// <param name="adapt">The same as for <see cref="CopyFolder"/>, with a text that names Starter beside new games.</param>
+    public static void CopyTests(string engineFolder, string target, GameName name, Func<string, string, string>? adapt = null)
+    {
+        CopyFolder(
+            Path.Combine(engineFolder, StarterTestsFolder),
+            target,
+            name,
+            (path, text) =>
+            {
+                string moved = NameStarterBesideNewGames(text);
+                return adapt?.Invoke(path, moved) ?? moved;
+            });
     }
 
     /// <summary>Copies a folder with everything in it, except what a build or an export made.</summary>
@@ -89,6 +125,23 @@ internal static partial class StarterCopy
             : name.Code);
     }
 
+    /// <summary>Rewrites the paths in a file of Starter for a game that is one folder less deep.</summary>
+    /// <param name="pathInStarter">Where the file is, from Starter's folder.</param>
+    /// <param name="text">What the file has.</param>
+    private static string MoveBesideNewGames(string pathInStarter, string text)
+    {
+        int depth = pathInStarter.Count(character => character == Path.DirectorySeparatorChar);
+
+        // A path that goes up further than the file is deep leaves the game, so it has one folder less to leave.
+        string moved = WaysUp().Replace(text, way => way.Length / "../".Length > depth ? way.Value["../".Length..] : way.Value);
+        return NameStarterBesideNewGames(moved);
+    }
+
+    private static string NameStarterBesideNewGames(string text)
+    {
+        return text.Replace($"{StarterFolder}/", $"{StarterFolderBesideNewGames}/");
+    }
+
     /// <summary>Writes today's local date in the two date lines that a C# file begins with.</summary>
     private static string DateToday(string code)
     {
@@ -100,6 +153,9 @@ internal static partial class StarterCopy
     {
         return Path.GetExtension(path) == ".md" ? CartridgeAtTheTop().Replace(text, $"# {StarterName}") : text;
     }
+
+    [GeneratedRegex(@"(\.\./)+")]
+    private static partial Regex WaysUp();
 
     /// <summary>The places for the title, for the id in game.json and for the name alone, which is everywhere else.</summary>
     [GeneratedRegex("""(?<=# )(?<title>Starter)|(?<="title": "|"heading": ")(?<title>Starter)(?=")|(?<="id": ")(?<id>starter)(?=")|Starter""")]

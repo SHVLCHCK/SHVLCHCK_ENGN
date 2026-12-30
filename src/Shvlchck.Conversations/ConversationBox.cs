@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 using System.Diagnostics.CodeAnalysis;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -70,10 +70,12 @@ public sealed class ConversationBox
     /// <summary>Gets the number of the selected choice, where 0 is the first one.</summary>
     public int SelectedChoice { get; private set; }
 
-    /// <summary>Gets whether everything has appeared, and the button leads on.</summary>
+    /// <summary>
+    /// Gets whether the button leads on now: everything has appeared and there are no choices, or the space is full and more text follows.
+    /// </summary>
     public bool IsWaitingForButton => !IsOver && ((Text.IsWaiting && !isFollowingVoice) || (Text.IsComplete && Choices.Count == 0));
 
-    /// <summary>Gets whether more words appeared in the last step, which is when the speaker can be heard.</summary>
+    /// <summary>Gets whether more letters appeared in the last step, which is when the speaker can be heard.</summary>
     public bool HasNewWords { get; private set; }
 
     /// <summary>Gets whether the small sign shows now that says that the button leads on. It blinks.</summary>

@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett;
@@ -19,7 +19,7 @@ public sealed class IconTests
 
         Assert.True(
             difference is null,
-            $"{difference} Run this from the repository folder:\ndotnet run --project games/DeepSett/art -- games/DeepSett");
+            $"{difference} Run this from the repository folder:\ndotnet run --project games/prototypes/DeepSett/art -- games/prototypes/DeepSett");
     }
 
     [Fact]

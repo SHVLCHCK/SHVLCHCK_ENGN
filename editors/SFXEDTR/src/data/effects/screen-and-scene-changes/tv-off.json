@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "TV off",
+  "about": "The picture shrinks to a line and a point like an old TV, and the new one comes on.",
+  "theme": "screenAndSceneChanges",
+  "group": "Scene changes",
+  "tags": ["retro", "switch", "line", "screen", "tube", "crt", "transition", "scene"],
+  "views": ["2d", "3d"],
+  "style": "pixelArt",
+  "colors": { "pale": "#e8f6ff" },
+  "controls": [
+    { "name": "Time", "about": "How long it takes.", "most": 2.5, "changes": ["change.seconds"] }
+  ],
+  "change": { "form": "tvOff", "seconds": 1.1, "hotColor": "pale", "sound": "sounds/tv-off.wav" }
+}

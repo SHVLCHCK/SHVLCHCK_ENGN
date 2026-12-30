@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Text.Json.Nodes;
 using Shvlchck.Tests.Shared;
@@ -15,7 +15,7 @@ internal static class DroppedProject
     public const string Ending = ".SHVLCHCK_SNDTRK_project";
 
     private static readonly string ShippedSong =
-        Path.Combine(SavedSchema.FindRepository(), "games/Jukebox/src/data/songs/test1.song");
+        Path.Combine(SavedSchema.FindRepository(), "games/prototypes/Jukebox/src/data/songs/test1.song");
 
     public static JsonObject ReadShippedSong()
     {

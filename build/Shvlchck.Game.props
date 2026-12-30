@@ -3,7 +3,8 @@
   <!--
     Settings for programs made with the engine. Imported by Directory.Build.props in games/, and by Shvlchck.OutsideGame.props
     for a game in a folder of its own.
-    The export command in tools/Shvlchck.Cli sets every property whose name starts with Shvlchck. Nothing else should.
+    The export command in tools/Shvlchck.Cli sets every property whose name starts with Shvlchck, except
+    ShvlchckEngineVersion, which the Directory.Build.props at the top of the engine sets. Nothing else should.
   -->
   <PropertyGroup>
     <!-- Reports code that would not work in an exported program while it is being written. -->
@@ -24,5 +25,12 @@
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <ApplicationIcon>$(ShvlchckGameIcon)</ApplicationIcon>
   </PropertyGroup>
+
+  <!-- A Windows program also says which engine made it. Explorer shows it as "Legal trademarks" under Properties, Details. -->
+  <ItemGroup Condition="'$(ShvlchckGameTitle)' != ''">
+    <AssemblyAttribute Include="System.Reflection.AssemblyTrademarkAttribute">
+      <_Parameter1>Made with SHVLCHCK $(ShvlchckEngineVersion)</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
 
 </Project>

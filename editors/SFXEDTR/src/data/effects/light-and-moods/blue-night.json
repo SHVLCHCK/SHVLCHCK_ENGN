@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Blue night",
+  "about": "Moonlight in which lamps look their best.",
+  "theme": "lightAndMoods",
+  "group": "Moods",
+  "tags": ["moon", "dark", "midnight", "cold"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#5068b4", "tint": "#f4f8ff" },
+  "controls": [
+    { "name": "Colorfulness", "about": "From gray to strong colors.", "changes": ["mood.colorfulness"] },
+    { "name": "Contrast", "about": "How far bright and dark are apart.", "changes": ["mood.contrast"] },
+    { "name": "Dark corners", "about": "How dark the corners of the picture are.", "changes": ["mood.darkCorners"] }
+  ],
+  "mood": { "light": "light", "tint": "tint", "colorfulness": 0.95, "contrast": 1.02, "darkCorners": 0.38 }
+}

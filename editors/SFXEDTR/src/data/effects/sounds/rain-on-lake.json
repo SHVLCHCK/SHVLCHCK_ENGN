@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Rain on a lake",
+  "about": "Drops that ring in the water where they fall.",
+  "theme": "sounds",
+  "group": "Rain that is heard",
+  "tags": ["rain", "lake", "pond", "water"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Rain", "about": "From single drops to a downpour.", "most": 1.82, "changes": ["sound.strength"] },
+    { "name": "Near drops", "about": "How many drops one hears one by one.", "most": 2.5, "changes": ["sound.grains"] },
+    { "name": "Rushing", "about": "How much of the many far drops there is.", "most": 2.5, "changes": ["sound.rush"] },
+    { "name": "Drop size", "about": "How large the drops are. Large ones sound deeper.", "most": 2.5, "changes": ["sound.size"] }
+  ],
+  "sound": { "kind": "rain", "ground": "water", "strength": 0.55, "size": 1, "grains": 320, "rush": 0.4, "gusts": 0.3 }
+}

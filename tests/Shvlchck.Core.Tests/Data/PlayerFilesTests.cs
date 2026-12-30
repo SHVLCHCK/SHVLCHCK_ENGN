@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core.Data;
@@ -70,7 +70,7 @@ public sealed class PlayerFilesTests : IDisposable
     public void AWriteThatStoppedHalfwayDoesNotTouchTheOldFile()
     {
         Write(FirstSave);
-        File.WriteAllText(SavePath + ".unfinished", "{ \"formatVer");
+        File.WriteAllText(SavePath + "~unfinished", "{ \"formatVer");
 
         Assert.Equal(3, Read()?.Lives);
 
@@ -85,7 +85,7 @@ public sealed class PlayerFilesTests : IDisposable
         Write(FirstSave);
 
         // A folder with the name of the temporary file makes the write fail on every system.
-        Directory.CreateDirectory(SavePath + ".unfinished");
+        Directory.CreateDirectory(SavePath + "~unfinished");
 
         ShvlchckException error = Assert.Throws<ShvlchckException>(() => Write(FirstSave with { Lives = 2 }));
         Assert.Equal("SHV3006", error.Code);

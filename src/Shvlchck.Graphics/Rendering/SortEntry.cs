@@ -1,10 +1,11 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>The place of one item in the drawing order. A smaller key is drawn earlier.</summary>
 /// <param name="Key">
-/// The order. From the highest bits down: the layer, then solid before see-through, then the farthest first.
+/// The order. From the highest bits down: the layer, then solid before see-through, then what is behind the surface of water, the water and
+/// what is in front of it, then the farthest first and what bends the picture last.
 /// </param>
 /// <param name="ItemIndex">The item's place in the draw list.</param>
 internal readonly record struct SortEntry(ulong Key, int ItemIndex)
@@ -12,6 +13,12 @@ internal readonly record struct SortEntry(ulong Key, int ItemIndex)
     private const int LayerShift = 32;
     private const ulong SeeThroughBit = 1UL << 31;
     private const uint SignBit = 1U << 31;
+
+    /// <summary>
+    /// Set for water and for what covers it. In a perspective view no distance is below 0, so the farthest-first number never has this bit
+    /// itself.
+    /// </summary>
+    private const ulong AfterWaterBit = 1UL << 30;
     private const uint DistanceMask = SignBit - 1;
 
     /// <summary>Solid things of a layer come first, in any order, because the depth buffer sorts them out.</summary>
@@ -25,6 +32,30 @@ internal readonly record struct SortEntry(ulong Key, int ItemIndex)
     {
         uint farthestFirst = DistanceMask - (GetOrderedBits(distance) >> 1);
         return GetLayerBits(layer) | SeeThroughBit | farthestFirst;
+    }
+
+    /// <summary>Water comes after the see-through things behind its surface, which one sees through it.</summary>
+    public static ulong CreateWaterKey(int layer)
+    {
+        return GetLayerBits(layer) | SeeThroughBit | AfterWaterBit;
+    }
+
+    /// <summary>In a perspective view, see-through things in front of water come after it, from back to front.</summary>
+    public static ulong CreateKeyAfterWater(int layer, float distance)
+    {
+        return CreateSeeThroughKey(layer, distance) | AfterWaterBit;
+    }
+
+    /// <summary>What falls from the sky is everywhere, so it comes after the other see-through things and before what bends the picture.</summary>
+    public static ulong CreateFallingKey(int layer)
+    {
+        return GetLayerBits(layer) | SeeThroughBit | (DistanceMask - 1);
+    }
+
+    /// <summary>What bends the picture comes after everything else on its layer.</summary>
+    public static ulong CreateBendKey(int layer)
+    {
+        return GetLayerBits(layer) | SeeThroughBit | DistanceMask;
     }
 
     private static ulong GetLayerBits(int layer)

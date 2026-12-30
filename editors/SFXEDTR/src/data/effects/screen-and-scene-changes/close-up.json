@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Close-up",
+  "about": "Somebody near stands out, and everything behind melts into soft colors.",
+  "theme": "screenAndSceneChanges",
+  "group": "Background blur",
+  "tags": ["portrait", "talk", "focus", "camera", "lens", "dialog"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Blur", "about": "How soft the background is.", "changes": ["blur.strength"] },
+    { "name": "Sharp until", "about": "How far away things are still sharp.", "most": 4, "changes": ["blur.sharpUntil"] }
+  ],
+  "blur": { "sharpUntil": 3.4, "strength": 0.5 }
+}

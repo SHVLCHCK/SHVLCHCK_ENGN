@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Comic lines",
+  "about": "Lines run toward the place from all sides.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "lines": "#141018" },
+  "parts": [
+    { "id": "lines", "kind": "shape", "form": "lines", "color": "lines", "size": 10, "opacity": ["hold", 0.85], "seconds": 0.25 }
+  ]
+}

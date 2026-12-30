@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Healing spell",
+  "about": "Warm notes that swell and calm down.",
+  "theme": "sounds",
+  "group": "Magic that is heard",
+  "tags": ["magic", "spell", "heal", "warm", "calm", "life"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Height", "about": "How high it sounds.", "most": 2, "changes": ["sound.pitch"] },
+    { "name": "Length", "about": "How long it takes.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Sparkles", "about": "How many small sparkles there are.", "most": 3, "changes": ["sound.grains"] },
+    { "name": "Air", "about": "How much air moves in it.", "most": 3.33, "changes": ["sound.rush"] }
+  ],
+  "sound": {
+    "kind": "magic", "strength": 0.55, "size": 1, "seconds": 2.6, "tone": 0.7, "pitch": 349, "rise": 0,
+    "notes": [0, 4, 7, 11, 14], "rush": 0.3, "grains": 12
+  }
+}

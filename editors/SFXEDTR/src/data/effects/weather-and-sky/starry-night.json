@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Starry night",
+  "about": "Thousands of stars, the Milky Way and a thin moon.",
+  "theme": "weatherAndSky",
+  "group": "Sky at night",
+  "tags": ["stars", "milky way", "space", "dark", "moon"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Time of day", "about": "What time it is. All the way to the right is midnight.", "most": 1.043, "changes": ["sky.hour"] },
+    { "name": "Stars", "about": "How bright they are.", "most": 3, "changes": ["sky.stars"] },
+    { "name": "Milky Way", "about": "How bright its band is.", "most": 1.2, "changes": ["sky.milkyWay"] },
+    { "name": "Twinkling", "about": "How much the stars twinkle.", "most": 2.5, "changes": ["sky.starTwinkle"] }
+  ],
+  "sky": {
+    "hour": 23, "sunToward": 300, "shadeStrength": 0.55, "moonStrength": 0.6, "moonPhase": 0.14,
+    "stars": 1.3, "starAmount": 0.85, "starTwinkle": 0.4, "milkyWay": 0.8
+  }
+}

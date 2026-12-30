@@ -36,6 +36,10 @@ internal sealed class SpokenTextFinder
                 ReadGroup(value, group, path, voice);
                 break;
 
+            case KindsShape kinds:
+                ReadGroup(value, kinds.Kinds[value.GetProperty(kinds.KindName).GetString()!], path, voice);
+                break;
+
             case ListShape list:
                 int index = 0;
 

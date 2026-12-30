@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 namespace Shvlchck.Conversations;
 
 /// <summary>
@@ -59,7 +59,9 @@ public sealed class ScrollingText
     /// <summary>Gets whether the lines are moving up now.</summary>
     public bool IsScrolling => FirstLine < wantedFirstLine;
 
-    /// <summary>Gets how many letters have appeared so far.</summary>
+    /// <summary>
+    /// Gets how many letters have appeared so far. A sign that is made of two characters, such as many emoji, counts once.
+    /// </summary>
     public int LettersShown { get; private set; }
 
     /// <summary>Gets whether the whole text has appeared.</summary>
@@ -107,7 +109,8 @@ public sealed class ScrollingText
     /// Goes on by one step, as far as a voice is. When the space is full, the lines move up by themselves, because the voice goes on too.
     /// </summary>
     /// <param name="characters">
-    /// How many characters show, counted over all lines. Letters that have appeared stay, also when this is less than before.
+    /// How many characters show, counted over all lines as C# counts them, so that many emoji count twice. Letters that have appeared
+    /// stay, also when this is less than before.
     /// </param>
     public void StepTo(int characters)
     {

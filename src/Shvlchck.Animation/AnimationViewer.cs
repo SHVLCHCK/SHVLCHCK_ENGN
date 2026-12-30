@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 namespace Shvlchck.Animation;
 
 /// <summary>
@@ -83,7 +83,9 @@ public sealed class AnimationViewer
     /// <exception cref="ArgumentException">Thrown when there is no animation with this name.</exception>
     public void ChooseAtSameFrame(string name)
     {
-        int frame = Player.Animation.Name == Name && Player.Frame < animations[name].FrameCount ? Player.Frame : 0;
+        // Looked up first, so that a missing name is reported the same way whatever shows.
+        SpriteAnimation other = animations[name];
+        int frame = Player.Animation.Name == Name && Player.Frame < other.FrameCount ? Player.Frame : 0;
         nameIndex = FindIndex(name);
         ShowFrame(frame);
     }

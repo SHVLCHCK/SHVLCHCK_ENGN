@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Rocket",
+  "about": "A rocket rises with a tail and bursts into stars.",
+  "theme": "fireAndBlasts",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "gold": "#ffb648", "white": "#fff6dc", "red": "#ff4a3c" },
+  "parts": [
+    {
+      "id": "rocket", "kind": "particles", "picture": "disk", "color": "gold", "count": 1, "life": 0.7, "size": ["hold", 0.13],
+      "upwardSpeed": 6, "gravity": 5, "burstInto": ["stars"], "shine": 4, "halo": 0.6, "importance": "high"
+    },
+    {
+      "id": "tail", "kind": "ribbon", "behind": "rocket", "color": "gold", "width": ["shrink", 0.13], "life": 0.35, "shine": 2.4, "halo": 0.4
+    },
+    {
+      "id": "stars", "kind": "particles", "picture": "disk", "color": "white", "endColor": "red", "count": 40, "life": [0.7, 1.2],
+      "size": ["shrink", 0.08, 0.13], "outwardSpeed": [4, 5.5], "slowing": 2, "gravity": 2.5, "shine": 4, "halo": 0.5
+    }
+  ]
+}

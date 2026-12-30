@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Fire-Hits-and-Magic.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Fire, hits and magic</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="fire-hits-and-magic">Fire, hits and magic</h1>
+<p>This page shows what the library has of fire, smoke, blasts, swings, shots, hits, magic, things that break, and rewards. For each kind, it says how the editor shows it and what to try first.</p>
+<p>The tables say which controls change each effect the most. They are on the page <strong>Simple</strong>.</p>
+<h2 id="fire-smoke-and-blasts">Fire, smoke and blasts</h2>
+<p><img src="../man/Fire.png" alt="Six pictures: a candle, smoke from a chimney, a small pop, a blue blast, golden fireworks, and fireworks that crackle" width="933" height="490"></p>
+<div class="table"><table>
+<tr><th>Group</th><th>Effects</th><th>What changes them the most</th></tr>
+<tr><td>Fire</td><td>Candle, campfire, torch, burning house</td><td><strong>Flames</strong> or <strong>Fire</strong>, <strong>Smoke</strong>, and <strong>Light</strong> or <strong>Sparks</strong></td></tr>
+<tr><td>Smoke</td><td>Chimney smoke, steam, dust cloud</td><td><strong>Amount</strong> or <strong>Thickness</strong>, <strong>Height</strong> or <strong>Pressure</strong>, and <strong>Wind</strong> or <strong>Spread</strong></td></tr>
+<tr><td>Embers and ash</td><td>Rising embers, falling ash</td><td><strong>Amount</strong>, <strong>Speed</strong> and <strong>Glow</strong></td></tr>
+<tr><td>Explosions</td><td>Small pop, big blast, magic burst, plasma blast, poison cloud</td><td><strong>Size</strong> at the top, <strong>Fireball</strong> or <strong>Force</strong>, and <strong>Smoke</strong> or <strong>Light</strong></td></tr>
+<tr><td>Fireworks</td><td>Golden willow, colored ball, crackling stars, finale</td><td><strong>Width</strong> or <strong>Size</strong>, <strong>Stars</strong> or <strong>Rockets</strong>, and <strong>Length</strong> or <strong>Time</strong></td></tr>
+</table></div>
+<ul>
+<li>Look at them in all three styles. The realistic ones are soft. A cartoon has hard edges and few colors, and pixel art has whole pixels.
+</li>
+<li><strong>Slow motion</strong> shows how a blast is made: first the flash, then the fireball, the ring and the stones, then embers, and smoke at last.
+</li>
+<li>Nothing flashes more than three times in one second, also in the finale. <strong>Calm</strong> makes the flashes softer.
+</li>
+<li>When too much happens at once, a game leaves out smoke and lamps first, so that every hit is still seen.
+</li>
+</ul>
+<h2 id="swings-shots-and-hits">Swings, shots and hits</h2>
+<p>Most of these effects are shown in the training yard. A figure hits a post with the weapon that fits the effect, again and again.</p>
+<p><img src="../man/Training.gif" alt="A figure hits a wooden post with a heavy axe, and splinters fly" width="368" height="290"></p>
+<ul>
+<li><strong>Post of</strong> changes what the post is made of: wood, stone, metal, earth or water. Something else flies off each time, with another sound.
+</li>
+<li><strong>Freeze, shake</strong> turns off everything that makes a hit strong. Play a hit with it and without it to see how much it does.
+</li>
+<li><strong>Vibration</strong> lets a connected gamepad vibrate with the strong hits. <strong>Slow motor</strong> and <strong>Quick motor</strong> in <strong>Shake, freeze and flash</strong> set how strongly.
+</li>
+<li>The sparks are effects of their own, in the group Hit sparks. When you save a change to them, every weapon in the yard uses it.
+</li>
+</ul>
+<div class="table"><table>
+<tr><th>Group</th><th>Effects</th><th>What changes them the most</th></tr>
+<tr><td>Swings</td><td>Sword, heavy axe, double cut, claws, whip</td><td><strong>Length</strong> and <strong>Width</strong></td></tr>
+<tr><td>Hit sparks</td><td>Metal, stone, wood, earth, water</td><td><strong>Freeze</strong>, <strong>Shaking</strong>, and how much flies off</td></tr>
+<tr><td>Digging</td><td>Soil from a shovel, running mound, burst from the ground</td><td><strong>Amount</strong> or <strong>Clods</strong>, and <strong>Height</strong> or <strong>Force</strong></td></tr>
+<tr><td>Hit on a figure</td><td>White flash, outline, outline through walls, copies behind a dash</td><td><strong>Strength</strong>, and the color</td></tr>
+<tr><td>Heavy hit</td><td>Freeze and zoom, ground slam</td><td><strong>Freeze</strong> and <strong>Shaking</strong></td></tr>
+<tr><td>Comic hit</td><td>Black and white moment, speed lines</td><td><strong>Time</strong> and <strong>Freeze</strong></td></tr>
+<tr><td>Shots</td><td>Pistol, shotgun, cannon, flying shell, and where it hits</td><td><strong>Flash</strong>, <strong>Smoke</strong> and <strong>Shaking</strong></td></tr>
+<tr><td>Bullets</td><td>Ricochet, bright trail</td><td><strong>Length</strong> and <strong>Speed</strong></td></tr>
+<tr><td>Warning areas</td><td>Circle, slice, strip</td><td><strong>Size</strong> and <strong>Time</strong></td></tr>
+<tr><td>Marks</td><td>Scorch mark, crack, bullet hole</td><td><strong>Size</strong></td></tr>
+<tr><td>Numbers and words</td><td>Damage, critical hit, healing, miss</td><td><strong>Size</strong> and <strong>Height</strong></td></tr>
+</table></div>
+<p>Why a hit feels strong: it is a small sequence. First comes the contact, with sparks and a sound. Then everything stands still for a few hundredths of a second, and only the sparks move. Then come the shake and the recoil. <strong>Slow motion</strong> shows it. A little more <strong>Freeze</strong> often does more than a lot more <strong>Shaking</strong>.</p>
+<ul>
+<li><strong>Numbers and words</strong> are only examples here. In a game, the code says what they show.
+</li>
+<li>A warning area fills up until the hit comes. It has a bright edge and a moving front, so that nobody has to tell colors apart.
+</li>
+<li><strong>Marks</strong> stay on the ground or the wall for a while. In a flat game, they are a picture that lies there.
+</li>
+<li>For your own effect, <a href="Simple-Controls.html#set-up-this-page"><strong>Set up this page</strong></a> has <strong>Shown with</strong>, which says what weapon the figure uses.
+</li>
+</ul>
+<h2 id="magic">Magic</h2>
+<p>Beams, lightning, missiles and shields are shown with two figures who stand opposite each other. One casts, and the other is hit.</p>
+<p><img src="../man/Magic.png" alt="Six pictures: a beam, lightning from one figure to the next, a shield of honeycomb, a portal, a magic circle, and a figure turned to ice" width="933" height="490"></p>
+<ul>
+<li>Click on a shield to hit it, as often and at as many places as you like. The other figure throws something at it again and again, too.
+</li>
+<li><strong>Ring of stones</strong> is a backdrop at dusk, on which magic can be seen well. Everything else works there too.
+</li>
+</ul>
+<div class="table"><table>
+<tr><th>Group</th><th>Effects</th><th>What changes them the most</th></tr>
+<tr><td>Beams</td><td>Steady, charged, draining</td><td><strong>Width</strong> and <strong>Shine</strong></td></tr>
+<tr><td>Lightning</td><td>Forked bolt, electric arc, chain lightning, far flicker</td><td><strong>Width</strong>, <strong>Ragged</strong> and <strong>Forks</strong></td></tr>
+<tr><td>Shields</td><td>Bubble, honeycomb, wall, breaking</td><td><strong>Size</strong>, <strong>Cells</strong> or <strong>Pattern</strong>, and <strong>Filling</strong></td></tr>
+<tr><td>Portals</td><td>Ring, on the ground, tear in the air</td><td><strong>Size</strong> or <strong>Width</strong>, and <strong>Whirl</strong></td></tr>
+<tr><td>Magic circles</td><td>Simple, large and turning, warning</td><td><strong>Size</strong>, <strong>Points</strong> and <strong>Turning</strong></td></tr>
+<tr><td>Charging up</td><td>Small, large, released</td><td><strong>Size</strong> and <strong>Force</strong></td></tr>
+<tr><td>Healing and strength</td><td>Healing light, aura, stronger, weaker</td><td><strong>Size</strong> or <strong>Width</strong>, and <strong>Shine</strong></td></tr>
+<tr><td>Conditions</td><td>Burning, frozen, poisoned, cursed, stunned, asleep, turned to stone</td><td>The first control of each, such as <strong>Ice</strong> or <strong>Flames</strong></td></tr>
+<tr><td>Ice</td><td>Creeping frost, crystals from the ground, cold breath</td><td><strong>Size</strong>, <strong>Number</strong> and <strong>Force</strong></td></tr>
+<tr><td>Black hole</td><td>Black hole, implosion</td><td><strong>Size</strong> and <strong>Bending</strong></td></tr>
+<tr><td>Flying magic</td><td>Magic missile, fireball, comet, meteor, rain of arrows</td><td><strong>Size</strong> and <strong>Tail</strong></td></tr>
+</table></div>
+<ul>
+<li>Each condition has a sign, such as crystals at the feet or stars around the head. So nobody has to tell colors apart, and a figure can have two at once.
+</li>
+<li>Lightning is the same again until you press <strong>New chance</strong>.
+</li>
+<li>A black hole bends what is behind it. Look at it in front of something with details, and not in the dark.
+</li>
+</ul>
+<p>Many of these effects have a painted pattern, such as honeycomb, cracks or runes. <a href="Parts.html#patterns">Patterns</a> shows all of them and how to change one.</p>
+<h2 id="break-and-dissolve">Break and dissolve</h2>
+<p>What breaks is shown with a row of bricks. A glowing ball hits the brick that fits the effect first, and then the others.</p>
+<p><img src="../man/Breaking.gif" alt="A glowing ball hits a brick of glass, which flies apart into long splinters" width="368" height="290"></p>
+<ul>
+<li>The bricks break in 3D and in 2D. Choose another <strong>Backdrop</strong> to see both. In 3D the pieces are solid, and in 2D they are pieces of the picture.
+</li>
+<li>Each brick uses the effect of its own material. When you save a change to <strong>Breaking clay</strong>, the clay brick breaks that way with the other three effects too.
+</li>
+<li><strong>Slow motion</strong> shows that all pieces together are the whole brick at first.
+</li>
+<li>What is hidden is shown at night, because by day everything would be seen. The lamp moves by itself.
+</li>
+</ul>
+<div class="table"><table>
+<tr><th>Group</th><th>Effects</th><th>What changes them the most</th></tr>
+<tr><td>Shattering</td><td>Glass, clay, metal, earth</td><td><strong>Force</strong>, and <strong>Splinters</strong>, <strong>Pieces</strong>, <strong>Plates</strong> or <strong>Crumbs</strong></td></tr>
+<tr><td>Dissolving</td><td>Burning away, blown to dust, melting into light, appearing</td><td><strong>Time</strong> and <strong>Glowing edge</strong>, or <strong>Grains</strong> for dust</td></tr>
+<tr><td>Teleport and hologram</td><td>Teleport, hologram, lost signal</td><td><strong>Light</strong>, <strong>Clearness</strong> and <strong>Strength</strong></td></tr>
+<tr><td>Hidden things</td><td>Seen in lamplight, scanner, invisible shimmer</td><td><strong>Glowing edge</strong>, <strong>Line</strong> and <strong>Time</strong></td></tr>
+</table></div>
+<p>What a thing breaks like is on the page <strong>Parts</strong> at <strong>Breaks like</strong>. There you can also choose the pattern through which something dissolves, and where it begins.</p>
+<h2 id="rewards-and-signs">Rewards and signs</h2>
+<p><img src="../man/Rewards.png" alt="A coin on its way to a counter, a treasure chest with rays and coins, and the words LEVEL UP in golden light" width="933" height="242"></p>
+<p>The cards <strong>Picking up</strong>, <strong>Celebration</strong>, <strong>Combo and countdown</strong>, <strong>Treasure</strong> and <strong>Shine</strong> are for a game that wants to say &quot;well done&quot; or &quot;look here&quot;. They are shown in a small shop: something on a table is picked up and flies to where coins are counted, a chest opens, or a shine runs over one of three cards. In a game, the effect needs to know <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/AI-Guide.md#rewards-and-signs">where the counter is</a>.</p>
+<p>The shine and the soft pulsing are for 2D. A bar that follows late, such as for health, is no effect, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/AI-Guide.md#rewards-and-signs">the guide</a> shows how a game draws it.</p>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

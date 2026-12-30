@@ -1,5 +1,5 @@
 // 261228_code
-// 261226_documentation
+// 261228_documentation
 using System.Numerics;
 
 namespace Shvlchck.Physics;
@@ -31,8 +31,8 @@ public sealed class SurfaceBuilder
     /// <param name="third">The third corner.</param>
     /// <param name="material">How the triangle feels to a ball.</param>
     /// <exception cref="ArgumentException">
-    /// Thrown when the triangle has no area, a corner has a number that is not finite, or the material has a number that makes
-    /// no sense.
+    /// Thrown when the triangle has no area or is so thin that it has almost none, a corner has a number that is not finite, or the
+    /// material has a number that makes no sense.
     /// </exception>
     public void AddTriangle(Vector3 first, Vector3 second, Vector3 third, SurfaceMaterial material)
     {

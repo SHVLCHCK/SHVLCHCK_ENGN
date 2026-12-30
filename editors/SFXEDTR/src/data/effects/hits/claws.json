@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Claws",
+  "about": "Three thin cuts side by side.",
+  "theme": "hits",
+  "group": "Swings",
+  "tags": ["scratch", "slash", "beast", "monster", "melee"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "weapon",
+  "weapon": "claws",
+  "colors": { "claw": "#ff7a62", "deep": "#7c1626", "edge": "#fff0e4" },
+  "controls": [
+    { "name": "Length", "about": "For how long the cuts are seen.", "most": 3, "changes": ["low.life", "middle.life", "high.life"] },
+    { "name": "Width", "about": "How wide each cut is.", "most": 3, "changes": ["low.width", "middle.width", "high.width"] },
+    { "name": "Light", "about": "How brightly they shine.", "most": 3, "changes": ["low.shine", "middle.shine", "high.shine"] }
+  ],
+  "styles": {
+    "cartoon": { "low.width": 0.26, "middle.width": 0.26, "high.width": 0.26 }
+  },
+  "parts": [
+    {
+      "id": "low", "kind": "ribbon", "isSwing": true, "up": -0.15, "right": 0.09, "color": "claw", "endColor": "deep",
+      "hotColor": "edge", "width": 0.17, "opacity": ["lateFade", 0.95], "life": 0.22, "shine": 1, "halo": 0.25
+    },
+    {
+      "id": "middle", "kind": "ribbon", "isSwing": true, "color": "claw", "endColor": "deep", "hotColor": "edge", "width": 0.2,
+      "opacity": ["lateFade", 0.95], "life": 0.22, "shine": 1, "halo": 0.25
+    },
+    {
+      "id": "high", "kind": "ribbon", "isSwing": true, "up": 0.15, "right": -0.09, "color": "claw", "endColor": "deep",
+      "hotColor": "edge", "width": 0.17, "opacity": ["lateFade", 0.95], "life": 0.22, "shine": 1, "halo": 0.25
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/claw-swipe.wav", "volume": 0.8, "pitch": [0.93, 1.07] }
+  ]
+}

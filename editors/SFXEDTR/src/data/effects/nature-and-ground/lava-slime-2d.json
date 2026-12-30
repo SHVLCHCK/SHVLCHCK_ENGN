@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Lava slime",
+  "about": "Slow, heavy slime that glows from inside and lights the dark cave around it.",
+  "theme": "natureAndGround",
+  "group": "Slime and jelly",
+  "tags": ["lava", "slime", "magma", "fire", "hot", "cave", "side", "monster"],
+  "views": ["2d"],
+  "spot": "pond",
+  "style": "pixelArt",
+  "colors": { "slime": "#d8401a", "edge": "#4a1220", "shine": "#ffd75e" },
+  "controls": [
+    { "name": "Heat", "about": "How much of it glows.", "most": 1.6, "changes": ["slime.heat"] },
+    { "name": "Soft light", "about": "How far it lights its surroundings.", "most": 1.25, "changes": ["slime.halo"] },
+    { "name": "Lumps", "about": "How high lumps rise out of it.", "most": 2, "changes": ["slime.rise"] },
+    { "name": "Drops", "about": "How large its drops are.", "most": 1.6, "changes": ["slime.dropSize"] }
+  ],
+  "speed": 0.6,
+  "slime": {
+    "color": "slime", "edgeColor": "edge", "shineColor": "shine", "drops": 12, "dropSize": 0.45, "width": 4.8,
+    "rise": 0.75, "dripSeconds": 2.6, "clearness": 0, "edgeWidth": 0.08, "shine": 0.5, "heat": 0.6, "brightness": 1.3,
+    "halo": 0.8
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Breaking clay",
+  "about": "A brick or a pot of clay breaks into a few thick pieces, with red dust.",
+  "theme": "breakingAndChanging",
+  "group": "Shattering",
+  "tags": ["break", "brick", "pot", "vase", "jar", "shatter"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "brick",
+  "colors": { "side": "#8a3a24", "dust": "#cf9076", "crumb": "#a84e34" },
+  "controls": [
+    {
+      "name": "Force", "about": "How far the pieces fly.", "most": 2.5,
+      "changes": ["shards.outwardSpeed", "shards.forwardSpeed", "crumbs.outwardSpeed"]
+    },
+    { "name": "Pieces", "about": "How many pieces there are. In 3D, the game cuts them before.", "most": 2, "changes": ["shards.count"] },
+    { "name": "Dust", "about": "How much dust there is.", "most": 3, "changes": ["dust.count"] },
+    { "name": "Shaking", "about": "How far the view shakes.", "most": 4, "changes": ["shake.shake"] }
+  ],
+  "styles": {
+    "cartoon": { "dust.opacity": ["lateFade", 0.7] }
+  },
+  "parts": [
+    {
+      "id": "shards", "kind": "pieces", "form": "own", "material": "clay", "color": "side", "count": 12, "life": [1.2, 1.7],
+      "size": "lateFade", "outwardSpeed": [0.8, 2.6], "forwardSpeed": [0.6, 2.2], "gravity": 12, "groundBelow": 1.8, "bounce": 0.3,
+      "turnDegrees": [-300, 300]
+    },
+    {
+      "id": "crumbs", "kind": "pieces", "form": "stone", "color": "crumb", "otherColor": "side", "count": 18, "life": [0.6, 1.2],
+      "size": ["shrink", 0.04, 0.1], "spread": 0.45, "spreadUp": [0, 0.4], "outwardSpeed": [0.6, 2.8], "forwardSpeed": [0, 1.4],
+      "gravity": 12, "groundBelow": 1.8, "bounce": 0.25, "turnDegrees": [-500, 500]
+    },
+    {
+      "id": "dust", "kind": "puffs", "color": "dust", "count": 9, "life": [0.5, 1.1], "size": ["swell", 0.4, 0.75], "spread": 0.4,
+      "spreadUp": [0.05, 0.4], "outwardSpeed": [0.2, 0.9], "slowing": 3, "rising": [-0.2, 0.2], "opacity": ["fade", 0.5]
+    },
+    { "id": "shake", "kind": "feel", "shake": 0.035, "vibrateSlow": 0.4, "vibrateQuick": 0.3, "seconds": 0.16 },
+    { "id": "sound", "kind": "sound", "file": "sounds/clay-break.wav", "volume": 0.8, "pitch": [0.93, 1.07] }
+  ]
+}

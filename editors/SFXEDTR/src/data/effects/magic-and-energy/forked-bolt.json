@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Forked bolt",
+  "about": "Lightning with forks strikes once, with a flash and sparks where it hits.",
+  "theme": "magicAndEnergy",
+  "group": "Lightning",
+  "tags": ["lightning", "bolt", "thunder", "electric", "storm", "shock"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "beam",
+  "colors": { "bolt": "#6f8cff", "white": "#f6f8ff", "spark": "#ffe9a0", "smoke": "#3a3c4c" },
+  "controls": [
+    { "name": "Width", "about": "How wide the bolt is.", "most": 2.5, "changes": ["bolt.width", "bolt.endGlow", "flash.size"] },
+    { "name": "Forks", "about": "How many forks it has.", "changes": ["bolt.forks"] },
+    { "name": "Ragged", "about": "How wild its way is.", "most": 2.4, "changes": ["bolt.jagged"] },
+    { "name": "Force", "about": "How much the view shakes and how much flies off.", "changes": ["feel.shake", "sparks.count", "sparks.outwardSpeed"] }
+  ],
+  "parts": [
+    {
+      "id": "bolt", "kind": "beam", "form": "lightning", "color": "bolt", "hotColor": "white", "width": 0.34, "core": 0.34,
+      "opacity": "lateFade", "seconds": 0.5, "growSeconds": 0.05, "jagged": 0.6, "forks": 5, "waysPerSecond": 4, "endWidth": 0.8,
+      "endGlow": 1.4, "flicker": 0.4, "changesPerSecond": 5, "shine": 3.5, "halo": 0.4
+    },
+    {
+      "id": "flash", "kind": "shape", "form": "star", "atEnd": true, "start": 0.05, "rays": 7, "color": "bolt", "hotColor": "white",
+      "size": ["pop", 1.9], "opacity": "lateFade", "seconds": 0.2, "turnedDegrees": [0, 360], "shine": 3, "halo": 0.4
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "glow", "atEnd": true, "start": 0.05, "color": "spark", "endColor": "bolt",
+      "count": 24, "life": [0.25, 0.7], "size": ["shrink", 0.05, 0.11], "outwardSpeed": [2, 6], "slowing": 1.5, "gravity": 9, "shine": 3,
+      "halo": 0.5
+    },
+    {
+      "id": "tails", "kind": "ribbon", "behind": "sparks", "color": "spark", "endColor": "bolt", "width": ["shrink", 0.045], "life": 0.1,
+      "shine": 2
+    },
+    {
+      "id": "smoke", "kind": "puffs", "atEnd": true, "start": 0.15, "color": "smoke", "count": 5, "life": [0.6, 1.1],
+      "size": ["swell", 0.3, 0.6], "sidewaysSpeed": [0.1, 0.5], "rising": [0.4, 0.9], "opacity": ["fade", 0.5]
+    },
+    { "id": "light", "kind": "lamp", "atEnd": true, "color": "bolt", "strength": ["fade", 7], "reach": 9, "seconds": 0.45 },
+    {
+      "id": "feel", "kind": "feel", "start": 0.05, "shake": 0.06, "flash": 0.18, "color": "white", "seconds": 0.25, "vibrateSlow": 0.5,
+      "vibrateQuick": 0.7
+    },
+    { "id": "crack", "kind": "sound", "file": "sounds/lightning-crack.wav", "volume": 0.9, "pitch": [0.94, 1.06] }
+  ]
+}

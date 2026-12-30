@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Critical hit",
+  "about": "A large number with a star behind it, for a hit that counts more.",
+  "theme": "hits",
+  "group": "Numbers and words",
+  "tags": ["number", "crit", "big", "strong", "bonus"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "hit",
+  "colors": { "word": "#ffd83a", "edge": "#5a1408", "star": "#ff7a1e", "hot": "#fff0b0" },
+  "controls": [
+    { "name": "Size", "about": "How large the letters are.", "most": 3, "changes": ["word.size"] },
+    { "name": "Height", "about": "How high it flies.", "most": 2, "changes": ["word.upwardSpeed"] },
+    { "name": "Time", "about": "For how long it is there.", "most": 2.5, "changes": ["word.seconds"] }
+  ],
+  "parts": [
+    {
+      "id": "word", "kind": "word", "text": "87", "up": 0.35, "color": "word", "edgeColor": "edge", "size": ["pop", 0.75],
+      "seconds": 1, "upwardSpeed": 1.6, "gravity": 1.8
+    },
+    {
+      "id": "star", "kind": "shape", "form": "star", "up": 0.45, "rays": 10, "color": "star", "hotColor": "hot",
+      "size": ["pop", 1.7], "opacity": ["lateFade", 0.9], "seconds": 0.4, "turnedDegrees": [0, 36], "turnDegrees": 40, "shine": 1.6,
+      "halo": 0.3
+    },
+    { "id": "hold", "kind": "feel", "freeze": 0.07, "seconds": 0.07 },
+    { "id": "shake", "kind": "feel", "start": 0.07, "shake": 0.09, "seconds": 0.25 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.7, "vibrateQuick": 0.8, "seconds": 0.18 }
+  ]
+}

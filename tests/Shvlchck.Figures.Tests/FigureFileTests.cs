@@ -1,5 +1,6 @@
 // 261228_code
 // 261228_documentation
+using System.Text.Json.Nodes;
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
@@ -63,6 +64,44 @@ public sealed class FigureFileTests
         IReadOnlyList<string> mistakes = [.. file.FindMistakes(pictureWidth: 20, pictureHeight: 25)];
 
         Assert.Equal(isRight, mistakes.Count == 0);
+    }
+
+    [Fact]
+    public void ARangeWithTheSameNumberAtBothEndsIsAMistake()
+    {
+        using TemporaryFolder folder = new();
+        JsonNode smith = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "figures", "smith.json")))!;
+        JsonNode range = smith["values"]![0]!;
+        range["to"] = range["from"]!.DeepClone();
+        File.WriteAllText(folder.PathTo("smith.json"), smith.ToJsonString());
+        Directory.CreateDirectory(folder.PathTo("art"));
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Data", "art", "smith.png"), folder.PathTo("art", "smith.png"));
+        using GameData data = GameData.OpenFolder(folder.FullPath);
+
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => FigureFile.Load(data, "smith.json"));
+
+        Assert.Contains($"values: '{TestFigures.All["smith"].Values[0].Value}' needs two different numbers", exception.Message);
+    }
+
+    [Theory]
+    [InlineData(true, 2)]
+    [InlineData(false, 0)]
+    public void APartWithoutCellsOrColumnsIsReportedAndTheOthersAreStillChecked(bool isWithoutCells, int columns)
+    {
+        FigurePart part = TestFigures.All["smith"].Parts[0];
+        FigurePart wrong = part with
+        {
+            Name = "wrong",
+            Cells = isWithoutCells ? [] : part.Cells,
+            Cell = part.Cell with { Columns = columns },
+        };
+        FigureFile file = TestFigures.All["smith"] with { Parts = [wrong, part] };
+
+        IReadOnlyList<string> mistakes = file.FindMistakes(pictureWidth: 1, pictureHeight: 1);
+
+        Assert.Equal(2, mistakes.Count);
+        Assert.Contains("'wrong' needs at least one number in 'cells'", mistakes[0]);
+        Assert.Contains($"'{part.Name}' is partly outside", mistakes[1]);
     }
 
     [Fact]

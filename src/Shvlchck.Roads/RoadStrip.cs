@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 using System.Numerics;
 
 namespace Shvlchck.Roads;
@@ -75,7 +75,7 @@ public sealed class RoadStrip
     }
 
     /// <summary>Finds a corner of the strip.</summary>
-    /// <param name="row">The row. The rows go around.</param>
+    /// <param name="row">The row, from 0. Rows past the last one go around to the first. A row below 0 is not allowed.</param>
     /// <param name="column">0 for the left border, 1 and 2 for the two sides of the road, and 3 for the right border.</param>
     public Vector3 GetCorner(int row, int column)
     {

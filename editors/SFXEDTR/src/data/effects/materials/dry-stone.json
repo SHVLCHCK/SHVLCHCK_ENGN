@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Dry stone",
+  "about": "Gray rock with grains and spots.",
+  "theme": "materials",
+  "group": "Wood and stone",
+  "tags": ["rock", "granite", "wall", "cliff", "gray"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "thing",
+  "colors": { "stone": "#9e9991", "spots": "#666361" },
+  "controls": [
+    { "name": "Bumps", "about": "How rough the rock is broken.", "changes": ["material.bumps"] },
+    { "name": "Spots", "about": "How strongly its spots and grains differ.", "most": 1, "changes": ["material.patternStrength"] },
+    { "name": "Spot size", "about": "How large its spots are.", "changes": ["material.patternSize"] }
+  ],
+  "material": { "color": "stone", "roughness": 0.85, "pattern": "stone", "patternColor": "spots", "patternSize": 0.3, "bumps": 1, "patternStrength": 1 }
+}

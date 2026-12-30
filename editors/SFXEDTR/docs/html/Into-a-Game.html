@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Into-a-Game.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Into a game</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="into-a-game">Into a game</h1>
+<p>This page is about using an effect in a game that is made with SHVLCHCK_ENGN.</p>
+<h2 id="copy-it">Copy it</h2>
+<p><img src="../man/Copy-into-a-Game.png" alt="The place on the left for copying, with two numbered controls" width="252" height="165"></p>
+<ol>
+<li>Choose the <strong>Game</strong>.
+</li>
+<li>When your game is not in the list, press <strong>Another folder</strong> once and choose its folder. The editor remembers it. Started from the repository, it knows the games in it.
+</li>
+</ol>
+<p>Then press <strong>Copy</strong>. The game gets the saved version of the effect and its sounds, in its folders <code>data/effects</code> and <code>data/sounds</code>.</p>
+<ul>
+<li>Save your changes first. A game gets only what is saved.
+</li>
+<li>The copy belongs to the game. When you change the effect in the library later, the game does not change. Copy it again to bring it up to date.
+</li>
+<li>When the game already has another version of the effect, the editor asks before it replaces it.
+</li>
+</ul>
+<h2 id="start-it-in-the-game">Start it in the game</h2>
+<p>A copy does nothing by itself. The game has to start it, for example when something explodes. That is a line of code. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/AI-Guide.md#play-an-effect-from-the-library">Play an effect from the library</a> shows it.</p>
+<h2 id="tell-an-ai-agent">Tell an AI agent</h2>
+<p>You don't have to write the code yourself. An AI agent that works on your game can do it. Tell it four things:</p>
+<ol>
+<li>What happened: that you copied an effect into the game, and its file.
+</li>
+<li>When it plays.
+</li>
+<li>Where it is.
+</li>
+<li>Whether it goes on, and what ends it.
+</li>
+</ol>
+<p>For example:</p>
+<blockquote>
+<p>I copied the effect <code>data/effects/fire-and-blasts/dragon-sneeze.json</code> into the game with SFXEDTR. Play it at the dragon's nose each time it sneezes. Read &quot;Play an effect from the library&quot; in the engine's AI guide first.</p>
+</blockquote>
+<p>For an effect that goes on, such as a campfire:</p>
+<blockquote>
+<p>Play <code>data/effects/fire-and-blasts/campfire.json</code> on the fireplace in the camp. It goes on until the player pours water on it. Then end it softly.</p>
+</blockquote>
+<p>Good to know when you talk with an agent:</p>
+<ul>
+<li>The name of the file is in the note below <strong>Copy</strong> after copying.
+</li>
+<li>The agent can change numbers in the file too. <a href="Every-Value.html">Every value</a> has their names in the column &quot;In the file&quot;.
+</li>
+<li>When you want to change the effect yourself later, change it in the editor and copy it again. A change that the agent made in the game's file would be replaced, and the editor asks before that.
+</li>
+</ul>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

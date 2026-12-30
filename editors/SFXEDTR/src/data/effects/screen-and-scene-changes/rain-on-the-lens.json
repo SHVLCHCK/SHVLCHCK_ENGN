@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Rain on the lens",
+  "about": "Drops sit on the lens and run down, and everything behind them is upside down.",
+  "theme": "screenAndSceneChanges",
+  "group": "On the lens",
+  "tags": ["water", "drops", "window", "weather", "wet", "camera"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "How much of it is seen.", "most": 1, "changes": ["screen.strength"] },
+    { "name": "Size", "about": "How large the drops are.", "most": 2.2, "changes": ["screen.dropSize"] },
+    { "name": "Speed", "about": "How fast they run down.", "most": 2.5, "changes": ["screen.dropSpeed"] },
+    { "name": "Mist", "about": "How misty the lens is.", "most": 2, "changes": ["screen.mist"] }
+  ],
+  "screen": { "form": "rain", "strength": 0.8, "growSeconds": 1.5, "dropSize": 1, "dropSpeed": 1, "mist": 0.4 }
+}

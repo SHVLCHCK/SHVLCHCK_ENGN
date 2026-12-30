@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Ground fog in 2D",
+  "about": "Thick fog lies on the ground and in every hollow, and drifts slowly along with the wind.",
+  "theme": "weatherAndSky",
+  "group": "Fog in 2D",
+  "tags": ["fog", "mist", "morning", "side", "ground", "spooky", "platformer"],
+  "views": ["2d"],
+  "spot": "viewer",
+  "style": "pixelArt",
+  "colors": { "fog": "#dbe6ec" },
+  "controls": [
+    { "name": "Thickness", "about": "How much the fog hides.", "most": 1.1, "changes": ["weather.amount"] },
+    { "name": "Height", "about": "How high it reaches.", "most": 2.5, "changes": ["weather.fogHeight"] },
+    { "name": "Lumps", "about": "How large its lumps are.", "most": 3, "changes": ["weather.fogSize"] },
+    { "name": "Wind", "about": "How fast it drifts.", "most": 5, "changes": ["wind.speed"] }
+  ],
+  "wind": {
+    "speed": 0.9, "degrees": 0, "gusts": 0.3, "gustSize": 12
+  },
+  "weather": {
+    "kind": "fog", "amount": 0.9, "hazeColor": "fog", "fogHeight": 3, "fogSize": 3, "clouds": 0.3, "darkness": 0.04
+  }
+}

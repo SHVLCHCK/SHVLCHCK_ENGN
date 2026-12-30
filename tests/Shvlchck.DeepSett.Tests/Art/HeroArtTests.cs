@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
@@ -17,7 +17,7 @@ namespace Shvlchck.DeepSett.Tests.Art;
 /// <summary>The pictures of the hero come from text files, so a change by hand would be lost the next time.</summary>
 public sealed class HeroArtTests
 {
-    private const string Command = "dotnet run --project games/DeepSett/art -- games/DeepSett";
+    private const string Command = "dotnet run --project games/prototypes/DeepSett/art -- games/prototypes/DeepSett";
 
     /// <summary>Another processor can round a place a tiny bit differently, and a pixel at an edge then changes.</summary>
     private const double SmallShareOfPixels = 0.0005;
@@ -238,12 +238,12 @@ public sealed class HeroArtTests
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
-            (ColorsFile.Format.CreateSchema(), "games/DeepSett/art/schemas/colors.schema.json"),
-            (PuppetFile.Format.CreateSchema(), "games/DeepSett/art/schemas/puppet.schema.json"),
-            (MotionFile.Format.CreateSchema(), "games/DeepSett/art/schemas/motion.schema.json"),
-            (FigureFile.Format.CreateSchema(), "games/DeepSett/art/schemas/figure.schema.json"),
-            (GroundsFile.Format.CreateSchema(), "games/DeepSett/art/schemas/grounds.schema.json"),
-            (ThingsFile.Format.CreateSchema(), "games/DeepSett/art/schemas/things.schema.json"));
+            (ColorsFile.Format.CreateSchema(), "games/prototypes/DeepSett/art/schemas/colors.schema.json"),
+            (PuppetFile.Format.CreateSchema(), "games/prototypes/DeepSett/art/schemas/puppet.schema.json"),
+            (MotionFile.Format.CreateSchema(), "games/prototypes/DeepSett/art/schemas/motion.schema.json"),
+            (FigureFile.Format.CreateSchema(), "games/prototypes/DeepSett/art/schemas/figure.schema.json"),
+            (GroundsFile.Format.CreateSchema(), "games/prototypes/DeepSett/art/schemas/grounds.schema.json"),
+            (ThingsFile.Format.CreateSchema(), "games/prototypes/DeepSett/art/schemas/things.schema.json"));
     }
 
     private static (string Part, float Way) FindLongestWay(Skeleton from, Skeleton to)
@@ -290,7 +290,7 @@ public sealed class HeroArtTests
 
     private static string FindGameFolder()
     {
-        return Path.Combine(SavedSchema.FindRepository(), "games", "DeepSett");
+        return Path.Combine(SavedSchema.FindRepository(), "games", "prototypes", "DeepSett");
     }
 
     private static void CopyHero(string folder)

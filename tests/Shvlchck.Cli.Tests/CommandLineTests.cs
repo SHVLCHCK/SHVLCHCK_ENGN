@@ -1,8 +1,10 @@
-// 261226_code
+// 261229_code
 // 261226_documentation
 using System.Net;
 using Shvlchck.Cli.Data;
+using Shvlchck.Cli.Effects;
 using Shvlchck.Cli.Export;
+using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
@@ -64,13 +66,16 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("The run command takes the program's folder first", "run")]
     [InlineData("The run command takes the program's folder first", "run", "--steps", "5")]
     [InlineData("The check command takes one argument", "check")]
-    [InlineData("The pack command takes one argument", "pack", "games/Window", "now")]
+    [InlineData("The pack command takes one argument", "pack", "games/prototypes/Window", "now")]
     [InlineData("The export command takes one argument", "export")]
     [InlineData("The shaders command takes no arguments.", "shaders", "Sprite.vert")]
-    [InlineData("The export command takes one argument", "export", "games/Window", "now")]
-    [InlineData("The sounds command takes one argument", "sounds")]
+    [InlineData("The export command takes one argument", "export", "games/prototypes/Window", "now")]
+    [InlineData("The sounds command takes the program's folder, or the file of an effect", "sounds")]
+    [InlineData("The sounds command takes the program's folder, or the file of an effect", "sounds", "a.json", "a.wav", "5", "now")]
     [InlineData("The song command takes the song's project file", "song")]
     [InlineData("The song command takes the song's project file", "song", "a.json", "a.wav", "now")]
+    [InlineData("The manual command takes the folder that holds docs/man", "manual")]
+    [InlineData("The manual command takes the folder that holds docs/man", "manual", ".", "a.html", "now")]
     public async Task AMistakeIsExplained(string expectedMessage, params string[] arguments)
     {
         int exitCode = await CreateCommandLine().RunAsync(arguments);
@@ -147,6 +152,8 @@ public sealed class CommandLineTests : IDisposable
             CreateShadersCommand(downloads, output, errors),
             new SoundsCommand(output, errors),
             new SongCommand(output, errors),
+            new EffectsCommand(output, errors),
+            new ManualCommand(output, errors),
             output,
             errors);
     }

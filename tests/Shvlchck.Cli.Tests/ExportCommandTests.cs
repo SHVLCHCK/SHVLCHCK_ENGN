@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261228_documentation
 using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
@@ -42,15 +42,17 @@ public sealed class ExportCommandTests : IDisposable
     }
 
     [Fact]
-    public async Task AWindowsExportIsOneFile()
+    public async Task AWindowsExportIsOneProgramWithATextForPlayers()
     {
         int exitCode = await ExportAsync(ExportPlatform.Windows);
 
         Assert.Equal("", errors.ToString());
         Assert.Equal(ExitCode.Success, exitCode);
-        string[] exportedFiles = Directory.GetFiles(folder.PathTo("artifacts", "export", "win-x64", "Star"));
-        Assert.Equal([folder.PathTo("artifacts", "export", "win-x64", "Star", "Star.exe")], exportedFiles);
-        Assert.Contains(exportedFiles[0], output.ToString());
+        string exportFolder = folder.PathTo("artifacts", "export", "win-x64", "Star");
+        Assert.Equal(
+            [Path.Combine(exportFolder, "README.txt"), Path.Combine(exportFolder, "Star.exe")],
+            Directory.GetFileSystemEntries(exportFolder).Order(StringComparer.Ordinal));
+        Assert.Contains($"Exported {exportFolder} ", output.ToString());
     }
 
     [Fact]
@@ -63,7 +65,9 @@ public sealed class ExportCommandTests : IDisposable
         Assert.Equal("", errors.ToString());
         Assert.Equal(ExitCode.Success, exitCode);
         string exportFolder = folder.PathTo("artifacts", "export", "osx-arm64", "Star");
-        Assert.Equal([Path.Combine(exportFolder, "Star.app")], Directory.GetFileSystemEntries(exportFolder));
+        Assert.Equal(
+            [Path.Combine(exportFolder, "README.txt"), Path.Combine(exportFolder, "Star.app")],
+            Directory.GetFileSystemEntries(exportFolder).Order(StringComparer.Ordinal));
         Assert.True(File.Exists(Path.Combine(exportFolder, "Star.app", "Contents", "MacOS", "Star")));
     }
 
@@ -77,10 +81,60 @@ public sealed class ExportCommandTests : IDisposable
         string zipPath = Path.Combine(gameFolder, "release", "Star.zip");
         Assert.Contains($"Exported {zipPath}", output.ToString());
         Assert.False(Directory.Exists(folder.PathTo("artifacts", "export", "win-x64", "Star")));
-        using ZipArchive zip = ZipFile.OpenRead(zipPath);
-        ZipArchiveEntry program = Assert.Single(zip.Entries);
-        using StreamReader contents = new(program.Open());
-        Assert.Equal(("Star.exe", "compiled"), (program.FullName, contents.ReadToEnd()));
+        Assert.Equal(["README.txt", "Star.exe"], ListZip(zipPath));
+        Assert.Equal("compiled", ReadFromZip(zipPath, "Star.exe"));
+    }
+
+    [Fact]
+    public async Task TheManualComesAlongAsOneWebPage()
+    {
+        string gameFolder = AddGame();
+        AddManual(gameFolder, "# Star\n\nJump with [the keys](Keys.md).");
+        File.WriteAllText(Path.Combine(gameFolder, "docs", "man", "Keys.md"), "# Keys");
+
+        Assert.Equal(ExitCode.Success, await ExportAsync(ExportPlatform.Windows, gameFolder));
+
+        string zipPath = Path.Combine(gameFolder, "release", "Star.zip");
+        Assert.Equal(["README.txt", "Star.exe", "docs/manual.html"], ListZip(zipPath));
+        Assert.Contains("Jump with <a href=\"#Keys\">the keys</a>", ReadFromZip(zipPath, "docs/manual.html"));
+        Assert.Contains("Open docs/manual.html", ReadFromZip(zipPath, "README.txt"));
+        Assert.False(Directory.Exists(Path.Combine(gameFolder, "docs", "html")));
+    }
+
+    [Fact]
+    public async Task ALineInTheGameFileLeavesTheManualOut()
+    {
+        PretendGame other = new(folder, "games/Star/src");
+        other.WriteData("game.json", File.ReadAllText(Path.Combine(other.ProgramFolder, "data", "game.json"))
+            .Replace("\"title\"", "\"bringsManual\": false, \"title\""));
+        AddManual(folder.PathTo("games", "Star"), "# Star");
+
+        Assert.Equal(ExitCode.Success, await ExportAsync(ExportPlatform.Windows, folder.PathTo("games", "Star")));
+
+        string zipPath = folder.PathTo("games", "Star", "release", "Star.zip");
+        Assert.Equal(["README.txt", "Star.exe"], ListZip(zipPath));
+        Assert.DoesNotContain("manual", ReadFromZip(zipPath, "README.txt"));
+        Assert.DoesNotContain("manual", output.ToString());
+    }
+
+    [Fact]
+    public async Task AGameWithoutAManualIsExportedWithANote()
+    {
+        Assert.Equal(ExitCode.Success, await ExportAsync(ExportPlatform.Windows));
+        Assert.Contains("The download has no manual, because there is no ", output.ToString());
+    }
+
+    [Fact]
+    public async Task AMistakeInTheManualStopsTheExportBeforeAnythingIsCompiled()
+    {
+        string gameFolder = AddGame();
+        AddManual(gameFolder, "# Star\n\n[Keys](Keys.md)");
+        FakePrograms programs = CreatePrograms();
+
+        Assert.Equal(ExitCode.Failed, await ExportAsync(ExportPlatform.Windows, gameFolder, programs));
+
+        Assert.Contains("docs/man/README.md, line 3: The link leads to 'Keys.md'", errors.ToString());
+        Assert.Empty(programs.Commands);
     }
 
     [Fact]
@@ -97,8 +151,7 @@ public sealed class ExportCommandTests : IDisposable
 
         string exportFolder = folder.PathTo("artifacts", "export", "osx-arm64", "Star");
         Assert.Contains(
-            $"ditto -c -k --keepParent {Path.Combine(exportFolder, "Star.app")} {Path.Combine(exportFolder, "Star-macOS.zip")}",
-            programs.Commands);
+            $"ditto -c -k {exportFolder} {Path.Combine(Path.GetDirectoryName(exportFolder)!, "Star-macOS.zip")}", programs.Commands);
         Assert.True(File.Exists(Path.Combine(gameFolder, "release", "Star-macOS.zip")));
         Assert.Equal(windowsZip, File.ReadAllBytes(windowsZipPath));
     }
@@ -156,6 +209,20 @@ public sealed class ExportCommandTests : IDisposable
         Assert.Contains(programs.Commands, command => command.Contains(BuildProperty.Set("ShvlchckDataPack", game.PackPath)));
     }
 
+    [Theory]
+    [InlineData("win-x64", "dxil")]
+    [InlineData("osx-arm64", "msl")]
+    public async Task TheCompilerIsToldWhichShadersTheSystemReads(string runtimeIdentifier, string shaderFormat)
+    {
+        ExportPlatform platform = runtimeIdentifier == "win-x64" ? ExportPlatform.Windows : ExportPlatform.MacOS;
+        compiledFiles = platform == ExportPlatform.Windows ? ["Star.exe"] : ["Star"];
+        FakePrograms programs = CreatePrograms();
+
+        await ExportAsync(platform, programs: programs);
+
+        Assert.Contains(programs.Commands, command => command.Contains($"-p:ShvlchckShaderFormat={shaderFormat}"));
+    }
+
     [Fact]
     public async Task TheDetailsComeFromTheGameFile()
     {
@@ -205,6 +272,7 @@ public sealed class ExportCommandTests : IDisposable
     [Fact]
     public async Task AllLicensesAreGivenToTheCompiler()
     {
+        game.WriteData("fonts/roboto-license.txt", "The license of the font");
         FakePrograms programs = CreatePrograms();
         string licensesPath = Path.ChangeExtension(game.PackPath, ".licenses.txt");
 
@@ -217,6 +285,8 @@ public sealed class ExportCommandTests : IDisposable
         Assert.Contains("The license of SDL", licenses);
         Assert.Contains("The license of .NET", licenses);
         Assert.Contains("The notices of .NET", licenses);
+        Assert.Contains("\nRoboto\n", licenses);
+        Assert.Contains("The license of the font", licenses);
     }
 
     [Fact]
@@ -258,7 +328,7 @@ public sealed class ExportCommandTests : IDisposable
         int exitCode = await ExportAsync(ExportPlatform.Windows, folder.PathTo("programs"));
 
         Assert.Equal(ExitCode.Failed, exitCode);
-        Assert.Contains("games/Window", errors.ToString());
+        Assert.Contains("games/prototypes/Window", errors.ToString());
     }
 
     [Fact]
@@ -298,6 +368,25 @@ public sealed class ExportCommandTests : IDisposable
     {
         _ = new PretendGame(folder, "games/Star/src");
         return folder.PathTo("games", "Star");
+    }
+
+    private static void AddManual(string gameFolder, string text)
+    {
+        Directory.CreateDirectory(Path.Combine(gameFolder, "docs", "man"));
+        File.WriteAllText(Path.Combine(gameFolder, "docs", "man", "README.md"), text);
+    }
+
+    private static string[] ListZip(string path)
+    {
+        using ZipArchive zip = ZipFile.OpenRead(path);
+        return [.. zip.Entries.Select(entry => entry.FullName).Order(StringComparer.Ordinal)];
+    }
+
+    private static string ReadFromZip(string path, string name)
+    {
+        using ZipArchive zip = ZipFile.OpenRead(path);
+        using StreamReader reader = new(zip.GetEntry(name)!.Open());
+        return reader.ReadToEnd();
     }
 
     private ExportCommand CreateCommand(FakePrograms programs, Func<ExportPlatform> findPlatform)

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Cloud of dust",
+  "about": "Dust shoots out along the ground and settles.",
+  "theme": "natureAndGround",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "dust": "#a08a6a" },
+  "parts": [
+    {
+      "id": "dust", "kind": "puffs", "color": "dust", "count": 14, "life": [0.7, 1.4], "size": ["swell", 0.6, 1.2], "opacity": ["fade", 0.6],
+      "spread": 0.3, "sidewaysSpeed": [1.5, 4.5], "slowing": 3.5, "rising": [0.1, 0.4], "ragged": 0.7
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- The usual curves and art styles are part of the library, so that every game has them. -->
+    <EmbeddedResource Include="Values/*.json" LogicalName="Effects/%(Filename)%(Extension)" />
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../Shvlchck.Particles/Shvlchck.Particles.csproj" />
+    <!-- Changing, saving and copying effects is only for the editor, so games do not see it. The check and effects commands
+         share the source of the Files folder instead, because this library needs SDL3. -->
+    <InternalsVisibleTo Include="SFXEDTR" />
+    <InternalsVisibleTo Include="SFXEDTR.Manual" />
+    <!-- Sounds that are made while they play read the same files. -->
+    <InternalsVisibleTo Include="Shvlchck.SoundMaking" />
+    <InternalsVisibleTo Include="Shvlchck.SoundMaking.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Effects.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.SFXEDTR.Tests" />
+  </ItemGroup>
+
+</Project>

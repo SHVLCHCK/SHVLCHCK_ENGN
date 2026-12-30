@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Light swing",
+  "about": "A thin blade or a stick, quick and high.",
+  "theme": "sounds",
+  "group": "Swings that are heard",
+  "tags": ["swing", "swish", "air", "sword", "blade", "stick", "quick"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "How fast it swings.", "most": 1.67, "changes": ["sound.strength"] },
+    { "name": "Length", "about": "How long the swing takes.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Whistle", "about": "How clearly it whistles.", "most": 2.5, "changes": ["sound.tone"] },
+    { "name": "Size", "about": "How large the thing is.", "most": 3, "changes": ["sound.size"] }
+  ],
+  "sound": { "kind": "swing", "strength": 0.6, "size": 0.7, "seconds": 0.24, "tone": 0.4, "pitch": 950, "variety": 0.6 }
+}

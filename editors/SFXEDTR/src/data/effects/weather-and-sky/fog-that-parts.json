@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Fog that parts",
+  "about": "Low fog in a wood that opens where somebody walks, swirls behind them and closes again.",
+  "theme": "weatherAndSky",
+  "group": "Fog and sunbeams",
+  "tags": ["mist", "swirl", "ghost", "walk", "ground", "forest"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": { "mist": "#eef2f4" },
+  "controls": [
+    { "name": "Opening", "about": "How wide the fog opens.", "most": 2, "changes": ["marks.width"] },
+    { "name": "Time", "about": "How long it takes until it is closed again.", "most": 3, "changes": ["marks.seconds"] },
+    { "name": "Fog", "about": "How much it hides.", "most": 1.25, "changes": ["sky.groundFog"] },
+    { "name": "Height of the fog", "about": "How far up it reaches.", "most": 3, "changes": ["sky.fogHeight"] }
+  ],
+  "sky": {
+    "hour": 9.5, "haze": 0.25, "hazeStart": 8, "hazeHalf": 60, "sunStrength": 1.7,
+    "sunToward": 20, "shadeStrength": 0.5, "clouds": 0.2, "cloudSoftness": 0.8,
+    "cloudThickness": 0.3, "groundFog": 0.8, "fogTop": 0.4, "fogHeight": 0.3, "fogHalf": 2.5,
+    "fogLumps": 0.8, "fogSpeed": 0.3, "fogColor": "mist"
+  },
+  "marks": { "shape": "round", "width": 1.7, "seconds": 9 }
+}

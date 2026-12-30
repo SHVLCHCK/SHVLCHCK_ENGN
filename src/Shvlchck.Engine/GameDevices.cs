@@ -1,6 +1,7 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Audio;
+using Shvlchck.Core;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Engine;
@@ -8,11 +9,12 @@ namespace Shvlchck.Engine;
 /// <summary>What a game can use to be seen and heard. It gets this in <see cref="Game.Load"/>.</summary>
 public sealed class GameDevices
 {
-    internal GameDevices(GraphicsDevice graphics, SoundMixer mixer, GameWindow window)
+    internal GameDevices(GraphicsDevice graphics, SoundMixer mixer, GameWindow window, GamepadVibration vibration)
     {
         Graphics = graphics;
         Mixer = mixer;
         Window = window;
+        Vibration = vibration;
     }
 
     /// <summary>Gets the graphics card. Make textures and meshes with it while the game loads.</summary>
@@ -23,4 +25,7 @@ public sealed class GameDevices
 
     /// <summary>Gets the window that shows the game.</summary>
     public GameWindow Window { get; }
+
+    /// <summary>Gets what makes the gamepad vibrate. Without a gamepad it works the same, but nothing is felt.</summary>
+    public GamepadVibration Vibration { get; }
 }

@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Trail of what flies",
+  "about": "A band stays behind when the effect itself moves.",
+  "theme": "lightAndMoods",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#8ce0ff", "blue": "#2a5cff" },
+  "parts": [
+    { "id": "trail", "kind": "ribbon", "color": "light", "endColor": "blue", "width": ["shrink", 0.5], "life": 0.5, "shine": 2, "halo": 0.5 }
+  ]
+}

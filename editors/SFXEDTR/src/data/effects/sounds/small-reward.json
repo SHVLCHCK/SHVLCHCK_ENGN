@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Small reward",
+  "about": "Two quick notes for something that was picked up.",
+  "theme": "sounds",
+  "group": "Rewards that are heard",
+  "tags": ["reward", "win", "pick up", "coin", "small"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Height", "about": "How high the notes are.", "most": 2, "changes": ["sound.pitch"] },
+    { "name": "Length", "about": "How long the tune takes.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Brightness", "about": "From soft wood to bright metal.", "most": 1.67, "changes": ["sound.tone"] },
+    { "name": "Strength", "about": "How strongly the notes are played.", "most": 1.67, "changes": ["sound.strength"] }
+  ],
+  "sound": { "kind": "reward", "strength": 0.6, "seconds": 0.45, "tone": 0.6, "pitch": 988, "notes": [0, 5] }
+}

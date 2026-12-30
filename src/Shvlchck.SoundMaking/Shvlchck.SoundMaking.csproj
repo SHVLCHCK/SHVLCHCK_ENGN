@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Audio/Shvlchck.Audio.csproj" />
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <!-- The file of an effect says what a sound is like. -->
+    <ProjectReference Include="../Shvlchck.Effects/Shvlchck.Effects.csproj" />
+    <!-- The picture of the tones in SFXEDTR is made from the same samples. The sounds command shares the source of the Making
+         folder instead, because this library needs SDL3. -->
+    <InternalsVisibleTo Include="SFXEDTR" />
+    <InternalsVisibleTo Include="Shvlchck.SFXEDTR.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.SoundMaking.Tests" />
+  </ItemGroup>
+
+</Project>

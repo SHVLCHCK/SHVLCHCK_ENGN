@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Dripping tap",
+  "about": "One drop after another, as from a tap at night.",
+  "theme": "sounds",
+  "group": "Drops that are heard",
+  "tags": ["drops", "water", "tap", "kitchen", "night", "even"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "How many", "about": "How many drops fall.", "most": 3, "changes": ["sound.grains"] },
+    { "name": "Height", "about": "How high they sound.", "most": 2, "changes": ["sound.pitch"] },
+    { "name": "Chance", "about": "From an even dripping to drops that come when they want.", "most": 10, "changes": ["sound.gusts"] },
+    { "name": "Strength", "about": "How hard they fall.", "most": 2.5, "changes": ["sound.strength"] }
+  ],
+  "sound": { "kind": "drops", "strength": 0.4, "size": 0.8, "grains": 1.3, "pitch": 1150, "gusts": 0.05, "width": 0.05 }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Figure on fire",
+  "about": "Flames run up over a figure.",
+  "theme": "magicAndEnergy",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "red": "#e8380c", "yellow": "#ffd23c" },
+  "parts": [
+    {
+      "id": "fire", "kind": "look", "form": "tint", "color": "red", "hotColor": "yellow", "opacity": 0.75, "pattern": "flames",
+      "repeat": 1.5, "fill": 0.2, "flowUp": 1.6, "growSeconds": 0.4, "grows": "upward", "glows": 1
+    }
+  ]
+}

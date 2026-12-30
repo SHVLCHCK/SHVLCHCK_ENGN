@@ -8,9 +8,11 @@
 
 </div>
 
-This page tells how a new game joins the engine's repository, from the first idea to the push. It is about the games that we add to grow the engine, in `games/`. To make your own game with the engine, use [the prompt for AI models](../man/New-Game-Prompt.md) or [the manual](../man/README.md) instead.
+This page tells how a new game joins the engine's repository, from the first idea to the push. It is about the games that we add to grow the engine, which we call prototypes, in `games/prototypes/`. To make your own game with the engine, use [the prompt for AI models](../man/New-Game-Prompt.md) or [the manual](../man/README.md) instead.
 
-"We" are csb, who runs the project, and an AI model, so far mostly Claude. The examples are from [Turned Earth](../../games/TurnedEarth/README.md), a turn-based strategy game. It was started before all of this was written down.
+**Only these games may build systems that the engine does not have.** That is what they are for: a new system grows in the game first and moves into the engine later. A game counts as one of them only when it has steps of its own in [the engine design](Engine-Design.md#steps) and csb has said yes to them. Every other game uses [what the engine has](../man/Engine-Systems.md), and stops and asks when a system is missing. That also holds for a copy of one of our games, and for a game that somebody puts into `games/` without such a plan.
+
+"We" are csb, who runs the project, and an AI model, so far mostly Claude. The examples are from [Turned Earth](../../games/prototypes/TurnedEarth/README.md), a turn-based strategy game. It was started before all of this was written down.
 
 | CONTENTS |
 |---|
@@ -37,7 +39,7 @@ The exact rules for this are in [the rules for a new game](../../.github/agents/
 
 csb chooses the game. The AI model writes a plan: the game in plain words, what goes into data files, the risks, and a list of small steps. Each step has its prompt, a model and an effort. The riskiest part comes early. Nothing is built until csb says yes.
 
-The plan goes into [the engine design](Engine-Design.md). [The strategy game](Engine-Design.md#the-strategy-game) shows the whole plan of Turned Earth, with what csb decided and what the AI model proposed. The version then moves to the next x.x.X.0, and csb supplies what only a person can, such as a cartridge picture.
+The plan goes into [the engine design](Engine-Design.md). [The strategy game](Engine-Design.md#the-strategy-game) shows the whole plan of Turned Earth, with what csb decided and what the AI model proposed. The first step takes the next free number, which is x.x.X.1 after a version that ends in .0, and each step after it is one higher. csb supplies what only a person can, such as a cartridge picture.
 
 ## Building it in steps
 
@@ -56,13 +58,13 @@ The game is listed in [the list of games](../../games/README.md) with its manual
 
 ## Review, documentation and push
 
-Before the next game starts, the work goes through three rounds:
+Before the next game starts, the work goes through three rounds. ChatGPT [works in a silo](../../AGENTS.md#chatgpt-works-in-a-silo) in all of them: on its own copy of the repository, handing over a zip with its changes and the reasons, which Claude checks and makes in the repository.
 
-1. A [code review](../../.github/agents/SHVLCHCK-CodeReview.agent.md) by another AI model, so far ChatGPT, in a fresh copy of the repository. It changes nothing and reports what it found, and Claude checks each finding and fixes what holds up.
+1. A [code review](../../.github/agents/SHVLCHCK-CodeReview.agent.md) by another AI model, so far ChatGPT. It reports what it found, and Claude checks each finding and fixes what holds up.
 2. A [refactoring round](../../.github/agents/SHVLCHCK-Refactoring.agent.md), which cleans up one chunk of the repository without changing anything for a player. Claude or ChatGPT can do it.
-3. A [documentation round](../../.github/agents/SHVLCHCK-Documentation.agent.md) by another AI model, in a fresh copy, which adds to and reorganizes the documentation and removes nothing. It comes last, so that the documents describe the cleaned-up code.
+3. A [documentation round](../../.github/agents/SHVLCHCK-Documentation.agent.md) by ChatGPT, which brings the documentation up to date, including every page directly in `docs/` and the [status documents](../../.github/agents/SHVLCHCK-Documentation.agent.md#the-status-documents) in `.github/status/`. It comes after the cleanup, so that the documents describe the cleaned-up code. ChatGPT then brings the [API reference](../../.github/agents/SHVLCHCK-Documentation.agent.md#the-api-reference) up to date. After the documentation round, Claude makes [the web pages of the manuals](DEVELOPMENT.md#make-the-web-pages-of-the-manuals) and the start page again.
 
-Then csb pushes, and the next game can start.
+Then one commit raises the version to the next x.x.X.0, with the changelog and the release notes. In [the changelog](../CHANGELOG.md), what was under `Unreleased` gets a section with that version and the date, as [its rules](../../.github/agents/Repository-Changelog.md#release-format) say. csb pushes and brings `development` into `main`, and the next game or editor starts with x.x.X.1. So every version on `main` ends in .0. csb decided this on 2026-12-28.
 
 ***
 

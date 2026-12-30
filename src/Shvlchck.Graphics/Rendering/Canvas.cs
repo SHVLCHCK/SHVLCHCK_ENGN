@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -19,6 +19,7 @@ internal sealed unsafe class Canvas : IDisposable
     private readonly ResizableTexture depths;
     private readonly CanvasPicture picture;
     private readonly CanvasPicture? secondPicture;
+    private ScreenSize size;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
@@ -36,39 +37,63 @@ internal sealed unsafe class Canvas : IDisposable
     /// <summary>How many samples it keeps for each pixel.</summary>
     public SdlGpuSampleCount SampleCount { get; }
 
+    /// <summary>The picture as it was at the end of the last pass that ended with <see cref="PassEnd.PictureBehind"/>.</summary>
+    public SdlGpuTexture* PictureBehind => picture.Behind;
+
+    /// <summary>The same for the second picture, or the first one again when there is only one.</summary>
+    public SdlGpuTexture* SecondPictureBehind => (secondPicture ?? picture).Behind;
+
     /// <summary>Gets ready to draw on another picture. Do this before the first pass.</summary>
-    public void Prepare(SdlGpuTexture* target, ScreenSize size)
+    public void Prepare(SdlGpuTexture* target, ScreenSize newSize)
     {
+        size = newSize;
         depths.Resize(size);
         picture.Prepare(target, size);
     }
 
     /// <summary>Gets ready to draw on two other pictures of the same size.</summary>
-    public void Prepare(SdlGpuTexture* target, SdlGpuTexture* secondTarget, ScreenSize size)
+    public void Prepare(SdlGpuTexture* target, SdlGpuTexture* secondTarget, ScreenSize newSize)
     {
-        Prepare(target, size);
-        secondPicture?.Prepare(secondTarget, size);
+        Prepare(target, newSize);
+        secondPicture?.Prepare(secondTarget, newSize);
     }
 
     /// <summary>Starts with nothing but the background.</summary>
     /// <param name="commandBuffer">Where the commands go.</param>
     /// <param name="background">The color of the background.</param>
-    /// <param name="isLast">Whether the picture must be finished when this pass ends.</param>
-    public SdlGpuRenderPass* BeginFirstPass(SdlGpuCommandBuffer* commandBuffer, Color background, bool isLast)
+    /// <param name="end">What must be left when this pass ends.</param>
+    public SdlGpuRenderPass* BeginFirstPass(SdlGpuCommandBuffer* commandBuffer, Color background, PassEnd end)
     {
-        SdlGpuColorTargetInfo first = picture.StartWith(background, isLast);
-        SdlGpuColorTargetInfo second = secondPicture?.StartWith(background, isLast) ?? default;
-        return BeginPass(commandBuffer, first, second, cycleDepth: true);
+        SdlGpuColorTargetInfo first = picture.StartWith(background, end);
+        SdlGpuColorTargetInfo second = secondPicture?.StartWith(background, end) ?? default;
+        return BeginPass(commandBuffer, first, second, end, SdlGpuLoadOperation.Clear, cycleDepth: true);
     }
 
     /// <summary>Continues on the same picture, but forgets how near everything is.</summary>
     /// <param name="commandBuffer">Where the commands go.</param>
-    /// <param name="isLast">Whether the picture must be finished when this pass ends.</param>
-    public SdlGpuRenderPass* BeginNextPass(SdlGpuCommandBuffer* commandBuffer, bool isLast)
+    /// <param name="end">What must be left when this pass ends.</param>
+    public SdlGpuRenderPass* BeginNextPass(SdlGpuCommandBuffer* commandBuffer, PassEnd end)
     {
-        SdlGpuColorTargetInfo first = picture.Continue(isLast);
-        SdlGpuColorTargetInfo second = secondPicture?.Continue(isLast) ?? default;
-        return BeginPass(commandBuffer, first, second, cycleDepth: false);
+        SdlGpuColorTargetInfo first = picture.Continue(end);
+        SdlGpuColorTargetInfo second = secondPicture?.Continue(end) ?? default;
+        return BeginPass(commandBuffer, first, second, end, SdlGpuLoadOperation.Clear, cycleDepth: false);
+    }
+
+    /// <summary>Continues on the same picture after a pass that ended with <see cref="PassEnd.PictureBehind"/>. Everything keeps its depth.</summary>
+    /// <param name="commandBuffer">Where the commands go.</param>
+    /// <param name="end">What must be left when this pass ends.</param>
+    public SdlGpuRenderPass* ContinuePass(SdlGpuCommandBuffer* commandBuffer, PassEnd end)
+    {
+        SdlGpuColorTargetInfo first = picture.Continue(end);
+        SdlGpuColorTargetInfo second = secondPicture?.Continue(end) ?? default;
+        return BeginPass(commandBuffer, first, second, end, SdlGpuLoadOperation.Load, cycleDepth: false);
+    }
+
+    /// <summary>Gets <see cref="PictureBehind"/> ready to read, after a pass that ended with it.</summary>
+    public void KeepPictureBehind(SdlGpuCommandBuffer* commandBuffer)
+    {
+        picture.KeepBehind(commandBuffer);
+        secondPicture?.KeepBehind(commandBuffer);
     }
 
     public void Dispose()
@@ -79,7 +104,12 @@ internal sealed unsafe class Canvas : IDisposable
     }
 
     private SdlGpuRenderPass* BeginPass(
-        SdlGpuCommandBuffer* commandBuffer, in SdlGpuColorTargetInfo first, in SdlGpuColorTargetInfo second, bool cycleDepth)
+        SdlGpuCommandBuffer* commandBuffer,
+        in SdlGpuColorTargetInfo first,
+        in SdlGpuColorTargetInfo second,
+        PassEnd end,
+        SdlGpuLoadOperation depthStart,
+        bool cycleDepth)
     {
         SdlGpuDepthStencilTargetInfo depthTarget = new()
         {
@@ -87,8 +117,8 @@ internal sealed unsafe class Canvas : IDisposable
 
             // The farthest possible depth. CameraPose explains why it is 0.
             ClearDepth = 0f,
-            LoadOperation = SdlGpuLoadOperation.Clear,
-            StoreOperation = SdlGpuStoreOperation.DoNotCare,
+            LoadOperation = depthStart,
+            StoreOperation = end == PassEnd.PictureBehind ? SdlGpuStoreOperation.Store : SdlGpuStoreOperation.DoNotCare,
             StencilLoadOperation = SdlGpuLoadOperation.DoNotCare,
             StencilStoreOperation = SdlGpuStoreOperation.DoNotCare,
             Cycle = (byte)(cycleDepth ? 1 : 0),

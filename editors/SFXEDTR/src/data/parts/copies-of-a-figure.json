@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Copies of a figure",
+  "about": "Pale copies stay behind a figure that moves fast.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "copy": "#6cc6ff" },
+  "parts": [
+    { "id": "copies", "kind": "look", "form": "copies", "color": "copy", "opacity": 0.7, "seconds": 0.8 }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Far flicker",
+  "about": "A storm far away: clouds light up from inside, and thin lightning runs through them.",
+  "theme": "magicAndEnergy",
+  "group": "Lightning",
+  "tags": ["lightning", "storm", "far", "clouds", "night", "weather", "heat lightning"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "height": 5,
+  "colors": { "cloud": "#2c3048", "light": "#8f9cff", "pale": "#dfe4ff" },
+  "controls": [
+    { "name": "Clouds", "about": "How many clouds there are.", "most": 1.6, "changes": ["clouds.perSecond", "clouds.size"] },
+    { "name": "Storm", "about": "How often it lights up.", "most": 1.8, "changes": ["glow.perSecond", "bolts.perSecond"] },
+    { "name": "Brightness", "about": "How bright the light is.", "changes": ["glow.shine", "bolt.shine"] },
+    { "name": "Lightning", "about": "How wide the lightning is.", "most": 3, "changes": ["bolt.width"] }
+  ],
+  "parts": [
+    {
+      "id": "clouds", "kind": "puffs", "color": "cloud", "perSecond": 4.4, "life": [6, 8], "size": ["hold", 1.7, 2.9], "spread": 3.3,
+      "spreadUp": [-0.5, 0.8], "wind": [0.05, 0.16], "opacity": ["hold", 0.85], "ragged": 0.7, "wear": 0, "heightForWidth": 0.7
+    },
+    {
+      "id": "glow", "kind": "puffs", "start": 0.4, "color": "light", "otherColor": "pale", "perSecond": 1.1, "life": [0.4, 0.8],
+      "size": ["hold", 1.6, 2.7], "ragged": 0.7, "wear": 0, "heightForWidth": 0.7, "spread": 2.6, "spreadUp": [-0.5, 0.6],
+      "opacity": ["pulse", 0.75], "shine": 2, "halo": 0.5
+    },
+    {
+      "id": "bolts", "kind": "particles", "picture": "glow", "start": 1, "color": "light", "perSecond": 0.55, "life": 0.1, "size": 0.01,
+      "spread": 3, "hollow": 0.3, "spreadUp": [-0.8, 0.2], "burstInto": ["bolt"]
+    },
+    {
+      "id": "bolt", "kind": "beam", "form": "lightning", "color": "light", "hotColor": "pale", "width": 0.13, "seconds": 0.4,
+      "opacity": "fade", "growSeconds": 0.1, "reach": 1.8, "jagged": 0.9, "forks": 4, "flicker": 0.3, "shine": 2.4, "halo": 0.35
+    },
+    { "id": "thunder", "kind": "sound", "file": "sounds/far-thunder.wav", "start": 1.2, "volume": 0.5, "repeatAfter": [5, 8] }
+  ]
+}

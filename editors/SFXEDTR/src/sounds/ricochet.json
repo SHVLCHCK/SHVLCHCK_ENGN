@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/sound.schema.json",
+  "formatVersion": 1,
+  "seconds": 0.5,
+  "loudness": 0.4,
+  "tones": [
+    { "kind": "noise", "volume": 0.8, "start": 0, "seconds": 0.02, "pitch": 6000, "endPitch": 3000, "fadeIn": 0.0005, "fadeOut": 0.017 },
+    { "kind": "sine", "volume": 0.8, "start": 0.01, "seconds": 0.42, "pitch": 2600, "endPitch": 1150, "fadeIn": 0.002, "fadeOut": 0.36 },
+    { "kind": "sine", "volume": 0.3, "start": 0.01, "seconds": 0.36, "pitch": 3900, "endPitch": 1800, "fadeIn": 0.002, "fadeOut": 0.3 }
+  ]
+}

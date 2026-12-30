@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Star burst",
+  "about": "Made with SFXEDTR.",
+  "theme": "magicAndEnergy",
+  "group": "Star burst",
+  "tags": [],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#ffe6a8", "white": "#ffffff", "light2": "#50a0ff", "hot": "#c8e4ff", "ember": "#3c64ff" },
+  "curves": { "ringSize": [{ "at": 0, "value": 0.1 }, { "at": 0.35, "value": 1.2 }, { "at": 1, "value": 1 }] },
+  "parts": [
+    {
+      "id": "flash", "kind": "shape", "form": "star", "rays": 6, "color": "light", "hotColor": "white", "size": ["pop", 3],
+      "opacity": "lateFade", "seconds": 0.16, "turnedDegrees": [0, 360], "shine": 4, "halo": 0.7
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "color": "light2", "hotColor": "white", "size": ["ringSize", 4], "opacity": "fade",
+      "seconds": 0.8, "ringWidth": 0.14, "shine": 2, "halo": 0.4,
+      "start": 0.1
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "disk", "color": "hot", "endColor": "ember", "count": [24, 32], "life": [0.4, 1],
+      "size": ["shrink", 0.05, 0.1], "outwardSpeed": [2.5, 7], "slowing": 1.5, "gravity": 7, "shine": 3, "halo": 0.6,
+      "start": 0.2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Thunder after the flash",
+  "about": "The lightning is far away, so that its thunder comes seconds later.",
+  "theme": "sounds",
+  "group": "Sounds that move",
+  "tags": ["thunder", "storm", "lightning", "late", "far", "distant", "weather"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Distance", "about": "How far away the lightning strikes. The sound needs three seconds for each kilometer.", "most": 4, "changes": ["movement.distance"] }
+  ],
+  "sound": { "kind": "thunder", "strength": 0.7, "size": 1.2 },
+  "movement": { "kind": "still", "distance": 1500, "reach": 15000 }
+}

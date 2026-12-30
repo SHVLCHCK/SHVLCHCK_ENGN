@@ -8,9 +8,9 @@
 
 </div>
 
-This project uses GitHub Issues to track bugs and feature requests. Please search the existing  issues before filing new issues to avoid duplicates.
+This project uses GitHub Issues to track bugs and feature requests. Please search the [existing issues](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/issues) before filing new issues to avoid duplicates.
 
-For new issues, file your bug or feature request as a new Issue.
+If you find no match, open a new issue. For a bug, include the program, its version, your operating system, what you did and what happened. Look up any error number in [Troubleshooting](TROUBLESHOOTING.md) and remove personal details from messages before sharing them.
 
 ***
 

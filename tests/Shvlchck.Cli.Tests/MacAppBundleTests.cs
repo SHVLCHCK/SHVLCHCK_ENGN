@@ -1,7 +1,8 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Xml.Linq;
 using Shvlchck.Cli.Export;
+using Shvlchck.Core;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Cli.Tests;
@@ -65,5 +66,17 @@ public sealed class MacAppBundleTests : IDisposable
         Assert.Equal("com.red---blue.star-game", values["CFBundleIdentifier"]);
         Assert.Equal("1.2.3", values["CFBundleShortVersionString"]);
         Assert.Equal("14.0", values["LSMinimumSystemVersion"]);
+        Assert.Equal(EngineInfo.Version, values["SHVLCHCKEngineVersion"]);
+    }
+
+    [Theory]
+    [InlineData("1.2.3")]
+    [InlineData("1.2.3.4")]
+    public void MacOSGetsTheFirstThreeNumbersOfTheVersion(string version)
+    {
+        string text = MacAppBundle.DescribeProgram(Game with { Version = version });
+
+        Assert.Contains("<key>CFBundleShortVersionString</key>\n    <string>1.2.3</string>", text.ReplaceLineEndings("\n"));
+        Assert.Contains("<key>CFBundleVersion</key>\n    <string>1.2.3</string>", text.ReplaceLineEndings("\n"));
     }
 }

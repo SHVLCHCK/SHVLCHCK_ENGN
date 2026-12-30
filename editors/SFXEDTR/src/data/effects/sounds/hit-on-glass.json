@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Breaking glass",
+  "about": "A pane or a bottle that breaks.",
+  "theme": "sounds",
+  "group": "Hits that are heard",
+  "tags": ["hit", "glass", "window", "bottle", "break", "shatter"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "How hard it hits.", "most": 1.11, "changes": ["sound.strength"] },
+    { "name": "Size", "about": "How large the thing is. Large things sound deeper.", "most": 3, "changes": ["sound.size"] },
+    { "name": "Ringing", "about": "How long it rings.", "most": 2.86, "changes": ["sound.tone"] },
+    { "name": "Pieces", "about": "How many small pieces fly off.", "most": 3, "changes": ["sound.grains"] }
+  ],
+  "sound": { "kind": "hit", "ground": "glass", "strength": 0.9, "size": 1, "tone": 0.35, "grains": 110, "variety": 0.7 }
+}

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261229_code
+// 261229_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>Finds the mistakes in what a game wants to draw, so that <see cref="Frame"/> can stop them where they are made.</summary>
@@ -20,6 +20,8 @@ internal static class DrawableCheck
         NumberCheck.ThrowIfNotFinite(mesh.Position, nameof(mesh.Position));
         NumberCheck.ThrowIfNotFinite(mesh.Scale, nameof(mesh.Scale));
         NumberCheck.ThrowIfNotRotation(mesh.Rotation, nameof(mesh.Rotation));
+
+        BrightLight.ThrowIfNotBrightness(mesh.OwnLight, nameof(mesh.OwnLight));
 
         if (mesh.Scale.X < 0f || mesh.Scale.Y < 0f || mesh.Scale.Z < 0f)
         {
@@ -77,9 +79,116 @@ internal static class DrawableCheck
             ThrowIfFreed(mesh.Mesh, Remedy);
             ThrowIfFreed(mesh.Texture, Remedy);
         }
+
+        foreach (ref readonly SilhouetteInstance silhouette in list.Silhouettes)
+        {
+            ThrowIfFreed(silhouette.Texture, Remedy);
+
+            if (silhouette.IsMesh)
+            {
+                ThrowIfFreed(silhouette.Mesh.Mesh, Remedy);
+            }
+        }
+
+        foreach (ref readonly WaterInstance water in list.Waters)
+        {
+            if (water.Mesh is not null)
+            {
+                ThrowIfFreed(water.Mesh, Remedy);
+            }
+        }
+
+        foreach (ref readonly GuiseInstance guise in list.Guises)
+        {
+            ThrowIfFreed(guise.Texture, Remedy);
+
+            if (guise.IsMesh)
+            {
+                ThrowIfFreed(guise.Mesh.Mesh, Remedy);
+            }
+        }
+
+        if (list.HasFlatThings)
+        {
+            foreach (ref readonly JellyInstance jelly in list.Flat!.Jellies)
+            {
+                ThrowIfFreed(jelly.Texture, Remedy);
+            }
+        }
+
+        if (list.HasFoliage)
+        {
+            ThrowIfFreed(list.Foliage!, Remedy);
+        }
     }
 
-    private static void ThrowIfFreed(Texture texture, string remedy)
+    private static void ThrowIfFreed(FoliageList foliage, string remedy)
+    {
+        foreach (ref readonly CopiedMeshInstance mesh in foliage.CopiedMeshes)
+        {
+            ThrowIfFreed(mesh.Mesh.Mesh, remedy);
+            ThrowIfFreed(mesh.Mesh.Texture, remedy);
+            ThrowIfFreed(mesh.Mesh.Copies, remedy);
+        }
+
+        foreach (ref readonly GrassInstance grass in foliage.Grasses)
+        {
+            ThrowIfFreed(grass.Field, remedy);
+        }
+
+        foreach (ref readonly FlagInstance flag in foliage.Flags)
+        {
+            ThrowIfFreed(flag.Texture, remedy);
+        }
+    }
+
+    /// <summary>Checks that copies of a mesh still exist and belong to the device that draws.</summary>
+    /// <param name="copies">The copies.</param>
+    /// <param name="device">The device that draws, or null in tests without one.</param>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when they belong to another device.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when they were freed.
+    /// </exception>
+    public static void ThrowIfUnusable(MeshCopies copies, GraphicsDevice? device)
+    {
+        ThrowIfFromAnotherDevice(copies.Device, device);
+        ThrowIfFreed(copies, "The game called Dispose on them. Free copies only when nothing draws them anymore.");
+    }
+
+    /// <summary>Checks that a field of grass still exists and belongs to the device that draws.</summary>
+    /// <param name="field">The field.</param>
+    /// <param name="device">The device that draws, or null in tests without one.</param>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when it belongs to another device.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when it was freed.
+    /// </exception>
+    public static void ThrowIfUnusable(GrassField field, GraphicsDevice? device)
+    {
+        ThrowIfFromAnotherDevice(field.Device, device);
+        ThrowIfFreed(field, "The game called Dispose on it. Free grass only when nothing draws it anymore.");
+    }
+
+    private static void ThrowIfFreed(MeshCopies copies, string remedy)
+    {
+        if (copies.IsFreed)
+        {
+            throw CreateFreedError(nameof(MeshCopies), $"This list of {copies.Count} copies", remedy);
+        }
+    }
+
+    private static void ThrowIfFreed(GrassField field, string remedy)
+    {
+        if (field.IsFreed)
+        {
+            throw CreateFreedError(nameof(GrassField), $"This field with {field.BladeCount} blades of grass", remedy);
+        }
+    }
+
+    public static void ThrowIfFreed(Texture texture, string remedy)
     {
         if (texture.IsFreed)
         {
@@ -105,7 +214,7 @@ internal static class DrawableCheck
         if (owner != device)
         {
             throw new InvalidOperationException(
-                "This texture or mesh was made with another GraphicsDevice. Make textures and meshes in the game's Load "
+                "This texture, mesh, grass or list of copies was made with another GraphicsDevice. Make them in the game's Load "
                     + "method, which runs again each time the game starts.");
         }
     }

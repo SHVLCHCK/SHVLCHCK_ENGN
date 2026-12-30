@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Raw wood",
+  "about": "Wood as it comes from the saw, such as a beam or a crate.",
+  "theme": "materials",
+  "group": "Wood and stone",
+  "tags": ["beam", "crate", "plank", "tree", "grain", "log"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "thing",
+  "colors": { "wood": "#d1a875", "rings": "#946640" },
+  "controls": [
+    { "name": "Wet", "about": "How wet it is, from dry to as after a long rain.", "value": 0, "most": 1, "changes": ["material.wetness"] },
+    { "name": "Bumps", "about": "How deep the fibers are.", "changes": ["material.bumps"] },
+    { "name": "Grain", "about": "How strongly the rings and fibers are seen.", "most": 1, "changes": ["material.patternStrength"] },
+    { "name": "Ring size", "about": "How far the rings of the trunk are apart.", "changes": ["material.patternSize"] }
+  ],
+  "material": { "color": "wood", "roughness": 0.8, "pattern": "wood", "patternColor": "rings", "patternSize": 0.07, "bumps": 1, "wetness": 1, "patternStrength": 1 }
+}

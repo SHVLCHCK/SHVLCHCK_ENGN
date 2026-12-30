@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -54,7 +54,7 @@ public sealed class ForestGameTests
     /// <summary>The Starter game has no picture of a tree, so this uses the pictures of MixedScene.</summary>
     private static GameData OpenSpritesData()
     {
-        return GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "games/MixedScene/src/data"));
+        return GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "games/prototypes/MixedScene/src/data"));
     }
 
     /// <summary>Shows one texture, which may have been freed.</summary>

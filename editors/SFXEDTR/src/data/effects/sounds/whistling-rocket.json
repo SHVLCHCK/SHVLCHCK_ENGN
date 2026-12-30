@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Whistling rocket",
+  "about": "A firework that whistles higher and higher.",
+  "theme": "sounds",
+  "group": "Rockets that are heard",
+  "tags": ["rocket", "firework", "whistle", "new year", "party"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Whistle", "about": "How clearly it whistles.", "most": 1.25, "changes": ["sound.tone"] },
+    { "name": "Height", "about": "How high it whistles.", "most": 2, "changes": ["sound.pitch"] },
+    { "name": "Length", "about": "How long it flies.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Hiss", "about": "How much it hisses.", "most": 2.86, "changes": ["sound.rush"] }
+  ],
+  "sound": { "kind": "rocket", "strength": 0.7, "seconds": 1.8, "tone": 0.8, "pitch": 950, "rise": 16, "rush": 0.35, "grains": 15 }
+}

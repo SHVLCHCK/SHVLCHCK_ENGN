@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Small charge",
+  "about": "Light gathers in a hand until the game lets it go.",
+  "theme": "magicAndEnergy",
+  "group": "Charging up",
+  "tags": ["charge", "gather", "hand", "energy", "spell", "prepare", "blue"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "height": 2.4,
+  "colors": { "blue": "#3a7dff", "pale": "#eaf4ff" },
+  "controls": [
+    { "name": "Size", "about": "How large the ball gets.", "changes": ["ball.size", "core.size"] },
+    { "name": "Gathering", "about": "How much light flies to it.", "most": 3, "changes": ["gather.perSecond"] },
+    { "name": "Reach", "about": "From how far away it comes.", "most": 1.8, "changes": ["gather.spread"] },
+    { "name": "Shine", "about": "How bright it is.", "changes": ["ball.shine", "core.shine", "light.strength"] }
+  ],
+  "parts": [
+    {
+      "id": "ball", "kind": "shape", "form": "painted", "color": "blue", "hotColor": "pale", "size": 0.85, "pattern": "swirl",
+      "mask": "disk", "repeat": 1.6, "fill": 0.5, "turnDegrees": 200, "growSeconds": 1.2, "grows": "outward", "shine": 2, "halo": 0.4
+    },
+    { "id": "core", "kind": "shape", "form": "glow", "color": "blue", "hotColor": "pale", "size": 0.6, "shine": 2.4, "halo": 0.5 },
+    {
+      "id": "gather", "kind": "particles", "picture": "glow", "color": "pale", "endColor": "blue", "perSecond": 38, "life": [0.35, 0.5],
+      "size": ["shrink", 0.05, 0.1], "spread": 1.1, "hollow": 0.75, "spreadUp": [-0.8, 0.8], "pull": 13, "shine": 2.4, "halo": 0.4
+    },
+    {
+      "id": "tails", "kind": "ribbon", "behind": "gather", "color": "pale", "endColor": "blue", "width": ["shrink", 0.045], "life": 0.12,
+      "shine": 1.8
+    },
+    { "id": "light", "kind": "lamp", "color": "blue", "strength": 1.4, "reach": 3.4, "flicker": 0.2 },
+    { "id": "rise", "kind": "sound", "file": "sounds/magic-gather.wav", "volume": 0.6 },
+    { "id": "hum", "kind": "sound", "file": "sounds/beam-hum.wav", "start": 0.5, "volume": 0.3, "pitch": 1.3, "repeatAfter": 0.62 }
+  ]
+}

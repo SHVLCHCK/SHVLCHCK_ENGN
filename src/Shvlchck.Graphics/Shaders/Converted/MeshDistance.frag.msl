@@ -1,0 +1,33 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_Distances
+{
+    float NearestDistance;
+    float FlatReach;
+    float2 Unused;
+};
+
+struct main0_out
+{
+    float out_var_SV_Target0 [[color(0)]];
+};
+
+fragment main0_out main0(constant type_Distances& Distances [[buffer(0)]], float4 gl_FragCoord [[position]])
+{
+    main0_out out = {};
+    float _42;
+    if (Distances.NearestDistance > 0.0)
+    {
+        _42 = Distances.NearestDistance / precise::max(gl_FragCoord.z, 9.9999999600419720025001879548654e-13);
+    }
+    else
+    {
+        _42 = (1.0 - (2.0 * gl_FragCoord.z)) * Distances.FlatReach;
+    }
+    out.out_var_SV_Target0 = _42;
+    return out;
+}
+

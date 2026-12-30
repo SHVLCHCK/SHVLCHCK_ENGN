@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 namespace Shvlchck.Core.Input;
 
 /// <summary>The error codes for input. docs/TROUBLESHOOTING.md explains each one.</summary>
@@ -12,4 +12,6 @@ internal static class InputErrorCodes
     public const string MistakeInScript = "SHV4003";
 
     public const string DroppedFileFailed = "SHV4004";
+
+    public const string ChosenFileFailed = "SHV4005";
 }

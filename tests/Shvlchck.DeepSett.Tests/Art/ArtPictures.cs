@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett;
@@ -13,7 +13,7 @@ namespace Shvlchck.DeepSett.Tests.Art;
 /// <summary>What the art program draws from the text files, once for all tests, and how to compare it with the saved files.</summary>
 internal static class ArtPictures
 {
-    private const string Command = "dotnet run -c Release --project games/DeepSett/art -- games/DeepSett";
+    private const string Command = "dotnet run -c Release --project games/prototypes/DeepSett/art -- games/prototypes/DeepSett";
 
     /// <summary>Another processor can round a place a tiny bit differently, and a pixel at an edge then changes.</summary>
     private const double SmallShareOfPixels = 0.0005;
@@ -25,7 +25,7 @@ internal static class ArtPictures
 
     public static IReadOnlyDictionary<string, MotionSheet> Figures => DrawnFigures.Value;
 
-    public static string GameFolder { get; } = Path.Combine(SavedSchema.FindRepository(), "games", "DeepSett");
+    public static string GameFolder { get; } = Path.Combine(SavedSchema.FindRepository(), "games", "prototypes", "DeepSett");
 
     /// <summary>A picture that somebody changed by hand would be lost the next time.</summary>
     public static void AssertIsSaved(Image drawn, string fileName)

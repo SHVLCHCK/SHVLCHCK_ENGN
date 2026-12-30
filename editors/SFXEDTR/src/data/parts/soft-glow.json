@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Soft glow",
+  "about": "A round, soft light that breathes.",
+  "theme": "lightAndMoods",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#8cd8ff", "white": "#ffffff" },
+  "parts": [
+    {
+      "id": "glow", "kind": "shape", "form": "glow", "color": "light", "hotColor": "white", "size": ["pulse", 2.6], "opacity": ["pulse", 0.8],
+      "seconds": 1.6, "shine": 1.5, "halo": 0.5
+    }
+  ]
+}

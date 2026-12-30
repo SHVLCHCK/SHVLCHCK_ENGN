@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Magic missile",
+  "about": "A small bright star with a violet band behind it.",
+  "theme": "magicAndEnergy",
+  "group": "Flying magic",
+  "tags": ["magic", "missile", "star", "spell", "shot", "bolt", "violet"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "missile",
+  "colors": { "violet": "#a04cff", "pink": "#ff8ce8", "pale": "#fdf0ff" },
+  "controls": [
+    { "name": "Size", "about": "How large the star is.", "changes": ["star.size", "glow.size"] },
+    { "name": "Band", "about": "How wide the band is.", "most": 2.5, "changes": ["band.width", "thin.width"] },
+    { "name": "Glitter", "about": "How much glitter falls off.", "most": 3, "changes": ["glitter.perSecond", "burst.count"] },
+    { "name": "Shine", "about": "How bright it is.", "changes": ["star.shine", "glow.shine", "light.strength"] }
+  ],
+  "parts": [
+    {
+      "id": "band", "kind": "ribbon", "color": "violet", "endColor": "violet", "hotColor": "pink", "width": ["fade", 0.26], "life": 0.32,
+      "shine": 2, "halo": 0.35
+    },
+    { "id": "thin", "kind": "ribbon", "color": "pale", "endColor": "pink", "width": ["fade", 0.09], "life": 0.48, "shine": 2.4 },
+    { "id": "glow", "kind": "shape", "form": "glow", "color": "violet", "hotColor": "pale", "size": 0.62, "shine": 2.6, "halo": 0.5 },
+    {
+      "id": "star", "kind": "shape", "form": "star", "rays": 4, "color": "pink", "hotColor": "pale", "size": 0.72, "turnDegrees": 260,
+      "shine": 2.8, "halo": 0.4
+    },
+    {
+      "id": "glitter", "kind": "particles", "picture": "star", "color": "pale", "endColor": "violet", "perSecond": 30, "life": [0.3, 0.7],
+      "size": ["pulse", 0.06, 0.13], "spread": 0.08, "outwardSpeed": [0.1, 0.6], "gravity": 0.8, "shine": 2.4, "halo": 0.4
+    },
+    { "id": "light", "kind": "lamp", "color": "violet", "strength": 1.1, "reach": 3 },
+    {
+      "id": "flash", "kind": "shape", "form": "star", "startAfter": "glow", "rays": 5, "color": "pink", "hotColor": "pale",
+      "size": ["pop", 1.3], "opacity": "lateFade", "turnedDegrees": [0, 360], "seconds": 0.18, "shine": 2.8, "halo": 0.4
+    },
+    {
+      "id": "burst", "kind": "particles", "picture": "star", "startAfter": "glow", "color": "pale", "endColor": "violet", "count": 14,
+      "life": [0.25, 0.55], "size": ["shrink", 0.08, 0.16], "outwardSpeed": [1.2, 3.4], "slowing": 3, "shine": 2.4, "halo": 0.4
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "startAfter": "glow", "color": "violet", "hotColor": "pink", "size": ["swell", 1.4],
+      "opacity": "fade", "ringWidth": 0.2, "seconds": 0.25, "shine": 2
+    },
+    { "id": "launch", "kind": "sound", "file": "sounds/magic-launch.wav", "volume": 0.45, "pitch": [1.15, 1.3] },
+    { "id": "hit", "kind": "sound", "file": "sounds/small-pop.wav", "startAfter": "glow", "volume": 0.5, "pitch": [1.2, 1.4] }
+  ]
+}

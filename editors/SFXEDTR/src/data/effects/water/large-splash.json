@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Large splash",
+  "about": "Something heavy falls in: a crown of water jumps up all around, then a jet in the middle. The game starts the ring.",
+  "theme": "water",
+  "group": "Splash",
+  "tags": ["splash", "crown", "cannonball", "jump", "heavy", "drops", "ring"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "lake",
+  "colors": { "water": "#a4d3e2", "deep": "#4f93ab", "foam": "#f4fbff" },
+  "controls": [
+    { "name": "Crown", "about": "How high the crown jumps.", "changes": ["crown.upwardSpeed", "rim.upwardSpeed", "sheet.upwardSpeed"] },
+    { "name": "Width", "about": "How fast the crown opens.", "changes": ["crown.sidewaysSpeed", "rim.sidewaysSpeed", "sheet.sidewaysSpeed"] },
+    { "name": "Jet", "about": "How high the water jumps up in the middle after that.", "changes": ["jet.upwardSpeed", "jetFoam.upwardSpeed"] },
+    { "name": "Spray", "about": "How much spray hangs in the air.", "most": 4, "changes": ["mist.count"] }
+  ],
+  "parts": [
+    {
+      "id": "sheet", "kind": "puffs", "color": "foam", "endColor": "water", "count": 60, "life": [0.6, 0.85], "size": ["swell", 0.16, 0.3],
+      "opacity": ["fade", 0.5], "spread": 0.45, "hollow": 1, "sidewaysSpeed": [0.9, 1.2], "upwardSpeed": [2.4, 4.6], "gravity": 9.8,
+      "ragged": 0.6, "heightForWidth": 2.4, "groundBelow": 0.1
+    },
+    {
+      "id": "crown", "kind": "particles", "picture": "disk", "color": "water", "otherColor": "foam", "endColor": "deep",
+      "count": 150, "life": [0.8, 1.25], "size": ["shrink", 0.03, 0.085], "opacity": ["lateFade", 0.9], "spread": 0.55, "hollow": 1,
+      "sidewaysSpeed": [1, 1.7], "upwardSpeed": [3.4, 5.4], "gravity": 9.8, "groundBelow": 0.02, "isLit": true
+    },
+    {
+      "id": "rim", "kind": "particles", "picture": "disk", "color": "foam", "count": 260, "life": [0.7, 1.2],
+      "size": ["shrink", 0.014, 0.036], "opacity": ["lateFade", 0.95], "spread": 0.6, "hollow": 0.9,
+      "sidewaysSpeed": [1, 2.6], "upwardSpeed": [2.4, 5.9], "gravity": 9.8, "groundBelow": 0.02, "isLit": true
+    },
+    {
+      "id": "jet", "kind": "particles", "picture": "disk", "color": "foam", "otherColor": "water", "endColor": "deep", "start": 0.42,
+      "count": 130, "seconds": 0.18, "life": [0.8, 1.2], "size": ["shrink", 0.03, 0.09], "opacity": ["lateFade", 0.9], "spread": 0.12,
+      "sidewaysSpeed": [0, 0.35], "upwardSpeed": [3.2, 5.6], "gravity": 9.8, "groundBelow": 0.02, "isLit": true
+    },
+    {
+      "id": "jetFoam", "kind": "puffs", "color": "foam", "start": 0.42, "count": 16, "seconds": 0.16, "life": [0.5, 0.8], "size": ["swell", 0.14, 0.26],
+      "opacity": ["fade", 0.55], "spread": 0.1, "sidewaysSpeed": [0, 0.2], "upwardSpeed": [2.6, 4.4], "gravity": 9.8, "heightForWidth": 2.4
+    },
+    {
+      "id": "mist", "kind": "puffs", "color": "foam", "count": [12, 15], "life": [0.8, 1.6], "size": ["swell", 0.8, 1.5],
+      "opacity": ["fade", 0.26], "spread": 0.8, "sidewaysSpeed": [0.3, 1], "upwardSpeed": [0.5, 1.6], "slowing": 2.4
+    },
+    { "id": "shake", "kind": "feel", "shake": 0.03, "seconds": 0.22, "vibrateSlow": 0.4 },
+    { "id": "sound", "kind": "sound", "file": "sounds/big-splash.wav", "volume": 0.9, "pitch": [0.94, 1.06] }
+  ]
+}

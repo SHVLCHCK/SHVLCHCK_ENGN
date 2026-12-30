@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Downpour",
+  "about": "Heavy rain splashes on the ground and fills puddles, in which the world is mirrored.",
+  "theme": "weatherAndSky",
+  "group": "Rain and snow",
+  "tags": ["rain", "wet", "puddles", "heavy", "splash"],
+  "views": ["3d"],
+  "spot": "floor",
+  "style": "realistic",
+  "colors": { "drop": "#b9c4cf" },
+  "controls": [
+    { "name": "Wet world", "about": "From a dry world to a soaked one.", "most": 1, "changes": ["weather.wetness"] },
+    { "name": "Rain", "about": "How much falls.", "most": 1.1, "changes": ["weather.amount", "sound.strength"] },
+    { "name": "Puddles", "about": "How much of the ground is under water.", "most": 2, "changes": ["weather.puddles"] },
+    { "name": "Wind", "about": "How fast the wind blows and drives the drops along.", "most": 3, "changes": ["wind.speed"] }
+  ],
+  "wind": { "speed": 4.5, "degrees": 170, "gusts": 0.6, "gustSize": 18 },
+  "weather": {
+    "kind": "rain", "amount": 0.9, "color": "drop", "wetness": 1, "puddles": 0.48, "secondsToChange": 20, "clouds": 0.95, "darkness": 0.4,
+    "haze": 0.5, "hazeHalf": 60
+  },
+  "sound": {
+    "kind": "rain", "volume": 0.65, "strength": 0.9, "size": 1.3, "grains": 560, "rush": 0.8, "gusts": 0.35
+  }
+}

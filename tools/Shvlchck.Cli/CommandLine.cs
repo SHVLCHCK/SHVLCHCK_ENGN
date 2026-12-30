@@ -1,7 +1,9 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261228_documentation
 using Shvlchck.Cli.Data;
+using Shvlchck.Cli.Effects;
 using Shvlchck.Cli.Export;
+using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
@@ -22,6 +24,8 @@ internal sealed class CommandLine(
     ShadersCommand shaders,
     SoundsCommand sounds,
     SongCommand song,
+    EffectsCommand effects,
+    ManualCommand manual,
     TextWriter output,
     TextWriter errors)
 {
@@ -32,7 +36,8 @@ internal sealed class CommandLine(
         Commands:
           setup              Download the version of SDL3 that the engine needs, and check it.
           check <program>    Read all of a program's data without starting it, and list every problem. <program> is the
-                             folder that holds its project or its src folder, such as games/Breakout.
+                             folder that holds its project or its src folder, such as
+                             games/prototypes/Breakout.
           new <Name> <folder>
                              Make a small game that works right away, with a test. The name looks like this: StarCatch.
                              Without <folder>, it is in games/<Name> of the engine. With <folder>, an empty or new one
@@ -45,6 +50,7 @@ internal sealed class CommandLine(
                                --seed <number>        What the random numbers follow from. 0 if it is not given.
                                --screenshots <steps>  After which steps to save a picture, such as 0,60,end.
                                --size <size>          The size of the pictures, such as 640x360.
+                               --display-scale <number>  The size setting of the system in percent, such as 150.
                                --output <folder>      Where to save instead. Files there with the same names are replaced.
                              It returns 0 when all went well, 1 for a problem that is not in the game's code, such as a
                              data file, 2 for wrong options, 3 when the game's code failed or never finished, and 4 when
@@ -52,12 +58,25 @@ internal sealed class CommandLine(
           pack <program>     Check a program's data, and put it into one file in artifacts/pack. The export command
                              does this by itself.
           export <program>   Make a program that runs on its own, as a zip in its release folder, such as
-                             games/Breakout/release. Windows programs are exported on Windows, and Mac programs on a
-                             Mac.
+                             games/prototypes/Breakout/release. Windows programs are exported on Windows, and Mac
+                             programs on a Mac.
           sounds <program>   Make a game's simple sounds from the descriptions in its src/sounds folder. They become WAV
                              files in src/data/sounds. Run it again after changing a description.
+          sounds <effect> <wav> <seconds>
+                             Write the sound that a game would make while it plays into a WAV file, to listen to it.
+                             <effect> is the file of an effect with a "sound", such as rain. Without <seconds>, a sound
+                             that goes on has 20.
           song <file> <wav>  Play a project file of the Soundtrack Editor into a WAV file, to listen to it: the intro, and
                              then the loop twice. Without <wav>, it is saved in artifacts/songs.
+          effects            List the special effects of the library in SFXEDTR, each with a sentence that says what it is.
+          effects <effect> <program>
+                             Copy an effect with its sounds into the data/effects folder of a game. It never replaces
+                             another file, unless --replace is at the end.
+          manual <folder>    Make web pages from the manual in <folder>/docs/man, one for each .md file. They are in
+                             <folder>/docs/html, and the engine's own manual is that of the folder . itself. In the engine's
+                             repository this also makes docs/index.html, which links to all manuals.
+          manual <folder> <file.html>
+                             Make a single web page instead, with all pages and pictures of the manual inside.
           shaders            Convert the shaders in src/Shvlchck.Graphics/Shaders after changing one. Only on Windows.
           help               Show this text.
         """;
@@ -90,11 +109,32 @@ internal sealed class CommandLine(
             case ["sounds", string programPath]:
                 return sounds.Run(programPath);
 
+            case ["sounds", string effectPath, string wavPath]:
+                return sounds.WriteEffect(effectPath, wavPath);
+
+            case ["sounds", string effectPath, string wavPath, string seconds]:
+                return sounds.WriteEffect(effectPath, wavPath, seconds);
+
             case ["song", string songPath]:
                 return song.Run(AppContext.BaseDirectory, songPath);
 
             case ["song", string songPath, string wavPath]:
                 return song.Run(AppContext.BaseDirectory, songPath, wavPath);
+
+            case ["effects"]:
+                return effects.List(AppContext.BaseDirectory);
+
+            case ["effects", string effectName, string programPath]:
+                return effects.Copy(AppContext.BaseDirectory, effectName, programPath, canReplace: false);
+
+            case ["effects", string effectName, string programPath, EffectsCommand.ReplaceOption]:
+                return effects.Copy(AppContext.BaseDirectory, effectName, programPath, canReplace: true);
+
+            case ["manual", string manualFolder]:
+                return manual.WritePages(manualFolder);
+
+            case ["manual", string manualFolder, string htmlPath]:
+                return manual.WriteSingle(manualFolder, htmlPath);
 
             case ["shaders"]:
                 return await shaders.RunAsync(AppContext.BaseDirectory);
@@ -122,8 +162,10 @@ internal sealed class CommandLine(
             ["check", ..] => "The check command takes one argument, the program's folder.",
             ["pack", ..] => "The pack command takes one argument, the program's folder.",
             ["export", ..] => "The export command takes one argument, the program's folder.",
-            ["sounds", ..] => "The sounds command takes one argument, the program's folder.",
+            ["sounds", ..] => "The sounds command takes the program's folder, or the file of an effect, the WAV file to save and the seconds.",
             ["song", ..] => "The song command takes the song's project file, and then the WAV file to save if you want to choose it.",
+            ["effects", ..] => "The effects command takes nothing, or the name of an effect and the game's folder.",
+            ["manual", ..] => "The manual command takes the folder that holds docs/man, and then the .html file to save if you want only one.",
             ["shaders", ..] => "The shaders command takes no arguments.",
             _ => $"'{arguments[0]}' is not a command.",
         };

@@ -1,7 +1,8 @@
-// 261227_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
 namespace Shvlchck.Core.Data;
@@ -14,7 +15,7 @@ namespace Shvlchck.Core.Data;
 internal sealed class DataShapeBuilder(JsonSerializerOptions options, DataFileOrigin origin)
 {
     private const string SupportedTypes =
-        "Use string, bool, int, ulong, float, double, Color, an enum, another record, a list, or a dictionary with string keys.";
+        "Use string, bool, int, ulong, float, double, Color, Amount, an enum, another record, a list, or a dictionary with string keys.";
 
     /// <summary>The types that are being described right now, to notice one that contains itself.</summary>
     private readonly Stack<Type> openTypes = [];
@@ -99,6 +100,12 @@ internal sealed class DataShapeBuilder(JsonSerializerOptions options, DataFileOr
             return TextShape.Color;
         }
 
+        if (type == typeof(Amount))
+        {
+            NumberShape number = new(IsWhole: false, ToLimit(rules.Minimum), ToLimit(rules.Maximum));
+            return new AmountShape(number, rules.CanUseCurve);
+        }
+
         if (type == typeof(bool))
         {
             return new SwitchShape();
@@ -123,6 +130,8 @@ internal sealed class DataShapeBuilder(JsonSerializerOptions options, DataFileOr
 
         return typeInfo.Kind switch
         {
+            JsonTypeInfoKind.Object when typeInfo.PolymorphismOptions is JsonPolymorphismOptions kinds => BuildKinds(kinds, fullName),
+
             // Types such as Vector2 have fields and no properties. A file could never give them a value.
             JsonTypeInfoKind.Object when typeInfo.Properties.Any(IsUsed) => BuildGroup(typeInfo),
             JsonTypeInfoKind.Enumerable => new ListShape(BuildValue(typeInfo.ElementType!, rules, fullName)),
@@ -132,6 +141,23 @@ internal sealed class DataShapeBuilder(JsonSerializerOptions options, DataFileOr
         };
     }
 
+    /// <summary>Describes a C# type with [JsonPolymorphic], which has a derived type for each kind.</summary>
+    private KindsShape BuildKinds(JsonPolymorphismOptions polymorphism, string fullName)
+    {
+        string kindName = polymorphism.TypeDiscriminatorPropertyName;
+        Dictionary<string, GroupShape> kinds = [];
+
+        foreach (JsonDerivedType derived in polymorphism.DerivedTypes)
+        {
+            string kind = derived.TypeDiscriminator as string
+                ?? throw new NotSupportedException($"{fullName} needs a name for {derived.DerivedType}. Write it into [JsonDerivedType].");
+            GroupShape values = BuildGroup(options.GetTypeInfo(derived.DerivedType));
+            kinds.Add(kind, KindsShape.CreateKind(kindName, kind, values));
+        }
+
+        return new KindsShape(kindName, kinds);
+    }
+
     private static TextShape BuildText(DataValueAttribute rules, string fullName)
     {
         if (rules.Pattern is null != rules.PatternMeaning is null)
@@ -139,8 +165,14 @@ internal sealed class DataShapeBuilder(JsonSerializerOptions options, DataFileOr
             throw new NotSupportedException($"{fullName} needs both Pattern and PatternMeaning, or neither.");
         }
 
+        if (rules.OtherFileExtension is not null && rules.FileExtension is null)
+        {
+            throw new NotSupportedException($"{fullName} has OtherFileExtension, but no FileExtension. Write that too, or use only that one.");
+        }
+
         return new TextShape(rules.Pattern, rules.PatternMeaning, rules.FileExtension)
         {
+            OtherFileExtension = rules.OtherFileExtension,
             IsSpoken = rules.IsSpoken,
             IsVoiceName = rules.IsVoiceName,
         };

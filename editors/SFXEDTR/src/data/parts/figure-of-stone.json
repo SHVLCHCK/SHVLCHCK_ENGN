@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Figure of stone",
+  "about": "A figure turns to stone with cracks.",
+  "theme": "magicAndEnergy",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "stone": "#8c8a86", "crack": "#c9c6be" },
+  "parts": [
+    {
+      "id": "stone", "kind": "look", "form": "tint", "color": "stone", "hotColor": "crack", "pattern": "cracks", "repeat": 1.1,
+      "fill": 0.84, "growSeconds": 1, "grows": "upward"
+    }
+  ]
+}

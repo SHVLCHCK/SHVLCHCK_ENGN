@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -35,5 +35,16 @@ internal struct HazeUniforms
             HalvingsPerUnit = 1f / haze.HalfDistance,
             MostHaze = haze.MostHaze,
         };
+    }
+
+    /// <summary>The same for bright light, whose shaders always have a haze and want its color on the linear scale.</summary>
+    /// <param name="haze">The haze, or null when there is none.</param>
+    /// <param name="eye">Where the viewer is, or null for a flat view.</param>
+    /// <param name="horizon">The color of a haze that has none of its own.</param>
+    public static HazeUniforms ForBrightLight(HazePose? haze, Vector3? eye, Color horizon)
+    {
+        return haze is HazePose usedHaze && eye is Vector3 usedEye
+            ? From(usedHaze with { Color = ColorScale.ToLight(usedHaze.Color ?? horizon) }, usedEye, horizon)
+            : default;
     }
 }

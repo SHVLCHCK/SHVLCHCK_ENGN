@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- No console window next to the shelf. Nothing is written there. -->
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Shvlchck.Editors.Shelf</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Manuals/Shvlchck.Manuals.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Shelf.Tests" />
+  </ItemGroup>
+
+  <!-- The same rules for names and folders as the new command. Shared as source, because the command is a program of its own. -->
+  <ItemGroup>
+    <Compile Include="../../../tools/Shvlchck.Cli/New/GameName.cs" Link="New/GameName.cs" />
+    <Compile Include="../../../tools/Shvlchck.Cli/New/NewGameException.cs" Link="New/NewGameException.cs" />
+    <Compile Include="../../../tools/Shvlchck.Cli/New/NewGameFolder.cs" Link="New/NewGameFolder.cs" />
+  </ItemGroup>
+
+  <!-- The pictures of the cartridges stay with their programs. The build copies them next to the shelf. -->
+  <ItemGroup>
+    <None Include="../../*/img/*-Cartridge.png" Link="cartridges/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../games/prototypes/Starter/img/Starter-Cartridge.png" Link="cartridges/Starter-Cartridge.png"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

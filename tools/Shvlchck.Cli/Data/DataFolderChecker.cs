@@ -1,12 +1,14 @@
-// 261227_code
-// 261227_documentation
+// 261230_code
+// 261229_documentation
 using System.Text;
 using System.Text.Json;
 using Shvlchck.Audio;
 using Shvlchck.Cli.Export;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
+using Shvlchck.Effects;
 using Shvlchck.Graphics;
+using Shvlchck.Graphics.Fonts;
 using Shvlchck.Music;
 using Shvlchck.Voices;
 
@@ -23,6 +25,9 @@ internal sealed class DataFolderChecker
         "The check command needs it to know what the file must look like, for example "
             + "\"$schema\": \"../../../../schemas/game.schema.json\".";
 
+    /// <summary>Painting every letter shows whether all of them are good. The size does not matter for that.</summary>
+    private const int FontCheckHeight = 16;
+
     private const string EditorFileAdvice =
         "This is a project of the Soundtrack Editor. In a game's data it needs a name with only lowercase letters, digits and "
             + $"hyphens that ends in {Song.FileExtension}, such as songs/castle{Song.FileExtension}. Rename the file. Nothing in it "
@@ -37,12 +42,15 @@ internal sealed class DataFolderChecker
     private readonly string? iconName;
     private readonly Dictionary<string, DataFileShape> shapesByPath = [];
     private readonly VoiceChecker voices = new();
+    private readonly SettingsPageChecker settingsPage = new();
+    private readonly ManualChecker manual;
 
     private DataFolderChecker(string dataFolder, FolderSource source)
     {
         this.dataFolder = dataFolder;
         this.source = source;
         index = new DataFileIndex(source.FileNames);
+        manual = new ManualChecker(dataFolder, source);
         schemaAdvice = "The check command needs it to know what the file must look like, for example "
             + $"\"$schema\": \"{FindSchemasFolder()}/game.schema.json\".";
         iconName = FindIconName();
@@ -63,7 +71,9 @@ internal sealed class DataFolderChecker
         }
 
         (IReadOnlyList<DataProblem> voiceProblems, IReadOnlyList<DataProblem> warnings) = checker.voices.Compare();
-        return new DataFolderReport(source.FileNames.Count, [.. problems, .. voiceProblems], warnings);
+        IEnumerable<DataProblem> pageProblems = checker.settingsPage.FindMistakes(checker.voices.HasVoices)
+            .Concat(checker.manual.FindMistakes());
+        return new DataFolderReport(source.FileNames.Count, [.. problems, .. pageProblems, .. voiceProblems], warnings);
     }
 
     private IEnumerable<DataProblem> CheckFile(string name)
@@ -85,6 +95,7 @@ internal sealed class DataFolderChecker
                 CheckByReading(name, contents => voices.AddVoices(contents, name, Describe(name))),
             ".json" => CheckJson(name, source.Read(name)),
             ".png" => CheckByReading(name, contents => ReadPicture(contents, name)),
+            ".ttf" => CheckByReading(name, contents => TrueTypePainter.PaintFile(contents, name, FontCheckHeight)),
             ".wav" => CheckByReading(name, contents => Sound.FromWav(contents, name)),
             Song.FileExtension => CheckByReading(name, contents => Song.Read(contents, name, Describe(name))),
             _ => [],
@@ -141,10 +152,28 @@ internal sealed class DataFolderChecker
 
         if (shape is not null && otherProblems.Count == 0)
         {
-            otherProblems = voices.AddFile(contents, displayName, shape);
+            // Only game.json itself counts. Another file of the same kind, such as a copy that was kept, says nothing about the game.
+            if (name == GameFile.FileName || shape.Name != GameFile.Format.Shape.Name)
+            {
+                settingsPage.AddFile(contents, displayName, shape);
+                manual.AddFile(contents, displayName, shape);
+            }
+
+            otherProblems = shape.Name == EffectFile.Format.Shape.Name
+                ? CheckEffect(name, contents, displayName)
+                : voices.AddFile(contents, displayName, shape);
         }
 
         return schemaProblems.Concat(otherProblems);
+    }
+
+    /// <summary>Finds what a schema cannot say about an effect, also in the files that it names as its sounds.</summary>
+    private IReadOnlyList<DataProblem> CheckEffect(string name, byte[] contents, string displayName)
+    {
+        IReadOnlyList<DataProblem> problems = EffectChecker.CheckMeaning(contents, displayName);
+        return problems.Count > 0
+            ? problems
+            : [.. EffectShelf.FindWrongSounds(EffectShelf.Create(name, contents), source.Read).Select(problem => problem with { FileName = displayName })];
     }
 
     /// <summary>Reads the schema that the file names. Returns the shape, or what is wrong.</summary>

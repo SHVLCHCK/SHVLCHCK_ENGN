@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json;
 
 namespace Shvlchck.Core.Data;
@@ -43,6 +43,18 @@ internal static class SchemaReader
             return new ChoiceShape(ReadNames(names));
         }
 
+        if (schema.TryGetProperty(SchemaWriter.AmountKeyword, out JsonElement ways))
+        {
+            ThrowIfUnknownKeywords(schema, "description", SchemaWriter.AmountKeyword);
+            return ReadAmount(ways);
+        }
+
+        if (schema.TryGetProperty(SchemaWriter.KindKeyword, out JsonElement kindName))
+        {
+            ThrowIfUnknownKeywords(schema, "description", SchemaWriter.KindKeyword, "oneOf");
+            return ReadKinds(kindName.GetString()!, schema.GetProperty("oneOf"));
+        }
+
         string? type = schema.GetProperty("type").GetString();
 
         switch (type)
@@ -56,6 +68,7 @@ internal static class SchemaReader
                     "patternErrorMessage",
                     "format",
                     SchemaWriter.FileKeyword,
+                    SchemaWriter.OtherFileKeyword,
                     SchemaWriter.SpokenKeyword,
                     SchemaWriter.VoiceKeyword);
                 return new TextShape(
@@ -64,6 +77,7 @@ internal static class SchemaReader
                     FindText(schema, SchemaWriter.FileKeyword),
                     FindText(schema, "format"))
                 {
+                    OtherFileExtension = FindText(schema, SchemaWriter.OtherFileKeyword),
                     IsSpoken = HasMark(schema, SchemaWriter.SpokenKeyword),
                     IsVoiceName = HasMark(schema, SchemaWriter.VoiceKeyword),
                 };
@@ -91,6 +105,29 @@ internal static class SchemaReader
             default:
                 throw new FormatException($"The type '{type}' is not supported.");
         }
+    }
+
+    /// <summary>The first way is always a plain number. An amount with curves has two ways more than one without.</summary>
+    private static AmountShape ReadAmount(JsonElement ways)
+    {
+        const int WaysWithoutCurve = 2;
+        return ReadValue(ways[0]) is NumberShape number
+            ? new AmountShape(number, CanUseCurve: ways.GetArrayLength() > WaysWithoutCurve)
+            : throw new FormatException($"'{SchemaWriter.AmountKeyword}' must begin with a number.");
+    }
+
+    private static KindsShape ReadKinds(string kindName, JsonElement groups)
+    {
+        Dictionary<string, GroupShape> kinds = [];
+
+        foreach (JsonElement group in groups.EnumerateArray())
+        {
+            GroupShape values = (GroupShape)ReadValue(group);
+            ChoiceShape kind = (ChoiceShape)values.Properties.First(property => property.Name == kindName).Shape;
+            kinds.Add(kind.Names[0], values);
+        }
+
+        return new KindsShape(kindName, kinds);
     }
 
     private static GroupShape ReadGroup(JsonElement schema)

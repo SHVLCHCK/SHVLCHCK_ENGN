@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Drizzle",
+  "about": "Fine drops fall softly, and the ground slowly gets dark.",
+  "theme": "weatherAndSky",
+  "group": "Rain and snow",
+  "tags": ["rain", "wet", "soft", "gray", "autumn"],
+  "views": ["3d"],
+  "spot": "floor",
+  "style": "realistic",
+  "colors": { "drop": "#b9c4cf" },
+  "controls": [
+    { "name": "Wet world", "about": "From a dry world to a wet one.", "most": 1.8, "changes": ["weather.wetness"] },
+    { "name": "Rain", "about": "How much falls.", "most": 3, "changes": ["weather.amount", "sound.strength"] },
+    { "name": "Mist", "about": "How much of what is far away it hides.", "most": 2.5, "changes": ["weather.haze"] },
+    { "name": "Wind", "about": "How fast the wind blows.", "most": 4, "changes": ["wind.speed"] }
+  ],
+  "wind": { "speed": 1.6, "degrees": 170, "gusts": 0.4, "gustSize": 16 },
+  "weather": {
+    "kind": "rain", "amount": 0.24, "color": "drop", "dropSize": 0.7, "fallSpeed": 0.6, "wetness": 0.55, "puddles": 0.25, "secondsToChange": 40,
+    "clouds": 0.85, "darkness": 0.22, "haze": 0.4, "hazeHalf": 60
+  },
+  "sound": {
+    "kind": "rain", "strength": 0.35, "size": 0.8, "grains": 420, "rush": 0.4, "gusts": 0.25
+  }
+}

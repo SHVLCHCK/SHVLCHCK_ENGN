@@ -1,7 +1,6 @@
-// 261227_code
-// 261227_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
-using Shvlchck.Core.Data;
 using Shvlchck.Core.Input;
 
 namespace Shvlchck.Core;
@@ -64,6 +63,50 @@ public sealed class InputState
     /// </remarks>
     public IReadOnlyList<DroppedFile> DroppedFiles { get; private set; } = [];
 
+    /// <summary>
+    /// Gets what the player typed since the step before, in order: letters, keys that move through text, shortcuts and pasted text.
+    /// </summary>
+    /// <remarks>
+    /// It is empty until the program sets the <c>Typing</c> property of its window, so a game that does not ask is steered as always. The
+    /// <see cref="TypingMode"/> says what arrives.<br/>
+    /// A recording keeps all of it, so nobody should type a password while one is made.
+    /// </remarks>
+    public IReadOnlyList<Keystroke> Keystrokes { get; private set; } = [];
+
+    /// <summary>
+    /// Gets how far the mouse wheel was turned since the step before, in notches. Y is above 0 when it was turned away from the player.
+    /// </summary>
+    /// <remarks>
+    /// X is above 0 for wheels and touchpads that also go to the right. A touchpad gives parts of a notch. Unlike actions, the wheel is
+    /// not in <c>input.json</c>.
+    /// </remarks>
+    public Vector2 WheelTurn { get; private set; }
+
+    /// <summary>
+    /// Gets the answers that the player gave in the system's windows for files since the step before. It is nearly always empty.
+    /// </summary>
+    /// <remarks>Each answer to a <see cref="FileQuestion"/> is here in only one step, which can be minutes after the question.</remarks>
+    public IReadOnlyList<FileAnswer> FileAnswers { get; private set; } = [];
+
+    /// <summary>
+    /// Gets whether the player wanted to close the window since the step before. It is true only in a program that decides this itself.
+    /// </summary>
+    /// <remarks>
+    /// The <c>AsksBeforeClosing</c> property of the program's window turns it on. The program can then ask whether to save, and calls the
+    /// window's <c>Close</c> method when it is done.
+    /// </remarks>
+    public bool WasCloseRequested { get; private set; }
+
+    /// <summary>
+    /// Gets the key, button or direction of a stick that went down since the step before, or null. It is there only after
+    /// <see cref="ChosenControls.ListenInNextStep"/>.
+    /// </summary>
+    /// <remarks>
+    /// It is for a page on which players choose their keys. A stick has its plain direction here, such as
+    /// <see cref="InputControl.GamepadLeftStickLeft"/>.
+    /// </remarks>
+    public InputControl? PressedControl { get; private set; }
+
     internal IReadOnlyList<string> ActionNames => actionNames;
 
     internal ReadOnlySpan<float> Strengths => strengths;
@@ -124,13 +167,21 @@ public sealed class InputState
     /// <param name="screenSize">The size of the picture.</param>
     /// <param name="wasFocusLost">Whether the window lost the focus since the step before.</param>
     /// <param name="droppedFiles">The files that were dragged onto the window since the step before, or null for none.</param>
+    /// <param name="toolInput">What was typed and answered since the step before, or null for nothing.</param>
     internal void Advance(
         ReadOnlySpan<float> newStrengths,
         Vector2? mousePosition,
         ScreenSize screenSize,
         bool wasFocusLost = false,
-        IReadOnlyList<DroppedFile>? droppedFiles = null)
+        IReadOnlyList<DroppedFile>? droppedFiles = null,
+        ToolInput? toolInput = null)
     {
+        toolInput ??= ToolInput.Nothing;
+        Keystrokes = toolInput.Keystrokes;
+        WheelTurn = toolInput.WheelTurn;
+        FileAnswers = toolInput.FileAnswers;
+        WasCloseRequested = toolInput.IsCloseRequested;
+        PressedControl = toolInput.PressedControl;
         DroppedFiles = droppedFiles ?? [];
         WasFocusLost = wasFocusLost;
         (previousStrengths, strengths) = (strengths, previousStrengths);
@@ -143,21 +194,6 @@ public sealed class InputState
     private int FindIndex(string action)
     {
         ArgumentNullException.ThrowIfNull(action);
-        return indexesByName.TryGetValue(action, out int index) ? index : throw CreateUnknownActionError(action);
-    }
-
-    private ShvlchckException CreateUnknownActionError(string action)
-    {
-        string advice = CloseName.Find(action, actionNames) is string closeName
-            ? $"Did you mean '{closeName}'?"
-            : $"Add it to {InputFile.FileName} in the game's data folder, or correct the name in the code. {DescribeActions()}";
-        return new ShvlchckException(InputErrorCodes.UnknownAction, $"There is no action named '{action}'. {advice}");
-    }
-
-    private string DescribeActions()
-    {
-        return actionNames.Length == 0
-            ? "The game has no actions yet."
-            : $"The game's actions are: {string.Join(", ", actionNames)}.";
+        return indexesByName.TryGetValue(action, out int index) ? index : throw UnknownAction.CreateError(action, actionNames);
     }
 }

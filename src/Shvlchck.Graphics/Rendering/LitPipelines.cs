@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Graphics.Sdl3;
 
@@ -13,11 +13,13 @@ internal sealed unsafe class LitPipelines : IDisposable
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
     /// <param name="sampleCount">How many samples those pictures keep for each pixel.</param>
     /// <param name="hasHaze">Whether things far away get the color of a haze.</param>
-    public LitPipelines(GraphicsDevice device, SdlGpuTextureFormat targetFormat, SdlGpuSampleCount sampleCount, bool hasHaze)
+    /// <param name="hasLamps">Whether lamps shine too. Without them, the shader has less to do.</param>
+    public LitPipelines(
+        GraphicsDevice device, SdlGpuTextureFormat targetFormat, SdlGpuSampleCount sampleCount, bool hasHaze, bool hasLamps)
     {
         this.device = device;
 
-        PipelineSettings solidMeshes = new("LitMesh", hasHaze ? "HazyLitMesh" : "LitMesh")
+        PipelineSettings solidMeshes = new("LitMesh", (hasHaze ? "Hazy" : "") + (hasLamps ? "Lamp" : "") + "LitMesh")
         {
             VertexUniformBufferCount = 2,
             FragmentUniformBufferCount = hasHaze ? HazeRenderer.UniformBufferCount : 1,

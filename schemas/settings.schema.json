@@ -30,9 +30,61 @@
       "minimum": 0,
       "maximum": 100
     },
+    "vibrationStrength": {
+      "description": "How strongly the gamepad vibrates, from 0 for off to 100. A game without vibration leaves it out.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
     "isFullScreen": {
       "description": "Whether the game covers the whole screen.",
       "type": "boolean"
+    },
+    "mainVolume": {
+      "description": "The volume of everything together, from 0 for silent to 100. It is 100 if it is left out.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "isSilentInBackground": {
+      "description": "Whether nothing is heard while the player uses another program. false if it is left out.",
+      "type": "boolean"
+    },
+    "voices": {
+      "description": "Whether people say words and murmur, only murmur, or are not heard. It is wordsAndMurmurs if it is left out.",
+      "enum": [
+        "wordsAndMurmurs",
+        "onlyMurmurs",
+        "silent"
+      ]
+    },
+    "isCalm": {
+      "description": "Whether the picture is calm: no shaking, flashing or flickering, and less that moves. false if it is left out.",
+      "type": "boolean"
+    },
+    "textSize": {
+      "description": "How large texts are. It is normal if it is left out.",
+      "enum": [
+        "normal",
+        "large",
+        "largest"
+      ]
+    },
+    "textSpeed": {
+      "description": "How fast the words of a story appear. It is normal if it is left out.",
+      "enum": [
+        "normal",
+        "slow",
+        "fast",
+        "atOnce"
+      ]
+    },
+    "choices": {
+      "description": "What is chosen in the lines that only this game has, such as \"difficulty\": \"normal\". The names are those in settings-page.json.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
     }
   },
   "required": [

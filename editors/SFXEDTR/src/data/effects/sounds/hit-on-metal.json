@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Hit on metal",
+  "about": "A blow on a shield or a pipe that rings on.",
+  "theme": "sounds",
+  "group": "Hits that are heard",
+  "tags": ["hit", "metal", "sword", "shield", "pipe", "clang"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "How hard it hits.", "most": 1.33, "changes": ["sound.strength"] },
+    { "name": "Size", "about": "How large the thing is. Large things sound deeper.", "most": 3, "changes": ["sound.size"] },
+    { "name": "Ringing", "about": "How long it rings.", "most": 1.67, "changes": ["sound.tone"] },
+    { "name": "Pieces", "about": "How many small pieces fly off.", "most": 3, "changes": ["sound.grains"] }
+  ],
+  "sound": { "kind": "hit", "ground": "metal", "strength": 0.75, "size": 0.9, "tone": 0.6, "grains": 6, "variety": 0.5 }
+}

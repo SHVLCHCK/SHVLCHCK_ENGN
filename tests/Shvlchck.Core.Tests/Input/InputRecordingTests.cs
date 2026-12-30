@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
@@ -239,7 +239,7 @@ public sealed class InputRecordingTests : IDisposable
         byte[] older = File.ReadAllBytes(RecordingPath);
 
         // A folder with the name of the temporary file makes the write fail on every system.
-        Directory.CreateDirectory(RecordingPath + ".unfinished");
+        Directory.CreateDirectory(RecordingPath + "~unfinished");
 
         ShvlchckException error = Assert.Throws<ShvlchckException>(() => recording.TakeFirst(2).Save(RecordingPath));
 

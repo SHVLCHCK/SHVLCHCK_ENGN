@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Orchard",
+  "about": "The soft daylight of the first battle in Turned Earth.",
+  "theme": "lightAndMoods",
+  "group": "Moods",
+  "tags": ["day", "sun", "trees", "turned earth"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#fff0d6", "tint": "#fff6e6" },
+  "controls": [
+    { "name": "Colorfulness", "about": "From gray to strong colors.", "changes": ["mood.colorfulness"] },
+    { "name": "Contrast", "about": "How far bright and dark are apart.", "changes": ["mood.contrast"] },
+    { "name": "Dark corners", "about": "How dark the corners of the picture are.", "changes": ["mood.darkCorners"] }
+  ],
+  "mood": { "light": "light", "tint": "tint", "colorfulness": 1.08, "contrast": 1.05, "darkCorners": 0.25 }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Golden evening",
+  "about": "Low sun that makes everything warm and a little richer.",
+  "theme": "lightAndMoods",
+  "group": "Moods",
+  "tags": ["sunset", "warm", "dusk", "summer"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#ffd49a", "tint": "#fff0dc" },
+  "controls": [
+    { "name": "Colorfulness", "about": "From gray to strong colors.", "changes": ["mood.colorfulness"] },
+    { "name": "Contrast", "about": "How far bright and dark are apart.", "changes": ["mood.contrast"] },
+    { "name": "Dark corners", "about": "How dark the corners of the picture are.", "changes": ["mood.darkCorners"] }
+  ],
+  "mood": { "light": "light", "tint": "tint", "colorfulness": 1.15, "contrast": 1.04, "darkCorners": 0.28 }
+}

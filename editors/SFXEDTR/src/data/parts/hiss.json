@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Hiss",
+  "about": "Steam hisses, on and on.",
+  "theme": "fireAndBlasts",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "parts": [
+    { "id": "hiss", "kind": "sound", "file": "sounds/steam.wav", "repeatAfter": [0.9, 1], "volume": 0.8, "pitch": [0.95, 1.05] }
+  ]
+}

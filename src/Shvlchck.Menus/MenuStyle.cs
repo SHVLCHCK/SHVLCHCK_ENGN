@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Menus;
@@ -14,6 +14,14 @@ public sealed record TextStyle
     /// <summary>Gets the color.</summary>
     [DataValue("The color.")]
     public required Color Color { get; init; }
+
+    /// <summary>Gives the same text in the size that the player chose.</summary>
+    /// <param name="size">The player's choice, such as <see cref="PlayerSettings.TextSize"/>. Without one, nothing changes.</param>
+    /// <returns>The text with another height.</returns>
+    public TextStyle WithTextSize(ReadingSize? size)
+    {
+        return this with { LineHeight = LineHeight * PlayerSettings.GetTextScale(size) };
+    }
 }
 
 /// <summary>How the bar that shows a volume looks, for data files. It is a part of a <see cref="MenuStyle"/>.</summary>
@@ -113,4 +121,27 @@ public sealed record MenuStyle
     /// <summary>Gets the text for a setting that is off.</summary>
     [DataValue("The text for a setting that is off.")]
     public required string Off { get; init; }
+
+    /// <summary>Gives the same menus with texts in the size that the player chose. Lines grow with their texts.</summary>
+    /// <remarks>
+    /// Give the result to each <see cref="Menu{TAction}"/>. Headings are large already and stay as they are. The places of a menu stay too,
+    /// so leave room below its last line: at the largest size, a line is one and a half times as high.
+    /// </remarks>
+    /// <param name="size">The player's choice, such as <see cref="PlayerSettings.TextSize"/>. Without one, nothing changes.</param>
+    /// <returns>The style for that size.</returns>
+    public MenuStyle WithTextSize(ReadingSize? size)
+    {
+        float factor = PlayerSettings.GetTextScale(size);
+
+        return factor == 1f
+            ? this
+            : this with
+            {
+                Note = Note.WithTextSize(size),
+                Item = Item.WithTextSize(size),
+                RowHeight = RowHeight * factor,
+                RowWidth = MathF.Max(RowWidth, MathF.Min(RowWidth * factor, DesignWidth - (2f * RowMargin))),
+                Slider = Slider with { RightSpace = Slider.RightSpace * factor },
+            };
+    }
 }

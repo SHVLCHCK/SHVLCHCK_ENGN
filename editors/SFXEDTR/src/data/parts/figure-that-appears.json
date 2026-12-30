@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Figure that appears",
+  "about": "A figure comes with a glowing border.",
+  "theme": "breakingAndChanging",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "blue": "#3fa8ff", "pale": "#e6f8ff" },
+  "parts": [
+    {
+      "id": "here", "kind": "look", "form": "dissolve", "color": "blue", "hotColor": "pale", "pattern": "honeycomb", "repeat": 2.6,
+      "from": "top", "edgeWidth": 0.16, "ragged": 0.35, "halo": 0.6, "grown": "grow", "seconds": 1.2
+    }
+  ]
+}

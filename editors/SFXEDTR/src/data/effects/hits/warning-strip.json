@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Warning strip",
+  "about": "A strip along the ground fills to its end. When it is full, the hit comes.",
+  "theme": "hits",
+  "group": "Warning areas",
+  "tags": ["telegraph", "danger", "indicator", "boss", "line", "beam", "charge", "laser"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "colors": { "area": "#ff7a1a", "edge": "#fff6d8" },
+  "controls": [
+    { "name": "Size", "about": "How large the area is.", "most": 3, "changes": ["area.size"] },
+    { "name": "Time", "about": "How long it takes until the hit comes.", "most": 4, "changes": ["area.seconds", "done.start"] },
+    { "name": "Strength", "about": "How well the area is seen.", "most": 1.4, "changes": ["area.opacity"] }
+  ],
+  "parts": [
+    {
+      "id": "area", "kind": "shape", "form": "strip", "heightForWidth": 0.28, "liesOnGround": true, "color": "area",
+      "hotColor": "edge", "size": 5, "opacity": 0.7, "seconds": 1.4, "shine": 0.6
+    },
+    {
+      "id": "done", "kind": "shape", "form": "strip", "heightForWidth": 0.28, "liesOnGround": true, "start": 1.4, "color": "edge",
+      "hotColor": "edge", "size": 5, "full": 1, "opacity": ["quickFade", 0.9], "seconds": 0.16, "shine": 1
+    }
+  ]
+}

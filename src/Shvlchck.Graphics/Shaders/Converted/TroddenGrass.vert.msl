@@ -1,0 +1,248 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_Scene
+{
+    float4x4 WorldToClip;
+};
+
+struct WindNow
+{
+    float2 Velocity;
+    float2 CarriedGusts;
+    float GustsPerUnit;
+    float GustStrength;
+    float Flutter;
+    float IsThere;
+};
+
+struct MemoryNow
+{
+    float2 Middle;
+    float Reach;
+    float PicturesPerUnit;
+    float CellSize;
+    float MostDepth;
+    float IsOnlyInSnow;
+    float Unused;
+};
+
+struct type_Grass
+{
+    WindNow Wind;
+    packed_float3 Eye;
+    float PixelSize;
+    packed_float3 Right;
+    float FullDistance;
+    packed_float3 RootColor;
+    float Reach;
+    packed_float3 TipColor;
+    float Amount;
+    packed_float3 DryColor;
+    float Dryness;
+    float Height;
+    float HeightDifference;
+    float HalfWidth;
+    float Softness;
+    float Lean;
+    float Shine;
+    float PushCount;
+    float Segments;
+    packed_float3 GroundColor;
+    float Unused;
+    float4 Pushes[8];
+    float4 PushStrengths[2];
+    MemoryNow Memory;
+};
+
+struct main0_out
+{
+    float2 out_var_TEXCOORD0 [[user(locn0)]];
+    float3 out_var_TEXCOORD1 [[user(locn1)]];
+    float3 out_var_TEXCOORD2 [[user(locn2)]];
+    float3 out_var_TEXCOORD3 [[user(locn3)]];
+    float4 gl_Position [[position]];
+};
+
+struct main0_in
+{
+    float3 in_var_TEXCOORD0 [[attribute(0)]];
+    float4 in_var_TEXCOORD1 [[attribute(1)]];
+    float4 in_var_TEXCOORD2 [[attribute(2)]];
+};
+
+vertex main0_out main0(main0_in in [[stage_in]], constant type_Scene& Scene [[buffer(0)]], constant type_Grass& Grass [[buffer(1)]], texture2d<float> TroddenGrass [[texture(0)]], sampler TroddenSampler [[sampler(0)]], uint gl_VertexIndex [[vertex_id]])
+{
+    main0_out out = {};
+    float _155 = distance(in.in_var_TEXCOORD0, float3(Grass.Eye));
+    float _160 = precise::min(Grass.FullDistance / precise::max(_155, 0.001000000047497451305389404296875), 1.0);
+    float _163 = Grass.Amount * _160;
+    float _171 = fast::clamp(((_163 * 1.14999997615814208984375) - in.in_var_TEXCOORD2.w) / precise::max(0.1500000059604644775390625 * _163, 9.9999997473787516355514526367188e-05), 0.0, 1.0);
+    float _189 = ((Grass.Height * (1.0 - (Grass.HeightDifference * in.in_var_TEXCOORD1.y))) * fast::clamp((Grass.Reach - _155) / (Grass.Reach * 0.3499999940395355224609375), 0.0, 1.0)) * sqrt(_171);
+    float _192 = in.in_var_TEXCOORD1.x * 6.283185482025146484375;
+    float _193 = cos(_192);
+    float _194 = sin(_192);
+    float2 _195 = float2(_193, _194);
+    float _205 = length(Grass.Wind.Velocity);
+    float2 _207 = (in.in_var_TEXCOORD0.xz * Grass.Wind.GustsPerUnit) - Grass.Wind.CarriedGusts;
+    float2 _208 = floor(_207);
+    int2 _209 = int2(_208);
+    float2 _210 = _207 - _208;
+    float2 _214 = (_210 * _210) * (float2(3.0) - (_210 * 2.0));
+    uint _224 = ((uint(_209.x & 255) * 374761393u) + (uint(_209.y & 255) * 668265263u)) + 2246822519u;
+    uint _227 = (_224 ^ (_224 >> 13u)) * 1274126177u;
+    uint _230 = (_227 ^ (_227 >> 15u)) * 2246822519u;
+    int2 _236 = _209 + int2(1, 0);
+    uint _246 = ((uint(_236.x & 255) * 374761393u) + (uint(_236.y & 255) * 668265263u)) + 2246822519u;
+    uint _249 = (_246 ^ (_246 >> 13u)) * 1274126177u;
+    uint _252 = (_249 ^ (_249 >> 15u)) * 2246822519u;
+    float _258 = _214.x;
+    int2 _260 = _209 + int2(0, 1);
+    uint _270 = ((uint(_260.x & 255) * 374761393u) + (uint(_260.y & 255) * 668265263u)) + 2246822519u;
+    uint _273 = (_270 ^ (_270 >> 13u)) * 1274126177u;
+    uint _276 = (_273 ^ (_273 >> 15u)) * 2246822519u;
+    int2 _282 = _209 + int2(1);
+    uint _292 = ((uint(_282.x & 255) * 374761393u) + (uint(_282.y & 255) * 668265263u)) + 2246822519u;
+    uint _295 = (_292 ^ (_292 >> 13u)) * 1274126177u;
+    uint _298 = (_295 ^ (_295 >> 15u)) * 2246822519u;
+    float2 _308 = _207 * 2.0;
+    float2 _309 = floor(_308);
+    int2 _310 = int2(_309);
+    float2 _311 = _308 - _309;
+    float2 _315 = (_311 * _311) * (float2(3.0) - (_311 * 2.0));
+    uint _325 = ((uint(_310.x & 255) * 374761393u) + (uint(_310.y & 255) * 668265263u)) + 198677742u;
+    uint _328 = (_325 ^ (_325 >> 13u)) * 1274126177u;
+    uint _331 = (_328 ^ (_328 >> 15u)) * 2246822519u;
+    int2 _337 = _310 + int2(1, 0);
+    uint _347 = ((uint(_337.x & 255) * 374761393u) + (uint(_337.y & 255) * 668265263u)) + 198677742u;
+    uint _350 = (_347 ^ (_347 >> 13u)) * 1274126177u;
+    uint _353 = (_350 ^ (_350 >> 15u)) * 2246822519u;
+    float _359 = _315.x;
+    int2 _361 = _310 + int2(0, 1);
+    uint _371 = ((uint(_361.x & 255) * 374761393u) + (uint(_361.y & 255) * 668265263u)) + 198677742u;
+    uint _374 = (_371 ^ (_371 >> 13u)) * 1274126177u;
+    uint _377 = (_374 ^ (_374 >> 15u)) * 2246822519u;
+    int2 _383 = _310 + int2(1);
+    uint _393 = ((uint(_383.x & 255) * 374761393u) + (uint(_383.y & 255) * 668265263u)) + 198677742u;
+    uint _396 = (_393 ^ (_393 >> 13u)) * 1274126177u;
+    uint _399 = (_396 ^ (_396 >> 15u)) * 2246822519u;
+    float _412 = 0.100000001490116119384765625 + (1.7999999523162841796875 * smoothstep(0.2199999988079071044921875, 0.7799999713897705078125, (mix(mix(float((_230 ^ (_230 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_252 ^ (_252 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _258), mix(float((_276 ^ (_276 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_298 ^ (_298 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _258), _214.y) * 0.699999988079071044921875) + (mix(mix(float((_331 ^ (_331 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_353 ^ (_353 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _359), mix(float((_377 ^ (_377 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_399 ^ (_399 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _359), _315.y) * 0.300000011920928955078125)));
+    float _417 = 1.0 - exp((_205 * mix(1.0, _412, Grass.Wind.GustStrength)) * (-0.111111111938953399658203125));
+    float _422 = (in.in_var_TEXCOORD1.z * 5.0) + dot(in.in_var_TEXCOORD0.xz, float2(0.89999997615814208984375, 1.2999999523162841796875));
+    float2 _436;
+    if (_205 > 9.9999997473787516355514526367188e-06)
+    {
+        _436 = Grass.Wind.Velocity / float2(_205);
+    }
+    else
+    {
+        _436 = float2(1.0, 0.0);
+    }
+    float _444 = Grass.Softness * _417;
+    float _449 = (_444 * 1.7000000476837158203125) * (0.85000002384185791015625 + (0.20000000298023223876953125 * sin((5.0 * Grass.Wind.Flutter) + _422)));
+    float2 _465;
+    _465 = float2(0.0);
+    float2 _466;
+    for (int _468 = 0; _468 < int(Grass.PushCount); _465 = _466, _468++)
+    {
+        float3 _479 = in.in_var_TEXCOORD0 - Grass.Pushes[_468].xyz;
+        float2 _488 = _479.xz;
+        float _489 = length(_488);
+        float2 _501;
+        if (_489 > 0.001000000047497451305389404296875)
+        {
+            _501 = _488 / float2(_489);
+        }
+        else
+        {
+            _501 = _195;
+        }
+        uint _510 = uint(_468);
+        _466 = _465 + (fast::normalize(mix(_195, _501, float2(fast::clamp(_489 / (Grass.Pushes[_468].w * 0.5), 0.0, 1.0))) + float2(9.9999997473787516355514526367188e-05)) * (((1.0 - smoothstep(Grass.Pushes[_468].w * 0.550000011920928955078125, Grass.Pushes[_468].w + (Grass.Height * 0.5), _489)) * fast::clamp(1.0 - (((-_479.y) - Grass.Pushes[_468].w) / Grass.Height), 0.0, 1.0)) * Grass.PushStrengths[_510 / 4u][_510 % 4u]));
+    }
+    float _517 = length(_465);
+    float2 _524;
+    if (_517 > 1.0)
+    {
+        _524 = _465 / float2(_517);
+    }
+    else
+    {
+        _524 = _465;
+    }
+    float2 _538 = abs(in.in_var_TEXCOORD0.xz - Grass.Memory.Middle);
+    float2 _548 = TroddenGrass.sample(TroddenSampler, (in.in_var_TEXCOORD0.xz * Grass.Memory.PicturesPerUnit), level(0.0)).xy * ((1.0 - smoothstep(Grass.Memory.Reach * 0.85000002384185791015625, Grass.Memory.Reach, precise::max(_538.x, _538.y))) * (0.819999992847442626953125 + (0.180000007152557373046875 * in.in_var_TEXCOORD1.y)));
+    float2 _552 = _548 + (_195 * (length(_548) * 0.3499999940395355224609375));
+    float2 _557 = _524 + (_552 * (1.0 - (0.699999988079071044921875 * length(_524))));
+    float2 _561 = _557 / float2(precise::max(length(_557), 1.0));
+    float _563 = 1.0 - length(_561);
+    float2 _566 = (((((_195 * (Grass.Lean * (0.25 + in.in_var_TEXCOORD1.z))) * (1.0 - (0.5 * _417))) + (_436 * _449)) + (float2(-_436.y, _436.x) * ((_444 * 0.203999996185302734375) * sin((3.0 * Grass.Wind.Flutter) + (_422 * 1.7000000476837158203125))))) * _563) + (_561 * 1.5);
+    float _567 = length(_566);
+    float2 _574;
+    if (_567 > 9.9999997473787516355514526367188e-05)
+    {
+        _574 = _566 / float2(_567);
+    }
+    else
+    {
+        _574 = _195;
+    }
+    float _581 = precise::min(float(gl_VertexIndex / 2u) / Grass.Segments, 1.0);
+    float _589;
+    if (_581 >= 1.0)
+    {
+        _589 = 0.0;
+    }
+    else
+    {
+        _589 = ((gl_VertexIndex % 2u) == 0u) ? (-1.0) : 1.0;
+    }
+    float _590 = _581 * _189;
+    float _592 = precise::min(_567, 1.75) / precise::max(_189, 9.9999997473787516355514526367188e-05);
+    float _593 = _590 * _592;
+    bool _595 = abs(_592) < 9.9999997473787516355514526367188e-05;
+    float _596 = _595 ? 1.0 : _592;
+    float _605;
+    if (_595)
+    {
+        _605 = (_590 * _593) * 0.5;
+    }
+    else
+    {
+        _605 = (1.0 - cos(_593)) / _596;
+    }
+    float _611;
+    if (_595)
+    {
+        _611 = _590;
+    }
+    else
+    {
+        _611 = sin(_593) / _596;
+    }
+    float _614 = precise::min(length(_552), 1.0) * 0.85000002384185791015625;
+    float _616 = mix(_605, _590 * 0.9700000286102294921875, _614);
+    float2 _624 = float2(-_194, _193);
+    float2 _629 = fast::normalize(float2(Grass.Right[0], Grass.Right[2]) + float2(9.9999997473787516355514526367188e-06));
+    float2 _636;
+    if (dot(_624, _629) < 0.0)
+    {
+        _636 = -_624;
+    }
+    else
+    {
+        _636 = _624;
+    }
+    float3 _663 = in.in_var_TEXCOORD0 + float3(_574.x * _616, mix(_611, _590 * (0.100000001490116119384765625 + (0.14000000059604644775390625 * in.in_var_TEXCOORD1.w)), _614), _574.y * _616);
+    float2 _667 = _663.xz + (fast::normalize(mix(_636, _629, float2(0.3499999940395355224609375 + (0.5 * fast::clamp(_155 / (Grass.FullDistance * 2.0), 0.0, 1.0))))) * (((precise::max(Grass.HalfWidth / precise::max(_160, 0.0199999995529651641845703125), (Grass.PixelSize * _155) * 0.3499999940395355224609375) * _171) * (1.0 - (_581 * _581))) * _589));
+    float _670 = cos(_593);
+    out.out_var_TEXCOORD0 = float2(0.5);
+    out.out_var_TEXCOORD1 = mix(mix(float3(Grass.RootColor), mix(float3(Grass.TipColor), float3(Grass.DryColor), float3(fast::clamp((((Grass.Dryness * 1.2000000476837158203125) - in.in_var_TEXCOORD1.w) * 6.0) + 0.5, 0.0, 1.0) * step(0.001000000047497451305389404296875, Grass.Dryness))), float3(_581)) * (0.87999999523162841796875 + (0.23999999463558197021484375 * in.in_var_TEXCOORD1.y)), float3(Grass.GroundColor), float3(0.85000002384185791015625 * smoothstep(Grass.FullDistance, precise::max(Grass.Reach * 0.699999988079071044921875, Grass.FullDistance * 1.0099999904632568359375), _155))) * (1.0 + ((((Grass.Shine * 1.39999997615814208984375) * _581) * (fast::clamp(_449, 0.0, 1.0) - 0.3499999940395355224609375)) * _563));
+    out.out_var_TEXCOORD2 = float3(_667.x, _663.y, _667.y);
+    out.out_var_TEXCOORD3 = fast::normalize(fast::normalize((in.in_var_TEXCOORD2.xyz * 2.0) - float3(1.0)) + (float3((-_574.x) * _670, sin(_593), (-_574.y) * _670) * 0.3499999940395355224609375));
+    out.gl_Position = Scene.WorldToClip * float4(_667.x, _663.y, _667.y, 1.0);
+    return out;
+}
+

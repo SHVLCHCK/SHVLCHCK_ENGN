@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Quick charm",
+  "about": "A short glitter for something small.",
+  "theme": "sounds",
+  "group": "Magic that is heard",
+  "tags": ["magic", "spell", "quick", "small", "glitter"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Height", "about": "How high it sounds.", "most": 2, "changes": ["sound.pitch"] },
+    { "name": "Length", "about": "How long it takes.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Sparkles", "about": "How many small sparkles there are.", "most": 3, "changes": ["sound.grains"] },
+    { "name": "Air", "about": "How much air moves in it.", "most": 2.86, "changes": ["sound.rush"] }
+  ],
+  "sound": {
+    "kind": "magic", "strength": 0.6, "size": 0.8, "seconds": 0.7, "tone": 0.4, "pitch": 784, "rise": 2, "notes": [0, 12],
+    "rush": 0.35, "grains": 60
+  }
+}

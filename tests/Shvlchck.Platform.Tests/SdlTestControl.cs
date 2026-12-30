@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Platform.Sdl3;
 
@@ -78,6 +78,44 @@ internal static unsafe partial class SdlTestControl
         Assert.True(PushEvent(&sdlEvent));
     }
 
+    /// <summary>Presses a key with the letter that it has on the player's keyboard.</summary>
+    public static void SendTyping(SdlScancode scancode, uint letter, SdlKeyModifiers modifiers, uint windowId, bool isRepeat = false)
+    {
+        SdlEvent sdlEvent = new()
+        {
+            Type = SdlEventType.KeyDown,
+            WindowId = windowId,
+            Scancode = scancode,
+            KeyCode = letter,
+            KeyModifiers = modifiers,
+            KeyRepeat = isRepeat ? (byte)1 : (byte)0,
+        };
+        Assert.True(PushEvent(&sdlEvent));
+    }
+
+    /// <summary>Types text. The window has to handle the event before this gives the text back to the system.</summary>
+    public static void TypeText(string text, uint windowId, Action handleEvents)
+    {
+        nint utf8 = Marshal.StringToCoTaskMemUTF8(text);
+
+        try
+        {
+            SdlEvent sdlEvent = new() { Type = SdlEventType.TextInput, WindowId = windowId, Text = utf8 };
+            Assert.True(PushEvent(&sdlEvent));
+            handleEvents();
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(utf8);
+        }
+    }
+
+    public static void TurnWheel(float x, float y, uint windowId)
+    {
+        SdlEvent sdlEvent = new() { Type = SdlEventType.MouseWheel, WindowId = windowId, WheelX = x, WheelY = y };
+        Assert.True(PushEvent(&sdlEvent));
+    }
+
     public static void SendMouseButton(SdlMouseButton button, uint windowId, bool isDown)
     {
         SdlEvent sdlEvent = new()
@@ -128,6 +166,15 @@ internal static unsafe partial class SdlTestControl
         // The fake display never gives a window the focus.
         Assert.True(SdlPlatform.SetHint("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1"));
     }
+
+    /// <summary>Reads a setting of SDL, or null when nobody set it.</summary>
+    public static string? ReadHint(string name)
+    {
+        return Marshal.PtrToStringUTF8(GetHint(name));
+    }
+
+    [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_GetHint", StringMarshalling = StringMarshalling.Utf8)]
+    private static partial nint GetHint(string name);
 
     [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_PushEvent")]
     [return: MarshalAs(UnmanagedType.U1)]

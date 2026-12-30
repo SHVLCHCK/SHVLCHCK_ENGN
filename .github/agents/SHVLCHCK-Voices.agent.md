@@ -15,7 +15,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Own `src/Shvlchck.Voices` with its test project, `tools/Shvlchck.VoiceReferences`, and the test program `games/Voices`. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, also for the mixer. A game that only lets somebody speak needs the guide and not this file: [Speak with a voice](../../docs/man/AI-Guide.md#speak-with-a-voice).
+Own `src/Shvlchck.Voices` with its test project, `tools/Shvlchck.VoiceReferences`, and the test program `games/prototypes/Voices`. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, also for the mixer. A game that only lets somebody speak needs the guide and not this file: [Speak with a voice](../../docs/man/AI-Guide.md#speak-with-a-voice).
 
 [What step 71 settled](../../docs/dev/Engine-Design.md#what-step-71-settled) has the reasons.
 
@@ -43,4 +43,4 @@ You cannot hear. Say what you measured, such as length, loudness and peaks, and 
 
 ## Verification
 
-Run `tests/Shvlchck.Voices.Tests`, `tests/Shvlchck.Audio.Tests`, `tests/Shvlchck.Samples.Tests` for the example in the guide and for `games/Voices`, and `tests/Shvlchck.Cli.Tests` for the `check` command. When the editor changed on purpose, make the references again as [the development guide](../../docs/dev/DEVELOPMENT.md#change-how-voices-sound) says, and tell csb what is different.
+Run `tests/Shvlchck.Voices.Tests`, `tests/Shvlchck.Audio.Tests`, `tests/Shvlchck.Samples.Tests` for the example in the guide and for `games/prototypes/Voices`, and `tests/Shvlchck.Cli.Tests` for the `check` command. When the editor changed on purpose, make the references again as [the development guide](../../docs/dev/DEVELOPMENT.md#change-how-voices-sound) says, and tell csb what is different.

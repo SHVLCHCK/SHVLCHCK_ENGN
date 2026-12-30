@@ -1,7 +1,8 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Xml.Linq;
 using Shvlchck.Cli.External;
+using Shvlchck.Core;
 
 namespace Shvlchck.Cli.Export;
 
@@ -52,15 +53,23 @@ internal sealed class MacAppBundle(IProgramRunner programs)
                     Text("CFBundleDisplayName", game.Title),
                     Text("CFBundleExecutable", game.FileName),
                     Text("CFBundleIdentifier", $"com.{ToIdentifier(game.Publisher)}.{game.Id}"),
-                    Text("CFBundleShortVersionString", game.Version),
-                    Text("CFBundleVersion", game.Version),
+                    Text("CFBundleShortVersionString", ToMacVersion(game.Version)),
+                    Text("CFBundleVersion", ToMacVersion(game.Version)),
                     game.Icon is null ? [] : Text("CFBundleIconFile", IconFileName),
                     Text("LSMinimumSystemVersion", ExportPlatform.OldestMacOSVersion),
+                    // macOS does not use this key. It says which engine made the game.
+                    Text("SHVLCHCKEngineVersion", EngineInfo.Version),
                     // Without this, macOS draws the window at half its resolution and stretches it.
                     new XElement("key", "NSHighResolutionCapable"),
                     new XElement("true"))));
 
         return $"{document.Declaration}\n{document}\n";
+    }
+
+    /// <summary>macOS knows three numbers, so a fourth one is left out.</summary>
+    private static string ToMacVersion(string version)
+    {
+        return string.Join('.', version.Split('.').Take(3));
     }
 
     private static XElement[] Text(string key, string value)

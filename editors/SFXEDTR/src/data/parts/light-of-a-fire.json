@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Light of a fire",
+  "about": "A warm light that flickers, on and on.",
+  "theme": "lightAndMoods",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#ff9a48" },
+  "parts": [
+    { "id": "light", "kind": "lamp", "color": "light", "strength": 3, "reach": 7, "up": 0.6, "flicker": 0.35, "changesPerSecond": 4 }
+  ]
+}

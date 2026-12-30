@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Scenes.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tell a story with choices</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+<header>
+<p><img src="../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK" width="179" height="179"></p>
+<h1 id="tell-a-story-with-choices">Tell a story with choices</h1>
+</header>
+<p>Try <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Samples.Tests/Guide/MarketGame.cs">the smith and the bucket</a>. There are two answers, one ending and a reason to talk to the smith twice. Add the <code>Shvlchck.Scenes</code> reference shown in <a href="AI-Guide.html#stories-with-scenes-and-large-figures">the guide</a>. You can tell the story without drawing any figures.</p>
+<h2 id="make-one-decision-matter">Make one decision matter</h2>
+<p>Read <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Samples.Tests/Guide/market-game/story.json">story.json</a> and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Samples.Tests/Guide/market-game/scenes/bucket.json">the scene</a> together. List the scene files by their paths in the game data, starting with the first scene to play.</p>
+<ol>
+<li>In <code>beginnings</code>, put the way that needs <code>has-bucket</code> first and the way open to everybody last. On a first visit the smith starts at <code>hello</code>.
+</li>
+<li>Use <code>before</code> for actions in order. Bring the speakers in with <code>enter</code> before they speak. Each line has <code>says</code>. Give it <code>who</code> for a speaker and <code>feeling</code> for how that line is said.
+</li>
+<li>Give each choice a <code>text</code> and a <code>goTo</code>. Taking the bucket leads to a part that <code>sets</code> the fact. Leaving it goes straight to <code>end</code>. Here <code>end</code> finishes the scene and <code>ending</code> names the result. For another scene instead, use <code>next</code> with the ways to it.
+</li>
+<li>When the story ends, keep <code>Progress.Facts</code> in the game. Pass them to <code>StoryProgress.Begin</code> on the next visit. Only a player who took the bucket should now hear the question about its bottom.
+</li>
+</ol>
+<p>The example adds <code>bucketTo</code> in <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Samples.Tests/Guide/MarketFiles.cs">MarketFiles.cs</a>. For an ordinary scene, omit those directions and use <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/schemas/scene.schema.json">the standard schema</a> and the three arguments of <code>Story.Load</code>. Give it the game data, the list file's name and <code>StorySettings</code>. Supply the cast, the names the scene uses for places, sounds, voices, feelings and faces, and a <code>SceneLook</code> for each layout you want checked for text fit.</p>
+<p>Give the settings at least one look. A null list of voices skips the name check in <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/src/Shvlchck.Scenes/Checking/SceneCheck.cs">SceneCheck</a>. The <a href="Command-Line.html#check">command line check</a> works separately. In a game without <code>voices.json</code>, it accepts the names in <code>who</code>. A <code>voice</code> in a line still needs the file.</p>
+<h2 id="play-and-resume">Play and resume</h2>
+<p>Make a <code>SceneReader</code> with the new progress, the <a href="AI-Guide.html#a-scene">reader settings</a> and <code>isNew: true</code>. Each step, pass a <code>SceneInput</code> to <code>Step</code>. Use <code>reader.Stage</code> for <a href="Figures.html">who is visible</a> and draw <code>reader.Box</code> only when <code>IsBoxVisible</code>. A direction can take time. Give <code>Directions</code> an <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/WellSpoken/src/Playback/SceneDirections.cs">IDirectionHandler</a> for sounds or a task and <code>Speaker</code> a <a href="Voices.html">line speaker</a> for speech.</p>
+<p>When <code>IsTimeToSave</code> is true, use <code>StoryBook.Save</code> with a slot, <code>Progress.Position</code> and a title. Load the position and pass it to <code>StoryProgress.Continue</code> with the story. For an unfinished story make the reader with <code>isNew: false</code> so it runs only the directions still to do. Check <code>Progress.Ending</code> before creating a reader. It cannot start with a finished story.</p>
+<p>Keep the record of lines read separately. Give the settings a <code>ReadLines</code> and call its <code>Save</code> to keep that record between runs. Use <code>Progress.ListSaid()</code> for what was said on the current path.</p>
+<p>Pass <code>SceneCommand.GoBack</code> to try the last choice again, <code>Skip</code> to skip familiar lines or <code>ReadBySelf</code> to let the reader go on. Handle <code>ShowSaid</code> in your game by opening a <code>SaidPage</code>. Keep clicks on those buttons out of the conversation input so they cannot also advance the line.</p>
+<h2 id="check-both-answers">Check both answers</h2>
+<p>Follow <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Samples.Tests/Guide/MarketGameTests.cs">MarketGameTests.cs</a>. <code>StoryExplorer.Explore</code> checks what depends on the route, including whether a speaker is there. Include the starting facts of a returning player. Check <code>Mistakes</code> and <code>Endings</code>. To compare the lengths of the routes, use <code>StoryWays.ReadAll</code> and supply <code>StoryWaysSettings.MeasureSeconds</code> for your lines. Look at <code>LongestSecondsWithoutChoice</code> to find long stretches where the player has nothing to decide.</p>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

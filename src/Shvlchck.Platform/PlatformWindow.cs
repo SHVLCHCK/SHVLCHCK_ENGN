@@ -1,6 +1,7 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
+using Shvlchck.Core;
 using Shvlchck.Platform.Sdl3;
 
 namespace Shvlchck.Platform;
@@ -11,8 +12,18 @@ internal sealed unsafe class PlatformWindow : IDisposable
 {
     private readonly uint id;
 
-    public PlatformWindow(string title, int width, int height)
+    /// <summary>Opens a window in the middle of the main display.</summary>
+    /// <param name="title">The text in its title bar.</param>
+    /// <param name="width">The width of its drawing area, in units of the window.</param>
+    /// <param name="height">The height of its drawing area, in units of the window.</param>
+    /// <param name="growsWithDisplay">Whether it opens larger when the system shows everything larger, as far as the display allows.</param>
+    public PlatformWindow(string title, int width, int height, bool growsWithDisplay = false)
     {
+        if (growsWithDisplay)
+        {
+            (width, height) = Grow(width, height);
+        }
+
         Handle = SdlPlatform.CreateWindow(
             title, width, height, SdlWindowFlags.Resizable | SdlWindowFlags.HighPixelDensity);
 
@@ -33,6 +44,9 @@ internal sealed unsafe class PlatformWindow : IDisposable
 
     public bool IsMinimized => SdlPlatform.GetWindowFlags(Handle).HasFlag(SdlWindowFlags.Minimized);
 
+    /// <summary>Gets whether the keyboard and gamepads are meant for this window.</summary>
+    public bool HasFocus => SdlPlatform.GetWindowFlags(Handle).HasFlag(SdlWindowFlags.InputFocus);
+
     /// <summary>
     /// Gets or sets whether the window covers the whole screen. When the system refuses, nothing changes.
     /// </summary>
@@ -48,6 +62,34 @@ internal sealed unsafe class PlatformWindow : IDisposable
             }
         }
     }
+
+    /// <summary>Gets or sets what the keyboard is for.</summary>
+    public TypingMode Typing
+    {
+        get => Input.Typing;
+
+        set
+        {
+            if (value == Input.Typing)
+            {
+                return;
+            }
+
+            if (value == TypingMode.Text)
+            {
+                SdlPlatform.StartTextInput(Handle);
+            }
+            else if (Input.Typing == TypingMode.Text)
+            {
+                SdlPlatform.StopTextInput(Handle);
+            }
+
+            Input.Typing = value;
+        }
+    }
+
+    /// <summary>The system's windows for files, which open in front of this one.</summary>
+    public FileWindows FileWindows { get; } = new();
 
     /// <summary>What the player does while the window is open. <see cref="ProcessEvents"/> brings it up to date.</summary>
     public InputDevices Input { get; }
@@ -79,6 +121,31 @@ internal sealed unsafe class PlatformWindow : IDisposable
         return (width, height);
     }
 
+    /// <summary>Gives how much larger the system shows everything where the window is, such as 1.5 for 150 percent.</summary>
+    public float GetDisplayScale()
+    {
+        float scale = SdlPlatform.GetWindowDisplayScale(Handle);
+        return scale > 0f ? scale : 1f;
+    }
+
+    /// <summary>Opens the system's window for a file or folder in front of this one.</summary>
+    public void AskForFile(FileQuestion question)
+    {
+        FileWindows.Ask(question, Handle);
+    }
+
+    /// <summary>Forgets that the player wanted to close the window, because the program asks first.</summary>
+    public void TakeBackCloseRequest()
+    {
+        IsCloseRequested = false;
+    }
+
+    /// <summary>Gives a minimized window its size and place back.</summary>
+    public void Restore()
+    {
+        SdlPlatform.RestoreWindow(Handle);
+    }
+
     /// <summary>Gives the place of the mouse in pixels, or null when it has not been over the window.</summary>
     public Vector2? GetPointerInPixels()
     {
@@ -101,6 +168,30 @@ internal sealed unsafe class PlatformWindow : IDisposable
         Input.Dispose();
         SdlPlatform.DestroyWindow(Handle);
         Handle = null;
+    }
+
+    /// <summary>Works out how large a window opens, and leaves some room around it.</summary>
+    /// <param name="width">The wanted width.</param>
+    /// <param name="height">The wanted height.</param>
+    /// <param name="scale">How much larger the system shows everything.</param>
+    /// <param name="roomWidth">The width of the display without the taskbar.</param>
+    /// <param name="roomHeight">The height of the display without the taskbar.</param>
+    internal static (int Width, int Height) FitInto(int width, int height, float scale, int roomWidth, int roomHeight)
+    {
+        // The title bar and the edges need some of the room.
+        const float UsableShare = 0.92f;
+        float largest = Math.Min(roomWidth * UsableShare / width, roomHeight * UsableShare / height);
+        float factor = Math.Max(Math.Min(scale, largest), Math.Min(1f, scale));
+        return ((int)MathF.Round(width * factor), (int)MathF.Round(height * factor));
+    }
+
+    private static (int Width, int Height) Grow(int width, int height)
+    {
+        uint display = SdlPlatform.GetPrimaryDisplay();
+        float scale = SdlPlatform.GetDisplayContentScale(display);
+        return scale > 0f && SdlPlatform.GetDisplayUsableBounds(display, out SdlRectangle room)
+            ? FitInto(width, height, scale, room.Width, room.Height)
+            : (width, height);
     }
 
     private bool IsCloseEvent(in SdlEvent sdlEvent)

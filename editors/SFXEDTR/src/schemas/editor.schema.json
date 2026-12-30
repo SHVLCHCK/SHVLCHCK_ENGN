@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "editor",
+  "description": "The screens of SFXEDTR.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 4
+    },
+    "libraryWidth": {
+      "description": "The width of the themes and versions on the left at the start, in pixels of a screen at 100 percent.",
+      "type": "number",
+      "minimum": 50,
+      "maximum": 2000
+    },
+    "controlsWidth": {
+      "description": "The width of the controls on the right at the start.",
+      "type": "number",
+      "minimum": 50,
+      "maximum": 2000
+    },
+    "leastAreaWidth": {
+      "description": "How narrow these two can be made.",
+      "type": "number",
+      "minimum": 20,
+      "maximum": 2000
+    },
+    "playingHeight": {
+      "description": "The height of the buttons for playing below an effect.",
+      "type": "number",
+      "minimum": 20,
+      "maximum": 2000
+    },
+    "timelineHeight": {
+      "description": "The height of the timeline below a view with parts, at the start.",
+      "type": "number",
+      "minimum": 20,
+      "maximum": 2000
+    },
+    "leastTimelineHeight": {
+      "description": "How low the timeline can be made.",
+      "type": "number",
+      "minimum": 20,
+      "maximum": 2000
+    },
+    "savingHeight": {
+      "description": "The height of the part for undoing and saving below the controls, at the start.",
+      "type": "number",
+      "minimum": 20,
+      "maximum": 2000
+    },
+    "leastCardWidth": {
+      "description": "How narrow a card can get before there are fewer beside each other.",
+      "type": "number",
+      "minimum": 50,
+      "maximum": 1000
+    },
+    "cardPictureWidth": {
+      "description": "How many pixels the picture on a card is wide.",
+      "type": "integer",
+      "minimum": 16,
+      "maximum": 2048
+    },
+    "cardPictureHeight": {
+      "description": "How many pixels it is high.",
+      "type": "integer",
+      "minimum": 16,
+      "maximum": 2048
+    },
+    "cardPicturesAtOnce": {
+      "description": "How many of these pictures are drawn at once, so that a large library does not stop the program.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "viewColor": {
+      "description": "What is behind everything.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "favoriteColor": {
+      "description": "The color of the star of a favorite.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "slowMotionSpeed": {
+      "description": "How fast slow motion is. 1 is the usual speed.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 1
+    },
+    "picturesPerSecond": {
+      "description": "How often in one second effects can be redrawn, to choose from. They only change what the editor shows.",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 60
+      }
+    },
+    "zooms": {
+      "description": "The sizes of everything that can be chosen, in percent. 100 must be one of them.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 50,
+        "maximum": 300
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "libraryWidth",
+    "controlsWidth",
+    "leastAreaWidth",
+    "playingHeight",
+    "timelineHeight",
+    "leastTimelineHeight",
+    "savingHeight",
+    "leastCardWidth",
+    "cardPictureWidth",
+    "cardPictureHeight",
+    "cardPicturesAtOnce",
+    "viewColor",
+    "favoriteColor",
+    "slowMotionSpeed",
+    "picturesPerSecond",
+    "zooms"
+  ],
+  "additionalProperties": false
+}

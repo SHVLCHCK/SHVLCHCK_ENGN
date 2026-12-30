@@ -1,5 +1,6 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
+using Shvlchck.Graphics.Rendering;
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics;
@@ -12,13 +13,14 @@ namespace Shvlchck.Graphics;
 public sealed unsafe class Mesh : IDisposable
 {
     internal Mesh(
-        GraphicsDevice device, SdlGpuBuffer* vertexBuffer, SdlGpuBuffer* indexBuffer, int indexCount, bool isSeeThrough)
+        GraphicsDevice device, SdlGpuBuffer* vertexBuffer, SdlGpuBuffer* indexBuffer, int indexCount, bool isSeeThrough, LevelArea? levelArea)
     {
         Device = device;
         VertexBuffer = vertexBuffer;
         IndexBuffer = indexBuffer;
         IndexCount = indexCount;
         IsSeeThrough = isSeeThrough;
+        LevelArea = levelArea;
     }
 
     /// <summary>The graphics device that made the mesh, which is the only one that can draw it.</summary>
@@ -32,6 +34,12 @@ public sealed unsafe class Mesh : IDisposable
 
     /// <summary>True when at least one vertex has a color that is not solid.</summary>
     internal bool IsSeeThrough { get; }
+
+    /// <summary>How far the farthest corner is from the center.</summary>
+    internal float Reach { get; init; }
+
+    /// <summary>Where a flat and level mesh is, or null for any other shape. Only such a mesh can be water.</summary>
+    internal LevelArea? LevelArea { get; }
 
     /// <summary>True after <see cref="Dispose"/>. The mesh can then no longer be drawn.</summary>
     internal bool IsFreed { get; private set; }

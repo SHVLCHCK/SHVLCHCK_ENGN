@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -15,6 +15,12 @@ namespace Shvlchck.Particles;
 public sealed class ParticleCloud
 {
     private readonly Particle[] particles;
+
+    /// <summary>What burst in the last step, for a <see cref="ParticleMaker"/>. It is null until something can burst.</summary>
+    private Particle[]? bursting;
+    private int burstingCount;
+    private Vector3 wind;
+    private Wind? windOverLand;
 
     /// <summary>Makes an empty cloud.</summary>
     /// <param name="mostAtOnce">The most particles at once. When there are that many, no new ones appear.</param>
@@ -41,6 +47,34 @@ public sealed class ParticleCloud
     /// <summary>Gets all that there are now. The oldest are first.</summary>
     public ReadOnlySpan<Particle> Particles => particles.AsSpan(0, Count);
 
+    /// <summary>What burst in the last step, where it was then.</summary>
+    internal ReadOnlySpan<Particle> Bursting => bursting.AsSpan(0, burstingCount);
+
+    /// <summary>Lets a wind blow from now on. It takes only those with a <see cref="ParticleHabits.WindShare"/>.</summary>
+    /// <param name="direction">Where it blows to. Its length makes no difference.</param>
+    /// <param name="strength">How fast it blows, in units each second. 0 ends it.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the direction points nowhere, or the strength is below 0.
+    /// </exception>
+    public void UseWind(Vector3 direction, float strength)
+    {
+        NumberCheck.ThrowIfNotDirection(direction, nameof(direction));
+        NumberCheck.ThrowIfBelowZero(strength, nameof(strength));
+        wind = Vector3.Normalize(direction) * strength;
+        windOverLand = null;
+    }
+
+    /// <summary>
+    /// Lets the wind of the world blow from now on, with its gusts. Each particle gets the wind of its own place. It takes only those with a
+    /// <see cref="ParticleHabits.WindShare"/>.
+    /// </summary>
+    /// <param name="newWind">The wind. The game calls its <see cref="Wind.Step"/>, once in each step and before the cloud's.</param>
+    public void UseWind(Wind newWind)
+    {
+        ArgumentNullException.ThrowIfNull(newWind);
+        windOverLand = newWind;
+    }
+
     /// <summary>Gives the place for a particle in <see cref="ParticleView.FromAbove"/>.</summary>
     /// <param name="ground">The place on the ground, in the units of the world, with Y pointing up the picture.</param>
     /// <param name="height">How high above the ground it is.</param>
@@ -59,14 +93,19 @@ public sealed class ParticleCloud
         return new Vector2(place.X, place.Z);
     }
 
-    /// <summary>Lets a particle fly. When the cloud is full, nothing happens.</summary>
-    /// <param name="particle">The particle.</param>
+    /// <summary>Lets a particle fly. A full cloud does not take it.</summary>
+    /// <param name="particle">The particle. Its numbers are checked also when the cloud is full.</param>
     /// <exception cref="ArgumentException">
     /// Thrown when one of its numbers is not possible.
     /// </exception>
     public void Add(in Particle particle)
     {
         particle.ThrowIfWrong();
+
+        if (particle.Habits.Burst is not null)
+        {
+            bursting ??= new Particle[particles.Length];
+        }
 
         if (!IsFull)
         {
@@ -79,26 +118,43 @@ public sealed class ParticleCloud
     public void Clear()
     {
         Count = 0;
+        burstingCount = 0;
     }
 
     /// <summary>Moves all of them on, and removes those whose time is over. Call it once in every step in which the game goes on.</summary>
+    /// <remarks>When some of them burst, call <see cref="ParticleMaker.Step"/> instead.</remarks>
     /// <param name="seconds">The length of the step.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the length is below 0 or not an ordinary number.</exception>
     public void Step(float seconds)
     {
+        NumberCheck.ThrowIfBelowZero(seconds, nameof(seconds));
         int kept = 0;
+        burstingCount = 0;
 
         for (int index = 0; index < Count; index++)
         {
             ref readonly Particle particle = ref particles[index];
 
+            if (particle.Habits.Burst is not null && particle.BurstsWithin(seconds))
+            {
+                bursting![burstingCount] = particle;
+                burstingCount++;
+            }
+
             if (particle.Age + seconds < particle.Seconds)
             {
-                particles[kept] = particle.Move(seconds);
+                particles[kept] = particle.Move(seconds, FindWind(particle));
                 kept++;
             }
         }
 
         Count = kept;
+    }
+
+    /// <summary>Finds the wind for a particle. Most do not follow it, so nobody has to work it out for them.</summary>
+    private Vector3 FindWind(in Particle particle)
+    {
+        return windOverLand is null || particle.Habits.WindShare == 0f ? wind : windOverLand.FindVelocity(particle.Position);
     }
 
     /// <summary>Draws all of them on one layer.</summary>

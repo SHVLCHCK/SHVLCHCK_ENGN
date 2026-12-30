@@ -1,0 +1,39 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_Adapting
+{
+    float Strength;
+    float MostDarker;
+    float MostBrighter;
+    float ShareToDark;
+    float ShareToBright;
+    packed_float3 Unused;
+};
+
+struct main0_out
+{
+    float out_var_SV_Target0 [[color(0)]];
+};
+
+fragment main0_out main0(constant type_Adapting& Adapting [[buffer(0)]], texture2d<float> WorldBrightness [[texture(0)]], texture2d<float> Eyes [[texture(1)]])
+{
+    main0_out out = {};
+    float _45 = fast::clamp(((-2.4739310741424560546875) - WorldBrightness.read(uint2(int2(0)), 0).x) * Adapting.Strength, -Adapting.MostDarker, Adapting.MostBrighter);
+    float4 _47 = Eyes.read(uint2(int2(0)), 0);
+    float _48 = _47.x;
+    float _57;
+    if (_45 > _48)
+    {
+        _57 = Adapting.ShareToDark;
+    }
+    else
+    {
+        _57 = Adapting.ShareToBright;
+    }
+    out.out_var_SV_Target0 = mix(_48, _45, _57);
+    return out;
+}
+

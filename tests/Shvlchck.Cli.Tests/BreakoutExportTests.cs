@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Export;
@@ -20,12 +20,12 @@ public sealed class BreakoutExportTests : IDisposable
     {
         File.WriteAllText(folder.PathTo("Shvlchck.slnx"), "");
         Copy("schemas");
-        Copy("games/Breakout/src/schemas");
-        Copy("games/Breakout/src/data");
-        File.WriteAllText(folder.PathTo("games", "Breakout", "src", "Breakout.csproj"), "");
+        Copy("games/prototypes/Breakout/src/schemas");
+        Copy("games/prototypes/Breakout/src/data");
+        File.WriteAllText(folder.PathTo("games", "prototypes", "Breakout", "src", "Breakout.csproj"), "");
     }
 
-    private string DataFolder => folder.PathTo("games", "Breakout", "src", "data");
+    private string DataFolder => folder.PathTo("games", "prototypes", "Breakout", "src", "data");
 
     public void Dispose()
     {
@@ -60,7 +60,7 @@ public sealed class BreakoutExportTests : IDisposable
         StringWriter errors = new();
         ExportCommand export = new(sdl3Builder: null!, programs, () => ExportPlatform.Windows, TextWriter.Null, errors);
 
-        int exitCode = await export.RunAsync(folder.PathTo("games", "Breakout"));
+        int exitCode = await export.RunAsync(folder.PathTo("games", "prototypes", "Breakout"));
 
         Assert.Equal(ExitCode.Failed, exitCode);
         Assert.Contains("Did you mean \"ballSpeed\"?", errors.ToString());

@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Paving",
+  "about": "Rows of cut stones with earth between them, such as in an old town.",
+  "theme": "materials",
+  "group": "Ground",
+  "tags": ["street", "town", "cobblestone", "stones", "ground", "square"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "floor",
+  "colors": { "stones": "#948f87", "gaps": "#5c5245" },
+  "controls": [
+    { "name": "Wet", "about": "How wet it is, from dry to as after a long rain.", "value": 0, "most": 1, "changes": ["material.wetness"] },
+    { "name": "Bumps", "about": "How deep the bumps are.", "changes": ["material.bumps"] },
+    { "name": "Contrast", "about": "How strongly its colors differ.", "most": 1, "changes": ["material.patternStrength"] },
+    { "name": "Piece size", "about": "How large its pieces are.", "changes": ["material.patternSize"] }
+  ],
+  "material": { "color": "stones", "roughness": 0.8, "pattern": "paving", "patternColor": "gaps", "patternSize": 0.3, "bumps": 1, "wetness": 1, "patternStrength": 1 }
+}

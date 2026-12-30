@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Thunderstorm",
+  "about": "Lightning strikes behind heavy rain and lights the dark clouds from inside.",
+  "theme": "weatherAndSky",
+  "group": "Rain and snow",
+  "tags": ["rain", "lightning", "thunder", "storm", "dark", "wet"],
+  "views": ["3d"],
+  "spot": "lake",
+  "style": "realistic",
+  "colors": { "bolt": "#9db4ff", "white": "#f6f8ff" },
+  "controls": [
+    { "name": "Wet world", "about": "From a dry world to a soaked one.", "most": 1, "changes": ["weather.wetness"] },
+    { "name": "Lightning", "about": "How often it strikes.", "most": 2, "changes": ["weather.lightning"] },
+    { "name": "Rain", "about": "How much falls.", "most": 1.1, "changes": ["weather.amount", "sound.strength"] },
+    { "name": "Wind", "about": "How strong the gusts are.", "most": 2, "changes": ["wind.speed"] }
+  ],
+  "parts": [
+    {
+      "id": "bolt", "kind": "beam", "form": "lightning", "color": "bolt", "hotColor": "white", "width": 2.6, "core": 0.3,
+      "opacity": "lateFade", "seconds": 0.5, "growSeconds": 0.04, "jagged": 0.7, "forks": 6, "waysPerSecond": 2, "shine": 4, "halo": 0.5
+    }
+  ],
+  "wind": { "speed": 8, "degrees": 170, "gusts": 0.8, "gustSize": 20 },
+  "weather": {
+    "kind": "rain", "amount": 0.85, "wetness": 1, "puddles": 0.45, "secondsToChange": 20, "clouds": 0.95, "darkness": 0.7, "haze": 0.45,
+    "hazeHalf": 60, "lightning": 9, "lightningColor": "bolt", "lightningLight": 1, "lightningNear": 110, "lightningFar": 420,
+    "thunder": "effects/sounds/thunder-over-the-hills.json"
+  },
+  "sound": {
+    "kind": "rain", "volume": 0.6, "strength": 0.95, "size": 1.3, "grains": 600, "rush": 0.85, "gusts": 0.45
+  }
+}

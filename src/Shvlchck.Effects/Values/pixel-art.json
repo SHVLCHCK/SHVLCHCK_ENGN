@@ -1,0 +1,7 @@
+{
+  "formatVersion": 1,
+  "edges": "pixels",
+  "colorSteps": 3,
+  "picturesPerSecond": 12,
+  "pixelsPerUnit": 16
+}

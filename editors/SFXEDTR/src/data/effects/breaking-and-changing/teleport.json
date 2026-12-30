@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Teleport",
+  "about": "A figure dissolves into rising light and comes back. The game moves it in between.",
+  "theme": "breakingAndChanging",
+  "group": "Teleport and hologram",
+  "tags": ["beam", "jump", "travel", "vanish", "appear", "warp", "portal"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "violet": "#8a5cff", "pale": "#f0e8ff" },
+  "controls": [
+    { "name": "Time", "about": "How long going and coming take.", "most": 2.5, "changes": ["away.seconds", "back.seconds", "back.start"] },
+    { "name": "Light", "about": "How bright the column of light is.", "most": 1.6, "changes": ["column.opacity", "column-back.opacity"] },
+    { "name": "Sparks", "about": "How many sparks rise.", "most": 3, "changes": ["motes.count", "motes-back.count"] },
+    { "name": "Glowing edge", "about": "How wide the edge is.", "most": 2.5, "changes": ["away.edgeWidth", "back.edgeWidth"] }
+  ],
+  "parts": [
+    {
+      "id": "away", "kind": "look", "form": "dissolve", "color": "violet", "hotColor": "pale", "pattern": "clouds", "repeat": 3.4,
+      "from": "top", "edgeWidth": 0.22, "ragged": 0.5, "halo": 0.6, "grown": "fade", "seconds": 0.55
+    },
+    {
+      "id": "column", "kind": "shape", "form": "glow", "color": "violet", "hotColor": "pale", "size": ["pulse", 2.6],
+      "opacity": ["comeAndGo", 0.65], "seconds": 0.7, "shine": 1.6
+    },
+    {
+      "id": "motes", "kind": "particles", "picture": "square", "color": "pale", "endColor": "violet", "count": 44, "seconds": 0.5,
+      "life": [0.3, 0.7], "size": ["shrink", 0.04, 0.1], "spread": 0.35, "spreadUp": [-0.9, 0.9], "upwardSpeed": [1.6, 4.2], "shine": 2.4,
+      "halo": 0.4
+    },
+    { "id": "light", "kind": "lamp", "color": "violet", "strength": ["comeAndGo", 2], "reach": 4, "seconds": 0.7 },
+    {
+      "id": "back", "kind": "look", "form": "dissolve", "startAfter": "away", "start": 0.45, "color": "violet", "hotColor": "pale",
+      "pattern": "clouds", "repeat": 3.4, "from": "top", "edgeWidth": 0.22, "ragged": 0.5, "halo": 0.6, "grown": "grow", "seconds": 0.55
+    },
+    {
+      "id": "column-back", "kind": "shape", "form": "glow", "startAfter": "away", "start": 0.4, "color": "violet", "hotColor": "pale",
+      "size": ["pulse", 2.6], "opacity": ["comeAndGo", 0.65], "seconds": 0.7, "shine": 1.6
+    },
+    {
+      "id": "motes-back", "kind": "particles", "picture": "square", "startAfter": "away", "start": 0.4, "color": "pale",
+      "endColor": "violet", "count": 44, "seconds": 0.5, "life": [0.3, 0.6], "size": ["shrink", 0.04, 0.1], "spread": 0.35,
+      "spreadUp": [0.4, 1.6], "upwardSpeed": [-3.6, -1.4], "shine": 2.4, "halo": 0.4
+    },
+    {
+      "id": "light-back", "kind": "lamp", "startAfter": "away", "start": 0.4, "color": "violet", "strength": ["comeAndGo", 2], "reach": 4,
+      "seconds": 0.7
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/teleport.wav", "volume": 0.75 },
+    {
+      "id": "sound-back", "kind": "sound", "file": "sounds/teleport.wav", "startAfter": "away", "start": 0.4, "volume": 0.75, "pitch": 1.25
+    }
+  ]
+}

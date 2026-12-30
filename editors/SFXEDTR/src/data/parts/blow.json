@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Blow",
+  "about": "A heavy blow.",
+  "theme": "fireAndBlasts",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "parts": [
+    { "id": "blow", "kind": "sound", "file": "sounds/heavy-hit.wav", "volume": 0.8, "pitch": [0.95, 1.05] }
+  ]
+}

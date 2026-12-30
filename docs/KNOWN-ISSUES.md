@@ -13,6 +13,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | CONTENTS |
 |---|
 | [Platforms](#platforms) |
+| [The shelf](#the-shelf) |
 | [Making and testing games](#making-and-testing-games) |
 | [Drawing](#drawing) |
 | [Games seen from above](#games-seen-from-above) |
@@ -37,11 +38,19 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Platforms
 
-- **macOS is not supported yet.** No exported game has been started on a real Mac. GitHub's Mac has built and signed the Window sample and run it for a few seconds. The shaders for Macs have never been seen to draw anything.
+- **macOS is not supported yet.** On 2026-12-28 the editor SFXEDTR was exported and started on a real Mac, where it looked and sounded good. No game has been started on a real Mac. GitHub's Mac has also built and signed the Window sample and run it for a few seconds.
 - Windows is tested on one computer with an NVIDIA graphics card. It has not been tried on a computer without developer tools.
 - Linux, phones, consoles and browsers do not work.
 - A game is not promised to give identical results on Windows and on a Mac.
 - Nothing is built or tested on a Mac automatically, so a Mac problem shows only when someone builds there.
+
+## The shelf
+
+- [The shelf](../editors/Shelf/docs/man/README.md) is new. Its form for a game for an AI agent, and the files in `start`, have not been tried by a person yet.
+- It is for the source of the engine, and has no download. On a Mac it was started on 2026-12-28, before its file moved into `start/MacOS`, and nobody has made a game with it there yet.
+- The form changes only a game that it has just made. For an older game, the prompt tells the AI agent what to set.
+- The title screen can show only the common English letters, so a title or subtitle with others is left to the AI agent.
+- It can only play the game that it made last.
 
 ## Making and testing games
 
@@ -55,11 +64,15 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Drawing
 
 - No model files can be loaded.
-- 3D shapes have one light, from one direction. See-through models throw no shadow.
-- [Lamps](man/AI-Guide.md#night-lamps-and-glow) need a flat camera. Walls do not stop their light, and they do not light one side of a sprite more than the other.
-- Night, lamps and glow have been tried on one computer with an NVIDIA card, and never on a Mac or a weak graphics card.
+- 3D shapes have one light from a direction, and lamps. Only the light from a direction throws shadows. See-through models throw no shadow.
+- [Lamps](man/AI-Guide.md#lamps-in-a-world-with-depth) throw no shadows. In a world with depth, their light goes through walls and below things, so it can appear on the other side of a wall, and things that stand on the ground can seem to float a little. In a flat world, walls do not stop it either, and it does not light one side of a sprite more than the other.
+- A world with depth shows 32 lamps at once. The others go out softly.
+- Night, lamps, also those in a world with depth, glow, [bright light, background blur and bends](man/AI-Guide.md#light-that-is-brighter-than-white) have been tried on one computer with an NVIDIA card, and have not been checked on a Mac or a weak graphics card.
+- With bright light, light and see-through colors of a file [look a little different](man/AI-Guide.md#light-that-is-brighter-than-white). Smooth edges still show small steps beside something very bright.
+- Background blur does not blur what is closer than the sharp part, and see-through things are as blurred as what is behind them. Bends on the same layer do not bend each other.
+- Something that glows does not light what is around it. Put a lamp at the same place.
 - Shadows reach only so far around the place that the camera looks at. Behind that, they fade out.
-- The light and shadows have never been drawn on a Mac.
+- The light and shadows have not been checked on a Mac.
 - Upright and camera-facing sprites that are very close to each other can be drawn in the wrong order.
 - Two see-through things that pass through each other are drawn one after the other, so the overlap can look wrong.
 - Text has no kerning, outlines or several colors in one text. Languages that join letters or are written from right to left do not work.
@@ -67,13 +80,13 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Smooth edges are only for 3D shapes, and a game has to [turn them on](man/AI-Guide.md#smooth-edges). The outlines inside the pictures of sprites and the edges of shadows are not smoothed. They have been tried only on an NVIDIA card.
 - [Pixel art](man/AI-Guide.md#pixel-art) is enlarged only by whole numbers, so windows of different sizes show different amounts of the world. Sprites that are turned, or enlarged by other numbers, do not have pixels of one size.
 - Pictures can differ slightly between graphics cards.
-- [The parts for 2D levels](man/AI-Guide.md#2d-levels) have been used in one finished game, which is seen from the side. Levels that are seen from above are used in [Deep Sett](../games/DeepSett/docs/manual.md).
+- [The parts for 2D levels](man/AI-Guide.md#2d-levels) have been used in one finished game, which is seen from the side. Levels that are seen from above are used in [Deep Sett](../games/prototypes/DeepSett/docs/man/README.md).
 - Boxes in a tile map do not notice each other. A box that is wider than one tile works, but it rests on the highest ground below it, so on a slope its middle hangs in the air. A map has one layer, no walls between two tiles and no ceilings with a slope.
 - All frames of an animation sheet have the same size and are in one picture. Backgrounds repeat only to the sides, and `LevelCamera` looks ahead only to the sides.
 
 ## Games seen from above
 
-- [The parts for games seen from above](man/AI-Guide.md#games-seen-from-above) have been used in one game, [Deep Sett](../games/DeepSett/docs/manual.md).
+- [The parts for games seen from above](man/AI-Guide.md#games-seen-from-above) have been used in one game, [Deep Sett](../games/prototypes/DeepSett/docs/man/README.md).
 - People who walk do not notice each other. There is no jumping over a gap, and no floor above another one.
 - Finding a way knows only walls and one goal. It works for boxes that are smaller than a tile.
 - A conversation has no faces or colors within a text, and cannot show a number such as a price. It has at most three choices.
@@ -100,13 +113,15 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Feelings change only pitch, speed, breath and loudness, so real sadness or anger cannot be heard.
 - Real words are only for English. A word that no list knows is spoken by spelling rules, which are often wrong. `check` lists such words.
 - The times of words and the mouth follow the sound that was just handed to the computer. With wireless headphones, the voice is heard later than the text appears.
-- Nobody has listened to [the voices of the next game](../games/Voices/docs/manual.md) yet. Their numbers were chosen by an AI model that cannot hear.
+- Nobody has listened to [the voices of the next game](../games/prototypes/Voices/docs/man/README.md) yet. Their numbers were chosen by an AI model that cannot hear.
 - That voices are the same as in the voice editor was checked only on Windows.
 
 ## Input
 
-- There is no mouse wheel, typing of text, vibration, hiding or holding the mouse pointer, or changing of keys inside a game.
-- A file that is dragged onto the window can have at most 64 MB, and a game reads it as a whole. A folder cannot be opened, and there is no window for choosing a file.
+- There is no hiding or holding the mouse pointer.
+- [The page for keys and buttons](man/AI-Guide.md#let-players-choose-their-keys) is only in the test program Controls. Keys and buttons have English names there. A player can replace what does an action on a device, but not remove it or add a second one. Escape cannot be chosen, and only a reset brings it back to an action that had it.
+- Choosing buttons was tested with a gamepad that exists only inside the tests, and not yet with a real one.
+- A file that is dragged onto the window can have at most 64 MB, and a game reads it as a whole. A folder cannot be dragged. The same size counts for a file that is chosen in a window of the system.
 - A game does not see where on the window a file was dropped, or that one is being dragged over it.
 - A recording holds only the paths of dragged files. It cannot be played when they are gone, and plays differently when they changed.
 - All gamepads control the same player.
@@ -115,25 +130,25 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Data and player files
 
-- [Deep Sett](../games/DeepSett/docs/manual.md#saved-games) stands still for about 0.2 seconds when the hero enters another area, and up to 0.5 the first time, because it reads all its files again. The picture is covered meanwhile.
+- [Deep Sett](../games/prototypes/DeepSett/docs/man/README.md#saved-games) stands still for about 0.2 seconds when the hero enters another area, and up to 0.5 the first time, because it reads all its files again. The picture is covered meanwhile.
 - While the hero of Deep Sett talks, the box covers the lower part of the picture. Somebody who stands near the lower edge of an area can be behind it. The conversations and the inventory can be used with the keyboard and a gamepad, but not with the mouse.
-- [Deep Sett](../games/DeepSett/docs/manual.md#items-and-quests) saves only on entering an area, at a campfire and when the badger gives up, so somebody who quits right after finding something has to find it again. Its gates are one tile wide and cannot be turned.
-- [The fight against the giant honey badger](../games/DeepSett/docs/manual.md#the-giant-honey-badger) in Deep Sett stops at the edge of its chamber, so she is safe in the passage at its entrance, also when a blow knocked her there. Its pictures are so many that going to its den takes about 0.6 seconds and needs about 210 MB of the graphics card's memory. When it stands high above her in the picture, its back is cut off at the upper edge, but its warning sign always shows. Whether the fight is fair and fun was tested only by an automatic player.
-- How long [Deep Sett](../games/DeepSett/docs/manual.md) takes and whether its hints are enough were not tried by a person. An automatic player that knows where everything is finishes it in about 5 minutes. 
-- [The sounds](../games/DeepSett/docs/manual.md#sounds-and-effects) of Deep Sett are simple ones made from descriptions, and nobody has listened to them in the game yet. Villagers, the fire and water are silent, and what happens far away is as loud as what happens beside her.
-- Nobody has listened to [the songs](../games/DeepSett/docs/manual.md#music) of Deep Sett yet, neither alone nor in the game. For two seconds after a change of place, two songs with different speeds are heard together. A song that goes on after a while can still have the drums of a fight for up to one bar. An item, a hit and resting have a sound and a short tune at once.
+- [Deep Sett](../games/prototypes/DeepSett/docs/man/README.md#items-and-quests) saves only on entering an area, at a campfire and when the badger gives up, so somebody who quits right after finding something has to find it again. Its gates are one tile wide and cannot be turned.
+- [The fight against the giant honey badger](../games/prototypes/DeepSett/docs/man/README.md#the-giant-honey-badger) in Deep Sett stops at the edge of its chamber, so she is safe in the passage at its entrance, also when a blow knocked her there. Its pictures are so many that going to its den takes about 0.6 seconds and needs about 210 MB of the graphics card's memory. When it stands high above her in the picture, its back is cut off at the upper edge, but its warning sign always shows. Whether the fight is fair and fun was tested only by an automatic player.
+- How long [Deep Sett](../games/prototypes/DeepSett/docs/man/README.md) takes and whether its hints are enough were not tried by a person. An automatic player that knows where everything is finishes it in about 5 minutes. 
+- [The sounds](../games/prototypes/DeepSett/docs/man/README.md#sounds-and-effects) of Deep Sett are simple ones made from descriptions, and nobody has listened to them in the game yet. Villagers, the fire and water are silent, and what happens far away is as loud as what happens beside her.
+- Nobody has listened to [the songs](../games/prototypes/DeepSett/docs/man/README.md#music) of Deep Sett yet, neither alone nor in the game. For two seconds after a change of place, two songs with different speeds are heard together. A song that goes on after a while can still have the drums of a fight for up to one bar. An item, a hit and resting have a sound and a short tune at once.
 - A game cannot list or delete the player's files, or read a very large file in parts.
 
 ## Roadworks
 
-- Nobody has listened to the song of [Roadworks](../games/Roadworks/docs/manual.md) in the game, so it is not known whether the engines are easy to hear over it. The song has no fade when its volume changes between the menus and a drive.
+- Nobody has listened to the song of [Roadworks](../games/prototypes/Roadworks/docs/man/README.md) in the game, so it is not known whether the engines are easy to hear over it. The song has no fade when its volume changes between the menus and a drive.
 - Its models have plain colors and no fine pattern, because the engine had no smaller copies of textures for far things when it was made, and a fine pattern would have flickered. Gravel, grass and the squares of the town look flat up close.
 - Trees and the windmill stand still, and wheels leave no marks on the road.
 - Every car has the same shape, and all three computer drivers wear the same clothes.
 - Small things beside the road, such as posts, signs, cones, lamps and bushes, can be driven through.
 - Nobody has raced in it yet. The computer drivers finish every race in the tests, which does not show whether they are fun, too easy or too hard.
 - The computer drivers make no mistakes by themselves. They do not block, and do not make room for a faster car behind them.
-- [Its sounds](../games/Roadworks/docs/manual.md#sounds) were made from descriptions by an AI model that cannot hear, and nobody has listened to them yet. The engine is made of plain tones, so it can sound more like an organ than like a car.
+- [Its sounds](../games/prototypes/Roadworks/docs/man/README.md#sounds) were made from descriptions by an AI model that cannot hear, and nobody has listened to them yet. The engine is made of plain tones, so it can sound more like an organ than like a car.
 - The three other cars share one engine sound at different pitches, and only the player's car can be heard sliding and hitting something.
 - Best race times are kept for each number of laps. The track list shows only those for the number that `race.json` has now.
 - Its roads have no bridges and no crossings, and their corners do not lean.
@@ -142,7 +157,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Cars and roads
 
-- [The parts for cars and roads](man/AI-Guide.md#cars-and-roads) have been used in one game, [Roadworks](../games/Roadworks/docs/manual.md). Nobody has said yet how its car feels to drive.
+- [The parts for cars and roads](man/AI-Guide.md#cars-and-roads) have been used in one game, [Roadworks](../games/prototypes/Roadworks/docs/man/README.md). Nobody has said yet how its car feels to drive.
 - A car has four wheels, and its front wheels steer. There is no handbrake, no damage and no way to change gears by hand.
 - Wheels stand only on ground that never moves, and not on platforms or other cars.
 - A road always goes around once. It has no crossings, bridges, forks or loose ends, and its corners do not lean.
@@ -150,7 +165,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Turned Earth
 
-- [Turned Earth](../games/TurnedEarth/docs/manual.md) has only three battles.
+- [Turned Earth](../games/prototypes/TurnedEarth/docs/man/README.md) has only three battles.
 - The lanterns shine through walls. The light of the three battles was judged only on saved pictures so far.
 - Nobody has judged its music in the game yet. It changes at the next bar, so up to 2.6 seconds after what caused it.
 - Nobody has listened to its sounds or read its conversations in the game yet. They were written and made without hearing them.
@@ -160,7 +175,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Raiders appear on a hole without climbing out, and a ditch is there as soon as the digging begins.
 - The game takes a few seconds to start, because it loads the pictures of everybody at once.
 - Nobody has played it by hand yet, so it is not known whether choosing with the mouse is quick enough.
-- The view cannot be made larger or smaller while playing, because the engine has no mouse wheel. `camera.json` has the size.
+- The view cannot be made larger or smaller while playing, because the game does not use the mouse wheel yet. `camera.json` has the size.
 - It is a test for the engine, so its battles are balanced only roughly. In a quick look at 50 battles of each between two computers, the villagers won 82 of 100 in the orchard and in the burrow, and 94 in the mill. So the mill is probably too easy.
 - The computer opponent does not think of the player digging in its way, and it looks no farther than one answer of the player. Without anybody in sight, its raiders often arrive one after the other.
 - The giant honey badger is not very dangerous. It sometimes digs itself in on the same spot again and again.
@@ -174,7 +189,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Games with turns
 
-- [The parts for games with turns](man/AI-Guide.md#games-with-turns-on-a-grid) have been used in one game, [Turned Earth](../games/TurnedEarth/docs/manual.md), and the computer opponent also in [Call a Spade](../games/CallASpade/docs/manual.md).
+- [The parts for games with turns](man/AI-Guide.md#games-with-turns-on-a-grid) have been used in one game, [Turned Earth](../games/prototypes/TurnedEarth/docs/man/README.md), and the computer opponent also in [Call a Spade](../games/prototypes/CallASpade/docs/man/README.md).
 - Tiles are squares. There are no hexagons, no slanting steps and no floors above each other.
 - Nobody can see farther than 12 tiles.
 - The view over a map cannot zoom or turn.
@@ -183,7 +198,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Call a Spade
 
-- Nobody has played [Call a Spade](../games/CallASpade/docs/manual.md) from start to end by hand. An automatic player has. Its sounds and music have not been heard by anybody yet, and nothing of it was tried on a Mac or with a gamepad.
+- Nobody has played [Call a Spade](../games/prototypes/CallASpade/docs/man/README.md) from start to end by hand. An automatic player has. Its sounds and music have not been heard by anybody yet, and nothing of it was tried on a Mac or with a gamepad.
 - In very high windows, most of the picture is table and ceiling. The room and the opponents were looked at in windows from 720 by 1000 to 1720 by 720.
 - Its five opponents have not been balanced. In one quick look of 30 games each against the computer without a character, they won between 9 (grandmother) and 17 (the smith). Nobody has played against them by hand.
 - Whether the computer is fun to play against and seems fair has only been looked at with 500 games in which it played against itself. Nobody has played against it by hand yet.
@@ -194,7 +209,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Drag and drop
 
-- [Drag and drop](man/AI-Guide.md#drag-things-to-places) has been used in one game, [Call a Spade](../games/CallASpade/docs/manual.md), and in a small example with an inventory.
+- [Drag and drop](man/AI-Guide.md#drag-things-to-places) has been used in one game, [Call a Spade](../games/prototypes/CallASpade/docs/man/README.md), and in a small example with an inventory.
 - One thing is carried at a time, and it goes to places from a list. Putting something down anywhere needs [a few lines of your own](man/AI-Guide.md#carry-something-with-the-mouse).
 - Keys and a gamepad go through things and places in one row, to the next and to the one before. In a field of squares they cannot go up or down.
 - A list does not scroll by itself while something is carried over its edge.
@@ -202,7 +217,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Well, Spoken
 
-- [The visual novel](../games/WellSpoken/docs/manual.md) was read from start to end only by an automatic player. Whether its story, its people and its places please, a person has to say, and nothing of it was tried on a Mac.
+- [The visual novel](../games/prototypes/WellSpoken/docs/man/README.md) was read from start to end only by an automatic player. Whether its story, its people and its places please, a person has to say, and nothing of it was tried on a Mac.
 - Nobody has listened to it yet. Whether the words come at a good speed, and whether voices, music and sounds leave room for each other, a person has to judge. A gamepad was only tried in tests.
 - Hands are drawn simply, and the toes of the badger look like beads. The floor and the wall of the badger's den are hard to tell apart.
 - In a window that is much higher than it is wide, the room and the den have only one dark color above their pictures.
@@ -210,7 +225,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Scenes and large figures
 
-- [Scenes and large figures](man/AI-Guide.md#stories-with-scenes-and-large-figures) have been used in one game, [Well, Spoken](../games/WellSpoken/docs/manual.md), and in a small example seen from above.
+- [Scenes and large figures](man/AI-Guide.md#stories-with-scenes-and-large-figures) have been used in one game, [Well, Spoken](../games/prototypes/WellSpoken/docs/man/README.md), and in a small example seen from above.
 - A scene is told line by line. Two people cannot speak at once, a choice has at most three answers and no time limit, and a story is in one language.
 - The game cannot set a fact in the middle of a scene. Facts come from the scenes, from rules, or from before the story began.
 - The stage has five spots, and nobody walks from one to another.
@@ -218,9 +233,81 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Menus
 
-- A menu is one list of lines. There are no columns, pages or text fields. A long list needs [a list that scrolls](man/AI-Guide.md#a-list-that-scrolls).
-- The only settings that a menu changes by itself are the three volumes and full screen.
+- A menu is one list of lines. There are no columns, pages or text fields. Text fields are in [a library for tools](#buttons-and-text-fields). A long list needs [a list that scrolls](man/AI-Guide.md#a-list-that-scrolls).
+- The [page for settings](man/AI-Guide.md#a-page-for-settings) has no graphics quality, size of the window, choice of screen or languages yet. Only new games have the page. Our finished games keep the settings that they had.
+- Larger texts change only what the engine's menus and conversations draw. A game has to ask for the size for texts that it draws itself.
 - When a game is paused, moving things can tremble slightly on a fast screen. Fixin' does this. Marble Run does not.
+
+## Buttons and text fields
+
+- The controls for editors and tools work with the mouse and the keyboard, not with a gamepad.
+- A text field has one line. There are no tables, progress bars or menus with a right click.
+- The mouse pointer stays an arrow over fields and over the borders between areas.
+- Fonts from `.ttf` files show only Latin, Greek and Cyrillic letters, from left to right. Others are kept, but an empty box is shown for them. When somebody types Chinese, Japanese or Korean, the small window of the system for choosing a character may be in the wrong place.
+- On a tablet without a keyboard, no keyboard appears on the screen for typing.
+- Windows for choosing files, copying and pasting were tried only on Windows.
+
+## Special effects
+
+- A scene of SFXEDTR cannot be used by a game: the sky, the water and the ground that it needs are set up by the editor. A game starts its effects itself.
+- The scenes and the tour cannot be changed in the editor, only in their files.
+- Some recipes are close to each other, such as the warning circle and the magic warning, blue night and the mill at night, or the heavy hit and the ground slam. They stay until the author has gone through the library.
+- Things with a material mirror a picture that was taken once. They do not mirror each other or themselves as they move, and not at the exact place unless the game says how large the room is.
+- Glass shows neither its back nor what is inside it, throws no shadow and no spot of light, and is not seen in water or in other mirrors. What is behind it but outside the picture cannot be seen through it.
+- Frosted glass has fine grain from close by. Soil on a small ball looks a little like coffee beans, and stones, gravel and grass are only a surface: the outline of a thing stays smooth.
+- The shaders of materials with patterns are large. The first time that something with a material is drawn, a game may stop for a moment. On a Mac, this was never tried.
+- Large waves mirror only the sky, and not the boat on them. Waves do not break on a beach, and what floats makes no waves of its own.
+- The foam of a sea and of rapids looks a little like threads from close by. A waterfall is one flat band, and is made for the size of the one in SFXEDTR.
+- The sky over the stormy sea is as sunny as over the gentle one. A sky and a sea can be used together in a game, but the Effect page previews one effect at a time. [Scenes](../editors/SFXEDTR/docs/man/Scenes.md) can show several together.
+- Clouds are painted on the sky: they throw no shadows, and nobody can fly through them. Northern lights do not color the ground.
+- Fog and beams of light are not seen in mirrors, and something see-through gets the fog of what is behind it. Beams come only from the light that throws shadows, and only as far as shadows are drawn.
+- [Wind](man/AI-Guide.md#wind-grass-trees-and-flags) is level and the same at every height, and hills and houses do not stop it. When it turns fast, ripples on water far from the middle of the world slide.
+- Grass that a `GrassPush` pushes aside stands up again at once, and at most eight things push it. Grass stays down only where a [memory of the ground](man/AI-Guide.md#footprints-tracks-and-fog-that-parts) was pressed. Where the camera is close to the ground, the bright, flat ground is seen between the dark roots.
+- Flags are formulas and no cloth: they go through poles and walls. Leaves of trees do not fall off in a storm.
+- The waves of the sea do not get higher when the wind gets stronger.
+- [Rain and snow](man/AI-Guide.md#rain-snow-and-thunderstorms) only know roofs from straight above: wind drives no rain in at the side. A roof that moves is found again only when the game asks.
+- Glass, sprites, 2D figures and meshes that take no light get neither wet nor white. Rings of rain are seen on water under a bridge too.
+- Puddles are hard to tell from wet paving, streaks of rain close to the camera are thick and blurred, and wet grass hardly looks different from dry grass.
+- [Sounds that are made while they play](man/AI-Guide.md#sounds-that-are-made-while-they-play) were made by an AI model that cannot hear. They were compared with measurements of real rain, thunder, waves and steps, and csb has not listened to them yet.
+- [Sounds that come from a place](man/AI-Guide.md#sounds-that-come-from-a-place-and-rooms) are louder on one ear, but above, below and behind sound like in front. Hearing that needs measurements of human ears, which we do not have.
+- Only the room of the listener echoes. Somebody who stands outside a cave hears a sound in it without the echo of the cave.
+- A sound finds its way through doors, but it does not go through walls or bounce off single ones. A game that wants a sound behind a wall says so with a filter. Nobody has listened to rooms and filters yet.
+- A sound that is made while it plays has no loop points. Only one with a place can change its pitch or follow slow motion.
+- The notes of a reward or a spell cannot be changed in SFXEDTR, only in the file.
+- [Marks in the ground](man/AI-Guide.md#footprints-tracks-and-fog-that-parts) are only seen. The ground keeps its shape for the physics, and from very low down one sees that a mark has no real depth. They lie on ground seen from above, so a steep slope stretches them, and a bridge has the same marks as the ground below it.
+- [Water in a flat game](man/AI-Guide.md#water-weather-slime-and-jelly-in-2d) has straight ends and one height at rest, and nothing floats on it by itself. Its mirror shows only what is in the picture, so what is high above the view is missing in it.
+- Rain and snow in a flat game do not know a ledge that moves until the game gives the ledges again. Snow lies on level ledges only, and not on slopes, plants or people. Nothing gets wet there.
+- In pixel art, the light under flat water and thin fog are dots in a grid, and beams of light have hard edges.
+- Slime does not know the walls beside it. It lies on level ground, and below a level ceiling.
+- One picture has one memory of the ground, at most 1024 cells wide. A saved game does not keep the marks, and a `CopiedMesh` shows none.
+- Wet mud in the distance looks much like water.
+- When a day takes a minute, the edges of shadows crawl a little. In a day of several minutes they are calm.
+- The skies are made for bright light. Without it, beams are only close to the right brightness, and the sun is no brighter than white.
+- The sea mirrors the colors, the clouds and the sun or moon of a sky, but no stars, northern lights or rainbow. Materials without surroundings mirror only its colors.
+- Marks on the ground, shields and bends are not seen in the mirror of water, and smoke has hard edges there. Lamps that glow have no halo in the mirror or through the water.
+- Only the water at one height mirrors the world. Water at another height mirrors the sky.
+- There is no haze under water.
+- Clouds, bands and pieces throw no shadows, and lamps light a cloud only at its corners. Two clouds that pass through each other are drawn one after the other.
+- In 2D and in games seen from above, a cloud does not fade where it meets something. Only a game with depth knows what is behind it.
+- In pixel art with depth, each thing has straight pixels of its own, but those of two things do not lie on one grid.
+- The sounds of fire, explosions, fireworks, hits, magic, breaking and scene changes are simple ones, made from descriptions by an AI model that cannot hear. Better ones come later.
+- Fire, fireworks, magic and the looks of the whole picture have been measured on one computer with an NVIDIA card, and never on a weak graphics card.
+- [Heat haze and shock waves](man/AI-Guide.md#blur-the-background-and-bend-the-picture) can hardly be seen in front of something plain, such as a clear sky. Above a fire at night, lit windows behind it show the heat well.
+- Moods, skies, bright light and background blur are not changed by the art styles.
+- SFXEDTR cannot say how long the graphics card needs for an effect, because the graphics library has no clock for it. It shows how many particles there are and how much they paint.
+- The timeline of SFXEDTR does not know how long a sound file is, and shows only when it begins. What begins where something bursts or is hit is shown at the earliest moment. One can move through the first 20 seconds of an effect.
+- A curve in SFXEDTR has at most 24 points with straight lines between them. A drawn curve stays in the file when its number gets another one.
+- Skies, moods, bright light and blur have no parts, and begin as a copy of one that exists.
+- Some effects read less well in one art style: the candle and the gem are only a small shape in pixel art, and the light of soft pulsing is a flat circle in cartoon and pixel art.
+- The card shine and soft pulsing are for 2D only.
+- Building with parts was tried only on Windows.
+- [A mark on the ground](man/AI-Guide.md#make-a-hit-feel-strong), such as a scorch, needs a camera with a perspective view and solid ground in a game with depth. It also colors another solid thing close by that faces the same way, and does not move along with a thing. In a flat game, it does not know where a wall ends.
+- An outline shows through walls only in a game with depth.
+- [A beam](man/AI-Guide.md#cast-a-spell) goes through everything, unless the game says that it ends sooner. A figure that burns and is of stone at the same time shows mostly the fire.
+- [A mesh that breaks](man/AI-Guide.md#break-dissolve-and-change-the-picture) must be closed and have no holes or dents. A game makes its pieces while it loads.
+- During a change of scenes, the old picture stands still.
+- An exported game has the shaders of all looks and changes for Windows and Mac, about 8 MB, also when it uses none.
+- A key that is pressed for the first time while a hit freezes the game is lost, unless the game remembers it.
 
 ## Physics
 
@@ -239,12 +326,18 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 - Programs are not signed. Windows can warn players, and Smart App Control can block a game. [Exporting a game](man/Exporting.md#what-players-see-on-windows) explains it.
 - The export does not notice a game that never lets the player read the licenses of the software inside it. Every game has to [offer that itself](man/Exporting.md#licenses).
+- [Portable games](man/Exporting.md#a-game-that-can-be-taken-along) were tried only on Windows. On a Mac, nobody has checked where the folder `data` lands, or what happens in a freshly downloaded app.
+- A portable game on a slow stick can take a moment to become portable, because everything is copied and read back first.
+- Older downloads can contain just the program, with no manual as a web page and no page for settings. Those of the finished games are like this.
+- The manual in a new download is as large as its pictures. That of SFXEDTR has about 15 MB of them, and 6 MB more are inside the program for F1.
+- The manual inside a program shows only the first picture of an animation, and it cannot be searched. The web page in the download plays them.
+- The page **How to play** and F1 in the editors were not tried on a Mac yet.
 - An exported program holds the paths of the folders it was built in.
 - Each exported zip that is committed makes the repository larger for good.
 
 ## Missing altogether
 
-Physics for anything but [balls and bodies on 3D ground](#physics), scenes and entities, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
+Physics for anything but [balls and bodies on 3D ground](#physics), scenes and entities, shaders made by a game and networking. A game writes its own small version or does without.
 
 ***
 

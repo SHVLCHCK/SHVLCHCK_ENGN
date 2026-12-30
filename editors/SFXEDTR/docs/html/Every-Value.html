@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Every-Value.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Every value</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="every-value">Every value</h1>
+<p>This page is for looking something up. <a href="Parts.html">Parts</a> explains how to work with values.</p>
+<ul>
+<li>The column &quot;What it can be&quot; has the smallest and the largest number that the editor takes. &quot;By chance&quot; means that the value can also be two numbers, and chance takes one between them. &quot;Over time&quot; means that it can have a <a href="Timeline-and-Curves.html#curves">curve</a>.
+</li>
+<li>The column &quot;In the file&quot; has the name that stands in the file of the effect. You need it only when you change a file by hand, or talk about it with an AI agent.
+</li>
+</ul>
+<p>A program writes this page from what the engine itself knows, so the numbers are always the right ones.</p>
+<h2 id="what-every-part-has">What every part has</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Wait</td><td>When it starts, in seconds from the beginning of the effect, or from the moment that &quot;Start with&quot; or &quot;Start after&quot; names. Without it, it starts then at once.</td><td>0 to 600, by chance</td><td><code>start</code></td></tr>
+<tr><td>Start with</td><td>The id of another part. &quot;Wait&quot; then counts from the beginning of that part.</td><td>Another part</td><td><code>startWith</code></td></tr>
+<tr><td>Start after</td><td>The id of another part. &quot;Wait&quot; then counts from the end of that part, when nothing of it is left. A part without an end ends when the game ends the effect.</td><td>Another part</td><td><code>startAfter</code></td></tr>
+<tr><td>Right</td><td>How far to the right of the place of the effect it is. Below 0 it is to the left.</td><td>-1000 to 1000</td><td><code>right</code></td></tr>
+<tr><td>Up</td><td>How far above the place of the effect it is. Below 0 it is below.</td><td>-1000 to 1000</td><td><code>up</code></td></tr>
+<tr><td>Where a beam ends</td><td>Whether it is where the beam of the effect ends, and not at the place of the effect.</td><td>On or off</td><td><code>atEnd</code></td></tr>
+<tr><td>When it is hit</td><td>Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.</td><td>On or off</td><td><code>onHit</code></td></tr>
+<tr><td>Is off</td><td>Whether it is switched off. Then nothing of it is seen, heard or felt, and nothing bursts out of it. Parts that wait for it still begin at the same moment.</td><td>On or off</td><td><code>isOff</code></td></tr>
+</table></div>
+<h2 id="what-everything-that-flies-has">What everything that flies has</h2>
+<p>These are the values of sparks, smoke and pieces. Each of the three has some more, which come after this table.</p>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Color</td><td>The name of the color. For puffs, it is that of the smoke.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>Other color</td><td>The name of a second color, which about half of them have.</td><td>A color of the effect</td><td><code>otherColor</code></td></tr>
+<tr><td>End color</td><td>The name of the color to which they change until they are gone.</td><td>A color of the effect</td><td><code>endColor</code></td></tr>
+<tr><td>How many</td><td>How many there are. They begin all at once, or one after the other when there is &quot;Goes on for&quot;. A part has either this or &quot;Per second&quot;.</td><td>0 to 1000, by chance</td><td><code>count</code></td></tr>
+<tr><td>Per second</td><td>How many begin in each second. A curve goes on for &quot;Goes on for&quot;.</td><td>0 to 2000, by chance or over time</td><td><code>perSecond</code></td></tr>
+<tr><td>Goes on for</td><td>For how long new ones begin, in seconds. Without it, &quot;Per second&quot; goes on until the game ends the effect.</td><td>0.01 to 600</td><td><code>seconds</code></td></tr>
+<tr><td>Time of each</td><td>How long each one is there, in seconds.</td><td>0.05 to 60, by chance</td><td><code>life</code></td></tr>
+<tr><td>Size</td><td>How wide and high each one is.</td><td>0 to 1000, by chance or over time</td><td><code>size</code></td></tr>
+<tr><td>Opacity</td><td>How solid each one is. 0 cannot be seen, and 1 is solid, which also counts without this value.</td><td>0 to 1, by chance or over time</td><td><code>opacity</code></td></tr>
+<tr><td>Spread</td><td>How far from the place they begin, to every side along the ground.</td><td>0 to 1000, by chance</td><td><code>spread</code></td></tr>
+<tr><td>Empty middle</td><td>How much of the middle of &quot;Spread&quot; stays empty. 1 puts all of them at its edge, such as for a ring. Without it, they begin everywhere, and most of them near the middle.</td><td>0 to 1</td><td><code>hollow</code></td></tr>
+<tr><td>Spread up</td><td>How far above the place they begin. A range such as [-2, 2] fills the air around it.</td><td>-1000 to 1000, by chance</td><td><code>spreadUp</code></td></tr>
+<tr><td>Sideways</td><td>How fast they fly apart, to every side along the ground, in units each second.</td><td>0 to 1000, by chance</td><td><code>sidewaysSpeed</code></td></tr>
+<tr><td>Upward</td><td>How fast they fly up at first, in units each second. Below 0 they fly down.</td><td>-1000 to 1000, by chance</td><td><code>upwardSpeed</code></td></tr>
+<tr><td>Fly apart</td><td>How fast they fly apart in every direction, also up and down, like the stars of a firework, in units each second.</td><td>0 to 1000, by chance</td><td><code>outwardSpeed</code></td></tr>
+<tr><td>Forward</td><td>How fast they fly in the direction that the game gives the effect, in units each second.</td><td>-1000 to 1000, by chance</td><td><code>forwardSpeed</code></td></tr>
+<tr><td>Gravity</td><td>How strongly they are pulled down: how much faster they fall each second.</td><td>0 to 1000, by chance</td><td><code>gravity</code></td></tr>
+<tr><td>Rising</td><td>How fast they rise all the time, such as warm smoke, in units each second. Below 0 they sink.</td><td>-1000 to 1000, by chance</td><td><code>rising</code></td></tr>
+<tr><td>Wind</td><td>How fast a wind of their own takes them to the right all the time, in units each second. Below 0 it is to the left.</td><td>-1000 to 1000, by chance</td><td><code>wind</code></td></tr>
+<tr><td>Follows wind</td><td>How much of the wind that the game gives takes them along. 1 is as fast as the wind.</td><td>0 to 2, by chance</td><td><code>followsWind</code></td></tr>
+<tr><td>Slow down</td><td>Which part of their speed they lose each second, such as 2 for smoke.</td><td>0 to 100, by chance</td><td><code>slowing</code></td></tr>
+<tr><td>Winding way</td><td>How far their way along the ground bends each second, in degrees, such as [-90, 90] for fireflies.</td><td>-3600 to 3600, by chance</td><td><code>bendDegrees</code></td></tr>
+<tr><td>Circling</td><td>How far they circle around the place each second, in degrees. In 3D and seen from above, they circle along the ground.</td><td>-3600 to 3600, by chance</td><td><code>circleDegrees</code></td></tr>
+<tr><td>Circle gets wider</td><td>How fast the circle gets wider in which they fly around the place, in units each second, such as for a whirlwind that opens toward the top. Below 0 it gets narrower. It needs &quot;Circling&quot;.</td><td>-1000 to 1000, by chance</td><td><code>circleWidening</code></td></tr>
+<tr><td>Pull</td><td>How strongly they are pulled to the place: how much faster they fly there each second. Below 0 they are pushed away.</td><td>-1000 to 1000, by chance</td><td><code>pull</code></td></tr>
+<tr><td>Turning</td><td>How far they turn each second, in degrees, such as [-180, 180]. Without it they stand straight.</td><td>-3600 to 3600, by chance</td><td><code>turnDegrees</code></td></tr>
+<tr><td>Ground below</td><td>How far below the place of the effect the ground is. They land there and stay, or jump up again with &quot;Bounce&quot;. Without it they fall on.</td><td>0 to 1000</td><td><code>groundBelow</code></td></tr>
+<tr><td>Bounce</td><td>How much of their speed they keep when they hit the ground, so that they jump up again. It needs &quot;Ground below&quot;.</td><td>0 to 1, by chance</td><td><code>bounce</code></td></tr>
+<tr><td>Burst into</td><td>The ids of the parts that begin where one of these is when it bursts, such as the sparks of a rocket. Those parts do not begin by themselves. Each can wait a moment with &quot;Wait&quot;.</td><td>Other parts</td><td><code>burstInto</code></td></tr>
+<tr><td>Bursts after</td><td>After how many seconds each of them bursts. Without it, they burst when their time is over.</td><td>0 to 60, by chance</td><td><code>burstAfter</code></td></tr>
+<tr><td>Flies to end</td><td>After which part of its life each one leaves its own way and flies to where the effect ends, which the game gives, such as a coin to its counter. It gets there just before its time is over. 0 sets out at once, and 0.4 after two fifths.</td><td>0 to 0.9</td><td><code>fliesToEnd</code></td></tr>
+<tr><td>Moves along</td><td>Whether they move along when the game moves the effect. Without it, they stay behind where they began.</td><td>On or off</td><td><code>movesAlong</code></td></tr>
+<tr><td>Shine</td><td>How much of their brightness they keep in the dark. 1 is as bright as by day, and without it they are as dark as the world. More than 1 is brighter than white, which only a game with bright light can show.</td><td>0 to 100</td><td><code>shine</code></td></tr>
+<tr><td>Halo</td><td>How strong the soft light around each one is, in a game with effects of light.</td><td>0 to 1</td><td><code>halo</code></td></tr>
+<tr><td>Takes light</td><td>Whether the sun, its shadows and the lamps of a 3D world fall on them, such as for smoke and dust. Without it, puffs and pieces take that light, and particles always have their own colors there.</td><td>On or off</td><td><code>isLit</code></td></tr>
+</table></div>
+<h2 id="sparks-and-specks">Sparks and specks</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Picture</td><td>What each one looks like. The art style decides about its edges.</td><td>Glow, Disk, Square, Star, Leaf, Heart</td><td><code>picture</code></td></tr>
+<tr><td>Importance</td><td>What is left out first when very many effects run at once: &quot;Low&quot; goes first and &quot;High&quot; last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.</td><td>Low, Medium, High</td><td><code>importance</code></td></tr>
+</table></div>
+<h2 id="smoke-and-fire">Smoke and fire</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Fire</td><td>How much of each one is fire. 1 glows everywhere, 0.4 only between dark lumps, and 0 is smoke, which also counts without this value. The curve &quot;Burn&quot; lets it cool down.</td><td>0 to 1, by chance or over time</td><td><code>heat</code></td></tr>
+<tr><td>Fire color</td><td>The name of the color of the fire where it is not hottest. It needs &quot;Fire&quot;.</td><td>A color of the effect</td><td><code>glowColor</code></td></tr>
+<tr><td>Bright color</td><td>The name of the color of the fire where it is hottest. Without it, that is the same as &quot;Fire color&quot;.</td><td>A color of the effect</td><td><code>hotColor</code></td></tr>
+<tr><td>Worn off</td><td>How much of each one is worn off. It gets holes and becomes smaller until nothing is left at 1. Without it, that happens in the second half of its time.</td><td>0 to 1, by chance or over time</td><td><code>wear</code></td></tr>
+<tr><td>Ragged edge</td><td>How ragged their edges are, from 0 for a round ball to 1. Without it, this is 0.5.</td><td>0 to 1</td><td><code>ragged</code></td></tr>
+<tr><td>Height</td><td>How high each one is for its width, such as 1.7 for flames. 1 is as high as wide, which also counts without this value.</td><td>0.1 to 10</td><td><code>heightForWidth</code></td></tr>
+<tr><td>Softness</td><td>How softly they fade in 3D where they meet something solid, in units of the world. Without it, this is half of their size. 0 cuts them off. Only the realistic style fades.</td><td>0 to 100</td><td><code>softness</code></td></tr>
+<tr><td>Importance</td><td>What is left out first when very many effects run at once: &quot;Low&quot; goes first and &quot;High&quot; last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.</td><td>Low, Medium, High</td><td><code>importance</code></td></tr>
+</table></div>
+<h2 id="solid-pieces">Solid pieces</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Form</td><td>What each one is: a &quot;Stone&quot; with corners, a thin &quot;Shard&quot; as of glass, a long &quot;Plank&quot;, a &quot;Ball&quot;, a pointed &quot;Crystal&quot;, or the &quot;Own&quot; pieces of the figure or thing that the effect breaks.</td><td>Stone, Shard, Plank, Ball, Crystal, Own</td><td><code>form</code></td></tr>
+<tr><td>Breaks like</td><td>Of what the thing is made that falls into its &quot;Own&quot; pieces: &quot;Glass&quot; has long splinters around the place of the hit, &quot;Clay&quot; a few thick pieces, &quot;Metal&quot; long plates, and &quot;Earth&quot; many small crumbs. Without it, this is &quot;Clay&quot;.</td><td>Glass, Clay, Metal, Earth</td><td><code>material</code></td></tr>
+<tr><td>Grows from the ground</td><td>Whether each crystal grows out of the ground where it begins, and leans away from the middle. A curve of &quot;Size&quot; says how it grows. It stays there, so give it no speed.</td><td>On or off</td><td><code>fromGround</code></td></tr>
+<tr><td>Importance</td><td>What is left out first when very many effects run at once: &quot;Low&quot; goes first and &quot;High&quot; last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.</td><td>Low, Medium, High</td><td><code>importance</code></td></tr>
+</table></div>
+<h2 id="bands-and-tails">Bands and tails</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Behind</td><td>The id of a part with things that fly, which each get a band of their own. Without it, the band is behind the place of the effect, when the game moves it.</td><td>Another part</td><td><code>behind</code></td></tr>
+<tr><td>Color</td><td>The name of the color at the front.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>End color</td><td>The name of the color at the back. Without it, that is the same as at the front.</td><td>A color of the effect</td><td><code>endColor</code></td></tr>
+<tr><td>Bright color</td><td>The name of the color of a bright line in the middle.</td><td>A color of the effect</td><td><code>hotColor</code></td></tr>
+<tr><td>Width</td><td>How wide it is. A curve goes on from the front to the back, such as &quot;Fade&quot; for a point at the back.</td><td>0 to 1000, by chance or over time</td><td><code>width</code></td></tr>
+<tr><td>Behind a swing</td><td>Whether it lies between the handle and the tip of a weapon, which the game gives in each step. A swing then leaves a crescent. &quot;Width&quot; says how much of the weapon it covers, from its tip on, and 1 is all of it.</td><td>On or off</td><td><code>isSwing</code></td></tr>
+<tr><td>Opacity</td><td>How solid it is. A curve goes on from the front to the back. Without it, it fades toward the back.</td><td>0 to 1, by chance or over time</td><td><code>opacity</code></td></tr>
+<tr><td>Time of each</td><td>For how long each piece of it stays, in seconds. Together with the speed, this is how long the band gets.</td><td>0.02 to 10</td><td><code>life</code></td></tr>
+<tr><td>Shine</td><td>How bright it is by itself. 1 is as bright as by day, and without it, it is as dark as the world. More than 1 is brighter than white, which only a game with bright light can show.</td><td>0 to 100</td><td><code>shine</code></td></tr>
+<tr><td>Halo</td><td>How strong the soft light around it is, in a game with effects of light.</td><td>0 to 1</td><td><code>halo</code></td></tr>
+<tr><td>Importance</td><td>What is left out first when very many effects run at once: &quot;Low&quot; goes first and &quot;High&quot; last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.</td><td>Low, Medium, High</td><td><code>importance</code></td></tr>
+</table></div>
+<h2 id="flash-ring-and-pattern">Flash, ring and pattern</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Form</td><td>The pattern: a soft &quot;Glow&quot;, a &quot;Ring&quot; that is sharp outside, or a &quot;Star&quot;. A &quot;Circle&quot;, a &quot;Slice&quot; and a &quot;Strip&quot; warn of a hit and fill up until it comes. &quot;Dark lines&quot; run toward the middle from all sides, as in a comic. &quot;Painted&quot; is one or two of the painted patterns, such as a honeycomb or runes, also on a ball or a wall.</td><td>Glow, Ring, Star, Circle, Slice, Strip, Lines, Painted</td><td><code>form</code></td></tr>
+<tr><td>Color</td><td>The name of the color.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>Bright color</td><td>The name of the color where it is brightest. Without it, it has one color.</td><td>A color of the effect</td><td><code>hotColor</code></td></tr>
+<tr><td>Size</td><td>How wide it is. A curve goes on for &quot;Goes on for&quot;, such as &quot;Swell&quot; for a ring that runs outward.</td><td>0 to 1000, by chance or over time</td><td><code>size</code></td></tr>
+<tr><td>Opacity</td><td>How solid it is. A curve goes on for &quot;Goes on for&quot;.</td><td>0 to 1, by chance or over time</td><td><code>opacity</code></td></tr>
+<tr><td>Goes on for</td><td>For how long it is there, in seconds. Without it, it is there until the game ends the effect.</td><td>0.02 to 600</td><td><code>seconds</code></td></tr>
+<tr><td>Lies flat</td><td>Whether it lies on the ground. Without it, it faces the viewer.</td><td>On or off</td><td><code>liesOnGround</code></td></tr>
+<tr><td>Height</td><td>How high it is for its width. Without it, this is 1, or in 2D 0.4 when it lies on the ground.</td><td>0.05 to 20</td><td><code>heightForWidth</code></td></tr>
+<tr><td>Worn off</td><td>How much of it is worn off. A ring breaks into pieces, and a star gets smaller. A curve goes on for &quot;Goes on for&quot;.</td><td>0 to 1, by chance or over time</td><td><code>wear</code></td></tr>
+<tr><td>Ring width</td><td>How wide the ring is, as a part of the way from its middle to its edge. Without it, this is 0.25. For a painted pattern, it counts when &quot;Seen where&quot; is &quot;Ring&quot;.</td><td>0.01 to 1</td><td><code>ringWidth</code></td></tr>
+<tr><td>Rays</td><td>How many rays the star has. Without it, there are 4. For &quot;Dark lines&quot;, it is their number, which is 60 without it.</td><td>2 to 200, whole</td><td><code>rays</code></td></tr>
+<tr><td>Filled</td><td>How full a circle, a slice or a strip is. A curve goes on for &quot;Goes on for&quot;. Without it, it fills until its end, when the hit should come.</td><td>0 to 1, by chance or over time</td><td><code>full</code></td></tr>
+<tr><td>Open</td><td>How wide a slice is open, in degrees. Without it, this is 90. It points in the direction that the game gives the effect, as a strip does.</td><td>5 to 360</td><td><code>openDegrees</code></td></tr>
+<tr><td>Turned at first</td><td>How far it is turned at first, in degrees, such as [0, 360] for any way.</td><td>-360 to 360, by chance</td><td><code>turnedDegrees</code></td></tr>
+<tr><td>Turning</td><td>How far it turns each second, in degrees.</td><td>-3600 to 3600, by chance</td><td><code>turnDegrees</code></td></tr>
+<tr><td>Pattern</td><td>Which painted pattern it is. Without it, these are &quot;Clouds&quot;.</td><td>Clouds, Flames, Waves, Swirl, Sparks, Frost, Cracks, Crystals, Honeycomb, Scales, Net, Bubbles, Stars, Crosses, Arrows, Runes, Rune ring, Seal, Rings, Rays, Spiral, Strands, Pulses, Drips, Gleam, Falls</td><td><code>pattern</code></td></tr>
+<tr><td>Second pattern</td><td>A second painted pattern. &quot;Mixed&quot; says how the two come together.</td><td>Clouds, Flames, Waves, Swirl, Sparks, Frost, Cracks, Crystals, Honeycomb, Scales, Net, Bubbles, Stars, Crosses, Arrows, Runes, Rune ring, Seal, Rings, Rays, Spiral, Strands, Pulses, Drips, Gleam, Falls</td><td><code>secondPattern</code></td></tr>
+<tr><td>Mixed</td><td>How the two patterns come together: only where &quot;Both&quot; are, wherever &quot;Either&quot; is, the first &quot;Without&quot; the second, or the second one &quot;Bends&quot; the first. Without it, this is &quot;Both&quot;.</td><td>Both, Either, Without, Bends</td><td><code>mix</code></td></tr>
+<tr><td>Seen where</td><td>Where the pattern is seen: in a round &quot;Disk&quot;, on the &quot;Whole&quot; square, in a &quot;Ring&quot;, mostly at the &quot;Edge&quot;, solid below where it &quot;Fades up&quot;, in the shape of a &quot;Crystal&quot;, or in a torn &quot;Time between&quot;. Without it, it is a &quot;Disk&quot;.</td><td>Disk, Whole, Ring, Edge, Fades up, Crystal, Gap</td><td><code>mask</code></td></tr>
+<tr><td>How fine</td><td>How often the pattern comes between the middle and the edge. For rays, spirals, seals and rings of runes, it is their number. Without it, this is 3.</td><td>0.1 to 100</td><td><code>repeat</code></td></tr>
+<tr><td>How fine, second</td><td>The same for the second pattern. Without it, this is 3.</td><td>0.1 to 100</td><td><code>secondRepeat</code></td></tr>
+<tr><td>Flow right</td><td>How fast the pattern moves to the right inside of its shape, in halves of its size each second.</td><td>-20 to 20</td><td><code>flowRight</code></td></tr>
+<tr><td>Flow up</td><td>How fast the pattern moves up inside of its shape, in halves of its size each second.</td><td>-20 to 20</td><td><code>flowUp</code></td></tr>
+<tr><td>Stretch</td><td>How much the pattern gets larger and smaller again and again.</td><td>0 to 1</td><td><code>stretch</code></td></tr>
+<tr><td>Swinging</td><td>How much the pattern swings like something under water.</td><td>0 to 1</td><td><code>wobble</code></td></tr>
+<tr><td>Between the lines</td><td>How much of the color is also between the lines of the pattern.</td><td>0 to 1</td><td><code>fill</code></td></tr>
+<tr><td>How much is there</td><td>How much of the pattern is there. A curve goes on for &quot;Goes on for&quot;, such as &quot;Grow&quot; or &quot;Hold&quot;. While it grows or goes, its border shines.</td><td>0 to 1, by chance or over time</td><td><code>grown</code></td></tr>
+<tr><td>Grows for</td><td>How long it takes until the pattern is all there, in seconds. When the effect ends, it goes the same way back. Without it, it is there at once.</td><td>0.01 to 60</td><td><code>growSeconds</code></td></tr>
+<tr><td>Grows how</td><td>How the pattern grows: in uneven &quot;Spots&quot;, &quot;Outward&quot;, &quot;Upward&quot;, in whole &quot;Pieces&quot; or &quot;Around&quot; the middle. Without it, it grows in &quot;Spots&quot;.</td><td>Spots, Outward, Upward, Pieces, Around</td><td><code>grows</code></td></tr>
+<tr><td>On a ball</td><td>Whether the pattern covers a ball, such as a shield. When something hits it, a ripple spreads from there.</td><td>On or off</td><td><code>onBall</code></td></tr>
+<tr><td>On a wall</td><td>Whether the pattern stands like a wall, which looks in the direction of the effect.</td><td>On or off</td><td><code>onWall</code></td></tr>
+<tr><td>Glow at the ground</td><td>How far from the ground its edge glows where it meets it. In 2D, &quot;Ground below&quot; says where the ground is.</td><td>0 to 100</td><td><code>groundGlow</code></td></tr>
+<tr><td>Ground below</td><td>How far below its place the ground is in 2D, which cuts it off there. In 3D, the ground of the world does that.</td><td>0 to 1000</td><td><code>groundBelow</code></td></tr>
+<tr><td>Shine</td><td>How bright it is. 1 is as bright as by day, which also counts without this value. More than 1 is brighter than white, which only a game with bright light can show.</td><td>0 to 100</td><td><code>shine</code></td></tr>
+<tr><td>Halo</td><td>How strong the soft light around it is, in a game with effects of light.</td><td>0 to 1</td><td><code>halo</code></td></tr>
+<tr><td>Importance</td><td>What is left out first when very many effects run at once: &quot;Low&quot; goes first and &quot;High&quot; last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.</td><td>Low, Medium, High</td><td><code>importance</code></td></tr>
+</table></div>
+<h2 id="beams-and-lightning">Beams and lightning</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Form</td><td>What way it takes: &quot;Straight&quot;, &quot;Bent&quot; to one side, or ragged as &quot;Strikes a minute&quot;.</td><td>Straight, Bent, Lightning</td><td><code>form</code></td></tr>
+<tr><td>Color</td><td>The name of the color of its soft edge.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>Bright color</td><td>The name of the color of its bright middle. Without it, it has one color.</td><td>A color of the effect</td><td><code>hotColor</code></td></tr>
+<tr><td>Width</td><td>How wide it is with its soft edge. A curve goes on for &quot;Goes on for&quot;.</td><td>0 to 100, by chance or over time</td><td><code>width</code></td></tr>
+<tr><td>Bright middle</td><td>How wide its bright middle is, as a part of the width. Without it, this is 0.35.</td><td>0 to 1</td><td><code>core</code></td></tr>
+<tr><td>Opacity</td><td>How solid it is. A curve goes on for &quot;Goes on for&quot;.</td><td>0 to 1, by chance or over time</td><td><code>opacity</code></td></tr>
+<tr><td>Goes on for</td><td>For how long it is there, in seconds. Without it, it is there until the game ends the effect.</td><td>0.02 to 600</td><td><code>seconds</code></td></tr>
+<tr><td>Grows for</td><td>How long it takes until it reaches its other end, in seconds. Without it, it is there at once.</td><td>0.01 to 60</td><td><code>growSeconds</code></td></tr>
+<tr><td>Reach</td><td>How long it is when the game does not say where it ends. It then goes in the direction of the effect. Without it, this is 6.</td><td>0.1 to 1000</td><td><code>reach</code></td></tr>
+<tr><td>Pattern</td><td>The pattern that runs along a straight or bent one, such as &quot;Pulses&quot;, &quot;Strands&quot;, &quot;Waves&quot; or &quot;Crosses&quot;. Without it, it is even.</td><td>Clouds, Flames, Waves, Swirl, Sparks, Frost, Cracks, Crystals, Honeycomb, Scales, Net, Bubbles, Stars, Crosses, Arrows, Runes, Rune ring, Seal, Rings, Rays, Spiral, Strands, Pulses, Drips, Gleam, Falls</td><td><code>pattern</code></td></tr>
+<tr><td>How fine</td><td>How often the pattern comes in one unit of the world. Without it, this is 1.</td><td>0.05 to 50</td><td><code>repeat</code></td></tr>
+<tr><td>Flow</td><td>How fast the pattern runs to the other end, in units each second. Below 0 it runs back, as if the beam sucked something in.</td><td>-100 to 100</td><td><code>flow</code></td></tr>
+<tr><td>Bend</td><td>How far up the middle of a bent one is, as a part of its length. Below 0 it hangs down. Without it, this is 0.2.</td><td>-2 to 2</td><td><code>bend</code></td></tr>
+<tr><td>Swinging</td><td>How much a straight or bent one swings like a rope.</td><td>0 to 1</td><td><code>wobble</code></td></tr>
+<tr><td>Width at its start</td><td>How wide it is at its start, as a part of its width. Without it, this is 1, and 0 is a point.</td><td>0 to 10</td><td><code>startWidth</code></td></tr>
+<tr><td>Width at its end</td><td>How wide it is at its end, as a part of its width. Without it, this is 1, and 0 is a point.</td><td>0 to 10</td><td><code>endWidth</code></td></tr>
+<tr><td>Glow at its start</td><td>How large the round light at its start is.</td><td>0 to 100</td><td><code>startGlow</code></td></tr>
+<tr><td>Glow at its end</td><td>How large the round light at its end is, and at each place where lightning jumps on.</td><td>0 to 100</td><td><code>endGlow</code></td></tr>
+<tr><td>Jagged</td><td>How ragged lightning is. Without it, this is 0.5.</td><td>0 to 2</td><td><code>jagged</code></td></tr>
+<tr><td>Forks</td><td>How many forks lightning has.</td><td>0 to 12, whole</td><td><code>forks</code></td></tr>
+<tr><td>New ways a second</td><td>How often lightning takes another way in one second. Without it, it stays as it is.</td><td>0.1 to 5</td><td><code>waysPerSecond</code></td></tr>
+<tr><td>Jumps after</td><td>How many seconds it takes until it jumps on from each place to the next, when the game gives several.</td><td>0 to 10</td><td><code>jumpSeconds</code></td></tr>
+<tr><td>Flicker</td><td>How much of its light can go away while it flickers. Without it, it is steady.</td><td>0 to 1</td><td><code>flicker</code></td></tr>
+<tr><td>Flicker speed</td><td>How often its brightness changes in one second while it flickers. Without it, this is 3. More than 5 can make people ill.</td><td>0.1 to 5</td><td><code>changesPerSecond</code></td></tr>
+<tr><td>Shine</td><td>How bright it is. 1 is as bright as by day, which also counts without this value. More than 1 is brighter than white, which only a game with bright light can show.</td><td>0 to 100</td><td><code>shine</code></td></tr>
+<tr><td>Halo</td><td>How strong the soft light around it is, in a game with effects of light.</td><td>0 to 1</td><td><code>halo</code></td></tr>
+<tr><td>Importance</td><td>What is left out first when very many effects run at once: &quot;Low&quot; goes first and &quot;High&quot; last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.</td><td>Low, Medium, High</td><td><code>importance</code></td></tr>
+</table></div>
+<h2 id="light-on-the-surroundings">Light on the surroundings</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Color</td><td>The name of the color.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>Strength</td><td>How much light there is in the middle. 1 is full light. In 3D, light gets weaker faster on its way, so a lamp there needs about 4. A curve goes on for &quot;Goes on for&quot;.</td><td>0 to 10, by chance or over time</td><td><code>strength</code></td></tr>
+<tr><td>Reach</td><td>How far the light reaches to each side. A curve goes on for &quot;Goes on for&quot;.</td><td>0.01 to 1000, by chance or over time</td><td><code>reach</code></td></tr>
+<tr><td>Goes on for</td><td>For how long it shines, in seconds. Without it, it shines until the game ends the effect.</td><td>0.01 to 600</td><td><code>seconds</code></td></tr>
+<tr><td>Height</td><td>How high the light is for its width. 1 is a circle, which also counts without this value, and 0.7 looks right on ground that is seen at a slant. It makes no difference in 3D.</td><td>0.1 to 10</td><td><code>heightForWidth</code></td></tr>
+<tr><td>Spot</td><td>How wide the bright spot is that shows the lamp itself. Without it, only its light is seen.</td><td>0 to 1000</td><td><code>spot</code></td></tr>
+<tr><td>Halo</td><td>How strong the soft light around that spot is.</td><td>0 to 1</td><td><code>halo</code></td></tr>
+<tr><td>Flicker</td><td>How much of the light can go away for a moment, such as 0.25 for a flame. Without it the light is steady.</td><td>0 to 1</td><td><code>flicker</code></td></tr>
+<tr><td>Flicker speed</td><td>How often a flickering light changes in one second. Without it, this is 3.</td><td>0.1 to 5</td><td><code>changesPerSecond</code></td></tr>
+<tr><td>Cone</td><td>How wide the cone of light is in 3D, from one side to the other, in degrees. Without it, the lamp shines to all sides, as it always does in 2D.</td><td>1 to 180</td><td><code>coneDegrees</code></td></tr>
+<tr><td>Cone edge</td><td>Which part of the cone gets softly darker toward its edge. 0 is a sharp edge, and 1 fades from the middle on. Without it, this is 0.5.</td><td>0 to 1</td><td><code>coneSoftness</code></td></tr>
+<tr><td>Raised</td><td>How far the cone is raised from straight down, in degrees. 0 shines down, which also counts without this value, 90 along the ground, and 180 up.</td><td>0 to 180</td><td><code>raisedDegrees</code></td></tr>
+<tr><td>Aim</td><td>Which way a raised cone points, seen from above, in degrees. 0 is right, 90 away from the viewer, 180 left and 270 toward the viewer. Without it, it points in the direction that the game gives the effect, such as the front of a car.</td><td>0 to 360</td><td><code>aimDegrees</code></td></tr>
+<tr><td>Importance</td><td>What is left out first when very many effects run at once: &quot;Low&quot; goes first and &quot;High&quot; last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.</td><td>Low, Medium, High</td><td><code>importance</code></td></tr>
+</table></div>
+<h2 id="shake-freeze-and-flash">Shake, freeze and flash</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Shaking</td><td>How far the view shakes to each side at first. It gets weaker until &quot;Goes on for&quot; are over.</td><td>0 to 100, by chance</td><td><code>shake</code></td></tr>
+<tr><td>Flash</td><td>How much of the picture the flash covers at first. 1 hides it. It fades until &quot;Goes on for&quot; are over.</td><td>0 to 1, by chance</td><td><code>flash</code></td></tr>
+<tr><td>Color</td><td>The name of the color of the flash. Without it, the flash is white.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>Goes on for</td><td>How long it takes, in seconds. A freeze has a time of its own.</td><td>0.01 to 60</td><td><code>seconds</code></td></tr>
+<tr><td>Freeze</td><td>For how long the figures of the game stand still, in seconds, such as 0.08 for a heavy hit. Only the effects go on then. A hit feels stronger when the shake starts after it.</td><td>0 to 0.5, by chance</td><td><code>freeze</code></td></tr>
+<tr><td>Zoom</td><td>How much larger the view gets at first, such as 0.05. It goes back until &quot;Goes on for&quot; are over. Pixel art stays as it is, and so does the view for players who want calm effects.</td><td>0 to 0.5, by chance</td><td><code>zoom</code></td></tr>
+<tr><td>Black and white</td><td>How much of the picture is only black and white with hard edges until &quot;Goes on for&quot; are over. 1 is all of it. It counts as a flash, and players who want calm effects never see it. Keep &quot;Goes on for&quot; short, such as 0.08.</td><td>0 to 1, by chance</td><td><code>blackAndWhite</code></td></tr>
+<tr><td>Swap black and white</td><td>Whether black and white change places, so that what is bright gets black. It needs &quot;Black and white&quot;.</td><td>On or off</td><td><code>isSwapped</code></td></tr>
+<tr><td>Slow motor</td><td>How strongly the slow motor of the gamepad runs until &quot;Goes on for&quot; are over, which is felt as a heavy shudder, such as 0.8 for a blow. Keep &quot;Goes on for&quot; at 0.08 or more, or little is felt.</td><td>0 to 1, by chance</td><td><code>vibrateSlow</code></td></tr>
+<tr><td>Quick motor</td><td>The same for the quick motor, which is felt as a fine buzz, such as for metal.</td><td>0 to 1, by chance</td><td><code>vibrateQuick</code></td></tr>
+<tr><td>Importance</td><td>What is left out first when very many effects run at once: &quot;Low&quot; goes first and &quot;High&quot; last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.</td><td>Low, Medium, High</td><td><code>importance</code></td></tr>
+</table></div>
+<h2 id="sound">Sound</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Sound</td><td>The sound: a WAV file, or the file of an effect that is only heard, such as effects/sounds/far-thunder.json. When the effect is copied into a game, its sounds are copied too.</td><td>A sound of the library</td><td><code>file</code></td></tr>
+<tr><td>Volume</td><td>How loud it is. 1 is as in the file, which also counts without this value.</td><td>0 to 1, by chance</td><td><code>volume</code></td></tr>
+<tr><td>Pitch</td><td>How high and fast it sounds. 1 is as in the file, and 2 one octave higher.</td><td>0.25 to 4, by chance</td><td><code>pitch</code></td></tr>
+<tr><td>Again after</td><td>After how many seconds it plays again, again and again until the game ends the effect, such as [1.8, 2.6] for a fire that crackles. Without it, it plays once.</td><td>0.1 to 600, by chance</td><td><code>repeatAfter</code></td></tr>
+<tr><td>Importance</td><td>What is left out first when very many effects run at once: &quot;Low&quot; goes first and &quot;High&quot; last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.</td><td>Low, Medium, High</td><td><code>importance</code></td></tr>
+</table></div>
+<h2 id="bent-air">Bent air</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Form</td><td>How it bends: &quot;Fire&quot; swings and rises like the air above a fire, and &quot;Ring&quot; is a ring at the edge, like a lens. A ring that grows is a blast.</td><td>Heat, Ring</td><td><code>form</code></td></tr>
+<tr><td>Strength</td><td>How far the picture moves where it bends the most. Below 0, a ring pulls it inward. A curve goes on for &quot;Goes on for&quot;.</td><td>-100 to 100, by chance or over time</td><td><code>strength</code></td></tr>
+<tr><td>Size</td><td>How wide it is. A curve goes on for &quot;Goes on for&quot;, such as &quot;Swell&quot; for a ring that runs outward.</td><td>0 to 1000, by chance or over time</td><td><code>size</code></td></tr>
+<tr><td>Height</td><td>How high it is for its width. 1 is as high as wide, which also counts without this value.</td><td>0.1 to 10</td><td><code>heightForWidth</code></td></tr>
+<tr><td>Goes on for</td><td>For how long it bends, in seconds. Without it, it bends until the game ends the effect.</td><td>0.01 to 600</td><td><code>seconds</code></td></tr>
+<tr><td>Ring width</td><td>How wide the ring is, as a part of the way from its middle to its edge. Without it, this is 0.4.</td><td>0.01 to 1</td><td><code>ringWidth</code></td></tr>
+<tr><td>Wave length</td><td>How long the waves of heat are. Without it, this is 0.5.</td><td>0.01 to 100</td><td><code>waveLength</code></td></tr>
+<tr><td>Importance</td><td>What is left out first when very many effects run at once: &quot;Low&quot; goes first and &quot;High&quot; last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.</td><td>Low, Medium, High</td><td><code>importance</code></td></tr>
+</table></div>
+<h2 id="numbers-and-words">Numbers and words</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Word</td><td>What it says when the game gives no number or word, such as &quot;Miss&quot;. Without it, nothing is seen then.</td><td>A word or a number</td><td><code>text</code></td></tr>
+<tr><td>Color</td><td>The name of the color.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>Edge color</td><td>The name of the color of the edge around the letters. Without it, that is a very dark shade of the color.</td><td>A color of the effect</td><td><code>edgeColor</code></td></tr>
+<tr><td>Size</td><td>How high the letters are. They are never too small to read. A curve goes on for &quot;Goes on for&quot;, such as &quot;Pop&quot; for a word that jumps out.</td><td>0.01 to 100, by chance or over time</td><td><code>size</code></td></tr>
+<tr><td>Opacity</td><td>How solid it is. A curve goes on for &quot;Goes on for&quot;. Without it, it is solid at first and fades at its end.</td><td>0 to 1, by chance or over time</td><td><code>opacity</code></td></tr>
+<tr><td>Goes on for</td><td>For how long it is there, in seconds.</td><td>0.1 to 60</td><td><code>seconds</code></td></tr>
+<tr><td>Upward</td><td>How fast it flies up at first, in units each second.</td><td>-1000 to 1000, by chance</td><td><code>upwardSpeed</code></td></tr>
+<tr><td>Sideways</td><td>How fast it flies to one of the two sides, in units each second.</td><td>0 to 1000, by chance</td><td><code>sidewaysSpeed</code></td></tr>
+<tr><td>Gravity</td><td>How strongly it is pulled down: how much faster it falls each second.</td><td>0 to 1000, by chance</td><td><code>gravity</code></td></tr>
+<tr><td>Importance</td><td>What is left out first when very many effects run at once: &quot;Low&quot; goes first and &quot;High&quot; last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.</td><td>Low, Medium, High</td><td><code>importance</code></td></tr>
+</table></div>
+<h2 id="marks-that-stay">Marks that stay</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Form</td><td>The pattern: a &quot;Scorch&quot; is burned and ragged, a &quot;Crack&quot; runs to all sides, and a &quot;Hole&quot; is that of a bullet.</td><td>Scorch, Crack, Hole</td><td><code>form</code></td></tr>
+<tr><td>Color</td><td>The name of the color: that of the edge of a scorch, or of the dark gaps of the others.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>Bright color</td><td>The name of the other color: that of the middle of a scorch, or of the pale edges of the others. Without it, it has one color.</td><td>A color of the effect</td><td><code>hotColor</code></td></tr>
+<tr><td>Fire color</td><td>The name of the color of the embers in a scorch. It needs &quot;Fire&quot;.</td><td>A color of the effect</td><td><code>glowColor</code></td></tr>
+<tr><td>Fire</td><td>How much of a scorch still glows at first. It goes out within the first two seconds. It needs &quot;Fire color&quot;.</td><td>0 to 1</td><td><code>heat</code></td></tr>
+<tr><td>Size</td><td>How wide it is.</td><td>0 to 1000, by chance</td><td><code>size</code></td></tr>
+<tr><td>Opacity</td><td>How solid it is until it fades.</td><td>0 to 1, by chance</td><td><code>opacity</code></td></tr>
+<tr><td>Goes on for</td><td>For how long it stays, in seconds. It fades in the last fifth of that time. It goes earlier when there are too many marks.</td><td>0.1 to 600</td><td><code>seconds</code></td></tr>
+<tr><td>On a wall</td><td>Whether it is on a wall. In 3D, the wall looks in the direction that the game gives the effect, and in 2D it faces the viewer. Without it, the mark is on the ground.</td><td>On or off</td><td><code>onWall</code></td></tr>
+<tr><td>Depth</td><td>How far above and below its place the ground can be in 3D. The mark follows it so far. Without it, this is a third of its size.</td><td>0.01 to 100</td><td><code>depth</code></td></tr>
+<tr><td>Ragged edge</td><td>How ragged a scorch or a hole is, from 0 for round to 1. Without it, this is 0.6.</td><td>0 to 1</td><td><code>ragged</code></td></tr>
+<tr><td>Rays</td><td>Into how many directions a crack runs. Without it, there are 6.</td><td>2 to 9, whole</td><td><code>rays</code></td></tr>
+<tr><td>Importance</td><td>What is left out first when very many effects run at once: &quot;Low&quot; goes first and &quot;High&quot; last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.</td><td>Low, Medium, High</td><td><code>importance</code></td></tr>
+</table></div>
+<h2 id="changes-to-a-figure">Changes to a figure</h2>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Form</td><td>What changes: a &quot;Flash&quot; covers the figure with one color, an &quot;Outline&quot; is a line around it, &quot;Copies&quot; stay behind it when it moves fast, and a &quot;Color everywhere&quot; covers it with a pattern, such as frost. With &quot;Dissolve&quot; it goes or comes bit by bit, a &quot;Hologram&quot; is made of light, a &quot;Signal&quot; is a bad one, in &quot;Light&quot; it is seen only where a lamp shines, a &quot;Scan&quot; shows it for a moment where a line of light passes, and a &quot;Shimmer&quot; only bends what is behind it.</td><td>Flash, Outline, Copies, Tint, Dissolve, Hologram, Signal, Light, Scan, Shimmer</td><td><code>form</code></td></tr>
+<tr><td>Color</td><td>The name of the color. When something dissolves or is scanned, it is that of the glowing border, and for a hologram that of its light.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>Goes on for</td><td>For how long it is there, in seconds. Without it, it is there until the game ends the effect.</td><td>0.02 to 600</td><td><code>seconds</code></td></tr>
+<tr><td>Opacity</td><td>How solid it is. A curve goes on for &quot;Goes on for&quot;.</td><td>0 to 1, by chance or over time</td><td><code>opacity</code></td></tr>
+<tr><td>Line</td><td>How wide an outline is, in units of the world. Without it, this is 0.06.</td><td>0 to 10</td><td><code>lineWidth</code></td></tr>
+<tr><td>Through walls</td><td>Whether the figure shows through walls in 3D, in a dark shade of the color with an outline, so that nobody loses it.</td><td>On or off</td><td><code>throughWalls</code></td></tr>
+<tr><td>Copies</td><td>How many copies there are. Without it, there are 5.</td><td>1 to 12, whole</td><td><code>copies</code></td></tr>
+<tr><td>Time between</td><td>How many seconds each copy is behind the one before it. Without it, this is 0.03.</td><td>0.01 to 1</td><td><code>gap</code></td></tr>
+<tr><td>Pattern</td><td>The pattern of a tint, or the one in which something dissolves or is scanned. Without it, these are &quot;Clouds&quot;.</td><td>Clouds, Flames, Waves, Swirl, Sparks, Frost, Cracks, Crystals, Honeycomb, Scales, Net, Bubbles, Stars, Crosses, Arrows, Runes, Rune ring, Seal, Rings, Rays, Spiral, Strands, Pulses, Drips, Gleam, Falls</td><td><code>pattern</code></td></tr>
+<tr><td>Second pattern</td><td>A second pattern. &quot;Mixed&quot; says how the two come together.</td><td>Clouds, Flames, Waves, Swirl, Sparks, Frost, Cracks, Crystals, Honeycomb, Scales, Net, Bubbles, Stars, Crosses, Arrows, Runes, Rune ring, Seal, Rings, Rays, Spiral, Strands, Pulses, Drips, Gleam, Falls</td><td><code>secondPattern</code></td></tr>
+<tr><td>Mixed</td><td>How the two patterns come together: only where &quot;Both&quot; are, wherever &quot;Either&quot; is, the first &quot;Without&quot; the second, or the second one &quot;Bends&quot; the first. Without it, this is &quot;Both&quot;.</td><td>Both, Either, Without, Bends</td><td><code>mix</code></td></tr>
+<tr><td>How fine</td><td>How often the pattern comes in one unit of the world. Without it, this is 2.</td><td>0.1 to 50</td><td><code>repeat</code></td></tr>
+<tr><td>How fine, second</td><td>The same for the second pattern. Without it, this is 2.</td><td>0.1 to 50</td><td><code>secondRepeat</code></td></tr>
+<tr><td>Bright color</td><td>The name of the color where the pattern of a tint, the border of what dissolves, or the light of a hologram is brightest. Without it, it has one color.</td><td>A color of the effect</td><td><code>hotColor</code></td></tr>
+<tr><td>Flow up</td><td>How fast the pattern of a tint moves up, in units each second. Below 0 it moves down.</td><td>-20 to 20</td><td><code>flowUp</code></td></tr>
+<tr><td>Between the lines</td><td>How much of the color of a tint is also between the lines of its pattern. Without it, this is 0.4.</td><td>0 to 1</td><td><code>fill</code></td></tr>
+<tr><td>Grows for</td><td>How long it takes until the pattern or the change is all there, in seconds. When the effect ends, it goes the same way back. Without it, it is there at once.</td><td>0.01 to 60</td><td><code>growSeconds</code></td></tr>
+<tr><td>Grows how</td><td>How the pattern grows: in uneven &quot;Spots&quot;, &quot;Outward&quot;, &quot;Upward&quot;, in whole &quot;Pieces&quot; or &quot;Around&quot; the middle. Without it, it grows in &quot;Spots&quot;.</td><td>Spots, Outward, Upward, Pieces, Around</td><td><code>grows</code></td></tr>
+<tr><td>Own light</td><td>How much a tint, or the border of what dissolves, shines by itself, such as fire. Without it, a tint is as dark as the world around it, and a border shines fully.</td><td>0 to 1</td><td><code>glows</code></td></tr>
+<tr><td>How much is there</td><td>How much of a thing is there that dissolves. A curve goes on for &quot;Goes on for&quot;: &quot;Fade&quot; lets it go, which also counts without this value, and &quot;Grow&quot; lets it come. For a scan, it is how far the line has come, and without it, that is &quot;Grow&quot;.</td><td>0 to 1, by chance or over time</td><td><code>grown</code></td></tr>
+<tr><td>Begins at</td><td>Which places of a thing go first when it dissolves, or where a scan begins: uneven &quot;Spots&quot;, the &quot;Top&quot;, the &quot;Bottom&quot;, the &quot;Left&quot;, the &quot;Right&quot;, or the place of the &quot;Hit&quot;, which is that of the effect. Without it, these are &quot;Spots&quot;, and a scan begins at the &quot;Top&quot;.</td><td>Spots, Top, Bottom, Left, Right, Hit</td><td><code>from</code></td></tr>
+<tr><td>Glowing edge</td><td>How wide the glowing border is, as a part of the height of the thing. 0 has none. Without it, this is 0.12.</td><td>0 to 1</td><td><code>edgeWidth</code></td></tr>
+<tr><td>Ragged edge</td><td>How much the pattern changes the border, from 0 for a smooth one to 1. In &quot;Spots&quot;, it makes no difference. Without it, this is 0.3.</td><td>0 to 1</td><td><code>ragged</code></td></tr>
+<tr><td>Gets black</td><td>How dark a thing gets beside the border before it dissolves, such as 0.9 for something that burns.</td><td>0 to 1</td><td><code>blackens</code></td></tr>
+<tr><td>Halo</td><td>How strong the soft light around the border or the light of a thing is, in a game with effects of light.</td><td>0 to 1</td><td><code>halo</code></td></tr>
+<tr><td>Importance</td><td>What is left out first when very many effects run at once: &quot;Low&quot; goes first and &quot;High&quot; last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.</td><td>Low, Medium, High</td><td><code>importance</code></td></tr>
+</table></div>
+<h2 id="effects-without-parts">Effects without parts</h2>
+<p>The sky, water, weather, a sound and some others have no parts. Their values are on the page &quot;Every number&quot;.</p>
+<h3 id="mood">Mood</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Light</td><td>The name of the color of the light that is everywhere. Something white looks exactly like it. Without it, there is full light.</td><td>A color of the effect</td><td><code>light</code></td></tr>
+<tr><td>Color everywhere</td><td>The name of a color by which all others are multiplied, such as a pale orange for something warm.</td><td>A color of the effect</td><td><code>tint</code></td></tr>
+<tr><td>Colorfulness</td><td>How strong the colors are. 0 is gray, 1 changes nothing, and more is stronger.</td><td>0 to 5</td><td><code>colorfulness</code></td></tr>
+<tr><td>Contrast</td><td>How far bright and dark are apart. 1 changes nothing.</td><td>0 to 5</td><td><code>contrast</code></td></tr>
+<tr><td>Dark corners</td><td>How much darker the corners of the picture are. 1 makes them black.</td><td>0 to 1</td><td><code>darkCorners</code></td></tr>
+</table></div>
+<h3 id="sky">Sky</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Time of day</td><td>The time of the day in hours, such as 6 for sunrise, 18 for sunset and 24 for midnight. The sky, the light and the shadows then follow from it, and the file has no colors for them. Without it, the file must have &quot;Top&quot;, &quot;Horizon&quot;, &quot;Below&quot;, &quot;Horizon reaches&quot;, &quot;Sun&quot;, &quot;Light of the sun&quot;, &quot;Height of the sun&quot;, &quot;Shade&quot; and &quot;Light in the shade&quot;.</td><td>0 to 24</td><td><code>hour</code></td></tr>
+<tr><td>A day lasts</td><td>How many seconds a whole day takes. Without it, the time stands still. It needs &quot;Time of day&quot;, which says when the day begins.</td><td>1 to 86400</td><td><code>daySeconds</code></td></tr>
+<tr><td>Top</td><td>The name of the color straight up.</td><td>A color of the effect</td><td><code>top</code></td></tr>
+<tr><td>Horizon</td><td>The name of the color at the horizon. The haze and the fog on the ground have it too.</td><td>A color of the effect</td><td><code>horizon</code></td></tr>
+<tr><td>Below</td><td>The name of the color below the horizon.</td><td>A color of the effect</td><td><code>below</code></td></tr>
+<tr><td>Horizon reaches</td><td>How high the color of the horizon reaches, in degrees.</td><td>0.1 to 90</td><td><code>horizonDegrees</code></td></tr>
+<tr><td>Haze</td><td>How much the haze hides very far away. 1 hides everything there, and without it there is no haze.</td><td>0 to 1</td><td><code>haze</code></td></tr>
+<tr><td>Haze: begins after</td><td>How far from the camera the haze begins.</td><td>0 to 100000</td><td><code>hazeStart</code></td></tr>
+<tr><td>Haze: half hidden</td><td>How much farther away half is hidden. Without it, this is 100.</td><td>0.01 to 100000</td><td><code>hazeHalf</code></td></tr>
+<tr><td>Sun</td><td>The name of the color of the sun.</td><td>A color of the effect</td><td><code>sun</code></td></tr>
+<tr><td>Light of the sun</td><td>How strong the sun is. With &quot;Time of day&quot;, it is that at noon, and without it 0.85 then.</td><td>0 to 10</td><td><code>sunStrength</code></td></tr>
+<tr><td>Height of the sun</td><td>How high the sun stands above the horizon, in degrees. With &quot;Time of day&quot;, it is that at noon, and without it 55 then.</td><td>1 to 90</td><td><code>sunDegrees</code></td></tr>
+<tr><td>Side of the sun</td><td>Where the sun stands, in degrees. 0 is to the right (+X), 90 away from the viewer (-Z), and 180 to the left. With &quot;Time of day&quot;, it is that at noon. Seen from the viewer, the sun rises 90 degrees to the left of that and sets 90 degrees to the right. Without it, the sun is behind the viewer on the left.</td><td>-360 to 360</td><td><code>sunToward</code></td></tr>
+<tr><td>Width of the sun</td><td>How wide the sun in the sky is, in degrees. The real one has 0.5, which looks small. Without it, no sun is seen, but with &quot;Time of day&quot; it has 2.</td><td>0.1 to 90</td><td><code>sunWidth</code></td></tr>
+<tr><td>Glow of the sun</td><td>How strong the glow in the sky around the sun is. Without it, this is 1. It needs &quot;Width of the sun&quot; or &quot;Time of day&quot;.</td><td>0 to 5</td><td><code>sunGlow</code></td></tr>
+<tr><td>Shade</td><td>The name of the color of the light in the shade.</td><td>A color of the effect</td><td><code>shade</code></td></tr>
+<tr><td>Light in the shade</td><td>How much light there is in the shade. With &quot;Time of day&quot;, it is that at noon, and without it 0.42 then.</td><td>0 to 10</td><td><code>shadeStrength</code></td></tr>
+<tr><td>Light of the moon</td><td>How strong the light of the moon is at midnight. Without it, this is 0.28. It needs &quot;Time of day&quot;, because a moon stands opposite the sun.</td><td>0 to 10</td><td><code>moonStrength</code></td></tr>
+<tr><td>Width of the moon</td><td>How wide the moon is, in degrees. Without it, this is 3. It needs &quot;Time of day&quot;.</td><td>0.1 to 90</td><td><code>moonWidth</code></td></tr>
+<tr><td>Phase of the moon</td><td>The phase of the moon: 0 is a new moon, 0.25 the first half, 0.5 a full moon, and 1 the next new one. Without it, the moon is full. It needs &quot;Time of day&quot;.</td><td>0 to 1</td><td><code>moonPhase</code></td></tr>
+<tr><td>Stars</td><td>How bright the stars are. 1 is a clear night. With &quot;Time of day&quot;, they are seen only at night, and this is 1 without it. Without both, there are none.</td><td>0 to 5</td><td><code>stars</code></td></tr>
+<tr><td>How many stars</td><td>How many stars there are. 1 is a sky far from any town. Without it, this is 0.6.</td><td>0 to 1</td><td><code>starAmount</code></td></tr>
+<tr><td>Twinkling</td><td>How much the stars twinkle. Without it, this is 0.4.</td><td>0 to 1</td><td><code>starTwinkle</code></td></tr>
+<tr><td>Milky way</td><td>How bright the band of the Milky Way is. Without it, this is 0.4.</td><td>0 to 1</td><td><code>milkyWay</code></td></tr>
+<tr><td>Clouds</td><td>How much of the sky the clouds cover. 0.4 is a fine day and 1 a gray one. With &quot;Time of day&quot;, many clouds take light from the sun. Without it, there are none.</td><td>0 to 1</td><td><code>clouds</code></td></tr>
+<tr><td>Cloud size</td><td>How large the clouds are. 2 is twice as wide. Without it, this is 1.</td><td>0.05 to 20</td><td><code>cloudSize</code></td></tr>
+<tr><td>Cloud softness</td><td>How soft the clouds are. 0 is heaps with a clear edge, and 1 thin veils. Without it, this is 0.2.</td><td>0 to 1</td><td><code>cloudSoftness</code></td></tr>
+<tr><td>Cloud thickness</td><td>How thick the clouds are. With 0, one sees through them, and with 1 they are dark in their middle. Without it, this is 0.6.</td><td>0 to 1</td><td><code>cloudThickness</code></td></tr>
+<tr><td>Cloud speed</td><td>How fast the clouds move. 1 is a light wind, which also counts without this value.</td><td>0 to 100</td><td><code>cloudSpeed</code></td></tr>
+<tr><td>Clouds move to</td><td>Where the clouds move to, in degrees. 0 is to the right (+X), and 90 away from the viewer (-Z). Without it, this is 0.</td><td>-360 to 360</td><td><code>cloudDegrees</code></td></tr>
+<tr><td>Clouds in light</td><td>The name of the color of the clouds where they have light. Without it, they are white. With &quot;Time of day&quot;, the time says it.</td><td>A color of the effect</td><td><code>cloudColor</code></td></tr>
+<tr><td>Clouds in shade</td><td>The name of the color of the clouds where they have no light. Without it, this is a gray blue. With &quot;Time of day&quot;, the time says it.</td><td>A color of the effect</td><td><code>cloudShade</code></td></tr>
+<tr><td>Northern lights</td><td>How strong the northern lights are. 1 is a good night for them. Without it, there are none.</td><td>0 to 5</td><td><code>northernLights</code></td></tr>
+<tr><td>Lower color</td><td>The name of the color of the northern lights at their lower edge. Without it, this is a green.</td><td>A color of the effect</td><td><code>northernLow</code></td></tr>
+<tr><td>Upper color</td><td>The name of the color of the northern lights high up. Without it, this is a violet.</td><td>A color of the effect</td><td><code>northernHigh</code></td></tr>
+<tr><td>Shooting stars</td><td>About how many shooting stars come in one minute. Without it, there are none.</td><td>0 to 120</td><td><code>shootingStars</code></td></tr>
+<tr><td>Rainbow</td><td>How strong the rainbow is. It stands opposite the sun, and only as high as the sun is low. Without it, there is none. It needs &quot;Width of the sun&quot; or &quot;Time of day&quot;.</td><td>0 to 1</td><td><code>rainbow</code></td></tr>
+<tr><td>Ground fog</td><td>How much the fog on the ground hides at most. 1 hides everything in it. Without it, there is no fog.</td><td>0 to 1</td><td><code>groundFog</code></td></tr>
+<tr><td>Fog top</td><td>Up to which height the fog on the ground is dense, as a height of the world. Without it, this is 0.</td><td>-10000 to 10000</td><td><code>fogTop</code></td></tr>
+<tr><td>Fog fades above</td><td>How much higher than &quot;Fog top&quot; the fog is half as dense, in units. Without it, this is 1.</td><td>0.01 to 10000</td><td><code>fogHeight</code></td></tr>
+<tr><td>Half hidden after</td><td>On which way through the dense fog half of everything is hidden, in units. Without it, this is 12.</td><td>0.01 to 100000</td><td><code>fogHalf</code></td></tr>
+<tr><td>Banks of fog</td><td>How uneven the fog is. 0 is the same everywhere, and 1 banks with clear air between them. Without it, this is 0.5.</td><td>0 to 1</td><td><code>fogLumps</code></td></tr>
+<tr><td>Fog speed</td><td>How fast the fog moves to the right, in units each second. Without it, this is 0.3.</td><td>0 to 1000</td><td><code>fogSpeed</code></td></tr>
+<tr><td>Fog color</td><td>The name of the color of the fog on the ground. Without it, it has that of the horizon.</td><td>A color of the effect</td><td><code>fogColor</code></td></tr>
+<tr><td>Sunbeams</td><td>How bright the beams of light in the air are, such as below trees or behind a window. They are seen only where something throws a shadow. Without it, there are none.</td><td>0 to 5</td><td><code>sunbeams</code></td></tr>
+<tr><td>Beams reach</td><td>How far from the camera the beams are seen, in units. Less makes them finer. Without it, this is 40.</td><td>0.1 to 10000</td><td><code>beamReach</code></td></tr>
+<tr><td>Dust</td><td>How much dust hangs in the beams. 1 is an old attic. Without it, the air is clean.</td><td>0 to 1</td><td><code>beamDust</code></td></tr>
+</table></div>
+<h3 id="bright-light">Bright light</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Brightness</td><td>How bright the picture is, like the exposure of a camera. 1 changes nothing, which also counts without this value.</td><td>0 to 1000</td><td><code>brightness</code></td></tr>
+<tr><td>White from</td><td>How many times brighter than white something must be to become the brightest that a screen can show. More shows more differences between bright things, but makes white a little darker. Without it, this is 6.</td><td>1 to 1000</td><td><code>whiteFrom</code></td></tr>
+<tr><td>Glare strength</td><td>How much very bright things glare over the picture, as they do in the eye. Without it, this is 0.1.</td><td>0 to 1</td><td><code>glareStrength</code></td></tr>
+<tr><td>Glare from</td><td>How bright something must be to glare. 1 is white, which also counts without this value.</td><td>0 to 1000</td><td><code>glareFrom</code></td></tr>
+<tr><td>Sun brightness</td><td>How many times brighter than white the sun in the sky is. The game needs a sky and a light for it. Without it, no sun is seen.</td><td>0 to 1000</td><td><code>sunBrightness</code></td></tr>
+<tr><td>Height of the sun</td><td>How wide the sun is, in degrees. Without it, this is 2.</td><td>0.1 to 90</td><td><code>sunDegrees</code></td></tr>
+<tr><td>Eyes</td><td>How much the eyes get used to dark and bright places. 1 makes a night as bright as a day in the end, and without it they never change.</td><td>0 to 1</td><td><code>eyes</code></td></tr>
+<tr><td>Seconds to dark</td><td>How long the eyes need until they see well in the dark, in seconds. Without it, this is 3.</td><td>0 to 600</td><td><code>secondsToDark</code></td></tr>
+<tr><td>Seconds to bright</td><td>How long the eyes need until bright light does not dazzle anymore, in seconds. Without it, this is 1.</td><td>0 to 600</td><td><code>secondsToBright</code></td></tr>
+<tr><td>Most brighter</td><td>How many times brighter the eyes can make a dark picture. Without it, this is 8.</td><td>1 to 1000</td><td><code>mostBrighter</code></td></tr>
+<tr><td>Most darker</td><td>How many times darker the eyes can make a bright picture. Without it, this is 8.</td><td>1 to 1000</td><td><code>mostDarker</code></td></tr>
+</table></div>
+<h3 id="blur">Blur</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Sharp until</td><td>How far from the camera the blur begins. Everything nearer is sharp.</td><td>0.01 to 100000</td><td><code>sharpUntil</code></td></tr>
+<tr><td>Strength</td><td>How strong the blur is far away. A lot of it makes a world look like a small model.</td><td>0 to 1</td><td><code>strength</code></td></tr>
+<tr><td>Moves to</td><td>Where the blur begins when the game moves the focus. Without it, there is only one place for the focus.</td><td>0.01 to 100000</td><td><code>movesTo</code></td></tr>
+<tr><td>Move seconds</td><td>How long the focus takes to move, in seconds. Without it, this is 1.</td><td>0 to 600</td><td><code>moveSeconds</code></td></tr>
+</table></div>
+<h3 id="screen">Screen</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Form</td><td>What the picture looks like: an old &quot;Tv&quot;, a broken &quot;Signal&quot;, an old &quot;Film&quot;, color &quot;Colors apart&quot;, &quot;Danger&quot; that creeps in from the edges, &quot;Night vision&quot;, a &quot;Fisheye&quot;, &quot;Big pixels&quot;, or &quot;Rain&quot; or &quot;Frost&quot; on the lens. A game can use several at once.</td><td>Tv, Signal, Film, Fringes, Danger, Night vision, Fisheye, Big pixels, Rain, Frost</td><td><code>form</code></td></tr>
+<tr><td>Strength</td><td>How much of it is seen. 1 is all of it, which also counts without this value.</td><td>0 to 1</td><td><code>strength</code></td></tr>
+<tr><td>Grows for</td><td>How long it takes to come and to go when the game shows or hides it, in seconds. Without it, that happens at once.</td><td>0.01 to 60</td><td><code>growSeconds</code></td></tr>
+<tr><td>Texts change too</td><td>Whether texts and menus on the screen change too. That looks more like one real screen, but they are harder to read. Without it, they stay as they are.</td><td>On or off</td><td><code>coversTexts</code></td></tr>
+<tr><td>Color</td><td>The name of the color: of the danger, of an old film, of the light of night vision, or of the frost.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>Curved screen</td><td>How curved the screen of an old TV is. Without it, this is 0.5.</td><td>0 to 1</td><td><code>curve</code></td></tr>
+<tr><td>Dark lines</td><td>How dark the lines between the rows of an old TV are. Without it, this is 0.5.</td><td>0 to 1</td><td><code>lines</code></td></tr>
+<tr><td>How many lines</td><td>How many rows an old TV has. A small window shows fewer. Without it, there are 240.</td><td>60 to 540, whole</td><td><code>lineCount</code></td></tr>
+<tr><td>Softness</td><td>How soft the picture of an old TV is. Without it, this is 0.5.</td><td>0 to 1</td><td><code>softness</code></td></tr>
+<tr><td>Color stripes</td><td>How clearly the red, green and blue stripes of an old TV are seen. Without it, this is 0.4.</td><td>0 to 1</td><td><code>stripes</code></td></tr>
+<tr><td>Moving band</td><td>How clearly a slightly brighter band moves down an old TV. Without it, this is 0.4.</td><td>0 to 1</td><td><code>band</code></td></tr>
+<tr><td>Dark edge</td><td>How dark the edge of an old TV or film is. Without it, this is 0.5.</td><td>0 to 1</td><td><code>darkEdge</code></td></tr>
+<tr><td>Rows slip</td><td>How far the rows of a broken signal slip to the side. Without it, this is 0.6.</td><td>0 to 1</td><td><code>slip</code></td></tr>
+<tr><td>Colors apart</td><td>How far the colors of a broken signal come apart. Without it, this is 0.5.</td><td>0 to 1</td><td><code>fringes</code></td></tr>
+<tr><td>Wrong blocks</td><td>How many blocks of a broken signal are wrong. Without it, this is 0.5.</td><td>0 to 1</td><td><code>blocks</code></td></tr>
+<tr><td>Grain</td><td>How much grain an old film or night vision has. Without it, this is 0.5.</td><td>0 to 1</td><td><code>grain</code></td></tr>
+<tr><td>Scratches</td><td>How many scratches and how much dust an old film has. Without it, this is 0.5.</td><td>0 to 1</td><td><code>scratches</code></td></tr>
+<tr><td>Unsteady</td><td>How unsteady the picture and the light of an old film are. Without it, this is 0.5.</td><td>0 to 1</td><td><code>unrest</code></td></tr>
+<tr><td>In the middle</td><td>How much of the color fringes is also seen near the middle of the picture. Without it, they are only at the edge.</td><td>0 to 1</td><td><code>inMiddle</code></td></tr>
+<tr><td>Reach</td><td>How far the danger reaches into the picture. Without it, this is 0.5.</td><td>0 to 1</td><td><code>reach</code></td></tr>
+<tr><td>Ragged edge</td><td>How ragged the border of the danger is. Without it, this is 0.6.</td><td>0 to 1</td><td><code>ragged</code></td></tr>
+<tr><td>Beats a second</td><td>How many times in one second the danger beats like a heart. Without it, this is 1.</td><td>0 to 2</td><td><code>beats</code></td></tr>
+<tr><td>Strength of beat</td><td>How strong the beat of the danger is. Without it, this is 0.6.</td><td>0 to 1</td><td><code>beatStrength</code></td></tr>
+<tr><td>Brighter dark</td><td>How much brighter night vision makes dark places. Without it, this is 0.6.</td><td>0 to 1</td><td><code>boost</code></td></tr>
+<tr><td>Round glasses</td><td>How much of the round, dark edge of the glasses for night vision is seen. Without it, this is 1.</td><td>0 to 1</td><td><code>glasses</code></td></tr>
+<tr><td>Rows of pixels</td><td>How many big pixels are above each other. Fewer are larger. Without it, there are 180.</td><td>8 to 1080, whole</td><td><code>rows</code></td></tr>
+<tr><td>Steps of color</td><td>How many steps of brightness red, green and blue have with big pixels. A few look like a very old game. Without it, they keep all of them.</td><td>2 to 64, whole</td><td><code>colorSteps</code></td></tr>
+<tr><td>Size of drops</td><td>How large the drops of the rain are. 1 is a normal size, which also counts without this value.</td><td>0.25 to 4</td><td><code>dropSize</code></td></tr>
+<tr><td>Drop speed</td><td>How fast the drops of the rain run down. 1 is normal, which also counts without this value.</td><td>0 to 3</td><td><code>dropSpeed</code></td></tr>
+<tr><td>Mist</td><td>How misty the lens is between the drops of the rain. Without it, this is 0.5.</td><td>0 to 1</td><td><code>mist</code></td></tr>
+<tr><td>Needles of ice</td><td>How clearly the needles of the frost are seen. Without it, this is 0.7.</td><td>0 to 1</td><td><code>needles</code></td></tr>
+<tr><td>Thickness</td><td>How much the frost hides. 0 is clear ice. Without it, this is 0.8.</td><td>0 to 1</td><td><code>thickness</code></td></tr>
+</table></div>
+<h3 id="change">Change</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Form</td><td>How the old picture becomes the new one: a soft &quot;Fade&quot;, a &quot;Circle&quot; or a &quot;Wipe&quot; with the new one, &quot;Big pixels&quot; that grow and shrink again, &quot;Melting&quot; like wax, the slats of &quot;Blinds&quot;, a &quot;Slash&quot; that cuts it in two, &quot;Burning&quot; like paper, &quot;Shattering&quot; like glass, or &quot;Tv off&quot;, as when an old TV goes out.</td><td>Fade, Circle, Wipe, Big pixels, Melting, Blinds, Slash, Burning, Shattering, Tv off</td><td><code>form</code></td></tr>
+<tr><td>Goes on for</td><td>How long it takes, in seconds. Players wait for it, so about 1 is often right.</td><td>0.1 to 30</td><td><code>seconds</code></td></tr>
+<tr><td>Color</td><td>The name of the color of the border between both pictures, or of the light of a slash or a fire.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>Bright color</td><td>The name of the color where the border is brightest. For a TV that goes out, it is that of its light.</td><td>A color of the effect</td><td><code>hotColor</code></td></tr>
+<tr><td>Color between</td><td>The name of a color that covers the old picture before the new one comes, such as black. Without it, the new one comes at once.</td><td>A color of the effect</td><td><code>between</code></td></tr>
+<tr><td>Glowing edge</td><td>How wide the glowing border between both pictures is. 0 has none. Without it, this is 0.3.</td><td>0 to 1</td><td><code>edgeWidth</code></td></tr>
+<tr><td>Side</td><td>The side that changes first, in degrees: 0 is the right, 90 the top, 180 the left and 270 the bottom. A slash cuts across it. Without it, this is 180.</td><td>0 to 360</td><td><code>fromDegrees</code></td></tr>
+<tr><td>How many</td><td>How many slats the blinds have, how many columns run down, how many pixels are left at the largest, or how fine the border of a fire is.</td><td>1 to 64, whole</td><td><code>count</code></td></tr>
+<tr><td>Sound</td><td>The sound that the game plays when it starts: a WAV file, or the file of an effect that is only heard. When the change is copied into a game, its sound is copied too.</td><td>A sound of the library</td><td><code>sound</code></td></tr>
+</table></div>
+<h3 id="water">Water</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Deep color</td><td>The name of the color of water that is so deep that nobody sees its ground. It also says which light goes first: red in blue and green water, and blue in brown water.</td><td>A color of the effect</td><td><code>deepColor</code></td></tr>
+<tr><td>Clear distance</td><td>On which way through the water half of the light gets lost, in units. A clear lake has 2 or more, and a muddy pond 0.1.</td><td>0.001 to 100000</td><td><code>clearDistance</code></td></tr>
+<tr><td>Mirror</td><td>How strongly the water mirrors. 1 is as real water does, which also counts without this value, but in a flat view 0.55 does. With 0, the world is not drawn a second time.</td><td>0 to 1</td><td><code>mirror</code></td></tr>
+<tr><td>Mirror size</td><td>How wide and high the picture in the mirror is, as a part of the whole picture. Very calm water needs more than ripples do. Without it, this is 0.5.</td><td>0.1 to 1</td><td><code>mirrorSize</code></td></tr>
+<tr><td>Ripple strength</td><td>How steep the ripples are. 0 is water like glass, and 1 a windy day.</td><td>0 to 1</td><td><code>rippleStrength</code></td></tr>
+<tr><td>Ripple size</td><td>How long the largest ripples are, in units. There are smaller ones on them. Without it, this is 1.2, and in a flat view 0.8.</td><td>0.01 to 1000</td><td><code>rippleSize</code></td></tr>
+<tr><td>Ripple speed</td><td>How fast the ripples run. 1 is as fast as real ones when a unit is a meter. Without it, this is 0.7, and in a flat view 1.</td><td>0 to 100</td><td><code>rippleSpeed</code></td></tr>
+<tr><td>Gusts</td><td>How much the wind comes in gusts. With 0, the ripples are the same everywhere, and with 1, some places are quite smooth. Without it, this is 0.6.</td><td>0 to 1</td><td><code>gusts</code></td></tr>
+<tr><td>Between gusts</td><td>How wide a gust is, in units. Without it, this is 9.</td><td>0.1 to 10000</td><td><code>gustSize</code></td></tr>
+<tr><td>Bending</td><td>How much ripples and rings bend the ground that is seen through the water. 1 is as real water does, which also counts without this value. In a flat view, it is how far everything under water sways, and 0.3 without this value.</td><td>0 to 1</td><td><code>bending</code></td></tr>
+<tr><td>Glitter</td><td>How strongly the sun and lamps glitter on the water. 1 is as on real water, which also counts without this value.</td><td>0 to 10</td><td><code>glitter</code></td></tr>
+<tr><td>Shore depth</td><td>How deep the water is where its edge has faded in, in units. 0 gives the shore a hard line. Without it, this is 0.08.</td><td>0 to 1000</td><td><code>shoreDepth</code></td></tr>
+<tr><td>Ring speed</td><td>How far rings run over the water in one second, in units. In a flat view, it is how fast the waves of a splash run. Without it, this is 1.5, and in a flat view 5.</td><td>0.01 to 1000</td><td><code>ringSpeed</code></td></tr>
+<tr><td>Ring half seconds</td><td>After how many seconds rings are half as high. Mud has little, and a calm pool much. Without it, this is 1.2, and in a flat view 0.9.</td><td>0.01 to 600</td><td><code>ringHalfSeconds</code></td></tr>
+<tr><td>Light patterns</td><td>How strong the net of light is that the sun throws through the ripples onto the ground. It is seen only where the sun shines and the water is not deep. 1 is as in a pool at noon. Without it, there is none, and the water costs less.</td><td>0 to 1</td><td><code>lightPatterns</code></td></tr>
+<tr><td>Wave height</td><td>How high the large waves of a sea are, from the valley to the top, in units. A few are higher. Without it, the water has only ripples. It needs &quot;Wave length&quot;, and can be at most a seventh of it, because higher waves break.</td><td>0 to 1000</td><td><code>waveHeight</code></td></tr>
+<tr><td>Wave length</td><td>How far it is from the top of one large wave to the next, in units. There are smaller waves between them. Long waves run faster, as real ones do. It is needed with &quot;Wave height&quot;.</td><td>0.1 to 10000</td><td><code>waveLength</code></td></tr>
+<tr><td>Wave steepness</td><td>How sharp the tops of the waves are. 0 is round, and 1 is as sharp as in a storm, which also makes foam. Without it, this is 0.6.</td><td>0 to 1</td><td><code>waveSteepness</code></td></tr>
+<tr><td>Wave degrees</td><td>Where the waves run to, in degrees. 0 is to the right (+X), and 90 away from the viewer (-Z). Without it, this is 0.</td><td>-360 to 360</td><td><code>waveDegrees</code></td></tr>
+<tr><td>Wave spread</td><td>How much the directions of the waves differ, in degrees. With 0, they are long straight lines, and with 180, the sea is without order. Without it, this is 60.</td><td>0 to 360</td><td><code>waveSpread</code></td></tr>
+<tr><td>Flow speed</td><td>How fast a river flows where it is as wide as usual, in units each second. It is faster in the middle and in narrow places. A quiet river has 0.6 and rapids 3. The game brings the way of the river. In a flat view, it is how fast the ripples and the light drift to the right. Without it, the water stands still.</td><td>0 to 100</td><td><code>flowSpeed</code></td></tr>
+<tr><td>Foam</td><td>How much foam there is on the tops of steep waves, behind rocks and below falls. In a flat view, splashes and steep waves make it. Without it, this is 1, and in a flat view 0.6.</td><td>0 to 3</td><td><code>foam</code></td></tr>
+<tr><td>Foam color</td><td>The name of the color of foam. Without it, it is nearly white.</td><td>A color of the effect</td><td><code>foamColor</code></td></tr>
+<tr><td>Crest color</td><td>The name of the color of the light that comes through the thin tops of waves. Without it, this is a green blue.</td><td>A color of the effect</td><td><code>crestColor</code></td></tr>
+<tr><td>Color of the line</td><td>The name of the color of the line along the surface and of the light in the water. Only a flat view uses it. Without it, this is a pale blue.</td><td>A color of the effect</td><td><code>lineColor</code></td></tr>
+<tr><td>Color everywhere</td><td>How much of the deep color is everywhere under water, also right below the surface. Only a flat view uses it. Without it, this is 0.3.</td><td>0 to 1</td><td><code>tint</code></td></tr>
+<tr><td>Mirror reaches</td><td>How far below the surface the mirror picture is only half as strong, in units. Only a flat view uses it. Without it, this is 2.</td><td>0.01 to 10000</td><td><code>mirrorReach</code></td></tr>
+<tr><td>Seen from above</td><td>How high the surface is in the picture when one sees it from slightly above, in units. Without it, one sees the water exactly from the side. Only a flat view uses it.</td><td>0 to 1000</td><td><code>surfaceDepth</code></td></tr>
+<tr><td>Beams of light</td><td>How strong the beams of light are that come down through the surface. Only a flat view uses it. Without it, there are none.</td><td>0 to 1</td><td><code>beams</code></td></tr>
+<tr><td>Height of splashes</td><td>How high the highest drop of a splash flies, as a part of how far down the thing fell. 1 is as high, which also counts without this value, and 0 makes only waves. Only a flat view uses it.</td><td>0 to 5</td><td><code>splash</code></td></tr>
+</table></div>
+<h3 id="material">Material</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Color</td><td>The name of its color. For metal, it is the color of what the metal mirrors, and for glass the color of the light that comes through.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>Roughness</td><td>How rough the surface is. 0 is a mirror, 0.3 is satin and 1 is chalk.</td><td>0 to 1</td><td><code>roughness</code></td></tr>
+<tr><td>Metalness</td><td>How much of it is metal. Real things have 0 or 1, and metal under dust something between. Without it, it is no metal.</td><td>0 to 1</td><td><code>metalness</code></td></tr>
+<tr><td>Coat</td><td>How much of it has a clear, smooth coat, such as the varnish on wood or the paint of a car. Without it, there is none.</td><td>0 to 1</td><td><code>coat</code></td></tr>
+<tr><td>Pattern</td><td>What covers it: &quot;Wood&quot; with rings and fibers, &quot;Scratches&quot;, &quot;Brushed&quot; metal, &quot;Stone&quot;, &quot;Cracks&quot; that can glow, &quot;Lava&quot; that moves, or &quot;Gravel&quot;, &quot;Grass&quot;, &quot;Paving&quot; and &quot;Soil&quot; for the ground. It is worked out while it is drawn, so it has no seams. Without it, there is one color.</td><td>Wood, Scratches, Brushed, Stone, Cracks, Gravel, Grass, Paving, Soil, Lava</td><td><code>pattern</code></td></tr>
+<tr><td>Pattern color</td><td>The name of the second color of the pattern, such as the dark rings of wood or the gaps between paving stones. It is needed with &quot;Pattern&quot;.</td><td>A color of the effect</td><td><code>patternColor</code></td></tr>
+<tr><td>Pattern strength</td><td>How strongly the colors of the pattern differ. Without it, this is 1.</td><td>0 to 1</td><td><code>patternStrength</code></td></tr>
+<tr><td>Pattern size</td><td>How large the pattern is, in units: a ring of wood, a scratch, a pebble, the height of a row of stones, a plate between cracks, or a bump. Without it, this is 0.1.</td><td>0.001 to 1000</td><td><code>patternSize</code></td></tr>
+<tr><td>Bumps</td><td>How deep the bumps of the pattern are. 1 is usual. Without a pattern, they make the surface uneven, such as hammered metal. Without it, it is smooth.</td><td>0 to 4</td><td><code>bumps</code></td></tr>
+<tr><td>Wetness</td><td>How wet it is. Wet things are darker and smoother, and water stands in the low places of the ground. A game can change it, such as when it rains. Without it, it is dry.</td><td>0 to 1</td><td><code>wetness</code></td></tr>
+<tr><td>Fire color</td><td>The name of the color in which it shines by itself. With &quot;Cracks&quot; and &quot;Lava&quot;, only the cracks do. It is needed with &quot;Glow strength&quot;.</td><td>A color of the effect</td><td><code>glowColor</code></td></tr>
+<tr><td>Glow strength</td><td>How strongly it shines by itself. 1 has its color even in the dark, and more needs a game with bright light. It lights nothing else, so put a lamp beside it. Without it, it does not shine.</td><td>0 to 100</td><td><code>glowStrength</code></td></tr>
+<tr><td>Flow speed</td><td>How fast lava moves. 1 is slow, as real lava with a crust. Without it, this is 1.</td><td>0 to 20</td><td><code>flowSpeed</code></td></tr>
+<tr><td>See through</td><td>How clear it is: 1 is glass, and less looks as if there was milk in it. Without it, nobody sees through.</td><td>0 to 1</td><td><code>clearness</code></td></tr>
+<tr><td>Thickness</td><td>How thick the glass is, in units. A solid ball is as thick as it is wide, and a bottle only as its wall. Without it, this is 0.1.</td><td>0.001 to 1000</td><td><code>thickness</code></td></tr>
+<tr><td>Bending</td><td>How strongly glass bends what is behind it. 0 is not at all, 1 is glass, and 3 is diamond. Without it, this is 1.</td><td>0 to 3</td><td><code>bending</code></td></tr>
+</table></div>
+<h3 id="wind">Wind</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Speed</td><td>How fast it blows on average, in units each second. In meters, 3 is a light breeze, 8 is fresh and 20 is a storm.</td><td>0 to 100</td><td><code>speed</code></td></tr>
+<tr><td>Degrees</td><td>Where it blows to, seen from above, in degrees. 0 is right, which also counts without this value, 90 away from the viewer, 180 left and 270 toward the viewer.</td><td>0 to 360</td><td><code>degrees</code></td></tr>
+<tr><td>Gusts</td><td>How uneven it is. 0 is the same wind everywhere, and 1 has calm places and gusts of almost twice the speed. Without it, this is 0.5.</td><td>0 to 1</td><td><code>gusts</code></td></tr>
+<tr><td>Between gusts</td><td>About how far it is from one gust to the next, in units. Without it, this is 14.</td><td>0.1 to 1000</td><td><code>gustSize</code></td></tr>
+<tr><td>Haze</td><td>How much of what is far away the dust hides that it carries, such as the sand of a storm. 1 hides all of it. It takes the place of the haze of a sky. Without it, the wind carries nothing that hides the view.</td><td>0 to 1</td><td><code>haze</code></td></tr>
+<tr><td>Color of the haze</td><td>The name of the color of that dust. It is needed with &quot;Haze&quot;.</td><td>A color of the effect</td><td><code>hazeColor</code></td></tr>
+<tr><td>Haze: begins after</td><td>How far from the viewer the dust begins to hide things, in units. Without it, it begins at once.</td><td>0 to 10000</td><td><code>hazeStart</code></td></tr>
+<tr><td>Haze: half hidden</td><td>After how many more units the dust hides half of what it can hide. Without it, this is 10.</td><td>0.1 to 10000</td><td><code>hazeHalf</code></td></tr>
+</table></div>
+<h3 id="grass">Grass</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Color at the ground</td><td>The name of the color of the blades at the ground, where little light arrives.</td><td>A color of the effect</td><td><code>rootColor</code></td></tr>
+<tr><td>Color of the tips</td><td>The name of the color of the blades at their tips.</td><td>A color of the effect</td><td><code>tipColor</code></td></tr>
+<tr><td>Color of dry ones</td><td>The name of the color of dry blades at their tips. It is needed with &quot;How many are dry&quot;.</td><td>A color of the effect</td><td><code>dryColor</code></td></tr>
+<tr><td>How many are dry</td><td>How many of the blades are dry. 1 is all of them. Without it, none are.</td><td>0 to 1</td><td><code>dryness</code></td></tr>
+<tr><td>Amount</td><td>How much of the grass there is. 0 is none, and 1 every blade that the game planted, which also counts without this value.</td><td>0 to 1</td><td><code>amount</code></td></tr>
+<tr><td>Height</td><td>How long the longest blades are, in units.</td><td>0.001 to 100</td><td><code>height</code></td></tr>
+<tr><td>Shorter ones</td><td>How much shorter others are. 0 is all the same, and 1 has some that hardly come out of the ground. Without it, this is 0.5.</td><td>0 to 1</td><td><code>heightDifference</code></td></tr>
+<tr><td>Width</td><td>How wide a blade is at the ground, in units. A tenth or a twentieth of &quot;Height&quot; looks right.</td><td>0.0001 to 10</td><td><code>width</code></td></tr>
+<tr><td>Softness</td><td>How far the wind bends it. 0 is stiff and 1 is soft. Without it, this is 0.7.</td><td>0 to 1</td><td><code>softness</code></td></tr>
+<tr><td>Lean</td><td>How far the blades lean to all sides without wind. 0 is upright, and 1 hangs down. Without it, this is 0.4.</td><td>0 to 1</td><td><code>lean</code></td></tr>
+<tr><td>Shine</td><td>How much brighter the blades get when the wind bends them. It shows gusts from far away. Without it, this is 0.5.</td><td>0 to 1</td><td><code>shine</code></td></tr>
+<tr><td>All blades up to</td><td>Up to which distance from the viewer all blades are drawn, in units. Farther away, there are fewer and wider ones. It decides most about how much time the grass costs. Without it, this is 10.</td><td>0.1 to 1000</td><td><code>fullDistance</code></td></tr>
+<tr><td>Reach</td><td>How far from the viewer the last blades sink into the ground, in units. Beyond it, only the ground is seen, so give it the color of the grass. Without it, this is 90.</td><td>0.1 to 10000</td><td><code>reach</code></td></tr>
+</table></div>
+<h3 id="weather">Weather</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Kind</td><td>What falls: &quot;Rain&quot;, &quot;Hail&quot;, &quot;Snow&quot; or &quot;Ash&quot;. Rain makes the world wet, and the others make it white or gray. With &quot;Fog&quot;, nothing falls, and fog lies on the ground. It is only for a flat view.</td><td>Rain, Hail, Snow, Ash, Fog</td><td><code>kind</code></td></tr>
+<tr><td>Amount</td><td>How much falls. 0 is nothing, 0.2 a drizzle and 1 a downpour or a blizzard. For &quot;Fog&quot;, it is how much the fog hides.</td><td>0 to 1</td><td><code>amount</code></td></tr>
+<tr><td>Size of drops</td><td>How large the drops or flakes are. 1 is the usual size of their kind, which also counts without this value.</td><td>0.1 to 10</td><td><code>dropSize</code></td></tr>
+<tr><td>Fall speed</td><td>How fast they fall. 1 is the usual speed of their kind, which also counts without this value.</td><td>0.1 to 10</td><td><code>fallSpeed</code></td></tr>
+<tr><td>Sway</td><td>How far flakes of snow or ash sway. 1 is the usual way, which also counts without this value.</td><td>0 to 10</td><td><code>sway</code></td></tr>
+<tr><td>Glow</td><td>How much of the ash glows. 1 is about every third flake. Without it, none does.</td><td>0 to 1</td><td><code>glow</code></td></tr>
+<tr><td>Color</td><td>The name of the color of what falls. Without it, it has the usual one of its kind.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>Wetness</td><td>How wet the world gets, from 0 for dry to 1 for soaked with puddles. Without it, enough rain soaks it. Only rain and melting snow make it wet.</td><td>0 to 1</td><td><code>wetness</code></td></tr>
+<tr><td>Puddles</td><td>How much of flat ground puddles fill in a soaked world. Without it, this is 0.4.</td><td>0 to 1</td><td><code>puddles</code></td></tr>
+<tr><td>Cover</td><td>How white the world gets, from 0 for not at all to 1 for snow on everything that faces up. Without it, enough snow covers it. Hail covers less.</td><td>0 to 1</td><td><code>cover</code></td></tr>
+<tr><td>Color on the ground</td><td>The name of the color of what lies on the ground. Without it, it is white as snow. Ash needs a gray.</td><td>A color of the effect</td><td><code>coverColor</code></td></tr>
+<tr><td>Changes within</td><td>How many seconds it takes at most until the world is as wet or as white as it gets. Without it, this is 30.</td><td>0.1 to 3600</td><td><code>secondsToChange</code></td></tr>
+<tr><td>Ends within</td><td>How many seconds a soaked or white world takes until it is dry again, or until all has melted. Without it, this is 120.</td><td>0.1 to 36000</td><td><code>secondsToEnd</code></td></tr>
+<tr><td>Clouds</td><td>How much of the sky clouds cover at least. They are gray, and so is the light. Without it, the sky keeps its clouds. A game can leave out all changes of the sky.</td><td>0 to 1</td><td><code>clouds</code></td></tr>
+<tr><td>Darkness</td><td>How much darker the sky, the clouds and the light get. 0.3 is a gray day, and 0.8 the dark before a thunderstorm. Without it, they stay as bright.</td><td>0 to 1</td><td><code>darkness</code></td></tr>
+<tr><td>Haze</td><td>How much of what is far away hides behind all the drops or flakes. 1 hides all of it. In a flat view, it is fog in front of the game and behind it. Without it, the haze stays as it is.</td><td>0 to 1</td><td><code>haze</code></td></tr>
+<tr><td>Color of the haze</td><td>The name of the color of that haze. Without it, it has that of the horizon.</td><td>A color of the effect</td><td><code>hazeColor</code></td></tr>
+<tr><td>Haze: begins after</td><td>How far from the viewer that haze begins, in units. Without it, it begins at once.</td><td>0 to 10000</td><td><code>hazeStart</code></td></tr>
+<tr><td>Haze: half hidden</td><td>After how many more units that haze hides half of what it can hide. Without it, this is 40.</td><td>0.1 to 10000</td><td><code>hazeHalf</code></td></tr>
+<tr><td>Strikes a minute</td><td>About how often lightning strikes in one minute. The &quot;Parts&quot; of the file are then one strike. Its light is also inside of the clouds. Without it, there is none.</td><td>0 to 20</td><td><code>lightning</code></td></tr>
+<tr><td>Color of lightning</td><td>The name of the color of the light of lightning in the clouds. Without it, it is a bluish white.</td><td>A color of the effect</td><td><code>lightningColor</code></td></tr>
+<tr><td>Light of lightning</td><td>How bright lightning lights the clouds and the world. Without it, this is 1.</td><td>0 to 3</td><td><code>lightningLight</code></td></tr>
+<tr><td>Nearest strike</td><td>How far from the viewer the nearest lightning strikes, in units. Without it, this is 90.</td><td>1 to 10000</td><td><code>lightningNear</code></td></tr>
+<tr><td>Farthest strike</td><td>How far from the viewer the farthest lightning strikes, in units. The farther, the later one hears the thunder. Without it, this is 500.</td><td>1 to 10000</td><td><code>lightningFar</code></td></tr>
+<tr><td>Sound of thunder</td><td>The sound of thunder: a WAV file, or the file of an effect that is only heard, such as effects/sounds/near-thunder.json. The effect wishes for it as long after the light as the sound needs, and the game plays it. When the weather is copied into a game, its thunder is copied too.</td><td>A sound of the library</td><td><code>thunder</code></td></tr>
+<tr><td>Fog fades above</td><td>How high fog reaches above the ground, in units. Only a flat view uses it. Without it, &quot;Haze&quot; is everywhere, and &quot;Fog&quot; reaches 2.5 units.</td><td>0.05 to 1000</td><td><code>fogHeight</code></td></tr>
+<tr><td>Lumps of fog</td><td>How large the lumps of the fog are, in units. Only a flat view uses it. Without it, this is 3.</td><td>0.1 to 1000</td><td><code>fogSize</code></td></tr>
+<tr><td>Depth of snow</td><td>How high snow, hail or ash lies on ledges in the end, in units. Only a flat view uses it. Without it, this is 0.25.</td><td>0 to 100</td><td><code>coverDepth</code></td></tr>
+</table></div>
+<h3 id="slime">Slime</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Color</td><td>The name of the color of the slime.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+<tr><td>Edge color</td><td>The name of the color of its edge. Without it, this is a dark green.</td><td>A color of the effect</td><td><code>edgeColor</code></td></tr>
+<tr><td>Color of the light</td><td>The name of the color of the light on it, and of its hottest places when it has &quot;Fire&quot;. Without it, this is a pale green.</td><td>A color of the effect</td><td><code>shineColor</code></td></tr>
+<tr><td>How many drops</td><td>Of how many drops the puddle is made. They flow into each other, so more of them make it fuller.</td><td>1 to 32, whole</td><td><code>drops</code></td></tr>
+<tr><td>Size of drops</td><td>How large the drops are from the middle to the edge, in units.</td><td>0.02 to 100</td><td><code>dropSize</code></td></tr>
+<tr><td>Width</td><td>How wide the puddle is, in units.</td><td>0.1 to 1000</td><td><code>width</code></td></tr>
+<tr><td>Lumps rise</td><td>How high lumps rise out of the puddle, in units. When they rise high enough, they come off for a moment. Without it, this is 0.6.</td><td>0 to 100</td><td><code>rise</code></td></tr>
+<tr><td>Drips after</td><td>After about how many seconds the next drop falls, when the game gives the slime a ceiling. Without it, none falls.</td><td>0.5 to 600</td><td><code>dripSeconds</code></td></tr>
+<tr><td>See through</td><td>How well one sees through it. 0 is not at all, and 1 leaves only its edge and its light. Without it, this is 0.2.</td><td>0 to 1</td><td><code>clearness</code></td></tr>
+<tr><td>Glowing edge</td><td>How wide its edge is, in units. In pixel art, this is at least one pixel. Without it, this is 0.06.</td><td>0 to 10</td><td><code>edgeWidth</code></td></tr>
+<tr><td>Shine</td><td>How strong the light on it is. Without it, this is 0.8.</td><td>0 to 1</td><td><code>shine</code></td></tr>
+<tr><td>Fire</td><td>How much of it glows, as lava does. Without it, none does.</td><td>0 to 1</td><td><code>heat</code></td></tr>
+<tr><td>Brightness</td><td>How bright the glowing places are. More than 1 needs the bright light of a game. Without it, this is 1.</td><td>0 to 20</td><td><code>brightness</code></td></tr>
+<tr><td>Halo</td><td>How strong the soft light around the glowing places is. Without it, there is none.</td><td>0 to 1</td><td><code>halo</code></td></tr>
+</table></div>
+<h3 id="jelly">Jelly</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Softness</td><td>How far it gives way when it lands, is pushed or is hit. 1 is like jelly, 0.3 like rubber, and 0 is stiff.</td><td>0 to 3</td><td><code>softness</code></td></tr>
+<tr><td>Wobbles a second</td><td>How often it wobbles to and fro in one second. Large things wobble slowly. Without it, this is 2.6.</td><td>0.2 to 12</td><td><code>wobblesPerSecond</code></td></tr>
+<tr><td>Half as far after</td><td>After how many seconds it wobbles only half as far. Without it, this is 0.35.</td><td>0.05 to 10</td><td><code>halfSeconds</code></td></tr>
+<tr><td>Color</td><td>The name of a color that is multiplied with the picture, so a white picture gets this color. Without it, the picture stays as it is.</td><td>A color of the effect</td><td><code>color</code></td></tr>
+</table></div>
+<h3 id="marks">Marks</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Shape</td><td>What leaves the marks: a &quot;Foot&quot;, a &quot;Wheel&quot;, or something &quot;Round&quot; that rolls or goes through.</td><td>Foot, Wheel, Round</td><td><code>shape</code></td></tr>
+<tr><td>Width of marks</td><td>How wide a mark is, in units. A shoe has about 0.12 and is 2.6 times as long, a wheel of a car has 0.2, and somebody who walks opens fog for about 1.6.</td><td>0.01 to 10</td><td><code>width</code></td></tr>
+<tr><td>Depth of marks</td><td>How deep a mark is in the ground or in the snow, in units. Without it, this is 0.05.</td><td>0 to 2</td><td><code>depth</code></td></tr>
+<tr><td>Raised beside them</td><td>How high the ground rises beside a mark, as a part of &quot;Depth&quot;. Snow has about 0.2, dry sand 0.4 and mud 0.6. Without it, this is 0.35.</td><td>0 to 1</td><td><code>edge</code></td></tr>
+<tr><td>Grass lies flat</td><td>How flat the grass lies. 1 is on the ground, which also counts without this value.</td><td>0 to 1</td><td><code>flatness</code></td></tr>
+<tr><td>Marks stay for</td><td>After how many seconds a mark is full again, the grass stands again or the fog is closed. Without it, marks stay, and fog needs 6.</td><td>0.1 to 36000</td><td><code>seconds</code></td></tr>
+</table></div>
+<h3 id="sound-1">Sound</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Kind</td><td>What is heard. These go on until the game stops them: &quot;Rain&quot;, &quot;Wind&quot;, &quot;Stream&quot;, &quot;Waves&quot;, &quot;How many drops&quot; that fall into water, &quot;Fire&quot;, the &quot;Buzz&quot; of an insect, and a &quot;Motor&quot;. These play once: &quot;Sound of thunder&quot;, &quot;Blast&quot;, &quot;Rocket&quot;, &quot;Step&quot;, &quot;Hit&quot;, &quot;Swing&quot;, &quot;Magic&quot; and &quot;Reward&quot;.</td><td>Rain, Wind, Stream, Waves, Drops, Fire, Buzz, Motor, Thunder, Blast, Rocket, Step, Hit, Swing, Magic, Reward</td><td><code>kind</code></td></tr>
+<tr><td>Ground</td><td>What rain falls on, a foot steps on, something hits, or wind blows through. Rain has leaves, grass, stone, wood, metal, cloth and water, and without this value it falls on earth. A step has grass, leaves, stone, wood, gravel, sand, mud, snow, metal and water, and a hit has these, cloth and glass. Both need it. Wind has leaves and grass, and without this value it is only air.</td><td>Leaves, Grass, Stone, Wood, Metal, Cloth, Water, Gravel, Sand, Mud, Snow, Glass</td><td><code>ground</code></td></tr>
+<tr><td>Loudness</td><td>How loud it is, from 0 for silent to 1, which also counts without this value. It changes nothing else.</td><td>0 to 1</td><td><code>volume</code></td></tr>
+<tr><td>How much sound</td><td>How much of it there is: from single drops to a roar, from a light breeze to a storm, from embers to a blaze, or how hard something hits. 0 is hardly anything, and 1 the most. It changes how it sounds, not only how loud it is, and a game can change it while it plays. Without it, this is 0.6.</td><td>0 to 1</td><td><code>strength</code></td></tr>
+<tr><td>Sounds as large as</td><td>How large or heavy that is what makes the sound: the drops, the waves, the fire, the person or the thing. Larger things sound deeper. Without it, this is 1, which is the usual size.</td><td>0.1 to 10</td><td><code>size</code></td></tr>
+<tr><td>Time of the sound</td><td>How long it takes, in seconds: the whole sound for one that plays once, and from one wave to the next for &quot;Waves&quot;. Without it, each kind has its usual time.</td><td>0.05 to 60</td><td><code>seconds</code></td></tr>
+<tr><td>Sounds as far as</td><td>How far away it happens, in meters. Far away, high tones are lost, and thunder and blasts get longer and softer. Without it, thunder is 1000 away, and a blast and a rocket 30.</td><td>1 to 20000</td><td><code>distance</code></td></tr>
+<tr><td>Small sounds</td><td>About how many single small sounds there are in one second at full &quot;Strength&quot;: drops, bubbles, crackles, crumbs under a foot, splinters or sparkles. Without it, each kind has its usual number.</td><td>0 to 2000</td><td><code>grains</code></td></tr>
+<tr><td>Even rushing</td><td>How much even rushing there is behind the single sounds, such as many drops far away, the hiss of a fire, the tires of a car or the air in a spell. 0 is none. Without it, this is 0.5.</td><td>0 to 1</td><td><code>rush</code></td></tr>
+<tr><td>Lowest tones</td><td>Tones that are lower than this get softer, in hertz. Take 200 or more for something thin, such as a small radio. Without it, all low tones stay.</td><td>20 to 20000</td><td><code>low</code></td></tr>
+<tr><td>Highest tones</td><td>Tones that are higher than this get softer, in hertz. 1000 sounds dull, as from another room. Without it, all high tones stay.</td><td>20 to 20000</td><td><code>high</code></td></tr>
+<tr><td>Clear tone</td><td>How clearly one hears a single tone in it: the howl of wind, the whistle of a rocket or a blade, how sharp a buzz is, how clearly a motor beats, or how long a thing rings. 0 is none, and 1 the most. Without it, each kind has its usual amount.</td><td>0 to 1</td><td><code>tone</code></td></tr>
+<tr><td>Height of the tone</td><td>How high that tone is, in hertz. 440 is the A in the middle of a piano, and twice as much is an octave higher. For &quot;Rocket&quot;, &quot;Magic&quot; and &quot;Reward&quot;, it is where the sound begins. For &quot;Buzz&quot;, it is how often the wings beat, and for &quot;Motor&quot; how often it fires. Without it, each kind has its usual height.</td><td>20 to 8000</td><td><code>pitch</code></td></tr>
+<tr><td>Tone rises</td><td>By how much the tone rises until the end, in half tones. 12 is an octave, and less than 0 lets it fall. Without it, a rocket rises by 14, and a swing and a spell do not.</td><td>-48 to 48</td><td><code>rise</code></td></tr>
+<tr><td>Notes</td><td>The notes one after another, in half tones above &quot;Pitch&quot;, such as [0, 4, 7, 12]. A reward plays them as a tune, and a spell lets them flow into each other. It can have up to 16.</td><td>Notes, only in the file</td><td><code>notes</code></td></tr>
+<tr><td>Sound comes, goes</td><td>How much it gets stronger and weaker by itself, as in gusts of wind. 0 is always the same, and 1 lets it almost stop now and then. Without it, each kind has its usual amount.</td><td>0 to 1</td><td><code>gusts</code></td></tr>
+<tr><td>Left to right</td><td>How wide it is. 0 comes from one point, and 1 from everywhere between left and right. Without it, each kind has its usual width.</td><td>0 to 1</td><td><code>width</code></td></tr>
+<tr><td>Different each time</td><td>How different it is each time it plays. 0 is almost the same, and 1 very different. Without it, this is 0.5.</td><td>0 to 1</td><td><code>variety</code></td></tr>
+</table></div>
+<h3 id="room">Room</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Width of the room</td><td>How wide and high the room is, in meters. A small room has 3, a church 20.</td><td>1 to 100</td><td><code>size</code></td></tr>
+<tr><td>Hardness of walls</td><td>How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.</td><td>0 to 1</td><td><code>hardness</code></td></tr>
+<tr><td>Loudness of echo</td><td>How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.</td><td>0 to 1</td><td><code>strength</code></td></tr>
+<tr><td>Length of the room</td><td>How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.</td><td>1 to 200</td><td><code>length</code></td></tr>
+</table></div>
+<h3 id="filter">Filter</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Kind</td><td>What is between the sound and the listener: a &quot;Wall&quot;, &quot;Water&quot;, an old &quot;Radio&quot; or a &quot;Telephone&quot;. The other values change it.</td><td>Wall, Water, Radio, Telephone</td><td><code>kind</code></td></tr>
+<tr><td>How much filter</td><td>How much of it there is, from 0 for nothing to 1 for all of it, which also counts without this value. A thin wall has less.</td><td>0 to 1</td><td><code>strength</code></td></tr>
+<tr><td>Lowest tones left</td><td>The deepest tone that stays, in hertz. Without it, each kind has its usual one, and a wall lets all deep tones through.</td><td>10 to 20000</td><td><code>low</code></td></tr>
+<tr><td>Highest tones left</td><td>The highest tone that stays, in hertz. Without it, a wall has 420, water 320, a radio 3800 and a telephone 2600.</td><td>10 to 20000</td><td><code>high</code></td></tr>
+<tr><td>Scratching</td><td>How much it scratches, as a loudspeaker that is too loud, from 0 for clean to 1. Without it, only a radio and a telephone do.</td><td>0 to 1</td><td><code>grit</code></td></tr>
+<tr><td>Loudness after it</td><td>How loud what is left is, from 0 for silent to 1. Without it, each kind has its usual one.</td><td>0 to 1</td><td><code>volume</code></td></tr>
+</table></div>
+<h3 id="movement">Movement</h3>
+<div class="table"><table>
+<tr><th>Value</th><th>What it does</th><th>What it can be</th><th>In the file</th></tr>
+<tr><td>Kind</td><td>How it moves: &quot;Still&quot; stays ahead of the listener, &quot;Pass&quot; goes by from left to right again and again, &quot;Circle&quot; goes around the listener, and &quot;Wander&quot; flies here and there.</td><td>Still, Pass, Circle, Wander</td><td><code>kind</code></td></tr>
+<tr><td>How far away</td><td>How far away it is, in meters: how far ahead for &quot;Still&quot;, how close it comes for &quot;Pass&quot;, and how large the circle or the place is where it wanders.</td><td>0.1 to 20000</td><td><code>distance</code></td></tr>
+<tr><td>How fast it moves</td><td>How fast it is, in meters each second. A car in a town has 14. Every kind except &quot;Still&quot; needs it.</td><td>0.1 to 200</td><td><code>speed</code></td></tr>
+<tr><td>Heard as far as</td><td>How far away it is still heard, in meters. It has to be more than &quot;Distance&quot;.</td><td>0.5 to 50000</td><td><code>reach</code></td></tr>
+</table></div>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

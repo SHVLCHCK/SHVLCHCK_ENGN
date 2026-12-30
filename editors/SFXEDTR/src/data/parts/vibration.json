@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Vibration",
+  "about": "The gamepad vibrates, when the game lets it.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "parts": [
+    { "id": "vibration", "kind": "feel", "vibrateSlow": 0.6, "vibrateQuick": 0.4, "seconds": 0.2 }
+  ]
+}

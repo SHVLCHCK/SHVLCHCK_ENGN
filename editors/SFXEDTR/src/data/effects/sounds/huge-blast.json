@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Huge blast",
+  "about": "A deep bang whose cloud roars for a long time.",
+  "theme": "sounds",
+  "group": "Blasts that are heard",
+  "tags": ["explosion", "boom", "blast", "huge", "bomb", "deep"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Size", "about": "How large it is. A large blast sounds deeper.", "most": 2.5, "changes": ["sound.size"] },
+    { "name": "Length", "about": "How long the roar goes on.", "most": 2, "changes": ["sound.seconds"] },
+    { "name": "Pieces", "about": "How many pieces fall down again.", "most": 4, "changes": ["sound.grains"] },
+    { "name": "Distance", "about": "How far away it is.", "most": 10, "changes": ["sound.distance"] }
+  ],
+  "sound": { "kind": "blast", "strength": 1, "size": 2.6, "seconds": 4.5, "distance": 40, "grains": 45 }
+}

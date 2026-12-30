@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Old TV",
+  "about": "The whole picture is on a curved, old TV with dark lines and soft colors.",
+  "theme": "screenAndSceneChanges",
+  "group": "Old screens",
+  "tags": ["retro", "screen", "lines", "tube", "monitor", "arcade", "crt"],
+  "views": ["2d", "3d"],
+  "style": "pixelArt",
+  "colors": {},
+  "controls": [
+    { "name": "Curve", "about": "How round the screen is.", "most": 2, "changes": ["screen.curve"] },
+    { "name": "Lines", "about": "How dark the lines between the rows are.", "most": 1.6, "changes": ["screen.lines"] },
+    { "name": "Softness", "about": "How soft the picture is.", "most": 2, "changes": ["screen.softness"] },
+    { "name": "Colored stripes", "about": "How clearly red, green and blue are seen.", "most": 2.2, "changes": ["screen.stripes"] }
+  ],
+  "screen": { "form": "tv", "strength": 1, "curve": 0.45, "lines": 0.55, "softness": 0.45, "stripes": 0.4, "band": 0.35, "darkEdge": 0.5 }
+}

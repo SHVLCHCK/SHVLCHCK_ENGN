@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261229_code
+// 261229_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Sdl3;
@@ -10,11 +10,26 @@ internal enum SdlGpuTextureFormat
     Invalid = 0,
     Rgba8 = 4,
 
+    /// <summary>Two numbers of 16 bits each, such as a slope.</summary>
+    RgFloat16 = 28,
+
     /// <summary>Four numbers of 16 bits each, which can be above 1 and have far more steps than a byte.</summary>
     RgbaFloat16 = 29,
 
+    /// <summary>One exact number, such as a distance.</summary>
+    Float32 = 30,
+
     DepthInteger16 = 58,
     DepthFloat32 = 60,
+}
+
+/// <summary>The SDL_GPUTextureType values that the engine uses.</summary>
+internal enum SdlGpuTextureType
+{
+    Flat = 0,
+
+    /// <summary>Six sides of the same size, which a shader reads with a direction.</summary>
+    Cube = 3,
 }
 
 /// <summary>SDL_GPUTextureUsageFlags.</summary>
@@ -74,8 +89,7 @@ internal enum SdlGpuSamplerAddressMode
 [StructLayout(LayoutKind.Sequential)]
 internal struct SdlGpuTextureCreateInfo
 {
-    /// <summary>SDL_GPUTextureType, where 0 is an ordinary flat texture.</summary>
-    public int Type;
+    public SdlGpuTextureType Type;
 
     public SdlGpuTextureFormat Format;
     public SdlGpuTextureUsages Usage;
@@ -169,6 +183,18 @@ internal unsafe struct SdlGpuTextureRegion
     public uint Width;
     public uint Height;
     public uint Depth;
+}
+
+/// <summary>SDL_GPUTextureLocation.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct SdlGpuTextureLocation
+{
+    public SdlGpuTexture* Texture;
+    public uint MipLevel;
+    public uint Layer;
+    public uint X;
+    public uint Y;
+    public uint Z;
 }
 
 /// <summary>SDL_GPUBufferRegion.</summary>

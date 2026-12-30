@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../schemas/sound.schema.json",
+  "formatVersion": 1,
+  "seconds": 1.1,
+  "loudness": 0.6,
+  "tones": [
+    { "kind": "noise", "volume": 1, "start": 0, "seconds": 0.16, "pitch": 900, "endPitch": 260, "fadeIn": 0.001, "fadeOut": 0.14 },
+    { "kind": "sine", "volume": 0.8, "start": 0, "seconds": 0.16, "pitch": 120, "endPitch": 55, "fadeIn": 0.001, "fadeOut": 0.14 },
+    { "kind": "noise", "volume": 0.5, "start": 0.05, "seconds": 0.9, "pitch": 1500, "endPitch": 500, "fadeIn": 0.03, "fadeOut": 0.8 },
+    { "kind": "noise", "volume": 0.5, "start": 0.099, "seconds": 0.024, "pitch": 1465, "endPitch": 666, "fadeIn": 0.0005, "fadeOut": 0.012 },
+    { "kind": "noise", "volume": 0.475, "start": 0.171, "seconds": 0.019, "pitch": 2441, "endPitch": 629, "fadeIn": 0.0005, "fadeOut": 0.012 },
+    { "kind": "noise", "volume": 0.45, "start": 0.243, "seconds": 0.03, "pitch": 1978, "endPitch": 658, "fadeIn": 0.0005, "fadeOut": 0.012 },
+    { "kind": "noise", "volume": 0.425, "start": 0.282, "seconds": 0.031, "pitch": 2497, "endPitch": 598, "fadeIn": 0.0005, "fadeOut": 0.012 },
+    { "kind": "noise", "volume": 0.4, "start": 0.352, "seconds": 0.019, "pitch": 1898, "endPitch": 575, "fadeIn": 0.0005, "fadeOut": 0.012 },
+    { "kind": "noise", "volume": 0.375, "start": 0.39, "seconds": 0.023, "pitch": 2251, "endPitch": 839, "fadeIn": 0.0005, "fadeOut": 0.012 },
+    { "kind": "noise", "volume": 0.35, "start": 0.437, "seconds": 0.035, "pitch": 1032, "endPitch": 603, "fadeIn": 0.0005, "fadeOut": 0.012 },
+    { "kind": "noise", "volume": 0.325, "start": 0.498, "seconds": 0.014, "pitch": 2594, "endPitch": 510, "fadeIn": 0.0005, "fadeOut": 0.012 },
+    { "kind": "noise", "volume": 0.3, "start": 0.582, "seconds": 0.016, "pitch": 1677, "endPitch": 696, "fadeIn": 0.0005, "fadeOut": 0.012 },
+    { "kind": "noise", "volume": 0.275, "start": 0.614, "seconds": 0.038, "pitch": 2404, "endPitch": 845, "fadeIn": 0.0005, "fadeOut": 0.012 },
+    { "kind": "noise", "volume": 0.25, "start": 0.712, "seconds": 0.037, "pitch": 2194, "endPitch": 538, "fadeIn": 0.0005, "fadeOut": 0.012 },
+    { "kind": "noise", "volume": 0.225, "start": 0.725, "seconds": 0.019, "pitch": 1029, "endPitch": 401, "fadeIn": 0.0005, "fadeOut": 0.012 },
+    { "kind": "noise", "volume": 0.2, "start": 0.815, "seconds": 0.018, "pitch": 2160, "endPitch": 645, "fadeIn": 0.0005, "fadeOut": 0.012 },
+    { "kind": "noise", "volume": 0.175, "start": 0.878, "seconds": 0.019, "pitch": 2400, "endPitch": 518, "fadeIn": 0.0005, "fadeOut": 0.012 }
+  ]
+}

@@ -1,7 +1,8 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
+using Shvlchck.Menus;
 
 namespace Shvlchck.Cli.Export;
 
@@ -14,6 +15,15 @@ namespace Shvlchck.Cli.Export;
 /// <param name="Icon">The picture of the game, or null when it has none.</param>
 internal sealed record GameDetails(string Id, string Title, string FileName, string Publisher, string Version, Image? Icon)
 {
+    /// <summary>Whether the download has the manual as a web page. It has one unless <c>game.json</c> says otherwise.</summary>
+    public bool BringsManual { get; init; } = true;
+
+    /// <summary>Whether the game can keep the player's files beside itself.</summary>
+    public bool CanBePortable { get; init; }
+
+    /// <summary>The words of the line that makes the game portable, or null when its page for settings has no such line.</summary>
+    public string? PortableLine { get; init; }
+
     /// <summary>.NET keeps each part of a version in 16 bits, and does not allow the highest number.</summary>
     private const int HighestVersionPart = 65534;
 
@@ -41,7 +51,21 @@ internal sealed record GameDetails(string Id, string Title, string FileName, str
             ToFileName(game.Title),
             game.Publisher,
             game.Version,
-            game.Icon is null ? null : Image.Load(data, game.Icon));
+            game.Icon is null ? null : Image.Load(data, game.Icon))
+        {
+            BringsManual = game.BringsManual ?? true,
+            CanBePortable = game.CanBePortable ?? false,
+            PortableLine = FindPortableLine(data),
+        };
+    }
+
+    private static string? FindPortableLine(GameData data)
+    {
+        return data.FileNames.Contains(SettingsScreen.FileName)
+            ? data.Read(SettingsScreen.FileName, SettingsScreen.Format).Parts
+                .SelectMany(part => part.Lines)
+                .FirstOrDefault(line => line.Setting == SettingsLineKind.Portable)?.Text
+            : null;
     }
 
     internal static string ToFileName(string title)

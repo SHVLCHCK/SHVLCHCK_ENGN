@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Storm",
+  "about": "Everything bends, the flag stands out flat, and dark clouds race over the sky.",
+  "theme": "weatherAndSky",
+  "group": "Wind",
+  "tags": ["gale", "hurricane", "bad weather", "clouds", "trees"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "How fast the wind blows.", "most": 1.8, "changes": ["wind.speed", "sound.strength"] },
+    { "name": "Gusts", "about": "How uneven the wind is.", "most": 2, "changes": ["wind.gusts"] },
+    { "name": "Size of the gusts", "about": "How far it is from one gust to the next.", "most": 2.5, "changes": ["wind.gustSize"] },
+    { "name": "Direction", "about": "Where the wind blows to. In the middle it is left, and at both ends right.", "most": 2, "changes": ["wind.degrees"] }
+  ],
+  "wind": {
+    "speed": 20, "degrees": 180, "gusts": 0.5, "gustSize": 26
+  },
+  "sound": {
+    "kind": "wind", "volume": 0.55, "strength": 0.95, "size": 1.6, "gusts": 0.2, "tone": 0.16, "pitch": 360
+  }
+}

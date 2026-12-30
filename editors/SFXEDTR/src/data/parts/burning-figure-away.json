@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Figure that burns away",
+  "about": "A figure goes with a glowing border.",
+  "theme": "breakingAndChanging",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "ember": "#ff5a14", "hot": "#ffd86a" },
+  "parts": [
+    {
+      "id": "gone", "kind": "look", "form": "dissolve", "color": "ember", "hotColor": "hot", "pattern": "clouds", "repeat": 2.6,
+      "from": "bottom", "edgeWidth": 0.1, "ragged": 0.55, "blackens": 0.9, "halo": 0.5, "grown": "fade", "seconds": 1.6
+    }
+  ]
+}

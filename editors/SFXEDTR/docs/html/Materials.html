@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Materials.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Materials</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="materials">Materials</h1>
+<p>This page is about what things are made of: metal, glass, wood, stone, lava, and four kinds of ground. They are in the theme <strong>Materials</strong>.</p>
+<p><img src="../man/Materials.png" alt="Six materials: gold, clear glass, polished wood, wet stone, lava, and paving" width="933" height="490"></p>
+<p>A ball, a block and a bar on a workbench wear the material and turn slowly. <strong>Backdrop</strong> has four places: the bench in the sun, under a lamp and at night, and an open ground. Gravel, grass, paving and soil are shown on the ground first, and glass is never a floor.</p>
+<ul>
+<li>Hold the mouse button and drag to look from another side.
+</li>
+<li>Things mirror the place where they are, and not each other.
+</li>
+</ul>
+<div class="table"><table>
+<tr><th>Effect</th><th>What changes it the most</th></tr>
+<tr><td>Polished metal</td><td><strong>Metal</strong> and <strong>Rough</strong></td></tr>
+<tr><td>Gold, brushed metal</td><td><strong>Rough</strong></td></tr>
+<tr><td>Scratched metal</td><td><strong>Scratches</strong></td></tr>
+<tr><td>Clear and colored glass</td><td><strong>Clear</strong>, and then <strong>Bending</strong> and <strong>Thick</strong></td></tr>
+<tr><td>Frosted glass</td><td><strong>Clear</strong> and <strong>Rough</strong></td></tr>
+<tr><td>Polished wood</td><td><strong>Grain</strong> and <strong>Varnish</strong></td></tr>
+<tr><td>Raw wood, wet stone</td><td><strong>Wet</strong></td></tr>
+<tr><td>Dry stone</td><td><strong>Bumps</strong> and <strong>Spots</strong></td></tr>
+<tr><td>Gravel</td><td><strong>Contrast</strong> and <strong>Piece size</strong></td></tr>
+<tr><td>Grass</td><td><strong>Wet</strong> and <strong>Bumps</strong></td></tr>
+<tr><td>Paving, soil</td><td><strong>Wet</strong> and <strong>Piece size</strong></td></tr>
+<tr><td>Glowing cracks, lava</td><td><strong>Glow</strong></td></tr>
+</table></div>
+<ul>
+<li><strong>Size</strong> changes the size of the pattern, <strong>Strength</strong> how much it is seen, and <strong>Speed</strong> only how fast lava flows.
+</li>
+<li>Lava lights nothing by itself. The bench has a lamp beside it. In a game, the game places one.
+</li>
+<li>A material has no parts. The page <strong>Every number</strong> has all of its numbers, and how wet it is can be set for each. To make a new one, open one and press <strong>Save as a new one</strong>.
+</li>
+<li>Styles change nothing. Materials always look realistic, and there are none in a flat game.
+</li>
+</ul>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

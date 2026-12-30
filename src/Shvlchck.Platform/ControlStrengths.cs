@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Platform;
@@ -31,6 +31,18 @@ internal sealed class ControlStrengths
     public float Get(InputControl control)
     {
         return Math.Max(current[(int)control], raised[(int)control]);
+    }
+
+    /// <summary>Lets go of every key that writes, moves or changes something. Only F1 to F12 stay as they are.</summary>
+    public void ReleaseTypingKeys()
+    {
+        for (InputControl key = InputControl.KeyA; key < InputControl.MouseLeft; key++)
+        {
+            if (key is not (>= InputControl.KeyF1 and <= InputControl.KeyF12))
+            {
+                current[(int)key] = 0f;
+            }
+        }
     }
 
     public void ReleaseAll()

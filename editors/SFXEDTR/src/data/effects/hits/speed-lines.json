@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Speed lines",
+  "about": "Dark lines run toward the hit from all sides and leave its middle free.",
+  "theme": "hits",
+  "group": "Comic hit",
+  "tags": ["anime", "manga", "comic", "focus", "rush", "action"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "hit",
+  "weapon": "axe",
+  "colors": { "lines": "#141018" },
+  "controls": [
+    { "name": "Lines", "about": "How dense the lines are.", "most": 1.1, "changes": ["lines.opacity"] },
+    { "name": "Time", "about": "For how long they are seen.", "most": 3, "changes": ["lines.seconds"] },
+    { "name": "Freeze", "about": "For how long the game stands still.", "most": 3, "changes": ["hold.freeze"] }
+  ],
+  "styles": {
+    "cartoon": { "lines.rays": 60 }
+  },
+  "parts": [
+    { "id": "hold", "kind": "feel", "freeze": 0.12, "zoom": 0.05, "seconds": 0.3 },
+    { "id": "shake", "kind": "feel", "start": 0.12, "shake": 0.1, "seconds": 0.25 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.5, "vibrateQuick": 0.4, "seconds": 0.18 },
+    {
+      "id": "lines", "kind": "shape", "form": "lines", "rays": 90, "color": "lines", "size": 9, "opacity": ["hold", 0.85],
+      "seconds": 0.24, "importance": "high"
+    }
+  ]
+}

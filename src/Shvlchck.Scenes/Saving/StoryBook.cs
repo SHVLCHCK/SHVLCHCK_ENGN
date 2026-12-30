@@ -42,7 +42,7 @@ public sealed class StoryBook
     /// <summary>Gets whether there is a story to go on with.</summary>
     public bool HasStory => Newest is not null;
 
-    /// <summary>Gets the slot that was saved last and can be read, or null.</summary>
+    /// <summary>Gets the slot that was saved last, or null when there is none or it holds no story that can be read. Older slots are not looked at.</summary>
     public int? Newest => slots.Newest is int slot && Load(slot) is not null ? slot : null;
 
     /// <summary>Gets the first slot with nothing in it, or null when all are used.</summary>

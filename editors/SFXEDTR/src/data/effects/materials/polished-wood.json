@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Polished wood",
+  "about": "Dark wood under a clear coat of varnish, such as a piano or a good table.",
+  "theme": "materials",
+  "group": "Wood and stone",
+  "tags": ["table", "furniture", "varnish", "floor", "piano", "grain"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "thing",
+  "colors": { "wood": "#9e5c33", "rings": "#542914" },
+  "controls": [
+    { "name": "Varnish", "about": "How much clear coat there is. 0 is without any.", "most": 1, "changes": ["material.coat"] },
+    { "name": "Grain", "about": "How strongly the rings and fibers are seen.", "most": 1, "changes": ["material.patternStrength"] },
+    { "name": "Ring size", "about": "How far the rings of the trunk are apart.", "changes": ["material.patternSize"] }
+  ],
+  "material": { "color": "wood", "roughness": 0.5, "coat": 1, "pattern": "wood", "patternColor": "rings", "patternSize": 0.07, "bumps": 0.2, "patternStrength": 1 }
+}

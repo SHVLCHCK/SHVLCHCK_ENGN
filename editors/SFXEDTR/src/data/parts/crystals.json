@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Crystals",
+  "about": "Crystals that grow out of the ground.",
+  "theme": "magicAndEnergy",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 2.4,
+  "colors": { "ice": "#5ab8f8", "pale": "#eefaff" },
+  "parts": [
+    {
+      "id": "crystals", "kind": "pieces", "form": "crystal", "fromGround": true, "color": "ice", "otherColor": "pale", "count": 9,
+      "seconds": 0.3, "life": [2, 2.4], "size": ["pop", 0.7, 1.5], "spread": 1, "opacity": "lateFade", "shine": 0.4
+    }
+  ]
+}

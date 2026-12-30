@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Cannon",
+  "about": "A ball of fire leaves the barrel, and the whole view jumps.",
+  "theme": "hits",
+  "group": "Shots",
+  "tags": ["gun", "muzzle", "artillery", "ship", "boom", "shoot"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "weapon",
+  "weapon": "cannon",
+  "colors": { "flash": "#fff4d0", "flame": "#ff9a30", "hot": "#ffe08a", "smoke": "#8f8a86", "light": "#ffc070" },
+  "controls": [
+    { "name": "Flash", "about": "How large the flash is.", "most": 2.5, "changes": ["flash.size", "fire.size"] },
+    { "name": "Smoke", "about": "How much smoke stays.", "most": 4, "changes": ["smoke.count"] },
+    { "name": "Shaking", "about": "How far the view shakes.", "most": 4, "changes": ["shake.shake"] }
+  ],
+  "styles": {
+    "cartoon": { "smoke.opacity": "lateFade" }
+  },
+  "parts": [
+    { "id": "shake", "kind": "feel", "shake": 0.24, "seconds": 0.36 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.9, "vibrateQuick": 0.5, "seconds": 0.25 },
+    { "id": "light", "kind": "lamp", "color": "light", "strength": ["quickFade", 1.6], "reach": 8.9, "seconds": 0.14 },
+    {
+      "id": "flash", "kind": "shape", "form": "star", "right": 0.276, "rays": 5, "color": "flash", "size": ["pop", 1.84],
+      "opacity": "lateFade", "seconds": 0.07, "turnedDegrees": [0, 72], "shine": 3, "halo": 0.6
+    },
+    {
+      "id": "fire", "kind": "puffs", "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": "burn", "count": 14,
+      "life": [0.08, 0.2], "size": ["swell", 0.368, 0.69], "forwardSpeed": [4.6, 16.1], "outwardSpeed": [0.1, 1.61], "slowing": 9,
+      "shine": 2.4, "halo": 0.4
+    },
+    {
+      "id": "smoke", "kind": "puffs", "start": 0.03, "color": "smoke", "count": [14, 18], "life": [0.4, 1],
+      "size": ["swell", 0.506, 1.035], "opacity": ["fade", 0.4], "forwardSpeed": [0.5, 5.52], "outwardSpeed": [0.1, 0.92],
+      "slowing": 4, "rising": [0.2, 0.6]
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/cannon.wav", "volume": 1, "pitch": [0.95, 1.05] }
+  ]
+}

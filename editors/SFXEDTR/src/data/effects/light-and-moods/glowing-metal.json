@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Glowing metal",
+  "about": "Hot metal shines in the dark, white where it is hottest, and red where it cools.",
+  "theme": "lightAndMoods",
+  "group": "Bright light",
+  "tags": ["hot", "forge", "iron", "lava", "bloom", "hdr"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Glare", "about": "How much the light runs out of hot things.", "most": 4, "changes": ["brightLight.glareStrength"] },
+    { "name": "Brightness", "about": "How bright the whole picture is.", "most": 4, "changes": ["brightLight.brightness"] },
+    { "name": "White from", "about": "How hot metal must be to look white. More keeps its color for longer.", "most": 4, "changes": ["brightLight.whiteFrom"] }
+  ],
+  "brightLight": { "brightness": 1, "whiteFrom": 7, "glareStrength": 0.2, "glareFrom": 0.8 }
+}

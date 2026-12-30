@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -27,17 +27,33 @@ public sealed class ParticleMaker
     /// <summary>Gets the cloud that it fills.</summary>
     public ParticleCloud Cloud { get; }
 
+    /// <summary>
+    /// Moves the cloud on, and lets those burst whose moment came. Call it instead of <see cref="ParticleCloud.Step"/>, once in every step in
+    /// which the game goes on.
+    /// </summary>
+    /// <param name="seconds">The length of the step.</param>
+    public void Step(float seconds)
+    {
+        Cloud.Step(seconds);
+
+        foreach (ref readonly Particle particle in Cloud.Bursting)
+        {
+            AddBurst(particle.Habits.Burst!, particle.Position);
+        }
+    }
+
     /// <summary>Lets a whole burst begin.</summary>
     /// <param name="burst">What it looks like.</param>
     /// <param name="place">Where it begins. In <see cref="ParticleView.FromAbove"/>, <see cref="ParticleCloud.GetPlace"/> makes it.</param>
     /// <param name="push">A speed that all of them get in addition, such as to throw them somewhere.</param>
-    public void AddBurst(ParticleBurst burst, Vector3 place, Vector3 push = default)
+    /// <param name="habits">What else they do, such as bounce.</param>
+    public void AddBurst(ParticleBurst burst, Vector3 place, Vector3 push = default, ParticleHabits habits = default)
     {
         ArgumentNullException.ThrowIfNull(burst);
 
         for (int number = 0; number < burst.Count && !Cloud.IsFull; number++)
         {
-            Add(burst, place, push);
+            Add(burst, place, push, habits);
         }
     }
 
@@ -47,11 +63,13 @@ public sealed class ParticleMaker
     /// <param name="seconds">The length of the step.</param>
     /// <param name="share">How much of the stream there is, from 0 for none to 1. More than 1 makes it denser.</param>
     /// <param name="push">A speed that all of them get in addition.</param>
-    public void AddStream(ParticleStream stream, Vector3 place, float seconds, float share = 1f, Vector3 push = default)
+    /// <param name="habits">What else they do, such as follow the wind.</param>
+    public void AddStream(
+        ParticleStream stream, Vector3 place, float seconds, float share = 1f, Vector3 push = default, ParticleHabits habits = default)
     {
         for (int left = CountNew(stream, seconds, share); left > 0 && !Cloud.IsFull; left--)
         {
-            Add(stream, place, push);
+            Add(stream, place, push, habits);
         }
     }
 
@@ -61,8 +79,9 @@ public sealed class ParticleMaker
     /// </summary>
     /// <param name="stream">The stream.</param>
     /// <param name="seconds">The length of the step.</param>
-    /// <param name="share">How much of the stream there is, from 0 for none to 1.</param>
+    /// <param name="share">How much of the stream there is: 0 for none, 1 for all of it, and more for more than it says.</param>
     /// <returns>How many begin.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the time or the share is below 0 or not a number.</exception>
     public int CountNew(ParticleStream stream, float seconds, float share = 1f)
     {
         ArgumentNullException.ThrowIfNull(stream);
@@ -79,7 +98,8 @@ public sealed class ParticleMaker
     /// <param name="look">What it looks like.</param>
     /// <param name="place">Where it begins.</param>
     /// <param name="push">A speed that it gets in addition.</param>
-    public void Add(ParticleLook look, Vector3 place, Vector3 push = default)
+    /// <param name="habits">What else it does, such as burst.</param>
+    public void Add(ParticleLook look, Vector3 place, Vector3 push = default, ParticleHabits habits = default)
     {
         ArgumentNullException.ThrowIfNull(look);
         float leastShare = look.LeastShare ?? ParticleLook.UsualLeastShare;
@@ -96,6 +116,7 @@ public sealed class ParticleMaker
             Slowing = look.Slowing ?? 0f,
             Bend = FindAngle(look.BendDegrees),
             Ground = Cloud.View == ParticleView.FromAbove ? 0f : null,
+            Habits = habits,
             Size = look.Size,
             EndSize = look.EndSize,
             Color = look.OtherColor is Color other && random.NextBool() ? other : look.Color,

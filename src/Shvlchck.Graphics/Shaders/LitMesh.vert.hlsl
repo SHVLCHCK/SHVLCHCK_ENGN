@@ -12,6 +12,9 @@ cbuffer Placement : register(b1, space1)
     float4x4 MeshToWorld;
     float4 Tint;
     float4x4 NormalToWorld;
+#ifdef HAS_BRIGHT_LIGHT
+    float4 OwnLight; // How bright the mesh is by itself, 1 or 0 for whether it has haze, and two that are not used.
+#endif
 };
 
 struct MeshInput
@@ -23,6 +26,10 @@ struct MeshInput
     float3 Normal : TEXCOORD3;
 };
 
+#ifdef HAS_BRIGHT_LIGHT
+#include "BrightMeshCorner.hlsli"
+#define LitCorner BrightMeshCorner
+#else
 struct LitCorner
 {
     // With smooth edges, the middle of a pixel can be outside the triangle. A centroid is always inside, so that the edge
@@ -33,6 +40,7 @@ struct LitCorner
     centroid float3 WorldPosition : TEXCOORD3;
     float4 Position : SV_Position;
 };
+#endif
 
 LitCorner main(MeshInput input)
 {
@@ -45,5 +53,8 @@ LitCorner main(MeshInput input)
     output.Color = float4(color.rgb * color.a, color.a);
     output.Normal = mul(NormalToWorld, float4(input.Normal, 0.0)).xyz;
     output.WorldPosition = worldPosition.xyz;
+#ifdef HAS_BRIGHT_LIGHT
+    output.OwnLight = OwnLight.xy;
+#endif
     return output;
 }

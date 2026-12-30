@@ -5,9 +5,9 @@
     <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <!-- The data of the real game, for tests that change a file and read it again. -->
-    <None Include="../../games/WellSpoken/src/data/**" LinkBase="GameData" CopyToOutputDirectory="PreserveNewest" />
-    <ProjectReference Include="../../games/WellSpoken/art/WellSpoken.Art.csproj" />
-    <ProjectReference Include="../../games/WellSpoken/src/WellSpoken.csproj" />
+    <None Include="../../games/prototypes/WellSpoken/src/data/**" LinkBase="GameData" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../games/prototypes/WellSpoken/art/WellSpoken.Art.csproj" />
+    <ProjectReference Include="../../games/prototypes/WellSpoken/src/WellSpoken.csproj" />
   </ItemGroup>
 
 </Project>

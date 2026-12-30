@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Black and white moment",
+  "about": "For two short moments the picture is only black and white, once the right way and once swapped, as in a drawn film.",
+  "theme": "hits",
+  "group": "Comic hit",
+  "tags": ["impact frame", "anime", "manga", "comic", "flash", "finisher"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "hit",
+  "weapon": "axe",
+  "colors": { "star": "#ffffff" },
+  "controls": [
+    { "name": "Time", "about": "For how long the picture is black and white.", "most": 1.4, "changes": ["first.seconds", "second.seconds"] },
+    { "name": "Freeze", "about": "For how long the game stands still.", "most": 2, "changes": ["first.freeze"] },
+    { "name": "Shaking", "about": "How far the view shakes after that.", "most": 3, "changes": ["shake.shake"] }
+  ],
+  "parts": [
+    { "id": "first", "kind": "feel", "freeze": 0.16, "blackAndWhite": 1, "seconds": 0.07 },
+    { "id": "second", "kind": "feel", "start": 0.08, "blackAndWhite": 1, "isSwapped": true, "seconds": 0.07 },
+    { "id": "shake", "kind": "feel", "start": 0.16, "shake": 0.2, "seconds": 0.4 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.9, "vibrateQuick": 0.6, "seconds": 0.2 },
+    {
+      "id": "star", "kind": "shape", "form": "star", "rays": 9, "color": "star", "size": ["hold", 3.2], "seconds": 0.16,
+      "turnedDegrees": [0, 40], "shine": 2
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/heavy-hit.wav", "volume": 0.8, "pitch": [1, 1.1] }
+  ]
+}

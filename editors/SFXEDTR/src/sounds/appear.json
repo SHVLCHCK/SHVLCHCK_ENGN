@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../schemas/sound.schema.json",
+  "formatVersion": 1,
+  "seconds": 1.7,
+  "loudness": 0.45,
+  "tones": [
+    { "kind": "sine", "volume": 0.6, "start": 0, "seconds": 1.2, "pitch": 196, "endPitch": 588, "fadeIn": 0.1, "fadeOut": 0.4 },
+    { "kind": "triangle", "volume": 0.3, "start": 0, "seconds": 1.2, "pitch": 294, "endPitch": 882, "fadeIn": 0.15, "fadeOut": 0.4 },
+    { "kind": "noise", "volume": 0.22, "start": 0, "seconds": 1.3, "pitch": 1500, "endPitch": 7000, "fadeIn": 0.6, "fadeOut": 0.5 },
+    { "kind": "triangle", "volume": 0.35, "start": 0.096, "seconds": 0.07, "pitch": 700, "endPitch": 720, "fadeIn": 0.001, "fadeOut": 0.06 },
+    { "kind": "triangle", "volume": 0.35, "start": 0.181, "seconds": 0.07, "pitch": 763, "endPitch": 785, "fadeIn": 0.001, "fadeOut": 0.06 },
+    { "kind": "triangle", "volume": 0.35, "start": 0.315, "seconds": 0.07, "pitch": 832, "endPitch": 855, "fadeIn": 0.001, "fadeOut": 0.06 },
+    { "kind": "triangle", "volume": 0.35, "start": 0.331, "seconds": 0.07, "pitch": 907, "endPitch": 932, "fadeIn": 0.001, "fadeOut": 0.06 },
+    { "kind": "triangle", "volume": 0.35, "start": 0.451, "seconds": 0.07, "pitch": 988, "endPitch": 1016, "fadeIn": 0.001, "fadeOut": 0.06 },
+    { "kind": "triangle", "volume": 0.35, "start": 0.534, "seconds": 0.07, "pitch": 1077, "endPitch": 1108, "fadeIn": 0.001, "fadeOut": 0.06 },
+    { "kind": "triangle", "volume": 0.35, "start": 0.6, "seconds": 0.07, "pitch": 1174, "endPitch": 1208, "fadeIn": 0.001, "fadeOut": 0.06 },
+    { "kind": "triangle", "volume": 0.35, "start": 0.692, "seconds": 0.07, "pitch": 1280, "endPitch": 1316, "fadeIn": 0.001, "fadeOut": 0.06 },
+    { "kind": "triangle", "volume": 0.35, "start": 0.817, "seconds": 0.07, "pitch": 1395, "endPitch": 1435, "fadeIn": 0.001, "fadeOut": 0.06 },
+    { "kind": "triangle", "volume": 0.35, "start": 0.883, "seconds": 0.07, "pitch": 1520, "endPitch": 1564, "fadeIn": 0.001, "fadeOut": 0.06 },
+    { "kind": "triangle", "volume": 0.35, "start": 0.986, "seconds": 0.07, "pitch": 1657, "endPitch": 1705, "fadeIn": 0.001, "fadeOut": 0.06 },
+    { "kind": "triangle", "volume": 0.35, "start": 1.135, "seconds": 0.07, "pitch": 1806, "endPitch": 1858, "fadeIn": 0.001, "fadeOut": 0.06 },
+    { "kind": "sine", "volume": 0.6, "start": 1.1, "seconds": 0.55, "pitch": 1175, "endPitch": 1177, "fadeIn": 0.005, "fadeOut": 0.5 }
+  ]
+}

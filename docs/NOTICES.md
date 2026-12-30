@@ -10,7 +10,7 @@
 
 SHVLCHCK uses the software below. Each part keeps its own license.
 
-An exported game contains all of it, so the export command puts the full license texts in the game, together with the license of the engine. [Exporting a game](man/Exporting.md#licenses) says how players read them.
+An exported game includes SDL3 and the parts of .NET it uses, so the export command puts the full license texts in the game, together with the license of the engine. [Exporting a game](man/Exporting.md#licenses) says how players read them.
 
 ## SDL3
 
@@ -41,6 +41,10 @@ freely, subject to the following restrictions:
 [.NET](https://dotnet.microsoft.com/) 11 runs the engine and its games. Exported games have the parts they need built in. It has the MIT license, and includes other software with licenses of its own.
 
 The full texts are in `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` of the .NET version that a game is exported with. The export command takes them from there, so they always belong to the right version. The current ones are in [the .NET repository](https://github.com/dotnet/dotnet).
+
+## Roboto
+
+[Roboto](https://github.com/googlefonts/roboto-classic) is the font of `editors/SFXEDTR`, in `editors/SFXEDTR/src/data/fonts`. It has the Apache License 2.0 and is not changed. The full text is beside it in `roboto-license.txt`. Only programs that have the font in their data contain it, and the export command adds its license to theirs.
 
 ***
 

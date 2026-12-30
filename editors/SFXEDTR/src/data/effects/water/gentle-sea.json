@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Gentle sea",
+  "about": "Long, low waves on a sunny day, with a little foam. Click to throw in a ball.",
+  "theme": "water",
+  "group": "Sea",
+  "tags": ["sea", "ocean", "waves", "calm", "summer", "blue"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "sea",
+  "colors": { "water": "#0a4a6b", "crest": "#2f9aa0", "foam": "#f2f8fa" },
+  "controls": [
+    { "name": "Wave height", "about": "How high the waves are. They break when they are higher than a seventh of their length, so they stop there.", "most": 3, "changes": ["water.waveHeight", "sound.strength"] },
+    { "name": "Wave length", "about": "How far it is from one wave to the next.", "most": 3, "changes": ["water.waveLength"] },
+    { "name": "Ripples", "about": "How steep the small ripples on the waves are.", "changes": ["water.rippleStrength"] },
+    { "name": "Glitter", "about": "How strongly the sun glitters on the water.", "changes": ["water.glitter"] }
+  ],
+  "water": {
+    "deepColor": "water", "clearDistance": 3, "rippleStrength": 0.42, "rippleSize": 1.6, "rippleSpeed": 0.8, "gusts": 0.5, "gustSize": 14,
+    "waveHeight": 0.8, "waveLength": 15, "waveSteepness": 0.55, "waveDegrees": 250, "waveSpread": 60,
+    "foam": 0.6, "foamColor": "foam", "crestColor": "crest", "glitter": 0.7, "ringSpeed": 1.6, "ringHalfSeconds": 1
+  },
+  "sound": {
+    "kind": "waves", "strength": 0.5, "size": 1, "seconds": 7, "grains": 80, "rush": 0.55, "gusts": 0.4
+  }
+}

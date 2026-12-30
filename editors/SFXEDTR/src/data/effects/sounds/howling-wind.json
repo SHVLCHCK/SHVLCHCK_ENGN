@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Howling wind",
+  "about": "It howls around the corners of an old house.",
+  "theme": "sounds",
+  "group": "Wind that is heard",
+  "tags": ["wind", "howl", "ghost", "house", "night", "winter"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Wind", "about": "From still air to a storm.", "most": 1.54, "changes": ["sound.strength"] },
+    { "name": "Gusts", "about": "How much it comes and goes.", "most": 1.43, "changes": ["sound.gusts"] },
+    { "name": "Howl", "about": "How clearly one hears it howl.", "most": 1.82, "changes": ["sound.tone"] },
+    { "name": "Howl height", "about": "How high it howls.", "most": 2, "changes": ["sound.pitch"] }
+  ],
+  "sound": { "kind": "wind", "strength": 0.65, "size": 1, "gusts": 0.7, "tone": 0.55, "pitch": 430 }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Rain on leaves",
+  "about": "Drops that tap on many leaves in a forest.",
+  "theme": "sounds",
+  "group": "Rain that is heard",
+  "tags": ["rain", "forest", "tree", "leaves", "jungle"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Rain", "about": "From single drops to a downpour.", "most": 1.67, "changes": ["sound.strength"] },
+    { "name": "Near drops", "about": "How many drops one hears one by one.", "most": 2.5, "changes": ["sound.grains"] },
+    { "name": "Rushing", "about": "How much of the many far drops there is.", "most": 2.22, "changes": ["sound.rush"] },
+    { "name": "Drop size", "about": "How large the drops are. Large ones sound deeper.", "most": 2.5, "changes": ["sound.size"] }
+  ],
+  "sound": { "kind": "rain", "ground": "leaves", "strength": 0.6, "size": 1, "grains": 340, "rush": 0.45, "gusts": 0.3 }
+}

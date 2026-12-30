@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Dark spell",
+  "about": "Low notes that rub against each other and sink.",
+  "theme": "sounds",
+  "group": "Magic that is heard",
+  "tags": ["magic", "spell", "dark", "curse", "evil", "shadow"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Height", "about": "How high it sounds.", "most": 2, "changes": ["sound.pitch"] },
+    { "name": "Length", "about": "How long it takes.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Sparkles", "about": "How many small sparkles there are.", "most": 3, "changes": ["sound.grains"] },
+    { "name": "Air", "about": "How much air moves in it.", "most": 1.43, "changes": ["sound.rush"] }
+  ],
+  "sound": {
+    "kind": "magic", "strength": 0.8, "size": 1.4, "seconds": 2.4, "tone": 0.8, "pitch": 165, "rise": -5,
+    "notes": [0, 1, 6, 13], "rush": 0.7, "grains": 5
+  }
+}

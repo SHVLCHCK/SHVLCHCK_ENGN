@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Steady lamp",
+  "about": "A lamp that shines, with a bright spot of its own.",
+  "theme": "lightAndMoods",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#ffe2b0" },
+  "parts": [
+    { "id": "lamp", "kind": "lamp", "color": "light", "strength": 3, "reach": 7, "spot": 0.4, "halo": 0.7 }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Under water in 2D",
+  "about": "The camera is below the surface: everything is blue and sways, and beams of light come from above.",
+  "theme": "water",
+  "group": "Seen from the side",
+  "tags": ["under water", "dive", "swim", "sea", "beams", "light", "platformer"],
+  "views": ["2d"],
+  "spot": "underWater",
+  "style": "pixelArt",
+  "colors": { "water": "#0d3f6b", "line": "#a9ecff" },
+  "controls": [
+    { "name": "Beams", "about": "How bright the beams of light are.", "most": 1.5, "changes": ["water.beams"] },
+    { "name": "Swaying", "about": "How far everything sways.", "most": 2.5, "changes": ["water.bending"] },
+    { "name": "Depth", "about": "How far one sees down into the dark.", "most": 3, "changes": ["water.clearDistance"] },
+    { "name": "Color", "about": "How blue everything is.", "most": 2, "changes": ["water.tint"] }
+  ],
+  "water": {
+    "deepColor": "water", "lineColor": "line", "clearDistance": 4, "tint": 0.42, "mirror": 0.2, "mirrorReach": 1,
+    "surfaceDepth": 0.25, "rippleStrength": 0.3, "rippleSize": 1, "rippleSpeed": 0.7, "bending": 0.75, "beams": 0.65,
+    "lightPatterns": 0.6, "foam": 0.4, "splash": 0.9, "ringSpeed": 5, "ringHalfSeconds": 0.9
+  }
+}

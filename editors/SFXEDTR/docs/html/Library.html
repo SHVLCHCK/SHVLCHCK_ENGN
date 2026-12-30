@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Library.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The library</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="the-library">The library</h1>
+<p>This page shows how to find an effect. The page <strong>Library</strong> has a card for each group of effects.</p>
+<p><img src="../man/Library.png" alt="The library with five numbered places" width="1280" height="674"></p>
+<ol>
+<li>The search.
+</li>
+<li>The themes.
+</li>
+<li><strong>Show only</strong> leaves out what you don't need.
+</li>
+<li>A card. Rest the mouse on it, and it plays. Click it to open it.
+</li>
+<li><strong>New effect</strong> begins <a href="Saving.html#begin-a-new-effect">an effect of your own</a>.
+</li>
+</ol>
+<h2 id="search">Search</h2>
+<p>Click into the field at the top and type a word, such as <code>boom</code>, <code>rocket</code> or <code>night</code>. You don't have to know the name of an effect. The search knows everyday words, and two words find only what fits both.</p>
+<p><img src="../man/Library-Search.gif" alt="Somebody types a word, and only the cards that fit are left" width="640" height="337"></p>
+<p>When nothing is found, the editor says &quot;Nothing fits. Take away a word or a filter.&quot;</p>
+<h2 id="themes">Themes</h2>
+<p>A theme has all effects of one sort. <strong>Everything</strong> shows all of them again.</p>
+<div class="table"><table>
+<tr><th>Theme</th><th>What it has</th><th>More about it</th></tr>
+<tr><td><strong>Fire and blasts</strong></td><td>Fire, smoke, embers, explosions, fireworks</td><td><a href="Fire-Hits-and-Magic.html#fire-smoke-and-blasts">Fire, smoke and blasts</a></td></tr>
+<tr><td><strong>Hits</strong></td><td>Swings, shots, hits, warning areas, numbers</td><td><a href="Fire-Hits-and-Magic.html#swings-shots-and-hits">Swings, shots and hits</a></td></tr>
+<tr><td><strong>Magic and energy</strong></td><td>Beams, lightning, shields, portals</td><td><a href="Fire-Hits-and-Magic.html#magic">Magic</a></td></tr>
+<tr><td><strong>Breaking and changing</strong></td><td>Things that shatter, burn away or appear</td><td><a href="Fire-Hits-and-Magic.html#break-and-dissolve">Break and dissolve</a></td></tr>
+<tr><td><strong>Rewards and signs</strong></td><td>Coins, confetti, a countdown</td><td><a href="Fire-Hits-and-Magic.html#rewards-and-signs">Rewards and signs</a></td></tr>
+<tr><td><strong>Screen and scene changes</strong></td><td>Old screens, and the change from one scene to the next</td><td><a href="Pictures-and-Light.html">Whole pictures</a></td></tr>
+<tr><td><strong>Light and moods</strong></td><td>Lamps, blur, and the mood of a whole picture</td><td><a href="Pictures-and-Light.html#lamps">Light</a></td></tr>
+<tr><td><strong>Water</strong></td><td>Lakes, the sea, rivers, splashes</td><td><a href="Water.html">Water</a></td></tr>
+<tr><td><strong>Weather and sky</strong></td><td>Skies, wind, rain, snow, fog</td><td><a href="Sky-and-Weather.html">Sky, weather and ground</a></td></tr>
+<tr><td><strong>Nature and ground</strong></td><td>Grass, footprints, slime</td><td><a href="Sky-and-Weather.html#wind-and-grass">Sky, weather and ground</a></td></tr>
+<tr><td><strong>Materials</strong></td><td>Metal, glass, wood, stone</td><td><a href="Materials.html">Materials</a></td></tr>
+<tr><td><strong>Sounds</strong></td><td>Everything that is only heard</td><td><a href="Sounds.html">Sounds</a></td></tr>
+</table></div>
+<h2 id="show-only-what-you-need">Show only what you need</h2>
+<ul>
+<li><strong>For</strong> has effects for flat games (2D), for games with depth (3D), or for both.
+</li>
+<li><strong>Style</strong> is the art style that an effect was made for. Every effect can be drawn in the other two as well.
+</li>
+<li><strong>Used by</strong> shows what one of your games has a copy of.
+</li>
+<li><strong>My own</strong> shows what you saved as a new effect.
+</li>
+<li><strong>Favorites</strong> shows what you marked.
+</li>
+</ul>
+<h2 id="versions-and-favorites">Versions and favorites</h2>
+<p>A card can have several versions of an effect. When it is open, they are in a list on the left. Click one to see it.</p>
+<p><img src="../man/Versions.png" alt="The list with the versions of an explosion, and the box Favorite below it" width="252" height="220"></p>
+<p>Tick <strong>Favorite</strong> below the list to find this effect again with <strong>Favorites</strong>.</p>
+<p>An effect that you changed has &quot;(changed)&quot; behind its name in the list. You can go to another version or back to the library. Your changes stay until you close the editor.</p>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

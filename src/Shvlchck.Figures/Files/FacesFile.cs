@@ -15,8 +15,11 @@ public sealed record FacesFile
     public static DataFormat<FacesFile> Format { get; } = new(
         "faces", version: 1, "How people look with each feeling.", FiguresJson.Default.FacesFile);
 
-    /// <summary>Gets the face without a feeling, for everybody. It needs all numbers except 'ears'.</summary>
-    [DataValue("The face without a feeling, for everybody. It needs all numbers except 'ears'.")]
+    /// <summary>
+    /// Gets the face without a feeling, for everybody. A number that is left out is 1 for lids, mouthWidth and attention, 4 for
+    /// breathSeconds, and 0 for the others.
+    /// </summary>
+    [DataValue("The face without a feeling, for everybody. A number that is left out is 1 for lids, mouthWidth and attention, 4 for breathSeconds, and 0 for the others.")]
     public required FaceNumbers Usual { get; init; }
 
     /// <summary>

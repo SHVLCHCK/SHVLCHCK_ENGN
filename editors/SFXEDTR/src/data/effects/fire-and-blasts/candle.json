@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Candle",
+  "about": "A small calm flame that lights only what is near.",
+  "theme": "fireAndBlasts",
+  "group": "Fire",
+  "tags": ["fire", "flame", "candle", "light", "small"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "post",
+  "height": 0.75,
+  "colors": { "light": "#ffb868", "flame": "#ff7a1e", "hot": "#fff0b8", "smoke": "#6a625c", "wick": "#4a7ad8" },
+  "controls": [
+    { "name": "Flame", "about": "How large the flame is.", "changes": ["flame.size", "flame.rising", "core.size"] },
+    { "name": "Flicker", "about": "From a still flame to a restless one.", "changes": ["light.flicker", "flame.bendDegrees"] },
+    { "name": "Light", "about": "How far the candle lights up its surroundings.", "changes": ["light.strength", "light.reach"] }
+  ],
+  "styles": {
+    "cartoon": { "flame.perSecond": 12 },
+    "pixelArt": { "flame.perSecond": 16, "flame.size": ["fade", 0.2, 0.24], "flame.heightForWidth": 1.2, "flame.rising": [0.7, 1.1], "core.heightForWidth": 1 }
+  },
+  "parts": [
+    { "id": "light", "kind": "lamp", "color": "light", "strength": 1.1, "reach": 3.4, "up": 0.22, "flicker": 0.18, "changesPerSecond": 3 },
+    { "id": "blue", "kind": "shape", "form": "glow", "color": "wick", "size": 0.12, "opacity": 0.5, "up": 0.05, "shine": 1 },
+    {
+      "id": "flame", "kind": "puffs", "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": "shrink", "perSecond": 26,
+      "life": [0.26, 0.42], "size": ["shrink", 0.12, 0.16], "heightForWidth": 2.1, "up": 0.12, "spread": 0.008, "rising": [0.32, 0.55],
+      "bendDegrees": [-25, 25], "movesAlong": true, "shine": 1.6, "halo": 0.35, "ragged": 0.2
+    },
+    {
+      "id": "core", "kind": "puffs", "color": "smoke", "glowColor": "hot", "hotColor": "hot", "heat": "hold", "perSecond": 14,
+      "life": [0.18, 0.26], "size": ["shrink", 0.07, 0.09], "heightForWidth": 2, "up": 0.11, "rising": [0.15, 0.25], "movesAlong": true,
+      "shine": 2.2, "ragged": 0.1
+    }
+  ]
+}

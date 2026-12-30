@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Diagnostics;
 using System.Globalization;
 using Shvlchck.Core;
@@ -37,7 +37,7 @@ internal sealed class HeadlessRun(HeadlessArguments arguments, GameData data, Te
         {
             Save(arguments.OutputFolder, folder => Directory.CreateDirectory(folder));
             using HeadlessGame<TGame> game = HeadlessGame.Start(
-                createGame, seed, arguments.HasScreenshots, arguments.ScreenSize, data);
+                createGame, seed, arguments.HasScreenshots, FindScreenSize(settings), data);
             return Play(game, input, seed, steps, guard);
         }
         catch (ShvlchckException exception)
@@ -55,6 +55,22 @@ internal sealed class HeadlessRun(HeadlessArguments arguments, GameData data, Te
             errors.WriteLine($"The game's code failed while {activity}. {exception}");
             return GameExitCode.GameCrashed;
         }
+    }
+
+    /// <summary>Gives the size of the picture, as a window on a screen with the wanted setting would have it.</summary>
+    private ScreenSize? FindScreenSize(GameSettings settings)
+    {
+        if (arguments.DisplayPercent is not int percent)
+        {
+            return arguments.ScreenSize;
+        }
+
+        float scale = percent / 100f;
+        ScreenSize window = settings.WindowSize;
+        ScreenSize grown = settings.WindowGrowsWithDisplay
+            ? new ScreenSize((int)MathF.Round(window.Width * scale), (int)MathF.Round(window.Height * scale))
+            : window;
+        return (arguments.ScreenSize ?? grown) with { DisplayScale = scale };
     }
 
     private int Play<TGame>(HeadlessGame<TGame> game, InputRecording? input, int seed, int steps, StuckGameGuard guard)
@@ -149,6 +165,13 @@ internal sealed class HeadlessRun(HeadlessArguments arguments, GameData data, Te
         }
 
         output.WriteLine(DescribeSounds(game.PlayedSounds));
+
+        // Most games never ask for it, so their output stays as it was.
+        if (game.PlayedVibrations.Count > 0)
+        {
+            output.WriteLine($"Vibrations asked for: {game.PlayedVibrations.Count}. The state file lists each one.");
+        }
+
         output.WriteLine($"State: {Describe(statePath)}");
         output.WriteLine(state.IsEmpty
             ? "The game says nothing about its state. Override ReportState in the game's class to change that."
@@ -203,6 +226,22 @@ internal sealed class HeadlessRun(HeadlessArguments arguments, GameData data, Te
                 group.Add("stoppedStep", stoppedStep);
             }
         });
+        if (game.PlayedVibrations.Count > 0)
+        {
+            report.AddList("vibrations", game.PlayedVibrations, (group, vibration) =>
+            {
+                group.Add("step", vibration.Step);
+                group.Add("slow", vibration.Slow);
+                group.Add("quick", vibration.Quick);
+                group.Add("seconds", vibration.Seconds);
+
+                if (vibration.StoppedStep is long stoppedStep)
+                {
+                    group.Add("stoppedStep", stoppedStep);
+                }
+            });
+        }
+
         report.AddList("screenshots", screenshots, (group, screenshot) =>
         {
             group.Add("step", screenshot.Step);

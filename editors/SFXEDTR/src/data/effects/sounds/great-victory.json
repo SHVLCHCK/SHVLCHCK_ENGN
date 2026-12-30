@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Great victory",
+  "about": "A small fanfare with a long last note and sparkles.",
+  "theme": "sounds",
+  "group": "Rewards that are heard",
+  "tags": ["reward", "win", "victory", "fanfare", "finish"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Height", "about": "How high the notes are.", "most": 2, "changes": ["sound.pitch"] },
+    { "name": "Length", "about": "How long the tune takes.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Brightness", "about": "From soft wood to bright metal.", "most": 1.33, "changes": ["sound.tone"] },
+    { "name": "Strength", "about": "How strongly the notes are played.", "most": 1.18, "changes": ["sound.strength"] }
+  ],
+  "sound": {
+    "kind": "reward", "strength": 0.85, "seconds": 2.8, "tone": 0.75, "pitch": 523, "notes": [0, 0, 0, 4, 2, 4, 7, 12],
+    "grains": 14
+  }
+}

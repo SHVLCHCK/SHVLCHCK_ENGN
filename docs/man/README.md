@@ -8,7 +8,7 @@
 
 </div>
 
-This manual is for people who make games with SHVLCHCK. It starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example. To let an AI model make a whole game, give it [this prompt](New-Game-Prompt.md).
+This manual is for people who make games with SHVLCHCK. If you would rather not type commands, start [the shelf](../../editors/Shelf/docs/man/README.md) with `start/Windows/Shelf.cmd` or, on a Mac, `start/MacOS/Shelf.command`. Open `docs/index.html` in a browser to find the engine and editor manuals offline. The links to game manuals there go to GitHub. This manual starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example. To let an AI agent make a whole game, follow [this page](New-Game-Prompt.md). [What the engine has](Engine-Systems.md) lists every system, and those that are missing.
 
 | CONTENTS |
 |---|
@@ -27,6 +27,7 @@ This manual is for people who make games with SHVLCHCK. It starts with a first g
 | [Drag and drop](#drag-and-drop) |
 | [Stories and large figures](#stories-and-large-figures) |
 | [Menus](#menus) |
+| [Buttons and text fields](#buttons-and-text-fields) |
 | [Sound](#sound) |
 | [Voices](#voices) |
 | [Text](#text) |
@@ -37,7 +38,7 @@ This manual is for people who make games with SHVLCHCK. It starts with a first g
 
 ## What you need
 
-- 64-bit Windows 10 or newer, with a graphics card that supports Direct3D 12. There is code for Macs, but [nobody has tried it on a real one](../KNOWN-ISSUES.md#platforms).
+- 64-bit Windows 10 or newer, with a graphics card that supports Direct3D 12. There is code for Macs, but [little of it has been tried on a real one](../KNOWN-ISSUES.md#platforms).
 - The [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 - This repository, cloned or downloaded. It is the engine's folder, the one with `Shvlchck.slnx`.
 
@@ -51,7 +52,7 @@ dotnet run --project tools/Shvlchck.Cli -- setup
 
 A new game is a small one that already works: a title screen, a ball that you steer around a field until the time is up, a pause menu and a result screen. You change it into your own.
 
-**1. Make it.** The name starts with a capital letter, has only letters and digits, and does not end in `Game`:
+**1. Make it.** The name starts with a capital letter and has only letters and digits:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch"
@@ -113,13 +114,13 @@ dotnet test
 
 The game above has a folder of its own. `engine-folder.txt` in it says where the engine is. That is the only thing to correct when you move the engine, or when you give the game's folder to somebody whose engine is in another place.
 
-The games that come with the engine are in its `games/` folder instead. To make one there, leave out the folder:
+A game can also be in the engine's `games/` folder, beside the folder `prototypes` with the games that come with the engine. To make one there, leave out the folder:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 ```
 
-This makes the game in `games/StarCatch/` and its tests in `tests/Shvlchck.StarCatch.Tests/`, and adds both to the solution. Add a row for it to [games/README.md](../../games/README.md), with links to `StarCatch/docs/manual.md`, `StarCatch/src` and, after the first export, `StarCatch/release/StarCatch.zip`. A test of the engine fails until you do. Commands then run in the engine's folder and name the game, such as `dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch`. The other pages of this manual show commands in this way, and [the guide](AI-Guide.md#where-the-game-is) has a table with both.
+This makes the game in `games/StarCatch/` and its tests in `tests/Shvlchck.StarCatch.Tests/`, and adds both to the solution. Add a row for it to [games/README.md](../../games/README.md), with links to `StarCatch/docs/man/README.md`, `StarCatch/src` and, after the first export, `StarCatch/release/StarCatch.zip`. A test of the engine fails until you do. Commands then run in the engine's folder and name the game, such as `dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch`. The other pages of this manual show commands in this way, and [the guide](AI-Guide.md#where-the-game-is) has a table with both.
 
 ## Find an example
 
@@ -127,17 +128,17 @@ Pick the part you want to try. The middle column shows how to build it. The last
 
 | I want to | Start here | Try it in a game |
 |---|---|---|
-| Keep a high score | [What is kept for the player](AI-Guide.md#what-is-kept-for-the-player) | [Fixin'](../../games/Breakout/docs/manual.md#bricks) |
-| Roll a ball down a slope | [A ball on a floor with a slope](AI-Guide.md#a-ball-on-a-floor-with-a-slope) | [Marble Run](../../games/MarbleRun/docs/manual.md#what-is-on-the-course) |
-| Let a player open a file | [Files dragged onto the window](AI-Guide.md#files-that-the-player-drags-onto-the-window) | [Jukebox](../../games/Jukebox/docs/manual.md#play-your-own-songs) |
-| Make a level out of text | [A level from text](AI-Guide.md#a-level-from-text) | [Spadework](../../games/Spadework/docs/manual.md#change-a-level) |
-| Remember a conversation | [Talk to people](AI-Guide.md#talk-to-people) and [save the game](AI-Guide.md#save-the-game) | [Deep Sett](../../games/DeepSett/docs/manual.md#change-what-somebody-says) |
-| Tell a story with voices | [Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) and [speak with a voice](AI-Guide.md#speak-with-a-voice) | [Well, Spoken](../../games/WellSpoken/docs/manual.md#write-a-scene) |
-| Show people who blink and have feelings | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | [Well, Spoken](../../games/WellSpoken/docs/manual.md#look-at-the-people-and-places) |
-| Let something move softly | [A value that follows a goal](AI-Guide.md#a-value-that-follows-a-goal) | [Call a Spade](../../games/CallASpade/docs/manual.md#movement) |
-| Let the player drag things to places | [Drag things to places](AI-Guide.md#drag-things-to-places) | [Call a Spade](../../games/CallASpade/docs/manual.md#controls) |
-| Count laps | [Find a place on the road](AI-Guide.md#where-on-the-road-something-is) | [Roadworks](../../games/Roadworks/docs/manual.md#laps) |
-| Show where a villager can go | [Find everything within reach](AI-Guide.md#find-everything-within-reach) | [Turned Earth](../../games/TurnedEarth/docs/manual.md#your-first-move-in-the-orchard) |
+| Keep a high score | [What is kept for the player](AI-Guide.md#what-is-kept-for-the-player) | [Fixin'](../../games/prototypes/Breakout/docs/man/README.md#bricks) |
+| Roll a ball down a slope | [A ball on a floor with a slope](AI-Guide.md#a-ball-on-a-floor-with-a-slope) | [Marble Run](../../games/prototypes/MarbleRun/docs/man/README.md#what-is-on-the-course) |
+| Let a player open a file | [Files dragged onto the window](AI-Guide.md#files-that-the-player-drags-onto-the-window) | [Jukebox](../../games/prototypes/Jukebox/docs/man/README.md#play-your-own-songs) |
+| Make a level out of text | [A level from text](AI-Guide.md#a-level-from-text) | [Spadework](../../games/prototypes/Spadework/docs/man/README.md#change-a-level) |
+| Remember a conversation | [Talk to people](AI-Guide.md#talk-to-people) and [save the game](AI-Guide.md#save-the-game) | [Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md#change-what-somebody-says) |
+| Tell a story with voices | [Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) and [speak with a voice](AI-Guide.md#speak-with-a-voice) | [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md#write-a-scene) |
+| Show people who blink and have feelings | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md#look-at-the-people-and-places) |
+| Let something move softly | [A value that follows a goal](AI-Guide.md#a-value-that-follows-a-goal) | [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md#movement) |
+| Let the player drag things to places | [Drag things to places](AI-Guide.md#drag-things-to-places) | [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md#controls) |
+| Count laps | [Find a place on the road](AI-Guide.md#where-on-the-road-something-is) | [Roadworks](../../games/prototypes/Roadworks/docs/man/README.md#laps) |
+| Show where a villager can go | [Find everything within reach](AI-Guide.md#find-everything-within-reach) | [Turned Earth](../../games/prototypes/TurnedEarth/docs/man/README.md#your-first-move-in-the-orchard) |
 
 ## How a game works
 
@@ -160,7 +161,7 @@ Because `Update` runs at a fixed rate and `Draw` follows the screen, draw moving
 
 ## Drawing
 
-For a card that follows a hand, see [MovingCard.cs](../../games/CallASpade/src/Showing/MovingCard.cs). The parts for this kind of animation live in `Shvlchck.Graphics`. Give them the game's steps per second. `SecondsBehind` describes the delay behind a steadily moving goal. It does not set a time of arrival.
+For a card that follows a hand, see [MovingCard.cs](../../games/prototypes/CallASpade/src/Showing/MovingCard.cs). The parts for this kind of animation live in `Shvlchck.Graphics`. Give them the game's steps per second. `SecondsBehind` describes the delay behind a steadily moving goal. It does not set a time of arrival.
 
 | What moves | What to use |
 |---|---|
@@ -172,7 +173,7 @@ Use `JumpTo` after a sudden change of place. When a texture looks restless in th
 
 Pictures are PNG files. Several parts can share one picture, and a white or gray part takes any color with `Tint`. The world is measured in units, with Y pointing **up** and 0,0 in the middle. The screen is measured in pixels, from the top left, with Y pointing down.
 
-One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. A light from one direction makes 3D shapes throw shadows, and sprites can stand upright among them. A camera can follow something smoothly, such as the player. A game can turn on [smooth edges](AI-Guide.md#smooth-edges) for its 3D shapes, or [pixel art](AI-Guide.md#pixel-art), which stays crisp in a window of any size. A flat world can be dark, with [lamps and things that glow](AI-Guide.md#night-lamps-and-glow). Dust, sparks and smoke can fly, and [the view can shake](AI-Guide.md#particles-and-shaking) for a moment. The particles are in a library of their own, `Shvlchck.Particles`, so a game without them does not carry it.
+One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. A light from one direction makes 3D shapes throw shadows, and sprites can stand upright among them. A camera can follow something smoothly, such as the player. A game can turn on [smooth edges](AI-Guide.md#smooth-edges) for its 3D shapes, or [pixel art](AI-Guide.md#pixel-art), which stays crisp in a window of any size. A flat world can be dark, with [lamps and things that glow](AI-Guide.md#night-lamps-and-glow), and so can [a world with depth](AI-Guide.md#lamps-in-a-world-with-depth), with street lamps and torches. [Light can be brighter than white](AI-Guide.md#light-that-is-brighter-than-white), so that the sun dazzles and hot metal glows. [The background can be blurred](AI-Guide.md#blur-the-background-and-bend-the-picture), and hot air or a blast can bend the picture. Dust, sparks and smoke can fly, and [the view can shake](AI-Guide.md#particles-and-shaking) for a moment. The particles are in a library of their own, `Shvlchck.Particles`, so a game without them does not carry it.
 
 [Draw](AI-Guide.md#draw) has complete examples, including 3D, light and shadows.
 
@@ -185,7 +186,7 @@ For a game with 2D levels, seen from the side or from above, the engine has four
 - **A camera** that waits, looks ahead and stays inside the level.
 - **Backgrounds** that repeat and scroll more slowly than the level.
 
-The game decides how things fall and jump. Tile maps and animations are in libraries of their own, `Shvlchck.TileMaps` and `Shvlchck.Animation`, so a game without them does not carry them. [2D levels](AI-Guide.md#2d-levels) builds a small game with all four, and [Spadework](../../games/Spadework/docs/manual.md) is a whole one. [Deep Sett](../../games/DeepSett/docs/manual.md), which is seen from above, has a village, a forest and a burrow with fights, a boss, conversations, items and quests, and can be played from start to end.
+The game decides how things fall and jump. Tile maps and animations are in libraries of their own, `Shvlchck.TileMaps` and `Shvlchck.Animation`, so a game without them does not carry them. [2D levels](AI-Guide.md#2d-levels) builds a small game with all four, and [Spadework](../../games/prototypes/Spadework/docs/man/README.md) is a whole one. [Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md), which is seen from above, has a village, a forest and a burrow with fights, a boss, conversations, items and quests, and can be played from start to end.
 
 ### Games seen from above
 
@@ -202,6 +203,10 @@ Four more libraries are for games such as Deep Sett, and none of them needs anot
 
 Saved games and conversations fit other kinds of games too. [Games seen from above](AI-Guide.md#games-seen-from-above) builds a small village with all four.
 
+### Special effects
+
+[SFXEDTR](../../editors/SFXEDTR/docs/man/README.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots, hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes, water, materials, skies, wind, rain, snow, footprints, slime and jelly for flat games, and sounds. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one, [Make a hit feel strong](AI-Guide.md#make-a-hit-feel-strong) one in which somebody swings an axe, [Cast a spell](AI-Guide.md#cast-a-spell) one with lightning, a beam, a shield and ice, and [Break, dissolve and change the picture](AI-Guide.md#break-dissolve-and-change-the-picture) one with a pot that breaks, an old TV and a change of scenes. [Water that mirrors the world](AI-Guide.md#water-that-mirrors-the-world) shows a lake with rings.
+
 ## Input
 
 Code asks for actions, such as `move-left`, and never for keys. `data/input.json` connects each action to keys, mouse buttons and gamepad controls:
@@ -214,23 +219,57 @@ A game that moves freely in every direction can use the steering directions of a
 
 A few old or uncommon gamepads are [not found on Windows](../TROUBLESHOOTING.md#a-gamepad-does-not-work). The names of all controls are in [`input.schema.json`](../../schemas/input.schema.json). [Input](AI-Guide.md#input) says which question to ask in code.
 
-A player can also drag files onto the window, which is the only way for a game to read a file from somewhere else. [The jukebox](../../games/Jukebox/docs/manual.md) plays songs that way, and [the guide](AI-Guide.md#files-that-the-player-drags-onto-the-window) has an example.
+A player can also drag files onto the window, which is the only way for a game to read a file from somewhere else. [The jukebox](../../games/prototypes/Jukebox/docs/man/README.md) plays songs that way, and [the guide](AI-Guide.md#files-that-the-player-drags-onto-the-window) has an example.
 
 You can record a game in the window and play it back. A recording starts like a new player and does not touch your own settings or high scores:
 
 ```sh
-dotnet run --project games/Breakout/src -- --record artifacts/my-game.json
+dotnet run --project games/prototypes/Breakout/src -- --record artifacts/my-game.json
 ```
 
 ```sh
-dotnet run --project games/Breakout/src -- --play artifacts/my-game.json
+dotnet run --project games/prototypes/Breakout/src -- --play artifacts/my-game.json
 ```
 
 ## Physics
 
 The engine can move balls: they roll, slide, bounce, spin and push each other. The ground can have any shape made of triangles, with slopes, walls and gaps. Platforms carry balls, bumpers push them away, and areas notice them, for example at a finish. How a surface feels is a few numbers, which belong in a data file.
 
-A body is a thing that turns and that the game pushes at any place, such as a car. Bodies push each other. The game can also look along a line to see where the ground or a wall is. There are no people that walk and no 2D physics. The physics is in a library of its own, `Shvlchck.Physics`, so a game without it does not carry it. [Physics](AI-Guide.md#physics) shows a ball on a floor with a slope, a moving platform and an area, and [Marble Run](../../games/MarbleRun/docs/manual.md) is a whole game made with it.
+A body is a thing that turns and that the game pushes at any place, such as a car. Bodies push each other. The game can also look along a line to see where the ground or a wall is. There are no people that walk and no 2D physics. The physics is in a library of its own, `Shvlchck.Physics`, so a game without it does not carry it. [Physics](AI-Guide.md#physics) shows a ball on a floor with a slope, a moving platform and an area, and [Marble Run](../../games/prototypes/MarbleRun/docs/man/README.md) is a whole game made with it.
+
+### Sky, fog and the time of day
+
+The sky of a world with depth can have a sun, a moon with its phase, stars, clouds, northern lights, shooting stars and a rainbow. A time of day gives the sky, the light, the haze and the mood that belong together, and moves through a whole day without a jump. A game can let it run, stop it, or follow the clock of the player.
+
+Fog can lie on the ground and drift, and sunlight can be seen in the air between trees or behind a window. [Sun, moon, clouds and the time of day](AI-Guide.md#sun-moon-clouds-and-the-time-of-day) shows a game in which a day goes by in a minute.
+
+### Wind, grass, trees and flags
+
+One wind blows over the whole world, with gusts that travel over the land. Grass, trees, bushes, flags, clouds, ripples and flying things move in it, and the rules of a game ask the same wind. Grass grows blade by blade on any ground, and bends away from what goes through it. [Wind, grass, trees and flags](AI-Guide.md#wind-grass-trees-and-flags) shows a game with a lawn over which gusts carry a ball.
+
+### Rain, snow and thunderstorms
+
+Rain, hail, snow or ash falls around the camera, but not under a roof. The world slowly gets wet, with puddles that mirror, or white, and dries and melts again. A game saves only two numbers for it. [Rain, snow and thunderstorms](AI-Guide.md#rain-snow-and-thunderstorms) shows a yard over which a thunderstorm comes.
+
+### Footprints, tracks and fog that parts
+
+Feet, wheels and balls leave marks in snow, sand and mud, with a raised edge in light and shadow. Grass stays down where somebody went, and gets up slowly. Fog on the ground opens around somebody who walks. The marks are only seen, and the ground keeps its shape for the physics. [Footprints, tracks and fog that parts](AI-Guide.md#footprints-tracks-and-fog-that-parts) shows a snowy field over which somebody walks.
+
+### Water, weather, slime and jelly in 2D
+
+A flat game can have a pond that is seen from the side. Whoever jumps in makes a splash as high as the fall, and waves that come back from both ends. Rain, snow and fog move in several depths and land on ledges. Slime flows together and drips from a ceiling, and jelly wobbles when it lands or is hit. All of it is smooth, drawn as in a cartoon, or in the pixels of the art. [Water, weather, slime and jelly in 2D](AI-Guide.md#water-weather-slime-and-jelly-in-2d) shows a small level with all of them.
+
+### Metal, glass, wood and ground
+
+A thing in a world with depth can have a material: how rough it is, whether it is metal, a coat of varnish, a glow, and a pattern such as wood, brushed metal, stone, gravel or grass. The sun and the lamps shine on it. It mirrors a picture of its surroundings, which the engine takes once or whenever the game asks. Glass bends what is behind it, and anything can be dry or wet.
+
+No pictures are needed for any of it. [Metal, glass, wood and ground](AI-Guide.md#metal-glass-wood-and-ground) shows a yard with a golden ball, a ball of glass and lava, which gets wet in the rain.
+
+### Water and what floats on it
+
+A world with depth can have lakes and pools that mirror it, a sea with waves up to the horizon, and rivers with rocks and waterfalls. The water is seen as it is worked out, so a game always knows how high it is at a place, which way it leans and where it flows.
+
+`Shvlchck.Floating` is a library of its own for things that float. It lifts the bodies of the physics, slows them down, turns them with the waves and takes them down a river. A game with water alone does not carry the physics, and one with physics alone does not carry the water. [Waves, rivers and things that float](AI-Guide.md#waves-rivers-and-things-that-float) shows a crate on the sea and a river with a waterfall.
 
 ### Cars and roads
 
@@ -240,7 +279,7 @@ Three more libraries are for games such as Roadworks, and none of them needs ano
 - **A camera behind a car,** `Shvlchck.ChaseCameras`: it turns with the car, stays back a little when the car slides, and never goes through a wall.
 - **Roads,** `Shvlchck.Roads`: a list of points becomes a road with edges, walls, hills and buildings beside it. It also says where on the road a car is, for laps and computer drivers.
 
-[Cars and roads](AI-Guide.md#cars-and-roads) builds a small driving game with all three, and [Roadworks](../../games/Roadworks/docs/manual.md) is a whole racing game.
+[Cars and roads](AI-Guide.md#cars-and-roads) builds a small driving game with all three, and [Roadworks](../../games/prototypes/Roadworks/docs/man/README.md) is a whole racing game.
 
 ### Games with turns
 
@@ -253,7 +292,7 @@ Two libraries are for games in which everybody stands on tiles or takes turns. N
 
 A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and says how sure the result is, such as whether the first player has an advantage. No game carries it.
 
-[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all three with small examples. [Turned Earth](../../games/TurnedEarth/docs/manual.md) is a whole strategy game, and the computer in [Call a Spade](../../games/CallASpade/docs/manual.md) guesses hidden cards.
+[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all three with small examples. [Turned Earth](../../games/prototypes/TurnedEarth/docs/man/README.md) is a whole strategy game, and the computer in [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) guesses hidden cards.
 
 ### Drag and drop
 
@@ -261,7 +300,7 @@ A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and
 
 `Shvlchck.Dragging` lets the player move things to places that accept them, such as cards on a table or things in the squares of an inventory. The player can drag with the mouse, click the thing and then its place, or use keys or a gamepad. The library knows nothing about your game: it asks what can be picked up, what is below the mouse and what a place accepts, and it says where something was dropped. Only games that name it in their project carry it.
 
-[Drag things to places](AI-Guide.md#drag-things-to-places) shows an inventory with five squares, and [Call a Spade](../../games/CallASpade/docs/manual.md) drags cards into holes on a 3D table.
+[Drag things to places](AI-Guide.md#drag-things-to-places) shows a row of five squares, and [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) drags cards into holes on a 3D table.
 
 ### Stories and large figures
 
@@ -272,17 +311,31 @@ Two libraries help a game that tells a story. Neither needs the other, neither n
 - **Scenes,** `Shvlchck.Scenes`: a story in data files. Between the lines, people come in, leave, look at each other and feel something, and your game can add things of its own that happen. Players can go back to the last choice, skip what they read before, let the story go on by itself and look at everything said. A test can try every way through a story and finds whatever leads nowhere.
 - **Large figures,** `Shvlchck.Figures`: people in large pixel art made of parts, who breathe, blink, turn to whoever speaks, show feelings, walk in and out and move their mouths. Data files say how a feeling looks. The pictures can be drawn in any way.
 
-[Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) shows both in a small game seen from above, and [Well, Spoken](../../games/WellSpoken/docs/manual.md) is a whole visual novel.
+[Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) shows both in a small game seen from above, and [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md) is a whole visual novel.
 
 ## Menus
 
-For a separate voice slider, use `MenuSetting.VoicesVolume` and apply `PlayerSettings.VoicesLoudness` to `SoundMixer.VoicesVolume`. [Well, Spoken](../../games/WellSpoken/src/data/settings.json) starts at 80. `SettingsKeeper` fills in a missing voice volume from the new player settings when loading an older save.
+For a separate voice slider, use `MenuSetting.VoicesVolume` and apply `PlayerSettings.VoicesLoudness` to `SoundMixer.VoicesVolume`. [Well, Spoken](../../games/prototypes/WellSpoken/src/data/settings.json) starts at 80. `SettingsKeeper` fills in a missing voice volume from the new player settings when loading an older save.
 
-The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, of the sounds or of the voices, or full screen. The menu changes and saves settings by itself.
+The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, of the sounds or of the voices, full screen, or how strongly the gamepad vibrates. The menu changes and saves settings by itself.
 
 Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, `Shvlchck.Menus`, so a game without them does not carry it. [Menus](AI-Guide.md#menus) shows a whole title screen.
 
-The same library has a list that scrolls, for things such as an inventory. [A list that scrolls](AI-Guide.md#a-list-that-scrolls) shows one.
+**A page for settings** is ready too. A data file says which lines it has: volumes, silence in the background, how voices speak, full screen, calm effects, the size and speed of texts, keys and buttons, vibration, the folder with the saves, and going back to the original settings. A game can add lines of its own, such as how hard it is. With one line, players make the game portable, so that it keeps its saves beside itself. A game made with the `new` command has this page already, on its title screen and in its pause menu. [A page for settings](AI-Guide.md#a-page-for-settings) shows all of it.
+
+**The manual inside the game** is on a page "How to play", also on the title screen and in the pause menu of a new game. You write `docs/man/README.md` once, and each main heading becomes a page. [The manual inside the game](AI-Guide.md#the-manual-inside-the-game) shows how it works.
+
+Players can also choose their own keys and buttons on a page of this library. It keeps them, and it never lets anybody lock themselves out of the menus. In a new game, it opens from the page for settings. [Let players choose their keys](AI-Guide.md#let-players-choose-their-keys) shows a small game with it, and [Controls](../../games/prototypes/Controls/docs/man/README.md) is a program to try it.
+
+The same library has a list that scrolls, for lines that change while the game runs. [A list that scrolls](AI-Guide.md#a-list-that-scrolls) shows one.
+
+## Buttons and text fields
+
+For an editor or another tool, `Shvlchck.Panels` has buttons, check boxes, tabs, sliders, text fields, lists, a way to choose a color, questions, hints and areas side by side whose borders can be dragged. All of it works with the mouse and with the keyboard alone, and stays sharp at every size that is set in Windows. It also has undo and redo. Colors, sizes and fonts are in one data file.
+
+A program can also open the windows of the system for choosing files and folders, and copy and paste text.
+
+[Buttons, sliders and text fields](AI-Guide.md#buttons-sliders-and-text-fields) shows a small tool, and [SFXEDTR](../../editors/SFXEDTR/docs/man/README.md) has a page with every control.
 
 ## Sound
 
@@ -292,7 +345,11 @@ Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`
 
 Bring your own sounds, or describe simple ones in JSON and let the `sounds` command make the files. [Sound](AI-Guide.md#sound) has the calls, and [Make sounds](AI-Guide.md#make-sounds) the command.
 
-A song that was made with the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR) can play straight from its project file, without a WAV file, also when the player drags it onto the window. It sounds as in the editor, and the game can follow its bars, beats and layers. It can also change the song while it plays, such as for a fight or low health, and play short tunes over it. [Play a song of the Soundtrack Editor](AI-Guide.md#play-a-song-of-the-soundtrack-editor) shows how, and the [jukebox](../../games/Jukebox/docs/manual.md) is an example.
+Rain, wind, water, waves, fire, thunder, blasts, steps, hits, magic and rewards can be made while the game runs, from a few numbers in a file. They never repeat, and rain gets stronger and weaker without a click. [Sounds that are made while they play](AI-Guide.md#sounds-that-are-made-while-they-play) shows how, and [SFXEDTR](../../editors/SFXEDTR/docs/man/Sounds.md) has 68 to begin with.
+
+A sound can come from a place, in 2D and 3D: quieter and duller far away, louder on one ear, and with a changing pitch when it moves. Rooms have an echo, sounds from another room come through its door, and filters make a sound like behind a wall, under water, on an old radio or on the telephone. [Sounds that come from a place, and rooms](AI-Guide.md#sounds-that-come-from-a-place-and-rooms) shows how.
+
+A song that was made with the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR) can play straight from its project file, without a WAV file, also when the player drags it onto the window. It sounds as in the editor, and the game can follow its bars, beats and layers. It can also change the song while it plays, such as for a fight or low health, and play short tunes over it. [Play a song of the Soundtrack Editor](AI-Guide.md#play-a-song-of-the-soundtrack-editor) shows how, and the [jukebox](../../games/prototypes/Jukebox/docs/man/README.md) is an example.
 
 ### Voices
 
@@ -302,11 +359,11 @@ A song that was made with the [Soundtrack Editor](https://github.com/SHVLCHCK/SH
 
 The game knows when each word begins and how open the mouth is, so text and faces can follow the voice. A data file says how feelings change a voice. Only games that name the library in their project carry it.
 
-[Speak with a voice](AI-Guide.md#speak-with-a-voice) has an example, and the test program [Voices](../../games/Voices/docs/manual.md) lets you listen to twelve voices and change them.
+[Speak with a voice](AI-Guide.md#speak-with-a-voice) has an example, and the test program [Voices](../../games/prototypes/Voices/docs/man/README.md) lets you listen to twelve voices and change them.
 
 ## Text
 
-A font is a PNG with white characters and a JSON file that says where each character is. A new game brings one with the characters of a US keyboard. `games/Breakout/src/data/fonts/plain.json` shows the format.
+A font is a PNG with white characters and a JSON file that says where each character is. A new game brings one with the characters of a US keyboard. `games/prototypes/Breakout/src/data/fonts/plain.json` shows the format.
 
 Text can be drawn in the world or on the screen, wrapped, aligned and measured. A character that the font does not have is an error, so check with `font.CanDraw` before you show text that a player typed or that was translated. [Draw](AI-Guide.md#draw) has an example.
 
@@ -319,7 +376,7 @@ Everything a person may want to change goes in `data/`: sizes, speeds, timings, 
 - Every file starts with `$schema` and `formatVersion`.
 - A misspelled name or a missing value is an error that names the file and the line. Nothing is quietly replaced with a default.
 - File names have only lowercase letters, digits, hyphens and dots.
-- Settings, high scores and saves go in the player's own folder, never next to the game.
+- Settings, high scores and saves go in the player's own folder. Only [a portable game](Exporting.md#a-game-that-can-be-taken-along) keeps them next to itself.
 
 [Data files](AI-Guide.md#data-files) shows how to add a new kind of file, and [Troubleshooting](../TROUBLESHOOTING.md) explains every error code.
 
@@ -331,7 +388,7 @@ Exporting makes one program with your game's name, icon and data, which players 
 dotnet run --project engine -- export .
 ```
 
-The result is `release/StarCatch.zip` in the game's folder. [Exporting a game](Exporting.md) covers names, icons, licenses and what players see.
+The result is `release/StarCatch.zip` in the game's folder. The game's manual is in it as a web page too, with a short text on how to start the game. [Exporting a game](Exporting.md) covers names, icons, licenses, games that can be taken along and what players see.
 
 ***
 

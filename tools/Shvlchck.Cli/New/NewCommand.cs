@@ -1,14 +1,17 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261228_documentation
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.Setup;
 
 namespace Shvlchck.Cli.New;
 
-/// <summary>Makes a new game from games/Starter. That is a real game with tests of its own, so a copy always works.</summary>
+/// <summary>Makes a new game from games/prototypes/Starter. That is a real game with tests of its own, so a copy always works.</summary>
 internal sealed class NewCommand(TextWriter output, TextWriter errors)
 {
     private const string SolutionName = "Shvlchck.slnx";
+
+    /// <summary>Where our own games are. A new game may not have the name of one, because their projects would clash.</summary>
+    private const string PrototypesFolder = "games/prototypes";
 
     /// <param name="startingFolder">Any folder inside the engine's repository, or inside a game that has a folder of its own.</param>
     /// <param name="name">The name of the game, such as StarCatch.</param>
@@ -53,6 +56,7 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
         string sourceFolder = $"{gameFolder}/{ExportedProgram.SourceFolderName}";
         string testsFolder = $"tests/Shvlchck.{name.Code}.Tests";
         ThrowIfTaken(repositoryFolder, gameFolder);
+        ThrowIfTaken(repositoryFolder, $"{PrototypesFolder}/{name.Code}");
         ThrowIfTaken(repositoryFolder, testsFolder);
 
         // The solution comes first, because it is the only file here that can have a problem of its own.
@@ -62,15 +66,15 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
         solution = SolutionFile.AddProject(solution, "tests", $"{testsFolder}/Shvlchck.{name.Code}.Tests.csproj");
 
         StarterCopy.CopyGame(repositoryFolder, Path.Combine(repositoryFolder, gameFolder), name);
-        StarterCopy.CopyFolder(
-            Path.Combine(repositoryFolder, StarterCopy.StarterTestsFolder), Path.Combine(repositoryFolder, testsFolder), name);
+        StarterCopy.CopyTests(repositoryFolder, Path.Combine(repositoryFolder, testsFolder), name);
+        EngineVersionFile.Write(Path.Combine(repositoryFolder, gameFolder), "../../schemas");
         File.WriteAllText(solutionPath, solution);
 
         output.WriteLine($"""
             Created the game in {gameFolder} and its test in {testsFolder}, and added both to {SolutionName}.
             The title and publisher that players see are in {sourceFolder}/data/game.json.
             The menus and their texts are in {sourceFolder}/data/menus.json.
-            Players read {gameFolder}/docs/manual.md, so change it along with the game.
+            Players read {gameFolder}/docs/man/README.md, so change it along with the game.
             Visitors find the game through games/README.md, so add it there.
 
             Play it:           dotnet run --project {sourceFolder}
@@ -93,7 +97,7 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
             AGENTS.md says how to work on the game. An AI model should read it first.
             The title and publisher that players see are in src/data/game.json.
             The menus and their texts are in src/data/menus.json.
-            Players read docs/manual.md, so change it along with the game.
+            Players read docs/man/README.md, so change it along with the game.
 
             Run everything in the game's folder: cd "{fullGameFolder}"
 

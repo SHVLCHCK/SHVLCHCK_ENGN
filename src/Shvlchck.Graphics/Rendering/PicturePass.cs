@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -13,16 +13,13 @@ internal static unsafe class PicturePass
     /// <summary>Starts a pass without a depth on an empty picture.</summary>
     public static SdlGpuRenderPass* Begin(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* picture)
     {
-        SdlGpuColorTargetInfo colorTarget = new()
-        {
-            Texture = picture,
-            LoadOperation = SdlGpuLoadOperation.Clear,
-            StoreOperation = SdlGpuStoreOperation.Store,
-        };
+        return Begin(commandBuffer, picture, SdlGpuLoadOperation.Clear);
+    }
 
-        SdlGpuRenderPass* renderPass = SdlGpu.BeginRenderPass(commandBuffer, in colorTarget, colorTargetCount: 1, null);
-        SdlGpuError.ThrowIfNull(renderPass, "Could not start drawing the effects of a frame.");
-        return renderPass;
+    /// <summary>Starts a pass without a depth on a picture that keeps what is there.</summary>
+    public static SdlGpuRenderPass* Continue(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* picture)
+    {
+        return Begin(commandBuffer, picture, SdlGpuLoadOperation.Load);
     }
 
     /// <summary>Lets the fragment shader read a picture.</summary>
@@ -45,5 +42,19 @@ internal static unsafe class PicturePass
         return new ScreenSize(
             Math.Max(1, (size.Width + pixelsForOne - 1) / pixelsForOne),
             Math.Max(1, (size.Height + pixelsForOne - 1) / pixelsForOne));
+    }
+
+    private static SdlGpuRenderPass* Begin(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* picture, SdlGpuLoadOperation start)
+    {
+        SdlGpuColorTargetInfo colorTarget = new()
+        {
+            Texture = picture,
+            LoadOperation = start,
+            StoreOperation = SdlGpuStoreOperation.Store,
+        };
+
+        SdlGpuRenderPass* renderPass = SdlGpu.BeginRenderPass(commandBuffer, in colorTarget, colorTargetCount: 1, null);
+        SdlGpuError.ThrowIfNull(renderPass, "Could not start drawing the effects of a frame.");
+        return renderPass;
     }
 }

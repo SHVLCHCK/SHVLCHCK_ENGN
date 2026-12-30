@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Cursed",
+  "about": "Dark runes crawl over a figure and circle at its feet, with violet smoke.",
+  "theme": "magicAndEnergy",
+  "group": "Conditions",
+  "tags": ["curse", "cursed", "rune", "dark", "evil", "condition", "status", "violet"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "dark": "#2a0c44", "deep": "#6414a8", "violet": "#a92cff", "pale": "#f0c4ff" },
+  "controls": [
+    { "name": "Runes", "about": "How well one sees the runes on the figure.", "most": 1.2, "changes": ["runes.opacity"] },
+    { "name": "Circle", "about": "How large the circle at its feet is.", "most": 1.7, "changes": ["circle.size"] },
+    { "name": "Turning", "about": "How fast the circle turns.", "most": 5, "changes": ["circle.turnDegrees"] },
+    { "name": "Smoke", "about": "How much smoke rises.", "most": 2.5, "changes": ["smoke.perSecond"] }
+  ],
+  "parts": [
+    {
+      "id": "runes", "kind": "look", "form": "tint", "color": "deep", "hotColor": "pale", "pattern": "runes", "repeat": 2.2, "fill": 0.5,
+      "opacity": 0.98, "flowUp": 0.3, "growSeconds": 0.8, "grows": "pieces", "glows": 0.9
+    },
+    {
+      "id": "circle", "kind": "shape", "form": "painted", "up": -1, "color": "violet", "hotColor": "pale", "size": 2.1,
+      "liesOnGround": true, "pattern": "runeRing", "mask": "whole", "repeat": 9, "turnDegrees": -40, "growSeconds": 0.8, "grows": "around",
+      "shine": 1.7, "halo": 0.25
+    },
+    {
+      "id": "smoke", "kind": "puffs", "up": -0.7, "color": "dark", "glowColor": "violet", "heat": ["burn", 0.4], "perSecond": 9,
+      "life": [0.8, 1.5], "size": ["swell", 0.35, 0.65], "spread": 0.9, "rising": [0.5, 1.2], "opacity": ["comeAndGo", 0.6], "ragged": 0.8
+    },
+    {
+      "id": "signs", "kind": "particles", "picture": "square", "up": -0.4, "color": "violet", "endColor": "dark", "perSecond": 7,
+      "life": [0.7, 1.2], "size": ["shrink", 0.06, 0.12], "spread": 0.95, "hollow": 0.4, "rising": [0.7, 1.5], "turnDegrees": [-200, 200],
+      "shine": 1.8, "halo": 0.3
+    },
+    { "id": "light", "kind": "lamp", "up": -0.5, "color": "violet", "strength": 0.9, "reach": 3 },
+    { "id": "start", "kind": "sound", "file": "sounds/curse.wav", "volume": 0.8 },
+    { "id": "hum", "kind": "sound", "file": "sounds/portal-hum.wav", "start": 0.6, "volume": 0.3, "pitch": 0.6, "repeatAfter": 3 }
+  ]
+}

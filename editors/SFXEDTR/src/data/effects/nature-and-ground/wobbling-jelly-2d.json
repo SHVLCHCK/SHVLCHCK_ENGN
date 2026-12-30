@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Wobbling jelly",
+  "about": "A block of jelly that gives way when it lands or is hit, and wobbles until it is still.",
+  "theme": "natureAndGround",
+  "group": "Slime and jelly",
+  "tags": ["jelly", "wobble", "squash", "bounce", "soft", "side", "monster"],
+  "views": ["2d"],
+  "spot": "ground",
+  "style": "pixelArt",
+  "colors": { "jelly": "#ff6fae" },
+  "controls": [
+    { "name": "Softness", "about": "How far it gives way.", "most": 2, "changes": ["jelly.softness"] },
+    { "name": "Wobbles", "about": "How fast it wobbles.", "most": 2.5, "changes": ["jelly.wobblesPerSecond"] },
+    { "name": "Goes on", "about": "How long it wobbles.", "most": 3, "changes": ["jelly.halfSeconds"] }
+  ],
+  "jelly": {
+    "color": "jelly", "softness": 1, "wobblesPerSecond": 2.6, "halfSeconds": 0.35
+  }
+}

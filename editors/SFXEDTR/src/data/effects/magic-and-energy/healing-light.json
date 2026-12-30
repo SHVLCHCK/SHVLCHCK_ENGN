@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Healing light",
+  "about": "Green light with small crosses flows from one figure to the other and rises around it.",
+  "theme": "magicAndEnergy",
+  "group": "Healing and strength",
+  "tags": ["heal", "healing", "life", "cure", "help", "green", "cross"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "beam",
+  "colors": { "green": "#2fd05c", "pale": "#eaffdc", "gold": "#ffe07a" },
+  "controls": [
+    { "name": "Width", "about": "How wide the light is.", "changes": ["stream.width", "stream.startGlow", "stream.endGlow"] },
+    { "name": "Flow", "about": "How fast it flows.", "most": 3, "changes": ["stream.flow"] },
+    { "name": "Lights", "about": "How many lights rise around who is healed.", "most": 3, "changes": ["rise.perSecond", "stars.perSecond"] },
+    { "name": "Shine", "about": "How bright it is.", "changes": ["stream.shine", "light.strength"] }
+  ],
+  "parts": [
+    {
+      "id": "stream", "kind": "beam", "form": "bent", "color": "green", "hotColor": "pale", "width": 0.75, "core": 0, "opacity": 0.85,
+      "growSeconds": 0.4, "pattern": "crosses", "repeat": 1.5, "flow": 2.6, "bend": 0.12, "wobble": 0.25, "startWidth": 0.6,
+      "startGlow": 0.7, "endGlow": 1.3, "shine": 1.7, "halo": 0.35
+    },
+    {
+      "id": "glow", "kind": "look", "form": "tint", "start": 0.4, "color": "green", "hotColor": "pale", "pattern": "waves", "repeat": 1.2,
+      "opacity": 0.55, "fill": 0.25, "flowUp": 0.7, "growSeconds": 0.6, "grows": "upward", "glows": 0.6
+    },
+    {
+      "id": "ground", "kind": "shape", "form": "painted", "atEnd": true, "start": 0.4, "up": -1, "color": "green", "hotColor": "pale",
+      "size": 1.9, "liesOnGround": true, "pattern": "seal", "mask": "whole", "repeat": 4, "turnDegrees": 30, "growSeconds": 0.5,
+      "grows": "around", "shine": 1.6
+    },
+    {
+      "id": "rise", "kind": "particles", "picture": "glow", "atEnd": true, "start": 0.4, "up": -0.8, "color": "pale", "endColor": "green",
+      "perSecond": 20, "life": [0.8, 1.5], "size": ["shrink", 0.05, 0.12], "spread": 0.7, "hollow": 0.3, "rising": [0.7, 1.6],
+      "circleDegrees": [60, 140], "shine": 2.2, "halo": 0.4
+    },
+    {
+      "id": "stars", "kind": "particles", "picture": "star", "atEnd": true, "start": 0.5, "color": "gold", "perSecond": 5, "life": [0.6, 1],
+      "size": ["pulse", 0.14, 0.26], "spread": 0.6, "hollow": 0.3, "spreadUp": [-0.7, 0.9], "rising": 0.4, "shine": 2, "halo": 0.4
+    },
+    { "id": "light", "kind": "lamp", "atEnd": true, "start": 0.3, "color": "green", "strength": 2.6, "reach": 4 },
+    { "id": "chime", "kind": "sound", "file": "sounds/heal-chime.wav", "volume": 0.7 },
+    { "id": "again", "kind": "sound", "file": "sounds/heal-chime.wav", "start": 1.3, "volume": 0.4, "pitch": 1.12, "repeatAfter": 1.3 }
+  ]
+}

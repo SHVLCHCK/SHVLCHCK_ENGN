@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -64,7 +64,9 @@ public sealed class Menu<TAction>
 
     /// <summary>Lets the player use the menu for one step.</summary>
     /// <param name="input">What the player does.</param>
-    /// <returns>What happened. The settings have already changed, and are saved.</returns>
+    /// <returns>
+    /// What happened. The settings have already changed. They are saved at once, or, while the mouse button is held, once it is up.
+    /// </returns>
     public MenuResponse<TAction> Step(in MenuInput input)
     {
         int selectedBefore = SelectedIndex;
@@ -79,7 +81,7 @@ public sealed class Menu<TAction>
         }
 
         bool isClicked = input.IsClickPressed && pointedIndex is not null;
-        bool hasSlider = IsVolume(SelectedItem.Setting);
+        bool hasSlider = HasSlider(SelectedItem.Setting);
 
         if (isClicked && hasSlider)
         {
@@ -153,9 +155,10 @@ public sealed class Menu<TAction>
         }
     }
 
-    internal static bool IsVolume(MenuSetting? setting)
+    internal static bool HasSlider(MenuSetting? setting)
     {
-        return setting is MenuSetting.MusicVolume or MenuSetting.EffectsVolume or MenuSetting.VoicesVolume;
+        return setting is MenuSetting.MusicVolume or MenuSetting.EffectsVolume or MenuSetting.VoicesVolume
+            or MenuSetting.VibrationStrength;
     }
 
     private static string? FindMistake(MenuScreen<TAction> screen, SettingsKeeper? settings)
@@ -212,11 +215,21 @@ public sealed class Menu<TAction>
         PlayerSettings current = Settings.Current;
         int change = (input.IsRightPressed ? 1 : 0) - (input.IsLeftPressed ? 1 : 0);
 
+        // Passing over a line changes nothing. It would otherwise write down a volume of the voices that nobody chose.
+        if (change == 0 && draggedTo is null && !isChosen)
+        {
+            return;
+        }
+
         Settings.Current = setting switch
         {
             MenuSetting.MusicVolume => current with { MusicVolume = ChangeVolume(current.MusicVolume, change, draggedTo) },
             MenuSetting.EffectsVolume => current with { EffectsVolume = ChangeVolume(current.EffectsVolume, change, draggedTo) },
             MenuSetting.VoicesVolume => current with { VoicesVolume = ChangeVolume(current.ShownVoicesVolume, change, draggedTo) },
+            MenuSetting.VibrationStrength => current with
+            {
+                VibrationStrength = ChangeVolume(current.ShownVibrationStrength, change, draggedTo),
+            },
             _ => current with { IsFullScreen = Switch(current.IsFullScreen, change, isChosen) },
         };
     }

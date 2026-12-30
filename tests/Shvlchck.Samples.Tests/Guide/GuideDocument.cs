@@ -1,5 +1,5 @@
 // 261226_code
-// 261226_documentation
+// 261228_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Tests.Shared;
 
@@ -55,7 +55,7 @@ internal static partial class GuideDocument
     [GeneratedRegex(@"tools/Shvlchck\.Cli -- new (?<name>\w+)")]
     private static partial Regex NewCommand();
 
-    /// <summary>An example, with the comment above it that names the file, such as "&lt;!-- from games/Starter/src/Program.cs --&gt;".</summary>
+    /// <summary>An example, with the comment above it that names the file, such as "&lt;!-- from games/prototypes/Starter/src/Program.cs --&gt;".</summary>
     [GeneratedRegex(@"(^<!-- from (?<source>\S+) -->\n)?^```(?<language>\w+)\n(?<code>.*?)^```$", RegexOptions.Multiline | RegexOptions.Singleline)]
     private static partial Regex Examples();
 }

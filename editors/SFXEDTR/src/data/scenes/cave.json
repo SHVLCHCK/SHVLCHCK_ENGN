@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/effect-scene.schema.json",
+  "formatVersion": 1,
+  "name": "Cave with a torch",
+  "about": "Slime creeps over wet stone, drops fall into the dark, a torch burns, and every sound comes back.",
+  "order": 4,
+  "backdrop": "pond",
+  "effects": [
+    { "effect": "effects/nature-and-ground/green-slime-2d.json" },
+    { "effect": "effects/fire-and-blasts/burning-torch.json", "x": -3, "y": -0.5 },
+    { "effect": "effects/sounds/cave-drops.json", "volume": 0.7 },
+    { "effect": "effects/sounds/cave.json" }
+  ]
+}

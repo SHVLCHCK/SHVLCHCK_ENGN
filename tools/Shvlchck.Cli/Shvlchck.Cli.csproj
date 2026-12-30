@@ -13,14 +13,35 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Shvlchck.Audio/Shvlchck.Audio.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Manuals/Shvlchck.Manuals.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
-    <!-- The check command reads pictures with the engine's own code. It is shared as source, because the Graphics library
+    <!-- The check command reads pictures and fonts with the engine's own code. It is shared as source, because the Graphics library
          needs SDL3, which may not be installed yet. -->
     <Compile Include="../../src/Shvlchck.Graphics/Png/*.cs" LinkBase="Data/Png" />
+    <Compile Include="../../src/Shvlchck.Graphics/Fonts/TrueType*.cs" LinkBase="Data/Fonts" />
+    <Compile Include="../../src/Shvlchck.Graphics/Fonts/OutlinePainter.cs" Link="Data/Fonts/OutlinePainter.cs" />
+    <Compile Include="../../src/Shvlchck.Graphics/Fonts/CoverageMap.cs" Link="Data/Fonts/CoverageMap.cs" />
+    <Compile Include="../../src/Shvlchck.Graphics/Fonts/FontCharacter.cs" Link="Data/Fonts/FontCharacter.cs" />
     <Compile Include="../../src/Shvlchck.Graphics/Image.cs" Link="Data/Png/Image.cs" />
+    <Compile Include="../../src/Shvlchck.Graphics/PixelRegion.cs" Link="Data/Png/PixelRegion.cs" />
     <Compile Include="../../src/Shvlchck.Graphics/PackedColor.cs" Link="Data/Png/PackedColor.cs" />
     <Compile Include="../../src/Shvlchck.Graphics/GraphicsErrorCodes.cs" Link="Data/Png/GraphicsErrorCodes.cs" />
+    <!-- The check and effects commands read effects with the engine's own code too. The Effects library needs Graphics. -->
+    <Compile Include="../../src/Shvlchck.Effects/Files/*.cs" LinkBase="Effects/Files" />
+    <!-- The check command looks at the pages for settings and for the manual with the engine's own code. The Menus library needs Graphics. -->
+    <Compile Include="../../src/Shvlchck.Menus/ControlsFile.cs" Link="Data/Settings/ControlsFile.cs" />
+    <Compile Include="../../src/Shvlchck.Menus/ManualScreen.cs" Link="Data/Settings/ManualScreen.cs" />
+    <Compile Include="../../src/Shvlchck.Menus/MenuStyle.cs" Link="Data/Settings/MenuStyle.cs" />
+    <Compile Include="../../src/Shvlchck.Menus/MenusJson.cs" Link="Data/Settings/MenusJson.cs" />
+    <Compile Include="../../src/Shvlchck.Menus/PlayerSettings.cs" Link="Data/Settings/PlayerSettings.cs" />
+    <Compile Include="../../src/Shvlchck.Menus/Reading*.cs" LinkBase="Data/Settings" />
+    <Compile Include="../../src/Shvlchck.Menus/SettingsScreen*.cs" LinkBase="Data/Settings" />
+    <Compile Include="../../src/Shvlchck.Menus/SettingsValues.cs" Link="Data/Settings/SettingsValues.cs" />
+    <Compile Include="../../src/Shvlchck.Menus/VoicesSetting.cs" Link="Data/Settings/VoicesSetting.cs" />
+    <!-- The sounds command writes a sound of an effect as a game would make it. -->
+    <Compile Include="../../src/Shvlchck.SoundMaking/Making/*.cs" LinkBase="Sounds/Making" />
+    <EmbeddedResource Include="../../src/Shvlchck.Effects/Values/*.json" LogicalName="Effects/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

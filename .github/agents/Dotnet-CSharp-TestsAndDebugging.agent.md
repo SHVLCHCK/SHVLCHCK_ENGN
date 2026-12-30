@@ -6,7 +6,7 @@ description: Writes C# tests, diagnoses failures and debugs.
   C#/.NET Tests and Debugging Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261226
+  Last updated: 261228
 -->
 
 # C# / .NET Tests and Debugging Agent
@@ -42,4 +42,4 @@ The first two lines of a C# file are dates. Update them in every test or source 
 
 ## Commands and reporting
 
-For SDK-style projects, examples are `dotnet test <project> --filter "<expression>"` and `dotnet test <solution>`. Use configured coverage tooling (e.g., `--collect "XPlat Code Coverage"` only if supported); legacy runners may differ. Report pass/fail/skip counts and coverage when available.
+In this repository, [Which tests to run](../../AGENTS.md#which-tests-to-run) says how many. For SDK-style projects, examples are `dotnet test <project> --filter "<expression>"` and `dotnet test <solution>`. Use configured coverage tooling (e.g., `--collect "XPlat Code Coverage"` only if supported); legacy runners may differ. Report pass/fail/skip counts and coverage when available.

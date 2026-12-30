@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Through big pixels",
+  "about": "The picture falls into larger and larger pixels, and they become the new one.",
+  "theme": "screenAndSceneChanges",
+  "group": "Scene changes",
+  "tags": ["retro", "mosaic", "8-bit", "blocks", "transition", "scene"],
+  "views": ["2d", "3d"],
+  "style": "pixelArt",
+  "colors": {},
+  "controls": [
+    { "name": "Time", "about": "How long it takes.", "most": 2.5, "changes": ["change.seconds"] },
+    { "name": "Pixels", "about": "How many pixels are left at the largest.", "most": 3, "changes": ["change.count"] }
+  ],
+  "change": { "form": "bigPixels", "seconds": 1, "count": 10, "sound": "sounds/change-pixels.wav" }
+}

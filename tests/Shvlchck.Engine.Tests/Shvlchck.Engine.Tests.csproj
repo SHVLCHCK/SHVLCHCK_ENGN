@@ -13,6 +13,7 @@
     <ProjectReference Include="../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Dragging/Shvlchck.Dragging.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Manuals/Shvlchck.Manuals.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
@@ -24,6 +25,10 @@
     <ProjectReference Include="../../src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
     <ProjectReference Include="../../src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Floating/Shvlchck.Floating.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Effects/Shvlchck.Effects.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Figures/Shvlchck.Figures.csproj" />

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Confetti",
+  "about": "Bits of colored paper shoot up, flutter down and lie on the ground for a moment.",
+  "theme": "rewardsAndSigns",
+  "group": "Celebration",
+  "tags": ["party", "paper", "celebrate", "win", "birthday", "cannon"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 5,
+  "colors": { "red": "#ff4d5e", "yellow": "#ffd23a", "green": "#3fd07a", "blue": "#3aa0ff", "pink": "#ff7ad0", "white": "#fff4dc" },
+  "controls": [
+    { "name": "Amount", "about": "How much paper there is.", "most": 3, "changes": ["paper-a.count", "paper-b.count", "paper-c.count"] },
+    { "name": "Reach", "about": "How high it shoots.", "most": 1.6, "changes": ["paper-a.upwardSpeed", "paper-b.upwardSpeed", "paper-c.upwardSpeed"] },
+    { "name": "Width", "about": "How far it spreads.", "most": 2, "changes": ["paper-a.sidewaysSpeed", "paper-b.sidewaysSpeed", "paper-c.sidewaysSpeed"] },
+    { "name": "Paper", "about": "How large each bit is.", "most": 2.5, "changes": ["paper-a.size", "paper-b.size", "paper-c.size"] }
+  ],
+  "parts": [
+    { "id": "paper-a", "kind": "particles", "picture": "square", "color": "red", "otherColor": "yellow", "count": 45, "life": [2.8, 3.8], "size": [0.09, 0.16], "opacity": "lateFade", "spread": 0.4, "sidewaysSpeed": [0.5, 5], "upwardSpeed": [5, 11], "gravity": 5, "slowing": 1.6, "bendDegrees": [-160, 160], "wind": [-0.25, 0.25], "turnDegrees": [-600, 600], "groundBelow": 0, "shine": 0.55 },
+    { "id": "paper-b", "kind": "particles", "picture": "square", "color": "green", "otherColor": "blue", "count": 45, "life": [2.8, 3.8], "size": [0.09, 0.16], "opacity": "lateFade", "spread": 0.4, "sidewaysSpeed": [0.5, 5], "upwardSpeed": [5, 11], "gravity": 5, "slowing": 1.6, "bendDegrees": [-160, 160], "wind": [-0.25, 0.25], "turnDegrees": [-600, 600], "groundBelow": 0, "shine": 0.55 },
+    { "id": "paper-c", "kind": "particles", "picture": "square", "color": "pink", "otherColor": "white", "count": 45, "life": [2.8, 3.8], "size": [0.09, 0.16], "opacity": "lateFade", "spread": 0.4, "sidewaysSpeed": [0.5, 5], "upwardSpeed": [5, 11], "gravity": 5, "slowing": 1.6, "bendDegrees": [-160, 160], "wind": [-0.25, 0.25], "turnDegrees": [-600, 600], "groundBelow": 0, "shine": 0.55 },
+    { "id": "flash", "kind": "shape", "form": "glow", "color": "white", "size": ["pop", 1.2], "opacity": "fade", "seconds": 0.18 },
+    { "id": "bang", "kind": "sound", "file": "sounds/confetti-pop.wav", "volume": 0.7 }
+  ]
+}

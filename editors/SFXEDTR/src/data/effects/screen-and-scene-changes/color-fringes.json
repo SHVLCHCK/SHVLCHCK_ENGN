@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Color fringes",
+  "about": "Red and blue come apart at the edges, as with a cheap lens or after a hard blow.",
+  "theme": "screenAndSceneChanges",
+  "group": "Views",
+  "tags": ["lens", "chromatic", "aberration", "dizzy", "drunk", "blow"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "How much of it is seen.", "most": 1, "changes": ["screen.strength"] },
+    { "name": "Middle", "about": "How much of it is also seen in the middle.", "most": 3, "changes": ["screen.inMiddle"] }
+  ],
+  "screen": { "form": "fringes", "strength": 0.75, "growSeconds": 0.25, "inMiddle": 0.2 }
+}

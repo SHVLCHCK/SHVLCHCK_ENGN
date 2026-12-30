@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
@@ -71,7 +71,14 @@ public sealed class HeadlessGame<TGame> : IDisposable
     private readonly ImageRenderer? renderer;
     private readonly Frame frame;
     private readonly SilentSpeakers speakers;
+    private readonly ChosenFiles chosenFiles = ChosenFiles.InMemory();
     private readonly List<PlayedSound> playedSounds = [];
+
+    private readonly GamepadVibration vibration = new();
+    private readonly List<PlayedVibration> playedVibrations = [];
+
+    /// <summary>The first vibration that was not stopped. Stops concern only those from here on.</summary>
+    private int firstRunningVibration;
 
     /// <summary>Where the sounds that were not stopped are in the list, by the number that the mixer gave them.</summary>
     private readonly Dictionary<long, int> placesByNumber = [];
@@ -108,7 +115,9 @@ public sealed class HeadlessGame<TGame> : IDisposable
             frame = new Frame(graphics);
             SoundMixer mixer = CreateMixer();
             speakers = new SilentSpeakers(mixer, settings.StepsPerSecond);
-            Game.Load(new GameDevices(graphics, mixer, window));
+            vibration.Asked = RememberVibration;
+            vibration.Stopped = RememberVibrationStop;
+            Game.Load(new GameDevices(graphics, mixer, window, vibration));
         }
         catch
         {
@@ -134,6 +143,27 @@ public sealed class HeadlessGame<TGame> : IDisposable
     /// </remarks>
     public IReadOnlyList<PlayedSound> PlayedSounds => playedSounds;
 
+    /// <summary>Gets every vibration that the game has asked for so far, in order. A real gamepad never vibrates here.</summary>
+    public IReadOnlyList<PlayedVibration> PlayedVibrations => playedVibrations;
+
+    /// <summary>Gets what the program asked with <see cref="GameWindow.AskForFile"/> so far, in order. A script answers.</summary>
+    public IReadOnlyList<FileQuestion> FileQuestions => window.FileQuestions;
+
+    /// <summary>Gets the folders that the program would have shown with <see cref="GameWindow.ShowFolder"/> so far, in order.</summary>
+    public IReadOnlyList<string> OpenedFolders => window.UnopenedFolders;
+
+    /// <summary>Gets the pages on the web that the program would have shown with <see cref="GameWindow.ShowWebPage"/> so far, in order.</summary>
+    public IReadOnlyList<string> OpenedWebPages => window.UnopenedWebPages;
+
+    /// <summary>Gets what the program wrote to files that the player chose, by their whole paths. The real files never change.</summary>
+    public IReadOnlyDictionary<string, byte[]> WrittenFiles => chosenFiles.Written;
+
+    /// <summary>Gets the text that the program copied last, or null when it copied none.</summary>
+    public string? CopiedText => window.CopiedText;
+
+    /// <summary>Gets what the keyboard is for at the moment. A script can type at any time, so a test may want to look.</summary>
+    public TypingMode Typing => window.Typing;
+
     internal int StepsPerSecond => settings.StepsPerSecond;
 
     /// <summary>Runs steps with written input.</summary>
@@ -141,7 +171,10 @@ public sealed class HeadlessGame<TGame> : IDisposable
     /// Each line is one instruction: <c>wait 30 steps</c>, <c>press launch</c>, <c>hold move-left and launch for 30 steps</c>,
     /// <c>hold move-left at 0.5 for 30 steps</c>, <c>move mouse to 640 360</c>, <c>lose focus</c> or
     /// <c>drop file songs/castle.txt</c>. A press takes two steps: one with the key down and one with it up. A mouse move, losing the
-    /// focus and dropping a file take none. The path of a file can be a whole one, or begin at the current folder.
+    /// focus and dropping a file take none. The path of a file can be a whole one, or begin at the current folder.<br/>
+    /// For programs that let the player type there are also <c>type "Hello"</c>, <c>paste "Hello"</c>, <c>press key enter</c>,
+    /// <c>press key left with shift</c>, <c>press key z with control</c> and <c>turn wheel down 2</c>, which take one step each, and
+    /// <c>answer open-song with songs/castle.txt</c>, <c>cancel open-song</c> and <c>ask to close</c>, which take none.
     /// </remarks>
     /// <param name="script">The instructions.</param>
     /// <param name="afterStep">Called after every step, for example to check something that must always be true.</param>
@@ -173,7 +206,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
                     + "same game. Give HeadlessGame.Start the seed of the recording.");
         }
 
-        foreach (InputState stepInput in recording.Play(input))
+        foreach (InputState stepInput in recording.Play(input, chosenFiles))
         {
             if (IsClosed)
             {
@@ -182,7 +215,9 @@ public sealed class HeadlessGame<TGame> : IDisposable
 
             currentStep = StepCount + 1;
             speakers.PlayStep();
-            Game.Update(new StepTime(StepCount, settings.StepsPerSecond), stepInput);
+            StepTime time = new(StepCount, settings.StepsPerSecond);
+            Game.Update(time, stepInput);
+            vibration.EndStep(time.StepSeconds);
             StepCount++;
             afterStep?.Invoke();
         }
@@ -261,6 +296,28 @@ public sealed class HeadlessGame<TGame> : IDisposable
         {
             playedSounds[index] = playedSounds[index] with { StoppedStep = currentStep };
         }
+    }
+
+    private void RememberVibration(float slow, float quick, float seconds)
+    {
+        playedVibrations.Add(new PlayedVibration(currentStep, slow, quick, seconds));
+    }
+
+    private void RememberVibrationStop()
+    {
+        float stepSeconds = 1f / settings.StepsPerSecond;
+
+        for (int index = firstRunningVibration; index < playedVibrations.Count; index++)
+        {
+            PlayedVibration played = playedVibrations[index];
+
+            if ((currentStep - played.Step) * stepSeconds < played.Seconds - (stepSeconds / 2f))
+            {
+                playedVibrations[index] = played with { StoppedStep = currentStep };
+            }
+        }
+
+        firstRunningVibration = playedVibrations.Count;
     }
 
     /// <summary>Some can still be missing when the start failed.</summary>

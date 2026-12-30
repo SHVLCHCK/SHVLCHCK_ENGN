@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Figures.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Draw a large figure</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+<header>
+<p><img src="../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK" width="179" height="179"></p>
+<h1 id="draw-a-large-figure">Draw a large figure</h1>
+</header>
+<p>Start with <a href="AI-Guide.html#a-person-with-two-feelings">the girl and the smith</a>. They use the same parts with different colors. Add the <a href="AI-Guide.html#stories-with-scenes-and-large-figures">Shvlchck.Figures project reference</a>. The group can follow a <a href="Scenes.html">scene</a> or take its cues straight from your game.</p>
+<h2 id="prepare-the-parts">Prepare the parts</h2>
+<p>Look at <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Samples.Tests/Guide/MarketPerson.cs">MarketPerson.cs</a> for a picture made in code. For a picture on disk, use <code>FigureFile.Load</code> for the description and <code>FigurePicture.Load</code> with the game data, the same file name and the graphics device during loading. Keep the picture and dispose of it when you replace it.</p>
+<ul>
+<li>In <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/src/Shvlchck.Figures/Files/FigureFile.cs">the figure file</a>, name the PNG and give the heights of the hips, shoulders, neck and eyes. The body bends above the hips. The head tilts around the neck.
+</li>
+<li>List the parts from back to front. For each, <code>follows</code> says what it moves with. The ranges in <code>values</code> say how many pictures to choose from as a number changes.
+</li>
+<li>For a mouth with two curves and three degrees of opening, list curve first and opening last to put the three openings of one curve together in <code>cells</code>. The last value changes fastest. If you generate the sheet, check <code>FindMistakes</code> with its width and height before trying it in the game.
+</li>
+</ul>
+<h2 id="give-them-room">Give them room</h2>
+<p>Read <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Samples.Tests/Guide/market-game/faces.json">faces.json</a> with <code>FacesFile.Format</code> and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Samples.Tests/Guide/market-game/movement.json">movement.json</a> with <code>FigureMovementFile.Format</code>. The first says what changes with a feeling. The second sets how people move.</p>
+<p>Build a <code>FigureGroup</code> from the named members, those two files, a <code>FigureStage</code> and the game's steps per second. Use the same units for stage width, each member's <code>Room</code> and each place measured from the left. <code>UnitsPerPixel</code> converts one pixel of the artwork to those units. For a talking object, leave <code>Figure</code> empty, set <code>EyesY</code> for where people should look and draw the object yourself.</p>
+<h2 id="move-and-draw">Move and draw</h2>
+<p>Each step, give <code>Step</code> a <code>FigurePlace</code> for each person still on stage and one <code>FigureSpeech</code> with the speaker, feeling and <a href="Voices.html">mouth opening</a>. Leave out a person to let them walk away. Use <code>Jump</code> when loading a saved position or going back to a choice. Use <code>RemoveAbsent</code> to clear people who should disappear at a change of place.</p>
+<p>Follow <code>DrawPeople</code> in <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Samples.Tests/Guide/MarketGame.cs">MarketGame.cs</a>. Draw the group's <code>Figures</code>, including those still walking out. Pass the screen width divided by the drawing scale to <code>FindPixel</code>. Its result is a distance from the <strong>middle</strong> in artwork pixels. Multiply by the scale and add half the screen width to get the horizontal position for <code>DrawOnScreen</code>. The foot is the middle of the lower edge. Use <code>frame.Blend</code> for both calls.</p>
+<p>Try a wider window. People should still walk in from outside the picture. If they jump sideways when the window changes size, check which widths you measured in screen pixels.</p>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

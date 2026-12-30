@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Shotgun",
+  "about": "A broad flash with a lot of smoke, and a kick that one feels.",
+  "theme": "hits",
+  "group": "Shots",
+  "tags": ["gun", "muzzle", "blast", "bang", "shoot"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "weapon",
+  "weapon": "shotgun",
+  "colors": { "flash": "#fff4d0", "flame": "#ff9a30", "hot": "#ffe08a", "smoke": "#8f8a86", "brass": "#e0b050", "light": "#ffc070" },
+  "controls": [
+    { "name": "Flash", "about": "How large the flash is.", "most": 2.5, "changes": ["flash.size", "fire.size"] },
+    { "name": "Smoke", "about": "How much smoke stays.", "most": 4, "changes": ["smoke.count"] },
+    { "name": "Shaking", "about": "How far the view shakes.", "most": 4, "changes": ["shake.shake"] }
+  ],
+  "styles": {
+    "cartoon": { "smoke.opacity": "lateFade" }
+  },
+  "parts": [
+    { "id": "shake", "kind": "feel", "shake": 0.11, "seconds": 0.23 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.6, "vibrateQuick": 0.8, "seconds": 0.14 },
+    { "id": "light", "kind": "lamp", "color": "light", "strength": ["quickFade", 1.6], "reach": 6.2, "seconds": 0.14 },
+    {
+      "id": "flash", "kind": "shape", "form": "star", "right": 0.168, "rays": 5, "color": "flash", "size": ["pop", 1.12],
+      "opacity": "lateFade", "seconds": 0.07, "turnedDegrees": [0, 72], "shine": 3, "halo": 0.6
+    },
+    {
+      "id": "fire", "kind": "puffs", "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": "burn", "count": 8,
+      "life": [0.08, 0.2], "size": ["swell", 0.224, 0.42], "forwardSpeed": [2.8, 9.8], "outwardSpeed": [0.1, 0.98], "slowing": 9,
+      "shine": 2.4, "halo": 0.4
+    },
+    {
+      "id": "smoke", "kind": "puffs", "start": 0.03, "color": "smoke", "count": [8, 10], "life": [0.4, 1],
+      "size": ["swell", 0.308, 0.63], "opacity": ["fade", 0.4], "forwardSpeed": [0.5, 3.36], "outwardSpeed": [0.1, 0.56],
+      "slowing": 4, "rising": [0.2, 0.6]
+    },
+    {
+      "id": "shell", "kind": "pieces", "form": "plank", "right": -0.35, "start": 0.25, "color": "brass", "count": 1, "life": 1,
+      "size": ["hold", 0.13], "forwardSpeed": [-1.4, -0.7], "sidewaysSpeed": [0.1, 0.4], "upwardSpeed": [2, 2.8], "gravity": 11,
+      "groundBelow": 1, "bounce": 0.4, "turnDegrees": [-900, 900]
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/shotgun.wav", "volume": 0.85, "pitch": [0.93, 1.07] }
+  ]
+}

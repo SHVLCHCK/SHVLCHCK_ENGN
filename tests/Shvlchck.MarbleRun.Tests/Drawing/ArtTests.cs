@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.MarbleRun;
@@ -45,7 +45,7 @@ public sealed class ArtTests
                 {
                     Assert.Fail(
                         $"{name} does not match its code at {x}, {y}. Run this from the repository folder:\n"
-                            + "dotnet run --project games/MarbleRun/art -- games/MarbleRun/src/data/art");
+                            + "dotnet run --project games/prototypes/MarbleRun/art -- games/prototypes/MarbleRun/src/data/art");
                 }
             }
         }

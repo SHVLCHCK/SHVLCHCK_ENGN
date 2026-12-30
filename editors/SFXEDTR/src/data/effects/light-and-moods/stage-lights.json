@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Stage lights",
+  "about": "Three colored lights cross on a stage, and their colors add up.",
+  "theme": "lightAndMoods",
+  "group": "Lamps in 3D",
+  "tags": ["show", "concert", "theater", "spotlight", "cone", "party"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": { "left": "#ff3a6a", "middle": "#ffb02a", "right": "#2a9cff", "dust": "#ffffff" },
+  "controls": [
+    { "name": "Brightness", "about": "How strong the three lights are.", "most": 3, "changes": ["left.strength", "middle.strength", "right.strength"] },
+    { "name": "Width", "about": "From thin beams to light everywhere.", "most": 3, "changes": ["left.coneDegrees", "middle.coneDegrees", "right.coneDegrees"] },
+    { "name": "Soft edge", "about": "From sharp circles to soft light.", "most": 3, "changes": ["left.coneSoftness", "middle.coneSoftness", "right.coneSoftness"] },
+    { "name": "Dust", "about": "How much dust floats in the light.", "most": 4, "changes": ["dust.perSecond"] }
+  ],
+  "styles": {
+    "cartoon": { "left.coneSoftness": 0.05, "middle.coneSoftness": 0.05, "right.coneSoftness": 0.05, "dust.size": 0.08 },
+    "pixelArt": { "left.coneSoftness": 0.1, "middle.coneSoftness": 0.1, "right.coneSoftness": 0.1, "dust.size": 0.07 }
+  },
+  "parts": [
+    {
+      "id": "left", "kind": "lamp", "color": "left", "right": -3, "up": 3.6, "strength": 6, "reach": 13,
+      "coneDegrees": 50, "coneSoftness": 0.3, "raisedDegrees": 28, "aimDegrees": 8, "spot": 0.4, "halo": 0.6
+    },
+    {
+      "id": "middle", "kind": "lamp", "color": "middle", "up": 3.8, "strength": 5, "reach": 13,
+      "coneDegrees": 50, "coneSoftness": 0.3, "raisedDegrees": 14, "aimDegrees": 90, "spot": 0.4, "halo": 0.6
+    },
+    {
+      "id": "right", "kind": "lamp", "color": "right", "right": 3, "up": 3.6, "strength": 7, "reach": 13,
+      "coneDegrees": 50, "coneSoftness": 0.3, "raisedDegrees": 28, "aimDegrees": 172, "spot": 0.4, "halo": 0.6
+    },
+    {
+      "id": "dust", "kind": "particles", "picture": "glow", "color": "dust",
+      "perSecond": 30, "life": [4, 7], "size": [0.03, 0.06], "opacity": ["comeAndGo", 0.7],
+      "up": 1.4, "spread": 3, "spreadUp": [-1.8, 2], "sidewaysSpeed": [0, 0.1], "rising": [-0.08, 0.08], "bendDegrees": [-40, 40],
+      "movesAlong": true, "isLit": true
+    }
+  ]
+}

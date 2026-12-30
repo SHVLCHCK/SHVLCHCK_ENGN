@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -33,11 +33,22 @@ internal sealed class PlainBoxes : IDisposable
     /// <summary>Draws a box whose place and size are in pixels.</summary>
     public void DrawPixels(Frame frame, Vector2 center, Vector2 size, Color color)
     {
-        frame.DrawOnScreen(new Sprite(white)
+        frame.DrawOnScreen(CreateSprite(center, size, color));
+    }
+
+    /// <summary>Draws the part of a rectangle that is inside an area. Everything is in pixels.</summary>
+    public void DrawPixels(Frame frame, Vector2 center, Vector2 size, Color color, ScreenArea clip)
+    {
+        frame.DrawOnScreen(CreateSprite(center, size, color), clip);
+    }
+
+    private Sprite CreateSprite(Vector2 center, Vector2 size, Color color)
+    {
+        return new Sprite(white)
         {
             Position = new Vector3(center, 0f),
             Size = size,
             Tint = color,
-        });
+        };
     }
 }

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -21,6 +21,11 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
     private readonly HashSet<Texture> textures = [];
     private readonly HashSet<Mesh> meshes = [];
+
+    /// <summary>Everything else that a game can free.</summary>
+    private readonly HashSet<ICardMemory> cardMemories = [];
+    private readonly List<EyeMemory> eyeMemories = [];
+    private readonly List<SurroundingsMemory> surroundingsMemories = [];
     private readonly SdlGpuSampler* smoothSampler;
     private readonly SdlGpuSampler* pixelatedSampler;
     private readonly SdlGpuSampler* smoothCopiesSampler;
@@ -29,6 +34,12 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
     /// <summary>False for a device that only pretends, so that a game can run on a computer without a graphics card.</summary>
     private readonly bool hasCard;
+
+    /// <summary>Draws every <see cref="DrawnPicture"/>, or null before the first one.</summary>
+    private SceneRenderer? pictureRenderer;
+
+    /// <summary>One white pixel, or null before something needs it.</summary>
+    private Texture? white;
 
     private bool isDisposed;
 
@@ -60,6 +71,9 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
     /// <summary>The SDL device, or null after the device is disposed. A device that only pretends never has one.</summary>
     internal SdlGpuDevice* Handle { get; private set; }
+
+    /// <summary>A texture for things that have only the color of their material.</summary>
+    internal Texture White => white ??= CreateWhite();
 
     /// <summary>How many textures and meshes the game has freed. A frame compares it to notice that one was freed too early.</summary>
     internal int FreedCount { get; private set; }
@@ -120,6 +134,69 @@ public sealed unsafe class GraphicsDevice : IDisposable
         return texture;
     }
 
+    /// <summary>Makes the texture of a <see cref="DrawnPicture"/>, which the graphics card fills itself.</summary>
+    internal Texture CreateDrawnTexture(int width, int height, TextureFilter filter)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(width, Image.MaximumSize);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(height, Image.MaximumSize);
+        ObjectDisposedException.ThrowIf(isDisposed, this);
+
+        if (!hasCard)
+        {
+            return new Texture(this, null, width, height, filter, smallerCopies: 0, isSeeThrough: false);
+        }
+
+        SdlGpuTextureCreateInfo createInfo = new()
+        {
+            Format = SdlGpuTextureFormat.Rgba8,
+            Usage = SdlGpuTextureUsages.ColorTarget | SdlGpuTextureUsages.Sampler,
+            Width = (uint)width,
+            Height = (uint)height,
+            LayerCountOrDepth = 1,
+            LevelCount = 1,
+        };
+        SdlGpuTexture* handle = SdlGpu.CreateTexture(Handle, in createInfo);
+        SdlGpuError.ThrowIfNull(handle, $"Could not make a {width} by {height} picture to draw on.");
+        Texture texture = new(this, handle, width, height, filter, smallerCopies: 0, isSeeThrough: false);
+        textures.Add(texture);
+        return texture;
+    }
+
+    /// <summary>Gives the renderer that all drawn pictures share. Edges are always smooth, because such pictures are often small.</summary>
+    internal SceneRenderer GetPictureRenderer()
+    {
+        return pictureRenderer ??= new SceneRenderer(
+            this,
+            SdlGpuTextureFormat.Rgba8,
+            new EdgeSmoothing(isWanted: true, TextWriter.Null).ChooseSampleCount(this, SdlGpuTextureFormat.Rgba8));
+    }
+
+    /// <summary>Gives what eyes are used to. It stays on the graphics card until the game ends, because it is only a few bytes.</summary>
+    internal EyeMemory GetEyeMemory(EyeAdaptation eyes)
+    {
+        if (eyes.Memory?.Device != this)
+        {
+            eyes.Memory = new EyeMemory(this);
+            eyeMemories.Add(eyes.Memory);
+        }
+
+        return eyes.Memory;
+    }
+
+    /// <summary>Gives the picture of what is around a place. It stays on the graphics card until the game ends.</summary>
+    internal SurroundingsMemory GetSurroundingsMemory(Surroundings surroundings)
+    {
+        if (surroundings.Memory?.Device != this)
+        {
+            surroundings.Memory = new SurroundingsMemory(this);
+            surroundingsMemories.Add(surroundings.Memory);
+        }
+
+        return surroundings.Memory;
+    }
+
     /// <summary>Copies a shape to the graphics card, so that it can be drawn.</summary>
     /// <param name="data">The shape.</param>
     /// <returns>The mesh.</returns>
@@ -134,26 +211,59 @@ public sealed unsafe class GraphicsDevice : IDisposable
         GpuMeshVertex[] vertices = new GpuMeshVertex[data.Vertices.Length];
         Vector3[] normals = MeshNormals.Find(data);
         bool isSeeThrough = false;
+        float reach = 0f;
 
         for (int index = 0; index < vertices.Length; index++)
         {
+            reach = MathF.Max(reach, data.Vertices[index].Position.Length());
             vertices[index] = GpuMeshVertex.From(data.Vertices[index], normals[index]);
             isSeeThrough |= vertices[index].Color.Alpha < byte.MaxValue;
         }
 
         if (!hasCard)
         {
-            return new Mesh(this, null, null, data.Indices.Length, isSeeThrough);
+            return new Mesh(this, null, null, data.Indices.Length, isSeeThrough, LevelArea.Find(data)) { Reach = reach };
         }
 
         SdlGpuBuffer* vertexBuffer = CreateBuffer(SdlGpuBufferUsages.Vertex, vertices.Length * sizeof(GpuMeshVertex));
         SdlGpuBuffer* indexBuffer = CreateBuffer(SdlGpuBufferUsages.Index, data.Indices.Length * sizeof(int));
-        Mesh mesh = new(this, vertexBuffer, indexBuffer, data.Indices.Length, isSeeThrough);
+        Mesh mesh = new(this, vertexBuffer, indexBuffer, data.Indices.Length, isSeeThrough, LevelArea.Find(data)) { Reach = reach };
         meshes.Add(mesh);
 
         GpuUpload.ToBuffer(this, vertexBuffer, MemoryMarshal.AsBytes<GpuMeshVertex>(vertices));
         GpuUpload.ToBuffer(this, indexBuffer, MemoryMarshal.AsBytes(data.Indices));
         return mesh;
+    }
+
+    /// <summary>Keeps the places of many copies of a mesh, so that one command draws them all. Draw them with a <see cref="CopiedMesh"/>.</summary>
+    /// <param name="copies">Where they are and how each one looks, at most <see cref="MeshCopies.MostCopies"/>. The order makes no difference.</param>
+    /// <returns>The copies. They stay on the graphics card until the game ends or their <see cref="MeshCopies.Dispose"/> frees them.</returns>
+    /// <exception cref="ArgumentException">Thrown when there are too many, or when one of their numbers is not possible.</exception>
+    public MeshCopies CreateMeshCopies(ReadOnlySpan<MeshCopy> copies)
+    {
+        ObjectDisposedException.ThrowIf(isDisposed, this);
+        MeshCopies created = new(this, copies);
+        cardMemories.Add(created);
+        return created;
+    }
+
+    /// <summary>Puts grass on the ground. Draw it with a <see cref="Grass"/>.</summary>
+    /// <param name="ground">The shape of the ground, in units of the world. Grass grows only on sides that face up.</param>
+    /// <param name="plan">How much grass grows where. The same plan on the same ground always gives the same blades.</param>
+    /// <returns>The places of the blades.</returns>
+    /// <exception cref="ArgumentException">Thrown when one of the numbers is not possible, or when there would be too many blades.</exception>
+    /// <exception cref="ShvlchckException">Thrown when the memory of the graphics card is full.</exception>
+    public GrassField CreateGrassField(MeshData ground, GrassPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(ground);
+        ArgumentNullException.ThrowIfNull(plan);
+        ObjectDisposedException.ThrowIf(isDisposed, this);
+        plan.ThrowIfImpossible();
+        (GrassBlade[] blades, CopyGroup[] groups) = GrassScatterer.Scatter(ground, plan);
+        GrassField field = new(this, blades, groups, hasCard);
+        cardMemories.Add(field);
+        field.Fill(blades);
+        return field;
     }
 
     /// <summary>The engine calls this when the game ends. It is hidden from games, which must not call it.</summary>
@@ -166,6 +276,18 @@ public sealed unsafe class GraphicsDevice : IDisposable
             return;
         }
 
+        pictureRenderer?.Dispose();
+
+        foreach (EyeMemory memory in eyeMemories)
+        {
+            memory.Dispose();
+        }
+
+        foreach (SurroundingsMemory memory in surroundingsMemories)
+        {
+            memory.Dispose();
+        }
+
         foreach (Texture texture in textures)
         {
             SdlGpu.ReleaseTexture(Handle, texture.Handle);
@@ -174,6 +296,11 @@ public sealed unsafe class GraphicsDevice : IDisposable
         foreach (Mesh mesh in meshes)
         {
             ReleaseBuffers(mesh);
+        }
+
+        foreach (ICardMemory memory in cardMemories)
+        {
+            memory.Release();
         }
 
         SdlGpu.ReleaseSampler(Handle, smoothSampler);
@@ -205,6 +332,17 @@ public sealed unsafe class GraphicsDevice : IDisposable
         if (meshes.Remove(mesh) && Handle != null)
         {
             ReleaseBuffers(mesh);
+        }
+    }
+
+    /// <summary>Frees copies or grass before the game ends. SDL waits until the graphics card has finished with them.</summary>
+    internal void Free(ICardMemory memory)
+    {
+        FreedCount++;
+
+        if (cardMemories.Remove(memory) && Handle != null)
+        {
+            memory.Release();
         }
     }
 
@@ -248,6 +386,13 @@ public sealed unsafe class GraphicsDevice : IDisposable
     internal SdlGpuSampler* GetPictureSampler()
     {
         return pictureSampler;
+    }
+
+    private Texture CreateWhite()
+    {
+        Image pixel = new(1, 1);
+        pixel.SetPixel(0, 0, Color.White);
+        return CreateTexture(pixel);
     }
 
     private static bool IsSeeThrough(Image image)

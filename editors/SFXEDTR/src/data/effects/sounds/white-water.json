@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Roaring rapids",
+  "about": "White water that roars between rocks.",
+  "theme": "sounds",
+  "group": "Running water that is heard",
+  "tags": ["water", "rapids", "river", "roar", "white", "waterfall"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Water", "about": "How much water runs.", "most": 1.05, "changes": ["sound.strength"] },
+    { "name": "Bubbles", "about": "How many bubbles one hears one by one.", "most": 3, "changes": ["sound.grains"] },
+    { "name": "Rushing", "about": "How much of it only rushes.", "most": 1.11, "changes": ["sound.rush"] },
+    { "name": "Size", "about": "How large the water is. A large river sounds deeper.", "most": 2.5, "changes": ["sound.size"] }
+  ],
+  "sound": { "kind": "stream", "volume": 0.5, "strength": 0.95, "size": 1.7, "grains": 220, "rush": 0.9, "gusts": 0.25 }
+}

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Platform.Sdl3;
 
 namespace Shvlchck.Cli.Export;
@@ -14,13 +14,17 @@ internal static class LicenseText
     private const string DotNetLicenseFileName = "LICENSE.TXT";
     private const string DotNetNoticesFileName = "THIRD-PARTY-NOTICES.TXT";
 
+    /// <summary>How the name of a file in the data ends that has the license of something else in the data, such as a font.</summary>
+    private const string DataLicenseEnding = "-license.txt";
+
     private static readonly string Line = new('=', 80);
 
     /// <param name="title">The name of the game.</param>
     /// <param name="repositoryFolder">The folder of the engine.</param>
     /// <param name="sdl3Folder">The folder with the static SDL3 library and its license.</param>
     /// <param name="dotNetFolder">The folder of the .NET package that the game is compiled with.</param>
-    public static string Create(string title, string repositoryFolder, string sdl3Folder, string dotNetFolder)
+    /// <param name="dataFolder">The game's data, which can have licenses of its own, such as <c>fonts/roboto-license.txt</c>.</param>
+    public static string Create(string title, string repositoryFolder, string sdl3Folder, string dotNetFolder, string dataFolder)
     {
         string[] parts =
         [
@@ -29,9 +33,25 @@ internal static class LicenseText
             Describe($"SDL {SdlVersion.Text}", Path.Combine(sdl3Folder, Sdl3StaticBuilder.LicenseFileName)),
             Describe(".NET", Path.Combine(dotNetFolder, DotNetLicenseFileName)),
             Describe("Software inside .NET", Path.Combine(dotNetFolder, DotNetNoticesFileName)),
+            .. DescribeData(dataFolder),
         ];
 
         return string.Join('\n', parts);
+    }
+
+    /// <summary>Everything in the data that has a license of its own beside it.</summary>
+    private static IEnumerable<string> DescribeData(string dataFolder)
+    {
+        return Directory.EnumerateFiles(dataFolder, "*" + DataLicenseEnding, SearchOption.AllDirectories)
+            .Order(StringComparer.Ordinal)
+            .Select(path => Describe(FindDataName(path), path));
+    }
+
+    /// <summary>Makes "Roboto" out of "fonts/roboto-license.txt".</summary>
+    private static string FindDataName(string path)
+    {
+        string name = Path.GetFileName(path)[..^DataLicenseEnding.Length].Replace('-', ' ');
+        return name.Length == 0 ? "A part of the game's data" : char.ToUpperInvariant(name[0]) + name[1..];
     }
 
     private static string Describe(string name, string licensePath)

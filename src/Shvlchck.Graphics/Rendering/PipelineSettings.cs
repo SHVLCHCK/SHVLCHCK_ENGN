@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -11,6 +11,9 @@ internal readonly record struct PipelineSettings(string VertexShader, string Fra
 {
     /// <summary>How many <c>cbuffer</c> blocks the vertex shader has.</summary>
     public uint VertexUniformBufferCount { get; init; }
+
+    /// <summary>How many textures the vertex shader reads.</summary>
+    public uint VertexSamplerCount { get; init; }
 
     /// <summary>How many <c>cbuffer</c> blocks the fragment shader has.</summary>
     public uint FragmentUniformBufferCount { get; init; }
@@ -33,14 +36,26 @@ internal readonly record struct PipelineSettings(string VertexShader, string Fra
     /// <summary>True for things that are mixed with what is behind them, and that hide nothing.</summary>
     public bool IsSeeThrough { get; init; }
 
+    /// <summary>True for what replaces the picture behind it, but leaves room for things that come later and are farther away.</summary>
+    public bool HidesNothing { get; init; }
+
     /// <summary>True to add the colors to what is there already, as light does.</summary>
     public bool AddsUp { get; init; }
 
     /// <summary>True for what is drawn before everything else and is farther away than anything.</summary>
     public bool IsBehindEverything { get; init; }
 
+    /// <summary>True for what is drawn wherever it is on the picture, whatever is in front of it.</summary>
+    public bool IgnoresDepth { get; init; }
+
+    /// <summary>True for what is drawn only where something solid is in front of it.</summary>
+    public bool ShowsOnlyWhatIsHidden { get; init; }
+
     /// <summary>True to leave out the triangles that are seen from behind.</summary>
     public bool HidesBacks { get; init; }
+
+    /// <summary>True to leave out the triangles that are seen from the front.</summary>
+    public bool HidesFronts { get; init; }
 
     /// <summary>
     /// True to keep what is nearer or farther than the picture reaches, at the nearest or farthest depth. False cuts it off.

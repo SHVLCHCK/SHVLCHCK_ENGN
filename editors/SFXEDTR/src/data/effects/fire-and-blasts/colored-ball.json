@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Colored ball",
+  "about": "A rocket opens into a round ball of stars with a second color in its middle.",
+  "theme": "fireAndBlasts",
+  "group": "Fireworks",
+  "tags": ["firework", "rocket", "ball", "stars", "party", "night", "colorful"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 14,
+  "colors": { "gold": "#ffb648", "white": "#fff6dc", "smoke": "#5a4a3a", "outer": "#ff3a5e", "end": "#6a1030", "inner": "#4ad8ff", "deep": "#103a8a" },
+  "controls": [
+    { "name": "Size", "about": "How large the ball is.", "changes": ["ball.outwardSpeed", "heart.outwardSpeed"] },
+    { "name": "Stars", "about": "How many stars there are.", "most": 2, "changes": ["ball.count", "heart.count"] },
+    { "name": "Time", "about": "How long they glow.", "most": 1.8, "changes": ["ball.life", "heart.life"] }
+  ],
+  "parts": [
+    {
+      "id": "rocket", "kind": "particles", "picture": "disk", "color": "gold", "count": 1, "life": 1.15, "size": ["hold", 0.13], "up": 0.1,
+      "sidewaysSpeed": [0, 0.8], "upwardSpeed": [13, 14], "gravity": 6.5, "burstInto": ["flash", "light", "ball", "heart", "boom"],
+      "shine": 4, "halo": 0.6, "importance": "high"
+    },
+    {
+      "id": "trail", "kind": "ribbon", "behind": "rocket", "color": "gold", "endColor": "smoke", "hotColor": "white",
+      "width": ["shrink", 0.13], "opacity": ["fade", 0.9], "life": 0.5, "shine": 2.4, "halo": 0.4
+    },
+    {
+      "id": "flash", "kind": "shape", "form": "glow", "color": "outer", "hotColor": "white", "size": ["pop", 4.5], "opacity": "quickFade",
+      "seconds": 0.2, "shine": 4, "halo": 0.8
+    },
+    { "id": "light", "kind": "lamp", "color": "outer", "strength": ["flare", 9], "reach": 26, "seconds": 1.5 },
+    {
+      "id": "ball", "kind": "particles", "picture": "disk", "color": "outer", "endColor": "end", "count": 110, "life": [1.3, 1.9],
+      "size": ["hold", 0.11, 0.17], "outwardSpeed": [11.5, 12.5], "slowing": 2, "gravity": 1.2, "shine": 4, "halo": 0.6,
+      "importance": "high"
+    },
+    {
+      "id": "rays", "kind": "ribbon", "behind": "ball", "color": "outer", "endColor": "end", "width": ["shrink", 0.09],
+      "opacity": ["fade", 0.8], "life": 0.35, "shine": 2, "halo": 0.3
+    },
+    {
+      "id": "heart", "kind": "particles", "picture": "disk", "color": "inner", "otherColor": "white", "endColor": "deep", "count": 46,
+      "life": [1.1, 1.6], "size": ["hold", 0.1, 0.15], "outwardSpeed": [4.4, 5.6], "slowing": 1.9, "gravity": 1.2, "shine": 4, "halo": 0.6
+    },
+    { "id": "whistle", "kind": "sound", "file": "sounds/rocket.wav", "volume": 0.6, "pitch": [0.92, 1.08] },
+    { "id": "boom", "kind": "sound", "file": "sounds/firework-boom.wav", "volume": 0.9, "pitch": [0.92, 1.08] }
+  ]
+}

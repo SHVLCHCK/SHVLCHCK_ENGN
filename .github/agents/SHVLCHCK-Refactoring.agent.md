@@ -6,7 +6,7 @@ description: The rules for a refactoring round, one chunk of the repository at a
   SHVLCHCK Refactoring Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261228
+  Last updated: 261229
 -->
 
 # SHVLCHCK Refactoring Agent
@@ -15,7 +15,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-**Every model that does a refactoring round follows these rules, Claude and ChatGPT alike.** A round is work on the engine, so `AGENTS.md` counts in full. The rules for [outside code reviews](SHVLCHCK-CodeReview.agent.md) and [documentation work](SHVLCHCK-Documentation.agent.md) do not apply to it.
+**Every model that does a refactoring round follows these rules, Claude and ChatGPT alike.** A round is work on the engine, so `AGENTS.md` counts in full. The rules for [outside code reviews](SHVLCHCK-CodeReview.agent.md) and [documentation work](SHVLCHCK-Documentation.agent.md) do not apply to it. When ChatGPT does a round, it [works in a silo](../../AGENTS.md#chatgpt-works-in-a-silo), and Claude makes the changes in the repository.
 
 A round cleans up one [chunk](#the-chunks). It looks for:
 
@@ -32,7 +32,7 @@ One chunk per round, between games, in this order:
 
 1. The [code review](SHVLCHCK-CodeReview.agent.md) of the last game, and its fixes.
 2. The refactoring round.
-3. The [documentation round](SHVLCHCK-Documentation.agent.md), so that the documents describe the cleaned-up code.
+3. The [documentation round](SHVLCHCK-Documentation.agent.md), [status documents](SHVLCHCK-Documentation.agent.md#the-status-documents) included, so that the documents describe the cleaned-up code, and then the [API reference](SHVLCHCK-Documentation.agent.md#the-api-reference).
 4. The user pushes.
 
 Every chunk gets one turn per cycle, and after the sixth the cycle starts again. The order within a cycle may change to suit the next game: take the chunk that it builds on most among those that have not had their turn.
@@ -50,7 +50,7 @@ The user's usage is limited, so a round is what fits in one sitting.
 
 ## What must stay the same
 
-- **Nothing changes for a player.** All tests pass, and pictures and recorded runs are the same before and after. Do not change a test or a saved picture to make a change pass. A test of something that was removed or renamed changes with it.
+- **Nothing changes for a player.** The tests that [Which tests to run](../../AGENTS.md#which-tests-to-run) asks for pass, and pictures and recorded runs are the same before and after. Do not change a test or a saved picture to make a change pass. A test of something that was removed or renamed changes with it.
 - **Public engine names** that games or the AI guide use change only with a good reason, and then everywhere in the same commit: code, games, templates, tests, examples and documents.
 - **Finished games stay as history.** Touch one only where it carries a copy of something that the engine now has, or where a changed engine name makes you. A round does not make downloads again.
 - The [code rules](../../AGENTS.md#code-rules), the [date lines](../../AGENTS.md#date-lines-in-c-files) and [Record the work](../../AGENTS.md#record-the-work) apply.
@@ -65,14 +65,14 @@ Every project belongs to exactly one chunk. A library or tool brings its test pr
 
 | Chunk | Code | Tests |
 |---|---|---|
-| **1. Drawing** | `src/Shvlchck.Graphics`, `src/Shvlchck.Animation`, `src/Shvlchck.Figures`, `src/Shvlchck.Particles` | `tests/Shvlchck.Graphics.Tests`, `tests/Shvlchck.Animation.Tests`, `tests/Shvlchck.Figures.Tests`, `tests/Shvlchck.Particles.Tests` |
-| **2. Foundation** | `src/Shvlchck.Core`, `src/Shvlchck.Platform`, `src/Shvlchck.Engine`, `src/Shvlchck.Menus`, `src/Shvlchck.Dragging`, `src/Shvlchck.Conversations`, `src/Shvlchck.Scenes`, `src/Shvlchck.SavedGames`, and `src/Shared`, which several libraries compile into themselves | `tests/Shvlchck.Core.Tests`, `tests/Shvlchck.Platform.Tests`, `tests/Shvlchck.Engine.Tests`, `tests/Shvlchck.Menus.Tests`, `tests/Shvlchck.Dragging.Tests`, `tests/Shvlchck.Conversations.Tests`, `tests/Shvlchck.Scenes.Tests`, `tests/Shvlchck.SavedGames.Tests` |
+| **1. Drawing** | `src/Shvlchck.Graphics`, `src/Shvlchck.Animation`, `src/Shvlchck.Figures`, `src/Shvlchck.Particles`, `src/Shvlchck.Effects` | `tests/Shvlchck.Graphics.Tests`, `tests/Shvlchck.Animation.Tests`, `tests/Shvlchck.Figures.Tests`, `tests/Shvlchck.Particles.Tests`, `tests/Shvlchck.Effects.Tests` |
+| **2. Foundation** | `src/Shvlchck.Core`, `src/Shvlchck.Platform`, `src/Shvlchck.Engine`, `src/Shvlchck.Manuals`, `src/Shvlchck.Menus`, `src/Shvlchck.Dragging`, `src/Shvlchck.Conversations`, `src/Shvlchck.Scenes`, `src/Shvlchck.SavedGames`, and `src/Shared`, which several libraries compile into themselves | `tests/Shvlchck.Core.Tests`, `tests/Shvlchck.Platform.Tests`, `tests/Shvlchck.Engine.Tests`, `tests/Shvlchck.Manuals.Tests`, `tests/Shvlchck.Menus.Tests`, `tests/Shvlchck.Dragging.Tests`, `tests/Shvlchck.Conversations.Tests`, `tests/Shvlchck.Scenes.Tests`, `tests/Shvlchck.SavedGames.Tests` |
 | **3. 2D worlds and pixel art** | `src/Shvlchck.TileMaps`, `src/Shvlchck.TopDown`, `src/Shvlchck.Travel`, `src/Shvlchck.Grids`, `src/Shvlchck.TurnPlanning`, `tools/Shvlchck.PixelArt`, `tools/Shvlchck.Measuring` | `tests/Shvlchck.TileMaps.Tests`, `tests/Shvlchck.TopDown.Tests`, `tests/Shvlchck.Travel.Tests`, `tests/Shvlchck.Grids.Tests`, `tests/Shvlchck.TurnPlanning.Tests`, `tests/Shvlchck.Measuring.Tests`. PixelArt has no test project: the art tests of the games check it |
-| **4. 3D worlds** | `src/Shvlchck.Physics`, `src/Shvlchck.Cars`, `src/Shvlchck.Roads`, `src/Shvlchck.ChaseCameras` | `tests/Shvlchck.Physics.Tests`, `tests/Shvlchck.Cars.Tests`, `tests/Shvlchck.Roads.Tests`, `tests/Shvlchck.ChaseCameras.Tests` |
+| **4. 3D worlds** | `src/Shvlchck.Physics`, `src/Shvlchck.Cars`, `src/Shvlchck.Roads`, `src/Shvlchck.ChaseCameras`, `src/Shvlchck.Floating` | `tests/Shvlchck.Physics.Tests`, `tests/Shvlchck.Cars.Tests`, `tests/Shvlchck.Roads.Tests`, `tests/Shvlchck.ChaseCameras.Tests`, `tests/Shvlchck.Floating.Tests` |
 | **5. Sound and command line** | `src/Shvlchck.Audio`, `src/Shvlchck.Music`, `src/Shvlchck.Voices`, `tools/Shvlchck.Cli`, `tools/Shvlchck.SongReferences`, `tools/Shvlchck.VoiceReferences` | `tests/Shvlchck.Audio.Tests`, `tests/Shvlchck.Music.Tests`, `tests/Shvlchck.Voices.Tests`, `tests/Shvlchck.Cli.Tests` |
 | **6. Games and shared parts** | everything in `games/`, and the shared build files (`Directory.*`, `global.json`, `Shvlchck.slnx`, `.github/workflows`) | `tests/Shared`, `tests/Shvlchck.Samples.Tests` and the test projects of the games |
 
-Chunk 6 is by far the most code, but most of it is finished games. Do not read them all for things to tidy. Look for copies of what the engine has, for slow or doubled tests, and at the living parts: `games/Starter`, which the `new` command copies, the test programs `Window`, `MixedScene`, `ManySprites` and `Voices`, and the shared test code.
+Chunk 6 is by far the most code, but most of it is finished games. Do not read them all for things to tidy. Look for copies of what the engine has, for slow or doubled tests, and at the living parts: `games/prototypes/Starter`, which the `new` command copies, the test programs `Window`, `MixedScene`, `ManySprites` and `Voices`, and the shared test code.
 
 `tools/Shvlchck.SongReferences` needs the Soundtrack Editor next to this repository, and `tools/Shvlchck.VoiceReferences` a copy of the voice editor. Neither is in the solution.
 

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261229_code
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -9,29 +9,34 @@ namespace Shvlchck.Graphics.Rendering;
 /// <remarks>It exists only from the first frame on which something shines, so that other games do not pay for it.</remarks>
 internal sealed unsafe class GlowRenderer : IDisposable
 {
-    private const SdlGpuTextureFormat Format = SdlGpuTextureFormat.Rgba8;
-
     private readonly GraphicsDevice device;
     private readonly SdlGpuSampleCount sampleCount;
+    private readonly SdlGpuTextureFormat format;
+    private readonly bool isBright;
     private readonly ResizableTexture ownColors;
     private readonly ResizableTexture halos;
     private readonly Canvas canvas;
     private readonly GlowPipelines plainPipelines;
-    private readonly InstanceBuffer<Glow> glows;
+    private readonly GlowBuffer glows;
     private readonly BlurredHalo blurredHalo;
     private GlowPipelines? hazyPipelines;
+    private BendRenderer? bendRenderer;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="sampleCount">As many as the world has, so that the edges fit together.</param>
-    public GlowRenderer(GraphicsDevice device, SdlGpuSampleCount sampleCount)
+    /// <param name="glows">How each sprite shines. The caller fills it before drawing.</param>
+    /// <param name="isBright">Whether light can be brighter than white.</param>
+    public GlowRenderer(GraphicsDevice device, SdlGpuSampleCount sampleCount, GlowBuffer glows, bool isBright)
     {
         this.device = device;
         this.sampleCount = sampleCount;
-        ownColors = ResizableTexture.CreatePicture(device, Format);
-        halos = ResizableTexture.CreatePicture(device, Format);
-        canvas = new Canvas(device, Format, sampleCount, hasSecondPicture: true);
-        plainPipelines = new GlowPipelines(device, Format, sampleCount, hasHaze: false);
-        glows = new InstanceBuffer<Glow>(device);
+        this.glows = glows;
+        this.isBright = isBright;
+        format = isBright ? LampRenderer.LightFormat : SdlGpuTextureFormat.Rgba8;
+        ownColors = ResizableTexture.CreatePicture(device, format);
+        halos = ResizableTexture.CreatePicture(device, format);
+        canvas = new Canvas(device, format, sampleCount, hasSecondPicture: true);
+        plainPipelines = new GlowPipelines(device, format, sampleCount, isBright, isBright);
         blurredHalo = new BlurredHalo(device);
     }
 
@@ -43,20 +48,23 @@ internal sealed unsafe class GlowRenderer : IDisposable
     /// <param name="world">The world, whose sprites are on the graphics card already.</param>
     /// <param name="size">The size of the picture.</param>
     /// <param name="hasHaze">Whether there is a haze.</param>
-    public void DrawOwnColors(SdlGpuCommandBuffer* commandBuffer, in Scene world, ScreenSize size, bool hasHaze)
+    /// <param name="surroundings">What places that bend the picture need to know.</param>
+    public void DrawOwnColors(
+        SdlGpuCommandBuffer* commandBuffer, in Scene world, ScreenSize size, bool hasHaze, in BendSurroundings surroundings)
     {
-        UploadGlows(commandBuffer, world);
         ownColors.Resize(size);
         halos.Resize(size);
         canvas.Prepare(ownColors.Handle, halos.Handle, size);
 
         DrawPart part = world.Plan.PartWithGlow;
-        SdlGpuRenderPass* renderPass = canvas.BeginFirstPass(
-            commandBuffer, Color.Black with { Alpha = 0f }, isLast: part.DepthClearCount == 0);
-        GlowPipelines pipelines = hasHaze
-            ? hazyPipelines ??= new GlowPipelines(device, Format, sampleCount, hasHaze: true)
+        GlowPipelines pipelines = hasHaze && !isBright
+            ? hazyPipelines ??= new GlowPipelines(device, format, sampleCount, hasHaze: true, isBright)
             : plainPipelines;
-        BatchDrawer.Draw(commandBuffer, renderPass, canvas, world, part, new GlowPainter(pipelines, glows));
+        GlowPainter painter = new(
+            pipelines, glows, PrepareBends(world, surroundings), isBright ? PaintingPass.WhatShinesBrightly : PaintingPass.WhatShines);
+        SdlGpuRenderPass* renderPass = canvas.BeginFirstPass(
+            commandBuffer, Color.Black with { Alpha = 0f }, BatchDrawer.FindFirstPassEnd(world.Plan, part, painter));
+        BatchDrawer.Draw(commandBuffer, renderPass, canvas, world, part, painter);
     }
 
     /// <summary>Draws the soft halos around what <see cref="DrawOwnColors"/> found.</summary>
@@ -70,26 +78,24 @@ internal sealed unsafe class GlowRenderer : IDisposable
 
     public void Dispose()
     {
+        bendRenderer?.Dispose();
         hazyPipelines?.Dispose();
         blurredHalo.Dispose();
-        glows.Dispose();
         plainPipelines.Dispose();
         canvas.Dispose();
         halos.Dispose();
         ownColors.Dispose();
     }
 
-    private void UploadGlows(SdlGpuCommandBuffer* commandBuffer, in Scene world)
+    private BendRenderer? PrepareBends(in Scene world, in BendSurroundings surroundings)
     {
-        ReadOnlySpan<int> order = world.Plan.SpriteOrder;
-        ReadOnlySpan<Glow> listed = world.List.Glows;
-        Span<Glow> memory = glows.Map(order.Length);
-
-        for (int index = 0; index < order.Length; index++)
+        if (!world.List.BendsPicture)
         {
-            memory[index] = listed[order[index]];
+            return null;
         }
 
-        glows.Upload(commandBuffer, order.Length);
+        bendRenderer ??= new BendRenderer(device, format, sampleCount, hasSecondPicture: true);
+        bendRenderer.Prepare(surroundings);
+        return bendRenderer;
     }
 }

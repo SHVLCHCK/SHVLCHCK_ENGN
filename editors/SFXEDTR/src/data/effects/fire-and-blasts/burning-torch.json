@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Torch fire",
+  "about": "A strong flame on a stick, with a tail of smoke and a few sparks.",
+  "theme": "fireAndBlasts",
+  "group": "Fire",
+  "tags": ["fire", "flame", "torch", "dungeon", "cave", "light"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "post",
+  "height": 1.9,
+  "colors": { "light": "#ff9a48", "flame": "#ff5a14", "hot": "#ffd070", "smoke": "#6a605a", "ember": "#ffa040", "ash": "#7a2410" },
+  "curves": {
+    "cooling": [{ "at": 0, "value": 0.85 }, { "at": 0.3, "value": 0.68 }, { "at": 0.6, "value": 0.54 }, { "at": 0.85, "value": 0.42 }, { "at": 1, "value": 0.3 }]
+  },
+  "controls": [
+    { "name": "Flame", "about": "How large the flame is.", "changes": ["flame.size", "flame.rising", "core.size"] },
+    { "name": "Sparks", "about": "How many sparks fly.", "most": 5, "changes": ["sparks.perSecond"] },
+    { "name": "Smoke", "about": "How much smoke there is.", "most": 2.5, "changes": ["smoke.opacity"] },
+    { "name": "Light", "about": "How far the torch lights up its surroundings.", "changes": ["light.strength", "light.reach"] }
+  ],
+  "styles": {
+    "cartoon": { "flame.perSecond": 13, "smoke.perSecond": 3 },
+    "pixelArt": { "flame.perSecond": 16, "smoke.perSecond": 4, "smoke.opacity": ["comeAndGo", 0.6] }
+  },
+  "parts": [
+    { "id": "light", "kind": "lamp", "color": "light", "strength": 2.6, "reach": 7, "up": 0.45, "flicker": 0.35, "changesPerSecond": 5 },
+    { "id": "air", "kind": "bend", "form": "heat", "strength": 0.035, "size": 0.8, "heightForWidth": 1.7, "waveLength": 0.3, "up": 1.25 },
+    {
+      "id": "smoke", "kind": "puffs", "color": "smoke", "perSecond": 6, "life": [0.9, 1.6], "size": ["grow", 0.4, 0.7],
+      "opacity": ["comeAndGo", 0.32], "up": 0.75, "spread": 0.05, "rising": [0.7, 1.1], "followsWind": 1
+    },
+    {
+      "id": "flame", "kind": "puffs", "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": "cooling", "perSecond": 28,
+      "life": [0.35, 0.65], "size": ["shrink", 0.3, 0.48], "heightForWidth": 1.7, "up": 0.16, "spread": 0.07, "rising": [0.9, 1.7],
+      "bendDegrees": [-60, 60], "followsWind": 0.4, "shine": 1.6, "halo": 0.35, "ragged": 0.7
+    },
+    {
+      "id": "core", "kind": "puffs", "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": ["hold", 0.85], "perSecond": 12,
+      "life": [0.22, 0.36], "size": ["shrink", 0.22, 0.32], "heightForWidth": 1.4, "up": 0.12, "spread": 0.04, "rising": [0.3, 0.7],
+      "movesAlong": true, "shine": 2.2, "halo": 0.35, "ragged": 0.4
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "disk", "color": "ember", "endColor": "ash", "perSecond": 6, "life": [0.6, 1.5],
+      "size": ["shrink", 0.018, 0.035], "up": 0.3, "spread": 0.08, "sidewaysSpeed": [0.05, 0.45], "rising": [0.6, 1.6],
+      "bendDegrees": [-200, 200], "followsWind": 0.7, "shine": 4, "halo": 0.5
+    },
+    { "id": "crackle", "kind": "sound", "file": "sounds/fire-crackle.wav", "repeatAfter": [1.9, 2.2], "volume": 0.4, "pitch": [1.05, 1.25] }
+  ]
+}

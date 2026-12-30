@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Sparks with tails",
+  "about": "Bright streaks fly apart, each with a band behind it.",
+  "theme": "fireAndBlasts",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "white": "#fff4d8", "gold": "#ffb040", "dark": "#7a2c08" },
+  "parts": [
+    {
+      "id": "streaks", "kind": "particles", "picture": "disk", "color": "white", "endColor": "gold", "count": 14, "life": [0.6, 1.1],
+      "size": ["shrink", 0.08, 0.13], "outwardSpeed": [4, 8], "slowing": 1.6, "gravity": 4, "shine": 4, "halo": 0.5
+    },
+    {
+      "id": "tails", "kind": "ribbon", "behind": "streaks", "color": "gold", "endColor": "dark", "hotColor": "white",
+      "width": ["shrink", 0.1], "life": 0.4, "shine": 2.4, "halo": 0.4
+    }
+  ]
+}

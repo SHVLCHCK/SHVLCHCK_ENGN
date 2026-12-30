@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 namespace Shvlchck.Audio;
 
 /// <summary>Plays a sound that is made while it plays. The mixer uses the same ones again and again.</summary>
@@ -44,6 +44,9 @@ internal sealed class LiveSoundVoice : IMixedVoice
 
     /// <summary>Gets whether the sound was told to stop. It still plays for a moment, to fade out.</summary>
     public bool IsStopping => isStopping;
+
+    /// <summary>Gets null, because voices have no place.</summary>
+    public SoundWay? Way => null;
 
     public SoundEcho? Echo { get; private set; }
 

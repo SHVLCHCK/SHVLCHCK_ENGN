@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Graphics;
@@ -19,9 +19,9 @@ public sealed class WorldEffects
     /// </remarks>
     public Color LightColor { get; set; } = Color.White;
 
-    /// <summary>Gets or sets the mood of the colors.</summary>
+    /// <summary>Gets or sets the mood of the colors. It starts as <see cref="ColorMood.None"/>.</summary>
     /// <exception cref="ArgumentException">
-    /// Thrown when the mood was never set, or one of its numbers is not possible.
+    /// Thrown when the mood that is set is <c>default</c>, which was never made, or one of its numbers is not possible.
     /// </exception>
     public ColorMood Mood
     {
@@ -53,6 +53,27 @@ public sealed class WorldEffects
     /// people with epilepsy ill.
     /// </remarks>
     public Color Flash { get; set; } = Color.White with { Alpha = 0f };
+
+    /// <summary>Gets or sets how much of the world is only black and white with hard edges, from 0 for no change to 1 for nothing else.</summary>
+    /// <remarks>
+    /// What is brighter than the picture is on the whole gets white. It is for the moment of a heavy hit, for a few hundredths of a second. It
+    /// counts as a flash: never use it more than three times in one second, and leave it out for players who want calm effects.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when the value is not a number from 0 to 1.
+    /// </exception>
+    public float BlackAndWhite
+    {
+        get;
+        set
+        {
+            NumberCheck.ThrowIfNotPart(value, nameof(BlackAndWhite));
+            field = value;
+        }
+    }
+
+    /// <summary>Gets or sets whether black and white change places, so that what is bright gets black.</summary>
+    public bool IsBlackAndWhiteSwapped { get; set; }
 
     /// <summary>Gets or sets how strong all halos are. 0 turns them off, and 1 is a good start.</summary>
     /// <exception cref="ArgumentOutOfRangeException">

@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Shooting stars",
+  "about": "One bright streak after another in a clear summer night.",
+  "theme": "weatherAndSky",
+  "group": "Sky at night",
+  "tags": ["meteor", "wish", "stars", "night", "summer"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "How many", "about": "About how many come in one minute.", "most": 2, "changes": ["sky.shootingStars"] },
+    { "name": "Stars", "about": "How bright the others are.", "most": 3, "changes": ["sky.stars"] },
+    { "name": "Time of day", "about": "What time it is. All the way to the right is midnight.", "most": 1.021, "changes": ["sky.hour"] }
+  ],
+  "sky": {
+    "hour": 23.5, "sunToward": 330, "shadeStrength": 0.55, "moonStrength": 0.5, "moonPhase": 0.2,
+    "stars": 1, "starAmount": 0.7, "milkyWay": 0.5, "shootingStars": 60
+  }
+}

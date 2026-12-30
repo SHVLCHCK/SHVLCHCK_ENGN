@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Creeping frost",
+  "about": "Frost creeps over the ground like flowers on a window, with cold mist.",
+  "theme": "magicAndEnergy",
+  "group": "Ice",
+  "tags": ["ice", "frost", "ground", "cold", "winter", "slow", "area"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 4.6,
+  "colors": { "ice": "#8fd0ff", "pale": "#ffffff", "mist": "#cfe6f6" },
+  "controls": [
+    { "name": "Size", "about": "How far it creeps.", "most": 1.6, "changes": ["frost.size", "edge.size", "mist.spread"] },
+    { "name": "Time", "about": "How long it takes.", "most": 3, "changes": ["frost.growSeconds", "edge.growSeconds"] },
+    { "name": "Mist", "about": "How much cold mist there is.", "changes": ["mist.perSecond", "mist.opacity"] },
+    { "name": "Glitter", "about": "How much it glitters.", "most": 3, "changes": ["glints.perSecond"] }
+  ],
+  "parts": [
+    {
+      "id": "frost", "kind": "shape", "form": "painted", "color": "ice", "hotColor": "pale", "size": 5, "liesOnGround": true,
+      "opacity": 0.85, "pattern": "frost", "mask": "disk", "repeat": 6, "fill": 0.25, "growSeconds": 2.4, "grows": "outward", "shine": 0.9
+    },
+    {
+      "id": "edge", "kind": "shape", "form": "painted", "color": "pale", "size": 5.6, "liesOnGround": true, "opacity": 0.35,
+      "pattern": "crystals", "mask": "disk", "repeat": 5, "growSeconds": 3, "grows": "spots", "shine": 0.9
+    },
+    {
+      "id": "mist", "kind": "puffs", "up": 0.15, "color": "mist", "perSecond": 9, "life": [1.6, 2.8], "size": ["swell", 0.7, 1.3],
+      "spread": 2.4, "hollow": 0.2, "sidewaysSpeed": [0.05, 0.3], "opacity": ["comeAndGo", 0.18], "heightForWidth": 0.6
+    },
+    {
+      "id": "glints", "kind": "particles", "picture": "star", "start": 0.5, "color": "pale", "perSecond": 11, "life": [0.35, 0.7],
+      "size": ["pulse", 0.1, 0.22], "spread": 2.4, "hollow": 0.2, "spreadUp": [0, 0.1], "shine": 2.2, "halo": 0.4
+    },
+    {
+      "id": "flakes", "kind": "particles", "picture": "glow", "color": "pale", "perSecond": 12, "life": [1.5, 2.6],
+      "size": ["pulse", 0.04, 0.07], "spread": 2.4, "hollow": 0.2, "spreadUp": [0.3, 1.8], "rising": [-0.35, -0.1],
+      "bendDegrees": [-90, 90], "sidewaysSpeed": [0.1, 0.3], "shine": 1.2
+    },
+    { "id": "grow", "kind": "sound", "file": "sounds/ice-grow.wav", "volume": 0.7, "pitch": 0.7 }
+  ]
+}

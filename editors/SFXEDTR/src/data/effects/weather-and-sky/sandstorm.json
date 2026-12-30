@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Sandstorm",
+  "about": "Flying sand takes away the view, with streaks close to the eyes.",
+  "theme": "weatherAndSky",
+  "group": "Wind",
+  "tags": ["desert", "dust", "haze", "dry", "storm"],
+  "views": ["3d"],
+  "spot": "viewer",
+  "style": "realistic",
+  "colors": { "air": "#c79a5e", "sand": "#d9b078", "light": "#f0d3a2" },
+  "controls": [
+    { "name": "Wind", "about": "How fast the wind blows.", "most": 1.6, "changes": ["wind.speed", "sound.strength"] },
+    { "name": "Sand in the air", "about": "How much of the view it hides.", "most": 1.05, "changes": ["wind.haze"] },
+    { "name": "View", "about": "How far one can see.", "most": 4, "changes": ["wind.hazeHalf"] },
+    { "name": "Flying sand", "about": "How much flies past the eyes.", "most": 2.5, "changes": ["grains.perSecond", "clouds.perSecond"] }
+  ],
+  "parts": [
+    {
+      "id": "clouds", "kind": "puffs", "color": "sand", "perSecond": 12, "life": [1.6, 2.4], "size": ["grow", 4, 7],
+      "opacity": ["comeAndGo", 0.08, 0.2], "spread": 14, "hollow": 0.35, "spreadUp": [-2, 3], "followsWind": [0.7, 1],
+      "turnDegrees": [-30, 30]
+    },
+    {
+      "id": "grains", "kind": "particles", "picture": "disk", "color": "light", "perSecond": 170, "life": [0.6, 1],
+      "size": [0.012, 0.028], "opacity": ["comeAndGo", 0.8], "spread": 9, "hollow": 0.12, "spreadUp": [-1.4, 1.8],
+      "followsWind": [0.9, 1.2], "bendDegrees": [-20, 20], "rising": [-0.5, 0.8], "isLit": true
+    },
+    {
+      "id": "streaks", "kind": "ribbon", "behind": "grains", "color": "light", "width": ["fade", 0.018],
+      "opacity": ["fade", 0.55], "life": 0.07
+    }
+  ],
+  "wind": {
+    "speed": 17, "degrees": 180, "gusts": 0.6, "gustSize": 20, "haze": 0.95, "hazeColor": "air", "hazeStart": 1,
+    "hazeHalf": 7
+  },
+  "sound": {
+    "kind": "wind", "volume": 0.6, "strength": 0.85, "size": 1.2, "gusts": 0.2, "tone": 0.12, "pitch": 380
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Big pixels",
+  "about": "The picture has few, large pixels and few colors, like a very old game.",
+  "theme": "screenAndSceneChanges",
+  "group": "Views",
+  "tags": ["retro", "8-bit", "blocks", "mosaic", "censor", "low"],
+  "views": ["2d", "3d"],
+  "style": "pixelArt",
+  "colors": {},
+  "controls": [
+    { "name": "Rows", "about": "How many pixels are above each other. Fewer are larger.", "most": 2.5, "changes": ["screen.rows"] },
+    { "name": "Colors", "about": "How many steps of brightness each color has.", "most": 3, "changes": ["screen.colorSteps"] }
+  ],
+  "screen": { "form": "bigPixels", "strength": 1, "rows": 120, "colorSteps": 8 }
+}

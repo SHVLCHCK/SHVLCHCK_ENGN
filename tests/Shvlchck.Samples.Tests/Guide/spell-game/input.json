@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../schemas/input.schema.json",
+  "formatVersion": 1,
+  "actions": {
+    "chain": ["keyC"],
+    "beam": ["keyB"],
+    "freeze": ["keyF"]
+  }
+}

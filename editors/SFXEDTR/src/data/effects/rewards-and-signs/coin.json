@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Coin picked up",
+  "about": "A gold coin jumps up and flies to where coins are counted.",
+  "theme": "rewardsAndSigns",
+  "group": "Picking up",
+  "tags": ["pickup", "collect", "reward", "item", "coin", "gold", "money", "score"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "pickup",
+  "colors": { "gold": "#f5b92e", "face": "#ffe27a", "pale": "#fff8d8" },
+  "controls": [
+    { "name": "Size", "about": "How large it is.", "changes": ["thing.size", "face.size", "glint.size"] },
+    { "name": "Jump", "about": "How high it jumps first.", "most": 2, "changes": ["thing.upwardSpeed", "face.upwardSpeed", "glint.upwardSpeed"] },
+    { "name": "Time", "about": "How long the way takes.", "most": 2, "changes": ["thing.life", "face.life", "glint.life"] },
+    { "name": "Sparkles", "about": "How many sparks fly where it arrives.", "most": 3, "changes": ["sparkle.count"] }
+  ],
+  "parts": [
+    { "id": "thing", "kind": "particles", "picture": "disk", "color": "gold", "size": 0.42, "shine": 1.2, "count": 1, "life": 0.95, "upwardSpeed": 3.4, "gravity": 9, "fliesToEnd": 0.35 },
+    { "id": "face", "kind": "particles", "picture": "disk", "color": "face", "size": 0.26, "shine": 1.4, "count": 1, "life": 0.95, "upwardSpeed": 3.4, "gravity": 9, "fliesToEnd": 0.35 },
+    { "id": "glint", "kind": "particles", "picture": "star", "color": "pale", "size": 0.22, "shine": 2.4, "halo": 0.4, "count": 1, "life": 0.95, "upwardSpeed": 3.4, "gravity": 9, "fliesToEnd": 0.35 },
+    { "id": "trail", "kind": "ribbon", "behind": "thing", "color": "gold", "endColor": "gold", "width": ["fade", 0.18], "life": 0.16, "opacity": ["fade", 0.7], "shine": 1.6 },
+    { "id": "pop", "kind": "shape", "form": "star", "rays": 6, "color": "gold", "hotColor": "pale", "size": ["pop", 1.1], "opacity": "lateFade", "turnedDegrees": [0, 60], "seconds": 0.22, "shine": 2, "halo": 0.35 },
+    { "id": "taken", "kind": "sound", "file": "sounds/pick-up.wav", "volume": 0.5 },
+    { "id": "arrive", "kind": "shape", "form": "ring", "atEnd": true, "startAfter": "thing", "color": "gold", "hotColor": "pale", "size": ["swell", 1.3], "opacity": "fade", "ringWidth": 0.22, "seconds": 0.3, "shine": 1.8 },
+    { "id": "sparkle", "kind": "particles", "picture": "star", "atEnd": true, "startAfter": "thing", "color": "pale", "endColor": "gold", "count": 10, "life": [0.25, 0.5], "size": ["shrink", 0.1, 0.2], "outwardSpeed": [1, 2.4], "slowing": 4, "shine": 2.4, "halo": 0.4 },
+    { "id": "counted", "kind": "sound", "file": "sounds/coin-count.wav", "startAfter": "thing", "volume": 0.6, "pitch": [1, 1.06] }
+  ]
+}

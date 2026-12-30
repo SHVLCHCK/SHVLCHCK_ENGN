@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Small room",
+  "about": "A living room with a carpet. One hardly notices the echo, but without it something is missing.",
+  "theme": "sounds",
+  "group": "Rooms",
+  "tags": ["room", "house", "living room", "indoors", "echo", "small"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Size", "about": "How large it is. A larger one echoes longer.", "most": 4, "changes": ["room.size"] },
+    { "name": "Hardness", "about": "How hard the walls are. Hard ones echo longer and brighter.", "most": 2.8, "changes": ["room.hardness"] },
+    { "name": "Echo", "about": "How loud the echo is.", "most": 3, "changes": ["room.strength"] }
+  ],
+  "room": { "size": 3.5, "hardness": 0.35, "strength": 0.32 }
+}
