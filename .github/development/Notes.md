@@ -25,14 +25,7 @@ Any extra time
 - Include intro video, and which version
 - Make portable from the start
 
-- Verify games are portable
-    - Nothing outside of the .exe folder
-    - `data/`
-        - `data/config/*` <-- configuration files
-        - `data/save/*` <--save files
-    - `docs/`
-
-
+---
 
 Name the effects you want, and say that they must come from the engine's library. Our own prompt never mentions that library, which is probably why your breakout game missed the breaking bricks.
 

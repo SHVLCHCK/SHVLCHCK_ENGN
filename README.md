@@ -8,7 +8,15 @@
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)&nbsp;&nbsp;
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
+---
+
+[Manual](https://shvlchck.github.io/SHVLCHCK_ENGN/) · [AI guide](docs/man/AI-Guide.md) · [Game demos](games/README.md) · [Roadmap](docs/ROADMAP.md) · [Known issues](docs/KNOWN-ISSUES.md)
+
+---
+
 </div>
+
+
 
 SHVLCHCK_ENGN is a free, open-source engine for making 2D and 3D games.
 
