@@ -82,11 +82,16 @@ internal sealed class CommonGroundGame : Game
         Devices loaded = GetDevices();
         bool wasFullScreen = Settings.IsFullScreen;
 
-        if (Flow.Screen == GameScreen.Manual)
+        bool wasReading = Flow.Screen == GameScreen.Manual;
+
+        // This goes on in the manual too, because it forgets the sounds and requests of the step before.
+        bool isPlaying = Flow.Step(time, input);
+
+        if (wasReading)
         {
             StepManual(loaded, time, input);
         }
-        else if (Flow.Step(time, input))
+        else if (isPlaying)
         {
             Corner!.Step(input);
         }

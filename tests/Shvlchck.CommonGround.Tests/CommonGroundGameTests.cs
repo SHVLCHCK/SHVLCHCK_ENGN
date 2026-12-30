@@ -58,6 +58,23 @@ public sealed class CommonGroundGameTests
         Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
     }
 
+    [Fact]
+    public void TheMenusAreSilentWhileThePlayerReadsTheManual()
+    {
+        using HeadlessGame<CommonGroundGame> game = HeadlessGame.Start(start => new CommonGroundGame(start));
+
+        // How to play is the fourth line from the bottom of the title screen.
+        game.Play("press menu-up\npress menu-up\npress menu-up\npress menu-up\npress menu-select\nwait 2 steps");
+        Assert.Equal(GameScreen.Manual, game.Game.Flow.Screen);
+
+        // The line that opened the manual made its sound once, and must not make it again in each step.
+        int soundsBefore = game.PlayedSounds.Count;
+        Assert.Equal(5, soundsBefore);
+        game.Play("wait 120 steps\npress menu-back\nwait 60 steps");
+        Assert.Equal(GameScreen.Title, game.Game.Flow.Screen);
+        Assert.Equal(soundsBefore, game.PlayedSounds.Count);
+    }
+
     private static HeadlessGame<CommonGroundGame> StartGreen()
     {
         return HeadlessGame.Start(start => new CommonGroundGame(start, CornerList.Find("green")));
