@@ -12,7 +12,7 @@ It shows the library `Shvlchck.Battles`: [the guide](../../../../docs/man/AI-Gui
 | [YardFiles.cs](YardFiles.cs) | What is in the file with the look |
 | [data/yard/](../data/yard) | The fighters with their actions, the battle with its map, and the look |
 
-To use it in a game of your own, copy this folder, `data/yard/`, the folder [Shared/Drawing](../Shared/Drawing) with `data/figures/` and `data/ground/`, and from [Shared](../Shared) the files `BattleShow.cs`, which shows what happened one after the other, `BattleWords.cs`, which puts a choice into words, `HeartsPicture.cs` with `data/hearts.json`, and `HelpText.cs`.
+To use it in a game of your own, copy this folder, `data/yard/`, the folder [Shared/Drawing](../Shared/Drawing) with `data/figures/` and `data/ground/`, and from [Shared](../Shared) the files `BattleShow.cs`, which shows what happened one after the other, `BattleWords.cs`, which puts a choice into words, `HeartsPicture.cs` with `data/hearts.json`, and `HelpText.cs`. For the music, also take `CornerMusic.cs` with `data/music.json` and `data/songs/`.
 
 Start the game right here:
 

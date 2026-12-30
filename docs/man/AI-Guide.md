@@ -5316,7 +5316,7 @@ A figure is one picture with all parts, and a `FigureFile` that says what is whe
 - A story is told line by line. There are no lines that several people say at once, no choice with a time limit, and no more than three choices.
 - Facts are set by parts, by a `StoryRule` or before the story begins. Nothing in a scene counts or calculates, and your game cannot set a fact in the middle of a scene.
 - The stage has five spots, and people do not walk between them. They leave and come in again.
-- The reader draws no places and plays no music. Draw the places in your game. For music, see [what a game may do itself](Engine-Systems.md#music-and-scores-until-then).
+- The reader draws no places and plays no music. Draw the places in your game. For music, see [music that follows the game](#music-that-follows-the-game).
 - A figure stands at the lower edge and shows its upper body. It has no legs that walk, no profile and no back, and its arms have only the pictures that you draw. Small people who walk are [animations](#an-animation).
 - Text is in one language, and no word in it can have another color.
 
@@ -5965,7 +5965,7 @@ The engine has two records for parts of your own files. Use them as the type of 
 
 ## What is kept for the player
 
-`start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. `SafePlayerFiles` makes sure that a damaged file or a full disk never stops the game. A file that cannot be read, or does not exist yet, is `null`. A new game keeps the settings this way, through `SettingsKeeper`. For the saves of a role-playing game, see [Save the game](#save-the-game). This keeps a best score:
+`start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. `SafePlayerFiles` makes sure that a damaged file or a full disk never stops the game. A file that cannot be read, or does not exist yet, is `null`. A new game keeps the settings this way, through `SettingsKeeper`. For the saves of a role-playing game, see [Save the game](#save-the-game). For a list of results with places, see [below](#a-list-of-the-best-results). This keeps a single best score:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/BestScore.cs -->
 ```csharp
@@ -5994,6 +5994,87 @@ public void Offer(int points)
 ```
 
 `Write` returns whether it worked, and `Problem` says what went wrong last, so that the game can tell the player. `MenuPainter.DrawProblem` shows it on a menu.
+
+### A list of the best results
+
+For more than one number, such as the five best times of each course, use the library `Shvlchck.Records`. It keeps the lists, sorts them and says which place a result has. `data/records.json` describes them:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/bear-game/records.json -->
+```json
+{
+  "$schema": "../../../../schemas/records.schema.json",
+  "formatVersion": 1,
+  "lists": [
+    { "name": "walks", "better": "less", "kind": "time", "count": 5 }
+  ]
+}
+```
+
+`better` is `more` for points and `less` for times or strokes, `kind` is `number` or `time` in seconds, and `count` is how many are kept. Do not change the `name` later, because the results of players are kept under it. Load the lists in the constructor, with the names that your code uses (a missing one is the error `SHV23001`):
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BearGame.cs -->
+```csharp
+records = GameRecords.Load(data, "records.json", new SafePlayerFiles(start.PlayerFiles), ["walks"]);
+```
+
+After a game, offer the result, and show the page for it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BearGame.cs -->
+```csharp
+private ResultsMenu KeepResult(double seconds)
+{
+    int? place = records.Offer("walks", seconds);
+    ResultLine[] lines = [.. records.GetResults("walks").Select(result => new ResultLine(records.Format("walks", result.Value)))];
+    ResultsList list = new("Past the bear", lines);
+    return ResultsMenu.AfterGame(screen, style, list, records.Format("walks", seconds), place);
+}
+```
+
+- `Offer` saves at once. It gives the place, where 0 is the best, or `null` when the result is not good enough. When two are equal, the older one stays ahead.
+- A list can have parts, such as one for each course: `records.Offer("times", seconds, part: "forest")`. A part needs no line in the file.
+- A result can have a few numbers with it: `details: new Dictionary<string, double> { ["level"] = 3 }`. `GetDetail("level")` reads them again.
+- They are in `results.json` with the player's files, also in [a portable game](#files-beside-the-game). A damaged file never stops the game, and is copied before a new one is written.
+- A game that kept its results in a file of its own before gives them to `AddOlder`, as Marble Run does in `src/BestTimes.cs`.
+
+**The page** is a `ResultsMenu` of `Shvlchck.Menus`. It only shows lines of text, so it works with any list. `ResultsMenu.AfterGame` shows one list with the new result marked. `new ResultsMenu(screen, style, lists)` shows several, and the player goes through them with left and right, for a line "Best results" on the title screen. Give it the input in each step, and leave it when it says so:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BearGame.cs -->
+```csharp
+else if (page.Step(input).IsLeaving)
+{
+    (page, walker, steps) = (null, Start, 0);
+}
+```
+
+Where everything stands and what it says is a `ResultsScreen` in a data file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/bear-game/results-page.json -->
+```json
+  "page": {
+    "heading": "Best walks",
+    "headingTop": 30,
+    "nameTop": 160,
+    "listTop": 230,
+    "visibleLines": 5,
+    "rowHeight": 52,
+    "rowWidth": 820,
+    "placeWidth": 90,
+    "messageTop": 506,
+    "buttonTop": 590,
+    "newColor": "#ffd257",
+    "texts": {
+      "place": "{place}.",
+      "empty": "Nobody has walked yet.",
+      "back": "Back",
+      "goOn": "Walk again",
+      "newBest": "{value} is the best time so far!",
+      "newPlace": "{value} is number {place} in the list.",
+      "noPlace": "{value} was not fast enough for the list this time."
+    }
+  }
+```
+
+Players cannot type a name, and there are no lists on the internet.
 
 ### Files beside the game
 
@@ -6134,6 +6215,67 @@ player.PlayStinger(SongStinger.ItemGet, start.Random);
 | `GoTo(SongSection.Intro)` | Starts the song again, also after its end | Next bar, or at once after the end |
 
 A new call takes the place of one of the same kind that still waits. `State` and `Stinger` are what is heard now, and `NextState`, `NextSection` and `NextStinger` are what waits. Each of them can be `null`. In a data file, `SongStinger` and `SongSection` are names such as `"levelUp"`. A state that the song does not have is the error `SHV7003`.
+
+To change the song with what happens in the game, do not write a class that decides it. [The next part](#music-that-follows-the-game) has one.
+
+### Music that follows the game
+
+A game rarely calls `SetState` itself. With `GameMusic`, also in `Shvlchck.Music`, a file says what is heard when, and the game only says what is true. It never names a state of the song. This is the whole file of a walk past a bear:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/bear-game/music.json -->
+```json
+{
+  "$schema": "../../../../schemas/music.schema.json",
+  "formatVersion": 1,
+  "song": "songs/test1.song",
+  "volume": 0.8,
+  "menuVolume": 0.4,
+  "moods": [
+    { "name": "bearNear", "state": "combat", "lastsOnSeconds": 2, "shortestSeconds": 4 },
+    { "name": "calm", "state": "exploration" }
+  ],
+  "tunes": [
+    { "name": "arrived", "tune": "victory" }
+  ]
+}
+```
+
+**Moods** have the most important first, and the last one is what is heard when nothing else is true. The most important one that is true wins. `lastsOnSeconds` keeps a mood after it stopped being true, `shortestSeconds` is how long it stays at least, and `beginsAfterSeconds` lets it wait before it begins. So the music never gets nervous when an enemy comes and goes. **Tunes** are short, and also have the most important first: of two in one step, only that one is heard.
+
+Load it in `Load`, with the names that your code uses. A name that the file does not have, and a state that the song does not have, are found right there with their line and column (`SHV7007`):
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BearGame.cs -->
+```csharp
+GameMusicNames names = new() { Moods = ["bearNear"], Tunes = ["arrived"] };
+music = GameMusic.Load(data, "music.json", devices.Mixer, stepsPerSecond: 60, names);
+```
+
+Say in each step what is true, and call `Step` once, also in menus:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BearGame.cs -->
+```csharp
+music!.SetMood("bearNear", MathF.Abs(walker - BearPlace) < 2f);
+music.Step(screen: page is null ? MusicScreen.Playing : MusicScreen.Menu);
+```
+
+Ask for a tune when something happens:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BearGame.cs -->
+```csharp
+music!.Play("arrived");
+```
+
+| You want | Do this |
+|---|---|
+| A song for each place | Add `"places": { "forest": { "song": "songs/forest.song" } }`, and call `Step("forest")`. `fadeSeconds` says how long one song fades into the other. A song that is left goes back to its calm mood, so it never comes back in the middle of an old fight |
+| Another sound of the same song in one place | Give the place a `state` for everything, such as for the menus, or `states` for single moods |
+| Quieter music in menus and in a pause | `menuVolume` and `pauseVolume`, with `Step(screen: MusicScreen.Pause)` |
+| The moods to stand still in a pause | `Step(isGoingOn: false)` |
+| A sound in place of a tune for players without music | `Play` returns `false` when no tune is heard |
+| The song to end after a race, and begin with the next one | `End()` or `End(waitsForTune: true)`, and `BeginAgain()` |
+| A calm beginning after the player starts again | `CalmDown()` |
+
+Its random numbers are its own, so a game plays the same with and without music. In tests, look at `Mood`, `Place` and `RequestedTune`, and put `music.ReportState(state.AddGroup("music"))` into the state report. [Common Ground](../../games/CommonGround/docs/man/README.md) has one song for all its corners, in `src/Shared/CornerMusic.cs`.
 
 ### Stop a sound, let it echo, or make it in code
 
@@ -6554,7 +6696,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 
 These games show how the parts of the engine work together. Some also have systems of their own, such as the fights and the inventory of `games/prototypes/DeepSett`, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game.
 
-- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [enemies that attack, waves and a boss](#fights-and-crowds), [a hillside seen from the side](#fights-seen-from-the-side), and [a battle in turns](#battles-in-turns). Each corner is a folder of its own that can be copied, such as `src/Green` with `src/data/green`. Its `README.md` names the files that belong to it.
+- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [enemies that attack, waves and a boss](#fights-and-crowds), [a hillside seen from the side](#fights-seen-from-the-side), and [a battle in turns](#battles-in-turns). Its music follows all corners, and its best results have a page. Each corner is a folder of its own that can be copied, such as `src/Green` with `src/data/green`. Its `README.md` names the files that belong to it.
 - `games/prototypes/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/prototypes/MixedScene` mixes sprites with a 3D model.
 - `games/prototypes/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.
@@ -6564,7 +6706,7 @@ These games show how the parts of the engine work together. Some also have syste
 - `games/prototypes/WellSpoken` is a complete visual novel with a whole story and three endings. `Shvlchck.Scenes` and `Shvlchck.Figures` [were made for it](#stories-with-scenes-and-large-figures). `src/data/story` has the scenes, and `src/Telling/StoryRules.cs` has the two rules that decide the ending. `src/Files/WellSpokenDirection.cs` adds directions of its own, and `src/Playback/SceneDirections.cs` gives them sounds and lets the player open a jar. `src/Reading/JarOpening.cs` does that with the mouse or with one button. `src/data/places.json` makes 35 places out of four painted ones, with a light, things, lamps and weather, `src/Showing/PlaceShow.cs` goes softly from one to the next, and `src/Drawing/PlacePainter.cs` draws the layers. Its people are large pixel art with many parts, which `art` draws, and `src/Showing/StageShow.cs` puts them on the stage together with the jars. `src/Files/GameFilesCheck.cs` finds mistakes between files when the game starts. `tests/Shvlchck.WellSpoken.Tests/StoryWaysTests.cs` counts the words, minutes and choices of each ending. `src/GameFlow.cs` has its menus, with settings of its own behind the lines, three saved stories and chapters that can be begun again. `src/Playback/MusicDirector.cs` gives the song a state from the place and who is there and keeps a quiet sound going per place, and `LineSpeaker.cs` gives every voice a `MusicDip` that fits who speaks.
 - `games/prototypes/Voices` is a small program that lets twelve [voices](#speak-with-a-voice) speak. `src/ListeningDesk.cs` starts lines with a feeling and an echo, and `src/DeskPainter.cs` draws a face whose mouth follows the voice.
 - `games/prototypes/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
-- `games/prototypes/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Platforming`, which [was made for it](#run-and-jump), `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
+- `games/prototypes/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Platforming`, which [was made for it](#run-and-jump), `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and `MusicFollower` there says which moods of `src/data/music.json` are true. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
 - `games/prototypes/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

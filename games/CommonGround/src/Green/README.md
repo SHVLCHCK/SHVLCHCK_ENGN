@@ -12,7 +12,7 @@ It shows the libraries `Shvlchck.Fights`, `Shvlchck.Enemies` and `Shvlchck.Fight
 | [GreenFiles.cs](GreenFiles.cs) | What is in the data files |
 | [data/green/](../data/green) | The moves, the enemies, the waves, the map and the look |
 
-To use it in a game of your own, copy this folder, `data/green/`, the folder [Shared/Drawing](../Shared/Drawing) with `data/figures/` and `data/ground/`, and from [Shared](../Shared) the files `FightSounds.cs`, `HeartsPicture.cs` with `data/hearts.json`, `BossBar.cs` with `data/boss-bar.json`, `HelpText.cs`, `HeroineWalk.cs`, `EnemyCrowd.cs` and `ResidentHomes.cs`.
+To use it in a game of your own, copy this folder, `data/green/`, the folder [Shared/Drawing](../Shared/Drawing) with `data/figures/` and `data/ground/`, and from [Shared](../Shared) the files `FightSounds.cs`, `HeartsPicture.cs` with `data/hearts.json`, `BossBar.cs` with `data/boss-bar.json`, `HelpText.cs`, `HeroineWalk.cs`, `EnemyCrowd.cs` and `ResidentHomes.cs`. For the music and the list of results, also take `CornerMusic.cs` with `data/music.json` and `data/songs/`, and `ResultsBook.cs` with `data/records.json` and the parts `results` and `resultLists` of `data/menus.json`.
 
 Start the game right here:
 

@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -31,7 +31,7 @@ internal sealed class BreakoutGame : Game
         moveReader = new MoveReader(camera);
 
         PlayerSettings newPlayerSettings = data.Read(PlayerSettings.FileName, PlayerSettings.Format);
-        PlayerRecords records = new(new SafePlayerFiles(start.PlayerFiles), newPlayerSettings, menus.HighScores.Count);
+        PlayerRecords records = new(data, new SafePlayerFiles(start.PlayerFiles), newPlayerSettings);
         Flow = new GameFlow(matchMaker, menus, records);
     }
 

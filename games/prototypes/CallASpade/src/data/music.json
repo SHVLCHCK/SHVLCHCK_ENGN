@@ -1,24 +1,25 @@
 {
-  "$schema": "../schemas/music.schema.json",
+  "$schema": "../../../../../schemas/music.schema.json",
   "formatVersion": 1,
   "song": "songs/call-a-spade.song",
   "volume": 0.8,
-  "fadeSeconds": 2,
-  "slyGuest": "The badger",
-  "states": {
-    "menus": "menus",
-    "villagers": "villagers",
-    "lastCards": "last cards",
-    "badger": "badger",
-    "badgerLastCards": "badger last cards"
+  "fadeInSeconds": 2,
+  "moods": [
+    { "name": "lastCards", "state": "last cards" },
+    { "name": "usual", "state": "villagers" }
+  ],
+  "places": {
+    "menus": { "state": "menus" },
+    "villagers": {},
+    "badger": { "states": { "lastCards": "badger last cards", "usual": "badger" } }
   },
-  "stingers": {
-    "treasure": "itemGet",
-    "caveIn": "failure",
-    "otherTreasure": "discovery",
-    "won": "victory",
-    "lost": "gameOver",
-    "knock": "bossAppears",
-    "lastCard": "lowTime"
-  }
+  "tunes": [
+    { "name": "won", "tune": "victory" },
+    { "name": "lost", "tune": "gameOver" },
+    { "name": "knock", "tune": "bossAppears" },
+    { "name": "caveIn", "tune": "failure" },
+    { "name": "treasure", "tune": "itemGet" },
+    { "name": "otherTreasure", "tune": "discovery" },
+    { "name": "lastCard", "tune": "lowTime" }
+  ]
 }

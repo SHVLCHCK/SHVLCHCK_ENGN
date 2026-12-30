@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Shvlchck.Audio;
@@ -14,6 +14,7 @@ using Shvlchck.Games.DeepSett.Items;
 using Shvlchck.Games.DeepSett.Playback;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using Shvlchck.Music;
 using Shvlchck.Particles;
 using Shvlchck.SavedGames;
 using Shvlchck.TileMaps;
@@ -41,7 +42,7 @@ internal sealed class DeepSettGame : Game
     private readonly QuestWatcher questWatcher = new();
 
     /// <summary>What plays the songs. They go on from area to area, so it is made again only when the data files are read again.</summary>
-    private MusicPlayer? music;
+    private GameMusic? music;
 
     /// <summary>The way to another area, while the picture is covered and comes back.</summary>
     private AreaJourney? journey;
@@ -74,7 +75,6 @@ internal sealed class DeepSettGame : Game
         pixelsPerTile = gameFile.PixelArt?.PixelsPerUnit
             ?? throw DataMistake.In("game.json", "The game needs 'pixelArt', which says how many pixels a tile has.");
         files = GameFiles.Read(data, stepsPerSecond);
-        Moods = CreateMoodChooser(files);
 
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
@@ -101,11 +101,8 @@ internal sealed class DeepSettGame : Game
     /// <summary>Gets how loud the music is, from 0 to 1.</summary>
     public float MusicVolume => GetDevices().Mixer.MusicVolume;
 
-    /// <summary>Gets what says to what the music should fit.</summary>
-    public MoodChooser Moods { get; private set; }
-
     /// <summary>Gets what plays the songs.</summary>
-    public MusicPlayer Music => music ?? throw CreateNotLoadedError();
+    public GameMusic Music => music ?? throw CreateNotLoadedError();
 
     /// <summary>Gets what she carries, or null on the title screen.</summary>
     public Inventory? Inventory => Playthrough is null ? null : new Inventory(files.Pictures.Items, Playthrough.Memory);
@@ -135,7 +132,7 @@ internal sealed class DeepSettGame : Game
 
         devices = new Devices(gameDevices.Window, gameDevices.Graphics, gameDevices.Mixer, plainSquare);
         painters = CreatePainters(devices, files);
-        music = new MusicPlayer(data, files.Music, devices.Mixer);
+        music = LoadMusic(files, devices.Mixer);
         SetVolumes(devices.Mixer);
         devices.Window.IsFullScreen = Flow.Settings.Current.IsFullScreen;
     }
@@ -166,28 +163,23 @@ internal sealed class DeepSettGame : Game
     /// <summary>Lets the music follow what just happened. Nothing in the game follows the music.</summary>
     private void StepMusic()
     {
-        if (!Music.PlaysSongOf(Area.Place))
-        {
-            // The fight that she ran away from belongs to the other song.
-            Moods.Reset();
-        }
-
         if (isMoving)
         {
-            Moods.Step(Run);
+            MusicCues.SetMoods(Music, Run);
         }
 
         if (questWatcher.Step(files.Quests, Playthrough))
         {
-            Music.Add(MusicMoment.QuestFinished);
+            Music.Play(MusicCues.QuestFinished);
         }
 
-        Music.Step(Area.Place, Moods.Mood, isBehindMenu: Flow.Menu is not null || inventoryScreen is not null);
+        bool isInMenu = Flow.Menu is not null || inventoryScreen is not null;
+        Music.Step(Area.Place, isInMenu ? MusicScreen.Menu : MusicScreen.Playing, isGoingOn: isMoving);
     }
 
-    private MoodChooser CreateMoodChooser(GameFiles from)
+    private GameMusic LoadMusic(GameFiles from, SoundMixer mixer)
     {
-        return new MoodChooser(from.Music.SecondsBeforeCalm, stepsPerSecond);
+        return MusicCues.Load(data, from.Pictures.Grounds.Places.Keys, mixer, stepsPerSecond);
     }
 
     protected override void Draw(Frame frame)
@@ -377,7 +369,6 @@ internal sealed class DeepSettGame : Game
         state.Add("playerFileProblem", playerFiles.Problem);
         state.Add("saveProblem", slots.Problem);
         Flow.Settings.Current.ReportState(state.AddGroup("settings"));
-        state.Add("mood", Moods.Mood);
         Music.ReportState(state.AddGroup("music"));
     }
 
@@ -420,7 +411,7 @@ internal sealed class DeepSettGame : Game
             Run.Step(ReadHeroInput(input));
             isMoving = !Run.StoodStill;
             GetPainters().Sounds.PlayEvents(Run.Events);
-            Music.AddEvents(Run.Events);
+            MusicCues.PlayTunes(Music, Run.Events);
         }
 
         if (isMoving)
@@ -434,7 +425,7 @@ internal sealed class DeepSettGame : Game
         if (Run.HasStartedAgain)
         {
             Playthrough?.GoBackToLastSave();
-            Moods.Reset();
+            Music.CalmDown();
             CreateAnimators();
             effects = new EffectMaker(files.Effects, stepsPerSecond, pixelsPerTile);
             exits = CreateExitWatcher();
@@ -597,7 +588,7 @@ internal sealed class DeepSettGame : Game
 
         ShowNotice(files.Look.Texts.Found.Replace("{item}", item.Name, StringComparison.Ordinal));
         GetPainters().Sounds.PlayItem();
-        Music.Add(MusicMoment.Item);
+        Music.Play(MusicCues.Item);
         effects.AddSparkle(Hero.Feet);
     }
 
@@ -816,7 +807,7 @@ internal sealed class DeepSettGame : Game
             Playthrough = null;
             journey = null;
             inventoryScreen = null;
-            Moods.Reset();
+            music?.CalmDown();
             StartRun();
         }
 
@@ -942,15 +933,11 @@ internal sealed class DeepSettGame : Game
         try
         {
             GameFiles newFiles = GameFiles.Read(data, stepsPerSecond, areaFileName);
-            MusicPlayer newMusic = readsMusic ? new MusicPlayer(data, newFiles.Music, GetDevices().Mixer) : Music;
+            GameMusic newMusic = readsMusic ? LoadMusic(newFiles, GetDevices().Mixer) : Music;
             Painters newPainters = CreatePainters(GetDevices(), newFiles);
             Flow.UseMenus(newFiles.Menus);
 
-            if (readsMusic)
-            {
-                music = newMusic;
-                Moods = CreateMoodChooser(newFiles);
-            }
+            music = newMusic;
 
             GetPainters().DisposePictures();
             painters = newPainters;

@@ -1,0 +1,5 @@
+1: songs/forest.song, exploration, tune none, Intro, volume 0.5
+31: songs/forest.song, exploration, tune none, Intro, volume 0.8
+138: songs/burrow.song, exploration, tune none, Intro, volume 0.8
+262: songs/forest.song, exploration, tune none, Intro, volume 0.8
+282: songs/forest.song, exploration, tune none, A, volume 0.8

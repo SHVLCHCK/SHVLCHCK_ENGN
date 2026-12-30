@@ -1,4 +1,4 @@
-// 261227_code
+// 261230_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Cars;
@@ -18,6 +18,7 @@ using Shvlchck.Games.Roadworks.Racing;
 using Shvlchck.Games.Roadworks.Tracks;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using Shvlchck.Music;
 
 namespace Shvlchck.Games.Roadworks;
 
@@ -36,7 +37,7 @@ internal sealed class RoadworksGame : Game
     private GameDevices? devices;
     private Painters? painters;
     private SoundPlayer? sounds;
-    private MusicPlayer? music;
+    private GameMusic? music;
 
     /// <summary>What moves only for the eye. A new drive needs new ones.</summary>
     private DriveEffects effects;
@@ -56,7 +57,7 @@ internal sealed class RoadworksGame : Game
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
-        Flow = new GameFlow(files, settings, new BestTimes(playerFiles), new PlayerColor(playerFiles, files.Colors.Colors));
+        Flow = new GameFlow(files, settings, new BestTimes(data, playerFiles), new PlayerColor(playerFiles, files.Colors.Colors));
         Drive = CreateDrive(files, CreatePlace(files, Flow.PlaceIndex));
         effects = new DriveEffects(Drive, files);
         Camera = new ChaseCamera(files.Cameras.Views[0], Drive.Car.Body.Position, Drive.Car.Forward);
@@ -64,7 +65,7 @@ internal sealed class RoadworksGame : Game
     }
 
     /// <summary>The song. It exists only after loading.</summary>
-    internal MusicPlayer Music => music ?? throw new InvalidOperationException("The game is heard only after loading.");
+    internal GameMusic Music => music ?? throw new InvalidOperationException("The game is heard only after loading.");
 
     /// <summary>The menus and the way into them.</summary>
     public GameFlow Flow { get; }
@@ -91,7 +92,7 @@ internal sealed class RoadworksGame : Game
         white = gameDevices.Graphics.CreateTexture(whitePixel);
         painters = CreatePainters(files, Drive.Place);
         sounds = new SoundPlayer(data, files, gameDevices.Mixer, Drive);
-        music = new MusicPlayer(data, files.Music, gameDevices.Mixer);
+        music = MusicCues.Load(data, gameDevices.Mixer);
         gameDevices.Mixer.MusicVolume = Settings.MusicLoudness;
         gameDevices.Mixer.EffectsVolume = Settings.EffectsLoudness;
         gameDevices.Window.IsFullScreen = Settings.IsFullScreen;
@@ -121,7 +122,7 @@ internal sealed class RoadworksGame : Game
         GetDevices().Mixer.EffectsVolume = Settings.EffectsLoudness;
         GetSounds().Step(Flow, isDriving, Camera.RightOnScreen, time.StepSeconds);
         GetDevices().Mixer.MusicVolume = Settings.MusicLoudness;
-        Music.Step(Flow.Screen, Flow.HasDrive, Drive.Race);
+        MusicCues.Step(Music, Flow.Screen, Flow.HasDrive, Drive.Race);
 
         // The window changes only when the player switches it, because it may refuse.
         if (Settings.IsFullScreen != wasFullScreen)
@@ -388,7 +389,7 @@ internal sealed class RoadworksGame : Game
         Drive = newDrive;
         effects = new DriveEffects(Drive, files);
         GetSounds().Follow(Drive);
-        Music.StartAgain();
+        Music.BeginAgain();
         lapDone = null;
         ShowCarAtOnce();
     }
@@ -444,7 +445,7 @@ internal sealed class RoadworksGame : Game
             if (Drive.Race is not { Player.HasFinished: true })
             {
                 // The tune of the song says it in place of the sound.
-                if (!isBest || !Music.TryPlayStinger(MusicMoment.BestLap, Settings.MusicLoudness))
+                if (!isBest || !Music.Play(MusicCues.BestLap))
                 {
                     GetSounds().PlayLap(isBest);
                 }
@@ -460,7 +461,7 @@ internal sealed class RoadworksGame : Game
             && Flow.BestTimes.OfferRace(track.FileName, race.LapCount, raceSeconds);
         Flow.ShowResults(place, isNewBest);
 
-        if (!Music.TryPlayStinger(place == 1 ? MusicMoment.Win : MusicMoment.Finish, Settings.MusicLoudness))
+        if (!Music.Play(place == 1 ? MusicCues.Win : MusicCues.Finish))
         {
             GetSounds().PlayFinish(hasWon: place == 1);
         }
@@ -502,7 +503,7 @@ internal sealed class RoadworksGame : Game
             Painters newPainters = CreatePainters(newFiles, newDrive.Place);
             newDrive.TakeOver(Drive);
             SoundPlayer newSounds = new(data, newFiles, GetDevices().Mixer, newDrive);
-            MusicPlayer newMusic = new(data, newFiles.Music, GetDevices().Mixer);
+            GameMusic newMusic = MusicCues.Load(data, GetDevices().Mixer);
             Flow.UseFiles(newFiles);
             GetPainters().Dispose();
             GetSounds().Stop();

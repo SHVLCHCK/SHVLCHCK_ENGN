@@ -128,7 +128,8 @@ Pick the part you want to try. The middle column shows how to build it. The last
 
 | I want to | Start here | Try it in a game |
 |---|---|---|
-| Keep a high score | [What is kept for the player](AI-Guide.md#what-is-kept-for-the-player) | [Fixin'](../../games/prototypes/Breakout/docs/man/README.md#bricks) |
+| Keep a list of the best results | [A list of the best results](AI-Guide.md#a-list-of-the-best-results) | [Common Ground](../../games/CommonGround/docs/man/README.md#best-results) |
+| Let the music follow the game | [Music that follows the game](AI-Guide.md#music-that-follows-the-game) | [Common Ground](../../games/CommonGround/docs/man/README.md#music) |
 | Roll a ball down a slope | [A ball on a floor with a slope](AI-Guide.md#a-ball-on-a-floor-with-a-slope) | [Marble Run](../../games/prototypes/MarbleRun/docs/man/README.md#what-is-on-the-course) |
 | Let a player open a file | [Files dragged onto the window](AI-Guide.md#files-that-the-player-drags-onto-the-window) | [Jukebox](../../games/prototypes/Jukebox/docs/man/README.md#play-your-own-songs) |
 | Make a level out of text | [A level from text](AI-Guide.md#a-level-from-text) | [Spadework](../../games/prototypes/Spadework/docs/man/README.md#change-a-level) |
@@ -332,6 +333,8 @@ Texts, places, sizes and colors are in a data file, so you can change the look w
 
 **A page for settings** is ready too. A data file says which lines it has: volumes, silence in the background, how voices speak, full screen, calm effects, the size and speed of texts, keys and buttons, vibration, the folder with the saves, and going back to the original settings. A game can add lines of its own, such as how hard it is. With one line, players make the game portable, so that it keeps its saves beside itself. A game made with the `new` command has this page already, on its title screen and in its pause menu. [A page for settings](AI-Guide.md#a-page-for-settings) shows all of it.
 
+**A page for the best results** shows lists of scores or times, and after a game the place of the new result. The library `Shvlchck.Records` keeps the lists, with one for each course or level if you like. [A list of the best results](AI-Guide.md#a-list-of-the-best-results) shows both in a small game.
+
 **The manual inside the game** is on a page "How to play", also on the title screen and in the pause menu of a new game. You write `docs/man/README.md` once, and each main heading becomes a page. [The manual inside the game](AI-Guide.md#the-manual-inside-the-game) shows how it works.
 
 Players can also choose their own keys and buttons on a page of this library. It keeps them, and it never lets anybody lock themselves out of the menus. In a new game, it opens from the page for settings. [Let players choose their keys](AI-Guide.md#let-players-choose-their-keys) shows a small game with it, and [Controls](../../games/prototypes/Controls/docs/man/README.md) is a program to try it.
@@ -349,6 +352,8 @@ A program can also open the windows of the system for choosing files and folders
 ## Sound
 
 Keep the `PlayingSound` returned by `PlayEffect` or `PlayVoice` if you want to stop one sound early. During a fade `IsPlaying` stays true. After the sound ends `SecondsPlayed` is null. [The sound example](AI-Guide.md#stop-a-sound-let-it-echo-or-make-it-in-code) makes an effect with `Sound.FromSamples` and shares a `SoundEcho` between the effect and a voice. Give the voice a `MusicDip` to lower the music while it speaks. The mixer allows eight echoes at once and eight simultaneous voices. A ninth voice replaces the oldest.
+
+**Music can follow the game.** A file says which mood has which state of a song, such as calm, a fight and a boss, how long a mood lasts on, which short tune belongs to what, and which place has which song. The game only says what is true. [Music that follows the game](AI-Guide.md#music-that-follows-the-game) shows it.
 
 Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`. An effect can have a volume, a place from left to right and a pitch, and one piece of music can repeat. When its file has loop points, which many music programs can write, an intro plays only once. One piece can fade into the next. A sound can also go on until the game stops it, and change while it plays, such as an engine that gets faster. An effect can also be stopped early, and any sound can echo, as in a cave. Effects, music and voices each have a volume for the player's settings. On a computer without sound the game goes on in silence.
 

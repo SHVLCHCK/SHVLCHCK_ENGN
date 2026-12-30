@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
@@ -9,6 +9,7 @@ using Shvlchck.Games.CallASpade.Playback;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Games.CallASpade.Showing;
 using Shvlchck.Graphics;
+using Shvlchck.Music;
 
 namespace Shvlchck.Games.CallASpade;
 
@@ -25,7 +26,7 @@ internal sealed partial class CallASpadeGame
 
     private Font? talkFont;
     private SoundPlayer? sounds;
-    private MusicPlayer? music;
+    private MusicFollower? music;
 
     /// <summary>The conversation that goes on, or null.</summary>
     internal ConversationBox? CurrentTalk => talk;
@@ -34,7 +35,7 @@ internal sealed partial class CallASpadeGame
     internal GuestChatter Chatter { get; private set; } = null!;
 
     /// <summary>The music, for tests.</summary>
-    internal MusicPlayer? Music => music;
+    internal GameMusic? Music => music?.Music;
 
     private Font TalkFont
     {
@@ -44,17 +45,22 @@ internal sealed partial class CallASpadeGame
 
     private (int Guest, GuestMovement Movement)? SpeakerAtTable => talk is null ? null : speaker;
 
-    private void LoadAudio()
+    /// <summary>Uses the sounds of the files, and this music.</summary>
+    private void UseAudio(MusicFollower newMusic)
     {
         sounds?.Dispose();
         sounds = new SoundPlayer(data, files.Sounds, GetDevices().Mixer);
-        music = new MusicPlayer(data, files.Music, GetDevices().Mixer);
+        music = newMusic;
+    }
+
+    private MusicFollower LoadMusic()
+    {
+        return new MusicFollower(data, GetDevices().Mixer, stepsPerSecond);
     }
 
     private void BeginAudioStep(float seconds)
     {
         sounds?.Step(seconds);
-        music?.BeginStep();
     }
 
     private void PlayMenuSounds()
@@ -97,7 +103,7 @@ internal sealed partial class CallASpadeGame
     /// <summary>Tells the story at the door, and the end too once the evening is over.</summary>
     private void TellStory()
     {
-        music?.Knock();
+        Music?.Play(MusicFollower.Knock);
         BeginTalks(
             book.FindNextGuest(files.Guests) is null ? [files.Story.Door, files.Story.Ending] : [files.Story.Door],
             null,
@@ -128,7 +134,7 @@ internal sealed partial class CallASpadeGame
         // The badger is heard knocking, at the door and before its own game.
         if (isAtDoor || Desk.Opponent.TakesJar)
         {
-            music?.Knock();
+            Music?.Play(MusicFollower.Knock);
         }
 
         BeginTalks(conversations, null, () =>
@@ -337,6 +343,6 @@ internal sealed partial class CallASpadeGame
         talk?.ReportState(state.AddGroup("talk"));
         state.Add("line", Chatter.Line);
         state.Add("linesAreOn", !Flow.IsQuiet);
-        music?.ReportState(state.AddGroup("music"));
+        Music?.ReportState(state.AddGroup("music"));
     }
 }

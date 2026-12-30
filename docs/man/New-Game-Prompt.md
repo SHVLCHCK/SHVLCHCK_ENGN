@@ -211,7 +211,7 @@ Good requests:
 - "The basket is too slow when I hold the arrow key. Make it about twice as fast."
 - "When a star lands in the basket, make a short, high sound and show a small spark where it was caught."
 - "Add a second kind of star that falls faster and counts three points. It should be gold, and rare."
-- "After the game ends, show my best score of all time under this one, and keep it after I close the game."
+- "After the game ends, show a list of my five best scores with the new one marked, and keep it after I close the game."
 
 Too vague: **"Make it more fun."** The agent cannot play your game, so it has to guess what you mean. Say what felt boring instead, such as "after a minute nothing changes any more, so make the stars fall faster over time."
 
@@ -268,7 +268,7 @@ The course: six holes, each on its own green with low wooden walls around it, pl
 
 A turn: the arrow keys or the left stick of a gamepad aim, and a line shows the direction. Hold Space or the gamepad's A button, and the power goes up and down. Let go to putt. With the mouse, drag back from the ball and let go. The next stroke begins when the ball lies still.
 
-Rules: every putt is a stroke. A ball that rolls over the hole slowly enough drops in, and a fast one jumps over it. Sand stops the ball quickly. A ball in the water or off the course goes back to where it was hit, and costs one more stroke. After ten strokes the hole ends. A score card shows par and strokes for each hole and the total. Keep the best total.
+Rules: every putt is a stroke. A ball that rolls over the hole slowly enough drops in, and a fast one jumps over it. Sand stops the ball quickly. A ball in the water or off the course goes back to where it was hit, and costs one more stroke. After ten strokes the hole ends. A score card shows par and strokes for each hole and the total. Keep the five best totals. After the last hole, a page shows the list with the new place marked, and "Best rounds" on the title screen shows it too.
 
 Look and feel: bright, friendly and a bit like a toy. Short green grass, warm wooden walls, a blue pond, a red flag in each hole, a blue sky with a few clouds and a light breeze. The camera looks down at an angle, follows the ball, and Q and E or the right stick turn it. The ball clicks when it is hit and knocks when it touches a wall, harder or softer with its speed.
 

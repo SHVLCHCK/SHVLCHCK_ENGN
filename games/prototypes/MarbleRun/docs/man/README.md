@@ -127,7 +127,7 @@ dotnet run --project tools/Shvlchck.Cli -- check games/prototypes/MarbleRun
 dotnet run --project tools/Shvlchck.Cli -- run games/prototypes/MarbleRun --steps 60
 ```
 
-A best time belongs to the name of the course's file, so it stays when a course gets another `name` or place in the order. After changing a course a lot, delete `best-times.json` in the folder of your settings.
+A best time belongs to the name of the course's file, so it stays when a course gets another `name` or place in the order. After changing a course a lot, delete `results.json` in the folder of your settings, and `best-times.json` too if an older version left one there.
 
 ## Change a sound
 

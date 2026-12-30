@@ -265,6 +265,7 @@
                   "green",
                   "hillside",
                   "yard",
+                  "results",
                   "continue",
                   "again",
                   "title",
@@ -351,6 +352,7 @@
                   "green",
                   "hillside",
                   "yard",
+                  "results",
                   "continue",
                   "again",
                   "title",
@@ -558,6 +560,166 @@
       ],
       "additionalProperties": false
     },
+    "results": {
+      "description": "The page with the best results. It opens from the title screen, and after a round.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The heading.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "The top of the heading.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "nameTop": {
+          "description": "The top of the line with the name of the list. When there are several lists, it has an arrow at each end.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "listTop": {
+          "description": "The top of the first result.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "visibleLines": {
+          "description": "How many results show at once. A longer list scrolls. With larger text, fewer show.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "rowHeight": {
+          "description": "The distance from one line to the next, and the height of the button.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "rowWidth": {
+          "description": "The width of a line.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "placeWidth": {
+          "description": "The width of the place at the left of a line.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "messageTop": {
+          "description": "The top of what the page says after a game.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "buttonTop": {
+          "description": "The top of the button at the bottom.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "newColor": {
+          "description": "The color of the result of the game that was just played.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "texts": {
+          "description": "What the page says.",
+          "type": "object",
+          "properties": {
+            "place": {
+              "description": "The place of a result, where {place} is the number.",
+              "type": "string"
+            },
+            "empty": {
+              "description": "What a list says as long as it is empty.",
+              "type": "string"
+            },
+            "back": {
+              "description": "The button that leaves the page with all lists.",
+              "type": "string"
+            },
+            "goOn": {
+              "description": "The button that goes on after a game.",
+              "type": "string"
+            },
+            "newBest": {
+              "description": "What the page says after a game that is the best one so far.",
+              "type": "string"
+            },
+            "newPlace": {
+              "description": "What the page says after a game that came into the list, where {place} is its place.",
+              "type": "string"
+            },
+            "noPlace": {
+              "description": "What the page says after a game that was not good enough for the list. {value} is its result.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "place",
+            "empty",
+            "back",
+            "goOn",
+            "newBest",
+            "newPlace",
+            "noPlace"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "nameTop",
+        "listTop",
+        "visibleLines",
+        "rowHeight",
+        "rowWidth",
+        "placeWidth",
+        "messageTop",
+        "buttonTop",
+        "newColor",
+        "texts"
+      ],
+      "additionalProperties": false
+    },
+    "resultLists": {
+      "description": "The lists on the page with the best results, in their order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "description": "The name of the list in records.json.",
+            "type": "string"
+          },
+          "part": {
+            "description": "The part of the list, such as a difficulty. Leave it out for a list without parts.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the page calls it.",
+            "type": "string"
+          },
+          "text": {
+            "description": "What stands beside each result. A number that belongs to it has its name in braces, such as {hearts}.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "list",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
     "playerFiles": {
       "description": "What the menus say when the player's settings are damaged or cannot be saved.",
       "type": "object",
@@ -633,6 +795,8 @@
     "title",
     "paused",
     "keys",
+    "results",
+    "resultLists",
     "playerFiles",
     "background",
     "moveSound",

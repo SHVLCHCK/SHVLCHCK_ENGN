@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shared/MusicRecording.cs" Link="MusicRecording.cs" />
     <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <!-- The data of the real game, for tests that change a file and read it again. -->

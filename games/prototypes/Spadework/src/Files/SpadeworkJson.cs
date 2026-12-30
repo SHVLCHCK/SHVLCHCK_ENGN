@@ -21,7 +21,7 @@ namespace Shvlchck.Games.Spadework.Files;
 [JsonSerializable(typeof(LevelListFile))]
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
-[JsonSerializable(typeof(MusicFile))]
+[JsonSerializable(typeof(MoodsFile))]
 [JsonSerializable(typeof(PlayRules))]
 [JsonSerializable(typeof(ProgressFile))]
 

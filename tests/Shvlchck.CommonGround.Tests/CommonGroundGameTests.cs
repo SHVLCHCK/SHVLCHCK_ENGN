@@ -68,11 +68,10 @@ public sealed class CommonGroundGameTests
         Assert.Equal(GameScreen.Manual, game.Game.Flow.Screen);
 
         // The line that opened the manual made its sound once, and must not make it again in each step.
-        int soundsBefore = game.PlayedSounds.Count;
-        Assert.Equal(5, soundsBefore);
+        int soundsBefore = game.PlayedSounds.Count(sound => !sound.IsMusic);
         game.Play("wait 120 steps\npress menu-back\nwait 60 steps");
         Assert.Equal(GameScreen.Title, game.Game.Flow.Screen);
-        Assert.Equal(soundsBefore, game.PlayedSounds.Count);
+        Assert.Equal((5, 5), (soundsBefore, game.PlayedSounds.Count(sound => !sound.IsMusic)));
     }
 
     private static HeadlessGame<CommonGroundGame> StartGreen()

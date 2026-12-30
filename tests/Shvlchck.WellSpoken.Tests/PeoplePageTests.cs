@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -165,7 +165,6 @@ public sealed class PeoplePageTests
         Assert.False(third.IsDisposed);
     }
 
-    /// <summary>The song itself is not read again, so only the names of its states can be wrong.</summary>
     [Fact]
     public void AStateThatTheSongDoesNotHaveIsReportedAndNothingChanges()
     {
@@ -173,22 +172,22 @@ public sealed class PeoplePageTests
         using GameData data = GameData.OpenFolder(folder.Path);
         using HeadlessGame<WellSpokenGame> game = GameSteps.Start(data: data);
         game.Play("press menu-select");
-        game.ReadUntil(_ => game.Game.Music!.Ambient is not null);
+        game.ReadUntil(_ => game.Game.Director!.Ambient is not null);
         string place = game.GetPlace();
-        string? ambient = game.Game.Music!.Ambient;
+        string? ambient = game.Game.Director!.Ambient;
         int stoppedLoops = CountStoppedLoops();
         ReadingPainter painter = game.Game.ReadingPainter!;
-        folder.Replace("sounds.json", "\"jar\": \"jar\"", "\"jar\": \"jug\"");
+        folder.Replace("music.json", "\"state\": \"jar\"", "\"state\": \"jug\"");
 
         game.Play("press read-data-again\nwait 10 steps");
 
         Assert.Contains("'jug'", string.Join(' ', game.Game.DataMistake!));
         Assert.Equal(place, game.GetPlace());
-        Assert.Equal(ambient, game.Game.Music.Ambient);
+        Assert.Equal(ambient, game.Game.Director.Ambient);
         Assert.Same(painter, game.Game.ReadingPainter);
         Assert.Equal(stoppedLoops, CountStoppedLoops());
 
-        folder.Replace("sounds.json", "\"jar\": \"jug\"", "\"jar\": \"jar\"");
+        folder.Replace("music.json", "\"state\": \"jug\"", "\"state\": \"jar\"");
         game.Play("press read-data-again\nwait 10 steps");
         Assert.Null(game.Game.DataMistake);
 

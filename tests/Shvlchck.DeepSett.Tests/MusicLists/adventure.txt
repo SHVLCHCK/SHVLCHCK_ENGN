@@ -1,0 +1,77 @@
+1: songs/village.song, exploration, tune none, Intro, volume 0.8
+301: songs/village.song, exploration, tune none, A, volume 0.8
+488: songs/village.song, exploration, tune none -> ItemGet, A, volume 0.8
+489: songs/village.song, exploration, tune ItemGet, A, volume 0.8
+639: songs/village.song, exploration, tune none, A, volume 0.8
+1045: songs/forest.song, exploration, tune none, Intro, volume 0.8
+1251: songs/forest.song, exploration -> combat, tune none, Intro, volume 0.8
+1322: songs/forest.song, combat, tune none, A, volume 0.8
+1503: songs/forest.song, combat -> exploration, tune none, A, volume 0.8
+1599: songs/forest.song, exploration, tune none, A, volume 0.8
+1952: songs/forest.song, exploration -> combat, tune none, A, volume 0.8
+2015: songs/forest.song, combat, tune none, A, volume 0.8
+2333: songs/forest.song, combat -> exploration, tune none, A, volume 0.8
+2430: songs/forest.song, exploration, tune none, B, volume 0.8
+2449: songs/forest.song, exploration, tune none -> ItemGet, B, volume 0.8
+2465: songs/forest.song, exploration, tune ItemGet, B, volume 0.8
+2603: songs/forest.song, exploration, tune none, B, volume 0.8
+2867: songs/burrow.song, exploration, tune none, Intro, volume 0.8
+3096: songs/burrow.song, exploration, tune none, A, volume 0.8
+3131: songs/burrow.song, exploration -> combat, tune none, A, volume 0.8
+3210: songs/burrow.song, combat, tune none, A, volume 0.8
+3387: songs/burrow.song, combat -> exploration, tune none, A, volume 0.8
+3439: songs/burrow.song, exploration, tune none, A, volume 0.8
+3548: songs/burrow.song, exploration -> combat, tune none, A, volume 0.8
+3553: songs/burrow.song, combat, tune none, A, volume 0.8
+3835: songs/burrow.song, combat -> exploration, tune none, A, volume 0.8
+3884: songs/burrow.song, combat, tune none, A, volume 0.8
+4010: songs/burrow.song, combat, tune none, B, volume 0.8
+4137: songs/burrow.song, combat -> exploration, tune none, B, volume 0.8
+4239: songs/burrow.song, exploration, tune none, B, volume 0.8
+4262: songs/burrow.song, exploration -> combat, tune none, B, volume 0.8
+4353: songs/burrow.song, combat, tune none, B, volume 0.8
+4526: songs/burrow.song, combat -> exploration, tune none, B, volume 0.8
+4582: songs/burrow.song, exploration, tune none, B, volume 0.8
+4622: songs/burrow.song, exploration, tune none -> ItemGet, B, volume 0.8
+4639: songs/burrow.song, exploration, tune ItemGet, B, volume 0.8
+4753: songs/burrow.song, exploration, tune none, B, volume 0.8
+4839: songs/burrow.song, exploration -> combat, tune none, B, volume 0.8
+4925: songs/burrow.song, combat, tune none, A, volume 0.8
+5126: songs/burrow.song, combat -> exploration, tune none, A, volume 0.8
+5153: songs/burrow.song, exploration, tune none, A, volume 0.8
+5385: songs/burrow.song, exploration -> combat, tune none, A, volume 0.8
+5494: songs/burrow.song, exploration -> combat, tune none -> Failure, A, volume 0.8
+5496: songs/burrow.song, combat, tune Failure, A, volume 0.8
+5610: songs/burrow.song, combat, tune none, A, volume 0.8
+5699: songs/burrow.song, combat -> exploration, tune none, A, volume 0.8
+5725: songs/burrow.song, exploration, tune none, A, volume 0.8
+5782: songs/burrow.song, exploration -> combat, tune none, A, volume 0.8
+5839: songs/burrow.song, combat, tune none, C, volume 0.8
+6119: songs/burrow.song, combat -> exploration, tune none, C, volume 0.8
+6182: songs/burrow.song, exploration, tune none, C, volume 0.8
+6491: songs/burrow.song, exploration -> boss, tune none -> BossAppears, C, volume 0.8
+6496: songs/burrow.song, exploration -> boss, tune BossAppears, C, volume 0.8
+6525: songs/burrow.song, boss, tune BossAppears, C, volume 0.8
+6725: songs/burrow.song, boss, tune none, C, volume 0.8
+7667: songs/burrow.song, boss, tune none, A, volume 0.8
+8582: songs/burrow.song, boss, tune none, B, volume 0.8
+9496: songs/burrow.song, boss, tune none, A, volume 0.8
+10388: songs/burrow.song, boss, tune none -> Victory, A, volume 0.8
+10410: songs/burrow.song, boss, tune Victory, C, volume 0.8
+10571: songs/burrow.song, boss -> exploration, tune Victory, C, volume 0.8
+10639: songs/burrow.song, exploration, tune Victory, C, volume 0.8
+10753: songs/burrow.song, exploration, tune none, C, volume 0.8
+10899: songs/burrow.song, exploration, tune none -> Checkpoint, C, volume 0.8
+10925: songs/burrow.song, exploration, tune Checkpoint, C, volume 0.8
+11039: songs/burrow.song, exploration, tune none, C, volume 0.8
+11677: songs/burrow.song, exploration -> combat, tune none, C, volume 0.8
+11782: songs/burrow.song, combat, tune none, C, volume 0.8
+11934: songs/burrow.song, combat -> exploration, tune none, C, volume 0.8
+12010: songs/burrow.song, exploration, tune none, C, volume 0.8
+12186: songs/forest.song, exploration, tune none, B, volume 0.8
+12737: songs/forest.song, exploration, tune none, A, volume 0.8
+13094: songs/village.song, exploration, tune none, A, volume 0.8
+13430: songs/village.song, exploration, tune none, B, volume 0.8
+13492: songs/village.song, exploration, tune none -> QuestComplete, B, volume 0.8
+13505: songs/village.song, exploration, tune QuestComplete, B, volume 0.8
+13534: songs/village.song, exploration, tune QuestComplete, B, volume 0.5

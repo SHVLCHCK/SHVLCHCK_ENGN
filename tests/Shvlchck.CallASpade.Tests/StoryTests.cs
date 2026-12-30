@@ -1,11 +1,11 @@
-// 261227_code
-// 261227_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.CallASpade;
 using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Saving;
-using Shvlchck.Music;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.CallASpade.Tests;
 
@@ -19,38 +19,38 @@ public sealed class StoryTests
         MakeTheComputerQuick(folder);
         PlayerFiles files = PlayerFiles.InMemory();
         using HeadlessGame<CallASpadeGame> game = Start(folder, files);
-        List<SongStinger> stingers = [];
+        List<string> tunes = [];
         List<string> states = [];
-        AutomaticPlayer player = new(game, usesMouse: false) { Listens = true, AfterStep = () => Note(game, states, stingers) };
+        AutomaticPlayer player = new(game, usesMouse: false) { Listens = true, AfterStep = () => Note(game, states, tunes) };
         bool isEndAsked = false;
 
         for (int games = 0; game.Game.Flow.Menu?.Screen.Heading != "The evening is yours"; games++)
         {
             Assert.True(games < 40, "The evening does not end.");
-            game.Play("press menu-select", () => Note(game, states, stingers));
+            game.Play("press menu-select", () => Note(game, states, tunes));
 
             if (game.Game.Flow.Screen == GameScreen.ChoosingNeighbor)
             {
-                game.Play("press menu-select", () => Note(game, states, stingers));
+                game.Play("press menu-select", () => Note(game, states, tunes));
             }
 
             Assert.True(games > 0 || game.Game.Flow.Screen == GameScreen.Talking, "The first game does not begin with the story.");
             player.Talk();
             player.PlayToTheEnd();
-            isEndAsked |= game.Game.Music!.IsEndAsked;
+            isEndAsked |= game.Game.Music!.IsEnding;
         }
 
-        game.Play("wait 3000 steps", () => isEndAsked |= game.Game.Music!.IsEndAsked);
+        game.Play("wait 3000 steps", () => isEndAsked |= game.Game.Music!.IsEnding);
 
         Assert.All(["Baker", "Beekeeper", "Smith", "Grandmother", "Badger"], speaker => Assert.Contains(speaker, player.Heard));
         Assert.True(isEndAsked, "The song is not asked to end after the closing scene.");
         Assert.True(new EveningBook(files).IsStoryHeard);
         Assert.Contains("villagers", states);
         Assert.Contains("badger", states);
-        Assert.Contains(SongStinger.BossAppears, stingers);
-        Assert.Contains(SongStinger.Victory, stingers);
-        Assert.Contains(SongStinger.ItemGet, stingers);
-        Assert.Contains(SongStinger.LowTime, stingers);
+        Assert.Contains("knock", tunes);
+        Assert.Contains("won", tunes);
+        Assert.Contains("treasure", tunes);
+        Assert.Contains("lastCard", tunes);
     }
 
     [Fact]
@@ -89,10 +89,12 @@ public sealed class StoryTests
         using TemporaryGameFolder folder = new();
         using HeadlessGame<CallASpadeGame> game = Start(folder, PlayerFiles.InMemory());
 
-        game.Play("press menu-down\npress menu-select");
+        List<string> tunes = [];
+
+        game.Play("press menu-down\npress menu-select", () => Note(game, [], tunes));
 
         Assert.Equal(GameScreen.Talking, game.Game.Flow.Screen);
-        Assert.Equal(SongStinger.BossAppears, game.Game.Music!.RequestedStinger ?? SongStinger.BossAppears);
+        Assert.Equal(["knock"], tunes);
         game.SkipTalk();
         Assert.Equal(GameScreen.Title, game.Game.Flow.Screen);
     }
@@ -193,16 +195,49 @@ public sealed class StoryTests
         Assert.DoesNotContain("villagers", states);
     }
 
-    private static void Note(HeadlessGame<CallASpadeGame> game, List<string> states, List<SongStinger> stingers)
+    /// <summary>The whole evening, line by line, and then the game against the badger.</summary>
+    [Fact]
+    public void TheMusicOfTheEveningChangesInTheSameStepsAsEver()
+    {
+        using TemporaryGameFolder folder = new();
+        MakeTheComputerQuick(folder);
+        using HeadlessGame<CallASpadeGame> game = Start(folder, PlayerFiles.InMemory());
+        MusicRecording recording = new(() => (game.Game.Music!.Player, game.Game.Music.Volume));
+        AutomaticPlayer player = new(game, usesMouse: false) { Listens = true, AfterStep = Listen };
+        game.Play("wait 30 steps", Listen);
+
+        for (int games = 0; games < 40 && game.Game.Flow.Menu?.Screen.Heading != "The evening is yours"; games++)
+        {
+            game.Play("press menu-select", Listen);
+
+            if (game.Game.Flow.Screen == GameScreen.ChoosingNeighbor)
+            {
+                game.Play("press menu-select", Listen);
+            }
+
+            player.Talk();
+            player.PlayToTheEnd();
+        }
+
+        game.Play("wait 3000 steps\npress menu-select\nwait 300 steps", Listen);
+        recording.AssertIsAsSaved("Shvlchck.CallASpade.Tests", "evening");
+
+        void Listen()
+        {
+            recording.Listen(game.StepCount);
+        }
+    }
+
+    private static void Note(HeadlessGame<CallASpadeGame> game, List<string> states, List<string> tunes)
     {
         if (game.Game.Music!.RequestedState is string state)
         {
             states.Add(state);
         }
 
-        if (game.Game.Music.RequestedStinger is SongStinger stinger)
+        if (game.Game.Music.RequestedTune is string tune)
         {
-            stingers.Add(stinger);
+            tunes.Add(tune);
         }
     }
 

@@ -1,4 +1,4 @@
-// 261227_code
+// 261230_code
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks;
@@ -235,9 +235,10 @@ public sealed class GameFlowTests
     private static GameFlow Create(PlayerFiles playerFiles)
     {
         SafePlayerFiles files = new(playerFiles);
+        using GameData data = GameData.OpenFolder(TestFiles.GameFolder);
         PlayerSettings settings = new() { MusicVolume = 60, EffectsVolume = 80, IsFullScreen = false };
         return new GameFlow(
-            TestFiles.Game, new SettingsKeeper(files, settings), new BestTimes(files), new PlayerColor(files, TestFiles.Game.Colors.Colors));
+            TestFiles.Game, new SettingsKeeper(files, settings), new BestTimes(data, files), new PlayerColor(files, TestFiles.Game.Colors.Colors));
     }
 
     private bool Step(in MenuInput input, float seconds = StepSeconds)

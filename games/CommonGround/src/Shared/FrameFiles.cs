@@ -15,6 +15,7 @@ internal enum MenuAction
     Green,
     Hillside,
     Yard,
+    Results,
     Continue,
     Again,
     Title,
@@ -43,6 +44,12 @@ internal sealed record MenusFile
 
     [DataValue("The page on which players choose their keys and buttons. It opens on the page for settings.")]
     public required ControlsScreen Keys { get; init; }
+
+    [DataValue("The page with the best results. It opens from the title screen, and after a round.")]
+    public required ResultsScreen Results { get; init; }
+
+    [DataValue("The lists on the page with the best results, in their order.")]
+    public required IReadOnlyList<ShownResults> ResultLists { get; init; }
 
     [DataValue("What the menus say when the player's settings are damaged or cannot be saved.")]
     public required PlayerFileTexts PlayerFiles { get; init; }

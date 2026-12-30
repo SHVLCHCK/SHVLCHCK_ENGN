@@ -38,6 +38,8 @@ internal sealed class GreenCorner : ICorner
 
     public GreenField Field { get; }
 
+    public CornerResult? Result { get; private set; }
+
     public void Step(InputState input)
     {
         GreenWish wish = new(
@@ -45,12 +47,19 @@ internal sealed class GreenCorner : ICorner
             input.WasPressed("swing"),
             input.WasPressed("roll"),
             (input.WasPressed("more") ? 1 : 0) - (input.WasPressed("fewer") ? 1 : 0));
-        bool wasWon = Field.IsWon;
+        (bool wasWon, bool wasOver) = (Field.IsWon, Field.IsOver);
 
         if (Field.Step(wish))
         {
             picture.Step(input.ScreenSize);
-            PlaySounds(wasWon);
+            PlaySounds(wasWon, wasOver);
+        }
+
+        CornerMusic.Follow(tools.Music, Field.Enemies, Field.IsOver);
+
+        if (Field.IsWon != wasWon)
+        {
+            Result = Field.IsWon ? CreateResult() : null;
         }
     }
 
@@ -83,7 +92,14 @@ internal sealed class GreenCorner : ICorner
         picture.Dispose();
     }
 
-    private void PlaySounds(bool wasWon)
+    /// <summary>A round is better when it is shorter. A crowd has no end, so it has no result.</summary>
+    private CornerResult CreateResult()
+    {
+        return new CornerResult(
+            "green", Field.SecondsOfRound, Field.Choice.Difficulty, new Dictionary<string, double> { ["hearts"] = Field.Heroine.Health });
+    }
+
+    private void PlaySounds(bool wasWon, bool wasOver)
     {
         sounds.Play(Field.Fight, Field.Heroine);
 
@@ -99,7 +115,11 @@ internal sealed class GreenCorner : ICorner
 
         if (Field.IsWon && !wasWon)
         {
-            tools.Mixer.PlayEffect(wonSound);
+            CornerMusic.PlayEnd(tools, CornerMusic.Won, wonSound);
+        }
+        else if (Field.IsOver && !wasOver)
+        {
+            tools.Music.Play(CornerMusic.Lost);
         }
     }
 

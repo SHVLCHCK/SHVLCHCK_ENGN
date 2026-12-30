@@ -1,4 +1,4 @@
-// 261227_code
+// 261230_code
 // 261227_documentation
 using System.Text.Json.Serialization;
 
@@ -15,7 +15,6 @@ namespace Shvlchck.Games.CallASpade.Files;
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
 [JsonSerializable(typeof(MotionFile))]
-[JsonSerializable(typeof(MusicFile))]
 [JsonSerializable(typeof(PlanningFile))]
 [JsonSerializable(typeof(RoomFile))]
 [JsonSerializable(typeof(SoundsFile))]

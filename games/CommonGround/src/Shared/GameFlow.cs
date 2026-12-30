@@ -20,6 +20,9 @@ internal enum GameScreen
 
     /// <summary>The page on which players read the manual.</summary>
     Manual,
+
+    /// <summary>The page with the best results, from the title screen or after a round in a corner.</summary>
+    Results,
 }
 
 /// <summary>Leads from the title screen into a corner and back. It knows nothing about pictures, sounds or what happens in a corner.</summary>
@@ -27,24 +30,33 @@ internal sealed class GameFlow
 {
     private readonly MenusFile menus;
     private readonly Func<SettingsMenu> createSettingsPage;
+    private readonly Func<ResultsMenu> createResultsPage;
 
-    /// <summary>The menu that opened the page for settings or the manual, and its selected line. Both show again after it.</summary>
+    /// <summary>The screen that opened a page, and the selected line of its menu. Both show again after it.</summary>
     private (GameScreen Screen, int SelectedIndex) beforePage;
 
     /// <param name="menus">The texts and places of the menus.</param>
     /// <param name="settings">What keeps the settings.</param>
     /// <param name="createSettingsPage">Creates the page for settings.</param>
+    /// <param name="createResultsPage">Creates the page with the best results.</param>
     /// <param name="firstCorner">The corner to begin in, or null for the title screen.</param>
     /// <exception cref="ShvlchckException">Thrown when a menu has a mistake, such as no lines.</exception>
-    public GameFlow(MenusFile menus, SettingsKeeper settings, Func<SettingsMenu> createSettingsPage, CornerEntry? firstCorner)
+    public GameFlow(
+        MenusFile menus,
+        SettingsKeeper settings,
+        Func<SettingsMenu> createSettingsPage,
+        Func<ResultsMenu> createResultsPage,
+        CornerEntry? firstCorner)
     {
         this.menus = menus;
         this.createSettingsPage = createSettingsPage;
+        this.createResultsPage = createResultsPage;
         Settings = settings;
 
         // A mistake in a menu stops the game at the start, and not when the player gets there.
         _ = CreateMenu(GameScreen.Paused);
         _ = createSettingsPage();
+        _ = createResultsPage();
         Open(GameScreen.Title);
 
         if (firstCorner is not null)
@@ -57,11 +69,14 @@ internal sealed class GameFlow
 
     public GameScreen Screen { get; private set; }
 
-    /// <summary>The menu on the screen, or null while playing, on the page for settings and in the manual.</summary>
+    /// <summary>The menu on the screen, or null while playing and on a page.</summary>
     public Menu<MenuAction>? Menu { get; private set; }
 
     /// <summary>The page for settings while it is open, or null.</summary>
     public SettingsMenu? SettingsPage { get; private set; }
+
+    /// <summary>The page with results while it is open, or null.</summary>
+    public ResultsMenu? ResultsPage { get; private set; }
 
     /// <summary>The corner where the player is, or null on the title screen.</summary>
     public CornerEntry? Corner { get; private set; }
@@ -94,6 +109,12 @@ internal sealed class GameFlow
             return false;
         }
 
+        if (ResultsPage is not null)
+        {
+            StepResultsPage(ResultsPage, input);
+            return false;
+        }
+
         MenuInput menuInput = MenuInput.Read(input);
 
         if (Menu is not null)
@@ -116,6 +137,26 @@ internal sealed class GameFlow
     {
         if (Screen == GameScreen.Manual)
         {
+            GoBackToMenu();
+        }
+    }
+
+    /// <summary>Shows the new place in a list over the corner, which goes on after it.</summary>
+    public void ShowResult(ResultsMenu page)
+    {
+        beforePage = (GameScreen.Playing, 0);
+        Open(GameScreen.Results);
+        ResultsPage = page;
+    }
+
+    private void StepResultsPage(ResultsMenu page, InputState input)
+    {
+        ResultsMenuResponse response = page.Step(input);
+        MenuSounds = (response.HasMoved, response.IsLeaving);
+
+        if (response.IsLeaving)
+        {
+            ResultsPage = null;
             GoBackToMenu();
         }
     }
@@ -171,6 +212,10 @@ internal sealed class GameFlow
                 OpenPage(GameScreen.Manual);
                 break;
 
+            case MenuAction.Results:
+                OpenPage(GameScreen.Results);
+                ResultsPage = createResultsPage();
+                break;
             case MenuAction.Settings:
                 OpenPage(GameScreen.Settings);
                 SettingsPage = createSettingsPage();

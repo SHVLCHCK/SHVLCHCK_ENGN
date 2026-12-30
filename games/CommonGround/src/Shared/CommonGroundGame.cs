@@ -6,6 +6,7 @@ using Shvlchck.Engine;
 using Shvlchck.Graphics;
 using Shvlchck.Manuals;
 using Shvlchck.Menus;
+using Shvlchck.Music;
 
 namespace Shvlchck.Games.CommonGround.Shared;
 
@@ -18,6 +19,7 @@ internal sealed class CommonGroundGame : Game
     private readonly RandomNumbers random;
     private readonly ChosenControls controls;
     private readonly ControlsKeeper keys;
+    private readonly ResultsBook results;
     private readonly GameManual manual;
     private readonly ManualScreen manualScreen;
     private readonly int stepsPerSecond;
@@ -43,10 +45,11 @@ internal sealed class CommonGroundGame : Game
         // The keys that the player chose count from the first step on.
         controls = start.Controls;
         keys = new ControlsKeeper(playerFiles, controls, menus.Keys);
+        results = new ResultsBook(data, playerFiles, menus, settings, stepsPerSecond);
         manual = GameManual.Open(data);
         manualScreen = data.Read(ManualScreen.FileName, ManualScreen.Format);
         Flow = new GameFlow(
-            menus, settings, () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys), firstCorner);
+            menus, settings, () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys), results.CreatePage, firstCorner);
     }
 
     /// <summary>The screens that lead through the game.</summary>
@@ -54,6 +57,9 @@ internal sealed class CommonGroundGame : Game
 
     /// <summary>The corner where the player is, or null on the title screen.</summary>
     public ICorner? Corner { get; private set; }
+
+    /// <summary>The music, which exists only after loading.</summary>
+    public GameMusic Music => GetDevices().Music;
 
     private PlayerSettings Settings => Flow.Settings.Current;
 
@@ -67,6 +73,7 @@ internal sealed class CommonGroundGame : Game
         devices = new Devices(
             gameDevices.Window,
             gameDevices.Mixer,
+            CornerMusic.Load(data, gameDevices.Mixer, stepsPerSecond),
             graphics,
             menuPainter,
             manualPage,
@@ -94,6 +101,7 @@ internal sealed class CommonGroundGame : Game
         else if (isPlaying)
         {
             Corner!.Step(input);
+            ShowNewResult(Corner.Result);
         }
         else if (Flow.Screen == GameScreen.Manual)
         {
@@ -102,6 +110,7 @@ internal sealed class CommonGroundGame : Game
 
         OpenCorner(loaded);
         ApplySettings(loaded, wasFullScreen);
+        CornerMusic.Step(loaded.Music, Flow.Screen, Flow.Corner is not null);
         DoRequests(loaded);
     }
 
@@ -111,7 +120,7 @@ internal sealed class CommonGroundGame : Game
         frame.Clear(menus.Background);
 
         // Behind a menu nothing moves, and drawing between the last two steps would make everything tremble.
-        if (Flow.Screen is GameScreen.Playing or GameScreen.Paused)
+        if (Flow.Screen is GameScreen.Playing or GameScreen.Paused || Flow is { Screen: GameScreen.Results, Corner: not null })
         {
             Corner!.Draw(frame, Flow.Screen == GameScreen.Playing ? frame.Blend : 1f);
         }
@@ -123,6 +132,11 @@ internal sealed class CommonGroundGame : Game
         else if (Flow.SettingsPage is SettingsMenu settingsPage)
         {
             loaded.MenuPainter.Draw(frame, settingsPage);
+            loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
+        }
+        else if (Flow.ResultsPage is ResultsMenu resultsPage)
+        {
+            loaded.MenuPainter.Draw(frame, resultsPage);
             loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
         }
         else if (Flow.Menu is Menu<MenuAction> menu)
@@ -138,6 +152,7 @@ internal sealed class CommonGroundGame : Game
         state.Add("corner", Flow.Corner?.Name);
         Flow.Menu?.ReportState(state);
         Flow.SettingsPage?.ReportState(state);
+        Flow.ResultsPage?.ReportState(state);
 
         if (Flow.Screen == GameScreen.Manual)
         {
@@ -145,8 +160,18 @@ internal sealed class CommonGroundGame : Game
         }
 
         Corner?.ReportState(state);
+        devices?.Music.ReportState(state.AddGroup("music"));
+        results.ReportState(state.AddGroup("records"));
         state.Add("playerFileProblem", playerFiles.Problem);
         Settings.ReportState(state.AddGroup("settings"));
+    }
+
+    private void ShowNewResult(CornerResult? result)
+    {
+        if (results.Follow(result) is ResultsMenu page)
+        {
+            Flow.ShowResult(page);
+        }
     }
 
     private void StepManual(Devices loaded, StepTime time, InputState input)
@@ -179,7 +204,9 @@ internal sealed class CommonGroundGame : Game
         if (isOther)
         {
             shownVisit = Flow.VisitNumber;
-            CornerTools tools = new(data, loaded.Graphics, loaded.Mixer, random, loaded.Help, stepsPerSecond, showsBoxes);
+            loaded.Music.CalmDown();
+            CornerTools tools = new(
+                data, loaded.Graphics, loaded.Mixer, loaded.Music, random, loaded.Help, stepsPerSecond, showsBoxes);
             Corner = Flow.Corner!.Create(tools);
         }
     }
@@ -233,6 +260,7 @@ internal sealed class CommonGroundGame : Game
     private sealed record Devices(
         GameWindow Window,
         SoundMixer Mixer,
+        GameMusic Music,
         GraphicsDevice Graphics,
         MenuPainter MenuPainter,
         ManualMenu ManualPage,

@@ -39,7 +39,7 @@ internal sealed record RoomFiles(
     IReadOnlyList<string> LevelFileNames,
     MenusFile Menus,
     SoundsFile Sounds,
-    MusicFile Music,
+    MoodsFile Moods,
     EffectsFile Effects)
 {
     public IReadOnlyList<LevelSummary> GetLevelSummaries()
@@ -75,7 +75,7 @@ internal sealed record RoomFiles(
             levelFileNames,
             MenusFile.Read(data),
             data.Read(SoundsFile.FileName, SoundsFile.Format),
-            data.Read(MusicFile.FileName, MusicFile.Format),
+            data.Read(MoodsFile.FileName, MoodsFile.Format),
             data.Read(EffectsFile.FileName, EffectsFile.Format));
     }
 

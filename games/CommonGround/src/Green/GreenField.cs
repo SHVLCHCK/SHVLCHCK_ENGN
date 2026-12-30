@@ -50,6 +50,7 @@ internal sealed class GreenField
     private Walker walker;
     private int choiceIndex;
     private int stepsSinceWon;
+    private int stepsOfRound;
 
     /// <param name="data">The game's data.</param>
     /// <param name="random">Decides where enemies appear, and when somebody attacks.</param>
@@ -111,6 +112,9 @@ internal sealed class GreenField
     /// <summary>Whether all waves are over.</summary>
     public bool IsWon => Waves is { AreOver: true };
 
+    /// <summary>How long the fight took so far. It stands still once the round is won.</summary>
+    public double SecondsOfRound => (double)stepsOfRound / stepsPerSecond;
+
     /// <summary>Whether the player can choose now what comes next.</summary>
     public bool IsChoosing => FightNumber == 0 || IsOver || IsWon;
 
@@ -136,6 +140,7 @@ internal sealed class GreenField
         }
 
         Listen(wish);
+        stepsOfRound += IsChoosing ? 0 : 1;
 
         if (IsOver || !Fight.BeginStep())
         {
@@ -193,6 +198,7 @@ internal sealed class GreenField
         Vector2 body = new(file.Walk.Box.TilesWide, file.Walk.Box.TilesHigh);
         Heroine = Fight.Add(FightSide.Players, file.Heroine, Moves, body, start, HeroineMark);
         BeatenCount = 0;
+        stepsOfRound = 0;
     }
 
     /// <summary>Between two fights everything can be chosen. During a crowd only its size changes, and a round stays as it is.</summary>

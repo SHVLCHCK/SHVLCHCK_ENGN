@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Files;
@@ -54,6 +54,7 @@ public sealed class AdventureTests(ITestOutputHelper output)
         Assert.Equal(fetchesTheComb, side.Steps.All(one => IsDone(adventurer, one)));
         Assert.Equal(fetchesTheComb, adventurer.Game.Inventory!.Has("golden-comb"));
         AssertMusicFollowed(adventurer.Music, finishedQuests: fetchesTheComb ? 2 : 1);
+        adventurer.MusicSteps.AssertIsAsSaved("Shvlchck.DeepSett.Tests", fetchesTheComb ? "adventure-with-comb" : "adventure");
     }
 
     /// <summary>The songs follow the places, the badger has its state only in the burrow, and each finished quest is heard.</summary>
@@ -63,12 +64,12 @@ public sealed class AdventureTests(ITestOutputHelper output)
         Assert.Equal(["songs/village.song", "songs/forest.song", "songs/burrow.song"], music.Songs.Distinct());
         Assert.Equal("songs/village.song", music.Songs[^1]);
         Assert.All(music.Songs.Zip(music.Songs.Skip(1)), pair => Assert.NotEqual(pair.First, pair.Second));
-        Assert.Equal(finishedQuests, music.Requests.Count(request => request == "QuestComplete"));
-        Assert.Equal("QuestComplete", music.Requests[^1]);
+        Assert.Equal(finishedQuests, music.Requests.Count(request => request == "questFinished"));
+        Assert.Equal("questFinished", music.Requests[^1]);
         Assert.Equal(["songs/burrow.song"], music.SongsWithState("boss"));
         Assert.Contains("songs/forest.song", music.SongsWithState("combat"));
-        Assert.Contains("ItemGet", music.Requests);
-        Assert.Equal(["BossAppears", "Victory"], music.Requests.Where(request => request is "BossAppears" or "Victory").TakeLast(2));
+        Assert.Contains("item", music.Requests);
+        Assert.Equal(["badgerAppears", "badgerBeaten"], music.Requests.Where(request => request is "badgerAppears" or "badgerBeaten").TakeLast(2));
     }
 
     private static bool IsDone(Adventurer adventurer, QuestStep step)

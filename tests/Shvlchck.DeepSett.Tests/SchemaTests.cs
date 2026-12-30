@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
@@ -27,7 +27,6 @@ public sealed class SchemaTests
             (ItemsFile.Format.CreateSchema(), "games/prototypes/DeepSett/src/schemas/items.schema.json"),
             (LookFile.Format.CreateSchema(), "games/prototypes/DeepSett/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/prototypes/DeepSett/src/schemas/menus.schema.json"),
-            (MusicFile.Format.CreateSchema(), "games/prototypes/DeepSett/src/schemas/music.schema.json"),
             (QuestsFile.Format.CreateSchema(), "games/prototypes/DeepSett/src/schemas/quests.schema.json"),
             (SoundsFile.Format.CreateSchema(), "games/prototypes/DeepSett/src/schemas/sounds.schema.json"),
             (TalkFile.Format.CreateSchema(), "games/prototypes/DeepSett/src/schemas/talk.schema.json"),

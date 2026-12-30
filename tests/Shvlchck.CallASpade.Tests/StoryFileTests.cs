@@ -1,4 +1,4 @@
-// 261227_code
+// 261230_code
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -12,8 +12,7 @@ public sealed class StoryFileTests
     [Theory]
     [InlineData("story.json", "\"The smith\": \"conversations/smith.json\"", "\"The miller\": \"conversations/smith.json\"", "The miller")]
     [InlineData("lines.json", "\"The smith\": {", "\"The miller\": {", "The miller")]
-    [InlineData("music.json", "\"badger\": \"badger\"", "\"badger\": \"wolf\"", "wolf")]
-    [InlineData("music.json", "\"slyGuest\": \"The badger\"", "\"slyGuest\": \"The wolf\"", "The wolf")]
+    [InlineData("music.json", "\"usual\": \"badger\"", "\"usual\": \"wolf\"", "wolf")]
     public void TheMistakeIsNamed(string file, string oldText, string newText, string named)
     {
         using TemporaryGameFolder folder = new();

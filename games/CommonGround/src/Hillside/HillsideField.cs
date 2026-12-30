@@ -38,6 +38,7 @@ internal sealed class HillsideField
     private readonly int stepsPerSecond;
     private readonly Vector2 start;
     private int stepsAtGoal;
+    private int stepsOfClimb;
 
     /// <param name="data">The game's data.</param>
     /// <param name="random">Decides when somebody attacks.</param>
@@ -90,6 +91,12 @@ internal sealed class HillsideField
 
     public bool HasReachedGoal => stepsAtGoal > 0;
 
+    /// <summary>
+    /// How long the way from the bottom of the hillside took so far. It goes on after the hero was driven off and begins again at the resting
+    /// place, and stands still at the goal.
+    /// </summary>
+    public double SecondsOfClimb => (double)stepsOfClimb / stepsPerSecond;
+
     /// <summary>Whether the hero was at the resting place since she last began at the bottom of the hillside.</summary>
     public bool HasRested { get; private set; }
 
@@ -121,6 +128,7 @@ internal sealed class HillsideField
         }
 
         Listen(wish);
+        stepsOfClimb += IsOver || HasReachedGoal ? 0 : 1;
 
         if (IsOver || !Fight.BeginStep())
         {
@@ -151,6 +159,7 @@ internal sealed class HillsideField
     {
         HasRested &= !HasReachedGoal;
         Vector2 beginning = HasRested ? RestingPlace : start;
+        stepsOfClimb = HasRested ? stepsOfClimb : 0;
         Fight = new Fight(stepsPerSecond, Map.IsLineFree, isSeenFromTheSide: true);
         Enemies = new EnemyGroup(Fight, enemies, Map, random, stepsPerSecond);
         Character = new PlatformerCharacter(Map, feel, beginning, stepsPerSecond);

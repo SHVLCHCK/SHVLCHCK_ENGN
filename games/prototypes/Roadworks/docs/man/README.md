@@ -255,7 +255,7 @@ One song plays all the time, and changes at the start of a bar:
 | A new best lap | A short tune, in place of the sound for it |
 | The finish | A short tune for winning or arriving, in place of its sound. Then the song ends |
 
-With the music volume at 0, the sounds are heard in place of the short tunes. `data/music.json` says how loud the song is, which of its states belongs to what and which short tunes play, and F5 reads it again. To change the song itself, open a copy of `data/songs/roadworks.song` in the Soundtrack Editor.
+With the music volume at 0, the sounds are heard in place of the short tunes. `data/music.json` says how loud the song is, which of its states belongs to what and which short tunes play, with the most important first, and F5 reads it again. To change the song itself, open a copy of `data/songs/roadworks.song` in the Soundtrack Editor.
 
 ## Change a sound
 

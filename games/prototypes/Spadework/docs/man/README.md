@@ -120,7 +120,7 @@ Then press F5 in the game. How loud each one plays is in [`data/sounds/sounds.js
 
 ## Change the music
 
-The song is [`spadework.song`](../../src/data/songs/spadework.song), a project of the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR). To change it there, open a copy whose name ends in `.SHVLCHCK_SNDTRK_project`, save it, and copy it back over `spadework.song`. How it follows the game is in [`music.json`](../../src/data/music.json). F5 reads both again and starts the song anew.
+The song is [`spadework.song`](../../src/data/songs/spadework.song), a project of the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR). To change it there, open a copy whose name ends in `.SHVLCHCK_SNDTRK_project`, save it, and copy it back over `spadework.song`. How it follows the game is in [`music.json`](../../src/data/music.json), and when a creature is near in [`moods.json`](../../src/data/moods.json). F5 reads all three again and starts the song anew.
 
 | When | State of the song |
 |---|---|
@@ -136,10 +136,10 @@ When several fit, the lower one in this table counts. A new state begins with th
 | `volume` | 0.8 | How loud the music is in a level. If it covers the sounds, try 0.6 |
 | `menuVolume` | 0.5 | How loud it is behind the title, the pause and the other menus |
 | `enemyNear.tilesToEachSide` and `tilesUpAndDown` | 8 and 4 | How near a creature has to be |
-| `secondsBeforeCalm` | 3 | How long no creature must be near before the music gets calm again |
+| `lastsOnSeconds` of `enemyNear` | 3 | How long no creature must be near before the music gets calm again |
 | `nearlyBeatenHitsLeft` | 1 | With how many hits left the music gets muffled. 0 is never |
-| `states` | | Which state of the song belongs to what |
-| `stingers` | | Which short tune plays for what. Take a line out for no tune |
+| `moods` | | Which state of the song belongs to what, with the most important first |
+| `tunes` | | Which short tune plays for what, with the most important first. Leave `tune` out of a line for no tune |
 
 The sliders of the player come on top. They start at 60 for the music and 80 for the sounds, in [`settings.json`](../../src/data/settings.json), and only new players get other numbers from there. The music never changes the game.
 

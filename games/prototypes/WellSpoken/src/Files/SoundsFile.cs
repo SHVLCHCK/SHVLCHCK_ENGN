@@ -1,28 +1,9 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 
 namespace Shvlchck.Games.WellSpoken.Files;
-
-/// <summary>The states of the song, by the moments of the game.</summary>
-internal sealed record SongStates
-{
-    [DataValue("The title, the menus and the pause.")]
-    public required string Menus { get; init; }
-
-    [DataValue("The village and the room.")]
-    public required string Village { get; init; }
-
-    [DataValue("Inside the well.")]
-    public required string Well { get; init; }
-
-    [DataValue("While the badger is there.")]
-    public required string Badger { get; init; }
-
-    [DataValue("While a jar is open.")]
-    public required string Jar { get; init; }
-}
 
 /// <summary>Sounds that the game plays by itself, without a direction in a scene.</summary>
 internal sealed record SoundCues
@@ -42,17 +23,17 @@ internal sealed record SoundCues
     [DataValue("A line of a menu is chosen.")]
     public required string MenuSelect { get; init; }
 
-    [DataValue("The person who counts as the badger for the song, by the name in cast.json.")]
+    [DataValue("The person who counts as the badger for the music, by the name in cast.json.")]
     public required string Badger { get; init; }
 }
 
-/// <summary>The contents of <c>sounds.json</c>: sounds, echoes and the song.</summary>
+/// <summary>The contents of <c>sounds.json</c>: sounds and echoes, and how quiet the music gets for a voice.</summary>
 internal sealed record SoundsFile
 {
     public const string FileName = "sounds.json";
 
     public static DataFormat<SoundsFile> Format { get; } = new(
-        "sounds", version: 1, "The sounds, the echoes and the song.", WellSpokenJson.Default.SoundsFile);
+        "sounds", version: 1, "The sounds and the echoes, and how quiet the music gets for a voice.", WellSpokenJson.Default.SoundsFile);
 
     [DataValue("The sounds that a scene can play, by names of your own.")]
     public required IReadOnlyDictionary<string, SoundEntry> Sounds { get; init; }
@@ -60,23 +41,8 @@ internal sealed record SoundsFile
     [DataValue("The echoes of places and jars, by names of your own.")]
     public required IReadOnlyDictionary<string, EchoSettings> Echoes { get; init; }
 
-    [DataValue("The song that plays while the story is told.", FileExtension = ".song")]
-    public required string Song { get; init; }
-
-    [DataValue("How loud the song is, before the player's own volume.", Minimum = 0, Maximum = 1)]
-    public required float MusicVolume { get; init; }
-
-    [DataValue("Which state of the song belongs to which moment.")]
-    public required SongStates States { get; init; }
-
-    [DataValue("Which sounds and which tune play on their own.")]
+    [DataValue("Which sounds play on their own, and who the badger is.")]
     public required SoundCues Cues { get; init; }
-
-    [DataValue("How long the music stays quiet after a jar is empty, in seconds.", Minimum = 0, Maximum = 10)]
-    public required float SecondsOfSilenceAfterJar { get; init; }
-
-    [DataValue("How long the song takes to begin, in seconds.", Minimum = 0, Maximum = 60)]
-    public required float SecondsOfMusicFade { get; init; }
 
     [DataValue("How the music gets quieter while somebody says real words.")]
     public required MusicDip WordsDip { get; init; }

@@ -1,0 +1,11 @@
+1: songs/turned-earth.song, menus -> badger planning, tune none -> BossAppears, Intro, volume 0.8
+30: songs/turned-earth.song, menus -> badger, tune none -> BossAppears, Intro, volume 0.8
+41: songs/turned-earth.song, menus -> badger, tune BossAppears, Intro, volume 0.8
+149: songs/turned-earth.song, menus -> badger, tune BossAppears -> PuzzleSolved, Intro, volume 0.8
+158: songs/turned-earth.song, badger, tune PuzzleSolved, Intro, volume 0.8
+248: songs/turned-earth.song, badger, tune PuzzleSolved -> PuzzleSolved, Intro, volume 0.8
+275: songs/turned-earth.song, badger, tune PuzzleSolved, Intro, volume 0.8
+342: songs/turned-earth.song, badger -> badger planning, tune PuzzleSolved, Intro, volume 0.8
+471: songs/turned-earth.song, badger planning, tune PuzzleSolved, Intro, volume 0.8
+588: songs/turned-earth.song, badger planning, tune none, Intro, volume 0.8
+628: songs/turned-earth.song, badger planning, tune none, A, volume 0.8

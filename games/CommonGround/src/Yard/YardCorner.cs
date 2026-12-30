@@ -39,6 +39,9 @@ internal sealed class YardCorner : ICorner
 
     public YardField Field { get; }
 
+    /// <summary>A battle can be won early or with everybody well, so no single number says how good it was.</summary>
+    public CornerResult? Result => null;
+
     public void Step(InputState input)
     {
         BattleChooserInput choice = new()
@@ -58,6 +61,7 @@ internal sealed class YardCorner : ICorner
         };
         Field.Step(new YardWish(choice, GetSteps(input)), 1f / tools.StepsPerSecond, picture.Show.IsShowing);
         picture.Step();
+        tools.Music.SetMood(CornerMusic.Fight, Field.IsRaidersTurn);
 
         foreach (BattleEvent begun in picture.Show.Begun)
         {
@@ -104,7 +108,8 @@ internal sealed class YardCorner : ICorner
     {
         if (begun.Kind == BattleEventKind.Ended)
         {
-            tools.Mixer.PlayEffect(begun.Side == BattleSide.Heroes ? wonSound : lostSound);
+            bool isWon = begun.Side == BattleSide.Heroes;
+            CornerMusic.PlayEnd(tools, isWon ? CornerMusic.Won : CornerMusic.Lost, isWon ? wonSound : lostSound);
         }
         else if ((begun.Kind == BattleEventKind.Acted && soundsOfActions.TryGetValue(begun.Name!, out Sound? sound))
             || soundsOfEvents.TryGetValue(BattleWords.ToKey(begun.Kind), out sound))

@@ -38,6 +38,7 @@
     <Compile Include="../Shared/GroundCheck.cs" Link="GroundCheck.cs" />
     <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <Compile Include="../Shared/MusicRecording.cs" Link="MusicRecording.cs" />
     <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
     <Compile Include="../Shared/TemporaryFolderOfPlayer.cs" Link="TemporaryFolderOfPlayer.cs" />
     <Compile Include="../Shared/TestWalk.cs" Link="TestWalk.cs" />

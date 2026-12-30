@@ -1,4 +1,4 @@
-// 261227_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Cars;
 using Shvlchck.Core;
@@ -22,8 +22,7 @@ internal sealed record GameFiles(
     BuggyFile Buggy,
     HudFile Hud,
     MenusFile Menus,
-    SoundsFile Sounds,
-    MusicFile Music)
+    SoundsFile Sounds)
 {
     public const string CarFileName = "car.json";
 
@@ -50,7 +49,6 @@ internal sealed record GameFiles(
             BuggyFile.Read(data),
             data.Read(HudFile.FileName, HudFile.Format),
             data.Read(MenusFile.FileName, MenusFile.Format),
-            SoundsFile.Read(data),
-            data.Read(MusicFile.FileName, MusicFile.Format));
+            SoundsFile.Read(data));
     }
 }

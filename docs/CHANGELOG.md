@@ -22,8 +22,10 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 - Waves of enemies, bosses with several stages, and enemies that split or leave hearts to pick up.
 - Weapons that fire by themselves, beside what the player does.
 - Battles in turns on a map, for any game: steps, blows, throws, charges, pushes and conditions from data files, a preview of what each action will do, and a computer opponent on easy, normal and hard.
+- Music that follows the game, for any game: moods and short tunes in a file, a song for each place, and quieter music in menus and pauses.
+- Lists of the best scores and times, for any game, with a page that shows them and the place of a new result.
 - `--show-boxes`, which draws the boxes, warnings and hits of a fight above the picture of a game.
-- Common Ground, an example game to try and to copy from. On the green, a round of six waves ends with a giant badger. On the hillside, a heroine runs, jumps and throws clods of earth, and a boar guards the flag. In the yard, three villagers keep the baker safe in a battle in turns.
+- Common Ground, an example game to try and to copy from. On the green, a round of six waves ends with a giant badger. On the hillside, a heroine runs, jumps and throws clods of earth, and a boar guards the flag. In the yard, three villagers keep the baker safe in a battle in turns. Its music follows the fights, and it keeps the best times of the green and the hillside.
 
 ## [26.12.9.0] - 2026-12-30
 

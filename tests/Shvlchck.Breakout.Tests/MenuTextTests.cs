@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -6,6 +6,7 @@ using Shvlchck.Games.Breakout;
 using Shvlchck.Games.Breakout.Files;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using Shvlchck.Records;
 
 namespace Shvlchck.Breakout.Tests;
 
@@ -62,7 +63,8 @@ public sealed class MenuTextTests : IDisposable
     [Fact]
     public void TheHighScoresEndAboveTheBottom()
     {
-        float height = menus.HighScores.HeadingStyle.LineHeight + (menus.HighScores.Count * menus.HighScores.RowStyle.LineHeight);
+        int count = GameRecords.Load(data, "records.json", new SafePlayerFiles(PlayerFiles.InMemory())).GetCount("scores");
+        float height = menus.HighScores.HeadingStyle.LineHeight + (count * menus.HighScores.RowStyle.LineHeight);
 
         Assert.All(AllScreens, screen =>
         {

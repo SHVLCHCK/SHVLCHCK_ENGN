@@ -1,7 +1,8 @@
-// 261227_code
-// 261227_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Files;
+using Shvlchck.Records;
 
 namespace Shvlchck.Games.Roadworks.Tracks;
 
@@ -9,19 +10,19 @@ namespace Shvlchck.Games.Roadworks.Tracks;
 /// <remarks>A track is known by the name of its file, so its name on the screen and its place in the menu can change.</remarks>
 internal sealed class BestTimes
 {
-    private readonly SafePlayerFiles files;
-    private readonly Dictionary<string, double> lapSecondsByTrack;
-    private readonly Dictionary<(string Track, int Laps), double> raceSeconds = [];
+    private const string Laps = "laps";
+    private const string Races = "races";
 
-    public BestTimes(SafePlayerFiles files)
+    private readonly GameRecords records;
+
+    /// <summary>Reads the times. Those from before the engine kept them are read from their old file, which stays as it is.</summary>
+    public BestTimes(GameData data, SafePlayerFiles files)
     {
-        this.files = files;
-        BestTimesFile? file = files.Read(BestTimesFile.FileName, BestTimesFile.Format);
-        lapSecondsByTrack = new Dictionary<string, double>(file?.Seconds ?? new Dictionary<string, double>(), StringComparer.Ordinal);
+        records = GameRecords.Load(data, "records.json", files, [Laps, Races]);
 
-        foreach (BestRace race in file?.Races ?? [])
+        if (!records.HasFile)
         {
-            raceSeconds[(race.Track, race.Laps)] = race.Seconds;
+            AddOlderTimes(files.Read(BestTimesFile.FileName, BestTimesFile.Format));
         }
     }
 
@@ -29,46 +30,45 @@ internal sealed class BestTimes
     /// <param name="trackFileName">The file of the track, such as <c>tracks/meadow-loop.json</c>.</param>
     public double? GetLap(string trackFileName)
     {
-        return lapSecondsByTrack.TryGetValue(trackFileName, out double seconds) ? seconds : null;
+        return records.GetBest(Laps, trackFileName);
     }
 
     /// <summary>Gives the shortest race in seconds, or null when the player finished none with this number of laps.</summary>
     public double? GetRace(string trackFileName, int laps)
     {
-        return raceSeconds.TryGetValue((trackFileName, laps), out double seconds) ? seconds : null;
+        return records.GetBest(Races, NameRace(trackFileName, laps));
     }
 
     /// <summary>Keeps a lap time if it is the best one on its track.</summary>
     /// <returns>Whether it is. The first one always is.</returns>
     public bool OfferLap(string trackFileName, double seconds)
     {
-        if (GetLap(trackFileName) <= seconds)
-        {
-            return false;
-        }
-
-        lapSecondsByTrack[trackFileName] = seconds;
-        Save();
-        return true;
+        return records.Offer(Laps, seconds, trackFileName) == 0;
     }
 
     /// <summary>Keeps the time of a race if it is the best one on its track with this number of laps.</summary>
     /// <returns>Whether it is. The first one always is.</returns>
     public bool OfferRace(string trackFileName, int laps, double seconds)
     {
-        if (GetRace(trackFileName, laps) <= seconds)
-        {
-            return false;
-        }
-
-        raceSeconds[(trackFileName, laps)] = seconds;
-        Save();
-        return true;
+        return records.Offer(Races, seconds, NameRace(trackFileName, laps)) == 0;
     }
 
-    private void Save()
+    /// <summary>Races with another number of laps cannot be compared, so each number is a part of the list for itself.</summary>
+    private static string NameRace(string trackFileName, int laps)
     {
-        BestRace[] races = [.. raceSeconds.Select(race => new BestRace { Track = race.Key.Track, Laps = race.Key.Laps, Seconds = race.Value })];
-        files.Write(BestTimesFile.FileName, new BestTimesFile { Seconds = lapSecondsByTrack, Races = races }, BestTimesFile.Format);
+        return $"{trackFileName}, laps: {laps}";
+    }
+
+    private void AddOlderTimes(BestTimesFile? file)
+    {
+        foreach ((string track, double seconds) in file?.Seconds ?? new Dictionary<string, double>())
+        {
+            records.AddOlder(Laps, [new GameResult { Value = seconds }], track);
+        }
+
+        foreach (BestRace race in file?.Races ?? [])
+        {
+            records.AddOlder(Races, [new GameResult { Value = race.Seconds }], NameRace(race.Track, race.Laps));
+        }
     }
 }

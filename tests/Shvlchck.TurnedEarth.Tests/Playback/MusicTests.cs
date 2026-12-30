@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.TurnedEarth;
@@ -7,6 +7,7 @@ using Shvlchck.Games.TurnedEarth.Files;
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Grids;
 using Shvlchck.Music;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.TurnedEarth.Tests.Playback;
 
@@ -17,7 +18,14 @@ public sealed class MusicTests
     private const float StepSeconds = 1f / 60f;
     private const string SkipAll = "press back\nwait 1 step";
 
-    private sealed record Request(long Step, string? State, SongStinger? Stinger);
+    // The heroine throws earth from a ditch into the upper hole, and the badger then charges into that ditch.
+    private static readonly BattleCommand[] BadgerCommands =
+    [
+        BattleCommand.EndTurn, BattleCommand.AnnounceCharge(1, new GridPlace(10, 10)),
+        BattleCommand.Dig(0, new GridPlace(13, 11), new GridPlace(11, 11)), BattleCommand.CarryOut(1),
+    ];
+
+    private sealed record Request(long Step, string? State, string? Tune);
 
     [Fact]
     public void TheTitleAndTheTalkPlayTheMenusAndTheBattleThePlanning()
@@ -44,7 +52,7 @@ public sealed class MusicTests
 
         Assert.Equal(["raiders", "planning"], States(heard));
         float seconds = (heard[1].Step - heard[0].Step) * StepSeconds;
-        Assert.True(seconds >= TestFiles.Game.Music.LeastSecondsOfRaiders - StepSeconds, $"It lasted {seconds} seconds.");
+        Assert.True(seconds >= 5.2f - StepSeconds, $"It lasted {seconds} seconds.");
     }
 
     [Fact]
@@ -73,21 +81,15 @@ public sealed class MusicTests
     }
 
     [Fact]
-    public void ARecordedBattleWithTheBadgerAsksForItsStatesAndStingers()
+    public void ARecordedBattleWithTheBadgerAsksForItsStatesAndTunes()
     {
-        // The heroine throws earth from a ditch into the upper hole, and the badger then charges into that ditch.
-        BattleCommand[] commands =
-        [
-            BattleCommand.EndTurn, BattleCommand.AnnounceCharge(1, new GridPlace(10, 10)),
-            BattleCommand.Dig(0, new GridPlace(13, 11), new GridPlace(11, 11)), BattleCommand.CarryOut(1),
-        ];
-        using HeadlessGame<TurnedEarthGame> game = StartRecorded(commands, new GridPlace(12, 11), new GridPlace(16, 10));
+        using HeadlessGame<TurnedEarthGame> game = StartRecorded(BadgerCommands, new GridPlace(12, 11), new GridPlace(16, 10));
         List<Request> heard = [];
 
         Play(game, "wait 1500 steps", heard);
 
         Assert.Equal(["badger planning", "badger", "badger planning"], States(heard).Take(3));
-        Assert.Equal([SongStinger.BossAppears, SongStinger.PuzzleSolved, SongStinger.PuzzleSolved], Stingers(heard));
+        Assert.Equal(["badgerAppears", "holeClosed", "badgerStuck"], Tunes(heard));
     }
 
     [Fact]
@@ -100,14 +102,14 @@ public sealed class MusicTests
         Play(game, "wait 90 steps", heard);
 
         Assert.Equal(GameScreen.BattleOver, game.Game.Flow.Screen);
-        Assert.Equal([SongStinger.Victory], Stingers(heard));
-        Assert.False(game.Game.Music.IsEndAsked);
+        Assert.Equal(["won"], Tunes(heard));
+        Assert.False(game.Game.Music.Music.IsEnding);
         Play(game, "wait 900 steps", heard);
-        Assert.True(game.Game.Music.IsEndAsked);
+        Assert.True(game.Game.Music.Music.IsEnding);
 
         Play(game, "press menu-select\nwait 5 steps", heard);
 
-        Assert.False(game.Game.Music.IsEndAsked);
+        Assert.False(game.Game.Music.Music.IsEnding);
         Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
     }
 
@@ -122,7 +124,7 @@ public sealed class MusicTests
         game.Game.Music.EndBattle(game.Game.Desk, isWon: false);
         game.Play("wait 1 step");
 
-        Assert.Equal(SongStinger.GameOver, game.Game.Music.RequestedStinger);
+        Assert.Equal("lost", game.Game.Music.Music.RequestedTune);
         Assert.Null(battle.Winner);
     }
 
@@ -140,20 +142,74 @@ public sealed class MusicTests
     [Fact]
     public void AStateThatTheSongDoesNotHaveIsAMistake()
     {
-        MusicFile file = TestFiles.Game.Music with { States = TestFiles.Game.Music.States with { Badger = "honey" } };
+        using TemporaryGameFolder folder = new();
+        folder.Replace("music.json", "\"raiders\": \"badger\"", "\"raiders\": \"honey\"");
+        using GameData data = GameData.OpenFolder(folder.Path);
 
-        string mistake = Assert.Single(file.FindMistakes(["menus", "planning", "raiders", "badger planning"]));
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(
+            () => HeadlessGame.Start(start => new TurnedEarthGame(start), data: data, playerFiles: PlayerFiles.InMemory()));
 
-        Assert.Contains("'honey'", mistake, StringComparison.Ordinal);
+        Assert.Contains("'honey'", mistake.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>Talking, planning, both turns, a pause, a turn that is skipped, and the title.</summary>
+    [Fact]
+    public void TheMusicOfABattleChangesInTheSameStepsAsEver()
+    {
+        using HeadlessGame<TurnedEarthGame> game = StartAtTheTitle();
+
+        AssertIsAsSaved(
+            game,
+            $"""
+            wait 30 steps
+            press menu-select
+            wait 1 step
+            press menu-select
+            wait 120 steps
+            {SkipAll}
+            wait 60 steps
+            press end-turn
+            press end-turn
+            wait 45 steps
+            press pause
+            wait 200 steps
+            press menu-back
+            wait 900 steps
+            press end-turn
+            press end-turn
+            wait 3 steps
+            press end-turn
+            wait 120 steps
+            press pause
+            press menu-up
+            press menu-select
+            wait 100 steps
+            """,
+            "battle");
     }
 
     [Fact]
-    public void TheSongHasEveryStateThatTheFileNames()
+    public void TheMusicOfTheBadgerChangesInTheSameStepsAsEver()
     {
-        using GameData data = GameData.OpenFolder(TestFiles.GameFolder);
-        Song song = Song.Load(data, TestFiles.Game.Music.Song);
+        using HeadlessGame<TurnedEarthGame> game = StartRecorded(BadgerCommands, new GridPlace(12, 11), new GridPlace(16, 10));
 
-        Assert.Empty(TestFiles.Game.Music.FindMistakes(song.StateNames));
+        AssertIsAsSaved(game, "wait 1500 steps", "badger");
+    }
+
+    [Fact]
+    public void TheMusicOfAWonBattleChangesInTheSameStepsAsEver()
+    {
+        using TemporaryGameFolder folder = new();
+        using HeadlessGame<TurnedEarthGame> game = TurnedEarthGameTests.StartWonBattle(folder);
+
+        AssertIsAsSaved(game, "wait 2500 steps\npress menu-select\nwait 200 steps", "won");
+    }
+
+    private static void AssertIsAsSaved(HeadlessGame<TurnedEarthGame> game, string script, string name)
+    {
+        MusicRecording recording = new(() => (game.Game.Music.Music.Player, game.Game.Music.Music.Volume));
+        game.Play(script, () => recording.Listen(game.StepCount));
+        recording.AssertIsAsSaved("Shvlchck.TurnedEarth.Tests", name);
     }
 
     private static HeadlessGame<TurnedEarthGame> StartAtTheTitle()
@@ -177,11 +233,11 @@ public sealed class MusicTests
     {
         game.Play(script, afterStep: () =>
         {
-            var music = game.Game.Music;
+            GameMusic music = game.Game.Music.Music;
 
-            if (music.RequestedState is not null || music.RequestedStinger is not null)
+            if (music.RequestedState is not null || music.RequestedTune is not null)
             {
-                heard.Add(new Request(game.StepCount, music.RequestedState, music.RequestedStinger));
+                heard.Add(new Request(game.StepCount, music.RequestedState, music.RequestedTune));
             }
         });
     }
@@ -191,8 +247,8 @@ public sealed class MusicTests
         return [.. heard.Select(request => request.State).OfType<string>()];
     }
 
-    private static SongStinger[] Stingers(List<Request> heard)
+    private static string[] Tunes(List<Request> heard)
     {
-        return [.. heard.Select(request => request.Stinger).OfType<SongStinger>()];
+        return [.. heard.Select(request => request.Tune).OfType<string>()];
     }
 }

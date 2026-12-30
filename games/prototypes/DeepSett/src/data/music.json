@@ -1,27 +1,26 @@
 {
-  "$schema": "../schemas/music.schema.json",
+  "$schema": "../../../../../schemas/music.schema.json",
   "formatVersion": 1,
-  "songs": {
-    "village": "songs/village.song",
-    "forest": "songs/forest.song",
-    "burrow": "songs/burrow.song"
-  },
-  "fadeSeconds": 2,
   "volume": 0.8,
   "menuVolume": 0.5,
-  "states": {
-    "calm": "exploration",
-    "fight": "combat",
-    "badger": "boss"
+  "fadeSeconds": 2,
+  "moods": [
+    { "name": "badger", "state": "boss", "lastsOnSeconds": 3 },
+    { "name": "fight", "state": "combat", "lastsOnSeconds": 3 },
+    { "name": "calm", "state": "exploration" }
+  ],
+  "places": {
+    "village": { "song": "songs/village.song" },
+    "forest": { "song": "songs/forest.song" },
+    "burrow": { "song": "songs/burrow.song" }
   },
-  "secondsBeforeCalm": 3,
-  "stingers": {
-    "hit": "failure",
-    "item": "itemGet",
-    "rest": "checkpoint",
-    "badgerAppears": "bossAppears",
-    "badgerBeaten": "victory",
-    "beaten": "playerDeath",
-    "questFinished": "questComplete"
-  }
+  "tunes": [
+    { "name": "questFinished", "tune": "questComplete" },
+    { "name": "beaten", "tune": "playerDeath" },
+    { "name": "badgerBeaten", "tune": "victory" },
+    { "name": "badgerAppears", "tune": "bossAppears" },
+    { "name": "rest", "tune": "checkpoint" },
+    { "name": "item", "tune": "itemGet" },
+    { "name": "hit", "tune": "failure" }
+  ]
 }

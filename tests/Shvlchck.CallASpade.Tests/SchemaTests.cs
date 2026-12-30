@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261227_documentation
 using Shvlchck.Games.CallASpade.Files;
 using Shvlchck.Tests.Shared;
@@ -21,7 +21,6 @@ public sealed class SchemaTests
             (LookFile.Format.CreateSchema(), "games/prototypes/CallASpade/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/prototypes/CallASpade/src/schemas/menus.schema.json"),
             (MotionFile.Format.CreateSchema(), "games/prototypes/CallASpade/src/schemas/motion.schema.json"),
-            (MusicFile.Format.CreateSchema(), "games/prototypes/CallASpade/src/schemas/music.schema.json"),
             (PlanningFile.Format.CreateSchema(), "games/prototypes/CallASpade/src/schemas/planning.schema.json"),
             (RoomFile.Format.CreateSchema(), "games/prototypes/CallASpade/src/schemas/room.schema.json"),
             (SoundsFile.Format.CreateSchema(), "games/prototypes/CallASpade/src/schemas/sounds.schema.json"),

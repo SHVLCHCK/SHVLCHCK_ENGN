@@ -31,6 +31,8 @@ internal sealed class HillsideCorner : ICorner
 
     public HillsideField Field { get; }
 
+    public CornerResult? Result { get; private set; }
+
     public void Step(InputState input)
     {
         PlatformerInput movement = new(
@@ -38,12 +40,19 @@ internal sealed class HillsideCorner : ICorner
             IsJumpPressed: input.WasPressed("jump"),
             IsJumpHeld: input.IsDown("jump"),
             Down: input.GetStrength("move-down"));
-        (bool wasAtGoal, bool hadRested) = (Field.HasReachedGoal, Field.HasRested);
+        (bool wasAtGoal, bool hadRested, bool wasOver) = (Field.HasReachedGoal, Field.HasRested, Field.IsOver);
 
         if (Field.Step(new HillsideWish(movement, input.WasPressed("throw"))))
         {
             picture.Step(input.ScreenSize);
-            PlaySounds(hasFlagRisen: (Field.HasReachedGoal && !wasAtGoal) || (Field.HasRested && !hadRested));
+            PlaySounds(Field.HasReachedGoal && !wasAtGoal, Field.HasRested && !hadRested, Field.IsOver && !wasOver);
+        }
+
+        CornerMusic.Follow(tools.Music, Field.Enemies, Field.IsOver);
+
+        if (Field.HasReachedGoal != wasAtGoal)
+        {
+            Result = Field.HasReachedGoal ? new CornerResult("hillside", Field.SecondsOfClimb) : null;
         }
     }
 
@@ -80,7 +89,7 @@ internal sealed class HillsideCorner : ICorner
         picture.Dispose();
     }
 
-    private void PlaySounds(bool hasFlagRisen)
+    private void PlaySounds(bool isAtGoal, bool isAtRestingPlace, bool isDrivenOff)
     {
         sounds.Play(Field.Fight, Field.Hero);
 
@@ -89,9 +98,18 @@ internal sealed class HillsideCorner : ICorner
             tools.Mixer.PlayEffect(jumpSound);
         }
 
-        if (hasFlagRisen)
+        if (isAtGoal)
+        {
+            CornerMusic.PlayEnd(tools, CornerMusic.Won, goalSound);
+        }
+        else if (isAtRestingPlace)
         {
             tools.Mixer.PlayEffect(goalSound);
+        }
+
+        if (isDrivenOff)
+        {
+            tools.Music.Play(CornerMusic.Lost);
         }
     }
 }

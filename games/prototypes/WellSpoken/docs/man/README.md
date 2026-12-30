@@ -103,7 +103,8 @@ The story is in `src/data`, and changing it needs no code:
 | `places.json` | [The places](#change-a-place): their light, their things, their weather and their echoes |
 | `jars.json` | How a jar is opened, how it glows with its voice, and how it breaks |
 | `stage.json` | Where people stand, how dark those are who listen, and how the view moves |
-| `sounds.json` | The sounds, the echoes, the song, which state of it is for what, and how much quieter it gets for a voice |
+| `sounds.json` | The sounds, the echoes, and how much quieter the song gets for a voice |
+| `music.json` | The song, which state of it is for what, and its short tunes |
 | `songs/`, `sounds/` | The song, made with the Soundtrack Editor, and the sounds. The `sounds` command makes them from the descriptions in `src/sounds` |
 | `reading.json` | How the text looks, and how fast the story goes on |
 | `menus.json` | The menus, an end screen for each ending, the names of the chapters and the example of the first start |
@@ -177,7 +178,7 @@ While the game runs from the source code, two more keys help whoever changes it.
 | Key | What it does |
 |---|---|
 | F6 | Opens a page with one person after the other, and leads back. The arrow keys choose the person and the feeling, also in the middle of a change. Space lets them speak, R lets them walk away and come back, B lets them look to the other side, H shows the next place, and K switches calm movements on |
-| F5 | Reads the data again and goes on at the same line. The menus, the settings and the song need a new start. If a file has a mistake, the picture says where, and the game goes on with the old data |
+| F5 | Reads the data again and goes on at the same line. The menus, the settings and the notes of the song need a new start. If a file has a mistake, the picture says where, and the game goes on with the old data |
 
 So you can leave the game open, change a number in `faces.json`, `movement.json` or `places.json`, and press F5. The schemas say what each number means.
 

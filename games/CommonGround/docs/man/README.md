@@ -71,6 +71,20 @@ The rats, the boars and the toad have found out where the cakes come from. **Kee
 
 More of them come from the paths in the north, the east and the south. High grass takes two steps. The hearts in the corner are those of the baker.
 
+## Best results
+
+**A round on the green** that you win gets a place among the five fastest, with one list for easy, one for normal and one for hard. Beside each time are the hearts that were left. A crowd has no end, so it has no list.
+
+**The hillside** has a list of its own. The clock starts at the bottom, goes on after you were driven off and begin again at the small flag, and stops at the large one. It begins anew when you start at the bottom again.
+
+The yard has no list, because a battle can be good in several ways.
+
+A second after the end, a page shows your new place. **Best results** on the title screen shows all lists. Go from one to the next with the left and right arrow keys, or click the arrows.
+
+## Music
+
+One song plays in all corners. On the green and the hillside it is calm until somebody is after you, then drums join in, and against the badger and the boar it gets darker. In the yard it is calm in your turn and a fight in theirs. A short tune says that you have won or were driven off. It is quieter in menus and pauses. [`music.json`](../../src/data/music.json) says when what is heard.
+
 ## Controls
 
 | | Keyboard | Mouse | Gamepad |
@@ -94,6 +108,7 @@ More of them come from the paths in the north, the east and the south. High gras
 | Change a setting that has a bar or choices | Left and right arrow keys, or A and D | Drag the bar, or click the choice | Left stick or direction buttons |
 | Go back from a menu | Escape or Backspace | Click **Back** | Right face button |
 | Turn the pages of **How to play** | Left and right arrow keys, or A and D | Click **< Previous** and **Next >** | Left stick or direction buttons |
+| Another list of **Best results** | Left and right arrow keys, or A and D | Click **<** and **>** | Left stick or direction buttons |
 | Go on after a pause | Escape, Backspace or P | | Right face button or Start button |
 
 These are the keys and buttons at the start. You can choose others for playing in the settings. The keys of the menus stay as they are.
@@ -107,6 +122,7 @@ The line **Settings** is on the title screen and in the pause menu. The game rem
 | Line | What it does |
 |---|---|
 | Sounds | How loud the sounds are |
+| Music | How loud the music is |
 | Silent in the background | Nothing is heard while you use another program |
 | Full screen | Fills the whole screen |
 | Text size | Makes the texts larger |

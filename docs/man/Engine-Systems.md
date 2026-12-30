@@ -42,7 +42,7 @@ Ask this: **could another game use the same thing, with other names, numbers and
 | A ghost goes back and forth, and touching it costs a life | Fighting, with health, damage, weapons or blocking |
 | Touching the golden bell ends the level | An inventory: things that are kept, looked at, used or worn |
 | Reaching the flag wins the level | Quests: tasks that are given, followed and finished. Doors, keys and chests |
-| A gold coin counts ten points, a silver one five, and the best score is kept | A list of high scores with names or places. Money and a shop to spend it in |
+| A gold coin counts ten points, a silver one five, and the best score is kept | Money and a shop to spend it in |
 | What one card does, how a piece moves on the board, or a paddle that follows the ball | Computer drivers, or battles between groups on a map in general |
 | How fast one kind of enemy is, and what a hit does to it, in `enemies.json` | Enemies in general |
 
@@ -55,7 +55,8 @@ These change nothing: giving a system another name, building only a small part o
 | The game needs | Library | Where to read | What it cannot do |
 |---|---|---|---|
 | A window, steps, the state for tests, runs without a window | `Shvlchck.Engine` | [The main ideas](AI-Guide.md#the-main-ideas) | |
-| Data files, random numbers, and files that are kept for the player | `Shvlchck.Core` | [Data files](AI-Guide.md#data-files) · [What is kept for the player](AI-Guide.md#what-is-kept-for-the-player) | It has no [high scores](#music-and-scores-until-then) |
+| Data files, random numbers, and files that are kept for the player | `Shvlchck.Core` | [Data files](AI-Guide.md#data-files) · [What is kept for the player](AI-Guide.md#what-is-kept-for-the-player) | |
+| Lists of the best scores and times, with a place for each new result, and one list for each course or level | `Shvlchck.Records`, shown by `Shvlchck.Menus` | [A list of the best results](AI-Guide.md#a-list-of-the-best-results) | Names that the player types, and lists on the internet |
 | Keyboard, mouse and gamepad | `Shvlchck.Platform`, used through `InputState` | [Input](AI-Guide.md#input) | A gamepad for each player |
 | 2D and 3D pictures, text, cameras, light, shadows, night, sky, clouds, the time of day, fog, wind, grass, swaying trees, flags, rain, snow and wet ground, footprints, tracks and trodden grass, lakes, rivers and the sea, water, rain, snow, fog, slime and jelly in flat games, metal, glass, wood and stone | `Shvlchck.Graphics` | [Draw](AI-Guide.md#draw) | [Limits of drawing](AI-Guide.md#what-the-engine-does-not-have) |
 | Particles, also ones that burst, bounce, circle and follow the wind | `Shvlchck.Particles` | [Particles and shaking](AI-Guide.md#particles-and-shaking) | |
@@ -65,7 +66,8 @@ These change nothing: giving a system another name, building only a small part o
 | Sounds and music from files | `Shvlchck.Audio` | [Sound](AI-Guide.md#sound) | MP3 and OGG files |
 | Rain, wind, water, fire, thunder, blasts, steps, hits, magic and rewards that are made while they play and never repeat | `Shvlchck.SoundMaking` | [Sounds that are made while they play](AI-Guide.md#sounds-that-are-made-while-they-play) | Finding out which sounds a game needs |
 | Sounds that come from a place, rooms with an echo, doors, and filters such as under water | `SoundMixer.Space` in `Shvlchck.Audio` | [Sounds that come from a place, and rooms](AI-Guide.md#sounds-that-come-from-a-place-and-rooms) | Finding rooms, doors and walls in a level. The game says where they are |
-| Songs with states that the game can ask for | `Shvlchck.Music` | [Play a song](AI-Guide.md#play-a-song-of-the-soundtrack-editor) | It does not [choose the song or the state](#music-and-scores-until-then) |
+| Songs with states that the game can ask for | `Shvlchck.Music` | [Play a song](AI-Guide.md#play-a-song-of-the-soundtrack-editor) | Making a song. The Soundtrack Editor does that |
+| Music that follows the game: moods, short tunes, a song for each place, and the volume in menus | `GameMusic` in `Shvlchck.Music` | [Music that follows the game](AI-Guide.md#music-that-follows-the-game) | Finding out what happens in the game. The game says which moods are true |
 | Voices | `Shvlchck.Voices` | [Speak with a voice](AI-Guide.md#speak-with-a-voice) | Recorded or human voices |
 | Menus, lists that scroll | `Shvlchck.Menus` | [Menus](AI-Guide.md#menus) | Columns and pages |
 | A page for settings, with lines of the game's own, and a page for keys and buttons | `Shvlchck.Menus` | [A page for settings](AI-Guide.md#a-page-for-settings) · [Let players choose their keys](AI-Guide.md#let-players-choose-their-keys) | Graphics quality, the size of the window, the choice of a screen, and languages |
@@ -107,8 +109,6 @@ The engine has none of these. A game that needs one stops here. This list has th
 |---|---|---|---|
 | An inventory (planned) | Items, equipment, backpack, loot | `Shvlchck.Dragging`, the list in `Shvlchck.Menus`, `Shvlchck.SavedGames` | Things that count or work as soon as they are touched |
 | Quests, doors, keys and chests (planned) | Missions, tasks, journal, locks, treasure chests | Facts in `Shvlchck.Conversations` and `Shvlchck.SavedGames` | One goal for each level, or a story in scenes |
-| High scores and lists of best times (planned) | Leaderboards, rankings | `PlayerFiles` in `Shvlchck.Core` | One best score or time, [as described below](#music-and-scores-until-then) |
-| Music that follows the game by itself (planned) | Adaptive music, music director | `SongPlayer` in `Shvlchck.Music` | One song, or states that the game asks for, [as described below](#music-and-scores-until-then) |
 | Shops and money | Trading, currency, upgrades to buy | `Shvlchck.Menus`, `Shvlchck.Conversations` | Points that only count |
 | Experience and skills | Leveling up, skill trees, attributes | `Shvlchck.SavedGames` | Levels that get harder |
 | Crafting, building and farming | Recipes, base building, growing plants | `Shvlchck.Grids`, `Shvlchck.TileMaps` | Levels that are finished from the start |
@@ -121,15 +121,6 @@ The engine has none of these. A game that needs one stops here. This list has th
 | Several players | Networks, online play, split screen, two gamepads | `Shvlchck.Platform` | Players who take turns |
 
 Some of our games in `games/prototypes/` have such systems of their own, because [the engine grows through them](#the-engines-own-games). They are not part of the engine, so do not use or copy them.
-
-### Music and scores until then
-
-These two are small, so it is tempting to write them. A game does not have to stop for them if it does only this:
-
-- **Music:** play one song, and call `SetState` or play a stinger directly where something happens in the rules, as [the guide](AI-Guide.md#play-a-song-of-the-soundtrack-editor) shows. Going from one song to another as it shows there is fine too. Do not write a class that watches the game, decides which mood, song or state fits, and waits for the right moment to change.
-- **Scores and times:** keep one best number for the game or for each level, as `BestScore` does in [the guide](AI-Guide.md#what-is-kept-for-the-player). Do not write a list with several places, names or dates.
-
-If the user's description asks for more than that, the system is missing: stop and ask.
 
 ## Ask for a missing system
 

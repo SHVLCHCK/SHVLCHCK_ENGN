@@ -127,6 +127,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 105 | [Running and jumping](man/AI-Guide.md#run-and-jump) for any game, and [fights seen from the side](man/AI-Guide.md#fights-seen-from-the-side) with throwing, jumping on enemies, and enemies that walk to and fro, hop, fly or shoot. The hillside is the second corner of Common Ground |
 | 106 | [Waves, and bosses with stages](man/AI-Guide.md#waves-and-a-boss), [things to pick up](man/AI-Guide.md#things-to-pick-up-and-enemies-that-split), and [weapons that fire by themselves](man/AI-Guide.md#weapons-that-fire-by-themselves). In Common Ground, the green is a whole round with a badger at its end, and a boar guards the flag of the hillside |
 | 107 | [Battles in turns](man/AI-Guide.md#battles-in-turns) on a map, with a preview of every action and a computer opponent. The yard is the third corner of Common Ground |
+| 108 | [Music that follows the game](man/AI-Guide.md#music-that-follows-the-game) and [lists of the best results](man/AI-Guide.md#a-list-of-the-best-results) for any game, with a page for them. Common Ground has both, and eight finished games use them |
 
 All of it was made and tried on Windows.
 
@@ -176,7 +177,7 @@ An effect is something the engine can do, such as rain. A recipe is a file with 
 
 After the release of 26.12.9.0, two things come first:
 
-1. **Enemies and fights in the engine,** in [nine steps](#enemies-and-fights), that any game can use. A small example game, Common Ground, grows along with them. The first five steps are built.
+1. **Enemies and fights in the engine,** in [nine steps](#enemies-and-fights), that any game can use. A small example game, Common Ground, grows along with them. The first six steps are built.
 2. **Players can change a game's files,** in step 112. In a game that is not portable, the values it was exported with count, unless the player adds files to a folder `mods/`. A portable game puts everything that can be changed into `data/game/`, the story too, beside its saves and settings. The C# code and the shaders stay inside. An update keeps the files that the player really changed and renews the rest, and `mods/` counts before `data/`. When the game stops being portable, the saves and settings go back to their usual place, `data/` is packed into an archive beside the game, and only then deleted. Best scores are the same with and without changed files.
 
 ### Enemies and fights
@@ -188,8 +189,8 @@ After the release of 26.12.9.0, two things come first:
 | 105 | Running, jumping and shooting seen from the side, and enemies for it | Built |
 | 106 | Waves, bosses with stages, and things to pick up | Built |
 | 107 | Battles in turns on a grid | Built |
-| 108 | Music that follows the game, high scores and best times | Next |
-| 109 | Quests, doors, keys and chests | |
+| 108 | Music that follows the game, high scores and best times | Built |
+| 109 | Quests, doors, keys and chests | Next |
 | 110 | The guide, and new games that start from Common Ground | |
 | 111 | A trial: another AI model makes three small games with all of it | |
 

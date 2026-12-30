@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -36,9 +36,6 @@ internal sealed record MenusFile
 /// <summary>The list of the best games.</summary>
 internal sealed record HighScoreStyle
 {
-    [DataValue("How many games are kept.", Minimum = 1, Maximum = 100)]
-    public required int Count { get; init; }
-
     [DataValue("The heading of the list.")]
     public required string Heading { get; init; }
 

@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -88,12 +88,7 @@ internal sealed class SettingsMenuPainter(MenuPainter painter, Font font)
     /// <summary>Writes a text into the middle of a box from top to bottom, and smaller when it is too long.</summary>
     private void Write(Frame frame, SettingsMenu menu, string content, TextStyle look, MenuBox box, TextAlignment alignment)
     {
-        float margin = menu.Style.RowMargin;
-        float space = MathF.Max(1f, box.Width - (1.5f * margin));
-        float width = font.MeasureWidth(content, look.LineHeight);
-        float lineHeight = width > space ? look.LineHeight * space / width : look.LineHeight;
-        float x = alignment == TextAlignment.Right ? box.Right - margin : box.Left + margin;
-        painter.Write(frame, content, look with { LineHeight = lineHeight }, x, box.Center.Y - (lineHeight / 2f), alignment);
+        painter.WriteInto(frame, content, look, box, menu.Style.RowMargin, alignment);
     }
 
     /// <summary>Writes a text that can have several lines, because it explains something. It gets smaller until it fits into its height.</summary>

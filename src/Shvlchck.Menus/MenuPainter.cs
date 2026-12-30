@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -19,6 +19,8 @@ public sealed class MenuPainter : IDisposable
     private readonly ControlsMenuPainter controlsPainter;
     private readonly SettingsMenuPainter settingsPainter;
     private readonly ManualMenuPainter manualPainter;
+    private readonly ResultsMenuPainter resultsPainter;
+    private readonly Font font;
 
     /// <summary>Prepares for drawing. Call this while the game loads.</summary>
     /// <param name="style">The sizes and colors.</param>
@@ -30,10 +32,12 @@ public sealed class MenuPainter : IDisposable
         ArgumentNullException.ThrowIfNull(font);
         ArgumentNullException.ThrowIfNull(graphics);
         this.style = style;
+        this.font = font;
         plainTexts = new PlainTexts(font);
         boxes = new PlainBoxes(graphics);
         controlsPainter = new ControlsMenuPainter(this, font);
         settingsPainter = new SettingsMenuPainter(this, font);
+        resultsPainter = new ResultsMenuPainter(this);
         manualPainter = new ManualMenuPainter(this, boxes);
     }
 
@@ -109,6 +113,17 @@ public sealed class MenuPainter : IDisposable
         ArgumentNullException.ThrowIfNull(menu);
         DrawShade(frame);
         manualPainter.Draw(frame, menu);
+    }
+
+    /// <summary>Draws the page with results and darkens what is behind it.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="menu">The page.</param>
+    public void Draw(Frame frame, ResultsMenu menu)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(menu);
+        DrawShade(frame);
+        resultsPainter.Draw(frame, menu);
     }
 
     /// <summary>Tells the player that something could not be read or saved. Draws nothing when all is well.</summary>
@@ -203,6 +218,21 @@ public sealed class MenuPainter : IDisposable
             MenuSetting.VibrationStrength => settings.ShownVibrationStrength,
             _ => settings.EffectsVolume,
         };
+    }
+
+    /// <summary>Writes a text into the middle of a box from top to bottom, and smaller when it is too long.</summary>
+    internal void WriteInto(Frame frame, string content, TextStyle look, MenuBox box, float margin, TextAlignment alignment)
+    {
+        float space = MathF.Max(1f, box.Width - (1.5f * margin));
+        float width = font.MeasureWidth(content, look.LineHeight);
+        float lineHeight = width > space ? look.LineHeight * space / width : look.LineHeight;
+        float x = alignment switch
+        {
+            TextAlignment.Left => box.Left + margin,
+            TextAlignment.Right => box.Right - margin,
+            _ => box.Center.X,
+        };
+        Write(frame, content, look with { LineHeight = lineHeight }, x, box.Center.Y - (lineHeight / 2f), alignment);
     }
 
     /// <summary>Draws a bar that shows a number, as full as the number says.</summary>

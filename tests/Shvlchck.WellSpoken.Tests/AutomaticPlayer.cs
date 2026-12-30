@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Engine;
 using Shvlchck.Games.WellSpoken;
 using Shvlchck.Scenes;
@@ -37,7 +37,8 @@ internal static class AutomaticPlayer
     /// <summary>Reads until the story is over, and takes the answers of one way.</summary>
     /// <param name="game">The game, which reads.</param>
     /// <param name="way">The way, from <see cref="StoryWays"/>.</param>
-    public static void ReadAlong(this HeadlessGame<WellSpokenGame> game, StoryWay way)
+    /// <param name="afterStep">What to do after every step, or null.</param>
+    public static void ReadAlong(this HeadlessGame<WellSpokenGame> game, StoryWay way, Action? afterStep = null)
     {
         Queue<string> answers = new(way.Answers);
 
@@ -47,7 +48,7 @@ internal static class AutomaticPlayer
 
             if (reader.Box.Choices.Count > 0)
             {
-                game.Play("wait 20 steps");
+                game.Play("wait 20 steps", afterStep);
                 string part = reader.Progress.Conversation.Place!.Value.Part;
                 string[] expected = answers.Dequeue().Split(": ");
                 Assert.Equal(expected[0], part);
@@ -55,11 +56,11 @@ internal static class AutomaticPlayer
 
                 while (reader.Box.SelectedChoice < goal)
                 {
-                    game.Play("press choice-down");
+                    game.Play("press choice-down", afterStep);
                 }
             }
 
-            game.Play("press go-on");
+            game.Play("press go-on", afterStep);
         }
 
         Assert.Empty(answers);

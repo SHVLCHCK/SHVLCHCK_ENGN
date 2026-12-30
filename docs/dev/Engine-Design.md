@@ -6478,8 +6478,8 @@ Three games have fights of their own. All were read for this plan: Deep Sett (`s
 | **`Shvlchck.Battles`** | [Fights in turns](#fights-in-turns) on a grid | `Core`, `Grids`, `TurnPlanning` |
 | **`Shvlchck.Quests`** | [What to do next](#quests-doors-keys-and-chests) | `Core`, `SavedGames` |
 | **`Shvlchck.Finds`** | [Doors, keys and chests](#quests-doors-keys-and-chests), and what she carries | `Core`, `SavedGames`, `TileMaps` |
-| **`Shvlchck.Records`** | [High scores and best times](#high-scores-and-best-times) | `Core` |
-| `Shvlchck.Music`, which exists | [Music that follows the game](#music-that-follows-the-game) | As today |
+| **`Shvlchck.Records`** | [High scores and best times](#high-scores-and-best-times). Built in step 108 | `Core` |
+| `Shvlchck.Music`, which exists | [Music that follows the game](#music-that-follows-the-game). Built in step 108, as `GameMusic` | As before |
 
 The names are proposals. Each step reads its names again as somebody who knows only the guide.
 
@@ -6799,7 +6799,7 @@ ActionRoguelite is the dungeon game. Its plan already counts on these parts: an 
 | It becomes a toolbox that nobody understands | One idea, the move, for everybody. Few kinds of parts. The guide starts with a table and not with the theory |
 | Common Ground becomes large and hard to read | Corners that do not know each other, a limit for each, and a test that watches over it |
 | **The plan becomes too big** | What is pinned stays out. Steps 107, 108 and 109 do not depend on each other, so each can be moved without changing the rest |
-| An old game loses the best results of its players | Step 108 tests with files from before the change |
+| An old game loses the best results of its players | Step 108 tested with files from before the change, and never writes the old files |
 | An AI model still builds a system of its own | Step 111 looks for exactly that. No program can prevent it for certain |
 | The short freeze is in the fights and also in the effects of step 84 | The fight decides, and the game turns the freeze of the effects off |
 | A finished game changes by accident | Every recording and picture is compared after each step |
@@ -7002,8 +7002,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [105. Jump and shoot](#step-105-jump-and-shoot) | Done | A hillside seen from the side: jump, throw, and three kinds of enemy | Opus 5.6 | medium | |
 | [106. Call the waves and the boss](#step-106-call-the-waves-and-the-boss) | Done, csb tries it | A complete round on the green, with waves, things to pick up and the badger | Opus 5.6 | medium | 00GameDevs-VFX-Library |
 | [107. Take turns](#step-107-take-turns) | Done, csb tries it | A battle on a grid against the computer | Opus 5.6 | medium | boardgame.io |
-| [108. Follow the game](#step-108-follow-the-game) | Next | Music that changes with the fight, and lists of the best results | Opus 5.6 | medium | |
-| [109. Open the chest](#step-109-open-the-chest) | Outline | A lane with a quest, a chest, a key and a gate | Sonnet 5.6 | high | YarnSpinner |
+| [108. Follow the game](#step-108-follow-the-game) | Done, csb tries it | Music that changes with the fight, and lists of the best results | Opus 5.6 | medium | |
+| [109. Open the chest](#step-109-open-the-chest) | Next | A lane with a quest, a chest, a key and a gate | Sonnet 5.6 | high | YarnSpinner |
 | [110. Write down enemies and fights](#step-110-write-down-enemies-and-fights) | Outline | The guide, and new games that start from Common Ground | Opus 5.6 | medium | |
 | [111. Let a new AI try](#step-111-let-a-new-ai-try) | Outline | Three small games that an AI made from the prompt alone | Sonnet 5.6 | medium | |
 | [112. Let players change a game's files](#step-112-let-players-change-a-games-files) | Outline | A game whose files players can change, and a way back | Opus 5.6 | high | |
@@ -9995,7 +9995,7 @@ Done when an exported Starter shows its manual with a gamepad alone, from the ti
 
 ### Enemies and fights: steps 103 to 111
 
-[Enemies and fights](#enemies-and-fights) has the plan. csb said on 2026-12-30 that all nine steps can be done one after the other, each with its commit, and that csb tests in the morning. They are released together with ActionRoguelite, without a closing round of their own. Steps 103 to 108 have their full prompts here. The others have an outline, and the step before writes the full prompt, because it knows what the engine can do by then.
+[Enemies and fights](#enemies-and-fights) has the plan. csb said on 2026-12-30 that all nine steps can be done one after the other, each with its commit, and that csb tests in the morning. They are released together with ActionRoguelite, without a closing round of their own. Steps 103 to 109 have their full prompts here. The others have an outline, and the step before writes the full prompt, because it knows what the engine can do by then.
 
 **For every one of them:** the rules for every step count. Engine parts are tested thoroughly, and Common Ground gets only a quick look, without balancing. No other game changes except as [what the finished games keep](#what-the-finished-games-keep) says. Each step writes its part of the guide, brings [Engine-Systems.md](../man/Engine-Systems.md) up to date, and moves its files from `Trials/waiting/` to `Trials/ready/`. Values of a game are in its JSON files and not in its code. Reference projects are for ideas only, never for code.
 
@@ -10501,16 +10501,111 @@ Not in this step: new songs, online lists, typing a name, wind and wells of plac
 Done when csb can hear the music change on the green from calm to a fight to the badger, see a place in the list after a round, and still find the old best results in Fixin', Marble Run and Roadworks.
 ```
 
+**Result:** done on 2026-12-30 as version 26.12.9.6. The music of Common Ground goes from calm to a fight to the badger, a round on the green gets a place in a list, and Fixin', Marble Run and Roadworks still have their old best results. csb has not tried it yet.
+
+#### What step 108 settled
+
+**What the music of each game needs**
+
+Written down before anything changed, as 15 lists of requests with their steps. After the change, all 15 are the same.
+
+| Game | Moods, the most important first | Songs and places | Times | Beginning and end | Short tunes |
+|---|---|---|---|---|---|
+| **Spadework** | Level finished, nearly beaten, enemy near, calm | One song | Enemy near lasts 3 seconds on | Ends at the door, begins again with the next level | 5, played by importance |
+| **Deep Sett** | Badger, fight, calm | A song for each of 3 places, which fade in 2 seconds. A song that is left becomes calm | Badger and fight last 3 seconds on | | 7, by importance |
+| **Turned Earth** | Raiders, planning | One song. Its own state in menus, and other states against the badger | Raiders begin after 0.5 seconds and stay at least 5.2 | Ends after a battle once the tune is over, begins again with the next one | 5. A sound takes their place without music |
+| **Roadworks** | Last lap, race | One song. Its own state in menus | | Begins again with each drive, ends after the finish | 3. A sound takes their place without music |
+| **Call a Spade** | Last cards, usual | One song. Its own state in menus, and other states against the badger | | Ends after the closing scene only | 7. A sound says who won without music |
+| **"Well, Spoken"** | Open jar, usual | One song. Its own state in menus, at the well and with the badger | Open jar lasts 1.5 seconds on | Ends with the story | 5, one after the other |
+
+**Music**
+
+- **A place can change the state of a mood,** or have one state for everything. Without that, Turned Earth, Call a Spade and "Well, Spoken" would have needed moods such as "raiders and badger".
+- **Moods that are true stay true** until the game says something else. Several parts of a game can each say theirs.
+- **A pause stops the times of the moods,** so a fight does not end while the game stands still.
+- **`Play` says whether a tune will be heard.** That is all that the three games with sounds in its place needed.
+- **What stays in the games** is what only they know: how near an enemy counts, that the guest is the badger, and in "Well, Spoken" the quiet sounds of places and how much quieter the song gets for a voice. No game needed a special case in the engine.
+- **The eight games have about 2,100 lines fewer** together, with their old schemas and with what is new in them.
+
+**Results**
+
+- **They are in one file, `results.json`,** for all lists of a game.
+- **The old files are only read,** and never written or deleted. They count when there is no `results.json` yet.
+- **The page takes lines of text,** so `Shvlchck.Menus` does not need `Shvlchck.Records`. One class is both pages: with several lists, or with one and a marked place.
+- **The three finished games keep their own look,** so they do not use the page.
+
+**Common Ground**
+
+- **The frame has the song and the lists.** A corner says `SetMood`, and has a `Result` that is null until something ended well. The green has 673 lines, the hillside 658 and the yard 643.
+- **The green is measured by its time,** and shows the hearts that were left beside it. A crowd has no result.
+- **The clock of the hillside goes on after being driven off,** so beginning again at the resting place costs time.
+- **The song is the forest of Deep Sett,** because it has all states and is the liveliest of our songs with a boss.
+- **The yard changes with the turn.** A fight stays at least 5 seconds, so short turns do not make it nervous.
+- **The page opens one second after the end.** That is not longer than the time in which no corner can begin again, so a swing never skips it.
+
+**What is still weak**
+
+- **Nobody has listened to it.** Tests know what was asked for and when, and not whether it sounds good.
+- **A player who presses the button for a swing at the moment the page opens** can close it at once, when the same key also chooses in menus.
+- **A fight lasts on for 5 seconds in the music.** When the next wave takes longer than that, it still gets calm between two waves.
+
 ### Step 109: Open the chest
 
-**Outline.** **Model:** `claude-sonnet-5-6`, because it is known from Deep Sett · **Effort:** high, because the check has to think across maps, conversations and saved games, and later games keep the format
+**Model:** `claude-sonnet-5-6`, because it is known from Deep Sett · **Effort:** high, because the check has to think across maps, conversations and saved games, and later games keep the format
 
-- [Quests, doors, keys and chests](#quests-doors-keys-and-chests): `Shvlchck.Quests` and `Shvlchck.Finds`.
-- The check walks through the game in thought: which places, things and facts can be reached from the beginning? What is left over is a mistake, and the message says where.
-- What was opened, found and done is in the saved game. The format of saved games does not change.
-- The corner "The lane", with one quest that leads through all three places, one conversation, and saving.
-- Deep Sett's two quests and its chests and doors are written down as files in a test, and the check has to find them complete.
-- *Look at:* Deep Sett. YarnSpinner only for how it names such things.
+```text
+Do step 109 of the SHVLCHCK game engine: quests, doors, keys and chests.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-SeenFromAbove.agent.md, .github/agents/SHVLCHCK-NewGame.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Quests, doors, keys and chests", "What the finished games keep", "How the corners stay separate", "What step 108 settled" and "Rules for every step". Read src/Shvlchck.SavedGames, src/Shvlchck.Conversations, src/Shvlchck.Travel, src/Shvlchck.TileMaps, games/CommonGround/src, and of Deep Sett the folder src/Items with its tests, and quests.json, items.json, finding.json and the conversations in src/data. First compare this text with what the engine can do now, and correct it where the two differ.
+
+This step is large. Do the parts in this order, and let everything run after each one. If it gets too big, stop after a part and say what is left, instead of finishing all of them halfway. When the libraries and their check fill the step, the lane becomes a step of its own (Sonnet 5.6, medium). Write its prompt then.
+
+1. Try the formats on paper before you write code. Write these down as files in tests/Shvlchck.Quests.Tests/Trials, with a README that says what did not fit and what you changed because of it:
+- Deep Sett's main quest with ten steps, its side quest, its three keys, its doors, its chests and what people give. They have to work in this step.
+- A quest with a choice, where one of two facts finishes a step, and one that fails.
+- A dungeon with small keys that fit any door and are used up, and a large key that is kept.
+
+2. Shvlchck.Finds, which needs Core, SavedGames and TileMaps, and draws nothing.
+- Things: a name, a text, and whether there can be several. A game says what one does when it is used. The engine only counts.
+- What she carries is a list of names and numbers in the saved game. It is no inventory with squares, and says so in the guide.
+- Chests hold things, set a fact, or both, and stay open. Doors need a thing or a fact, or are simply closed. A key is kept or used up. Both belong to marks of a map.
+- The game asks what is near enough to open, and hears what happened: opened, locked and what is missing, already empty. A closed door is a wall for whoever walks and for whoever finds a way.
+- Things that people give or take come through a fact of a conversation, once and never twice, also after loading.
+
+3. Shvlchck.Quests, which needs Core and SavedGames.
+- Any number of quests, each with a name, the facts that begin it, steps with the facts that finish them, a sentence for each step, and one for the end.
+- A step can be finished before it was reached, because players do things in another order. Then it is skipped.
+- In each step the game hears what is new, so that it can show a line, play a sound or a tune. The state report shows every quest.
+- A page in the style of the menus with what is open and what is done, with mouse, keys and gamepad. It takes plain lines of text, as ResultsMenu does, so that Shvlchck.Menus does not need Shvlchck.Quests.
+
+4. The check walks through the game in thought. It begins with the facts and places of a new game, and opens, takes, talks and goes on until nothing new can be reached. What is left over is a mistake, with file, line and column and an error code of its own:
+- a key behind its own door, and two doors whose keys are behind each other,
+- a thing that no chest and nobody gives, and one that nothing needs is only a hint,
+- a fact that nothing ever sets, a step that can never be done, and a quest that never begins,
+- keys that are used up and can run out, so that a player is stuck when they open the wrong door first.
+What only the code of a game does, such as a boss that is driven off, is named by the game in a list of facts. Decide where the check runs: in a test that every new game has, and in the check command if that is possible without the code of the game.
+
+5. Common Ground gets its fourth corner, "The lane", after the rules under "How the corners stay separate". It is seen from above, with somebody to talk to, one quest that leads through the green, the hillside and the yard, a chest, a key and a gate.
+- The frame turns what the corners already say into facts. A corner still knows nothing about the lane. ICorner.Result is for lists of the best results, so the yard needs another way to say that it was won: one more fact, and no list.
+- One saved game, which keeps the facts, what she carries and where she stands. Going into a corner and coming back works from the lane, and each corner can still be started alone and from the title.
+- The music has a mood for it already: calm. Use pictures that exist, from Deep Sett, Turned Earth and the green. The corner stays below 700 lines.
+
+Tests:
+- The files of Deep Sett: the check finds them complete. With each single key, chest or gift taken out, it finds the mistake and names the place.
+- A small game made by chance, a thousand times: when the check says that it can be finished, an automatic player who opens whatever is open finishes it, and when not, that player gets stuck.
+- Every quest, chest, door and thing is the same after saving and loading in any moment. A saved game from before a new quest was added still loads.
+- Nothing is given twice: talk, save, load and talk again.
+- An automatic player finishes the quest of the lane with the keys of the real game.
+- Deep Sett does not change. Nothing that the finished games use may change, so test only what this step can affect. If it touches SavedGames, Conversations or Travel, also run the tests of Deep Sett, "Well, Spoken" and Turned Earth.
+
+Write it down: the guide with a compiled example of a quest, a chest, a key and a door, Engine-Systems.md, where quests, doors, keys and chests move to the systems that exist and the inventory stays missing, TROUBLESHOOTING.md, the manual of Common Ground and a README for the corner, and the making-of file of the version. See whether the mini golf example can use something. Then write the full prompt of step 110 from its outline.
+
+Look at: Deep Sett. YarnSpinner only for how it names such things, and for ideas only.
+
+Not in this step: an inventory with squares, things to wear, shops, digging, changes to Deep Sett, a map with arrows to the goal, and a new format of saved games.
+
+Done when csb can take the quest in the lane, win something in all three places, open the chest and the gate, save in between, and see on a page what is open and what is done.
+```
 
 ### Step 110: Write down enemies and fights
 

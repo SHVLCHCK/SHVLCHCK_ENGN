@@ -1,5 +1,5 @@
 // 261230_code
-// 261226_documentation
+// 261230_documentation
 using System.Reflection;
 using Shvlchck.Animation;
 using Shvlchck.Audio;
@@ -24,6 +24,7 @@ using Shvlchck.Panels;
 using Shvlchck.Particles;
 using Shvlchck.Physics;
 using Shvlchck.Platforming;
+using Shvlchck.Records;
 using Shvlchck.Roads;
 using Shvlchck.SavedGames;
 using Shvlchck.Scenes;
@@ -74,6 +75,7 @@ public sealed class PublicApiTests
     private static readonly Assembly FightsLibrary = typeof(Fight).Assembly;
     private static readonly Assembly EnemiesLibrary = typeof(EnemyGroup).Assembly;
     private static readonly Assembly BattlesLibrary = typeof(Battle).Assembly;
+    private static readonly Assembly RecordsLibrary = typeof(GameRecords).Assembly;
     private static readonly Assembly FightViewsLibrary = typeof(FightView).Assembly;
     private static readonly Assembly PlatformingLibrary = typeof(PlatformerCharacter).Assembly;
 
@@ -92,7 +94,7 @@ public sealed class PublicApiTests
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
             CarsLibrary, ChaseCamerasLibrary, FloatingLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
-            FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, PlatformingLibrary,
+            FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, PlatformingLibrary, RecordsLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -130,6 +132,9 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Physics"], GetEngineReferences(ChaseCamerasLibrary));
         Assert.Equal(["Shvlchck.Graphics", "Shvlchck.Physics"], GetEngineReferences(FloatingLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RoadsLibrary));
+
+        // The page with results in the menus takes plain lines, so neither needs the other.
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RecordsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(ParticlesLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Manuals"], GetEngineReferences(PanelsLibrary));
 

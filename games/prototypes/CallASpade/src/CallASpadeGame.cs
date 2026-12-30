@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
@@ -6,6 +6,7 @@ using Shvlchck.Engine;
 using Shvlchck.Games.CallASpade.Drawing;
 using Shvlchck.Games.CallASpade.Files;
 using Shvlchck.Games.CallASpade.Opponent;
+using Shvlchck.Games.CallASpade.Playback;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Games.CallASpade.Saving;
 using Shvlchck.Games.CallASpade.Showing;
@@ -71,7 +72,7 @@ internal sealed partial class CallASpadeGame : Game
     {
         devices = gameDevices;
         painters = CreatePainters(files);
-        LoadAudio();
+        UseAudio(LoadMusic());
         gameDevices.Window.IsFullScreen = Settings.IsFullScreen;
     }
 
@@ -418,11 +419,12 @@ internal sealed partial class CallASpadeGame : Game
         {
             GameFiles newFiles = GameFiles.Read(data);
             Painters newPainters = CreatePainters(newFiles);
+            MusicFollower newMusic = LoadMusic();
             Flow.UseMenus(newFiles.Menus, newFiles.Guests);
             GetPainters().Dispose();
             painters = newPainters;
             files = newFiles;
-            LoadAudio();
+            UseAudio(newMusic);
             Duel before = Desk.Duel;
             Desk = Desk.ContinueWith(files);
             Movement = CreateMovement(isDealt: false);

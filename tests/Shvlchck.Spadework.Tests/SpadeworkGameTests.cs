@@ -468,7 +468,7 @@ public sealed class SpadeworkGameTests : IDisposable
             (EffectsFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/effects.schema.json"),
             (LookFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/menus.schema.json"),
-            (MusicFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/music.schema.json"),
+            (MoodsFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/moods.schema.json"),
             (SoundsFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/sounds.schema.json"),
             (RulesFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/rules.schema.json"),
             (TilePicturesFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/tiles.schema.json"));

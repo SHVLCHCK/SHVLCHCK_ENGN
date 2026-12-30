@@ -21,14 +21,15 @@
   },
   "title": {
     "heading": "Common Ground",
-    "headingTop": 50,
+    "headingTop": 30,
     "note": "Each corner shows one kind of enemy, move or fight",
-    "noteTop": 170,
-    "itemsTop": 240,
+    "noteTop": 145,
+    "itemsTop": 205,
     "items": [
       { "text": "The green", "action": "green" },
       { "text": "The hillside", "action": "hillside" },
       { "text": "The yard", "action": "yard" },
+      { "text": "Best results", "action": "results" },
       { "text": "How to play", "action": "manual" },
       { "text": "Settings", "action": "settings" },
       { "text": "Licenses", "action": "licenses" },
@@ -48,6 +49,34 @@
       { "text": "Title screen", "action": "title" }
     ]
   },
+  "results": {
+    "heading": "Best results",
+    "headingTop": 30,
+    "nameTop": 160,
+    "listTop": 230,
+    "visibleLines": 5,
+    "rowHeight": 52,
+    "rowWidth": 820,
+    "placeWidth": 90,
+    "messageTop": 506,
+    "buttonTop": 590,
+    "newColor": "#ffd257",
+    "texts": {
+      "place": "{place}.",
+      "empty": "Nobody has done it yet.",
+      "back": "Back",
+      "goOn": "Go on",
+      "newBest": "{value} is the best time so far!",
+      "newPlace": "{value} is number {place} in the list.",
+      "noPlace": "{value} was not fast enough for the list this time."
+    }
+  },
+  "resultLists": [
+    { "list": "green", "part": "easy", "name": "The green, easy", "text": "Hearts left: {hearts}" },
+    { "list": "green", "part": "normal", "name": "The green, normal", "text": "Hearts left: {hearts}" },
+    { "list": "green", "part": "hard", "name": "The green, hard", "text": "Hearts left: {hearts}" },
+    { "list": "hillside", "name": "The hillside" }
+  ],
   "keys": {
     "heading": "Keys and buttons",
     "headingTop": 40,
@@ -90,8 +119,8 @@
     }
   },
   "playerFiles": {
-    "unreadable": "Your settings are damaged, so new ones were started.",
-    "notSaved": "Your settings could not be saved.",
+    "unreadable": "A file with your settings or results is damaged, so a new one was started.",
+    "notSaved": "Your settings or results could not be saved.",
     "top": 670,
     "style": { "lineHeight": 30, "color": "#ffb3a3" }
   },

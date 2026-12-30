@@ -1,11 +1,13 @@
-// 261226_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using System.Text.Json;
+using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Playback;
 using Shvlchck.Music;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Spadework.Tests.Playback;
 
@@ -53,12 +55,12 @@ public sealed class MusicTests : IDisposable
     public MusicTests()
     {
         File.WriteAllText(files.GetPath("levels/test-room.json"), Room);
-        files.ChangeJson("music.json", music =>
+        files.ChangeJson("moods.json", moods =>
         {
-            music["enemyNear"]!["tilesToEachSide"] = 4;
-            music["enemyNear"]!["tilesUpAndDown"] = 4;
-            music["secondsBeforeCalm"] = 0.5;
+            moods["enemyNear"]!["tilesToEachSide"] = 4;
+            moods["enemyNear"]!["tilesUpAndDown"] = 4;
         });
+        files.ChangeJson("music.json", music => music["moods"]!.AsArray().Single(mood => (string?)mood!["name"] == "enemyNear")!["lastsOnSeconds"] = 0.5);
     }
 
     public void Dispose()
@@ -67,7 +69,7 @@ public sealed class MusicTests : IDisposable
     }
 
     [Fact]
-    public void ARecordedGameAsksForTheStatesAndStingersOfWhatHappens()
+    public void ARecordedGameAsksForTheStatesAndTunesOfWhatHappens()
     {
         using HeadlessGame<SpadeworkGame> game = StartInTheRoom();
 
@@ -76,13 +78,13 @@ public sealed class MusicTests : IDisposable
         Assert.True(game.Game.Room.IsFinished);
         Assert.Equal(
             [
-                "ItemGet", "Checkpoint", "combat", "exploration", "Failure", "low health", "Failure", "finished", "Victory",
+                "goldenEgg", "checkpoint", "combat", "exploration", "hurt", "low health", "hurt", "finished", "levelFinished",
             ],
             requests);
     }
 
     [Fact]
-    public void TheLastHitHasItsOwnStingerAndTheMusicIsCalmAgain()
+    public void TheLastHitHasItsOwnTuneAndTheMusicIsCalmAgain()
     {
         // The spikes go on until nothing is left.
         files.Change("levels/test-room.json", "^.........^.......E", "^^^^^^^^^^^^^^^^^^E");
@@ -94,19 +96,20 @@ public sealed class MusicTests : IDisposable
             requests.AddRange(PlayAndListen(game, "hold move-right for 1 step"));
         }
 
-        Assert.Equal(["low health", "Failure", "exploration", "PlayerDeath"], requests.TakeLast(4));
+        Assert.Equal(["low health", "hurt", "exploration", "beaten"], requests.TakeLast(4));
     }
 
     [Fact]
-    public void AStingerThatIsLeftOutIsNotAskedFor()
+    public void ATuneThatIsLeftOutIsNotAskedFor()
     {
-        files.ChangeJson("music.json", music => music["stingers"]!.AsObject().Remove("goldenEgg"));
+        files.ChangeJson("music.json", music =>
+            music["tunes"]!.AsArray().Single(tune => (string?)tune!["name"] == "goldenEgg")!.AsObject().Remove("tune"));
         using HeadlessGame<SpadeworkGame> game = StartInTheRoom();
 
         List<string> requests = PlayAndListen(game, RunToTheExit);
 
         Assert.True(game.Game.Room.Collectables.HasGoldenEgg);
-        Assert.Equal("Checkpoint", requests[0]);
+        Assert.Equal("checkpoint", requests[0]);
     }
 
     /// <summary>The rules never depend on the music.</summary>
@@ -118,9 +121,11 @@ public sealed class MusicTests : IDisposable
         {
             music["volume"] = 0;
             music["menuVolume"] = 0;
-            music["enemyNear"]!["tilesToEachSide"] = 0;
-            music["nearlyBeatenHitsLeft"] = 0;
-            music["stingers"]!.AsObject().Clear();
+        });
+        files.ChangeJson("moods.json", moods =>
+        {
+            moods["enemyNear"]!["tilesToEachSide"] = 0;
+            moods["nearlyBeatenHitsLeft"] = 0;
         });
 
         Assert.Equal(withMusic, PlayAndWatch());
@@ -166,12 +171,12 @@ public sealed class MusicTests : IDisposable
         using HeadlessGame<SpadeworkGame> game = StartInTheRoom();
         game.Play("hold move-right for 20 steps");
 
-        while (game.Game.Music.RequestedStinger is null && game.StepCount < 600)
+        while (game.Game.Music.RequestedTune is null && game.StepCount < 600)
         {
             game.Play("hold move-right for 1 step");
         }
 
-        Assert.Equal(SongStinger.ItemGet, game.Game.Music.RequestedStinger);
+        Assert.Equal("goldenEgg", game.Game.Music.RequestedTune);
         Assert.Empty(PlayAndListen(game, "press pause\nwait 200 steps"));
     }
 
@@ -180,7 +185,7 @@ public sealed class MusicTests : IDisposable
     {
         using HeadlessGame<SpadeworkGame> game = StartInTheRoom();
 
-        while (game.Game.Music.Mood != MusicMood.NearlyBeaten && game.StepCount < 2000)
+        while (game.Game.Music.Mood != MusicFollower.NearlyBeaten && game.StepCount < 2000)
         {
             game.Play("hold move-right for 1 step");
         }
@@ -223,7 +228,41 @@ public sealed class MusicTests : IDisposable
             (game.Game.Flow.Settings.Current.MusicVolume, game.Game.Flow.Settings.Current.EffectsVolume));
     }
 
-    /// <summary>Plays, and gives each state and stinger that the song was asked for, in their order.</summary>
+    /// <summary>Through the room with a pause, back to it from the results, hurt until the last hit, and to the title.</summary>
+    [Fact]
+    public void TheMusicChangesInTheSameStepsAsEver()
+    {
+        using HeadlessGame<SpadeworkGame> game = Start();
+        MusicRecording recording = new(() => (game.Game.Music.Player, game.Game.Music.Volume));
+
+        Play("wait 30 steps\nhold menu-select for 1 step\nwait 1 step\nhold menu-select for 1 step\nhold move-right for 60 steps");
+        Play("press pause\nwait 100 steps\npress pause");
+        Play(RunToTheExit);
+        Play("wait 900 steps\npress menu-down\nhold menu-select for 1 step\nwait 2 steps");
+        Play("hold move-right for 330 steps\npress pause\npress menu-up\npress menu-select\nwait 200 steps");
+
+        recording.AssertIsAsSaved("Shvlchck.Spadework.Tests", "test-room");
+
+        void Play(string script)
+        {
+            game.Play(script, () => recording.Listen(game.StepCount));
+        }
+    }
+
+    [Fact]
+    public void TheMusicOfTheRecordedTourIsTheSameAsEver()
+    {
+        using GameData data = GameData.OpenFolder(TestData.Folder);
+        using HeadlessGame<SpadeworkGame> game = HeadlessGame.Start(start => new SpadeworkGame(start), data: data);
+        MusicRecording recording = new(() => (game.Game.Music.Player, game.Game.Music.Volume));
+        game.EnterFirstLevel();
+
+        game.Play(File.ReadAllText(Path.Combine(TestData.Recordings, "tour.txt")), () => recording.Listen(game.StepCount));
+
+        recording.AssertIsAsSaved("Shvlchck.Spadework.Tests", "tour");
+    }
+
+    /// <summary>Plays, and gives each state and short tune that the song was asked for, in their order.</summary>
     private static List<string> PlayAndListen(HeadlessGame<SpadeworkGame> game, string script)
     {
         List<string> requests = [];
@@ -234,9 +273,9 @@ public sealed class MusicTests : IDisposable
                 requests.Add(state);
             }
 
-            if (game.Game.Music.RequestedStinger is SongStinger stinger)
+            if (game.Game.Music.RequestedTune is string tune)
             {
-                requests.Add(stinger.ToString());
+                requests.Add(tune);
             }
         });
         return requests;

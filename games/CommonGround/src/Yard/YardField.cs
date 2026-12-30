@@ -42,6 +42,9 @@ internal sealed class YardField
 
     public BattleChooser Chooser { get; private set; }
 
+    /// <summary>Whether the other side is about to do something.</summary>
+    public bool IsRaidersTurn => !IsChoosingLevel && Battle.End == BattleEnd.None && Battle.Turn != BattleSide.Heroes;
+
     /// <summary>Whether the player chooses a level, before the first battle and after each one.</summary>
     public bool IsChoosingLevel { get; private set; } = true;
 

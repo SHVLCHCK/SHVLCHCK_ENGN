@@ -10,6 +10,11 @@ namespace Shvlchck.Games.CommonGround.Shared;
 /// </summary>
 internal interface ICorner : IDisposable
 {
+    /// <summary>
+    /// The result of what has just ended well, until the player begins again. It is null in the meantime, and always in a corner without a list.
+    /// </summary>
+    CornerResult? Result { get; }
+
     /// <summary>Goes on by one step. Nobody calls it while the game is paused.</summary>
     void Step(InputState input);
 

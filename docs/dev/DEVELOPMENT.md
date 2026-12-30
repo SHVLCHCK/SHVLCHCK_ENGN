@@ -127,7 +127,7 @@ protected override void Update(StepTime time, InputState input)
 
 `start.PlayerFiles` reads and writes settings and saves in the player's own folder, with the same kind of record and `DataFormat`. These files have no `$schema`. Recordings, runs without a window and tests get `PlayerFiles.InMemory()` instead, which starts empty and keeps nothing.
 
-Fixin' keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows, and Marble Run its settings and best times in `marble-run` next to it. Delete a file there to start fresh.
+Fixin' keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows, and Marble Run its settings and best times in `marble-run` next to it. Delete a file there to start fresh. The results are in `results.json`. When it is missing, Fixin', Marble Run and Roadworks read the file from before version 26.12.9.6, `high-scores.json` or `best-times.json`, so delete that one too.
 
 ## Sound and text
 
@@ -300,6 +300,21 @@ dotnet test --project tests/Shvlchck.Music.Tests
 ```
 
 When the editor's sound or file format changes on purpose, make those files again with a copy of its repository. `tools/Shvlchck.SongReferences/Program.cs` has the command.
+
+## Change how music follows the game
+
+`GameMusic` in `src/Shvlchck.Music` decides which state and tune a song is asked for. Seven games use it. Six of them have lists of what their music did before it existed, in the folder `MusicLists` of their tests: 15 fixed rows of moments with every request, its step and its volume. A change to the engine must not change a line in them. When you change the music of one game on purpose, its test fails and leaves the new list in `artifacts/music-lists/`. Look at what changed, and copy it to the test when it is right.
+
+```sh
+dotnet test --project tests/Shvlchck.Music.Tests
+dotnet test --project tests/Shvlchck.Spadework.Tests
+```
+
+[What step 108 settled](Engine-Design.md#what-step-108-settled) has a table of what each game needs.
+
+## Change the lists of results
+
+`src/Shvlchck.Records` keeps the results of players in `results.json`. Its format must stay readable, because players have it. `tests/Shvlchck.Records.Tests` checks equal, damaged and missing results, and the tests of Fixin', Marble Run and Roadworks read files from before the change. The page that shows them is `ResultsMenu` in `src/Shvlchck.Menus`, and knows only lines of text.
 
 ## Change how voices sound
 
