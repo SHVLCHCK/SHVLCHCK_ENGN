@@ -353,7 +353,11 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Programs are not signed. Windows can warn players, and Smart App Control can block a game. [Exporting a game](man/Exporting.md#what-players-see-on-windows) explains it.
 - The export does not notice a game that never lets the player read the licenses of the software inside it. Every game has to [offer that itself](man/Exporting.md#licenses).
 - [Portable games](man/Exporting.md#a-game-that-can-be-taken-along) were tried only on Windows. On a Mac, nobody has checked where the folder `data` lands, or what happens in a freshly downloaded app.
-- A portable game on a slow stick can take a moment to become portable, because everything is copied and read back first.
+- A portable game on a slow stick can take a moment to become portable, because everything is copied and read back first, and all files of the game are written beside it.
+- [Files that players change](man/Exporting.md#files-that-players-can-change) are checked for mistakes, but not for sense. A number that is allowed and makes the game impossible to win, or so slow that it seems to hang, is used.
+- When changed files only do not fit together, such as a map without the place where the hero begins, the game can begin again without all changed files that it had read, and not only without the wrong one.
+- A changed picture of the manual is only looked at when its page is shown. If it is broken, the game begins again in the middle of playing.
+- After **Stop being portable**, changed files that were already loaded count until the game is closed.
 - Older downloads can contain just the program, with no manual as a web page and no page for settings. Those of the finished games are like this.
 - The manual in a new download is as large as its pictures. That of SFXEDTR has about 15 MB of them, and 6 MB more are inside the program for F1.
 - The manual inside a program shows only the first picture of an animation, and it cannot be searched. The web page in the download plays them.

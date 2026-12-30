@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Audio.Tests;
@@ -358,11 +358,24 @@ public sealed class WindowedGameTests : IDisposable
         Assert.Equal(!window.HasFocus, mixer.IsSilenced);
     }
 
-    private WindowedGame Create(IStepInput input, SilentSpeakers? silentSpeakers = null)
+    /// <summary>A game can read a changed file with a mistake in any step, such as at the door to another area.</summary>
+    [Fact]
+    public void EveryStepLooksForProblemsWithChangedFiles()
+    {
+        int looks = 0;
+        WindowedGame windowedGame = Create(new LiveInput(window, new ChosenControls(Input)), tellProblems: () => looks++);
+
+        RunStep(windowedGame);
+        RunStep(windowedGame);
+
+        Assert.Equal(2, looks);
+    }
+
+    private WindowedGame Create(IStepInput input, SilentSpeakers? silentSpeakers = null, Action? tellProblems = null)
     {
         return new WindowedGame(
             game, window, gameWindow, input, renderer: null!, frame: null!, mixer, soundDevice: null, silentSpeakers,
-            new VibrationSender(new GamepadVibration(), motors: null));
+            new VibrationSender(new GamepadVibration(), motors: null), tellProblems: tellProblems);
     }
 
     private InputState NextStep(LiveInput input)

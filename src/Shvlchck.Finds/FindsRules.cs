@@ -78,13 +78,16 @@ public sealed class FindsRules
     public static FindsRules Load(GameData data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
-        FindsFile file = data.Read(fileName, FindsFile.Format);
-        FindsRules rules = new(file, data.ReadBytes(fileName), fileName);
-        string[] mistakes = [.. FindsFileCheck.FindMistakes(rules)];
+        return data.ReadChecked(() =>
+        {
+            FindsFile file = data.Read(fileName, FindsFile.Format);
+            FindsRules rules = new(file, data.ReadBytes(fileName), fileName);
+            string[] mistakes = [.. FindsFileCheck.FindMistakes(rules)];
 
-        return mistakes.Length == 0
-            ? rules
-            : throw new ShvlchckException(FindsErrorCodes.WrongFinds, string.Join(Environment.NewLine, mistakes));
+            return mistakes.Length == 0
+                ? rules
+                : throw new ShvlchckException(FindsErrorCodes.WrongFinds, string.Join(Environment.NewLine, mistakes));
+        });
     }
 
     /// <summary>

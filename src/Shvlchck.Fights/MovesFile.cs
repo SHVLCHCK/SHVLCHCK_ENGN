@@ -48,13 +48,16 @@ public sealed record MovesFile
     public static MovesFile Load(GameData data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
-        MovesFile file = data.Read(fileName, Format);
-        IReadOnlyList<string> mistakes = MovesCheck.FindMistakes(file, data.ReadBytes(fileName));
+        return data.ReadChecked(() =>
+        {
+            MovesFile file = data.Read(fileName, Format);
+            IReadOnlyList<string> mistakes = MovesCheck.FindMistakes(file, data.ReadBytes(fileName));
 
-        return mistakes.Count == 0
-            ? file
-            : throw new ShvlchckException(
-                FightErrorCodes.WrongMoves, string.Join(Environment.NewLine, mistakes.Select(mistake => $"{fileName}, {mistake}")));
+            return mistakes.Count == 0
+                ? file
+                : throw new ShvlchckException(
+                    FightErrorCodes.WrongMoves, string.Join(Environment.NewLine, mistakes.Select(mistake => $"{fileName}, {mistake}")));
+        });
     }
 
     /// <summary>Gives the parts of a move.</summary>

@@ -57,13 +57,16 @@ public sealed record EnemiesFile
     public static EnemiesFile Load(GameData data, string fileName, MovesFile? moves = null)
     {
         ArgumentNullException.ThrowIfNull(data);
-        EnemiesFile file = data.Read(fileName, Format) with { Moves = moves };
-        IReadOnlyList<string> mistakes = EnemiesCheck.FindMistakes(file, data.ReadBytes(fileName));
+        return data.ReadChecked(() =>
+        {
+            EnemiesFile file = data.Read(fileName, Format) with { Moves = moves };
+            IReadOnlyList<string> mistakes = EnemiesCheck.FindMistakes(file, data.ReadBytes(fileName));
 
-        return mistakes.Count == 0
-            ? file
-            : throw new ShvlchckException(
-                EnemyErrorCodes.WrongEnemies, string.Join(Environment.NewLine, mistakes.Select(mistake => $"{fileName}, {mistake}")));
+            return mistakes.Count == 0
+                ? file
+                : throw new ShvlchckException(
+                    EnemyErrorCodes.WrongEnemies, string.Join(Environment.NewLine, mistakes.Select(mistake => $"{fileName}, {mistake}")));
+        });
     }
 
     /// <summary>Gives the settings of a kind of enemy.</summary>

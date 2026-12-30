@@ -12,6 +12,8 @@ Errors from the engine start with a code. Find the code here to see what to do. 
 
 If saves seem to be missing after moving a game, check **Settings** and **Open the save folder** first. A [portable game](man/Exporting.md#a-game-that-can-be-taken-along) needs its `data` folder beside the program. If it cannot write there, it can open the files in your own folder instead. Close the game and move both the program and `data` to a folder you can write to.
 
+If a game says that it does not use [a file you changed](man/Exporting.md#files-that-players-can-change), the message names the file and what is wrong. Correct it and start the game again, or delete it to have the original back.
+
 | Code | Meaning | What to do |
 |---|---|---|
 | `SHV1001` | SDL3 has not been downloaded, or its library is not next to the program | Run `dotnet run --project tools/Shvlchck.Cli -- setup` from the repository folder, then build again. For a game with a folder of its own, the message has the right command |

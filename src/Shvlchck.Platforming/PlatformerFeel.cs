@@ -43,11 +43,14 @@ public sealed record PlatformerFeel
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(stepsPerSecond);
-        PlatformerFeel feel = data.Read(fileName, Format);
+        return data.ReadChecked(() =>
+        {
+            PlatformerFeel feel = data.Read(fileName, Format);
 
-        return feel.FindMistake(stepsPerSecond) is string mistake
-            ? throw new ShvlchckException(PlatformingErrorCodes.WrongFeel, $"{fileName}: {mistake}")
-            : feel;
+            return feel.FindMistake(stepsPerSecond) is string mistake
+                ? throw new ShvlchckException(PlatformingErrorCodes.WrongFeel, $"{fileName}: {mistake}")
+                : feel;
+        });
     }
 
     /// <summary>Finds values that do not fit together.</summary>

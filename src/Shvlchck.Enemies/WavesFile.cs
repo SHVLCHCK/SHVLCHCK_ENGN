@@ -47,15 +47,18 @@ public sealed record WavesFile
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(enemies);
-        WavesFile file = data.Read(fileName, Format);
-        byte[] contents = data.ReadBytes(fileName);
-        string[] mistakes =
-        [
-            .. file.FindMistakes(enemies, map).Select(mistake =>
-                $"{fileName}, {JsonPlaceFinder.FindValue(contents, mistake.Path)}: {mistake.Message}"),
-        ];
+        return data.ReadChecked(() =>
+        {
+            WavesFile file = data.Read(fileName, Format);
+            byte[] contents = data.ReadBytes(fileName);
+            string[] mistakes =
+            [
+                .. file.FindMistakes(enemies, map).Select(mistake =>
+                    $"{fileName}, {JsonPlaceFinder.FindValue(contents, mistake.Path)}: {mistake.Message}"),
+            ];
 
-        return mistakes.Length == 0 ? file : throw new ShvlchckException(EnemyErrorCodes.WrongWaves, string.Join(Environment.NewLine, mistakes));
+            return mistakes.Length == 0 ? file : throw new ShvlchckException(EnemyErrorCodes.WrongWaves, string.Join(Environment.NewLine, mistakes));
+        });
     }
 
     /// <summary>Finds what no schema can find, with the place of each mistake in the file.</summary>

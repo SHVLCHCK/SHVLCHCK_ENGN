@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261230_documentation
 using Shvlchck.Core;
 
@@ -53,7 +53,7 @@ public sealed class GameManual
 
         try
         {
-            return data.Folder is string folder ? OpenFolder(folder) : new GameManual(new PackedManual(data));
+            return data.Folder is string folder ? OpenFolder(folder) : data.ReadChecked(() => new GameManual(new PackedManual(data)));
         }
         catch (ManualException exception)
         {

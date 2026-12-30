@@ -52,7 +52,10 @@ Own what lives outside the engine and how it is laid out, described, checked and
 
 - Keep saves and player settings in the user's own application data folder, never in the game's data. Get the location from the platform layer. The one exception is a portable game, whose `game.json` has `canBePortable` and which has a folder `data` beside it. `PlayerFiles` in `Shvlchck.Core` decides this alone, so no game and no library ever builds such a path itself.
 - In a portable game, the name of a file decides its place: `settings.json`, `controls.json`, `preferences.json` and everything in `settings/` go to `data/config/`, and everything else goes to `data/save/`. Do not rename a file that players already have.
-- Never move or delete a player's files. Portable games copy them, and ask before they replace anything.
+- Never move or delete a player's files. Portable games copy them, and ask before they replace anything. The one exception is the folder `data` when a game stops being portable: it goes only after everything in it was packed into an archive beside the game and compared byte for byte.
+- Players can change the data of a game that can be portable, in `mods/` and `data/game/`. `GameData` alone decides which file counts. Never open a data file in another way, or players cannot change it.
+- A method that loads a file by its name and finds mistakes after `GameData.Read` does its work inside `data.ReadChecked`, so that a player's mistake gives the original. The code inside only reads, because it can run several times. Test a new kind of file in `ChangedFilesOfEveryKindTests`.
+- What the game wrote and what the player changed is told apart by `data/game-files.txt` alone. When in doubt, a file is the player's.
 - No test may use the folder of a real player. `PlayerFiles.InFolders` makes both places for a test.
 - Give saves and settings a format version too. Write to a temporary file and then replace the original, so that a crash cannot destroy a save.
 - An older save is migrated or refused with a clear message. Never overwrite one that could not be read.

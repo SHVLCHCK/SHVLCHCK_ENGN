@@ -62,9 +62,9 @@
     "originalSettingsDone": "All settings are as they were in the beginning.",
     "portable": {
       "stop": "Stop being portable",
-      "stopNote": "Copies your saved games and settings back to your own folder on this computer.",
-      "started": "The game is portable now. Its files are in {folder}",
-      "stopped": "The game is no longer portable. Its files are in {folder}",
+      "stopNote": "Copies your saved games and settings back to your own folder on this computer, and packs the folder data into a zip.",
+      "started": "The game is portable now. Your files, and those of the game that you can change, are in {folder}",
+      "stopped": "The game is no longer portable. Your files are in {folder}, and the folder data is now {archive} beside the game.",
       "replaceQuestion": "Your own folder already has other saved games or settings. Do you want to replace them with those of the portable game?",
       "failed": "The files could not be copied, so everything stays as it was. Nothing is lost.",
       "hiddenPlace": "macOS runs this game from a hidden place, because it was just downloaded. Quit it, move it to another folder with Finder, and try again.",

@@ -38,7 +38,7 @@ public sealed class GameStart
     /// <summary>Gets whether this is the exported game that players have, and not the one that is still being made.</summary>
     /// <remarks>
     /// Use it to turn off what only helps while making the game, such as a key that reads the data files again. The data of an
-    /// exported game is inside the program and never changes.
+    /// exported game is inside the program, and what its player changed counts from the next start on.
     /// </remarks>
     public bool IsExported { get; }
 

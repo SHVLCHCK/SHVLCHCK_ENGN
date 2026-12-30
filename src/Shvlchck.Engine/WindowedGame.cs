@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -19,6 +19,7 @@ namespace Shvlchck.Engine;
 /// <param name="silentSpeakers">What lets the music go on when there are no speakers, or null when there are.</param>
 /// <param name="artPixelsPerUnit">How many pixels of the art make one unit of the world, or null for a game that is not pixel art.</param>
 /// <param name="vibration">What passes vibration on to the gamepad.</param>
+/// <param name="tellProblems">Tells the player about changed files with mistakes, or null when nobody can have changed any.</param>
 internal sealed class WindowedGame(
     Game game,
     PlatformWindow window,
@@ -30,7 +31,8 @@ internal sealed class WindowedGame(
     SoundDevice? soundDevice,
     SilentSpeakers? silentSpeakers,
     VibrationSender vibration,
-    int? artPixelsPerUnit = null)
+    int? artPixelsPerUnit = null,
+    Action? tellProblems = null)
     : IGameLoopHost
 {
     /// <summary>Short enough that a minimized game still answers the system quickly.</summary>
@@ -69,6 +71,7 @@ internal sealed class WindowedGame(
             silentSpeakers?.PlayStep();
             game.Update(time, input.Next());
             vibration.Step(time.StepSeconds, window.HasFocus);
+            tellProblems?.Invoke();
         }
     }
 

@@ -2,7 +2,10 @@
 // 261230_documentation
 namespace Shvlchck.Core.Portable;
 
-/// <summary>The folder <c>data</c> beside a game, which has the saved games in <c>save</c> and the settings in <c>config</c>.</summary>
+/// <summary>
+/// The folder <c>data</c> beside a game, which has the saved games in <c>save</c>, the settings in <c>config</c> and the game's own files in
+/// <c>game</c>.
+/// </summary>
 /// <param name="path">The whole path of the folder. It does not have to exist.</param>
 /// <param name="gameName">What tells the game apart from all others, which is written into the folder.</param>
 internal sealed class PortableFolder(string path, string gameName)
@@ -11,13 +14,28 @@ internal sealed class PortableFolder(string path, string gameName)
 
     private const string SavesName = "save";
     private const string SettingsName = "config";
+    private const string GameName = "game";
+
+    /// <summary>What players call the folder with the game's own files.</summary>
+    public const string GameDisplayName = FolderName + "/" + GameName;
 
     /// <summary>Says whose folder it is. Two games in the same folder would otherwise overwrite each other's files.</summary>
     private const string OwnerFileName = "game.txt";
 
+    /// <summary>Says what the game wrote into the folder with its own files.</summary>
+    private const string RecordFileName = "game-files.txt";
+
     public string FullPath { get; } = path;
 
     public bool Exists => Directory.Exists(FullPath);
+
+    /// <summary>The folder with the game's own files, which a player can change.</summary>
+    public string GameFolder => Path.Combine(FullPath, GameName);
+
+    public string RecordPath => Path.Combine(FullPath, RecordFileName);
+
+    /// <summary>Whether somebody put the game's own files here already, or what is left of them.</summary>
+    public bool HasGameFiles => Directory.Exists(GameFolder) || File.Exists(RecordPath);
 
     private string SavesFolder => Path.Combine(FullPath, SavesName);
 
@@ -36,7 +54,10 @@ internal sealed class PortableFolder(string path, string gameName)
         return new PortableFolder(otherPath, gameName);
     }
 
-    /// <summary>Finds out whether something in the folder is what the game itself makes there.</summary>
+    /// <summary>
+    /// Finds out whether something in the folder is what the game itself makes there for the player's files. The game's own files are none
+    /// of them, because a player may have changed them.
+    /// </summary>
     public static bool IsMadeByGame(string name)
     {
         return name is SavesName or SettingsName or OwnerFileName;
@@ -46,6 +67,12 @@ internal sealed class PortableFolder(string path, string gameName)
     public string GetPath(string name)
     {
         return PlayerFileTree.GetPath(PlayerFileSorting.IsSetting(name) ? SettingsFolder : SavesFolder, name);
+    }
+
+    /// <summary>Gives the path of one of the game's own files.</summary>
+    public string GetGameFilePath(string name)
+    {
+        return PlayerFileTree.GetPath(GameFolder, name);
     }
 
     /// <summary>Lists the files that the game would find here. One that was put into the wrong folder by hand is none of them.</summary>
@@ -80,7 +107,7 @@ internal sealed class PortableFolder(string path, string gameName)
 
         if (!File.Exists(OwnerPath))
         {
-            File.WriteAllText(OwnerPath, $"{gameName}\nThis folder has the saved games and the settings of the game beside it.\n");
+            File.WriteAllText(OwnerPath, $"{gameName}\nThis folder has the saved games, the settings and the files of the game beside it.\n");
         }
     }
 }

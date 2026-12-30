@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
@@ -68,7 +68,7 @@ public sealed class Song
                     + "Rename the file, and then correct its name where the game uses it.");
         }
 
-        return Read(data.ReadBytes(name), name, data.Describe(name));
+        return data.ReadChecked(() => Read(data.ReadBytes(name), name, data.Describe(name)));
     }
 
     /// <summary>Reads a project file of the Soundtrack Editor that the player dragged onto the window.</summary>

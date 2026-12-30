@@ -106,17 +106,20 @@ public sealed class GameMusic
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(mixer);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(stepsPerSecond);
-        GameMusicFile file = data.Read(fileName, GameMusicFile.Format);
-        byte[] contents = data.ReadBytes(fileName);
-        ThrowIfAny(fileName, GameMusicCheck.FindMistakes(file, contents, names ?? new GameMusicNames()));
+        return data.ReadChecked(() =>
+        {
+            GameMusicFile file = data.Read(fileName, GameMusicFile.Format);
+            byte[] contents = data.ReadBytes(fileName);
+            ThrowIfAny(fileName, GameMusicCheck.FindMistakes(file, contents, names ?? new GameMusicNames()));
 
-        Dictionary<string, Song> songs = (file.Places?.Values.Select(entry => entry.Song) ?? [])
-            .Append(file.Song)
-            .OfType<string>()
-            .Distinct()
-            .ToDictionary(name => name, name => Song.Load(data, name));
-        ThrowIfAny(fileName, GameMusicCheck.FindMissingStates(file, contents, songs));
-        return new GameMusic(file, songs, mixer, stepsPerSecond);
+            Dictionary<string, Song> songs = (file.Places?.Values.Select(entry => entry.Song) ?? [])
+                .Append(file.Song)
+                .OfType<string>()
+                .Distinct()
+                .ToDictionary(name => name, name => Song.Load(data, name));
+            ThrowIfAny(fileName, GameMusicCheck.FindMissingStates(file, contents, songs));
+            return new GameMusic(file, songs, mixer, stepsPerSecond);
+        });
     }
 
     /// <summary>Says whether a mood is true now. It stays so until this is called again.</summary>

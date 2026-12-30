@@ -19,6 +19,7 @@ Exporting turns a game into one program that players start by its own name. They
 | [What is in the zip](#what-is-in-the-zip) |
 | [Name, version and icon](#name-version-and-icon) |
 | [A game that can be taken along](#a-game-that-can-be-taken-along) |
+| [Files that players can change](#files-that-players-can-change) |
 | [Licenses](#licenses) |
 | [What differs from the development build](#what-differs-from-the-development-build) |
 | [Before you give it to players](#before-you-give-it-to-players) |
@@ -116,11 +117,14 @@ The line **Make portable** on [the page for settings](AI-Guide.md#a-page-for-set
 |---|---|
 | `data/save/` | Saved games |
 | `data/config/` | Settings, and the player's keys |
+| `data/game/` | All files of the game that [players can change](#files-that-players-can-change) |
 
 Here is what happens then:
 
-- Files are copied and never moved. The player's own folder keeps all it had, and **Stop being portable** copies the files back. If other files are there by now, the game asks before it replaces them. The folder `data` then gets the name `data-unused`, so that nothing is lost.
-- If a copy fails halfway, everything stays as it was.
+- Files are copied and never moved. The player's own folder keeps all it had.
+- **Stop being portable** goes back in this order: it copies the saves and settings to the player's own folder, packs `data` into an archive beside the game, such as `data-2026-12-30.zip`, compares every file in it with the folder, and only then deletes the folder. If other saves are in the own folder by now, the game asks before it replaces them.
+- The archive has everything that was in `data`, also files that somebody else put there. To be portable with all of it again, close the game, delete a newer `data` if there is one, and unpack the archive into a folder `data` beside the game.
+- If something fails before the archive is complete, such as a full disk or a file that another program has open, `data` stays and the game goes on being portable.
 - To take the game along, the player copies the whole folder. To install a new version, they replace only the program.
 - Two different games cannot use the same `data`, so each game needs a folder of its own. The game says so.
 
@@ -136,6 +140,39 @@ The last one is a protection of macOS. It starts a downloaded app from a hidden 
 
 **This works on Windows. Nobody has tried it on a Mac yet.**
 
+## Files that players can change
+
+Every game that can be portable also lets players change its files: pictures, sounds, songs, texts, levels, the story and all numbers. The line `canBePortable` is enough, and your code needs nothing for it. Only the C# code and the shaders stay inside the program.
+
+The game looks for each file in this order and takes the first one:
+
+| Place | When it counts |
+|---|---|
+| 1. `mods/` beside the game | Whenever a player makes this folder, also in a game that is not portable |
+| 2. `data/game/` beside the game | In a portable game. The game writes all its files there, so this is also where players see what there is |
+| 3. Inside the program | Always. Without the other two, a game uses the values that it was exported with |
+
+To change a file, a player edits it in `data/game/`, or puts only the changed one into `mods/` with the same name and folder. `mods/art/hero.png` counts instead of `art/hero.png`. The change is there at the next start.
+
+**A mistake never stops the game.** It shows a message with the file, and with the line when it is a text file, and uses the next place in the table for this file. If the files only do not fit together, the game begins again without them.
+
+**What happens with other files:**
+
+- A new file, which the game does not have, is used when a changed file names it, or when the game lists all files of a folder, such as its levels. Otherwise nothing happens.
+- A name with other capital letters than the game's own is not used, and a message says how to write it.
+- Notes such as `README.txt` do no harm.
+- In a changed `game.json`, `id` and `publisher` must stay, because the saves are kept under them.
+
+**An update** replaces only the program. At its first start, a portable game compares `data/game/` with a list of what it wrote there itself, `data/game-files.txt`. It keeps the files that the player changed and renews all others. A deleted file comes back as the original. If a kept file no longer fits the new version, that is a mistake like any other.
+
+**When nothing can be written beside the game,** `mods/` still works, because it is only read. A portable game says that it cannot write, and uses its own files and the player's own folder that time.
+
+Results in lists of best scores are the same with and without changed files. Players cannot change the C# code, and there is no page that turns changes on and off. Two games in one folder would share `mods/`, so each game needs a folder of its own.
+
+> **Careful:** Everything in the game's data can be read by players, also the end of the story. Never put a password or a key there.
+
+The finished games in `games/prototypes/` do not have this. To leave it out of a new game, remove `canBePortable`. The game can then not be portable either.
+
 ## Licenses
 
 An exported game contains the engine, SDL3 and parts of .NET. Their licenses ask you to pass their notices on, so the export command puts all of them in the game.
@@ -146,13 +183,13 @@ If your game uses pictures, sounds or fonts by other people, put each license in
 
 ## What differs from the development build
 
-- It reads its own data from inside the program, and nothing is ever unpacked. A `data` folder next to it is only for the saves of [a portable game](#a-game-that-can-be-taken-along).
+- It reads its own data from inside the program. Only [a portable game](#a-game-that-can-be-taken-along) has them in a folder beside itself too, so that [players can change them](#files-that-players-can-change).
 - It has only the shaders that its own system reads. A game run from the source has those for Windows and for a Mac.
 - It ignores all options, such as `--headless`, `--record` and `--play`.
 - Settings and saves are in `%APPDATA%` on Windows and in `~/Library/Application Support` on a Mac, in folders named after the publisher and the game's `id`. Only [a portable game](#a-game-that-can-be-taken-along) writes next to itself. The licenses are written to the temporary folder when the player asks for them.
 - When it cannot start, or an error ends it, it shows a message. The message says what the player can do and has the error text for you.
 
-A new version replaces the old file. It uses its own data at once, and the player's settings and saves stay.
+A new version replaces the old file. It uses its own data at once, and the player's settings, saves and changed files stay.
 
 ## Before you give it to players
 

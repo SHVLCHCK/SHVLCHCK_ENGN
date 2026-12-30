@@ -41,10 +41,13 @@ public sealed record WeaponsFile
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(moves);
-        WeaponsFile file = data.Read(fileName, Format) with { Moves = moves };
-        string[] mistakes = [.. FindMistakes(file, moves, data.ReadBytes(fileName)).Select(mistake => $"{fileName}, {mistake}")];
+        return data.ReadChecked(() =>
+        {
+            WeaponsFile file = data.Read(fileName, Format) with { Moves = moves };
+            string[] mistakes = [.. FindMistakes(file, moves, data.ReadBytes(fileName)).Select(mistake => $"{fileName}, {mistake}")];
 
-        return mistakes.Length == 0 ? file : throw new ShvlchckException(FightErrorCodes.WrongWeapons, string.Join(Environment.NewLine, mistakes));
+            return mistakes.Length == 0 ? file : throw new ShvlchckException(FightErrorCodes.WrongWeapons, string.Join(Environment.NewLine, mistakes));
+        });
     }
 
     /// <summary>Gives what the file says about a weapon.</summary>

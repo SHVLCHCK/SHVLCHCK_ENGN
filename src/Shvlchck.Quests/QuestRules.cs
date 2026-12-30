@@ -58,13 +58,16 @@ public sealed class QuestRules
     public static QuestRules Load(GameData data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
-        QuestsFile file = data.Read(fileName, QuestsFile.Format);
-        QuestRules rules = new(file, data.ReadBytes(fileName), fileName);
-        string[] mistakes = [.. rules.FindWrongEntries()];
+        return data.ReadChecked(() =>
+        {
+            QuestsFile file = data.Read(fileName, QuestsFile.Format);
+            QuestRules rules = new(file, data.ReadBytes(fileName), fileName);
+            string[] mistakes = [.. rules.FindWrongEntries()];
 
-        return mistakes.Length == 0
-            ? rules
-            : throw new ShvlchckException(QuestsErrorCodes.WrongQuests, string.Join(Environment.NewLine, mistakes));
+            return mistakes.Length == 0
+                ? rules
+                : throw new ShvlchckException(QuestsErrorCodes.WrongQuests, string.Join(Environment.NewLine, mistakes));
+        });
     }
 
     /// <summary>

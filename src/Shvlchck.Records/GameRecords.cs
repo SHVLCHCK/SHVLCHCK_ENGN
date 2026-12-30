@@ -67,14 +67,17 @@ public sealed class GameRecords
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(files);
-        RecordsFile file = data.Read(fileName, RecordsFile.Format);
-        byte[] contents = data.ReadBytes(fileName);
-        string[] mistakes = [.. FindMistakes(file, names ?? [])
-            .Select(mistake => $"{fileName}, {JsonPlaceFinder.FindValue(contents, mistake.Path)}: {mistake.Message}")];
+        return data.ReadChecked(() =>
+        {
+            RecordsFile file = data.Read(fileName, RecordsFile.Format);
+            byte[] contents = data.ReadBytes(fileName);
+            string[] mistakes = [.. FindMistakes(file, names ?? [])
+                .Select(mistake => $"{fileName}, {JsonPlaceFinder.FindValue(contents, mistake.Path)}: {mistake.Message}")];
 
-        return mistakes.Length == 0
-            ? new GameRecords(file, files)
-            : throw new ShvlchckException(RecordErrorCodes.WrongLists, string.Join(Environment.NewLine, mistakes));
+            return mistakes.Length == 0
+                ? new GameRecords(file, files)
+                : throw new ShvlchckException(RecordErrorCodes.WrongLists, string.Join(Environment.NewLine, mistakes));
+        });
     }
 
     /// <summary>Gives the results of a list, with the best one first.</summary>

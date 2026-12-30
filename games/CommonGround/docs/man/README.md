@@ -152,6 +152,21 @@ The line **Settings** is on the title screen and in the pause menu. The game rem
 | Make portable | Keeps your files beside the game, in the folder `data`, so that you can take all of it with you |
 | Original settings | Sets everything on this page back, also the keys |
 
+**Stop being portable** copies your saves and settings back to your own folder on this computer, and packs `data` into a file such as `data-2026-12-30.zip` beside the game.
+
+## Change the game
+
+In a game that was exported, you can change the pictures, sounds, songs, texts, levels and numbers.
+
+1. Choose **Make portable** in the settings. All files of the game are then in the folder `data/game` beside it.
+2. Change a file there. Texts and numbers are in files that end with `.json`, which every text editor opens.
+3. Start the game again.
+
+- You can also make a folder `mods` beside the game and put only the changed files there, with the same names and folders as in `data/game`. This works without making the game portable, and `mods` counts first.
+- When a file has a mistake, the game says which file and line it is, and uses its own file.
+- To have the original again, delete the changed file.
+- A new version of the game keeps the files that you changed, and renews all others.
+
 ## Start the game
 
 There is no download yet. Run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:

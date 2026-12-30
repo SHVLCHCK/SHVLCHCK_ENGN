@@ -1,4 +1,4 @@
-// 261227_code
+// 261230_code
 // 261227_documentation
 using Shvlchck.Core;
 
@@ -56,20 +56,23 @@ public sealed record CarSettings
     public static CarSettings Load(GameData data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
-        CarSettings car = data.Read(fileName, Format);
-        IReadOnlyList<CarMistake> mistakes = car.FindMistakes();
-
-        if (mistakes.Count == 0)
+        return data.ReadChecked(() =>
         {
-            return car;
-        }
+            CarSettings car = data.Read(fileName, Format);
+            IReadOnlyList<CarMistake> mistakes = car.FindMistakes();
 
-        byte[] file = data.ReadBytes(fileName);
-        throw new ShvlchckException(
-            CarErrorCodes.WrongCar,
-            string.Join(
-                Environment.NewLine,
-                mistakes.Select(mistake => $"{fileName}, {JsonPlaceFinder.FindValue(file, mistake.Path)}: {mistake.Message}")));
+            if (mistakes.Count == 0)
+            {
+                return car;
+            }
+
+            byte[] file = data.ReadBytes(fileName);
+            throw new ShvlchckException(
+                CarErrorCodes.WrongCar,
+                string.Join(
+                    Environment.NewLine,
+                    mistakes.Select(mistake => $"{fileName}, {JsonPlaceFinder.FindValue(file, mistake.Path)}: {mistake.Message}")));
+        });
     }
 
     /// <summary>A file was checked by its schema already, but settings can also be made in code.</summary>

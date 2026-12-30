@@ -18,7 +18,7 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
 | Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Settings](#a-page-for-settings) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
 | Choose the parts of a game | [2D levels](#2d-levels) · [Run and jump](#run-and-jump) · [Games seen from above](#games-seen-from-above) · [Which parts for which game](#fights-and-enemies) · [Quests and chests](#quests-doors-keys-and-chests) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
-| Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Files beside the game](#files-beside-the-game) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
+| Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Files beside the game](#files-beside-the-game) · [Files that players change](#files-that-players-change) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
 | Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
 | Make an editor or a tool | [Buttons, sliders and text fields](#buttons-sliders-and-text-fields) · `editors/SFXEDTR` |
 | Give the game to players | [Export](#export) · [Before you give it to players](Exporting.md#before-you-give-it-to-players) |
@@ -6325,10 +6325,44 @@ The engine does the rest when an exported game starts, and the line `portable` o
 
 - A game is portable when the folder `data` is beside it. On a Mac, that is beside the `.app`.
 - Only an exported game can be portable. While you make a game, it always uses the player's own folder.
-- Files are copied and never moved or deleted. When both places have files, those beside the game count, and nothing is replaced without a question.
+- The player's files are copied to the other place and never moved. When both places have files, those beside the game count, and nothing is replaced without a question.
+- When the game stops being portable, the folder `data` is packed into a zip beside the game, which is compared with the folder before the folder is deleted.
 - `PlayerFiles.InFolders(ownFolder, programFolder)` makes both places for a test. Never let a test use the folder of a real player.
 
 [What players see](Exporting.md#a-game-that-can-be-taken-along) is on the page about exporting.
+
+### Files that players change
+
+In an exported game, players can change every file in `data/`: pictures, sounds, songs, fonts, texts, levels, scenes and numbers. A game that can be portable has this without any code. The engine looks for each file in `mods/` beside the game first, then in `data/game/` of a portable game, and then inside the program. [Files that players can change](Exporting.md#files-that-players-can-change) says what players see.
+
+**A mistake in a changed file never stops the game.** `GameData.Read` and everything that the engine loads by the name of a file, such as `Image.Load`, `Sound.Load`, `Song.Load` and `EnemiesFile.Load`, use the game's own file then, and the engine shows a message with the file and the line. It does the same for `game.json`, `input.json` and the menus.
+
+**Your part is a mistake that only your code finds,** such as a map without the mark where the hero begins, and files that are read in the middle of the game. `TileMap.Load` belongs there too, because its map is a part of a file that was read before. Put the code that reads and checks them into `ReadChecked`. When a changed file has a mistake, it runs again with the original:
+
+<!-- from games/CommonGround/src/Shared/CommonGroundGame.cs -->
+```csharp
+            Corner = data.ReadChecked(() => Flow.Corner!.Create(tools));
+```
+
+- The code inside must only read and make new things, because it can run several times. It must not count, play a sound or change the game.
+- Without it, the engine still does not stop. It begins the whole game again without the changed file, and the player is back on the title screen.
+- Mistakes in the game's own files are errors as always.
+
+A test puts changed files into a folder of its own and calls `UseChangedFiles`. A game made with `--like` has such a test already. It breaks every file and goes everywhere:
+
+<!-- from tests/Shvlchck.CommonGround.Tests/ModsFolder.cs -->
+```csharp
+        GameData data = GameData.OpenFolder(DataFolder);
+        data.UseChangedFiles(folder.FullPath);
+        return data;
+```
+
+`data.ChangeProblems` then has the texts that a player would see.
+
+- **Read files only through `start.Data`.** Then players can change them. What is a number in the C# code cannot be changed.
+- **A list of files is asked for with `data.FileNames`.** It has the files that a player added too, such as another level.
+- The files are looked for once, at the start. A game that runs from its source ignores `mods/`, because there you change `data/` itself.
+- Best results are the same with and without changed files.
 
 ## Random numbers
 

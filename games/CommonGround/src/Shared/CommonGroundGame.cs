@@ -261,7 +261,9 @@ internal sealed partial class CommonGroundGame : Game
             // Only with the lane.
             tools = tools with { Story = BeginStory() };
 
-            Corner = Flow.Corner!.Create(tools);
+            // The files of a corner are read while somebody plays. When a player changed one of them and made a mistake, the corner is made
+            // again with the original file.
+            Corner = data.ReadChecked(() => Flow.Corner!.Create(tools));
         }
     }
 

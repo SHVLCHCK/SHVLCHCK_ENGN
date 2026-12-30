@@ -421,7 +421,7 @@ A screen with 60 pictures a second leaves 16.7 milliseconds. Drawing makes no ga
 
 ### Data outside the engine
 
-Each game has a `data/` folder next to its project. During development the game reads it directly, so changing a file and restarting is enough. An exported game reads the same files from a pack inside the program. The starting file is `data/game.json`:
+Each game has a `data/` folder next to its project. During development the game reads it directly, so changing a file and restarting is enough. An exported game reads the same files from a pack inside the program, and in new games [players can change them](#step-112-let-players-change-a-games-files). The starting file is `data/game.json`:
 
 ```json
 {
@@ -437,7 +437,7 @@ Each game has a `data/` folder next to its project. During development the game 
 ```
 
 - **Everything a person might tune.** Sizes, positions, speeds, timings, colors and counts are in data files, also for things that are only drawn. A number stays in the code only when it is part of how the code works. csb decided this after playing Breakout.
-- **Strict.** An unknown name, a missing value or a wrong type is an error that gives the file, the line, what was expected and how to fix it. Nothing is silently replaced with a default. A value can be left out only when its C# type can be null.
+- **Strict.** An unknown name, a missing value or a wrong type is an error that gives the file, the line, what was expected and how to fix it. Nothing is silently replaced with a default. Only for a file that a player changed is the game's own used instead, with a message. A value can be left out only when its C# type can be null.
 - **Described.** Each kind of file has a JSON schema generated from the C# type that reads it, so the description cannot drift from the code. Editors and AI models can both use it.
 - **Versioned.** Each file has a `formatVersion`, so a later engine can recognize an older file.
 - **Checked.** `check` reads all of a game's data and lists every problem at once, without starting the game.
@@ -446,7 +446,7 @@ Each game has a `data/` folder next to its project. During development the game 
 
 JSON is read with .NET's source-generated reader, because exported games cannot use the reflection-based one.
 
-Player settings, high scores and saves go in the player's own folder: `%APPDATA%` on Windows and `~/Library/Application Support` on macOS, in folders named after the publisher and the game's `id`. They go next to the game only in a portable game, as [step 101](#what-step-101-settled) says.
+Player settings, high scores and saves go in the player's own folder: `%APPDATA%` on Windows and `~/Library/Application Support` on macOS, in folders named after the publisher and the game's `id`. They go next to the game only in a portable game, as [step 101](#what-step-101-settled) says. The files of such a game are there too, as [step 112](#what-step-112-settled) says.
 
 Step 4 built this. What it settled:
 
@@ -6846,7 +6846,7 @@ csb supplies a cartridge for Common Ground, 346 by 461 pixels, before step 110.
 4. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
 5. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
 6. **How does Paddle Duel play and sound?** Only csb can tell.
-7. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. csb decided on 2026-12-30: yes, in every new game, as [step 112](#step-112-let-players-change-a-games-files) says.
+7. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. csb decided on 2026-12-30: yes, in every new game. The files are beside the game and not in the player's own folder, and [step 112](#what-step-112-settled) built it in 26.12.9.10.
 
 Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported. csb also said that the light of step 15 looks right, and that Marble Run is a fine name.
 
@@ -7006,7 +7006,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [109. Open the chest](#step-109-open-the-chest) | Done, csb tries it | A lane with a quest, a chest, a key and a gate | Sonnet 5.6 | high | YarnSpinner |
 | [110. Write down enemies and fights](#step-110-write-down-enemies-and-fights) | Done, csb tries it | The guide, and new games that start from Common Ground | Opus 5.6 | medium | |
 | [111. Let a new AI try](#step-111-let-a-new-ai-try) | Done, csb tries it | Three small games that an AI made from the prompt alone | Sonnet 5.6 | medium | |
-| [112. Let players change a game's files](#step-112-let-players-change-a-games-files) | Next | A game whose files players can change, and a way back | Opus 5.6 | high | |
+| [112. Let players change a game's files](#step-112-let-players-change-a-games-files) | Done, csb tries it | A game whose files players can change, and a way back | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -9870,7 +9870,7 @@ Done when an exported Starter runs from an empty folder on Windows, becomes port
 - **`"canBePortable": true` in `game.json` allows it.** Without the line, a folder `data/` beside a game means nothing, so every finished game goes on as before. A test makes sure that none of them has the line or the new page, and that each still writes only the settings that it always had.
 - **`data/game.txt` says whose folder it is.** Two games in one folder would otherwise overwrite each other's settings.
 - **Copying is done beside the goal.** Everything is written into a new folder, `data.copying` or the same with a number, read back and compared, and only then does the folder get its name. A copy that fails changes nothing.
-- **Nothing of the player is deleted without a yes.** "Stop being portable" copies the files back, asks before it replaces others, and renames `data` to `data-unused`. The files that it replaces are kept in a folder until all of them are in place, so a failure brings them back. A computer that is turned off in that moment can leave some of them in that folder, `<game>.before`, and the game is then still portable.
+- **Nothing of the player is deleted without a yes.** "Stop being portable" copies the files back, asks before it replaces others, and renames `data` to `data-unused`. Since [step 112](#what-step-112-settled) it packs `data` into an archive instead. The files that it replaces are kept in a folder until all of them are in place, so a failure brings them back. A computer that is turned off in that moment can leave some of them in that folder, `<game>.before`, and the game is then still portable.
 - **A game inside a zip or in the folder for temporary files cannot become portable,** because its saves would be gone soon.
 - **On a Mac,** macOS still starts a freshly downloaded app from a hidden folder. There is no supported way to ask for that, so the game looks for the name of that folder in its own path. If Apple renames it, the game says that nothing can be written there, which is true as well.
 
@@ -10857,6 +10857,48 @@ The rules in full, as csb gave them:
 - To find out first: how changed pictures, sounds and songs are read, what a new file does that the game does not know, what happens when the folder cannot be written to, and whether step 101 already uses these names for its folders.
 - Tests: each order of the three places, a mistake in every kind of file, an update with and without changed files, and changing back while the disk is full, a file is open or the archive is damaged.
 - It answers [open question 7](#open-questions).
+
+**Result:** done on 2026-12-30 as version 26.12.9.10. A new game was exported on Windows. A changed file in `mods/` was seen in it, broken files gave a message with the line and the original, an update kept the changed files and renewed the others, and the game stopped being portable with its saves in the player's own folder and an archive beside it. csb has not tried it yet.
+
+#### What step 112 settled
+
+**What had to be found out first**
+
+- **Pictures, sounds, songs, fonts and maps** are all read through `GameData`, like the JSON files. So the three places are looked at in one class, `ChangedFiles` in `Shvlchck.Core`, and no library knows about them.
+- **A new file that the game does not know** joins the list of names. It is used when a changed file names it, or when the game asks for all files of a folder. Otherwise nothing happens. A name that differs from one of the game's only in capital letters or spaces gives a message, and other odd names, such as `README.md`, are left alone.
+- **A folder that cannot be written to:** a portable game says so and uses the player's own folder and its own files that time. `mods/` is only read, so it works there, and also in the system's folder for temporary files.
+- **Step 101 used** `data/save`, `data/config`, `data/game.txt` and `data-unused`. `mods/` and `data/game/` were free. `data-unused` is gone, because the archive replaces it.
+
+**Reading**
+
+- **`"canBePortable": true` allows both folders.** Every new game has the line since 26.12.8.31. No finished game has it, and a test puts both folders beside each of them and sees that nothing is read or written. A second line in `game.json` would only have been one more thing to forget.
+- **The files are looked for once, at the start.** Players start the game again to see a change.
+- **Everything in the pack is written to `data/game/`,** also the manual. That is how players find out what there is. For Common Ground's green these are 58 files with 6 MB, which took less than 0.3 seconds on csb's PC.
+- **A changed `game.json` must keep `id` and `publisher`,** because the player's folder has their names.
+
+**Mistakes**
+
+- **One file:** `GameData.Read` and the engine's `Load` methods read again from the next place. A broken file in `mods/` gives the one in `data/game/`, if that is good.
+- **`GameData.ReadChecked` is new and public.** A game puts code into it that reads several files and then finds mistakes. Common Ground does it where it makes a corner.
+- **All others:** when an error ends the game while changed files are used, the engine begins the game again without the file that the error names, or without all changed files that were read when it names none. An error without changed files is shown as always.
+- **The message** comes once for each problem, in the system's own message box, and names the file as the player knows it, such as `mods/green/enemies.json, line 9`.
+
+**Portable games**
+
+- **`data/game-files.txt` has the checksum of every file that the game wrote.** At each start, a file that still has it is the game's and is renewed. One with another checksum is the player's and stays. A deleted one is written again. A file that the new version no longer has goes, unless the player changed it. If the list is damaged, files count as the player's, so nothing of theirs is ever lost.
+- **Stopping:** saves and settings are copied, the archive is written under another name, read back and compared byte for byte with the folder, and only then gets its name. `data` is renamed before it is deleted and compared once more, so a file that another program has open stops everything while all of it is still there. The archive also has files that the game does not know. csb agreed that these must not be lost.
+- **A second archive on the same day** gets `-2` after its name.
+
+**For games and tests:** `GameData.UseChangedFiles` lets a test use a folder as `mods/`, and `GameData.ChangeProblems` has the texts that a player would see. A game made from a corner of Common Ground gets a test that breaks every file and goes everywhere.
+
+**What is still weak**
+
+- **Values that are allowed and make no sense** are used, such as a number that makes the game endless or so slow that it seems to hang.
+- **When files only do not fit together,** the engine may put aside all changed files that were read and not only the wrong one, and the game begins again.
+- **After stopping,** changed files that were already loaded count until the game is closed.
+- **Two games in one folder** share `mods/`. `data` notices the other game, but `mods/` does not.
+- **Nothing was tried on a Mac.** The lines of the settings page were pressed only in tests. In the exported game, a few lines of code in a trial copy did the same.
+- **Results are the same with changed files,** as csb wants it, so a best score says nothing about fairness.
 
 ***
 

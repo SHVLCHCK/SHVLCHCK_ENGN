@@ -196,7 +196,7 @@
               "type": "string"
             },
             "stopNote": {
-              "description": "What the page says about that line while it is selected, instead of the 'note' of the line.",
+              "description": "What the page says about that line while it is selected, instead of the 'note' of the line. Say that the folder data becomes an archive.",
               "type": "string"
             },
             "started": {
@@ -204,7 +204,7 @@
               "type": "string"
             },
             "stopped": {
-              "description": "The message after the game stopped being portable. {folder} becomes the folder that it uses now.",
+              "description": "The message after the game stopped being portable. {folder} becomes the folder that it uses now, and {archive} the name of the archive beside the game that has everything from the folder data.",
               "type": "string"
             },
             "replaceQuestion": {

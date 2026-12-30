@@ -48,9 +48,12 @@ public sealed record BattleFile
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(fighters);
-        BattleFile file = data.Read(fileName, Format);
-        BattleMistakes.ThrowIfAny(fileName, BattleFileCheck.FindMistakes(file, fighters, data.ReadBytes(fileName)));
-        return file;
+        return data.ReadChecked(() =>
+        {
+            BattleFile file = data.Read(fileName, Format);
+            BattleMistakes.ThrowIfAny(fileName, BattleFileCheck.FindMistakes(file, fighters, data.ReadBytes(fileName)));
+            return file;
+        });
     }
 }
 

@@ -1,5 +1,6 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
+using Shvlchck.Core;
 using Shvlchck.Core.Portable;
 
 namespace Shvlchck.Cli.Export;
@@ -36,6 +37,7 @@ internal static class PlayerNotes
         if (game.CanBePortable)
         {
             parts.Add(DescribePortable(game, isMac));
+            parts.Add(DescribeChanges(game, isMac));
         }
 
         string text = string.Join("\n\n\n", parts) + "\n";
@@ -97,10 +99,15 @@ internal static class PlayerNotes
 
     private static string DescribePortable(GameDetails game, bool isMac)
     {
-        string program = isMac ? $"{game.FileName}.app" : $"{game.FileName}.exe";
+        string program = GetProgramName(game, isMac);
         string start = game.PortableLine is string line
             ? $"Choose \"{line}\" on the page with the settings."
             : $"Make an empty folder with the name {PortableFolder.FolderName} beside {program}, and start it.";
+        string end = game.PortableLine is null ? "" : $"""
+
+            - To stop it, choose the same line again. Your saved files go back to the folder above, and the folder {PortableFolder.FolderName}
+              is packed into a zip beside {program}.
+            """;
 
         return $"""
             TAKE IT WITH YOU
@@ -110,8 +117,32 @@ internal static class PlayerNotes
             - {start}
             - They are then in the folder {PortableFolder.FolderName} beside {program}.
             - To take everything with you, copy the whole folder that has {program}.
-            - To install a new version, replace {program} and leave the folder {PortableFolder.FolderName} where it is.
+            - To install a new version, replace {program} and leave the folder {PortableFolder.FolderName} where it is.{end}
             """;
+    }
+
+    private static string DescribeChanges(GameDetails game, bool isMac)
+    {
+        string program = GetProgramName(game, isMac);
+
+        return $"""
+            CHANGE THE GAME
+
+            You can change the pictures, sounds, texts, levels and numbers of {game.Title}.
+
+            - Make the game portable. All its files are then in {PortableFolder.GameDisplayName} beside {program}.
+            - Change a file there, and start the game again.
+            - Or put only the changed files into a folder with the name {PlayerFiles.ModsFolderName} beside {program}, with the same names and
+              folders as in {PortableFolder.GameDisplayName}. This works without making the game portable, and it counts first.
+            - When a file has a mistake, the game says what is wrong and uses its own file.
+            - Delete a changed file to have the original one again.
+            - A new version of the game keeps the files that you changed, and renews all others.
+            """;
+    }
+
+    private static string GetProgramName(GameDetails game, bool isMac)
+    {
+        return isMac ? $"{game.FileName}.app" : $"{game.FileName}.exe";
     }
 
     private static string GetOldestMacOS()

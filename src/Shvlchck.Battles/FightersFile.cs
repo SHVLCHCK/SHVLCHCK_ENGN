@@ -42,9 +42,12 @@ public sealed record FightersFile
     public static FightersFile Load(GameData data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
-        FightersFile file = data.Read(fileName, Format);
-        BattleMistakes.ThrowIfAny(fileName, FightersCheck.FindMistakes(file, data.ReadBytes(fileName)));
-        return file;
+        return data.ReadChecked(() =>
+        {
+            FightersFile file = data.Read(fileName, Format);
+            BattleMistakes.ThrowIfAny(fileName, FightersCheck.FindMistakes(file, data.ReadBytes(fileName)));
+            return file;
+        });
     }
 
     /// <summary>Gives the settings of a kind of fighter.</summary>

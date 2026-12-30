@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 namespace Shvlchck.Core;
 
 /// <summary>The contents of <c>game.json</c>, the file that every game's data folder starts with.</summary>
@@ -49,7 +49,8 @@ public sealed record GameFile
     /// <summary>Gets whether players can keep their saves beside the game, or null when the file does not say so. They cannot then.</summary>
     [DataValue(
         "Whether the exported game can be portable: when a folder named data is beside it, it keeps saved games and settings there "
-            + "instead of in the player's own folder. false if it is left out.")]
+            + "instead of in the player's own folder. Players can then also change its files, in data/game or in a folder named mods "
+            + "beside it. false if it is left out.")]
     public bool? CanBePortable { get; init; }
 
     /// <summary>Gets whether the download has the manual, or null when the file does not say so. It has the manual then.</summary>

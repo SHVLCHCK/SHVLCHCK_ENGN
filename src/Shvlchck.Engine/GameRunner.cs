@@ -34,7 +34,7 @@ public static class GameRunner
 
         return DevelopmentOptions.AreIncluded
             ? RunForDevelopment(args, createGame)
-            : new ExportedGame().Run(typeof(TGame).Assembly, data => Play(data, GameSettings.From(data), createGame));
+            : new ExportedGame().Run(typeof(TGame).Assembly, data => PlayExported(data, createGame));
     }
 
     private static int RunForDevelopment<TGame>(string[] args, Func<GameStart, TGame> createGame)
@@ -88,35 +88,39 @@ public static class GameRunner
                 break;
 
             default:
-                Play(data, settings, createGame, arguments.ShowsBoxes);
+                Play(data, settings, PlayerFiles.ForGame(data.ReadGameFile()), createGame, arguments.ShowsBoxes);
                 break;
         }
     }
 
+    /// <summary>Runs an exported game. Its files can be beside it, and its player can have changed the game's own.</summary>
+    private static void PlayExported(GameData data, Func<GameStart, Game> createGame)
+    {
+        // The game's own file says where the player's files are, whatever somebody changed.
+        GameFile game = data.ReadGameFile();
+        PlayerFiles files = new PlayerFilesOpener(SystemDesktop.ShowNotice, SystemDesktop.Ask)
+            .Open(PlayerFiles.ForExportedGame(game, ProgramPlace.FindCurrent(), data), game.Title);
+        ChangedFilesGuard guard = new(data, game.Title, SystemDesktop.ShowNotice);
+        guard.Run(() => Play(data, GameSettings.From(data), files, createGame, tellProblems: guard.TellProblems));
+    }
+
     /// <summary>Runs the game for someone who wants to play, with the player's own files.</summary>
-    private static void Play(GameData data, GameSettings settings, Func<GameStart, Game> createGame, bool showsBoxes = false)
+    private static void Play(
+        GameData data,
+        GameSettings settings,
+        PlayerFiles files,
+        Func<GameStart, Game> createGame,
+        bool showsBoxes = false,
+        Action? tellProblems = null)
     {
         GameStart start = new(
-            data,
-            OpenPlayerFiles(data.ReadGameFile()),
-            new RandomNumbers(ChooseSeed()),
-            isExported: !DevelopmentOptions.AreIncluded,
-            showsBoxes);
-        RunInWindow(createGame(start), data, settings, CreateLiveInput);
+            data, files, new RandomNumbers(ChooseSeed()), isExported: !DevelopmentOptions.AreIncluded, showsBoxes);
+        RunInWindow(createGame(start), data, settings, CreateLiveInput, tellProblems: tellProblems);
 
         IStepInput CreateLiveInput(PlatformWindow window, GameWindow gameWindow)
         {
             return new LiveInput(window, start.Controls, settings.ArtPixelsPerUnit, gameWindow);
         }
-    }
-
-    /// <summary>Only an exported game can have its files beside it. While it is being made, its program is in a folder that is made again.</summary>
-    private static PlayerFiles OpenPlayerFiles(GameFile game)
-    {
-        return DevelopmentOptions.AreIncluded
-            ? PlayerFiles.ForGame(game)
-            : new PlayerFilesOpener(SystemDesktop.ShowNotice, SystemDesktop.Ask)
-                .Open(PlayerFiles.ForExportedGame(game, ProgramPlace.FindCurrent()), game.Title);
     }
 
     /// <summary>Runs the game and writes down what the player does.</summary>
@@ -139,7 +143,8 @@ public static class GameRunner
         GameData data,
         GameSettings settings,
         Func<PlatformWindow, GameWindow, IStepInput> createInput,
-        bool isPlayingRecording = false)
+        bool isPlayingRecording = false,
+        Action? tellProblems = null)
     {
         // These close in the opposite order, which SDL needs: the devices, then the window, then SDL itself.
         using PlatformSession platform = new();
@@ -168,7 +173,8 @@ public static class GameRunner
             soundDevice,
             silentSpeakers,
             sender,
-            settings.ArtPixelsPerUnit);
+            settings.ArtPixelsPerUnit,
+            tellProblems);
 
         try
         {

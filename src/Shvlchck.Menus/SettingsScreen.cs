@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -119,7 +119,7 @@ public sealed record PortableTexts
     public required string Stop { get; init; }
 
     /// <summary>Gets what the page says about that line while it is selected.</summary>
-    [DataValue("What the page says about that line while it is selected, instead of the 'note' of the line.")]
+    [DataValue("What the page says about that line while it is selected, instead of the 'note' of the line. Say that the folder data becomes an archive.")]
     public required string StopNote { get; init; }
 
     /// <summary>Gets the message after the game became portable.</summary>
@@ -127,7 +127,8 @@ public sealed record PortableTexts
     public required string Started { get; init; }
 
     /// <summary>Gets the message after the game stopped being portable.</summary>
-    [DataValue("The message after the game stopped being portable. {folder} becomes the folder that it uses now.")]
+    [DataValue("The message after the game stopped being portable. {folder} becomes the folder that it uses now, and {archive} the name of the archive "
+        + "beside the game that has everything from the folder data.")]
     public required string Stopped { get; init; }
 
     /// <summary>Gets the question before files of the player are replaced.</summary>

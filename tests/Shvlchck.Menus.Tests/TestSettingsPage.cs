@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using Shvlchck.Core;
 
@@ -22,7 +22,7 @@ internal static class TestSettingsPage
         Stop = "Stop being portable",
         StopNote = "Copies back",
         Started = "Started: {folder}",
-        Stopped = "Stopped: {folder}",
+        Stopped = "Stopped: {folder}, {archive}",
         ReplaceQuestion = "Replace?",
         Failed = "Failed",
         HiddenPlace = "Hidden",

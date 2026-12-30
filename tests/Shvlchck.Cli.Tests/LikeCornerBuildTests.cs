@@ -44,8 +44,10 @@ public sealed class LikeCornerBuildTests : IDisposable
         await AssertWorksAsync("hillside", "test");
         await AssertWorksAsync("yard", "test");
 
-        // This game is all of Common Ground, whose own tests take long, so only one class of them runs here.
-        await AssertWorksAsync("lane", "test", "--project", "tests", "--", "--filter-class", "Shvlchck.RobotFarm.Tests.LaneTests");
+        // This game is all of Common Ground, whose own tests take long, so only two classes of them run here.
+        await AssertWorksAsync(
+            "lane", "test", "--project", "tests", "--", "--filter-class", "Shvlchck.RobotFarm.Tests.LaneTests",
+            "Shvlchck.RobotFarm.Tests.ChangedFilesTests");
 
         engineBefore.AssertNothingChanged();
     }

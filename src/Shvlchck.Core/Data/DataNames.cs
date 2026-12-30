@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 using System.Text.RegularExpressions;
 
 namespace Shvlchck.Core.Data;
@@ -42,8 +42,8 @@ internal static partial class DataNames
         return SystemFiles.Contains(name[(name.LastIndexOf('/') + 1)..]);
     }
 
-    /// <summary>Changes what people usually get wrong. The result is only a suggestion.</summary>
-    private static string Tidy(string name)
+    /// <summary>Changes what people usually get wrong. The result is only a suggestion, and may still not be allowed.</summary>
+    public static string Tidy(string name)
     {
         return name.ToLowerInvariant().Replace('\\', '/').Replace(' ', '-').Replace('_', '-').TrimStart('/');
     }

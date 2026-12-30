@@ -1,5 +1,6 @@
-// 261229_code
+// 261230_code
 // 261230_documentation
+using Shvlchck.Core.Changes;
 using Shvlchck.Core.Data;
 using Shvlchck.Core.Portable;
 
@@ -10,13 +11,17 @@ namespace Shvlchck.Core;
 /// The folder is in <c>%APPDATA%</c> on Windows and in <c>~/Library/Application Support</c> on macOS, in folders named after
 /// the publisher and the game's id. It is made when the first file is written.<br/>
 /// An exported game can also be portable, when its <c>game.json</c> allows that and a folder named <c>data</c> is beside it. The files
-/// are then in that folder: settings in <c>config</c> and everything else in <c>save</c>. A game uses the same names in both cases.<br/>
+/// are then in that folder: settings in <c>config</c> and everything else in <c>save</c>. A game uses the same names in both cases. The
+/// folder <c>game</c> in it has the game's own files, which the player can change.<br/>
 /// The names follow the same rules as those of data files.
 /// </remarks>
 public sealed class PlayerFiles
 {
     /// <summary>What comes after the name of a file that is kept because it could not be read.</summary>
     internal const string UnreadableExtension = ".unreadable";
+
+    /// <summary>The folder beside an exported game with files that count instead of the game's own.</summary>
+    internal const string ModsFolderName = "mods";
 
     /// <summary>The files by name when they are only in memory, or null when they are on the disk.</summary>
     private readonly Dictionary<string, byte[]>? memory;
@@ -29,11 +34,15 @@ public sealed class PlayerFiles
     /// <summary>The folder beside the exported game, whether it exists or not. It is null when the game cannot be portable at all.</summary>
     private readonly PortableFolder? data;
 
-    private PlayerFiles(string folder, ProgramPlace? place = null, PortableFolder? data = null)
+    /// <summary>The data of the exported game, which gets the files that the player changed. It is null when this is none.</summary>
+    private readonly GameData? gameData;
+
+    private PlayerFiles(string folder, ProgramPlace? place = null, PortableFolder? data = null, GameData? gameData = null)
     {
         ownFolder = Path.GetFullPath(folder);
         this.place = place;
         this.data = data;
+        this.gameData = gameData;
     }
 
     private PlayerFiles()
@@ -52,6 +61,20 @@ public sealed class PlayerFiles
     /// <summary>Gets whether the files are in a folder beside the game, so that they move along with it.</summary>
     public bool IsPortable { get; private set; }
 
+    /// <summary>
+    /// Gets the whole path of the archive that <see cref="StopBeingPortable"/> made of the folder beside the game, or null when it made none
+    /// since the game started.
+    /// </summary>
+    public string? ArchivePath { get; private set; }
+
+    /// <summary>Creates the file for the archive. A test can fill the disk or damage the archive.</summary>
+    internal Func<string, Stream> CreateArchiveFile { get; set; } = path => new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+
+    /// <summary>Says which day it is, for the name of the archive.</summary>
+    internal TimeProvider Clock { get; init; } = TimeProvider.System;
+
+    private GameFilesFolder? GameFiles => gameData is null ? null : new GameFilesFolder(gameData.Original);
+
     /// <summary>Finds the folder for a game. A game gets the result in its <c>GameStart</c>.</summary>
     /// <param name="game">The game, which <see cref="GameData.ReadGameFile"/> gives.</param>
     /// <returns>The player's files for that game.</returns>
@@ -66,17 +89,18 @@ public sealed class PlayerFiles
     /// <summary>Finds the folders for an exported game. Call <see cref="LookBesideGame"/> next.</summary>
     /// <param name="game">The game, which <see cref="GameData.ReadGameFile"/> gives.</param>
     /// <param name="place">Where the program is.</param>
+    /// <param name="gameData">The data of the game, or null for a test without any.</param>
     /// <returns>The player's files for that game, which are in the player's own folder for now.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the system does not say where the player's folder is.
     /// </exception>
-    internal static PlayerFiles ForExportedGame(GameFile game, ProgramPlace? place)
+    internal static PlayerFiles ForExportedGame(GameFile game, ProgramPlace? place, GameData? gameData = null)
     {
         string folder = FindOwnFolder(game);
         PortableFolder? data = game.CanBePortable == true && place is not null
             ? PortableFolder.Beside(place.Folder, $"{game.Publisher}/{game.Id}")
             : null;
-        return new PlayerFiles(folder, place, data);
+        return new PlayerFiles(folder, place, data, gameData);
     }
 
     private static string FindOwnFolder(GameFile game)
@@ -133,12 +157,13 @@ public sealed class PlayerFiles
     }
 
     /// <summary>The same for tests of what happens before the game knows which folder it uses.</summary>
-    internal static PlayerFiles InFoldersBeforeStart(string ownFolder, string programFolder)
+    internal static PlayerFiles InFoldersBeforeStart(
+        string ownFolder, string programFolder, GameData? gameData = null, TimeProvider? clock = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(ownFolder);
         ArgumentException.ThrowIfNullOrWhiteSpace(programFolder);
         ProgramPlace place = new(Path.GetFullPath(programFolder), PortableObstacle.None);
-        return new PlayerFiles(ownFolder, place, PortableFolder.Beside(place.Folder, "test"));
+        return new PlayerFiles(ownFolder, place, PortableFolder.Beside(place.Folder, "test"), gameData) { Clock = clock ?? TimeProvider.System };
     }
 
     /// <summary>Looks for the folder beside an exported game, and uses it when it is ready. Call this once, before the game reads anything.</summary>
@@ -170,6 +195,36 @@ public sealed class PlayerFiles
 
         IsPortable = true;
         return PortableStart.Portable;
+    }
+
+    /// <summary>
+    /// Lets the files that the player changed count instead of the game's own: first those in <c>mods</c> beside the game, then those in
+    /// <c>data/game</c> when the game is portable. Call this after <see cref="LookBesideGame"/>, and before the game reads anything.
+    /// </summary>
+    /// <remarks>
+    /// The folder <c>mods</c> is only read, so it works for a game that is not portable, where nothing can be written, and in a folder for
+    /// temporary files. A game whose <c>game.json</c> does not allow it to be portable has neither of the two.
+    /// </remarks>
+    internal void UseChangedGameFiles()
+    {
+        if (gameData is null || data is null)
+        {
+            return;
+        }
+
+        if (IsPortable)
+        {
+            GameFilesRenewal renewal = GameFiles!.Renew(data);
+            gameData.AddChanges(data.GameFolder, PortableFolder.GameDisplayName, renewal.Outdated);
+
+            if (renewal.Failure is Exception failure)
+            {
+                gameData.AddChangeProblem(new ChangeProblem(
+                    PortableFolder.GameDisplayName, $"Some files could not be brought up to date, so the game uses its own for them. {failure.Message}"));
+            }
+        }
+
+        gameData.AddChanges(Path.Combine(place!.Folder, ModsFolderName), ModsFolderName);
     }
 
     /// <summary>Uses the folder beside the game without copying anything, because the player wants to start anew there.</summary>
@@ -246,7 +301,7 @@ public sealed class PlayerFiles
 
         try
         {
-            PortableCopy.CopyBesideGame(ownFolder, data!);
+            PortableCopy.CopyBesideGame(ownFolder, data!, GameFiles);
             IsPortable = true;
             return PortableChange.Done;
         }
@@ -257,9 +312,13 @@ public sealed class PlayerFiles
     }
 
     /// <summary>
-    /// Copies all files back into the player's own folder, and uses that folder from now on. The folder beside the game gets the name
-    /// <c>data-unused</c>, and nothing in it is deleted.
+    /// Copies all files back into the player's own folder, and uses that folder from now on. The folder beside the game is packed into an
+    /// archive beside the game, such as <c>data-2026-12-30.zip</c>, and deleted once the archive is complete.
     /// </summary>
+    /// <remarks>
+    /// When anything goes wrong before that, the folder stays and the game is still portable. Files of the game that the player changed no
+    /// longer count, but what the game has read already stays until it starts again.
+    /// </remarks>
     /// <param name="canReplaceFiles">
     /// Whether the player said that other files in their own folder may be replaced. Try without that first.
     /// </param>
@@ -278,8 +337,9 @@ public sealed class PlayerFiles
                 return PortableChange.NeedsAnswer;
             }
 
-            PortableCopy.CopyBack(data!, ownFolder);
+            ArchivePath = PortableCopy.CopyBack(data!, ownFolder, CreateArchive);
             IsPortable = false;
+            gameData?.RemoveChanges(PortableFolder.GameDisplayName);
             return PortableChange.Done;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -367,6 +427,11 @@ public sealed class PlayerFiles
                     + "file, then try again.",
                 exception);
         }
+    }
+
+    private string CreateArchive()
+    {
+        return DataArchive.Create(data!.FullPath, DateOnly.FromDateTime(Clock.GetLocalNow().DateTime), CreateArchiveFile);
     }
 
     /// <summary>Moves a file aside when it is damaged or from another version, because it may be the player's only save.</summary>

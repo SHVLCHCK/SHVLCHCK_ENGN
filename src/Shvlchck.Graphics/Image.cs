@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Png;
@@ -52,7 +52,7 @@ public sealed class Image
     public static Image Load(GameData data, string name)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return FromPng(data.ReadBytes(name), name);
+        return data.ReadChecked(() => FromPng(data.ReadBytes(name), name));
     }
 
     /// <summary>Reads a PNG picture that is not in the game's data, such as one that a test compares a screenshot with.</summary>

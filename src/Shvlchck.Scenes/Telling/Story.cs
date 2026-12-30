@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
@@ -89,17 +89,20 @@ public sealed class Story
             throw new ArgumentException("The settings need at least one look in 'Looks', to check that every text fits.", nameof(settings));
         }
 
-        StoryFile file = data.Read(fileName, StoryFile.Format);
-
-        if (file.Scenes.Count == 0 || file.Scenes.Distinct(StringComparer.Ordinal).Count() != file.Scenes.Count)
+        return data.ReadChecked(() =>
         {
-            throw new ShvlchckException(
-                SceneErrorCodes.WrongScene, $"{fileName}: 'scenes' needs at least one scene, and each one only once. Correct the list.");
-        }
+            StoryFile file = data.Read(fileName, StoryFile.Format);
 
-        Story story = new([.. file.Scenes.Select(name => StoryScene.Create(name, data.Read(name, format), settings.Cast))], settings);
-        story.ThrowIfWrong(data, fileName);
-        return story;
+            if (file.Scenes.Count == 0 || file.Scenes.Distinct(StringComparer.Ordinal).Count() != file.Scenes.Count)
+            {
+                throw new ShvlchckException(
+                    SceneErrorCodes.WrongScene, $"{fileName}: 'scenes' needs at least one scene, and each one only once. Correct the list.");
+            }
+
+            Story story = new([.. file.Scenes.Select(name => StoryScene.Create(name, data.Read(name, format), settings.Cast))], settings);
+            story.ThrowIfWrong(data, fileName);
+            return story;
+        });
     }
 
     /// <summary>Gives the facts that the next story begins with, after this one is over.</summary>
