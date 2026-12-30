@@ -3,6 +3,7 @@
 using System.Reflection;
 using Shvlchck.Animation;
 using Shvlchck.Audio;
+using Shvlchck.Battles;
 using Shvlchck.Cars;
 using Shvlchck.ChaseCameras;
 using Shvlchck.Conversations;
@@ -72,6 +73,7 @@ public sealed class PublicApiTests
     private static readonly Assembly SoundMakingLibrary = typeof(SoundMaker).Assembly;
     private static readonly Assembly FightsLibrary = typeof(Fight).Assembly;
     private static readonly Assembly EnemiesLibrary = typeof(EnemyGroup).Assembly;
+    private static readonly Assembly BattlesLibrary = typeof(Battle).Assembly;
     private static readonly Assembly FightViewsLibrary = typeof(FightView).Assembly;
     private static readonly Assembly PlatformingLibrary = typeof(PlatformerCharacter).Assembly;
 
@@ -90,7 +92,7 @@ public sealed class PublicApiTests
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
             CarsLibrary, ChaseCamerasLibrary, FloatingLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
-            FightsLibrary, EnemiesLibrary, FightViewsLibrary, PlatformingLibrary,
+            FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, PlatformingLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -143,6 +145,7 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(FightsLibrary));
         Assert.Equal(
             ["Shvlchck.Core", "Shvlchck.Fights", "Shvlchck.TileMaps", "Shvlchck.TopDown"], GetEngineReferences(EnemiesLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Grids", "Shvlchck.TurnPlanning"], GetEngineReferences(BattlesLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Enemies", "Shvlchck.Fights", "Shvlchck.Graphics"], GetEngineReferences(FightViewsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.TileMaps"], GetEngineReferences(PlatformingLibrary));
 

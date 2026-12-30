@@ -3,7 +3,8 @@
 Before the formats of `moves.json` and `enemies.json` were fixed, these enemies and weapons were written down in them. The first ones are from our own games. The others stand for well-known kinds of games. They are nobody's exact numbers.
 
 - **`ready/`** can be read today. A test loads every file.
-- **`waiting/`** needs parts that come in a later step. A test makes sure that none of them can be read yet. When that test fails because of a new part, move the file to `ready/` and compare how it behaves.
+
+The raiders of Turned Earth, who take turns, were here too. They are [on trial with the battles](../../Shvlchck.Battles.Tests/Trials/README.md) now.
 
 | File | Stands for | Can be read from |
 |---|---|---|
@@ -17,7 +18,6 @@ Before the formats of `moves.json` and `enemies.json` were fixed, these enemies 
 | `ready/badger` | The giant honey badger of Deep Sett | Now |
 | `ready/landlord` | The last boss in the plan of the dungeon game | Now |
 | `ready/survivor.weapons` | The same weapons, firing by themselves and at the same time | Now |
-| `waiting/raiders` | The raiders of Turned Earth, who take turns | Take turns |
 
 ## What the trial changed
 
@@ -36,7 +36,7 @@ Before the formats of `moves.json` and `enemies.json` were fixed, these enemies 
 | Three weapons fire at the same time, while the player walks | A move of a fighter cannot do that, because everybody does one thing at a time. Weapons get a list of their own, and each runs a move beside the fighter's |
 | A robot lands where the player stood, however far that is | A `jump` has `landsAtTarget` |
 | The badger is stuck in a hole, which only the game knows | `gameBegins` lists the moves that the game begins |
-| The raiders take turns | They need nothing of this. Their format is the one for battles |
+| The raiders take turns | They need nothing of this. Their format is [the one for battles](../../Shvlchck.Battles.Tests/Trials/README.md) |
 
 ## Depth and jumping at the same time
 

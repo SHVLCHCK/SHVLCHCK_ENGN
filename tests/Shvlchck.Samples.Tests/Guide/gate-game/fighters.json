@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../schemas/fighters.schema.json",
+  "formatVersion": 1,
+  "fighters": {
+    "guard": { "health": 6, "steps": 4, "actions": ["spear", "shield"] },
+    "archer": { "health": 4, "steps": 4, "actions": ["bow", "bandage"] },
+    "wolf": { "health": 3, "steps": 5, "actions": ["bite"] }
+  },
+  "actions": {
+    "spear": { "way": "beside", "damage": 2, "pushTiles": 1, "damageWhenPushedAgainst": 1 },
+    "shield": { "way": "self", "condition": "shielded" },
+    "bow": { "way": "throw", "reach": 5, "damage": 1 },
+    "bandage": { "way": "beside", "for": "friends", "heals": 2, "uses": 1 },
+    "bite": { "way": "beside", "damage": 1 }
+  },
+  "conditions": {
+    "shielded": { "turns": 1, "moreDamageTaken": -1 }
+  }
+}

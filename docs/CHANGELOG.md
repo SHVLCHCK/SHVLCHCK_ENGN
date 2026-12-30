@@ -21,8 +21,9 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 - Fights seen from the side, with throwing in the air, touches that hurt, jumping on enemies, and enemies that walk to and fro, hop, fly or stand and shoot.
 - Waves of enemies, bosses with several stages, and enemies that split or leave hearts to pick up.
 - Weapons that fire by themselves, beside what the player does.
+- Battles in turns on a map, for any game: steps, blows, throws, charges, pushes and conditions from data files, a preview of what each action will do, and a computer opponent on easy, normal and hard.
 - `--show-boxes`, which draws the boxes, warnings and hits of a fight above the picture of a game.
-- Common Ground, an example game to try and to copy from. On the green, a round of six waves ends with a giant badger. On the hillside, a heroine runs, jumps and throws clods of earth, and a boar guards the flag.
+- Common Ground, an example game to try and to copy from. On the green, a round of six waves ends with a giant badger. On the hillside, a heroine runs, jumps and throws clods of earth, and a boar guards the flag. In the yard, three villagers keep the baker safe in a battle in turns.
 
 ## [26.12.9.0] - 2026-12-30
 

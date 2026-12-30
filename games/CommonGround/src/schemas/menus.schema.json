@@ -264,6 +264,7 @@
                 "enum": [
                   "green",
                   "hillside",
+                  "yard",
                   "continue",
                   "again",
                   "title",
@@ -349,6 +350,7 @@
                 "enum": [
                   "green",
                   "hillside",
+                  "yard",
                   "continue",
                   "again",
                   "title",

@@ -210,6 +210,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Nobody can see farther than 12 tiles.
 - The view over a map cannot zoom or turn.
 - The computer opponent is for two sides. It thinks one turn and one answer ahead, so it would be weak in chess. A game can let it try several guesses of what is hidden, but it plans its own turn as if the first guess were true, and draws no conclusions from what the other side did. It cannot count on chance.
+- [Battles in turns](man/AI-Guide.md#battles-in-turns) have no chance, no cover, nobody who is hidden, no areas that hit several at once and no more than two sides, and they need a map.
+- When the aim of a battle is to drive everybody off, the computer may keep its last one out of reach until the rounds run out.
+- In the yard of Common Ground, the pictures of the figures can cover the tile behind them, because people are taller than a tile.
 - The tool that measures games cannot be used by a game with [a folder of its own](man/README.md#where-a-game-can-be).
 
 ## Call a Spade

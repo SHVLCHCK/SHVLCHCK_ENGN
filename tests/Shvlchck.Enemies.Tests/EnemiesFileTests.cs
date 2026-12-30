@@ -15,8 +15,6 @@ public sealed class EnemiesFileTests : IDisposable
 
     public static TheoryData<string> ReadyFiles => [.. ListFiles("ready")];
 
-    public static TheoryData<string> WaitingFiles => [.. ListFiles("waiting")];
-
     public void Dispose()
     {
         folder.Dispose();
@@ -34,15 +32,6 @@ public sealed class EnemiesFileTests : IDisposable
     {
         using GameData data = GameData.OpenFolder(Path.Combine(TrialFolder, "ready"));
         Read(data, fileName);
-    }
-
-    /// <summary>When this fails, the format has learned something. Move the file to the folder "ready" then.</summary>
-    [Theory]
-    [MemberData(nameof(WaitingFiles))]
-    public void WhatWaitsNeedsPartsThatComeLater(string fileName)
-    {
-        using GameData data = GameData.OpenFolder(Path.Combine(TrialFolder, "waiting"));
-        Assert.Throws<ShvlchckException>(() => Read(data, fileName));
     }
 
     [Fact]

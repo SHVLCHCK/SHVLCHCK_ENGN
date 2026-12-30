@@ -293,14 +293,15 @@ Three more libraries are for games such as Roadworks, and none of them needs ano
 
 For hidden cards, give `TurnPlanner.BeginWithGuesses` several possible hands consistent with what the computer knows. It plans its own moves in the first situation and compares the average results of replies across guesses. The guesses share one limit. If a card becomes known mid-turn, plan again. [A computer opponent](AI-Guide.md#a-computer-opponent) shows how to check what the computer can see.
 
-Two libraries are for games in which everybody stands on tiles or takes turns. Neither needs the other:
+Three libraries are for games in which everybody stands on tiles or takes turns. The first two do not need each other, and the third uses both:
 
 - **Grids,** `Shvlchck.Grids`: every tile that somebody can reach when ground takes a different number of steps, what can be seen from a tile, a tile that the player chooses with the mouse, the keys or a gamepad, and a view that moves over a large map.
 - **A computer opponent,** `Shvlchck.TurnPlanning`: it plans whole turns and thinks about the answer of the other side. When something is hidden, such as the cards in a hand, it can try its turn in several guesses. It works for any game with two sides that take turns, also without a grid.
+- **Battles,** `Shvlchck.Battles`: a few people on each side go over tiles, strike, throw, charge, push and help each other, one side after the other. The game says beforehand exactly what an action will do. Fighters, actions and maps are data files, and the computer can play the other side on easy, normal or hard.
 
 A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and says how sure the result is, such as whether the first player has an advantage. No game carries it.
 
-[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all three with small examples. [Turned Earth](../../games/prototypes/TurnedEarth/docs/man/README.md) is a whole strategy game, and the computer in [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) guesses hidden cards.
+[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all of them with small examples. The yard of [Common Ground](../../games/CommonGround/docs/man/README.md#the-yard) is a battle to try and to copy from. [Turned Earth](../../games/prototypes/TurnedEarth/docs/man/README.md) is a whole strategy game, and the computer in [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) guesses hidden cards.
 
 ### Drag and drop
 

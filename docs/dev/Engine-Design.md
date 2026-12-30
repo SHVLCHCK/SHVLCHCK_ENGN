@@ -6622,6 +6622,8 @@ The goal is that the fighting of a small game needs about 150 lines of C#. Step 
 
 ### Fights in turns
 
+**Built in step 107.** [What step 107 settled](#what-step-107-settled) has the reasons, and [the guide](../man/AI-Guide.md#battles-in-turns) says how to use it.
+
 **What comes now is a battle on a grid,** with several people on each side, as in Turned Earth. A small field with one against one works too.
 
 | Part | Plan |
@@ -6740,7 +6742,7 @@ A small game whose only purpose is to show the systems. **It becomes the one gam
 |---|---|---|
 | **The green** | From above: swing, roll, up to 800 rats, boars and toads. Later waves, the badger as a boss, and a list of high scores | Deep Sett |
 | **The hillside** | From the side: jumping, throwing clods of earth, beetles, frogs, bees, and a small boss with a pattern. A best time | Spadework |
-| **The yard** | In turns: villagers against raiders on a grid, with the computer as opponent | Turned Earth |
+| **The yard** | In turns: three villagers keep the baker safe against rats, boars and a toad, with the computer as opponent | Turned Earth |
 | **The lane** | Connects the three: somebody to talk to, one quest, a chest, a key and a gate | Deep Sett |
 
 - **Until step 109,** the places are chosen from the title. Then the lane connects them.
@@ -6998,9 +7000,9 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [103. Raise the crowd](#step-103-raise-the-crowd) | Done, csb tries it | The heroine on the green of Common Ground, swinging at 300 rats | Opus 5.6 | high | recastnavigation, Nez |
 | [104. Give them minds](#step-104-give-them-minds) | Done, csb tries it | Rats, boars and toads that notice, warn, strike and give up | Opus 5.6 | medium | Nez, pixelfx |
 | [105. Jump and shoot](#step-105-jump-and-shoot) | Done | A hillside seen from the side: jump, throw, and three kinds of enemy | Opus 5.6 | medium | |
-| [106. Call the waves and the boss](#step-106-call-the-waves-and-the-boss) | Next | A complete round on the green, with waves, things to pick up and the badger | Opus 5.6 | medium | 00GameDevs-VFX-Library |
-| [107. Take turns](#step-107-take-turns) | Outline | A battle on a grid against the computer | Opus 5.6 | medium | boardgame.io |
-| [108. Follow the game](#step-108-follow-the-game) | Outline | Music that changes with the fight, and lists of the best results | Opus 5.6 | medium | |
+| [106. Call the waves and the boss](#step-106-call-the-waves-and-the-boss) | Done, csb tries it | A complete round on the green, with waves, things to pick up and the badger | Opus 5.6 | medium | 00GameDevs-VFX-Library |
+| [107. Take turns](#step-107-take-turns) | Done, csb tries it | A battle on a grid against the computer | Opus 5.6 | medium | boardgame.io |
+| [108. Follow the game](#step-108-follow-the-game) | Next | Music that changes with the fight, and lists of the best results | Opus 5.6 | medium | |
 | [109. Open the chest](#step-109-open-the-chest) | Outline | A lane with a quest, a chest, a key and a gate | Sonnet 5.6 | high | YarnSpinner |
 | [110. Write down enemies and fights](#step-110-write-down-enemies-and-fights) | Outline | The guide, and new games that start from Common Ground | Opus 5.6 | medium | |
 | [111. Let a new AI try](#step-111-let-a-new-ai-try) | Outline | Three small games that an AI made from the prompt alone | Sonnet 5.6 | medium | |
@@ -9993,7 +9995,7 @@ Done when an exported Starter shows its manual with a gamepad alone, from the ti
 
 ### Enemies and fights: steps 103 to 111
 
-[Enemies and fights](#enemies-and-fights) has the plan. csb said on 2026-12-30 that all nine steps can be done one after the other, each with its commit, and that csb tests in the morning. They are released together with ActionRoguelite, without a closing round of their own. Steps 103 to 107 have their full prompts here. The others have an outline, and the step before writes the full prompt, because it knows what the engine can do by then.
+[Enemies and fights](#enemies-and-fights) has the plan. csb said on 2026-12-30 that all nine steps can be done one after the other, each with its commit, and that csb tests in the morning. They are released together with ActionRoguelite, without a closing round of their own. Steps 103 to 108 have their full prompts here. The others have an outline, and the step before writes the full prompt, because it knows what the engine can do by then.
 
 **For every one of them:** the rules for every step count. Engine parts are tested thoroughly, and Common Ground gets only a quick look, without balancing. No other game changes except as [what the finished games keep](#what-the-finished-games-keep) says. Each step writes its part of the guide, brings [Engine-Systems.md](../man/Engine-Systems.md) up to date, and moves its files from `Trials/waiting/` to `Trials/ready/`. Values of a game are in its JSON files and not in its code. Reference projects are for ideas only, never for code.
 
@@ -10365,8 +10367,8 @@ This step is large. Do the parts in this order, and let everything run after eac
 - A party of four in a row against one boss, as in Final Fantasy III. It only has to show whether the format leaves room for a battle without a grid.
 Say in the README beside them what did not fit and what you changed because of it.
 
-2. Shvlchck.Battles, a new library that needs only Core and Grids. It draws nothing, and does not know Shvlchck.Fights.
-- battle.json with a schema: fighters with health, steps, size and actions. Actions go beside, are thrown, or are a charge. They take or give health, push by some tiles, have a reach, can bring a condition, and can be limited to a few uses.
+2. Shvlchck.Battles, a new library that needs Core, Grids and TurnPlanning. It draws nothing, and does not know Shvlchck.Fights.
+- fighters.json and battle.json with a schema each: fighters with health, steps, size and actions, and one battle with its map. Actions go beside, are thrown, or are a charge. They take or give health, push by some tiles, have a reach, can bring a condition, and can be limited to a few uses.
 - Conditions such as dazed, held, stronger and slower: a name, a number of turns, and what changes.
 - One side after the other. Within a side, the player chooses the order.
 - The aim of a battle: drive all off, hold out until a round, or keep somebody safe. Whoever comes later arrives in a certain round, from marks of the map.
@@ -10401,16 +10403,103 @@ Not in this step: chance, cover, hidden people, more than two sides, equipment, 
 Done when csb can win and lose a battle in the yard with mouse, keys or gamepad, and see before each action what it will do.
 ```
 
+**Result:** done on 2026-12-30 as version 26.12.9.5. In the yard of Common Ground, three villagers keep the baker safe against rats, boars and a toad, with mouse, keys or gamepad, and the picture and a text say what each action will do before it is done.
+
+#### What step 107 settled
+
+**The library**
+
+- **It needs `Shvlchck.TurnPlanning` too,** because the opponent is in it. The text of the step said only `Core` and `Grids`.
+- **There are two files.** `fighters.json` says who there is and what they can do, and `battle.json` is one battle. The same rats can come to many battles, and a battle without a grid would need only another second file.
+- **Foreseeing does the commands on a copy.** So there is no second calculation that could say something else. An answer has every event, the health before and after, and a name for each "no".
+- **Going and acting are two commands,** and the choice of a target far away foresees both together.
+- **A turn of a condition counts only for whoever could still do something in it.** Otherwise a shield would be over before the others had their turn.
+- **A turn ends by itself** when nobody can do anything more.
+- **Whoever finds no room to arrive waits** and comes in a later round.
+- **Every aim has a last round,** so every battle ends.
+- **The opponent goes on trying when all is lost.** At first it did nothing then, because every turn was equally bad.
+- **The first click after the keys only points.** The player has not seen yet what it would do there.
+
+**Common Ground**
+
+- **Showing a battle is not in the engine.** `BattleShow` lets things happen one after the other in the picture, and `BattleWords` makes the texts. Both are in `src/Shared`, because the yard had 1,093 lines with them. It has 635 now. When a second game needs them, they can become a library.
+- **The computer thinks while the last action is still seen,** so nobody notices a pause.
+
+**What was measured**
+
+| What | Result |
+|---|---|
+| 3,000 random battles | Checking, foreseeing and doing agreed each time, and every battle ended |
+| The mill beside Turned Earth, 60 battles | The same places, blows, results and ends, where both have the same rule |
+| Hard against easy, normal against easy, hard against normal | 46 to 6, 49 to 8, and 37 to 16 of 60 each. The others had no winner |
+| A simple player in the yard, 20 battles for each level | Won 20 on easy, 16 on normal and 3 on hard |
+| The longest thinking in the yard, on hard | 70 steps, a little more than a second, while the game goes on. The longest step took 22 milliseconds in a test without optimization of the game, and most take far less |
+
+**From boardgame.io,** the idea came that the player's side runs a move with the same rules beforehand. It is in the list of inspirations.
+
+**What is still weak**
+
+- **With the aim `driveOff`, the computer may keep its last one away** until the rounds run out, because then it wins. The yard has another aim.
+- **Hard may be too hard.** The simple player never thinks about the answer of the others, so a person should do better. Only csb can say.
+- **A real gamepad and a real mouse were not tried,** only their input in tests.
+- **People are taller than a tile,** so somebody can cover the tile behind them.
+
 ### Step 108: Follow the game
 
-**Outline.** **Model:** `claude-opus-5-6` · **Effort:** medium, because one file format has to replace the music code of six games without a change that anybody hears
+**Model:** `claude-opus-5-6` · **Effort:** medium, because one file format has to replace the music code of six games without a change that anybody hears
 
-- [Music that follows the game](#music-that-follows-the-game) in `Shvlchck.Music`, and [high scores and best times](#high-scores-and-best-times) in `Shvlchck.Records`.
-- First write down for all six games when they ask for which state and tune. Then switch one game after the other, and compare. The same for the three games with results, with files from before the change.
-- Two pages: the list of results, and a place in it that has just been reached.
-- On the green, the music is calm, then a fight, then the boss. A round gives a place in the list, and the hillside a best time.
-- If it gets too long, records become a step of their own (Sonnet 5.6, medium).
-- *Look at:* our own six games.
+```text
+Do step 108 of the SHVLCHCK game engine: music that follows the game, and lists of the best results.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-NewGame.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Music that follows the game", "High scores and best times", "What the finished games keep", "How the corners stay separate", "What step 107 settled" and "Rules for every step". Read src/Shvlchck.Music, src/Shvlchck.Menus, games/CommonGround/src, the folder src/Playback and the file src/data/music.json of Deep Sett, Spadework, Roadworks, Turned Earth and Call a Spade, src/Playback/MusicDirector.cs of "Well, Spoken", and what Fixin' (games/prototypes/Breakout), Marble Run and Roadworks do with results. First compare this text with what the engine can do now, and correct it where the two differ.
+
+This step is large. Do the parts in this order, and let everything run after each one. If it gets too big, stop after a part and say what is left, instead of finishing all of them halfway. When the music alone fills the step, the lists of results become a step of their own (Sonnet 5.6, medium). Write its prompt then.
+
+1. Write down what the games do today, before you change anything.
+- For each of the six games, a test plays a fixed row of moments and writes down in which step the game asks for which song, state, short tune, volume, beginning and end. Keep these lists in the tests of each game. The recorded runs in artifacts/recorded-runs help for Deep Sett, Spadework and Roadworks.
+- Make a table of what each game needs, and put it under "What step 108 settled". Seen so far: Deep Sett has a song for each place, leaves a song in its calm state, and plays the most important of several tunes. Turned Earth waits a little before the music of the raiders and lets it last for a shortest time, and its song ends after a battle. Roadworks begins its song again, lets it end, and has to know whether a tune was heard, because a sound says it otherwise. Call a Spade plays the tune for the end over the calm music, and its outro only after the closing scene. "Well, Spoken" is quiet for a while after a tune, and quieter while somebody speaks.
+
+2. Music that follows the game, in Shvlchck.Music.
+- music.json with a schema: moods with the most important first, each with a state of the song, and with how long it lasts on, its shortest time, and how much later it begins. Short tunes by names of the game's own, with the most important first. Songs for places. Volumes for playing, for menus and for a pause.
+- In each step, the game says which moods are true, where it is, and what happened. It never says a state of a song.
+- A song that is left goes back to its calm mood, so that it never comes back in the middle of an old fight. A song can end and begin again. The game can ask whether a tune was heard.
+- Its random numbers are its own, so a game plays the same with and without music. It makes no garbage in a step.
+- Names that a song does not have are found at the start, with line and column and an error code. The state report says what was asked for.
+
+3. Switch one game after the other, and compare its list from part 1 after each one: the same request in the same step. Begin with Spadework, the simplest. Then Deep Sett, Turned Earth, Roadworks, Call a Spade and "Well, Spoken". Remove the old code of a game only when its list is the same. When a game does not fit without a special case in the engine, it keeps its own code, and you say so. The quiet sounds of places in "Well, Spoken" stay there.
+
+4. Lists of results, in Shvlchck.Records, a new library that needs only Core.
+- A game describes its lists in records.json: a name of its own, whether more or less is better, whether it is a number or a time, and how many results it keeps. A list can have one part for each course or level.
+- The game offers a result, also with a few numbers that belong to it, such as the level that was reached. It hears whether it is a new best and which place it has. Whoever was first stays ahead when two are equal.
+- The results are kept with SafePlayerFiles, also in a portable game. A damaged file never stops a game, and is not overwritten without a copy, as today.
+- Results of a list that the game no longer has stay in the file.
+
+5. Fixin', Marble Run and Roadworks use it. The results that players already have must stay: read high-scores.json of Fixin' and best-times.json of the two others in the form they have now, and never write over them before the new file is safe. Roadworks has laps, and races with a number of laps.
+
+6. Two pages in the style of the menus, in Shvlchck.Menus: a list of results, and the same list after a game with the new place marked. Mouse, keys and gamepad work on both. Shvlchck.Menus must not need Shvlchck.Records if a plain list of lines is enough.
+
+7. Common Ground.
+- One song for all corners: a copy of one of ours that has a calm state, a fight and a boss. On the green, the music is calm, then a fight while somebody is after the heroine, then the boss. The hillside does the same with its boar. In the yard, it is calm in the turn of the player and a fight in that of the others, if that sounds good. Otherwise it stays calm.
+- A finished round on the green gives a place in a list, one for each level of difficulty. The hillside has a best time, which begins anew with the hillside and not at the resting place. The yard has no list. The title gets a line for the results.
+- Each corner stays below 700 lines, and tells the frame only its result.
+
+Tests:
+- The lists of all six games from part 1 are the same after the change.
+- Moods that change in every step never make the music nervous: the shortest times are kept. Of two tunes in one step, the more important one is heard.
+- Files of results from before the change, one real one for each of the three games, also a damaged, an empty and a missing one.
+- Equal results, a full list, a list that got shorter, and a result that is not good enough.
+- The recorded runs of the games are the same in every digit.
+
+Because finished games change in this step, run all tests once at the end.
+
+Write it down: the guide with a compiled example of music with two moods and of a list, Engine-Systems.md, where both move to the systems that exist and "Music and scores until then" goes away, TROUBLESHOOTING.md, the manual of Common Ground, those of the three games if a page looks different, and the making-of file of the version. Then write the full prompt of step 109 from its outline.
+
+Look at: our own six games. No other project is needed.
+
+Not in this step: new songs, online lists, typing a name, wind and wells of places, and a new look of any finished game.
+
+Done when csb can hear the music change on the green from calm to a fight to the badger, see a place in the list after a round, and still find the old best results in Fixin', Marble Run and Roadworks.
+```
 
 ### Step 109: Open the chest
 

@@ -28,6 +28,7 @@
     "items": [
       { "text": "The green", "action": "green" },
       { "text": "The hillside", "action": "hillside" },
+      { "text": "The yard", "action": "yard" },
       { "text": "How to play", "action": "manual" },
       { "text": "Settings", "action": "settings" },
       { "text": "Licenses", "action": "licenses" },
@@ -59,8 +60,12 @@
       { "action": "throw", "text": "Throw" },
       { "action": "swing", "text": "Swing" },
       { "action": "roll", "text": "Roll" },
-      { "action": "more", "text": "Harder, or more rats" },
-      { "action": "fewer", "text": "Easier, or fewer rats" },
+      { "action": "more", "text": "Next action, or harder" },
+      { "action": "fewer", "text": "Action before, or easier" },
+      { "action": "choose", "text": "Choose, or do it" },
+      { "action": "back", "text": "Take back" },
+      { "action": "next-person", "text": "Next person" },
+      { "action": "end-turn", "text": "End the turn" },
       { "action": "pause", "text": "Pause" }
     ],
     "listTop": 210,

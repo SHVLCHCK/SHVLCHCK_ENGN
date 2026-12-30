@@ -425,13 +425,16 @@ dotnet test --project tests/Shvlchck.Roads.Tests
 
 ## Change the parts for games with turns
 
-Ways, sight, pointing and the view on a grid (`src/Shvlchck.Grids`) and the computer opponent (`src/Shvlchck.TurnPlanning`) are two libraries that do not know each other. Only games that name them in their project carry them. The tool that measures games (`tools/Shvlchck.Measuring`) is only for programs beside a game. [Games with turns on a grid](../man/AI-Guide.md#games-with-turns-on-a-grid) in the guide shows how to use them, and [their rules](../../.github/agents/SHVLCHCK-Turns.agent.md) say what a change must keep. Their own tests need no game:
+Ways, sight, pointing and the view on a grid (`src/Shvlchck.Grids`) and the computer opponent (`src/Shvlchck.TurnPlanning`) are two libraries that do not know each other. Battles in turns (`src/Shvlchck.Battles`) use both. Only games that name them in their project carry them. The tool that measures games (`tools/Shvlchck.Measuring`) is only for programs beside a game. [Games with turns on a grid](../man/AI-Guide.md#games-with-turns-on-a-grid) in the guide shows how to use them, and [their rules](../../.github/agents/SHVLCHCK-Turns.agent.md) say what a change must keep. Their own tests need no game:
 
 ```sh
 dotnet test --project tests/Shvlchck.Grids.Tests
 dotnet test --project tests/Shvlchck.TurnPlanning.Tests
+dotnet test --project tests/Shvlchck.Battles.Tests
 dotnet test --project tests/Shvlchck.Measuring.Tests
 ```
+
+For battles, `RandomBattleTests` play thousands of random ones, `OpponentTests` let the computer play against itself, and `EngineBattleTests` in `tests/Shvlchck.TurnedEarth.Tests` compare the rules with those of Turned Earth. [The trials](../../tests/Shvlchck.Battles.Tests/Trials/README.md) are battles of several kinds of games as files. Look at them before you change the format. [What step 107 settled](Engine-Design.md#what-step-107-settled) has the reasons.
 
 The battles of Turned Earth show whether a change alters how the opponent plays. Run this before and after the change with two different folders, and compare `battles.csv` in them. When every line is the same, the computer plays the same:
 

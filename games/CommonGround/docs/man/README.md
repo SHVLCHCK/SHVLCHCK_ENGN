@@ -4,7 +4,7 @@
 
 </div>
 
-A game with a corner for each kind of enemy, move or fight that the engine has. Try one, look at its data, and copy it into a game of your own. So far there are two corners.
+A game with a corner for each kind of enemy, move or fight that the engine has. Try one, look at its data, and copy it into a game of your own. So far there are three corners.
 
 ## The green
 
@@ -43,6 +43,34 @@ You see it from the side. Run and jump to the flag at its other end, and throw c
 
 You have four hearts. The small flag before the pit gives them all back. After the last one, a throw begins the hillside again, or at the small flag when you were there. At the large flag, a throw begins from the start. Down and jump together drop you through a wooden ledge.
 
+## The yard
+
+The rats, the boars and the toad have found out where the cakes come from. **Keep the baker safe until round 8 is over,** or drive everybody off. It is a battle in turns: first you, then they.
+
+**Before you begin,** choose easy, normal or hard with Q and E, or the shoulder buttons.
+
+**In your turn,** each of the three can go some tiles and then do one thing, in the order that you like:
+
+| Who | What they can do |
+|---|---|
+| Heroine | **Shovel:** takes 2 and pushes 2 tiles away. Against a wall or somebody else, it takes one more. **Brace:** until your next turn, every blow takes one less from her |
+| Beekeeper | **Bees:** thrown up to 4 tiles. They take 1, and whoever is stung gets 3 steps less far in the next turn |
+| Baker | **Rolling pin:** takes 1 and pushes 1 tile away. **Honey cake:** gives 2 back to somebody on the next tile, three times in a battle |
+
+1. The one with the yellow frame has the turn. Tiles that can be reached are light, and whoever can be hit has a red frame.
+2. Point at a tile or at somebody. The way lights up, the text at the bottom says what will happen, and the squares above the heads that would be lost change their color. **It always happens exactly like that.** There is no luck in it.
+3. Click, or press Enter, to do it. Whoever is too far away for a blow goes there first.
+4. A step can be taken back with the right mouse button or Backspace, as long as nothing else was done with that person.
+5. Click on a friend to change to them, or press Tab. T ends the turn early. When all three are done, it ends by itself.
+
+| Who | What they do | What helps |
+|---|---|---|
+| Rat | Goes 5 tiles and bites for 1. When a second rat is beside the same person, a bite takes 2 | Push one of them away |
+| Boar | Charges up to 5 tiles straight ahead for 2, and pushes | Do not stand in a line with it. When it runs against a wall, it is dazed: it misses its turn, and each blow takes one more |
+| Toad | Spits up to 3 tiles for 1 | Bushes do not stop it, but walls and trees do |
+
+More of them come from the paths in the north, the east and the south. High grass takes two steps. The hearts in the corner are those of the baker.
+
 ## Controls
 
 | | Keyboard | Mouse | Gamepad |
@@ -54,6 +82,12 @@ You have four hearts. The small flag before the pit gives them all back. After t
 | Throw, on the hillside | X or J | | Left face button |
 | Harder, or more rats, on the green | E | | Right shoulder button |
 | Easier, or fewer rats, on the green | Q | | Left shoulder button |
+| Point at a tile, in the yard | Arrow keys, or W, A, S and D | Move it | Left stick or direction buttons |
+| Do it, in the yard | Enter or Space | Click | Bottom face button |
+| Take a step back, in the yard | Backspace | Right button | Right face button |
+| Another action, in the yard | Q and E | | Shoulder buttons |
+| Next person, in the yard | Tab | | Left face button |
+| End the turn, in the yard | T | | Top face button |
 | Pause | Escape or P | | Start button |
 | Choose a line of a menu | Up and down arrow keys, or W and S | Point at it | Left stick or direction buttons |
 | Do what the line says | Enter or Space | Click | Bottom button |
@@ -94,9 +128,10 @@ The name of a corner starts the game right there:
 ```sh
 dotnet run --project games/CommonGround/src -- green
 dotnet run --project games/CommonGround/src -- hillside
+dotnet run --project games/CommonGround/src -- yard
 ```
 
-With `--show-boxes` you see what the rules see: everybody's box, what a warning will hit, and what hits right now. [The guide](../../../../docs/man/AI-Guide.md#see-the-boxes-of-a-fight) explains the colors:
+On the green and the hillside, `--show-boxes` shows what the rules see: everybody's box, what a warning will hit, and what hits right now. [The guide](../../../../docs/man/AI-Guide.md#see-the-boxes-of-a-fight) explains the colors:
 
 ```sh
 dotnet run --project games/CommonGround/src -- green --show-boxes

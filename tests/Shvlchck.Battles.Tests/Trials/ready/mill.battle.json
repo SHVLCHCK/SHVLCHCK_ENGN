@@ -1,0 +1,47 @@
+{
+  "formatVersion": 1,
+  "aim": { "kind": "keepSafe", "fighter": "heroine", "lastRound": 10 },
+  "legend": {
+    "1": { "mark": "north", "steps": 2 },
+    "2": { "mark": "east", "steps": 2 },
+    "3": { "mark": "south", "steps": 2 },
+    ".": {},
+    "=": {},
+    ",": { "steps": 2 },
+    ":": { "steps": 2 },
+    "_": {},
+    "#": { "isClosed": true, "stopsThrows": true },
+    "T": { "isClosed": true, "stopsThrows": true },
+    "g": { "isClosed": true },
+    "H": { "fighter": "heroine" },
+    "S": { "fighter": "smith" },
+    "K": { "fighter": "beekeeper" },
+    "B": { "fighter": "baker" }
+  },
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTT",
+    "T........T.........T",
+    "T..:1:......T...::.T",
+    "T..::.........,,:2:T",
+    "T.....####_###,,,,.T",
+    "T..T..#g_____#.....T",
+    "T.....#g___B_#.....T",
+    "======_______H.S====",
+    "T.....#g_____#.K...T",
+    "T.....####_###..T..T",
+    "T..,,,.............T",
+    "T..,,,..T....::....T",
+    "T.........:3:..T...T",
+    "TTTTTTTTTTTTTTTTTTTT"
+  ],
+  "arrivals": [
+    { "round": 2, "mark": "north", "fighter": "rat" },
+    { "round": 2, "mark": "south", "fighter": "rat" },
+    { "round": 3, "mark": "east", "fighter": "toad", "levels": ["normal", "hard"] },
+    { "round": 4, "mark": "north", "fighter": "rat" },
+    { "round": 4, "mark": "south", "fighter": "boar", "levels": ["normal", "hard"] },
+    { "round": 5, "mark": "east", "fighter": "toad", "levels": ["normal", "hard"] },
+    { "round": 5, "mark": "south", "fighter": "rat", "levels": ["hard"] },
+    { "round": 6, "mark": "east", "fighter": "boar" }
+  ]
+}

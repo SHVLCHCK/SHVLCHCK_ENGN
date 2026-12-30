@@ -7,9 +7,12 @@
     <Compile Include="../Shared/SimpleWays.cs" Link="SimpleWays.cs" />
     <!-- The data of the real game, for tests that change a file and read it again. -->
     <None Include="../../games/prototypes/TurnedEarth/src/data/**" LinkBase="GameData" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The mill as a battle of the engine, to compare the rules. -->
+    <None Include="../Shvlchck.Battles.Tests/Trials/ready/mill.*.json" LinkBase="Trials" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../games/prototypes/TurnedEarth/art/TurnedEarth.Art.csproj" />
     <ProjectReference Include="../../games/prototypes/TurnedEarth/balance/TurnedEarth.Balance.csproj" />
     <ProjectReference Include="../../games/prototypes/TurnedEarth/src/TurnedEarth.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Battles/Shvlchck.Battles.csproj" />
   </ItemGroup>
 
 </Project>

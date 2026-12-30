@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- The opponent tries many thousand situations in a turn, so this is fast in debug builds too. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../Shvlchck.Grids/Shvlchck.Grids.csproj" />
+    <ProjectReference Include="../Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Battles.Tests" />
+  </ItemGroup>
+
+</Project>

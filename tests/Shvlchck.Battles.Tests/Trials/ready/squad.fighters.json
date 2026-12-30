@@ -1,0 +1,26 @@
+{
+  "formatVersion": 1,
+  "fighters": {
+    "ranger": { "health": 5, "steps": 4, "runSteps": 8, "actions": ["blade", "shotgun"] },
+    "marksman": { "health": 4, "steps": 4, "runSteps": 8, "actions": ["rifle", "pistol"] },
+    "specialist": { "health": 4, "steps": 4, "runSteps": 8, "actions": ["carbine", "medical-drone", "protective-drone"] },
+    "trooper": { "health": 3, "steps": 4, "runSteps": 8, "actions": ["carbine"] },
+    "psychic": { "health": 4, "steps": 4, "runSteps": 8, "actions": ["carbine", "stasis"] },
+    "mech": { "health": 8, "steps": 5, "runSteps": 9, "size": 2, "actions": ["cannon"] }
+  },
+  "actions": {
+    "blade": { "way": "beside", "damage": 4 },
+    "shotgun": { "way": "throw", "reach": 4, "damage": 3 },
+    "rifle": { "way": "throw", "reach": 12, "damage": 4, "uses": 3 },
+    "pistol": { "way": "throw", "reach": 6, "damage": 2 },
+    "carbine": { "way": "throw", "reach": 7, "damage": 2 },
+    "medical-drone": { "way": "throw", "for": "friends", "reach": 9, "heals": 3, "uses": 2 },
+    "protective-drone": { "way": "throw", "for": "friends", "reach": 9, "condition": "shielded" },
+    "stasis": { "way": "throw", "reach": 6, "condition": "held-in-place", "uses": 1 },
+    "cannon": { "way": "throw", "reach": 8, "damage": 3 }
+  },
+  "conditions": {
+    "shielded": { "turns": 1, "moreDamageTaken": -2 },
+    "held-in-place": { "turns": 1, "cannotGo": true }
+  }
+}

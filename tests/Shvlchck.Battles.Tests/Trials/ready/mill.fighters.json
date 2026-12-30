@@ -1,0 +1,26 @@
+{
+  "formatVersion": 1,
+  "fighters": {
+    "heroine": { "health": 5, "steps": 4, "actions": ["shovel"] },
+    "smith": { "health": 6, "steps": 3, "actions": ["hammer"] },
+    "beekeeper": { "health": 4, "steps": 4, "actions": ["bees"] },
+    "baker": { "health": 5, "steps": 4, "actions": ["rolling-pin", "honey-cake"] },
+    "rat": { "health": 2, "steps": 5, "actions": ["bite"] },
+    "boar": { "health": 4, "steps": 3, "actions": ["tusks"] },
+    "toad": { "health": 3, "steps": 3, "actions": ["spit"] }
+  },
+  "actions": {
+    "shovel": { "way": "beside", "damage": 1 },
+    "hammer": { "way": "beside", "damage": 2, "pushTiles": 1, "damageWhenPushedAgainst": 1 },
+    "bees": { "way": "throw", "reach": 3, "damage": 1, "condition": "slower" },
+    "rolling-pin": { "way": "beside", "damage": 1 },
+    "honey-cake": { "way": "beside", "for": "friends", "heals": 2, "uses": 3 },
+    "bite": { "way": "beside", "damage": 1, "moreDamageTogether": 1 },
+    "tusks": { "way": "charge", "reach": 5, "damage": 2, "pushTiles": 1, "damageWhenPushedAgainst": 1, "conditionAtWall": "dazed" },
+    "spit": { "way": "throw", "reach": 3, "damage": 1 }
+  },
+  "conditions": {
+    "dazed": { "turns": 1, "missesTurn": true, "moreDamageTaken": 1 },
+    "slower": { "turns": 1, "moreSteps": -2 }
+  }
+}

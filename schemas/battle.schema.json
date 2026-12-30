@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "battle",
+  "description": "One battle: its map, who stands where, who comes later, and what it is about.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "aim": {
+      "description": "What the battle is about, as the heroes see it.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "What the heroes have to do. 'driveOff' beats everybody until the last round is over. 'holdOut' only has to last that long. 'keepSafe' is the same, but the battle is lost as soon as 'fighter' is out.",
+          "enum": [
+            "driveOff",
+            "holdOut",
+            "keepSafe"
+          ]
+        },
+        "lastRound": {
+          "description": "The last round. Both sides have one turn in each round. When it is over, the battle ends.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "fighter": {
+          "description": "Who has to be kept safe, with a name from the fighters. Only for 'keepSafe', which needs it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "lastRound"
+      ],
+      "additionalProperties": false
+    },
+    "legend": {
+      "description": "What each character of the drawing in 'rows' is. A name here is one character that a US keyboard has, but not a space, a double quote or a backslash.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "description": "How many steps it takes to enter the tile. Leave it out for 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "isClosed": {
+            "description": "Put true when nobody can enter the tile, such as a wall or water.",
+            "type": "boolean"
+          },
+          "stopsThrows": {
+            "description": "Put true when nothing can be thrown over the tile, such as a wall. Water is only closed.",
+            "type": "boolean"
+          },
+          "fighter": {
+            "description": "Who begins here, with a name from the fighters. Somebody large stands here with the lower left tile.",
+            "type": "string"
+          },
+          "side": {
+            "description": "The side of 'fighter'. Leave it out for the heroes.",
+            "enum": [
+              "heroes",
+              "enemies"
+            ]
+          },
+          "mark": {
+            "description": "A name for the tile, for 'arrivals' and for the game. Several tiles can have the same one.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "patternErrorMessage": "lowercase letters and digits, with hyphens between words"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "rows": {
+      "description": "The map as a drawing made of text, with one text for each row of tiles, from the top to the bottom. Each character is a tile that 'legend' explains. All rows need the same number of characters.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "arrivals": {
+      "description": "Who comes later, or only on some levels. Leave it out when everybody is there from the beginning.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "round": {
+            "description": "The round at whose beginning they come. 1 is there from the beginning.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "mark": {
+            "description": "The mark in the drawing where they come. When several tiles have it, they take the first free one. When none is free, they wait for the next round.",
+            "type": "string"
+          },
+          "fighter": {
+            "description": "Who comes, with a name from the fighters.",
+            "type": "string"
+          },
+          "side": {
+            "description": "Their side. Leave it out for the enemies.",
+            "enum": [
+              "heroes",
+              "enemies"
+            ]
+          },
+          "levels": {
+            "description": "The levels on which they come. Leave it out for all levels.",
+            "type": "array",
+            "items": {
+              "enum": [
+                "easy",
+                "normal",
+                "hard"
+              ]
+            }
+          }
+        },
+        "required": [
+          "round",
+          "mark",
+          "fighter"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "aim",
+    "legend",
+    "rows"
+  ],
+  "additionalProperties": false
+}

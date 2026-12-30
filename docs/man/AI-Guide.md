@@ -4634,15 +4634,16 @@ It uses no key, so it takes none from your player, and a recording plays the sam
 
 ## Games with turns on a grid
 
-Two parts help a game in which everybody stands on tiles or takes turns, such as a strategy game or a board game. A third one is a tool for you and is not in the game. They do not know each other, so use only what you need:
+Three parts help a game in which everybody stands on tiles or takes turns, such as a strategy game or a board game. A fourth one is a tool for you and is not in the game. Use only what you need:
 
 | Part | What it does |
 |---|---|
 | `Shvlchck.Grids` | Finds every tile within reach and what can be seen, lets the player point at a tile, and moves the view over a map |
 | `Shvlchck.TurnPlanning` | A computer opponent for any game with turns, also one without a grid |
+| `Shvlchck.Battles` | [Battles in turns](#battles-in-turns) between two sides: blows, throws, pushes, conditions and an opponent, from files. It uses the first two |
 | `tools/Shvlchck.Measuring` | Plays a game many times on several cores, and says how sure the result is |
 
-The first two each need a line in the `.csproj` file of the game:
+The first three each need a line in the `.csproj` file of the game:
 
 <!-- from games/prototypes/TurnedEarth/src/TurnedEarth.csproj -->
 ```xml
@@ -4966,8 +4967,188 @@ The report is a table in Markdown. It says for each question what came out, betw
 - The number of cores never changes the result.
 - Change one number of the game at a time, and measure with the same game numbers before and after.
 
+### Battles in turns
+
+`Shvlchck.Battles` has the rules of a battle between two sides on tiles: who can go where, blows, throws, charges, pushes, conditions such as dazed, who comes later, and when it is over. It says beforehand exactly what an action will do, and the computer can play the other side. There is no chance in it, so what was foreseen always happens.
+
+**This, or rules of your own?**
+
+| Take | When |
+|---|---|
+| `Shvlchck.Battles` | A few people on each side go some tiles and do one thing in a turn, as in most tactics games |
+| `Shvlchck.Grids` with rules of your own | A board game, a puzzle, or anything in which the ground changes, pieces are put down, or a turn is something else. The computer opponent above works there too |
+| `Shvlchck.Fights` | Everybody moves at the same time. See [Fights and crowds](#fights-and-crowds) |
+
+Add it to the `.csproj` file of the game:
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Battles/Shvlchck.Battles.csproj" />
+```
+
+The next examples are one small game, in which a guard and an archer hold a gate against wolves. Its code is in `GateGame.cs` in `tests/Shvlchck.Samples.Tests/Guide`. **`fighters.json`** says who there is and what they can do. Several battles can share it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/gate-game/fighters.json -->
+```json
+  "fighters": {
+    "guard": { "health": 6, "steps": 4, "actions": ["spear", "shield"] },
+    "archer": { "health": 4, "steps": 4, "actions": ["bow", "bandage"] },
+    "wolf": { "health": 3, "steps": 5, "actions": ["bite"] }
+  },
+  "actions": {
+    "spear": { "way": "beside", "damage": 2, "pushTiles": 1, "damageWhenPushedAgainst": 1 },
+    "shield": { "way": "self", "condition": "shielded" },
+    "bow": { "way": "throw", "reach": 5, "damage": 1 },
+    "bandage": { "way": "beside", "for": "friends", "heals": 2, "uses": 1 },
+    "bite": { "way": "beside", "damage": 1 }
+  },
+  "conditions": {
+    "shielded": { "turns": 1, "moreDamageTaken": -1 }
+  }
+```
+
+- **`way`** is `beside` for the next tile, `throw` over a clear line, `charge` for a run straight ahead that ends at the target, or `self`.
+- **`for`: `friends`** makes an action for the own side. Without it, it is for the others.
+- A condition lasts for `turns` of whoever has it. It can change the steps and the damage, forbid going, or let somebody miss a turn.
+- With `runSteps`, somebody goes farther when they do nothing else in that turn. With `"size": 2`, somebody stands on two by two tiles.
+
+**`battle.json`** has the map, the aim, and who comes later:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/gate-game/battle.json -->
+```json
+  "aim": { "kind": "holdOut", "lastRound": 6 },
+  "legend": {
+    ".": {},
+    "#": { "isClosed": true, "stopsThrows": true },
+    "~": { "steps": 2 },
+    "x": { "mark": "forest" },
+    "G": { "fighter": "guard" },
+    "A": { "fighter": "archer" },
+    "w": { "fighter": "wolf", "side": "enemies" }
+  },
+  "rows": [
+    "####......xx",
+    "#..#..~~..w.",
+    "#A..G.~~....",
+    "#..#......w.",
+    "####........"
+  ],
+  "arrivals": [
+    { "round": 3, "mark": "forest", "fighter": "wolf", "levels": ["normal", "hard"] }
+  ]
+```
+
+- **`kind`** of the aim is `driveOff`, `holdOut` or `keepSafe`, which also names a `fighter`. Every battle ends after `lastRound` at the latest.
+- Each character of the drawing is a tile, a mark, or a fighter who stands there at the beginning. Without `side`, a fighter is one of the `heroes`.
+- When all marks of an arrival are taken, whoever should come waits for the next round.
+
+The game makes the battle, somebody who chooses for the player, and an opponent:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GateGame.cs -->
+```csharp
+FightersFile fighters = FightersFile.Load(start.Data, "fighters.json");
+BattleFile file = BattleFile.Load(start.Data, "battle.json", fighters);
+battle = new Battle(fighters, file, BattleLevel.Normal);
+chooser = new BattleChooser(battle, Pointing);
+opponent = new BattleOpponent(battle, start.Random);
+```
+
+**Everything that happens is a `BattleCommand`.** The chooser and the opponent only give commands, and your game does them one after the other. So it can show each one before the next happens:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GateGame.cs -->
+```csharp
+// Each command is shown for a moment before the next one happens.
+secondsToWait -= time.StepSeconds;
+
+if (secondsToWait > 0f || battle.End != BattleEnd.None)
+{
+    return;
+}
+
+if (waiting.Count == 0)
+{
+    AddCommands(chooser.IsTurn ? chooser.Step(ReadChoice(input), time.StepSeconds) : Think());
+}
+
+if (waiting.TryDequeue(out BattleCommand command))
+{
+    events = battle.Do(command);
+    secondsToWait = SecondsPerCommand;
+}
+```
+
+`Do` gives a list of what happened, in its order: `Went`, `Acted`, `LostHealth`, `WasPushed`, `WentOut` and others. Start your pictures and sounds from it.
+
+**The player** chooses with the mouse, the keys or a gamepad:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GateGame.cs -->
+```csharp
+private BattleChooserInput ReadChoice(InputState input)
+{
+    return new BattleChooserInput
+    {
+        Pointer = new GridPointerInput
+        {
+            StepsRight = (input.IsDown("move-right") ? 1 : 0) - (input.IsDown("move-left") ? 1 : 0),
+            StepsUp = (input.IsDown("move-up") ? 1 : 0) - (input.IsDown("move-down") ? 1 : 0),
+            MousePlace = input.MousePosition is Vector2 mouse ? FindPlace(mouse, input) : null,
+            IsMouseUsed = input.HasMouseMoved || input.WasPressed("menu-click"),
+        },
+        IsConfirmed = input.WasPressed("choose"),
+        IsCancelled = input.WasPressed("back"),
+        StepsToAction = input.WasPressed("next-action") ? 1 : 0,
+        StepsToFighter = input.WasPressed("next-person") ? 1 : 0,
+        EndsTurn = input.WasPressed("end-turn"),
+    };
+}
+```
+
+After each step, the `BattleChooser` says what to draw: `Fighter` is who is chosen, `Places` where they can go, `Targets` whom they can reach, also after going, and `Way` the tiles in between. **`Forecast` says what the choice would do** before the player confirms it. When nothing can be done, `Refusal` names the reason, such as `TargetIsTooFar`, for a text of your game:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GateGame.cs -->
+```csharp
+// One small box for each point of health. What the choice would take away is dark.
+BattleEffect? effect = chooser.Forecast?.Effects.FirstOrDefault(effect => effect.Fighter == fighter.Number);
+
+for (int point = 0; point < fighter.Health; point++)
+{
+    bool isLost = effect is not null && point >= effect.HealthAfter;
+    DrawBox(frame, middle + new Vector2((point * 0.14f) - 0.35f, 0.42f), new Vector2(0.1f), isLost ? Color.Black : Color.White);
+}
+```
+
+**The computer** thinks a little in each step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GateGame.cs -->
+```csharp
+private IReadOnlyList<BattleCommand> Think()
+{
+    if (!isThinking)
+    {
+        opponent.Begin();
+        isThinking = true;
+    }
+
+    // It thinks a little in each step, so the picture never stops.
+    opponent.Step();
+    isThinking = !opponent.IsReady;
+    return opponent.IsReady ? opponent.Commands : [];
+}
+```
+
+It plays without any settings. The level that the battle was made with says how far it looks and how careful it is. When it should care about other things, add `opponent` to `fighters.json`.
+
+- **Ask before you do something of your own:** `battle.Check(command)` gives the reason why not, and `battle.Foresee(commands)` the whole result. Both use the same code as `Do`, so they never disagree.
+- **Take back:** `BattleCommand.TakeBack` brings somebody back who went and has done nothing else yet. The chooser does it with `IsCancelled`.
+- **Save:** `battle.Save()` gives a `SavedBattle`, which can be a part of a data file of your game. `Battle.Continue` goes on from there.
+- **Test it without a window:** `ReportState` writes the whole battle into the state of the game. The same files, commands and random numbers always give the same battle.
+- With `driveOff`, a clever opponent may keep the last one away from the heroes until the rounds run out, because then it wins. `holdOut` and `keepSafe` make it come.
+
+[The yard of Common Ground](../../games/CommonGround/docs/man/README.md#the-yard) is a battle with pictures, sounds and texts. It can be copied: `games/CommonGround/src/Yard`.
+
 ### What the parts for games with turns cannot do
 
+- A battle has no chance, no cover, no areas that hit several at once, nobody who is hidden, no more than two sides, and nothing that hurts in every turn. Nobody strikes back in the turn of the other side. Everybody stands on a grid, so a party in a row against a monster is not possible.
 - Tiles are squares. There are no hexagons, no slanting steps and no floors above each other. An area is always as wide as it is high.
 - `GridWays` looks at every tile within reach. For one far goal on a huge map it does more work than needed.
 - Nobody sees farther than 12 tiles, counted like steps, and a tile hides completely or not at all.
@@ -6371,7 +6552,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 
 These games show how the parts of the engine work together. Some also have systems of their own, such as the fights and the inventory of `games/prototypes/DeepSett`, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game.
 
-- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [enemies that attack, waves and a boss](#fights-and-crowds), and [a hillside seen from the side](#fights-seen-from-the-side). Each corner is a folder of its own that can be copied, such as `src/Green` with `src/data/green`. Its `README.md` names the files that belong to it.
+- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [enemies that attack, waves and a boss](#fights-and-crowds), [a hillside seen from the side](#fights-seen-from-the-side), and [a battle in turns](#battles-in-turns). Each corner is a folder of its own that can be copied, such as `src/Green` with `src/data/green`. Its `README.md` names the files that belong to it.
 - `games/prototypes/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/prototypes/MixedScene` mixes sprites with a 3D model.
 - `games/prototypes/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.

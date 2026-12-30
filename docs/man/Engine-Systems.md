@@ -43,7 +43,7 @@ Ask this: **could another game use the same thing, with other names, numbers and
 | Touching the golden bell ends the level | An inventory: things that are kept, looked at, used or worn |
 | Reaching the flag wins the level | Quests: tasks that are given, followed and finished. Doors, keys and chests |
 | A gold coin counts ten points, a silver one five, and the best score is kept | A list of high scores with names or places. Money and a shop to spend it in |
-| What one card does, how a piece moves on the board, or a paddle that follows the ball | Computer drivers, or battles between groups on a map |
+| What one card does, how a piece moves on the board, or a paddle that follows the ball | Computer drivers, or battles between groups on a map in general |
 | How fast one kind of enemy is, and what a hit does to it, in `enemies.json` | Enemies in general |
 
 Also part of the game: how it looks, its texts, its levels, and the few lines that connect parts of the engine, as the examples in [the guide](AI-Guide.md) do.
@@ -76,7 +76,7 @@ These change nothing: giving a system another name, building only a small part o
 | Dragging things to places | `Shvlchck.Dragging` | [Drag things to places](AI-Guide.md#drag-things-to-places) | It moves things, but does not keep them. It is no inventory |
 | Levels made of tiles, with walls, slopes and ledges | `Shvlchck.TileMaps` | [2D levels](AI-Guide.md#2d-levels) | [Limits](AI-Guide.md#what-the-parts-for-levels-cannot-do) |
 | A hero who runs, jumps, falls and drops through ledges, seen from the side | `Shvlchck.Platforming` | [Run and jump](AI-Guide.md#run-and-jump) | Ladders, swimming, jumping off walls |
-| Health, swings, rolls, leaps and other moves, hits, touches that hurt, jumping on enemies, warnings, shots, clouds, pushes and a short freeze | `Shvlchck.Fights` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | Battles in turns |
+| Health, swings, rolls, leaps and other moves, hits, touches that hurt, jumping on enemies, warnings, shots, clouds, pushes and a short freeze | `Shvlchck.Fights` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | Fights in which everybody waits for their turn: see `Shvlchck.Battles` |
 | Weapons that fire by themselves, beside what the player does | `Shvlchck.Fights` | [Weapons that fire by themselves](AI-Guide.md#weapons-that-fire-by-themselves) | Upgrades that change their numbers while the game runs |
 | Enemies seen from above who go around walls and surround the player, up to several hundred at once, or who notice, warn, attack, wait for their turn and give up | `Shvlchck.Enemies` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | Ways around walls for somebody wider than a tile |
 | Enemies seen from the side who walk to and fro, hop, fly, or stand and shoot | `Shvlchck.Enemies` | [Fights seen from the side](AI-Guide.md#fights-seen-from-the-side) | Following the hero [through a level](#systems-that-are-missing) |
@@ -91,6 +91,7 @@ These change nothing: giving a system another name, building only a small part o
 | Stories in scenes, with choices | `Shvlchck.Scenes` | [Stories](AI-Guide.md#stories-with-scenes-and-large-figures) | [Limits](AI-Guide.md#what-the-parts-for-stories-cannot-do) |
 | Large people with feelings | `Shvlchck.Figures` | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | The same limits |
 | Reach, sight and pointing on a grid, and the view over a map | `Shvlchck.Grids` | [Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) | [Limits](AI-Guide.md#what-the-parts-for-games-with-turns-cannot-do), such as hexagons |
+| Battles in turns on a map: steps, blows, throws, charges, pushes, conditions, aims, and an opponent that plays by itself | `Shvlchck.Battles` | [Battles in turns](AI-Guide.md#battles-in-turns) | [Limits](AI-Guide.md#what-the-parts-for-games-with-turns-cannot-do), such as chance and cover |
 | A computer opponent for games with turns | `Shvlchck.TurnPlanning` | [A computer opponent](AI-Guide.md#a-computer-opponent) | More than two sides, and good chess |
 | Balls and turning bodies on 3D ground | `Shvlchck.Physics` | [Physics](AI-Guide.md#physics) | [Limits](AI-Guide.md#what-the-physics-cannot-do), such as 2D physics and surfaces that turn |
 | Cars | `Shvlchck.Cars` | [A car](AI-Guide.md#a-car) | [Limits](AI-Guide.md#what-the-parts-for-cars-and-roads-cannot-do) |
@@ -111,7 +112,8 @@ The engine has none of these. A game that needs one stops here. This list has th
 | Shops and money | Trading, currency, upgrades to buy | `Shvlchck.Menus`, `Shvlchck.Conversations` | Points that only count |
 | Experience and skills | Leveling up, skill trees, attributes | `Shvlchck.SavedGames` | Levels that get harder |
 | Crafting, building and farming | Recipes, base building, growing plants | `Shvlchck.Grids`, `Shvlchck.TileMaps` | Levels that are finished from the start |
-| Battles on a map (planned) | Units, armies, tactics | `Shvlchck.Grids`, `Shvlchck.TurnPlanning` | A board game with rules of its own |
+| Battles with chance, cover, hidden people, or more than two sides | Hit chances, fog of war, overwatch | `Shvlchck.Battles` | A battle in which everything can be foreseen |
+| Battles in turns without a map | A party in a row, as in many role-playing games | `Shvlchck.Battles`, which needs a map | A battle on a small map |
 | Races against computer drivers | Opponents, places, overtaking | `Shvlchck.Cars`, `Shvlchck.Roads` | Driving alone against the clock |
 | 2D physics | Falling and stacked boxes, ropes, ragdolls | `Shvlchck.TileMaps`, `Shvlchck.Physics` for balls in 3D | Boxes that stop at walls, or balls in 3D |
 | Turning things that balls hit | Windmill blades, pinball flippers, rotating paddles | `MovingSurface` in `Shvlchck.Physics`, which only slides | A gate or a platform that slides in time. Blades that are only drawn |

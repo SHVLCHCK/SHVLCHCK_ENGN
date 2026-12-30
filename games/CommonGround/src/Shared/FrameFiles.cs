@@ -14,6 +14,7 @@ internal enum MenuAction
 {
     Green,
     Hillside,
+    Yard,
     Continue,
     Again,
     Title,
