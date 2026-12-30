@@ -6,7 +6,7 @@ description: Guides changes to the libraries for games seen from above, which ar
   SHVLCHCK Seen From Above Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261226
+  Last updated: 261230
 -->
 
 # SHVLCHCK Seen From Above Agent
@@ -21,9 +21,9 @@ Deep Sett proved them. [What step 35 settled](../../docs/dev/Engine-Design.md#wh
 
 ## Boundaries
 
-- **None of the four knows another.** `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` only on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. `PublicApiTests` checks it. No other engine library depends on them.
+- **None of the four knows another.** `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` only on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. `PublicApiTests` checks it. Of the other engine libraries, only `Shvlchck.Enemies` depends on one of them, which is `TopDown`.
 - **A game names each one in its project,** so that other games do not carry it.
-- **They know no story.** A fact, a mark and a kind of change are only names. Fights, items, quests and enemies belong in the game.
+- **They know no story.** A fact, a mark and a kind of change are only names. Items and quests belong in the game, and fights and enemies in `Shvlchck.Fights` and `Shvlchck.Enemies`.
 - **They play no sound, load no area and open no window.** They say what happened, such as `HasNewWords`, and the game does the rest.
 
 ## Rules to keep

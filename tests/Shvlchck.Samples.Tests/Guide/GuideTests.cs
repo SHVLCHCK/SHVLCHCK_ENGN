@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -252,14 +252,14 @@ public sealed class GuideTests
     }
 
     [Fact]
-    public void TheEnemiesAreRead()
+    public void TheBirdsAreRead()
     {
         using GameData data = GameData.OpenFolder(Path.Combine(Repository, "tests/Shvlchck.Samples.Tests/Guide"));
 
-        IReadOnlyDictionary<string, Enemy> enemies = data.Read("enemies.json", EnemiesFile.Format).Enemies;
+        IReadOnlyDictionary<string, Bird> birds = data.Read("birds.json", BirdsFile.Format).Birds;
 
-        Assert.Equal((1, null), (enemies["slime"].Health, enemies["slime"].Points));
-        Assert.Equal((EnemyMovement.FliesInCircles, 50), (enemies["bat"].Movement, enemies["bat"].Points));
+        Assert.Equal((1, null), (birds["duck"].Notes, birds["duck"].Points));
+        Assert.Equal((BirdMovement.FliesInCircles, 50), (birds["swallow"].Movement, birds["swallow"].Points));
     }
 
     [Fact]

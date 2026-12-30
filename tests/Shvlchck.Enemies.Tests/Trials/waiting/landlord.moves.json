@@ -1,0 +1,32 @@
+{
+  "formatVersion": 1,
+  "shots": {
+    "jar": { "tilesPerSecond": 6, "tiles": 9, "size": 0.5, "damage": 1, "leaves": "puddle" }
+  },
+  "clouds": {
+    "puddle": { "tiles": 1, "secondsToGrow": 0.1, "seconds": 3, "damage": 1 }
+  },
+  "moves": {
+    "roar": [{ "kind": "rest", "seconds": 1.2 }],
+    "stomp": [
+      { "kind": "warn", "seconds": 0.9 },
+      { "kind": "strike", "seconds": 0.15, "damage": 1, "area": { "shape": "circle", "tiles": 3 }, "push": { "tiles": 2, "seconds": 0.25 } },
+      { "kind": "rest", "seconds": 1.2, "isOpen": true }
+    ],
+    "throw": [
+      { "kind": "warn", "seconds": 0.7, "stopsAimingBefore": 0.2 },
+      { "kind": "shoot", "seconds": 0.02, "shot": "jar", "count": 3, "degrees": 50 },
+      { "kind": "rest", "seconds": 0.8 }
+    ],
+    "call-clods": [
+      { "kind": "warn", "seconds": 0.8 },
+      { "kind": "call", "seconds": 0.5, "enemy": "clod", "count": 12, "mostAlive": 40 },
+      { "kind": "rest", "seconds": 0.8, "isOpen": true }
+    ],
+    "push-walls": [
+      { "kind": "warn", "seconds": 1 },
+      { "kind": "own", "name": "push-walls", "seconds": 2 },
+      { "kind": "rest", "seconds": 1, "isOpen": true }
+    ]
+  }
+}

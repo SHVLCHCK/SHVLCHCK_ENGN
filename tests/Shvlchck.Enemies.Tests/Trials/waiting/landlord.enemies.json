@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "makesRoom": { "tilesApart": 0.1, "tilesPerSecond": 2.5 },
+  "enemies": {
+    "landlord": {
+      "box": { "tilesWide": 2.5, "tilesHigh": 1.5 },
+      "goes": { "kind": "walk", "tilesPerSecond": 1.4, "secondsToFullSpeed": 0.4 },
+      "whenHit": { "dazedSeconds": 0, "stopsMove": false },
+      "beatenSeconds": 3,
+      "stages": [
+        { "health": 30, "moves": ["stomp", "stomp", "throw"], "secondsBetween": 1.8, "tempo": 1 },
+        { "health": 30, "beginsWith": "roar", "moves": ["throw", "call-clods", "stomp"], "secondsBetween": 1.4, "tempo": 1.2 },
+        { "health": 30, "beginsWith": "roar", "moves": ["push-walls", "throw", "stomp", "call-clods"], "secondsBetween": 1.1, "tempo": 1.35 }
+      ]
+    }
+  }
+}

@@ -201,6 +201,13 @@ Four more libraries are for games such as Deep Sett, and none of them needs anot
 - **Saved games,** `Shvlchck.SavedGames`: slots that keep where the player was, and what the game wants to remember.
 - **Conversations,** `Shvlchck.Conversations`: people talk in a box at the lower edge, with choices, and remember what was said. Each conversation is a data file. The words can appear together with [a voice](#voices).
 
+Two more are for fights, seen from above or from the side:
+
+- **Fights,** `Shvlchck.Fights`: health, swings, rolls and pushes. Every move is described in a data file, and a hit can stop everybody for a moment.
+- **Enemies,** `Shvlchck.Enemies`: a crowd of hundreds that goes around walls and surrounds the player. Enemies that attack come later.
+
+[Fights and crowds](AI-Guide.md#fights-and-crowds) shows how, and [Common Ground](../../games/CommonGround/docs/man/README.md) is a game to try and to copy from.
+
 Saved games and conversations fit other kinds of games too. [Games seen from above](AI-Guide.md#games-seen-from-above) builds a small village with all four.
 
 ### Special effects

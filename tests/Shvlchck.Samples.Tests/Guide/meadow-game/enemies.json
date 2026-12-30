@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../schemas/enemies.schema.json",
+  "formatVersion": 1,
+  "makesRoom": { "tilesApart": 0.1, "tilesPerSecond": 2.5 },
+  "enemies": {
+    "rat": {
+      "health": 2,
+      "box": { "tilesWide": 0.6, "tilesHigh": 0.4 },
+      "goes": { "kind": "walk", "tilesPerSecond": 3, "varies": 0.1, "secondsToFullSpeed": 0.1 },
+      "whenHit": { "dazedSeconds": 0.4, "stopsMove": true },
+      "beatenSeconds": 0.4
+    }
+  }
+}

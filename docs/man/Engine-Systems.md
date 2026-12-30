@@ -44,7 +44,7 @@ Ask this: **could another game use the same thing, with other names, numbers and
 | Reaching the flag wins the level | Quests: tasks that are given, followed and finished. Doors, keys and chests |
 | A gold coin counts ten points, a silver one five, and the best score is kept | A list of high scores with names or places. Money and a shop to spend it in |
 | What one card does, how a piece moves on the board, or a paddle that follows the ball | Computer drivers, or battles between groups on a map |
-| How one kind of enemy behaves, once the engine has enemies | Enemies in general |
+| How fast one kind of enemy is, and what a hit does to it, in `enemies.json` | Enemies in general |
 
 Also part of the game: how it looks, its texts, its levels, and the few lines that connect parts of the engine, as the examples in [the guide](AI-Guide.md) do.
 
@@ -75,6 +75,8 @@ These change nothing: giving a system another name, building only a small part o
 | Buttons, sliders and text fields for editors and tools | `Shvlchck.Panels` | [Buttons, sliders and text fields](AI-Guide.md#buttons-sliders-and-text-fields) | [Limits](AI-Guide.md#what-the-controls-cannot-do), such as gamepads |
 | Dragging things to places | `Shvlchck.Dragging` | [Drag things to places](AI-Guide.md#drag-things-to-places) | It moves things, but does not keep them. It is no inventory |
 | Levels made of tiles, with walls, slopes and ledges | `Shvlchck.TileMaps` | [2D levels](AI-Guide.md#2d-levels) | [Limits](AI-Guide.md#what-the-parts-for-levels-cannot-do). Falling and jumping are a few lines in the game, as shown there |
+| Health, swings, rolls and other moves, hits, pushes and a short freeze | `Shvlchck.Fights` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | Shots, clouds and [enemies that attack](#systems-that-are-missing) |
+| Enemies who come for the player, go around walls and surround them, up to several hundred at once, seen from above | `Shvlchck.Enemies` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | [Everything else that enemies do](#systems-that-are-missing) |
 | Walking seen from above, and finding a way around walls | `Shvlchck.TopDown` | [Games seen from above](AI-Guide.md#games-seen-from-above) | [Limits](AI-Guide.md#what-the-parts-for-games-seen-from-above-cannot-do) |
 | Going from one area to another | `Shvlchck.Travel` | [Go to another area](AI-Guide.md#go-from-one-area-to-another) | |
 | Talking to people, with answers to choose | `Shvlchck.Conversations` | [Talk to people](AI-Guide.md#talk-to-people) | |
@@ -95,8 +97,9 @@ The engine has none of these. A game that needs one stops here. This list has th
 
 | Missing system | Also called | Closest parts of the engine | A game that works without it |
 |---|---|---|---|
-| Fighting (planned) | Combat, health, damage, weapons, shooting at enemies, bosses | `Shvlchck.Effects`, `Shvlchck.Animation` | Avoid, outrun or outwit something. One touch ends the round or costs a life |
-| Enemies (planned) | Monsters, AI, guards that notice and follow | `WayFinder` in `Shvlchck.TopDown`, `GridSight` in `Shvlchck.Grids` | Things that move on a fixed way or fall, and cost a life when touched |
+| Enemies that notice, attack and give up (planned) | Monsters, AI, guards that notice and follow, enemies that hurt | `Shvlchck.Enemies`, whose enemies only come and surround, `Shvlchck.Fights` | Drive off as many as possible in some time, or get through a crowd to a goal |
+| Shots, clouds, waves and bosses (planned) | Shooting at enemies, bullets, projectiles, spawning, stages of a boss, loot | `Shvlchck.Fights`, `Shvlchck.Effects` | Swings and dashes at a crowd |
+| Enemies and a jumping hero seen from the side (planned) | Platformer character, patrols | `Shvlchck.TileMaps`, `Shvlchck.Fights` | Things that move on a fixed way or fall, and cost a life when touched |
 | An inventory (planned) | Items, equipment, backpack, loot | `Shvlchck.Dragging`, the list in `Shvlchck.Menus`, `Shvlchck.SavedGames` | Things that count or work as soon as they are touched |
 | Quests, doors, keys and chests (planned) | Missions, tasks, journal, locks, treasure chests | Facts in `Shvlchck.Conversations` and `Shvlchck.SavedGames` | One goal for each level, or a story in scenes |
 | High scores and lists of best times (planned) | Leaderboards, rankings | `PlayerFiles` in `Shvlchck.Core` | One best score or time, [as described below](#music-and-scores-until-then) |

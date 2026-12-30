@@ -1,0 +1,331 @@
+// 261230_code
+// 261230_documentation
+using System.Numerics;
+using System.Runtime.InteropServices;
+using Shvlchck.Core;
+using Shvlchck.Fights;
+using Shvlchck.TileMaps;
+using Shvlchck.TopDown;
+
+namespace Shvlchck.Enemies;
+
+/// <summary>Any number of enemies who follow somebody. They go around walls, and make room for each other.</summary>
+/// <remarks>
+/// Call <see cref="Step"/> once in each step of the fight, between <see cref="Fight.BeginStep"/> and <see cref="Fight.EndStep"/>. It moves
+/// all of them, also those who are pushed.<br/>
+/// The same seed and the same steps have the same result on every computer. No step makes garbage once the lists are long enough.
+/// </remarks>
+public sealed class EnemyGroup
+{
+    /// <summary>How often each of them looks for its way. To look in every step would cost much and change little.</summary>
+    private const float SecondsBetweenLooks = 0.1f;
+
+    private readonly Fight fight;
+    private readonly EnemiesFile file;
+    private readonly TileMap? map;
+    private readonly RandomNumbers random;
+    private readonly int stepsPerSecond;
+    private readonly int stepsBetweenLooks;
+    private readonly CrowdRoom room;
+    private readonly List<Enemy> enemies = [];
+    private readonly Dictionary<string, Stack<Enemy>> unused = [];
+
+    /// <summary>One for each size of box, because a wide enemy does not fit through every gap.</summary>
+    private readonly Dictionary<BoxSize, WayFinder> wayFinders = [];
+    private int stepCount;
+
+    /// <summary>The middle of all who see the goal, in tiles.</summary>
+    private Vector2 middleOfCrowd;
+
+    /// <summary>How far from the goal the last one would be, if they stood on all sides of it, in tiles.</summary>
+    private float tilesOfFullCircle;
+
+    /// <summary>Creates a group without anybody.</summary>
+    /// <param name="fight">The fight that they take part in.</param>
+    /// <param name="file">The kinds of enemies.</param>
+    /// <param name="map">
+    /// The map with the walls. It must be closed on all sides, so set <see cref="TileMap.IsSolidAboveAndBelow"/> first. Null for open ground,
+    /// where everybody goes straight.
+    /// </param>
+    /// <param name="random">The random numbers of the game.</param>
+    /// <param name="stepsPerSecond">How many steps make one second, which is <c>stepsPerSecond</c> in <c>game.json</c>.</param>
+    public EnemyGroup(Fight fight, EnemiesFile file, TileMap? map, RandomNumbers random, int stepsPerSecond)
+    {
+        ArgumentNullException.ThrowIfNull(fight);
+        ArgumentNullException.ThrowIfNull(file);
+        ArgumentNullException.ThrowIfNull(random);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(stepsPerSecond);
+
+        this.fight = fight;
+        this.file = file;
+        this.map = map;
+        this.random = random;
+        this.stepsPerSecond = stepsPerSecond;
+        stepsBetweenLooks = Math.Max((int)MathF.Round(SecondsBetweenLooks * stepsPerSecond), 1);
+        room = new CrowdRoom(fight, file.MakesRoom);
+    }
+
+    /// <summary>Gets everybody in the group, also those who were beaten and can still be seen. Do not keep it beyond this step.</summary>
+    public ReadOnlySpan<Enemy> All => CollectionsMarshal.AsSpan(enemies);
+
+    /// <summary>Brings an enemy.</summary>
+    /// <param name="name">The kind of enemy, which is its name in the file.</param>
+    /// <param name="feet">The middle of the lower side of its box, in tiles. There must be room.</param>
+    /// <returns>The enemy.</returns>
+    /// <exception cref="ArgumentException">Thrown when there is no such enemy, or the place is in a wall.</exception>
+    public Enemy Add(string name, Vector2 feet)
+    {
+        NumberCheck.ThrowIfNotFinite(feet, nameof(feet));
+        EnemySettings settings = file.GetEnemy(name);
+        Enemy enemy = unused.TryGetValue(name, out Stack<Enemy>? left) && left.Count > 0 ? left.Pop() : Create(name, settings, feet);
+        enemy.Walker?.PlaceAt(feet);
+
+        if (enemy.Walker?.IsFree == false)
+        {
+            throw new ArgumentException($"There is no room for '{name}' at {feet}, because a wall is there.", nameof(feet));
+        }
+
+        Vector2 body = new(settings.Box.TilesWide, settings.Box.TilesHigh);
+        enemy.Fighter = fight.Add(FightSide.Enemies, enemy.FighterSettings, moves: null, body, feet);
+        enemy.FighterNumber = enemy.Fighter.Number;
+        enemy.Velocity = Vector2.Zero;
+        enemy.Drive = Vector2.Zero;
+        enemy.NextFeet = null;
+        enemy.SeesGoal = false;
+
+        if (settings.Goes is EnemyWalk walk)
+        {
+            float varies = walk.Varies ?? 0f;
+            enemy.TilesPerSecond = walk.TilesPerSecond * random.NextFloat(1f - varies, 1f + varies);
+        }
+
+        enemies.Add(enemy);
+        return enemy;
+    }
+
+    /// <summary>Moves everybody for one step.</summary>
+    /// <param name="goal">Whom they follow.</param>
+    public void Step(Fighter goal)
+    {
+        ArgumentNullException.ThrowIfNull(goal);
+        ForgetThoseGone();
+        stepCount++;
+
+        foreach (WayFinder wayFinder in wayFinders.Values)
+        {
+            wayFinder.SetGoal(goal.Middle);
+        }
+
+        // First everybody, because those who move look at who goes first.
+        foreach (Enemy enemy in enemies)
+        {
+            ChooseWay(enemy, goal);
+        }
+
+        MeasureCrowd(goal);
+
+        foreach (Enemy enemy in enemies)
+        {
+            Fighter fighter = enemy.Fighter;
+
+            if (fighter.IsCarried)
+            {
+                enemy.Drive = Vector2.Zero;
+                Move(enemy, fighter.Velocity);
+            }
+            else if (fighter.IsBeaten || fighter.IsDazed)
+            {
+                enemy.Drive = Vector2.Zero;
+                Move(enemy, Vector2.Zero);
+            }
+            else
+            {
+                Follow(enemy, goal);
+            }
+        }
+    }
+
+    /// <summary>Finds all ways again. Call it after <see cref="TileMap.SetShape"/> opened or closed one, such as with a door.</summary>
+    public void UpdateAfterMapChange()
+    {
+        foreach (WayFinder wayFinder in wayFinders.Values)
+        {
+            wayFinder.UpdateAfterMapChange();
+        }
+    }
+
+    private static float GetLength(Vector2 vector)
+    {
+        // Only plain arithmetic and square roots have the same result on every computer.
+        return MathF.Sqrt((vector.X * vector.X) + (vector.Y * vector.Y));
+    }
+
+    private Enemy Create(string name, EnemySettings settings, Vector2 feet)
+    {
+        if (map is null)
+        {
+            return new Enemy(name, settings, walker: null);
+        }
+
+        if (!wayFinders.ContainsKey(settings.Box))
+        {
+            wayFinders.Add(settings.Box, new WayFinder(map, settings.Box));
+        }
+
+        // The group decides how fast they go. The walker keeps them out of walls and helps them around corners.
+        WalkSettings walk = new()
+        {
+            Box = settings.Box,
+            TilesPerSecond = 1f,
+            SlowShare = 1f,
+            SecondsToFullSpeed = 0f,
+            SecondsToStop = 0f,
+            SecondsToTurn = 0f,
+            CornerHelp = new CornerHelp { TilesAside = 0.35f, MostLean = 0.3f },
+            LeanToTurn = 1f,
+        };
+        return new Enemy(name, settings, new Walker(map, walk, feet, stepsPerSecond));
+    }
+
+    private void ForgetThoseGone()
+    {
+        int kept = 0;
+
+        for (int index = 0; index < enemies.Count; index++)
+        {
+            Enemy enemy = enemies[index];
+
+            if (enemy.Fighter.IsGone || enemy.Fighter.Number != enemy.FighterNumber)
+            {
+                if (!unused.TryGetValue(enemy.Name, out Stack<Enemy>? left))
+                {
+                    left = [];
+                    unused.Add(enemy.Name, left);
+                }
+
+                left.Push(enemy);
+            }
+            else
+            {
+                enemies[kept++] = enemy;
+            }
+        }
+
+        enemies.RemoveRange(kept, enemies.Count - kept);
+    }
+
+    private void Follow(Enemy enemy, Fighter goal)
+    {
+        Fighter fighter = enemy.Fighter;
+        Vector2 way = enemy.NextFeet is Vector2 next ? next - fighter.Feet : Vector2.Zero;
+        float distance = GetLength(way);
+
+        // Nearer than one step, there is nothing left to go.
+        Vector2 direction = distance * stepsPerSecond > enemy.TilesPerSecond ? way / distance : Vector2.Zero;
+        CrowdStep step = room.FindStep(enemy, goal, direction, FindWayAround(enemy, goal, direction));
+        enemy.Drive = Approach(enemy.Drive, step.Drive * (enemy.TilesPerSecond * fighter.SpeedShare), enemy);
+        fighter.TurnTo(direction);
+        Move(enemy, enemy.Drive + step.Aside);
+    }
+
+    /// <summary>Looks for the way now and then. Not everybody looks in the same step.</summary>
+    private void ChooseWay(Enemy enemy, Fighter goal)
+    {
+        Fighter fighter = enemy.Fighter;
+
+        if (enemy.Walker is null)
+        {
+            enemy.SeesGoal = true;
+        }
+        else if (enemy.NextFeet is null || (stepCount + fighter.Number) % stepsBetweenLooks == 0 || HasArrived(enemy))
+        {
+            WayFinder wayFinder = wayFinders[enemy.Settings.Box];
+            enemy.NextFeet = wayFinder.FindNextFeet(fighter.Feet);
+            enemy.SeesGoal = enemy.NextFeet == wayFinder.GoalFeet;
+            fighter.TilesFromGoal = wayFinder.CountTilesLeft(fighter.Feet);
+        }
+
+        if (enemy.SeesGoal)
+        {
+            enemy.NextFeet = goal.Feet;
+            fighter.TilesFromGoal = GetLength(goal.Middle - fighter.Middle);
+        }
+    }
+
+    /// <summary>Finds out where the crowd is, and how large a circle around the goal it would fill.</summary>
+    private void MeasureCrowd(Fighter goal)
+    {
+        Vector2 sum = Vector2.Zero;
+        float ground = 0f;
+        int count = 0;
+
+        foreach (Enemy enemy in enemies)
+        {
+            if (enemy.SeesGoal && !enemy.Fighter.IsBeaten)
+            {
+                Vector2 body = enemy.Fighter.Body + new Vector2(file.MakesRoom.TilesApart, file.MakesRoom.TilesApart);
+                sum += enemy.Fighter.PreviousFeet;
+                ground += body.X * body.Y;
+                count++;
+            }
+        }
+
+        middleOfCrowd = count > 0 ? sum / count : Vector2.Zero;
+
+        // The goal takes room in the middle. Without it, a single enemy would walk around it forever.
+        float roomOfGoal = MathF.Max(goal.Body.X, goal.Body.Y) + (2f * file.MakesRoom.TilesApart);
+        tilesOfFullCircle = MathF.Sqrt((ground / MathF.PI) + (roomOfGoal * roomOfGoal));
+    }
+
+    /// <summary>
+    /// Finds the way around the goal for somebody who stands farther away than necessary. Each goes to the side of the crowd on which they
+    /// are already.
+    /// </summary>
+    private Vector2 FindWayAround(Enemy enemy, Fighter goal, Vector2 direction)
+    {
+        Fighter fighter = enemy.Fighter;
+
+        if (!enemy.SeesGoal || fighter.TilesFromGoal <= tilesOfFullCircle)
+        {
+            return Vector2.Zero;
+        }
+
+        Vector2 toMiddle = middleOfCrowd - goal.PreviousFeet;
+        Vector2 own = fighter.PreviousFeet - goal.PreviousFeet;
+        bool isLeft = (toMiddle.X * own.Y) - (toMiddle.Y * own.X) > 0f;
+        return isLeft ? new Vector2(direction.Y, -direction.X) : new Vector2(-direction.Y, direction.X);
+    }
+
+    private bool HasArrived(Enemy enemy)
+    {
+        return enemy.NextFeet is Vector2 next && GetLength(next - enemy.Fighter.Feet) * stepsPerSecond <= enemy.TilesPerSecond;
+    }
+
+    private Vector2 Approach(Vector2 current, Vector2 wanted, Enemy enemy)
+    {
+        float secondsToFullSpeed = enemy.Settings.Goes is EnemyWalk walk ? walk.SecondsToFullSpeed : 0f;
+        Vector2 change = wanted - current;
+        float length = GetLength(change);
+
+        // Without any time for it, this is infinite.
+        float most = enemy.TilesPerSecond / secondsToFullSpeed / stepsPerSecond;
+        return length > most ? current + (change * (most / length)) : wanted;
+    }
+
+    private void Move(Enemy enemy, Vector2 velocity)
+    {
+        Fighter fighter = enemy.Fighter;
+
+        if (enemy.Walker is Walker walker)
+        {
+            walker.Glide(velocity, helpsAroundCorners: !fighter.IsCarried);
+            fighter.MoveTo(walker.Feet);
+        }
+        else
+        {
+            fighter.MoveTo(fighter.Feet + (velocity / stepsPerSecond));
+        }
+
+        enemy.Velocity = (fighter.Feet - fighter.PreviousFeet) * stepsPerSecond;
+    }
+}

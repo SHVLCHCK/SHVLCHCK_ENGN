@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261226_documentation
 using System.Reflection;
 using Shvlchck.Animation;
@@ -9,6 +9,8 @@ using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Dragging;
 using Shvlchck.Effects;
+using Shvlchck.Enemies;
+using Shvlchck.Fights;
 using Shvlchck.Figures;
 using Shvlchck.Floating;
 using Shvlchck.Graphics;
@@ -66,6 +68,8 @@ public sealed class PublicApiTests
     private static readonly Assembly ScenesLibrary = typeof(SceneReader).Assembly;
     private static readonly Assembly VoicesLibrary = typeof(VoiceBank).Assembly;
     private static readonly Assembly SoundMakingLibrary = typeof(SoundMaker).Assembly;
+    private static readonly Assembly FightsLibrary = typeof(Fight).Assembly;
+    private static readonly Assembly EnemiesLibrary = typeof(EnemyGroup).Assembly;
 
     [Fact]
     public void PlatformLibraryShowsNothingToGames()
@@ -82,6 +86,7 @@ public sealed class PublicApiTests
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
             CarsLibrary, ChaseCamerasLibrary, FloatingLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
+            FightsLibrary, EnemiesLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -129,6 +134,11 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(TurnPlanningLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(DraggingLibrary));
         Assert.Equal(["Shvlchck.Audio", "Shvlchck.Core"], GetEngineReferences(VoicesLibrary));
+
+        // Fights work in any view, with enemies that a game moves in its own way.
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(FightsLibrary));
+        Assert.Equal(
+            ["Shvlchck.Core", "Shvlchck.Fights", "Shvlchck.TileMaps", "Shvlchck.TopDown"], GetEngineReferences(EnemiesLibrary));
 
         // Scenes work without voices, music and figures, and figures work without scenes.
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(FiguresLibrary));

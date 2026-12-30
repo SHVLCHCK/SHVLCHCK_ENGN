@@ -1,0 +1,22 @@
+// 261230_code
+// 261230_documentation
+using Shvlchck.Games.CommonGround.Green;
+using Shvlchck.Games.CommonGround.Shared;
+using Shvlchck.Games.CommonGround.Shared.Drawing;
+using Shvlchck.Tests.Shared;
+
+namespace Shvlchck.CommonGround.Tests;
+
+public sealed class SchemaTests
+{
+    [Fact]
+    public void TheSavedSchemasAreCurrent()
+    {
+        SavedSchema.AssertAreCurrent(
+            (MenusFile.Format.CreateSchema(), "games/CommonGround/src/schemas/menus.schema.json"),
+            (HelpTextFile.Format.CreateSchema(), "games/CommonGround/src/schemas/help-text.schema.json"),
+            (GroundFile.Format.CreateSchema(), "games/CommonGround/src/schemas/ground.schema.json"),
+            (GreenFile.Format.CreateSchema(), "games/CommonGround/src/schemas/green.schema.json"),
+            (LookFile.Format.CreateSchema(), "games/CommonGround/src/schemas/green-look.schema.json"));
+    }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schemas/green-look.schema.json",
+  "formatVersion": 1,
+  "viewTilesWide": 20,
+  "viewTilesHigh": 11.25,
+  "camera": {
+    "waitingArea": { "width": 0, "up": 0, "down": 0 },
+    "lookAhead": { "distance": 0, "secondsBehind": 0 },
+    "heightAboveFeet": 0.75,
+    "secondsBehind": 0.12,
+    "secondsBehindInHeight": 0.12,
+    "edgeSpace": 3
+  },
+  "heroine": { "animations": ["figures/hero.json", "figures/hero-actions.json"], "shadowTilesWide": 0.8125, "shadowTilesDown": 0.15625 },
+  "rat": { "animations": ["figures/rat.json"], "shadowTilesWide": 0.75, "shadowTilesDown": 0.1875 },
+  "runsFrom": 3,
+  "secondsOfWhite": 0.08,
+  "countText": "Rats: {count}   Driven off: {beaten}",
+  "helpText": "Swing: {swing}.  Roll: {roll}.  More rats: {more}.  Fewer rats: {fewer}.  Pause: {pause}.",
+  "sounds": {
+    "swing": "sounds/swing.wav",
+    "roll": "sounds/roll.wav",
+    "hit": "sounds/hit.wav",
+    "beaten": "sounds/beaten-enemy.wav",
+    "pitchRange": 0.08
+  }
+}

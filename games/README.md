@@ -6,6 +6,10 @@ Everything we have made with the SHVLCHCK engine so far, from the first test pro
 
 The downloads are for 64-bit Windows 10 or newer. Unpack the zip and start the program inside. Windows may warn you, because the programs are not signed. [What players see on Windows](../docs/man/Exporting.md#what-players-see-on-windows) explains the warning. There are no downloads for Macs yet.
 
+## Common Ground
+
+[Common Ground](CommonGround/docs/man/README.md) is not a prototype. It has a corner for each kind of enemy, move or fight that the engine has, and is made to be copied from. So far there is one corner, a green with 300 rats. It has no download yet. [Manual](CommonGround/docs/man/README.md) · [Source](CommonGround/src)
+
 ## Prototypes
 
 | Game&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it is | | | |
@@ -42,7 +46,7 @@ These are not games. Each one was made to try one part of the engine.
 | `prototypes/<Name>/docs/man/` | The manual, whose first page `README.md` explains the program and its controls |
 | `prototypes/<Name>/release/` | The finished program, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac |
 
-To make a game of your own, see [the guide for AI models](../docs/man/AI-Guide.md). It is the shortest introduction for people too. A new game of yours goes into `<Name>/`, beside the folder `prototypes`, with the same three folders. Add every new game to this page. Some games here have systems that the engine does not have, such as fights. [A game that begins as a copy](../docs/man/Engine-Systems.md#a-game-that-begins-as-a-copy) says what that means for yours.
+To make a game of your own, see [the guide for AI models](../docs/man/AI-Guide.md). It is the shortest introduction for people too. A new game of yours goes into `<Name>/`, beside the folder `prototypes`, with the same three folders. Add every new game to this page. Some prototypes have systems of their own that the engine does not have, such as the quests of Deep Sett. [A game that begins as a copy](../docs/man/Engine-Systems.md#a-game-that-begins-as-a-copy) says what that means for yours.
 
 ***
 

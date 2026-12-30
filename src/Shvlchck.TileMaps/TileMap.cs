@@ -1,5 +1,6 @@
-// 261226_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
+using System.Numerics;
 using Shvlchck.Core;
 
 namespace Shvlchck.TileMaps;
@@ -133,6 +134,50 @@ public sealed class TileMap
     public bool Contains(int column, int row)
     {
         return column >= 0 && column < Columns && row >= 0 && row < Rows;
+    }
+
+    /// <summary>
+    /// Says whether no solid tile is on the straight line between two places, such as for seeing somebody or for hitting them. Slopes and
+    /// ledges are not in the way. Between two solid tiles that touch only with their corners, nothing gets through.
+    /// </summary>
+    /// <param name="from">The one place, in tiles from the lower left corner of the map.</param>
+    /// <param name="to">The other place.</param>
+    /// <returns>Whether the line is free.</returns>
+    public bool IsLineFree(Vector2 from, Vector2 to)
+    {
+        NumberCheck.ThrowIfNotFinite(from, nameof(from));
+        NumberCheck.ThrowIfNotFinite(to, nameof(to));
+        Vector2 way = to - from;
+        int column = (int)MathF.Floor(from.X);
+        int row = (int)MathF.Floor(from.Y);
+        int lastColumn = (int)MathF.Floor(to.X);
+        int lastRow = (int)MathF.Floor(to.Y);
+        int columnStep = way.X > 0f ? 1 : -1;
+        int rowStep = way.Y > 0f ? 1 : -1;
+
+        while (GetShape(column, row) != TileShape.Solid)
+        {
+            if (column == lastColumn && row == lastRow)
+            {
+                return true;
+            }
+
+            // Which edge of the tile comes first on the way? A line that ends in this column or row never reaches that edge.
+            float toColumnEdge = column == lastColumn ? float.PositiveInfinity : (column + (columnStep > 0 ? 1 : 0) - from.X) / way.X;
+            float toRowEdge = row == lastRow ? float.PositiveInfinity : (row + (rowStep > 0 ? 1 : 0) - from.Y) / way.Y;
+
+            if (toColumnEdge == toRowEdge
+                && GetShape(column + columnStep, row) == TileShape.Solid
+                && GetShape(column, row + rowStep) == TileShape.Solid)
+            {
+                return false;
+            }
+
+            column += toColumnEdge <= toRowEdge ? columnStep : 0;
+            row += toRowEdge <= toColumnEdge ? rowStep : 0;
+        }
+
+        return false;
     }
 
     private string DescribeSize()

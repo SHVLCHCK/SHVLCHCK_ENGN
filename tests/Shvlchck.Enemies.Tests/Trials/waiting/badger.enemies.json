@@ -1,0 +1,20 @@
+{
+  "formatVersion": 1,
+  "makesRoom": { "tilesApart": 0.1, "tilesPerSecond": 2.5 },
+  "enemies": {
+    "badger": {
+      "box": { "tilesWide": 2, "tilesHigh": 1.25 },
+      "goes": { "kind": "walk", "tilesPerSecond": 2.4, "secondsToFullSpeed": 0.3 },
+      "notices": { "withinTiles": 7.5 },
+      "waitsAtTiles": 5,
+      "onlyHitWhenOpen": true,
+      "whenHit": { "dazedSeconds": 0, "stopsMove": false },
+      "beatenSeconds": 1.8,
+      "stages": [
+        { "health": 8, "beginsWith": "roar", "moves": ["charge", "charge", "dig"], "secondsBetween": 1.8, "tempo": 1 },
+        { "health": 10, "beginsWith": "roar", "moves": ["dig", "charge", "charge"], "secondsBetween": 1.5, "tempo": 1.15 },
+        { "health": 12, "beginsWith": "roar", "moves": ["dig", "charge"], "secondsBetween": 1.3, "tempo": 1.35 }
+      ]
+    }
+  }
+}

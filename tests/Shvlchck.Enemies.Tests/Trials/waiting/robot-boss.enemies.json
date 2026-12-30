@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "makesRoom": { "tilesApart": 0, "tilesPerSecond": 0 },
+  "enemies": {
+    "blade-robot": {
+      "box": { "tilesWide": 1.4, "tilesHigh": 1.6 },
+      "goes": { "kind": "stand" },
+      "touch": { "damage": 4, "push": { "tiles": 1, "seconds": 0.3 } },
+      "whenHit": { "dazedSeconds": 0, "stopsMove": false, "safeSeconds": 0.5 },
+      "beatenSeconds": 2,
+      "stages": [{ "health": 28, "moves": ["leap-over", "three-blades", "slide"], "secondsBetween": 0.4, "tempo": 1 }]
+    }
+  }
+}

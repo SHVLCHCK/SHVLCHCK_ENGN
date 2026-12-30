@@ -1,0 +1,26 @@
+{
+  "formatVersion": 1,
+  "clouds": {
+    "stink": { "tiles": 1.5, "secondsToGrow": 1, "seconds": 6, "mostAtOnce": 3, "damage": 1, "push": { "tiles": 1.2, "seconds": 0.2 } }
+  },
+  "moves": {
+    "roar": [{ "kind": "rest", "seconds": 1.4 }],
+    "charge": [
+      { "kind": "warn", "seconds": 1.1, "stopsAimingBefore": 0.35 },
+      { "kind": "dash", "seconds": 1.44, "tiles": 13, "damage": 1, "tilesAround": 0.05, "push": { "tiles": 2.6, "seconds": 0.28 } },
+      { "kind": "rest", "seconds": 0.9 }
+    ],
+    "dig": [
+      { "kind": "windUp", "seconds": 0.7 },
+      { "kind": "own", "name": "follow-below-ground", "seconds": 2.6, "isHidden": true },
+      { "kind": "warn", "seconds": 0.85 },
+      { "kind": "strike", "seconds": 0.3, "damage": 1, "area": { "shape": "circle", "tiles": 1.6 }, "push": { "tiles": 2.2, "seconds": 0.28 } },
+      { "kind": "leave", "seconds": 0.02, "cloud": "stink" },
+      { "kind": "rest", "seconds": 1 }
+    ],
+    "stuck": [
+      { "kind": "rest", "seconds": 3, "isOpen": true },
+      { "kind": "windUp", "seconds": 1.1 }
+    ]
+  }
+}

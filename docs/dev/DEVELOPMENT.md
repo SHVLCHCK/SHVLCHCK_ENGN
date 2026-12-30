@@ -388,6 +388,18 @@ dotnet test --project tests/Shvlchck.Conversations.Tests
 
 `DeepSett.txt` and `DeepSett-fight.txt` in `artifacts/recorded-runs` show whether a change alters how somebody walks. Compare them from before and after, as for the tile maps.
 
+## Change fights and enemies
+
+`src/Shvlchck.Fights` knows only `Core`, so it works from above and from the side. `src/Shvlchck.Enemies` moves a crowd with tile maps and `Shvlchck.TopDown`. [Enemies and fights](Engine-Design.md#enemies-and-fights) has the plan, and [what step 103 settled](Engine-Design.md#what-step-103-settled) the reasons. Their tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.Fights.Tests
+dotnet test --project tests/Shvlchck.Enemies.Tests
+dotnet test --project tests/Shvlchck.CommonGround.Tests
+```
+
+[The trials](../../tests/Shvlchck.Enemies.Tests/Trials/README.md) are enemies and weapons of many kinds of games as files. Look at them before you change a format. A corner of `games/CommonGround` has a folder of its own in `src` and in `src/data` and one line in `src/Shared/CornerList.cs`, and uses no other corner. `CornerRulesTests` checks it.
+
 ## Change the physics
 
 `src/Shvlchck.Physics` moves balls and bodies, and only games that name it in their project carry it. [Physics](../man/AI-Guide.md#physics) in the guide shows how a game uses it, and [its rules](../../.github/agents/SHVLCHCK-Physics.agent.md) say what a change must keep. Its own tests need no game:

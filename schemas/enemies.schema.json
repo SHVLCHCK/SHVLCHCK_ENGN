@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "enemies",
+  "description": "Every kind of enemy in the game.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "makesRoom": {
+      "description": "How the enemies make room for each other and for whomever they follow.",
+      "type": "object",
+      "properties": {
+        "tilesApart": {
+          "description": "How much room they like to have between their bodies, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "tilesPerSecond": {
+          "description": "How fast they step aside at most, in tiles per second. More keeps a crowd looser, and less looks calmer.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "tilesApart",
+        "tilesPerSecond"
+      ],
+      "additionalProperties": false
+    },
+    "enemies": {
+      "description": "The kinds of enemies, by names of your own, such as 'rat'. A name has only lowercase letters, digits and hyphens.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "health": {
+            "description": "How much health it has.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "box": {
+            "description": "The box around its feet. Walls stop it, attacks hit it, and others make room for it. To find a way around walls, it can be at most 0.95 tiles wide and high. The picture can be larger.",
+            "type": "object",
+            "properties": {
+              "tilesWide": {
+                "description": "How wide it is, in tiles.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 20
+              },
+              "tilesHigh": {
+                "description": "How far it goes from the lower to the upper side on the picture, in tiles.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 20
+              }
+            },
+            "required": [
+              "tilesWide",
+              "tilesHigh"
+            ],
+            "additionalProperties": false
+          },
+          "goes": {
+            "description": "How it gets around.",
+            "x-kind": "kind",
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "walk"
+                    ]
+                  },
+                  "tilesPerSecond": {
+                    "description": "The speed, in tiles per second.",
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 100
+                  },
+                  "varies": {
+                    "description": "By how much the speed differs from one to the next. With 0.1, each has between 90% and 110% of it, so a crowd does not march in step. Leave it out for 0.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.9
+                  },
+                  "secondsToFullSpeed": {
+                    "description": "How long it takes to get from standing to the full speed, in seconds. Stopping takes as long.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 5
+                  }
+                },
+                "required": [
+                  "kind",
+                  "tilesPerSecond",
+                  "secondsToFullSpeed"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "whenHit": {
+            "description": "What a hit does to it, apart from taking health.",
+            "type": "object",
+            "properties": {
+              "dazedSeconds": {
+                "description": "How long somebody can do nothing after a hit, in seconds.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 60
+              },
+              "stopsMove": {
+                "description": "Whether a hit stops the move of this fighter. If not, a hit during a move only takes health: no push and no daze.",
+                "type": "boolean"
+              },
+              "pushShare": {
+                "description": "How much of a push counts. 1 is all of it, and somebody heavy has less. Leave it out for 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "safeSeconds": {
+                "description": "How long nothing can hit again after a hit, in seconds. It counts from the hit, so it must be longer than 'dazedSeconds' to help. Leave it out for not at all.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 60
+              }
+            },
+            "required": [
+              "dazedSeconds",
+              "stopsMove"
+            ],
+            "additionalProperties": false
+          },
+          "beatenSeconds": {
+            "description": "How long it can still be seen after it was beaten, in seconds, such as for falling over. Nothing can hit it anymore.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "health",
+          "box",
+          "goes",
+          "whenHit",
+          "beatenSeconds"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "makesRoom",
+    "enemies"
+  ],
+  "additionalProperties": false
+}

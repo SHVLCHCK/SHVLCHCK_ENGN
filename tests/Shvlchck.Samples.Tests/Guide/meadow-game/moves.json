@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../schemas/moves.schema.json",
+  "formatVersion": 1,
+  "moves": {
+    "swing": [
+      { "kind": "windUp", "seconds": 0.05, "speedShare": 0.35 },
+      {
+        "kind": "strike", "seconds": 0.15, "speedShare": 0.35, "damage": 1, "freezeSeconds": 0.05,
+        "area": { "shape": "slice", "tiles": 1.5, "degrees": 180 },
+        "push": { "tiles": 1.4, "seconds": 0.2 }
+      },
+      { "kind": "rest", "seconds": 0.1, "speedShare": 0.35 }
+    ]
+  }
+}

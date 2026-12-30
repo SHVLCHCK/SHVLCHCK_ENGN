@@ -87,10 +87,18 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Games seen from above
 
 - [The parts for games seen from above](man/AI-Guide.md#games-seen-from-above) have been used in one game, [Deep Sett](../games/prototypes/DeepSett/docs/man/README.md).
-- People who walk do not notice each other. There is no jumping over a gap, and no floor above another one.
+- People who walk with `Shvlchck.TopDown` alone do not notice each other. There is no jumping over a gap, and no floor above another one.
 - Finding a way knows only walls and one goal. It works for boxes that are smaller than a tile.
 - A conversation has no faces or colors within a text, and cannot show a number such as a price. It has at most three choices.
 - A saved game holds facts, whole numbers and tiles, but no texts. A slot can be saved again, but not emptied.
+
+## Fights and crowds
+
+- Enemies come and surround somebody, and do nothing else yet. They cannot notice, attack or give up.
+- A crowd follows one goal, and finds its way only in a view from above.
+- In a crowd, those at the back shuffle a little until all have found a place.
+- Through a door that is one tile wide go 4 to 5 enemies in a second.
+- The speed of large crowds was measured on one fast computer only.
 
 ## Sound
 

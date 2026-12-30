@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "fighters": {
+    "rat": { "health": 2, "steps": 5, "actions": ["bite"] },
+    "boar": { "health": 4, "steps": 3, "actions": ["tusks"] },
+    "toad": { "health": 3, "steps": 3, "actions": ["spit"] }
+  },
+  "actions": {
+    "bite": { "way": "beside", "damage": 1, "moreDamageForEachFriendBeside": 1 },
+    "tusks": { "way": "charge", "tiles": 5, "damage": 2, "pushTiles": 1 },
+    "spit": { "way": "throw", "tiles": 3, "damage": 1 }
+  }
+}

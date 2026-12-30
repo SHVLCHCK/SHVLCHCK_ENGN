@@ -1,0 +1,8 @@
+{
+  "$schema": "../schemas/birds.schema.json",
+  "formatVersion": 1,
+  "birds": {
+    "duck": { "notes": 1, "movement": "walks", "color": "#4caf50" },
+    "swallow": { "notes": 6, "movement": "fliesInCircles", "color": "#7e57c2cc", "points": 50 }
+  }
+}

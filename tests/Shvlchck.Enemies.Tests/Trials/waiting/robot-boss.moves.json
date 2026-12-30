@@ -1,0 +1,23 @@
+{
+  "formatVersion": 1,
+  "shots": {
+    "blade": { "tilesPerSecond": 9, "tiles": 20, "size": 0.6, "damage": 4 }
+  },
+  "moves": {
+    "leap-over": [
+      { "kind": "windUp", "seconds": 0.25 },
+      { "kind": "jump", "tilesHigh": 4, "lands": "at-target" },
+      { "kind": "rest", "seconds": 0.2 }
+    ],
+    "three-blades": [
+      { "kind": "warn", "seconds": 0.35 },
+      { "kind": "shoot", "seconds": 0.02, "shot": "blade", "count": 3, "degrees": 40 },
+      { "kind": "rest", "seconds": 0.5 }
+    ],
+    "slide": [
+      { "kind": "warn", "seconds": 0.3 },
+      { "kind": "dash", "seconds": 0.7, "tiles": 9, "damage": 4 },
+      { "kind": "rest", "seconds": 0.4, "isOpen": true }
+    ]
+  }
+}

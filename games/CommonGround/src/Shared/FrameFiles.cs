@@ -1,0 +1,63 @@
+// 261230_code
+// 261230_documentation
+using System.Text.Json.Serialization;
+using Shvlchck.Core;
+using Shvlchck.Games.CommonGround.Shared.Drawing;
+using Shvlchck.Graphics;
+using Shvlchck.Menus;
+
+namespace Shvlchck.Games.CommonGround.Shared;
+
+/// <summary>What a line of a menu does. Each corner has one of its own.</summary>
+[JsonConverter(typeof(DataEnumConverter<MenuAction>))]
+internal enum MenuAction
+{
+    Green,
+    Continue,
+    Again,
+    Title,
+    Manual,
+    Settings,
+    Licenses,
+    Quit,
+}
+
+/// <summary>The contents of <c>menus.json</c>: the texts, places, sizes and colors of all menus.</summary>
+internal sealed record MenusFile
+{
+    public const string FileName = "menus.json";
+
+    public static DataFormat<MenusFile> Format { get; } = new(
+        "menus", version: 1, "The menus of the game.", FrameJson.Default.MenusFile);
+
+    [DataValue("The sizes and colors that all menus share.")]
+    public required MenuStyle Style { get; init; }
+
+    [DataValue("The first screen, with a line for each corner.")]
+    public required MenuScreen<MenuAction> Title { get; init; }
+
+    [DataValue("The pause menu.")]
+    public required MenuScreen<MenuAction> Paused { get; init; }
+
+    [DataValue("The page on which players choose their keys and buttons. It opens on the page for settings.")]
+    public required ControlsScreen Keys { get; init; }
+
+    [DataValue("What the menus say when the player's settings are damaged or cannot be saved.")]
+    public required PlayerFileTexts PlayerFiles { get; init; }
+
+    [DataValue("The color behind the menus on the title screen and on the pages.")]
+    public required Color Background { get; init; }
+
+    [DataValue("The sound when another line is selected.", FileExtension = ".wav")]
+    public required string MoveSound { get; init; }
+
+    [DataValue("The sound when a line is chosen.", FileExtension = ".wav")]
+    public required string SelectSound { get; init; }
+}
+
+/// <summary>The code that .NET generates for reading and writing the files that all corners share.</summary>
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSerializable(typeof(MenusFile))]
+[JsonSerializable(typeof(HelpTextFile))]
+[JsonSerializable(typeof(GroundFile))]
+internal sealed partial class FrameJson : JsonSerializerContext;

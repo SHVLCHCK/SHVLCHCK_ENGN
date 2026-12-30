@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Games.CommonGround</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Fights/Shvlchck.Fights.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.CommonGround.Tests" />
+  </ItemGroup>
+
+</Project>

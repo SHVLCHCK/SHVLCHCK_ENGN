@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 77 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 built. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Since step 56 [the computer leads the raiders](#what-step-56-settled), since step 57 [a program measures the battles](#what-step-57-settled), since step 58 [the giant honey badger](#what-step-58-settled) can be fought, and since step 59 there are [three battles](#what-step-59-settled) to win. Step 60b gave the engine [light and glow for 2D](#what-step-60b-settled), and step 60c [particles and a view that shakes](#what-step-60c-settled). Since step 61 it has [a story, menus and sounds](#what-step-61-settled), and since step 62 [music](#what-step-62-settled). Its grid and its computer opponent are [now in the engine](#what-step-63-settled), and it is exported too. The eighth game is [Call a Spade](#the-card-game), a card game on a 3D table that steps 64 to 70 built. It has a [computer opponent that guesses hidden cards](#what-step-65-settled), [an evening of five guests](#what-step-66-settled) in [pixel art](#what-step-68-settled), and [a story with sounds and music](#what-step-69-settled). Its drag and drop and its soft movements are [now in the engine](#what-step-70-settled), and it is exported too. The ninth game is ["Well, Spoken"](#the-visual-novel), a visual novel with voices that steps 71 to 77 built, and it is exported too. Next comes [SFXEDTR](#sfxedtr), an editor for special effects, and after it a game named [FixinRunPong](#after-sfxedtr).
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 77 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 built. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Since step 56 [the computer leads the raiders](#what-step-56-settled), since step 57 [a program measures the battles](#what-step-57-settled), since step 58 [the giant honey badger](#what-step-58-settled) can be fought, and since step 59 there are [three battles](#what-step-59-settled) to win. Step 60b gave the engine [light and glow for 2D](#what-step-60b-settled), and step 60c [particles and a view that shakes](#what-step-60c-settled). Since step 61 it has [a story, menus and sounds](#what-step-61-settled), and since step 62 [music](#what-step-62-settled). Its grid and its computer opponent are [now in the engine](#what-step-63-settled), and it is exported too. The eighth game is [Call a Spade](#the-card-game), a card game on a 3D table that steps 64 to 70 built. It has a [computer opponent that guesses hidden cards](#what-step-65-settled), [an evening of five guests](#what-step-66-settled) in [pixel art](#what-step-68-settled), and [a story with sounds and music](#what-step-69-settled). Its drag and drop and its soft movements are [now in the engine](#what-step-70-settled), and it is exported too. The ninth game is ["Well, Spoken"](#the-visual-novel), a visual novel with voices that steps 71 to 77 built, and it is exported too. [SFXEDTR](#sfxedtr), an editor for special effects, was built in steps 78 to 100, and steps 101 and 102 gave new games a page for settings, portable mode and their manual. Now steps 103 to 111 give the engine [enemies and fights](#enemies-and-fights). Since step 103, [a crowd of 300](#what-step-103-settled) can be fought in the example game Common Ground.
 
 On 2026-12-28 our games, now called prototypes, moved from `games/<Name>` to `games/prototypes/<Name>`. Text here that was written before then names the old folders. The steps that are still to come name the new ones.
 
@@ -28,6 +28,7 @@ On 2026-12-28 our games, now called prototypes, moved from `games/<Name>` to `ga
 | [The card game](#the-card-game) |
 | [The visual novel](#the-visual-novel) |
 | [SFXEDTR](#sfxedtr) |
+| [Enemies and fights](#enemies-and-fights) |
 | [Risks](#risks) |
 | [Open questions](#open-questions) |
 | [How the steps work](#how-the-steps-work) |
@@ -90,7 +91,7 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | A small turn-based strategy game, Turned Earth, comes after Roadworks | Decided on 2026-12-26 | csb agreed to [its plan](#the-strategy-game), with the giant honey badger as the enemy and without any chance. Card, board and strategy games can use its computer opponent later. On 2026-12-27 csb said to start |
 | A visual novel, "Well, Spoken", comes after the card game | Decided on 2026-12-27 | csb agreed to [its plan](#the-visual-novel). Its voices come from csb's own voice editor, and its large, moving people and its scenes can serve later games |
 | SFXEDTR, an editor for special effects, comes after the visual novel | Decided on 2026-12-28 | csb agreed to [its plan](#sfxedtr), which replaces "Demo Scenes" of the day before. Each new effect goes into the engine, and later games copy its recipes. We make all sounds ourselves, and no recording is used without asking csb |
-| FixinRunPong comes after SFXEDTR | Decided on 2026-12-28 | Fixin', Marble Run and Paddle Duel in one game, with a big makeover. csb wants the whole editor finished first. It has no plan yet |
+| FixinRunPong is skipped for now | Decided on 2026-12-28, changed on 2026-12-30 | Fixin', Marble Run and Paddle Duel in one game, with a big makeover. It was to come after SFXEDTR. Now enemies and fights come first, then ActionRoguelite. It has no plan yet, and is [looked at again later](../ROADMAP.md#to-revisit) |
 | Editors live in this repository, in `editors/` | Decided on 2026-12-28 | csb wants SFXEDTR here, and the Soundtrack Editor too when it is made again. The folder was suggested by Claude |
 | Games can also be made outside the engine's folder | Done, step 38b | Other people and other AI models can then use the engine without changing it |
 | Steps start from Sonnet at low effort, and use Opus and higher effort wherever there is a reason | Decided on 2026-12-26 | [How the steps work](#how-the-steps-work) has csb's rules |
@@ -6377,9 +6378,9 @@ Step 98 gives SFXEDTR a timeline and curves that one draws, on 2026-12-29, as ve
 
 ### After SFXEDTR
 
-csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
+After the editor come [enemies and fights](#enemies-and-fights) in steps 103 to 111, and [files that players can change](#step-112-let-players-change-a-games-files) in step 112. **FixinRunPong**, which csb had planned to come first, is skipped for now. It would put Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover, while the three originals stay as they are.
 
-After it comes **ActionRoguelite**, formerly Not Sett in Stone, a dungeon game in the style of Cult of the Lamb: 2D figures in a 3D world, dungeons that change, and a village that grows. [The roadmap](../ROADMAP.md#after-that-the-next-games) lists the ten games after it, with the rules for their order and names, which csb agreed to on 2026-12-29.
+Then comes **ActionRoguelite**, formerly Not Sett in Stone, a dungeon game in the style of Cult of the Lamb: 2D figures in a 3D world, dungeons that change, and a village that grows. [The roadmap](../ROADMAP.md#after-that-the-next-games) lists the ten games after it, with the rules for their order and names, which csb agreed to on 2026-12-29.
 
 FixinRunPong is a good test of the four rules, because it can take a lot from the library:
 
@@ -6393,6 +6394,424 @@ FixinRunPong is a good test of the four rules, because it can take a lot from th
 | Polished metal, glass and wood for the marbles and courses | 90 |
 
 These are suggestions for that plan, and nothing here is built only for one game. CarRacing2 could use wet roads, rain, sunsets and sounds that pass by, from rounds 3 to 5.
+
+***
+
+## Enemies and fights
+
+A game made with SHVLCHCK may only use systems that the engine has. That is csb's rule. Until 26.12.9.0 the engine had no enemies, no fights and no health, so almost every action or role-playing game broke the rule. Steps 103 to 111 change that. Step 112 then lets players change the files of a game.
+
+The plan is from 2026-12-28, and csb said yes to all of it. On 2026-12-30 it was compared with the engine of 26.12.9.0 and corrected here, before and while step 103 was built. What step 103 settled is [with the step](#what-step-103-settled).
+
+**What the comparison changed**
+
+| The plan of 2026-12-28 | Today |
+|---|---|
+| The short freeze is in the fights and in the effects. One has to decide | The fight decides, because a freeze changes the game. `EffectFeel` of step 84 can freeze too, so a game with fights sets its `CanFreeze` to false and leaves shaking and vibration to it |
+| Warning areas of step 84 are the shapes of attacks | They exist with angles in degrees. A slice of an attack has degrees too, and not "half" |
+| How somebody looks who is beaten is up to the game | Step 86 can break and dissolve pictures, so a game only starts such an effect when it hears of `Beaten` |
+| The sound of a place waits for step 97 | It is built. Every fighter has a place, so the sound of a hit can come from there |
+| A page for settings and a manual in the game are not mentioned | Every new game has them since steps 101 and 102, so Common Ground has them too |
+| A closing round comes after the last step, then FixinRunPong | No closing round. The nine steps are released together with ActionRoguelite, and reviews and refactoring wait until then. FixinRunPong is skipped for now. Step 112 comes after step 111, then ActionRoguelite |
+| csb looks after every step before the next one begins | csb said on 2026-12-30: "You can do all nine steps and commit like you have been doing the past few nights, and I can test in the morning." |
+
+### The plan in short
+
+- **The engine gets seven new libraries:** fights, enemies, running and jumping, battles in turns, quests, finds (doors, keys and chests), and records. Music that follows the game goes into the music library that exists. A game takes only what it needs.
+- **A game describes its enemies and attacks in JSON files.** An AI model can make a new enemy without any code. C# is only needed for what is special about a game.
+- **The same fights work from above and from the side,** for one clever enemy and for a crowd of 300.
+- **Nine steps,** 103 to 111. The riskiest came first: one system that is fast enough for a crowd and still good enough for a duel.
+- **The finished games play exactly as before.** Their fights stay their own code. Only small things move over, where a test can prove that nothing changes.
+- **A small example game, Common Ground,** grows with each step, and is what others copy from.
+- **The dungeon game gets shorter,** because its crowd, its blows and its boss file are then there already.
+
+What becomes possible, seen from csb's goal:
+
+| Kind of game | After this plan | Still missing for it |
+|---|---|---|
+| **Mega Man** | Running, jumping, shooting, enemies that patrol, hop and fly, bosses with patterns | Ladders |
+| **Vampire Survivors** | Crowds, attacks that fire by themselves, waves, things to pick up, high scores | Upgrades that change numbers. They come with the dungeon game |
+| **Streets of Rage** | Blows that follow each other, few attackers at once, waves, bosses | Ground with depth and jumping at the same time, throwing somebody, two players with a gamepad each (pinned) |
+| **A small role-playing game like Deep Sett** | Fights, conversations, quests, doors, keys and chests, areas, saved games, music | Things to wear, which come with the dungeon game, and shops (pinned) |
+| **Final Fantasy III** | All of the line above, and fights in turns on a grid | A party of heroes that fights in rows, and levels of experience (both pinned) |
+| **Cult of the Lamb** | The fights | The rest of the dungeon game |
+| **XCOM 2** | Battles on a grid with a computer opponent | Cover, chance, 3D models and moving 3D characters |
+
+### Fights in our finished games
+
+Three games have fights of their own. All were read for this plan: Deep Sett (`src/Fighting`, 3,500 lines), Spadework (`src/Creatures` and `src/Rules`) and Turned Earth (`src/Rules`, 4,200 lines).
+
+| | Deep Sett | Spadework | Turned Earth |
+|---|---|---|---|
+| View | From above, in real time | From the side, in real time | From above, in turns |
+| Health | 5 hits, enemies 2 to 4 | 3 hits, enemies 1 | 2 to 6 hearts |
+| Her attack | Swing with wind-up, hit and rest | Jumping on them | Beside, thrown, or a charge |
+| Their attack | A warning, then a leap, a charge or spit | Touching them hurts | Beside, thrown, or a charge |
+| Being hit | Pushed back, dazed, safe for a moment | Thrown back, safe for a moment | Pushed one tile, dazed or held for a turn |
+| How enemies think | Stroll, notice, follow, wait, strike, give up | Patrol, hop, or fly to and fro | A planner compares whole turns |
+| Several at once | At most two attack, and they make room | They ignore each other | The whole side plans together |
+| Boss | Three stages, a list of attacks that repeats, open only when stuck | None | Three stages, announces a round ahead, open only when stuck |
+
+**What they have in common:** health, sides, an attack that takes time and has a reach, a push, a moment of being dazed, a moment of being safe, a list of what happened for pictures and sounds, and a boss as stages with a repeating list of attacks.
+
+**What differs:** the view, how somebody gets around, whether a touch hurts, and whether time or turns decide.
+
+**What we learned and keep:**
+
+- Every attack has a warning, and shortly before the end it stops aiming. So it can always be avoided.
+- One attack hits the same person only once.
+- Only a few attack at the same time, whatever their number.
+- Enemies make room for the hero and never hold her in a corner.
+- A press that comes a little too early still counts.
+- In turns, the game can say beforehand exactly what a blow will do.
+
+**A gap that showed up on the way:** the engine has no character that jumps. The guide points to Spadework's own code for it. With the new rule, nobody could make a good platformer. So running and jumping belong into this plan.
+
+### The new libraries
+
+| Library | What it does | Needs |
+|---|---|---|
+| **`Shvlchck.Fights`** | Health, sides, moves, areas that hit, pushes, shots, clouds, what happened | `Core` |
+| **`Shvlchck.Enemies`** | Getting around, noticing, following, striking, giving up, crowds, bosses, waves, things to pick up | `Core`, `Fights`, `TileMaps`, `TopDown`, and `Platforming` from step 105 on |
+| **`Shvlchck.Platforming`** | Running and jumping, seen from the side. It is Spadework's own character | `Core`, `TileMaps` |
+| **`Shvlchck.Battles`** | [Fights in turns](#fights-in-turns) on a grid | `Core`, `Grids`, `TurnPlanning` |
+| **`Shvlchck.Quests`** | [What to do next](#quests-doors-keys-and-chests) | `Core`, `SavedGames` |
+| **`Shvlchck.Finds`** | [Doors, keys and chests](#quests-doors-keys-and-chests), and what she carries | `Core`, `SavedGames`, `TileMaps` |
+| **`Shvlchck.Records`** | [High scores and best times](#high-scores-and-best-times) | `Core` |
+| `Shvlchck.Music`, which exists | [Music that follows the game](#music-that-follows-the-game) | As today |
+
+The names are proposals. Each step reads its names again as somebody who knows only the guide.
+
+#### The most important idea: a move
+
+**A move is something that takes a moment: a swing, a roll, a leap, a shot or a stomp.** It is a row of parts, one after the other:
+
+| Part | What happens |
+|---|---|
+| `windUp` | She gets ready. Nothing hits yet |
+| `warn` | The same for an enemy, but everybody can see it. It aims until shortly before the end |
+| `strike` | An area hits: a circle, a slice, a strip, a box ahead, or the whole body |
+| `dash` | Goes fast in one direction. It can hurt whoever is in the way, or be safe, as in a roll |
+| `shoot` | Lets one or several shots fly, straight ahead, as a fan or in a ring |
+| `leave` | Leaves something on the ground that hurts for a while, such as a stink cloud |
+| `call` | Calls other enemies |
+| `rest` | Stands still. A boss can be open meanwhile, so that blows count |
+| `jump` | Leaves the ground, seen from the side. The trial in step 103 showed that it was missing |
+| `own` | The game does something of its own here, such as pushing the walls |
+
+The hero, the smallest rat and the last boss all use the same moves. So there is one thing to learn and not three. A `rest` can also name the next move, so that a second press gives a second blow. Every part says how fast its owner can walk meanwhile, and which other moves may cut it short, as a roll does with a swing.
+
+`windUp`, `strike`, `dash` and `rest` are built. `warn`, `shoot` and `leave` come with step 104, `jump` with step 105, and `call` and `own` with step 106.
+
+#### What each part of the system does
+
+| Asked for | In the engine | Stays in the game |
+|---|---|---|
+| **Health and hits** | Whole numbers, sides, safe for a moment, healing, one hit per attack | What happens when the hero is beaten |
+| **Attacks with reach and timing** | Moves, areas, shots, remembered presses | What an attack looks and sounds like |
+| **Hurt and knocked back** | Push, daze, whether a hit stops the attack, how heavy somebody is, a short freeze | Special traps, such as a dug hole |
+| **Notice, follow, strike, give up** | All of it, with sight and ways around walls. From the side: patrol, hop, fly to and fro | Enemies with a mind that no file can describe |
+| **Groups** | Making room, how many may attack at once, a crowd of 300, everybody within an area | |
+| **Bosses** | Stages, a list of moves that repeats, open moments, how fast each stage is | Its story, and `own` parts |
+| **Turns** | Order, actions, conditions, foreseeing, a computer opponent | Special rules, such as digging or grain |
+
+**How it looks is never decided here.** Every fighter says which move it does, which part of it and how much of that is over. The game picks a picture for that, and the effects come from SFXEDTR. The areas have the same shapes as the warning areas of the effects, so the red circle on the ground always shows exactly what will hit.
+
+**For AI models,** three things matter that a person would hardly ask for:
+
+- All fighters appear in the state report of a run without a window.
+- A development view draws every box, reach and warning, so that a screenshot shows them.
+- Reading one of these files finds its mistakes, and `check` therefore too: a move that nobody has, an attack without a warning, an enemy that can never be hit, a boss stage without an open moment.
+
+#### What it does not do
+
+- No cover, no chance to miss, no critical hits.
+- No jumping over a blow in a view from above.
+- Bosses wider than a tile find no way around walls, as in Deep Sett. They need open ground.
+- Nobody finds a way through a level that is seen from the side.
+- No enemies in the 3D physics of Marble Run. A 3D room with flat ground works.
+
+### What a game writes in files, and what in C#
+
+The rule from the design stays: **what can be tuned or added is in files, and what is a rule of only this game is C#.**
+
+| File | What is in it |
+|---|---|
+| `moves.json` | Every move, and every kind of shot |
+| `enemies.json` | Every enemy and boss: health, how it gets around, what it notices, its moves |
+| `waves.json` | Who comes when and from where |
+| `battle.json` | For fights in turns: fighters, actions, conditions, order |
+| `quests.json` | What to do next |
+| `finds.json` | Things to find, and which doors they open |
+| `music.json` | Which song belongs where, and which state of it fits to what |
+| `records.json` | Which lists of best results there are, and how long they are |
+
+The engine has the schemas, so an editor and `check` find mistakes with file, line and column. What only the game knows, such as pictures, sounds and points, is in files of the game, under the same names.
+
+**The heroine and a rat.** The heroine is as the green has her. The rat is as step 104 will read it. Today an enemy has everything here except `before`, `notices`, `waitsAtTiles`, `attacks` and `secondsBetweenAttacks`:
+
+```json
+{
+  "$schema": "../../../../../schemas/moves.schema.json",
+  "formatVersion": 1,
+  "moves": {
+    "swing": [
+      { "kind": "windUp", "seconds": 0.05, "speedShare": 0.35, "stopsFor": ["roll"] },
+      {
+        "kind": "strike", "seconds": 0.17, "speedShare": 0.35, "damage": 1, "freezeSeconds": 0.05, "stopsFor": ["roll"],
+        "area": { "shape": "slice", "tiles": 1.5, "degrees": 180, "tilesBehind": 0.15 },
+        "push": { "tiles": 1.4, "seconds": 0.2 }
+      },
+      { "kind": "rest", "seconds": 0.1, "speedShare": 0.35, "stopsFor": ["roll"] }
+    ],
+    "roll": [
+      { "kind": "dash", "seconds": 0.38, "tiles": 2.8, "endSpeedShare": 0.6, "safeSeconds": 0.3 },
+      { "kind": "rest", "seconds": 0.12, "speedShare": 1, "stopsFor": ["swing"] }
+    ]
+  }
+}
+```
+
+```json
+"rat": {
+  "health": 2,
+  "box": { "tilesWide": 0.6, "tilesHigh": 0.4 },
+  "goes": { "kind": "walk", "tilesPerSecond": 3.6, "secondsToFullSpeed": 0.12 },
+  "before": { "kind": "stroll", "tiles": 1.5, "secondsOfRest": { "least": 0.6, "most": 2.5 } },
+  "notices": { "withinTiles": 6, "givesUpBeyondTiles": 12 },
+  "waitsAtTiles": 2.6,
+  "attacks": [{ "move": "leap", "withinTiles": 2.1 }],
+  "secondsBetweenAttacks": { "least": 0.2, "most": 0.9 },
+  "whenHit": { "dazedSeconds": 0.4, "stopsMove": true },
+  "beatenSeconds": 0.4
+}
+```
+
+More enemies and weapons are written down in [`tests/Shvlchck.Enemies.Tests/Trials`](../../tests/Shvlchck.Enemies.Tests/Trials/README.md), also those that wait for later steps.
+
+**Other enemies, in words:**
+
+| Enemy | What its entry says |
+|---|---|
+| A clod in a crowd | No `notices` and no `before`: it always comes |
+| Weapons that fire by themselves, as in Vampire Survivors | A list of their own beside the moves of the fighter, because a fighter does one move at a time. It comes with step 106 |
+| An enemy that must not be touched, as in Mega Man | `"touch": { "damage": 1 }`. Without it, a touch never hurts |
+| A big clod | `"splitsInto": { "enemy": "clod", "count": 4 }` |
+| One that leaves something | `"leaves": { "thing": "heart", "chance": 0.1 }` |
+| A beetle, a frog, a bee from the side | `"goes": { "kind": "patrol" }`, `"hop"` or `"fly"` |
+
+**A boss** is an enemy with stages. `tempo` makes warnings and dashes of a stage faster, and never shorter than a limit. Easy, normal and hard can use the same number:
+
+```json
+"stages": [
+  { "health": 30, "moves": ["stomp", "stomp", "throw"], "secondsBetween": 1.8, "tempo": 1 },
+  { "health": 30, "beginsWith": "roar", "moves": ["throw", "call-clods", "stomp"], "secondsBetween": 1.4, "tempo": 1.2 }
+]
+```
+
+**What the C# of a game does:**
+
+- makes the fight from the files, gives it the player's input in each step, and asks what happened
+- draws everybody and starts sounds and effects
+- says what winning and losing mean, and how points count
+- may begin a move itself. Deep Sett's hole would be such a rule: "when the boss dashes over a hole, begin `stuck`"
+- may change a move, such as a longer reach after an upgrade. The changed move is handed over, and the file stays as it is
+
+The goal is that the fighting of a small game needs about 150 lines of C#. Step 110 counts them. The rules of the green, `GreenField.cs`, have 203 lines without the drawing.
+
+### Fights in turns
+
+**What comes now is a battle on a grid,** with several people on each side, as in Turned Earth. A small field with one against one works too.
+
+| Part | Plan |
+|---|---|
+| **Order** | One side after the other. Within a side, the player chooses the order |
+| **Actions** | From a file: beside, thrown, or a charge. They take or give health, push by some tiles, have a reach, and can be limited to a few uses |
+| **Conditions** | Dazed, held, stronger, slower: a name, a number of turns, and what changes |
+| **On the grid** | Steps, reach, clear lines, and somebody large. From `Shvlchck.Grids`, which exists |
+| **Aim of a battle** | Drive all off, hold out until a round, or keep somebody safe |
+| **Who comes later** | Raiders who arrive in a certain round |
+| **Foreseeing** | The game can ask what an action would do, and why one is not allowed. This is the best part of Turned Earth, and good for AI models too |
+| **Opponent** | The `TurnPlanner` that exists, connected already |
+
+**What stays in Turned Earth:** earth, ditches and heaps, hidden areas, grain, and the badger that announces its deeds.
+
+**What it does not do at first:** chance, cover, hidden people, more than two sides, and equipment. Without chance, an action does exactly what was foreseen. The planner has no notion of chance today, so that would be work of its own.
+
+**A party of heroes in rows, as in Final Fantasy III, is pinned.** None of our games has one, so a game has to show first how it should work. The file format leaves room for it: step 107 writes down one such fight on paper, so that the format does not stand in the way later.
+
+### Music, records, quests, and what is pinned
+
+The question was which other systems small games miss just as often. csb has decided it: the first three below come now, and seven others wait. One more comes along by itself: **waves, and things that enemies leave behind,** in step 106. Without them there is no Vampire Survivors, and they are small once enemies exist.
+
+#### Music that follows the game
+
+**Today:** the engine plays songs with states and short tunes. What the game asks for and when is written anew in six games, about 1,300 lines together: Deep Sett, Spadework, Roadworks, Turned Earth, Call a Spade and "Well, Spoken".
+
+| Part | In the engine |
+|---|---|
+| **Moods** | A list in `music.json` with the most important first, such as `boss`, `fight`, `calm`, each with a state of the song. The game says which ones are true right now, and the most important one is heard |
+| **No nervous changes** | A mood can last on for some seconds, have a shortest time, or begin a little later. The games needed all three |
+| **Short tunes** | A name such as `itemFound`, with one of the song's tunes. When two happen at once, the more important one is heard |
+| **Places** | Each place can have its own song. Songs fade into each other, and a song never comes back in the middle of an old fight |
+| **Volume** | For playing, for menus and for a pause |
+| **Beginning and end** | A song can come to its end, and begin again |
+| **The check** | Names that a song does not have are found at the start and not in the last fight |
+
+It never changes the game, and the state report says what was asked for. Enemies and bosses already know whether somebody is after the hero, so "fight" and "boss" need one line each. The sound of a place, such as wind or a well, stays in "Well, Spoken" for now. Since step 97 the engine can play sounds from a place, and a game that wants more uses that.
+
+#### High scores and best times
+
+**Today:** Fixin' has a list of scores. Marble Run and Roadworks have a best time for each course.
+
+**In the engine:** lists with names of the game's own, such as one for each course or level of difficulty. A list says whether more or less is better and how many results it keeps. The game offers a result and hears whether it is a new best and which place it has. Who was first stays ahead when two are equal. A ready page shows a list in the style of the menus. A damaged file never stops a game, as today.
+
+No online lists. Typing a name comes only if a game wants it.
+
+#### Quests, doors, keys and chests
+
+**Today:** only in Deep Sett. It has exactly one main and one side quest, and its items are tied to its own fights.
+
+| Part | In the engine |
+|---|---|
+| **Quests** | Any number, each with steps, the facts that finish them, and a sentence that says what to do next. Conversations and saved games already use the same facts |
+| **Quest page** | What is open and what is done, in the style of the menus |
+| **Things to find** | A name, a text, and whether there can be several. A game can say what one does, such as giving health back |
+| **Chests** | Hold things, or set a fact. They stay open in the saved game |
+| **Doors** | Need a thing or a fact, or are simply closed. A key is kept or used up |
+| **Things that people give or take** | Through a fact in a conversation, as in Deep Sett |
+| **The check** | A key behind its own door, a thing that nobody can find, a fact that nothing ever sets, a quest step that can never be done, and a sentence that does not fit |
+
+**What she carries is only a list of names and numbers here.** That is enough for keys and honey cakes, and saved games can keep it today. The true inventory with squares and things to wear comes with the dungeon game and uses the same things. Digging something up stays in Deep Sett.
+
+#### Pinned by csb
+
+These are not built in this plan, and nobody has to ask about them again.
+
+| System | Waits for |
+|---|---|
+| Races and computer drivers | Roadworks 2 |
+| Card hands and piles | A second card game |
+| Painted places | A second story game |
+| Shops | The inventory |
+| Levels and experience | A game that needs them |
+| A party of heroes | A game that needs it, such as one like Final Fantasy III |
+| Two players with a gamepad each | A game that needs it, such as one like Streets of Rage |
+
+**Planned already, with the dungeon game:** upgrades that change numbers, and the inventory.
+
+**Seen, but small or without a game:** checkpoints and lives, ladders, water and ropes, making things from others, farming. The list of what the engine lacks names them, so that an AI model says so and does not build them.
+
+### What the finished games keep
+
+They have to play exactly as before. For the **fights,** two ways lead there:
+
+| | They keep their own code | They move to the new system |
+|---|---|---|
+| **Play the same** | Certain | Only if every digit of their recorded runs stays the same |
+| **What it costs** | Nothing | Deep Sett: 3,500 lines, and 27 more files that use them. Turned Earth: 4,200 lines and its opponent |
+| **For the engine** | It can be made as good as we know how today | It would have to copy every small habit of an old game, down to the order in which random numbers are drawn |
+| **Drawback** | Two kinds of fighting code in the repository | A lot of work that no player notices |
+
+**Decided by csb on 2026-12-28: fights stay, small things move.**
+
+| What | Finished games | Why |
+|---|---|---|
+| **Fights and enemies** | Keep their own | See above |
+| **Quests, doors, keys and chests** | Deep Sett keeps its own | They are woven into its fights and its saved games |
+| **Running and jumping** | Spadework uses the engine's | The code moves as it is, and its recorded tour shows whether a single digit changes |
+| **High scores and best times** | Fixin', Marble Run and Roadworks use the engine's | Small. The results that players already have must stay |
+| **Music** | All six use the engine's, one after the other | It cannot change a game. A test compares which state and tune are asked for in which moment. If a game does not fit, it keeps its own and the thread says so |
+
+Three things make up for the two kinds of fighting code:
+
+1. **Their enemies are rebuilt as files in the tests:** rat, boar, toad, the badger, beetle, frog and bee, and the raiders of Turned Earth. They only have to behave alike, not equal in every digit. If one cannot be written down, the format is not good enough yet.
+2. **A note in the three games** says that these folders are older than the engine's fights and must not be copied into new games. Otherwise somebody who copies Deep Sett gets a second fighting system with it.
+3. **New games start from the example** and not from Deep Sett.
+
+Our own rule says that the original game switches when something moves into the engine. csb's yes is the exception to it, for fights and for Deep Sett's quests and chests.
+
+### The example: Common Ground
+
+A small game whose only purpose is to show the systems. **It becomes the one game that others copy from,** and it [grows with the engine](#how-it-grows). The name is a known saying, and a common is also the green in the middle of a village. **The story in one line:** the village trains for bad times, and the honey badger helps. So nobody is really hurt.
+
+| Place | What it shows | Pictures copied from |
+|---|---|---|
+| **The green** | From above: swing, roll and a crowd of up to 800 rats. Later boars and toads, waves, the badger as a boss, and a list of high scores | Deep Sett |
+| **The hillside** | From the side: jumping, throwing clods of earth, beetles, frogs, bees, and a small boss with a pattern. A best time | Spadework |
+| **The yard** | In turns: villagers against raiders on a grid, with the computer as opponent | Turned Earth |
+| **The lane** | Connects the three: somebody to talk to, one quest, a chest, a key and a gate | Deep Sett |
+
+- **Until step 109,** the places are chosen from the title. Then the lane connects them.
+- **Hardly any new art,** and no new song. The pictures are finished, and copies of them change nothing in the old games. The music is a copy of one of our songs that has a calm state, a fight and a boss.
+- **Every place is a corner of its own.** How they stay separate is [below](#how-the-corners-stay-separate).
+- **The code stays small and plain,** because AI models will read it as the pattern.
+- **The guide's examples** are smaller still, and the tests build them: a hero and one enemy, a crowd, a jumping character that shoots, a boss, a battle in turns, and a chest with a key.
+- **`new` can start from it.** Today, a new game is always a copy of Starter. With a choice such as `--like green`, it starts with a hero, one enemy and a wave.
+
+A search on 2026-12-28 found a page on itch.io with the title "Common Ground". It was not opened, and this was no trademark search. For an example inside the repository that should not matter. csb said yes to the name.
+
+#### How it grows
+
+csb agreed to this on 2026-12-28. **Whenever a system moves into the engine, Common Ground gets a small new corner that shows it.** New games are still made, and the order is always the same:
+
+1. **A game proves the system.** Only a real game shows whether it is good.
+2. **The system moves into the engine,** as the last step of that game.
+3. **Its corner is added in that same last step.** Without it, the step is not done.
+
+| | What it is for |
+|---|---|
+| **Common Ground** | To copy from. Always up to date with the engine |
+| **The finished games** | To play, and to test. They stay as they are, so when one of them looks or plays differently, something broke |
+
+- **A corner is written fresh and kept short.** It is not a piece cut out of the game that proved the system.
+- **A system that fits into an existing corner** goes there, if the corner stays easy to read. Otherwise it gets a new one.
+- **Examples for later:** a cart track with Roadworks 2, a card table at the inn with a second card game, and a cellar with the dungeon game. These are ideas and not steps.
+
+#### How the corners stay separate
+
+| Rule | Why |
+|---|---|
+| **One folder for each corner,** with its code, its data files and a few lines that say what it shows and which files to copy | An AI model reads one folder and not the whole game |
+| **No corner uses another one.** A test checks it | A corner can be copied, changed or removed, and the rest still works |
+| **They share only a small frame:** the start, the title, settings, the way from one corner to the next, and the saved game | What every game needs is there once |
+| **The frame knows the corners from a list,** one line for each | A new corner changes no old one |
+| **A corner tells the frame only facts and results,** such as "the round is won" | So the quest in the lane can lead through all of them, although they do not know each other |
+| **Each corner can be started alone,** without the title and the lane | For testing, for pictures, and for `new --like` |
+| **About 500 lines of C# at most for each corner.** Step 110 checks whether this number is right. The test allows 700, because the green, one of the simplest, already has 658 with its drawing | What does not fit is either too much for an example, or belongs into the engine |
+| **The same thing is done in the same way everywhere,** with the same names and folders | Whoever knows one corner finds the way in all |
+
+When two corners need the same code, that is a sign: it belongs into the engine or the frame, and is not copied.
+
+### What the dungeon game needs from this
+
+ActionRoguelite is the dungeon game. Its plan already counts on these parts: an attack that also hurts its own side, because the boar runs into clods. Splitting into small ones, for the big clod. Calling as long as somebody is there, for the lantern mole. Beginning a move from outside, for the hole and the bell. A roll that goes through a crowd, and a rule that no enemy hurts by touching.
+
+### Risks of enemies and fights
+
+| Risk | What we do about it |
+|---|---|
+| **One system for a crowd and for a duel becomes slow or complicated** | Step 103 was only about that. The way out, a simple kind of enemy for crowds, was not needed |
+| **The format fits our games and nothing else** | Step 103 wrote down enemies of four well-known kinds of games before anything was fixed. Step 105 tries the second view, and step 111 other people's ideas |
+| It becomes a toolbox that nobody understands | One idea, the move, for everybody. Few kinds of parts. The guide starts with a table and not with the theory |
+| Common Ground becomes large and hard to read | Corners that do not know each other, a limit for each, and a test that watches over it |
+| **The plan becomes too big** | What is pinned stays out. Steps 107, 108 and 109 do not depend on each other, so each can be moved without changing the rest |
+| An old game loses the best results of its players | Step 108 tests with files from before the change |
+| An AI model still builds a system of its own | Step 111 looks for exactly that. No program can prevent it for certain |
+| The short freeze is in the fights and also in the effects of step 84 | The fight decides, and the game turns the freeze of the effects off |
+| A finished game changes by accident | Every recording and picture is compared after each step |
+
+### What csb decided about it
+
+| | Question | Decision |
+|---|---|---|
+| 1 | Do the finished games keep their own fighting code? | **Yes.** Only running and jumping, records and music move over, where a test proves that nothing changes |
+| 2 | Do fights in turns on a grid come now? | **Yes,** as step 107 |
+| 3 | Is Common Ground the right example, name included? | **Yes** |
+| 4 | Does it grow with every new system, as the one game to copy from? | **Yes.** The finished games stay for testing |
+| 5 | When is it released? | Together with ActionRoguelite, without a closing round of its own |
+
+csb supplies a cartridge for Common Ground, 346 by 461 pixels, before step 110.
 
 ***
 
@@ -6424,7 +6843,7 @@ These are suggestions for that plan, and nothing here is built only for one game
 4. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
 5. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
 6. **How does Paddle Duel play and sound?** Only csb can tell.
-7. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
+7. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. csb decided on 2026-12-30: yes, in every new game, as [step 112](#step-112-let-players-change-a-games-files) says.
 
 Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported. csb also said that the light of step 15 looks right, and that Marble Run is a fine name.
 
@@ -6575,6 +6994,16 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [100. Write the manual](#step-100-write-the-manual) | Done, csb reads it | A very detailed manual with pictures and animations of every page and control | Opus 5.6 | medium | |
 | [101. Settings and portable games](#step-101-settings-and-portable-games) | Done, csb tries it | One settings page for new games, portable mode, and a manual in the download | Opus 5.6 | high | |
 | [102. The manual inside the game](#step-102-the-manual-inside-the-game) | Done, csb tries it | "How to play" in new games, and the manual inside SFXEDTR and the shelf | Opus 5.6 | high | |
+| [103. Raise the crowd](#step-103-raise-the-crowd) | Done, csb tries it | The heroine on the green of Common Ground, swinging at 300 rats | Opus 5.6 | high | recastnavigation, Nez |
+| [104. Give them minds](#step-104-give-them-minds) | Next | Rats, boars and toads that notice, warn, strike and give up | Opus 5.6 | medium | Nez, pixelfx |
+| [105. Jump and shoot](#step-105-jump-and-shoot) | Outline | A hillside seen from the side: jump, throw, and three kinds of enemy | Opus 5.6 | medium | godot, Nez |
+| [106. Call the waves and the boss](#step-106-call-the-waves-and-the-boss) | Outline | A complete round on the green, with waves, things to pick up and the badger | Opus 5.6 | medium | 00GameDevs-VFX-Library |
+| [107. Take turns](#step-107-take-turns) | Outline | A battle on a grid against the computer | Opus 5.6 | medium | boardgame.io |
+| [108. Follow the game](#step-108-follow-the-game) | Outline | Music that changes with the fight, and lists of the best results | Opus 5.6 | medium | |
+| [109. Open the chest](#step-109-open-the-chest) | Outline | A lane with a quest, a chest, a key and a gate | Sonnet 5.6 | high | YarnSpinner |
+| [110. Write down enemies and fights](#step-110-write-down-enemies-and-fights) | Outline | The guide, and new games that start from Common Ground | Opus 5.6 | medium | |
+| [111. Let a new AI try](#step-111-let-a-new-ai-try) | Outline | Three small games that an AI made from the prompt alone | Sonnet 5.6 | medium | |
+| [112. Let players change a game's files](#step-112-let-players-change-a-games-files) | Outline | A game whose files players can change, and a way back | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -9558,6 +9987,239 @@ Done when an exported Starter shows its manual with a gamepad alone, from the ti
 - **The shelf had a logo that is a JPEG with the name of a PNG,** which its manual shows. It has a copy as a real PNG now.
 
 **What could not be tried:** a real gamepad, and everything on a Mac: the wheel of a trackpad, F1 on a keyboard whose F keys have other functions, and opening a web page from the manual.
+
+***
+
+### Enemies and fights: steps 103 to 111
+
+[Enemies and fights](#enemies-and-fights) has the plan. csb said on 2026-12-30 that all nine steps can be done one after the other, each with its commit, and that csb tests in the morning. They are released together with ActionRoguelite, without a closing round of their own. Steps 103 and 104 have their full prompts here. The others have an outline, and the step before writes the full prompt, because it knows what the engine can do by then.
+
+**For every one of them:** the rules for every step count. Engine parts are tested thoroughly, and Common Ground gets only a quick look, without balancing. No other game changes except as [what the finished games keep](#what-the-finished-games-keep) says. Each step writes its part of the guide, brings [Engine-Systems.md](../man/Engine-Systems.md) up to date, and moves its files from `Trials/waiting/` to `Trials/ready/`. Values of a game are in its JSON files and not in its code. Reference projects are for ideas only, never for code.
+
+### Step 103: Raise the crowd
+
+**Model:** `claude-opus-5-6`, because every later step and game stands on this format · **Effort:** high, because one system has to be fast for a crowd and good for a duel
+
+```text
+Do step 103 of the SHVLCHCK game engine: fights and a crowd.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-SeenFromAbove.agent.md, .github/agents/SHVLCHCK-TileMaps.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Enemies and fights" and "Rules for every step". First compare the plan with what the engine can do now, and correct it where the two differ.
+
+1. Before the format is fixed, write down as files: the enemies of Deep Sett, Spadework and Turned Earth, the giant honey badger, a boss as in Mega Man, weapons as in Vampire Survivors, three blows that follow each other as in Streets of Rage, and the last boss of the dungeon game. Change the format where one does not fit. For Streets of Rage, also write down what depth and jumping at the same time would add.
+
+2. Shvlchck.Fights, which needs only Core: fighters with health and sides, moves from windUp, strike, dash and rest, areas, pushes, being dazed and safe, presses that are remembered for a moment, the short freeze, and a list of what happened. Everybody within an area is found quickly.
+
+3. The beginning of Shvlchck.Enemies: many simple enemies who want to reach one goal. They make room for each other, stand around it, go around walls and do not get stuck in doors. Without a map they go straight.
+
+4. Common Ground in games/CommonGround, with a small frame and its first corner, the green: the heroine with swing and roll, and 300 rats. The rules under "How the corners stay separate" count from here on, with their test.
+
+The same number and keys give the same fight in every digit, and a step makes no garbage. The goal is 300 enemies at 60 pictures a second at 2560 by 1440 on csb's PC, with room to spare. Say at which number it stops being smooth.
+
+If one system cannot do both, a crowd gets a simple kind of enemy of its own that shares only health, areas and pushes with the others.
+
+Look at, for ideas only: recastnavigation (DetourCrowd/), Nez (Nez.Portable/Physics/).
+
+Not in this step: enemies that attack, notice or give up, shots, clouds, waves, bosses and the view from the side.
+
+Done when csb can swing at 300 rats on the green.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.1. 300 rats surround the heroine, and a swing throws those in front of her back. csb has not tried it yet.
+
+#### What step 103 settled
+
+**Fights**
+
+- **One system does both.** The way out was not needed. A rat of a crowd and the heroine are both a `Fighter`, with the same moves and the same rules.
+- **A step has two halves.** `BeginStep` begins and moves on what everybody does, the game moves everybody, and `EndStep` finds out who was hit. So the fight never needs to know how somebody walks, and it works from above and from the side.
+- **The fight owns the short freeze.** `BeginStep` says no while it lasts, and the game skips the step. What the player presses meanwhile is remembered.
+- **Whoever is carried goes where the fight says.** During a dash or a push, `IsCarried` is true and `Velocity` says how fast. The game hands that to its walker, so nobody is pushed into a wall.
+- **Each part lists what may cut it short.** The plan had no word for a roll that gets her out of a swing. `stopsFor` is in the file, so it can be tuned.
+- **A blow needs a free line.** `TileMap.IsLineFree` is new, so nobody hits through a wall.
+- **Degrees and not "half"** for a slice, as the effects have it. `tilesBehind` makes a slice begin a little behind her, as the swing of Deep Sett does.
+
+**The crowd**
+
+- **It needs no way for each enemy.** All follow one field of distances to the goal, which `WayFinder` makes once for each tile the goal enters.
+- **They stand around the goal and not in a line behind each other.** The first version made a queue on the side from which they came. Now whoever is farther away than a full circle of the crowd would reach goes sideways around it.
+- **They stand still when they are close enough.** Without that, a crowd trembles.
+- **Speeds vary by 12 percent** in the file of the green, so that the rats do not look like one block.
+- **Through a door of one tile go 4 to 5 rats in a second.** All 300 got through, and none stayed behind.
+
+**What it costs** on csb's PC (GeForce RTX 4070, optimized build, without a window, while csb's other programs were running). A step at 60 a second has 16.7 milliseconds for both:
+
+| Rats | One step, usually | One step, the slowest of 100 | One picture at 2560 by 1440, usually | One picture, the slowest of 100 |
+|---|---|---|---|---|
+| 100 | 0.13 ms | 0.43 ms | 0.45 ms | 0.87 ms |
+| 300 | 0.39 ms | 0.73 ms | 0.77 ms | 1.4 ms |
+| 500 | 0.70 ms | 1.1 ms | 0.83 ms | 1.6 ms |
+| 800 | 1.1 ms | 1.5 ms | About 1 ms | 1.9 ms |
+
+The step alone was also measured with larger crowds on an open field: 2,400 took 4.6 milliseconds, 5,000 took 9.8 with 14.8 at worst, and 10,000 took 19.7. So it stops being smooth soon after 5,000. In the first pictures after the start, a few took 15 to 60 milliseconds. It was not tried on a weak computer or on a Mac.
+
+**Common Ground**
+
+- **The frame is `src/Shared`,** with the title, the pause, the settings, the manual, and the drawing of ground and figures that several corners need. A corner is a folder with its code and a folder in `data/`, and one line in `CornerList.cs`.
+- **The start takes the name of a corner,** as in `-- green`.
+- **The limit for a corner is 700 lines and not 500.** The green has 658, 203 of them for the drawing. Step 110 looks at the number again.
+
+**What is still weak**
+
+- **The rats cannot attack.** They stand around her and look at her, which looks odd until step 104.
+- **The rats at the back shuffle a little** while the circle fills up.
+- **Only one goal.** A crowd follows one fighter. Two players would need more.
+
+**For later steps, from the trial of the format:** a dash needs `atWall` for the boar (step 104), a part `jump` (step 105), and weapons that fire beside what the fighter does (step 106).
+
+### Step 104: Give them minds
+
+**Model:** `claude-opus-5-6`, because later games keep the format · **Effort:** medium, because the rules are known from Deep Sett, and random fights can test them
+
+```text
+Do step 104 of the SHVLCHCK game engine: enemies that notice, warn, strike and give up.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-SeenFromAbove.agent.md, docs/man/AI-Guide.md, tests/Shvlchck.Enemies.Tests/Trials/README.md and docs/dev/Engine-Design.md, above all "Enemies and fights", "What step 103 settled" and "Rules for every step". Read src/Shvlchck.Fights, src/Shvlchck.Enemies and games/CommonGround/src/Green, and Deep Sett's src/Fighting for its rules. First compare this text with what the engine can do now, and correct it where the two differ.
+
+1. New parts of a move, in Shvlchck.Fights.
+- warn: as windUp, but everybody can see it. It aims until stopsAimingBefore seconds before its end. The game can ask which area or which way the move will hit, so that a warning on the ground always shows exactly that.
+- shoot: one shot or several, straight ahead, as a fan or in a ring. Shots are described in moves.json under "shots". They fly, end at walls, can follow somebody, and can be swept away by a swing when the file says so.
+- leave: a cloud, described under "clouds", that grows, hurts for a while and goes away. Say how many there can be at once.
+- atWall on a dash names the move that follows when it runs into a wall, as the boar needs it. isOpen on a rest and onlyHitWhenOpen on an enemy make a moment in which blows count.
+- Shots and clouds are lists of the fight. They hit through the same rules as a strike: one hit for each attack, sides, safe, pushes, and a free line.
+
+2. Minds, in Shvlchck.Enemies, with the names of Trials/waiting/deep-sett.enemies.json.
+- before: stroll around home, or stand. notices: within some tiles and with a free line. Then follow, wait at waitsAtTiles, attack when an attack fits the distance, rest, and give up beyond givesUpBeyondTiles and go home.
+- mostAttackersAtOnce for a group. The others wait at their distance, make room, and never hold the hero in a corner.
+- An enemy without these entries goes on as in step 103, and a crowd of 300 costs no more than today. Measure it before and after.
+- A game can ask whether anybody is after the hero, because step 108 needs it for the music.
+
+3. Mistakes in files. Everything that cannot work is found when the file is read, with file, line and column: a move that nobody has, an attack without a warning unless the file says that this is meant, an attack that begins farther away than it reaches, a shot or cloud that is not described, an enemy that can never be hit, and givesUpBeyondTiles below withinTiles.
+
+4. To see what happens. All fighters, shots and clouds appear in the state report of a run without a window. A view for development draws boxes, reach and warnings above any game that has a fight. Choose how it is turned on, and say why.
+
+5. Common Ground: the green gets rats, boars and toads that attack, a heart display, and a way to begin again after she is driven off. The number of rats can still be changed. Copy the pictures from Deep Sett. The warnings on the ground come from the effects that exist. Nobody is really hurt: the village only trains.
+
+Tests:
+- Rat, boar and toad as files, moved to Trials/ready/ and compared with those of Deep Sett: what helps against them there helps here too. They behave alike and need not be equal in every digit.
+- Thousands of seconds of random fights: nobody is ever in a wall, nothing hurts without its full warning, no attack hits twice, everybody who gives up gets home, and nobody stands still forever.
+- An automatic player with the reactions of a person, about a quarter of a second, can win against each kind. Do not balance beyond that.
+- The same number and keys give the same fight in every digit, and a step makes no garbage.
+
+Write it down: the guide with a compiled example of one enemy with a mind, Engine-Systems.md, TROUBLESHOOTING.md, the manual of Common Ground, and the making-of file of the version. Then write the full prompt of step 105 from its outline.
+
+Look at, for ideas only: Nez (Nez.Portable/AI/), pixelfx (src/fx/projectiles).
+
+Not in this step: the view from the side, waves, bosses with stages, and things that are left behind.
+
+Done when csb can be driven off by rats, boars and toads on the green, and can avoid each of their attacks.
+```
+
+### Step 105: Jump and shoot
+
+**Outline.** **Model:** `claude-opus-5-6` · **Effort:** medium, because the second view shows whether step 103 was right, while jumping exists already and a recorded run proves that it stays the same
+
+- `Shvlchck.Platforming`: the character of Spadework, with names for somebody who knows only the guide. Spadework uses it from there, and its recorded tour is the same in every digit.
+- Moves for somebody who jumps: striking and shooting in the air, being thrown back, jumping on an enemy. The part `jump`.
+- Enemies from the side: patrol, hop, fly to and fro, stand and shoot. `touch`, which hurts.
+- Beetle, frog and bee as files, compared with those of Spadework.
+- The corner "The hillside": jumping, throwing clods of earth, and these three.
+- *Look at:* Spadework. Godot and Nez only if a question comes up.
+
+### Step 106: Call the waves and the boss
+
+**Outline.** **Model:** `claude-opus-5-6` · **Effort:** medium, because later games keep the file for bosses, and two finished bosses show what it needs
+
+- Stages, repeating moves, open moments, `tempo`, `call` and `own`. A boss can use chance, but does not have to.
+- The badger's fight as a file, with the hole as the only rule in C#. Also the small boss of the hillside, seen from the side.
+- Waves in `waves.json`: after a time, or when the last one is beaten. How many, over how long, and from which marks or edges. Easy, normal and hard.
+- Splitting, and things that are left behind and fly to the hero when she is near.
+- Weapons that fire by themselves, each beside what the fighter does.
+- Tests as for the badger: random play first, then a player who knows how. Every stage can be won, and every wave comes to an end.
+- The green becomes a whole round with waves, things to pick up and the badger.
+- *Look at:* 00GameDevs-VFX-Library (`effects/area`), for warnings that are easy to read.
+
+### Step 107: Take turns
+
+**Outline.** **Model:** `claude-opus-5-6` · **Effort:** medium, because later games keep the format, while Turned Earth shows what works, and the grid and the opponent exist
+
+- [Fights in turns](#fights-in-turns) on a grid, in `Shvlchck.Battles`.
+- Before the format is fixed, write down as files: the mill battle of Turned Earth without its earth and grain, a small fight as in XCOM 2 without cover, and a party of four against a boss as in Final Fantasy III. Only the first two have to work. The third shows whether the format leaves room.
+- Checking, foreseeing and doing never disagree. A test compares them in thousands of random battles, and every battle ends.
+- The planner connected, so that a game only says what is good for a side.
+- Choosing an action and a target with mouse, keys and gamepad.
+- The corner "The yard". The guide says when to use this and when to write rules of one's own on `Shvlchck.Grids`.
+- *Look at:* boardgame.io (`src/core/`).
+
+### Step 108: Follow the game
+
+**Outline.** **Model:** `claude-opus-5-6` · **Effort:** medium, because one file format has to replace the music code of six games without a change that anybody hears
+
+- [Music that follows the game](#music-that-follows-the-game) in `Shvlchck.Music`, and [high scores and best times](#high-scores-and-best-times) in `Shvlchck.Records`.
+- First write down for all six games when they ask for which state and tune. Then switch one game after the other, and compare. The same for the three games with results, with files from before the change.
+- Two pages: the list of results, and a place in it that has just been reached.
+- On the green, the music is calm, then a fight, then the boss. A round gives a place in the list, and the hillside a best time.
+- If it gets too long, records become a step of their own (Sonnet 5.6, medium).
+- *Look at:* our own six games.
+
+### Step 109: Open the chest
+
+**Outline.** **Model:** `claude-sonnet-5-6`, because it is known from Deep Sett · **Effort:** high, because the check has to think across maps, conversations and saved games, and later games keep the format
+
+- [Quests, doors, keys and chests](#quests-doors-keys-and-chests): `Shvlchck.Quests` and `Shvlchck.Finds`.
+- The check walks through the game in thought: which places, things and facts can be reached from the beginning? What is left over is a mistake, and the message says where.
+- What was opened, found and done is in the saved game. The format of saved games does not change.
+- The corner "The lane", with one quest that leads through all three places, one conversation, and saving.
+- Deep Sett's two quests and its chests and doors are written down as files in a test, and the check has to find them complete.
+- *Look at:* Deep Sett. YarnSpinner only for how it names such things.
+
+### Step 110: Write down enemies and fights
+
+**Outline.** **Model:** `claude-opus-5-6` · **Effort:** medium, because names that stay get their last look, while most of it was written in the steps before
+
+- A chapter "Fights and enemies" in the guide, and short ones for music, records, quests and finds. The first starts with a table: which kind of game needs which parts.
+- A specialist file for these libraries, and their line in `AGENTS.md`.
+- Every public name once more. Count how many lines of C# a small game needs, and look again at the limit for a corner.
+- The guide, the prompt for new games and `AGENTS.md` name Common Ground as the one game to copy from. The rules for new games say that a system's corner belongs to the step that moves it into the engine.
+- The list of missing systems: all these exist now, and the pinned ones are named as missing.
+- A note in Deep Sett, Spadework and Turned Earth that their fighting code is older than the engine's and must not be copied into new games.
+- `new` with a choice such as `--like green`, csb's cartridge, icon, README and the list of games. The export for Windows is tried, but the release waits for ActionRoguelite.
+
+### Step 111: Let a new AI try
+
+**Outline.** **Model:** `claude-sonnet-5-6`, because it should be no stronger than what other people use · **Effort:** medium
+
+- Three games in folders of their own, each made only from the prompt and the guide: a small platformer with shooting, a survival game seen from above with a crowd, and a small role-playing game with a quest, a key and one battle in turns. Three separate threads, so that none learns from another.
+- For each: did it build a system of its own, although it should not? What did it look for and not find? Which mistakes did it make twice?
+- Small gaps in the guide and in error messages are fixed right away. The rest becomes a list with a verdict for each point.
+- csb can give the same prompt to ChatGPT. That is the real test, because ChatGPT is where this began.
+- The three games are not kept, unless csb likes one.
+
+### Step 112: Let players change a game's files
+
+**Outline.** **Model:** `claude-opus-5-6`, because it touches the reading of all data, the export and portable mode at once, and every new game gets it · **Effort:** high, because a mistake in changing back could lose a player's files
+
+csb decided this on 2026-12-30. It is about one step. Every new game has it without turning anything on, and the finished games stay as they are. ActionRoguelite follows after it.
+
+**A game that is not portable** uses the values that it had when it was exported, so by itself nothing can be changed. When there is a folder `mods/`, the files in it count instead of the game's own.
+
+**A portable game** puts everything that can be changed into `data/game/`, the story included, beside `data/save` and `data/config`. Only the C# code and the shaders stay inside.
+
+**What counts first:** `mods/`, then `data/game/`, then what is inside the game.
+
+**When a game stops being portable,** in this order:
+
+1. The saves and settings are copied to their normal place.
+2. `data/` is packed into an archive beside the game, such as `data-2026-12-30.zip`, and the archive is checked to be complete.
+3. Only then is `data/` deleted, and the game uses its own files again. If anything goes wrong before that, `data/` stays.
+
+**When a game is updated,** it remembers which files the player really changed. It keeps those and renews the rest.
+
+- **A mistake in a changed file never stops the game.** A clear message names the file and the line, and the game uses its original instead.
+- **Best results are the same** with and without changed files. There are no separate lists.
+- **No C# mods.**
+- To find out first: how changed pictures, sounds and songs are read, what a new file does that the game does not know, what happens when the folder cannot be written to, and whether step 101 already uses these names for its folders.
+- Tests: each order of the three places, a mistake in every kind of file, an update with and without changed files, and changing back while the disk is full, a file is open or the archive is damaged.
+- It answers [open question 7](#open-questions).
 
 ***
 

@@ -12,6 +12,12 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
+### Added
+
+- Fights for any game, with health, swings, rolls, pushes and a short freeze, all described in data files.
+- Crowds of several hundred enemies that go around walls, make room for each other and surround the player.
+- Common Ground, an example game to try and to copy from. Its first corner has 300 rats.
+
 ## [26.12.9.0] - 2026-12-30
 
 Versions 26.12.8.0 to 26.12.9.0.

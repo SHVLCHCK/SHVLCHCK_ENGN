@@ -6,7 +6,7 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 
 - Run the commands as this page shows them from the repository folder, the one with `Shvlchck.slnx`. A game in a folder of its own has [other commands](#where-the-game-is).
 - Do not add packages or other libraries, and do not change the engine in `src/` to make a game work.
-- **Use only systems that the engine has.** Before you write code, compare what the game needs with [the list of systems](Engine-Systems.md). If one is missing, such as fighting, enemies or an inventory, stop and tell the user. Never build it in the game, and do not copy it from a game in `games/`.
+- **Use only systems that the engine has.** Before you write code, compare what the game needs with [the list of systems](Engine-Systems.md). If one is missing, such as quests or an inventory, stop and tell the user. Never build it in the game, and do not copy it from a game in `games/`.
 - `AGENTS.md` has the rules for the folder that it is in. That of the repository also counts for the games in it.
 
 **Find your place again**
@@ -16,7 +16,7 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 | Start a project | [Which systems there are](Engine-Systems.md) · [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
 | Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Settings](#a-page-for-settings) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
-| Choose the parts of a game | [2D levels](#2d-levels) · [Games seen from above](#games-seen-from-above) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
+| Choose the parts of a game | [2D levels](#2d-levels) · [Games seen from above](#games-seen-from-above) · [Fights and crowds](#fights-and-crowds) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
 | Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Files beside the game](#files-beside-the-game) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
 | Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
 | Make an editor or a tool | [Buttons, sliders and text fields](#buttons-sliders-and-text-fields) · `editors/SFXEDTR` |
@@ -4003,7 +4003,181 @@ slots.Save(0, memory, place);
 - `AreaJourney` and `ExitWatcher` only count and compare. Your game loads the area, puts somebody into it and draws the cover.
 - Conversations have no pictures of faces, which [large figures](#a-person-with-two-feelings) have, no words in another color and no numbers in a text. They speak only when your game [lets a voice speak](#speak-with-a-voice). The box is at the lower edge.
 - A saved game has no picture, no date and no texts of yours. A slot can be saved again, but not emptied.
-- What somebody carries, quests, fights and enemies are not in the engine. A game that needs them [stops and asks](Engine-Systems.md#the-rule).
+- What somebody carries and quests are not in the engine, and of [fights and enemies](#fights-and-crowds) only a part. A game that needs them [stops and asks](Engine-Systems.md#the-rule).
+
+## Fights and crowds
+
+Two parts help a game in which somebody is hit, seen from above or from the side:
+
+| Part | What it does |
+|---|---|
+| `Shvlchck.Fights` | Health, sides, swings, rolls and other moves from a file, areas that hit, pushes, and a short freeze after a hit |
+| `Shvlchck.Enemies` | Enemies from a file who come for one goal, go around walls, make room for each other and surround it, up to several hundred at once |
+
+**What is not there yet:** enemies that notice somebody, warn, attack and give up, shots, clouds, waves, bosses, things that enemies leave behind, and enemies seen from the side. A game that needs one of them [stops and asks](Engine-Systems.md#the-rule).
+
+Each needs a line in the `.csproj` file. Enemies also need `Shvlchck.TileMaps` and `Shvlchck.TopDown`:
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
+```
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Fights/Shvlchck.Fights.csproj" />
+```
+
+`games/CommonGround/src/Green` has a heroine who swings and rolls among 300 rats, with pictures and sounds. The next examples are parts of a smaller game with the same rules. Its code is in `MeadowGame.cs` and `MeadowFile.cs` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `meadow-game` there.
+
+### Describe moves and enemies
+
+**A move is a row of parts, one after the other.** Everything that somebody does in a fight is a move, such as a swing or a roll. This is `moves.json`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/meadow-game/moves.json -->
+```json
+{
+  "$schema": "../../../../schemas/moves.schema.json",
+  "formatVersion": 1,
+  "moves": {
+    "swing": [
+      { "kind": "windUp", "seconds": 0.05, "speedShare": 0.35 },
+      {
+        "kind": "strike", "seconds": 0.15, "speedShare": 0.35, "damage": 1, "freezeSeconds": 0.05,
+        "area": { "shape": "slice", "tiles": 1.5, "degrees": 180 },
+        "push": { "tiles": 1.4, "seconds": 0.2 }
+      },
+      { "kind": "rest", "seconds": 0.1, "speedShare": 0.35 }
+    ]
+  }
+}
+```
+
+| `kind` | What happens |
+|---|---|
+| `windUp` | Getting ready. Nothing hits yet |
+| `strike` | The `area` hits everybody of the other side in it, each once. `push` throws them back, and `freezeSeconds` lets everybody stand still for a moment, which makes a hit feel strong |
+| `dash` | Goes `tiles` far in the direction that the fighter aims. With `damage` it hurts whoever is in the way, and during `safeSeconds` nothing can hit the one who dashes, as in a roll |
+| `rest` | Standing or walking until the next move can begin. `next` names a move that follows when the player presses again in time, for several blows in a row |
+
+- **Areas** are a `circle` around the fighter, a `slice` ahead with `degrees`, a `strip` ahead, a `box` ahead for a view from the side, or the `body`.
+- **`speedShare`** is how fast the fighter can walk during a part. 0 is standing still.
+- **`stopsFor`** lists the moves that can cut a part short, such as `"stopsFor": ["roll"]`.
+
+`enemies.json` has every kind of enemy:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/meadow-game/enemies.json -->
+```json
+{
+  "$schema": "../../../../schemas/enemies.schema.json",
+  "formatVersion": 1,
+  "makesRoom": { "tilesApart": 0.1, "tilesPerSecond": 2.5 },
+  "enemies": {
+    "rat": {
+      "health": 2,
+      "box": { "tilesWide": 0.6, "tilesHigh": 0.4 },
+      "goes": { "kind": "walk", "tilesPerSecond": 3, "varies": 0.1, "secondsToFullSpeed": 0.1 },
+      "whenHit": { "dazedSeconds": 0.4, "stopsMove": true },
+      "beatenSeconds": 0.4
+    }
+  }
+}
+```
+
+- **`varies`** makes some a little faster than others, so that a crowd does not look like one block.
+- **`makesRoom`** is how far apart they stand, and how fast they make room.
+- **`whenHit`** says how long somebody is `dazedSeconds`, whether a hit `stopsMove`, and optionally how much of a push counts, in `pushShare`, and how long nothing else can hit, in `safeSeconds`. Give a hero `safeSeconds`, because a crowd would hit without a pause otherwise.
+
+The player's fighter has the same numbers, as a `FighterSettings` in a file of your game. `rememberSeconds` is how long a press counts that came a little too early.
+
+### Let them fight
+
+Make the fight from the files:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+map = TileMap.Load(start.Data, MeadowFile.FileName, file.Map, "map");
+map.IsSolidAboveAndBelow = true;
+
+// The fight asks the map, so that nobody hits through a wall.
+fight = new Fight(StepsPerSecond, map.IsLineFree);
+rats = new EnemyGroup(fight, EnemiesFile.Load(start.Data, "enemies.json"), map, start.Random, StepsPerSecond);
+
+Vector2 feet = map.Marks.Single(mark => mark.Name == "hero").BottomCenter;
+Vector2 body = new(file.Walk.Box.TilesWide, file.Walk.Box.TilesHigh);
+walker = new Walker(map, file.Walk, feet, StepsPerSecond);
+hero = fight.Add(FightSide.Players, file.Hero, MovesFile.Load(start.Data, "moves.json"), body, feet);
+
+foreach (TileMark mark in map.Marks.Where(mark => mark.Name == "rat"))
+{
+    rats.Add("rat", mark.BottomCenter);
+}
+```
+
+Every step has the same order: say what everybody wishes, begin the step, move everybody, and end the step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+// Wishes come first. The fight keeps them for a moment, also while everybody stands still after a hit.
+if (way != Vector2.Zero)
+{
+    hero.TurnTo(way);
+}
+
+if (input.WasPressed("swing"))
+{
+    hero.Wish("swing");
+}
+
+if (!fight.BeginStep())
+{
+    return;
+}
+
+MoveHero(way);
+rats.Step(hero);
+fight.EndStep();
+CountBeatenRats();
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+private void MoveHero(Vector2 way)
+{
+    if (hero.IsCarried)
+    {
+        // A push or a dash carries the hero. The walker still stops at walls.
+        walker.Glide(hero.Velocity);
+    }
+    else
+    {
+        walker.StepWithoutTurning(way, hero.SpeedShare);
+    }
+
+    hero.MoveTo(walker.Feet);
+}
+```
+
+- **`BeginStep` is false while everybody stands still after a hit.** Leave out the rest of the step then, but go on taking the player's wishes.
+- **`EndStep` finds out who was hit.** `fight.Events` then has what happened in this step: moves and parts that began, hits, and who was beaten. Use it for sounds, effects and points:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+foreach (FightEvent happened in fight.Events)
+{
+    if (happened.Kind == FightEventKind.Beaten)
+    {
+        beatenRats++;
+    }
+}
+```
+
+- **How somebody looks** follows from the fighter: `Move`, `Part`, `PartProgress`, `Aim`, `IsDazed`, `IsSafe` and `BeatenProgress`. Draw them between `PreviousFeet` and `Feet` with `frame.Blend`.
+- **After `Gone`, do not keep a `Fighter`.** The fight uses the object again for the next one. When something of yours belongs to a fighter, remember its `Number`.
+- **Without a map,** leave out `map.IsLineFree` and give `null` to `EnemyGroup`. Everybody goes straight then.
+- **When a wall comes or goes,** call `rats.UpdateAfterMapChange()`.
+- **The fight freezes, and not the effects.** If your game also uses `EffectFeel` for [strong hits](#make-a-hit-feel-strong), set its `CanFreeze` to false, and let it do only the shaking and the vibration.
+- **How many:** 300 rats take about 0.4 milliseconds of a step on a fast computer, and 2,400 about 5.
 
 ## Games with turns on a grid
 
@@ -5083,27 +5257,27 @@ frame.UseCamera(world.Camera.GetCamera(frame.Blend));
 
 ## Data files
 
-Each kind of file is a C# record. `DataFormat` reads and checks it, and a mistake in a file names the line and how to fix it. This is a complete kind of file, with a list by name, a choice and a value that can be left out. It only shows the file: [enemies are not in the engine](Engine-Systems.md#systems-that-are-missing).
+Each kind of file is a C# record. `DataFormat` reads and checks it, and a mistake in a file names the line and how to fix it. This is a complete kind of file, with a list by name, a choice and a value that can be left out.
 
-<!-- from tests/Shvlchck.Samples.Tests/Guide/EnemiesFile.cs -->
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BirdsFile.cs -->
 ```csharp
-/// <summary>The contents of <c>enemies.json</c>.</summary>
-internal sealed record EnemiesFile
+/// <summary>The contents of <c>birds.json</c>.</summary>
+internal sealed record BirdsFile
 {
-    public static DataFormat<EnemiesFile> Format { get; } = new(
-        "enemies", version: 1, "The enemies of each kind.", EnemiesJson.Default.EnemiesFile);
+    public static DataFormat<BirdsFile> Format { get; } = new(
+        "birds", version: 1, "The birds of each kind.", BirdsJson.Default.BirdsFile);
 
-    [DataValue("The enemies by name.")]
-    public required IReadOnlyDictionary<string, Enemy> Enemies { get; init; }
+    [DataValue("The birds by name.")]
+    public required IReadOnlyDictionary<string, Bird> Birds { get; init; }
 }
 
-internal sealed record Enemy
+internal sealed record Bird
 {
-    [DataValue("How many hits it takes.", Minimum = 1, Maximum = 100)]
-    public required int Health { get; init; }
+    [DataValue("How many notes its song has.", Minimum = 1, Maximum = 100)]
+    public required int Notes { get; init; }
 
     [DataValue("How it moves.")]
-    public required EnemyMovement Movement { get; init; }
+    public required BirdMovement Movement { get; init; }
 
     [DataValue("The color.")]
     public required Color Color { get; init; }
@@ -5113,31 +5287,31 @@ internal sealed record Enemy
     public int? Points { get; init; }
 }
 
-[JsonConverter(typeof(DataEnumConverter<EnemyMovement>))]
-internal enum EnemyMovement
+[JsonConverter(typeof(DataEnumConverter<BirdMovement>))]
+internal enum BirdMovement
 {
     Walks,
     FliesInCircles,
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-[JsonSerializable(typeof(EnemiesFile))]
-internal sealed partial class EnemiesJson : JsonSerializerContext;
+[JsonSerializable(typeof(BirdsFile))]
+internal sealed partial class BirdsJson : JsonSerializerContext;
 ```
 
-<!-- from tests/Shvlchck.Samples.Tests/Guide/enemies.json -->
+<!-- from tests/Shvlchck.Samples.Tests/Guide/birds.json -->
 ```json
 {
-  "$schema": "../schemas/enemies.schema.json",
+  "$schema": "../schemas/birds.schema.json",
   "formatVersion": 1,
-  "enemies": {
-    "slime": { "health": 1, "movement": "walks", "color": "#4caf50" },
-    "bat": { "health": 2, "movement": "fliesInCircles", "color": "#7e57c2cc", "points": 50 }
+  "birds": {
+    "duck": { "notes": 1, "movement": "walks", "color": "#4caf50" },
+    "swallow": { "notes": 6, "movement": "fliesInCircles", "color": "#7e57c2cc", "points": 50 }
   }
 }
 ```
 
-Read it in the constructor with `start.Data.Read("enemies.json", EnemiesFile.Format)`. To add a kind of file to a new game:
+Read it in the constructor with `start.Data.Read("birds.json", BirdsFile.Format)`. To add a kind of file to a new game:
 
 1. Add the record to `DataFiles.cs`, and a `[JsonSerializable]` line for it to the JSON class at the end of that file.
 2. Add a line to `SavedSchema.AssertAreCurrent` in the test `TheSavedSchemasAreCurrent`.
@@ -5146,7 +5320,7 @@ Read it in the constructor with `start.Data.Read("enemies.json", EnemiesFile.For
 
 Names of data files have only lowercase letters, digits, hyphens and dots, such as `levels/first-level.json`. For a value that names another file, add `FileExtension = ".png"` to its `[DataValue]`, and **check** also looks whether that file exists. Properties can be `string`, `bool`, `int`, `float`, `double`, `Color`, an enum, another record, a list, or a dictionary with `string` keys. A place in the world is two `float` properties, because `Vector2` is not in the list.
 
-The engine has two records for parts of your own files. Use them as the type of a property, as `EnemiesFile` uses `Enemy`:
+The engine has two records for parts of your own files. Use them as the type of a property, as `BirdsFile` uses `Bird`:
 
 | Record | In the file | In the code |
 |---|---|---|
@@ -5725,7 +5899,7 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 
 ## What the engine does not have
 
-[What the engine has](Engine-Systems.md) lists all systems, and those that are missing, such as fighting, enemies, inventories, quests, shops, battles and races. When a game needs one of them, stop and tell the user. Do not write a small version in your game.
+[What the engine has](Engine-Systems.md) lists all systems, and those that are missing, such as enemies with a mind of their own, inventories, quests, shops, battles and races. When a game needs one of them, stop and tell the user. Do not write a small version in your game.
 
 These do not exist either, so do not look for them. Choose something else or leave it out, and say so in your report:
 
@@ -5744,6 +5918,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 
 These games show how the parts of the engine work together. Some also have systems of their own, such as the fights and the inventory of `games/prototypes/DeepSett`, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game.
 
+- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [a crowd](#fights-and-crowds). Each corner is a folder of its own that can be copied, such as `src/Green` with `src/data/green`. Its `README.md` names the files that belong to it.
 - `games/prototypes/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/prototypes/MixedScene` mixes sprites with a 3D model.
 - `games/prototypes/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.

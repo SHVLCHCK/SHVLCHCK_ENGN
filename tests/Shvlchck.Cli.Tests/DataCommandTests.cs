@@ -68,6 +68,7 @@ public sealed class DataCommandTests : IDisposable
     }
 
     [Theory]
+    [InlineData("games/CommonGround")]
     [InlineData("games/prototypes/Window")]
     [InlineData("games/prototypes/ManySprites")]
     [InlineData("games/prototypes/MixedScene")]

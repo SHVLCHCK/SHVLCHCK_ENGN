@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Tests.Shared;
@@ -27,6 +27,26 @@ public sealed class WalkerMovesTests
         Assert.InRange(Vector2.Distance(goal, walker.Feet), 0f, 2f * TileBox.SmallestMove);
         Assert.InRange(farthest, goal.X - 0.01f, goal.X + 0.02f);
         Assert.Equal(Facing.Right, walker.Facing);
+    }
+
+    [Fact]
+    public void SomeoneIsPutSomewhereElseAndStandsThere()
+    {
+        Walker walker = Create(new Vector2(3f, 3f));
+
+        for (int step = 0; step < 20; step++)
+        {
+            walker.Step(Vector2.UnitX);
+        }
+
+        walker.PlaceAt(new Vector2(12f, 9.5f));
+        Assert.Equal((new Vector2(12f, 9.5f), walker.Feet), (walker.Feet, walker.PreviousFeet));
+        Assert.Equal((Vector2.Zero, Facing.Right), (walker.Velocity, walker.Facing));
+        Assert.True(walker.IsFree);
+
+        walker.Step(Vector2.Zero);
+        Assert.Equal(new Vector2(12f, 9.5f), walker.Feet);
+        Assert.Throws<ArgumentException>(() => walker.PlaceAt(new Vector2(float.NaN, 0f)));
     }
 
     [Fact]

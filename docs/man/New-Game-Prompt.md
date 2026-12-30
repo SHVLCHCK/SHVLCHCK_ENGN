@@ -230,7 +230,7 @@ Before you ask for something big, keep a copy of the game as it is now. Close th
 
 ## When the engine lacks something
 
-The AI agent compares your game with [what the engine has](Engine-Systems.md) before it writes code. If your game needs something that is missing, such as fights or an inventory, it stops and tells you. You can then:
+The AI agent compares your game with [what the engine has](Engine-Systems.md) before it writes code. If your game needs something that is missing, such as quests or an inventory, it stops and tells you. You can then:
 
 - **Choose the version without it** that the AI agent suggests.
 - **Ask us for it.** The AI agent fills in [a short text](Engine-Systems.md#ask-for-a-missing-system) that you can send us as [an issue on GitHub](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/issues).

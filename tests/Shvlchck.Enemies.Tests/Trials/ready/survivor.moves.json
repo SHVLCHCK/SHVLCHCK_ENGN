@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "moves": {
+    "whip": [
+      {
+        "kind": "strike", "seconds": 0.1, "speedShare": 1, "damage": 10, "push": { "tiles": 0.3, "seconds": 0.1 },
+        "area": { "shape": "box", "tiles": 4, "tilesHigh": 0.8, "tilesUp": 0.2 }
+      },
+      { "kind": "rest", "seconds": 1.2, "speedShare": 1 }
+    ],
+    "garlic": [
+      { "kind": "strike", "seconds": 0.05, "speedShare": 1, "damage": 5, "area": { "shape": "circle", "tiles": 1.6 } },
+      { "kind": "rest", "seconds": 0.8, "speedShare": 1 }
+    ]
+  }
+}
