@@ -47,12 +47,15 @@ jobs:
         run: dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
 
       # The names of the shaders inside a program can be read in its file. A Windows game has no use for those of a Mac.
+      # The program has the title of the game as its name, which can change, so it is found by its ending.
       - name: Check which shaders are in the exported game
         if: ${{ !cancelled() && steps.export.outcome == 'success' }}
         run: |
           $folder = "$env:RUNNER_TEMP/contents"
           Expand-Archive games/prototypes/Breakout/release/Breakout.zip $folder
-          $program = [System.Text.Encoding]::Latin1.GetString([System.IO.File]::ReadAllBytes("$folder/Breakout.exe"))
+          $programs = @(Get-ChildItem $folder -Filter *.exe)
+          if ($programs.Count -ne 1) { throw "The zip has $($programs.Count) programs instead of one." }
+          $program = [System.Text.Encoding]::Latin1.GetString([System.IO.File]::ReadAllBytes($programs[0].FullName))
           if (-not $program.Contains("Shaders/Sprite.vert.dxil")) { throw "The game lacks its shaders." }
           if ($program.Contains("Shaders/Sprite.vert.msl")) { throw "The game has the shaders of a Mac." }
 
@@ -72,7 +75,9 @@ jobs:
         run: |
           $folder = "$env:RUNNER_TEMP/player"
           Expand-Archive games/prototypes/Breakout/release/Breakout.zip $folder
-          $game = Start-Process "$folder/Breakout.exe" -WorkingDirectory $folder -PassThru -RedirectStandardError start-errors.txt
+          $programs = @(Get-ChildItem $folder -Filter *.exe)
+          if ($programs.Count -ne 1) { throw "The zip has $($programs.Count) programs instead of one." }
+          $game = Start-Process $programs[0].FullName -WorkingDirectory $folder -PassThru -RedirectStandardError start-errors.txt
           $hasStopped = $game.WaitForExit(5000)
           if (-not $hasStopped) { $game.Kill(); $game.WaitForExit() }
           $errors = Get-Content start-errors.txt -Raw
