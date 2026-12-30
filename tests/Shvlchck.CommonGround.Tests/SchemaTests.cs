@@ -2,6 +2,7 @@
 // 261230_documentation
 using Shvlchck.Games.CommonGround.Green;
 using Shvlchck.Games.CommonGround.Hillside;
+using Shvlchck.Games.CommonGround.Lane;
 using Shvlchck.Games.CommonGround.Shared;
 using Shvlchck.Games.CommonGround.Shared.Drawing;
 using Shvlchck.Games.CommonGround.Yard;
@@ -25,6 +26,8 @@ public sealed class SchemaTests
             (YardLook.Format.CreateSchema(), "games/CommonGround/src/schemas/yard-look.schema.json"),
             (HillsideFile.Format.CreateSchema(), "games/CommonGround/src/schemas/hillside.schema.json"),
             (SideGroundFile.Format.CreateSchema(), "games/CommonGround/src/schemas/side-ground.schema.json"),
-            (HillsideLook.Format.CreateSchema(), "games/CommonGround/src/schemas/hillside-look.schema.json"));
+            (HillsideLook.Format.CreateSchema(), "games/CommonGround/src/schemas/hillside-look.schema.json"),
+            (LaneFile.Format.CreateSchema(), "games/CommonGround/src/schemas/lane.schema.json"),
+            (LaneLook.Format.CreateSchema(), "games/CommonGround/src/schemas/lane-look.schema.json"));
     }
 }

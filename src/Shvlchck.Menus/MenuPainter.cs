@@ -20,6 +20,7 @@ public sealed class MenuPainter : IDisposable
     private readonly SettingsMenuPainter settingsPainter;
     private readonly ManualMenuPainter manualPainter;
     private readonly ResultsMenuPainter resultsPainter;
+    private readonly QuestsMenuPainter questsPainter;
     private readonly Font font;
 
     /// <summary>Prepares for drawing. Call this while the game loads.</summary>
@@ -38,6 +39,7 @@ public sealed class MenuPainter : IDisposable
         controlsPainter = new ControlsMenuPainter(this, font);
         settingsPainter = new SettingsMenuPainter(this, font);
         resultsPainter = new ResultsMenuPainter(this);
+        questsPainter = new QuestsMenuPainter(this);
         manualPainter = new ManualMenuPainter(this, boxes);
     }
 
@@ -124,6 +126,17 @@ public sealed class MenuPainter : IDisposable
         ArgumentNullException.ThrowIfNull(menu);
         DrawShade(frame);
         resultsPainter.Draw(frame, menu);
+    }
+
+    /// <summary>Darkens the frame and draws the page with what is open and what is done.</summary>
+    /// <param name="frame">The picture to draw on.</param>
+    /// <param name="menu">The page.</param>
+    public void Draw(Frame frame, QuestsMenu menu)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(menu);
+        DrawShade(frame);
+        questsPainter.Draw(frame, menu);
     }
 
     /// <summary>Tells the player that something could not be read or saved. Draws nothing when all is well.</summary>

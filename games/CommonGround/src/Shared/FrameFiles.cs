@@ -15,10 +15,14 @@ internal enum MenuAction
     Green,
     Hillside,
     Yard,
+    Lane,
     Results,
     Continue,
     Again,
     Title,
+    Quests,
+    StartStory,
+    BackToLane,
     Manual,
     Settings,
     Licenses,
@@ -41,6 +45,15 @@ internal sealed record MenusFile
 
     [DataValue("The pause menu.")]
     public required MenuScreen<MenuAction> Paused { get; init; }
+
+    [DataValue("The pause menu in the lane.")]
+    public required MenuScreen<MenuAction> PausedInLane { get; init; }
+
+    [DataValue("The pause menu in a corner that was entered from the lane.")]
+    public required MenuScreen<MenuAction> PausedFromLane { get; init; }
+
+    [DataValue("The page with what is open and what is done. It opens from the pause menu of the lane, and with its key.")]
+    public required QuestsScreen Quests { get; init; }
 
     [DataValue("The page on which players choose their keys and buttons. It opens on the page for settings.")]
     public required ControlsScreen Keys { get; init; }

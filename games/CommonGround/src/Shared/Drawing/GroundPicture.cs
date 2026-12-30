@@ -120,6 +120,15 @@ internal sealed class GroundPicture : IDisposable
         }
     }
 
+    /// <summary>Draws one of the things of the file at a tile, such as a chest that the corner keeps itself.</summary>
+    public void DrawThing(Frame frame, string thing, int column, int row)
+    {
+        ThingEntry entry = file.Things.TryGetValue(thing, out ThingEntry? found)
+            ? found
+            : throw DataMistake.In(GroundFile.FileName, $"'things' has no '{thing}'. Add it.");
+        DrawThing(frame, entry, column, row, entry.IsFlat ? DrawLayer.Ground : DrawLayer.Standing);
+    }
+
     /// <summary>Draws a wall or a thing from the order.</summary>
     public void DrawStanding(Frame frame, StandingKind kind, int number)
     {

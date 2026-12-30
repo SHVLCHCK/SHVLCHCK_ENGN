@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../schemas/finds.schema.json",
+  "formatVersion": 1,
+  "things": {
+    "small-key": { "name": "Small key", "about": "It fits any small door, and breaks in the lock.", "canBeSeveral": true },
+    "large-key": { "name": "Large key", "about": "It fits the door with the gold lock." },
+    "crown": { "name": "Crown", "about": "What the dungeon hides." }
+  },
+  "chests": {
+    "first-chest": { "holds": { "small-key": 1 } },
+    "west-chest": { "holds": { "small-key": 1 } },
+    "east-chest": { "holds": { "large-key": 1 } },
+    "crown-chest": { "holds": { "crown": 1 }, "sets": ["found-the-crown"] }
+  },
+  "doors": {
+    "west-door": { "needsThing": "small-key", "usesItUp": true },
+    "east-door": { "needsThing": "small-key", "usesItUp": true },
+    "gold-door": { "needsThing": "large-key" }
+  }
+}

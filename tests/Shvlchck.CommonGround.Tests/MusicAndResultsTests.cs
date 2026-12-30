@@ -60,7 +60,7 @@ public sealed class MusicAndResultsTests : IDisposable
 
         // Another start still knows the result, and shows it from the title screen.
         using HeadlessGame<CommonGroundGame> later = HeadlessGame.Start(start => new CommonGroundGame(start), data: data, playerFiles: files);
-        later.Play("press menu-down\npress menu-down\npress menu-down\npress menu-select\nwait 2 steps");
+        later.Play("press menu-down\npress menu-down\npress menu-down\npress menu-down\npress menu-select\nwait 2 steps");
         Assert.Equal(GameScreen.Results, later.Game.Flow.Screen);
         Assert.Single(later.Game.Flow.ResultsPage!.List.Lines);
         later.Play("press menu-right\nwait 1 step");

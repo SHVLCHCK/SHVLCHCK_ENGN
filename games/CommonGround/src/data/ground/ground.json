@@ -24,6 +24,13 @@
     "hole": { "part": { "x": 404, "y": 450, "width": 40, "height": 34 }, "below": 4, "isFlat": true },
     "flowers": { "part": { "x": 36, "y": 498, "width": 32, "height": 32 }, "below": 0, "isFlat": true },
     "fern": { "part": { "x": 0, "y": 498, "width": 32, "height": 32 }, "below": 0, "isFlat": true },
-    "mushrooms": { "part": { "x": 72, "y": 498, "width": 32, "height": 32 }, "below": 0, "isFlat": true }
+    "mushrooms": { "part": { "x": 72, "y": 498, "width": 32, "height": 32 }, "below": 0, "isFlat": true },
+    "house": { "part": { "x": 200, "y": 0, "width": 196, "height": 190 }, "below": 8, "isFlat": false },
+    "well": { "part": { "x": 348, "y": 194, "width": 76, "height": 92 }, "below": 8, "isFlat": false },
+    "fence": { "part": { "x": 188, "y": 450, "width": 40, "height": 42 }, "below": 4, "isFlat": false },
+    "chest": { "part": { "x": 0, "y": 450, "width": 40, "height": 44 }, "below": 6, "isFlat": false },
+    "chest-open": { "part": { "x": 206, "y": 384, "width": 40, "height": 54 }, "below": 6, "isFlat": false },
+    "gate": { "part": { "x": 162, "y": 384, "width": 40, "height": 58 }, "below": 6, "isFlat": false },
+    "gate-open": { "part": { "x": 44, "y": 450, "width": 44, "height": 44 }, "below": 6, "isFlat": true }
   }
 }

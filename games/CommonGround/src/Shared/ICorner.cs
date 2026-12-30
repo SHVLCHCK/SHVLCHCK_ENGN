@@ -15,6 +15,9 @@ internal interface ICorner : IDisposable
     /// </summary>
     CornerResult? Result { get; }
 
+    /// <summary>Whether the player has won here, which the story of the game remembers.</summary>
+    bool IsWon { get; }
+
     /// <summary>Goes on by one step. Nobody calls it while the game is paused.</summary>
     void Step(InputState input);
 

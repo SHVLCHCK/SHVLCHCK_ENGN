@@ -31,10 +31,12 @@
     <ProjectReference Include="../../src/Shvlchck.Battles/Shvlchck.Battles.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Fights/Shvlchck.Fights.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Finds/Shvlchck.Finds.csproj" />
     <ProjectReference Include="../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
     <ProjectReference Include="../../src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Platforming/Shvlchck.Platforming.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Quests/Shvlchck.Quests.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Records/Shvlchck.Records.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Figures/Shvlchck.Figures.csproj" />

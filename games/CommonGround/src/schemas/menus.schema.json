@@ -265,10 +265,14 @@
                   "green",
                   "hillside",
                   "yard",
+                  "lane",
                   "results",
                   "continue",
                   "again",
                   "title",
+                  "quests",
+                  "startStory",
+                  "backToLane",
                   "manual",
                   "settings",
                   "licenses",
@@ -352,10 +356,14 @@
                   "green",
                   "hillside",
                   "yard",
+                  "lane",
                   "results",
                   "continue",
                   "again",
                   "title",
+                  "quests",
+                  "startStory",
+                  "backToLane",
                   "manual",
                   "settings",
                   "licenses",
@@ -396,6 +404,282 @@
         "noteTop",
         "items",
         "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "pausedInLane": {
+      "description": "The pause menu in the lane.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "green",
+                  "hillside",
+                  "yard",
+                  "lane",
+                  "results",
+                  "continue",
+                  "again",
+                  "title",
+                  "quests",
+                  "startStory",
+                  "backToLane",
+                  "manual",
+                  "settings",
+                  "licenses",
+                  "quit"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen",
+                  "voicesVolume",
+                  "vibrationStrength"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "pausedFromLane": {
+      "description": "The pause menu in a corner that was entered from the lane.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "green",
+                  "hillside",
+                  "yard",
+                  "lane",
+                  "results",
+                  "continue",
+                  "again",
+                  "title",
+                  "quests",
+                  "startStory",
+                  "backToLane",
+                  "manual",
+                  "settings",
+                  "licenses",
+                  "quit"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen",
+                  "voicesVolume",
+                  "vibrationStrength"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "quests": {
+      "description": "The page with what is open and what is done. It opens from the pause menu of the lane, and with its key.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The heading.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "The top of the heading.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "listTop": {
+          "description": "The top of the first line.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "visibleLines": {
+          "description": "How many lines show at once. A longer list scrolls. With larger text, fewer show.",
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 100
+        },
+        "rowHeight": {
+          "description": "The distance from one line to the next, and the height of the button.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "rowWidth": {
+          "description": "The width of a line.",
+          "type": "number",
+          "minimum": 100,
+          "maximum": 10000
+        },
+        "buttonTop": {
+          "description": "The top of the button at the bottom.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "doneColor": {
+          "description": "The color of what is done.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "texts": {
+          "description": "What the page says.",
+          "type": "object",
+          "properties": {
+            "open": {
+              "description": "The line above what is open.",
+              "type": "string"
+            },
+            "done": {
+              "description": "The line above what is done.",
+              "type": "string"
+            },
+            "empty": {
+              "description": "What the page says while there is nothing on it.",
+              "type": "string"
+            },
+            "back": {
+              "description": "The button that leaves the page.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "open",
+            "done",
+            "empty",
+            "back"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "listTop",
+        "visibleLines",
+        "rowHeight",
+        "rowWidth",
+        "buttonTop",
+        "doneColor",
+        "texts"
       ],
       "additionalProperties": false
     },
@@ -794,6 +1078,9 @@
     "style",
     "title",
     "paused",
+    "pausedInLane",
+    "pausedFromLane",
+    "quests",
     "keys",
     "results",
     "resultLists",

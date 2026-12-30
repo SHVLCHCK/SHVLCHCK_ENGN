@@ -91,6 +91,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Finding a way knows only walls and one goal. It works for boxes that are smaller than a tile.
 - A conversation has no faces or colors within a text, and cannot show a number such as a price. It has at most three choices.
 - A saved game holds facts, whole numbers and tiles, but no texts. A slot can be saved again, but not emptied.
+- [Quests, chests and keys](man/AI-Guide.md#quests-doors-keys-and-chests) have been used in one small place, the lane of [Common Ground](../games/CommonGround/docs/man/README.md#the-lane). What somebody carries is only names and numbers, and no map or arrow shows where to go.
+- The check that a game can be finished believes what it is told about code, such as who can be beaten. It does not look at what a conversation forbids, or at the order in which its parts can begin, so it can miss a mistake there.
+- To finish the quest of the lane, all three other corners have to be won, the green with all of its six waves and the badger.
 
 ## Fights and crowds
 

@@ -3768,6 +3768,8 @@ Four parts help a game in which somebody walks around, talks to people and goes 
 | `Shvlchck.Conversations` | Shows what people say, letter by letter, with answers to choose from |
 | `Shvlchck.SavedGames` | Keeps saved games in slots |
 
+Chests, doors, keys and quests have [a section of their own](#quests-doors-keys-and-chests).
+
 Each needs a line in the `.csproj` file. Besides them, a tile map needs `Shvlchck.TileMaps`, and a menu needs `Shvlchck.Menus`:
 
 <!-- from games/prototypes/DeepSett/src/DeepSett.csproj -->
@@ -4075,7 +4077,165 @@ slots.Save(0, memory, place);
 - `AreaJourney` and `ExitWatcher` only count and compare. Your game loads the area, puts somebody into it and draws the cover.
 - Conversations have no pictures of faces, which [large figures](#a-person-with-two-feelings) have, no words in another color and no numbers in a text. They speak only when your game [lets a voice speak](#speak-with-a-voice). The box is at the lower edge.
 - A saved game has no picture, no date and no texts of yours. A slot can be saved again, but not emptied.
-- What somebody carries and quests are not in the engine, and of [fights and enemies](#fights-and-crowds) only a part. A game that needs them [stops and asks](Engine-Systems.md#the-rule).
+- What somebody carries is only [a list of names and numbers](#quests-doors-keys-and-chests), and of [fights and enemies](#fights-and-crowds) only a part is there. A game that needs them [stops and asks](Engine-Systems.md#the-rule).
+
+## Quests, doors, keys and chests
+
+Two libraries, and a page in the menus. `Shvlchck.Finds` has things that somebody carries, chests, doors and keys, and it checks that a game can be finished. `Shvlchck.Quests` has quests with steps. Both draw nothing. They work with facts, the same ones as in [conversations](#talk-to-people) and in a [saved game](#save-the-game), so that everything is kept when the facts are kept.
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Finds/Shvlchck.Finds.csproj" />
+```
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Quests/Shvlchck.Quests.csproj" />
+```
+
+The examples come from a cellar with a key in a chest, a door and a lamp behind it. Its code is in `CellarStory.cs` in `tests/Shvlchck.Samples.Tests/Guide`. **`finds.json`** says what there is:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/cellar-game/finds.json -->
+```json
+"things": {
+  "cellar-key": { "name": "Cellar key", "about": "Cold and rusty." },
+  "lamp": { "name": "Lamp", "about": "It still has oil." }
+},
+"chests": {
+  "key-chest": { "holds": { "cellar-key": 1 } },
+  "lamp-chest": { "holds": { "lamp": 1 } }
+},
+"doors": {
+  "cellar-door": { "needsThing": "cellar-key", "lockedSays": "The door is locked." }
+}
+```
+
+- A chest holds things, sets facts, or both, and stays open. A door needs a thing, facts, both or nothing.
+- A key is kept, unless `"usesItUp": true` says that it is used up. A thing that there can be several of, such as a small key, needs `"canBeSeveral": true`.
+- The name of a chest or a door is its **mark on the map**: each tile with that mark is part of it.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/cellar-game/cellar.json -->
+```json
+"rows": [
+  "########",
+  "#K..#.L#",
+  "#.S.D..#",
+  "########"
+]
+```
+
+**`quests.json`** says what there is to do. A step is done when its facts are set. A chest sets `found-<thing>` for what was in it and `opened-<name>` for itself:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/cellar-game/quests.json -->
+```json
+{
+  "id": "lamp",
+  "name": "A light for the night",
+  "steps": [
+    { "doneWith": ["found-cellar-key"], "says": "Look into the chest." },
+    { "doneWith": ["opened-cellar-door"], "says": "Open the door with the key." },
+    { "doneWith": ["found-lamp"], "says": "Fetch the lamp behind the door." }
+  ],
+  "finished": "You have the lamp."
+}
+```
+
+- `beginsWith` says which facts begin a quest. Without it, the quest is open from the start.
+- `doneWithOneOf` finishes a step with any one of several facts, such as two ways to get past a guard. `failsWith` with `failed` ends a quest badly.
+- A step that is done before the player reaches it is skipped, because players do things in another order.
+- When a quest ends, it sets `finished-<id>` or `failed-<id>`, which conversations and doors can need.
+
+In the code, give the rules the saved game's memory, and the map that the player walks on:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CellarStory.cs -->
+```csharp
+Carried = new CarriedThings(finds, memory);
+Places = new ChestsAndDoors(Carried, Map);
+Quests = new QuestLog(quests, memory);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CellarStory.cs -->
+```csharp
+if (Places.FindNear(feet, withinTiles: 0.8f) is not ChestOrDoor near)
+{
+    return null;
+}
+
+Opening opening = Places.Open(near.Name);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CellarStory.cs -->
+```csharp
+_ = Carried.FollowFacts();
+return Quests.Step();
+```
+
+- `ChestsAndDoors` makes chests and closed doors walls of the map, and an opened door empty. When somebody finds a way with a `WayFinder`, call `UpdateAfterMapChange` after a door opens.
+- `opening.Outcome` says whether it opened, was locked or was open already, and `MissingThing` and `MissingFact` say why it is locked. `LockedSays` is the game's sentence for it.
+- `Carried.List()` gives what she carries. It is **no inventory**: there are no squares, no weight and nothing to put on. What a thing does when it is used is the game's own rule, and `Carried.Take` takes it away.
+- `QuestLog.Step` tells what is new, so that the game can show a line or play a tune. `Quests` has every quest with its `Status` and the sentence to show.
+
+People give and take things with facts of a conversation. A part of a conversation sets `baker-gave-a-cake`, and `finds.json` says what that fact gives:
+
+<!-- from games/CommonGround/src/data/lane/finds.json -->
+```json
+"gifts": { "baker-gave-a-cake": "honey-cake" },
+"takes": { "shared-the-cake": "honey-cake" }
+```
+
+`CarriedThings.FollowFacts` gives and takes each only once, also after loading a saved game.
+
+### Check that the game can be finished
+
+`FindsCheck.Walk` walks through the game in thought. It starts with the facts of a new game, and walks, opens, takes and talks until nothing new can be reached. What is left is a mistake with its file, line and column: a key behind its own door, a thing that no chest and nobody gives, a fact that nothing sets, a step or a quest that can never happen, or keys that are used up so that a player who opens the wrong door first is stuck.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CellarStory.cs -->
+```csharp
+FindsWorld world = new([new WalkArea(FileName, map)], new MarkInArea(FileName, "start"))
+{
+    Sources = [.. quests.ListFactRules().Select(rule => new FactSource(rule))],
+    Goals = [.. quests.Quests.Select(quest => QuestRules.GetFinishedFact(quest.Id))],
+};
+FindsCheckResult result = FindsCheck.Walk(finds, world);
+result.ThrowIfWrong();
+quests.ThrowIfWrong(result.Facts);
+```
+
+- Give it the map **before** anything was opened, such as `Map.Copy()` from before `ChestsAndDoors`. For several areas, give each one with its exits.
+- What people say sets facts too: `ConversationFile.ListFactRules` gives them, with the mark where each one stands. See `StoryCheck.cs` in Common Ground.
+- What only your code does, such as a boss that is driven off, is a `FactSource` with the mark where it happens. `Hints` of the result are things that nothing needs.
+- Run it when the game loads, and in a test.
+
+### Show what is to do
+
+`QuestsMenu` in `Shvlchck.Menus` is a page with what is open and what is done, with mouse, keys and gamepad. It takes plain lines, so the menus do not need the quest library. `menus.json` of your game says where its parts are:
+
+<!-- from games/CommonGround/src/data/menus.json -->
+```json
+"quests": {
+  "heading": "What is to do",
+  "headingTop": 90,
+  "listTop": 220,
+  "visibleLines": 7,
+  "rowHeight": 52,
+  "rowWidth": 1100,
+  "buttonTop": 600,
+  "doneColor": "#9fd68a",
+  "texts": { "open": "To do", "done": "Done", "empty": "Nobody has asked for anything yet.", "back": "Back" }
+},
+```
+
+<!-- from games/CommonGround/src/Shared/CommonGroundGame.cs -->
+```csharp
+return new QuestsMenu(menus.Quests, menus.Style, menuFont, quests, settingsKeeper.Current.TextSize);
+```
+
+<!-- from games/CommonGround/src/Shared/CommonGroundGame.cs -->
+```csharp
+return QuestsMenu.FindMistake(menus.Quests, menus.Style, menuFont, sentence);
+```
+
+Give `FindMistake` to `quests.ThrowIfWrong`, so that a sentence that does not fit is found when the game loads. [The lane in Common Ground](../../games/CommonGround/src/Lane/README.md) uses all of it: a quest, a chest, a gate and two people who give and take.
 
 ## Fights and crowds
 

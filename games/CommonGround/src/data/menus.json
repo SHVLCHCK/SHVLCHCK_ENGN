@@ -12,7 +12,7 @@
     "selectedColor": "#ffffff",
     "selectedRowColor": "#4a5f99cc",
     "rowWidth": 680,
-    "rowHeight": 56,
+    "rowHeight": 52,
     "rowMargin": 24,
     "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
     "volumeStep": 10,
@@ -21,14 +21,15 @@
   },
   "title": {
     "heading": "Common Ground",
-    "headingTop": 30,
-    "note": "Each corner shows one kind of enemy, move or fight",
-    "noteTop": 145,
-    "itemsTop": 205,
+    "headingTop": 20,
+    "note": "Each corner shows one kind of enemy, move, fight or story",
+    "noteTop": 128,
+    "itemsTop": 178,
     "items": [
       { "text": "The green", "action": "green" },
       { "text": "The hillside", "action": "hillside" },
       { "text": "The yard", "action": "yard" },
+      { "text": "The lane", "action": "lane" },
       { "text": "Best results", "action": "results" },
       { "text": "How to play", "action": "manual" },
       { "text": "Settings", "action": "settings" },
@@ -48,6 +49,45 @@
       { "text": "Settings", "action": "settings" },
       { "text": "Title screen", "action": "title" }
     ]
+  },
+  "pausedInLane": {
+    "heading": "Paused",
+    "headingTop": 110,
+    "noteTop": 230,
+    "itemsTop": 270,
+    "items": [
+      { "text": "Continue", "action": "continue" },
+      { "text": "What is to do", "action": "quests" },
+      { "text": "Start the story again", "action": "startStory" },
+      { "text": "How to play", "action": "manual" },
+      { "text": "Settings", "action": "settings" },
+      { "text": "Title screen", "action": "title" }
+    ]
+  },
+  "pausedFromLane": {
+    "heading": "Paused",
+    "headingTop": 110,
+    "noteTop": 230,
+    "itemsTop": 270,
+    "items": [
+      { "text": "Continue", "action": "continue" },
+      { "text": "Start again", "action": "again" },
+      { "text": "Back to the lane", "action": "backToLane" },
+      { "text": "How to play", "action": "manual" },
+      { "text": "Settings", "action": "settings" },
+      { "text": "Title screen", "action": "title" }
+    ]
+  },
+  "quests": {
+    "heading": "What is to do",
+    "headingTop": 90,
+    "listTop": 220,
+    "visibleLines": 7,
+    "rowHeight": 52,
+    "rowWidth": 1100,
+    "buttonTop": 600,
+    "doneColor": "#9fd68a",
+    "texts": { "open": "To do", "done": "Done", "empty": "Nobody has asked for anything yet.", "back": "Back" }
   },
   "results": {
     "heading": "Best results",
@@ -95,6 +135,8 @@
       { "action": "back", "text": "Take back" },
       { "action": "next-person", "text": "Next person" },
       { "action": "end-turn", "text": "End the turn" },
+      { "action": "use", "text": "Talk and open" },
+      { "action": "quests", "text": "What is to do" },
       { "action": "pause", "text": "Pause" }
     ],
     "listTop": 210,

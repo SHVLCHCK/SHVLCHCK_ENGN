@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "finds",
+  "description": "The things to find, the chests and doors, and what people give and take.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "things": {
+      "description": "The things that can be carried, by names of your own, such as 'gate-key'.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name that the player sees.",
+            "type": "string",
+            "pattern": "\\S",
+            "patternErrorMessage": "text that is not blank"
+          },
+          "about": {
+            "description": "A sentence about it.",
+            "type": "string",
+            "pattern": "\\S",
+            "patternErrorMessage": "text that is not blank"
+          },
+          "canBeSeveral": {
+            "description": "Whether more than one can be carried. Without it, one at most. A thing that is used up or taken needs it.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "about"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "chests": {
+      "description": "The chests, by the mark of their tile on a map. Each mark has exactly one tile.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "holds": {
+            "description": "The things inside, by their names in 'things', with how many of each.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+            }
+          },
+          "sets": {
+            "description": "The facts that opening it sets.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "patternErrorMessage": "lowercase letters and digits, with hyphens between words, such as gate-key"
+            }
+          },
+          "needsThing": {
+            "description": "The thing from 'things' that has to be carried to open it.",
+            "type": "string"
+          },
+          "usesItUp": {
+            "description": "Whether one of the thing is gone after opening. Without it, it is kept.",
+            "type": "boolean"
+          },
+          "needsFacts": {
+            "description": "The facts that all have to be set before it opens.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "patternErrorMessage": "lowercase letters and digits, with hyphens between words, such as gate-key"
+            }
+          },
+          "lockedSays": {
+            "description": "What the game can say when it stays shut.",
+            "type": "string",
+            "pattern": "\\S",
+            "patternErrorMessage": "text that is not blank"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "doors": {
+      "description": "The doors, by the mark of their tiles on a map. A door can be several tiles, which open together.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "needsThing": {
+            "description": "The thing from 'things' that has to be carried to open it.",
+            "type": "string"
+          },
+          "usesItUp": {
+            "description": "Whether one of the thing is gone after opening. Without it, it is kept.",
+            "type": "boolean"
+          },
+          "needsFacts": {
+            "description": "The facts that all have to be set before it opens.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "patternErrorMessage": "lowercase letters and digits, with hyphens between words, such as gate-key"
+            }
+          },
+          "lockedSays": {
+            "description": "What the game can say when it stays shut.",
+            "type": "string",
+            "pattern": "\\S",
+            "patternErrorMessage": "text that is not blank"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "gifts": {
+      "description": "Things that somebody gives, by the fact that a conversation or the game sets. Each comes once, also after loading a saved game.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "takes": {
+      "description": "Things that are taken away, by a fact, in the same way as 'gifts'. One of the thing goes, once.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "things"
+  ],
+  "additionalProperties": false
+}

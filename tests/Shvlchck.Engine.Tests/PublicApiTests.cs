@@ -14,6 +14,7 @@ using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.FightViews;
 using Shvlchck.Figures;
+using Shvlchck.Finds;
 using Shvlchck.Floating;
 using Shvlchck.Graphics;
 using Shvlchck.Grids;
@@ -24,6 +25,7 @@ using Shvlchck.Panels;
 using Shvlchck.Particles;
 using Shvlchck.Physics;
 using Shvlchck.Platforming;
+using Shvlchck.Quests;
 using Shvlchck.Records;
 using Shvlchck.Roads;
 using Shvlchck.SavedGames;
@@ -78,6 +80,8 @@ public sealed class PublicApiTests
     private static readonly Assembly RecordsLibrary = typeof(GameRecords).Assembly;
     private static readonly Assembly FightViewsLibrary = typeof(FightView).Assembly;
     private static readonly Assembly PlatformingLibrary = typeof(PlatformerCharacter).Assembly;
+    private static readonly Assembly FindsLibrary = typeof(CarriedThings).Assembly;
+    private static readonly Assembly QuestsLibrary = typeof(QuestLog).Assembly;
 
     [Fact]
     public void PlatformLibraryShowsNothingToGames()
@@ -94,7 +98,7 @@ public sealed class PublicApiTests
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
             CarsLibrary, ChaseCamerasLibrary, FloatingLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
-            FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, PlatformingLibrary, RecordsLibrary,
+            FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, PlatformingLibrary, RecordsLibrary, FindsLibrary, QuestsLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -153,6 +157,10 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Grids", "Shvlchck.TurnPlanning"], GetEngineReferences(BattlesLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Enemies", "Shvlchck.Fights", "Shvlchck.Graphics"], GetEngineReferences(FightViewsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.TileMaps"], GetEngineReferences(PlatformingLibrary));
+
+        // Chests, doors and quests draw nothing: the page with the quests in the menus takes plain lines.
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.SavedGames", "Shvlchck.TileMaps"], GetEngineReferences(FindsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.SavedGames"], GetEngineReferences(QuestsLibrary));
 
         // Scenes work without voices, music and figures, and figures work without scenes.
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(FiguresLibrary));

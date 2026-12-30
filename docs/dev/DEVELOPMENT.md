@@ -401,6 +401,14 @@ dotnet test --project tests/Shvlchck.SavedGames.Tests
 dotnet test --project tests/Shvlchck.Conversations.Tests
 ```
 
+Chests, doors and quests are in `src/Shvlchck.Finds` and `src/Shvlchck.Quests`. Both work with the facts of a `GameMemory` and draw nothing. The check is `FindsCheck`, and `tests/Shvlchck.Quests.Tests/Trials` has the files that the formats were tried on, with what did not fit. A change there runs:
+
+```sh
+dotnet test --project tests/Shvlchck.Finds.Tests
+dotnet test --project tests/Shvlchck.Quests.Tests
+dotnet test --project tests/Shvlchck.CommonGround.Tests
+```
+
 `DeepSett.txt` and `DeepSett-fight.txt` in `artifacts/recorded-runs` show whether a change alters how somebody walks. Compare them from before and after, as for the tile maps.
 
 ## Change fights and enemies

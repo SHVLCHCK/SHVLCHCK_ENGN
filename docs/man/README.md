@@ -134,6 +134,7 @@ Pick the part you want to try. The middle column shows how to build it. The last
 | Let a player open a file | [Files dragged onto the window](AI-Guide.md#files-that-the-player-drags-onto-the-window) | [Jukebox](../../games/prototypes/Jukebox/docs/man/README.md#play-your-own-songs) |
 | Make a level out of text | [A level from text](AI-Guide.md#a-level-from-text) | [Spadework](../../games/prototypes/Spadework/docs/man/README.md#change-a-level) |
 | Remember a conversation | [Talk to people](AI-Guide.md#talk-to-people) and [save the game](AI-Guide.md#save-the-game) | [Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md#change-what-somebody-says) |
+| Give quests, keys and chests | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | [Common Ground](../../games/CommonGround/docs/man/README.md#the-lane) |
 | Tell a story with voices | [Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) and [speak with a voice](AI-Guide.md#speak-with-a-voice) | [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md#write-a-scene) |
 | Show people who blink and have feelings | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md#look-at-the-people-and-places) |
 | Let something move softly | [A value that follows a goal](AI-Guide.md#a-value-that-follows-a-goal) | [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md#movement) |
@@ -209,6 +210,13 @@ Two more are for fights, seen from above or from the side:
 - **Enemies,** `Shvlchck.Enemies`: a crowd of hundreds that goes around walls and surrounds the player, and enemies that notice somebody, warn, attack and give up. Seen from the side, they walk to and fro, hop, fly or stand and shoot. They can come in waves, split, leave hearts, and be bosses with several stages.
 
 [Fights and crowds](AI-Guide.md#fights-and-crowds) shows how, and [Common Ground](../../games/CommonGround/docs/man/README.md) is a game to try and to copy from.
+
+Two more are for stories, and work with the same facts as conversations and saved games:
+
+- **Finds,** `Shvlchck.Finds`: things that somebody carries, chests, doors and keys, and a check that the game can be finished: no key behind its own door, and no step that can never be done.
+- **Quests,** `Shvlchck.Quests`: quests with steps that may be done in any order, with a page in the menus that shows what is open and done.
+
+[Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) shows how.
 
 Saved games and conversations fit other kinds of games too. [Games seen from above](AI-Guide.md#games-seen-from-above) builds a small village with all four.
 

@@ -7003,8 +7003,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [106. Call the waves and the boss](#step-106-call-the-waves-and-the-boss) | Done, csb tries it | A complete round on the green, with waves, things to pick up and the badger | Opus 5.6 | medium | 00GameDevs-VFX-Library |
 | [107. Take turns](#step-107-take-turns) | Done, csb tries it | A battle on a grid against the computer | Opus 5.6 | medium | boardgame.io |
 | [108. Follow the game](#step-108-follow-the-game) | Done, csb tries it | Music that changes with the fight, and lists of the best results | Opus 5.6 | medium | |
-| [109. Open the chest](#step-109-open-the-chest) | Next | A lane with a quest, a chest, a key and a gate | Sonnet 5.6 | high | YarnSpinner |
-| [110. Write down enemies and fights](#step-110-write-down-enemies-and-fights) | Outline | The guide, and new games that start from Common Ground | Opus 5.6 | medium | |
+| [109. Open the chest](#step-109-open-the-chest) | Done, csb tries it | A lane with a quest, a chest, a key and a gate | Sonnet 5.6 | high | YarnSpinner |
+| [110. Write down enemies and fights](#step-110-write-down-enemies-and-fights) | Next | The guide, and new games that start from Common Ground | Opus 5.6 | medium | |
 | [111. Let a new AI try](#step-111-let-a-new-ai-try) | Outline | Three small games that an AI made from the prompt alone | Sonnet 5.6 | medium | |
 | [112. Let players change a game's files](#step-112-let-players-change-a-games-files) | Outline | A game whose files players can change, and a way back | Opus 5.6 | high | |
 
@@ -10607,17 +10607,67 @@ Not in this step: an inventory with squares, things to wear, shops, digging, cha
 Done when csb can take the quest in the lane, win something in all three places, open the chest and the gate, save in between, and see on a page what is open and what is done.
 ```
 
+**Result:** done on 2026-12-30 as version 26.12.9.7. The libraries, their check, the page and the lane fit into one step. csb has not tried it yet.
+
+#### What step 109 settled
+
+**The trials** in `tests/Shvlchck.Quests.Tests/Trials` changed the format in four places: a step can be finished by one of several facts (`doneWithOneOf`), a quest can fail (`failsWith` and `failed`), a chest can need facts before it opens, and something that is buried is a chest like any other. What only code does, such as driving off a boss, is a fact with the place where it happens.
+
+**Finds and quests**
+
+- **Everything is a fact or a number of the saved game,** so no new format of saved games was needed. A thing is `carries-<name>`, and an opened chest sets `opened-<name>`, a found thing `found-<name>`, a quest `finished-<id>` or `failed-<id>`.
+- **A chest or a door is a mark of the map.** Closed doors and all chests are walls in the map itself, so walking and finding a way need nothing new. After a door opens, the game calls `WayFinder.UpdateAfterMapChange`.
+- **Gifts and takes are in `finds.json`,** as a fact that gives or takes a thing, so conversations did not change their format. `ConversationFile.ListFactRules` says which facts a conversation can set.
+- **The quest page is in `Shvlchck.Menus`** and takes plain lines, so the menus do not need the quests.
+
+**The check**
+
+- **It walks in two ways.** First as if every thing were kept, which finds what can never be reached. Only when keys are used up or things taken does it try all orders of opening, and reports the first one in which a player gets stuck. It gives up after 5,000 states.
+- **It runs when the game loads and in a test,** and not in the `check` command, which does not run the code of a game.
+- **A thousand games made by chance** agree with a player who opens whatever is open. They found one mistake of the check while it was built: a door that needs more keys than there are.
+- **Deep Sett's quests, keys, doors and chests** pass it, with each single key, chest or gift taken out reported with its place.
+
+**The lane**
+
+- **The frame makes the facts.** A corner only says `IsWon`, which the yard answers from who won the battle. The frame remembers `won-<corner>` and, three seconds later, takes the player back to the lane.
+- **One saved game** keeps the facts, what she carries and where she stands. Gifts, chests, doors, the end of a conversation, stopping to walk and leaving by a way save it.
+- **What another story would need too went into `Shared`:** the saved game, the check of a story, people who stand and talk, the words of what happened and the sounds. The lane itself has 684 lines of its 700.
+
+**What is still weak**
+
+- **The check believes the game.** It does not look at what a conversation forbids, or at which of its beginnings comes first, so a story can still hang there.
+- **To see the end of the quest, somebody has to win all three corners,** the green with six waves and the badger. The automatic player wins only the yard with the keys of the game, and the other two by saying so.
+- **A trimmed export of a game with quests has not been tried.** Step 110 tries the export of Common Ground.
+
 ### Step 110: Write down enemies and fights
 
-**Outline.** **Model:** `claude-opus-5-6` · **Effort:** medium, because names that stay get their last look, while most of it was written in the steps before
+**Model:** `claude-opus-5-6`, because names that stay get their last look, while most of it was written in the steps before · **Effort:** medium
 
-- A chapter "Fights and enemies" in the guide, and short ones for music, records, quests and finds. The first starts with a table: which kind of game needs which parts.
-- A specialist file for these libraries, and their line in `AGENTS.md`.
-- Every public name once more. Count how many lines of C# a small game needs, and look again at the limit for a corner.
-- The guide, the prompt for new games and `AGENTS.md` name Common Ground as the one game to copy from. The rules for new games say that a system's corner belongs to the step that moves it into the engine.
-- The list of missing systems: all these exist now, and the pinned ones are named as missing.
-- A note in Deep Sett, Spadework and Turned Earth that their fighting code is older than the engine's and must not be copied into new games.
-- `new` with a choice such as `--like green`, csb's cartridge, icon, README and the list of games. The export for Windows is tried, but the release waits for ActionRoguelite.
+```text
+Do step 110 of the SHVLCHCK game engine: write down enemies and fights, and make Common Ground the game that new games copy from.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-NewGame.agent.md, docs/man/AI-Guide.md, docs/man/Engine-Systems.md, docs/man/New-Game-Prompt.md and docs/dev/Engine-Design.md, above all "Enemies and fights", "How the corners stay separate", "What step 109 settled" and "Rules for every step". Read games/CommonGround, and the public types of the libraries of steps 103 to 109. First compare this text with what the engine can do now, and correct it where the two differ. No new system is built in this step.
+
+1. The guide. A chapter "Fights and enemies" that begins with a table of which kind of game needs which parts. Short chapters for music that follows the game, lists of results, and quests and finds, or check that what is there is enough and in one place. Every example is built and played by a test.
+
+2. A specialist file in .github/agents for these libraries, or an addition to the one for games seen from above where that is smaller, and its line in AGENTS.md.
+
+3. Go through every public name of the new libraries once more, because later games keep them. Change what is unclear now, with every place that uses it. Count how many lines of C# a small game needs with one of each, and look again at the limit of 700 lines for a corner. Say what you found.
+
+4. Common Ground is the one game to copy from. The guide, the prompt for new games, AGENTS.md and the rules for new games say so, and say that a system's corner belongs to the step that moves it into the engine.
+
+5. `new` gets a choice such as `--like green`, which makes a game that starts from one corner instead of from Starter, with tests that the new game builds, runs and passes its own tests, also in a folder of its own.
+
+6. Engine-Systems.md: everything of steps 103 to 109 exists, and what csb has pinned is named as missing. A note in Deep Sett, Spadework and Turned Earth that their fighting code is older than the engine's and must not be copied into new games.
+
+7. Common Ground gets its cartridge, which csb has approved and gives you as a file of 346 by 461 pixels, its icon, its README and its place in the list of games and on the shelf. Try the export for Windows and start what comes out, with the lane and its saved game. The release waits for ActionRoguelite: do not merge or tag anything.
+
+Test what this step can affect. If a public name changes in a library that a finished game uses, run all tests once at the end.
+
+Not in this step: new systems, balancing, and the trial by another AI model, which is step 111.
+
+Done when csb finds the cartridge of Common Ground on the shelf, `new --like green` makes a game that runs, and the guide answers which parts a given kind of game needs. Write the full prompt of step 111 from its outline.
+```
 
 ### Step 111: Let a new AI try
 

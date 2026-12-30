@@ -4,7 +4,7 @@
 
 </div>
 
-A game with a corner for each kind of enemy, move or fight that the engine has. Try one, look at its data, and copy it into a game of your own. So far there are three corners.
+A game with a corner for each kind of enemy, move or fight that the engine has. Try one, look at its data, and copy it into a game of your own. So far there are four corners: three fights, and a lane with a story that leads through them.
 
 ## The green
 
@@ -71,25 +71,38 @@ The rats, the boars and the toad have found out where the cakes come from. **Kee
 
 More of them come from the paths in the north, the east and the south. High grass takes two steps. The hearts in the corner are those of the baker.
 
+## The lane
+
+You stand in the village, seen from above. The baker wants to hold a feast, but first the green, the hillside and the yard have to be safe. A sentence at the top says what to do next, and below it what you carry.
+
+1. **Talk to the baker,** by the house, with E. The baker gives you a honey cake for the beekeeper.
+2. **Win in all three places.** The lane leads to the green in the west, the hillside in the north and the yard in the east. After a win, you come back by yourself.
+3. **Open the chest** by the well. It holds the key of the garden.
+4. **Open the gate** and take the cake to the beekeeper.
+
+Q, or **What is to do** in the pause menu, shows what is open and done. The lane keeps your place, your things and what you have won: close the game whenever you like. **Start the story again** in the pause menu begins it anew. A corner that you entered from the lane has **Back to the lane** in its pause menu.
+
 ## Best results
 
 **A round on the green** that you win gets a place among the five fastest, with one list for easy, one for normal and one for hard. Beside each time are the hearts that were left. A crowd has no end, so it has no list.
 
 **The hillside** has a list of its own. The clock starts at the bottom, goes on after you were driven off and begin again at the small flag, and stops at the large one. It begins anew when you start at the bottom again.
 
-The yard has no list, because a battle can be good in several ways.
+The yard has no list, because a battle can be good in several ways, and the lane has none either.
 
 A second after the end, a page shows your new place. **Best results** on the title screen shows all lists. Go from one to the next with the left and right arrow keys, or click the arrows.
 
 ## Music
 
-One song plays in all corners. On the green and the hillside it is calm until somebody is after you, then drums join in, and against the badger and the boar it gets darker. In the yard it is calm in your turn and a fight in theirs. A short tune says that you have won or were driven off. It is quieter in menus and pauses. [`music.json`](../../src/data/music.json) says when what is heard.
+One song plays in all corners. On the green and the hillside it is calm until somebody is after you, then drums join in, and against the badger and the boar it gets darker. In the yard it is calm in your turn and a fight in theirs, and in the lane it stays calm. A short tune says that you have won or were driven off. It is quieter in menus and pauses. [`music.json`](../../src/data/music.json) says when what is heard.
 
 ## Controls
 
 | | Keyboard | Mouse | Gamepad |
 |---|---|---|---|
 | Move | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
+| Talk and open, in the lane | E, X, Enter or Space | | Bottom or left face button |
+| What is to do, in the lane | Q | | Top face button |
 | Swing | X or J | | Left face button |
 | Roll | Space or K | | Bottom or right face button |
 | Jump, on the hillside | Space, W or the up arrow key. Longer for higher | | Bottom face button |
@@ -145,6 +158,7 @@ The name of a corner starts the game right there:
 dotnet run --project games/CommonGround/src -- green
 dotnet run --project games/CommonGround/src -- hillside
 dotnet run --project games/CommonGround/src -- yard
+dotnet run --project games/CommonGround/src -- lane
 ```
 
 On the green and the hillside, `--show-boxes` shows what the rules see: everybody's box, what a warning will hit, and what hits right now. [The guide](../../../../docs/man/AI-Guide.md#see-the-boxes-of-a-fight) explains the colors:

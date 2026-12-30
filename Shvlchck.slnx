@@ -14,6 +14,7 @@
     <Project Path="src/Shvlchck.Fights/Shvlchck.Fights.csproj" />
     <Project Path="src/Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
     <Project Path="src/Shvlchck.Figures/Shvlchck.Figures.csproj" />
+    <Project Path="src/Shvlchck.Finds/Shvlchck.Finds.csproj" />
     <Project Path="src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
     <Project Path="src/Shvlchck.Floating/Shvlchck.Floating.csproj" />
     <Project Path="src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
@@ -25,6 +26,7 @@
     <Project Path="src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
     <Project Path="src/Shvlchck.Platform/Shvlchck.Platform.csproj" />
     <Project Path="src/Shvlchck.Platforming/Shvlchck.Platforming.csproj" />
+    <Project Path="src/Shvlchck.Quests/Shvlchck.Quests.csproj" />
     <Project Path="src/Shvlchck.Records/Shvlchck.Records.csproj" />
     <Project Path="src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
     <Project Path="src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
@@ -91,6 +93,7 @@
     <Project Path="tests/Shvlchck.Engine.Tests/Shvlchck.Engine.Tests.csproj" />
     <Project Path="tests/Shvlchck.Fights.Tests/Shvlchck.Fights.Tests.csproj" />
     <Project Path="tests/Shvlchck.Figures.Tests/Shvlchck.Figures.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Finds.Tests/Shvlchck.Finds.Tests.csproj" />
     <Project Path="tests/Shvlchck.Graphics.Tests/Shvlchck.Graphics.Tests.csproj" />
     <Project Path="tests/Shvlchck.Floating.Tests/Shvlchck.Floating.Tests.csproj" />
     <Project Path="tests/Shvlchck.Grids.Tests/Shvlchck.Grids.Tests.csproj" />
@@ -103,6 +106,7 @@
     <Project Path="tests/Shvlchck.Physics.Tests/Shvlchck.Physics.Tests.csproj" />
     <Project Path="tests/Shvlchck.Platform.Tests/Shvlchck.Platform.Tests.csproj" />
     <Project Path="tests/Shvlchck.Platforming.Tests/Shvlchck.Platforming.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Quests.Tests/Shvlchck.Quests.Tests.csproj" />
     <Project Path="tests/Shvlchck.Records.Tests/Shvlchck.Records.Tests.csproj" />
     <Project Path="tests/Shvlchck.Roads.Tests/Shvlchck.Roads.Tests.csproj" />
     <Project Path="tests/Shvlchck.Samples.Tests/Shvlchck.Samples.Tests.csproj" />

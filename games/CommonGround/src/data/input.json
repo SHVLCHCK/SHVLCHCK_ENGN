@@ -16,6 +16,8 @@
     "back": ["mouseRight", "keyBackspace", "gamepadEast"],
     "next-person": ["keyTab", "gamepadWest"],
     "end-turn": ["keyT", "gamepadNorth"],
+    "use": ["keyE", "keyX", "keyEnter", "keySpace", "gamepadSouth", "gamepadWest"],
+    "quests": ["keyQ", "gamepadNorth"],
     "pause": ["keyEscape", "keyP", "gamepadStart"],
     "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
     "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],

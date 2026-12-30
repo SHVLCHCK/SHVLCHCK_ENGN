@@ -89,7 +89,9 @@ These change nothing: giving a system another name, building only a small part o
 | Walking seen from above, and finding a way around walls | `Shvlchck.TopDown` | [Games seen from above](AI-Guide.md#games-seen-from-above) | [Limits](AI-Guide.md#what-the-parts-for-games-seen-from-above-cannot-do) |
 | Going from one area to another | `Shvlchck.Travel` | [Go to another area](AI-Guide.md#go-from-one-area-to-another) | |
 | Talking to people, with answers to choose | `Shvlchck.Conversations` | [Talk to people](AI-Guide.md#talk-to-people) | |
-| Saved games, and remembering facts and numbers | `Shvlchck.SavedGames` | [Save the game](AI-Guide.md#save-the-game) | It remembers what the game tells it. It is no inventory and no list of quests |
+| Quests with steps, which can be done in any order, and a page with what is open and done | `Shvlchck.Quests`, shown by `Shvlchck.Menus` | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | Arrows or a map that show the way to the goal |
+| Chests, doors and keys, things that somebody carries, and a check that the game can be finished | `Shvlchck.Finds` | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | What is carried is only names and numbers. It is no [inventory](#systems-that-are-missing) |
+| Saved games, and remembering facts and numbers | `Shvlchck.SavedGames` | [Save the game](AI-Guide.md#save-the-game) | It remembers what the game tells it. It is no inventory. Quests have a row of their own below |
 | Stories in scenes, with choices | `Shvlchck.Scenes` | [Stories](AI-Guide.md#stories-with-scenes-and-large-figures) | [Limits](AI-Guide.md#what-the-parts-for-stories-cannot-do) |
 | Large people with feelings | `Shvlchck.Figures` | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | The same limits |
 | Reach, sight and pointing on a grid, and the view over a map | `Shvlchck.Grids` | [Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) | [Limits](AI-Guide.md#what-the-parts-for-games-with-turns-cannot-do), such as hexagons |
@@ -107,8 +109,7 @@ The engine has none of these. A game that needs one stops here. This list has th
 
 | Missing system | Also called | Closest parts of the engine | A game that works without it |
 |---|---|---|---|
-| An inventory (planned) | Items, equipment, backpack, loot | `Shvlchck.Dragging`, the list in `Shvlchck.Menus`, `Shvlchck.SavedGames` | Things that count or work as soon as they are touched |
-| Quests, doors, keys and chests (planned) | Missions, tasks, journal, locks, treasure chests | Facts in `Shvlchck.Conversations` and `Shvlchck.SavedGames` | One goal for each level, or a story in scenes |
+| An inventory (planned) | Items, equipment, backpack, loot | `Shvlchck.Finds`, which only counts, `Shvlchck.Dragging`, the list in `Shvlchck.Menus`, `Shvlchck.SavedGames` | Things that count or work as soon as they are touched |
 | Shops and money | Trading, currency, upgrades to buy | `Shvlchck.Menus`, `Shvlchck.Conversations` | Points that only count |
 | Experience and skills | Leveling up, skill trees, attributes | `Shvlchck.SavedGames` | Levels that get harder |
 | Crafting, building and farming | Recipes, base building, growing plants | `Shvlchck.Grids`, `Shvlchck.TileMaps` | Levels that are finished from the start |

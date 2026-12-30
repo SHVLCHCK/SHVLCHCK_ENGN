@@ -42,6 +42,8 @@ internal sealed class YardCorner : ICorner
     /// <summary>A battle can be won early or with everybody well, so no single number says how good it was.</summary>
     public CornerResult? Result => null;
 
+    public bool IsWon => Field.Battle.Winner == BattleSide.Heroes;
+
     public void Step(InputState input)
     {
         BattleChooserInput choice = new()

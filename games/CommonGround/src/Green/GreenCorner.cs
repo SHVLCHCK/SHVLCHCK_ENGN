@@ -40,6 +40,8 @@ internal sealed class GreenCorner : ICorner
 
     public CornerResult? Result { get; private set; }
 
+    public bool IsWon => Field.IsWon;
+
     public void Step(InputState input)
     {
         GreenWish wish = new(

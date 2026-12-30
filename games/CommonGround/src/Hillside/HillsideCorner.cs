@@ -33,6 +33,8 @@ internal sealed class HillsideCorner : ICorner
 
     public CornerResult? Result { get; private set; }
 
+    public bool IsWon => Field.HasReachedGoal;
+
     public void Step(InputState input)
     {
         PlatformerInput movement = new(
