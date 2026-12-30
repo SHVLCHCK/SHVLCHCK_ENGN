@@ -40,14 +40,34 @@ public enum FightEventKind
     /// object again for the next one who comes.
     /// </summary>
     Gone,
+
+    /// <summary>
+    /// A blow bounced off somebody who can only be hit when open, see <see cref="FighterSettings.OnlyHitWhenOpen"/>. Each attack says it once.
+    /// </summary>
+    Blocked,
+
+    /// <summary>Somebody sent off a shot. There is one event for each shot.</summary>
+    ShotFired,
+
+    /// <summary>A shot is over, because it hit somebody or a wall, or came as far as it can.</summary>
+    ShotEnded,
+
+    /// <summary>A strike swept a shot away. <see cref="FightEvent.Attacker"/> is the one who did it.</summary>
+    ShotSweptAway,
+
+    /// <summary>Somebody or a shot left a cloud. It hurts nobody until it has grown.</summary>
+    CloudLeft,
 }
 
 /// <summary>One thing that happened in the last step of a fight, for sounds, effects and points.</summary>
 /// <param name="Kind">What happened.</param>
-/// <param name="Fighter">Whom it is about: who began, who was hit, or who was beaten.</param>
-/// <param name="Attacker">Who hit, or null when nobody did.</param>
+/// <param name="Fighter">Whom it is about: who began, who was hit, who was beaten, or whose shot or cloud it is.</param>
+/// <param name="Attacker">Who hit, or null when nobody did. For a shot or a cloud, this is the one who sent it off or left it.</param>
 /// <param name="Move">The name of the move that began or that hit, or null.</param>
 /// <param name="Damage">How much health it took.</param>
-/// <param name="Place">Where it happened, in tiles. For a hit, this is the place of the body that is nearest to the attacker.</param>
+/// <param name="Place">
+/// Where it happened, in tiles. For a hit, this is the place of the body that is nearest to the attacker, the shot or the middle of the cloud.
+/// </param>
+/// <param name="Thing">The name of the shot or the cloud that did it, or null when a fighter did it.</param>
 public readonly record struct FightEvent(
-    FightEventKind Kind, Fighter Fighter, Fighter? Attacker, string? Move, int Damage, Vector2 Place);
+    FightEventKind Kind, Fighter Fighter, Fighter? Attacker, string? Move, int Damage, Vector2 Place, string? Thing = null);

@@ -12,16 +12,39 @@
     "edgeSpace": 3
   },
   "heroine": { "animations": ["figures/hero.json", "figures/hero-actions.json"], "shadowTilesWide": 0.8125, "shadowTilesDown": 0.15625 },
-  "rat": { "animations": ["figures/rat.json"], "shadowTilesWide": 0.75, "shadowTilesDown": 0.1875 },
+  "enemies": {
+    "rat": { "animations": ["figures/rat.json"], "shadowTilesWide": 0.75, "shadowTilesDown": 0.1875 },
+    "boar": { "animations": ["figures/boar.json"], "shadowTilesWide": 1.375, "shadowTilesDown": 0.28125 },
+    "toad": { "animations": ["figures/toad.json"], "shadowTilesWide": 1, "shadowTilesDown": 0.21875 }
+  },
+  "attacks": {
+    "warning": "#ff5a14e0",
+    "warningEdge": "#fff6d8",
+    "pixelsPerTile": 32,
+    "shots": { "spit": { "edge": "#5b2a66", "middle": "#c46bd6", "tilesUp": 0.3125 } }
+  },
   "runsFrom": 3,
   "secondsOfWhite": 0.08,
+  "secondsOfBlink": 0.07,
+  "opacityOfBlink": 0.45,
   "countText": "Rats: {count}   Driven off: {beaten}",
+  "overText": "The green has driven you off. Try again: {swing}.",
   "helpText": "Swing: {swing}.  Roll: {roll}.  More rats: {more}.  Fewer rats: {fewer}.  Pause: {pause}.",
   "sounds": {
-    "swing": "sounds/swing.wav",
-    "roll": "sounds/roll.wav",
-    "hit": "sounds/hit.wav",
-    "beaten": "sounds/beaten-enemy.wav",
+    "moves": {
+      "swing": "sounds/swing.wav",
+      "roll": "sounds/roll.wav",
+      "leap": "sounds/warn.wav",
+      "charge": "sounds/warn.wav",
+      "spit": "sounds/warn.wav",
+      "against-the-wall": "sounds/thud.wav"
+    },
+    "enemyHit": "sounds/hit.wav",
+    "enemyDrivenOff": "sounds/beaten-enemy.wav",
+    "heroineHit": "sounds/hurt.wav",
+    "heroineDrivenOff": "sounds/beaten.wav",
+    "shotFired": "sounds/spit.wav",
+    "shotSweptAway": "sounds/sweep.wav",
     "pitchRange": 0.08
   }
 }

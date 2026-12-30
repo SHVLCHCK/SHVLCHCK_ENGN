@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
@@ -18,7 +18,7 @@ public static class GameRunner
     /// <summary>Runs a game. This is all that a game's <c>Program.cs</c> needs.</summary>
     /// <remarks>
     /// It reads <c>game.json</c> and <c>input.json</c>, opens the window and runs until the player closes it. The arguments can
-    /// ask for something else instead: <c>--record</c> and <c>--play</c> save and show what a player does, and the run command
+    /// ask for something else instead: <c>--show-boxes</c> sets <see cref="GameStart.ShowsBoxes"/>, <c>--record</c> and <c>--play</c> save and show what a player does, and the run command
     /// uses <c>--headless</c> to play without a window. An exported game ignores all arguments.<br/>
     /// Call this from the program's <c>Main</c> method, because macOS allows windows only on that thread.
     /// </remarks>
@@ -73,14 +73,14 @@ public static class GameRunner
         switch (arguments)
         {
             case RecordArguments record:
-                Record(data, settings, createGame, record.RecordingPath);
+                Record(data, settings, createGame, record.RecordingPath, arguments.ShowsBoxes);
                 break;
 
             case PlayBackArguments playBack:
                 InputRecording recording = InputPath.Load(playBack.InputPath, settings, seed: null);
                 InputState input = new(settings.ActionNames, settings.WindowSize);
                 RunInWindow(
-                    createGame(CreateRepeatableStart(data, recording.Seed)),
+                    createGame(CreateRepeatableStart(data, recording.Seed, arguments.ShowsBoxes)),
                     data,
                     settings,
                     (_, _) => new RecordedInput(recording, input),
@@ -88,19 +88,20 @@ public static class GameRunner
                 break;
 
             default:
-                Play(data, settings, createGame);
+                Play(data, settings, createGame, arguments.ShowsBoxes);
                 break;
         }
     }
 
     /// <summary>Runs the game for someone who wants to play, with the player's own files.</summary>
-    private static void Play(GameData data, GameSettings settings, Func<GameStart, Game> createGame)
+    private static void Play(GameData data, GameSettings settings, Func<GameStart, Game> createGame, bool showsBoxes = false)
     {
         GameStart start = new(
             data,
             OpenPlayerFiles(data.ReadGameFile()),
             new RandomNumbers(ChooseSeed()),
-            isExported: !DevelopmentOptions.AreIncluded);
+            isExported: !DevelopmentOptions.AreIncluded,
+            showsBoxes);
         RunInWindow(createGame(start), data, settings, CreateLiveInput);
 
         IStepInput CreateLiveInput(PlatformWindow window, GameWindow gameWindow)
@@ -119,11 +120,11 @@ public static class GameRunner
     }
 
     /// <summary>Runs the game and writes down what the player does.</summary>
-    internal static void Record(GameData data, GameSettings settings, Func<GameStart, Game> createGame, string path)
+    internal static void Record(GameData data, GameSettings settings, Func<GameStart, Game> createGame, string path, bool showsBoxes = false)
     {
         int seed = ChooseSeed();
         InputRecorder recorder = new(settings.ActionNames, settings.StepsPerSecond, seed);
-        GameStart start = CreateRepeatableStart(data, seed);
+        GameStart start = CreateRepeatableStart(data, seed, showsBoxes);
 
         new RecordingSession(path, Console.Error).Run(recorder, () => RunInWindow(
             createGame(start),
@@ -180,9 +181,9 @@ public static class GameRunner
     }
 
     /// <summary>The player's own files could be different each time, so a game that must repeat never sees them. Only development repeats games.</summary>
-    private static GameStart CreateRepeatableStart(GameData data, int seed)
+    private static GameStart CreateRepeatableStart(GameData data, int seed, bool showsBoxes)
     {
-        return new GameStart(data, PlayerFiles.InMemory(), new RandomNumbers(seed), isExported: false);
+        return new GameStart(data, PlayerFiles.InMemory(), new RandomNumbers(seed), isExported: false, showsBoxes);
     }
 
     /// <summary>The one place where chance enters the engine. Everything else follows from this number.</summary>

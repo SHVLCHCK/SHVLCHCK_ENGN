@@ -35,6 +35,12 @@
       ],
       "additionalProperties": false
     },
+    "mostAttackersAtOnce": {
+      "description": "How many can attack at the same time. The others wait for their turn, so nobody is hit from all sides at once. 2 or 3 is fair for one hero. Leave it out for all.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
     "enemies": {
       "description": "The kinds of enemies, by names of your own, such as 'rat'. A name has only lowercase letters, digits and hyphens.",
       "type": "object",
@@ -110,6 +116,168 @@
                 "additionalProperties": false
               }
             ]
+          },
+          "before": {
+            "description": "What it does at its home before it notices anybody. It needs 'notices'. Leave it out to stand there.",
+            "x-kind": "kind",
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "stroll"
+                    ]
+                  },
+                  "tiles": {
+                    "description": "How far from its home it strolls to each side, in tiles.",
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 1000
+                  },
+                  "secondsOfRest": {
+                    "description": "How long it stands still between two ways, in seconds. Each time it is different.",
+                    "type": "object",
+                    "properties": {
+                      "least": {
+                        "description": "The shortest time, in seconds.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3600
+                      },
+                      "most": {
+                        "description": "The longest time, in seconds. It must not be less than 'least'.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3600
+                      }
+                    },
+                    "required": [
+                      "least",
+                      "most"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "speedShare": {
+                    "description": "How much of its speed it uses meanwhile. Leave it out for 0.4, which looks calm.",
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "tiles",
+                  "secondsOfRest"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "stand"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "notices": {
+            "description": "When it notices somebody and when it gives up. Leave it out for one that follows from the beginning and never gives up.",
+            "type": "object",
+            "properties": {
+              "withinTiles": {
+                "description": "How far it can see, in tiles. No wall can be in the way. A hit wakes it from any distance.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 1000
+              },
+              "givesUpBeyondTiles": {
+                "description": "From which distance on it gives up and goes home, in tiles. It must not be less than 'withinTiles'. About twice as much feels fair. Leave it out when it never gives up.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "withinTiles"
+            ],
+            "additionalProperties": false
+          },
+          "waitsAtTiles": {
+            "description": "At which distance it waits until it can attack, in tiles. It steps back when somebody comes much closer. Leave it out for one that goes on until it stands beside the hero.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "attacks": {
+            "description": "Its attacks. When several fit the distance, one of them is picked by chance. Leave it out for one that does not attack.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "move": {
+                  "description": "The move, which is one of those in the file with the moves, such as moves.json.",
+                  "type": "string"
+                },
+                "withinTiles": {
+                  "description": "From which distance on it can begin, in tiles from middle to middle. Make it a little less than the attack reaches, because nobody stands still.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 1000
+                },
+                "comesWithoutWarning": {
+                  "description": "Whether it is meant that the attack comes without a 'warn' before it. Nobody can avoid such an attack, so without this entry it counts as a mistake.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "move",
+                "withinTiles"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "secondsBetweenAttacks": {
+            "description": "How long it waits after an attack until it wants to attack again, in seconds. After noticing somebody, it waits 'least'. Leave it out for not at all.",
+            "type": "object",
+            "properties": {
+              "least": {
+                "description": "The shortest time, in seconds.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "most": {
+                "description": "The longest time, in seconds. It must not be less than 'least'.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "additionalProperties": false
+          },
+          "mostAttackersAtOnce": {
+            "description": "How many of its kind can attack at the same time. The same entry of the whole file counts too. Leave it out for all.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "onlyHitWhenOpen": {
+            "description": "Whether blows count only during a 'rest' with 'isOpen' in one of its moves. At all other times they bounce off. Leave it out when blows always count.",
+            "type": "boolean"
           },
           "whenHit": {
             "description": "What a hit does to it, apart from taking health.",

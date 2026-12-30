@@ -4,6 +4,7 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
+using Shvlchck.FightViews;
 using Shvlchck.Games.CommonGround.Shared;
 using Shvlchck.Games.CommonGround.Shared.Drawing;
 using Shvlchck.Graphics;
@@ -17,7 +18,7 @@ internal sealed class GreenPicture : IDisposable
     private const string Stand = "stand";
     private const string Walk = "walk";
     private const string Run = "run";
-    private const string Dazed = "dazed";
+    private const string Hurt = "hurt";
     private const string Beaten = "beaten";
 
     /// <summary>Somebody who goes slower than this stands, in tiles per second.</summary>
@@ -27,18 +28,20 @@ internal sealed class GreenPicture : IDisposable
     private readonly LookFile look;
     private readonly int stepsPerSecond;
     private readonly GroundPicture ground;
-    private readonly FigureAnimations ratAnimations;
     private readonly FigurePicture heroinePicture;
-    private readonly FigurePicture ratPicture;
+    private readonly EnemyPictures enemies;
+    private readonly AttackPicture attacks;
+    private readonly HeartsPicture hearts;
+
+    /// <summary>What shows the boxes of the rules, or null when nobody asked for it.</summary>
+    private readonly FightView? boxes;
     private readonly FigureMotion heroine;
     private readonly DrawOrder order = new();
     private readonly LevelCamera camera;
 
     /// <summary>How long each move of the heroine is.</summary>
     private readonly Dictionary<string, float> secondsOfMoves;
-
-    /// <summary>The motions of the rats. Whoever is new gets the motion of somebody who is gone.</summary>
-    private readonly Dictionary<Enemy, RatMotion> rats = [];
+    private int shownFight;
 
     public GreenPicture(CornerTools tools, GreenField field, LookFile look)
     {
@@ -47,10 +50,13 @@ internal sealed class GreenPicture : IDisposable
         stepsPerSecond = tools.StepsPerSecond;
         ground = new GroundPicture(tools.Data, field.Map, tools.Graphics);
         FigureAnimations heroineAnimations = new(
-            tools.Data, look.Heroine.Animations, Stand, Walk, Run, GreenField.Swing, GreenField.Roll);
-        ratAnimations = new FigureAnimations(tools.Data, look.Rat.Animations, Stand, Walk, Dazed, Beaten);
+            tools.Data, look.Heroine.Animations, Stand, Walk, Run, Hurt, Beaten, GreenField.Swing, GreenField.Roll);
         heroinePicture = new FigurePicture(heroineAnimations, look.Heroine, tools.Graphics);
-        ratPicture = new FigurePicture(ratAnimations, look.Rat, tools.Graphics);
+        enemies = new EnemyPictures(tools, look.Enemies, look.SecondsOfWhite);
+        attacks = new AttackPicture(look.Attacks);
+        hearts = new HeartsPicture(tools.Data, tools.Graphics);
+        boxes = tools.ShowsBoxes ? new FightView() : null;
+        shownFight = field.FightNumber;
         heroine = new FigureMotion(heroineAnimations, Stand, stepsPerSecond);
         secondsOfMoves = field.Moves.Moves.ToDictionary(move => move.Key, move => move.Value.Sum(part => part.Seconds));
 
@@ -62,11 +68,19 @@ internal sealed class GreenPicture : IDisposable
     /// <summary>Follows a step of the rules. Nobody calls it while everybody stands still after a hit.</summary>
     public void Step(ScreenSize screen)
     {
+        if (shownFight != field.FightNumber)
+        {
+            shownFight = field.FightNumber;
+            enemies.Clear();
+            heroine.Restart(Stand, field.Heroine.Aim);
+            camera.JumpTo(field.Heroine.Feet);
+        }
+
         StepHeroine();
 
-        foreach (Enemy rat in field.Rats.All)
+        foreach (Enemy enemy in field.Enemies.All)
         {
-            StepRat(rat);
+            enemies.Step(enemy);
         }
 
         camera.Follow(field.Heroine.Feet, screen);
@@ -93,22 +107,28 @@ internal sealed class GreenPicture : IDisposable
             {
                 ground.DrawStanding(frame, kind, number);
             }
-            else if (number == field.Rats.All.Length)
+            else if (number == field.Enemies.All.Length)
             {
-                heroinePicture.Draw(frame, heroine, FindGround(field.Heroine, blend), blend);
+                DrawHeroine(frame, blend);
             }
             else
             {
-                DrawRat(frame, field.Rats.All[number], blend);
+                Enemy enemy = field.Enemies.All[number];
+                enemies.Draw(frame, enemy, FindGround(enemy.Fighter, blend), blend);
             }
         }
+
+        attacks.Draw(frame, field.Fight, blend);
+        boxes?.Draw(frame, field.Fight);
+        hearts.Draw(frame, field.Heroine.Health, field.Heroine.MostHealth);
     }
 
     public void Dispose()
     {
         ground.Dispose();
         heroinePicture.Dispose();
-        ratPicture.Dispose();
+        enemies.Dispose();
+        hearts.Dispose();
     }
 
     private void StepHeroine()
@@ -117,7 +137,11 @@ internal sealed class GreenPicture : IDisposable
         float way = Vector2.Distance(fighter.PreviousFeet, fighter.Feet);
         float speed = way * stepsPerSecond;
 
-        if (fighter.Move is string move)
+        if (fighter.IsBeaten || fighter.IsDazed)
+        {
+            heroine.Step(fighter.IsBeaten ? Beaten : Hurt, fighter.Aim, way);
+        }
+        else if (fighter.Move is string move)
         {
             heroine.Step(move, fighter.Aim, way, fighter.SecondsInMove / secondsOfMoves[move]);
         }
@@ -127,33 +151,24 @@ internal sealed class GreenPicture : IDisposable
         }
     }
 
-    private void StepRat(Enemy rat)
+    /// <summary>She blinks for as long as nothing can hit her after a hit.</summary>
+    private void DrawHeroine(Frame frame, float blend)
     {
-        Fighter fighter = rat.Fighter;
-
-        if (!rats.TryGetValue(rat, out RatMotion? motion))
-        {
-            motion = new RatMotion(new FigureMotion(ratAnimations, Stand, stepsPerSecond));
-            rats.Add(rat, motion);
-        }
-
-        if (motion.Number != fighter.Number)
-        {
-            motion.Number = fighter.Number;
-            motion.Figure.Restart(Stand, fighter.Aim);
-        }
-
-        // Those who step aside look where they go, and those who are pushed still look at the heroine.
-        bool isWalking = rat.Velocity.Length() > SlowestWalk && !fighter.IsDazed;
-        float way = Vector2.Distance(fighter.PreviousFeet, fighter.Feet);
-        string movement = fighter.IsBeaten ? Beaten : fighter.IsDazed ? Dazed : isWalking ? Walk : Stand;
-        motion.Figure.Step(movement, isWalking ? rat.Velocity : fighter.Aim, way, fighter.IsBeaten ? fighter.BeatenProgress : null);
+        Fighter fighter = field.Heroine;
+        bool isPale = fighter.IsSafeAfterHit && !fighter.IsBeaten && fighter.SecondsSinceHit % (2f * look.SecondsOfBlink) >= look.SecondsOfBlink;
+        heroinePicture.Draw(
+            frame,
+            heroine,
+            FindGround(fighter, blend),
+            blend,
+            isWhite: fighter.SecondsSinceHit < look.SecondsOfWhite,
+            opacity: isPale ? look.OpacityOfBlink : 1f);
     }
 
-    /// <summary>Puts everybody into the order whom the picture shows. The number after the last rat is the heroine.</summary>
+    /// <summary>Puts everybody into the order whom the picture shows. The number after the last enemy is the heroine.</summary>
     private void AddFigures(TileRange visible, float blend)
     {
-        ReadOnlySpan<Enemy> all = field.Rats.All;
+        ReadOnlySpan<Enemy> all = field.Enemies.All;
 
         for (int index = 0; index < all.Length; index++)
         {
@@ -166,22 +181,6 @@ internal sealed class GreenPicture : IDisposable
         order.Add(StandingKind.Figure, all.Length, FindFeet(field.Heroine, blend).Y);
     }
 
-    private void DrawRat(Frame frame, Enemy rat, float blend)
-    {
-        // Somebody who came in this step has no picture before the next one.
-        if (rats.TryGetValue(rat, out RatMotion? motion))
-        {
-            Fighter fighter = rat.Fighter;
-            ratPicture.Draw(
-                frame,
-                motion.Figure,
-                FindGround(fighter, blend),
-                blend,
-                isWhite: fighter.SecondsSinceHit < look.SecondsOfWhite,
-                opacity: 1f - fighter.BeatenProgress);
-        }
-    }
-
     private static Vector2 FindFeet(Fighter fighter, float blend)
     {
         return Vector2.Lerp(fighter.PreviousFeet, fighter.Feet, blend);
@@ -191,13 +190,5 @@ internal sealed class GreenPicture : IDisposable
     private static Vector2 FindGround(Fighter fighter, float blend)
     {
         return FindFeet(fighter, blend) + new Vector2(0f, fighter.Body.Y / 2f);
-    }
-
-    private sealed class RatMotion(FigureMotion figure)
-    {
-        public FigureMotion Figure { get; } = figure;
-
-        /// <summary>For which fighter it is. Rats are used again, and their fighters get new numbers.</summary>
-        public int Number { get; set; } = -1;
     }
 }

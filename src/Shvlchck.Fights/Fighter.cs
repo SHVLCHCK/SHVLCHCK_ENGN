@@ -14,11 +14,13 @@ public sealed class Fighter
 {
     private readonly int stepsPerSecond;
 
-    /// <summary>Whom the current part has reached already, by their numbers, because one attack hits everybody only once.</summary>
-    private readonly List<int> reached = [];
+    /// <summary>
+    /// Whom the current part has reached already, by their numbers, because one attack hits everybody only once. It has room for a few from the
+    /// beginning, because each enemy of a large crowd would otherwise make garbage at its first hit.
+    /// </summary>
+    private readonly List<int> reached = new(capacity: 4);
 
     private FighterSettings settings = null!;
-    private MovesFile? moves;
     private IReadOnlyList<MovePart>? parts;
     private Vector2 wantedAim;
 
@@ -36,6 +38,9 @@ public sealed class Fighter
     private int pushSteps;
     private int stepsSinceHit;
 
+    /// <summary>The move that begins in the next step, because the dash ran into a wall, or null.</summary>
+    private string? moveAtWall;
+
     internal Fighter(int stepsPerSecond)
     {
         this.stepsPerSecond = stepsPerSecond;
@@ -43,6 +48,9 @@ public sealed class Fighter
 
     /// <summary>Gets a number that no other fighter of this fight ever has.</summary>
     public int Number { get; private set; }
+
+    /// <summary>Gets who it is, such as "rat". Only reports use it. Enemies have their name in the file.</summary>
+    public string? Name { get; private set; }
 
     /// <summary>Gets whom the fighter fights for.</summary>
     public FightSide Side { get; private set; }
@@ -59,7 +67,7 @@ public sealed class Fighter
     /// <summary>Gets the middle of the body, in tiles.</summary>
     public Vector2 Middle => Feet + new Vector2(0f, Body.Y / 2f);
 
-    /// <summary>Gets where the fighter aims, one tile long. It does not change during a move.</summary>
+    /// <summary>Gets where the fighter aims, one tile long. During a move it changes only while a <see cref="WarnPart"/> still aims.</summary>
     public Vector2 Aim { get; private set; }
 
     /// <summary>Gets how much health is left.</summary>
@@ -80,11 +88,16 @@ public sealed class Fighter
     /// <summary>Gets whether the fighter can do nothing after a hit.</summary>
     public bool IsDazed { get; private set; }
 
-    /// <summary>Gets whether nothing can hit the fighter, whatever the reason.</summary>
+    /// <summary>
+    /// Gets whether nothing can hit the fighter, whatever the reason. For somebody who can only be hit when open, see also <see cref="IsClosed"/>.
+    /// </summary>
     public bool IsSafe => IsSafeAfterHit || (Part is DashPart { SafeSeconds: float seconds } && partStep <= CountSteps(seconds));
 
     /// <summary>Gets whether nothing can hit the fighter because something just did. Games let the picture blink meanwhile.</summary>
     public bool IsSafeAfterHit { get; private set; }
+
+    /// <summary>Gets whether blows bounce off now, see <see cref="FighterSettings.OnlyHitWhenOpen"/>.</summary>
+    public bool IsClosed => settings.OnlyHitWhenOpen == true && Part is not RestPart { IsOpen: true };
 
     /// <summary>
     /// Gets how long the last hit was ago, in seconds, or infinity when there was none, such as for a white flash. It stands still while
@@ -100,6 +113,9 @@ public sealed class Fighter
 
     /// <summary>Gets which part of the move goes on, counted from 0.</summary>
     public int PartIndex => partIndex;
+
+    /// <summary>Gets whether a warning still turns toward the target. It says no in its last moments, and without a warning.</summary>
+    public bool IsAiming => Part is WarnPart warn && partSteps - partStep >= CountSteps(warn.StopsAimingBefore ?? 0f);
 
     /// <summary>Gets how much of the part is over at the end of this step, from 0 to 1.</summary>
     public float PartProgress => parts is null ? 0f : (float)partStep / partSteps;
@@ -133,6 +149,19 @@ public sealed class Fighter
     /// <summary>Gets the move that was asked for and did not begin yet, or null.</summary>
     public string? WishedMove { get; private set; }
 
+    internal MovesFile? Moves { get; private set; }
+
+    internal IReadOnlyList<MovePart>? Parts => parts;
+
+    /// <summary>Gets whether a blow would count now.</summary>
+    internal bool CanBeHit => !IsSafe && !IsClosed;
+
+    /// <summary>Gets whether the part has begun in this step, which is when shots fly off.</summary>
+    internal bool IsPartNew => partStep == 1;
+
+    /// <summary>Gets or sets how many shots and clouds of this fighter there are. As long as there are any, nobody else gets the object.</summary>
+    internal int ThingCount { get; set; }
+
     internal Rectangle Rectangle => Rectangle.OfBody(Feet, Body);
 
     /// <summary>Gets or sets how far it is to whomever the fighter follows, in about tiles. In a crowd, whoever is nearer goes first.</summary>
@@ -149,20 +178,20 @@ public sealed class Fighter
     /// <exception cref="ArgumentException">Thrown when the fighter does not know the move. The message lists those that it knows.</exception>
     public void Wish(string move)
     {
-        if (moves is null)
+        if (Moves is null)
         {
             throw new ArgumentException($"There is no move '{move}', because this fighter was added without moves.", nameof(move));
         }
 
         // Only for the message when there is none.
-        _ = moves.GetMove(move);
+        _ = Moves.GetMove(move);
         WishedMove = move;
         wishStepsLeft = 1 + CountSteps(settings.RememberSeconds ?? 0f);
     }
 
     /// <summary>
     /// Aims somewhere else. During a move, or while the fighter is dazed, it counts only from the next move on, so that nobody can turn an
-    /// attack that has begun.
+    /// attack that has begun. Only a <see cref="WarnPart"/> turns with it while it <see cref="IsAiming"/>.
     /// </summary>
     /// <param name="direction">The direction, with any length. Y points up. With zero, nothing changes.</param>
     public void TurnTo(Vector2 direction)
@@ -174,7 +203,7 @@ public sealed class Fighter
         {
             wantedAim = direction / length;
 
-            if (Move is null && !IsDazed && !IsBeaten)
+            if ((Move is null && !IsDazed && !IsBeaten) || IsAiming)
             {
                 Aim = wantedAim;
             }
@@ -189,12 +218,21 @@ public sealed class Fighter
         Feet = feet;
     }
 
-    internal void Enter(int number, FightSide side, FighterSettings chosenSettings, MovesFile? chosenMoves, Vector2 body, Vector2 feet)
+    /// <summary>Stops the move that goes on, such as when a warning makes no sense anymore. A wish is forgotten too.</summary>
+    public void StopMove()
+    {
+        EndMove();
+        WishedMove = null;
+    }
+
+    internal void Enter(
+        int number, string? name, FightSide side, FighterSettings chosenSettings, MovesFile? chosenMoves, Vector2 body, Vector2 feet)
     {
         Number = number;
+        Name = name;
         Side = side;
         settings = chosenSettings;
-        moves = chosenMoves;
+        Moves = chosenMoves;
         Body = body;
         Feet = feet;
         PreviousFeet = feet;
@@ -240,7 +278,11 @@ public sealed class Fighter
             return false;
         }
 
-        if (parts is not null)
+        if (moveAtWall is string move)
+        {
+            BeginMove(fight, move, move, Aim);
+        }
+        else if (parts is not null)
         {
             GoOnWithMove(fight);
         }
@@ -248,6 +290,19 @@ public sealed class Fighter
         TryBeginWish(fight);
         ChooseVelocity();
         return true;
+    }
+
+    /// <summary>
+    /// Finds out whether a dash ran into a wall, once everybody has moved. Whoever slides along a wall still gets more than half of the way.
+    /// </summary>
+    internal void NoteWall(DashPart dash)
+    {
+        if (dash.AtWall is string move)
+        {
+            Vector2 way = Feet - PreviousFeet;
+            float along = (way.X * Aim.X) + (way.Y * Aim.Y);
+            moveAtWall = along * stepsPerSecond * 2f < AreaCheck.GetLength(Velocity) ? move : null;
+        }
     }
 
     /// <summary>Says whether the current attack has reached somebody already.</summary>
@@ -338,7 +393,7 @@ public sealed class Fighter
         if (FindMoveToBegin(wish) is string move)
         {
             WishedMove = null;
-            BeginMove(fight, move, move == wish ? wish : askedMove!);
+            BeginMove(fight, move, move == wish ? wish : askedMove!, wantedAim);
         }
         else if (--wishStepsLeft <= 0)
         {
@@ -370,12 +425,13 @@ public sealed class Fighter
         return canBegin ? wish : null;
     }
 
-    private void BeginMove(Fight fight, string move, string asked)
+    private void BeginMove(Fight fight, string move, string asked, Vector2 aim)
     {
-        parts = moves!.GetMove(move);
+        parts = Moves!.GetMove(move);
         Move = move;
         askedMove = asked;
-        Aim = wantedAim;
+        moveAtWall = null;
+        Aim = aim;
         SecondsInMove = 1f / stepsPerSecond;
 
         // Whoever begins something new is no longer pushed.
@@ -399,6 +455,7 @@ public sealed class Fighter
         parts = null;
         Move = null;
         askedMove = null;
+        moveAtWall = null;
         partIndex = 0;
         partStep = 0;
         SecondsInMove = 0f;

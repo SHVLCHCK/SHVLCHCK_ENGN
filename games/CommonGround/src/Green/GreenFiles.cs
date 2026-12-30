@@ -11,7 +11,7 @@ using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.CommonGround.Green;
 
-/// <summary>The contents of <c>green/green.json</c>: the heroine, how many rats come, and the map.</summary>
+/// <summary>The contents of <c>green/green.json</c>: the heroine, who comes, and the map.</summary>
 internal sealed record GreenFile
 {
     public const string FileName = "green/green.json";
@@ -19,7 +19,7 @@ internal sealed record GreenFile
     public const string EnemiesFileName = "green/enemies.json";
 
     public static DataFormat<GreenFile> Format { get; } = new(
-        "green", version: 1, "The green: the heroine, how many rats come, and the map.", GreenJson.Default.GreenFile);
+        "green", version: 1, "The green: the heroine, who comes, and the map.", GreenJson.Default.GreenFile);
 
     [DataValue("How the heroine walks.")]
     public required WalkSettings Walk { get; init; }
@@ -30,8 +30,11 @@ internal sealed record GreenFile
     [DataValue("The rats.")]
     public required CrowdOfRats Rats { get; init; }
 
+    [DataValue("The enemies who live on the green.")]
+    public required Residents Residents { get; init; }
+
     [DataValue(
-        "The map. The mark 'heroine' is where she begins, and rats come from the marks 'arrival'. A solid tile without a mark is a wall. "
+        "The map. The mark 'heroine' is where she begins, rats come from the marks 'arrival', and each mark with the name of a resident is a home. A solid tile without a mark is a wall. "
             + "The marks of grounds and things are in ground/ground.json.")]
     public required TileMapEntry Map { get; init; }
 }
@@ -72,8 +75,11 @@ internal sealed record LookFile
     [DataValue("The heroine.")]
     public required FigureLook Heroine { get; init; }
 
-    [DataValue("The rats.")]
-    public required FigureLook Rat { get; init; }
+    [DataValue("Each kind of enemy, by its name.")]
+    public required IReadOnlyDictionary<string, FigureLook> Enemies { get; init; }
+
+    [DataValue("Warnings and shots.")]
+    public required AttackLook Attacks { get; init; }
 
     [DataValue("From which speed on the heroine runs instead of walking, in tiles per second.", Minimum = 0, Maximum = 100)]
     public required float RunsFrom { get; init; }
@@ -81,33 +87,23 @@ internal sealed record LookFile
     [DataValue("How long somebody is white after a hit.", Minimum = 0, Maximum = 2)]
     public required float SecondsOfWhite { get; init; }
 
+    [DataValue("How long the heroine is pale and then not, while nothing can hit her after a hit.", Minimum = 0.02, Maximum = 1)]
+    public required float SecondsOfBlink { get; init; }
+
+    [DataValue("How much of her is seen while she is pale, from 0 to 1.", Minimum = 0, Maximum = 1)]
+    public required float OpacityOfBlink { get; init; }
+
     [DataValue("The line at the top. {count} is how many rats there are, and {beaten} how many were driven off.")]
     public required string CountText { get; init; }
+
+    [DataValue("The line at the top after the heroine was driven off. Names of actions in braces become keys here too.")]
+    public required string OverText { get; init; }
 
     [DataValue("The line at the bottom. The name of an action in braces, such as {swing}, becomes the key that does it now.")]
     public required string HelpText { get; init; }
 
     [DataValue("The sounds.")]
-    public required GreenSounds Sounds { get; init; }
-}
-
-/// <summary>The sounds of the green.</summary>
-internal sealed record GreenSounds
-{
-    [DataValue("When the heroine swings her shovel.", FileExtension = ".wav")]
-    public required string Swing { get; init; }
-
-    [DataValue("When she rolls.", FileExtension = ".wav")]
-    public required string Roll { get; init; }
-
-    [DataValue("When a swing hits. Many hits at the same moment are one sound.", FileExtension = ".wav")]
-    public required string Hit { get; init; }
-
-    [DataValue("When a rat is driven off.", FileExtension = ".wav")]
-    public required string Beaten { get; init; }
-
-    [DataValue("How much higher or lower each of them is by chance, so that they never sound the same.", Minimum = 0, Maximum = 0.5)]
-    public required float PitchRange { get; init; }
+    public required FightSoundsLook Sounds { get; init; }
 }
 
 /// <summary>The code that .NET generates for reading and writing the files of the green.</summary>

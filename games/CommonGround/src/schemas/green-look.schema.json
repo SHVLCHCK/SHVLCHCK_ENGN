@@ -147,34 +147,105 @@
       ],
       "additionalProperties": false
     },
-    "rat": {
-      "description": "The rats.",
+    "enemies": {
+      "description": "Each kind of enemy, by its name.",
       "type": "object",
-      "properties": {
-        "animations": {
-          "description": "The files with its animations.",
-          "type": "array",
-          "items": {
-            "type": "string"
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "animations": {
+            "description": "The files with its animations.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shadowTilesWide": {
+            "description": "How wide its shadow is, in tiles.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 20
+          },
+          "shadowTilesDown": {
+            "description": "How far the middle of the shadow is below the middle of its feet, in tiles.",
+            "type": "number",
+            "minimum": -5,
+            "maximum": 5
           }
         },
-        "shadowTilesWide": {
-          "description": "How wide its shadow is, in tiles.",
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 20
+        "required": [
+          "animations",
+          "shadowTilesWide",
+          "shadowTilesDown"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "attacks": {
+      "description": "Warnings and shots.",
+      "type": "object",
+      "properties": {
+        "warning": {
+          "description": "The color of a warning on the ground.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
         },
-        "shadowTilesDown": {
-          "description": "How far the middle of the shadow is below the middle of its feet, in tiles.",
+        "warningEdge": {
+          "description": "The color of the edge up to which a warning is full.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "pixelsPerTile": {
+          "description": "How many pixels of the pictures are on one tile. Warnings and shots get pixels of the same size.",
           "type": "number",
-          "minimum": -5,
-          "maximum": 5
+          "minimum": 1,
+          "maximum": 256
+        },
+        "shots": {
+          "description": "How each shot of the moves looks, by its name.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "edge": {
+                "description": "The color of its edge.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "middle": {
+                "description": "The color of its middle.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "tilesUp": {
+                "description": "How far above the ground it flies, in tiles.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              }
+            },
+            "required": [
+              "edge",
+              "middle",
+              "tilesUp"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
-        "animations",
-        "shadowTilesWide",
-        "shadowTilesDown"
+        "warning",
+        "warningEdge",
+        "pixelsPerTile",
+        "shots"
       ],
       "additionalProperties": false
     },
@@ -190,8 +261,24 @@
       "minimum": 0,
       "maximum": 2
     },
+    "secondsOfBlink": {
+      "description": "How long the heroine is pale and then not, while nothing can hit her after a hit.",
+      "type": "number",
+      "minimum": 0.02,
+      "maximum": 1
+    },
+    "opacityOfBlink": {
+      "description": "How much of her is seen while she is pale, from 0 to 1.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
     "countText": {
       "description": "The line at the top. {count} is how many rats there are, and {beaten} how many were driven off.",
+      "type": "string"
+    },
+    "overText": {
+      "description": "The line at the top after the heroine was driven off. Names of actions in braces become keys here too.",
       "type": "string"
     },
     "helpText": {
@@ -202,23 +289,40 @@
       "description": "The sounds.",
       "type": "object",
       "properties": {
-        "swing": {
-          "description": "When the heroine swings her shovel.",
+        "moves": {
+          "description": "When a move begins, by the name of the move. A move without one is silent.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "enemyHit": {
+          "description": "When an enemy is hit. Many hits at the same moment are one sound.",
           "type": "string",
           "x-dataFile": ".wav"
         },
-        "roll": {
-          "description": "When she rolls.",
+        "enemyDrivenOff": {
+          "description": "When an enemy is driven off.",
           "type": "string",
           "x-dataFile": ".wav"
         },
-        "hit": {
-          "description": "When a swing hits. Many hits at the same moment are one sound.",
+        "heroineHit": {
+          "description": "When the heroine is hit.",
           "type": "string",
           "x-dataFile": ".wav"
         },
-        "beaten": {
-          "description": "When a rat is driven off.",
+        "heroineDrivenOff": {
+          "description": "When she is driven off.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "shotFired": {
+          "description": "When somebody sends off a shot.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "shotSweptAway": {
+          "description": "When a swing sweeps a shot away.",
           "type": "string",
           "x-dataFile": ".wav"
         },
@@ -230,10 +334,13 @@
         }
       },
       "required": [
-        "swing",
-        "roll",
-        "hit",
-        "beaten",
+        "moves",
+        "enemyHit",
+        "enemyDrivenOff",
+        "heroineHit",
+        "heroineDrivenOff",
+        "shotFired",
+        "shotSweptAway",
         "pitchRange"
       ],
       "additionalProperties": false
@@ -245,10 +352,14 @@
     "viewTilesHigh",
     "camera",
     "heroine",
-    "rat",
+    "enemies",
+    "attacks",
     "runsFrom",
     "secondsOfWhite",
+    "secondsOfBlink",
+    "opacityOfBlink",
     "countText",
+    "overText",
     "helpText",
     "sounds"
   ],

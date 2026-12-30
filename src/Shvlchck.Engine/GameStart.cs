@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Engine;
@@ -7,12 +7,13 @@ namespace Shvlchck.Engine;
 /// <summary>What a new game starts with. <see cref="GameRunner.Run"/> gives it to the code that creates the game.</summary>
 public sealed class GameStart
 {
-    internal GameStart(GameData data, PlayerFiles playerFiles, RandomNumbers random, bool isExported)
+    internal GameStart(GameData data, PlayerFiles playerFiles, RandomNumbers random, bool isExported, bool showsBoxes = false)
     {
         Data = data;
         PlayerFiles = playerFiles;
         Random = random;
         IsExported = isExported;
+        ShowsBoxes = showsBoxes;
         Controls = new ChosenControls(data.ReadInputFile());
     }
 
@@ -40,4 +41,11 @@ public sealed class GameStart
     /// exported game is inside the program and never changes.
     /// </remarks>
     public bool IsExported { get; }
+
+    /// <summary>Gets whether to show the boxes of the rules above the picture, such as with <c>FightView</c>.</summary>
+    /// <remarks>
+    /// It is true when the game was started with <c>--show-boxes</c>, with or without a window. The players of an exported game cannot turn it on.
+    /// Use it only for drawing, so that a recording still plays the same.
+    /// </remarks>
+    public bool ShowsBoxes { get; }
 }

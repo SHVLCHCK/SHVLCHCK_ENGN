@@ -15,6 +15,7 @@ public sealed class SchemaTests
         SavedSchema.AssertAreCurrent(
             (MenusFile.Format.CreateSchema(), "games/CommonGround/src/schemas/menus.schema.json"),
             (HelpTextFile.Format.CreateSchema(), "games/CommonGround/src/schemas/help-text.schema.json"),
+            (HeartsFile.Format.CreateSchema(), "games/CommonGround/src/schemas/hearts.schema.json"),
             (GroundFile.Format.CreateSchema(), "games/CommonGround/src/schemas/ground.schema.json"),
             (GreenFile.Format.CreateSchema(), "games/CommonGround/src/schemas/green.schema.json"),
             (LookFile.Format.CreateSchema(), "games/CommonGround/src/schemas/green-look.schema.json"));

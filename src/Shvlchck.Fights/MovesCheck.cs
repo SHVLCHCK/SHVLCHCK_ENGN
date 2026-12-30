@@ -11,24 +11,36 @@ internal static class MovesCheck
     /// <returns>All mistakes with their places in the file. It is empty when everything is right.</returns>
     public static IReadOnlyList<string> FindMistakes(MovesFile file, byte[] contents)
     {
-        string[] wrongNames = [.. file.Moves.Keys.Where(name => !Regex.IsMatch(name, MovesFile.NamePattern))];
-
-        if (wrongNames.Length > 0)
-        {
-            // Such a name cannot be a part of a path, so the place of any other mistake could not be found.
-            return
-            [
-                .. wrongNames.Select(name =>
-                    $"{JsonPlaceFinder.FindName(contents, MovesFile.MovesPath, name)}: A move cannot have the name '{name}'. It must be "
-                        + $"{MovesFile.NamePatternMeaning}."),
-            ];
-        }
-
-        return
+        // A wrong name cannot be a part of a path, so the place of any other mistake could not be found.
+        string[] wrongNames =
         [
-            .. file.Moves.SelectMany(move => FindMistakes(file, move.Key, move.Value))
-                .Select(mistake => $"{JsonPlaceFinder.FindValue(contents, mistake.Path)}: {mistake.Message}"),
+            .. FindWrongNames(contents, MovesFile.MovesPath, "move", file.Moves.Keys),
+            .. FindWrongNames(contents, MovesFile.ShotsPath, "shot", file.Shots?.Keys),
+            .. FindWrongNames(contents, MovesFile.CloudsPath, "cloud", file.Clouds?.Keys),
         ];
+
+        return wrongNames.Length > 0
+            ? wrongNames
+            :
+            [
+                .. file.Moves.SelectMany(move => FindMistakes(file, move.Key, move.Value))
+                    .Concat(FindUnknownCloudsOfShots(file))
+                    .Select(mistake => $"{JsonPlaceFinder.FindValue(contents, mistake.Path)}: {mistake.Message}"),
+            ];
+    }
+
+    private static IEnumerable<string> FindWrongNames(byte[] contents, string path, string kind, IEnumerable<string>? names)
+    {
+        return (names ?? []).Where(name => !Regex.IsMatch(name, MovesFile.NamePattern)).Select(name =>
+            $"{JsonPlaceFinder.FindName(contents, path, name)}: A {kind} cannot have the name '{name}'. It must be "
+                + $"{MovesFile.NamePatternMeaning}.");
+    }
+
+    private static IEnumerable<(string Path, string Message)> FindUnknownCloudsOfShots(MovesFile file)
+    {
+        return (file.Shots ?? new Dictionary<string, ShotSettings>())
+            .Where(shot => shot.Value.Leaves is string cloud && file.Clouds?.ContainsKey(cloud) != true)
+            .Select(shot => ($"{MovesFile.ShotsPath}.{shot.Key}.leaves", DescribeUnknownCloud(file, shot.Value.Leaves!)));
     }
 
     private static IEnumerable<(string Path, string Message)> FindMistakes(MovesFile file, string name, IReadOnlyList<MovePart> parts)
@@ -45,6 +57,11 @@ internal static class MovesCheck
             string partPath = $"{path}[{index}]";
 
             foreach ((string Path, string Message) mistake in FindUnknownMoves(file, parts[index], partPath))
+            {
+                yield return mistake;
+            }
+
+            foreach ((string Path, string Message) mistake in FindMistakesOfAttack(file, parts[index], partPath))
             {
                 yield return mistake;
             }
@@ -70,6 +87,56 @@ internal static class MovesCheck
         {
             yield return ($"{partPath}.next", DescribeUnknown(file, next));
         }
+
+        if (part is DashPart { AtWall: string move } && !file.Moves.ContainsKey(move))
+        {
+            yield return ($"{partPath}.atWall", DescribeUnknown(file, move));
+        }
+    }
+
+    private static IEnumerable<(string Path, string Message)> FindMistakesOfAttack(MovesFile file, MovePart part, string partPath)
+    {
+        if (part is WarnPart { StopsAimingBefore: float before } && before > part.Seconds)
+        {
+            yield return (
+                $"{partPath}.stopsAimingBefore",
+                $"The warning takes only {part.Seconds} seconds, so it would never aim. Make 'stopsAimingBefore' smaller, or 'seconds' larger.");
+        }
+
+        if (part is LeavePart { Cloud: string cloud } && file.Clouds?.ContainsKey(cloud) != true)
+        {
+            yield return ($"{partPath}.cloud", DescribeUnknownCloud(file, cloud));
+        }
+
+        if (part is not ShootPart shoot)
+        {
+            yield break;
+        }
+
+        if (file.Shots?.ContainsKey(shoot.Shot) != true)
+        {
+            yield return (
+                $"{partPath}.shot",
+                $"There is no shot '{shoot.Shot}'. The shots are {MovesFile.ListNames(file.Shots?.Keys ?? [])}. Describe it under 'shots' of "
+                    + "this file.");
+        }
+
+        if ((shoot.Count ?? 1) > 1 && shoot.Degrees is null)
+        {
+            yield return (
+                $"{partPath}.count", "Without 'degrees' all shots would fly on top of each other. Add it, such as 40 for a fan or 360 for a ring.");
+        }
+
+        if ((shoot.Count ?? 1) == 1 && shoot.Degrees is not null)
+        {
+            yield return ($"{partPath}.degrees", "One shot flies where the fighter aims, so 'degrees' does nothing. Add a 'count', or remove it.");
+        }
+    }
+
+    private static string DescribeUnknownCloud(MovesFile file, string name)
+    {
+        return $"There is no cloud '{name}'. The clouds are {MovesFile.ListNames(file.Clouds?.Keys ?? [])}. Describe it under 'clouds' of this "
+            + "file.";
     }
 
     private static string DescribeUnknown(MovesFile file, string name)

@@ -6,6 +6,19 @@ using Shvlchck.TopDown;
 
 namespace Shvlchck.Enemies;
 
+/// <summary>What an enemy is about.</summary>
+public enum EnemyActivity
+{
+    /// <summary>It strolls around its home or stands there, and has not noticed anybody.</summary>
+    AtHome,
+
+    /// <summary>It is after somebody: it follows, waits for its turn, or attacks.</summary>
+    Following,
+
+    /// <summary>It has given up and goes back to its home. On the way it can notice somebody again.</summary>
+    GoingHome,
+}
+
 /// <summary>One enemy in a group.</summary>
 /// <remarks>
 /// <see cref="EnemyGroup.Add"/> makes one. The group uses the object again for somebody else after the <see cref="Fighter"/> is gone, so do
@@ -13,13 +26,16 @@ namespace Shvlchck.Enemies;
 /// </remarks>
 public sealed class Enemy
 {
-    internal Enemy(string name, EnemySettings settings, Walker? walker)
+    internal Enemy(string name, EnemySettings settings, MovesFile? moves, Walker? walker)
     {
         Name = name;
         Settings = settings;
         FighterSettings = settings.CreateFighterSettings();
         Walker = walker;
         Fighter = null!;
+        HasMind = NeedsMind(settings);
+        TilesOfLongestAttack = settings.Attacks is { Count: > 0 } attacks ? attacks.Max(attack => attack.WithinTiles) : 0f;
+        DashesInAttack = [.. (settings.Attacks ?? []).Select(attack => moves!.GetMove(attack.Move).Any(part => part is DashPart))];
     }
 
     /// <summary>Gets the kind of enemy, which is its name in the file.</summary>
@@ -33,6 +49,45 @@ public sealed class Enemy
 
     /// <summary>Gets how fast it really went in the last step, in tiles per second, such as for choosing a picture.</summary>
     public Vector2 Velocity { get; internal set; }
+
+    /// <summary>Gets what it is about. Somebody without <see cref="EnemySettings.Notices"/> follows from the beginning.</summary>
+    public EnemyActivity Activity { get; internal set; } = EnemyActivity.Following;
+
+    /// <summary>Gets whether it noticed somebody in this step, such as for a sound.</summary>
+    public bool HasJustNoticed { get; internal set; }
+
+    /// <summary>Gets whether it gave up in this step.</summary>
+    public bool HasJustGivenUp { get; internal set; }
+
+    /// <summary>Gets where it lives, which is where it was brought into the fight.</summary>
+    public Vector2 Home { get; internal set; }
+
+    /// <summary>Gets whether it does more than follow. Those without a mind cost nothing for it.</summary>
+    internal bool HasMind { get; }
+
+    internal float TilesOfLongestAttack { get; }
+
+    /// <summary>Gets for each attack whether it carries the enemy along, which needs a way that is wide enough for its body.</summary>
+    internal bool[] DashesInAttack { get; }
+
+    internal int StepsUntilAttack { get; set; }
+
+    internal bool WasAttacking { get; set; }
+
+    internal Vector2? StrollGoal { get; set; }
+
+    internal int StepsOfRest { get; set; }
+
+    internal int StepsOfStanding { get; set; }
+
+    /// <summary>Gets or sets what finds its way home, or null while it does not need it.</summary>
+    internal WayFinder? WayHome { get; set; }
+
+    /// <summary>Says whether a kind of enemy does more than follow.</summary>
+    internal static bool NeedsMind(EnemySettings settings)
+    {
+        return settings.Notices is not null || settings.Attacks is not null || settings.WaitsAtTiles is not null;
+    }
 
     internal FighterSettings FighterSettings { get; }
 

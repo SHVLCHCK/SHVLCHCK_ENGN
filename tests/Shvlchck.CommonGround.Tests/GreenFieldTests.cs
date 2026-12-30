@@ -1,6 +1,7 @@
 // 261230_code
 // 261230_documentation
 using System.Numerics;
+using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
@@ -15,68 +16,144 @@ namespace Shvlchck.CommonGround.Tests;
 public sealed class GreenFieldTests : IDisposable
 {
     private const int StepsPerSecond = 60;
-    private readonly GameData data = GameData.Open(typeof(CommonGroundGame).Assembly);
+    private static readonly string DataFolder = Path.Combine(CornerRulesTests.SourceFolder, "data", "green");
+    private readonly TemporaryFolder folder = new();
 
     public void Dispose()
     {
-        data.Dispose();
+        folder.Dispose();
     }
 
     [Fact]
     public void AllRatsReachTheHeroineAndNobodyStandsInAWall()
     {
-        GreenField field = Create();
-        Assert.Equal(300, field.Rats.All.Length);
+        GreenField field = Create(rats: 300, health: 100000);
+        Assert.Equal(300, field.RatCount);
 
         for (int second = 0; second < 25; second++)
         {
             Step(field, StepsPerSecond);
 
-            foreach (Enemy rat in field.Rats.All)
+            foreach (Enemy enemy in field.Enemies.All)
             {
-                Vector2 feet = rat.Fighter.Feet;
+                Vector2 feet = enemy.Fighter.Feet;
                 Assert.Equal(TileShape.Empty, field.Map.GetShape((int)feet.X, (int)feet.Y));
             }
         }
 
-        Assert.All(field.Rats.All.ToArray(), rat => Assert.InRange(Vector2.Distance(rat.Fighter.Feet, field.Heroine.Feet), 0f, 12f));
+        Assert.All(FindAll(field, "rat"), rat => Assert.InRange(Vector2.Distance(rat.Fighter.Feet, field.Heroine.Feet), 0f, 14f));
     }
 
     [Fact]
     public void ASwingDrivesRatsOffAndOthersCome()
     {
-        GreenField field = Create();
-        Step(field, 10 * StepsPerSecond);
+        GreenField field = Create(rats: 300, health: 100000);
+        Step(field, 3 * StepsPerSecond);
 
-        for (int swing = 0; swing < 30; swing++)
+        for (int swing = 0; swing < 20 && !field.IsOver; swing++)
         {
             field.Step(new GreenWish(Vector2.UnitX, IsSwinging: true));
-            Step(field, 29);
+            Step(field, 24);
         }
 
-        Assert.InRange(field.BeatenCount, 20, 300);
-        Assert.Equal(field.Heroine.MostHealth, field.Heroine.Health);
-
-        Step(field, 5 * StepsPerSecond);
-        Assert.Equal(300, field.Rats.All.Length);
+        Assert.InRange(field.BeatenCount, 3, 300);
+        Step(field, StepsPerSecond / 2);
+        Assert.InRange(field.RatCount, 290, 300);
     }
 
     [Fact]
     public void ThePlayerChoosesHowManyRatsThereAre()
     {
-        GreenField field = Create();
-        field.Step(new GreenWish(Vector2.Zero, ChangeOfCrowd: 1));
-        Step(field, 10 * StepsPerSecond);
-        Assert.Equal((500, 500), (field.WantedCount, field.Rats.All.Length));
+        GreenField field = Create(rats: 800, health: 100000);
+        Assert.Equal((800, 800), (field.WantedCount, field.RatCount));
+        Change(field, presses: -20);
+        Assert.Equal((5, 5), (field.WantedCount, field.RatCount));
+        Assert.Equal(0, field.BeatenCount);
+        Assert.NotEmpty(FindAll(field, "boar"));
+        Assert.NotEmpty(FindAll(field, "toad"));
+    }
 
-        for (int press = 0; press < 20; press++)
+    /// <summary>Whoever only stands there is driven off, and can begin again.</summary>
+    [Fact]
+    public void SheIsDrivenOffAndBeginsAgain()
+    {
+        GreenField field = Create();
+        int steps = 0;
+
+        while (!field.IsOver)
         {
-            field.Step(new GreenWish(Vector2.Zero, ChangeOfCrowd: -1));
+            field.Step(default);
+            Assert.True(++steps < 60 * StepsPerSecond, "Nobody drove her off.");
         }
 
-        Step(field, 10 * StepsPerSecond);
-        Assert.Equal((20, 20), (field.WantedCount, field.Rats.All.Length));
-        Assert.Equal(0, field.BeatenCount);
+        Vector2[] places = [.. field.Enemies.All.ToArray().Select(enemy => enemy.Fighter.Feet)];
+        Step(field, 30);
+        Assert.Equal(places, field.Enemies.All.ToArray().Select(enemy => enemy.Fighter.Feet));
+        Assert.True(field.Step(new GreenWish(Vector2.Zero, IsSwinging: true)));
+        Assert.Equal((false, 2, 5, 0), (field.IsOver, field.FightNumber, field.Heroine.Health, field.BeatenCount));
+        Step(field, 10);
+        Assert.Equal(field.WantedCount, field.RatCount);
+    }
+
+    /// <summary>The attacks can be avoided: whoever watches the warnings, rolls out of them and swings lasts much longer than one who stands.</summary>
+    [Fact]
+    public void WhoeverWatchesTheWarningsLastsLongerAndDrivesManyOff()
+    {
+        List<HitArea> areas = [];
+        int lazySteps = 0;
+        int carefulSteps = 0;
+        int beaten = 0;
+
+        for (int seed = 1; seed <= 5; seed++)
+        {
+            GreenField lazy = Create(seed);
+            GreenField careful = Create(seed);
+
+            for (; !lazy.IsOver; lazySteps++)
+            {
+                lazy.Step(default);
+            }
+
+            for (int step = 0; !careful.IsOver && step < 60 * StepsPerSecond; step++, carefulSteps++)
+            {
+                careful.Step(ChooseWish(careful, areas));
+            }
+
+            beaten += careful.BeatenCount;
+        }
+
+        Assert.True(carefulSteps > 3 * lazySteps, $"Being careful helped from {lazySteps} to only {carefulSteps} steps.");
+        Assert.InRange(beaten, 50, int.MaxValue);
+    }
+
+    [Fact]
+    public void AHomeIsFilledAgainSomeTimeAfterItsResidentWasDrivenOff()
+    {
+        GreenField field = Create();
+        Enemy boar = FindAll(field, "boar")[0];
+        int boars = FindAll(field, "boar").Length;
+        field.Fight.Remove(boar.Fighter);
+        Step(field, 2);
+        Assert.Equal(boars - 1, FindAll(field, "boar").Length);
+        Assert.Equal(field.WantedCount, field.RatCount);
+
+        // Nobody drives the heroine off in this time when nobody is left who could.
+        foreach (Enemy enemy in field.Enemies.All)
+        {
+            field.Fight.Remove(enemy.Fighter);
+        }
+
+        for (int step = 0; step < 13 * StepsPerSecond; step++)
+        {
+            foreach (Enemy rat in FindAll(field, "rat"))
+            {
+                field.Fight.Remove(rat.Fighter);
+            }
+
+            field.Step(default);
+        }
+
+        Assert.Equal(boars, FindAll(field, "boar").Length);
     }
 
     [Fact]
@@ -108,26 +185,99 @@ public sealed class GreenFieldTests : IDisposable
                 Step(field, 40);
             }
 
-            return string.Join(' ', field.Rats.All.ToArray().Select(rat => rat.Fighter.Feet));
+            return string.Join(' ', field.Enemies.All.ToArray().Select(enemy => enemy.Fighter.Feet));
         }
     }
 
     [Fact]
     public void TheGreenMakesNoGarbage()
     {
-        GreenField field = Create();
-        Step(field, 8 * StepsPerSecond);
+        GreenField field = Create(rats: 300, health: 100000);
 
-        GarbageCheck.AssertMakesNone(() =>
+        // Lists grow until the largest number of hits in one step was there once.
+        for (int swing = 0; swing < 40; swing++)
+        {
+            Swing();
+        }
+
+        GarbageCheck.AssertMakesNone(Swing);
+
+        void Swing()
         {
             field.Step(new GreenWish(Vector2.UnitX, IsSwinging: true));
             Step(field, 45);
-        });
+        }
     }
 
-    private GreenField Create(int seed = 1)
+    /// <summary>Makes the green with its real files, in which only these numbers are other ones.</summary>
+    /// <param name="seed">The seed of the random numbers.</param>
+    /// <param name="rats">How many rats there are at the beginning.</param>
+    /// <param name="health">How many hits the heroine can take.</param>
+    private GreenField Create(int seed = 1, int rats = 10, int health = 5)
     {
-        return new GreenField(data, new RandomNumbers(seed), StepsPerSecond);
+        Directory.CreateDirectory(folder.PathTo("green"));
+
+        foreach (string file in Directory.GetFiles(DataFolder))
+        {
+            string text = File.ReadAllText(file)
+                .Replace("\"startsWith\": 10,", $"\"startsWith\": {rats},", StringComparison.Ordinal)
+                .Replace("\"health\": 5,", $"\"health\": {health},", StringComparison.Ordinal);
+            File.WriteAllText(folder.PathTo(Path.Combine("green", Path.GetFileName(file))), text);
+        }
+
+        using GameData data = GameData.OpenFolder(folder.FullPath);
+        GreenField field = new(data, new RandomNumbers(seed), StepsPerSecond);
+        Assert.Equal((rats, health), (field.RatCount, field.Heroine.Health));
+        return field;
+    }
+
+    private static void Change(GreenField field, int presses)
+    {
+        for (int press = 0; press < Math.Abs(presses); press++)
+        {
+            field.Step(new GreenWish(Vector2.Zero, ChangeOfCrowd: Math.Sign(presses)));
+        }
+
+        while (field.RatCount > field.WantedCount)
+        {
+            field.Step(default);
+        }
+    }
+
+    private static Enemy[] FindAll(GreenField field, string kind)
+    {
+        return [.. field.Enemies.All.ToArray().Where(enemy => enemy.Name == kind)];
+    }
+
+    /// <summary>Rolls to the side out of an attack that begins in a moment, and otherwise goes to the nearest enemy and swings.</summary>
+    private static GreenWish ChooseWish(GreenField field, List<HitArea> areas)
+    {
+        const float SecondsToRoll = 0.1f;
+        const float SwingTiles = 1.6f;
+        Vector2 here = field.Heroine.Middle;
+
+        foreach (Fighter fighter in field.Fight.Fighters)
+        {
+            field.Fight.FindWarnedAreas(fighter, areas);
+
+            if (fighter.Part is WarnPart warn && (1f - fighter.PartProgress) * warn.Seconds < SecondsToRoll && areas.Exists(area => Touches(area, here)))
+            {
+                Vector2 side = new(-fighter.Aim.Y, fighter.Aim.X);
+                return new GreenWish(field.Map.IsLineFree(here, here + (2f * side)) ? side : -side, IsRolling: true);
+            }
+        }
+
+        Vector2 way = field.Enemies.All.ToArray().Where(enemy => !enemy.Fighter.IsBeaten).Select(enemy => enemy.Fighter.Middle - here).MinBy(to => to.Length());
+        return new GreenWish(Vector2.Normalize(way), IsSwinging: way.Length() < SwingTiles && field.Heroine.Move is null);
+    }
+
+    private static bool Touches(HitArea strip, Vector2 middle)
+    {
+        const float HalfBody = 0.35f;
+        Vector2 way = middle - strip.Place;
+        float along = Vector2.Dot(way, strip.Direction);
+        float across = MathF.Abs(Vector2.Dot(way, new Vector2(-strip.Direction.Y, strip.Direction.X)));
+        return along > -HalfBody && along < strip.Tiles + HalfBody && across < (strip.TilesWide / 2f) + HalfBody;
     }
 
     private static void Step(GreenField field, int count)

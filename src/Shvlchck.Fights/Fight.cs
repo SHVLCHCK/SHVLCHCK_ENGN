@@ -2,6 +2,7 @@
 // 261230_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
+using Shvlchck.Core;
 
 namespace Shvlchck.Fights;
 
@@ -16,15 +17,18 @@ namespace Shvlchck.Fights;
 public sealed class Fight
 {
     private readonly int stepsPerSecond;
-    private readonly Func<Vector2, Vector2, bool>? isLineFree;
     private readonly List<Fighter> fighters = [];
     private readonly List<FightEvent> events = [];
-    private readonly FightGrid grid = new();
-    private readonly List<Fighter> found = [];
-    private readonly List<(Fighter Attacker, Fighter Target, Blow Blow, string? Move)> hits = [];
+    private readonly FightGround ground;
+    private readonly FlyingShots shots;
+    private readonly LeftClouds clouds;
+    private readonly List<PendingHit> hits = [];
 
-    /// <summary>Those who are gone. Their objects are used again only in the step after, so that the game can still look at them.</summary>
-    private readonly List<Fighter> justGone = [];
+    /// <summary>
+    /// Those who are gone. Their objects are used again only in the step after, so that the game can still look at them, and not as long as
+    /// a shot or a cloud of theirs is there.
+    /// </summary>
+    private readonly List<Fighter> gone = [];
     private readonly Stack<Fighter> unused = [];
     private int lastNumber;
     private int frozenStepsLeft;
@@ -40,11 +44,19 @@ public sealed class Fight
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(stepsPerSecond);
         this.stepsPerSecond = stepsPerSecond;
-        this.isLineFree = isLineFree;
+        ground = new FightGround(isLineFree);
+        clouds = new LeftClouds(this, ground, hits, stepsPerSecond);
+        shots = new FlyingShots(this, ground, clouds, hits, stepsPerSecond);
     }
 
     /// <summary>Gets everybody in the fight, in the order in which they came. Do not keep it beyond this step.</summary>
     public ReadOnlySpan<Fighter> Fighters => CollectionsMarshal.AsSpan(fighters);
+
+    /// <summary>Gets all shots that fly, in the order in which they were sent off. Do not keep it beyond this step.</summary>
+    public ReadOnlySpan<Shot> Shots => shots.All;
+
+    /// <summary>Gets all clouds, from the oldest to the newest. Do not keep it beyond this step.</summary>
+    public ReadOnlySpan<Cloud> Clouds => clouds.All;
 
     /// <summary>Gets what happened in the last step, in its order. Do not keep it beyond this step.</summary>
     public ReadOnlySpan<FightEvent> Events => CollectionsMarshal.AsSpan(events);
@@ -58,8 +70,9 @@ public sealed class Fight
     /// <param name="moves">What they can do, or null for nothing.</param>
     /// <param name="body">How wide and high the body is, in tiles. For somebody who walks, take the box of the walker.</param>
     /// <param name="feet">The middle of the lower side of the body, in tiles.</param>
+    /// <param name="name">Who it is, for reports, or null.</param>
     /// <returns>The fighter.</returns>
-    public Fighter Add(FightSide side, FighterSettings settings, MovesFile? moves, Vector2 body, Vector2 feet)
+    public Fighter Add(FightSide side, FighterSettings settings, MovesFile? moves, Vector2 body, Vector2 feet, string? name = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         settings.ThrowIfWrong();
@@ -68,7 +81,7 @@ public sealed class Fight
         NumberCheck.ThrowIfNotFinite(feet, nameof(feet));
 
         Fighter fighter = unused.Count > 0 ? unused.Pop() : new Fighter(stepsPerSecond);
-        fighter.Enter(++lastNumber, side, settings, moves, body, feet);
+        fighter.Enter(++lastNumber, name, side, settings, moves, body, feet);
         fighters.Add(fighter);
         return fighter;
     }
@@ -114,32 +127,36 @@ public sealed class Fight
                 fighter.StandStill();
             }
 
+            shots.StandStill();
+
             return false;
         }
 
         isInStep = true;
         ReuseThoseGone();
+        bool hasLostSomebody = false;
 
         foreach (Fighter fighter in fighters)
         {
             if (fighter.IsGone || !fighter.BeginStep(this))
             {
                 fighter.IsGone = true;
-                justGone.Add(fighter);
+                gone.Add(fighter);
+                hasLostSomebody = true;
                 Note(new FightEvent(FightEventKind.Gone, fighter, null, null, 0, fighter.Middle));
             }
         }
 
-        if (justGone.Count > 0)
+        if (hasLostSomebody)
         {
             fighters.RemoveAll(static fighter => fighter.IsGone);
         }
 
-        grid.Fill(Fighters);
+        ground.Fill(fighters);
         return true;
     }
 
-    /// <summary>Ends a step: finds out who was hit. Everybody who hits at the same moment counts, also two who hit each other.</summary>
+    /// <summary>Ends a step: lets shots fly, and finds out who was hit. Everybody who hits at the same moment counts, also two who hit each other.</summary>
     /// <exception cref="InvalidOperationException">Thrown when no step has begun.</exception>
     public void EndStep()
     {
@@ -149,21 +166,63 @@ public sealed class Fight
         }
 
         isInStep = false;
-        grid.Fill(Fighters);
+        ground.FillWhenAsked(fighters);
         hits.Clear();
 
         foreach (Fighter attacker in fighters)
         {
-            if (!attacker.IsGone && attacker.Part?.Blow is Blow blow)
+            if (!attacker.IsGone && attacker.Part is MovePart part)
             {
-                FindHits(attacker, blow);
+                Attack(attacker, part);
             }
         }
 
-        foreach ((Fighter attacker, Fighter target, Blow blow, string? move) in hits)
+        SweepShotsAway();
+        shots.Step();
+        clouds.Step();
+
+        foreach (PendingHit hit in hits)
         {
-            Hit(attacker, target, blow, move);
+            Hit(hit);
         }
+    }
+
+    /// <summary>
+    /// Finds everything that a fighter who warns will hit, with the same numbers that decide who is hit, so that a warning on the ground
+    /// always shows exactly that. It ends at walls. A shot that follows somebody is shown as if it flew straight.
+    /// </summary>
+    /// <param name="fighter">The fighter.</param>
+    /// <param name="areas">Gets the areas. It is emptied first, and stays empty when the fighter does not warn.</param>
+    public void FindWarnedAreas(Fighter fighter, List<HitArea> areas)
+    {
+        ArgumentNullException.ThrowIfNull(fighter);
+        ArgumentNullException.ThrowIfNull(areas);
+        areas.Clear();
+
+        if (fighter.Part is WarnPart)
+        {
+            HitAreaFinder.AddWarned(fighter, ground, areas);
+        }
+    }
+
+    /// <summary>Gives the area that a fighter hits right now, or null when the fighter hits nobody.</summary>
+    /// <param name="fighter">The fighter.</param>
+    /// <returns>The area of a strike, or the body during a dash that hurts.</returns>
+    public static HitArea? FindHitArea(Fighter fighter)
+    {
+        ArgumentNullException.ThrowIfNull(fighter);
+        return fighter.Part?.Blow is Blow blow ? HitAreaFinder.FindCurrent(fighter, blow) : null;
+    }
+
+    /// <summary>
+    /// Adds all fighters, shots and clouds to the state of the game, for a run without a window. Call it from <c>ReportState</c> of the game,
+    /// with a group of its own such as <c>state.AddGroup("fight")</c>.
+    /// </summary>
+    /// <param name="state">The group that gets them.</param>
+    public void ReportState(GameState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        FightReport.Write(this, state);
     }
 
     /// <summary>
@@ -180,7 +239,7 @@ public sealed class Fight
         NumberCheck.ThrowIfNotFinite(middle, nameof(middle));
         NumberCheck.ThrowIfBelowZero(tiles, nameof(tiles));
         found.Clear();
-        grid.Collect(new Rectangle(middle, middle).Grow(tiles), found);
+        ground.Collect(new Rectangle(middle, middle).Grow(tiles), found);
         int kept = 0;
 
         for (int index = 0; index < found.Count; index++)
@@ -205,80 +264,111 @@ public sealed class Fight
 
     private void ReuseThoseGone()
     {
-        foreach (Fighter fighter in justGone)
+        for (int index = gone.Count - 1; index >= 0; index--)
         {
-            unused.Push(fighter);
+            if (gone[index].ThingCount == 0)
+            {
+                unused.Push(gone[index]);
+                gone.RemoveAt(index);
+            }
+        }
+    }
+
+    private void Attack(Fighter attacker, MovePart part)
+    {
+        if (part.Blow is Blow blow)
+        {
+            FindHits(attacker, blow);
         }
 
-        justGone.Clear();
+        if (part is DashPart dash)
+        {
+            attacker.NoteWall(dash);
+        }
+        else if (part is ShootPart shoot && attacker.IsPartNew)
+        {
+            shots.Fire(attacker, shoot);
+        }
+        else if (part is LeavePart leave && attacker.IsPartNew)
+        {
+            clouds.Leave(attacker, leave.Cloud, attacker.Moves!.GetCloud(leave.Cloud), attacker.Move!, attacker.Middle);
+        }
+    }
+
+    private void SweepShotsAway()
+    {
+        if (shots.All.IsEmpty)
+        {
+            return;
+        }
+
+        foreach (Fighter striker in fighters)
+        {
+            if (!striker.IsGone && striker.Part is StrikePart strike)
+            {
+                shots.SweepWith(striker, strike.Area);
+            }
+        }
     }
 
     private void FindHits(Fighter attacker, Blow blow)
     {
         Rectangle body = attacker.Rectangle;
-        found.Clear();
-        grid.Collect(AreaCheck.FindBounds(blow.Area, blow.TilesAroundBody, body, attacker.Aim), found);
 
-        foreach (Fighter target in found)
+        foreach (Fighter target in ground.FindNear(AreaCheck.FindBounds(blow.Area, blow.TilesAroundBody, body, attacker.Aim)))
         {
             bool canHit = target != attacker && (target.Side != attacker.Side || blow.HitsOwnSide);
 
-            if (canHit && AreaCheck.Reaches(blow.Area, blow.TilesAroundBody, body, attacker.Aim, target.Rectangle) && IsWayFree(attacker, target))
+            if (canHit && AreaCheck.Reaches(blow.Area, blow.TilesAroundBody, body, attacker.Aim, target.Rectangle)
+                && ground.CanReach(attacker.Middle, target))
             {
                 NoteReached(attacker, target, blow);
             }
         }
     }
 
-    /// <summary>Whoever is safe can still be hit later by the same attack, but the game hears only once that it was avoided.</summary>
+    /// <summary>
+    /// Whoever is safe or closed can still be hit later by the same attack, but the game hears only once that it was avoided or bounced off.
+    /// </summary>
     private void NoteReached(Fighter attacker, Fighter target, Blow blow)
     {
-        // Numbers above 0 are for hits, and the same ones below 0 for attacks that were avoided.
-        if (!target.IsSafe)
+        // Numbers above 0 are for hits, and the same ones below 0 for attacks that did not count.
+        if (target.CanBeHit)
         {
             if (attacker.NoteReached(target.Number))
             {
-                hits.Add((attacker, target, blow, attacker.Move));
+                Vector2 direction = FindPushDirection(attacker, target, blow);
+                hits.Add(new PendingHit(attacker, target, blow, attacker.Move, Thing: null, attacker.Middle, direction));
             }
         }
         else if (!attacker.HasReached(target.Number) && attacker.NoteReached(-target.Number))
         {
-            Note(new FightEvent(FightEventKind.Avoided, target, attacker, attacker.Move, 0, FindPlaceOfHit(attacker, target)));
+            FightEventKind kind = target.IsClosed ? FightEventKind.Blocked : FightEventKind.Avoided;
+            Note(new FightEvent(kind, target, attacker, attacker.Move, 0, target.Rectangle.FindNearest(attacker.Middle)));
         }
     }
 
-    /// <summary>It is enough when the middle or the nearest place of the body can be reached.</summary>
-    private bool IsWayFree(Fighter attacker, Fighter target)
+    private void Hit(in PendingHit hit)
     {
-        return isLineFree is null
-            || isLineFree(attacker.Middle, target.Middle)
-            || isLineFree(attacker.Middle, FindPlaceOfHit(attacker, target));
-    }
+        (Fighter attacker, Fighter target, Blow blow, string? move, string? thing, _, Vector2 direction) = hit;
 
-    private static Vector2 FindPlaceOfHit(Fighter attacker, Fighter target)
-    {
-        return target.Rectangle.FindNearest(attacker.Middle);
-    }
-
-    private void Hit(Fighter attacker, Fighter target, Blow blow, string? move)
-    {
         // Another hit of the same step can have beaten them, or have made them safe.
         if (target.IsBeaten || target.IsSafeAfterHit)
         {
             return;
         }
 
-        Vector2 place = FindPlaceOfHit(attacker, target);
-        target.TakeHit(blow, FindPushDirection(attacker, target, blow));
-        Note(new FightEvent(FightEventKind.Hit, target, attacker, move, blow.Damage, place));
+        Vector2 place = hit.Place;
+        target.TakeHit(blow, direction);
+        Note(new FightEvent(FightEventKind.Hit, target, attacker, move, blow.Damage, place, thing));
 
         if (target.IsBeaten)
         {
-            Note(new FightEvent(FightEventKind.Beaten, target, attacker, move, 0, place));
+            Note(new FightEvent(FightEventKind.Beaten, target, attacker, move, 0, place, thing));
         }
 
         // With a new stop for each of forty rats, a swing into a crowd would take a second.
-        if (!attacker.HasFrozen)
+        if (thing is null && !attacker.HasFrozen)
         {
             attacker.HasFrozen = true;
             frozenStepsLeft = Math.Max(frozenStepsLeft, (int)MathF.Round(blow.FreezeSeconds * stepsPerSecond));
@@ -298,8 +388,6 @@ public sealed class Fight
             return attacker.Aim;
         }
 
-        Vector2 way = target.Middle - attacker.Middle;
-        float length = AreaCheck.GetLength(way);
-        return length > 0f ? way / length : attacker.Aim;
+        return FightGround.FindDirection(attacker.Middle, target.Middle, otherwise: attacker.Aim);
     }
 }

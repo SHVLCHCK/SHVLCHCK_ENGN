@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using Shvlchck.Core;
 
@@ -33,6 +33,21 @@ public sealed class GameArgumentsTests
     }
 
     [Theory]
+    [InlineData("--show-boxes", typeof(PlayArguments))]
+    [InlineData("--show-boxes --record a.json", typeof(RecordArguments))]
+    [InlineData("--play a.json --show-boxes", typeof(PlayBackArguments))]
+    [InlineData("--headless --steps 1 --show-boxes --output r", typeof(HeadlessArguments))]
+    public void TheBoxesCanBeShownInEachWayToStart(string commandLine, Type expected)
+    {
+        string[] options = commandLine.Split(' ');
+        GameArguments arguments = GameArguments.Parse(options);
+
+        Assert.Equal((expected, true), (arguments.GetType(), arguments.ShowsBoxes));
+        Assert.False(GameArguments.Parse([.. options.Where(option => option != "--show-boxes")]).ShowsBoxes);
+    }
+
+    [Theory]
+    [InlineData("--headless --steps 1 --show-box --output r", "Did you mean --show-boxes?")]
     [InlineData("--record", "--record needs the path of a file.")]
     [InlineData("--headles --steps 1", "The game does not understand '--headles --steps 1'.")]
     [InlineData("--headless --output r", "Say how long to run")]

@@ -30,6 +30,11 @@ public sealed record FighterSettings
         Maximum = 2)]
     public float? RememberSeconds { get; init; }
 
+    /// <summary>Gets whether blows count only during a rest that is open, or null for always.</summary>
+    [DataValue(
+        "Whether blows count only during a 'rest' with 'isOpen'. At all other times they bounce off. Leave it out when blows always count.")]
+    public bool? OnlyHitWhenOpen { get; init; }
+
     /// <summary>A file was checked by its schema already, but settings can also be made in code.</summary>
     internal void ThrowIfWrong()
     {

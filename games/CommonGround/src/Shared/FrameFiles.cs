@@ -59,5 +59,6 @@ internal sealed record MenusFile
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(MenusFile))]
 [JsonSerializable(typeof(HelpTextFile))]
+[JsonSerializable(typeof(HeartsFile))]
 [JsonSerializable(typeof(GroundFile))]
 internal sealed partial class FrameJson : JsonSerializerContext;

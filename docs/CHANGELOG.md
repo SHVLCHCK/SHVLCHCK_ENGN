@@ -16,7 +16,9 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 - Fights for any game, with health, swings, rolls, pushes and a short freeze, all described in data files.
 - Crowds of several hundred enemies that go around walls, make room for each other and surround the player.
-- Common Ground, an example game to try and to copy from. Its first corner has 300 rats.
+- Enemies that notice somebody, warn, attack, wait for their turn and give up, with shots and clouds.
+- `--show-boxes`, which draws the boxes, warnings and hits of a fight above the picture of a game.
+- Common Ground, an example game to try and to copy from. In its first corner, rats, boars and toads attack.
 
 ## [26.12.9.0] - 2026-12-30
 

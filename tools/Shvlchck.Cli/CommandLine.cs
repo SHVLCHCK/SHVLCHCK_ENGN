@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261228_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
@@ -51,6 +51,7 @@ internal sealed class CommandLine(
                                --screenshots <steps>  After which steps to save a picture, such as 0,60,end.
                                --size <size>          The size of the pictures, such as 640x360.
                                --display-scale <number>  The size setting of the system in percent, such as 150.
+                               --show-boxes           Show the boxes of the rules in the pictures, in games that have such a view.
                                --output <folder>      Where to save instead. Files there with the same names are replaced.
                              It returns 0 when all went well, 1 for a problem that is not in the game's code, such as a
                              data file, 2 for wrong options, 3 when the game's code failed or never finished, and 4 when

@@ -13,5 +13,6 @@ namespace Shvlchck.Games.CommonGround.Shared;
 /// <param name="Random">Random numbers that are the same when a recording is played.</param>
 /// <param name="Help">Writes the texts on the screen.</param>
 /// <param name="StepsPerSecond">How many steps make one second.</param>
+/// <param name="ShowsBoxes">Whether to show the boxes of the rules, for whoever changes the game.</param>
 internal sealed record CornerTools(
-    GameData Data, GraphicsDevice Graphics, SoundMixer Mixer, RandomNumbers Random, HelpText Help, int StepsPerSecond);
+    GameData Data, GraphicsDevice Graphics, SoundMixer Mixer, RandomNumbers Random, HelpText Help, int StepsPerSecond, bool ShowsBoxes);

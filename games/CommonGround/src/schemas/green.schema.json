@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "green",
-  "description": "The green: the heroine, how many rats come, and the map.",
+  "description": "The green: the heroine, who comes, and the map.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -165,6 +165,10 @@
           "type": "number",
           "minimum": 0,
           "maximum": 2
+        },
+        "onlyHitWhenOpen": {
+          "description": "Whether blows count only during a 'rest' with 'isOpen'. At all other times they bounce off. Leave it out when blows always count.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -212,8 +216,39 @@
       ],
       "additionalProperties": false
     },
+    "residents": {
+      "description": "The enemies who live on the green.",
+      "type": "object",
+      "properties": {
+        "kinds": {
+          "description": "Which kinds they are. Each needs an enemy and at least one mark on the map with this name.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "secondsUntilNew": {
+          "description": "How long a home is empty after somebody was driven off, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "tilesFromHeroine": {
+          "description": "How far away the heroine has to be then, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "kinds",
+        "secondsUntilNew",
+        "tilesFromHeroine"
+      ],
+      "additionalProperties": false
+    },
     "map": {
-      "description": "The map. The mark 'heroine' is where she begins, and rats come from the marks 'arrival'. A solid tile without a mark is a wall. The marks of grounds and things are in ground/ground.json.",
+      "description": "The map. The mark 'heroine' is where she begins, rats come from the marks 'arrival', and each mark with the name of a resident is a home. A solid tile without a mark is a wall. The marks of grounds and things are in ground/ground.json.",
       "type": "object",
       "properties": {
         "legend": {
@@ -269,6 +304,7 @@
     "walk",
     "heroine",
     "rats",
+    "residents",
     "map"
   ],
   "additionalProperties": false

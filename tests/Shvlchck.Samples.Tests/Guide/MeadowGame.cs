@@ -1,46 +1,65 @@
 // 261230_code
 // 261230_documentation
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Engine;
 using Shvlchck.Fights;
+using Shvlchck.FightViews;
 using Shvlchck.Graphics;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
 namespace Shvlchck.Samples.Tests.Guide;
 
-/// <summary>A hero who swings at rats. Everybody is drawn as a box.</summary>
+/// <summary>A hero who swings at rats, and a boar that attacks. Everybody is drawn as a box.</summary>
 internal sealed class MeadowGame : Game
 {
+    private const int StepsPerSecond = 60;
+    private readonly MeadowFile file;
     private readonly TileMap map;
-    private readonly Fight fight;
-    private readonly EnemyGroup rats;
-    private readonly Walker walker;
-    private readonly Fighter hero;
+    private readonly MovesFile moves;
+    private readonly EnemiesFile kinds;
+    private readonly RandomNumbers random;
+    private readonly FightView? boxes;
+    private readonly List<HitArea> warnedAreas = [];
+    private Fight fight;
+    private EnemyGroup enemies;
+    private Walker walker;
+    private Fighter hero;
     private int beatenRats;
     private SpriteSheet? white;
 
     public MeadowGame(GameStart start)
     {
-        const int StepsPerSecond = 60;
-        MeadowFile file = start.Data.Read(MeadowFile.FileName, MeadowFile.Format);
+        random = start.Random;
+        file = start.Data.Read(MeadowFile.FileName, MeadowFile.Format);
         map = TileMap.Load(start.Data, MeadowFile.FileName, file.Map, "map");
         map.IsSolidAboveAndBelow = true;
 
+        moves = MovesFile.Load(start.Data, "moves.json");
+        kinds = EnemiesFile.Load(start.Data, "enemies.json", moves);
+        boxes = start.ShowsBoxes ? new FightView() : null;
+        BeginFight();
+    }
+
+    [MemberNotNull(nameof(fight), nameof(enemies), nameof(walker), nameof(hero))]
+    private void BeginFight()
+    {
         // The fight asks the map, so that nobody hits through a wall.
         fight = new Fight(StepsPerSecond, map.IsLineFree);
-        rats = new EnemyGroup(fight, EnemiesFile.Load(start.Data, "enemies.json"), map, start.Random, StepsPerSecond);
+        enemies = new EnemyGroup(fight, kinds, map, random, StepsPerSecond);
 
         Vector2 feet = map.Marks.Single(mark => mark.Name == "hero").BottomCenter;
         Vector2 body = new(file.Walk.Box.TilesWide, file.Walk.Box.TilesHigh);
         walker = new Walker(map, file.Walk, feet, StepsPerSecond);
-        hero = fight.Add(FightSide.Players, file.Hero, MovesFile.Load(start.Data, "moves.json"), body, feet);
+        hero = fight.Add(FightSide.Players, file.Hero, moves, body, feet, "hero");
 
-        foreach (TileMark mark in map.Marks.Where(mark => mark.Name == "rat"))
+        // The other marks have the names of the enemies in enemies.json.
+        foreach (TileMark mark in map.Marks.Where(mark => mark.Name != "hero"))
         {
-            rats.Add("rat", mark.BottomCenter);
+            enemies.Add(mark.Name, mark.BottomCenter);
         }
     }
 
@@ -73,8 +92,14 @@ internal sealed class MeadowGame : Game
             return;
         }
 
+        if (hero.IsGone)
+        {
+            BeginFight();
+            return;
+        }
+
         MoveHero(way);
-        rats.Step(hero);
+        enemies.Step(hero);
         fight.EndStep();
         CountBeatenRats();
     }
@@ -98,7 +123,7 @@ internal sealed class MeadowGame : Game
     {
         foreach (FightEvent happened in fight.Events)
         {
-            if (happened.Kind == FightEventKind.Beaten)
+            if (happened.Kind == FightEventKind.Beaten && happened.Fighter.Name == "rat")
             {
                 beatenRats++;
             }
@@ -128,6 +153,11 @@ internal sealed class MeadowGame : Game
 
         foreach (Fighter fighter in fight.Fighters)
         {
+            DrawWarning(frame, fighter);
+        }
+
+        foreach (Fighter fighter in fight.Fighters)
+        {
             // Between two steps, everybody is drawn between their last place and this one.
             Vector2 feet = Vector2.Lerp(fighter.PreviousFeet, fighter.Feet, frame.Blend);
             Color color = fighter == hero ? new Color(0.85f, 0.3f, 0.2f) : new Color(0.5f, 0.45f, 0.55f);
@@ -139,14 +169,31 @@ internal sealed class MeadowGame : Game
         {
             DrawBox(frame, hero.Middle + (hero.Aim * slice.Tiles), new Vector2(0.3f), Color.White);
         }
+
+        boxes?.Draw(frame, fight);
+    }
+
+    private void DrawWarning(Frame frame, Fighter fighter)
+    {
+        // The list is empty when the fighter does not warn.
+        fight.FindWarnedAreas(fighter, warnedAreas);
+
+        foreach (HitArea area in warnedAreas)
+        {
+            // The area fills until the attack begins.
+            Color orange = new(1f, 0.35f, 0.1f);
+            frame.Draw(HitAreaPainting.Create(area) with { Color = orange, HotColor = orange, Heat = 1f, Detail = fighter.PartProgress });
+        }
     }
 
     protected override void ReportState(GameState state)
     {
         state.Add("hero", hero.Feet);
         state.Add("move", hero.Move ?? "none");
-        state.Add("rats", rats.All.Length);
+        state.Add("health", hero.Health);
+        state.Add("rats", enemies.All.ToArray().Count(enemy => enemy.Name == "rat"));
         state.Add("beatenRats", beatenRats);
+        fight.ReportState(state.AddGroup("fight"));
     }
 
     private void DrawBox(Frame frame, Vector2 middle, Vector2 size, Color color)

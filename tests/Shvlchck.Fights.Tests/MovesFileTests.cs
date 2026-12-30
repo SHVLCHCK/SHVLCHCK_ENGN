@@ -73,6 +73,42 @@ public sealed class MovesFileTests : IDisposable
     }
 
     [Fact]
+    public void MistakesOfWarningsShotsAndCloudsAreNamedWithTheirPlaces()
+    {
+        string message = Assert.Throws<ShvlchckException>(() => Load("""
+            {
+              "formatVersion": 1,
+              "shots": {
+                "jar": { "tilesPerSecond": 6, "tiles": 9, "size": 0.5, "damage": 1, "leaves": "puddle" },
+                "spit": { "tilesPerSecond": 6, "tiles": 9, "size": 0.5, "damage": 1 }
+              },
+              "moves": {
+                "throw": [
+                  { "kind": "warn", "seconds": 0.2, "stopsAimingBefore": 0.5 },
+                  { "kind": "shoot", "seconds": 0.1, "shot": "stone" },
+                  { "kind": "shoot", "seconds": 0.1, "shot": "spit", "count": 3 },
+                  { "kind": "shoot", "seconds": 0.1, "shot": "spit", "degrees": 30 },
+                  { "kind": "leave", "seconds": 0.1, "cloud": "stink" },
+                  { "kind": "dash", "seconds": 0.1, "tiles": 1, "atWall": "stunned" }
+                ]
+              }
+            }
+            """)).Message;
+
+        Assert.All(
+            [
+                "line 4, column 83: There is no cloud 'puddle'. The clouds are none.",
+                "line 9, column 62: The warning takes only 0.2 seconds",
+                "line 10, column 50: There is no shot 'stone'. The shots are 'jar', 'spit'.",
+                "line 11, column 67: Without 'degrees'",
+                "line 12, column 69: One shot flies where the fighter aims",
+                "line 13, column 51: There is no cloud 'stink'.",
+                "line 14, column 63: There is no move 'stunned'.",
+            ],
+            mistake => Assert.Contains(mistake, message, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void AWrongNameIsFoundFirst()
     {
         string message = Assert.Throws<ShvlchckException>(() => Load("""

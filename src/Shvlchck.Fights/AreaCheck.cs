@@ -77,14 +77,14 @@ internal static class AreaCheck
         return new Vector2((float)cosine, (float)sine);
     }
 
-    private static bool IsWithin(Vector2 middle, float tiles, Rectangle target)
+    internal static bool IsWithin(Vector2 middle, float tiles, Rectangle target)
     {
         Vector2 way = target.FindNearest(middle) - middle;
         return (way.X * way.X) + (way.Y * way.Y) <= tiles * tiles;
     }
 
     /// <summary>A box looks to the right or to the left. Somebody who aims exactly up or down hits to the right.</summary>
-    private static Rectangle FindBox(BoxArea box, Rectangle attacker, Vector2 aim)
+    internal static Rectangle FindBox(BoxArea box, Rectangle attacker, Vector2 aim)
     {
         float middle = (attacker.Lowest.X + attacker.Highest.X) / 2f;
         float bottom = attacker.Lowest.Y + (box.TilesUp ?? 0f);

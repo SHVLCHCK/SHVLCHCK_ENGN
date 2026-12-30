@@ -34,6 +34,11 @@ internal sealed record HelpTextFile
 /// <summary>Writes texts at the top or the bottom of the screen, with the keys in them that the player has now.</summary>
 internal sealed class HelpText
 {
+    /// <summary>The layer on the screen for texts and other signs. The menus are on layer 0 and above.</summary>
+    public const int TextLayer = -1;
+
+    private const int PanelLayer = -2;
+
     private readonly HelpTextFile look;
     private readonly ChosenControls controls;
     private readonly ControlsScreen keys;
@@ -80,7 +85,7 @@ internal sealed class HelpText
             WrapWidth = screen.Width - (4f * margin),
             Alignment = TextAlignment.Center,
             Color = look.Color,
-            Layer = ScreenLayer.Text,
+            Layer = TextLayer,
         };
         Vector2 size = text.Measure();
         Vector3 top = new(screen.Width / 2f, isAtTop ? 2f * margin : screen.Height - size.Y - (2f * margin), 0f);
@@ -90,15 +95,8 @@ internal sealed class HelpText
             Position = top + new Vector3(0f, size.Y / 2f, 0f),
             Size = size + new Vector2(2f * margin),
             Tint = look.Panel,
-            Layer = ScreenLayer.Panel,
+            Layer = PanelLayer,
         });
         frame.DrawOnScreen(text with { Position = top });
-    }
-
-    /// <summary>What covers what on the screen. The menus are on layer 0 and above.</summary>
-    private static class ScreenLayer
-    {
-        public const int Panel = -2;
-        public const int Text = -1;
     }
 }

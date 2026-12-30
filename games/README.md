@@ -8,7 +8,7 @@ The downloads are for 64-bit Windows 10 or newer. Unpack the zip and start the p
 
 ## Common Ground
 
-[Common Ground](CommonGround/docs/man/README.md) is not a prototype. It has a corner for each kind of enemy, move or fight that the engine has, and is made to be copied from. So far there is one corner, a green with 300 rats. It has no download yet. [Manual](CommonGround/docs/man/README.md) · [Source](CommonGround/src)
+[Common Ground](CommonGround/docs/man/README.md) is not a prototype. It has a corner for each kind of enemy, move or fight that the engine has, and is made to be copied from. So far there is one corner, a green with rats, boars and toads that attack. It has no download yet. [Manual](CommonGround/docs/man/README.md) · [Source](CommonGround/src)
 
 ## Prototypes
 

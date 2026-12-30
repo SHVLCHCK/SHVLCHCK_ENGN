@@ -7,7 +7,8 @@ namespace Shvlchck.Fights;
 /// <summary>Everything that somebody can do in a fight: the moves of the heroine as well as those of the smallest rat.</summary>
 /// <remarks>
 /// It comes from a file in the game's data, such as <c>moves.json</c>. The format is <c>schemas/moves.schema.json</c>. A move is a row of
-/// parts, one after the other, such as <c>windUp</c>, <c>strike</c> and <c>rest</c>.<br/>
+/// parts, one after the other, such as <c>warn</c>, <c>strike</c> and <c>rest</c>. What flies or stays behind is described beside them, under
+/// <c>shots</c> and <c>clouds</c>.<br/>
 /// A game can also change a move while it runs, such as for a longer reach: copy the file with <c>with</c>, and give the copy to those who
 /// come from then on.
 /// </remarks>
@@ -16,6 +17,8 @@ public sealed record MovesFile
     internal const string NamePattern = "^[a-z0-9]+(-[a-z0-9]+)*$";
     internal const string NamePatternMeaning = "lowercase letters and digits, with hyphens between words, such as heavy-swing";
     internal const string MovesPath = "moves";
+    internal const string ShotsPath = "shots";
+    internal const string CloudsPath = "clouds";
 
     /// <summary>Gets the moves by their names.</summary>
     [DataValue(
@@ -23,10 +26,18 @@ public sealed record MovesFile
             + "parts that follow each other.")]
     public required IReadOnlyDictionary<string, IReadOnlyList<MovePart>> Moves { get; init; }
 
+    /// <summary>Gets the shots by their names, or null for none.</summary>
+    [DataValue("The shots that 'shoot' sends off, by names of your own, such as 'spit'. Leave it out when nobody shoots.")]
+    public IReadOnlyDictionary<string, ShotSettings>? Shots { get; init; }
+
+    /// <summary>Gets the clouds by their names, or null for none.</summary>
+    [DataValue("The clouds that 'leave' leaves, by names of your own, such as 'stink'. Leave it out when there are none.")]
+    public IReadOnlyDictionary<string, CloudSettings>? Clouds { get; init; }
+
     internal static DataFormat<MovesFile> Format { get; } = new(
         "moves", version: 1, "What everybody can do in a fight.", FightsJson.Default.MovesFile);
 
-    /// <summary>Reads the file, and finds moves without a part and names of moves that are not there.</summary>
+    /// <summary>Reads the file, and finds moves without a part and names that are not there.</summary>
     /// <param name="data">The game's data.</param>
     /// <param name="fileName">The file, such as <c>moves.json</c>.</param>
     /// <returns>The moves.</returns>
@@ -57,6 +68,18 @@ public sealed record MovesFile
         return Moves.TryGetValue(name, out IReadOnlyList<MovePart>? parts)
             ? parts
             : throw new ArgumentException($"There is no move '{name}'. The moves are {ListNames(Moves.Keys)}.", nameof(name));
+    }
+
+    internal ShotSettings GetShot(string name)
+    {
+        return Shots?.GetValueOrDefault(name)
+            ?? throw new ArgumentException($"There is no shot '{name}'. The shots are {ListNames(Shots?.Keys ?? [])}.", nameof(name));
+    }
+
+    internal CloudSettings GetCloud(string name)
+    {
+        return Clouds?.GetValueOrDefault(name)
+            ?? throw new ArgumentException($"There is no cloud '{name}'. The clouds are {ListNames(Clouds?.Keys ?? [])}.", nameof(name));
     }
 
     internal static string ListNames(IEnumerable<string> names)

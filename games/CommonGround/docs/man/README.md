@@ -8,11 +8,21 @@ A game with a corner for each kind of enemy, move or fight that the engine has. 
 
 ## The green
 
-Three hundred rats want to be where you are. They go around walls and trees and through narrow doors, and they make room for each other instead of standing in one spot.
+You have a shovel, and rats, boars and toads want you off their green. Nobody is really hurt: the village only trains here.
 
-You have a shovel. A swing hits every rat in front of you, pushes them away and stops everything for a moment. A second hit drives a rat off, and a new one comes from the edge of the green. The rats do not bite yet, so nothing can happen to you.
+**Everybody warns before they attack.** An orange area on the ground shows what will be hit, and fills until it happens. Leave it, or roll through.
 
-The line at the top says how many rats there are and how many you drove off. You can have more or fewer of them, from 20 to 800.
+| Who | What they do | What helps |
+|---|---|---|
+| Rat | Comes from everywhere, waits a little away from you, and leaps. At most two at once | Step aside, or hit it first |
+| Boar | Strolls at its home until it sees you, then charges far. It also runs over rats | Step aside. When it runs into a wall, it is stunned for a moment |
+| Toad | Keeps away from you and spits | Step aside, or swing at the spit to sweep it away |
+
+Boars and toads give up when you are far away, and go home. A while after you drove one off, a new one comes to its home.
+
+The hearts at the top show how much you can take. After the last one you are driven off, and a swing begins the green again.
+
+There are 10 rats at the start. The line at the top says how many there are and how many enemies you drove off. You can have from 5 to 800 rats.
 
 ## Controls
 
@@ -62,4 +72,10 @@ The name of a corner starts the game right there:
 
 ```sh
 dotnet run --project games/CommonGround/src -- green
+```
+
+With `--show-boxes` you see what the rules see: everybody's box, what a warning will hit, and what hits right now. [The guide](../../../../docs/man/AI-Guide.md#see-the-boxes-of-a-fight) explains the colors:
+
+```sh
+dotnet run --project games/CommonGround/src -- green --show-boxes
 ```

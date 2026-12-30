@@ -123,6 +123,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 101 | [A page for settings](man/AI-Guide.md#a-page-for-settings) in new games, [games that can be taken along](man/Exporting.md#a-game-that-can-be-taken-along) with their saves, and [manuals as web pages](man/Command-Line.md#manual) in every download |
 | 102 | [The manual inside the game](man/AI-Guide.md#the-manual-inside-the-game), as "How to play" in new games, and with F1 in SFXEDTR and the shelf |
 | 103 | [Fights and a crowd](man/AI-Guide.md#fights-and-crowds) for any game: health, swings, rolls and pushes from files, and hundreds of enemies that surround the player. The first corner of [Common Ground](../games/CommonGround/docs/man/README.md), the example game, shows it |
+| 104 | [Enemies that notice, warn, attack and give up](man/AI-Guide.md#fights-and-crowds), with shots and clouds, and [a view of the boxes of a fight](man/AI-Guide.md#see-the-boxes-of-a-fight). Rats, boars and toads attack on the green |
 
 All of it was made and tried on Windows.
 
@@ -172,7 +173,7 @@ An effect is something the engine can do, such as rain. A recipe is a file with 
 
 After the release of 26.12.9.0, two things come first:
 
-1. **Enemies and fights in the engine,** in [nine steps](#enemies-and-fights), that any game can use. A small example game, Common Ground, grows along with them. The first step is built.
+1. **Enemies and fights in the engine,** in [nine steps](#enemies-and-fights), that any game can use. A small example game, Common Ground, grows along with them. The first two steps are built.
 2. **Players can change a game's files,** in step 112. In a game that is not portable, the values it was exported with count, unless the player adds files to a folder `mods/`. A portable game puts everything that can be changed into `data/game/`, the story too, beside its saves and settings. The C# code and the shaders stay inside. An update keeps the files that the player really changed and renews the rest, and `mods/` counts before `data/`. When the game stops being portable, the saves and settings go back to their usual place, `data/` is packed into an archive beside the game, and only then deleted. Best scores are the same with and without changed files.
 
 ### Enemies and fights
@@ -180,8 +181,8 @@ After the release of 26.12.9.0, two things come first:
 | Step | What it gives | State |
 |---|---|---|
 | 103 | Health, moves, pushes, and a crowd of 300 | Built |
-| 104 | Enemies that notice, warn, strike and give up, with shots and clouds | Next |
-| 105 | Running, jumping and shooting seen from the side, and enemies for it | |
+| 104 | Enemies that notice, warn, strike and give up, with shots and clouds | Built |
+| 105 | Running, jumping and shooting seen from the side, and enemies for it | Next |
 | 106 | Waves, bosses with stages, and things to pick up | |
 | 107 | Battles in turns on a grid | |
 | 108 | Music that follows the game, high scores and best times | |

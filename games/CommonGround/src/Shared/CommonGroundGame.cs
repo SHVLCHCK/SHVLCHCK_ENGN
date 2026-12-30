@@ -21,6 +21,7 @@ internal sealed class CommonGroundGame : Game
     private readonly GameManual manual;
     private readonly ManualScreen manualScreen;
     private readonly int stepsPerSecond;
+    private readonly bool showsBoxes;
     private Devices? devices;
     private int shownVisit;
 
@@ -30,6 +31,7 @@ internal sealed class CommonGroundGame : Game
     {
         data = start.Data;
         random = start.Random;
+        showsBoxes = start.ShowsBoxes;
         menus = data.Read(MenusFile.FileName, MenusFile.Format);
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
 
@@ -172,7 +174,8 @@ internal sealed class CommonGroundGame : Game
         if (isOther)
         {
             shownVisit = Flow.VisitNumber;
-            Corner = Flow.Corner!.Create(new CornerTools(data, loaded.Graphics, loaded.Mixer, random, loaded.Help, stepsPerSecond));
+            CornerTools tools = new(data, loaded.Graphics, loaded.Mixer, random, loaded.Help, stepsPerSecond, showsBoxes);
+            Corner = Flow.Corner!.Create(tools);
         }
     }
 

@@ -8,8 +8,11 @@ namespace Shvlchck.Fights;
 /// <summary>One part of a move. The parts follow each other. Times are in seconds, and lengths in tiles.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
 [JsonDerivedType(typeof(WindUpPart), "windUp")]
+[JsonDerivedType(typeof(WarnPart), "warn")]
 [JsonDerivedType(typeof(StrikePart), "strike")]
 [JsonDerivedType(typeof(DashPart), "dash")]
+[JsonDerivedType(typeof(ShootPart), "shoot")]
+[JsonDerivedType(typeof(LeavePart), "leave")]
 [JsonDerivedType(typeof(RestPart), "rest")]
 public abstract record MovePart
 {
@@ -42,6 +45,27 @@ public sealed record WindUpPart : MovePart
     /// <summary>Gets how much of the walking speed is left, or null for nothing.</summary>
     [DataValue("How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.", Minimum = 0, Maximum = 1)]
     public float? SpeedShare { get; init; }
+
+    internal override float SpeedShareLeft => SpeedShare ?? 0f;
+}
+
+/// <summary>
+/// Getting ready so that everybody sees it. The attack goes on turning toward its target for a while, and <see cref="Fight.FindWarnedAreas"/>
+/// says what it will hit.
+/// </summary>
+public sealed record WarnPart : MovePart
+{
+    /// <summary>Gets how much of the walking speed is left, or null for nothing.</summary>
+    [DataValue("How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.", Minimum = 0, Maximum = 1)]
+    public float? SpeedShare { get; init; }
+
+    /// <summary>Gets how long before the end the aim stays as it is, or null for not at all.</summary>
+    [DataValue(
+        "How long before its end it stops aiming, in seconds. From then on the attack no longer turns, so that a step aside helps. About 0.2 is "
+            + "fair. Leave it out to aim until the end.",
+        Minimum = 0,
+        Maximum = MostSeconds)]
+    public float? StopsAimingBefore { get; init; }
 
     internal override float SpeedShareLeft => SpeedShare ?? 0f;
 }
@@ -138,6 +162,12 @@ public sealed record DashPart : MovePart
     [DataValue("Whether it also hits those who are on the side of the attacker. It needs 'damage'. Leave it out for no.")]
     public bool? HitsOwnSide { get; init; }
 
+    /// <summary>Gets the move that follows when it runs into a wall, or null when it goes on against the wall.</summary>
+    [DataValue(
+        "The move that follows when it runs into a wall, such as a rest in which it can be hit. The rest of this move is then left out. "
+            + "Leave it out when a wall only holds it up.")]
+    public string? AtWall { get; init; }
+
     internal override Blow? Blow => Damage is int damage
         ? new Blow(Area: null, TilesAround ?? 0f, damage, Push, DazedSeconds, FreezeSeconds ?? 0f, HitsOwnSide == true)
         : null;
@@ -149,6 +179,48 @@ public sealed record DashPart : MovePart
         float end = EndSpeedShare ?? 1f;
         return (progress - ((1f - end) / 2f * progress * progress)) * 2f / (1f + end);
     }
+}
+
+/// <summary>Sending off one shot or several at the beginning of the part. They fly on by themselves.</summary>
+public sealed record ShootPart : MovePart
+{
+    internal const int MostShots = 100;
+
+    /// <summary>Gets the name of the shot.</summary>
+    [DataValue("The shot, which is one of the 'shots' of this file.")]
+    public required string Shot { get; init; }
+
+    /// <summary>Gets how many shots there are, or null for one.</summary>
+    [DataValue("How many shots there are at once. Leave it out for 1.", Minimum = 1, Maximum = MostShots)]
+    public int? Count { get; init; }
+
+    /// <summary>Gets how far the shots are spread, or null when there is only one.</summary>
+    [DataValue(
+        "The angle between the first and the last shot, with the aim in its middle. 360 is a ring, in which all are equally far apart. It "
+            + "needs a 'count' above 1.",
+        Minimum = 1,
+        Maximum = 360)]
+    public float? Degrees { get; init; }
+
+    /// <summary>Gets how much of the walking speed is left, or null for nothing.</summary>
+    [DataValue("How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.", Minimum = 0, Maximum = 1)]
+    public float? SpeedShare { get; init; }
+
+    internal override float SpeedShareLeft => SpeedShare ?? 0f;
+}
+
+/// <summary>Leaving a cloud where the fighter is at the beginning of the part.</summary>
+public sealed record LeavePart : MovePart
+{
+    /// <summary>Gets the name of the cloud.</summary>
+    [DataValue("The cloud, which is one of the 'clouds' of this file.")]
+    public required string Cloud { get; init; }
+
+    /// <summary>Gets how much of the walking speed is left, or null for nothing.</summary>
+    [DataValue("How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.", Minimum = 0, Maximum = 1)]
+    public float? SpeedShare { get; init; }
+
+    internal override float SpeedShareLeft => SpeedShare ?? 0f;
 }
 
 /// <summary>Coming to rest after an attack. Whoever rests can be hit, and does not attack.</summary>
@@ -163,6 +235,11 @@ public sealed record RestPart : MovePart
         "The move that begins when the player asks for the same move again during this rest. So several blows can follow each other. Leave it "
             + "out when a second press begins the same move again after the rest.")]
     public string? Next { get; init; }
+
+    /// <summary>Gets whether blows count now against somebody who can only be hit when open, or null for no.</summary>
+    [DataValue(
+        "Whether blows count meanwhile against somebody with 'onlyHitWhenOpen', such as after running into a wall. Leave it out for no.")]
+    public bool? IsOpen { get; init; }
 
     internal override float SpeedShareLeft => SpeedShare ?? 0f;
 }

@@ -11,7 +11,7 @@ Before the formats of `moves.json` and `enemies.json` were fixed, these enemies 
 | `ready/crowds` | A rat of Deep Sett without its attack, and a clod for the dungeon game | Now |
 | `ready/three-blows` | Three blows that follow each other, and one after a run, as in Streets of Rage | Now |
 | `ready/survivor` | Weapons as in Vampire Survivors, one after the other | Now |
-| `waiting/deep-sett` | Rat, boar and toad | Give them minds |
+| `ready/deep-sett` | Rat, boar and toad | Now |
 | `waiting/spadework` | Beetle, frog and bee, seen from the side | Jump and shoot |
 | `waiting/robot-boss` | A boss as in Mega Man, seen from the side | Call the waves and the boss |
 | `waiting/badger` | The giant honey badger of Deep Sett | Call the waves and the boss |
@@ -30,7 +30,7 @@ Before the formats of `moves.json` and `enemies.json` were fixed, these enemies 
 | The third of three blows follows only when the player presses again | A `rest` has a `next` |
 | A blow of a fighting game holds the other one long enough for the next blow | A `strike` can have its own `dazedSeconds` |
 | The boar runs into its friends | `hitsOwnSide` |
-| The boar is stunned by a wall | A dash gets `atWall`, which names the move that follows. It comes with the minds |
+| The boar is stunned by a wall | A dash has `atWall`, which names the move that follows |
 | A robot jumps over the player | A part `jump` is needed that the plan did not have. It comes with the view from the side |
 | Three weapons fire at the same time, while the player walks | A move of a fighter cannot do that, because everybody does one thing at a time. Weapons get a list of their own, and each runs a move beside the fighter's. It comes with the waves |
 | The raiders take turns | They need nothing of this. Their format is the one for battles |

@@ -1,55 +1,61 @@
 // 261230_code
 // 261230_documentation
-using System.Text.RegularExpressions;
+using System.Text.Json.Serialization;
 using Shvlchck.Core;
+using Shvlchck.Fights;
 
 namespace Shvlchck.Enemies;
 
-/// <summary>Every kind of enemy in a game: how much it can take, and how it gets around.</summary>
+/// <summary>Every kind of enemy in a game: how much it can take, how it gets around, and what it does.</summary>
 /// <remarks>
 /// It comes from a file in the game's data, such as <c>enemies.json</c>. The format is <c>schemas/enemies.schema.json</c>. What only the
 /// game knows, such as pictures, sounds and points, belongs into a file of the game, under the same names.
 /// </remarks>
 public sealed record EnemiesFile
 {
-    private const string NamePattern = "^[a-z0-9]+(-[a-z0-9]+)*$";
-    private const string EnemiesPath = "enemies";
-
     /// <summary>Gets how the enemies make room for each other.</summary>
     [DataValue("How the enemies make room for each other and for whomever they follow.")]
     public required MakingRoom MakesRoom { get; init; }
+
+    /// <summary>Gets how many can attack at the same time, or null for all.</summary>
+    [DataValue(
+        "How many can attack at the same time. The others wait for their turn, so nobody is hit from all sides at once. 2 or 3 is fair for one "
+            + "hero. Leave it out for all.",
+        Minimum = 1,
+        Maximum = 10000)]
+    public int? MostAttackersAtOnce { get; init; }
 
     /// <summary>Gets the kinds of enemies by their names.</summary>
     [DataValue(
         "The kinds of enemies, by names of your own, such as 'rat'. A name has only lowercase letters, digits and hyphens.")]
     public required IReadOnlyDictionary<string, EnemySettings> Enemies { get; init; }
 
+    /// <summary>Gets the moves of the enemies, or null when none of them attacks. <see cref="Load"/> sets it.</summary>
+    [JsonIgnore]
+    public MovesFile? Moves { get; init; }
+
     internal static DataFormat<EnemiesFile> Format { get; } = new(
         "enemies", version: 1, "Every kind of enemy in the game.", EnemiesJson.Default.EnemiesFile);
 
-    /// <summary>Reads the file.</summary>
+    /// <summary>Reads the file, and finds everything that cannot work, also together with the moves.</summary>
     /// <param name="data">The game's data.</param>
     /// <param name="fileName">The file, such as <c>enemies.json</c>.</param>
+    /// <param name="moves">The moves with which they attack. Null is enough when none of them attacks.</param>
     /// <returns>The kinds of enemies.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing or has a mistake. The message lists the mistakes with their lines and columns, and says how to
     /// correct them.
     /// </exception>
-    public static EnemiesFile Load(GameData data, string fileName)
+    public static EnemiesFile Load(GameData data, string fileName, MovesFile? moves = null)
     {
         ArgumentNullException.ThrowIfNull(data);
-        EnemiesFile file = data.Read(fileName, Format);
-        byte[] contents = data.ReadBytes(fileName);
-        string[] mistakes =
-        [
-            .. file.Enemies.Keys.Where(name => !Regex.IsMatch(name, NamePattern)).Select(name =>
-                $"{fileName}, {JsonPlaceFinder.FindName(contents, EnemiesPath, name)}: An enemy cannot have the name '{name}'. It must be "
-                    + "lowercase letters and digits, with hyphens between words, such as large-rat."),
-        ];
+        EnemiesFile file = data.Read(fileName, Format) with { Moves = moves };
+        IReadOnlyList<string> mistakes = EnemiesCheck.FindMistakes(file, data.ReadBytes(fileName));
 
-        return mistakes.Length == 0
+        return mistakes.Count == 0
             ? file
-            : throw new ShvlchckException(EnemyErrorCodes.WrongEnemies, string.Join(Environment.NewLine, mistakes));
+            : throw new ShvlchckException(
+                EnemyErrorCodes.WrongEnemies, string.Join(Environment.NewLine, mistakes.Select(mistake => $"{fileName}, {mistake}")));
     }
 
     /// <summary>Gives the settings of a kind of enemy.</summary>

@@ -75,8 +75,9 @@ These change nothing: giving a system another name, building only a small part o
 | Buttons, sliders and text fields for editors and tools | `Shvlchck.Panels` | [Buttons, sliders and text fields](AI-Guide.md#buttons-sliders-and-text-fields) | [Limits](AI-Guide.md#what-the-controls-cannot-do), such as gamepads |
 | Dragging things to places | `Shvlchck.Dragging` | [Drag things to places](AI-Guide.md#drag-things-to-places) | It moves things, but does not keep them. It is no inventory |
 | Levels made of tiles, with walls, slopes and ledges | `Shvlchck.TileMaps` | [2D levels](AI-Guide.md#2d-levels) | [Limits](AI-Guide.md#what-the-parts-for-levels-cannot-do). Falling and jumping are a few lines in the game, as shown there |
-| Health, swings, rolls and other moves, hits, pushes and a short freeze | `Shvlchck.Fights` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | Shots, clouds and [enemies that attack](#systems-that-are-missing) |
-| Enemies who come for the player, go around walls and surround them, up to several hundred at once, seen from above | `Shvlchck.Enemies` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | [Everything else that enemies do](#systems-that-are-missing) |
+| Health, swings, rolls and other moves, hits, warnings, shots, clouds, pushes and a short freeze | `Shvlchck.Fights` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | [Weapons that fire by themselves](#systems-that-are-missing) |
+| Enemies seen from above who go around walls and surround the player, up to several hundred at once, or who notice, warn, attack, wait for their turn and give up | `Shvlchck.Enemies` | [Fights and crowds](AI-Guide.md#fights-and-crowds) | [Waves, bosses and the view from the side](#systems-that-are-missing) |
+| The boxes of a fight above the picture, and warnings on the ground | `Shvlchck.FightViews` | [See the boxes of a fight](AI-Guide.md#see-the-boxes-of-a-fight) | |
 | Walking seen from above, and finding a way around walls | `Shvlchck.TopDown` | [Games seen from above](AI-Guide.md#games-seen-from-above) | [Limits](AI-Guide.md#what-the-parts-for-games-seen-from-above-cannot-do) |
 | Going from one area to another | `Shvlchck.Travel` | [Go to another area](AI-Guide.md#go-from-one-area-to-another) | |
 | Talking to people, with answers to choose | `Shvlchck.Conversations` | [Talk to people](AI-Guide.md#talk-to-people) | |
@@ -97,8 +98,7 @@ The engine has none of these. A game that needs one stops here. This list has th
 
 | Missing system | Also called | Closest parts of the engine | A game that works without it |
 |---|---|---|---|
-| Enemies that notice, attack and give up (planned) | Monsters, AI, guards that notice and follow, enemies that hurt | `Shvlchck.Enemies`, whose enemies only come and surround, `Shvlchck.Fights` | Drive off as many as possible in some time, or get through a crowd to a goal |
-| Shots, clouds, waves and bosses (planned) | Shooting at enemies, bullets, projectiles, spawning, stages of a boss, loot | `Shvlchck.Fights`, `Shvlchck.Effects` | Swings and dashes at a crowd |
+| Waves, bosses with stages, and weapons that fire by themselves (planned) | Spawning, stages of a boss, loot, auto-attacks | `Shvlchck.Enemies`, `Shvlchck.Fights` | Enemies that are there from the beginning, or that come back to their homes |
 | Enemies and a jumping hero seen from the side (planned) | Platformer character, patrols | `Shvlchck.TileMaps`, `Shvlchck.Fights` | Things that move on a fixed way or fall, and cost a life when touched |
 | An inventory (planned) | Items, equipment, backpack, loot | `Shvlchck.Dragging`, the list in `Shvlchck.Menus`, `Shvlchck.SavedGames` | Things that count or work as soon as they are touched |
 | Quests, doors, keys and chests (planned) | Missions, tasks, journal, locks, treasure chests | Facts in `Shvlchck.Conversations` and `Shvlchck.SavedGames` | One goal for each level, or a story in scenes |

@@ -4007,14 +4007,15 @@ slots.Save(0, memory, place);
 
 ## Fights and crowds
 
-Two parts help a game in which somebody is hit, seen from above or from the side:
+Three parts help a game in which somebody is hit:
 
 | Part | What it does |
 |---|---|
-| `Shvlchck.Fights` | Health, sides, swings, rolls and other moves from a file, areas that hit, pushes, and a short freeze after a hit |
-| `Shvlchck.Enemies` | Enemies from a file who come for one goal, go around walls, make room for each other and surround it, up to several hundred at once |
+| `Shvlchck.Fights` | Health, sides, swings, rolls and other moves from a file, areas that hit, warnings, shots, clouds, pushes, and a short freeze after a hit. It works from above and from the side |
+| `Shvlchck.Enemies` | Enemies from a file, seen from above. They go around walls and make room for each other. Some always come, up to several hundred at once. Others notice somebody, warn, attack and give up |
+| `Shvlchck.FightViews` | Draws warnings on the ground, and [the boxes of a fight](#see-the-boxes-of-a-fight) while you make the game |
 
-**What is not there yet:** enemies that notice somebody, warn, attack and give up, shots, clouds, waves, bosses, things that enemies leave behind, and enemies seen from the side. A game that needs one of them [stops and asks](Engine-Systems.md#the-rule).
+**What is not there yet:** waves, bosses with stages, things that enemies leave behind, and enemies seen from the side. A game that needs one of them [stops and asks](Engine-Systems.md#the-rule).
 
 Each needs a line in the `.csproj` file. Enemies also need `Shvlchck.TileMaps` and `Shvlchck.TopDown`:
 
@@ -4028,7 +4029,12 @@ Each needs a line in the `.csproj` file. Enemies also need `Shvlchck.TileMaps` a
 <ProjectReference Include="../../../src/Shvlchck.Fights/Shvlchck.Fights.csproj" />
 ```
 
-`games/CommonGround/src/Green` has a heroine who swings and rolls among 300 rats, with pictures and sounds. The next examples are parts of a smaller game with the same rules. Its code is in `MeadowGame.cs` and `MeadowFile.cs` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `meadow-game` there.
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
+```
+
+`games/CommonGround/src/Green` has a heroine who swings and rolls among rats, boars and toads that attack, with pictures, hearts and sounds. The next examples are parts of a smaller game with the same rules. Its code is in `MeadowGame.cs` and `MeadowFile.cs` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `meadow-game` there.
 
 ### Describe moves and enemies
 
@@ -4048,7 +4054,16 @@ Each needs a line in the `.csproj` file. Enemies also need `Shvlchck.TileMaps` a
         "push": { "tiles": 1.4, "seconds": 0.2 }
       },
       { "kind": "rest", "seconds": 0.1, "speedShare": 0.35 }
-    ]
+    ],
+    "charge": [
+      { "kind": "warn", "seconds": 0.8, "stopsAimingBefore": 0.25 },
+      {
+        "kind": "dash", "seconds": 0.9, "tiles": 6, "damage": 1, "atWall": "stunned",
+        "push": { "tiles": 2, "seconds": 0.25 }
+      },
+      { "kind": "rest", "seconds": 0.7 }
+    ],
+    "stunned": [{ "kind": "rest", "seconds": 1.6 }]
   }
 }
 ```
@@ -4056,13 +4071,26 @@ Each needs a line in the `.csproj` file. Enemies also need `Shvlchck.TileMaps` a
 | `kind` | What happens |
 |---|---|
 | `windUp` | Getting ready. Nothing hits yet |
+| `warn` | The same for an enemy, but the player can see [what it will hit](#show-the-warnings). It turns toward its target until `stopsAimingBefore` seconds before its end. That is the time to step aside |
 | `strike` | The `area` hits everybody of the other side in it, each once. `push` throws them back, and `freezeSeconds` lets everybody stand still for a moment, which makes a hit feel strong |
-| `dash` | Goes `tiles` far in the direction that the fighter aims. With `damage` it hurts whoever is in the way, and during `safeSeconds` nothing can hit the one who dashes, as in a roll |
-| `rest` | Standing or walking until the next move can begin. `next` names a move that follows when the player presses again in time, for several blows in a row |
+| `dash` | Goes `tiles` far in the direction that the fighter aims. With `damage` it hurts whoever is in the way, and during `safeSeconds` nothing can hit the one who dashes, as in a roll. `atWall` names the move that follows when it runs into a wall |
+| `shoot` | Lets a `shot` fly, or several: `count` of them, spread over `degrees`. 360 is a ring |
+| `leave` | Leaves a `cloud` on the ground |
+| `rest` | Standing or walking until the next move can begin. `next` names a move that follows when the player presses again in time, for several blows in a row. `isOpen` makes a moment in which an enemy with `onlyHitWhenOpen` can be hit |
 
 - **Areas** are a `circle` around the fighter, a `slice` ahead with `degrees`, a `strip` ahead, a `box` ahead for a view from the side, or the `body`.
 - **`speedShare`** is how fast the fighter can walk during a part. 0 is standing still.
 - **`stopsFor`** lists the moves that can cut a part short, such as `"stopsFor": ["roll"]`.
+
+**Shots and clouds** have lists of their own in `moves.json`. This is a toad that spits, from Common Ground:
+
+<!-- from games/CommonGround/src/data/green/moves.json -->
+```json
+"spit": { "tilesPerSecond": 5.5, "tiles": 8, "size": 0.35, "damage": 1, "push": { "tiles": 0.8, "seconds": 0.15 }, "canBeSweptAway": true }
+```
+
+- **A shot** under `shots` ends at walls, after its `tiles`, or when it hits. With `canBeSweptAway`, a `strike` of the other side removes it. `turnsDegreesPerSecond` lets it follow somebody, and `leaves` names a cloud that it leaves where it ends.
+- **A cloud** under `clouds` grows for `secondsToGrow` and hurts nobody meanwhile. Then it hurts for `seconds`, again and again after `secondsBetweenHits`. When there are more than `mostAtOnce`, the oldest goes away.
 
 `enemies.json` has every kind of enemy:
 
@@ -4079,10 +4107,35 @@ Each needs a line in the `.csproj` file. Enemies also need `Shvlchck.TileMaps` a
       "goes": { "kind": "walk", "tilesPerSecond": 3, "varies": 0.1, "secondsToFullSpeed": 0.1 },
       "whenHit": { "dazedSeconds": 0.4, "stopsMove": true },
       "beatenSeconds": 0.4
+    },
+    "boar": {
+      "health": 4,
+      "box": { "tilesWide": 0.9, "tilesHigh": 0.6 },
+      "goes": { "kind": "walk", "tilesPerSecond": 2.4, "secondsToFullSpeed": 0.25 },
+      "before": { "kind": "stroll", "tiles": 1, "secondsOfRest": { "least": 1, "most": 3 } },
+      "notices": { "withinTiles": 5, "givesUpBeyondTiles": 9 },
+      "waitsAtTiles": 3.5,
+      "attacks": [{ "move": "charge", "withinTiles": 4.4 }],
+      "secondsBetweenAttacks": { "least": 0.6, "most": 1.6 },
+      "whenHit": { "dazedSeconds": 0.25, "stopsMove": false, "pushShare": 0.4 },
+      "beatenSeconds": 0.4
     }
   }
 }
 ```
+
+The rat always comes and does nothing else. The boar has a mind:
+
+| Entry | What it decides |
+|---|---|
+| `before` | What it does at home until it notices somebody: `stroll` or `stand` |
+| `notices` | How far it sees, and never through walls. Beyond `givesUpBeyondTiles` it goes home. Without `notices`, it always follows and never gives up. A hit wakes it from any distance |
+| `waitsAtTiles` | At which distance it waits until it is its turn |
+| `attacks` | Its moves, and from which distance each can begin. Make it a little less than the move reaches |
+| `secondsBetweenAttacks` | How long it waits between two attacks. It is different each time |
+| `mostAttackersAtOnce` | How many of its kind attack at the same time. The same entry of the whole file counts for all kinds together |
+
+Every entry can be left out, so an enemy can also notice somebody without attacking, or attack without ever giving up.
 
 - **`varies`** makes some a little faster than others, so that a crowd does not look like one block.
 - **`makesRoom`** is how far apart they stand, and how fast they make room.
@@ -4092,27 +4145,35 @@ The player's fighter has the same numbers, as a `FighterSettings` in a file of y
 
 ### Let them fight
 
-Make the fight from the files:
+Read the files once:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
 ```csharp
-map = TileMap.Load(start.Data, MeadowFile.FileName, file.Map, "map");
-map.IsSolidAboveAndBelow = true;
+moves = MovesFile.Load(start.Data, "moves.json");
+kinds = EnemiesFile.Load(start.Data, "enemies.json", moves);
+```
 
+Then make the fight from them. When the hero was beaten, make it again:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
 // The fight asks the map, so that nobody hits through a wall.
 fight = new Fight(StepsPerSecond, map.IsLineFree);
-rats = new EnemyGroup(fight, EnemiesFile.Load(start.Data, "enemies.json"), map, start.Random, StepsPerSecond);
+enemies = new EnemyGroup(fight, kinds, map, random, StepsPerSecond);
 
 Vector2 feet = map.Marks.Single(mark => mark.Name == "hero").BottomCenter;
 Vector2 body = new(file.Walk.Box.TilesWide, file.Walk.Box.TilesHigh);
 walker = new Walker(map, file.Walk, feet, StepsPerSecond);
-hero = fight.Add(FightSide.Players, file.Hero, MovesFile.Load(start.Data, "moves.json"), body, feet);
+hero = fight.Add(FightSide.Players, file.Hero, moves, body, feet, "hero");
 
-foreach (TileMark mark in map.Marks.Where(mark => mark.Name == "rat"))
+// The other marks have the names of the enemies in enemies.json.
+foreach (TileMark mark in map.Marks.Where(mark => mark.Name != "hero"))
 {
-    rats.Add("rat", mark.BottomCenter);
+    enemies.Add(mark.Name, mark.BottomCenter);
 }
 ```
+
+**The home of an enemy** is where you bring it in.
 
 Every step has the same order: say what everybody wishes, begin the step, move everybody, and end the step:
 
@@ -4134,8 +4195,14 @@ if (!fight.BeginStep())
     return;
 }
 
+if (hero.IsGone)
+{
+    BeginFight();
+    return;
+}
+
 MoveHero(way);
-rats.Step(hero);
+enemies.Step(hero);
 fight.EndStep();
 CountBeatenRats();
 ```
@@ -4165,19 +4232,76 @@ private void MoveHero(Vector2 way)
 ```csharp
 foreach (FightEvent happened in fight.Events)
 {
-    if (happened.Kind == FightEventKind.Beaten)
+    if (happened.Kind == FightEventKind.Beaten && happened.Fighter.Name == "rat")
     {
         beatenRats++;
     }
 }
 ```
 
+- **Which enemy** it was says `FightEvent.Fighter.Name`. `Enemy.HasJustNoticed` and `HasJustGivenUp` are true for one step, such as for a sound. `EnemyGroup.IsAnyoneAfterGoal` says whether anybody is after the hero, such as for the music.
 - **How somebody looks** follows from the fighter: `Move`, `Part`, `PartProgress`, `Aim`, `IsDazed`, `IsSafe` and `BeatenProgress`. Draw them between `PreviousFeet` and `Feet` with `frame.Blend`.
 - **After `Gone`, do not keep a `Fighter`.** The fight uses the object again for the next one. When something of yours belongs to a fighter, remember its `Number`.
 - **Without a map,** leave out `map.IsLineFree` and give `null` to `EnemyGroup`. Everybody goes straight then.
-- **When a wall comes or goes,** call `rats.UpdateAfterMapChange()`.
+- **When a wall comes or goes,** call `enemies.UpdateAfterMapChange()`.
 - **The fight freezes, and not the effects.** If your game also uses `EffectFeel` for [strong hits](#make-a-hit-feel-strong), set its `CanFreeze` to false, and let it do only the shaking and the vibration.
-- **How many:** 300 rats take about 0.4 milliseconds of a step on a fast computer, and 2,400 about 5.
+- **How many:** 300 rats take about 0.4 milliseconds of a step on a fast computer, and 2,400 about 5. Enemies without a mind do not pay for those who have one.
+
+### Show the warnings
+
+**Every attack of an enemy needs a `warn`,** or the player cannot avoid it. The file counts one without it as a mistake, unless the attack says `"comesWithoutWarning": true`. `FindWarnedAreas` gives exactly the areas that will hit, up to the next wall, and `HitAreaPainting` turns them into something to draw:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+private void DrawWarning(Frame frame, Fighter fighter)
+{
+    // The list is empty when the fighter does not warn.
+    fight.FindWarnedAreas(fighter, warnedAreas);
+
+    foreach (HitArea area in warnedAreas)
+    {
+        // The area fills until the attack begins.
+        Color orange = new(1f, 0.35f, 0.1f);
+        frame.Draw(HitAreaPainting.Create(area) with { Color = orange, HotColor = orange, Heat = 1f, Detail = fighter.PartProgress });
+    }
+}
+```
+
+- **Draw them below everybody,** so that they lie on the ground.
+- **A shot that follows somebody** is shown as if it flew straight.
+- **What hits right now** says `Fight.FindHitArea`, and `fight.Shots` and `fight.Clouds` have the rest. Draw a shot between `PreviousPlace` and `Place`.
+
+### See the boxes of a fight
+
+While you make a game, look at what the rules see. `FightView` draws it above the picture of any game with a fight, and needs two lines. The first is where the game begins, the second at the end of `Draw`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+boxes = start.ShowsBoxes ? new FightView() : null;
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+boxes?.Draw(frame, fight);
+```
+
+Start the game with `--show-boxes`, or give that to [the run command](Command-Line.md#run) to see it in screenshots:
+
+```sh
+dotnet run --project games/CommonGround/src -- green --show-boxes
+```
+
+| Color | What it is |
+|---|---|
+| Yellow | The player |
+| Purple | An enemy |
+| Light blue | Somebody whom nothing can hit now |
+| Orange | What a warning will hit. It fills until the attack begins |
+| Red | What hits right now |
+
+It uses no key, so it takes none from your player, and a recording plays the same with and without it.
+
+**Without a picture,** `fight.ReportState(state.AddGroup("fight"))` in `ReportState` adds everybody, all shots and all clouds to [the state of the game](Reading-a-Run.md), with what each of them does.
 
 ## Games with turns on a grid
 
@@ -5918,7 +6042,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 
 These games show how the parts of the engine work together. Some also have systems of their own, such as the fights and the inventory of `games/prototypes/DeepSett`, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game.
 
-- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [a crowd](#fights-and-crowds). Each corner is a folder of its own that can be copied, such as `src/Green` with `src/data/green`. Its `README.md` names the files that belong to it.
+- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [a crowd, and enemies that attack](#fights-and-crowds). Each corner is a folder of its own that can be copied, such as `src/Green` with `src/data/green`. Its `README.md` names the files that belong to it.
 - `games/prototypes/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/prototypes/MixedScene` mixes sprites with a 3D model.
 - `games/prototypes/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.

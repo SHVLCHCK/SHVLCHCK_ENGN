@@ -14,7 +14,7 @@ public sealed class CornerRulesTests
     /// <summary>A corner with more code than this has something in it that belongs in the engine.</summary>
     private const int MostLinesOfCode = 700;
 
-    private static readonly string SourceFolder = FindSourceFolder();
+    internal static readonly string SourceFolder = FindSourceFolder();
 
     public static TheoryData<string> Corners => [.. CornerList.All.Select(corner => corner.Name)];
 

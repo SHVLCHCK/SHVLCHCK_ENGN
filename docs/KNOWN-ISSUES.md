@@ -94,7 +94,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Fights and crowds
 
-- Enemies come and surround somebody, and do nothing else yet. They cannot notice, attack or give up.
+- There are no waves and no bosses with stages yet, and no enemies seen from the side.
+- An enemy that dashes along a wall can slide a little beside the area that its warning showed.
+- The warning of a shot that follows somebody shows it as if it flew straight.
+- In a large crowd, those in front partly cover the warnings on the ground.
 - A crowd follows one goal, and finds its way only in a view from above.
 - In a crowd, those at the back shuffle a little until all have found a place.
 - Through a door that is one tile wide go 4 to 5 enemies in a second.
