@@ -60,13 +60,13 @@ Choose a version that runs on your computer, such as a desktop app. One that wor
 
 ## From nothing to a game
 
-The [shelf](../../editors/Shelf/docs/man/README.md) is a small program of the engine with cartridges. It makes a game for you, and fills in the prompt. These steps are also shown in it.
+The [shelf](../../editors/Shelf/docs/man/README.md) is a small program of the engine with cartridges. It makes a game for you, and fills in the prompt.
 
 1. Get the engine: on [its page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN), choose **Code** and then **Download ZIP**, and unpack it into a folder of your choice.
 2. Install the .NET 11 SDK, if you do not have it, and double-click **start/Windows/Shelf.cmd** (on a Mac, **start/MacOS/Shelf.command**) in the engine's folder. The shelf opens.
 3. On the shelf, open **Make it with an AI agent** and fill in the form. A title, an author, a version, a filename and a location are enough. To try it with a finished idea, press **Fill in an example**.
-4. Choose **Copy game generation prompt**. The shelf makes a small game that already works, which takes about a minute, and copies the prompt.
-5. Install an AI agent, and open the folder of your new game in it. The shelf has a button that opens that folder.
+4. Press **Create**. The shelf makes a small game that already works, which takes about a minute. Then choose **Copy game generation prompt**.
+5. Install an AI agent, and open the folder of your new game in it. The shelf's **Open** button shows that folder.
 6. Paste the prompt into the agent, and let it work. It asks when it may do something.
 7. Play your game: ask the agent to start it.
 8. Say what should be different, one thing at a time, and play again.

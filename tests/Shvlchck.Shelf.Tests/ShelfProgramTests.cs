@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using Shvlchck.Editors.Shelf;
 using Shvlchck.Engine;
@@ -128,16 +128,6 @@ public sealed class ShelfProgramTests : IDisposable
         shelf.Play($"answer game-folder with {folder.PathTo("Spiele")}\nwait 1 step");
 
         Assert.Equal(folder.PathTo("Spiele"), Shelf.ParentFolder);
-    }
-
-    [Fact]
-    public void TheAgentPageOpensTheDocument()
-    {
-        Press("Make it with an AI agent");
-
-        Press("Open the whole page");
-
-        Assert.Equal([Path.Combine(Repository, AgentGuide.RelativePath)], opened);
     }
 
     [Fact]

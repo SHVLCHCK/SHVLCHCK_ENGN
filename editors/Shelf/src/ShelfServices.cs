@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
@@ -33,6 +33,12 @@ internal interface IProgramStarter
 /// <param name="DocumentsFolder">Where a new game goes unless the player chooses another folder.</param>
 internal sealed record ShelfServices(IProgramStarter Programs, Func<string, bool> Open, string EngineFolder, string DocumentsFolder)
 {
+    /// <summary>
+    /// Gets whether the page about AI agents offers the engine's intro. It stays off until games can play it, because a box that does
+    /// nothing would mislead people.
+    /// </summary>
+    public bool OffersEngineIntro { get; init; }
+
     private const string SolutionName = "Shvlchck.slnx";
 
     public static ShelfServices ForThisComputer()

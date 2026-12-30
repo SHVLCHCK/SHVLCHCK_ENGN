@@ -1,5 +1,5 @@
 // 261230_code
-// 261228_documentation
+// 261230_documentation
 using Shvlchck.Editors.Shelf;
 using Shvlchck.Engine;
 using Shvlchck.Tests.Shared;
@@ -10,6 +10,7 @@ namespace Shvlchck.Shelf.Tests;
 public sealed class AgentFormTests : IDisposable
 {
     private const string CopyButton = "Copy game generation prompt";
+    private const string CreateButton = "Create";
     private const string ExampleButton = "Fill in an example: a mini golf game";
 
     private static readonly string Repository = Path.TrimEndingDirectorySeparator(SavedSchema.FindRepository());
@@ -48,22 +49,31 @@ public sealed class AgentFormTests : IDisposable
     [Fact]
     public void TheVersionStartsAtOne()
     {
-        FillIn();
         PretendGame.Make(GameFolder);
+        FillIn();
         Press(CopyButton);
 
         Assert.Contains("Version: 1.0.0.0\n", shelf.CopiedText);
     }
 
+    [Fact]
+    public void TheLocationStartsBlankAndNothingCanBeMadeOpenedOrCopied()
+    {
+        Assert.Equal("", Shelf.AgentLocation);
+        AssertCannotBeUsed(CreateButton);
+        AssertCannotBeUsed("Open");
+        AssertCannotBeUsed(CopyButton);
+    }
+
     [Theory]
-    [InlineData("Game title *", "Give your game a title")]
+    [InlineData("Title *", "Give your game a title")]
     [InlineData("Author *", "who the author is")]
     [InlineData("Filename *", "Write a filename")]
     public void ARequiredFieldThatIsEmptyIsNamed(string field, string message)
     {
-        if (field != "Game title *")
+        if (field != "Title *")
         {
-            Type("Game title *", "Star Catch");
+            Type("Title *", "Star Catch");
         }
 
         if (field != "Author *")
@@ -76,8 +86,14 @@ public sealed class AgentFormTests : IDisposable
             Type("Filename *", "StarCatch");
         }
 
+        ChooseLocation(folder.FullPath);
+
+        Press(CreateButton);
+
         Assert.Contains(message, Shelf.Missing);
-        Assert.False(Shelf.Screen.GiveKeyboardTo(CopyButton));
+        Assert.Contains(message, Shelf.AgentMessage);
+        Assert.Empty(programs.Started);
+        AssertCannotBeUsed(CopyButton);
     }
 
     [Theory]
@@ -95,46 +111,70 @@ public sealed class AgentFormTests : IDisposable
     [Fact]
     public void TheFilenameIsMadeFromTheTitleAndCanBeChanged()
     {
-        Type("Game title *", "My Great Game!");
+        Type("Title *", "My Great Game!");
 
         Press("From title");
-        Assert.Equal("MyGreatGame", Shelf.GameName);
+        Assert.Equal("MyGreatGame", Shelf.AgentFileName);
 
         Type("Filename *", "2");
-        Assert.Equal("MyGreatGame2", Shelf.GameName);
+        Assert.Equal("MyGreatGame2", Shelf.AgentFileName);
     }
 
     [Fact]
-    public void TheGameIsMadeAndThenThePromptIsCopied()
+    public void ALocationThatCannotBeUsedLeavesCreateAndOpenPale()
     {
         FillIn();
-        Type("Game subtitle", "Catch them all");
 
-        Press(CopyButton);
+        ChooseLocation(Path.Combine(Repository, "games"));
 
-        Assert.Null(shelf.CopiedText);
+        AssertCannotBeUsed(CreateButton);
+        AssertCannotBeUsed("Open");
+        Assert.Contains("engine's folder", Shelf.Missing);
+    }
+
+    [Fact]
+    public void CreateMakesTheGameAndThenThePromptCanBeCopied()
+    {
+        FillIn();
+        Type("Subtitle", "Catch them all");
+        AssertCannotBeUsed(CopyButton);
+
+        Press(CreateButton);
+
         Assert.Equal(["new", "StarCatch", GameFolder], programs.Last.Arguments.TakeLast(3));
         EndNewCommand();
-        Assert.Null(shelf.CopiedText);
+        AssertCannotBeUsed(CopyButton);
         Assert.Equal(MakingState.Checking, Shelf.Maker.State);
-
         programs.Last.End();
         shelf.Play("wait 1 step");
+        Assert.Null(shelf.CopiedText);
+
+        Press(CopyButton);
 
         Assert.Contains("Title: Star Catch\nSubtitle: Catch them all\nMade by: Zoe\n", shelf.CopiedText);
         Assert.Contains($"Folder for the game: {GameFolder}\n", shelf.CopiedText);
         Assert.Contains($"Folder of the engine: {Repository}\n", shelf.CopiedText);
         Assert.StartsWith("Copied.", Shelf.AgentMessage);
-        Press("Open the game's folder");
+        Press("Open");
         Assert.Equal([GameFolder], opened);
+    }
+
+    [Fact]
+    public void OpenShowsTheLocationWhileTheGameHasNoFolder()
+    {
+        FillIn();
+
+        Press("Open");
+
+        Assert.Equal([folder.FullPath], opened);
     }
 
     [Fact]
     public void TheDetailsGoIntoTheNewGameBeforeItIsPlayed()
     {
         FillIn();
-        Type("Game subtitle", "Catch them all");
-        Press(CopyButton);
+        Type("Subtitle", "Catch them all");
+        Press(CreateButton);
 
         EndNewCommand();
 
@@ -149,12 +189,42 @@ public sealed class AgentFormTests : IDisposable
     }
 
     [Fact]
-    public void AGameFromAnotherDayIsNotChanged()
+    public void ATitleThatChangedAfterCreateGoesIntoTheGameWithThePrompt()
+    {
+        FillIn();
+        Press(CreateButton);
+        EndNewCommand();
+        programs.Last.End();
+        shelf.Play("wait 1 step");
+
+        Replace("Title *", "Moon Catch");
+        Press(CopyButton);
+
+        Assert.Contains("\"title\": \"Moon Catch\"", ReadData("game.json"));
+    }
+
+    [Fact]
+    public void AnotherFilenameAfterCreateNeedsCreateAgain()
+    {
+        FillIn();
+        Press(CreateButton);
+        EndNewCommand();
+        programs.Last.End();
+        shelf.Play("wait 1 step");
+
+        Type("Filename *", "2");
+
+        AssertCannotBeUsed(CopyButton);
+    }
+
+    [Fact]
+    public void AGameFromAnotherDayIsNotChangedAndCannotBeMadeAgain()
     {
         PretendGame.Make(GameFolder);
         string before = ReadData("game.json");
         FillIn();
 
+        AssertCannotBeUsed(CreateButton);
         Press(CopyButton);
 
         Assert.Empty(programs.Started);
@@ -163,30 +233,41 @@ public sealed class AgentFormTests : IDisposable
     }
 
     [Fact]
-    public void AFolderThatWasFilledMeanwhileIsSaid()
+    public void AFolderWithOtherFilesIsSaid()
     {
         FillIn();
         Directory.CreateDirectory(GameFolder);
         File.WriteAllText(Path.Combine(GameFolder, "notes.txt"), "mine");
 
-        Press(CopyButton);
+        Press(CreateButton);
 
         Assert.Empty(programs.Started);
-        Assert.Null(shelf.CopiedText);
-        Assert.Contains("is not empty", Shelf.Missing);
+        Assert.Contains("is not empty", Shelf.AgentMessage);
     }
 
     [Fact]
-    public void WhenTheGameCannotBeMadeNothingIsCopied()
+    public void AGameThatWasRemovedMeanwhileStopsTheCopy()
+    {
+        PretendGame.Make(GameFolder);
+        FillIn();
+        Directory.Delete(GameFolder, recursive: true);
+
+        Press(CopyButton);
+
+        Assert.Null(shelf.CopiedText);
+        Assert.StartsWith("The prompt was not copied.", Shelf.AgentMessage);
+    }
+
+    [Fact]
+    public void WhenTheGameCannotBeMadeTheDetailsCanBeCopied()
     {
         FillIn();
-        Press(CopyButton);
+        Press(CreateButton);
 
         programs.Last.End(1, "New failed.");
         shelf.Play("wait 1 step");
 
-        Assert.Null(shelf.CopiedText);
-        Assert.Contains("The game was not made", Shelf.AgentMessage);
+        AssertCannotBeUsed(CopyButton);
         Press("Copy the details");
         Assert.Contains("New failed.", shelf.CopiedText);
     }
@@ -195,14 +276,14 @@ public sealed class AgentFormTests : IDisposable
     public void AGameThatDoesNotRunStillGetsItsPrompt()
     {
         FillIn();
-        Press(CopyButton);
+        Press(CreateButton);
         EndNewCommand();
 
         programs.Last.End(1, "broken");
         shelf.Play("wait 1 step");
+        Press(CopyButton);
 
         Assert.Contains("Title: Star Catch", shelf.CopiedText);
-        Assert.Contains("did not run", Shelf.AgentMessage);
     }
 
     [Fact]
@@ -210,7 +291,7 @@ public sealed class AgentFormTests : IDisposable
     {
         PretendGame.Make(GameFolder);
         FillIn();
-        Type("Game description", "Ten stars");
+        Type("Description", "Ten stars");
         shelf.Play("press key enter\ntype \"Three lives\"\nwait 1 step");
         Press("Back to the shelf");
         Press("Make it with an AI agent");
@@ -218,6 +299,24 @@ public sealed class AgentFormTests : IDisposable
         Press(CopyButton);
 
         Assert.Contains("DESCRIPTION:\nTen stars\nThree lives\n", shelf.CopiedText);
+    }
+
+    [Theory]
+    [InlineData("here", "https://shvlchck.github.io/SHVLCHCK_ENGN/docs/html/New-Game-Prompt.html")]
+    [InlineData(".NET 11 SDK", "https://dotnet.microsoft.com/en-us/download/dotnet/11.0")]
+    [InlineData("export games", "https://shvlchck.github.io/SHVLCHCK_ENGN/docs/html/Exporting.html#what-you-need")]
+    public void ALinkOpensItsPageInTheBrowser(string link, string address)
+    {
+        Press(link);
+
+        Assert.Equal([address], shelf.OpenedWebPages);
+    }
+
+    [Fact]
+    public void TheIntroIsNotOfferedBeforeGamesCanPlayIt()
+    {
+        AssertCannotBeUsed("Include engine intro");
+        Assert.Equal(EngineIntro.None, Shelf.ChosenIntro);
     }
 
     [Fact]
@@ -260,7 +359,7 @@ public sealed class AgentFormTests : IDisposable
     public void AFileCanBeChosenRemovedAndIsAddedOnce()
     {
         string picture = WriteFile("idea.jpg", "picture");
-        Press("Game resources");
+        Press("Resources");
         Assert.Equal("resource-file", Assert.Single(shelf.FileQuestions).Name);
 
         shelf.Play($"answer resource-file with {picture}\nwait 1 step");
@@ -324,8 +423,8 @@ public sealed class AgentFormTests : IDisposable
         Press(ExampleButton);
 
         Assert.False(Shelf.Screen.HasPopup);
-        Assert.Equal("WindmillGreens", Shelf.GameName);
-        Assert.Equal("", Shelf.Missing);
+        Assert.Equal("WindmillGreens", Shelf.AgentFileName);
+        ChooseLocation(folder.FullPath);
         PretendGame.Make(folder.PathTo("WindmillGreens"));
         Press("Back to the shelf");
         Press("Make it with an AI agent");
@@ -346,10 +445,10 @@ public sealed class AgentFormTests : IDisposable
         Press(ExampleButton);
 
         Assert.True(Shelf.Screen.HasPopup);
-        Assert.Equal("StarCatch", Shelf.GameName);
+        Assert.Equal("StarCatch", Shelf.AgentFileName);
         Press(answer);
         Assert.False(Shelf.Screen.HasPopup);
-        Assert.Equal(name, Shelf.GameName);
+        Assert.Equal(name, Shelf.AgentFileName);
     }
 
     [Fact]
@@ -360,15 +459,30 @@ public sealed class AgentFormTests : IDisposable
 
         shelf.Play("press key escape\nwait 1 step");
 
-        Assert.Equal("StarCatch", Shelf.GameName);
+        Assert.Equal("StarCatch", Shelf.AgentFileName);
         Assert.Equal(ShelfPage.Agent, Shelf.Page);
     }
 
     private void FillIn()
     {
-        Type("Game title *", "Star Catch");
+        Type("Title *", "Star Catch");
         Type("Author *", "Zoe");
         Type("Filename *", "StarCatch");
+        ChooseLocation(folder.FullPath);
+    }
+
+    private void ChooseLocation(string path)
+    {
+        Press("Choose a folder");
+        shelf.Play($"answer agent-folder with {path}\nwait 1 step");
+        Assert.Equal(path, Shelf.AgentLocation);
+    }
+
+    /// <summary>A pale control cannot get the keyboard.</summary>
+    private void AssertCannotBeUsed(string control)
+    {
+        shelf.Play("wait 1 step");
+        Assert.False(Shelf.Screen.GiveKeyboardTo(control), $"'{control}' can be used.");
     }
 
     private void EndNewCommand()

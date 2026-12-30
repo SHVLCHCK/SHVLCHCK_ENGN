@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.ComponentModel;
 using System.Text.Json;
@@ -78,24 +78,12 @@ internal sealed class GameMaker(IProgramStarter programs, string engineFolder)
         try
         {
             GameName gameName = new(name);
-            string parent = parentFolder.Trim();
-
-            if (parent.Length == 0)
+            if (FindLocationProblem(parentFolder) is string locationProblem)
             {
-                return "Choose the folder in which the game's own folder goes.";
+                return locationProblem;
             }
 
-            if (!IsUsablePath(parent))
-            {
-                return $"Write the whole path, such as {ExampleFolder}. It cannot have the characters < > \" | ? *.";
-            }
-
-            string gameFolder = FindGameFolder(name, parent)!;
-
-            if (NewGameFolder.IsInside(engineFolder, gameFolder))
-            {
-                return "That is in the engine's folder. Choose a folder somewhere else.";
-            }
+            string gameFolder = FindGameFolder(name, parentFolder)!;
 
             if (FindFileOnTheWay(gameFolder) is string file)
             {
@@ -108,6 +96,39 @@ internal sealed class GameMaker(IProgramStarter programs, string engineFolder)
         catch (NewGameException exception)
         {
             return exception.Message;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return $"This folder cannot be used. {exception.Message}";
+        }
+    }
+
+    /// <summary>Finds what keeps a folder from holding a game's folder, whatever the game's name is.</summary>
+    /// <returns>A sentence that says what to change, or null when the folder can be used.</returns>
+    public string? FindLocationProblem(string parentFolder)
+    {
+        string parent = parentFolder.Trim();
+
+        if (parent.Length == 0)
+        {
+            return "Choose the folder in which the game's own folder goes.";
+        }
+
+        if (!IsUsablePath(parent))
+        {
+            return $"Write the whole path, such as {ExampleFolder}. It cannot have the characters < > \" | ? *.";
+        }
+
+        try
+        {
+            string folder = Path.GetFullPath(parent);
+
+            if (NewGameFolder.IsInside(engineFolder, folder))
+            {
+                return "That is in the engine's folder. Choose a folder somewhere else.";
+            }
+
+            return FindFileOnTheWay(folder) is string file ? $"'{file}' is a file and not a folder. Choose another folder." : null;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {

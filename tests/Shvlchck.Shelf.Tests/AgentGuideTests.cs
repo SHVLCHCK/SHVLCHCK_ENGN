@@ -23,7 +23,7 @@ public sealed partial class AgentGuideTests
     [Theory]
     [InlineData("## What an AI agent is")]
     [InlineData("## Programs that can do it")]
-    [InlineData(AgentGuide.StepsHeading)]
+    [InlineData("## From nothing to a game")]
     [InlineData("## Without the shelf")]
     [InlineData(AgentGuide.PromptHeading)]
     [InlineData("## What it asks for on the way")]
@@ -33,17 +33,6 @@ public sealed partial class AgentGuideTests
     public void TheDocumentHasEveryPart(string heading)
     {
         Assert.Contains($"\n{heading}\n", Document.ReplaceLineEndings("\n"));
-    }
-
-    [Fact]
-    public void TheStepsAreReadWithoutTheMarksOfTheDocument()
-    {
-        AgentGuide guide = AgentGuide.Read(Document);
-
-        Assert.InRange(guide.Steps.Count, 6, 10);
-        Assert.All(guide.Steps, step => Assert.DoesNotMatch(@"\*\*|`|\]\(", step));
-        Assert.Contains(guide.Steps, step => step.Contains("Copy game generation prompt", StringComparison.Ordinal));
-        Assert.Contains(guide.Steps, step => step.Contains("start/Windows/Shelf.cmd", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -126,8 +115,8 @@ public sealed partial class AgentGuideTests
     }
 
     [Theory]
-    [InlineData("# Nothing", "numbered list")]
-    [InlineData("## From nothing to a game\n1. Do it.\n", "block of text")]
+    [InlineData("# Nothing", "block of text")]
+    [InlineData("## The prompt\nNo block.\n", "## The prompt")]
     public void ADocumentWithoutAPartSaysWhich(string document, string part)
     {
         InvalidDataException error = Assert.Throws<InvalidDataException>(() => AgentGuide.Read(document));

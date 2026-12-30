@@ -1,7 +1,6 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace Shvlchck.Editors.Shelf;
 
@@ -38,14 +37,11 @@ internal sealed record PromptValues
 internal sealed record PromptExample(string Label, string Title, string Subtitle, string Summary, string Name, string Description);
 
 /// <summary>
-/// The steps, the examples and the prompt of docs/man/New-Game-Prompt.md. They are read from the document while the program runs, and written nowhere
+/// The examples and the prompt of docs/man/New-Game-Prompt.md. They are read from the document while the program runs, and written nowhere
 /// else, so the two cannot drift apart.
 /// </summary>
-internal sealed partial class AgentGuide
+internal sealed class AgentGuide
 {
-    /// <summary>The heading above the numbered list that leads from nothing to a game that runs.</summary>
-    public const string StepsHeading = "## From nothing to a game";
-
     public const string PromptHeading = "## The prompt";
 
     /// <summary>Each heading that begins so has an example in the block of text below it.</summary>
@@ -64,18 +60,14 @@ internal sealed partial class AgentGuide
 
     public const string RelativePath = "docs/man/New-Game-Prompt.md";
 
-    private AgentGuide(IReadOnlyList<string> steps, string prompt, IReadOnlyList<PromptExample> examples)
+    private AgentGuide(string prompt, IReadOnlyList<PromptExample> examples)
     {
-        Steps = steps;
         Prompt = prompt;
         Examples = examples;
     }
 
     /// <summary>Gets the finished game ideas of the document, in its order.</summary>
     public IReadOnlyList<PromptExample> Examples { get; }
-
-    /// <summary>Gets the steps as plain sentences, without the marks of the document.</summary>
-    public IReadOnlyList<string> Steps { get; }
 
     /// <summary>Gets the prompt with its blanks, such as &lt;GameName&gt;.</summary>
     public string Prompt { get; }
@@ -84,14 +76,7 @@ internal sealed partial class AgentGuide
     public static AgentGuide Read(string document)
     {
         string[] lines = document.ReplaceLineEndings("\n").Split('\n');
-        List<string> steps = ReadSteps(lines);
-
-        if (steps.Count == 0)
-        {
-            throw new InvalidDataException($"{RelativePath} has no numbered list under \"{StepsHeading}\".");
-        }
-
-        return new AgentGuide(steps, ReadPrompt(lines), ReadExamples(lines));
+        return new AgentGuide(ReadPrompt(lines), ReadExamples(lines));
     }
 
     /// <summary>Puts what is known into the blanks of the prompt.</summary>
@@ -176,35 +161,6 @@ internal sealed partial class AgentGuide
         return line.Replace("<GameName>", values.Name.Trim()).Replace("<folder for the game>", values.GameFolder);
     }
 
-    private static List<string> ReadSteps(string[] lines)
-    {
-        List<string> steps = [];
-        bool isInList = false;
-
-        foreach (string line in lines)
-        {
-            if (line.StartsWith("## ", StringComparison.Ordinal))
-            {
-                isInList = line == StepsHeading;
-                continue;
-            }
-
-            if (!isInList)
-            {
-                continue;
-            }
-
-            Match numbered = NumberedItem().Match(line);
-
-            if (numbered.Success)
-            {
-                steps.Add(ToPlainText(numbered.Groups["text"].Value));
-            }
-        }
-
-        return steps;
-    }
-
     private static string ReadPrompt(string[] lines)
     {
         return string.Join('\n', ReadTextBlock(lines, Array.IndexOf(lines, PromptHeading), PromptHeading));
@@ -265,16 +221,4 @@ internal sealed partial class AgentGuide
             ? throw new InvalidDataException($"The example \"{label}\" in {RelativePath} has no line \"{start}\".")
             : line[start.Length..].Trim();
     }
-
-    /// <summary>Leaves out the marks for links, bold words and code.</summary>
-    private static string ToPlainText(string markdown)
-    {
-        return Links().Replace(markdown, "${text}").Replace("**", "").Replace("`", "");
-    }
-
-    [GeneratedRegex(@"^\d+\. (?<text>.+)$")]
-    private static partial Regex NumberedItem();
-
-    [GeneratedRegex(@"\[(?<text>[^\]]*)\]\([^)]*\)")]
-    private static partial Regex Links();
 }

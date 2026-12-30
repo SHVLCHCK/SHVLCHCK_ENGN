@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Panels;
@@ -32,6 +32,7 @@ internal enum ControlKind
 /// <param name="WasClicked">Whether the mouse button was let go on it.</param>
 /// <param name="WasDoubleClicked">Whether the press was the second one of two quick ones.</param>
 /// <param name="HasFocus">Whether the keyboard steers it.</param>
+/// <param name="IsDisabledUnderMouse">Whether the mouse is over it while it cannot be used, so that its hint can still say why.</param>
 internal readonly record struct Touch(
     uint Id,
     ScreenArea Area,
@@ -40,7 +41,8 @@ internal readonly record struct Touch(
     bool IsHeld,
     bool WasClicked,
     bool WasDoubleClicked,
-    bool HasFocus);
+    bool HasFocus,
+    bool IsDisabledUnderMouse);
 
 /// <summary>A control that is on the screen in this step.</summary>
 internal readonly record struct ShownControl(

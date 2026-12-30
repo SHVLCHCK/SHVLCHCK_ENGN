@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Globalization;
 using System.Numerics;
@@ -433,6 +433,29 @@ public sealed class ControlTests
 
         tool.MoveTo(new Vector2(500f, 500f));
         Assert.True(tool.Screen.PaintedCount <= before);
+    }
+
+    [Fact]
+    public void AControlThatCannotBeUsedStillShowsItsHint()
+    {
+        bool isDisabled = false;
+        using TestTool tool = new(
+            screen =>
+            {
+                screen.BeginDisabled(isDisabled);
+                screen.Button("Go");
+                screen.Hint("Why it is pale");
+                screen.EndDisabled();
+            },
+            canDraw: false);
+
+        ScreenArea area = tool.Get("Go").Area;
+        isDisabled = true;
+        tool.MoveTo(area.Center);
+        int before = tool.Screen.PaintedCount;
+        tool.Play("wait 40 steps");
+
+        Assert.True(tool.Screen.PaintedCount > before);
     }
 
     [Fact]

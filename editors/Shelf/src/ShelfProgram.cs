@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -46,9 +46,6 @@ internal sealed partial class ShelfProgram : Game
     /// <summary>The folder of the game that the player started last with "Play it".</summary>
     private string playedFolder = "";
 
-    /// <summary>Whether the game's folder already has a game of the engine.</summary>
-    private bool isExistingGame;
-
     private long stepNumber;
     private int stepsPerSecond = 60;
 
@@ -67,6 +64,7 @@ internal sealed partial class ShelfProgram : Game
         manual = GameManual.Open(data);
         parentFolder = services.DocumentsFolder;
         UpdateForm();
+        UpdateAgentForm();
     }
 
     public ShelfPage Page { get; private set; }
@@ -107,7 +105,6 @@ internal sealed partial class ShelfProgram : Game
         stepNumber = time.StepNumber;
         stepsPerSecond = time.StepsPerSecond;
         StepMaker();
-        StepPrompt();
         player?.Step();
         Cartridges.Step();
         TakeFiles(input);
@@ -197,6 +194,7 @@ internal sealed partial class ShelfProgram : Game
         if (wasBusy && !maker.IsBusy)
         {
             UpdateForm();
+            UpdateAgentForm();
         }
     }
 
@@ -424,7 +422,7 @@ internal sealed partial class ShelfProgram : Game
 
             if (Screen.Button("Make it with an AI agent"))
             {
-                OpenAgentPage();
+                OpenAgentPageForMadeGame();
             }
         }
 
@@ -490,6 +488,11 @@ internal sealed partial class ShelfProgram : Game
             {
                 AddResource(answer.Path);
             }
+            else if (answer.Question == agentFolderQuestion.Name)
+            {
+                agentLocation = answer.Path;
+                ChangeAgentForm();
+            }
             else
             {
                 parentFolder = answer.Path;
@@ -498,7 +501,7 @@ internal sealed partial class ShelfProgram : Game
         }
 
         // Elsewhere nobody would see that a file was taken.
-        if (Page == ShelfPage.Agent && !isPromptWaiting)
+        if (Page == ShelfPage.Agent && !maker.IsBusy)
         {
             foreach (DroppedFile file in input.DroppedFiles)
             {
@@ -513,7 +516,6 @@ internal sealed partial class ShelfProgram : Game
         problem = maker.FindProblem(gameName, parentFolder) ?? "";
         string folder = GameFolder;
         pathLine = folder.Length == 0 ? "" : $"The game's folder: {folder}";
-        isExistingGame = folder.Length > 0 && File.Exists(Path.Combine(folder, "engine-folder.txt"));
     }
 
     private string Dots()

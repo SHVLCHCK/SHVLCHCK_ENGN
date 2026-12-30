@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -373,7 +373,8 @@ public sealed partial class ToolScreen : IDisposable
             isHeld && isMouseDown,
             isHeld && !isMouseDown && isUnderMouse,
             wasDoubleClicked,
-            isUsable && focusId == id);
+            isUsable && focusId == id,
+            disabledDepth > 0 && layer == topLayer && heldId == 0 && visible.Contains(mouse));
         return last;
     }
 
