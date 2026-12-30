@@ -2,6 +2,15 @@
 
 ## Todo
 
+### Sunday
+
+- Claude code review
+- Claude code refactor
+- Claude code review
+- Claude documentation review/update
+- SNDTRKEDTR integration
+
+
 ### Update agent files
 
 Update/cleanup all of these, and are there any we should create?

@@ -78,6 +78,13 @@ Page **Scenes**.
 - [ ] Scroll with the wheel and with the bar. Is the text good to read?
 - [ ] The shelf has **Manual** and **F1** too.
 
+### After the code review (26.12.8.35)
+
+Start `start\Windows\SFXEDTR.cmd`. A large file was split, so this is a quick look that nothing went missing.
+
+- [ ] Open a few effects and change the backdrop. Is the picture as before?
+- [ ] With the pointer in the view: touch water and the pond, pull the ball, draw marks and turn the camera.
+
 ## A new game on the PC
 
 Make one on the shelf (`start\Windows\Shelf.cmd`, cartridge **Starter**, **Make the game**). Then, in the new game's folder:
