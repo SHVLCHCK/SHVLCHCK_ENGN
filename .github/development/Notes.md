@@ -2,26 +2,28 @@
 
 ## Todo
 
-### Sunday
+### Saturday 5PM
+
+Main things:
+
+- Continue work on ActionRoguelite
+- Continue work on SNDTRKEDTR
+
+Any extra time
 
 - Claude code review
 - Claude code refactor
 - Claude code review
 - Claude documentation review/update
-- SNDTRKEDTR integration
+- Agent review, and create new?
+  - `AGENTS.md`
+  - `.github/agents/*`
+  - `.github/copilot-instructions.md`
 
+### Add to "Make with AI"
 
-### Update agent files
-
-Update/cleanup all of these, and are there any we should create?
-
-- `AGENTS.md`
-- `.github/agents/*`
-- `.github/copilot-instructions.md`
-
-https://shvlchck.github.io/SHVLCHCK_ENGN/
-
-
+- Include intro video, and which version
+- Make portable from the start
 
 - Verify games are portable
     - Nothing outside of the .exe folder
