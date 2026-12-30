@@ -41,7 +41,7 @@ internal static class GameFolder
             }
             else
             {
-                File.Copy(path, copy);
+                File.Copy(path, copy, overwrite: true);
             }
         }
 

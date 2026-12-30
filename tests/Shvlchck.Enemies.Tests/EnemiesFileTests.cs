@@ -74,6 +74,7 @@ public sealed class EnemiesFileTests : IDisposable
                 "line 12, column 36: The move 'leap' reaches only 2.75 tiles, so it would miss from 9.",
             ],
             mistake => Assert.Contains(mistake, message, StringComparison.Ordinal));
+        Assert.Contains("give it 'health' 1000000 instead", message, StringComparison.Ordinal);
         Assert.DoesNotContain("line 13", message, StringComparison.Ordinal);
 
         Assert.Contains("Without 'notices' it would never leave", Fail("""

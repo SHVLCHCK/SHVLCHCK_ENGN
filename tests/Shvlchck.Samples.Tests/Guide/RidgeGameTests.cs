@@ -58,6 +58,28 @@ public sealed class RidgeGameTests : IDisposable
         Assert.Contains(2, seen);
     }
 
+    [Fact]
+    public void SpikesHurtWhoeverTouchesThemAndStayWhatEverHitsThem()
+    {
+        string level = Path.Combine(folder.FolderPath, "ridge.json");
+        string text = File.ReadAllText(level)
+            .Replace("\"B\": {", "\"S\": { \"shape\": \"empty\", \"mark\": \"spikes\" },\n      \"B\": {", StringComparison.Ordinal)
+            .Replace("..H........", "..H..S.....", StringComparison.Ordinal);
+        File.WriteAllText(level, text);
+        using HeadlessGame<RidgeGame> game = Start();
+
+        for (int throws = 0; throws < 5; throws++)
+        {
+            game.Play("press throw\nwait 30 steps");
+        }
+
+        Assert.Equal(3, (int)ReadHero(game)["health"]!);
+        game.Play("hold move-right for 40 steps");
+
+        Assert.Equal(2, (int)ReadHero(game)["health"]!);
+        Assert.Equal(2, CountEnemies(game));
+    }
+
     private HeadlessGame<RidgeGame> Start()
     {
         return HeadlessGame.Start(start => new RidgeGame(start), data: folder.Data);

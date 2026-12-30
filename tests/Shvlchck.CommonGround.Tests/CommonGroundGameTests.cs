@@ -1,5 +1,7 @@
 // 261230_code
 // 261230_documentation
+using Shvlchck.Cli.Tests;
+using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.CommonGround.Shared;
 
@@ -96,6 +98,16 @@ public sealed class CommonGroundGameTests
         game.Play("wait 120 steps\npress menu-back\nwait 60 steps");
         Assert.Equal(GameScreen.Title, game.Game.Flow.Screen);
         Assert.Equal(soundsBefore, CountSounds(game));
+    }
+
+    [Fact]
+    public void TheDataCanBeCopiedTwiceIntoOneFolder()
+    {
+        using TemporaryFolder folder = new();
+        using GameData first = GameFolder.CopyData(folder, "none", (_, _) => { });
+        using GameData second = GameFolder.CopyData(folder, "none", (_, _) => { });
+
+        Assert.Contains("game.json", second.FileNames);
     }
 
     private static int CountSounds(HeadlessGame<CommonGroundGame> game)

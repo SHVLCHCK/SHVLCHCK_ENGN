@@ -7005,8 +7005,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [108. Follow the game](#step-108-follow-the-game) | Done, csb tries it | Music that changes with the fight, and lists of the best results | Opus 5.6 | medium | |
 | [109. Open the chest](#step-109-open-the-chest) | Done, csb tries it | A lane with a quest, a chest, a key and a gate | Sonnet 5.6 | high | YarnSpinner |
 | [110. Write down enemies and fights](#step-110-write-down-enemies-and-fights) | Done, csb tries it | The guide, and new games that start from Common Ground | Opus 5.6 | medium | |
-| [111. Let a new AI try](#step-111-let-a-new-ai-try) | Next | Three small games that an AI made from the prompt alone | Sonnet 5.6 | medium | |
-| [112. Let players change a game's files](#step-112-let-players-change-a-games-files) | Outline | A game whose files players can change, and a way back | Opus 5.6 | high | |
+| [111. Let a new AI try](#step-111-let-a-new-ai-try) | Done, csb tries it | Three small games that an AI made from the prompt alone | Sonnet 5.6 | medium | |
+| [112. Let players change a game's files](#step-112-let-players-change-a-games-files) | Next | A game whose files players can change, and a way back | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -10753,11 +10753,89 @@ Not in this step: new systems, balancing, improving the three games, a review or
 Done when csb can start the three games, knows for each whether it built something of its own that the engine has, and the small gaps are closed. Write the full prompt of step 112 from its outline.
 ```
 
+**Result:** done on 2026-12-30 as version 26.12.9.9. csb has not tried it yet.
+
+#### What step 111 settled
+
+**The test.** Three new threads made the games, one after the other, with Claude Sonnet 5.6 at medium effort. Each got the filled-in prompt word for word, with one line before it that said that the message at the top of its thread was only an anchor. They worked from the engine's folder, so they could see its `AGENTS.md` and could read the project's memory. That makes the test easier than a stranger's. A first thread for the platformer read this step, built nothing and was replaced.
+
+**The three games** are in `D:\SHVLCHCKGames`, outside the repository. Start each in its folder with `dotnet run --project src`.
+
+| | Lantern Leap, a platformer | Bog Night, survival | The Miller's Key, role-playing |
+|---|---|---|---|
+| Builds, tests, `check` | Yes, 36 pass, clean | Yes, 18 pass, clean | Yes, 9 pass, clean |
+| Played to the end | A test player beats the boss when it starts in the arena. No run from the start with its five hearts was seen | Its test player, which only walks away, won 2 of 8 nights, as it reported | A test plays the whole story with the keys of the game, closed in between |
+| Started from | `--like hillside` | `--like green` | `--like lane`, with two corners removed by hand |
+| A system of its own | None | None | None |
+| Copied from another game | No | No | No |
+| Changed the engine | No | No | No |
+| C# lines in `src`, of which in the corners it made | 3,345, 1,325 | 3,280, 761 | 4,154, 1,470 |
+| Time | 17 minutes | 31 minutes | 18 minutes |
+
+All three listed the systems first, found them all and asked nothing, which was right. All wrote their own class that plays the effects and their sounds. That is glue between a game and `EffectPlayer`, not a system, but three times the same.
+
+**What they looked for and did not find, and what went wrong**
+
+- **Lantern Leap** looked for a way to hurt the hero from the game and to put them somewhere else, for spikes and pits. It made spikes from an enemy that "nobody can hit", and the check then asked for an open rest, so it invented an empty move for it.
+- **Bog Night** crashed after 87 seconds because an effect with words was played without a font, which `check` cannot see. It turned off the shaking of small hits, which buzzed all the time. The large word of `victory` lay over its results page. Its tests failed with a bare error of .NET when the data was copied twice into one folder.
+- **The Miller's Key** named a variable `field`, as Common Ground does, and used it in a property, where C# means something else.
+- **Mistakes that came twice:** only the empty move's error, in several test runs before the workaround. The other error messages were understood the first time.
+
+**Closed now:** the guide says how to make spikes and begin again, that effects with words need a font and lie over what is below their layer, what to do with shaking in a crowd, and what error `field` gives. The example `ridge-game` has spikes, with a test. The check says what to do for something that only hurts. The `effects` command says when a copy needs a font. The tests of new games can copy their data twice. The page of the command line shows `--like <corner>`, whose test had failed since 26.12.9.8.
+
+**The list**
+
+| What is missing | Verdict | Why |
+|---|---|---|
+| Something that only hurts, as its own field of an enemy, instead of a very high health | Do it in the step of a later game with a level seen from the side | A new format. Today's way works |
+| Taking health by the game's word, for a pit or lava | The same step | A new public name |
+| Putting a `PlatformerCharacter` somewhere else, for places to begin again | The same step | A new public name |
+| Playing the sounds that effects wish for, without a class of its own in each game | Do it in the step of a later game | A new public name, and all three wrote it |
+| `--like` with two corners, such as `lane,yard` | Do it when a second game needs it | A new choice of the command. One game needed it, and removing by hand worked |
+| A ring-shaped blow in the effects library | Do it in a step of the effects | New content, not a gap of these libraries |
+
+**A second try of a corrected part** was not made. A new thread would have to be started by csb's coordinator. The corrections are single sentences and messages, which the tests check for what can be checked.
+
+**The real test, with ChatGPT.** Copy the lines of one of the three games above the prompt, from [the page about AI agents](../man/New-Game-Prompt.md#the-prompt). Connect ChatGPT's coding agent to a copy of the engine's folder and give it a new, empty folder for the game. Afterward ask: Does it build, do its tests pass, does `check` find nothing, and can you play it to the end? Which systems does it use, and did it build one that the engine has? Did it start from a corner or copy from another game? Did it change the engine? Where did it stop or ask?
+
+**What is still weak**
+
+- **No other AI model has tried it.** That is csb's try with ChatGPT.
+- **The threads had more than a stranger:** the engine's `AGENTS.md` and the project's memory.
+- **Sounds, gamepads and how the games feel** were not checked by anybody.
+
 ### Step 112: Let players change a game's files
 
-**Outline.** **Model:** `claude-opus-5-6`, because it touches the reading of all data, the export and portable mode at once, and every new game gets it · **Effort:** high, because a mistake in changing back could lose a player's files
+**Model:** `claude-opus-5-6`, because it touches the reading of all data, the export and portable mode at once, and every new game gets it · **Effort:** high, because a mistake in changing back could lose a player's files
 
-csb decided this on 2026-12-30. It is about one step. Every new game has it without turning anything on, and the finished games stay as they are. ActionRoguelite follows after it.
+```text
+Do step 112 of the SHVLCHCK game engine: let players change a game's files.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-Export.agent.md, docs/man/AI-Guide.md, docs/man/Exporting.md, docs/man/Engine-Systems.md and docs/dev/Engine-Design.md, above all "Step 112", "What step 101 settled" and "Rules for every step". First compare this text with what the engine can do now, and correct it where the two differ. .github/development/ is off-limits, except ClaudeOnly/.
+
+csb decided all of this on 2026-12-30. It is about one step. Every new game has it without turning anything on, and the finished games stay as they are, which a test says. ActionRoguelite follows after it. "Step 112" in the design has the rules in full.
+
+Before you write code, find out and write down: how changed pictures, sounds and songs are read, what a new file does that the game does not know, what happens when the folder cannot be written to, and whether step 101 already uses the folder names mods/ and data/game/.
+
+Work in this order.
+1. Reading: mods/ counts first, then data/game/, then what is inside the game. A game that is not portable uses the values that it had when it was exported, unless mods/ has files.
+2. Mistakes: a mistake in a changed file never stops the game. A clear message names the file and the line, and the game uses its original instead.
+3. Portable games put everything that can be changed into data/game/, the story included, beside data/save and data/config. Only the C# code and the shaders stay inside.
+4. Updates: the game remembers which files the player really changed. It keeps those and renews the rest.
+5. Stopping portable mode, in this order: copy the saves and settings to their normal place, pack data/ into an archive beside the game, such as data-2026-12-30.zip, check that it is complete, and only then delete data/. If anything fails before that, data/ stays.
+
+Best results are the same with and without changed files. There are no C# mods.
+
+Tests: each order of the three places, a mistake in every kind of file, an update with and without changed files, and stopping while the disk is full, a file is open or the archive is damaged. Nothing may touch the real folder of a player.
+
+Write it down: the guide, Exporting.md, Engine-Systems.md, the manual page for players, the agent files and the making-of file of the version. Answer open question 7.
+
+Not in this step: a mod manager, C# mods, other languages, and changes to finished games. The release waits for ActionRoguelite: do not merge or tag anything.
+
+Done when a new game is exported, a changed file in mods/ is seen in it, a broken one gives a message and the original, and a portable game can stop being portable with its saves kept and an archive beside it. Say what csb should try.
+```
+
+The rules in full, as csb gave them:
 
 **A game that is not portable** uses the values that it had when it was exported, so by itself nothing can be changed. When there is a folder `mods/`, the files in it count instead of the game's own.
 

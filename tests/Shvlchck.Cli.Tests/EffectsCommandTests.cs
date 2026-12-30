@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261228_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
@@ -44,6 +44,16 @@ public sealed class EffectsCommandTests : IDisposable
         DataFolderReport report = DataFolderChecker.Check(Path.Combine(game, "src/data"));
         Assert.Empty(report.Problems);
         Assert.Equal(3, report.FileCount);
+    }
+
+    [Theory]
+    [InlineData("healing", true)]
+    [InlineData("torch", false)]
+    public void ACopyOfAnEffectWithWordsSaysThatItNeedsAFont(string name, bool hasWords)
+    {
+        Assert.Equal(ExitCode.Success, Copy(name, games.AddGame("First")));
+
+        Assert.Equal(hasWords, output.ToString().Contains("WordFont", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -114,7 +114,8 @@ internal static class EnemiesCheck
             yield return (
                 $"{path}.onlyHitWhenOpen",
                 "No attack of this enemy has a 'rest' with 'isOpen', so nobody could ever hit it. Add 'isOpen' to a 'rest' of one of its moves, "
-                    + "or remove 'onlyHitWhenOpen'. When the code of the game opens it, name the move in 'gameBegins'.");
+                    + "or remove 'onlyHitWhenOpen'. When the code of the game opens it, name the move in 'gameBegins'. Something that only hurts and is "
+                    + "never beaten, such as spikes, does not need it: give it 'health' 1000000 instead.");
         }
     }
 

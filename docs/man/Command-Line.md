@@ -106,7 +106,7 @@ In both places the new game gets `engine-version.json`, which says which version
 
 ### Start from a corner of Common Ground
 
-[Common Ground](../../games/CommonGround/README.md) is the game that shows how the engine's fights, enemies, battles and quests are used. With `--like` and the name of one of its corners, the new game starts from there and not from the ball. It works with and without a folder:
+[Common Ground](../../games/CommonGround/README.md) is the game that shows how the engine's fights, enemies, battles and quests are used. With `--like <corner>`, the name of one of its corners, the new game starts from there and not from the ball. It works with and without a folder:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" --like green

@@ -10,6 +10,14 @@
       "canBeJumpedOn": true,
       "whenHit": { "dazedSeconds": 0.3, "stopsMove": true },
       "beatenSeconds": 0.4
+    },
+    "spikes": {
+      "health": 1000000,
+      "box": { "tilesWide": 0.9, "tilesHigh": 0.5 },
+      "goes": { "kind": "stand" },
+      "touch": { "damage": 1, "push": { "tiles": 0.3, "seconds": 0.15 } },
+      "whenHit": { "dazedSeconds": 0, "stopsMove": false, "pushShare": 0 },
+      "beatenSeconds": 0.4
     }
   }
 }

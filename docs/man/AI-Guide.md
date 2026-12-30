@@ -1629,6 +1629,9 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 - **[Water](#water-that-mirrors-the-world)** is read with `EffectWater.Read`. It has a `Step` for `Update`, and `Draw` for each area.
 - **[Materials](#metal-glass-wood-and-ground)** are read with `EffectSurface.Read`. Give their `Material` to a mesh. Only lava needs a `Step`.
 - **Bends are drawn with the particles.** In 2D, the `layer` that you give to `Draw` decides what they bend: everything on it and below it.
+- **Some effects write words or numbers,** such as `healing`, `damage` and `victory`. Give the player a font as `WordFont` before you start one, or `Start` stops the game. The `effects` command says so when you copy one.
+- **Words lie over the picture,** on the screen layer with the number that you give to `Draw`. Draw effects on a low layer, or a large word lies over your menus, such as a page with results.
+- **An effect that plays many times a second,** such as a small hit in a crowd, should not shake or vibrate each time. In your copy, set `"isOff": true` on its parts of the kind `feel`.
 - **Connect `IsCalm` to a setting** that players can find.
 - **To change an effect or build one from parts,** use SFXEDTR, or change your copy. `"isOff": true` leaves a part out. `check` finds mistakes. The library never changes your copy.
 - **Some files have a `sound`,** such as rain, the sea and footprints. The effect player does not play it, but a [`SoundMaker`](#sounds-that-are-made-while-they-play) does.
@@ -4778,6 +4781,24 @@ Two things are new in `moves.json`:
 - **A move goes on in the air and when somebody lands.** Only `jump` ends there. In the air, `speedShare` slows nobody down, so a jump gets as far as without the throw.
 - **A push** goes to the side and throws somebody up as well, a third of its `tiles` or as high as its `tilesHigh` says.
 
+**Spikes, pits and places to begin again.** Something that only hurts, such as spikes or a saw, is an enemy that stands, hurts by `touch` and is never beaten:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ridge-game/enemies.json -->
+```json
+"spikes": {
+  "health": 1000000,
+  "box": { "tilesWide": 0.9, "tilesHigh": 0.5 },
+  "goes": { "kind": "stand" },
+  "touch": { "damage": 1, "push": { "tiles": 0.3, "seconds": 0.15 } },
+  "whenHit": { "dazedSeconds": 0, "stopsMove": false, "pushShare": 0 },
+  "beatenSeconds": 0.4
+}
+```
+
+- **Make a gap with spikes shallow,** so that the hero can jump out again.
+- **A `PlatformerCharacter` cannot be put somewhere else.** To begin again at a place after a fall or a lost fight, make a new one there, and a new fight for it. Where that place is, and when it counts, is a rule of your game.
+- **Only hits take health.** The game cannot take a heart away by its own word, such as for a fall into a pit.
+
 ### Show the warnings
 
 **Every attack of an enemy needs a `warn`,** or the player cannot avoid it. The file counts one without it as a mistake, unless the attack says `"comesWithoutWarning": true`. `FindWarnedAreas` gives exactly the areas that will hit, up to the next wall, and `HitAreaPainting` turns them into something to draw:
@@ -6850,6 +6871,7 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | Moving or counting in `Draw` | `Draw` only shows. Do it in `Update` |
 | `SoundMaker` stops the game with an error that names `Start` or `Play` | Rain, wind, water, waves, drops and fire go on: call `Start` once, and keep what it returns. Everything else plays once, with `Play` |
 | Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`, or in `Update` when a new level starts. Free the old ones with `Dispose` |
+| `error CS9258` or `CS1061` about `field` | In a property, `field` is a word of C#. Where you have a variable with this name, write `this.field` there, or give it another name |
 | `ObjectDisposedException` when drawing | A texture or mesh was used after `Dispose`. Forget it when you free it, and never free anything in `Draw` |
 | A lamp stops the game with an error | Call `UseEffects` in every picture with lamps when the camera is flat, and `UseLight` when it shows depth. A lamp with a `Direction` needs a camera that shows depth |
 | Water stops the game with an error | Its camera is flat. Water needs `CameraView.Perspective` |

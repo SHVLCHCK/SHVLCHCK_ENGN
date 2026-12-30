@@ -179,7 +179,7 @@ An effect is something the engine can do, such as rain. A recipe is a file with 
 
 After the release of 26.12.9.0, two things come first:
 
-1. **Enemies and fights in the engine,** in [nine steps](#enemies-and-fights), that any game can use. A small example game, Common Ground, grows along with them. The first eight steps are built.
+1. **Enemies and fights in the engine,** in [nine steps](#enemies-and-fights), that any game can use. A small example game, Common Ground, grows along with them. All nine steps are built.
 2. **Players can change a game's files,** in step 112. In a game that is not portable, the values it was exported with count, unless the player adds files to a folder `mods/`. A portable game puts everything that can be changed into `data/game/`, the story too, beside its saves and settings. The C# code and the shaders stay inside. An update keeps the files that the player really changed and renews the rest, and `mods/` counts before `data/`. When the game stops being portable, the saves and settings go back to their usual place, `data/` is packed into an archive beside the game, and only then deleted. Best scores are the same with and without changed files.
 
 ### Enemies and fights
@@ -194,7 +194,7 @@ After the release of 26.12.9.0, two things come first:
 | 108 | Music that follows the game, high scores and best times | Built |
 | 109 | Quests, doors, keys and chests | Built |
 | 110 | The guide, and new games that start from Common Ground | Built |
-| 111 | A trial: another AI model makes three small games with all of it | Next |
+| 111 | A trial: another AI model makes three small games with all of it | Built |
 
 These steps are released together with ActionRoguelite. [The engine design](dev/Engine-Design.md#enemies-and-fights) has the plan.
 
