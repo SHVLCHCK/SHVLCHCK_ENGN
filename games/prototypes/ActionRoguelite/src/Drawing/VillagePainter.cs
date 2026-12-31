@@ -23,19 +23,27 @@ internal sealed class VillagePainter(VillageTexts village, NightLookFile look, F
     private const float MostWidth = 0.8f;
 
     private (int Number, string Text) bricksShown = (-1, "");
+    private (string Light, string Text) title = ("", "");
     private (string Prompt, bool IsGamepadInUse) shownFor = ("", false);
     private string shown = "";
 
     /// <param name="frame">The frame.</param>
     /// <param name="visit">What happens in the village.</param>
+    /// <param name="light">The name of the light.</param>
     /// <param name="textScale">How large the player wants texts.</param>
     /// <param name="nameKeys">Puts the names of keys and buttons into a text.</param>
     /// <param name="isGamepadInUse">Whether the player uses a gamepad, which has other names for its buttons.</param>
-    public void Draw(Frame frame, VillageVisit visit, float textScale, Func<string, string> nameKeys, bool isGamepadInUse)
+    public void Draw(Frame frame, VillageVisit visit, string light, float textScale, Func<string, string> nameKeys, bool isGamepadInUse)
     {
         ScreenSize screen = frame.ScreenSize;
         float lineHeight = look.Texts.LineHeight * screen.Height * textScale;
-        Write(frame, village.Title, lineHeight, new Vector2(screen.Width / 2f, lineHeight * (Margin + 0.5f)));
+
+        if (title.Light != light)
+        {
+            title = (light, village.Title.Replace("{light}", light, StringComparison.Ordinal));
+        }
+
+        Write(frame, title.Text, lineHeight, new Vector2(screen.Width / 2f, lineHeight * (Margin + 0.5f)));
 
         int bricks = visit.Stay.KeptBricks;
 

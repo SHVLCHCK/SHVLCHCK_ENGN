@@ -153,7 +153,10 @@ internal sealed class GameFlow
     public VillageRequest VillageRequest { get; private set; }
 
     /// <summary>Whether she took a card in the last step.</summary>
-    public bool HasJustChosen { get; private set; }
+    public bool HasJustChosen => ChosenUpgrade is not null;
+
+    /// <summary>The upgrade of the card that she took in the last step, or null.</summary>
+    public string? ChosenUpgrade { get; private set; }
 
     /// <summary>The night in the tunnels.</summary>
     public NightRun Run { get; }
@@ -282,7 +285,7 @@ internal sealed class GameFlow
     private void ForgetRequests()
     {
         AreLicensesRequested = false;
-        HasJustChosen = false;
+        ChosenUpgrade = null;
         VillageRequest = VillageRequest.None;
     }
 
@@ -332,8 +335,8 @@ internal sealed class GameFlow
         }
         else if (page.Step(input) is int card)
         {
+            ChosenUpgrade = Run.Choice!.Names[card];
             Run.Choose(card);
-            HasJustChosen = true;
             ShowCards();
         }
     }
@@ -517,15 +520,24 @@ internal sealed class GameFlow
     }
 
     /// <summary>Begins at once in one room, to try it.</summary>
-    /// <param name="roomName">The name of its file without the ending.</param>
-    public void TryRoom(string roomName)
+    /// <param name="room">The name of its file without the ending. With <c>@2</c> behind it, it is as on the second level.</param>
+    public void TryRoom(string room)
     {
+        string[] parts = room.Split('@');
+        string roomName = parts[0];
+        int level = 1;
+
+        if (parts.Length > 2 || (parts.Length == 2 && !(int.TryParse(parts[1], CultureInfo.InvariantCulture, out level) && level is >= 1 and <= 9)))
+        {
+            throw DataMistake.In("rooms", $"'{room}' does not name a room. Write only its name, such as 'wide-hall', or also the level, such as 'wide-hall@3'.");
+        }
+
         if (!Run.HasRoom(roomName))
         {
             throw DataMistake.In("rooms", $"There is no room '{roomName}'. Its name is that of its file without the ending, such as 'landlords-hall'.");
         }
 
-        Run.TryRoom(roomName);
+        Run.TryRoom(roomName, level: level - 1);
         Open(GameScreen.Playing);
     }
 

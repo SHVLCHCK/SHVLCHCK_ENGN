@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -25,6 +25,12 @@ internal static class SurfacePainter
     {
         RepeatingNoise noise = new(wall.Seed);
         return Paint(size, place => FindStone(wall, noise, place));
+    }
+
+    /// <summary>Draws a wall with wood and paper.</summary>
+    public static Image Draw(PanelSurface panel, int size)
+    {
+        return Paint(size, place => FindPanel(panel, place));
     }
 
     private static Image Paint(int size, Func<Vector2, Color> findColor)
@@ -80,11 +86,80 @@ internal static class SurfacePainter
             }
         }
 
+        if (earth.Roots is SurfaceRoots roots && FindRoot(roots, noise, place) is Color root)
+        {
+            return root;
+        }
+
         // The hills of the noise are around one half, so the shares are measured from both ends.
         float height = noise.GetRough(place, earth.Patches);
         return height < earth.Shares[0] ? earth.Dark
             : height > 1f - earth.Shares[1] ? earth.Light
             : earth.Middle;
+    }
+
+    /// <summary>Gives the color of the root at a place, or null when there is only earth.</summary>
+    private static Color? FindRoot(SurfaceRoots roots, RepeatingNoise noise, Vector2 place)
+    {
+        const int First = 1000;
+
+        for (int index = First; index < First + roots.Count; index++)
+        {
+            // Whole waves fit together where the picture repeats.
+            float phase = noise.GetFor(index, 1) * MathF.Tau;
+            float winding = (MathF.Sin((place.Y * MathF.Tau) + phase) * 0.7f) + (MathF.Sin((place.Y * MathF.Tau * 3f) + (phase * 2f)) * 0.3f);
+            float middle = noise.GetFor(index, 2) + (winding * roots.Winding * (0.4f + (0.6f * noise.GetFor(index, 3))));
+            float thickness = 0.75f + (0.25f * MathF.Sin((place.Y * MathF.Tau * 2f) + phase));
+            float half = roots.Width / 2f * (0.35f + (0.65f * noise.GetFor(index, 4))) * thickness;
+            float side = FindShortWay(new Vector2(place.X - middle, 0f)).X / half;
+
+            if (MathF.Abs(side) < 1.35f)
+            {
+                return MathF.Abs(side) > 1f ? Darken(roots.Color, 0.6f)
+                    : side < -0.25f ? Color.Blend(roots.Color, Color.White, 0.16f)
+                    : side > 0.45f ? Darken(roots.Color, 0.25f)
+                    : roots.Color;
+            }
+        }
+
+        return null;
+    }
+
+    private static Color FindPanel(PanelSurface panel, Vector2 place)
+    {
+        const float Rail = 0.05f;
+        const float Foot = 0.07f;
+        float up = 1f - place.Y;
+
+        if (up > panel.WoodShare + Rail)
+        {
+            float stripe = place.X * panel.Stripes % 1f;
+
+            // A thin line beside each wide stripe makes it look printed.
+            return stripe is < 0.42f or (> 0.52f and < 0.57f) ? panel.Stripe : panel.Paper;
+        }
+
+        if (up > panel.WoodShare)
+        {
+            float inRail = (up - panel.WoodShare) / Rail;
+            return inRail > 0.6f ? Color.Blend(panel.Rail, Color.White, 0.2f) : inRail < 0.2f ? Darken(panel.Rail, 0.5f) : panel.Rail;
+        }
+
+        if (up < Foot)
+        {
+            return up > Foot * 0.8f ? Darken(panel.Wood, 0.55f) : Darken(panel.Wood, 0.2f);
+        }
+
+        // Each panel is a frame with a deeper field in it: dark where its edge is in the shadow, light where it is not.
+        float widthOfPanel = 1f / panel.Panels;
+        Vector2 inPanel = new(((place.X * panel.Panels % 1f) - 0.5f) * widthOfPanel, up - ((panel.WoodShare + Foot) / 2f));
+        Vector2 half = new((widthOfPanel / 2f) - 0.035f, ((panel.WoodShare - Foot) / 2f) - 0.04f);
+        Vector2 outside = Vector2.Abs(inPanel) - half;
+        float distance = MathF.Max(outside.X, outside.Y);
+        return distance > 0f ? (MathF.Abs(inPanel.X) > (widthOfPanel / 2f) - 0.005f ? Darken(panel.Wood, 0.45f) : panel.Wood)
+            : distance < -0.012f ? Darken(panel.Wood, 0.12f)
+            : inPanel.Y > 0f && outside.Y > outside.X ? Darken(panel.Wood, 0.5f)
+            : Color.Blend(panel.Wood, Color.White, 0.16f);
     }
 
     private static Pebble CreatePebble(RepeatingNoise noise, int index, float largest)
@@ -96,22 +171,30 @@ internal static class SurfacePainter
 
     private static Color FindStone(WallSurface wall, RepeatingNoise noise, Vector2 place)
     {
+        if (wall.IsUpright == true)
+        {
+            place = new Vector2(place.Y, place.X);
+        }
+
+        float unevenness = wall.Unevenness ?? 1f;
         float down = place.Y * wall.Rows;
         int row = Math.Min((int)down, wall.Rows - 1);
 
         // Every second row begins half a stone later, and the borders between stones are a little uneven.
-        float along = (place.X * wall.StonesInARow) + (row % 2 * 0.5f);
-        int stone = (int)MathF.Floor(along + ((GetBorder(noise, wall, row, (int)MathF.Round(along)) - 0.5f) * 0.4f));
-        float left = stone - ((GetBorder(noise, wall, row, stone) - 0.5f) * 0.4f);
-        float right = stone + 1f - ((GetBorder(noise, wall, row, stone + 1) - 0.5f) * 0.4f);
+        float along = (place.X * wall.StonesInARow) + (row % 2 * (wall.Shift ?? 0.5f));
+        float moved = 0.4f * unevenness;
+        int stone = (int)MathF.Floor(along + ((GetBorder(noise, wall, row, (int)MathF.Round(along)) - 0.5f) * moved));
+        float left = stone - ((GetBorder(noise, wall, row, stone) - 0.5f) * moved);
+        float right = stone + 1f - ((GetBorder(noise, wall, row, stone + 1) - 0.5f) * moved);
         float rowsPerStone = (float)wall.Rows / wall.StonesInARow;
-        float uneven = (noise.GetRough(place, wall.Rows * 2) - 0.5f) * 0.16f;
+        float uneven = (noise.GetRough(place, wall.Rows * 2) - 0.5f) * 0.16f * unevenness;
+        float round = 0.04f + (0.14f * unevenness);
 
         // How far it is to the edge of the stone, measured in rows. Corners are round.
         Vector2 half = new((right - left) * rowsPerStone / 2f, 0.5f);
         Vector2 fromMiddle = new((along - ((left + right) / 2f)) * rowsPerStone, down - row - 0.5f);
-        Vector2 outside = Vector2.Abs(fromMiddle) - half + new Vector2((wall.Gap / 2f) + 0.18f);
-        float distance = Vector2.Max(outside, Vector2.Zero).Length() + MathF.Min(MathF.Max(outside.X, outside.Y), 0f) - 0.18f + uneven;
+        Vector2 outside = Vector2.Abs(fromMiddle) - half + new Vector2((wall.Gap / 2f) + round);
+        float distance = Vector2.Max(outside, Vector2.Zero).Length() + MathF.Min(MathF.Max(outside.X, outside.Y), 0f) - round + uneven;
 
         if (distance > 0f)
         {
@@ -119,7 +202,14 @@ internal static class SurfacePainter
         }
 
         int number = (row * 97) + (((stone % wall.StonesInARow) + wall.StonesInARow) % wall.StonesInARow);
-        Color color = wall.Stones[(int)(noise.GetFor(number, 7) * wall.Stones.Count) % wall.Stones.Count];
+        int chosen = wall.IsChecked == true ? row + stone + wall.StonesInARow : (int)(noise.GetFor(number, 7) * wall.Stones.Count);
+        Color color = wall.Stones[chosen % wall.Stones.Count];
+
+        if (wall.Grain is float grain && noise.Get(new Vector2(place.X, place.Y * 8f % 1f), wall.Rows * 2) > 0.62f)
+        {
+            color = Darken(color, grain * 0.35f);
+        }
+
         bool isUpperEdge = distance > -0.13f && fromMiddle.Y < 0.05f;
         bool isLowerEdge = distance > -0.13f && fromMiddle.Y > 0.12f;
         return isUpperEdge ? Color.Blend(color, Color.White, wall.Edges * 0.5f) : isLowerEdge ? Darken(color, wall.Edges) : color;

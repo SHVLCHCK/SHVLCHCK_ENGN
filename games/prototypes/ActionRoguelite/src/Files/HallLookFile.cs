@@ -87,8 +87,17 @@ internal sealed record HallEffects
     [DataValue("When a blow does nothing to him.", FileExtension = ".json")]
     public required string Blocked { get; init; }
 
-    [DataValue("Again and again above him while he digs.", FileExtension = ".json")]
+    [DataValue("Above him while he digs. It goes with him.", FileExtension = ".json")]
     public required string Digs { get; init; }
+
+    [DataValue("On him while the bell dazes him.", FileExtension = ".json")]
+    public required string Dazed { get; init; }
+
+    [DataValue("When he gets angrier.", FileExtension = ".json")]
+    public required string NextStage { get; init; }
+
+    [DataValue("Where he stood when he is beaten.", FileExtension = ".json")]
+    public required string Won { get; init; }
 
     [DataValue("Where each of his clods falls apart when he is beaten.", FileExtension = ".json")]
     public required string ClodFalls { get; init; }

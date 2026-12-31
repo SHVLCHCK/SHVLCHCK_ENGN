@@ -529,6 +529,52 @@
         "buttonSize"
       ],
       "additionalProperties": false
+    },
+    "effects": {
+      "description": "The effects of what she finds, eats and chooses.",
+      "type": "object",
+      "properties": {
+        "waits": {
+          "description": "Above what the sign promised, from the end of the fight until she is there.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "found": {
+          "description": "When she is there.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "ate": {
+          "description": "When she eats a honey cake. It says how many hearts it gives.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "upgraded": {
+          "description": "When she chose an upgrade. It says the name of the upgrade.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "lastHeart": {
+          "description": "Over the whole picture while she has only one heart left.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "lastHeartShare": {
+          "description": "How much of that there is, where 1 is as in its file.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "waits",
+        "found",
+        "ate",
+        "upgraded",
+        "lastHeart",
+        "lastHeartShare"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -538,7 +584,8 @@
     "visitor",
     "ways",
     "texts",
-    "page"
+    "page",
+    "effects"
   ],
   "additionalProperties": false
 }

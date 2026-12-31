@@ -3,39 +3,30 @@
   "formatVersion": 1,
   "size": 256,
   "earth": {
-    "floor": {
-      "seed": 11, "dark": "#5a4036", "middle": "#64483b", "light": "#6e5042",
-      "patches": 5, "shares": [0.4, 0.4], "pebbles": 16, "pebbleSize": 0.026, "pebbleColor": "#8a6c5a"
-    },
-    "soft": {
-      "seed": 5, "dark": "#935f39", "middle": "#a46c40", "light": "#b47b4b",
-      "patches": 9, "shares": [0.44, 0.42], "pebbles": 34, "pebbleSize": 0.036, "pebbleColor": "#b67d47"
-    },
-    "rim": {
-      "seed": 23, "dark": "#a8845c", "middle": "#c09a6c", "light": "#d6b384",
-      "patches": 8, "shares": [0.4, 0.4], "pebbles": 0, "pebbleSize": 0.02, "pebbleColor": "#c09a6c"
-    },
-    "wall-top": {
-      "seed": 31, "dark": "#7d5742", "middle": "#906650", "light": "#9f745b",
-      "patches": 4, "shares": [0.38, 0.38], "pebbles": 0, "pebbleSize": 0.02, "pebbleColor": "#8a6a52"
-    },
-    "grass": {
-      "seed": 41, "dark": "#2f5638", "middle": "#3a6840", "light": "#4a7a48",
-      "patches": 7, "shares": [0.42, 0.4], "pebbles": 26, "pebbleSize": 0.016, "pebbleColor": "#8fae5c"
-    },
-    "path": {
-      "seed": 43, "dark": "#8a7256", "middle": "#9c8362", "light": "#ac9270",
-      "patches": 8, "shares": [0.4, 0.4], "pebbles": 30, "pebbleSize": 0.024, "pebbleColor": "#b8a284"
-    }
+    "floor": { "seed": 11, "dark": "#5a4036", "middle": "#64483b", "light": "#6e5042", "patches": 5, "shares": [0.4, 0.4], "pebbles": 16, "pebbleSize": 0.026, "pebbleColor": "#8a6c5a" },
+    "soft": { "seed": 5, "dark": "#8a6a4a", "middle": "#9c7a56", "light": "#ac8a64", "patches": 9, "shares": [0.44, 0.42], "pebbles": 34, "pebbleSize": 0.036, "pebbleColor": "#b8966c" },
+    "rim": { "seed": 23, "dark": "#a8845c", "middle": "#c09a6c", "light": "#d6b384", "patches": 8, "shares": [0.4, 0.4], "pebbles": 0, "pebbleSize": 0.02, "pebbleColor": "#c09a6c" },
+    "wall-top": { "seed": 31, "dark": "#7d5742", "middle": "#906650", "light": "#9f745b", "patches": 4, "shares": [0.38, 0.38], "pebbles": 0, "pebbleSize": 0.02, "pebbleColor": "#8a6a52" },
+    "grass": { "seed": 41, "dark": "#48803f", "middle": "#548e46", "light": "#629c4e", "patches": 7, "shares": [0.42, 0.4], "pebbles": 26, "pebbleSize": 0.016, "pebbleColor": "#8fae5c" },
+    "path": { "seed": 43, "dark": "#8a7256", "middle": "#9c8362", "light": "#ac9270", "patches": 8, "shares": [0.4, 0.4], "pebbles": 30, "pebbleSize": 0.024, "pebbleColor": "#b8a284" },
+    "burrow-wall": { "seed": 13, "dark": "#694533", "middle": "#7b533c", "light": "#8a6047", "patches": 4, "shares": [0.42, 0.38], "pebbles": 14, "pebbleSize": 0.034, "pebbleColor": "#a08066", "roots": { "count": 9, "width": 0.05, "winding": 0.09, "color": "#5a3a28" } },
+    "cellar-top": { "seed": 33, "dark": "#4a5560", "middle": "#586570", "light": "#66747f", "patches": 4, "shares": [0.38, 0.38], "pebbles": 0, "pebbleSize": 0.02, "pebbleColor": "#586570" },
+    "corridor-top": { "seed": 35, "dark": "#5a4568", "middle": "#665076", "light": "#735c84", "patches": 2, "shares": [0.34, 0.34], "pebbles": 0, "pebbleSize": 0.02, "pebbleColor": "#665076" },
+    "plaster": { "seed": 37, "dark": "#e4dcd2", "middle": "#f4eee6", "light": "#ffffff", "patches": 4, "shares": [0.36, 0.4], "pebbles": 0, "pebbleSize": 0.02, "pebbleColor": "#f4eee6" },
+    "leaves": { "seed": 39, "dark": "#c4d0bc", "middle": "#e4ecdc", "light": "#ffffff", "patches": 9, "shares": [0.42, 0.42], "pebbles": 0, "pebbleSize": 0.02, "pebbleColor": "#e4ecdc" }
   },
   "walls": {
-    "wall": {
-      "seed": 3, "rows": 8, "stonesInARow": 4, "gap": 0.14, "gapColor": "#33201c",
-      "stones": ["#80523d", "#8c5b44", "#76493a", "#946349"], "edges": 0.3
-    },
-    "pillar": {
-      "seed": 9, "rows": 6, "stonesInARow": 4, "gap": 0.12, "gapColor": "#241c22",
-      "stones": ["#66575c", "#72626a", "#5c4e55"], "edges": 0.3
-    }
+    "wall": { "seed": 3, "rows": 8, "stonesInARow": 4, "gap": 0.14, "gapColor": "#33201c", "stones": ["#80523d", "#8c5b44", "#76493a", "#946349"], "edges": 0.3 },
+    "pillar": { "seed": 9, "rows": 6, "stonesInARow": 4, "gap": 0.12, "gapColor": "#241c22", "stones": ["#66575c", "#72626a", "#5c4e55"], "edges": 0.3 },
+    "cellar-wall": { "seed": 15, "rows": 6, "stonesInARow": 3, "gap": 0.12, "gapColor": "#1c2630", "stones": ["#54646e", "#5e6f78", "#4b5a66", "#667880", "#576a64"], "edges": 0.3 },
+    "cellar-floor": { "seed": 17, "rows": 4, "stonesInARow": 3, "gap": 0.07, "gapColor": "#26313a", "stones": ["#46535d", "#4b5963", "#414d57"], "edges": 0.14 },
+    "corridor-floor": { "seed": 19, "rows": 4, "stonesInARow": 4, "gap": 0.035, "gapColor": "#2c2036", "stones": ["#4a3a58", "#66566c"], "edges": 0.12, "shift": 0, "unevenness": 0, "isChecked": true },
+    "burrow-pillar": { "seed": 27, "rows": 7, "stonesInARow": 1, "gap": 0.1, "gapColor": "#2e1c14", "stones": ["#6e4c36", "#7a563e", "#644430"], "edges": 0.3, "unevenness": 0.8, "isUpright": true, "grain": 0.9 },
+    "corridor-pillar": { "seed": 29, "rows": 6, "stonesInARow": 1, "gap": 0.06, "gapColor": "#2a1420", "stones": ["#6e3e4c", "#764452"], "edges": 0.3, "unevenness": 0, "isUpright": true, "grain": 0.3 },
+    "boards": { "seed": 21, "rows": 6, "stonesInARow": 2, "gap": 0.08, "gapColor": "#6a5a50", "stones": ["#e6d8cc", "#f2e6da", "#dccdc0"], "edges": 0.2, "unevenness": 0.15, "isUpright": true, "grain": 0.5 },
+    "roof-tiles": { "seed": 25, "rows": 8, "stonesInARow": 8, "gap": 0.1, "gapColor": "#665a60", "stones": ["#e8dede", "#fff6f4", "#d6caca"], "edges": 0.35, "unevenness": 0.2 }
+  },
+  "panels": {
+    "corridor-wall": { "woodShare": 0.36, "panels": 3, "wood": "#5a3440", "rail": "#8a5a4a", "paper": "#5b4a7c", "stripe": "#6a578e", "stripes": 8 }
   }
 }

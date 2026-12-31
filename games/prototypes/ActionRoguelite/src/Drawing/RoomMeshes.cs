@@ -1,8 +1,8 @@
 // 261231_code
 // 261231_documentation
 using System.Numerics;
-using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.Games.ActionRoguelite.Pieces;
 using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Graphics;
 
@@ -12,15 +12,15 @@ namespace Shvlchck.Games.ActionRoguelite.Drawing;
 internal sealed class RoomMeshes : IDisposable
 {
     private readonly MeshInstance[] surfaces;
-    private readonly MeshInstance[] sticks;
-    private readonly Mesh stick;
+    private readonly ModelMeshes things;
 
     /// <param name="room">The room.</param>
     /// <param name="ways">How many ways lead on.</param>
     /// <param name="look">How it looks.</param>
     /// <param name="shelf">The pictures.</param>
+    /// <param name="models">What stands and hangs around, and what holds the flames.</param>
     /// <param name="graphics">The graphics card.</param>
-    public RoomMeshes(Room room, int ways, RoomLookFile look, PictureShelf shelf, GraphicsDevice graphics)
+    public RoomMeshes(Room room, int ways, TunnelLook look, PictureShelf shelf, ModelShelf models, GraphicsDevice graphics)
     {
         surfaces =
         [
@@ -31,9 +31,21 @@ internal sealed class RoomMeshes : IDisposable
             }),
         ];
 
-        stick = graphics.CreateMesh(MeshData.CreateBox(Vector3.One));
-        Material wood = new() { Color = look.Torches.StickColor, Roughness = 1f };
-        sticks = [.. room.Torches.Select(torch => CreateStick(torch, look.Torches, stick, wood))];
+        ModelBuilder builder = models.CreateBuilder();
+
+        foreach (Torch torch in room.Torches)
+        {
+            // A model looks to the viewer, who is in front of a wall at the back.
+            float degrees = float.RadiansToDegrees(MathF.Atan2(torch.AwayFromWall.X, -torch.AwayFromWall.Y));
+            builder.Add(models.Get(look.Torches.Model), RoomShapes.ToWorld(torch.Place), degrees);
+        }
+
+        foreach (PlacedThing thing in RoomThings.Place(room, look))
+        {
+            builder.Add(models.Get(thing.Thing.Model), RoomShapes.ToWorld(thing.Place, thing.IsOnWall ? look.Look.WallHeight : 0f));
+        }
+
+        things = models.Create(builder);
     }
 
     /// <summary>Finds where the flame of a torch is in the world.</summary>
@@ -45,7 +57,7 @@ internal sealed class RoomMeshes : IDisposable
     /// <summary>Frees the shapes. The pictures stay, because the next room needs them too.</summary>
     public void Dispose()
     {
-        stick.Dispose();
+        things.Dispose();
 
         foreach (MeshInstance surface in surfaces)
         {
@@ -60,30 +72,6 @@ internal sealed class RoomMeshes : IDisposable
             frame.Draw(surface);
         }
 
-        foreach (MeshInstance torch in sticks)
-        {
-            frame.Draw(torch);
-        }
-    }
-
-    /// <summary>A stick leans from the wall to the flame.</summary>
-    private static MeshInstance CreateStick(Torch torch, TorchLook look, Mesh mesh, Material wood)
-    {
-        Vector3 top = FindFlame(torch, look);
-        float length = look.StickSize[0];
-        Vector3 toWall = RoomShapes.ToWorld(-torch.AwayFromWall) * look.FromWall;
-        Vector3 bottom = top + toWall - (Vector3.UnitY * MathF.Sqrt(MathF.Max((length * length) - toWall.LengthSquared(), 0.0001f)));
-        Vector3 along = Vector3.Normalize(top - bottom);
-        Vector3 axis = Vector3.Cross(Vector3.UnitY, along);
-        Quaternion turn = axis.LengthSquared() < 0.000001f
-            ? Quaternion.Identity
-            : Quaternion.CreateFromAxisAngle(Vector3.Normalize(axis), MathF.Acos(Math.Clamp(along.Y, -1f, 1f)));
-
-        return new MeshInstance(mesh, wood)
-        {
-            Position = (top + bottom) / 2f,
-            Rotation = turn,
-            Scale = new Vector3(look.StickSize[1], length, look.StickSize[1]),
-        };
+        things.Draw(frame);
     }
 }

@@ -28,7 +28,7 @@ public sealed class RoomPictureTests
     [InlineData("Middle.png", "wait 30 steps")]
     [InlineData("Low.png", "press next-view\nwait 30 steps")]
     [InlineData("High.png", "press next-view\npress next-view\nwait 30 steps")]
-    [InlineData("Moonlight.png", "press next-light\nwait 30 steps")]
+    [InlineData("Moonlight.png", "press next-light\npress next-light\nwait 30 steps")]
     [InlineData("BehindThePillar.png", GoBehindThePillar)]
     [InlineData("Fight.png", "wait 300 steps\nhold swing for 1 step\nwait 10 steps")]
     [InlineData("BreakingWall.png", BreakTheWall)]
@@ -108,7 +108,7 @@ public sealed class RoomPictureTests
     {
         int linePixels = CountLinePixels(Draw(FirstRoom, GoBehindThePillar)) - CountLinePixels(Draw(FirstRoom, "wait 30 steps"));
 
-        Assert.True(linePixels > 40, $"Only {linePixels} more pixels have the color of the line.");
+        Assert.True(linePixels > 60, $"Only {linePixels} more pixels have the color of the line.");
     }
 
     private static int CountChangedPixels(Image first, Image second)
@@ -119,12 +119,11 @@ public sealed class RoomPictureTests
                 select x).Count();
     }
 
-    /// <summary>Counts the pixels in the light yellow of the line in <c>look.json</c>. The flames of the torches have a few of them too.</summary>
+    /// <summary>Counts the pixels in the light yellow of the line in <c>look.json</c> around the pillar, without the torches and the soft earth.</summary>
     private static int CountLinePixels(Image picture)
     {
-        // The help line at the lower edge is left out.
-        return (from y in Enumerable.Range(0, picture.Height - 30)
-                from x in Enumerable.Range(0, picture.Width)
+        return (from y in Enumerable.Range(90, 90)
+                from x in Enumerable.Range(330, 60)
                 let color = picture.GetPixel(x, y)
                 where color.Red > 0.85f && color.Green is > 0.6f and < 0.88f && color.Blue is > 0.3f and < 0.6f
                 select color).Count();

@@ -22,8 +22,15 @@ internal sealed class HallPicture
     private const float BetweenDust = 2.2f;
     private const float DustSize = 0.6f;
 
-    /// <summary>While he digs, earth flies this often.</summary>
-    private const float SecondsBetweenEarth = 0.16f;
+    /// <summary>In tiles: he is this high, and a figure in the effects is two tiles high.</summary>
+    private const float HeightOfLandlord = 2.3f;
+    private const float HeightOfEffectFigure = 2f;
+
+    /// <summary>He is wider than what digs in the library.</summary>
+    private const float SizeOfMound = 1.4f;
+
+    /// <summary>How large the paper is that flies when he is beaten.</summary>
+    private const float SizeOfVictory = 1.2f;
 
     /// <summary>In tiles above the ground: about where a blow meets him.</summary>
     private const float BlockedHeight = 0.8f;
@@ -38,13 +45,18 @@ internal sealed class HallPicture
     private readonly Effect bellRings;
     private readonly Effect wallMoves;
     private readonly Effect blocked;
+    private readonly EnemyFigures enemies;
     private readonly Effect digs;
+    private readonly Effect dazed;
+    private readonly Effect nextStage;
+    private readonly Effect beaten;
     private readonly Effect clodFalls;
     private readonly Sound wallComes;
     private readonly Sound wallStops;
     private readonly Sound won;
     private readonly int rows;
-    private float secondsUntilEarth;
+    private PlayingEffect mound;
+    private PlayingEffect stars;
     private PushingWallPhase leftPhase;
     private PushingWallPhase rightPhase;
 
@@ -54,12 +66,14 @@ internal sealed class HallPicture
     /// <param name="settings">How the walls and the bell work.</param>
     /// <param name="data">The game's data.</param>
     /// <param name="player">What plays the effects.</param>
+    /// <param name="enemies">The figures of the enemies.</param>
     /// <param name="shelf">The pictures.</param>
     /// <param name="devices">What draws and sounds.</param>
     public HallPicture(
-        HallLookFile look, RoomLook roomLook, Room hall, HallFile settings, GameData data, EffectPlayer player, PictureShelf shelf, Engine.GameDevices devices)
+        HallLookFile look, RoomLook roomLook, Room hall, HallFile settings, GameData data, EffectPlayer player, EnemyFigures enemies, PictureShelf shelf, Engine.GameDevices devices)
     {
         this.player = player;
+        this.enemies = enemies;
         mixer = devices.Mixer;
         rows = (int)hall.Size.Y - 2;
         walls = new PushingWallsPicture(look.Walls, settings.Walls, roomLook, rows, shelf, devices.Graphics);
@@ -68,6 +82,9 @@ internal sealed class HallPicture
         wallMoves = Read(look.Effects.WallMoves);
         blocked = Read(look.Effects.Blocked);
         digs = Read(look.Effects.Digs);
+        dazed = Read(look.Effects.Dazed);
+        nextStage = Read(look.Effects.NextStage);
+        beaten = Read(look.Effects.Won);
         clodFalls = Read(look.Effects.ClodFalls);
         wallComes = Sound.Load(data, look.Sounds.WallComes);
         wallStops = Sound.Load(data, look.Sounds.WallStops);
@@ -86,11 +103,14 @@ internal sealed class HallPicture
     {
         leftPhase = PushingWallPhase.Rests;
         rightPhase = PushingWallPhase.Rests;
-        secondsUntilEarth = 0f;
+        mound.Stop();
+        stars.Stop();
+        mound = default;
+        stars = default;
     }
 
     /// <summary>Shows what happened in a step.</summary>
-    public void Step(RoomVisit visit, float seconds)
+    public void Step(RoomVisit visit)
     {
         if (visit.Hall is not LandlordFight hall)
         {
@@ -104,8 +124,9 @@ internal sealed class HallPicture
 
         ShowWall(hall.Walls.Left, hall.Walls.LeftEdge, ref leftPhase);
         ShowWall(hall.Walls.Right, hall.Walls.RightEdge, ref rightPhase);
-        ShowDigging(hall.Landlord, seconds);
-        ShowBlockedBlow(visit);
+        ShowDigging(hall.Landlord);
+        ShowDazed(hall);
+        ShowEvents(visit);
 
         if (hall.HasJustEnded)
         {
@@ -157,32 +178,73 @@ internal sealed class HallPicture
         }
     }
 
-    /// <summary>Earth flies above him, so that she sees where he is and where he comes.</summary>
-    private void ShowDigging(Fighter? landlord, float seconds)
+    /// <summary>A mound of earth runs above him, so that she sees where he is and where he comes.</summary>
+    private void ShowDigging(Fighter? landlord)
     {
         if (landlord is not { IsHidden: true })
         {
-            secondsUntilEarth = 0f;
+            mound.End();
+            mound = default;
             return;
         }
 
-        secondsUntilEarth -= seconds;
+        Vector3 place = RoomShapes.ToWorld(landlord.Feet);
 
-        if (secondsUntilEarth <= 0f)
+        if (!mound.IsPlaying)
         {
-            secondsUntilEarth += SecondsBetweenEarth;
-            player.Start(digs, RoomShapes.ToWorld(landlord.Feet)).PointAlong(Vector3.UnitY);
+            mound = player.Start(digs, place);
+            mound.Adjust(size: SizeOfMound);
         }
+
+        mound.MoveTo(place);
     }
 
-    private void ShowBlockedBlow(RoomVisit visit)
+    /// <summary>Stars go around his head for as long as every blow counts.</summary>
+    private void ShowDazed(LandlordFight hall)
     {
+        if (!hall.IsDazed)
+        {
+            stars.End();
+            stars = default;
+            return;
+        }
+
+        Fighter landlord = hall.Landlord!;
+        Vector3 middle = RoomShapes.ToWorld(landlord.Feet, HeightOfLandlord / 2f);
+
+        if (!stars.IsPlaying)
+        {
+            stars = player.Start(dazed, middle);
+            stars.Adjust(size: HeightOfLandlord / HeightOfEffectFigure);
+
+            if (enemies.Find(landlord) is EnemyFigure figure)
+            {
+                stars.ShowOn(figure.Look);
+            }
+        }
+
+        stars.MoveTo(middle);
+    }
+
+    private void ShowEvents(RoomVisit visit)
+    {
+        bool hasShownBlocked = false;
+
         foreach (ref readonly FightEvent happened in visit.Fight.Events)
         {
-            if (happened.Kind == FightEventKind.Blocked && happened.Fighter == visit.Hall!.Landlord)
+            if (happened.Fighter != visit.Hall!.Landlord)
             {
+                continue;
+            }
+
+            if (happened.Kind == FightEventKind.StageBegan)
+            {
+                _ = player.Start(nextStage, RoomShapes.ToWorld(happened.Fighter.Feet));
+            }
+            else if (happened.Kind == FightEventKind.Blocked && !hasShownBlocked)
+            {
+                hasShownBlocked = true;
                 _ = player.Start(blocked, RoomShapes.ToWorld(happened.Place, BlockedHeight));
-                return;
             }
         }
     }
@@ -194,7 +256,11 @@ internal sealed class HallPicture
 
         foreach (Enemy enemy in visit.Enemies.All)
         {
-            if (enemy.Name != LandlordFight.LandlordName && count++ < MostClodsShown)
+            if (enemy.Name == LandlordFight.LandlordName)
+            {
+                player.Start(beaten, RoomShapes.ToWorld(enemy.Fighter.Feet)).Adjust(size: SizeOfVictory);
+            }
+            else if (count++ < MostClodsShown)
             {
                 _ = player.Start(clodFalls, RoomShapes.ToWorld(enemy.Fighter.Middle));
             }

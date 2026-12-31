@@ -212,6 +212,11 @@
             "description": "The effect where it hits somebody, instead of the usual one.",
             "type": "string",
             "x-dataFile": ".json"
+          },
+          "ends": {
+            "description": "The effect where it ends, such as a chair that breaks.",
+            "type": "string",
+            "x-dataFile": ".json"
           }
         },
         "required": [
@@ -237,25 +242,22 @@
             "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
             "format": "color-hex"
           },
-          "picture": {
-            "description": "A picture that stands in it and flickers, such as a flame.",
-            "type": "string",
-            "x-dataFile": ".png"
-          },
-          "pictureTiles": {
-            "description": "How long the longer side of that picture is, in tiles.",
-            "type": "number",
-            "minimum": 0,
-            "maximum": 5
-          },
           "effect": {
-            "description": "An effect when it is there.",
+            "description": "An effect when it is there. It grows with how far the cloud reaches.",
             "type": "string",
             "x-dataFile": ".json"
+          },
+          "effectTiles": {
+            "description": "How far that effect reaches as it is in its file, in tiles.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 20
           }
         },
         "required": [
-          "color"
+          "color",
+          "effect",
+          "effectTiles"
         ],
         "additionalProperties": false
       }
@@ -315,6 +317,21 @@
           "type": "string",
           "x-dataFile": ".json"
         },
+        "brick": {
+          "description": "When she picks up a brick.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "roll": {
+          "description": "On her, when she rolls.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "falls": {
+          "description": "Where she falls when she has no hearts left.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
         "wallHit": {
           "description": "When a soft wall is hit and does not break yet.",
           "type": "string",
@@ -342,6 +359,9 @@
         "shockTiles",
         "dig",
         "heart",
+        "brick",
+        "roll",
+        "falls",
         "wallHit",
         "wallBreaks",
         "footprints"

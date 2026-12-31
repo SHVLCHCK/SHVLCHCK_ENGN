@@ -1,6 +1,7 @@
 // 261231_code
 // 261231_documentation
 using Shvlchck.ActionRoguelite.Tests.Nights;
+using Shvlchck.ActionRoguelite.Tests.Fights;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Carrying;
@@ -196,7 +197,8 @@ public sealed class VillageRulesTests
     }
 
     [Theory]
-    [InlineData("\"model\": \"bakery\",\n          \"cakes\": 1", "\"model\": \"bakery\"", "gives nothing")]
+    [InlineData("\"model\": \"bakery\", \"cakes\": 1", "\"model\": \"bakery\"", "gives nothing")]
+    [InlineData("\"model\": \"bakery-large\"", "\"model\": \"bakery-huge\"", "bakery-huge")]
     [InlineData("\"pickaxe\"", "\"picaxe\"", "picaxe")]
     [InlineData("\"name\": \"anvil\"", "\"name\": \"oven\"", "two buildings")]
     public void AMistakeInTheVillageIsNamed(string old, string changed, string named)
@@ -208,5 +210,19 @@ public sealed class VillageRulesTests
         ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => FightFiles.Load(data));
 
         Assert.Contains(named, mistake.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>From the well, a player has to see what was built and how large it is.</summary>
+    [Fact]
+    public void EveryBuildingHasAShapeOfItsOwnForEachOfItsSizes()
+    {
+        FightFiles fight = TestVillage.LoadFight();
+        using GameData data = TestRoom.OpenGame();
+        ModelsFile models = data.Read(ModelsFile.FileName, ModelsFile.Format);
+        string[] names = [.. fight.Village.Buildings.SelectMany(building => building.Levels).Select(level => level.Model)];
+
+        Assert.Equal((5, 9), (fight.Village.Buildings.Count, names.Length));
+        Assert.Equal(names.Length, names.Distinct().Count());
+        Assert.All(names, name => Assert.NotEmpty(models.Models[name].Pieces));
     }
 }

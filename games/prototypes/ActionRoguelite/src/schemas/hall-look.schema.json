@@ -141,7 +141,22 @@
           "x-dataFile": ".json"
         },
         "digs": {
-          "description": "Again and again above him while he digs.",
+          "description": "Above him while he digs. It goes with him.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "dazed": {
+          "description": "On him while the bell dazes him.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "nextStage": {
+          "description": "When he gets angrier.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "won": {
+          "description": "Where he stood when he is beaten.",
           "type": "string",
           "x-dataFile": ".json"
         },
@@ -156,6 +171,9 @@
         "wallMoves",
         "blocked",
         "digs",
+        "dazed",
+        "nextStage",
+        "won",
         "clodFalls"
       ],
       "additionalProperties": false

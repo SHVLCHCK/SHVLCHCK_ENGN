@@ -58,6 +58,14 @@
     "placeColor": "#e6d8c8",
     "behind": "#10080ac0"
   },
+  "effects": {
+    "waits": "effects/treasure-light.json",
+    "found": "effects/light-from-a-chest.json",
+    "ate": "effects/healing.json",
+    "upgraded": "effects/level-up.json",
+    "lastHeart": "effects/danger-at-the-edges.json",
+    "lastHeartShare": 0.5
+  },
   "page": {
     "heading": "Night",
     "headingTop": 14,

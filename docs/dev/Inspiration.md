@@ -207,6 +207,8 @@ For the upgrades of ActionRoguelite, no source code of another project was read.
 
 For the finished pictures of everybody in ActionRoguelite, no other project was read. People and animals follow our own mock-ups, the picture on the cartridge, and what Deep Sett and "Well, Spoken" taught us about how they look and move.
 
+For the finished tunnels and the village of ActionRoguelite, no source code of another project was read. three.js had been suggested for simple shapes that look good, but no question came up. Houses, trees and shelves are put together from boxes, roofs, round pieces and balls that a data file lists, with a dark line around them as on our figures. The look follows our own mock-ups and the picture on the cartridge.
+
 For the hall of the Landlord in ActionRoguelite, the descriptions of the warnings in [00GameDevs-VFX-Library](https://github.com/00vchannel/00GameDevs-VFX-Library) (MIT) were read: a circle, a rectangle and a sector on the ground. We took one idea, that a rectangle can fill from one end, so that it shows where the danger comes from. Ours are rows of arrows on the floor that light up one after the other, away from the wall that will come. They are yellow and not orange like the sign of an attack, because the walls push and never hurt. No code was copied.
 
 For the village of ActionRoguelite, no source code of another project was read. The plain buildings around the well and the growing village follow a mock-up that was shown to csb, and the idea of a village that grows from what comes back from the dungeon is from Cult of the Lamb, which the roadmap names as the style.

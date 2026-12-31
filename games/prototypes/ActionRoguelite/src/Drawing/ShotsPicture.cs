@@ -20,12 +20,8 @@ internal sealed class ShotsPicture
 
     private const float SpotDarkness = 0.4f;
 
-    /// <summary>Flames flicker this often in a second, each a little differently.</summary>
-    private const float FlickersPerSecond = 9f;
-    private const float FlickerShare = 0.16f;
-
     private readonly Dictionary<string, (ShotLook Look, SpriteSheet Sheet)> shots;
-    private readonly Dictionary<string, (CloudLook Look, SpriteSheet? Sheet)> clouds;
+    private readonly IReadOnlyDictionary<string, CloudLook> clouds;
     private readonly SpriteSheet brick;
     private readonly float brickTiles;
     private readonly Dictionary<string, SpriteSheet> items;
@@ -50,7 +46,7 @@ internal sealed class ShotsPicture
         }
 
         shots = look.Shots.ToDictionary(shot => shot.Key, shot => (shot.Value, Open(shot.Value.Picture)));
-        clouds = look.Clouds.ToDictionary(cloud => cloud.Key, cloud => (cloud.Value, cloud.Value.Picture is string picture ? Open(picture) : null));
+        clouds = look.Clouds;
         brick = Open(supply.Brick);
         brickTiles = supply.BrickTiles;
         items = files.Carrying.Items.ToDictionary(item => item.Key, item => Open(item.Value.Picture));
@@ -68,17 +64,11 @@ internal sealed class ShotsPicture
     {
         foreach (Cloud cloud in visit.Fight.Clouds)
         {
-            (CloudLook look, SpriteSheet? sheet) = clouds[cloud.Name];
+            Color color = clouds[cloud.Name].Color;
             float strength = cloud.Growth * MathF.Min(cloud.TimeLeft * 4f, 1f);
             float width = cloud.Settings.Tiles * CloudWidth * cloud.Growth;
             Vector3 middle = RoomShapes.ToWorld(cloud.Place);
-            spot.Draw(drawing.Frame, middle, new Vector2(width), look.Color with { Alpha = look.Color.Alpha * strength }, drawing.Away);
-
-            if (sheet is not null)
-            {
-                float flicker = MathF.Sin((visit.Seconds * FlickersPerSecond * MathF.Tau / 2f) + (cloud.Number * 1.7f));
-                DrawUpright(drawing, sheet, middle, (look.PictureTiles ?? 1f) * strength * (1f + (flicker * FlickerShare)), isLit: false);
-            }
+            spot.Draw(drawing.Frame, middle, new Vector2(width), color with { Alpha = color.Alpha * strength }, drawing.Away);
         }
     }
 
@@ -109,7 +99,7 @@ internal sealed class ShotsPicture
             {
                 Vector3 place = RoomShapes.ToWorld(Vector2.Lerp(thing.PreviousPlace, thing.Place, drawing.Blend));
                 spot.Draw(drawing.Frame, place, new Vector2(brickTiles, brickTiles * 0.6f), Color.Black with { Alpha = SpotDarkness }, drawing.Away);
-                DrawUpright(drawing, brick, place, brickTiles, isLit: true);
+                DrawUpright(drawing, brick, place, brickTiles);
             }
         }
 
@@ -117,7 +107,7 @@ internal sealed class ShotsPicture
         {
             Vector3 place = RoomShapes.ToWorld(thing.Place);
             spot.Draw(drawing.Frame, place, new Vector2(itemTiles, itemTiles * 0.6f), Color.Black with { Alpha = SpotDarkness }, drawing.Away);
-            DrawUpright(drawing, items[thing.Stack.Thing], place, itemTiles, isLit: true);
+            DrawUpright(drawing, items[thing.Stack.Thing], place, itemTiles);
         }
     }
 
@@ -135,11 +125,11 @@ internal sealed class ShotsPicture
             : Vector2.UnitX;
     }
 
-    private static void DrawUpright(in FigureDrawing drawing, SpriteSheet sheet, Vector3 foot, float tiles, bool isLit)
+    private static void DrawUpright(in FigureDrawing drawing, SpriteSheet sheet, Vector3 foot, float tiles)
     {
         Vector2 size = GetSize(sheet, tiles);
         size.Y *= drawing.Camera.GetUprightStretch(foot, drawing.Frame.ScreenSize);
-        drawing.Frame.Draw(new Sprite(sheet) { Position = foot + (Vector3.UnitY * size.Y / 2f), Size = size, Facing = SpriteFacing.Upright, IsLit = isLit });
+        drawing.Frame.Draw(new Sprite(sheet) { Position = foot + (Vector3.UnitY * size.Y / 2f), Size = size, Facing = SpriteFacing.Upright, IsLit = true });
     }
 
     /// <summary>The longer side of a picture is so many tiles long.</summary>

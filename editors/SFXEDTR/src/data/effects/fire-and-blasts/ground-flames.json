@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Flames on the ground",
+  "about": "A few flames lick up from hot ground for a second and go out. Many of them beside each other make a burning trail.",
+  "theme": "fireAndBlasts",
+  "group": "Fire",
+  "tags": ["fire", "flame", "trail", "ground", "short", "small"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "colors": { "smoke": "#4a3a34", "flame": "#ff6a1e", "hot": "#ffe08a", "ember": "#ffb040" },
+  "controls": [
+    { "name": "Flames", "about": "How large the flames are.", "changes": ["flames.size", "flames.rising"] },
+    { "name": "Embers", "about": "How many embers fly up.", "most": 4, "changes": ["embers.count"] }
+  ],
+  "styles": { "cartoon": { "flames.count": 7, "flames.size": ["shrink", 0.26, 0.4] } },
+  "parts": [
+    {
+      "id": "flames", "kind": "puffs", "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": "shrink", "count": 12,
+      "seconds": 0.7, "life": [0.3, 0.55], "size": ["shrink", 0.2, 0.34], "heightForWidth": 1.7, "up": 0.08, "spread": 0.24,
+      "rising": [0.6, 1.2], "bendDegrees": [-30, 30], "shine": 1.5, "halo": 0.3, "ragged": 0.3
+    },
+    {
+      "id": "embers", "kind": "particles", "picture": "disk", "color": "ember", "endColor": "flame", "count": 5, "seconds": 0.8,
+      "life": [0.4, 0.9], "size": ["shrink", 0.03, 0.06], "spread": 0.25, "rising": [0.8, 1.8], "bendDegrees": [-60, 60],
+      "shine": 2.4, "halo": 0.4
+    }
+  ]
+}

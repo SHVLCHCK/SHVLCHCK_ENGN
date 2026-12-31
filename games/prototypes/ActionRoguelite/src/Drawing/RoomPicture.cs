@@ -34,8 +34,8 @@ internal sealed class RoomPicture
     private readonly GraphicsDevice graphics;
     private readonly SoundMixer mixer;
     private readonly PictureShelf shelf;
-    private readonly Effect flame;
-    private readonly Effect air;
+    private readonly ModelShelf models;
+    private readonly Dictionary<string, Effect> lastingEffects;
     private readonly Sound waySound;
     private readonly WaysPicture ways;
     private readonly ThingsPicture things;
@@ -55,6 +55,7 @@ internal sealed class RoomPicture
     private readonly EffectFeel feel;
     private readonly FightShow show;
     private readonly HallPicture hall;
+    private readonly VisitShow visitShow;
     private readonly WorldEffects worldEffects = new();
     private RoomScene? scene;
     private RoomVisit? shownVisit;
@@ -94,7 +95,10 @@ internal sealed class RoomPicture
         graphics = devices.Graphics;
         mixer = devices.Mixer;
         shelf = new PictureShelf(data, graphics);
-        shelf.Prepare(roomLook.Look.ListPictures());
+        shelf.Prepare(roomLook.Tunnels.Values.SelectMany(tunnel => tunnel.Look.ListPictures()));
+        ModelsFile modelsFile = data.Read(ModelsFile.FileName, ModelsFile.Format);
+        shelf.Prepare(modelsFile.ListPictures());
+        models = new ModelShelf(modelsFile, shelf, graphics);
         softWalls = new SoftWallsPicture(mostSoftWalls, fightLook.SoftWalls, shelf, graphics);
         ways = new WaysPicture(nightLook.Ways, nightLook.Signs, shelf, graphics);
         things = new ThingsPicture(nightLook.Things, shelf, graphics);
@@ -123,13 +127,21 @@ internal sealed class RoomPicture
         }
 
         show = new FightShow(fightLook, data, effects, devices.Mixer, heroine, enemies);
-        hall = new HallPicture(hallLook, roomLook.Look, hallRoom, files.Hall, data, effects, shelf, devices);
-        flame = Effect.Read(data, roomLook.Torches.Effect);
-        air = Effect.Read(data, roomLook.Air);
+        hall = new HallPicture(hallLook, roomLook.FindTunnel(roomLook.Levels.Count, RoomKinds.Hall).Look, hallRoom, files.Hall, data, effects, enemies, shelf, devices);
+        visitShow = new VisitShow(nightLook.Effects, data, effects);
+        lastingEffects = roomLook.ListEffects().ToDictionary(name => name, name => Effect.Read(data, name));
+
+        foreach (Effect effect in lastingEffects.Values)
+        {
+            effects.Prepare(effect);
+        }
     }
 
     /// <summary>The pictures that all rooms and the page with the map share.</summary>
     public PictureShelf Shelf => shelf;
+
+    /// <summary>The models that the rooms and the village share.</summary>
+    public ModelShelf Models => models;
 
     /// <summary>Whether flashes and shaking are weak, because the player wants it.</summary>
     public bool IsCalm
@@ -168,6 +180,17 @@ internal sealed class RoomPicture
         sounds.Play(effects.Wishes);
     }
 
+    /// <summary>What shows what waits for her, for tests.</summary>
+    internal VisitShow VisitShow => visitShow;
+
+    /// <summary>Shows that she chose an upgrade.</summary>
+    /// <param name="visit">Where she is.</param>
+    /// <param name="name">The name of the upgrade.</param>
+    public void ShowUpgrade(RoomVisit visit, string name)
+    {
+        visitShow.ShowUpgrade(visit, name);
+    }
+
     /// <summary>Lets her climb the rope while the menu after a night is open.</summary>
     /// <param name="visit">The visit that ended at the rope.</param>
     /// <param name="view">The camera.</param>
@@ -191,11 +214,13 @@ internal sealed class RoomPicture
         RoomScene current = Enter(run);
         Camera camera = view.GetCamera(blend);
         worldEffects.DarkCorners = view.LightEntry.DarkCorners;
+        worldEffects.Mood = view.LightEntry.CreateMood();
         frame.Clear(view.LightEntry.Background);
         frame.UseCamera(camera);
         feel.Show(frame, blend, worldEffects);
         frame.UseLight(view.Light);
         frame.UseEffects(worldEffects);
+        visitShow.UseScreen(frame);
         frame.UseGroundMemory(footprints.Memory);
 
         // Whoever stands still must not tremble between the last two steps.
@@ -257,7 +282,8 @@ internal sealed class RoomPicture
         signs.Step(visit.Fight, visit.Enemies.All, isLineFree!);
         footprints.Step(visit, heroine.FootDown, seconds);
         show.Step(visit, view.GetCamera(1f), softWalls);
-        hall.Step(visit, seconds);
+        hall.Step(visit);
+        visitShow.Step(visit, IsCalm, seconds);
     }
 
     /// <summary>Finds where the quiet visitor stands, or null in a room without one.</summary>
@@ -292,6 +318,7 @@ internal sealed class RoomPicture
         footprints.Memory.Clear();
         show.Clear();
         hall.Clear();
+        visitShow.Clear();
         feel.Clear();
         effects.Clear();
         effects.ClearMarks();
@@ -300,10 +327,18 @@ internal sealed class RoomPicture
         wereWaysOpen = visit.Ways.AreOpen;
         softWalls.Enter(visit.Room.SoftWalls);
         scene?.Dispose();
-        scene = new RoomScene(visit, roomLook, flame, air, effects, shelf, graphics)
+        scene = CreateScene(run);
+        return scene;
+    }
+
+    /// <summary>Is apart from <see cref="Enter"/>, because what finds the kinds would make garbage in every step there.</summary>
+    private RoomScene CreateScene(NightRun run)
+    {
+        TunnelLook tunnel = roomLook.FindTunnel(run.Place.Level, run.Place.Kind);
+
+        return new RoomScene(run.Visit, tunnel, lastingEffects[tunnel.Torches.Effect], lastingEffects[tunnel.Air], effects, shelf, models, graphics)
         {
             Kinds = [.. run.Place.LeadsTo.Select(place => run.Plan.Places[place].Kind)],
         };
-        return scene;
     }
 }

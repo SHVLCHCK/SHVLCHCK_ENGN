@@ -1,11 +1,68 @@
 {
   "$schema": "../schemas/lights.schema.json",
   "formatVersion": 1,
+  "places": {
+    "badger-tunnels": {
+      "name": "burrow",
+      "main": { "degreesAround": -28, "degreesUp": 62, "color": "#fff0dc", "strength": 0.72 },
+      "ambientColor": "#c4b4c0",
+      "ambientStrength": 0.4,
+      "torchStrength": 0.42,
+      "background": "#0c0706",
+      "darkCorners": 0.35,
+      "colorfulness": 1.02,
+      "contrast": 1.04
+    },
+    "sunken-cellar": {
+      "name": "cellar",
+      "main": { "degreesAround": -28, "degreesUp": 60, "color": "#b4e0ea", "strength": 0.62 },
+      "ambientColor": "#8cb0c8",
+      "ambientStrength": 0.34,
+      "torchStrength": 0.95,
+      "background": "#060b10",
+      "darkCorners": 0.38,
+      "colorfulness": 1.05,
+      "contrast": 1.05
+    },
+    "landlords-corridors": {
+      "name": "corridors",
+      "main": { "degreesAround": -28, "degreesUp": 62, "color": "#ecd0f4", "strength": 0.64 },
+      "ambientColor": "#b8a0dc",
+      "ambientStrength": 0.36,
+      "torchStrength": 0.95,
+      "background": "#0b0612",
+      "darkCorners": 0.35,
+      "colorfulness": 1.08,
+      "contrast": 1.05
+    },
+    "resting-place": {
+      "name": "rest",
+      "main": { "degreesAround": -28, "degreesUp": 58, "color": "#ffe4bc", "strength": 0.8 },
+      "ambientColor": "#d8bcb4",
+      "ambientStrength": 0.44,
+      "torchStrength": 0.5,
+      "background": "#0e0806",
+      "darkCorners": 0.3,
+      "colorfulness": 1.04
+    },
+    "landlords-hall": {
+      "name": "hall",
+      "main": { "degreesAround": -28, "degreesUp": 56, "color": "#ffcf9c", "strength": 0.74 },
+      "ambientColor": "#a890dc",
+      "ambientStrength": 0.38,
+      "torchStrength": 1.3,
+      "background": "#0a0510",
+      "darkCorners": 0.42,
+      "colorfulness": 1.12,
+      "contrast": 1.08
+    }
+  },
   "lights": [
     {
       "name": "Torches",
       "main": { "degreesAround": -28, "degreesUp": 62, "color": "#ffd9ae", "strength": 0.62 },
-      "ambientColor": "#d8b4b8", "ambientStrength": 0.3,
+      "ambientColor": "#d8b4b8",
+      "ambientStrength": 0.3,
       "torchStrength": 0.5,
       "background": "#0c080c",
       "darkCorners": 0.35
@@ -13,7 +70,8 @@
     {
       "name": "Moonlight",
       "main": { "degreesAround": -28, "degreesUp": 62, "color": "#a9c4ff", "strength": 0.6 },
-      "ambientColor": "#8fa3e0", "ambientStrength": 0.24,
+      "ambientColor": "#8fa3e0",
+      "ambientStrength": 0.24,
       "torchStrength": 0.4,
       "background": "#070a14",
       "darkCorners": 0.35

@@ -7084,6 +7084,8 @@ New systems are built in the game first, in folders that know nothing about it, 
 | Chests, cards, a house that rises, confetti, scene changes | Rewards and changes |
 | Settings, keys, "How to play" inside the game | The engine's pages |
 
+Which event has which effect is under [What step I settled](#what-step-i-settled).
+
 A new effect still follows csb's four rules: it goes into the engine and into SFXEDTR, and the game takes it from there.
 
 ### The data files of ActionRoguelite
@@ -7106,7 +7108,8 @@ A new effect still follows csb's four rules: it goes into the engine and into SF
 | `fight/waves/*.json` | Who comes, on easy, normal and hard. The engine's format, with one list of waves for each file. A room names its files, one for each level |
 | `hall.json` | What only the Landlord's hall has: how its walls move, and how near he must be to the bell |
 | `village.json` | The five lost things, what each costs and gives |
-| `room-look.json`, `views.json`, `lights.json` | How the shapes of a room look, how the camera looks into it, and the light |
+| `room-look.json`, `views.json`, `lights.json` | How each kind of tunnel looks, what stands around in it and which level has it, how the camera looks into a room, and the light of each place |
+| `models.json` | Everything that is put together from simple shapes: houses, trees, lamps, shelves |
 | `effects/`, `look.json` | Recipes from SFXEDTR, and how figures, hints and outlines look |
 | `conversations/`, `menus.json`, `sounds/` | As in Deep Sett |
 | `music.json` | Moods, places and short tunes. The engine's format |
@@ -12296,18 +12299,112 @@ Raise the version, and update the manual and README of the game, docs/dev/making
 Done when a whole night and the village look finished. Attach one picture of each kind of tunnel, of the hall and of the village before and after everything is built, and a short animated picture of a large fight. Say what you chose and what is still weak, and ask csb which view and which light should stay. Add it to ClaudeOnly/ToTest.md.
 ```
 
+#### What step I settled
+
+**What was different from the plan**
+
+- **The village had one shape for both sizes of a building.** Each of the nine moments of building has a model of its own now.
+- **The table of effects was mostly met by step G already.** What was missing were the quiet moments: something waits, is found, is eaten, is chosen, or the last heart is left.
+- **Four effects that the game needed were not in the library.** For one of them, the flames of the hot heels, the game had a drawn picture. They are in SFXEDTR now: `honey-splash`, `picked-up`, `light-from-a-chest` and `ground-flames`.
+- **Nothing in `src` of the engine changed.**
+
+**How it works**
+
+- **`room-look.json`** has four tunnels: `badger-tunnels`, `sunken-cellar`, `landlords-corridors` and `landlords-hall`. Its list `levels` gives each level a tunnel and a light, and `rooms` does it for the resting place and the hall. `RoomLookFile.FindTunnel` and `FindLight` ask it.
+- **`models.json`** has 50 models from four shapes: box, roof, round and ball. `ModelBuilder` joins the pieces that look alike and puts a dark line around them, and `ModelShelf` keeps them on the graphics card.
+- **`RoomThings` and `WallThings`** choose what stands around: on walls behind which nobody can stand, in front of the back wall, and on pillars. Ways, torches, holes, soft walls and promised things stay free. The same room always gets the same things.
+- **`VisitShow`** shows what happens in a room outside of the fight.
+- **`VillageMeadow`** draws the grass, which bends around people, and `VillageCamera` follows her. `village.json` has three lights with their skies.
+- **The key for the light** goes through the light of the place, torches and moonlight. In the village it goes through evening, blue hour and golden afternoon.
+- **`ACTIONROGUELITE_ROOM`** also takes a level, such as `wide-hall@2`.
+
+**Which event has which effect**
+
+| Event | Effect |
+|---|---|
+| She swings, and hits | The band of the tool with `metal-sparks`, `earth-hit`, a white flash and the number |
+| She is hit, falls | `heavy-hit`, `dust-cloud` |
+| She rolls, digs | `copies-behind-a-dash`, `flying-soil` |
+| The last heart is left | `danger-at-the-edges`, at half strength |
+| Somebody is beaten, climbs out or falls into a hole | `clod-burst` |
+| Somebody comes out of the ground | `burst-from-the-ground` |
+| The ground shakes, prickles, thunder | `ground-slam` |
+| Honey lands, hot heels | `honey-splash`, `ground-flames` |
+| A heart, a cake, a brick | `healing` with "+1" or "+2", `picked-up` with "+1" |
+| A soft wall is hit, breaks | `earth-hit`, `crumbling-earth` |
+| A chest or lost thing waits, is found | `treasure-light`, `light-from-a-chest` |
+| An upgrade is chosen | `level-up` with its name |
+| The Landlord: bell, dazed, digs, blocked, next stage, beaten | `bell-rings`, `stunned`, `running-mound`, `blocked-blow`, `shock-wave`, `confetti` |
+| A chair or stool breaks | `splinters` |
+| A building rises | `dust-cloud` and `confetti` |
+| The village, always | `chimney-smoke`, `fireflies`, `falling-leaves`, `meadow` and a light breeze |
+
+**What was chosen until csb decides**
+
+- **View: Middle (50 degrees).** The low one shows less of the ground between people, and signs on it look narrower. The high one shows less of the walls and doors. The differences are small.
+- **Light: each place its own.** One sees at once how deep she is, and every sign was looked at in it. Torches and moonlight are the same on every level, and moonlight takes the color out of the soft earth.
+- **The village: evening.** Windows and lamps glow, and people are still easy to see. The blue hour is prettier for the lamps but darker, and in the afternoon the lamps hardly count.
+
+**Measured** on csb's PC while it was in use, in a release build, with 300 enemies, every upgrade, jars, sparks and fire, in milliseconds:
+
+| Picture | Rules | Figures and effects | Making the picture | Graphics card, estimated |
+|---|---|---|---|---|
+| 1280 by 720 | 1.0 | 1.1 | 1.3 | 2 |
+| 1920 by 1080 | 0.6 | 0.6 | 1.3 | 4 to 5 |
+| 2560 by 1440 | 0.6 | 0.6 | 1.3 | 11 |
+
+- **The graphics card is an estimate:** the whole time with reading the picture back, less the same with an empty picture. At 1920 by 1080, about 7 of the 16 milliseconds are used.
+- **Memory of all pictures:** 40 MB. Figures are 25, things 8 and surfaces 7.
+- **Until the first picture:** 1.5 to 1.8 seconds, and 3.4 the first time. That is about half a second more than in step H.
+
+**What is still weak**
+
+- **Clods are brown on the brown ground of the first level.** Their line and shadow set them apart. A lighter ground would be the next thing to try.
+- **The smoke of the chimneys** looks like a row of pink beads.
+- **The copies behind a roll** are plain blue shapes, and easy to miss.
+- **A honey puddle and a lamp** have nearly the same color.
+- **Confetti under the ground** is a matter of taste.
+- **Everything was looked at in recorded pictures,** not in a window.
+
 ### Step 124: Tell the story
 
-This is step J of ActionRoguelite. The step before it writes the full prompt from this outline.
+This is step J of ActionRoguelite.
 
 **Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** follows earlier games.
 
-- The beginning, what the villagers say as the village grows, the Landlord's reminders, and the end.
-- It has to be true after all three endings of "Well, Spoken". In one of them the badger has left for good, so here it is simply not at home, and nobody says why.
-- Title, pause, settings, keys, and a page after each night with what was found.
-- Sounds (steps, hits and earth made while they play, and an echo in the tunnels), the pages for settings, keys and "How to play", the murmuring of the villagers, and music with moods for the village, the tunnels, a fight and the Landlord. The engine changes them, so only `music.json` and the song are left.
-- The song is written before this step, in a thread of its own, as for the earlier games.
-- *Look at:* YarnSpinner is not needed. `Shvlchck.Conversations` does it.
+```text
+Do step 124 of the SHVLCHCK game engine, which is step J of ActionRoguelite: the story, the missing pages, sounds and music. Its version is 26.12.9.23.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-SeenFromAbove.agent.md for conversations, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The dungeon game in short", "The village above the tunnels", "The rules of ActionRoguelite" and "The song of ActionRoguelite"), "What step A settled" to "What step I settled" with what csb said about them, "Rules for every step", in docs/man/AI-Guide.md the parts about conversations, "Music that follows the game", "Sounds that are made while they play" and "Sounds that come from a place, and rooms", games/prototypes/ActionRoguelite, and its tests. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. No other project is needed: Shvlchck.Conversations does what YarnSpinner would. First compare this text with what the engine and the game can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- The title screen, pause, settings, keys and buttons, "How to play", the licenses, the map of a night and the page after a night are there. Look at each one, and finish what is plain or missing.
+- The four villagers have conversations in src/data/conversations, with one short part for each state of their building: missing, home, built and large. The quiet visitor has single sentences in night-look.json.
+- PersonFigure opens and shuts the mouth of whoever talks. All villagers share two movements.
+- The bell tower ends the story by its rules, but nothing is said or shown.
+- Every event has an effect since step I, and the table there lists them. src/data/sounds has 23 sounds. Several were made for something else, such as the rumble of the walls, picking up, moving and eating.
+- The heroine's figure is at her limit of 8 MB. Give her no new parts.
+- The looks and lights of all places are data. csb may have chosen a view and a light by now. If so, take the others out, with the keys, the lines in the manual and the tests that belong to them.
+
+Build, in this order:
+1. The beginning: why the village is full of holes, who the Landlord is, and why she goes down. Short, with pictures from the game itself, and any key skips it. It comes once for each new game.
+2. What the villagers say: more for each state, something new after each night, and something about what she found or how the night ended. Nobody says the same twice in a row while there is something new.
+3. The Landlord's reminders: he writes about the rent, politely and more and more offended, after nights and while buildings rise. He also speaks at the beginning of his fight, at each new stage and when he is beaten.
+4. The end, when the bell hangs in its tower. After it, one can go on playing.
+5. A page after each night with what was found, how far she came and what is still missing at home.
+6. Sounds that are made while they play for steps, hits and earth, so that none sounds the same twice, and an echo in the tunnels that is different in each kind of tunnel and in the hall. Replace the sounds that were made for something else. The villagers and the Landlord murmur, and no words are spoken.
+7. Music: music.json with the states village, tunnels, fight and landlord, and short tunes for a cleared room, an upgrade, a treasure, a lost thing that comes home, being beaten and winning. The engine changes between them. The song is written in a thread of its own. If it is not there yet, build and test everything with a song that the repository has, say so in the report, and leave one place to change.
+
+The story has to be true after all three endings of "Well, Spoken". In one of them the badger has left for good. So here the badger is simply not at home, and nobody says why. Read how "Well, Spoken" ends before you write a line about him. The tone is that of the other games: warm, dry and short. No cult, no followers, no sacrifice.
+
+The rules do not change, and no text ever stops a fight. Every text is in a data file. "Calm effects" also counts for everything new. All texts fit in a narrow and a wide window, and with large text.
+
+Tests: every conversation can be read to its end in every state of the village, every state has something new to say, each reminder comes at its time and only once, the beginning comes once and can be skipped, the end comes after the bell tower and the game goes on, a saved game from before this step still opens, every sound and every state of the music that the game names exists and is used, and nothing makes garbage while it plays. Look at each recorded picture before you save it. You cannot hear the sounds, so measure their loudness and length, and say that csb has to listen.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.23.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step J settled" and the full prompt of step 125 (K) into Engine-Design.md, from its outline there.
+
+Done when a new player understands from the game alone why she goes down, how it ends and what is still missing. Attach pictures of the beginning, a talk, a reminder, the page after a night and the end. Say which sounds and texts csb should hear and read first, and what is still weak. Add it to ClaudeOnly/ToTest.md.
+```
 
 ### Step 125: Move shared parts into the engine and release
 

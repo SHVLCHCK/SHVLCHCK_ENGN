@@ -112,6 +112,11 @@ internal static class GameArt
             pictures.Add(name, SurfacePainter.Draw(wall, file.Size));
         }
 
+        foreach ((string name, PanelSurface panel) in file.Panels)
+        {
+            pictures.Add(name, SurfacePainter.Draw(panel, file.Size));
+        }
+
         return pictures;
     }
 

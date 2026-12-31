@@ -93,6 +93,9 @@ internal sealed record ShotLook
 
     [DataValue("The effect where it hits somebody, instead of the usual one.", FileExtension = ".json")]
     public string? Hit { get; init; }
+
+    [DataValue("The effect where it ends, such as a chair that breaks.", FileExtension = ".json")]
+    public string? Ends { get; init; }
 }
 
 /// <summary>How something looks that lies on the ground.</summary>
@@ -101,14 +104,11 @@ internal sealed record CloudLook
     [DataValue("The color of the ground, which gets weaker to the edge.")]
     public required Color Color { get; init; }
 
-    [DataValue("A picture that stands in it and flickers, such as a flame.", FileExtension = ".png")]
-    public string? Picture { get; init; }
+    [DataValue("An effect when it is there. It grows with how far the cloud reaches.", FileExtension = ".json")]
+    public required string Effect { get; init; }
 
-    [DataValue("How long the longer side of that picture is, in tiles.", Minimum = 0, Maximum = 5)]
-    public float? PictureTiles { get; init; }
-
-    [DataValue("An effect when it is there.", FileExtension = ".json")]
-    public string? Effect { get; init; }
+    [DataValue("How far that effect reaches as it is in its file, in tiles.", Minimum = 0.1, Maximum = 20)]
+    public required float EffectTiles { get; init; }
 }
 
 /// <summary>The effects of a fight. Each is a file from the library of SFXEDTR.</summary>
@@ -143,6 +143,15 @@ internal sealed record FightEffects
 
     [DataValue("When she picks up a heart.", FileExtension = ".json")]
     public required string Heart { get; init; }
+
+    [DataValue("When she picks up a brick.", FileExtension = ".json")]
+    public required string Brick { get; init; }
+
+    [DataValue("On her, when she rolls.", FileExtension = ".json")]
+    public required string Roll { get; init; }
+
+    [DataValue("Where she falls when she has no hearts left.", FileExtension = ".json")]
+    public required string Falls { get; init; }
 
     [DataValue("When a soft wall is hit and does not break yet.", FileExtension = ".json")]
     public required string WallHit { get; init; }

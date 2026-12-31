@@ -117,6 +117,7 @@ public sealed class ActionRogueliteGameTests
         List<string> views = [view.View.Name];
         List<string> lights = [view.LightEntry.Name];
 
+        // The light of the level comes first, and the two that all places can have after it.
         for (int press = 0; press < 3; press++)
         {
             game.Play("press next-view\npress next-light");
@@ -125,7 +126,7 @@ public sealed class ActionRogueliteGameTests
         }
 
         Assert.Equal((views[0], 3), (views[3], views.Distinct().Count()));
-        Assert.Equal((lights[0], lights[1], 2), (lights[2], lights[3], lights.Distinct().Count()));
+        Assert.Equal((lights[0], 3), (lights[3], lights.Distinct().Count()));
         Assert.Contains(view.LightEntry.Name, GetHelp(game));
     }
 

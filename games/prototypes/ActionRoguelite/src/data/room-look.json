@@ -1,28 +1,129 @@
 {
   "$schema": "../schemas/room-look.schema.json",
   "formatVersion": 1,
-  "look": {
-    "wallHeight": 1.7,
-    "frontWallHeight": 0.35,
-    "pictures": { "ground": "surfaces/floor.png", "sides": "surfaces/wall.png", "top": "surfaces/wall-top.png" },
-    "tilesPerPicture": 2,
-    "corners": { "darkness": 0.55, "reach": 0.7, "darknessOutside": 0.85 },
-    "edges": { "width": 0.07, "darknessInside": 0.3 },
-    "kinds": {
-      "pillar": { "height": 1.9, "sides": "surfaces/pillar.png", "top": "surfaces/pillar.png" },
-      "soft": { "patch": { "picture": "surfaces/soft.png", "unevenness": 0.2, "rimWidth": 0.12, "rimDarkness": 0.5 } },
-      "hole": { "hole": { "depth": 1.4, "roundRim": { "width": 0.16, "height": 0.07, "picture": "surfaces/rim.png" } } }
+  "tunnels": {
+    "badger-tunnels": {
+      "look": {
+        "wallHeight": 1.7,
+        "frontWallHeight": 0.35,
+        "pictures": { "ground": "surfaces/floor.png", "sides": "surfaces/burrow-wall.png", "top": "surfaces/wall-top.png" },
+        "tilesPerPicture": 2,
+        "corners": { "darkness": 0.55, "reach": 0.7, "darknessOutside": 0.85 },
+        "edges": { "width": 0.07, "darknessInside": 0.3 },
+        "kinds": {
+          "pillar": { "height": 1.9, "sides": "surfaces/burrow-pillar.png", "top": "surfaces/burrow-pillar.png" },
+          "soft": { "patch": { "picture": "surfaces/soft.png", "unevenness": 0.2, "rimWidth": 0.12, "rimDarkness": 0.5 } },
+          "hole": { "hole": { "depth": 1.4, "roundRim": { "width": 0.16, "height": 0.07, "picture": "surfaces/rim.png" } } }
+        }
+      },
+      "torches": { "effect": "effects/flickering-torch.json", "height": 1.25, "fromWall": 0.16, "size": 1.1, "model": "torch-stick" },
+      "air": "effects/drifting-dust.json",
+      "airHeight": 1,
+      "keepsMarks": ["surfaces/soft.png"],
+      "things": [
+        { "model": "pot-shelf", "at": "backWall", "share": 0.14 },
+        { "model": "hanging-roots", "at": "backWall", "share": 0.2 },
+        { "model": "onion-string", "at": "backWall", "share": 0.16 },
+        { "model": "wall-mushrooms", "at": "backWall", "share": 0.14 },
+        { "model": "looping-root", "at": "wallTop", "tilesWide": 2, "share": 0.1 },
+        { "model": "stump", "at": "wallTop", "share": 0.1 },
+        { "model": "big-mushrooms", "at": "wallTop", "share": 0.14 },
+        { "model": "pillar-roots", "at": "pillar", "share": 1 }
+      ]
+    },
+    "sunken-cellar": {
+      "look": {
+        "wallHeight": 1.7,
+        "frontWallHeight": 0.35,
+        "pictures": { "ground": "surfaces/cellar-floor.png", "sides": "surfaces/cellar-wall.png", "top": "surfaces/cellar-top.png" },
+        "tilesPerPicture": 2,
+        "corners": { "darkness": 0.55, "reach": 0.7, "darknessOutside": 0.85 },
+        "edges": { "width": 0.07, "darknessInside": 0.3 },
+        "kinds": {
+          "pillar": { "height": 1.9, "sides": "surfaces/pillar.png", "top": "surfaces/pillar.png" },
+          "soft": { "patch": { "picture": "surfaces/soft.png", "unevenness": 0.2, "rimWidth": 0.12, "rimDarkness": 0.5 } },
+          "hole": { "hole": { "depth": 1.4, "roundRim": { "width": 0.16, "height": 0.07, "picture": "surfaces/rim.png" } } }
+        }
+      },
+      "torches": { "effect": "effects/lantern.json", "height": 1.13, "fromWall": 0.18, "size": 1, "model": "wall-lantern" },
+      "air": "effects/drifting-dust.json",
+      "airHeight": 1,
+      "keepsMarks": ["surfaces/soft.png"],
+      "things": [
+        { "model": "shop-sign", "at": "backWall", "share": 0.14 },
+        { "model": "sunken-window", "at": "backWall", "tilesWide": 2, "share": 0.2 },
+        { "model": "cartwheel", "at": "backWall", "share": 0.14 },
+        { "model": "sunken-door", "at": "backWall", "share": 0.12 },
+        { "model": "sunken-roof", "at": "wallTop", "tilesWide": 2, "share": 0.1 },
+        { "model": "barrel", "at": "wallTop", "share": 0.12 },
+        { "model": "crates", "at": "wallTop", "share": 0.12 },
+        { "model": "tilted-chair", "at": "wallTop", "share": 0.08 },
+        { "model": "pillar-chain", "at": "pillar", "share": 0.7 }
+      ]
+    },
+    "landlords-corridors": {
+      "look": {
+        "wallHeight": 1.7,
+        "frontWallHeight": 0.35,
+        "pictures": { "ground": "surfaces/corridor-floor.png", "sides": "surfaces/corridor-wall.png", "top": "surfaces/corridor-top.png" },
+        "tilesPerPicture": 2,
+        "corners": { "darkness": 0.55, "reach": 0.7, "darknessOutside": 0.85 },
+        "edges": { "width": 0.1, "darknessInside": 0.3 },
+        "kinds": {
+          "pillar": { "height": 1.9, "sides": "surfaces/corridor-pillar.png", "top": "surfaces/corridor-pillar.png" },
+          "soft": { "patch": { "picture": "surfaces/soft.png", "unevenness": 0.2, "rimWidth": 0.12, "rimDarkness": 0.5 } },
+          "hole": { "hole": { "depth": 1.4, "roundRim": { "width": 0.16, "height": 0.07, "picture": "surfaces/rim.png" } } }
+        }
+      },
+      "torches": { "effect": "effects/candle.json", "height": 1.24, "fromWall": 0.17, "size": 1.2, "model": "candle-holder" },
+      "air": "effects/drifting-dust.json",
+      "airHeight": 1,
+      "keepsMarks": ["surfaces/soft.png"],
+      "things": [
+        { "model": "door-with-plate", "at": "backWall", "share": 0.26 },
+        { "model": "framed-portrait", "at": "backWall", "share": 0.2 },
+        { "model": "wall-clock", "at": "backWall", "share": 0.1 },
+        { "model": "door-plates", "at": "backWall", "share": 0.12 },
+        { "model": "paper-boxes", "at": "wallTop", "share": 0.16 },
+        { "model": "potted-plant", "at": "wallTop", "share": 0.12 },
+        { "model": "stool", "at": "wallTop", "share": 0.08 },
+        { "model": "pillar-plate", "at": "pillar", "share": 1 }
+      ]
+    },
+    "landlords-hall": {
+      "look": {
+        "wallHeight": 1.7,
+        "frontWallHeight": 0.35,
+        "pictures": { "ground": "surfaces/corridor-floor.png", "sides": "surfaces/corridor-wall.png", "top": "surfaces/corridor-top.png" },
+        "tilesPerPicture": 2,
+        "corners": { "darkness": 0.55, "reach": 0.7, "darknessOutside": 0.85 },
+        "edges": { "width": 0.1, "darknessInside": 0.3 },
+        "kinds": {
+          "pillar": { "height": 1.9, "sides": "surfaces/corridor-pillar.png", "top": "surfaces/corridor-pillar.png" },
+          "soft": { "patch": { "picture": "surfaces/soft.png", "unevenness": 0.2, "rimWidth": 0.12, "rimDarkness": 0.5 } },
+          "hole": { "hole": { "depth": 1.4, "roundRim": { "width": 0.16, "height": 0.07, "picture": "surfaces/rim.png" } } }
+        }
+      },
+      "torches": { "effect": "effects/candle.json", "height": 1.24, "fromWall": 0.17, "size": 1.2, "model": "candle-holder" },
+      "air": "effects/drifting-dust.json",
+      "airHeight": 1,
+      "keepsMarks": ["surfaces/soft.png"],
+      "things": [
+        { "model": "door-with-plate", "at": "backWall", "share": 0.24 },
+        { "model": "hung-chair", "at": "backWall", "share": 0.3 },
+        { "model": "hung-stool", "at": "backWall", "share": 0.2 },
+        { "model": "framed-portrait", "at": "backWall", "share": 0.14 },
+        { "model": "stool", "at": "wallTop", "share": 0.16 },
+        { "model": "paper-boxes", "at": "wallTop", "share": 0.14 },
+        { "model": "potted-plant", "at": "wallTop", "share": 0.1 },
+        { "model": "pillar-plate", "at": "pillar", "share": 1 }
+      ]
     }
   },
-  "torches": {
-    "effect": "effects/flickering-torch.json",
-    "height": 1.25,
-    "fromWall": 0.16,
-    "size": 1.1,
-    "stickColor": "#5a3620",
-    "stickSize": [0.42, 0.07]
-  },
-  "air": "effects/drifting-dust.json",
-  "airHeight": 1,
-  "keepsMarks": ["surfaces/soft.png"]
+  "levels": [
+    { "tunnel": "badger-tunnels", "light": "badger-tunnels" },
+    { "tunnel": "sunken-cellar", "light": "sunken-cellar" },
+    { "tunnel": "landlords-corridors", "light": "landlords-corridors" }
+  ],
+  "rooms": { "rest": { "light": "resting-place" }, "hall": { "tunnel": "landlords-hall", "light": "landlords-hall" } }
 }

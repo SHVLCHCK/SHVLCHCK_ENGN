@@ -98,7 +98,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## ActionRoguelite
 
-[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) has no end of its story yet. After the Landlord, she only climbs up, and the night is won. The village is built from plain shapes.
+[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) has no end of its story yet. After the Landlord, she only climbs up, and the night is won. The people have not much to say, and there is no music.
 
 - Nobody has played it in a window or with a gamepad yet. Its numbers are one careful guess. The upgrades and the things to wear are not balanced against each other.
 - The charm that she wears cannot be seen on her. Her boots can, but they are small.
@@ -110,6 +110,12 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - An automatic player that hesitates like a person beats the Landlord in 8 of 10 tries with an empty village, and in 9 of 10 with a finished one. Whether he is fair for a person is not known.
 - The Landlord always repeats his attacks in the same order, and nothing on the screen says which one comes next before its sign shows.
 - When the Landlord stands behind the bell or close to her, they cover each other for a moment. The bell gets fainter only when she is behind it.
+- Clods are brown on the brown ground of the first level. Their line and their shadow set them apart.
+- The smoke of the chimneys looks like a row of pink beads.
+- The shapes that stay behind a roll are plain and blue, and easy to miss in a fight.
+- A honey puddle and the glow of a lamp have nearly the same color.
+- When a night is won, confetti falls although the hall is deep under the ground.
+- The game takes about half a second longer to its first picture than before the finished tunnels and the village.
 - The walls of the hall have no sound of their own yet. Their rumble was made for something else.
 - The villagers and the quiet visitor breathe, look at her and talk, but never leave their places. All five share the same two movements.
 - Walking with the mouse goes straight towards the click and does not go around things.
@@ -117,8 +123,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Picking up, moving and eating have sounds that were made for something else.
 - After quitting in the middle of a room, everything is as it was when she came in, also the bag.
 - On the cards and in the list of what she has, only names, sentences and numbers tell upgrades apart that do similar things. No picture shows the change itself.
-- The bees, the jars in the air, the chairs and the stools are single pictures.
+- The bees, the jars in the air, and the chairs and stools that he throws are single pictures.
 - In deep rooms, the signs above the ways are at the upper edge of the picture while she stands at the front, and the hearts cover a part of the left one.
+- Things that stand around are only at the walls, on them and on pillars. The ground of every room is empty.
 - On the map of a night, many ways cross each other.
 - A saved night goes on with the rooms that the game has now. After a room was added or changed, the rest of the night can be different.
 - A clod that stands behind her or behind the pillar can warn without being seen well. The sign on the ground shows below them.
@@ -129,7 +136,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - When she looks away from you, her head covers a part of the raised pickaxe.
 - Where she shows behind the pillar, she is one flat color, and her arms cannot be told from her body.
 - Pressed against the back of the pillar, a little too much of her head shows above it.
-- The torches throw no shadows. The shadows come from one weak light above.
+- The lamps throw no shadows. The shadows come from one weak light above.
 - Nobody has tried it with a gamepad.
 
 ## Fights and enemies

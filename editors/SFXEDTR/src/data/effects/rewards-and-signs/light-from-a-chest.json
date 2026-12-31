@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Light from a chest",
+  "about": "Rays and glitter burst out of a chest, without coins, for a game in which nothing may look like coins to pick up.",
+  "theme": "rewardsAndSigns",
+  "group": "Treasure",
+  "tags": ["chest", "open", "treasure", "light", "rays", "find"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "chest",
+  "height": 3.4,
+  "colors": { "gold": "#f5b92e", "pale": "#fff8d8" },
+  "controls": [
+    { "name": "Rays", "about": "How large the rays are.", "changes": ["rays.size", "flash.size"] },
+    { "name": "Glitter", "about": "How much glitter flies.", "most": 3, "changes": ["glitter.count"] }
+  ],
+  "parts": [
+    {
+      "id": "flash", "kind": "shape", "form": "glow", "color": "pale", "size": ["pop", 2.2], "opacity": "fade", "seconds": 0.3, "shine": 1.8
+    },
+    {
+      "id": "rays", "kind": "shape", "form": "painted", "color": "gold", "hotColor": "pale", "up": 0.2, "size": ["swell", 3.2],
+      "pattern": "rays", "repeat": 9, "turnDegrees": 25, "opacity": ["lateFade", 0.7], "seconds": 1.6, "shine": 1.4
+    },
+    {
+      "id": "glitter", "kind": "particles", "picture": "star", "color": "pale", "endColor": "gold", "count": 30, "seconds": 0.7,
+      "life": [0.6, 1.2], "size": ["pulse", 0.1, 0.24], "spread": 0.6, "spreadUp": [-0.2, 0.6], "upwardSpeed": [0.8, 2.6],
+      "slowing": 1.5, "shine": 2.4, "halo": 0.4
+    },
+    { "id": "light", "kind": "lamp", "color": "gold", "strength": ["lateFade", 2], "reach": 5, "seconds": 1.8 },
+    { "id": "open", "kind": "sound", "file": "sounds/chest-open.wav", "volume": 0.75 }
+  ]
+}

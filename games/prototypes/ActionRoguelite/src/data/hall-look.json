@@ -3,8 +3,8 @@
   "formatVersion": 1,
   "walls": {
     "height": 1.62,
-    "sides": "surfaces/pillar.png",
-    "top": "surfaces/wall-top.png",
+    "sides": "surfaces/corridor-pillar.png",
+    "top": "surfaces/corridor-top.png",
     "arrows": "#ffd257",
     "arrowsApart": 1.25,
     "arrowSize": 0.62
@@ -14,7 +14,10 @@
     "bell": "effects/bell-rings.json",
     "wallMoves": "effects/dust-cloud.json",
     "blocked": "effects/blocked-blow.json",
-    "digs": "effects/flying-soil.json",
+    "digs": "effects/running-mound.json",
+    "dazed": "effects/stunned.json",
+    "nextStage": "effects/shock-wave.json",
+    "won": "effects/confetti.json",
     "clodFalls": "effects/clod-burst.json"
   },
   "sounds": { "wallComes": "sounds/rumble.wav", "wallStops": "sounds/dust-thump.wav", "won": "sounds/victory.wav" },

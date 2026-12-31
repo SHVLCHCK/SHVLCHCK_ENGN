@@ -55,7 +55,7 @@ internal sealed class ActionRogueliteGame : Game
     {
         data = start.Data;
         look = data.Read(LookFile.FileName, LookFile.Format);
-        roomLook = data.Read(RoomLookFile.FileName, RoomLookFile.Format);
+        roomLook = RoomLookFile.Load(data);
         nightLook = data.Read(NightLookFile.FileName, NightLookFile.Format);
         fight = FightFiles.Load(data);
         tunnels = Tunnels.Load(data, roomLook, fight.Enemies);
@@ -95,7 +95,7 @@ internal sealed class ActionRogueliteGame : Game
             Flow.TryRoom(triedRoom);
         }
 
-        view = new RoomView(data.Read(ViewsFile.FileName, ViewsFile.Format), data.Read(LightsFile.FileName, LightsFile.Format), run.Visit);
+        view = new RoomView(data.Read(ViewsFile.FileName, ViewsFile.Format), LightsFile.Load(data, roomLook), run.Visit, FindPlaceLight());
     }
 
     /// <summary>The screens that lead through the game.</summary>
@@ -123,7 +123,7 @@ internal sealed class ActionRogueliteGame : Game
         RoomPicture picture = new(
             roomLook, look, fightLook, nightLook, upgradeLook.Supply, bagLook, hallLook, hall, fight, mostSoftWalls, data, gameDevices, font);
 
-        VillagePicture villagePicture = new(fight.Village, look, picture.Shelf, data, graphics);
+        VillagePicture villagePicture = new(fight.Village, look, picture.Shelf, picture.Models, data, gameDevices);
 
         devices = new Devices(
             gameDevices.Window,
@@ -152,11 +152,23 @@ internal sealed class ActionRogueliteGame : Game
         devices.Window.IsFullScreen = Settings.IsFullScreen;
     }
 
+    /// <summary>What shows the room, for tests.</summary>
+    internal RoomPicture Picture => GetDevices().Picture;
+
+    /// <summary>What shows the last heart and what waits for her, for tests.</summary>
+    internal VisitShow VisitShow => Picture.VisitShow;
+
     /// <summary>Finds where a place of the village is in the window, for tests that click it.</summary>
     internal Vector2 FindVillagePixel(Vector2 place)
     {
         return GetDevices().VillagePicture.Camera.WorldToScreen(RoomShapes.ToWorld(place), screenSize)
             ?? throw new InvalidOperationException($"The place {place} is behind the camera.");
+    }
+
+    /// <summary>Finds the name of the light that the room has in which she is.</summary>
+    private string FindPlaceLight()
+    {
+        return roomLook.FindLight(Flow.Run.Place.Level, Flow.Run.Place.Kind);
     }
 
     private ConversationBox CreateTalk(VillageVisit visit)
@@ -204,7 +216,7 @@ internal sealed class ActionRogueliteGame : Game
 
         pointer = input.MousePosition;
 
-        view.Show(Flow.Visit);
+        view.Show(Flow.Visit, FindPlaceLight());
         ApplySettings(loaded, wasFullScreen);
         DoRequests(loaded);
     }
@@ -212,7 +224,7 @@ internal sealed class ActionRogueliteGame : Game
     private void StepFlow(Devices loaded, StepTime time, InputState input)
     {
         bool wasPlaying = Flow.Step(ReadWish(input), MenuInput.Read(input), input.WasPressed(BagInput.Open), input.WasPressed("swap"));
-        view.Show(Flow.Visit);
+        view.Show(Flow.Visit, FindPlaceLight());
 
         if (wasPlaying)
         {
@@ -226,6 +238,11 @@ internal sealed class ActionRogueliteGame : Game
         }
 
         PlayCardSounds(loaded);
+
+        if (Flow.ChosenUpgrade is string upgrade)
+        {
+            loaded.Picture.ShowUpgrade(Flow.Visit, fight.Upgrades.Upgrades[upgrade].Name);
+        }
 
         if (Flow.Screen == GameScreen.Manual)
         {
@@ -256,6 +273,11 @@ internal sealed class ActionRogueliteGame : Game
                 }),
             menu,
             input.WasPressed(BagInput.Open));
+
+        if (input.WasPressed("next-light"))
+        {
+            loaded.VillagePicture.ShowNextLight();
+        }
 
         if (Flow.Village is VillageVisit visit)
         {
@@ -394,7 +416,7 @@ internal sealed class ActionRogueliteGame : Game
         else if (Flow.Village is VillageVisit walking)
         {
             loaded.VillagePainter.Draw(
-                frame, walking, Settings.TextScale, text => NameKeys(text, loaded.Font.CanDraw), controls.IsGamepadInUse);
+                frame, walking, loaded.VillagePicture.LightEntry.Name, Settings.TextScale, text => NameKeys(text, loaded.Font.CanDraw), controls.IsGamepadInUse);
 
             if (Flow.Talk is ConversationBox talk)
             {
@@ -541,6 +563,7 @@ internal sealed class ActionRogueliteGame : Game
         loaded.Mixer.EffectsVolume = Settings.EffectsLoudness;
         loaded.Vibration.PlayerStrength = Settings.VibrationShare;
         loaded.Picture.IsCalm = Settings.IsCalm == true;
+        loaded.VillagePicture.IsCalm = Settings.IsCalm == true;
         loaded.Window.IsSilentInBackground = Settings.IsSilentInBackground == true;
 
         if (Settings.IsFullScreen != wasFullScreen)

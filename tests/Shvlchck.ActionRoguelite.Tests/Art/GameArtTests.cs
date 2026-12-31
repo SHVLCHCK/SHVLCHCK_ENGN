@@ -3,6 +3,7 @@
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Art;
 using Shvlchck.Games.ActionRoguelite.Art.Cartoon;
+using Shvlchck.Games.ActionRoguelite.Art.Textures;
 using Shvlchck.Games.ActionRoguelite.Figures.Files;
 using Shvlchck.Graphics;
 using Shvlchck.Tests.Shared;
@@ -97,11 +98,15 @@ public sealed class GameArtTests
         }
     }
 
-    /// <summary>The surfaces repeat, so their left edge must go on from their right one, and their top from their bottom.</summary>
+    /// <summary>
+    /// The surfaces repeat, so their left edge must go on from their right one, and their top from their bottom. Wood below and paper above fill a
+    /// wall exactly once, so there only the sides count.
+    /// </summary>
     [Fact]
     public void TheSurfacesHaveNoSeam()
     {
         using GameData textFiles = OpenTextFiles();
+        IReadOnlyDictionary<string, PanelSurface> panels = textFiles.Read(SurfacesFile.FileName, SurfacesFile.Format).Panels;
 
         foreach ((string name, Image picture) in GameArt.DrawSurfaces(textFiles))
         {
@@ -110,7 +115,7 @@ public sealed class GameArtTests
             float down = Enumerable.Range(0, last).Max(y => CompareRows(picture, y, y + 1));
 
             Assert.True(CompareColumns(picture, last, 0) <= across, $"{name} has a seam between left and right.");
-            Assert.True(CompareRows(picture, last, 0) <= down, $"{name} has a seam between top and bottom.");
+            Assert.True(panels.ContainsKey(name) || CompareRows(picture, last, 0) <= down, $"{name} has a seam between top and bottom.");
         }
     }
 

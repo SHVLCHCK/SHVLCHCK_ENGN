@@ -32,6 +32,31 @@ internal sealed record NightLookFile
 
     [DataValue("The page with the map of a night.")]
     public required NightPageLook Page { get; init; }
+
+    [DataValue("The effects of what she finds, eats and chooses.")]
+    public required NightEffects Effects { get; init; }
+}
+
+/// <summary>The effects of a night outside of the fights. Each is a file from the library of SFXEDTR.</summary>
+internal sealed record NightEffects
+{
+    [DataValue("Above what the sign promised, from the end of the fight until she is there.", FileExtension = ".json")]
+    public required string Waits { get; init; }
+
+    [DataValue("When she is there.", FileExtension = ".json")]
+    public required string Found { get; init; }
+
+    [DataValue("When she eats a honey cake. It says how many hearts it gives.", FileExtension = ".json")]
+    public required string Ate { get; init; }
+
+    [DataValue("When she chose an upgrade. It says the name of the upgrade.", FileExtension = ".json")]
+    public required string Upgraded { get; init; }
+
+    [DataValue("Over the whole picture while she has only one heart left.", FileExtension = ".json")]
+    public required string LastHeart { get; init; }
+
+    [DataValue("How much of that there is, where 1 is as in its file.", Minimum = 0, Maximum = 1)]
+    public required float LastHeartShare { get; init; }
 }
 
 /// <summary>A sign, which promises what is in a room.</summary>

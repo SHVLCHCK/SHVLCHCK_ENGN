@@ -40,10 +40,113 @@ internal sealed record RoomLookFile
     public static DataFormat<RoomLookFile> Format { get; } = new(
         "room-look", version: 1, "How the rooms of the tunnels look.", GameJson.Default.RoomLookFile);
 
+    [DataValue("The kinds of tunnel by their names.")]
+    public required IReadOnlyDictionary<string, TunnelLook> Tunnels { get; init; }
+
+    [DataValue("How each level looks: the first one for the first level, and so on.")]
+    public required IReadOnlyList<PlaceLook> Levels { get; init; }
+
+    [DataValue("Kinds of rooms that look different from the rest of their level, such as rest and hall. What they leave out is as in their level.")]
+    public required IReadOnlyDictionary<string, OwnPlaceLook> Rooms { get; init; }
+
+    /// <summary>Finds the kind of tunnel in which a room is.</summary>
+    /// <param name="level">The level, counted from 0.</param>
+    /// <param name="kind">The kind of the room.</param>
+    public TunnelLook FindTunnel(int level, string kind)
+    {
+        return Tunnels[(Rooms.TryGetValue(kind, out OwnPlaceLook? own) ? own.Tunnel : null) ?? FindLevel(level).Tunnel];
+    }
+
+    /// <summary>Finds the name of the light in which a room is.</summary>
+    /// <param name="level">The level, counted from 0.</param>
+    /// <param name="kind">The kind of the room.</param>
+    public string FindLight(int level, string kind)
+    {
+        return (Rooms.TryGetValue(kind, out OwnPlaceLook? own) ? own.Light : null) ?? FindLevel(level).Light;
+    }
+
+    /// <summary>Lists the effects that go on all the time in a room.</summary>
+    public IEnumerable<string> ListEffects()
+    {
+        return Tunnels.Values.SelectMany(tunnel => new[] { tunnel.Torches.Effect, tunnel.Air }).Distinct();
+    }
+
+    /// <summary>Reads the file, and checks that every name in it means something.</summary>
+    /// <param name="data">The game's data.</param>
+    /// <exception cref="ShvlchckException">Thrown when the file has a mistake.</exception>
+    public static RoomLookFile Load(GameData data)
+    {
+        RoomLookFile file = data.Read(FileName, Format);
+        string[] names = [.. file.Levels.Select(level => level.Tunnel), .. file.Rooms.Values.Select(room => room.Tunnel).OfType<string>()];
+
+        if (file.Levels.Count == 0)
+        {
+            throw DataMistake.In(FileName, "There has to be at least one level in 'levels'.");
+        }
+
+        if (names.FirstOrDefault(name => !file.Tunnels.ContainsKey(name)) is string unknown)
+        {
+            throw DataMistake.In(FileName, $"There is no kind of tunnel '{unknown}'. There are: {string.Join(", ", file.Tunnels.Keys)}.");
+        }
+
+        if (file.Rooms.Keys.FirstOrDefault(kind => !RoomKinds.All.Contains(kind)) is string wrongKind)
+        {
+            throw DataMistake.In(FileName, $"There is no kind of room '{wrongKind}'. There are: {string.Join(", ", RoomKinds.All)}.");
+        }
+
+        // A room can be on several levels, so its marks have to mean something in all of them.
+        string[] kinds = [.. file.Tunnels.Values.SelectMany(tunnel => tunnel.Look.Kinds.Keys).Distinct()];
+
+        foreach ((string name, TunnelLook tunnel) in file.Tunnels)
+        {
+            if (kinds.FirstOrDefault(kind => !tunnel.Look.Kinds.ContainsKey(kind)) is string missing)
+            {
+                throw DataMistake.In(FileName, $"The tunnel '{name}' has no '{missing}' in 'kinds', but another one does.");
+            }
+        }
+
+        return file;
+    }
+
+    /// <summary>Says whether a mark of a map changes how its tile looks.</summary>
+    public bool HasKind(string mark)
+    {
+        return Tunnels.Values.First().Look.Kinds.ContainsKey(mark);
+    }
+
+    private PlaceLook FindLevel(int level)
+    {
+        return Levels[Math.Clamp(level, 0, Levels.Count - 1)];
+    }
+}
+
+/// <summary>How a level looks.</summary>
+internal sealed record PlaceLook
+{
+    [DataValue("The name of the kind of tunnel.")]
+    public required string Tunnel { get; init; }
+
+    [DataValue("The name of its light in lights.json.")]
+    public required string Light { get; init; }
+}
+
+/// <summary>What is different in a kind of room.</summary>
+internal sealed record OwnPlaceLook
+{
+    [DataValue("The name of the kind of tunnel. Leave it out for that of the level.")]
+    public string? Tunnel { get; init; }
+
+    [DataValue("The name of its light in lights.json. Leave it out for that of the level.")]
+    public string? Light { get; init; }
+}
+
+/// <summary>One kind of tunnel.</summary>
+internal sealed record TunnelLook
+{
     [DataValue("The shapes and pictures.")]
     public required RoomLook Look { get; init; }
 
-    [DataValue("The torches.")]
+    [DataValue("The torches, or other lamps on the walls.")]
     public required TorchLook Torches { get; init; }
 
     [DataValue("The effect that plays in the whole room, such as dust.", FileExtension = ".json")]
@@ -54,6 +157,9 @@ internal sealed record RoomLookFile
 
     [DataValue("The pictures of the ground on which feet leave marks.")]
     public required IReadOnlyList<string> KeepsMarks { get; init; }
+
+    [DataValue("What stands and hangs around at the walls. It is never in the way.")]
+    public required IReadOnlyList<WallThing> Things { get; init; }
 }
 
 /// <summary>How the torches look.</summary>
@@ -71,9 +177,6 @@ internal sealed record TorchLook
     [DataValue("How large the flame is. 1 is as large as in the file of the effect.", Minimum = 0.05, Maximum = 10)]
     public required float Size { get; init; }
 
-    [DataValue("The color of the stick.")]
-    public required Color StickColor { get; init; }
-
-    [DataValue("How long and how thick the stick is, in tiles.")]
-    public required IReadOnlyList<float> StickSize { get; init; }
+    [DataValue("The name of the model that holds the flame. It is made for a wall at its back, and its lower side is on the ground.")]
+    public required string Model { get; init; }
 }

@@ -80,6 +80,44 @@
             "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
             "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
             "format": "color-hex"
+          },
+          "roots": {
+            "description": "Roots that hang down through the earth. Leave them out for none.",
+            "type": "object",
+            "properties": {
+              "count": {
+                "description": "How many there are.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50
+              },
+              "width": {
+                "description": "How wide the thickest one is, as a part of the picture.",
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 0.3
+              },
+              "winding": {
+                "description": "How far they wind to the sides, as a part of the picture.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.5
+              },
+              "color": {
+                "description": "Their color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              }
+            },
+            "required": [
+              "count",
+              "width",
+              "winding",
+              "color"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -146,6 +184,32 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1
+          },
+          "shift": {
+            "description": "How much later every second row begins, in stones. Leave it out for 0.5.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5
+          },
+          "unevenness": {
+            "description": "How uneven the stones are: 1 is like stones from a field, and 0 is cut exactly. Leave it out for 1.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "isChecked": {
+            "description": "Whether the colors take turns like on a board for draughts. Leave it out for a random color for each stone.",
+            "type": "boolean"
+          },
+          "isUpright": {
+            "description": "Whether the rows go up instead of to the side, such as upright boards. Leave it out for rows to the side.",
+            "type": "boolean"
+          },
+          "grain": {
+            "description": "How strong the lines of wood are, from 0 for stone. Leave it out for 0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
           }
         },
         "required": [
@@ -159,13 +223,79 @@
         ],
         "additionalProperties": false
       }
+    },
+    "panels": {
+      "description": "Pictures of walls with wood below and paper above. The lower edge of the picture is the ground.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "woodShare": {
+            "description": "How high the wood is, as a part of the picture.",
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.95
+          },
+          "panels": {
+            "description": "How many panels are beside each other.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          },
+          "wood": {
+            "description": "The color of the wood.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "rail": {
+            "description": "The color of the rail above the wood.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "paper": {
+            "description": "The color of the paper.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "stripe": {
+            "description": "The color of the stripes on the paper.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "stripes": {
+            "description": "How many stripes there are.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          }
+        },
+        "required": [
+          "woodShare",
+          "panels",
+          "wood",
+          "rail",
+          "paper",
+          "stripe",
+          "stripes"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
     "formatVersion",
     "size",
     "earth",
-    "walls"
+    "walls",
+    "panels"
   ],
   "additionalProperties": false
 }

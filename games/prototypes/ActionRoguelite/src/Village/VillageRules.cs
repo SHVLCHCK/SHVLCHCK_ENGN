@@ -36,7 +36,7 @@ internal sealed class VillageRules
     public static VillageRules Load(GameData data, CarryingRules carrying)
     {
         VillageFile file = data.Read(VillageFile.FileName, VillageFile.Format);
-        if (FindMistake(file, carrying) is string mistake)
+        if (FindMistake(file, data.Read(ModelsFile.FileName, ModelsFile.Format), carrying) is string mistake)
         {
             throw DataMistake.In(VillageFile.FileName, mistake);
         }
@@ -106,7 +106,7 @@ internal sealed class VillageRules
         return Buildings.SelectMany(building => building.Levels.Take(state.GetLevel(building.Name)));
     }
 
-    private static string? FindMistake(VillageFile file, CarryingRules carrying)
+    private static string? FindMistake(VillageFile file, ModelsFile modelsFile, CarryingRules carrying)
     {
         if (file.Buildings.Count == 0)
         {
@@ -137,16 +137,20 @@ internal sealed class VillageRules
                 {
                     return $"buildings.{building.Name}: There is no thing '{unknown}' in {ItemsFile.FileName}.";
                 }
-
-                if (!file.Models.ContainsKey(level.Model))
-                {
-                    return $"buildings.{building.Name}: There is no model '{level.Model}' in 'models'.";
-                }
             }
         }
 
-        return file.Scenery.FirstOrDefault(scenery => !file.Models.ContainsKey(scenery.Model)) is VillageScenery lost
-            ? $"scenery: There is no model '{lost.Model}' in 'models'."
-            : !file.Models.ContainsKey("empty") ? "'models' needs 'empty', which is a place where nothing stands yet." : null;
+        IEnumerable<string> models = file.Buildings.SelectMany(building => building.Levels).Select(level => level.Model)
+            .Concat(file.Scenery.Select(scenery => scenery.Model)).Append(file.EmptyPlace);
+
+        if (models.FirstOrDefault(model => !modelsFile.Models.ContainsKey(model)) is string lost)
+        {
+            return $"There is no model '{lost}' in {ModelsFile.FileName}.";
+        }
+
+        IEnumerable<string> owners = file.Lamps.Select(lamp => lamp.Building).Concat(file.Effects.Select(effect => effect.Building)).OfType<string>();
+        return owners.FirstOrDefault(owner => file.Buildings.All(building => building.Name != owner)) is string stranger
+            ? $"There is no building '{stranger}', but a lamp or an effect belongs to it."
+            : file.Lights.Count == 0 ? "'lights' needs at least one." : null;
     }
 }

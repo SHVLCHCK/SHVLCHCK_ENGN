@@ -1,8 +1,8 @@
 // 261231_code
 // 261231_documentation
-using System.Text.Json.Serialization;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
+using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.ActionRoguelite.Files;
@@ -24,20 +24,29 @@ internal sealed record VillageFile
     [DataValue("How much of the village the camera shows at most, in tiles to the sides and to the back.")]
     public required IReadOnlyList<float> ShowsTiles { get; init; }
 
-    [DataValue("The evening light.")]
-    public required LightEntry Light { get; init; }
+    [DataValue("The kinds of light. The first one counts, and a key goes to the next one for comparing them.")]
+    public required IReadOnlyList<VillageLight> Lights { get; init; }
+
+    [DataValue("How the camera moves when she comes into the village.")]
+    public required VillageArrival Arrival { get; init; }
 
     [DataValue("The ground of the village.")]
     public required VillageGround Ground { get; init; }
 
-    [DataValue("The shapes of which things are made, by their names. Each shape is a list of pieces.")]
-    public required IReadOnlyDictionary<string, IReadOnlyList<VillagePiece>> Models { get; init; }
+    [DataValue("The name of the model for a place where nothing stands yet.")]
+    public required string EmptyPlace { get; init; }
 
     [DataValue("What stands in the village from the beginning, such as houses and trees.")]
     public required IReadOnlyList<VillageScenery> Scenery { get; init; }
 
     [DataValue("The places where a lamp shines.")]
     public required IReadOnlyList<VillageLamp> Lamps { get; init; }
+
+    [DataValue("The effects that go on all the time.")]
+    public required IReadOnlyList<VillageEffect> Effects { get; init; }
+
+    [DataValue("The effects of a building that rises.")]
+    public required VillageBuildEffects BuildEffects { get; init; }
 
     [DataValue("Where she is when she comes into the village, in tiles from the lower left corner.")]
     public required IReadOnlyList<float> Start { get; init; }
@@ -73,57 +82,136 @@ internal sealed record VillageFile
     public required VillageTexts Texts { get; init; }
 }
 
-/// <summary>The ground of the village.</summary>
+/// <summary>One kind of light over the village, with the sky that belongs to it.</summary>
+internal sealed record VillageLight
+{
+    [DataValue("The light on the ground and on everything.")]
+    public required LightEntry Light { get; init; }
+
+    [DataValue("The color of the sky straight above.")]
+    public required Color SkyTop { get; init; }
+
+    [DataValue("The color of the sky at the horizon, which is also that of everything far away.")]
+    public required Color Horizon { get; init; }
+
+    [DataValue("How bright the stars are.", Minimum = 0, Maximum = 10)]
+    public required float Stars { get; init; }
+
+    [DataValue("How much of the sky the clouds cover.", Minimum = 0, Maximum = 1)]
+    public required float Clouds { get; init; }
+
+    [DataValue("The color of the clouds.")]
+    public required Color CloudColor { get; init; }
+}
+
+/// <summary>How she comes into the village: the camera begins low, where the sky is seen, and rises.</summary>
+internal sealed record VillageArrival
+{
+    [DataValue("How long the camera takes, in seconds. 0 is not at all.", Minimum = 0, Maximum = 10)]
+    public required float Seconds { get; init; }
+
+    [DataValue("How far the camera looks down at the beginning, in degrees.", Minimum = 0, Maximum = 80)]
+    public required float DegreesDown { get; init; }
+
+    [DataValue("How high above the ground it looks at the beginning, in tiles.", Minimum = 0, Maximum = 20)]
+    public required float LooksAbove { get; init; }
+
+    [DataValue("How far away it is at the beginning, in tiles.", Minimum = 1, Maximum = 100)]
+    public required float Distance { get; init; }
+}
+
+/// <summary>The ground of the village. Tiles with the mark path are ways, and grass grows on all others.</summary>
 internal sealed record VillageGround
 {
-    [DataValue("The picture of the grass.")]
+    [DataValue("The picture below the grass.", FileExtension = ".png")]
     public required string Picture { get; init; }
 
     [DataValue("How many tiles one picture covers.", Minimum = 0.5, Maximum = 20)]
     public required float TilesPerPicture { get; init; }
 
-    [DataValue("The picture of the paths.")]
-    public required string PathPicture { get; init; }
+    [DataValue("The ways.")]
+    public required RoomPatch Path { get; init; }
 
-    [DataValue("The paths, each as left, bottom, width and depth in tiles.")]
-    public required IReadOnlyList<IReadOnlyList<float>> Paths { get; init; }
+    [DataValue("How far the ground goes on around the map, in tiles.", Minimum = 0, Maximum = 200)]
+    public required float Beyond { get; init; }
+
+    [DataValue("How far the grass goes on around the map, in tiles.", Minimum = 0, Maximum = 40)]
+    public required float GrassBeyond { get; init; }
+
+    [DataValue("The effect that says what the grass looks like.", FileExtension = ".json")]
+    public required string Grass { get; init; }
+
+    [DataValue("The color of the blades at the ground.")]
+    public required Color GrassRoot { get; init; }
+
+    [DataValue("The color of their tips.")]
+    public required Color GrassTip { get; init; }
+
+    [DataValue("How many blades grow on a tile.", Minimum = 1, Maximum = 1000)]
+    public required float BladesPerTile { get; init; }
+
+    [DataValue("How long the longest blades are, in tiles.", Minimum = 0.01, Maximum = 2)]
+    public required float GrassHeight { get; init; }
+
+    [DataValue("How wide a blade is, in tiles.", Minimum = 0.001, Maximum = 0.5)]
+    public required float GrassWidth { get; init; }
+
+    [DataValue("The effect that says how the wind blows.", FileExtension = ".json")]
+    public required string Wind { get; init; }
+
+    [DataValue("How far a gust bends what sways, in degrees for each tile per second of the wind.", Minimum = 0, Maximum = 10)]
+    public required float Sway { get; init; }
 }
 
-/// <summary>The kind of a piece of a shape.</summary>
-[JsonConverter(typeof(DataEnumConverter<PieceShape>))]
-internal enum PieceShape
+/// <summary>An effect that goes on all the time in the village, such as smoke.</summary>
+internal sealed record VillageEffect
 {
-    Box,
-    Ball,
+    [DataValue("The effect.", FileExtension = ".json")]
+    public required string Effect { get; init; }
 
-    /// <summary>A roof with two sides that slope to the front and the back.</summary>
-    Roof,
-}
-
-/// <summary>A piece of a shape.</summary>
-internal sealed record VillagePiece
-{
-    [DataValue("What it is.")]
-    public required PieceShape Shape { get; init; }
-
-    [DataValue("The middle of its lower side: to the right, up, and to the back, in tiles.")]
+    [DataValue("Where it is.")]
     public required IReadOnlyList<float> At { get; init; }
 
-    [DataValue("Its width, height and depth, in tiles.")]
-    public required IReadOnlyList<float> Size { get; init; }
+    [DataValue("How high it is, in tiles.", Minimum = 0, Maximum = 10)]
+    public required float Height { get; init; }
 
-    [DataValue("Its color.")]
-    public required Color Color { get; init; }
+    [DataValue("How large it is. 1 is as large as in its file.", Minimum = 0.05, Maximum = 10)]
+    public required float Size { get; init; }
+
+    [DataValue("The building to which it belongs. Leave it out when it is always there.")]
+    public string? Building { get; init; }
+
+    [DataValue("From which size of that building on it is there. Leave it out for the first one.", Minimum = 1, Maximum = 9)]
+    public int? FromSize { get; init; }
+}
+
+/// <summary>What is seen when a building rises.</summary>
+internal sealed record VillageBuildEffects
+{
+    [DataValue("The dust around it while it rises.", FileExtension = ".json")]
+    public required string Dust { get; init; }
+
+    [DataValue("How often dust flies up, in seconds.", Minimum = 0.05, Maximum = 5)]
+    public required float SecondsBetweenDust { get; init; }
+
+    [DataValue("When it stands.", FileExtension = ".json")]
+    public required string Finished { get; init; }
 }
 
 /// <summary>Something that stands in the village from the beginning.</summary>
 internal sealed record VillageScenery
 {
-    [DataValue("The name of its shape.")]
+    [DataValue("The name of its model in models.json.")]
     public required string Model { get; init; }
 
     [DataValue("Where it stands.")]
     public required IReadOnlyList<float> At { get; init; }
+
+    [DataValue("How far it is turned to the left, in degrees. Leave it out for not at all.", Minimum = -360, Maximum = 360)]
+    public float? Degrees { get; init; }
+
+    [DataValue("Whether the wind bends it, such as a tree. Leave it out for something firm.")]
+    public bool? Sways { get; init; }
 }
 
 /// <summary>A lamp of the village.</summary>
@@ -141,8 +229,14 @@ internal sealed record VillageLamp
     [DataValue("Its color.")]
     public required Color Color { get; init; }
 
-    [DataValue("How strong it is.", Minimum = 0, Maximum = 5)]
+    [DataValue("How strong it is.", Minimum = 0, Maximum = 10)]
     public required float Strength { get; init; }
+
+    [DataValue("The building to which it belongs. Leave it out when it is always there.")]
+    public string? Building { get; init; }
+
+    [DataValue("From which size of that building on it shines. Leave it out for the first one.", Minimum = 1, Maximum = 9)]
+    public int? FromSize { get; init; }
 }
 
 /// <summary>One of the five lost things and the building that comes back with it.</summary>
@@ -173,7 +267,7 @@ internal sealed record VillageLevel
     [DataValue("What it gives, as a sentence.")]
     public required string Sentence { get; init; }
 
-    [DataValue("The name of its shape.")]
+    [DataValue("The name of its model in models.json.")]
     public required string Model { get; init; }
 
     [DataValue("How many honey cakes she gets at the beginning of each night.", Minimum = 0, Maximum = 10)]
@@ -221,7 +315,7 @@ internal sealed record VillageSounds
 /// <summary>The texts of the village. {bricks}, {price}, {name}, {sentence} and the actions of input.json are put into them.</summary>
 internal sealed record VillageTexts
 {
-    [DataValue("The heading over the village.")]
+    [DataValue("The heading over the village. {light} is the name of the light.")]
     public required string Title { get; init; }
 
     [DataValue("How many bricks are at home. {bricks} is the number.")]

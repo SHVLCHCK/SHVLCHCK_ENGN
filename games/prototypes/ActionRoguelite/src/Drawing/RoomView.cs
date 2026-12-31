@@ -15,15 +15,20 @@ internal sealed class RoomView
     private RoomVisit shownVisit;
     private FollowCamera camera;
     private int viewIndex;
-    private int lightIndex;
+    private string placeLight;
+
+    /// <summary>Which of the lights that are the same everywhere, or -1 for that of the place.</summary>
+    private int lightIndex = -1;
 
     /// <param name="views">The ways of looking into a room.</param>
     /// <param name="lights">The kinds of light.</param>
     /// <param name="visit">The visit with which the game begins.</param>
-    public RoomView(ViewsFile views, LightsFile lights, RoomVisit visit)
+    /// <param name="placeLight">The name of the light that its room has.</param>
+    public RoomView(ViewsFile views, LightsFile lights, RoomVisit visit, string placeLight)
     {
         this.views = views;
         this.lights = lights;
+        this.placeLight = placeLight;
         shownVisit = visit;
         camera = new FollowCamera(View.Camera, FindTarget(visit.Feet));
         Light = LightEntry.CreateLight();
@@ -33,7 +38,7 @@ internal sealed class RoomView
     public ViewEntry View => views.Views[viewIndex];
 
     /// <summary>Which kind of light there is now.</summary>
-    public LightEntry LightEntry => lights.Lights[lightIndex];
+    public LightEntry LightEntry => lightIndex < 0 ? lights.Places[placeLight] : lights.Lights[lightIndex];
 
     /// <summary>The same light for the engine.</summary>
     public Light Light { get; private set; }
@@ -55,12 +60,20 @@ internal sealed class RoomView
     }
 
     /// <summary>Looks at once at her when she is in another room. She stands somewhere else there, and the camera should not fly to her.</summary>
-    public void Show(RoomVisit visit)
+    /// <param name="visit">The visit.</param>
+    /// <param name="ownLight">The name of the light that its room has.</param>
+    public void Show(RoomVisit visit, string ownLight)
     {
         if (visit != shownVisit)
         {
             shownVisit = visit;
             camera.JumpTo(FindTarget(visit.Feet));
+        }
+
+        if (ownLight != placeLight)
+        {
+            placeLight = ownLight;
+            Light = LightEntry.CreateLight();
         }
     }
 
@@ -71,10 +84,10 @@ internal sealed class RoomView
         camera = new FollowCamera(View.Camera, FindTarget(feet));
     }
 
-    /// <summary>Goes to the next kind of light.</summary>
+    /// <summary>Goes to the next kind of light. After the last one comes that of the place again.</summary>
     public void ShowNextLight()
     {
-        lightIndex = (lightIndex + 1) % lights.Lights.Count;
+        lightIndex = lightIndex == lights.Lights.Count - 1 ? -1 : lightIndex + 1;
         Light = LightEntry.CreateLight();
     }
 

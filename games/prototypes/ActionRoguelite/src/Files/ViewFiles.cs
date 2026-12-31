@@ -44,8 +44,25 @@ internal sealed record LightsFile
     public static DataFormat<LightsFile> Format { get; } = new(
         "lights", version: 1, "The kinds of light in which a room can be.", GameJson.Default.LightsFile);
 
-    [DataValue("The kinds of light. The first one counts, and a key goes to the next one for comparing them.")]
+    [DataValue("The light that each place has of its own, by the names that room-look.json uses.")]
+    public required IReadOnlyDictionary<string, LightEntry> Places { get; init; }
+
+    [DataValue("Other kinds of light, which are the same everywhere. A key goes from the light of the place to each of them, for comparing them.")]
     public required IReadOnlyList<LightEntry> Lights { get; init; }
+
+    /// <summary>Reads the file, and checks that every place of the tunnels has its light.</summary>
+    /// <param name="data">The game's data.</param>
+    /// <param name="look">How the rooms look.</param>
+    /// <exception cref="ShvlchckException">Thrown when the file has a mistake.</exception>
+    public static LightsFile Load(GameData data, RoomLookFile look)
+    {
+        LightsFile file = data.Read(FileName, Format);
+        IEnumerable<string> names = look.Levels.Select(level => level.Light).Concat(look.Rooms.Values.Select(room => room.Light).OfType<string>());
+
+        return names.FirstOrDefault(name => !file.Places.ContainsKey(name)) is string missing
+            ? throw DataMistake.In(FileName, $"There is no light '{missing}' in 'places', but {RoomLookFile.FileName} names it.")
+            : file;
+    }
 }
 
 /// <summary>One kind of light.</summary>
@@ -71,6 +88,18 @@ internal sealed record LightEntry
 
     [DataValue("How dark the corners of the picture are, from 0 to 1.", Minimum = 0, Maximum = 1)]
     public required float DarkCorners { get; init; }
+
+    [DataValue("How strong the colors are: 0 is gray, 1 leaves them as they are, and more makes them stronger. Leave it out for 1.", Minimum = 0, Maximum = 2)]
+    public float? Colorfulness { get; init; }
+
+    [DataValue("How far bright and dark are apart. 1 leaves them as they are. Leave it out for 1.", Minimum = 0, Maximum = 2)]
+    public float? Contrast { get; init; }
+
+    /// <summary>Gives what it does to the colors of the picture.</summary>
+    public ColorMood CreateMood()
+    {
+        return new ColorMood(Color.White, Colorfulness ?? 1f, Contrast ?? 1f);
+    }
 
     /// <summary>Makes the light for the engine.</summary>
     public Light CreateLight()

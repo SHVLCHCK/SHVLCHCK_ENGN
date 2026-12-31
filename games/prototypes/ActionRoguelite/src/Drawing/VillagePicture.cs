@@ -2,64 +2,76 @@
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Effects;
+using Shvlchck.Engine;
 using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Games.ActionRoguelite.Village;
 using Shvlchck.Graphics;
+using Shvlchck.Particles;
+using Shvlchck.SoundMaking;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
-/// <summary>Draws the village: its ground, its houses made of plain shapes, those who live there, and her. It never changes the rules.</summary>
+/// <summary>Draws the village: its meadow, its houses, those who live there, and her. It never changes the rules.</summary>
 internal sealed class VillagePicture
 {
-    /// <summary>The camera looks a little above the ground.</summary>
-    private const float LooksAbove = 0.6f;
-
     /// <summary>Each of the villagers begins to breathe this much later than the one before.</summary>
     private const float ShareBetweenTwo = 0.382f;
 
+    /// <summary>In tiles: how far feet push the grass aside.</summary>
+    private const float PushedGrass = 0.55f;
+
+    /// <summary>A number for the chance in effects that never end, so that every start of the game looks the same.</summary>
+    private const int FirstChance = 1;
+
+    /// <summary>In tiles: far things take the color of the horizon from here on, and have half of it there.</summary>
+    private const float HazeStarts = 32f;
+    private const float HazeHalf = 22f;
+
     private readonly VillageFile file;
-    private readonly GraphicsDevice graphics;
-    private readonly Light light;
+    private readonly VillageMeadow meadow;
+    private readonly VillageCamera camera;
     private readonly WorldEffects worldEffects = new();
+    private readonly Sky sky = new() { Stars = new SkyStars(), Clouds = new SkyClouds() };
+    private readonly Haze haze = new() { StartDistance = HazeStarts, HalfDistance = HazeHalf };
     private readonly FigurePainter painter;
     private readonly HeroineFigure heroine;
-    private readonly MeshInstance[] ground;
-    private readonly Lamp[] lamps;
     private readonly (string Word, Vector2 Place, PersonFigure Figure)[] villagers;
-    private readonly MeshInstance[] scenery;
+    private readonly GrassPush[] feet;
+    private readonly (ModelMeshes Model, Vector3 Place, Quaternion Turn, bool Sways)[] scenery;
 
     /// <summary>For each building, its shape at each size, where 0 is the empty place. A frame must not make a new text to find one.</summary>
-    private readonly MeshInstance[][][] places;
-    private readonly Dictionary<PieceShape, Mesh> meshes = [];
-    private readonly Dictionary<Color, Material> materials = [];
-    private FollowCamera camera;
+    private readonly ModelMeshes[][] places;
+    private readonly EffectPlayer effects;
+    private readonly EffectSounds sounds;
+    private readonly EffectFeel feel;
+    private readonly Effect[] lasting;
+    private readonly PlayingEffect[] playing;
+    private readonly Effect dust;
+    private readonly Effect finished;
+    private Light light;
+    private int lightIndex;
+    private float secondsUntilDust;
+    private bool isRising;
     private VillageVisit? shownVisit;
 
     /// <param name="rules">What the village is.</param>
     /// <param name="look">How she looks.</param>
     /// <param name="shelf">The pictures.</param>
+    /// <param name="models">The models.</param>
     /// <param name="data">The game's data.</param>
-    /// <param name="graphics">The graphics card.</param>
-    public VillagePicture(VillageRules rules, LookFile look, PictureShelf shelf, GameData data, GraphicsDevice graphics)
+    /// <param name="devices">What draws, sounds and vibrates.</param>
+    public VillagePicture(VillageRules rules, LookFile look, PictureShelf shelf, ModelShelf models, GameData data, GameDevices devices)
     {
         file = rules.File;
-        this.graphics = graphics;
-        light = file.Light.CreateLight();
+        GraphicsDevice graphics = devices.Graphics;
+        meadow = new VillageMeadow(file.Ground, rules.Map, shelf, data, graphics);
+        camera = new VillageCamera(file, VillageVisit.ToPlace(file.Start));
+        light = LightEntry.CreateLight();
         painter = new FigurePainter(graphics);
         heroine = new HeroineFigure(look, FigureModel.Load(data, look.Heroine.Figure, look.Heroine.Movements, graphics));
-        camera = new FollowCamera(file.Camera.Camera, FindTarget(VillageVisit.ToPlace(file.Start)));
-        ground = CreateGround(shelf);
-        lamps =
-        [
-            .. file.Lamps.Select(lamp => new Lamp(lamp.Reach)
-            {
-                Position = RoomShapes.ToWorld(VillageVisit.ToPlace(lamp.At), lamp.Height),
-                Color = lamp.Color,
-                Strength = lamp.Strength,
-            }),
-        ];
         villagers =
         [
             .. file.Villagers.Select((villager, number) => (
@@ -68,29 +80,66 @@ internal sealed class VillagePicture
                 new PersonFigure(
                     villager.Look, FigureModel.Load(data, villager.Look.Figure, villager.Look.Movements, graphics), number * ShareBetweenTwo % 1f))),
         ];
+        feet = [default, .. villagers.Select(villager => new GrassPush(RoomShapes.ToWorld(villager.Place), PushedGrass))];
 
-        scenery = [.. file.Scenery.SelectMany(thing => CreateModel(thing.Model, VillageVisit.ToPlace(thing.At)))];
-        places =
+        Dictionary<string, ModelMeshes> shapes = file.Scenery.Select(thing => thing.Model).Distinct().ToDictionary(name => name, models.Create);
+        scenery =
         [
-            .. file.Buildings.Select(building => (MeshInstance[][])
-            [
-                CreateModel("empty", VillageVisit.ToPlace(building.At)),
-                .. building.Levels.Select(level => CreateModel(level.Model, VillageVisit.ToPlace(building.At))),
-            ]),
+            .. file.Scenery.Select(thing => (
+                shapes[thing.Model],
+                RoomShapes.ToWorld(VillageVisit.ToPlace(thing.At)),
+                Quaternion.CreateFromAxisAngle(Vector3.UnitY, float.DegreesToRadians(thing.Degrees ?? 0f)),
+                thing.Sways == true)),
         ];
+        ModelMeshes empty = models.Create(file.EmptyPlace);
+        places = [.. file.Buildings.Select(building => (ModelMeshes[])[empty, .. building.Levels.Select(level => models.Create(level.Model))])];
+
+        effects = new EffectPlayer(graphics, ParticleView.Space);
+        effects.UseWind(meadow.Wind);
+        sounds = new EffectSounds(data, devices.Mixer);
+        feel = new EffectFeel { CanFreeze = false, Vibration = devices.Vibration };
+        lasting = [.. file.Effects.Select(effect => Read(effect.Effect))];
+        playing = new PlayingEffect[lasting.Length];
+        dust = Read(file.BuildEffects.Dust);
+        finished = Read(file.BuildEffects.Finished);
+        UseLight();
+
+        Effect Read(string fileName)
+        {
+            Effect effect = Effect.Read(data, fileName, ArtStyle.Cartoon);
+            effects.Prepare(effect);
+            return effect;
+        }
     }
 
     /// <summary>The camera at the last step, which turns a click into a place on the ground.</summary>
     public Camera Camera => camera.GetCamera(1f);
 
-    /// <summary>Moves all figures and the camera on by one step.</summary>
+    /// <summary>Which kind of light there is now.</summary>
+    public LightEntry LightEntry => file.Lights[lightIndex].Light;
+
+    /// <summary>Whether flashes, shaking and large movements are weak, because the player wants it.</summary>
+    public bool IsCalm
+    {
+        get => effects.IsCalm;
+        set => effects.IsCalm = value;
+    }
+
+    /// <summary>Goes to the next kind of light.</summary>
+    public void ShowNextLight()
+    {
+        lightIndex = (lightIndex + 1) % file.Lights.Count;
+        UseLight();
+    }
+
+    /// <summary>Moves all figures, the grass and the camera on by one step.</summary>
     /// <param name="visit">What happens in the village.</param>
     /// <param name="talker">The word for the villager who talks to her, or null.</param>
     /// <param name="seconds">How long the step is.</param>
     public void Step(VillageVisit visit, string? talker, float seconds)
     {
         Enter(visit);
-        Vector2 toViewer = RoomShapes.ToMap(-camera.UpOnScreen);
+        Vector2 toViewer = RoomShapes.ToMap(-camera.Away);
 
         foreach ((string word, Vector2 place, PersonFigure figure) in villagers)
         {
@@ -98,7 +147,14 @@ internal sealed class VillagePicture
         }
 
         heroine.Walk(visit.Feet, visit.PreviousFeet, visit.Heading, FindTool(visit), visit.Stay.Belongings, seconds);
-        camera.Follow(FindTarget(visit.Feet), seconds);
+        camera.Step(visit.Feet, seconds);
+        meadow.Step(seconds);
+        sky.Seconds += seconds;
+        ShowBuilding(visit, seconds);
+        ShowLastingEffects(visit);
+        effects.Step(seconds);
+        feel.Step(seconds, effects.Wishes);
+        sounds.Play(effects.Wishes);
     }
 
     /// <summary>Draws everything but the words.</summary>
@@ -106,39 +162,50 @@ internal sealed class VillagePicture
     {
         Enter(visit);
         Camera shown = camera.GetCamera(blend);
-        worldEffects.DarkCorners = file.Light.DarkCorners;
-        frame.Clear(file.Light.Background);
+        worldEffects.DarkCorners = LightEntry.DarkCorners;
+        worldEffects.Mood = LightEntry.CreateMood();
         frame.UseCamera(shown);
+        frame.UseSky(sky);
+        feel.Show(frame, blend, worldEffects);
+        frame.UseHaze(haze);
         frame.UseLight(light);
         frame.UseEffects(worldEffects);
 
-        foreach (MeshInstance surface in ground)
+        Vector3 foot = RoomShapes.ToWorld(Vector2.Lerp(visit.PreviousFeet, visit.Feet, blend));
+        feet[0] = new GrassPush(foot, PushedGrass);
+        meadow.Draw(frame, feet);
+        DrawLamps(frame, visit);
+
+        foreach ((ModelMeshes model, Vector3 place, Quaternion turn, bool sways) in scenery)
         {
-            frame.Draw(surface);
+            model.Draw(frame, place, sways ? meadow.FindSway(place) * turn : turn);
         }
 
-        foreach (Lamp lamp in lamps)
-        {
-            frame.Draw(lamp);
-        }
-
-        DrawScenery(frame);
         DrawPlaces(frame, visit);
-        FigureDrawing drawing = new(frame, camera.UpOnScreen, shown, blend);
+        FigureDrawing drawing = new(frame, camera.Away, shown, blend);
 
         foreach ((_, Vector2 place, PersonFigure figure) in villagers)
         {
             figure.Draw(drawing, painter, place);
         }
 
-        heroine.Draw(drawing, painter, RoomShapes.ToWorld(Vector2.Lerp(visit.PreviousFeet, visit.Feet, blend)));
+        heroine.Draw(drawing, painter, foot);
+        effects.Draw(frame, blend);
     }
 
-    private void DrawScenery(Frame frame)
+    private void DrawLamps(Frame frame, VillageVisit visit)
     {
-        foreach (MeshInstance piece in scenery)
+        foreach (VillageLamp lamp in file.Lamps)
         {
-            frame.Draw(piece);
+            if (IsThere(visit, lamp.Building, lamp.FromSize))
+            {
+                frame.Draw(new Lamp(lamp.Reach)
+                {
+                    Position = RoomShapes.ToWorld(VillageVisit.ToPlace(lamp.At), lamp.Height),
+                    Color = lamp.Color,
+                    Strength = lamp.Strength * LightEntry.TorchStrength,
+                });
+            }
         }
     }
 
@@ -150,16 +217,63 @@ internal sealed class VillagePicture
             int level = visit.Stay.State.GetLevel(building.Name);
             float risen = visit.Rising == building.Name ? visit.RisenShare : 1f;
 
-            foreach (MeshInstance piece in places[number][level])
+            // A new house grows out of the ground.
+            places[number][level].Draw(frame, RoomShapes.ToWorld(VillageVisit.ToPlace(building.At)), Quaternion.Identity, MathF.Max(risen, 0.01f));
+        }
+    }
+
+    /// <summary>Dust flies up around a house that rises, and paper when it stands.</summary>
+    private void ShowBuilding(VillageVisit visit, float seconds)
+    {
+        bool wasRising = isRising;
+        isRising = visit.Rising is not null && visit.RisenShare < 1f;
+
+        if (visit.Rising is not string name || (!isRising && !wasRising))
+        {
+            return;
+        }
+
+        Vector3 place = RoomShapes.ToWorld(VillageVisit.ToPlace(visit.Stay.Rules.Find(name).At));
+
+        if (!isRising)
+        {
+            _ = effects.Start(finished, place + Vector3.UnitZ);
+            return;
+        }
+
+        secondsUntilDust = wasRising ? secondsUntilDust - seconds : 0f;
+
+        if (secondsUntilDust <= 0f)
+        {
+            secondsUntilDust += file.BuildEffects.SecondsBetweenDust;
+            _ = effects.Start(dust, place + Vector3.UnitZ);
+        }
+    }
+
+    /// <summary>Smoke begins when there is a chimney.</summary>
+    private void ShowLastingEffects(VillageVisit visit)
+    {
+        for (int number = 0; number < playing.Length; number++)
+        {
+            VillageEffect effect = file.Effects[number];
+            bool isThere = IsThere(visit, effect.Building, effect.FromSize) && !(isRising && effect.Building == visit.Rising);
+
+            if (isThere && !playing[number].IsPlaying)
             {
-                // A new house grows out of the ground.
-                frame.Draw(risen >= 1f ? piece : piece with
-                {
-                    Position = piece.Position with { Y = piece.Position.Y * risen },
-                    Scale = piece.Scale with { Y = piece.Scale.Y * MathF.Max(risen, 0.01f) },
-                });
+                playing[number] = effects.Start(lasting[number], RoomShapes.ToWorld(VillageVisit.ToPlace(effect.At), effect.Height), FirstChance + number);
+                playing[number].Adjust(size: effect.Size);
+            }
+            else if (!isThere && playing[number].IsPlaying)
+            {
+                playing[number].End();
+                playing[number] = default;
             }
         }
+    }
+
+    private static bool IsThere(VillageVisit visit, string? building, int? fromSize)
+    {
+        return building is null || visit.Stay.State.GetLevel(building) >= (fromSize ?? 1);
     }
 
     private void Enter(VillageVisit visit)
@@ -170,140 +284,29 @@ internal sealed class VillagePicture
         }
 
         shownVisit = visit;
+        effects.Clear();
+        feel.Clear();
+        Array.Clear(playing);
+        isRising = false;
         heroine.Begin(visit.Feet, visit.Heading, FindTool(visit), visit.Stay.Belongings);
-        camera.JumpTo(FindTarget(visit.Feet));
+        camera.Arrive(visit.Feet, IsCalm);
+    }
+
+    private void UseLight()
+    {
+        VillageLight chosen = file.Lights[lightIndex];
+        light = chosen.Light.CreateLight();
+        sky.TopColor = chosen.SkyTop;
+        sky.HorizonColor = chosen.Horizon;
+        sky.GroundColor = chosen.Light.Background;
+        sky.Stars!.Brightness = chosen.Stars;
+        sky.Clouds!.Cover = chosen.Clouds;
+        sky.Clouds.Color = chosen.CloudColor;
+        haze.Color = chosen.Horizon;
     }
 
     private static string FindTool(VillageVisit visit)
     {
         return visit.Stay.Files.Heroine.Tools[visit.Stay.Belongings.ToolNumber].Name;
-    }
-
-    /// <summary>The camera goes along with her, but never so far that much around the village is in the picture.</summary>
-    private Vector3 FindTarget(Vector2 feet)
-    {
-        Vector2 size = new(file.Map.Rows[0].Length, file.Map.Rows.Count);
-        Vector2 middle = size / 2f;
-        Vector2 most = Vector2.Max((size - new Vector2(file.ShowsTiles[0], file.ShowsTiles[1])) / 2f, Vector2.Zero);
-        return RoomShapes.ToWorld(Vector2.Clamp(feet, middle - most, middle + most), LooksAbove);
-    }
-
-    private MeshInstance[] CreateGround(PictureShelf shelf)
-    {
-        VillageGround look = file.Ground;
-        Vector2 size = new(file.Map.Rows[0].Length, file.Map.Rows.Count);
-
-        // The grass goes on beyond the edge of the map, so that no edge is seen.
-        const float Beyond = 8f;
-        List<MeshInstance> surfaces =
-        [
-            new(graphics.CreateMesh(CreateFlat(new Vector2(-Beyond), size + new Vector2(Beyond * 2f), 0f, look.TilesPerPicture)), shelf.Get(look.Picture)),
-        ];
-
-        foreach (IReadOnlyList<float> path in look.Paths)
-        {
-            MeshData shape = CreateFlat(new Vector2(path[0], path[1]), new Vector2(path[2], path[3]), 0.01f, look.TilesPerPicture);
-            surfaces.Add(new MeshInstance(graphics.CreateMesh(shape), shelf.Get(look.PathPicture)));
-        }
-
-        return [.. surfaces];
-    }
-
-    /// <summary>A flat rectangle of ground, whose picture repeats.</summary>
-    private static MeshData CreateFlat(Vector2 corner, Vector2 size, float height, float tilesPerPicture)
-    {
-        Span<MeshVertex> vertices = stackalloc MeshVertex[4];
-        Vector2[] corners = [corner, corner + new Vector2(size.X, 0f), corner + size, corner + new Vector2(0f, size.Y)];
-
-        for (int number = 0; number < corners.Length; number++)
-        {
-            vertices[number] = new MeshVertex(RoomShapes.ToWorld(corners[number], height), corners[number] / tilesPerPicture, Color.White);
-        }
-
-        ReadOnlySpan<int> indices = [0, 1, 2, 0, 2, 3];
-        return new MeshData(vertices, indices);
-    }
-
-    private MeshInstance[] CreateModel(string name, Vector2 at)
-    {
-        return
-        [
-            .. file.Models[name].Select(piece =>
-            {
-                Vector3 size = new(piece.Size[0], piece.Size[1], piece.Size[2]);
-                Vector2 place = at + new Vector2(piece.At[0], piece.At[2]);
-
-                // A ball and a roof have their middle in another place than a box.
-                float height = piece.At[1] + (piece.Shape == PieceShape.Roof ? 0f : size.Y / 2f);
-                return new MeshInstance(FindMesh(piece.Shape), FindMaterial(piece.Color))
-                {
-                    Position = RoomShapes.ToWorld(place, height),
-                    Scale = size,
-                };
-            }),
-        ];
-    }
-
-    private Mesh FindMesh(PieceShape shape)
-    {
-        if (!meshes.TryGetValue(shape, out Mesh? mesh))
-        {
-            MeshData data = shape switch
-            {
-                PieceShape.Ball => MeshData.CreateBall(0.5f, sides: 16),
-                PieceShape.Roof => CreateRoof(),
-                _ => MeshData.CreateBox(Vector3.One),
-            };
-            mesh = graphics.CreateMesh(data);
-            meshes.Add(shape, mesh);
-        }
-
-        return mesh;
-    }
-
-    private Material FindMaterial(Color color)
-    {
-        if (!materials.TryGetValue(color, out Material? material))
-        {
-            material = new Material { Color = color, Roughness = 1f };
-            materials.Add(color, material);
-        }
-
-        return material;
-    }
-
-    /// <summary>A roof of the size 1 whose ridge goes from left to right. Its lower side is at the height 0.</summary>
-    private static MeshData CreateRoof()
-    {
-        Vector3 frontLeft = new(-0.5f, 0f, 0.5f);
-        Vector3 frontRight = new(0.5f, 0f, 0.5f);
-        Vector3 backLeft = new(-0.5f, 0f, -0.5f);
-        Vector3 backRight = new(0.5f, 0f, -0.5f);
-        Vector3 ridgeLeft = new(-0.5f, 1f, 0f);
-        Vector3 ridgeRight = new(0.5f, 1f, 0f);
-        List<MeshVertex> vertices = [];
-        List<int> indices = [];
-
-        // Each side has its own corners, so that its light is even. Seen from outside, corners go counterclockwise.
-        AddSide(frontLeft, frontRight, ridgeRight, ridgeLeft);
-        AddSide(backRight, backLeft, ridgeLeft, ridgeRight);
-        AddSide(frontRight, backRight, ridgeRight);
-        AddSide(backLeft, frontLeft, ridgeLeft);
-        return new MeshData([.. vertices], [.. indices]);
-
-        void AddSide(params ReadOnlySpan<Vector3> corners)
-        {
-            int first = vertices.Count;
-
-            foreach (Vector3 corner in corners)
-            {
-                vertices.Add(new MeshVertex(corner, Vector2.Zero, Color.White));
-            }
-
-            for (int corner = 2; corner < corners.Length; corner++)
-            {
-                indices.AddRange([first, first + corner - 1, first + corner]);
-            }
-        }
     }
 }

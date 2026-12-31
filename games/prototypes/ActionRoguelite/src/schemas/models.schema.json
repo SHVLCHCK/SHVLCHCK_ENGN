@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "models",
+  "description": "What stands around in the tunnels and in the village, made of simple shapes.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "lineColor": {
+      "description": "The color of the dark line around everything, which is that of the figures.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "line": {
+      "description": "How wide that line usually is, in tiles.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.2
+    },
+    "tilesPerPicture": {
+      "description": "How many tiles wide and high one picture is.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 100
+    },
+    "models": {
+      "description": "The models by their names.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "pieces": {
+            "description": "Its pieces.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "shape": {
+                  "description": "What it is.",
+                  "enum": [
+                    "box",
+                    "ball",
+                    "roof",
+                    "round"
+                  ]
+                },
+                "at": {
+                  "description": "The middle of its lower side: to the right, up, and to the back, in tiles.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "size": {
+                  "description": "Its width, height and depth, in tiles.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "color": {
+                  "description": "Its color. A picture is multiplied by it, so white leaves the picture as it is.",
+                  "type": "string",
+                  "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                  "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                  "format": "color-hex"
+                },
+                "picture": {
+                  "description": "The picture on it, which repeats. Leave it out for a plain color.",
+                  "type": "string",
+                  "x-dataFile": ".png"
+                },
+                "topShare": {
+                  "description": "How a box or something round changes to its upper end: 1 stays as wide, 0.5 is half as wide there, and 0 is a tip. Leave it out for 1.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "turned": {
+                  "description": "How it is turned around the middle of its lower side, in degrees: it leans to the back, turns to the left, and leans to the left. Leave it out for upright.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "glows": {
+                  "description": "Whether it shines by itself, such as a window at night. Leave it out for a usual piece.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "shape",
+                "at",
+                "size",
+                "color"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "line": {
+            "description": "How wide the dark line around each piece is, in tiles. Leave it out for the usual line, and 0 is none.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.2
+          }
+        },
+        "required": [
+          "pieces"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "lineColor",
+    "line",
+    "tilesPerPicture",
+    "models"
+  ],
+  "additionalProperties": false
+}

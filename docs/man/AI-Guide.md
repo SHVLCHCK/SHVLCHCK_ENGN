@@ -1642,7 +1642,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 ### What the library has
 
 <!-- effect table: made from the files of the library, see EffectTableTests -->
-The library has 322 effects. 245 of them are seen, and [77 are only heard](#sounds-that-are-made-while-they-play). The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once. The sentence that says what one effect is for is listed by the `effects` command, and [Play an effect from the library](#play-an-effect-from-the-library) shows a tested game that uses one.
+The library has 326 effects. 249 of them are seen, and [77 are only heard](#sounds-that-are-made-while-they-play). The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once. The sentence that says what one effect is for is listed by the `effects` command, and [Play an effect from the library](#play-an-effect-from-the-library) shows a tested game that uses one.
 
 #### Hits
 
@@ -1677,7 +1677,7 @@ The library has 322 effects. 245 of them are seen, and [77 are only heard](#soun
 | Bending | Heat haze (`heat-haze`), Shock wave (`shock-wave`) | Heat and the wave of a blast | 14 particles, 36% | Bend what is drawn above its layer |
 | Embers and ash | Falling ash (`falling-ash`), Rising embers (`rising-embers`) | A mood after or near a fire | 176 particles, 2% | Set anything on fire |
 | Explosions | Big blast (`big-blast`), Magic burst (`magic-burst`), Plasma blast (`plasma-blast`), Poison cloud (`poison-cloud`), Small pop (`small-pop`) | Bombs, spells and pops | 141 particles, 319% | Hurt anybody, or break real things |
-| Fire | Burning house (`burning-house`), Torch fire (`burning-torch`), Campfire (`campfire`), Candle (`candle`) | Flames that go on | 222 particles, 122% | Spread. The game starts one effect for each place |
+| Fire | Burning house (`burning-house`), Torch fire (`burning-torch`), Campfire (`campfire`), Candle (`candle`), Flames on the ground (`ground-flames`) | Flames that go on | 222 particles, 122% | Spread. The game starts one effect for each place |
 | Fireworks | Colored ball (`colored-ball`), Crackling stars (`crackling-stars`), Finale (`finale`), Golden willow (`golden-willow`) | Parties and finales | 541 particles, 5% | Light a world by day |
 | Smoke | Chimney smoke (`chimney-smoke`), Dust cloud (`dust-cloud`), Steam (`steam`) | Smoke, steam and dust | 43 particles, 98% | Fill a room, or block sight in the rules |
 
@@ -1703,9 +1703,9 @@ The library has 322 effects. 245 of them are seen, and [77 are only heard](#soun
 |---|---|---|---|---|
 | Celebration | Confetti (`confetti`), Level up (`level-up`), Victory (`victory`) | A win or a new level | 135 particles, 36% | Draw the game's own letters. The words are plain text |
 | Combo and countdown | Combo (`combo`), Countdown (`countdown`) | Counts and starting signals | 14 particles, 13% | Keep the count. The game says the number with `Say` or stops the effect |
-| Picking up | Coin picked up (`coin`), Gem picked up (`gem`), Heart picked up (`heart`) | A reward that flies to its counter | 13 particles, 6% | Count. The game counts and says where the counter is |
+| Picking up | Coin picked up (`coin`), Gem picked up (`gem`), Heart picked up (`heart`), Picked up (`picked-up`) | A reward that flies to its counter | 13 particles, 6% | Count. The game counts and says where the counter is |
 | Shine | Card shine (`card-shine`), Soft pulsing (`soft-pulsing`) | Drawing the eye to a card | 3 particles, 68% | Work in a world with depth |
-| Treasure | Opening chest (`opening-chest`), Treasure light (`treasure-light`) | Something precious and a chest that opens | 48 particles, 38% | Draw the chest. The game draws it and picks the moment |
+| Treasure | Light from a chest (`light-from-a-chest`), Opening chest (`opening-chest`), Treasure light (`treasure-light`) | Something precious and a chest that opens | 48 particles, 38% | Draw the chest. The game draws it and picks the moment |
 
 #### Weather and sky
 
@@ -1728,7 +1728,7 @@ The library has 322 effects. 245 of them are seen, and [77 are only heard](#soun
 | River | Quiet river (`quiet-river`), Rapids (`rapids`), Waterfall (`waterfall`) | Water that flows, and a waterfall | 143 particles, 75% | Know its way. The game brings the line |
 | Sea | Gentle sea (`gentle-sea`), Stormy sea (`stormy-sea`) | Waves up to the horizon | No particles, but every pixel of the water costs | Break on a beach |
 | Seen from the side | Calm pond in 2D (`calm-pond-2d`), Stream in 2D (`stream-2d`), Under water in 2D (`under-water-2d`), Waves with splashes in 2D (`waves-2d`) | A calm pond, a stream, waves with splashes, and a view from under water, for a flat level | No particles. Up to 0.4 milliseconds when water fills the view | Let things float, or know who falls in. The game says it |
-| Splash | Large splash (`large-splash`), Small splash (`small-splash`) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
+| Splash | Honey splash (`honey-splash`), Large splash (`large-splash`), Small splash (`small-splash`) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
 
 #### Nature and ground
 

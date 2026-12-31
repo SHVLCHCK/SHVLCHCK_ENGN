@@ -98,7 +98,16 @@ internal sealed class Room
     /// <returns>The middle of its tile, or null when the room has none.</returns>
     public Vector2? FindPlace(string mark)
     {
-        return Find(map, mark).Select(found => (Vector2?)GetMiddle(found)).FirstOrDefault();
+        // The pictures ask in every step, so this makes no garbage.
+        for (int index = 0; index < map.Marks.Count; index++)
+        {
+            if (map.Marks[index].Name == mark)
+            {
+                return GetMiddle(map.Marks[index]);
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
@@ -189,7 +198,7 @@ internal sealed class Room
         {
             if (mark.Name is not (HeroineMark or TorchMark or HeartMark or SoftWallMark or ExitMark)
                 && !RoomKinds.PromisedMarks.Contains(mark.Name)
-                && !look.Look.Kinds.ContainsKey(mark.Name))
+                && !look.HasKind(mark.Name))
             {
                 throw DataMistake.In(
                     fileName, $"Nothing is known about the mark '{mark.Name}'. Correct its name, or add it to 'kinds' in {RoomLookFile.FileName}.");

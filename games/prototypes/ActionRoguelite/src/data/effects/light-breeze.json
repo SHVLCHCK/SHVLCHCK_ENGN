@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Light breeze",
+  "about": "A soft wind in which the grass nods and the flag hardly moves.",
+  "theme": "weatherAndSky",
+  "group": "Wind",
+  "tags": ["air", "calm", "summer", "meadow", "grass"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "How fast the wind blows.", "most": 3, "changes": ["wind.speed", "sound.strength"] },
+    { "name": "Gusts", "about": "How uneven the wind is.", "most": 2.5, "changes": ["wind.gusts"] },
+    { "name": "Size of the gusts", "about": "How far it is from one gust to the next.", "most": 3, "changes": ["wind.gustSize"] },
+    { "name": "Direction", "about": "Where the wind blows to. In the middle it is left, and at both ends right.", "most": 2, "changes": ["wind.degrees"] }
+  ],
+  "wind": {
+    "speed": 3, "degrees": 180, "gusts": 0.4, "gustSize": 14
+  },
+  "sound": {
+    "kind": "wind", "ground": "leaves", "strength": 0.4, "gusts": 0.2, "tone": 0.03, "pitch": 420
+  }
+}

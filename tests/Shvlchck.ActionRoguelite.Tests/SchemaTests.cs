@@ -33,6 +33,7 @@ public sealed class SchemaTests
             (LightsFile.Format.CreateSchema(), $"{Game}/lights.schema.json"),
             (LookFile.Format.CreateSchema(), $"{Game}/look.schema.json"),
             (MenusFile.Format.CreateSchema(), $"{Game}/menus.schema.json"),
+            (ModelsFile.Format.CreateSchema(), $"{Game}/models.schema.json"),
             (MovementsFile.Format.CreateSchema(), $"{Game}/movements.schema.json"),
             (NightLookFile.Format.CreateSchema(), $"{Game}/night-look.schema.json"),
             (RoomFile.Format.CreateSchema(), $"{Game}/room.schema.json"),

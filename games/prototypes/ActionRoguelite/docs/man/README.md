@@ -43,7 +43,7 @@ The game begins in the village, in the evening light. **The well** in the middle
 
 **The village has lost five things.** They lie below in rooms with the house sign, and each such room holds the next missing one. A lost thing is hers as soon as she finds it, even if she is beaten, and it takes no room in her bag.
 
-**Building:** walk to an empty place. It says what it costs and what it gives. When the lost thing is home and she has enough bricks, press once, and it rises.
+**Building:** walk to an empty place, which is a fenced hole with a sign. Each building has two sizes that look different, apart from the bell tower. It says what it costs and what it gives. When the lost thing is home and she has enough bricks, press once, and it rises.
 
 | Lost thing | Building | Bricks | What it gives |
 |---|---|---|---|
@@ -56,6 +56,14 @@ The game begins in the village, in the evening light. **The well** in the middle
 A new game starts with the shovel, the helmet with a candle, the rolling boots and the clover. Everything else comes from the village or the tunnels.
 
 ## A night in the tunnels
+
+| Level | What it looks like |
+|---|---|
+| 1 | Badger tunnels with roots, mushrooms and shelves of pots |
+| 2 | A cellar of blue stone, full of things that have sunk down from the village |
+| 3 | The Landlord's tidy corridors, with doors, door plates and files |
+
+What stands at the walls and on them is only there to look at.
 
 Each level has four rooms and a resting place. Below the third level is the hall of [the Landlord](#the-landlord).
 
@@ -70,6 +78,7 @@ Each level has four rooms and a resting place. Below the third level is the hall
 | Lantern | A resting place with two hearts, a honey cake and a rope |
 | Key | The hall of the Landlord |
 
+- **When the fight is won,** a light shows where the chest or the lost thing waits.
 - **The ways close when a fight begins** and open when it is won. Bars and dark signs show that they are closed.
 - **She walks through a way,** without pressing anything. No way leads back.
 - **Her hearts, her upgrades and all her things** stay as they are from room to room.
@@ -94,7 +103,7 @@ The game saves by itself whenever she comes into a room. When you choose **Play*
 
 ## The fight
 
-She has five hearts, at the top left.
+She has five hearts, at the top left. The edges of the picture turn red when only one is left.
 
 **Touching an enemy never hurts.** Only an attack does, and each one shows on the ground first where it will hit. An enemy that is about to attack also gets an orange line around it. Only a few attack at the same time, however many there are.
 
@@ -147,13 +156,15 @@ He has three stages, which the bar at the top shows. In each one, he does the sa
 
 When he is beaten, the clods fall apart, he leaves bricks behind, and the rope in the hall leads up. **The night is won.** The end of the story comes later.
 
-**To try him at once,** without a night before, start the game from the source like this in PowerShell:
+**To try him at once,** without a night before, start the game from the source like this in the Command Prompt:
 
-```powershell
-$env:ACTIONROGUELITE_ROOM = "landlords-hall"; dotnet run --project games/prototypes/ActionRoguelite/src -c Release; $env:ACTIONROGUELITE_ROOM = $null
+```bat
+set "ACTIONROGUELITE_ROOM=landlords-hall" & dotnet run --project games/prototypes/ActionRoguelite/src -c Release & set "ACTIONROGUELITE_ROOM="
 ```
 
 She then has every tool and jar, but no upgrades and only five hearts, so he is harder than at the end of a night. Your own nights and your village are not touched.
+
+Any other room works too. Write its name from the folder `rooms`, and `@` with a level behind it, such as `wide-hall@2` for a room of the second level.
 
 **A wall of soft earth** breaks after three blows with the shovel or one with the pickaxe.
 
@@ -243,14 +254,15 @@ After each won fight, and in each chest, three cards show what she can have. Cho
 | Thick honey | 2 | Honey stays on the ground longer. For the jar of honey |
 | Rolling thunder | 2 | Thunder reaches farther. For the jar of thunder |
 
-## Three views and two lights
+## Three views and the lights
 
 | | Choices |
 |---|---|
 | View | Middle (50 degrees), low (38) and high (62). The game starts with the middle one |
-| Light | Torches, or cold moonlight. The game starts with torches |
+| Light in the tunnels | Each place has a light of its own: the three levels, the resting place and the hall. Torches and cold moonlight are there too, and are the same everywhere |
+| Light in the village | Evening, blue hour or golden afternoon. The game starts with the evening |
 
-They are only there to compare. The finished game will have one view.
+They are only there to compare. The finished game will have one view, and one light for each place.
 
 The line **How to play** shows this manual inside the game. It is on the title screen and in the pause menu. The line **Licenses** on the title screen shows the licenses of the software inside the game.
 
@@ -297,6 +309,10 @@ You can change the pictures, texts and numbers of the game:
 | `fight` | How fast everybody is and how hard they hit. `fight/waves` says who comes in a room. Each room names its files there, one for each level |
 | `hall.json` | How the walls of the Landlord's hall move, how near he must be to the bell, and how many bricks he leaves |
 | `hall-look.json` | How the walls, the arrows and the bell look and sound |
+| `room-look.json` | How each kind of tunnel looks and what stands around in it, and which level has which tunnel and light |
+| `lights.json` | The light of each place in the tunnels |
+| `models.json` | Houses, trees, lamps, shelves and everything else that is put together from simple shapes |
+| `effects` | The effects. SFXEDTR opens them |
 | `night-look.json` | The signs, and what is written on the screen in the tunnels |
 | `village.json` | The buildings with their prices and what they give, the places, houses and villagers, and the texts of the village |
 | `conversations` | What each villager says |
