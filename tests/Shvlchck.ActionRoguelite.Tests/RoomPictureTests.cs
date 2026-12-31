@@ -50,7 +50,7 @@ public sealed class RoomPictureTests
     {
         using HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(
             start => new ActionRogueliteGame(start), canTakeScreenshots: true, screenSize: new ScreenSize(640, 360));
-        game.Play("press menu-select");
+        game.Play("press menu-select\npress menu-select\npress menu-select");
         game.Game.Flow.Run.TryRoom(FirstRoom);
         game.Play(BreakTheWall);
         Assert.True(game.Game.Flow.Visit.SoftWalls.BrokenCount > 0);
@@ -95,7 +95,7 @@ public sealed class RoomPictureTests
         {
             using HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(
                 start => new ActionRogueliteGame(start), canTakeScreenshots: true, screenSize: Size);
-            game.Play("press menu-select");
+            game.Play("press menu-select\npress menu-select\npress menu-select");
             game.Game.Flow.Run.TryRoom(room, isMirrored);
             game.Play(script);
             return game.TakeScreenshot();

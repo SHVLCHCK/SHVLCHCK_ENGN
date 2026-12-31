@@ -125,7 +125,7 @@ public sealed class NightRunTests
     }
 
     [Fact]
-    public void WhenSheIsBeatenANewNightBeginsWithAllHearts()
+    public void WhenSheIsBeatenTheNightIsOver()
     {
         PlayerFiles files = PlayerFiles.InMemory();
         NightRun run = TestNight.Create(files);
@@ -138,10 +138,8 @@ public sealed class NightRunTests
         }
 
         Assert.Equal(VisitEnd.Beaten, visit.End);
-        Assert.Equal((Arrival.AfterBeaten, 0), (run.Arrival, run.Night.Place));
-        Assert.Equal(run.Visit.Heroine.MostHealth, run.Visit.Heroine.Health);
-        Assert.NotEqual(7, run.Night.Number);
-        Assert.Equal(run.Night.Number, TestNight.Create(files).FindSaved()?.Number);
+        Assert.True(run.IsOver && run.WasBeaten);
+        Assert.Null(TestNight.Create(files).FindSaved());
     }
 
     [Theory]
@@ -309,7 +307,7 @@ public sealed class NightRunTests
     {
         PlayerFiles files = PlayerFiles.InMemory();
         NightRun run = TestNight.Create(files);
-        IReadOnlyList<PlacedThing> with21Bricks = run.Belongings.Rules.ListStart(bricks: 21);
+        IReadOnlyList<PlacedThing> with21Bricks = run.Belongings.Rules.ListEverything(bricks: 21);
         run.TryRoom("rope-chamber", like: SavedNight.Begin(1, with21Bricks));
         ClimbUp(run);
         Assert.Equal((true, 21), (run.IsOver, run.KeptBricks));
@@ -318,7 +316,7 @@ public sealed class NightRunTests
         RoomVisit visit = run.Visit;
         int bricks = 0;
 
-        for (int step = 0; step < 36000 && run.Visit == visit; step++)
+        for (int step = 0; step < 36000 && !run.IsOver; step++)
         {
             bricks = run.Bricks;
             run.Step(default);

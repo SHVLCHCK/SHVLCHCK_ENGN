@@ -7387,9 +7387,9 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [116. Swing the shovel](#step-116-swing-the-shovel) | Done, csb plays it | A fight in one room with 300 clods. csb says whether it is fun | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library |
 | [117. Shift the tunnels](#step-117-shift-the-tunnels) | Next | A new dungeon each night | Opus 5.6 | high | ldtk, Nez |
 | [118. Choose an upgrade](#step-118-choose-an-upgrade) | Waiting | A whole night: upgrades, tools, jars, bricks, the rope | Opus 5.6 | medium |  |
-| [119. Fill the bag](#step-119-fill-the-bag) | Waiting | Bag, chest and things to wear | Opus 5.6 | medium | godot, Gum, MLEM |
-| [120. Build the village](#step-120-build-the-village) | Waiting | The way down and back, with plain houses | Sonnet 5.6 | medium |  |
-| [121. Meet the Landlord](#step-121-meet-the-landlord) | Waiting | The boss, in plain shapes | Opus 5.6 | medium | 00GameDevs-VFX-Library |
+| [119. Fill the bag](#step-119-fill-the-bag) | Built, csb plays it | Bag, chest and things to wear | Opus 5.6 | medium | godot, Gum, MLEM |
+| [120. Build the village](#step-120-build-the-village) | Built, csb plays it | The way down and back, with plain houses | Sonnet 5.6 | medium |  |
+| [121. Meet the Landlord](#step-121-meet-the-landlord) | Next | The boss, in plain shapes | Opus 5.6 | medium | 00GameDevs-VFX-Library |
 | [122. Draw everybody](#step-122-draw-everybody) | Waiting | Everybody, finished | Opus 5.6 | high |  |
 | [123. Draw below and above](#step-123-draw-below-and-above) | Waiting | Tunnels, village, all effects | Opus 5.6 | medium | three.js |
 | [124. Tell the story](#step-124-tell-the-story) | Waiting | A complete game with menus, sounds and music | Sonnet 5.6 | medium |  |
@@ -12053,17 +12053,81 @@ Raise the version, and update the manual and README of the game, docs/dev/making
 Done when csb can go down the well, come back, build something and feel what it gives in the next night. In your report, show the village as pictures, say how many nights everything takes, what you chose and what is still weak, and ask csb whether the village makes them want one more night.
 ```
 
+#### What step F settled
+
+**What was different from the plan**
+
+- **The village is a file of its own, `village.json`,** and not one more room. It has a small map of letters for what is solid, the places, houses, lamps, villagers and texts. Night plans cannot choose it, so the 10,000 saved plans are the same.
+- **The chest stands only in the village.** It no longer opens at resting places, so that the choice between bricks and things stays.
+- **The village is reached only without a saved night.** A saved night can be given up to go there.
+- **A new game starts with the shovel, the helmet, the boots and the clover,** and no cakes and no jar. A saved game of 26.12.9.18 keeps everything.
+- **No quests.** The empty places, the sentences of the villagers and the prompts show the way.
+
+**The rules**
+
+- **`src/Village`** has the rules (`VillageRules`), what stands (`VillageState`), what is hers up there (`VillageStay`) and the walking (`VillageVisit`). Only the last one knows about places and steps, and none draws.
+- **A building has levels,** each with a price, a sentence, a model and what it gives: cakes, things, swaps or squares of the bag. The check finds a level that gives nothing, a gift that does not exist and two buildings with one name.
+- **Lost things are saved as facts** (`x-home`, `-built`, `-large`), which conversations can ask for, so the villagers needed no code of their own.
+- **One `NightSave` is shared** by the night and the village. Two of them over the same files wrote over each other, and a test found it.
+
+**Numbers**
+
+| Building | Price | Second price |
+|---|---|---|
+| Bakery, a honey cake a night, later two | 40 | 100 |
+| Smithy, pickaxe, later trowels | 60 | 120 |
+| Garden, bees and honey, later thunder | 60 | 120 |
+| Grandmother's corner, three other upgrades once a night, later 16 squares | 60 | 140 |
+| Bell tower | 150 | |
+
+**Measured** with the automatic player:
+
+- **60 nights in an empty village:** it won 51. With the numbers of step E2 it won 59, even without cakes. So enemies now wait 0.6 times as long between attacks, one more of each kind attacks at the same time, 6 at most, and she is safe for 1 second after a hit instead of 1.2.
+- **In a finished village** it won 60 of 60, so the end is easy.
+- **From an empty village to all nine moments** took 7, 7, 8 and 9 nights, with about 120 bricks a night. This player moves things into the chest between nights. A player that never does fills the bag with things and brings no bricks home, and one run then took 70 nights.
+
+**What is still weak**
+
+- **The bag and the chest.** Things pile up in the bag until she puts them into the chest by hand. It may want a button that stores everything, or things that go there by themselves when she comes home.
+- **The end gets easy,** and the Landlord of step G must be measured with a finished village as well as an empty one.
+- **Walking with the mouse goes straight** to the click and stops at a corner.
+- **The villagers are single pictures** that stand still. Step H draws them.
+- **The village is plain shapes,** and there is no sound of its own yet. Steps I and J.
+- **Nobody has tried it in a window or with a real gamepad.**
+
 ### Step 121: Meet the Landlord
 
-This is step G of ActionRoguelite. The step before it writes the full prompt from this outline.
+This is step G of ActionRoguelite.
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** stages exist, but moving walls are hard to check.
 
-- The Landlord as an entry in `enemies.json`, with three stages, attacks in order, throwing and calling clods.
-- What only he has, in C#: walls that move, digging in and coming up elsewhere, and the bell that dazes him.
-- The walls push the clods along, and nobody ends up inside one or finds no way anymore.
-- Tests as for the badger: random play first, then a player who knows how. Every stage can be won, and nothing hurts without a full warning.
-- *Look at:* 00GameDevs-VFX-Library (`effects/area`, for warnings that are easy to read).
+```text
+Do step 121 of the SHVLCHCK game engine, which is step G of ActionRoguelite: the Landlord, a boss whose walls move. Its version is 26.12.9.20.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The dungeon game in short", "The rules of ActionRoguelite" and "The data files of ActionRoguelite"), "What step C settled" to "What step F settled" with what csb said about them, "Rules for every step", in docs/man/AI-Guide.md the parts about fights, enemies, stages, bosses and warnings, games/prototypes/ActionRoguelite, src/Shvlchck.Fights and src/Shvlchck.Enemies. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Look at 00GameDevs-VFX-Library (effects/area) for warnings that are easy to read, only by reading; the folder is in docs/dev/Reference-Catalog.md. First compare this text with what the engine and the game can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- The hall is an empty room of the night plan. Climbing the rope in it ends the night.
+- The engine has stages for bosses. The Landlord was drawn and moved in step A2, in art/figures, and the game does not load it.
+- The bell of the village is the last lost thing. It hangs in the hall in the story, and here she can only have it at home when it was built.
+- The automatic player in tests/Shvlchck.ActionRoguelite.Tests/Nights plays whole nights, and tests/Shvlchck.ActionRoguelite.Tests/Village builds the village. The automatic player wins 51 of 60 nights without the village and all of them with it.
+
+Build, in this order:
+1. The Landlord as an entry in enemies.json: three stages, each with a list of attacks that repeats, so that a player can learn them. He throws furniture of the village and calls clods.
+2. What only he has, in C#: walls that move to and fro, digging in and coming up elsewhere, and the bell that dazes him when she strikes it while he is near. Then every blow counts. hall.json says how the walls move and how near he must be.
+3. The walls push the clods along. Nobody ends up inside one, and nobody is left without a way.
+4. Every attack shows a full warning on the ground before it can hurt.
+5. What happens after he falls: she climbs up and the night is won. The end of the story is step J.
+6. Saved nights of 26.12.9.19 go on.
+
+The check: first random play, then a player that knows how, as for the badger. Every stage can be won, with an empty village and with a finished one, and nothing hurts without a full warning. Measure how often it wins in both, and say which numbers you chose so that it is neither sure nor hopeless.
+
+Tests: each stage and attack, the bell, the moving walls with random positions so that nobody ends up inside one or without a way, warnings before hits, saving and going on, the check of the files, and the automatic player through all three stages. The 10,000 nights stay right. Nothing makes garbage while fighting. Look at each recorded picture before you save it, and show him in each stage.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.20.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step G settled" and the full prompt of step 122 (H) into Engine-Design.md, from its outline there.
+
+Done when csb can reach the hall, fight him with keys or a gamepad and win or lose. In your report, show him as pictures, say what you chose and what is still weak, and ask csb whether he is fair. Add it to ClaudeOnly/ToTest.md.
+```
 
 ### Step 122: Draw everybody
 

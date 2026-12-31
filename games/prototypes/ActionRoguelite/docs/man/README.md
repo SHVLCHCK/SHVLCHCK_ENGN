@@ -1,8 +1,8 @@
 # ActionRoguelite
 
-The beginning of a dungeon game. A heroine with a shovel goes down into tunnels that are different every night, and living clods of earth climb out of the ground around her. Three levels lead down to the hall of the Landlord.
+A dungeon game with a village. A heroine with a shovel goes down the well into tunnels that are different every night, and living clods of earth climb out of the ground around her. Three levels lead down to the hall of the Landlord.
 
-After each fight she chooses an upgrade that changes how she fights. A bag holds what she finds, and she can wear some of it. The village and the Landlord himself are still missing. People and enemies are drawn pictures that stand in a 3D world. She can go behind a pillar, and then a line shows where she is.
+After each fight she chooses an upgrade that changes how she fights. A bag holds what she finds, and she can wear some of it. With the bricks that she brings home, and the things that the village has lost, she builds the village up again. The Landlord himself is still missing. People and enemies are drawn pictures that stand in a 3D world. She can go behind a pillar, and then a line shows where she is.
 
 ## Controls
 
@@ -20,6 +20,8 @@ After each fight she chooses an upgrade that changes how she fights. A bag holds
 | Look from another height | V | | Press the right stick |
 | Change the light | L | | Press the left stick |
 | Climb up a rope | Space, beside the rope | | Bottom button |
+| Use the well, the chest, a building place or a villager | Space or Enter, beside it | Click it | Bottom button |
+| Walk in the village | Arrow keys, or W, A, S and D | Click the ground | Left stick or direction buttons |
 | Pause | Escape or P | | Start button |
 | Choose a line of a menu | Up and down arrow keys, or W and S | Point at it | Left stick or direction buttons |
 | Do what the line says | Enter or Space | Click | Bottom button |
@@ -35,6 +37,24 @@ She can swing while she runs. When you press again during a swing, the next one 
 
 Push the stick a little to walk slowly. The game also pauses when you switch to another window.
 
+## The village
+
+The game begins in the village, in the evening light. **The well** in the middle begins a night. **The storage chest** beside it is open at any time. Around them are five empty places, and four villagers with something to say. They say something new after you have built.
+
+**The village has lost five things.** They lie below in rooms with the house sign, and each such room holds the next missing one. A lost thing is hers as soon as she finds it, even if she is beaten, and it takes no room in her bag.
+
+**Building:** walk to an empty place. It says what it costs and what it gives. When the lost thing is home and she has enough bricks, press once, and it rises.
+
+| Lost thing | Building | Bricks | What it gives |
+|---|---|---|---|
+| The oven | Bakery | 40, later 100 | A honey cake for each night, later two |
+| The anvil | Smithy | 60, later 120 | The pickaxe, later the trowels |
+| The beehives | Garden | 60, later 120 | Jars of bees and of honey, later jars of thunder |
+| Grandmother's bench | Grandmother's corner | 60, later 140 | Once a night, three other upgrades (press X or the top button on the cards, or click the button), later a bag of 16 squares |
+| The bell | Bell tower | 150 | The village has its bell again. The story ends here, and the end of it comes later |
+
+A new game starts with the shovel, the helmet with a candle, the rolling boots and the clover. Everything else comes from the village or the tunnels.
+
 ## A night in the tunnels
 
 Each level has four rooms and a resting place. Below the third level is the hall of the Landlord, which is still empty.
@@ -45,32 +65,32 @@ Each level has four rooms and a resting place. Below the third level is the hall
 |---|---|
 | Shovel and pickaxe | A fight |
 | Chest | A treasure with guards. The chest opens when they are beaten. It gives an upgrade, and something to wear or honey cakes |
-| House | Something that the village has lost, also with guards. Walk up to it to take it. Nobody can take it back yet |
+| House | Something that the village has lost, also with guards. Walk up to it to take it. It is hers from then on |
 | Mole | A quiet visitor. Nobody fights here, and he has something to say |
-| Lantern | A resting place with two hearts, a honey cake, the storage chest and a rope |
+| Lantern | A resting place with two hearts, a honey cake and a rope |
 | Key | The hall of the Landlord |
 
 - **The ways close when a fight begins** and open when it is won. Bars and dark signs show that they are closed.
 - **She walks through a way,** without pressing anything. No way leads back.
 - **Her hearts, her upgrades and all her things** stay as they are from room to room.
-- **The rope** ends the night, and she keeps all of her bricks. A page then shows what she did.
+- **The rope** ends the night, and she keeps all of her bricks. A page then shows what she did, and leads back into the village.
 - **Some rooms have walls of soft earth** with something behind them. No sign says so, but they are lighter than other walls.
 
-**When all hearts are gone,** a new night begins in other tunnels, without upgrades. She loses half of the bricks in her bag. Everything else stays hers. The same happens when you begin a new night although one is saved.
+**When all hearts are gone,** she wakes beside the well in the village. The upgrades are gone, and she loses half of the bricks in her bag. Everything else stays hers. The same happens when you give up a saved night.
 
 ### Bricks
 
-Enemies, walls of soft earth and holes in soft ground leave bricks behind, which fly to her when she comes near. They lie in her bag, up to 20 in a square. The number at the top right shows how many she has. Bricks that she brought home are counted too, but there is nothing to build yet. That comes with the village.
+Enemies, walls of soft earth and holes in soft ground leave bricks behind, which fly to her when she comes near. They lie in her bag, up to 20 in a square. The number at the top right shows how many she has. Bricks that she brought home are counted too, and pay for buildings in the village.
 
 ### The number of a night
 
 Every night has a number from 1 to 10,000. The same number always gives the same tunnels. The pause menu shows it.
 
-**Choose a night** on the title screen shows the map of a night and lets you play it. Type the number, or change each digit with up and down. With the mouse, click the upper or lower half of a digit. **Map of this night** in the pause menu shows the night that you play. A star marks where she is.
+**Choose a night** on the title screen or at the well shows the map of a night and lets you play it. Type the number, or change each digit with up and down. With the mouse, click the upper or lower half of a digit. **Map of this night** in the pause menu shows the night that you play. A star marks where she is.
 
 ### Stop and go on
 
-The game saves by itself whenever she comes into a room. When you choose **Play** and a night is saved, you can go on with it or begin a new one. It goes on at the beginning of the room, with the hearts, upgrades and things that she had there.
+The game saves by itself whenever she comes into a room. When you choose **Play** and a night is saved, you can go on with it, or give it up and go to the village. Without a saved night, Play leads to the village. It goes on at the beginning of the room, with the hearts, upgrades and things that she had there.
 
 ## The fight
 
@@ -114,9 +134,9 @@ The bag has 12 squares. She picks up things by walking over them.
 
 **When the bag is full,** a thing stays on the ground, and a word above it says why. Make room, and she takes it. What still lies there when she leaves the room is gone if it is bricks or cakes. Something to wear is never lost: a treasure chest can give it again.
 
-**She can wear five things:** a tool, a jar, a hat, boots and a charm. She always needs a tool and a jar. What she wears counts at once and comes before the upgrades. More hearts from a hat are empty at first.
+**She can wear five things:** a tool, a jar, a hat, boots and a charm. She always needs a tool. Jars come with the beehives. What she wears counts at once and comes before the upgrades. More hearts from a hat are empty at first.
 
-**The storage chest** has 40 squares and keeps what she does not need. Until there is a village, it opens at resting places. What is in it stays safe, also when all hearts are gone.
+**The storage chest** has 40 squares and keeps what she does not need. It stands beside the well in the village, and only there. What is in it stays safe, also when all hearts are gone. A bag that is full of things brings no bricks home, so put them into the chest.
 
 **The bag opens when the room is quiet,** and not in a fight. A **honey cake** gives two hearts back and can be eaten at any time, also in a fight. The number beside the jars shows how many she has.
 
@@ -141,7 +161,7 @@ The bag has 12 squares. She picks up things by walking over them.
 | Honey spoon | A honey cake gives three hearts, and honey stays longer |
 | Horseshoe magnet | Bricks and hearts fly to her from twice as far away |
 
-She has the helmet, the rolling boots, the clover and two honey cakes from the beginning. The others are in treasure chests.
+She has the helmet, the rolling boots and the clover from the beginning. The others are in treasure chests.
 
 ### Use the page
 
@@ -246,6 +266,8 @@ You can change the pictures, texts and numbers of the game:
 | `bag-look.json` | How the page with the bag looks, and its texts |
 | `fight` | How fast everybody is and how hard they hit. `fight/waves` says who comes in a room. Each room names its files there, one for each level |
 | `night-look.json` | The signs, and what is written on the screen in the tunnels |
+| `village.json` | The buildings with their prices and what they give, the places, houses and villagers, and the texts of the village |
+| `conversations` | What each villager says |
 
 
 1. Choose **Make portable** in the settings. All files of the game are then in the folder `data/game` beside it.

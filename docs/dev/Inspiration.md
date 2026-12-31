@@ -205,6 +205,8 @@ For the tunnels of ActionRoguelite, no source code of another project was read. 
 
 For the upgrades of ActionRoguelite, no source code of another project was read. godot and Nez had been suggested, but no question came up. Choosing one of three cards after a fight is well known from many games, among them Hades and Slay the Spire. In ours, each card shows the number before and after, the check of the game refuses an upgrade that changes nothing, and the same night offers the same cards.
 
+For the village of ActionRoguelite, no source code of another project was read. The plain buildings around the well and the growing village follow a mock-up that was shown to csb, and the idea of a village that grows from what comes back from the dungeon is from Cult of the Lamb, which the roadmap names as the style.
+
 For the bag of ActionRoguelite, one part of MLEM's `UiControls.cs` was read, which finds the next element for a gamepad. Its row in the table says what ours does differently. godot and Gum had been suggested too, but no question was left. A bag with squares and stacks, a hint that compares with what one wears, and a chest beside it are well known from many games. In ours, a move that is not possible says why, what refuses a thing is dark while it is carried, and the check of the game refuses a thing that changes nothing.
 
 For sounds that come from a place, parts of these were read, and the code was then written from our own design. The formula of Eyring for how long a room echoes is well-known physics, and so are the speed of sound and the change of pitch by movement.

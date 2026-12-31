@@ -5,21 +5,16 @@
   "chestSquares": 40,
   "worn": [
     { "word": "Tool", "accepts": ["tool"], "isNeeded": true },
-    { "word": "Jar", "accepts": ["jar"], "isNeeded": true },
+    { "word": "Jar", "accepts": ["jar"] },
     { "word": "Hat", "accepts": ["hat"] },
     { "word": "Boots", "accepts": ["boots"] },
     { "word": "Charm", "accepts": ["charm"] }
   ],
-  "startsWearing": ["shovel", "jar-of-bees"],
+  "startsWearing": ["shovel"],
   "startsWith": {
-    "pickaxe": 1,
-    "trowels": 1,
-    "jar-of-honey": 1,
-    "jar-of-thunder": 1,
     "candle-helmet": 1,
     "rolling-boots": 1,
-    "clover": 1,
-    "honey-cake": 2
+    "clover": 1
   },
   "picksUpWithinTiles": 0.9,
   "cakesAtRest": 1,

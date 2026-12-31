@@ -72,7 +72,7 @@ internal sealed class ShotsPicture
             float strength = cloud.Growth * MathF.Min(cloud.TimeLeft * 4f, 1f);
             float width = cloud.Settings.Tiles * CloudWidth * cloud.Growth;
             Vector3 middle = RoomShapes.ToWorld(cloud.Place);
-            spot.Draw(drawing.Frame, middle, new Vector2(width), look.Color with { Alpha = look.Color.Alpha * strength }, drawing.View.Away);
+            spot.Draw(drawing.Frame, middle, new Vector2(width), look.Color with { Alpha = look.Color.Alpha * strength }, drawing.Away);
 
             if (sheet is not null)
             {
@@ -89,7 +89,7 @@ internal sealed class ShotsPicture
         {
             (ShotLook look, SpriteSheet sheet) = shots[shot.Name];
             Vector3 ground = RoomShapes.ToWorld(Vector2.Lerp(shot.PreviousPlace, shot.Place, drawing.Blend));
-            spot.Draw(drawing.Frame, ground, new Vector2(shot.Settings.Size), Color.Black with { Alpha = SpotDarkness }, drawing.View.Away);
+            spot.Draw(drawing.Frame, ground, new Vector2(shot.Settings.Size), Color.Black with { Alpha = SpotDarkness }, drawing.Away);
             Vector2 way = FindWayOnScreen(drawing, ground, RoomShapes.ToWorld(shot.Direction));
 
             // On the screen Y points down, but a sprite turns counterclockwise. Something with a top and a bottom only looks to the left or right.
@@ -108,7 +108,7 @@ internal sealed class ShotsPicture
             if (thing.Name == RoomVisit.Brick)
             {
                 Vector3 place = RoomShapes.ToWorld(Vector2.Lerp(thing.PreviousPlace, thing.Place, drawing.Blend));
-                spot.Draw(drawing.Frame, place, new Vector2(brickTiles, brickTiles * 0.6f), Color.Black with { Alpha = SpotDarkness }, drawing.View.Away);
+                spot.Draw(drawing.Frame, place, new Vector2(brickTiles, brickTiles * 0.6f), Color.Black with { Alpha = SpotDarkness }, drawing.Away);
                 DrawUpright(drawing, brick, place, brickTiles, isLit: true);
             }
         }
@@ -116,7 +116,7 @@ internal sealed class ShotsPicture
         foreach (GroundThing thing in visit.Ground.All)
         {
             Vector3 place = RoomShapes.ToWorld(thing.Place);
-            spot.Draw(drawing.Frame, place, new Vector2(itemTiles, itemTiles * 0.6f), Color.Black with { Alpha = SpotDarkness }, drawing.View.Away);
+            spot.Draw(drawing.Frame, place, new Vector2(itemTiles, itemTiles * 0.6f), Color.Black with { Alpha = SpotDarkness }, drawing.Away);
             DrawUpright(drawing, items[thing.Stack.Thing], place, itemTiles, isLit: true);
         }
     }

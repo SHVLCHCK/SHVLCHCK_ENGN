@@ -11,6 +11,7 @@
     "dig": ["keyE", "gamepadLeftShoulder"],
     "eat": ["keyC", "gamepadLeftTrigger"],
     "bag": ["keyI", "keyTab", "gamepadBack"],
+    "swap": ["keyT", "gamepadNorth"],
     "bag-use": ["keyE", "gamepadRightShoulder"],
     "bag-use-at-mouse": ["mouseRight"],
     "bag-send": ["keyF", "gamepadRightTrigger"],

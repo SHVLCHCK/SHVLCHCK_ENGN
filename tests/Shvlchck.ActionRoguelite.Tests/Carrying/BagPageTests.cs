@@ -30,8 +30,8 @@ public sealed class BagPageTests
     [Fact]
     public void EverythingWorksWithKeysAlone()
     {
-        using HeadlessGame<ActionRogueliteGame> game = Open(Wide);
-        ThingGrids grids = game.Game.Flow.Run.Belongings.Grids;
+        using HeadlessGame<ActionRogueliteGame> game = OpenInVillage(Wide);
+        ThingGrids grids = GetGrids(game);
         Choose(game, new SquarePlace(Belongings.Bag, FindInBag(grids, "candle-helmet")));
 
         game.Play("press bag-use");
@@ -57,7 +57,19 @@ public sealed class BagPageTests
         Assert.Equal((1, 2), (grids[cakes].Count, grids.Count(Belongings.Bag, "honey-cake")));
         game.Play("press bag-sort");
         Assert.Equal("pickaxe", grids[new(Belongings.Bag, 0)].Thing);
-        Choose(game, new SquarePlace(Belongings.Bag, 0));
+
+        game.Play("press menu-back");
+        Assert.Equal((GameScreen.Village, null), (game.Game.Flow.Screen, game.Game.Flow.BagPage));
+    }
+
+    /// <summary>Only in the tunnels there is ground to lay a thing on.</summary>
+    [Fact]
+    public void AThingCanBeLaidDownWithKeysAlone()
+    {
+        using HeadlessGame<ActionRogueliteGame> game = Open(Wide);
+        ThingGrids grids = GetGrids(game);
+        Choose(game, new SquarePlace(Belongings.Bag, FindInBag(grids, "pickaxe")));
+
         game.Play("press bag-put-down");
         Assert.Single(game.Game.Flow.Visit.Ground.All, thing => thing.Stack.Thing == "pickaxe");
 
@@ -91,8 +103,8 @@ public sealed class BagPageTests
     public void EverythingWorksWithTheMouseAlone(bool isNarrow)
     {
         ScreenSize size = isNarrow ? Narrow : Wide;
-        using HeadlessGame<ActionRogueliteGame> game = Open(size);
-        ThingGrids grids = game.Game.Flow.Run.Belongings.Grids;
+        using HeadlessGame<ActionRogueliteGame> game = OpenInVillage(size);
+        ThingGrids grids = GetGrids(game);
         SquarePlace boots = new(Belongings.Bag, FindInBag(grids, "rolling-boots"));
         SquarePlace onFeet = new(Belongings.Worn, 3);
 
@@ -123,10 +135,20 @@ public sealed class BagPageTests
         game.Play($"{MoveTo(size, new SquarePlace(Belongings.Worn, 4))}\npress bag-use-at-mouse");
         Assert.True(grids[new(Belongings.Worn, 4)].IsEmpty);
 
-        Click(game, size, new SquarePlace(Belongings.Bag, FindInBag(grids, "clover")));
-        Press(game, size, BagCommand.PutDown);
-        Assert.Single(game.Game.Flow.Visit.Ground.All, thing => thing.Stack.Thing == "clover");
         Press(game, size, BagCommand.Close);
+        Assert.Equal(GameScreen.Village, game.Game.Flow.Screen);
+    }
+
+    [Fact]
+    public void AThingCanBeLaidDownWithTheMouseAlone()
+    {
+        using HeadlessGame<ActionRogueliteGame> game = Open(Wide);
+        ThingGrids grids = GetGrids(game);
+
+        Click(game, Wide, new SquarePlace(Belongings.Bag, FindInBag(grids, "clover")));
+        Press(game, Wide, BagCommand.PutDown);
+        Assert.Single(game.Game.Flow.Visit.Ground.All, thing => thing.Stack.Thing == "clover");
+        Press(game, Wide, BagCommand.Close);
         Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
     }
 
@@ -139,7 +161,7 @@ public sealed class BagPageTests
     public void EverySquareHasItsPlaceInTheWindow(int width, int height)
     {
         ScreenSize size = new(width, height);
-        using HeadlessGame<ActionRogueliteGame> game = Open(size);
+        using HeadlessGame<ActionRogueliteGame> game = OpenInVillage(size);
         BagPage page = game.Game.Flow.BagPage!;
         BagLayout layout = BagLayout.Choose(LoadLook(), size);
         Assert.Equal(12 + 40 + 5, page.Places.Count);
@@ -167,7 +189,7 @@ public sealed class BagPageTests
         Choose(game, new SquarePlace(Belongings.Bag, 0));
         game.Play("press bag-send");
 
-        Assert.Contains("resting places", page.Message);
+        Assert.Contains("village", page.Message);
         Assert.All(game.Game.Flow.Run.Belongings.Grids.GetSquares(Belongings.Chest).ToArray(), stack => Assert.True(stack.IsEmpty));
     }
 
@@ -243,7 +265,7 @@ public sealed class BagPageTests
     [InlineData("BagNarrow.png", 400, 640)]
     public void ThePageLooksLikeItsPicture(string fileName, int width, int height)
     {
-        using HeadlessGame<ActionRogueliteGame> game = Open(new ScreenSize(width, height));
+        using HeadlessGame<ActionRogueliteGame> game = OpenInVillage(new ScreenSize(width, height));
         Fill(game);
         SavedPicture.AssertLooksLike(fileName, game.TakeScreenshot());
     }
@@ -251,7 +273,7 @@ public sealed class BagPageTests
     [Fact]
     public void AFullBagLooksLikeItsPicture()
     {
-        using HeadlessGame<ActionRogueliteGame> game = Open(new ScreenSize(640, 360));
+        using HeadlessGame<ActionRogueliteGame> game = OpenInVillage(new ScreenSize(640, 360));
         FillUp(game);
         SavedPicture.AssertLooksLike("BagIsFull.png", game.TakeScreenshot());
     }
@@ -304,7 +326,8 @@ public sealed class BagPageTests
             ("walls", Wide, SeeSoftWalls),
         })
         {
-            using HeadlessGame<ActionRogueliteGame> game = Open(size);
+            bool isInTheTunnels = name is "ground" or "walls";
+            using HeadlessGame<ActionRogueliteGame> game = isInTheTunnels ? Open(size) : OpenInVillage(size);
             prepare(game);
             game.TakeScreenshot().SavePng(Path.Combine(folder, $"{name}.png"));
         }
@@ -316,7 +339,7 @@ public sealed class BagPageTests
     /// <summary>She wears some things, has bricks and more in the chest, and the hint compares two hats.</summary>
     private void Fill(HeadlessGame<ActionRogueliteGame> game)
     {
-        ThingGrids grids = game.Game.Flow.Run.Belongings.Grids;
+        ThingGrids grids = GetGrids(game);
         grids.Send(new SquarePlace(Belongings.Bag, FindInBag(grids, "candle-helmet")), Belongings.Worn);
         grids.Send(new SquarePlace(Belongings.Bag, FindInBag(grids, "rolling-boots")), Belongings.Worn);
         grids.Add(Belongings.Bag, new ThingStack("red-hat"));
@@ -334,7 +357,7 @@ public sealed class BagPageTests
     private void FillUp(HeadlessGame<ActionRogueliteGame> game)
     {
         Fill(game);
-        ThingGrids grids = game.Game.Flow.Run.Belongings.Grids;
+        ThingGrids grids = GetGrids(game);
         grids.Add(Belongings.Bag, new ThingStack(CarryingRules.Brick, grids.CountRoom(Belongings.Bag, new ThingStack(CarryingRules.Brick))));
         Choose(game, new SquarePlace(Belongings.Chest, 0));
         game.Play("press bag-send");
@@ -352,7 +375,7 @@ public sealed class BagPageTests
     private void ComparePickaxe(HeadlessGame<ActionRogueliteGame> game)
     {
         Fill(game);
-        Choose(game, new SquarePlace(Belongings.Bag, FindInBag(game.Game.Flow.Run.Belongings.Grids, "pickaxe")));
+        Choose(game, new SquarePlace(Belongings.Bag, FindInBag(GetGrids(game), "pickaxe")));
     }
 
     /// <summary>The bag is full of bricks, and she stands at a hat that somebody put down.</summary>
@@ -374,6 +397,32 @@ public sealed class BagPageTests
         grids.Send(new SquarePlace(Belongings.Bag, FindInBag(grids, "candle-helmet")), Belongings.Worn);
         run.CountWorn();
         game.Play("press menu-back\nwait 20 steps");
+    }
+
+    /// <summary>The bag of the page that is open: hers in the tunnels, or the one in the village.</summary>
+    private static ThingGrids GetGrids(HeadlessGame<ActionRogueliteGame> game)
+    {
+        return game.Game.Flow.BagPage!.Holder.Belongings.Grids;
+    }
+
+    /// <summary>The bag in the village, where the storage chest stands, with every tool and jar.</summary>
+    private HeadlessGame<ActionRogueliteGame> OpenInVillage(ScreenSize screenSize)
+    {
+        windowSize = screenSize;
+        PlayerFiles playerFiles = PlayerFiles.InMemory();
+
+        using (GameData data = TestRoom.OpenGame())
+        {
+            FightFiles fight = FightFiles.Load(data);
+            NightSave save = new(playerFiles, TextWriter.Null);
+            save.WriteVillage(save.ReadVillage(), fight.Carrying.ListEverything());
+        }
+
+        HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(
+            start => new ActionRogueliteGame(start), canTakeScreenshots: true, screenSize: screenSize, playerFiles: playerFiles);
+        game.Play("press menu-select\npress bag");
+        Assert.Equal(GameScreen.Bag, game.Game.Flow.Screen);
+        return game;
     }
 
     private static int FindInBag(ThingGrids grids, string thing)
@@ -469,7 +518,7 @@ public sealed class BagPageTests
     {
         windowSize = screenSize;
         HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(start => new ActionRogueliteGame(start), canTakeScreenshots: true, screenSize: screenSize);
-        game.Play("press menu-select");
+        game.Play("press menu-select\npress menu-select\npress menu-select");
         return game;
     }
 }

@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    {
+      "needs": [
+        "oven-large"
+      ],
+      "goTo": "large"
+    },
+    {
+      "needs": [
+        "oven-built"
+      ],
+      "goTo": "built"
+    },
+    {
+      "needs": [
+        "oven-home"
+      ],
+      "goTo": "home"
+    },
+    {
+      "goTo": "hello"
+    }
+  ],
+  "parts": {
+    "hello": {
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "My oven went down a hole in the night. I have been staring at the flour ever since."
+        }
+      ],
+      "goTo": "end"
+    },
+    "home": {
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "You carried my oven up the rope. Give me bricks and it will have a house."
+        }
+      ],
+      "goTo": "end"
+    },
+    "built": {
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "The oven is home. Cake tonight, and one for your bag every time you go down."
+        }
+      ],
+      "goTo": "end"
+    },
+    "large": {
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "Two ovens would be greedy. One large one is only sensible."
+        }
+      ],
+      "goTo": "end"
+    }
+  }
+}

@@ -3,7 +3,7 @@
   "formatVersion": 1,
   "heroine": {
     "health": 5,
-    "whenHit": { "dazedSeconds": 0.22, "stopsMove": true, "safeSeconds": 1.2 },
+    "whenHit": { "dazedSeconds": 0.22, "stopsMove": true, "safeSeconds": 1 },
     "beatenSeconds": 1.8,
     "rememberSeconds": 0.2
   },

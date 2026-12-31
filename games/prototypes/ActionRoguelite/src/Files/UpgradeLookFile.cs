@@ -98,6 +98,15 @@ internal sealed record CardsLook
     [DataValue("The color behind the numbers.")]
     public required Color BehindNumbers { get; init; }
 
+    [DataValue("The button that swaps the three upgrades. {swap} becomes its key.")]
+    public required string Swap { get; init; }
+
+    [DataValue("How far from the top the button that swaps is, in the design.")]
+    public required float SwapTop { get; init; }
+
+    [DataValue("The width and height of the button that swaps, in the design.")]
+    public required IReadOnlyList<float> SwapSize { get; init; }
+
     [DataValue("The sound when another card is selected.", FileExtension = ".wav")]
     public required string SelectSound { get; init; }
 

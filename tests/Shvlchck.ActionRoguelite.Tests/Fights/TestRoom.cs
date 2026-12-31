@@ -5,6 +5,7 @@ using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite;
+using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
 
 namespace Shvlchck.ActionRoguelite.Tests.Fights;
@@ -39,13 +40,14 @@ internal static class TestRoom
         using GameData data = OpenGame();
         Room room = Load(data);
         FightFiles files = FightFiles.Load(data);
-        return new RoomVisit(room, LoadWaves(data, room, files), files, new RandomNumbers(seed), StepsPerSecond);
+        return new RoomVisit(room, LoadWaves(data, room, files), files, new RandomNumbers(seed), StepsPerSecond, WithEverything(files));
     }
 
     /// <summary>Begins a visit of any room.</summary>
     public static RoomVisit BeginIn(Tunnels tunnels, FightFiles files, Room room, int level = 0, int seed = 1, VisitBeginning beginning = default)
     {
-        return new RoomVisit(room, tunnels.GetWaves(room, level), files, new RandomNumbers(seed), StepsPerSecond, beginning);
+        VisitBeginning equipped = beginning.Belongings is null ? beginning with { Belongings = WithEverything(files).Belongings } : beginning;
+        return new RoomVisit(room, tunnels.GetWaves(room, level), files, new RandomNumbers(seed), StepsPerSecond, equipped);
     }
 
     /// <summary>Begins a visit in which nobody comes by themselves.</summary>
@@ -57,7 +59,13 @@ internal static class TestRoom
         WavesFile waves = LoadWaves(data, room, files);
         waves = waves with { Waves = [waves.Waves[0] with { Begins = new BeginsAfterSeconds { Seconds = 1000f } }] };
         return new RoomVisit(
-            room, waves, change?.Invoke(files) ?? files, new RandomNumbers(seed), StepsPerSecond, new VisitBeginning(Ways: 0, health));
+            room, waves, change?.Invoke(files) ?? files, new RandomNumbers(seed), StepsPerSecond, WithEverything(files) with { Health = health });
+    }
+
+    /// <summary>A visit with every tool and jar, as a new game gave them before there was a village.</summary>
+    public static VisitBeginning WithEverything(FightFiles files)
+    {
+        return new VisitBeginning(Ways: 0, Belongings: new Belongings(files.Carrying, files.Carrying.ListEverything()));
     }
 
     private static WavesFile LoadWaves(GameData data, Room room, FightFiles files)

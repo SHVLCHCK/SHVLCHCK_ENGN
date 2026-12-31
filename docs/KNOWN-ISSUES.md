@@ -98,12 +98,15 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## ActionRoguelite
 
-[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) has no village and no boss yet. Bricks and what the village has lost only count.
+[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) has no boss yet. The village is built from plain shapes, and the story has no end yet.
 
 - Nobody has played it in a window or with a gamepad yet. Its numbers are one careful guess. A program with the reactions of a person finished all of 60 nights with random upgrades, in about five minutes each, because it eats honey cakes at the right moment. The upgrades and the things to wear are not balanced against each other.
 - What she wears cannot be seen on her, apart from the tool.
 - In one long night, bricks can fill the bag. More of them then stay on the ground until she makes room, and are gone when she leaves the room.
-- The storage chest opens only at resting places, because there is no village yet.
+- The storage chest stands only in the village. Things that she finds stay in her bag until she puts them there, and a bag full of things brings no bricks home.
+- The automatic player wins every night once the village is finished, so it gets easy at the end.
+- The villagers are single drawn pictures that stand still.
+- Walking with the mouse goes straight towards the click and does not go around things.
 - The horseshoe changes how far hearts and bricks fly to her only from the next room on.
 - Picking up, moving and eating have sounds that were made for something else.
 - After quitting in the middle of a room, everything is as it was when she came in, also the bag.

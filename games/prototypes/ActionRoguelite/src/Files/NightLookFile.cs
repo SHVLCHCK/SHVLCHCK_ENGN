@@ -118,8 +118,6 @@ internal sealed record NightTexts
     [DataValue("When a night begins.")]
     public required string NewNight { get; init; }
 
-    [DataValue("When a night begins because she was beaten in the one before.")]
-    public required string AfterBeaten { get; init; }
 
     [DataValue("When a saved night goes on.")]
     public required string GoesOn { get; init; }
@@ -131,7 +129,7 @@ internal sealed record NightTexts
     [DataValue("At a rope.")]
     public required string AtRope { get; init; }
 
-    [DataValue("In a resting place. It also says what is still missing in the game.")]
+    [DataValue("In a resting place.")]
     public required string Resting { get; init; }
 
     [DataValue("In the hall of the Landlord.")]

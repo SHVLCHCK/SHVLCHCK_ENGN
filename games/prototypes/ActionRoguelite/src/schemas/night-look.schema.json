@@ -203,10 +203,6 @@
           "description": "When a night begins.",
           "type": "string"
         },
-        "afterBeaten": {
-          "description": "When a night begins because she was beaten in the one before.",
-          "type": "string"
-        },
         "goesOn": {
           "description": "When a saved night goes on.",
           "type": "string"
@@ -220,7 +216,7 @@
           "type": "string"
         },
         "resting": {
-          "description": "In a resting place. It also says what is still missing in the game.",
+          "description": "In a resting place.",
           "type": "string"
         },
         "inHall": {
@@ -280,7 +276,6 @@
         "place",
         "placeInHall",
         "newNight",
-        "afterBeaten",
         "goesOn",
         "waysOpen",
         "atRope",

@@ -13,13 +13,13 @@ internal static class TestNight
     /// <summary>With so many hearts, nobody is beaten. Tests of the ways do not have to be good at fighting.</summary>
     public const int ManyHearts = 1000;
 
-    public static NightRun Create(PlayerFiles? playerFiles = null, int seed = 1, int? health = null)
+    public static NightRun Create(PlayerFiles? playerFiles = null, int seed = 1, int? health = null, bool isNewGame = false)
     {
         using GameData data = TestRoom.OpenGame();
-        return Create(data, playerFiles, seed, health);
+        return Create(data, playerFiles, seed, health, isNewGame);
     }
 
-    public static NightRun Create(GameData data, PlayerFiles? playerFiles = null, int seed = 1, int? health = null)
+    public static NightRun Create(GameData data, PlayerFiles? playerFiles = null, int seed = 1, int? health = null, bool isNewGame = false)
     {
         FightFiles fight = FightFiles.Load(data);
 
@@ -29,6 +29,13 @@ internal static class TestNight
         }
 
         NightSave save = new(playerFiles ?? PlayerFiles.InMemory(), TextWriter.Null);
+
+        // Most tests are about the tunnels, and want every tool and jar, as after most of the village is built.
+        if (!isNewGame && save.Read(fight) is null && save.ReadThings(fight.Carrying) is null)
+        {
+            save.WriteVillage(save.ReadVillage(), fight.Carrying.ListEverything());
+        }
+
         return new NightRun(TestRoom.LoadTunnels(data), fight, save, new RandomNumbers(seed), TestRoom.StepsPerSecond);
     }
 

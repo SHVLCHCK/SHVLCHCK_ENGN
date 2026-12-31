@@ -62,6 +62,32 @@ internal sealed class HeroineFigure
         FootDown = null;
     }
 
+    /// <summary>Stands where she comes into the village.</summary>
+    public void Begin(Vector2 feet, Vector2 heading, string tool)
+    {
+        Look.Restore();
+        actor.Restart(Standing, RoomShapes.ToWorld(feet), RoomShapes.ToGround(heading));
+        actor.Chosen = tool;
+        actor.Tint = Color.White;
+        FootDown = null;
+    }
+
+    /// <summary>Plays one step in the village, where she only walks.</summary>
+    public void Walk(Vector2 feet, Vector2 previousFeet, Vector2 heading, float seconds)
+    {
+        bool isRunning = Vector2.Distance(feet, previousFeet) > LeastRunningSpeed * seconds;
+        actor.Player.Play(isRunning ? Running : Standing);
+        actor.Player.UseOverFor(Legs, 1f);
+        actor.Step(RoomShapes.ToWorld(feet), RoomShapes.ToGround(heading), seconds);
+    }
+
+    /// <summary>Draws her in the village. A line shows where she is behind a house.</summary>
+    public void Draw(in FigureDrawing drawing, FigurePainter painter, Vector3 feet)
+    {
+        painter.Draw(drawing, actor, Look, entry, feet);
+        DrawHidden(drawing.Frame, painter.DarkShapes);
+    }
+
     /// <summary>Plays one step.</summary>
     public void Step(RoomVisit visit, float seconds)
     {

@@ -223,6 +223,21 @@
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
           "format": "color-hex"
         },
+        "swap": {
+          "description": "The button that swaps the three upgrades. {swap} becomes its key.",
+          "type": "string"
+        },
+        "swapTop": {
+          "description": "How far from the top the button that swaps is, in the design.",
+          "type": "number"
+        },
+        "swapSize": {
+          "description": "The width and height of the button that swaps, in the design.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
         "selectSound": {
           "description": "The sound when another card is selected.",
           "type": "string",
@@ -258,6 +273,9 @@
         "selected",
         "behindPicture",
         "behindNumbers",
+        "swap",
+        "swapTop",
+        "swapSize",
         "selectSound",
         "chooseSound"
       ],

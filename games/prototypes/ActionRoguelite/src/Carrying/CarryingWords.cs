@@ -10,10 +10,16 @@ internal static class CarryingWords
     /// <summary>Puts what the last news of a visit are about into a text.</summary>
     public static string Fill(string text, RoomVisit visit)
     {
-        string thing = visit.News.Thing is string name ? Name(visit.Belongings.Rules, name, visit.News.Count) : "";
+        return Fill(text, visit.News, visit.Belongings);
+    }
+
+    /// <summary>Puts what a piece of news is about into a text.</summary>
+    public static string Fill(string text, CarryingNews news, Belongings belongings)
+    {
+        string thing = news.Thing is string name ? Name(belongings.Rules, name, news.Count) : "";
         return text
             .Replace("{thing}", thing, StringComparison.Ordinal)
-            .Replace("{cakes}", visit.Belongings.Cakes.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+            .Replace("{cakes}", belongings.Cakes.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
     /// <summary>Names a thing with its number when there are more of it.</summary>

@@ -87,7 +87,6 @@ internal sealed class NightWords(NightLookFile look, BagLookFile bagLook)
         return arrival switch
         {
             Arrival.NewNight => look.Texts.NewNight,
-            Arrival.AfterBeaten => look.Texts.AfterBeaten,
             Arrival.GoesOn => look.Texts.GoesOn,
             _ => null,
         };
@@ -99,7 +98,7 @@ internal sealed class NightWords(NightLookFile look, BagLookFile bagLook)
         return run.Place.Kind switch
         {
             RoomKinds.Treasure => look.Texts.Treasure,
-            RoomKinds.Lost => look.Texts.Lost,
+            RoomKinds.Lost => run.FoundWords ?? look.Texts.Lost,
             RoomKinds.Visitor => look.Texts.Visitor[(int)((uint)run.Plan.GetSeed(run.Place.Number) % look.Texts.Visitor.Count)],
             _ => null,
         };

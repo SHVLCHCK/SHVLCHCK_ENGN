@@ -130,12 +130,16 @@ internal static class CarryingCheck
             return $"There is no thing '{stranger}' in {ItemsFile.FileName}.";
         }
 
-        // Every place for a tool or a jar has to be filled, because she always holds one.
+        // Every kind of hand thing has one place.
         foreach (string kind in items.Items.Values.Where(item => item.Tool is not null || item.Jar is not null).Select(item => item.Kind).Distinct())
         {
-            if (inventory.Worn.Count(place => place.Accepts.Contains(kind)) != 1 || inventory.Worn.First(place => place.Accepts.Contains(kind)).IsNeeded != true)
+            // She always holds a tool. A jar comes only with the beehives.
+            bool isTool = items.Items.Values.Any(item => item.Kind == kind && item.Tool is not null);
+
+            if (inventory.Worn.Count(place => place.Accepts.Contains(kind)) != 1
+                || (isTool && inventory.Worn.First(place => place.Accepts.Contains(kind)).IsNeeded != true))
             {
-                return $"'worn' needs exactly one place that accepts '{kind}', with \"isNeeded\": true.";
+                return $"'worn' needs exactly one place that accepts '{kind}'" + (isTool ? ", with \"isNeeded\": true." : ".");
             }
         }
 

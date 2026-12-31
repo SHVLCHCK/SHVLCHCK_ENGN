@@ -40,14 +40,18 @@ internal sealed class CardPainter(UpgradeLookFile look, FightFiles files, MenuSt
         upgrade => upgrade.Key, upgrade => new SpriteSheet(shelf.Get(upgrade.Value.Picture), 1f));
 
     /// <summary>Texts of the page that shows now. Making them anew in each frame would be a waste.</summary>
-    private (UpgradeChoice? Choice, string[] Numbers, string[] Owned) shown = (null, [], []);
+    private (UpgradeChoice? Choice, string[] Numbers, string[] Owned, bool CanSwap) shown = (null, [], [], false);
+    private (string Text, bool IsGamepadInUse) swapFor = ("", false);
+    private string swap = "";
 
     /// <summary>Draws the cards.</summary>
     /// <param name="frame">The frame.</param>
     /// <param name="page">The page.</param>
     /// <param name="run">The night, which knows what an upgrade would change.</param>
     /// <param name="textScale">How large the player wants texts.</param>
-    public void Draw(Frame frame, CardPage page, NightRun run, float textScale)
+    /// <param name="nameKeys">Puts the names of keys and buttons into a text.</param>
+    /// <param name="isGamepadInUse">Whether the player uses a gamepad, which has other names for its buttons.</param>
+    public void Draw(Frame frame, CardPage page, NightRun run, float textScale, Func<string, string> nameKeys, bool isGamepadInUse)
     {
         Prepare(page.Choice, run);
         CardsLook cards = look.Cards;
@@ -61,6 +65,22 @@ internal sealed class CardPainter(UpgradeLookFile look, FightFiles files, MenuSt
         {
             DrawCard(frame, fit, page, card, Math.Min(textScale, MostTextScale));
         }
+
+        if (!shown.CanSwap)
+        {
+            return;
+        }
+
+        if (swapFor != (cards.Swap, isGamepadInUse))
+        {
+            swapFor = (cards.Swap, isGamepadInUse);
+            swap = nameKeys(cards.Swap);
+        }
+
+        MenuBox button = page.GetSwapButton();
+        DrawBox(frame, fit, button.Center, new Vector2(button.Width, button.Height), cards.BehindPicture);
+        TextStyle words = cards.Text with { LineHeight = cards.Text.LineHeight * 0.75f };
+        Write(frame, fit, swap, words, new Vector2(button.Center.X, button.Center.Y - (words.LineHeight / 2f)));
     }
 
     /// <summary>Draws the list of what she has.</summary>
@@ -105,7 +125,7 @@ internal sealed class CardPainter(UpgradeLookFile look, FightFiles files, MenuSt
         return note
             .Replace("{tool}", run.Visit.Tool.Name, StringComparison.Ordinal)
             .Replace("{jars}", run.Visit.JarsLeft.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
-            .Replace("{jar}", run.Visit.Jar.Name, StringComparison.Ordinal)
+            .Replace("{jar}", run.Belongings.HasJar ? run.Visit.Jar.Name : "none", StringComparison.Ordinal)
             .Replace("{bricks}", run.Bricks.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{kept}", run.KeptBricks.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
@@ -120,7 +140,8 @@ internal sealed class CardPainter(UpgradeLookFile look, FightFiles files, MenuSt
         shown = (
             choice,
             [.. choice.Names.Select(name => words.WriteSteps(run.FindChanges(name)))],
-            [.. choice.Names.Select(name => WriteOwned(name, run.Upgrades.GetValueOrDefault(name)))]);
+            [.. choice.Names.Select(name => WriteOwned(name, run.Upgrades.GetValueOrDefault(name)))],
+            run.CanSwap);
     }
 
     private string WriteOwned(string name, int count)

@@ -10,6 +10,9 @@ namespace Shvlchck.Games.ActionRoguelite.Upgrades;
 /// <param name="file">The upgrades.</param>
 internal sealed class UpgradeOffers(UpgradesFile file)
 {
+    /// <summary>The number that says how many jars she takes into a room.</summary>
+    private const string JarsNumber = "jars";
+
     /// <summary>Chooses different upgrades that all do something for her. There are fewer when not enough are left.</summary>
     /// <param name="upgrades">How often she has each upgrade.</param>
     /// <param name="tool">The name of her tool.</param>
@@ -18,9 +21,13 @@ internal sealed class UpgradeOffers(UpgradesFile file)
     /// <param name="worn">What the things that she wears do, or null for nothing.</param>
     /// <returns>The names of the upgrades.</returns>
     public IReadOnlyList<string> Choose(
-        IReadOnlyDictionary<string, int> upgrades, string tool, string jar, int seed, IReadOnlyList<NumberSource>? worn = null)
+        IReadOnlyDictionary<string, int> upgrades, string tool, string jar, int seed, IReadOnlyList<NumberSource>? worn = null,
+        IReadOnlyList<string>? leftOut = null)
     {
-        List<string> useful = [.. file.Upgrades.Keys.Order(StringComparer.Ordinal).Where(name => IsUseful(name, upgrades, tool, jar, worn))];
+        List<string> useful =
+        [
+            .. file.Upgrades.Keys.Order(StringComparer.Ordinal).Where(name => leftOut?.Contains(name) != true && IsUseful(name, upgrades, tool, jar, worn)),
+        ];
         RandomNumbers random = new(seed);
         List<string> offer = [];
 
@@ -42,6 +49,7 @@ internal sealed class UpgradeOffers(UpgradesFile file)
         return upgrades.GetValueOrDefault(name) < entry.Most
             && entry.Tools?.Contains(tool) != false
             && entry.Jars?.Contains(jar) != false
+            && !(jar.Length == 0 && entry.Changes.Any(change => change.Number == JarsNumber))
             && FindChanges(name, upgrades, worn).Count > 0;
     }
 

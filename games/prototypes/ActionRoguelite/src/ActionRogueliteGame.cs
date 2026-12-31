@@ -2,12 +2,15 @@
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
+using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.ActionRoguelite.Bag;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Drawing;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.Games.ActionRoguelite.Rooms;
+using Shvlchck.Games.ActionRoguelite.Village;
 using Shvlchck.Graphics;
 using Shvlchck.Manuals;
 using Shvlchck.Menus;
@@ -41,6 +44,7 @@ internal sealed class ActionRogueliteGame : Game
     private readonly UpgradeLookFile upgradeLook;
     private readonly BagLookFile bagLook;
     private Vector2? pointer;
+    private ScreenSize screenSize;
     private Devices? devices;
 
     public ActionRogueliteGame(GameStart start)
@@ -76,7 +80,10 @@ internal sealed class ActionRogueliteGame : Game
             settings,
             () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys),
             choice => new CardPage(choice, menus.Style, upgradeLook.Cards, stepsPerSecond),
-            night => new BagPage(night, bagLook));
+            holder => new BagPage(holder, bagLook),
+            wokeUp => new VillageVisit(
+                new VillageStay(fight, run.Save), fight.Heroine.Walk, fight.Village.Map, stepsPerSecond, wokeUp),
+            CreateTalk);
         view = new RoomView(data.Read(ViewsFile.FileName, ViewsFile.Format), data.Read(LightsFile.FileName, LightsFile.Format), run.Visit);
     }
 
@@ -99,7 +106,11 @@ internal sealed class ActionRogueliteGame : Game
         MenuPainter menuPainter = new(menus.Style, menuFont, graphics);
         PlainShapes shapes = new(graphics);
         int mostSoftWalls = tunnels.Rooms.Max(room => room.SoftWalls.Count());
+        VillageFile village = fight.Village.File;
+        Font talkFont = Font.Load(data, village.Talk.Font, graphics);
         RoomPicture picture = new(roomLook, look, fightLook, nightLook, upgradeLook.Supply, bagLook, fight, mostSoftWalls, data, gameDevices, font);
+
+        VillagePicture villagePicture = new(fight.Village, look, picture.Shelf, data, graphics);
 
         devices = new Devices(
             gameDevices.Window,
@@ -117,8 +128,28 @@ internal sealed class ActionRogueliteGame : Game
             Sound.Load(data, upgradeLook.Cards.SelectSound),
             Sound.Load(data, upgradeLook.Cards.ChooseSound),
             new ManualMenu(
-                manual, manualScreen, menus.Style, Font.Load(data, manualScreen.Font, graphics), graphics, Flow.Settings, keys));
+                manual, manualScreen, menus.Style, Font.Load(data, manualScreen.Font, graphics), graphics, Flow.Settings, keys),
+            villagePicture,
+            new VillagePainter(village.Texts, nightLook, font, shapes),
+            talkFont,
+            new ConversationPainter(village.Talk, talkFont, graphics),
+            Sound.Load(data, village.Sounds.Build),
+            Sound.Load(data, village.Sounds.Refuse));
         devices.Window.IsFullScreen = Settings.IsFullScreen;
+    }
+
+    /// <summary>Finds where a place of the village is in the window, for tests that click it.</summary>
+    internal Vector2 FindVillagePixel(Vector2 place)
+    {
+        return GetDevices().VillagePicture.Camera.WorldToScreen(RoomShapes.ToWorld(place), screenSize)
+            ?? throw new InvalidOperationException($"The place {place} is behind the camera.");
+    }
+
+    private ConversationBox CreateTalk(VillageVisit visit)
+    {
+        Villager villager = fight.Village.File.Villagers.First(villager => villager.Word == visit.Target.Name);
+        Conversation conversation = new(fight.Village.Conversations[villager.Conversation], visit.Stay.State.HasFact, _ => { });
+        return new ConversationBox(conversation, fight.Village.File.Talk, GetDevices().TalkFont, data.ReadGameFile().StepsPerSecond);
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -148,6 +179,10 @@ internal sealed class ActionRogueliteGame : Game
             Flow.StepBag(BagInput.Read(input));
             loaded.CarryingSounds.Play(bag.Deed);
         }
+        else if (Flow.Screen == GameScreen.Village)
+        {
+            StepVillage(loaded, time, input);
+        }
         else
         {
             StepFlow(loaded, time, input);
@@ -162,7 +197,7 @@ internal sealed class ActionRogueliteGame : Game
 
     private void StepFlow(Devices loaded, StepTime time, InputState input)
     {
-        bool wasPlaying = Flow.Step(ReadWish(input), MenuInput.Read(input), input.WasPressed(BagInput.Open));
+        bool wasPlaying = Flow.Step(ReadWish(input), MenuInput.Read(input), input.WasPressed(BagInput.Open), input.WasPressed("swap"));
         view.Show(Flow.Visit);
 
         if (wasPlaying)
@@ -180,6 +215,44 @@ internal sealed class ActionRogueliteGame : Game
         }
     }
 
+
+    private void StepVillage(Devices loaded, StepTime time, InputState input)
+    {
+        MenuInput menu = MenuInput.Read(input);
+        screenSize = menu.ScreenSize;
+        bool isTalking = Flow.Talk is not null;
+        Vector2? clicked = menu.IsClickPressed && input.MousePosition is Vector2 mouse
+            && loaded.VillagePicture.Camera.ScreenToGround(mouse, menu.ScreenSize) is Vector3 ground
+                ? new Vector2(ground.X, -ground.Z)
+                : null;
+        Flow.StepVillage(
+            new VillageWish(
+                ReadDirection(input),
+                input.WasPressed("swing") || input.WasPressed("menu-select") && !input.WasPressed("pause"),
+                clicked,
+                new ConversationInput(menu.IsSelectPressed, menu.IsUpPressed, menu.IsDownPressed)
+                {
+                    IsClickPressed = menu.IsClickPressed,
+                    Pointer = menu.Pointer,
+                    ScreenSize = menu.ScreenSize,
+                }),
+            menu,
+            input.WasPressed(BagInput.Open));
+
+        if (Flow.Village is VillageVisit visit)
+        {
+            loaded.VillagePicture.Step(visit, time.StepSeconds);
+        }
+
+        if (Flow.VillageRequest == VillageRequest.Built)
+        {
+            loaded.Mixer.PlayEffect(loaded.BuildSound, CardVolume);
+        }
+        else if (Flow.VillageRequest == VillageRequest.TooFew && !isTalking)
+        {
+            loaded.Mixer.PlayEffect(loaded.RefuseSound, CardVolume);
+        }
+    }
 
     private void PlayCardSounds(Devices loaded)
     {
@@ -264,7 +337,14 @@ internal sealed class ActionRogueliteGame : Game
         Devices loaded = GetDevices();
 
         // Behind a menu nothing moves, and drawing between the last two steps would make her tremble.
-        loaded.Picture.Draw(frame, Flow.Run, view, Flow.Screen == GameScreen.Playing ? frame.Blend : 1f);
+        if (Flow.Village is VillageVisit village)
+        {
+            loaded.VillagePicture.Draw(frame, village, Flow.Screen == GameScreen.Village ? frame.Blend : 1f);
+        }
+        else
+        {
+            loaded.Picture.Draw(frame, Flow.Run, view, Flow.Screen == GameScreen.Playing ? frame.Blend : 1f);
+        }
 
         if (Flow.Screen == GameScreen.Manual)
         {
@@ -286,12 +366,22 @@ internal sealed class ActionRogueliteGame : Game
         else if (Flow.BagPage is BagPage bag)
         {
             loaded.BagPainter.Draw(
-                frame, bag, Flow.Run, pointer, Settings.TextScale, text => NameKeys(text, loaded.Font.CanDraw), controls.IsGamepadInUse);
+                frame, bag, bag.Holder, pointer, Settings.TextScale, text => NameKeys(text, loaded.Font.CanDraw), controls.IsGamepadInUse);
         }
         else if (Flow.Menu is Menu<MenuAction> menu)
         {
             loaded.MenuPainter.Draw(frame, menu, menu.Screen.Note);
             loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
+        }
+        else if (Flow.Village is VillageVisit walking)
+        {
+            loaded.VillagePainter.Draw(
+                frame, walking, Settings.TextScale, text => NameKeys(text, loaded.Font.CanDraw), controls.IsGamepadInUse);
+
+            if (Flow.Talk is ConversationBox talk)
+            {
+                loaded.TalkPainter.Draw(frame, talk);
+            }
         }
         else
         {
@@ -300,7 +390,8 @@ internal sealed class ActionRogueliteGame : Game
 
             if (Flow.CardPage is CardPage cards)
             {
-                loaded.CardPainter.Draw(frame, cards, Flow.Run, Settings.TextScale);
+                loaded.CardPainter.Draw(
+                    frame, cards, Flow.Run, Settings.TextScale, text => NameKeys(text, loaded.Font.CanDraw), controls.IsGamepadInUse);
                 return;
             }
 
@@ -322,7 +413,7 @@ internal sealed class ActionRogueliteGame : Game
             .Replace("{view}", view.View.Name, StringComparison.Ordinal)
             .Replace("{light}", view.LightEntry.Name, StringComparison.Ordinal)
             .Replace("{tool}", Flow.Visit.Tool.Name, StringComparison.Ordinal)
-            .Replace("{jar}", Flow.Visit.Jar.Name, StringComparison.Ordinal);
+            .Replace("{jar}", Flow.Run.Belongings.HasJar ? Flow.Visit.Jar.Name : "no jar", StringComparison.Ordinal);
         return NameKeys(help, canDraw);
     }
 
@@ -349,6 +440,24 @@ internal sealed class ActionRogueliteGame : Game
         Flow.NightPage?.ReportState(state);
         Flow.CardPage?.ReportState(state);
         Flow.BagPage?.ReportState(state);
+        if (Flow.Village is VillageVisit village)
+        {
+            GameState group = state.AddGroup("village");
+            group.Add("feet", village.Feet);
+            group.Add("near", village.Target.Kind);
+            group.Add("nearName", village.Target.Name);
+            group.Add("prompt", village.FindPrompt());
+            group.Add("bricks", village.Stay.KeptBricks);
+            group.Add("home", string.Join(", ", village.Stay.State.Home.Order(StringComparer.Ordinal)));
+
+            foreach (VillageBuilding building in village.Stay.Rules.Buildings)
+            {
+                group.Add(building.Name, village.Stay.State.GetLevel(building.Name));
+            }
+
+            Flow.Talk?.ReportState(state.AddGroup("talk"));
+        }
+
         state.Add("night", Flow.Run.Night.Number);
         state.Add("place", Flow.Run.Night.Place);
         state.Add("kind", Flow.Run.Place.Kind);
@@ -457,5 +566,11 @@ internal sealed class ActionRogueliteGame : Game
         CarryingSounds CarryingSounds,
         Sound SelectSound,
         Sound ChooseSound,
-        ManualMenu ManualPage);
+        ManualMenu ManualPage,
+        VillagePicture VillagePicture,
+        VillagePainter VillagePainter,
+        Font TalkFont,
+        ConversationPainter TalkPainter,
+        Sound BuildSound,
+        Sound RefuseSound);
 }

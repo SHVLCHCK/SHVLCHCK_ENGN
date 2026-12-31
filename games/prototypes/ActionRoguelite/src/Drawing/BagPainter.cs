@@ -50,13 +50,13 @@ internal sealed class BagPainter(BagLookFile look, CarryingRules rules, Font fon
     /// <summary>Draws the page.</summary>
     /// <param name="frame">The frame.</param>
     /// <param name="page">The page.</param>
-    /// <param name="run">The night.</param>
+    /// <param name="run">Whoever holds the things.</param>
     /// <param name="pointer">Where the mouse is, in pixels, or null.</param>
     /// <param name="textScale">How large the player wants texts.</param>
     /// <param name="nameKeys">Puts the names of keys and buttons into a text.</param>
     /// <param name="isGamepadInUse">Whether the player uses a gamepad, which has other names for its buttons.</param>
     public void Draw(
-        Frame frame, BagPage page, NightRun run, Vector2? pointer, float textScale, Func<string, string> nameKeys, bool isGamepadInUse)
+        Frame frame, BagPage page, IBagHolder run, Vector2? pointer, float textScale, Func<string, string> nameKeys, bool isGamepadInUse)
     {
         Prepare(page, run, nameKeys, isGamepadInUse);
         BagLayout layout = BagLayout.Choose(look, frame.ScreenSize);
@@ -107,7 +107,7 @@ internal sealed class BagPainter(BagLookFile look, CarryingRules rules, Font fon
         }
     }
 
-    private void Prepare(BagPage page, NightRun run, Func<string, string> nameKeys, bool isGamepadInUse)
+    private void Prepare(BagPage page, IBagHolder run, Func<string, string> nameKeys, bool isGamepadInUse)
     {
         var now = (page, page.Told, run.Belongings.Grids.ChangeCount, run.Health, isGamepadInUse);
 

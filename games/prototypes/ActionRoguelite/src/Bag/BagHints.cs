@@ -33,7 +33,7 @@ internal sealed class BagHints(BagLookFile look)
     /// <param name="thing">Its name in items.json.</param>
     /// <param name="count">How many there are.</param>
     /// <param name="isWorn">Whether it is the one that she wears.</param>
-    public BagHint Tell(NightRun run, string thing, int count, bool isWorn)
+    public BagHint Tell(IBagHolder run, string thing, int count, bool isWorn)
     {
         CarryingRules rules = run.Belongings.Rules;
         ItemEntry item = rules.Items[thing];
@@ -50,20 +50,20 @@ internal sealed class BagHints(BagLookFile look)
                 : TellOfNumbers(run, thing, isWorn));
     }
 
-    private string FillCake(NightRun run)
+    private string FillCake(IBagHolder run)
     {
-        return look.Texts.Cake.Replace("{hearts}", Write(run.Visit.Files.Extras.CakeHearts), StringComparison.Ordinal);
+        return look.Texts.Cake.Replace("{hearts}", Write(run.Files.Extras.CakeHearts), StringComparison.Ordinal);
     }
 
     /// <summary>What she wears is compared with nothing in its place, and everything else with what is there.</summary>
-    private static List<HintLine> TellOfNumbers(NightRun run, string thing, bool isWorn)
+    private static List<HintLine> TellOfNumbers(IBagHolder run, string thing, bool isWorn)
     {
         if (!run.Belongings.Rules.Wearables.Contains(thing))
         {
             return [];
         }
 
-        UpgradesFile upgrades = run.Visit.Files.Upgrades;
+        UpgradesFile upgrades = run.Files.Upgrades;
         UpgradeWords words = new(upgrades, run.BaseHearts);
         IReadOnlyDictionary<string, NumberResult> before = isWorn ? run.CountNumbersWithout(thing) : run.CountNumbers();
         IReadOnlyDictionary<string, NumberResult> after = isWorn ? run.CountNumbers() : run.CountNumbers(thing);
@@ -83,9 +83,9 @@ internal sealed class BagHints(BagLookFile look)
         return lines;
     }
 
-    private List<HintLine> TellOfHand(NightRun run, ItemEntry item, ItemEntry? other)
+    private List<HintLine> TellOfHand(IBagHolder run, ItemEntry item, ItemEntry? other)
     {
-        FightFiles files = run.Visit.Files;
+        FightFiles files = run.Files;
         List<HandNumber> others = other is null ? [] : ListNumbers(files, other);
         List<HintLine> lines = [];
 

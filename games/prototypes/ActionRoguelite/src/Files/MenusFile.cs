@@ -33,6 +33,9 @@ internal enum MenuAction
 
     /// <summary>Shows the upgrades and everything else that she has with her.</summary>
     Belongings,
+
+    /// <summary>Goes into the village. A saved night is given up.</summary>
+    Village,
     Title,
     Manual,
     Settings,
@@ -64,6 +67,12 @@ internal sealed record MenusFile
 
     [DataValue("The menu after she climbed a rope.")]
     public required MenuScreen<MenuAction> NightOver { get; init; }
+
+    [DataValue("The menu at the well in the village, which leads down into the tunnels.")]
+    public required MenuScreen<MenuAction> Well { get; init; }
+
+    [DataValue("The pause menu in the village.")]
+    public required MenuScreen<MenuAction> VillagePaused { get; init; }
 
     [DataValue("The page on which players choose their keys and buttons. It opens on the page for settings.")]
     public required ControlsScreen Keys { get; init; }

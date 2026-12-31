@@ -38,6 +38,7 @@ public sealed class SchemaTests
             (TunnelsFile.Format.CreateSchema(), $"{Game}/tunnels.schema.json"),
             (UpgradesFile.Format.CreateSchema(), $"{Game}/upgrades.schema.json"),
             (UpgradeLookFile.Format.CreateSchema(), $"{Game}/upgrade-look.schema.json"),
-            (ViewsFile.Format.CreateSchema(), $"{Game}/views.schema.json"));
+            (ViewsFile.Format.CreateSchema(), $"{Game}/views.schema.json"),
+            (VillageFile.Format.CreateSchema(), $"{Game}/village.schema.json"));
     }
 }

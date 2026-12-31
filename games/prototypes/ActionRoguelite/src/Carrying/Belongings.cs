@@ -19,10 +19,11 @@ internal sealed class Belongings
 
     /// <param name="rules">What the files say.</param>
     /// <param name="things">What she has, or null for what she begins with.</param>
-    public Belongings(CarryingRules rules, IReadOnlyList<PlacedThing>? things = null)
+    /// <param name="bagSquares">How many squares the bag has, or null for what inventory.json says.</param>
+    public Belongings(CarryingRules rules, IReadOnlyList<PlacedThing>? things = null, int? bagSquares = null)
     {
         Rules = rules;
-        Grids = rules.CreateGrids();
+        Grids = rules.CreateGrids(bagSquares);
         toolSquare = FindSquareFor(rules.Tools[0]);
         jarSquare = FindSquareFor(rules.Jars[0]);
         Load(things ?? rules.ListStart());
@@ -38,18 +39,20 @@ internal sealed class Belongings
     /// <summary>Which jar she wears, by its number in heroine.json.</summary>
     public int JarNumber => FindNumber(Rules.Jars, jarSquare);
 
+    /// <summary>Whether she wears a jar. Before the beehives are back, she has none.</summary>
+    public bool HasJar => !Grids.GetSquares(Worn)[jarSquare].IsEmpty;
+
     /// <summary>How many bricks are in the bag.</summary>
     public int Bricks => Grids.Count(Bag, CarryingRules.Brick);
 
     /// <summary>How many honey cakes are in the bag.</summary>
     public int Cakes => Grids.Count(Bag, CarryingRules.Cake);
 
-    /// <summary>Puts everything where it was. She always has a tool and a jar in her hands, whatever a file says.</summary>
+    /// <summary>Puts everything where it was. She always has a tool in her hands, whatever a file says.</summary>
     public void Load(IReadOnlyList<PlacedThing> things)
     {
         _ = Grids.Load(things);
         FillNeeded(toolSquare, Rules.Tools);
-        FillNeeded(jarSquare, Rules.Jars);
     }
 
     /// <summary>Finds out whether she has a thing, wherever it is.</summary>

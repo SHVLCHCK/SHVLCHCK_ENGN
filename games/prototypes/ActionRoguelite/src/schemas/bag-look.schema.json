@@ -418,6 +418,10 @@
           "description": "What is written over the chest while it is shut.",
           "type": "string"
         },
+        "notHere": {
+          "description": "What the page says when she wants to lay something down where there is no ground for it.",
+          "type": "string"
+        },
         "notes": {
           "description": "Her hearts and bricks. {hearts}, {most}, {bricks} and {kept} become numbers.",
           "type": "string"
@@ -489,6 +493,7 @@
       },
       "required": [
         "chestIsShut",
+        "notHere",
         "notes",
         "nothing",
         "help",

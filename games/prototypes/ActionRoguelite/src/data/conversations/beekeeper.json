@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    {
+      "needs": [
+        "beehives-large"
+      ],
+      "goTo": "large"
+    },
+    {
+      "needs": [
+        "beehives-built"
+      ],
+      "goTo": "built"
+    },
+    {
+      "needs": [
+        "beehives-home"
+      ],
+      "goTo": "home"
+    },
+    {
+      "goTo": "hello"
+    }
+  ],
+  "parts": {
+    "hello": {
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "The hives sank. The bees are furious and they blame me."
+        }
+      ],
+      "goTo": "end"
+    },
+    "home": {
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "The hives! Build them a garden and they will fill jars for you."
+        }
+      ],
+      "goTo": "end"
+    },
+    "built": {
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "Throw a jar of bees when the crowd is thick. They are very enthusiastic."
+        }
+      ],
+      "goTo": "end"
+    },
+    "large": {
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "This one is thunder. I would rather not say how it got in there."
+        }
+      ],
+      "goTo": "end"
+    }
+  }
+}

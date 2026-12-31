@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    {
+      "needs": [
+        "anvil-large"
+      ],
+      "goTo": "large"
+    },
+    {
+      "needs": [
+        "anvil-built"
+      ],
+      "goTo": "built"
+    },
+    {
+      "needs": [
+        "anvil-home"
+      ],
+      "goTo": "home"
+    },
+    {
+      "goTo": "hello"
+    }
+  ],
+  "parts": {
+    "hello": {
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "No anvil, no pickaxe. I can only offer advice, and it is mostly: hit them first."
+        }
+      ],
+      "goTo": "end"
+    },
+    "home": {
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "That is my anvil. A smithy needs bricks, though."
+        }
+      ],
+      "goTo": "end"
+    },
+    "built": {
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "The pickaxe is yours. It is slow and it is heavy, so mind your toes."
+        }
+      ],
+      "goTo": "end"
+    },
+    "large": {
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "Two trowels, quick as a gossip. Do not use them on the porridge."
+        }
+      ],
+      "goTo": "end"
+    }
+  }
+}

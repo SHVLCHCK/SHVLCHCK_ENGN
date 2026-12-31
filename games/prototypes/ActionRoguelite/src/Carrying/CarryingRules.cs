@@ -75,9 +75,13 @@ internal sealed class CarryingRules
     }
 
     /// <summary>Makes the empty bag, chest and places.</summary>
-    public ThingGrids CreateGrids()
+    /// <param name="bagSquares">How many squares the bag has, or null for what inventory.json says.</param>
+    public ThingGrids CreateGrids(int? bagSquares = null)
     {
-        return new ThingGrids(thingRules, grids);
+        GridRule[] rules = bagSquares is int squares && squares != Inventory.BagSquares
+            ? [GridRule.CreateOpen(BagName, squares), grids[1], grids[2]]
+            : grids;
+        return new ThingGrids(thingRules, rules);
     }
 
     /// <summary>Lists what she has before the first night.</summary>
@@ -86,6 +90,20 @@ internal sealed class CarryingRules
     /// <param name="bricks">How many bricks are in the bag too.</param>
     public IReadOnlyList<PlacedThing> ListStart(int? tool = null, int? jar = null, int bricks = 0)
     {
+        return ListBelongings(isEverything: false, tool, jar, bricks);
+    }
+
+    /// <summary>
+    /// Lists what a new game gave before there was a village: every tool and jar, and two honey cakes. A saved game from then keeps them, and so
+    /// does a room that is tried.
+    /// </summary>
+    public IReadOnlyList<PlacedThing> ListEverything(int? tool = null, int? jar = null, int bricks = 0)
+    {
+        return ListBelongings(isEverything: true, tool, jar, bricks);
+    }
+
+    private IReadOnlyList<PlacedThing> ListBelongings(bool isEverything, int? tool, int? jar, int bricks)
+    {
         ThingGrids start = CreateGrids();
 
         foreach (string worn in Inventory.StartsWearing)
@@ -93,9 +111,24 @@ internal sealed class CarryingRules
             start.Add(Belongings.Worn, new ThingStack(worn));
         }
 
+        if (isEverything)
+        {
+            start.Add(Belongings.Worn, new ThingStack(Jars[0]));
+
+            foreach (string thing in Tools.Concat(Jars).Where(thing => !Inventory.StartsWearing.Contains(thing) && thing != Jars[0]))
+            {
+                start.Add(Belongings.Bag, new ThingStack(thing));
+            }
+        }
+
         foreach ((string thing, int count) in Inventory.StartsWith)
         {
             start.Add(Belongings.Bag, new ThingStack(thing, count));
+        }
+
+        if (isEverything)
+        {
+            start.Add(Belongings.Bag, new ThingStack(Cake, 2));
         }
 
         Wear(tool, Tools);

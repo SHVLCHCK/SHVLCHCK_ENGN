@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    {
+      "needs": [
+        "bell-built"
+      ],
+      "goTo": "bell"
+    },
+    {
+      "needs": [
+        "bench-large"
+      ],
+      "goTo": "large"
+    },
+    {
+      "needs": [
+        "bench-built"
+      ],
+      "goTo": "built"
+    },
+    {
+      "needs": [
+        "bench-home"
+      ],
+      "goTo": "home"
+    },
+    {
+      "goTo": "hello"
+    }
+  ],
+  "parts": {
+    "hello": {
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "Somebody took my bench. I have been standing all week, and standing is for the young."
+        }
+      ],
+      "goTo": "end"
+    },
+    "home": {
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "My bench! Put it under a tree and I will think about what else you need."
+        }
+      ],
+      "goTo": "end"
+    },
+    "built": {
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "If you do not like what you are offered below, say so once. I always did."
+        }
+      ],
+      "goTo": "end"
+    },
+    "large": {
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "I sewed you a larger bag. Try not to fill it with rocks."
+        }
+      ],
+      "goTo": "end"
+    },
+    "bell": {
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "Listen to that. The bell is up and the whole village is pretending it was never worried."
+        }
+      ],
+      "goTo": "end"
+    }
+  }
+}

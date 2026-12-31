@@ -24,7 +24,7 @@ internal enum BagDeed
 /// </summary>
 internal sealed class BagPage : IDragMap<SquarePlace, SquarePlace>
 {
-    private readonly NightRun run;
+    private readonly IBagHolder run;
     private readonly BagLookFile look;
     private readonly DragAndDrop<SquarePlace, SquarePlace> drag;
     private readonly SquarePlace[] places;
@@ -32,9 +32,9 @@ internal sealed class BagPage : IDragMap<SquarePlace, SquarePlace>
     private readonly ThingStack[] wornBefore;
     private int thingsListedAt = -1;
 
-    /// <param name="run">The night, with everything that she has.</param>
+    /// <param name="run">Whoever holds what she has.</param>
     /// <param name="look">Where everything is on the page, and its texts.</param>
-    public BagPage(NightRun run, BagLookFile look)
+    public BagPage(IBagHolder run, BagLookFile look)
     {
         this.run = run;
         this.look = look;
@@ -52,7 +52,10 @@ internal sealed class BagPage : IDragMap<SquarePlace, SquarePlace>
 
     public Belongings Belongings => run.Belongings;
 
-    /// <summary>Whether things can go into the storage chest and out of it. Until there is a village, it opens at resting places.</summary>
+    /// <summary>Whoever holds the things.</summary>
+    public IBagHolder Holder => run;
+
+    /// <summary>Whether things can go into the storage chest and out of it. It stands beside the well in the village.</summary>
     public bool IsChestOpen => run.IsChestHere;
 
     /// <summary>The square whose thing is carried, or null.</summary>
@@ -238,7 +241,14 @@ internal sealed class BagPage : IDragMap<SquarePlace, SquarePlace>
                 break;
 
             case BagCommand.PutDown:
-                Answer(run.Visit.PutDown(place));
+                if (!run.CanPutDown)
+                {
+                    Deed = BagDeed.Refused;
+                    Message = look.Texts.NotHere;
+                    break;
+                }
+
+                Answer(run.PutDown(place));
                 Message = Deed == BagDeed.Moved ? look.Texts.PutDown : Message;
                 break;
         }
@@ -258,9 +268,9 @@ internal sealed class BagPage : IDragMap<SquarePlace, SquarePlace>
         }
         else if (thing == CarryingRules.Cake)
         {
-            bool ate = run.Visit.Eat();
+            (bool ate, CarryingNews news) = run.TryEat();
             Deed = ate ? BagDeed.Ate : BagDeed.Refused;
-            Message = CarryingWords.Fill(look.GetText(run.Visit.News.Kind), run.Visit);
+            Message = CarryingWords.Fill(look.GetText(news.Kind), news, run.Belongings);
         }
         else
         {

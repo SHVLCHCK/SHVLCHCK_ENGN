@@ -45,7 +45,12 @@ internal sealed class SupplyPainter(
         float top = margin + (height * Below);
         RoomVisit visit = run.Visit;
         Color tint = visit.JarsLeft > 0 ? Color.White : look.Empty;
-        DrawOne(frame, new Vector2(margin, top), height, jarSheets[visit.JarNumber], tint, Remember(ref jarsShown, visit.JarsLeft));
+
+        if (run.Belongings.HasJar)
+        {
+            DrawOne(frame, new Vector2(margin, top), height, jarSheets[visit.JarNumber], tint, Remember(ref jarsShown, visit.JarsLeft));
+        }
+
         int cakes = run.Belongings.Cakes;
         DrawOne(
             frame, new Vector2(margin + (height * (Width + 0.2f)), top), height, cake, cakes > 0 ? Color.White : look.Empty, Remember(ref cakesShown, cakes));

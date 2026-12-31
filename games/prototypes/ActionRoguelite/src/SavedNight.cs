@@ -6,6 +6,7 @@ using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Inventory;
 using Shvlchck.Games.ActionRoguelite.Plans;
+using Shvlchck.Games.ActionRoguelite.Village;
 using Shvlchck.SavedGames;
 
 namespace Shvlchck.Games.ActionRoguelite;
@@ -48,7 +49,8 @@ internal sealed record SavedNight(
     IReadOnlyList<PlacedThing>? Things,
     NightTally Tally,
     IReadOnlyList<int> Visited,
-    IReadOnlyList<int> Found)
+    IReadOnlyList<int> Found,
+    int Swapped = 0)
 {
     /// <summary>The beginning of a night.</summary>
     /// <param name="number">The number of the night.</param>
@@ -73,7 +75,8 @@ internal sealed record SavedNight(
             visit.Belongings.Grids.List(),
             Tally.Add(visit),
             [.. Visited, next],
-            visit.HasFoundThing ? [.. Found, Place] : Found);
+            visit.HasFoundThing ? [.. Found, Place] : Found,
+            Swapped);
     }
 }
 
@@ -82,6 +85,10 @@ internal sealed record SavedNight(
 /// <param name="warnings">Gets the details when something goes wrong. Without it, the console does.</param>
 internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
 {
+    /// <summary>The names of the buildings, as village.json has them.</summary>
+    private static readonly string[] VillageNames = ["oven", "anvil", "beehives", "bench", "bell"];
+
+
     private const string Night = "night";
     private const string Place = "place";
     private const string Health = "health";
@@ -101,6 +108,9 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
     private const string UpgradeStart = "upgrade-";
     private const string VisitedStart = "visited-";
     private const string FoundStart = "found-";
+    private const string Swapped = "swapped";
+    private const string VillageStart = "village-";
+    private const string HomeStart = "home-";
 
     /// <summary>The titles are only for whoever looks into the file.</summary>
     private readonly SingleSave save = new(files, "No night", warnings);
@@ -141,10 +151,11 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
             place,
             memory.GetNumber(Health),
             fight.Upgrades.Upgrades.Keys.Where(name => Get(UpgradeStart + name) > 0).ToDictionary(name => name, name => Get(UpgradeStart + name)),
-            ReadThings(fight.Carrying) ?? fight.Carrying.ListStart(Get(OldTool), Get(OldJar), Get(OldBricks)),
+            ReadThings(fight.Carrying) ?? fight.Carrying.ListEverything(Get(OldTool), Get(OldJar), Get(OldBricks)),
             new NightTally(Get(Beaten), Get(Treasures), Get(Lost), Get(Visitors), Get(Walls)),
             ReadPlaces(memory, VisitedStart),
-            ReadPlaces(memory, FoundStart));
+            ReadPlaces(memory, FoundStart),
+            Get(Swapped));
 
         int Get(string name)
         {
@@ -179,6 +190,7 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
         memory.SetNumber(Lost, night.Tally.Lost);
         memory.SetNumber(Visitors, night.Tally.Visitors);
         memory.SetNumber(Walls, night.Tally.Walls);
+        memory.SetNumber(Swapped, night.Swapped);
 
         if (night.Health is int health)
         {
@@ -198,6 +210,40 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
         save.Save(new SavedPlace($"Night {night.Number}, level {place.Level + 1}", room.FileName, room.Start.X, room.Start.Y, ""));
     }
 
+    /// <summary>Reads which lost things are home and what stands.</summary>
+    public VillageState ReadVillage()
+    {
+        GameMemory memory = save.Memory;
+        VillageState state = new();
+
+        foreach (string name in memory.Facts.Where(fact => fact.StartsWith(HomeStart, StringComparison.Ordinal)))
+        {
+            state.BringHome(name[HomeStart.Length..]);
+        }
+
+        foreach (string name in VillageNames)
+        {
+            state.SetLevel(name, memory.GetNumber(VillageStart + name) ?? 0);
+        }
+
+        return state;
+    }
+
+    /// <summary>Saves what stands and what is home, and, when given, everything that is hers.</summary>
+    public void WriteVillage(VillageState state, IReadOnlyList<PlacedThing>? things = null)
+    {
+        SetVillage(state);
+        SetThings(things);
+        save.Save();
+    }
+
+    /// <summary>Pays for a building out of the bricks at home.</summary>
+    public void Pay(int bricks)
+    {
+        save.Memory.SetNumber(BricksAtHome, Math.Max(KeptBricks - bricks, 0));
+        save.Save();
+    }
+
     /// <summary>Forgets the night, because it is over.</summary>
     /// <param name="broughtHome">How many bricks she brings home from it.</param>
     /// <param name="things">What stays hers.</param>
@@ -209,10 +255,25 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
     /// <summary>The bricks at home and everything that is hers outlive every night.</summary>
     private void StartAgain(int keptBricks, IReadOnlyList<PlacedThing>? things)
     {
+        VillageState village = ReadVillage();
         save.StartAgain();
         save.Memory.SetNumber(BricksAtHome, keptBricks);
+        SetVillage(village);
         SetThings(things);
         save.Save();
+    }
+
+    private void SetVillage(VillageState state)
+    {
+        foreach (string name in state.Home)
+        {
+            save.Memory.AddFact(HomeStart + name);
+        }
+
+        foreach ((string name, int level) in state.Levels)
+        {
+            save.Memory.SetNumber(VillageStart + name, level);
+        }
     }
 
     /// <summary>Also says which bags are empty, because a file without them is from before she had one.</summary>

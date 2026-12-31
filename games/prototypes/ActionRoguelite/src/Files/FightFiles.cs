@@ -6,6 +6,7 @@ using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Digging;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
+using Shvlchck.Games.ActionRoguelite.Village;
 
 namespace Shvlchck.Games.ActionRoguelite.Files;
 
@@ -79,6 +80,9 @@ internal sealed record FightFiles(
     /// <summary>What her upgrades and the things that she wears do beyond the files. <see cref="UpgradeMath"/> fills it.</summary>
     public HeroineExtras Extras { get; init; }
 
+    /// <summary>What the village above the tunnels gives and costs.</summary>
+    public required VillageRules Village { get; init; }
+
     /// <summary>Reads all files, and checks what they say about each other.</summary>
     /// <param name="data">The game's data.</param>
     /// <exception cref="ShvlchckException">Thrown when a file has a mistake.</exception>
@@ -115,7 +119,7 @@ internal sealed record FightFiles(
         }
 
         ThrowIfMissing(moves, fight.Holes.Begins, FightFile.FileName);
-        return UpgradeMath.Apply(new FightFiles(heroine, fight, moves, enemies, upgrades, carrying), new Dictionary<string, int>());
+        return UpgradeMath.Apply(new FightFiles(heroine, fight, moves, enemies, upgrades, carrying) { Village = VillageRules.Load(data, carrying) }, new Dictionary<string, int>());
     }
 
     private static void CheckBricksAndCalls(FightFile fight, MovesFile moves, EnemiesFile enemies)

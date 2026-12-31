@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -12,10 +12,10 @@ namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
 /// <summary>What all figures of one picture are drawn with.</summary>
 /// <param name="Frame">The frame.</param>
-/// <param name="View">The camera and the light.</param>
+/// <param name="Away">The direction on the ground that goes away from the viewer.</param>
 /// <param name="Camera">The camera at the drawn moment.</param>
 /// <param name="Blend">How far the drawn moment is between the last two steps.</param>
-internal readonly record struct FigureDrawing(Frame Frame, RoomView View, Camera Camera, float Blend);
+internal readonly record struct FigureDrawing(Frame Frame, Vector3 Away, Camera Camera, float Blend);
 
 /// <summary>Draws figures one after another, each with its dark spot, and with what effects do to it.</summary>
 /// <param name="graphics">The graphics card.</param>
@@ -42,7 +42,7 @@ internal sealed class FigurePainter(GraphicsDevice graphics)
         if (feet.Y > -DeepestWithSpot)
         {
             Vector3 onGround = feet with { Y = 0f };
-            spot.Draw(drawing.Frame, onGround, new Vector2(entry.SpotSize[0], entry.SpotSize[1]), entry.SpotDarkness, drawing.View.Away);
+            spot.Draw(drawing.Frame, onGround, new Vector2(entry.SpotSize[0], entry.SpotSize[1]), entry.SpotDarkness, drawing.Away);
         }
 
         figure.CreateSprites(drawing.Blend, feet, drawing.Camera, drawing.Frame.ScreenSize, sprites);

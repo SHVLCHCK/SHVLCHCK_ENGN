@@ -19,7 +19,11 @@
       { "picture": "sign-lost", "on": "ground" },
       { "picture": "sign-visitor", "on": "ground" },
       { "picture": "sign-rest", "on": "ground" },
-      { "picture": "sign-hall", "on": "ground" }
+      { "picture": "sign-hall", "on": "ground" },
+      { "picture": "villager-baker", "on": "ground" },
+      { "picture": "villager-smith", "on": "ground" },
+      { "picture": "villager-beekeeper", "on": "ground" },
+      { "picture": "villager-grandmother", "on": "ground" }
     ]
   },
   "pictures": {
@@ -33,7 +37,11 @@
     "sign-lost": { "parts": ["plate", "plate-inside", "s-house", "s-roof"], "around": [0], "above": [0] },
     "sign-visitor": { "parts": ["plate", "plate-inside", "s-mole", "s-mole-nose", "s-mole-eyes"], "around": [0], "above": [0] },
     "sign-rest": { "parts": ["plate", "plate-inside", "s-lantern", "s-lantern-frame"], "around": [0], "above": [0] },
-    "sign-hall": { "parts": ["plate", "plate-inside", "s-key"], "around": [0], "above": [0] }
+    "sign-hall": { "parts": ["plate", "plate-inside", "s-key"], "around": [0], "above": [0] },
+    "villager-baker": { "parts": ["v-baker-legs", "v-baker-body", "v-baker-head", "v-baker-hair", "v-baker-eyes", "v-baker-hands", "v-baker-hat0", "v-baker-apron"], "around": [14], "above": [12] },
+    "villager-smith": { "parts": ["v-smith-legs", "v-smith-body", "v-smith-head", "v-smith-hair", "v-smith-eyes", "v-smith-hands", "v-smith-apron", "v-smith-beard"], "around": [14], "above": [12] },
+    "villager-beekeeper": { "parts": ["v-beekeeper-legs", "v-beekeeper-body", "v-beekeeper-head", "v-beekeeper-hair", "v-beekeeper-eyes", "v-beekeeper-hands", "v-beekeeper-hat0"], "around": [14], "above": [12] },
+    "villager-grandmother": { "parts": ["v-grandmother-legs", "v-grandmother-body", "v-grandmother-head", "v-grandmother-hair", "v-grandmother-eyes", "v-grandmother-hands", "v-grandmother-hat0", "v-grandmother-glasses"], "around": [14], "above": [12] }
   },
   "parts": {
     "chest-body": {
@@ -391,6 +399,37 @@
       "marks": [
         { "color": "leather", "tone": "dark", "at": [21.6, 0], "size": [2.3, 2.3] }
       ]
-    }
+    },
+    "v-baker-legs": { "color": "stone", "isOnBothSides": true, "boxes": [{ "at": [0, 4.6, 3.4], "size": [4, 5, 4.2], "roundness": 1.4 }], "balls": [{ "at": [1.6, 1.6, 3.6], "size": [4.4, 1.8, 3] }] },
+    "v-baker-body": { "color": "streak", "lighter": 0, "blend": 4, "balls": [{ "at": [0,13,0], "size": [7.4,8,9] }, { "at": [0,18,0], "size": [5.6,6,7.2] }] },
+    "v-baker-hands": { "color": "skin", "isOnBothSides": true, "balls": [{ "at": [2,11.4,9.6], "size": [2.2,2.4,2.2] }], "sticks": [{ "points": [[0, 19, 6], [1, 15.4, 9], [2, 12, 9.6]], "thickness": [2.4, 2.1, 1.6] }] },
+    "v-baker-head": { "color": "skin", "balls": [{ "at": [0.4,27,0], "size": [7.6,7.8,7.8] }, { "at": [7.6,25.8,0], "size": [1.4,1.6,1.8] }] },
+    "v-baker-hair": { "color": "earth", "balls": [{ "at": [-1.8,29.4,0], "size": [8,7.4,8.6] }] },
+    "v-baker-eyes": { "color": "eye", "isOnBothSides": true, "balls": [{ "at": [7,27.8,2.9], "size": [1,1.7,1.4] }] },
+    "v-baker-hat0": { "color": "streak", "balls": [{ "at": [0,35,0], "size": [7,8,7] }, { "at": [0,39.5,0], "size": [10,6,10] }] },
+    "v-baker-apron": { "color": "streak", "lighter": 0.3, "balls": [{ "at": [4.4,11,0], "size": [2,11,9] }] },
+    "v-smith-legs": { "color": "leather", "isOnBothSides": true, "boxes": [{ "at": [0, 4.6, 3.4], "size": [4, 5, 4.2], "roundness": 1.4 }], "balls": [{ "at": [1.6, 1.6, 3.6], "size": [4.4, 1.8, 3] }] },
+    "v-smith-body": { "color": "clay", "lighter": -0.2, "blend": 4, "balls": [{ "at": [0,13,0], "size": [7.4,8,9] }, { "at": [0,18,0], "size": [5.6,6,7.2] }] },
+    "v-smith-hands": { "color": "skin", "isOnBothSides": true, "balls": [{ "at": [2,11.4,9.6], "size": [2.2,2.4,2.2] }], "sticks": [{ "points": [[0, 19, 6], [1, 15.4, 9], [2, 12, 9.6]], "thickness": [2.4, 2.1, 1.6] }] },
+    "v-smith-head": { "color": "skin", "balls": [{ "at": [0.4,27,0], "size": [7.6,7.8,7.8] }, { "at": [7.6,25.8,0], "size": [1.4,1.6,1.8] }] },
+    "v-smith-hair": { "color": "leather", "balls": [{ "at": [-1.8,29.4,0], "size": [8,7.4,8.6] }] },
+    "v-smith-eyes": { "color": "eye", "isOnBothSides": true, "balls": [{ "at": [7,27.8,2.9], "size": [1,1.7,1.4] }] },
+    "v-smith-apron": { "color": "leather", "lighter": 0, "balls": [{ "at": [4.6,11,0], "size": [2,12,9] }] },
+    "v-smith-beard": { "color": "leather", "lighter": -0.2, "balls": [{ "at": [6,22.5,0], "size": [4,7,8] }] },
+    "v-beekeeper-legs": { "color": "wood", "isOnBothSides": true, "boxes": [{ "at": [0, 4.6, 3.4], "size": [4, 5, 4.2], "roundness": 1.4 }], "balls": [{ "at": [1.6, 1.6, 3.6], "size": [4.4, 1.8, 3] }] },
+    "v-beekeeper-body": { "color": "gold", "lighter": 0.1, "blend": 4, "balls": [{ "at": [0,13,0], "size": [7.4,8,9] }, { "at": [0,18,0], "size": [5.6,6,7.2] }] },
+    "v-beekeeper-hands": { "color": "skin", "isOnBothSides": true, "balls": [{ "at": [2,11.4,9.6], "size": [2.2,2.4,2.2] }], "sticks": [{ "points": [[0, 19, 6], [1, 15.4, 9], [2, 12, 9.6]], "thickness": [2.4, 2.1, 1.6] }] },
+    "v-beekeeper-head": { "color": "skin", "balls": [{ "at": [0.4,27,0], "size": [7.6,7.8,7.8] }, { "at": [7.6,25.8,0], "size": [1.4,1.6,1.8] }] },
+    "v-beekeeper-hair": { "color": "hair", "balls": [{ "at": [-1.8,29.4,0], "size": [8,7.4,8.6] }] },
+    "v-beekeeper-eyes": { "color": "eye", "isOnBothSides": true, "balls": [{ "at": [7,27.8,2.9], "size": [1,1.7,1.4] }] },
+    "v-beekeeper-hat0": { "color": "gold", "balls": [{ "at": [0,33.6,0], "size": [13,2,13] }, { "at": [0,35.6,0], "size": [8,5,8] }] },
+    "v-grandmother-legs": { "color": "leather", "isOnBothSides": true, "boxes": [{ "at": [0, 4.6, 3.4], "size": [4, 5, 4.2], "roundness": 1.4 }], "balls": [{ "at": [1.6, 1.6, 3.6], "size": [4.4, 1.8, 3] }] },
+    "v-grandmother-body": { "color": "storm", "lighter": -0.1, "blend": 4, "balls": [{ "at": [0,13,0], "size": [7.4,8,9] }, { "at": [0,18,0], "size": [5.6,6,7.2] }] },
+    "v-grandmother-hands": { "color": "skin", "isOnBothSides": true, "balls": [{ "at": [2,11.4,9.6], "size": [2.2,2.4,2.2] }], "sticks": [{ "points": [[0, 19, 6], [1, 15.4, 9], [2, 12, 9.6]], "thickness": [2.4, 2.1, 1.6] }] },
+    "v-grandmother-head": { "color": "skin", "balls": [{ "at": [0.4,27,0], "size": [7.6,7.8,7.8] }, { "at": [7.6,25.8,0], "size": [1.4,1.6,1.8] }] },
+    "v-grandmother-hair": { "color": "streak", "balls": [{ "at": [-1.8,29.4,0], "size": [8,7.4,8.6] }] },
+    "v-grandmother-eyes": { "color": "eye", "isOnBothSides": true, "balls": [{ "at": [7,27.8,2.9], "size": [1,1.7,1.4] }] },
+    "v-grandmother-hat0": { "color": "streak", "balls": [{ "at": [-2,34,0], "size": [6,5,6] }] },
+    "v-grandmother-glasses": { "color": "metal", "lighter": 0, "balls": [{ "at": [7.6,27.6,3], "size": [1,2.8,2.8] }] }
   }
 }

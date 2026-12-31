@@ -50,7 +50,8 @@
     "small": { "lineHeight": 21, "color": "#e6cfae" }
   },
   "texts": {
-    "chestIsShut": "The chest is shut. Until the village stands, it opens at resting places.",
+    "chestIsShut": "The storage chest stands beside the well, in the village.",
+    "notHere": "Here in the village, put it into the chest instead.",
     "notes": "Hearts: {hearts} of {most}\nBricks: {bricks}\nAt home: {kept}",
     "nothing": "Nothing lies there.",
     "help": "Click or press {menu-select} to pick up, and again to lay down.",

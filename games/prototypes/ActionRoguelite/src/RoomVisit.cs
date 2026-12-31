@@ -88,6 +88,7 @@ internal sealed class RoomVisit
     private readonly Bricks bricks;
     private int lastArrival;
     private bool wasWon;
+    private bool hadJar;
 
     /// <param name="room">The room.</param>
     /// <param name="waves">Who comes, or null when nobody does.</param>
@@ -103,7 +104,8 @@ internal sealed class RoomVisit
         Room = room;
         Belongings = beginning.Belongings ?? new Belongings(files.Carrying);
         Ground = new GroundThings(Belongings, files.Carrying.Inventory.PicksUpWithinTiles);
-        JarsLeft = files.Extras.Jars;
+        JarsLeft = Belongings.HasJar ? files.Extras.Jars : 0;
+        hadJar = Belongings.HasJar;
         secondsPerStep = 1f / stepsPerSecond;
         rope = room.FindPlace(RoomKinds.RopeMark);
         ThingPlace = RoomKinds.GetPromise(room.File.Kind).Contains(room.File.Kind) ? room.FindPlace(room.File.Kind) : null;
@@ -176,6 +178,9 @@ internal sealed class RoomVisit
 
     /// <summary>The kind of jars that she wears.</summary>
     public JarEntry Jar => files.Heroine.Jars[JarNumber];
+
+    /// <summary>The name of the jars that she wears, or nothing when she has none.</summary>
+    public string JarName => Belongings.HasJar ? Jar.Name : "";
 
     /// <summary>Which kind of jars that is, counted from 0.</summary>
     public int JarNumber => Belongings.JarNumber;
@@ -301,7 +306,11 @@ internal sealed class RoomVisit
     /// <param name="changed">The files with everything in them that she has now.</param>
     public void Change(FightFiles changed)
     {
-        JarsLeft = Math.Clamp(JarsLeft + changed.Extras.Jars - files.Extras.Jars, 0, changed.Extras.Jars);
+        // A jar that she had none of before comes full.
+        JarsLeft = !Belongings.HasJar ? 0
+            : !hadJar ? changed.Extras.Jars
+            : Math.Clamp(JarsLeft + changed.Extras.Jars - files.Extras.Jars, 0, changed.Extras.Jars);
+        hadJar = Belongings.HasJar;
 
         if (changed.Heroine.Walk != files.Heroine.Walk)
         {
@@ -439,7 +448,7 @@ internal sealed class RoomVisit
     {
         if (IsWon && !wasWon)
         {
-            JarsLeft = files.Extras.Jars;
+            JarsLeft = Belongings.HasJar ? files.Extras.Jars : 0;
             Heroine.Heal(files.Extras.HeartsAfterFight);
         }
 

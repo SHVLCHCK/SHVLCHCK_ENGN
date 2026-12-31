@@ -1,10 +1,13 @@
 // 261231_code
 // 261231_documentation
 using System.Globalization;
+using System.Numerics;
+using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Bag;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
+using Shvlchck.Games.ActionRoguelite.Village;
 using Shvlchck.Menus;
 
 namespace Shvlchck.Games.ActionRoguelite;
@@ -36,7 +39,23 @@ internal enum GameScreen
 
     /// <summary>The page on which players read the manual.</summary>
     Manual,
+
+    /// <summary>She walks in the village, or talks there.</summary>
+    Village,
+
+    /// <summary>The menu at the well.</summary>
+    Well,
+
+    /// <summary>The pause menu in the village.</summary>
+    VillagePaused,
 }
+
+/// <summary>What the player wants in the village in one step.</summary>
+/// <param name="Steering">Where the player steers. Y points away from the viewer.</param>
+/// <param name="IsUsing">Whether the player wants to use what she stands near.</param>
+/// <param name="Clicked">The place on the ground that the player clicked, or null.</param>
+/// <param name="Talk">What the player does while somebody talks.</param>
+internal readonly record struct VillageWish(Vector2 Steering, bool IsUsing, Vector2? Clicked = null, ConversationInput Talk = default);
 
 /// <summary>Leads from the title screen into the tunnels and back. It knows nothing about pictures or sounds, or which key does what.</summary>
 internal sealed class GameFlow
@@ -45,7 +64,12 @@ internal sealed class GameFlow
     private readonly Func<NightRun, bool, NightPage> createNightPage;
     private readonly Func<SettingsMenu> createSettingsPage;
     private readonly Func<UpgradeChoice, CardPage> createCardPage;
-    private readonly Func<NightRun, BagPage> createBagPage;
+    private readonly Func<IBagHolder, BagPage> createBagPage;
+    private readonly Func<bool, VillageVisit> createVillage;
+    private readonly Func<VillageVisit, ConversationBox> createTalk;
+
+    /// <summary>The screen that the bag was opened from.</summary>
+    private GameScreen beforeBag;
     private readonly NightWords words;
 
     /// <summary>The menu that opened a page, and its selected line. Both show again after it.</summary>
@@ -59,6 +83,8 @@ internal sealed class GameFlow
     /// <param name="createSettingsPage">Creates the page for settings.</param>
     /// <param name="createCardPage">Creates the page with the cards for an offer.</param>
     /// <param name="createBagPage">Creates the page with the bag.</param>
+    /// <param name="createVillage">Creates a walk through the village. It gets whether she comes because she was beaten.</param>
+    /// <param name="createTalk">Creates the box of who she stands near in a walk through the village.</param>
     /// <exception cref="Core.ShvlchckException">Thrown when a menu has a mistake, such as no lines.</exception>
     public GameFlow(
         MenusFile menus,
@@ -68,8 +94,12 @@ internal sealed class GameFlow
         SettingsKeeper settings,
         Func<SettingsMenu> createSettingsPage,
         Func<UpgradeChoice, CardPage> createCardPage,
-        Func<NightRun, BagPage> createBagPage)
+        Func<IBagHolder, BagPage> createBagPage,
+        Func<bool, VillageVisit> createVillage,
+        Func<VillageVisit, ConversationBox> createTalk)
     {
+        this.createVillage = createVillage;
+        this.createTalk = createTalk;
         this.menus = menus;
         this.words = words;
         this.createNightPage = createNightPage;
@@ -83,6 +113,8 @@ internal sealed class GameFlow
         _ = CreateMenu(GameScreen.Paused);
         _ = CreateMenu(GameScreen.Saved);
         _ = CreateMenu(GameScreen.NightOver);
+        _ = CreateMenu(GameScreen.Well);
+        _ = CreateMenu(GameScreen.VillagePaused);
         _ = createNightPage(run, false);
         _ = createSettingsPage();
         Open(GameScreen.Title);
@@ -107,6 +139,15 @@ internal sealed class GameFlow
     /// <summary>The page with the bag while it is open, or null.</summary>
     public BagPage? BagPage { get; private set; }
 
+    /// <summary>The walk through the village while she is there, also while a menu or page lies over it, or null.</summary>
+    public VillageVisit? Village { get; private set; }
+
+    /// <summary>What somebody says to her, or null.</summary>
+    public ConversationBox? Talk { get; private set; }
+
+    /// <summary>What the last step in the village asks the game to do.</summary>
+    public VillageRequest VillageRequest { get; private set; }
+
     /// <summary>Whether she took a card in the last step.</summary>
     public bool HasJustChosen { get; private set; }
 
@@ -128,11 +169,11 @@ internal sealed class GameFlow
     /// <param name="wish">What the player wants in the room.</param>
     /// <param name="input">What the player does in the menus.</param>
     /// <param name="isOpeningBag">Whether the player wants to open the bag.</param>
+    /// <param name="isSwapping">Whether the player wants other upgrades than the three on the cards.</param>
     /// <returns>True when time went by in the room.</returns>
-    public bool Step(in RoomWish wish, in MenuInput input, bool isOpeningBag = false)
+    public bool Step(in RoomWish wish, in MenuInput input, bool isOpeningBag = false, bool isSwapping = false)
     {
-        AreLicensesRequested = false;
-        HasJustChosen = false;
+        ForgetRequests();
 
         if (Menu is not null)
         {
@@ -148,14 +189,13 @@ internal sealed class GameFlow
 
         if (CardPage is not null)
         {
-            StepCards(CardPage, input);
+            StepCards(CardPage, input, isSwapping);
             return false;
         }
 
         if (isOpeningBag && Run.CanOpenBag)
         {
-            Open(GameScreen.Bag);
-            BagPage = createBagPage(Run);
+            OpenBag(Run);
             return false;
         }
 
@@ -170,10 +210,90 @@ internal sealed class GameFlow
 
         if (Run.IsOver)
         {
-            Open(GameScreen.NightOver);
+            // Beaten, she wakes beside the well. After the rope, she reads first what the night brought.
+            if (Run.WasBeaten)
+            {
+                EnterVillage(wokeUp: true);
+            }
+            else
+            {
+                Open(GameScreen.NightOver);
+            }
         }
 
         return true;
+    }
+
+    /// <summary>Plays one step in the village. Call it instead of <see cref="Step"/> while the screen is the village.</summary>
+    /// <param name="wish">What the player wants in the village.</param>
+    /// <param name="input">What the player does in the menus.</param>
+    /// <param name="isOpeningBag">Whether the player wants to open the bag and the chest.</param>
+    public void StepVillage(in VillageWish wish, in MenuInput input, bool isOpeningBag = false)
+    {
+        ForgetRequests();
+
+        if (Screen != GameScreen.Village || Village is null)
+        {
+            return;
+        }
+
+        if (input.IsPausePressed || input.WasFocusLost)
+        {
+            Open(GameScreen.VillagePaused);
+        }
+        else if (Talk is not null)
+        {
+            Talk.Step(wish.Talk);
+            Talk = Talk.IsOver ? null : Talk;
+        }
+        else if (isOpeningBag)
+        {
+            OpenBag(Village.Stay);
+        }
+        else
+        {
+            VillageRequest = Village.Step(wish.Steering, wish.IsUsing, wish.Clicked);
+            DoVillageRequest(Village);
+        }
+    }
+
+    private void DoVillageRequest(VillageVisit village)
+    {
+        switch (VillageRequest)
+        {
+            case VillageRequest.Well:
+                Open(GameScreen.Well);
+                break;
+
+            case VillageRequest.Chest:
+                OpenBag(village.Stay);
+                break;
+
+            case VillageRequest.Talk:
+                Talk = createTalk(village);
+                break;
+        }
+    }
+
+    private void ForgetRequests()
+    {
+        AreLicensesRequested = false;
+        HasJustChosen = false;
+        VillageRequest = VillageRequest.None;
+    }
+
+    private void OpenBag(IBagHolder holder)
+    {
+        beforeBag = Screen;
+        Open(GameScreen.Bag);
+        BagPage = createBagPage(holder);
+    }
+
+    private void EnterVillage(bool wokeUp)
+    {
+        Village = createVillage(wokeUp);
+        Talk = null;
+        Open(GameScreen.Village);
     }
 
     /// <summary>Lets the player look at what she has. Call it instead of <see cref="Step"/> while the page is open.</summary>
@@ -192,14 +312,21 @@ internal sealed class GameFlow
     {
         if (BagPage?.Step(input) == true)
         {
+            (BagPage.Holder as VillageStay)?.Store();
             BagPage = null;
-            Open(GameScreen.Playing);
+            Open(beforeBag);
         }
     }
 
-    private void StepCards(CardPage page, in MenuInput input)
+    private void StepCards(CardPage page, in MenuInput input, bool isSwapping)
     {
-        if (page.Step(input) is int card)
+        // A click on the button must not take the card above it.
+        if (Run.CanSwap && ((isSwapping && page.CanChoose) || page.IsClickOnSwap(input)))
+        {
+            Run.Swap();
+            ShowCards();
+        }
+        else if (page.Step(input) is int card)
         {
             Run.Choose(card);
             HasJustChosen = true;
@@ -284,6 +411,12 @@ internal sealed class GameFlow
             return;
         }
 
+        if (Screen is GameScreen.Well or GameScreen.VillagePaused && (input.IsPausePressed || input.IsBackPressed))
+        {
+            Open(GameScreen.Village);
+            return;
+        }
+
         if (menu.Step(input).Chosen is MenuAction action)
         {
             Do(action);
@@ -297,8 +430,7 @@ internal sealed class GameFlow
             case MenuAction.Play:
                 if (Run.FindSaved() is null)
                 {
-                    Run.BeginNew();
-                    Open(GameScreen.Playing);
+                    EnterVillage(wokeUp: false);
                 }
                 else
                 {
@@ -308,7 +440,24 @@ internal sealed class GameFlow
                 break;
 
             case MenuAction.Continue:
-                Open(GameScreen.Playing);
+                Open(Screen == GameScreen.VillagePaused ? GameScreen.Village : GameScreen.Playing);
+                break;
+
+            case MenuAction.Village:
+                if (Screen == GameScreen.Saved)
+                {
+                    Run.GiveUp();
+                }
+
+                if (Village is null)
+                {
+                    EnterVillage(wokeUp: false);
+                }
+                else
+                {
+                    Open(GameScreen.Village);
+                }
+
                 break;
 
             case MenuAction.GoOn:
@@ -368,6 +517,14 @@ internal sealed class GameFlow
         // A menu saves while nothing is held down, so a change can still be waiting when the player leaves it.
         Settings.Save();
         ShowCards();
+
+        // The village is left for the title screen and for the tunnels.
+        if (screen is GameScreen.Title or GameScreen.Playing)
+        {
+            Village = null;
+            Talk = null;
+        }
+
         Screen = screen;
         Menu = CreateMenu(screen);
     }
@@ -393,6 +550,8 @@ internal sealed class GameFlow
             GameScreen.Paused => menus.Paused,
             GameScreen.Saved => menus.Saved,
             GameScreen.NightOver => menus.NightOver,
+            GameScreen.Well => menus.Well,
+            GameScreen.VillagePaused => menus.VillagePaused,
             _ => null,
         };
 

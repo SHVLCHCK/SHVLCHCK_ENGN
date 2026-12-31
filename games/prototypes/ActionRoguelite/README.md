@@ -4,7 +4,7 @@
 
 </div>
 
-The beginning of a dungeon game in which a heroine with a shovel digs through tunnels that change every night. So far she goes down three levels, chooses her way by the signs, and fights five kinds of enemies with three tools, a roll, holes in the ground and jars of bees, honey or thunder. After each fight she chooses one of three upgrades. What she finds goes into a bag, and what she wears changes how she fights. The village and the Landlord are still missing.
+A dungeon game with a village, in which a heroine with a shovel digs through tunnels that change every night. She goes down three levels, chooses her way by the signs, and fights five kinds of enemies with three tools, a roll, holes in the ground and jars of bees, honey or thunder. After each fight she chooses one of three upgrades. What she finds goes into a bag, and what she wears changes how she fights. With the bricks and the lost things that she brings home, she builds the village up again. The Landlord is still missing.
 
 [Start the game](docs/man/README.md#start-the-game) or check [the controls](docs/man/README.md#controls). [The plan](../../../docs/dev/Engine-Design.md#actionroguelite) says what is still to come.
 

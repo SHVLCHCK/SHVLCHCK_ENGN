@@ -42,7 +42,7 @@
     "itemsTop": 320,
     "items": [
       { "text": "Go on with this night", "action": "goOn" },
-      { "text": "Begin a new night", "action": "newNight" },
+      { "text": "Give it up, into the village", "action": "village" },
       { "text": "Back", "action": "title" }
     ]
   },
@@ -64,12 +64,38 @@
   "nightOver": {
     "heading": "Up the rope",
     "headingTop": 30,
-    "note": "Night {night}    Enemies: {beaten}    Chests: {treasures}    Lost things: {lost}\nVisitors: {visitors}    Soft walls: {walls}\nBricks for the village: {bricks}    At home: {kept}\nThe village itself comes later.",
+    "note": "Night {night}    Enemies: {beaten}    Chests: {treasures}    Lost things: {lost}\nVisitors: {visitors}    Soft walls: {walls}\nBricks for the village: {bricks}    At home: {kept}",
     "noteTop": 150,
     "itemsTop": 330,
     "items": [
+      { "text": "Into the village", "action": "village" },
       { "text": "Begin a new night", "action": "newNight" },
       { "text": "The same night again", "action": "sameNight" },
+      { "text": "Title screen", "action": "title" }
+    ]
+  },
+  "well": {
+    "heading": "The well",
+    "headingTop": 90,
+    "note": "Below are the tunnels. Every night, they are different.",
+    "noteTop": 230,
+    "itemsTop": 320,
+    "items": [
+      { "text": "Climb down", "action": "newNight" },
+      { "text": "Choose a night", "action": "chooseNight" },
+      { "text": "Stay up here", "action": "village" }
+    ]
+  },
+  "villagePaused": {
+    "heading": "Paused",
+    "headingTop": 90,
+    "note": "In the village",
+    "noteTop": 210,
+    "itemsTop": 290,
+    "items": [
+      { "text": "Continue", "action": "continue" },
+      { "text": "How to play", "action": "manual" },
+      { "text": "Settings", "action": "settings" },
       { "text": "Title screen", "action": "title" }
     ]
   },
@@ -89,6 +115,7 @@
       { "action": "next-jar", "text": "Next jar" },
       { "action": "eat", "text": "Eat a honey cake" },
       { "action": "bag", "text": "Open the bag" },
+      { "action": "swap", "text": "Swap the upgrades" },
       { "action": "next-view", "text": "Next view" },
       { "action": "next-light", "text": "Next light" },
       { "action": "pause", "text": "Pause" }

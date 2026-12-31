@@ -2,12 +2,14 @@
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Games.ActionRoguelite.Bag;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Inventory;
 using Shvlchck.Games.ActionRoguelite.Numbers;
 using Shvlchck.Games.ActionRoguelite.Plans;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
+using Shvlchck.Games.ActionRoguelite.Village;
 using Shvlchck.SavedGames;
 using Shvlchck.TileMaps;
 using Shvlchck.Travel;
@@ -20,9 +22,6 @@ internal enum Arrival
     /// <summary>A night has just begun.</summary>
     NewNight,
 
-    /// <summary>A night has just begun because she was beaten in the one before.</summary>
-    AfterBeaten,
-
     /// <summary>She came from the room before.</summary>
     WentOn,
 
@@ -34,7 +33,7 @@ internal enum Arrival
 /// A night in the tunnels: she goes from room to room along the plan, until she is beaten or climbs a rope. It saves at the beginning of each room, and
 /// never draws.
 /// </summary>
-internal sealed class NightRun
+internal sealed class NightRun : IBagHolder
 {
     private readonly Tunnels tunnels;
     private readonly FightFiles fight;
@@ -82,8 +81,27 @@ internal sealed class NightRun
     /// <summary>What happened in the night up to now, with this room.</summary>
     public NightTally Tally => Night.Tally.Add(Visit);
 
-    /// <summary>Whether she climbed the rope, so that the night is over.</summary>
+    /// <summary>Whether the night is over, because she climbed the rope or was beaten.</summary>
     public bool IsOver { get; private set; }
+
+    /// <summary>Whether it ended because she was beaten.</summary>
+    public bool WasBeaten { get; private set; }
+
+    /// <summary>The lost thing that she found last in this room, or null.</summary>
+    public string? FoundLost { get; private set; }
+
+    /// <summary>What the game says about it. It is made once, so that writing it makes no new text in each frame.</summary>
+    public string? FoundWords { get; private set; }
+
+    /// <summary>What is saved. The village shares it, so that neither writes over what the other one saved.</summary>
+    public NightSave Save => save;
+
+    /// <summary>What the village gives and costs.</summary>
+    public VillageRules VillageRules => fight.Village;
+
+    public FightFiles Files => Visit.Files;
+
+    public bool CanPutDown => true;
 
     /// <summary>How many bricks she brought home when she climbed the rope.</summary>
     public int BroughtHome { get; private set; }
@@ -97,8 +115,8 @@ internal sealed class NightRun
     /// <summary>Whether she can open the bag now. It never stops a fight.</summary>
     public bool CanOpenBag => Choice is null && !IsOver && journey is null && Visit.IsWon && Visit.End == VisitEnd.None;
 
-    /// <summary>Whether the storage chest is here. Until there is a village, that is at every resting place.</summary>
-    public bool IsChestHere => Place.Kind == RoomKinds.Rest;
+    /// <summary>The storage chest stands in the village, so it is never here.</summary>
+    public bool IsChestHere => false;
 
     /// <summary>How often she has each upgrade.</summary>
     public IReadOnlyDictionary<string, int> Upgrades { get; private set; } = new Dictionary<string, int>();
@@ -142,6 +160,41 @@ internal sealed class NightRun
         int before = Visit.Heroine.MostHealth;
         CountWorn();
         Visit.Heroine.Heal(Math.Max(Visit.Heroine.MostHealth - before, 0));
+    }
+
+    public MoveAnswer PutDown(SquarePlace square)
+    {
+        return Visit.PutDown(square);
+    }
+
+    public (bool Ate, CarryingNews News) TryEat()
+    {
+        bool ate = Visit.Eat();
+        return (ate, Visit.News);
+    }
+
+    /// <summary>Whether she can have three other upgrades now.</summary>
+    public bool CanSwap => Choice is not null && Night.Swapped < fight.Village.CountSwaps(save.ReadVillage());
+
+    /// <summary>Offers three others in place of the ones that she can choose from, once for each swap of the night.</summary>
+    public void Swap()
+    {
+        if (!CanSwap)
+        {
+            return;
+        }
+
+        UpgradeChoice choice = Choice!;
+        Night = Night with { Swapped = Night.Swapped + 1 };
+        const int FirstSwapSeed = 3;
+        int seed = Plan.GetSeedOfChoice(Place.Number, FirstSwapSeed + (choice.IsFromChest ? 1 : 0));
+        IReadOnlyList<string> names = offers.Choose(
+            Upgrades, Visit.Tool.Name, Visit.JarName, seed, Belongings.ListSources(), leftOut: choice.Names);
+
+        if (names.Count > 0)
+        {
+            Choice = choice with { Names = names };
+        }
     }
 
     /// <summary>
@@ -189,12 +242,35 @@ internal sealed class NightRun
     /// <summary>Begins a certain night in its first room. A saved night that she gives up costs as much as being beaten in it.</summary>
     public void Begin(int number)
     {
-        if (FindSaved() is SavedNight givenUp)
+        GiveUp();
+        VillageState village = save.ReadVillage();
+        Belongings belongings = new(fight.Carrying, save.ReadThings(fight.Carrying), fight.Village.CountBagSquares(village));
+
+        for (int cake = 0; cake < fight.Village.CountCakes(village); cake++)
         {
-            LoseHalf(new Belongings(fight.Carrying, givenUp.Things));
+            ThingStack stack = new(CarryingRules.Cake);
+
+            if (belongings.Grids.Add(Belongings.Bag, stack) != MoveAnswer.Done)
+            {
+                belongings.Grids.Add(Belongings.Chest, stack);
+            }
         }
 
-        GoTo(SavedNight.Begin(number, save.ReadThings(fight.Carrying)), Arrival.NewNight);
+        GoTo(SavedNight.Begin(number, belongings.Grids.List()), Arrival.NewNight);
+    }
+
+    /// <summary>Gives up the saved night, which costs as much as being beaten in it.</summary>
+    public void GiveUp()
+    {
+        if (FindSaved() is SavedNight givenUp)
+        {
+            LoseHalf(new Belongings(fight.Carrying, givenUp.Things, CountBagSquares()));
+        }
+    }
+
+    private int CountBagSquares()
+    {
+        return fight.Village.CountBagSquares(save.ReadVillage());
     }
 
     /// <summary>Goes on with the saved night at the beginning of the room, or begins a new one when there is none.</summary>
@@ -214,7 +290,7 @@ internal sealed class NightRun
     /// <param name="roomName">The name of the room.</param>
     /// <param name="isMirrored">Whether left and right change sides.</param>
     /// <param name="level">The level, counted from 0.</param>
-    /// <param name="like">What she has with her, or null for nothing.</param>
+    /// <param name="like">What she has with her, or null for every tool and jar.</param>
     public void TryRoom(string roomName, bool isMirrored = false, int level = 0, SavedNight? like = null)
     {
         string kind = tunnels.PlanRooms[roomName].Kind;
@@ -224,8 +300,10 @@ internal sealed class NightRun
         places[place.Number] = place with { Kind = kind, Room = roomName, IsMirrored = isMirrored };
         journey = null;
         IsOver = false;
+        WasBeaten = false;
         Arrival = Arrival.WentOn;
-        (Night, Plan, Visit) = Enter((like ?? SavedNight.Begin(1)) with { Place = place.Number }, plan with { Places = places });
+        SavedNight night = like ?? SavedNight.Begin(1);
+        (Night, Plan, Visit) = Enter(night with { Place = place.Number, Things = night.Things ?? fight.Carrying.ListEverything() }, plan with { Places = places });
     }
 
     /// <summary>Plays one step.</summary>
@@ -243,10 +321,10 @@ internal sealed class NightRun
             return;
         }
 
-        (int tool, int jar) = (Visit.ToolNumber, Visit.JarNumber);
+        (int tool, int jar, bool hadJar) = (Visit.ToolNumber, Visit.JarNumber, Belongings.HasJar);
         Visit.Step(wish);
 
-        if ((tool, jar) != (Visit.ToolNumber, Visit.JarNumber))
+        if ((tool, jar, hadJar) != (Visit.ToolNumber, Visit.JarNumber, Belongings.HasJar))
         {
             CountWorn();
         }
@@ -255,6 +333,10 @@ internal sealed class NightRun
         {
             GiveFromChest();
         }
+        else if (Visit.HasJustFoundThing && Place.Kind == RoomKinds.Lost)
+        {
+            BringLostHome();
+        }
 
         Choice = FindChoice();
 
@@ -262,7 +344,8 @@ internal sealed class NightRun
         {
             case VisitEnd.ClimbedRope:
                 IsOver = true;
-                BroughtHome = Bricks;
+                BroughtHome = Bricks + Belongings.Grids.Count(Belongings.Chest, CarryingRules.Brick);
+                Belongings.Grids.Remove(Belongings.Chest, CarryingRules.Brick, Belongings.Grids.Count(Belongings.Chest, CarryingRules.Brick));
                 TakeHome(Belongings, BroughtHome);
                 break;
 
@@ -282,12 +365,13 @@ internal sealed class NightRun
             if (Visit.End == VisitEnd.Beaten)
             {
                 LoseHalf(Belongings);
-                GoTo(SavedNight.Begin(PickNumber(), save.ReadThings(fight.Carrying)), Arrival.AfterBeaten);
+                IsOver = true;
+                WasBeaten = true;
+                journey = null;
+                return;
             }
-            else
-            {
-                GoTo(Night.GoOn(Plan.Places[Place.LeadsTo[Visit.ChosenWay]].Number, Visit, Health, Upgrades), Arrival.WentOn);
-            }
+
+            GoTo(Night.GoOn(Plan.Places[Place.LeadsTo[Visit.ChosenWay]].Number, Visit, Health, Upgrades), Arrival.WentOn);
 
             // Going to a room ends every journey, but this one still has to show it.
             journey = current;
@@ -312,11 +396,35 @@ internal sealed class NightRun
         save.Forget(bricks, belongings.Grids.List());
     }
 
+    /// <summary>What she finds below is hers at once, so being beaten cannot take it away.</summary>
+    private void BringLostHome()
+    {
+        VillageState village = save.ReadVillage();
+
+        if (fight.Village.FindNextLost(village) is VillageBuilding lost)
+        {
+            village.BringHome(lost.Name);
+            save.WriteVillage(village);
+            FoundLost = lost.Name;
+            FoundWords = fight.Village.File.Texts.Found.Replace("{name}", lost.Lost, StringComparison.Ordinal);
+            return;
+        }
+
+        FoundLost = "";
+        FoundWords = fight.Village.File.Texts.AllHome;
+        Visit.Ground.Lay(new ThingStack(CarryingRules.Brick, fight.Village.File.BricksWhenAllAreHome), Visit.Feet);
+    }
+
     /// <summary>A treasure chest holds something to wear that she does not have. Once she has everything, there are honey cakes in it.</summary>
     private void GiveFromChest()
     {
         const int NumberOfThing = 2;
-        string[] missing = [.. fight.Carrying.Wearables.Where(thing => !Belongings.Has(thing) && Visit.Ground.All.All(lying => lying.Stack.Thing != thing))];
+        VillageState village = save.ReadVillage();
+        string[] missing =
+        [
+            .. fight.Carrying.Wearables.Where(thing =>
+                !Belongings.Has(thing) && !fight.Village.IsStillToBuild(village, thing) && Visit.Ground.All.All(lying => lying.Stack.Thing != thing)),
+        ];
         ThingStack gift = missing.Length > 0
             ? new ThingStack(missing[new RandomNumbers(Plan.GetSeedOfChoice(Place.Number, NumberOfThing)).NextInteger(0, missing.Length - 1)])
             : new ThingStack(CarryingRules.Cake, fight.Carrying.Inventory.CakesInChest);
@@ -367,7 +475,7 @@ internal sealed class NightRun
     private UpgradeChoice? Offer(bool isFromChest)
     {
         int seed = Plan.GetSeedOfChoice(Place.Number, isFromChest ? 1 : 0);
-        IReadOnlyList<string> names = offers.Choose(Upgrades, Visit.Tool.Name, Visit.Jar.Name, seed, Belongings.ListSources());
+        IReadOnlyList<string> names = offers.Choose(Upgrades, Visit.Tool.Name, Visit.JarName, seed, Belongings.ListSources());
         return names.Count > 0 ? new UpgradeChoice(names, isFromChest) : null;
     }
 
@@ -378,7 +486,7 @@ internal sealed class NightRun
 
     private int FindMostHealth(SavedNight night)
     {
-        IReadOnlyList<NumberSource> worn = new Belongings(fight.Carrying, night.Things).ListSources();
+        IReadOnlyList<NumberSource> worn = new Belongings(fight.Carrying, night.Things, CountBagSquares()).ListSources();
         return UpgradeMath.Apply(fight, LimitUpgrades(night.Upgrades), worn).Fight.Heroine.Health;
     }
 
@@ -386,6 +494,7 @@ internal sealed class NightRun
     {
         journey = null;
         IsOver = false;
+        WasBeaten = false;
         Arrival = arrival;
         (Night, Plan, Visit) = Enter(night, night.Number == Plan.Number ? Plan : tunnels.MakePlan(night.Number));
         save.Write(Night, Place, Visit.Room);
@@ -397,10 +506,11 @@ internal sealed class NightRun
         PlanPlace place = plan.Places[night.Place];
         Room room = tunnels.GetRoom(place);
         Choice = null;
+        FoundLost = null;
         hasOfferedAfterFight = false;
         hasOfferedInChest = false;
         Upgrades = night.Upgrades;
-        Belongings belongings = new(fight.Carrying, night.Things);
+        Belongings belongings = new(fight.Carrying, night.Things, CountBagSquares());
         RoomVisit visit = new(
             room,
             tunnels.GetWaves(room, place.Level),

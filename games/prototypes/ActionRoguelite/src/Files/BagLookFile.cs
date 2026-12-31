@@ -224,6 +224,9 @@ internal sealed record BagTexts
     [DataValue("What is written over the chest while it is shut.")]
     public required string ChestIsShut { get; init; }
 
+    [DataValue("What the page says when she wants to lay something down where there is no ground for it.")]
+    public required string NotHere { get; init; }
+
     [DataValue("Her hearts and bricks. {hearts}, {most}, {bricks} and {kept} become numbers.")]
     public required string Notes { get; init; }
 

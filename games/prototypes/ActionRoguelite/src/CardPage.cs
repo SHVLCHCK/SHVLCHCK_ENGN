@@ -49,6 +49,26 @@ internal sealed class CardPage
         return new MenuBox(left, look.CardsTop - (card == Selected ? look.Raised : 0f), width, height);
     }
 
+    /// <summary>Gives the box of the button that swaps the upgrades.</summary>
+    public MenuBox GetSwapButton()
+    {
+        (float width, float height) = (look.SwapSize[0], look.SwapSize[1]);
+        return new MenuBox((style.DesignWidth - width) / 2f, look.SwapTop, width, height);
+    }
+
+    /// <summary>Whether the player clicks the button that swaps, after the page has been open long enough.</summary>
+    public bool IsClickOnSwap(in MenuInput input)
+    {
+        if (!input.IsClickPressed || input.Pointer is not Vector2 pointer || !CanChoose)
+        {
+            return false;
+        }
+
+        Vector2 place = DesignFit.Create(style.DesignWidth, style.DesignHeight, input.ScreenSize).FromScreen(pointer);
+        MenuBox box = GetSwapButton();
+        return place.X >= box.Left && place.X < box.Right && place.Y >= box.Top && place.Y < box.Bottom;
+    }
+
     /// <summary>Plays one step.</summary>
     /// <param name="input">What the player does.</param>
     /// <returns>The card that the player takes, or null.</returns>

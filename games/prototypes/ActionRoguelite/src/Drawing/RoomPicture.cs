@@ -175,7 +175,7 @@ internal sealed class RoomPicture
         frame.UseGroundMemory(footprints.Memory);
 
         // Whoever stands still must not tremble between the last two steps.
-        FigureDrawing drawing = new(frame, view, camera, visit.IsFrozen || run.Cover > 0f || visit.End != VisitEnd.None ? 1f : blend);
+        FigureDrawing drawing = new(frame, view.Away, camera, visit.IsFrozen || run.Cover > 0f || visit.End != VisitEnd.None ? 1f : blend);
         current.Draw(frame);
         softWalls.Draw(frame, visit.SoftWalls, visit.Files.Extras.SeesWalls ? visit.Seconds : null);
         ways.Draw(frame, visit.Ways, current.Kinds, camera);
