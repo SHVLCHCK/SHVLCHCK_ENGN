@@ -176,6 +176,16 @@ dotnet run --project games/prototypes/ActionRoguelite/src -c Release
 
 Walk with the arrow keys or W, A, S and D. **Space** swings the tool, **Q** changes it, **V** changes the view, and **L** changes the light.
 
+### The release (26.12.9.24)
+
+Nothing about how it plays should be different. Its parts are in the engine now.
+
+- [ ] Play for ten minutes, with a fight, the bag and the village. Is anything different from before?
+- [ ] Unpack `D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\artifacts\release\ActionRoguelite.zip` into an empty folder and start `ActionRoguelite.exe`. It uses the same saved games as the source.
+- [ ] Do you like the icon of the program, an angry clod?
+- [ ] Read the text of the release in [GitHub-Release.md](../../../games/prototypes/ActionRoguelite/release/GitHub-Release.md). It also says what to click. **Publish only after ChatGPT's code review,** and export again before.
+- [ ] The game is still called ActionRoguelite on its title screen. Should it get a real title before the release?
+
 ### The first room (26.12.9.13)
 
 - [ ] Do you like her look, and the look of the clods and the room? Everything after this is drawn in that style.
@@ -347,6 +357,20 @@ dotnet run --project games/CommonGround/src -c Release -- green
 ```
 
 Walk with the arrow keys or W, A, S and D. **X** swings, **Space** rolls, **E** and **Q** choose what comes: an easy, normal or hard round, or a crowd of rats. **X** begins it.
+
+### The cellar (26.12.9.24)
+
+The new corner, in 3D. Everything in it is plain blocks on purpose.
+
+```powershell
+dotnet run --project games/CommonGround/src -c Release -- cellar
+```
+
+- [ ] Find three yellow blocks and put them into the chest. Is it clear what to do?
+- [ ] Open the bag, put on the large lamp and the red boots. Does the light grow, and is the person quicker?
+- [ ] Walk around. Do the person's steps fit the ground?
+- [ ] Start it a second time. Are the rooms different?
+- [ ] Does the line at the bottom name the right keys, also with a gamepad?
 
 ### Systems in the engine, and the fence (26.12.9.11)
 
