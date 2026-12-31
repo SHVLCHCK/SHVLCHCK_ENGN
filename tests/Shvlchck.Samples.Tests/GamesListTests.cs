@@ -21,7 +21,6 @@ public sealed partial class GamesListTests
     /// </summary>
     private static readonly string[] OldDownloads =
     [
-        "editors/SFXEDTR/release/SFXEDTR.zip",
         "games/prototypes/Breakout/release/Breakout.zip",
         "games/prototypes/CallASpade/release/CallASpade.zip",
         "games/prototypes/DeepSett/release/DeepSett.zip",
@@ -32,7 +31,6 @@ public sealed partial class GamesListTests
         "games/prototypes/Pong/release/Pong.zip",
         "games/prototypes/Roadworks/release/Roadworks.zip",
         "games/prototypes/Spadework/release/Spadework.zip",
-        "games/prototypes/Starter/release/Starter.zip",
         "games/prototypes/TurnedEarth/release/TurnedEarth.zip",
         "games/prototypes/WellSpoken/release/WellSpoken.zip",
         "games/prototypes/Window/release/Window.zip",
