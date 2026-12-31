@@ -41,11 +41,51 @@ public sealed class FigureFilesTests
             Assert.Contains(data.Read("figures/heroine.json", FigureFile.Format).Build.Parts, part => part.OnlyWith == tool.Name);
         }
 
-        Assert.Superset(new HashSet<string> { RoomVisit.Roll, RoomVisit.Dig, "hit", "beaten" }, heroine.Movements.Keys.ToHashSet());
+        Assert.Superset(new HashSet<string> { RoomVisit.Roll, RoomVisit.Dig, "hit", "beaten", "eat", "climb-rope" }, heroine.Movements.Keys.ToHashSet());
 
         Assert.Contains("legs", heroine.Skeleton.Groups);
         Assert.NotNull(heroine.Movements["run"].RoundLength);
         Assert.NotNull(heroine.Movements["stand"].Seconds);
+    }
+
+    /// <summary>What she wears is seen on her, and only while she wears it.</summary>
+    [Fact]
+    public void EveryHatAndAllBootsAreOnTheHeroine()
+    {
+        using GameData data = OpenGame();
+        IReadOnlyList<FigurePart> parts = data.Read("figures/heroine.json", FigureFile.Format).Build.Parts;
+        IReadOnlyDictionary<string, ItemEntry> items = data.Read(ItemsFile.FileName, ItemsFile.Format).Items;
+
+        Assert.All(items.Where(item => item.Value.Kind == "hat"), hat => Assert.Contains(parts, part => part.OnlyWith == hat.Key && part.On == "head"));
+
+        foreach (string boots in items.Where(item => item.Value.Kind == "boots").Select(item => item.Key).Append("own-boots"))
+        {
+            Assert.Equal(["left-foot", "right-foot"], parts.Where(part => part.OnlyWith == boots).Select(part => part.On!).Order());
+        }
+
+        foreach (JarEntry jar in data.Read(HeroineFile.FileName, HeroineFile.Format).Jars)
+        {
+            Assert.Contains(parts, part => part.OnlyWith == jar.Move && part.On == "left-hand");
+        }
+    }
+
+    [Fact]
+    public void WhoeverTalksHasTheirMovementsAndAMouth()
+    {
+        using GameData data = OpenGame();
+        FigureEntry[] people =
+        [
+            data.Read(NightLookFile.FileName, NightLookFile.Format).Visitor,
+            .. data.Read(VillageFile.FileName, VillageFile.Format).Villagers.Select(villager => villager.Look),
+        ];
+
+        foreach (FigureEntry person in people)
+        {
+            FigureModel model = Load(data, person.Figure, person.Movements);
+            Assert.True(model.Movements["stand"].Repeats);
+            Assert.True(model.Movements["talk"].Repeats);
+            Assert.Contains(data.Read(person.Figure, FigureFile.Format).Build.Parts, part => part.OnlyWith == "open-mouth");
+        }
     }
 
     [Theory]
@@ -95,7 +135,7 @@ public sealed class FigureFilesTests
         FightFiles files = FightFiles.Load(data);
         FightLookFile look = data.Read(FightLookFile.FileName, FightLookFile.Format);
 
-        foreach (string move in files.Heroine.Tools.Select(tool => tool.Swing).Append(RoomVisit.Roll).Append(RoomVisit.Dig))
+        foreach (string move in files.Heroine.Tools.Select(tool => tool.Swing).Concat(files.Heroine.Jars.Select(jar => jar.Move)).Append(RoomVisit.Roll).Append(RoomVisit.Dig))
         {
             AssertFits(LoadHeroine(data), move);
         }
@@ -133,17 +173,26 @@ public sealed class FigureFilesTests
 
     /// <summary>One format for a person, a rat, a clod and a giant.</summary>
     [Theory]
-    [InlineData("heroine")]
-    [InlineData("clod")]
-    [InlineData("rat")]
-    [InlineData("landlord")]
-    public void NoMovementTearsAFigureApart(string name)
+    [InlineData("heroine", "heroine")]
+    [InlineData("clod", "clod")]
+    [InlineData("big-clod", "big-clod")]
+    [InlineData("rat", "rat")]
+    [InlineData("boar", "boar")]
+    [InlineData("toad", "toad")]
+    [InlineData("lantern-mole", "lantern-mole")]
+    [InlineData("landlord", "landlord")]
+    [InlineData("visitor", "villager")]
+    [InlineData("villager-baker", "villager")]
+    [InlineData("villager-smith", "villager")]
+    [InlineData("villager-beekeeper", "villager")]
+    [InlineData("villager-grandmother", "villager")]
+    public void NoMovementTearsAFigureApart(string name, string moves)
     {
         using GameData art = GameData.OpenFolder(ArtFolder);
         using GameData game = OpenGame();
         CartoonFigureFile figure = art.Read($"figures/{name}.json", CartoonFigureFile.Format);
         FigureSkeleton skeleton = new(figure.Build, name);
-        MovementsFile movements = game.Read($"figures/{name}-movements.json", MovementsFile.Format);
+        MovementsFile movements = game.Read($"figures/{moves}-movements.json", MovementsFile.Format);
         FigureFile file = new()
         {
             Picture = "none.png",

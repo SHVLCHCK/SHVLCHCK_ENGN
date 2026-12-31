@@ -21,6 +21,10 @@ internal sealed class EnemyFigure
     /// <summary>The parts with this name only show while it is about to throw something, such as a chair.</summary>
     private const string Loaded = "loaded";
 
+    /// <summary>The parts with one of these names only show while it is quiet, or while it warns and hits, such as an open mouth.</summary>
+    private const string Calm = "calm";
+    private const string Angry = "angry";
+
     private const string Standing = "stand";
     private const string Running = "run";
     private const string BeingHit = "hit";
@@ -78,7 +82,7 @@ internal sealed class EnemyFigure
         const float ShareBetweenTwo = 0.382f;
         this.moves = moves;
         Number = fighter.Number;
-        actor.Chosen = Lit;
+        Choose(fighter, canCall: true);
         Flash.Stop();
         Look.Restore();
         actor.Restart(
@@ -99,7 +103,7 @@ internal sealed class EnemyFigure
         Fighter fighter = enemy.Fighter;
         bool isRunning = Vector2.Distance(fighter.Feet, fighter.PreviousFeet) > LeastRunningSpeed * seconds && !fighter.IsCarried;
         actor.Player.Play(isRunning ? Running : Standing);
-        actor.Chosen = IsAboutToThrow(fighter) ? Loaded : canCall ? Lit : Dark;
+        Choose(fighter, canCall);
         LeadMovement(fighter);
         previousDepth = depth;
         depth = FindDepth(fighter, holds, seconds);
@@ -124,6 +128,19 @@ internal sealed class EnemyFigure
         Vector2 place = Vector2.Lerp(fighter.PreviousFeet, fighter.Feet, drawing.Blend);
         Vector3 feet = RoomShapes.ToWorld(place, -float.Lerp(previousDepth, depth, drawing.Blend));
         painter.Draw(drawing, actor, Look, Entry, feet, IsAttacking(fighter) ? attackerLine : null);
+    }
+
+    /// <summary>Finds out which of the parts show that are not always there.</summary>
+    private void Choose(Fighter fighter, bool canCall)
+    {
+        actor.Chosen.Clear();
+        actor.Chosen.Add(canCall ? Lit : Dark);
+        actor.Chosen.Add(IsAttacking(fighter) ? Angry : Calm);
+
+        if (IsAboutToThrow(fighter))
+        {
+            actor.Chosen.Add(Loaded);
+        }
     }
 
     private bool IsAboutToThrow(Fighter fighter)

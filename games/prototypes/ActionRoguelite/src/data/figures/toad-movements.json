@@ -7,8 +7,8 @@
       "repeats": true,
       "flowSeconds": 0.15,
       "poses": [
-        { "at": 0, "joints": { "body": { "high": 1 }, "throat": { "high": 0.9 } } },
-        { "at": 0.5, "joints": { "body": { "high": 1.03 }, "throat": { "high": 1.35 } } }
+        { "at": 0, "joints": { "body": { "high": 1 }, "throat": { "high": 0.95 } } },
+        { "at": 0.5, "joints": { "body": { "high": 1.03 }, "throat": { "high": 1.25 } } }
       ]
     },
     "run": {
@@ -28,9 +28,9 @@
         {
           "at": 0.2,
           "joints": {
-            "body": { "move": [0, 3, 0], "turn": [14, 0, 0], "high": 1.1 },
-            "right-foot": { "move": [-7, 0, 0], "turn": [-20, 0, 0] },
-            "left-foot": { "move": [-7, 0, 0], "turn": [-20, 0, 0] }
+            "body": { "move": [0, 0, 0], "turn": [14, 0, 0], "high": 1.04 },
+            "right-foot": { "move": [-4, 1, 0], "turn": [-20, 0, 0] },
+            "left-foot": { "move": [-4, 1, 0], "turn": [-20, 0, 0] }
           }
         },
         {
@@ -126,13 +126,13 @@
         },
         {
           "at": 0.18,
-          "joints": { "body": { "move": [-3, 0, 0], "turn": [12, 0, 0], "high": 1.06 }, "throat": { "high": 1.8, "move": [1, 0, 0] } }
+          "joints": { "body": { "move": [-3, 0, 0], "turn": [12, 0, 0], "high": 1.06 }, "throat": { "high": 1.35, "move": [3, 1, 0] } }
         },
         {
           "at": 0.34,
-          "joints": { "body": { "move": [-6, 0, 0], "turn": [20, 0, 0], "high": 1.12 }, "throat": { "high": 2.3, "move": [2, -1, 0] } }
+          "joints": { "body": { "move": [-6, 0, 0], "turn": [20, 0, 0], "high": 1.12 }, "throat": { "high": 1.5, "move": [6, 1, 0] } }
         },
-        { "at": 0.41, "joints": { "body": { "move": [-4, 0, 0], "turn": [8, 0, 0] }, "throat": { "high": 2 } } },
+        { "at": 0.41, "joints": { "body": { "move": [-4, 0, 0], "turn": [8, 0, 0] }, "throat": { "high": 1.4 } } },
         {
           "at": 0.47,
           "joints": { "body": { "move": [6, 1, 0], "turn": [-20, 0, 0], "high": 0.88 }, "throat": { "high": 0.7, "move": [0, 0, 0] } }

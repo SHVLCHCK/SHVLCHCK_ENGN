@@ -16,18 +16,18 @@ internal sealed class VillagePicture
     /// <summary>The camera looks a little above the ground.</summary>
     private const float LooksAbove = 0.6f;
 
-    private const float SpotDarkness = 0.5f;
+    /// <summary>Each of the villagers begins to breathe this much later than the one before.</summary>
+    private const float ShareBetweenTwo = 0.382f;
 
     private readonly VillageFile file;
     private readonly GraphicsDevice graphics;
     private readonly Light light;
     private readonly WorldEffects worldEffects = new();
-    private readonly SoftSpot spot;
     private readonly FigurePainter painter;
     private readonly HeroineFigure heroine;
     private readonly MeshInstance[] ground;
     private readonly Lamp[] lamps;
-    private readonly (Vector3 Foot, SpriteSheet Sheet, float Height)[] villagers;
+    private readonly (string Word, Vector2 Place, PersonFigure Figure)[] villagers;
     private readonly MeshInstance[] scenery;
 
     /// <summary>For each building, its shape at each size, where 0 is the empty place. A frame must not make a new text to find one.</summary>
@@ -47,9 +47,8 @@ internal sealed class VillagePicture
         file = rules.File;
         this.graphics = graphics;
         light = file.Light.CreateLight();
-        spot = new SoftSpot(graphics);
         painter = new FigurePainter(graphics);
-        heroine = new HeroineFigure(look, data, graphics);
+        heroine = new HeroineFigure(look, FigureModel.Load(data, look.Heroine.Figure, look.Heroine.Movements, graphics));
         camera = new FollowCamera(file.Camera.Camera, FindTarget(VillageVisit.ToPlace(file.Start)));
         ground = CreateGround(shelf);
         lamps =
@@ -63,7 +62,11 @@ internal sealed class VillagePicture
         ];
         villagers =
         [
-            .. file.Villagers.Select(villager => (RoomShapes.ToWorld(VillageVisit.ToPlace(villager.At)), new SpriteSheet(shelf.Get(villager.Picture), 1f), villager.Height)),
+            .. file.Villagers.Select((villager, number) => (
+                villager.Word,
+                VillageVisit.ToPlace(villager.At),
+                new PersonFigure(
+                    villager.Look, FigureModel.Load(data, villager.Look.Figure, villager.Look.Movements, graphics), number * ShareBetweenTwo % 1f))),
         ];
 
         scenery = [.. file.Scenery.SelectMany(thing => CreateModel(thing.Model, VillageVisit.ToPlace(thing.At)))];
@@ -80,11 +83,21 @@ internal sealed class VillagePicture
     /// <summary>The camera at the last step, which turns a click into a place on the ground.</summary>
     public Camera Camera => camera.GetCamera(1f);
 
-    /// <summary>Moves her figure and the camera on by one step.</summary>
-    public void Step(VillageVisit visit, float seconds)
+    /// <summary>Moves all figures and the camera on by one step.</summary>
+    /// <param name="visit">What happens in the village.</param>
+    /// <param name="talker">The word for the villager who talks to her, or null.</param>
+    /// <param name="seconds">How long the step is.</param>
+    public void Step(VillageVisit visit, string? talker, float seconds)
     {
         Enter(visit);
-        heroine.Walk(visit.Feet, visit.PreviousFeet, visit.Heading, seconds);
+        Vector2 toViewer = RoomShapes.ToMap(-camera.UpOnScreen);
+
+        foreach ((string word, Vector2 place, PersonFigure figure) in villagers)
+        {
+            figure.Step(place, visit.Feet, toViewer, word == talker, seconds);
+        }
+
+        heroine.Walk(visit.Feet, visit.PreviousFeet, visit.Heading, FindTool(visit), visit.Stay.Belongings, seconds);
         camera.Follow(FindTarget(visit.Feet), seconds);
     }
 
@@ -111,9 +124,13 @@ internal sealed class VillagePicture
 
         DrawScenery(frame);
         DrawPlaces(frame, visit);
-        DrawVillagers(frame, shown);
-
         FigureDrawing drawing = new(frame, camera.UpOnScreen, shown, blend);
+
+        foreach ((_, Vector2 place, PersonFigure figure) in villagers)
+        {
+            figure.Draw(drawing, painter, place);
+        }
+
         heroine.Draw(drawing, painter, RoomShapes.ToWorld(Vector2.Lerp(visit.PreviousFeet, visit.Feet, blend)));
     }
 
@@ -145,23 +162,6 @@ internal sealed class VillagePicture
         }
     }
 
-    private void DrawVillagers(Frame frame, Camera shown)
-    {
-        foreach ((Vector3 foot, SpriteSheet sheet, float height) in villagers)
-        {
-            float wide = height * sheet.Texture.Width / sheet.Texture.Height;
-            float stretched = height * shown.GetUprightStretch(foot, frame.ScreenSize);
-            spot.Draw(frame, foot, new Vector2(wide, wide * 0.6f), SpotDarkness, camera.UpOnScreen);
-            frame.Draw(new Sprite(sheet)
-            {
-                Position = foot + (Vector3.UnitY * stretched / 2f),
-                Size = new Vector2(wide, stretched),
-                Facing = SpriteFacing.Upright,
-                IsLit = true,
-            });
-        }
-    }
-
     private void Enter(VillageVisit visit)
     {
         if (ReferenceEquals(visit, shownVisit))
@@ -170,9 +170,13 @@ internal sealed class VillagePicture
         }
 
         shownVisit = visit;
-        string tool = visit.Stay.Files.Heroine.Tools[visit.Stay.Belongings.ToolNumber].Name;
-        heroine.Begin(visit.Feet, visit.Heading, tool);
+        heroine.Begin(visit.Feet, visit.Heading, FindTool(visit), visit.Stay.Belongings);
         camera.JumpTo(FindTarget(visit.Feet));
+    }
+
+    private static string FindTool(VillageVisit visit)
+    {
+        return visit.Stay.Files.Heroine.Tools[visit.Stay.Belongings.ToolNumber].Name;
     }
 
     /// <summary>The camera goes along with her, but never so far that much around the village is in the picture.</summary>

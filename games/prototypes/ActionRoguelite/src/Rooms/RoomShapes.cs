@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Graphics;
 using Shvlchck.TileMaps;
@@ -78,6 +78,12 @@ internal sealed class RoomShapes
     public static Vector2 ToGround(Vector2 place)
     {
         return new Vector2(place.X, -place.Y);
+    }
+
+    /// <summary>Turns a direction in the world into one on the map. How far it goes up does not count.</summary>
+    public static Vector2 ToMap(Vector3 direction)
+    {
+        return new Vector2(direction.X, -direction.Z);
     }
 
     /// <summary>Gives the builder for everything with a certain picture.</summary>

@@ -14,8 +14,13 @@ internal sealed class Belongings
     public const int Chest = 1;
     public const int Worn = 2;
 
+    private const string HatKind = "hat";
+    private const string BootsKind = "boots";
+
     private readonly int toolSquare;
     private readonly int jarSquare;
+    private readonly int hatSquare;
+    private readonly int bootsSquare;
 
     /// <param name="rules">What the files say.</param>
     /// <param name="things">What she has, or null for what she begins with.</param>
@@ -26,6 +31,8 @@ internal sealed class Belongings
         Grids = rules.CreateGrids(bagSquares);
         toolSquare = FindSquareFor(rules.Tools[0]);
         jarSquare = FindSquareFor(rules.Jars[0]);
+        hatSquare = FindSquareOfKind(HatKind);
+        bootsSquare = FindSquareOfKind(BootsKind);
         Load(things ?? rules.ListStart());
     }
 
@@ -41,6 +48,12 @@ internal sealed class Belongings
 
     /// <summary>Whether she wears a jar. Before the beehives are back, she has none.</summary>
     public bool HasJar => !Grids.GetSquares(Worn)[jarSquare].IsEmpty;
+
+    /// <summary>The hat that she wears, or null.</summary>
+    public string? Hat => FindWorn(hatSquare);
+
+    /// <summary>The boots that she found and wears, or null while she goes in her own.</summary>
+    public string? Boots => FindWorn(bootsSquare);
 
     /// <summary>How many bricks are in the bag.</summary>
     public int Bricks => Grids.Count(Bag, CarryingRules.Brick);
@@ -112,9 +125,19 @@ internal sealed class Belongings
     /// <summary>Finds the first place that is for a thing.</summary>
     private int FindSquareFor(string thing)
     {
-        string kind = Rules.Items[thing].Kind;
+        return FindSquareOfKind(Rules.Items[thing].Kind);
+    }
+
+    private int FindSquareOfKind(string kind)
+    {
         IReadOnlyList<WornPlace> places = Rules.Inventory.Worn;
         return Enumerable.Range(0, places.Count).First(square => places[square].Accepts.Contains(kind));
+    }
+
+    private string? FindWorn(int square)
+    {
+        ThingStack worn = Grids.GetSquares(Worn)[square];
+        return worn.IsEmpty ? null : worn.Thing;
     }
 
     private int FindNumber(IReadOnlyList<string> things, int square)

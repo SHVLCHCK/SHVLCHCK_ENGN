@@ -2087,8 +2087,16 @@
         9
       ],
       "word": "Baker",
-      "picture": "things/villager-baker.png",
-      "height": 1.35,
+      "look": {
+        "figure": "figures/villager-baker.json",
+        "movements": "figures/villager-movements.json",
+        "height": 1.62,
+        "spotSize": [
+          0.95,
+          0.6
+        ],
+        "spotDarkness": 0.5
+      },
       "conversation": "conversations/baker.json"
     },
     {
@@ -2097,8 +2105,16 @@
         9
       ],
       "word": "Smith",
-      "picture": "things/villager-smith.png",
-      "height": 1.45,
+      "look": {
+        "figure": "figures/villager-smith.json",
+        "movements": "figures/villager-movements.json",
+        "height": 1.6,
+        "spotSize": [
+          0.95,
+          0.6
+        ],
+        "spotDarkness": 0.5
+      },
       "conversation": "conversations/smith.json"
     },
     {
@@ -2107,8 +2123,16 @@
         3
       ],
       "word": "Beekeeper",
-      "picture": "things/villager-beekeeper.png",
-      "height": 1.4,
+      "look": {
+        "figure": "figures/villager-beekeeper.json",
+        "movements": "figures/villager-movements.json",
+        "height": 1.55,
+        "spotSize": [
+          0.95,
+          0.6
+        ],
+        "spotDarkness": 0.5
+      },
       "conversation": "conversations/beekeeper.json"
     },
     {
@@ -2117,8 +2141,16 @@
         6
       ],
       "word": "Grandmother",
-      "picture": "things/villager-grandmother.png",
-      "height": 1.2,
+      "look": {
+        "figure": "figures/villager-grandmother.json",
+        "movements": "figures/villager-movements.json",
+        "height": 1.38,
+        "spotSize": [
+          0.95,
+          0.6
+        ],
+        "spotDarkness": 0.5
+      },
       "conversation": "conversations/grandmother.json"
     }
   ],

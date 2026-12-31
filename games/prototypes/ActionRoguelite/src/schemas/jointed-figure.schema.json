@@ -23,6 +23,12 @@
       "minimum": 0.1,
       "maximum": 20
     },
+    "darkShapesSmaller": {
+      "description": "How many times smaller the dark shapes are drawn than the parts. They have one color, so nobody sees it.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
     "height": {
       "description": "How high the standing figure is, from the ground to its top.",
       "type": "number",

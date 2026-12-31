@@ -389,6 +389,49 @@ internal sealed record CartoonPicture(Image Image, int HangsX, int HangsY)
             float.Lerp(below.Red, above.Red, share), float.Lerp(below.Green, above.Green, share), float.Lerp(below.Blue, above.Blue, share), alpha);
     }
 
+    /// <summary>
+    /// Makes a picture smaller that has only one color. The place on which it hangs stays on a corner between pixels, so empty pixels are added where that
+    /// needs them.
+    /// </summary>
+    /// <param name="times">How many times smaller it gets.</param>
+    public CartoonPicture Shrink(int times)
+    {
+        int emptyLeft = FindMissing(-HangsX, times);
+        int emptyTop = FindMissing(-HangsY, times);
+        Image small = new((Image.Width + emptyLeft + times - 1) / times, (Image.Height + emptyTop + times - 1) / times);
+
+        for (int y = 0; y < small.Height; y++)
+        {
+            for (int x = 0; x < small.Width; x++)
+            {
+                small.SetPixel(x, y, Image.GetPixel(0, 0) with { Alpha = FindAverageAlpha((x * times) - emptyLeft, (y * times) - emptyTop, times) });
+            }
+        }
+
+        return new CartoonPicture(small, (HangsX + emptyLeft) / times, (HangsY + emptyTop) / times);
+    }
+
+    /// <summary>Gives how many pixels must be added in front of a place, so that it lies on a corner of the smaller picture.</summary>
+    private static int FindMissing(int place, int times)
+    {
+        return ((place % times) + times) % times;
+    }
+
+    private float FindAverageAlpha(int left, int top, int size)
+    {
+        float sum = 0f;
+
+        for (int y = Math.Max(top, 0); y < Math.Min(top + size, Image.Height); y++)
+        {
+            for (int x = Math.Max(left, 0); x < Math.Min(left + size, Image.Width); x++)
+            {
+                sum += Image.GetPixel(x, y).Alpha;
+            }
+        }
+
+        return sum / (size * size);
+    }
+
     /// <summary>Cuts off the empty edges.</summary>
     public CartoonPicture Crop()
     {

@@ -12,9 +12,9 @@
   "things": {
     "treasure": { "picture": "things/chest.png", "pictureAfter": "things/chest-open.png", "height": 0.95, "spotSize": [1.3, 0.75] },
     "lost": { "picture": "things/bundle.png", "isTaken": true, "height": 0.8, "spotSize": [0.9, 0.5] },
-    "visitor": { "picture": "things/mole.png", "height": 1.05, "spotSize": [1.05, 0.6] },
     "rope": { "picture": "things/rope.png", "height": 4.6, "spotSize": [0.7, 0.45] }
   },
+  "visitor": { "figure": "figures/visitor.json", "movements": "figures/villager-movements.json", "height": 1.25, "spotSize": [1.05, 0.6], "spotDarkness": 0.55 },
   "ways": {
     "wood": "#8a5a34",
     "bars": "#6b4327",

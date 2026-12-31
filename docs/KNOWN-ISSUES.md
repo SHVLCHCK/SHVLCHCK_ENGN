@@ -101,27 +101,29 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 [ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) has no end of its story yet. After the Landlord, she only climbs up, and the night is won. The village is built from plain shapes.
 
 - Nobody has played it in a window or with a gamepad yet. Its numbers are one careful guess. The upgrades and the things to wear are not balanced against each other.
-- What she wears cannot be seen on her, apart from the tool.
+- The charm that she wears cannot be seen on her. Her boots can, but they are small.
+- A pickaxe seen exactly from its edge is still thin.
+- A part of a figure can jump from one drawn side to the next while somebody turns, for one picture.
+- She climbs the rope behind the page that ends the night, which is dark, so she is hard to see there.
 - In one long night, bricks can fill the bag. More of them then stay on the ground until she makes room, and are gone when she leaves the room.
 - The storage chest stands only in the village. Things that she finds stay in her bag until she puts them there, and a bag full of things brings no bricks home.
 - An automatic player that hesitates like a person beats the Landlord in 8 of 10 tries with an empty village, and in 9 of 10 with a finished one. Whether he is fair for a person is not known.
 - The Landlord always repeats his attacks in the same order, and nothing on the screen says which one comes next before its sign shows.
 - When the Landlord stands behind the bell or close to her, they cover each other for a moment. The bell gets fainter only when she is behind it.
 - The walls of the hall have no sound of their own yet. Their rumble was made for something else.
-- The villagers are single drawn pictures that stand still.
+- The villagers and the quiet visitor breathe, look at her and talk, but never leave their places. All five share the same two movements.
 - Walking with the mouse goes straight towards the click and does not go around things.
 - The horseshoe changes how far hearts and bricks fly to her only from the next room on.
 - Picking up, moving and eating have sounds that were made for something else.
 - After quitting in the middle of a room, everything is as it was when she came in, also the bag.
 - On the cards and in the list of what she has, only names, sentences and numbers tell upgrades apart that do similar things. No picture shows the change itself.
-- The boar, the toad and the lantern mole are a first drawing. The jars and the bees are single pictures.
+- The bees, the jars in the air, the chairs and the stools are single pictures.
 - In deep rooms, the signs above the ways are at the upper edge of the picture while she stands at the front, and the hearts cover a part of the left one.
 - On the map of a night, many ways cross each other.
 - A saved night goes on with the rooms that the game has now. After a room was added or changed, the rest of the night can be different.
 - A clod that stands behind her or behind the pillar can warn without being seen well. The sign on the ground shows below them.
 - She walks over the holes that she digs as if they were covered.
 - An enemy that is pushed over a hole does not fall in. It has to walk there.
-- The big clod is the small one drawn larger, and its line is thicker for that reason.
 - With 1,000 enemies in the room, the picture is just about smooth on a fast graphics card, and with 2,000 it is not. The game needs about 80.
 - For a moment in some turns, a part of her jumps from one drawn side to the next. Her head has seven sides, and most other parts have five.
 - When she looks away from you, her head covers a part of the raised pickaxe.

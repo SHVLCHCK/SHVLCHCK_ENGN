@@ -3,7 +3,7 @@
   "formatVersion": 1,
   "enemies": {
     "clod": { "figure": "figures/clod.json", "movements": "figures/clod-movements.json", "height": 0.72, "spotSize": [0.75, 0.45], "spotDarkness": 0.55 },
-    "big-clod": { "figure": "figures/clod.json", "movements": "figures/clod-movements.json", "height": 1.35, "spotSize": [1.4, 0.85], "spotDarkness": 0.6 },
+    "big-clod": { "figure": "figures/big-clod.json", "movements": "figures/big-clod-movements.json", "height": 1.35, "spotSize": [1.4, 0.85], "spotDarkness": 0.6 },
     "rat": { "figure": "figures/rat.json", "movements": "figures/rat-movements.json", "height": 0.55, "spotSize": [1, 0.55], "spotDarkness": 0.55 },
     "boar": { "figure": "figures/boar.json", "movements": "figures/boar-movements.json", "height": 0.95, "spotSize": [1.5, 0.8], "spotDarkness": 0.55 },
     "toad": { "figure": "figures/toad.json", "movements": "figures/toad-movements.json", "height": 0.62, "spotSize": [0.95, 0.6], "spotDarkness": 0.55 },

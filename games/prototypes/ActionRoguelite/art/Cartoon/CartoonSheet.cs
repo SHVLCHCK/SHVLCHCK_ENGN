@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Globalization;
 using System.Numerics;
 using System.Text;
@@ -33,9 +33,17 @@ internal sealed record CartoonSheet(Image Picture, FigureFile Figure)
 
     private const int BytesOfAPixel = 4;
 
+    /// <summary>The dark shapes have only one color, and most of them lies behind the figure. At half the size they need a quarter of the memory.</summary>
+    private const int DarkShapesSmaller = 2;
+
     /// <summary>How many bytes the picture needs on the graphics card, with its smaller copies.</summary>
-    public int BytesOnTheCard =>
-        Enumerable.Range(0, SmallerCopies + 1).Sum(copy => (Picture.Width >> copy) * (Picture.Height >> copy) * BytesOfAPixel);
+    public int BytesOnTheCard => CountBytesOnTheCard(Picture);
+
+    /// <summary>Counts how many bytes a picture needs on the graphics card, with its smaller copies.</summary>
+    public static int CountBytesOnTheCard(Image picture)
+    {
+        return Enumerable.Range(0, SmallerCopies + 1).Sum(copy => (picture.Width >> copy) * (picture.Height >> copy) * BytesOfAPixel);
+    }
 
     /// <summary>Draws a figure.</summary>
     /// <param name="figure">The figure.</param>
@@ -59,6 +67,7 @@ internal sealed record CartoonSheet(Image Picture, FigureFile Figure)
             {
                 Picture = pictureName,
                 PixelsPerUnit = file.PixelsPerUnit,
+                DarkShapesSmaller = DarkShapesSmaller,
                 Height = file.Height,
                 DegreesFromAbove = file.DegreesFromAbove,
                 Build = file.Build,
@@ -96,7 +105,7 @@ internal sealed record CartoonSheet(Image Picture, FigureFile Figure)
     private static Drawing Draw(CartoonFigureFile file, string name, CartoonPiece piece, float around, float above)
     {
         (CartoonPicture inside, CartoonPicture line) = new CartoonPainter(file, piece, around, above).Draw();
-        return new Drawing(name, around, above, inside, line);
+        return new Drawing(name, around, above, inside, line.Shrink(DarkShapesSmaller));
     }
 
     /// <summary>Finds the middle of a piece as the game needs it, seen from the joint or bone on which it hangs.</summary>

@@ -16,8 +16,18 @@ internal static class GameArt
     /// </summary>
     public const int MostBytesOfAFigure = 8 * 1024 * 1024;
 
+    /// <summary>So many bytes may the figures need together, because the game loads all of them at its start.</summary>
+    public const int MostBytesOfAllFigures = 64 * 1024 * 1024;
+
+    /// <summary>So many figures are drawn at the same time. More would leave nothing of the computer for others.</summary>
+    private const int FiguresAtOnce = 4;
+
     /// <summary>The figures. Each has a text file in <c>art/figures</c>.</summary>
-    public static IReadOnlyList<string> FigureNames { get; } = ["heroine", "clod", "rat", "boar", "toad", "lantern-mole", "landlord"];
+    public static IReadOnlyList<string> FigureNames { get; } =
+    [
+        "heroine", "clod", "big-clod", "rat", "boar", "toad", "lantern-mole", "landlord",
+        "visitor", "villager-baker", "villager-smith", "villager-beekeeper", "villager-grandmother",
+    ];
 
     /// <summary>
     /// The files with everything that has only one side: chests and signs in the first, the pictures of the upgrades, the jars and what flies in the second, and
@@ -37,12 +47,14 @@ internal static class GameArt
 
         using GameData textFiles = GameData.OpenFolder(Path.Combine(gameFolder, "art"));
 
-        foreach (string name in FigureNames)
+        // Drawing a figure from all sides takes seconds, so several are drawn at the same time.
+        Parallel.ForEach(FigureNames, new ParallelOptions { MaxDegreeOfParallelism = FiguresAtOnce }, name =>
         {
-            CartoonSheet sheet = DrawFigure(textFiles, name);
+            using GameData ownTextFiles = GameData.OpenFolder(Path.Combine(gameFolder, "art"));
+            CartoonSheet sheet = DrawFigure(ownTextFiles, name);
             sheet.Picture.SavePng(Path.Combine(dataFolder, "figures", $"{name}.png"));
             File.WriteAllText(Path.Combine(dataFolder, "figures", $"{name}.json"), DescribeFigure(sheet));
-        }
+        });
 
         foreach ((string name, Image picture) in DrawSurfaces(textFiles))
         {

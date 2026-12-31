@@ -205,6 +205,8 @@ For the tunnels of ActionRoguelite, no source code of another project was read. 
 
 For the upgrades of ActionRoguelite, no source code of another project was read. godot and Nez had been suggested, but no question came up. Choosing one of three cards after a fight is well known from many games, among them Hades and Slay the Spire. In ours, each card shows the number before and after, the check of the game refuses an upgrade that changes nothing, and the same night offers the same cards.
 
+For the finished pictures of everybody in ActionRoguelite, no other project was read. People and animals follow our own mock-ups, the picture on the cartridge, and what Deep Sett and "Well, Spoken" taught us about how they look and move.
+
 For the hall of the Landlord in ActionRoguelite, the descriptions of the warnings in [00GameDevs-VFX-Library](https://github.com/00vchannel/00GameDevs-VFX-Library) (MIT) were read: a circle, a rectangle and a sector on the ground. We took one idea, that a rectangle can fill from one end, so that it shows where the danger comes from. Ours are rows of arrows on the floor that light up one after the other, away from the wall that will come. They are yellow and not orange like the sign of an attack, because the walls push and never hurt. No code was copied.
 
 For the village of ActionRoguelite, no source code of another project was read. The plain buildings around the well and the growing village follow a mock-up that was shown to csb, and the idea of a village that grows from what comes back from the dungeon is from Cult of the Lamb, which the roadmap names as the style.

@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -61,8 +61,8 @@ internal sealed class FigureActor
     /// <summary>What the figure does.</summary>
     public FigurePlayer Player { get; }
 
-    /// <summary>What the figure holds, for the parts that are only drawn with it.</summary>
-    public string? Chosen { get; set; }
+    /// <summary>What the figure holds and wears now, for the parts that are only drawn with it.</summary>
+    public HashSet<string> Chosen { get; } = [];
 
     /// <summary>The color by which the whole figure is multiplied, such as gray for one that nobody should look at now.</summary>
     public Color Tint { get; set; } = Color.White;

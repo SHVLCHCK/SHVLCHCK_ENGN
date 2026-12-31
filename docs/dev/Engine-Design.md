@@ -7390,8 +7390,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [119. Fill the bag](#step-119-fill-the-bag) | Built, csb plays it | Bag, chest and things to wear | Opus 5.6 | medium | godot, Gum, MLEM |
 | [120. Build the village](#step-120-build-the-village) | Built, csb plays it | The way down and back, with plain houses | Sonnet 5.6 | medium |  |
 | [121. Meet the Landlord](#step-121-meet-the-landlord) | Built, csb plays it | The boss, in plain shapes | Opus 5.6 | medium | 00GameDevs-VFX-Library |
-| [122. Draw everybody](#step-122-draw-everybody) | Next | Everybody, finished | Opus 5.6 | high |  |
-| [123. Draw below and above](#step-123-draw-below-and-above) | Waiting | Tunnels, village, all effects | Opus 5.6 | medium | three.js |
+| [122. Draw everybody](#step-122-draw-everybody) | Built, csb looks at it | Everybody, finished | Opus 5.6 | high |  |
+| [123. Draw below and above](#step-123-draw-below-and-above) | Next | Tunnels, village, all effects | Opus 5.6 | medium | three.js |
 | [124. Tell the story](#step-124-tell-the-story) | Waiting | A complete game with menus, sounds and music | Sonnet 5.6 | medium |  |
 | [125. Move shared parts into the engine and release](#step-125-move-shared-parts-into-the-engine-and-release) | Waiting | A download, and parts for any game | Opus 5.6 | high |  |
 
@@ -12219,17 +12219,82 @@ Raise the version, and update the manual and README of the game, docs/dev/making
 Done when everybody has finished pictures and movements in the game. csb looks at the pictures before step I: attach one picture with everybody side by side, and short animated pictures of the heroine with each tool, of each enemy and of the Landlord. Say what you chose and what is still weak, and ask csb whether they belong together and who is still wrong. Add it to ClaudeOnly/ToTest.md.
 ```
 
+#### What step H settled
+
+**What was different from the plan**
+
+- **A figure could show only one chosen thing.** `FigureActor.Chosen` is a set of names now, so that a hat, boots and a tool show together.
+- **The rules do not know that somebody climbs.** The night ends at once. `RoomPicture.StepClimbing` only moves the picture, behind the page that ends the night.
+- **In the bag, only the helmet and the cooking pot looked alike.** The helmet is brass now.
+
+**How it works**
+
+- **13 figures:** heroine, clod, big clod, rat, boar, toad, lantern mole, Landlord, visitor, baker, smith, beekeeper and grandmother. `GameArt.FigureNames` lists them.
+- **What she wears** has the same name in `items.json` and in `onlyWith` of her parts. `HeroineFigure` asks `Belongings.Hat` and `Belongings.Boots` in every step. A test fails when a new hat or new boots have no part.
+- **The jar that she throws** is in her left hand until it flies. Its part has the name of the move.
+- **`PersonFigure`** is whoever stands and talks: breathes, turns to her within 3.2 tiles, and opens and shuts the part `open-mouth`. It uses `villager-movements.json`.
+- **Mouths of enemies:** `calm` and `angry`, for whoever has them.
+- **Dark shapes** are saved at half size, and the file says so with `darkShapesSmaller`.
+
+**Measured** on csb's PC:
+
+| What | Result |
+|---|---|
+| Memory of the heroine, with everything that she can hold and wear | 7.97 MB of 8 |
+| The Landlord | 4.5 MB |
+| Each other figure | 0.8 to 1.7 MB |
+| All 13 together | 25 MB of 64 |
+| The game to its first picture, release build | 1.0 to 1.2 seconds, and 2.6 to 5 the first time |
+| Drawing everything again with the art program | About 75 seconds |
+
+**The heroine is full.** Whoever wants to give her another hat or tool has to save memory somewhere else first, such as with fewer sides for a part that hardly turns.
+
+**What is still weak**
+
+- **Only csb can say whether they belong together,** and who is still wrong. They were looked at in recorded pictures, not in a window.
+- **She is hard to see while she climbs,** because the page that ends the night is dark.
+- **A part can jump** from one drawn side to the next in a turn, for one picture.
+- **All villagers move alike.** Step J can give each one a gesture when they have more to say.
+- **Bees, jars in the air, chairs and stools** are single pictures.
+
 ### Step 123: Draw below and above
 
-This is step I of ActionRoguelite. The step before it writes the full prompt from this outline.
+This is step I of ActionRoguelite.
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** shapes, lamps and recipes exist.
 
-- Three kinds of tunnel: badger tunnels with roots, a cellar full of sunken village things, and the Landlord's tidy corridors with door plates.
-- The village with its two sizes of each building.
-- Lamps, moods, and all effects from [chapter 5](#effects-of-actionroguelite-from-sfxedtr), copied from the library by rule 4. New recipes go back into the library by rule 2.
-- Measure the heaviest fight at three window sizes.
-- *Look at:* three.js (`examples/`), for simple shapes that look good.
+```text
+Do step 123 of the SHVLCHCK game engine, which is step I of ActionRoguelite: the finished tunnels, the village and all effects. Its version is 26.12.9.22.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The dungeon game in short", "The village above the tunnels", "How ActionRoguelite looks", "Effects of ActionRoguelite from SFXEDTR" and "The rules of ActionRoguelite"), "What step A settled" to "What step H settled" with what csb said about them, "Rules for every step", games/prototypes/ActionRoguelite with its folder art, and tests/Shvlchck.ActionRoguelite.Tests/Rooms, Halls and Village. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. For ideas only, and only by reading: three.js (examples/), for simple shapes that look good. Its folder is in docs/dev/Reference-Catalog.md. First compare this text with what the engine and the game can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- A room is a text map in src/data/rooms. RoomShapes and RoomMeshes make its walls, pillars, holes and patches of soft earth from it, and src/data/room-look.json says how all rooms look: heights, pictures, torches and dust. There is one look for all of them.
+- The pictures of walls and grounds are in src/data/surfaces, drawn by the art program from art. lights.json has two lights, torches and moonlight, and the player can change between them and between three views to compare.
+- A night has three levels and the Landlord's hall. The hall has pillars, two walls that move and the bell, and is plain otherwise.
+- The village is one map in village.json, built from plain shapes by VillagePicture and PlainShapes: five places, five buildings with two sizes in the rules, houses, trees, the well and the chest. A building rises when it is paid for.
+- Everybody is drawn and moves since step H. All figures need 25 MB of 64 on the graphics card. The heroine is at her limit of 8 MB.
+- src/data/effects has 19 recipes from SFXEDTR. Several are used for something that they were not made for.
+- The sign of an attack is orange and the sign of a wall is yellow. Nothing else on the ground may look like them.
+
+Build, in this order:
+1. Three kinds of tunnel, one for each level: badger tunnels with roots, a cellar full of sunken village things, and the Landlord's tidy corridors with door plates. Each has its own walls, ground, pillars, lamps, dust and things that stand around. Which look belongs to which level is in the data. Things that stand around never block a way, hide a sign or look like something to pick up.
+2. The Landlord's hall in the look of his corridors, with door plates and the furniture that he throws.
+3. The village with its houses and its two sizes of each building, so that one sees from the well what was built and what is missing. Grass and wind, trees, lamps in the windows, and the evening sky.
+4. Lamps and moods: each level, the hall, the resting place and the village have a light of their own. Choose the best view and light, say why, and leave the other ones in the game until csb has chosen.
+5. All effects from the table in "Effects of ActionRoguelite from SFXEDTR". Go through every event of the game, list which effect it has and which one it should have, and fill the gaps. Take effects from the library by rule 4. A new recipe goes back into the library by rule 2.
+6. Look at recorded pictures of each kind of room, the hall and the village, each with a fight or people in it, and correct the worst first.
+
+The rules do not change. The heroine, every enemy and every sign have to be seen at once in each kind of tunnel, also in a crowd. "Calm effects" in the settings also counts for everything new.
+
+Measure the heaviest fight (300 enemies, all jars, sparks and fire) at 1280 by 720, 1920 by 1080 and 2560 by 1440 in a release build: the time of a step, of making the picture on the processor, and of the graphics card if it can be had. It has to stay below 16 milliseconds for each picture at 1920 by 1080. Measure the memory of all pictures and the time until the first picture again. In step H, that was 1.0 to 1.2 seconds, and 2.6 to 5 the first time.
+
+Tests: every level has a look and every look exists, what stands around blocks no way and covers no mark of a room, every building has a shape for each of its sizes, every effect that the game names exists and is used, the signs are different enough from every ground, the art program writes the same files again, and nothing makes garbage. Look at each recorded picture before you save it.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.22.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step I settled" and the full prompt of step 124 (J) into Engine-Design.md, from its outline there.
+
+Done when a whole night and the village look finished. Attach one picture of each kind of tunnel, of the hall and of the village before and after everything is built, and a short animated picture of a large fight. Say what you chose and what is still weak, and ask csb which view and which light should stay. Add it to ClaudeOnly/ToTest.md.
+```
 
 ### Step 124: Tell the story
 

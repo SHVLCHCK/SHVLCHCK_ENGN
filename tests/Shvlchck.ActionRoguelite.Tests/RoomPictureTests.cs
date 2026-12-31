@@ -1,8 +1,11 @@
 // 261231_code
 // 261231_documentation
+using System.Numerics;
+using Shvlchck.ActionRoguelite.Tests.Fights;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.ActionRoguelite;
+using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Graphics;
 using Shvlchck.Tests.Shared;
 
@@ -61,6 +64,36 @@ public sealed class RoomPictureTests
         SavedPicture.AssertLooksLike("Middle.png", game.TakeScreenshot());
     }
 
+    /// <summary>The visit is over then, so only the picture shows how she climbs. Nothing in the rules moves.</summary>
+    [Fact]
+    public void SheClimbsTheRopeBehindTheMenu()
+    {
+        using HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(
+            start => new ActionRogueliteGame(start), canTakeScreenshots: true, screenSize: Size);
+        game.Play("press menu-select\npress menu-select\npress menu-select");
+        game.Game.Flow.Run.TryRoom("rope-chamber");
+        RoomVisit visit = game.Game.Flow.Visit;
+        Vector2 rope = visit.Room.FindPlace(RoomKinds.RopeMark)!.Value;
+        AutomaticPlayer player = new();
+
+        for (int step = 0; step < 600 && !visit.IsAtRope; step++)
+        {
+            Vector2 way = player.FindWay(visit, rope);
+            string direction = MathF.Abs(way.X) > MathF.Abs(way.Y) ? (way.X > 0f ? "move-right" : "move-left") : way.Y > 0f ? "move-up" : "move-down";
+            game.Play($"hold {direction} for 1 step");
+        }
+
+        game.Play("press swing\nwait 40 steps");
+        Vector2 feet = visit.Feet;
+        Image first = game.TakeScreenshot();
+        game.Play("wait 20 steps");
+        Image second = game.TakeScreenshot();
+
+        Assert.Equal((VisitEnd.ClimbedRope, GameScreen.NightOver, feet), (visit.End, game.Game.Flow.Screen, visit.Feet));
+        Assert.True(CountChangedPixels(first, second) > 100, "Nobody climbs.");
+        SavedPicture.AssertLooksLike("Climbing.png", second);
+    }
+
     [Fact]
     public void TheMapOfANightLooksLikeItsPicture()
     {
@@ -76,6 +109,14 @@ public sealed class RoomPictureTests
         int linePixels = CountLinePixels(Draw(FirstRoom, GoBehindThePillar)) - CountLinePixels(Draw(FirstRoom, "wait 30 steps"));
 
         Assert.True(linePixels > 40, $"Only {linePixels} more pixels have the color of the line.");
+    }
+
+    private static int CountChangedPixels(Image first, Image second)
+    {
+        return (from y in Enumerable.Range(0, first.Height)
+                from x in Enumerable.Range(0, first.Width)
+                where first.GetPixel(x, y) != second.GetPixel(x, y)
+                select x).Count();
     }
 
     /// <summary>Counts the pixels in the light yellow of the line in <c>look.json</c>. The flames of the torches have a few of them too.</summary>

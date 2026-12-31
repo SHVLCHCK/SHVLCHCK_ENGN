@@ -523,15 +523,48 @@
             "description": "The word for them, such as Baker.",
             "type": "string"
           },
-          "picture": {
-            "description": "Their picture.",
-            "type": "string"
-          },
-          "height": {
-            "description": "How high they are, in tiles.",
-            "type": "number",
-            "minimum": 0.2,
-            "maximum": 5
+          "look": {
+            "description": "How they look.",
+            "type": "object",
+            "properties": {
+              "figure": {
+                "description": "The file with its joints and pictures, which the art program wrote.",
+                "type": "string",
+                "x-dataFile": ".json"
+              },
+              "movements": {
+                "description": "The file with its movements.",
+                "type": "string",
+                "x-dataFile": ".json"
+              },
+              "height": {
+                "description": "How high it is from the ground to the top, in tiles.",
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 20
+              },
+              "spotSize": {
+                "description": "How wide the soft dark spot below it is from left to right, and from front to back, in tiles.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "spotDarkness": {
+                "description": "How dark that spot is, from 0 to 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "figure",
+              "movements",
+              "height",
+              "spotSize",
+              "spotDarkness"
+            ],
+            "additionalProperties": false
           },
           "conversation": {
             "description": "The file of what they say.",
@@ -541,8 +574,7 @@
         "required": [
           "at",
           "word",
-          "picture",
-          "height",
+          "look",
           "conversation"
         ],
         "additionalProperties": false

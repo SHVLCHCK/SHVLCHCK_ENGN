@@ -7,6 +7,7 @@ using Shvlchck.Effects;
 using Shvlchck.Enemies;
 using Shvlchck.Engine;
 using Shvlchck.FightViews;
+using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.GroundSigns;
 using Shvlchck.Games.ActionRoguelite.Rooms;
@@ -41,6 +42,8 @@ internal sealed class RoomPicture
     private readonly ShotsPicture shots;
     private readonly FigurePainter painter;
     private readonly HeroineFigure heroine;
+    private readonly PersonFigure visitor;
+    private readonly float secondsOfVisitorsWords;
     private readonly EnemyFigures enemies;
     private readonly HolesPicture holes;
 
@@ -98,7 +101,10 @@ internal sealed class RoomPicture
         waySound = Sound.Load(data, nightLook.Ways.Sound);
         shots = new ShotsPicture(fightLook, supply, bagLook.TilesOnGround, files, shelf, graphics);
         painter = new FigurePainter(graphics);
-        heroine = new HeroineFigure(look, data, graphics);
+        heroine = new HeroineFigure(look, FigureModel.Load(data, look.Heroine.Figure, look.Heroine.Movements, graphics));
+        visitor = new PersonFigure(
+            nightLook.Visitor, FigureModel.Load(data, nightLook.Visitor.Figure, nightLook.Visitor.Movements, graphics), startsAt: 0f);
+        secondsOfVisitorsWords = nightLook.Texts.Seconds;
         enemies = new EnemyFigures(fightLook, files, data, graphics);
         holes = new HolesPicture(fightLook.Holes, files.Fight.Holes.TilesWide / 2f, data, graphics);
 
@@ -162,6 +168,18 @@ internal sealed class RoomPicture
         sounds.Play(effects.Wishes);
     }
 
+    /// <summary>Lets her climb the rope while the menu after a night is open.</summary>
+    /// <param name="visit">The visit that ended at the rope.</param>
+    /// <param name="view">The camera.</param>
+    /// <param name="seconds">How long the step is.</param>
+    public void StepClimbing(RoomVisit visit, RoomView view, float seconds)
+    {
+        if (visit == shownVisit && visit.Room.FindPlace(RoomKinds.RopeMark) is Vector2 rope)
+        {
+            heroine.Climb(visit, rope, FindViewer(view), seconds);
+        }
+    }
+
     /// <summary>Draws everything.</summary>
     /// <param name="frame">The frame.</param>
     /// <param name="run">The night with the room in which she is.</param>
@@ -194,6 +212,12 @@ internal sealed class RoomPicture
         DrawHeartsOnGround(frame, visit.Enemies.Things, drawing.Blend);
         shots.Draw(drawing, visit);
         enemies.Draw(drawing, painter, visit.Enemies.All);
+
+        if (FindVisitor(visit) is Vector2 place)
+        {
+            visitor.Draw(drawing, painter, place);
+        }
+
         heroine.Draw(drawing, painter, visit);
         effects.Draw(frame, blend);
     }
@@ -221,12 +245,31 @@ internal sealed class RoomPicture
         enemies.Forget(visit.Fight.Events);
         enemies.Step(visit, seconds);
         heroine.Step(visit, seconds);
+
+        if (FindVisitor(visit) is Vector2 place)
+        {
+            bool isTalking = visit.HasFoundThing && visit.SecondsSinceFound < secondsOfVisitorsWords;
+            visitor.Step(place, visit.Feet, FindViewer(view), isTalking, seconds);
+        }
+
         holes.Step(visit.Holes.All, seconds);
 
         signs.Step(visit.Fight, visit.Enemies.All, isLineFree!);
         footprints.Step(visit, heroine.FootDown, seconds);
         show.Step(visit, view.GetCamera(1f), softWalls);
         hall.Step(visit, seconds);
+    }
+
+    /// <summary>Finds where the quiet visitor stands, or null in a room without one.</summary>
+    private static Vector2? FindVisitor(RoomVisit visit)
+    {
+        return visit.Room.FindPlace(RoomKinds.Visitor);
+    }
+
+    /// <summary>Finds where the viewer is, as a direction on the map.</summary>
+    private static Vector2 FindViewer(RoomView view)
+    {
+        return RoomShapes.ToMap(-view.Away);
     }
 
     /// <summary>

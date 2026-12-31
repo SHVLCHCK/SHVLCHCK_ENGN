@@ -220,6 +220,10 @@ internal sealed class ActionRogueliteGame : Game
             loaded.Picture.Step(Flow.Run, view, time.StepSeconds);
             loaded.CarryingSounds.Play(Flow.Visit);
         }
+        else if (Flow.Visit.End == VisitEnd.ClimbedRope)
+        {
+            loaded.Picture.StepClimbing(Flow.Visit, view, time.StepSeconds);
+        }
 
         PlayCardSounds(loaded);
 
@@ -255,7 +259,7 @@ internal sealed class ActionRogueliteGame : Game
 
         if (Flow.Village is VillageVisit visit)
         {
-            loaded.VillagePicture.Step(visit, time.StepSeconds);
+            loaded.VillagePicture.Step(visit, Flow.Talk is null ? null : visit.Target.Name, time.StepSeconds);
         }
 
         if (Flow.VillageRequest == VillageRequest.Built)

@@ -39,7 +39,7 @@ Push the stick a little to walk slowly. The game also pauses when you switch to 
 
 ## The village
 
-The game begins in the village, in the evening light. **The well** in the middle begins a night. **The storage chest** beside it is open at any time. Around them are five empty places, and four villagers with something to say. They say something new after you have built.
+The game begins in the village, in the evening light. **The well** in the middle begins a night. **The storage chest** beside it is open at any time. Around them are five empty places, and four villagers with something to say. They look at her when she comes near, and say something new after you have built.
 
 **The village has lost five things.** They lie below in rooms with the house sign, and each such room holds the next missing one. A lost thing is hers as soon as she finds it, even if she is beaten, and it takes no room in her bag.
 
@@ -163,7 +163,7 @@ The bag has 12 squares. She picks up things by walking over them.
 
 **When the bag is full,** a thing stays on the ground, and a word above it says why. Make room, and she takes it. What still lies there when she leaves the room is gone if it is bricks or cakes. Something to wear is never lost: a treasure chest can give it again.
 
-**She can wear five things:** a tool, a jar, a hat, boots and a charm. She always needs a tool. Jars come with the beehives. What she wears counts at once and comes before the upgrades. More hearts from a hat are empty at first.
+**She can wear five things:** a tool, a jar, a hat, boots and a charm. She always needs a tool. Jars come with the beehives. What she wears counts at once and comes before the upgrades. Hats, boots and the tool show on her. More hearts from a hat are empty at first.
 
 **The storage chest** has 40 squares and keeps what she does not need. It stands beside the well in the village, and only there. What is in it stays safe, also when all hearts are gone. A bag that is full of things brings no bricks home, so put them into the chest.
 
@@ -285,6 +285,7 @@ You can change the pictures, texts and numbers of the game:
 
 | Where | What |
 |---|---|
+| `figures` | Everybody's parts and joints with one picture for each person or animal, and in the files that end with `-movements.json` how they move |
 | `rooms` | One file for each room, with a map made of letters. A new file there is a new room, and the game uses it by itself. Then every number gives another night than before |
 | `tunnels.json` | How many levels and rooms a night has, and how often each kind of room comes |
 | `fight/upgrades.json` | The upgrades: their names, sentences and numbers, and the limit of each number |

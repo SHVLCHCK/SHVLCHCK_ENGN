@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -20,6 +20,9 @@ internal sealed record FigureFile
 
     [DataValue("How many pixels of the picture are as long as 1 in this file.", Minimum = 0.1, Maximum = 20)]
     public required float PixelsPerUnit { get; init; }
+
+    [DataValue("How many times smaller the dark shapes are drawn than the parts. They have one color, so nobody sees it.", Minimum = 1, Maximum = 4)]
+    public int? DarkShapesSmaller { get; init; }
 
     [DataValue("How high the standing figure is, from the ground to its top.", Minimum = 0.1, Maximum = 10000)]
     public required float Height { get; init; }

@@ -95,6 +95,18 @@ public sealed class VillageGameTests
         Assert.NotEmpty(before);
     }
 
+    /// <summary>The villagers breathe, look at her when she is near, and the one who talks moves.</summary>
+    [Fact]
+    public void ATalkInTheVillageLooksLikeItsPicture()
+    {
+        using HeadlessGame<ActionRogueliteGame> game = StartInVillage(Plenty, isBakeryBuilt: true, canTakeScreenshots: true);
+        VillageVisit village = game.Game.Flow.Village!;
+        AskTheBaker(game, village, talkSteps: 40);
+
+        Assert.NotNull(game.Game.Flow.Talk);
+        SavedPicture.AssertLooksLike("VillageTalk.png", game.TakeScreenshot());
+    }
+
     [Fact]
     public void ThePauseMenuOfTheVillageLeadsBackAndToTheTitleScreen()
     {
@@ -157,18 +169,24 @@ public sealed class VillageGameTests
     {
         using HeadlessGame<ActionRogueliteGame> game = StartInVillage(bricks, isBuilt);
         VillageVisit village = game.Game.Flow.Village!;
-        Villager baker = village.Stay.Rules.File.Villagers.First(villager => villager.Word == "Baker");
-
-        Click(game, VillageVisit.ToPlace(baker.At));
-        game.Play("wait 120 steps");
-        Click(game, VillageVisit.ToPlace(baker.At));
-        game.Play("wait 200 steps");
+        AskTheBaker(game, village, talkSteps: 200);
 
         Assert.NotNull(game.Game.Flow.Talk);
         return string.Join(" ", Enumerable.Range(0, village.Stay.Rules.File.Talk.VisibleLines).Select(game.Game.Flow.Talk.Text.GetVisibleLine));
     }
 
-    private static HeadlessGame<ActionRogueliteGame> StartInVillage(int bricks, bool isBakeryBuilt = false)
+    /// <summary>Walks to the baker, and lets the baker talk for some steps.</summary>
+    private static void AskTheBaker(HeadlessGame<ActionRogueliteGame> game, VillageVisit village, int talkSteps)
+    {
+        Villager baker = village.Stay.Rules.File.Villagers.First(villager => villager.Word == "Baker");
+
+        Click(game, VillageVisit.ToPlace(baker.At));
+        game.Play("wait 120 steps");
+        Click(game, VillageVisit.ToPlace(baker.At));
+        game.Play($"wait {talkSteps} steps");
+    }
+
+    private static HeadlessGame<ActionRogueliteGame> StartInVillage(int bricks, bool isBakeryBuilt = false, bool canTakeScreenshots = false)
     {
         PlayerFiles playerFiles = PlayerFiles.InMemory();
         VillageStay stay = TestVillage.Create(playerFiles, bricks);
@@ -178,7 +196,8 @@ public sealed class VillageGameTests
             stay.Build("oven");
         }
 
-        HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(start => new ActionRogueliteGame(start), playerFiles: playerFiles);
+        HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(
+            start => new ActionRogueliteGame(start), canTakeScreenshots: canTakeScreenshots, screenSize: new ScreenSize(640, 360), playerFiles: playerFiles);
         game.Play("press menu-select\nwait 1 step");
         Assert.Equal(GameScreen.Village, game.Game.Flow.Screen);
         return game;

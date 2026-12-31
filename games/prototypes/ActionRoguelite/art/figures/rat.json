@@ -5,7 +5,7 @@
   "degreesFromAbove": 14,
   "lines": { "color": "#1a0f14", "outside": 3.2, "inside": 1.8, "depthForLine": 6 },
   "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
-  "height": 30,
+  "height": 32,
   "build": {
     "joints": {
       "right-front-foot": { "at": [10, 1.6, 5], "group": "legs" },
@@ -16,11 +16,11 @@
       "head": { "at": [14, 15, 0], "on": "body", "group": "upper" },
       "tail": {
         "at": [-17, 11, 0], "on": "body",
-        "swings": { "end": [-29, 13, 0], "swingsPerSecond": 3, "calm": 0.35, "mostDegrees": 50 }
+        "swings": { "end": [-27, 15, 0], "swingsPerSecond": 3, "calm": 0.35, "mostDegrees": 50 }
       },
       "tail-end": {
-        "at": [-29, 13, 0], "on": "tail",
-        "swings": { "end": [-42, 18, 0], "swingsPerSecond": 2.2, "calm": 0.3, "mostDegrees": 70 }
+        "at": [-27, 15, 0], "on": "tail",
+        "swings": { "end": [-38, 28, 0], "swingsPerSecond": 2.2, "calm": 0.3, "mostDegrees": 70 }
       }
     },
     "limbs": {
@@ -66,35 +66,40 @@
       "openAt": [[-6.4, 5.6, 6.4, 2.8]]
     },
     "foot": { "parts": ["foot"], "around": [0, 45, 90, 135, 180], "above": [-20, 14, 50] },
-    "tail": { "parts": ["tail"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [-20, 14, 48], "openAt": [[-29, 13, 0, 2.4]] },
-    "tail-end": { "parts": ["tail-end"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [-20, 14, 48], "openAt": [[-29, 13, 0, 2.4]] },
+    "tail": { "parts": ["tail"], "around": [0, 45, 90, 135, 180], "above": [-20, 14, 48], "openAt": [[-27, 15, 0, 2.6]] },
+    "tail-end": { "parts": ["tail-end"], "around": [0, 45, 90, 135, 180], "above": [-20, 14, 48], "openAt": [[-27, 15, 0, 2.6]] },
     "body": { "parts": ["body"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [14] },
-    "head": { "parts": ["head", "ear", "inner-ear", "nose", "tooth"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [14, 40] }
+    "head": { "parts": ["head", "cheek", "ear", "inner-ear", "eye", "brow", "nose", "tooth", "whisker"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [14, 40] }
   },
   "parts": {
     "front-thigh": { "color": "fur", "isOnBothSides": true, "sticks": [{ "points": [[10, 10, 5], [8.6, 5.6, 5.4]], "thickness": [3.4, 2.2] }] },
     "front-shin": { "color": "fur", "isOnBothSides": true, "sticks": [{ "points": [[8.6, 5.6, 5.4], [10, 1.6, 5]], "thickness": [2.2, 1.7] }] },
     "back-thigh": { "color": "fur", "isOnBothSides": true, "sticks": [{ "points": [[-9, 10, 6], [-6.4, 5.6, 6.4]], "thickness": [5, 2.5] }] },
     "back-shin": { "color": "fur", "isOnBothSides": true, "sticks": [{ "points": [[-6.4, 5.6, 6.4], [-10, 1.6, 6]], "thickness": [2.5, 1.7] }] },
-    "foot": { "color": "blush", "isOnBothSides": true, "balls": [{ "at": [11.4, 1.5, 5], "size": [3.6, 1.6, 2.1] }] },
-    "tail": { "color": "blush", "sticks": [{ "points": [[-16, 11, 0], [-29, 13, 0]], "thickness": [2.4, 1.8] }] },
-    "tail-end": { "color": "blush", "sticks": [{ "points": [[-29, 13, 0], [-37, 14.6, 0], [-42, 18, 0]], "thickness": [1.8, 1.2, 0.5] }] },
+    "foot": { "color": "snout", "isOnBothSides": true, "balls": [{ "at": [11.4, 1.5, 5], "size": [3.6, 1.6, 2.1] }] },
+    "tail": { "color": "snout", "sticks": [{ "points": [[-15, 11, 0], [-22, 11.4, 0], [-27, 15, 0]], "thickness": [2.8, 2.4, 2.1] }] },
+    "tail-end": { "color": "snout", "sticks": [{ "points": [[-27, 15, 0], [-32, 21, 0], [-38, 28, 0]], "thickness": [2.1, 1.6, 0.6] }] },
     "body": {
       "color": "fur", "blend": 6,
-      "balls": [{ "at": [-6, 13, 0], "size": [13, 10, 10] }, { "at": [8, 13, 0], "size": [10, 7.6, 7.6] }]
+      "balls": [{ "at": [-6, 13.6, 0], "size": [12, 11.4, 11] }, { "at": [7, 13, 0], "size": [9, 8, 8.4] }]
     },
     "head": {
       "color": "fur", "blend": 5, "lighter": 0.1,
-      "balls": [{ "at": [18, 18, 0], "size": [9, 8, 8.4] }],
-      "sticks": [{ "points": [[20, 16.6, 0], [30, 14.4, 0]], "thickness": [6, 2.6] }],
-      "marks": [
-        { "color": "eye", "tone": "light", "at": [20.4, 4.4], "size": [2.6, 2.2], "isOnBothSides": true },
-        { "color": "eye", "tone": "dark", "at": [20.2, 4], "size": [1.6, 1.2], "isOnBothSides": true }
-      ]
+      "balls": [{ "at": [17, 19, 0], "size": [10, 9.4, 10.4] }],
+      "sticks": [{ "points": [[21, 16.6, 0], [31, 14.4, 0]], "thickness": [6.4, 3] }]
     },
-    "ear": { "color": "fur", "isOnBothSides": true, "balls": [{ "at": [13, 25.4, 7], "size": [1.6, 4.8, 4.6] }] },
-    "inner-ear": { "color": "blush", "isOnBothSides": true, "joinedWith": "ears", "balls": [{ "at": [14, 25.2, 7], "size": [1.4, 3.2, 3] }] },
-    "nose": { "color": "blush", "lighter": 0.3, "balls": [{ "at": [32, 15.4, 0], "size": [1.6, 1.5, 1.7] }] },
-    "tooth": { "color": "streak", "boxes": [{ "at": [29.6, 10.8, 0], "size": [0.6, 1.8, 1.4], "roundness": 0.4 }] }
+    "cheek": { "color": "belly", "blend": 3, "sticks": [{ "points": [[24, 13.2, 0], [30.4, 12.6, 0]], "thickness": [4.6, 2.6] }] },
+    "eye": {
+      "color": "honey", "lighter": 0.8, "isOnBothSides": true, "balls": [{ "at": [23.4, 21.6, 5.4], "size": [2.8, 3.2, 3] }],
+      "marks": [{ "color": "eye", "tone": "dark", "at": [21.2, 4.9], "size": [1.7, 1.4], "isOnBothSides": true }]
+    },
+    "brow": { "color": "eye", "lighter": -0.6, "isOnBothSides": true, "sticks": [{ "points": [[22, 26, 9], [25.4, 24.6, 5.4], [26.6, 22.6, 2.2]], "thickness": [0.4, 1.1, 0.9] }] },
+    "whisker": { "color": "streak", "isOnBothSides": true, "joinedWith": "cheek", "sticks": [
+      { "points": [[28, 14.6, 3], [26, 17, 11]], "thickness": [0.45, 0.3] }, { "points": [[28, 13.4, 3], [26, 13.4, 11.6]], "thickness": [0.45, 0.3] }
+    ] },
+    "ear": { "color": "fur", "isOnBothSides": true, "balls": [{ "at": [12, 28, 8.4], "size": [2, 6.4, 6.2] }] },
+    "inner-ear": { "color": "snout", "isOnBothSides": true, "joinedWith": "ears", "balls": [{ "at": [13.2, 27.8, 8.4], "size": [1.6, 4.5, 4.3] }] },
+    "nose": { "color": "snout", "lighter": 0.3, "balls": [{ "at": [33.4, 15.4, 0], "size": [2, 1.9, 2.2] }] },
+    "tooth": { "color": "streak", "boxes": [{ "at": [31, 9.8, 0], "size": [0.8, 2.4, 1.8], "roundness": 0.4 }] }
   }
 }

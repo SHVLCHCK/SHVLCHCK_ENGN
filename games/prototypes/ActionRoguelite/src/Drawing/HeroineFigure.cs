@@ -4,6 +4,7 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Fights;
+using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Rooms;
@@ -18,6 +19,8 @@ internal sealed class HeroineFigure
     private const string Running = "run";
     private const string BeingHit = "hit";
     private const string BeingBeaten = "beaten";
+    private const string Eating = "eat";
+    private const string Climbing = "climb-rope";
     private const string Legs = "legs";
     private const string RightFootDown = "right-foot-down";
     private const string LeftFootDown = "left-foot-down";
@@ -29,21 +32,34 @@ internal sealed class HeroineFigure
     private const float BlinksPerSecond = 7f;
     private const float SecondsOfHit = 0.3f;
 
+    /// <summary>The parts with this name show while she wears no other boots.</summary>
+    private const string OwnBoots = "own-boots";
+
+    /// <summary>In tiles per second: how quickly she climbs, and how quickly she comes to the rope.</summary>
+    private const float ClimbingSpeed = 1.7f;
+    private const float SpeedToRope = 3f;
+
+    /// <summary>She holds the rope this far in front of her, in tiles.</summary>
+    private const float RopeInFront = 0.16f;
+
     private static readonly Color Blinking = new(0.55f, 0.55f, 0.6f);
 
     private readonly FigureEntry entry;
     private readonly HiddenLook hidden;
     private readonly FigureModel model;
     private readonly FigureActor actor;
+    private readonly float secondsOfEating;
+    private Vector2? placeAtRope;
+    private float climbed;
 
     /// <param name="look">How she looks.</param>
-    /// <param name="data">The game's data.</param>
-    /// <param name="graphics">The graphics card.</param>
-    public HeroineFigure(LookFile look, GameData data, GraphicsDevice graphics)
+    /// <param name="model">Her figure with its movements.</param>
+    public HeroineFigure(LookFile look, FigureModel model)
     {
         entry = look.Heroine;
         hidden = look.Hidden;
-        model = FigureModel.Load(data, entry.Figure, entry.Movements, graphics);
+        this.model = model;
+        secondsOfEating = model.Movements[Eating].Seconds ?? 0f;
         actor = new FigureActor(model, Standing, Vector3.Zero, Vector2.UnitY, entry.Height);
     }
 
@@ -53,28 +69,47 @@ internal sealed class HeroineFigure
     /// <summary>The foot that came down in the last step while she runs: true for the left one, false for the right one, and null for none.</summary>
     public bool? FootDown { get; private set; }
 
+    /// <summary>Whether the parts with this name show now, such as a hat that she wears.</summary>
+    public bool Shows(string name)
+    {
+        return actor.Chosen.Contains(name);
+    }
+
     /// <summary>Stands where a visit begins.</summary>
     public void Begin(RoomVisit visit)
     {
         Look.Restore();
         actor.Restart(Standing, RoomShapes.ToWorld(visit.Feet), RoomShapes.ToGround(visit.Heading));
-        actor.Chosen = visit.Tool.Name;
+        Choose(visit.Tool.Name, visit.Belongings);
         FootDown = null;
+        placeAtRope = null;
+        climbed = 0f;
     }
 
     /// <summary>Stands where she comes into the village.</summary>
-    public void Begin(Vector2 feet, Vector2 heading, string tool)
+    /// <param name="feet">Where that is.</param>
+    /// <param name="heading">Where she looks.</param>
+    /// <param name="tool">The tool in her hands.</param>
+    /// <param name="belongings">What she wears.</param>
+    public void Begin(Vector2 feet, Vector2 heading, string tool, Belongings belongings)
     {
         Look.Restore();
         actor.Restart(Standing, RoomShapes.ToWorld(feet), RoomShapes.ToGround(heading));
-        actor.Chosen = tool;
+        Choose(tool, belongings);
         actor.Tint = Color.White;
         FootDown = null;
     }
 
     /// <summary>Plays one step in the village, where she only walks.</summary>
-    public void Walk(Vector2 feet, Vector2 previousFeet, Vector2 heading, float seconds)
+    /// <param name="feet">Where she is.</param>
+    /// <param name="previousFeet">Where she was in the step before.</param>
+    /// <param name="heading">Where she looks.</param>
+    /// <param name="tool">The tool in her hands, which she may have changed at her chest.</param>
+    /// <param name="belongings">What she wears.</param>
+    /// <param name="seconds">How long the step is.</param>
+    public void Walk(Vector2 feet, Vector2 previousFeet, Vector2 heading, string tool, Belongings belongings, float seconds)
     {
+        Choose(tool, belongings);
         bool isRunning = Vector2.Distance(feet, previousFeet) > LeastRunningSpeed * seconds;
         actor.Player.Play(isRunning ? Running : Standing);
         actor.Player.UseOverFor(Legs, 1f);
@@ -98,19 +133,48 @@ internal sealed class HeroineFigure
         // Her legs go on running below a swing or a throw. While she rolls, digs or falls, her whole body does it.
         bool isSwinging = heroine.Move == visit.Tool.Swing;
         bool isThrowing = heroine.Move == visit.Jar.Move;
-        actor.Player.UseOverFor(Legs, isRunning && (isSwinging || isThrowing) ? 0f : 1f);
-        LeadMovement(heroine, visit.Files.Moves);
+        actor.Player.UseOverFor(Legs, isRunning && (isSwinging || isThrowing || IsEating(visit)) ? 0f : 1f);
+        LeadMovement(visit);
+        Choose(visit.Tool.Name, visit.Belongings);
 
-        // She holds the tool of a swing until it ends.
-        if (heroine.Move is null || isSwinging)
+        if (isThrowing && heroine.Part is WindUpPart)
         {
-            actor.Chosen = visit.Tool.Name;
+            // The jar is in her hand until it flies.
+            actor.Chosen.Add(visit.Jar.Move);
+        }
+        else if (IsEating(visit))
+        {
+            actor.Chosen.Add(CarryingRules.Cake);
         }
 
         bool isPale = heroine.IsSafeAfterHit && !heroine.IsBeaten && heroine.SecondsSinceHit * BlinksPerSecond % 1f > 0.5f;
         actor.Tint = isPale ? Blinking : Color.White;
         actor.Step(RoomShapes.ToWorld(visit.Feet), RoomShapes.ToGround(visit.Heading), seconds);
         FootDown = !isRunning ? null : actor.Player.HasReached(LeftFootDown) ? true : actor.Player.HasReached(RightFootDown) ? false : null;
+    }
+
+    /// <summary>
+    /// Climbs the rope behind the menu that ends a night. It is only something to look at: the visit is over, and so nothing in the rules changes.
+    /// </summary>
+    /// <param name="visit">The visit that ended.</param>
+    /// <param name="rope">Where the rope hangs.</param>
+    /// <param name="toViewer">Where the viewer is, as a direction on the map.</param>
+    /// <param name="seconds">How long the step is.</param>
+    public void Climb(RoomVisit visit, Vector2 rope, Vector2 toViewer, float seconds)
+    {
+        Vector2 goal = rope + (toViewer * RopeInFront);
+        Vector2 feet = placeAtRope ?? visit.Feet;
+        float way = Vector2.Distance(feet, goal);
+        feet = way <= SpeedToRope * seconds ? goal : feet + ((goal - feet) * (SpeedToRope * seconds / way));
+        placeAtRope = feet;
+        climbed += feet == goal ? ClimbingSpeed * seconds : 0f;
+
+        // She needs both hands.
+        Choose(visit.Tool.Name, visit.Belongings);
+        actor.Chosen.Remove(visit.Tool.Name);
+        actor.Tint = Color.White;
+        actor.Player.Play(Climbing);
+        actor.Step(RoomShapes.ToWorld(feet, climbed), RoomShapes.ToGround(-toViewer), seconds);
     }
 
     /// <summary>Finds a joint as it is seen, such as the blade.</summary>
@@ -122,13 +186,38 @@ internal sealed class HeroineFigure
     /// <summary>Draws her. A line shows where she is behind a wall.</summary>
     public void Draw(in FigureDrawing drawing, FigurePainter painter, RoomVisit visit)
     {
-        Vector3 feet = RoomShapes.ToWorld(Vector2.Lerp(visit.PreviousFeet, visit.Feet, drawing.Blend));
+        Vector3 feet = RoomShapes.ToWorld(placeAtRope ?? Vector2.Lerp(visit.PreviousFeet, visit.Feet, drawing.Blend), climbed);
         painter.Draw(drawing, actor, Look, entry, feet);
         DrawHidden(drawing.Frame, painter.DarkShapes);
     }
 
-    private void LeadMovement(Fighter heroine, MovesFile moves)
+    /// <summary>Finds out which of the parts show that are not always there.</summary>
+    private void Choose(string tool, Belongings belongings)
     {
+        actor.Chosen.Clear();
+        actor.Chosen.Add(tool);
+        actor.Chosen.Add(belongings.Boots ?? OwnBoots);
+
+        if (belongings.Hat is string hat)
+        {
+            actor.Chosen.Add(hat);
+        }
+    }
+
+    /// <summary>Whether she just ate a cake and does nothing else with her hands.</summary>
+    private bool IsEating(RoomVisit visit)
+    {
+        return visit.News.Kind == CarryingNewsKind.Ate
+            && visit.Heroine is { Move: null, IsBeaten: false }
+            && visit.Heroine.SecondsSinceHit >= SecondsOfHit
+            && visit.SecondsSinceNews < secondsOfEating;
+    }
+
+    private void LeadMovement(RoomVisit visit)
+    {
+        Fighter heroine = visit.Heroine;
+        MovesFile moves = visit.Files.Moves;
+
         if (heroine.IsBeaten)
         {
             actor.Player.LeadOver(BeingBeaten, heroine.BeatenProgress);
@@ -140,6 +229,10 @@ internal sealed class HeroineFigure
         else if (heroine.SecondsSinceHit < SecondsOfHit)
         {
             actor.Player.LeadOver(BeingHit, heroine.SecondsSinceHit / SecondsOfHit);
+        }
+        else if (IsEating(visit))
+        {
+            actor.Player.LeadOver(Eating, visit.SecondsSinceNews / secondsOfEating);
         }
     }
 

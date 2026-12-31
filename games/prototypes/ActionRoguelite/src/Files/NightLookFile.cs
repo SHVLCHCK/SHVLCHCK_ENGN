@@ -19,6 +19,9 @@ internal sealed record NightLookFile
     [DataValue("What stands in the rooms, by the names of the marks. A mark without an entry is only a place.")]
     public required IReadOnlyDictionary<string, ThingEntry> Things { get; init; }
 
+    [DataValue("The quiet visitor.")]
+    public required FigureEntry Visitor { get; init; }
+
     [DataValue("The frames and bars of the ways.")]
     public required WayLook Ways { get; init; }
 

@@ -25,11 +25,17 @@ public sealed class GameArtTests
     [Theory]
     [InlineData("heroine")]
     [InlineData("clod")]
+    [InlineData("big-clod")]
     [InlineData("rat")]
     [InlineData("boar")]
     [InlineData("toad")]
     [InlineData("lantern-mole")]
     [InlineData("landlord")]
+    [InlineData("visitor")]
+    [InlineData("villager-baker")]
+    [InlineData("villager-smith")]
+    [InlineData("villager-beekeeper")]
+    [InlineData("villager-grandmother")]
     public void TheFiguresMatchTheTextFiles(string name)
     {
         using GameData textFiles = OpenTextFiles();
@@ -46,7 +52,23 @@ public sealed class GameArtTests
     [Fact]
     public void EveryFigureIsTestedAndSaved()
     {
-        Assert.Equal(["heroine", "clod", "rat", "boar", "toad", "lantern-mole", "landlord"], GameArt.FigureNames);
+        Assert.Equal(
+            [
+                "heroine", "clod", "big-clod", "rat", "boar", "toad", "lantern-mole", "landlord",
+                "visitor", "villager-baker", "villager-smith", "villager-beekeeper", "villager-grandmother",
+            ],
+            GameArt.FigureNames);
+    }
+
+    /// <summary>The game loads all of them at its start, and an older computer has little memory for pictures.</summary>
+    [Fact]
+    public void AllFiguresTogetherFitOnTheGraphicsCard()
+    {
+        int bytes = GameArt.FigureNames
+            .Select(name => Image.FromPng(File.ReadAllBytes(Path.Combine(GameFolder, "src", "data", "figures", $"{name}.png")), name))
+            .Sum(CartoonSheet.CountBytesOnTheCard);
+
+        Assert.InRange(bytes, 1, GameArt.MostBytesOfAllFigures);
     }
 
     [Fact]

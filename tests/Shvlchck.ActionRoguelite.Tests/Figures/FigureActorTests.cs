@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Games.ActionRoguelite.Figures;
@@ -97,6 +97,7 @@ public sealed class FigureActorTests
     {
         FigureActor actor = Create();
         FigureLayout layout = new(TestFigure.File, Model.Skeleton, TestFigure.FileName);
+        HashSet<string> chosen = ["stick"];
         actor.Player.UseOverFor("legs", 0f);
 
         GarbageCheck.AssertMakesNone(() =>
@@ -107,7 +108,7 @@ public sealed class FigureActorTests
             for (int step = 0; step < 60; step++)
             {
                 actor.Step(Vector3.UnitX * (step * 0.05f), Vector2.UnitX, StepSeconds);
-                layout.Lay(actor.Frames, degrees: step * 6f, groundSlant: 0.7f, "stick");
+                layout.Lay(actor.Frames, degrees: step * 6f, groundSlant: 0.7f, chosen);
             }
         });
     }

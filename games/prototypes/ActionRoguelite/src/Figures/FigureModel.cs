@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Figures.Files;
@@ -75,7 +75,7 @@ internal sealed class FigureModel
 
     /// <summary>Makes the sprites of a figure that stands somewhere. It is as high on the picture as a drawn person should be, and not squashed.</summary>
     /// <param name="frames">Where its joints are.</param>
-    /// <param name="chosen">What it holds, for the parts that are only drawn with it.</param>
+    /// <param name="chosen">What it holds and wears, for the parts that are only drawn with it.</param>
     /// <param name="heading">Where it looks on the ground, as X and Z.</param>
     /// <param name="feet">Where it stands.</param>
     /// <param name="height">How high it is, in units of the world.</param>
@@ -86,7 +86,7 @@ internal sealed class FigureModel
     /// Gets the sprites in the order in which they are drawn. The first half are the dark shapes, which make the line around the whole figure.
     /// </param>
     public void CreateSprites(
-        FigureFrames frames, string? chosen, Vector2 heading, Vector3 feet, float height, Camera camera, ScreenSize screen, Color tint, List<Sprite> sprites)
+        FigureFrames frames, HashSet<string> chosen, Vector2 heading, Vector3 feet, float height, Camera camera, ScreenSize screen, Color tint, List<Sprite> sprites)
     {
         float stretch = camera.GetUprightStretch(feet, screen);
 

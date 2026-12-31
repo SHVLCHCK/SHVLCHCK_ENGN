@@ -201,11 +201,8 @@ internal sealed record Villager
     [DataValue("The word for them, such as Baker.")]
     public required string Word { get; init; }
 
-    [DataValue("Their picture.")]
-    public required string Picture { get; init; }
-
-    [DataValue("How high they are, in tiles.", Minimum = 0.2, Maximum = 5)]
-    public required float Height { get; init; }
+    [DataValue("How they look.")]
+    public required FigureEntry Look { get; init; }
 
     [DataValue("The file of what they say.")]
     public required string Conversation { get; init; }

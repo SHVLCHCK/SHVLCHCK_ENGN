@@ -8,8 +8,8 @@
   "height": 27,
   "build": {
     "joints": {
-      "right-foot": { "at": [0, 0, 9] },
-      "left-foot": { "at": [0, 0, -9] },
+      "right-foot": { "at": [0, 0, 7] },
+      "left-foot": { "at": [0, 0, -7] },
       "body": { "at": [0, 1, 0] },
       "throat": { "at": [9, 9, 0], "on": "body" }
     },
@@ -17,25 +17,29 @@
       { "picture": "foot", "on": "left-foot", "isMirrored": true },
       { "picture": "foot", "on": "right-foot" },
       { "picture": "body", "on": "body", "nearer": 2 },
-      { "picture": "throat", "on": "throat", "nearer": 3 }
+      { "picture": "throat", "on": "throat", "nearer": 3 },
+      { "picture": "mouth", "on": "body", "nearer": 5, "onlyWith": "calm" },
+      { "picture": "open-mouth", "on": "body", "nearer": 5, "onlyWith": "angry" }
     ]
   },
   "pictures": {
     "foot": { "parts": ["foot", "toes"], "around": [0, 45, 90, 135, 180], "above": [14] },
-    "body": { "parts": ["body", "belly", "thigh", "eye"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [14] },
-    "throat": { "parts": ["throat"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [14] }
+    "body": { "parts": ["body", "belly", "thigh", "arm", "wart", "eye", "lid"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [14] },
+    "throat": { "parts": ["throat"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [14] },
+    "mouth": { "parts": ["mouth"], "around": [0, 30, 60, 90], "above": [14] },
+    "open-mouth": { "parts": ["open-mouth", "tongue"], "around": [0, 30, 60, 90], "above": [14] }
   },
   "parts": {
-    "foot": { "color": "toad", "lighter": -0.3, "isOnBothSides": true, "joinedWith": "foot", "balls": [{ "at": [5, 2, 10], "size": [5, 2, 3.4] }] },
+    "foot": { "color": "toad", "lighter": -0.3, "isOnBothSides": true, "joinedWith": "foot", "balls": [{ "at": [5, 2, 8], "size": [5.4, 2.2, 3.6] }] },
     "toes": {
       "color": "toad",
       "lighter": -0.3,
       "isOnBothSides": true,
       "joinedWith": "foot",
       "sticks": [
-        { "points": [[8, 1.6, 9], [12.6, 1, 7.6]], "thickness": [1.4, 1.2] },
-        { "points": [[8, 1.6, 10.4], [13, 1, 11]], "thickness": [1.4, 1.2] },
-        { "points": [[7, 1.6, 12], [11, 1, 14.6]], "thickness": [1.4, 1.2] }
+        { "points": [[8, 1.6, 7], [13, 1, 5.6]], "thickness": [1.4, 1.2] },
+        { "points": [[8, 1.6, 8.4], [14, 1, 9]], "thickness": [1.4, 1.2] },
+        { "points": [[7, 1.6, 10], [11.6, 1, 13]], "thickness": [1.4, 1.2] }
       ]
     },
     "body": {
@@ -43,14 +47,23 @@
       "blend": 6,
       "balls": [{ "at": [-3, 11.6, 0], "size": [13, 10.4, 13.6] }, { "at": [6, 14, 0], "size": [9, 7.6, 12] }],
       "marks": [
-        { "color": "mouth", "tone": "dark", "line": [[14.4, 9.6], [12.2, 5], [11.6, 0], [12.2, -5], [14.4, -9.6]], "thickness": 0.8 },
-        { "color": "toad", "tone": "dark", "at": [18.6, -7.8], "size": [1.4, 1.8] },
         { "color": "toad", "tone": "dark", "at": [14, 8], "size": [2.4, 2.8], "isOnBack": true },
         { "color": "toad", "tone": "dark", "at": [17, -5], "size": [1.8, 2.2], "isOnBack": true },
         { "color": "toad", "tone": "dark", "at": [9, -7], "size": [1.8, 2], "isOnBack": true }
       ]
     },
-    "belly": { "color": "toad", "lighter": 0.7, "joinedWith": "body", "balls": [{ "at": [5, 7.4, 0], "size": [9.4, 6, 10.4] }] },
+    "belly": { "color": "cream", "joinedWith": "body", "balls": [{ "at": [5.4, 7.4, 0], "size": [9.6, 6, 10.4] }] },
+    "arm": { "color": "toad", "isOnBothSides": true, "joinedWith": "arm", "sticks": [
+      { "points": [[9, 9, 9.4], [12, 4, 11], [14, 1.2, 9.6]], "thickness": [2.8, 2, 1.6] },
+      { "points": [[14, 1.2, 9.6], [17, 0.8, 7.6]], "thickness": [1.4, 1.1] }, { "points": [[14, 1.2, 9.6], [17.4, 0.8, 10.6]], "thickness": [1.4, 1.1] }
+    ] },
+    "wart": { "color": "toad", "lighter": -0.35, "isOnBothSides": true, "joinedWith": "warts", "balls": [
+      { "at": [-8, 19.4, 5], "size": [2.4, 1.8, 2.4] }, { "at": [-13.4, 13.6, 4], "size": [1.6, 2.2, 2.4] }, { "at": [-7, 15.6, 11.4], "size": [2, 1.8, 1.4] }
+    ] },
+    "mouth": { "color": "mouth", "lighter": -0.5, "sticks": [{ "points": [[10.6, 15.4, 10.4], [14, 13, 6], [15.2, 12.2, 0], [14, 13, -6], [10.6, 15.4, -10.4]], "thickness": [0.5, 0.8, 0.9, 0.8, 0.5] }] },
+    "open-mouth": { "color": "mouth", "lighter": -0.4, "balls": [{ "at": [10.6, 13.4, 0], "size": [5, 4, 9.4] }] },
+    "tongue": { "color": "snout", "balls": [{ "at": [13.4, 11.4, 0], "size": [3, 1.6, 4.6] }] },
+    "lid": { "color": "toad", "lighter": -0.15, "isOnBothSides": true, "balls": [{ "at": [6.4, 25, 6.8], "size": [5.4, 3.2, 5.3], "turned": [0, -14, 0] }] },
     "thigh": { "color": "toad", "lighter": -0.1, "isOnBothSides": true, "balls": [{ "at": [-3, 6.4, 12.4], "size": [8, 5.8, 4.6] }] },
     "eye": {
       "color": "toad",
@@ -61,6 +74,6 @@
         { "color": "eye", "tone": "dark", "at": [22.6, 6.8], "size": [1.2, 2.6], "isOnBothSides": true }
       ]
     },
-    "throat": { "color": "toad", "lighter": 0.9, "balls": [{ "at": [10.4, 8.6, 0], "size": [4.6, 3.4, 6.6] }] }
+    "throat": { "color": "cream", "lighter": 0.1, "balls": [{ "at": [10.4, 8, 0], "size": [4.8, 3.6, 7] }] }
   }
 }

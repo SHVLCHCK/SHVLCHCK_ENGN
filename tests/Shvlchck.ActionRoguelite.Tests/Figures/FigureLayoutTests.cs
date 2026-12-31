@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Figures.Files;
@@ -63,6 +63,32 @@ public sealed class FigureLayoutTests
     {
         Assert.Equal(4, Lay(0f).Count);
         Assert.Equal(3, Lay(0f, chosen: "sword").Count);
+    }
+
+    [Fact]
+    public void SeveralThingsCanBeChosenAtTheSameTime()
+    {
+        FigurePart stick = new() { Picture = "stick", On = "body", OnlyWith = "stick" };
+        FigurePart hat = new() { Picture = "body", On = "body", OnlyWith = "hat" };
+        FigureFile file = WithParts(stick, hat);
+        FigureSkeleton skeleton = new(file.Build, TestFigure.FileName);
+        FigureLayout layout = new(file, skeleton, TestFigure.FileName);
+        FigureFrames frames = new(skeleton);
+
+        Assert.Equal(2, layout.Lay(frames, 0f, 0f, ["hat", "stick"]).Length);
+        Assert.Equal(1, layout.Lay(frames, 0f, 0f, ["hat"]).Length);
+        Assert.Equal(0, layout.Lay(frames, 0f, 0f, []).Length);
+    }
+
+    /// <summary>The dark shapes can be saved smaller than the parts, and each of their pixels is then larger in the picture.</summary>
+    [Fact]
+    public void TheDarkShapesCanBeSavedSmallerThanTheParts()
+    {
+        PlacedPart usual = Lay(0f)[0];
+        PlacedPart smaller = Lay(0f, TestFigure.File with { DarkShapesSmaller = 2 })[0];
+
+        Assert.Equal(usual.Inside.Size, smaller.Inside.Size);
+        Assert.Equal(usual.Line.Size * 2f, smaller.Line.Size);
     }
 
     [Fact]
@@ -165,7 +191,7 @@ public sealed class FigureLayoutTests
         FigureSkeleton skeleton = TestFigure.CreateSkeleton((file ?? TestFigure.File).Build);
         FigureFrames frames = new(skeleton);
         skeleton.Solve(new JointPose[skeleton.JointNames.Count], new Vector3[skeleton.SwingCount], frames);
-        return [.. new FigureLayout(file ?? TestFigure.File, skeleton, TestFigure.FileName).Lay(frames, degrees, groundSlant: 0f, chosen)];
+        return [.. new FigureLayout(file ?? TestFigure.File, skeleton, TestFigure.FileName).Lay(frames, degrees, groundSlant: 0f, chosen is null ? [] : [chosen])];
     }
 
     private static FigureLayout CreateLayout(FigureFile file)

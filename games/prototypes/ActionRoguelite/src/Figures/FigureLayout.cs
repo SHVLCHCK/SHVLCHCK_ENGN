@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Games.ActionRoguelite.Figures.Files;
 using Shvlchck.Graphics;
@@ -28,6 +28,7 @@ internal sealed class FigureLayout
     private readonly PlacedPart[] placed;
     private readonly ViewDirections front;
     private readonly float pixelsPerUnit;
+    private readonly float linePixelsPerUnit;
     private readonly float hipHeight;
 
     /// <param name="file">The figure.</param>
@@ -38,6 +39,7 @@ internal sealed class FigureLayout
     {
         this.skeleton = skeleton;
         pixelsPerUnit = file.PixelsPerUnit;
+        linePixelsPerUnit = file.PixelsPerUnit / (file.DarkShapesSmaller ?? 1);
         hipHeight = file.Height * HeightOfHips;
         front = PartViews.GetDirections(0f, file.DegreesFromAbove);
         Dictionary<string, PartViews> pictures = file.Pictures.ToDictionary(pair => pair.Key, pair => new PartViews(pair.Value, pair.Key, fileName));
@@ -54,9 +56,9 @@ internal sealed class FigureLayout
     /// <param name="groundSlant">
     /// How far down on the picture something goes that comes 1 nearer to the viewer on the ground. It is 0 for a view along the ground, and 1 from above.
     /// </param>
-    /// <param name="chosen">What the figure holds, for the parts that are only drawn with it.</param>
+    /// <param name="chosen">What the figure holds and wears, for the parts that are only drawn with it.</param>
     /// <returns>The parts. They are only right until the next call.</returns>
-    public ReadOnlySpan<PlacedPart> Lay(FigureFrames frames, float degrees, float groundSlant, string? chosen)
+    public ReadOnlySpan<PlacedPart> Lay(FigureFrames frames, float degrees, float groundSlant, HashSet<string> chosen)
     {
         ViewDirections seen = front.TurnAround(float.DegreesToRadians(degrees));
         PictureOfFigure picture = new(seen, front.Toward.Y, groundSlant, hipHeight);
@@ -64,7 +66,7 @@ internal sealed class FigureLayout
 
         foreach (ref readonly Part part in parts.AsSpan())
         {
-            if (part.OnlyWith is not null && part.OnlyWith != chosen)
+            if (part.OnlyWith is not null && !chosen.Contains(part.OnlyWith))
             {
                 continue;
             }
@@ -148,15 +150,15 @@ internal sealed class FigureLayout
     private PlacedPart Create(in Part part, in ChosenView view, Vector2 hangsAt, float turn, Vector2 stretch, float nearness)
     {
         return new PlacedPart(
-            CreatePiece(view.Inside, view.IsFlipped, hangsAt, turn, stretch),
-            CreatePiece(view.Line, view.IsFlipped, hangsAt, turn, stretch),
+            CreatePiece(view.Inside, pixelsPerUnit, view.IsFlipped, hangsAt, turn, stretch),
+            CreatePiece(view.Line, linePixelsPerUnit, view.IsFlipped, hangsAt, turn, stretch),
             nearness + part.Nearer);
     }
 
-    private PlacedPiece CreatePiece(in PartArea area, bool isFlipped, Vector2 hangsAt, float turn, Vector2 stretch)
+    private static PlacedPiece CreatePiece(in PartArea area, float pixels, bool isFlipped, Vector2 hangsAt, float turn, Vector2 stretch)
     {
-        Vector2 size = new Vector2(area.Region.Width, area.Region.Height) / pixelsPerUnit;
-        Vector2 toMiddle = new Vector2((area.Region.Width / 2f) - area.Hangs.X, area.Hangs.Y - (area.Region.Height / 2f)) / pixelsPerUnit;
+        Vector2 size = new Vector2(area.Region.Width, area.Region.Height) / pixels;
+        Vector2 toMiddle = new Vector2((area.Region.Width / 2f) - area.Hangs.X, area.Hangs.Y - (area.Region.Height / 2f)) / pixels;
 
         if (isFlipped)
         {
