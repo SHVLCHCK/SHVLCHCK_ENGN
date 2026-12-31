@@ -1,5 +1,5 @@
-// 261229_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Cli;
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
@@ -12,6 +12,7 @@ using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
 using Shvlchck.Cli.Songs;
 using Shvlchck.Cli.Sounds;
+using Shvlchck.Cli.Videos;
 
 using HttpClient httpClient = new();
 VerifiedDownloader downloader = new(httpClient);
@@ -20,7 +21,10 @@ SetupCommand setup = new(new Sdl3Installer(downloader), Console.Out, Console.Err
 ProgramRunner programs = new();
 CMakeFinder cmakeFinder = new(programs, Environment.GetEnvironmentVariable("PATH"));
 Sdl3StaticBuilder sdl3Builder = new(downloader, cmakeFinder, programs, Console.Out);
-ExportCommand export = new(sdl3Builder, programs, ExportPlatform.ForThisComputer, Console.Out, Console.Error);
+VideoDecoderInstaller decoderInstaller = new(downloader, Console.Out);
+VideoDecoderBuilder decoderBuilder = new(downloader, cmakeFinder, programs, Console.Out);
+DecodersCommand decoders = new(decoderInstaller, decoderBuilder, ExportPlatform.ForThisComputer, Console.Out, Console.Error);
+ExportCommand export = new(sdl3Builder, decoderInstaller, programs, ExportPlatform.ForThisComputer, Console.Out, Console.Error);
 
 ShaderConverterBuilder converterBuilder = new(downloader, cmakeFinder, programs, Console.Out);
 ShadersCommand shaders = new(
@@ -35,5 +39,5 @@ SongCommand song = new(Console.Out, Console.Error);
 EffectsCommand effects = new(Console.Out, Console.Error);
 ManualCommand manual = new(Console.Out, Console.Error);
 CommandLine commandLine = new(
-    setup, newGame, run, check, pack, export, shaders, sounds, song, effects, manual, Console.Out, Console.Error);
+    setup, newGame, run, check, pack, export, decoders, shaders, sounds, song, effects, manual, Console.Out, Console.Error);
 return await commandLine.RunAsync(args);

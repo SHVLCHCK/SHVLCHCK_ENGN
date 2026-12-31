@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Needed to call the decoders. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Audio/Shvlchck.Audio.csproj" />
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <!-- Only the engine plays videos so far, so nothing here is public. -->
+    <InternalsVisibleTo Include="Shvlchck.Engine" />
+    <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Videos.Tests" />
+  </ItemGroup>
+
+</Project>

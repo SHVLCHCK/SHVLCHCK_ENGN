@@ -53,6 +53,13 @@
       "description": "Whether the game shows its manual on a page of its own, for which the export command puts docs/man into the program. false if it is left out.",
       "type": "boolean"
     },
+    "engineIntro": {
+      "description": "Shows the engine's intro video when the exported game starts: full has 15 seconds and short has 4. Any key or button skips it. Without it, the game starts at once.",
+      "enum": [
+        "full",
+        "short"
+      ]
+    },
     "window": {
       "description": "The size of the window's drawing area when the game starts. The player can resize it.",
       "type": "object",

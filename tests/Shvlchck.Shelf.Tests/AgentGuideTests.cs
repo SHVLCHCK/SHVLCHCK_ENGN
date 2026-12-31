@@ -1,6 +1,7 @@
 // 261230_code
-// 261229_documentation
+// 261230_documentation
 using System.Text.RegularExpressions;
+using Shvlchck.Core;
 using Shvlchck.Editors.Shelf;
 using Shvlchck.Tests.Shared;
 
@@ -45,7 +46,7 @@ public sealed partial class AgentGuideTests
 
         // The one blank that stays is filled in by the agent itself, once for each effect that it copies.
         Assert.Equal(["<effect>"], Blanks().Matches(prompt).Select(blank => blank.Value));
-        Assert.Contains("THE GAME: " + AgentGuide.NotDescribed + "\n\nTitle: Star Catch\nMade by: Zoë\nVersion: 1.0.0.0\n", prompt);
+        Assert.Contains("THE GAME: " + AgentGuide.NotDescribed + "\n\nTitle: Star Catch\nMade by: Zoë\nVersion: 1.0.0.0\nEngine intro: none\n", prompt);
         Assert.Contains("Name: StarCatch\n", prompt);
         Assert.Contains("Folder of the engine: C:\\SHVLCHCK\n", prompt);
         Assert.Contains("Folder for the game: D:\\my games\\StarCatch\n", prompt);
@@ -92,6 +93,17 @@ public sealed partial class AgentGuideTests
                 + "RESOURCES:\n- a.png: use it in the game.\n- b.wav: music or sound.\n\n"
                 + "Title: Star Catch\nSubtitle: Catch them all\nMade by: Zoë\n",
             prompt);
+    }
+
+    [Theory]
+    [InlineData(EngineIntroLength.Full, "full")]
+    [InlineData(EngineIntroLength.Short, "short")]
+    public void ThePromptSaysWhichIntroTheGameHas(EngineIntroLength intro, string expected)
+    {
+        string prompt = AgentGuide.Read(Document).Fill(Values with { EngineIntro = intro });
+
+        Assert.Contains($"\nEngine intro: {expected}\n", prompt);
+        Assert.Contains("\"engineIntro\"", prompt);
     }
 
     [Fact]

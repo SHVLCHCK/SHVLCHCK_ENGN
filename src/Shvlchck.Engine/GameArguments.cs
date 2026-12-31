@@ -12,11 +12,15 @@ internal abstract record GameArguments
     /// <summary>Shows the boxes of the rules above the picture. It goes together with every other way to start a game.</summary>
     public const string ShowBoxesOption = "--show-boxes";
 
+    /// <summary>Shows the engine's intro first, as the exported game does. It goes only with playing.</summary>
+    public const string IntroOption = "--intro";
+
     private const string Usage = """
         Start a game without options to play it. These are the options:
           --record <file>    Play, and save what you do to a .json file.
           --play <file>      Show what a recording or a script does.
           --show-boxes       Show the boxes of the rules above the picture, in games that have such a view.
+          --intro            Show the engine's intro first, as the exported game does. Only for playing.
         To run a game without a window, use the run command of the engine, such as:
           dotnet run --project tools/Shvlchck.Cli -- run <program>
         """;
@@ -36,6 +40,7 @@ internal abstract record GameArguments
         return arguments switch
         {
             [] => new PlayArguments(),
+            [IntroOption] => new PlayArguments { ShowsIntro = true },
             ["--record", string path] => new RecordArguments(path),
             ["--play", string path] => new PlayBackArguments(path),
             [HeadlessArguments.Option, .. string[] options] => HeadlessArguments.ParseOptions(options),
@@ -46,7 +51,11 @@ internal abstract record GameArguments
 }
 
 /// <summary>Someone wants to play.</summary>
-internal sealed record PlayArguments : GameArguments;
+internal sealed record PlayArguments : GameArguments
+{
+    /// <summary>Whether the engine's intro comes first, which it otherwise does only in an exported game.</summary>
+    public bool ShowsIntro { get; init; }
+}
 
 /// <summary>Someone wants to play and record it.</summary>
 internal sealed record RecordArguments(string RecordingPath) : GameArguments;

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Editors.Shelf;
 using Shvlchck.Tests.Shared;
@@ -60,6 +60,37 @@ public sealed class GameDetailsTests : IDisposable
         GameFile game = data.ReadGameFile();
         Assert.Equal(("Say \"2\" \\ more", "Zoë", "1.2.3.4"), (game.Title, game.Publisher, game.Version));
         Assert.Equal("", missing);
+    }
+
+    [Fact]
+    public void TheIntroIsWrittenChangedAndTakenOut()
+    {
+        PretendGame.Make(folder.FullPath);
+        string path = folder.PathTo("src", "data", "game.json");
+        GameDetails details = new("Star Catch", "", "Zoe", "1.0.0");
+        details.WriteInto(folder.FullPath);
+        string before = File.ReadAllText(path);
+
+        foreach (EngineIntroLength intro in new[] { EngineIntroLength.Full, EngineIntroLength.Short, EngineIntroLength.Short })
+        {
+            (details with { EngineIntro = intro }).WriteInto(folder.FullPath);
+            using GameData data = GameData.OpenFolder(folder.PathTo("src", "data"));
+            Assert.Equal(intro, data.ReadGameFile().EngineIntro);
+        }
+
+        Assert.Single(File.ReadAllLines(path), line => line == "  \"engineIntro\": \"short\",");
+        details.WriteInto(folder.FullPath);
+        Assert.Equal(before, File.ReadAllText(path));
+    }
+
+    [Theory]
+    [InlineData("""{ "engineIntro": "full", "version": "1" }""", """{ "version": "1" }""")]
+    [InlineData("""{ "version": "1", "engineIntro": "full" }""", """{ "version": "1" }""")]
+    [InlineData("""{ "version": "1", "engineIntro": "full", "id": "a" }""", """{ "version": "1", "id": "a" }""")]
+    [InlineData("""{ "version": "1" }""", """{ "version": "1" }""")]
+    public void TakingTheIntroOutLeavesTheRestAsItWas(string json, string expected)
+    {
+        Assert.Equal(expected, GameDetails.SetIntro(json, null));
     }
 
     [Fact]

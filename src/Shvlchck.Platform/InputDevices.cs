@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -16,6 +16,18 @@ internal sealed class InputDevices : IDisposable
     private readonly TypingKeyboard typing = new();
     private readonly Dictionary<uint, Gamepad> gamepads = [];
     private bool isDisposed;
+
+    /// <summary>How many numbers SDL3 has for keys, in <c>SDL_SCANCODE_COUNT</c>.</summary>
+    private const int ScancodeCount = 512;
+
+    /// <summary>Which keys are down, also those that the engine has no name for. The numbers are those of <see cref="SdlScancode"/>.</summary>
+    private readonly bool[] downKeys = new bool[ScancodeCount];
+
+    /// <summary>The keys that do nothing until they are let go, by the same numbers.</summary>
+    private readonly bool[] ignoredKeys = new bool[ScancodeCount];
+
+    /// <summary>Whether the last key that went down was one of <see cref="ignoredKeys"/>. Its letter arrives right after it.</summary>
+    private bool isTextIgnored;
 
     /// <summary>The gamepad on which something was pressed last, or null when it was the keyboard or the mouse.</summary>
     private Gamepad? gamepadInUse;
@@ -37,6 +49,12 @@ internal sealed class InputDevices : IDisposable
 
     /// <summary>Gets whether something was last pressed on a gamepad. Moving the mouse is not enough to change it back.</summary>
     public bool IsGamepadInUse => gamepadInUse is not null;
+
+    /// <summary>
+    /// Gets whether a key, a mouse button or a button or trigger of a gamepad went down since the last <see cref="EndStep"/>. A key that is
+    /// only held does not count, and neither do the keys for the volume of the computer.
+    /// </summary>
+    public bool WasSomethingPressed { get; private set; }
 
     /// <summary>Gets whether the window lost the focus since the last <see cref="EndStep"/>.</summary>
     public bool HasLostFocus { get; private set; }
@@ -105,10 +123,28 @@ internal sealed class InputDevices : IDisposable
         }
     }
 
+    /// <summary>
+    /// Lets nothing that is held now do or write anything until it is let go, and forgets everything since the last <see cref="EndStep"/>.
+    /// </summary>
+    public void IgnoreWhatIsHeld()
+    {
+        // A key that is ignored already is still down, so this keeps it.
+        downKeys.CopyTo(ignoredKeys, 0);
+        keyboardAndMouse.Forget();
+
+        foreach (Gamepad gamepad in gamepads.Values)
+        {
+            gamepad.IgnoreWhatIsHeld();
+        }
+
+        EndStep();
+    }
+
     /// <summary>Call this after a simulation step has seen the input.</summary>
     public void EndStep()
     {
         HasLostFocus = false;
+        WasSomethingPressed = false;
         DroppedFiles = [];
         WheelTurn = Vector2.Zero;
         typing.EndStep();
@@ -196,16 +232,20 @@ internal sealed class InputDevices : IDisposable
         bool isDown = sdlEvent.Type == SdlEventType.GamepadButtonDown;
         gamepad.SetButton(sdlEvent.GamepadButton, isDown);
         gamepadInUse = isDown ? gamepad : gamepadInUse;
+        WasSomethingPressed |= isDown;
     }
 
     private void MoveGamepadAxis(in SdlEvent sdlEvent)
     {
         // A stick that rests is never quite still, so only a real push means that the player uses it.
         const int RealPush = short.MaxValue / 2;
+        const float PressedTrigger = 0.5f;
 
         if (gamepads.TryGetValue(sdlEvent.GamepadId, out Gamepad? gamepad))
         {
+            float triggersBefore = GetTriggers(gamepad);
             gamepad.SetAxis(sdlEvent.GamepadAxis, sdlEvent.GamepadAxisValue);
+            WasSomethingPressed |= triggersBefore < PressedTrigger && GetTriggers(gamepad) >= PressedTrigger;
             gamepadInUse = Math.Abs((int)sdlEvent.GamepadAxisValue) > RealPush ? gamepad : gamepadInUse;
         }
     }
@@ -215,23 +255,26 @@ internal sealed class InputDevices : IDisposable
         switch (sdlEvent.Type)
         {
             case SdlEventType.KeyDown when sdlEvent.WindowId == windowId:
-                if (typing.HandleKeyDown(sdlEvent))
+                if (!IsStillIgnored(sdlEvent) && typing.HandleKeyDown(sdlEvent))
                 {
                     Set(ControlTable.Find(sdlEvent.Scancode), isDown: true);
                 }
 
                 break;
             case SdlEventType.KeyUp when sdlEvent.WindowId == windowId:
+                downKeys[(int)sdlEvent.Scancode] = false;
+                ignoredKeys[(int)sdlEvent.Scancode] = false;
                 typing.HandleKeyUp(sdlEvent);
                 Set(ControlTable.Find(sdlEvent.Scancode), isDown: false);
                 break;
-            case SdlEventType.TextInput when sdlEvent.WindowId == windowId:
+            case SdlEventType.TextInput when sdlEvent.WindowId == windowId && !isTextIgnored:
                 typing.HandleText(sdlEvent.Text);
                 break;
             case SdlEventType.MouseWheel when sdlEvent.WindowId == windowId:
                 WheelTurn += new Vector2(sdlEvent.WheelX, sdlEvent.WheelY);
                 break;
             case SdlEventType.MouseButtonDown or SdlEventType.MouseButtonUp when sdlEvent.WindowId == windowId:
+                WasSomethingPressed |= sdlEvent.Type == SdlEventType.MouseButtonDown;
                 Set(ControlTable.Find(sdlEvent.MouseButton), sdlEvent.Type == SdlEventType.MouseButtonDown);
                 break;
             case SdlEventType.MouseMotion when sdlEvent.WindowId == windowId:
@@ -241,9 +284,33 @@ internal sealed class InputDevices : IDisposable
                 // Another window gets the news when these are let go, so they would seem to be held down forever.
                 keyboardAndMouse.ReleaseAll();
                 typing.ReleaseAll();
+                Array.Clear(downKeys);
+                Array.Clear(ignoredKeys);
                 HasLostFocus = true;
                 break;
         }
+    }
+
+    /// <summary>Remembers a key that went down, and says whether it is one that was held all the time since <see cref="IgnoreWhatIsHeld"/>.</summary>
+    private bool IsStillIgnored(in SdlEvent sdlEvent)
+    {
+        int key = (int)sdlEvent.Scancode;
+        downKeys[key] = true;
+
+        if (sdlEvent.KeyRepeat == 0)
+        {
+            // It was let go without telling this window, or else it could not go down again.
+            ignoredKeys[key] = false;
+            WasSomethingPressed |= sdlEvent.Scancode is not (SdlScancode.Mute or SdlScancode.VolumeUp or SdlScancode.VolumeDown);
+        }
+
+        isTextIgnored = ignoredKeys[key];
+        return isTextIgnored;
+    }
+
+    private static float GetTriggers(Gamepad gamepad)
+    {
+        return Math.Max(gamepad.GetStrength(InputControl.GamepadLeftTrigger), gamepad.GetStrength(InputControl.GamepadRightTrigger));
     }
 
     /// <param name="path">The path as UTF-8 text. SDL frees it soon after the event, so this copies it at once.</param>

@@ -20,6 +20,7 @@ Exporting turns a game into one program that players start by its own name. They
 | [Name, version and icon](#name-version-and-icon) |
 | [A game that can be taken along](#a-game-that-can-be-taken-along) |
 | [Files that players can change](#files-that-players-can-change) |
+| [Show the engine's intro](#show-the-engines-intro) |
 | [Licenses](#licenses) |
 | [What differs from the development build](#what-differs-from-the-development-build) |
 | [Before you give it to players](#before-you-give-it-to-players) |
@@ -173,9 +174,38 @@ Results in lists of best scores are the same with and without changed files. Pla
 
 The finished games in `games/prototypes/` do not have this. To leave it out of a new game, remove `canBePortable`. The game can then not be portable either.
 
+## Show the engine's intro
+
+A game can start with the engine's intro, a video with sound. This line in `game.json` turns it on:
+
+```json
+"engineIntro": "full"
+```
+
+| Value | What players see | The program grows by | The download grows by |
+|---|---|---|---|
+| `"full"` | The whole intro, 15 seconds | 6.0 MB | 5.2 MB |
+| `"short"` | Its end, 4 seconds | 4.0 MB | 3.2 MB |
+| No line | Nothing. The game starts at once | Nothing | Nothing |
+
+On the shelf's page **Create a new game**, **Include engine intro** and **Use short intro** write the line for you.
+
+- **It plays at every start of an exported game,** before the title screen. Any key, mouse button or button of a gamepad skips it, and that press does nothing in the game.
+- **It follows the player's settings:** the main volume and the volume of the music, silence in the background, and full screen.
+- **It never keeps a game from starting.** When something is wrong with it, the game starts without it. If a game ends while the intro plays, because of a crash or because somebody stopped it, the intro stays out until the game has another `version`.
+- **While you make the game, it does not play.** To see it, start the game with `--intro`:
+
+```sh
+dotnet run --project src -- --intro
+```
+
+The first export with the intro also downloads the two libraries that play it. [The command `decoders`](Command-Line.md#decoders) does that alone, for `--intro`. If the download is not published yet, the command says so, and how to build the libraries yourself.
+
+**On a Mac, the intro has not been tried yet.**
+
 ## Licenses
 
-An exported game contains the engine, SDL3 and parts of .NET. Their licenses ask you to pass their notices on, so the export command puts all of them in the game.
+An exported game contains the engine, SDL3 and parts of .NET. With [the engine's intro](#show-the-engines-intro), it also contains dav1d and Opus. Their licenses ask you to pass their notices on, so the export command puts all of them in the game.
 
 The game must offer a way to read them. Call `ShowLicenses()` on the window that `Load` gets as `devices.Window`. It opens the texts in the player's text program. Fixin' has a **Licenses** line in its settings, and a game made with the `new` command has one on its title screen. The command cannot notice when a game leaves this out.
 
@@ -185,7 +215,8 @@ If your game uses pictures, sounds or fonts by other people, put each license in
 
 - It reads its own data from inside the program. Only [a portable game](#a-game-that-can-be-taken-along) has them in a folder beside itself too, so that [players can change them](#files-that-players-can-change).
 - It has only the shaders that its own system reads. A game run from the source has those for Windows and for a Mac.
-- It ignores all options, such as `--headless`, `--record` and `--play`.
+- It ignores all options, such as `--headless`, `--record`, `--play` and `--intro`.
+- Only an exported game shows [the engine's intro](#show-the-engines-intro) by itself, when it has one.
 - Settings and saves are in `%APPDATA%` on Windows and in `~/Library/Application Support` on a Mac, in folders named after the publisher and the game's `id`. Only [a portable game](#a-game-that-can-be-taken-along) writes next to itself. The licenses are written to the temporary folder when the player asks for them.
 - When it cannot start, or an error ends it, it shows a message. The message says what the player can do and has the error text for you.
 

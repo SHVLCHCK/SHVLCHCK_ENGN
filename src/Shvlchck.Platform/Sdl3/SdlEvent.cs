@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Platform.Sdl3;
@@ -106,8 +106,8 @@ internal enum SdlEventType : uint
 }
 
 /// <summary>
-/// The SDL_Scancode values that start or end a row of keys, or that move through text. They stand for places on the keyboard, not for
-/// letters.
+/// The SDL_Scancode values that start or end a row of keys, that move through text or that belong to the computer. They stand for places
+/// on the keyboard, not for letters.
 /// </summary>
 internal enum SdlScancode
 {
@@ -142,6 +142,9 @@ internal enum SdlScancode
     Keypad8 = 96,
     Keypad9 = 97,
     KeypadPeriod = 99,
+    Mute = 127,
+    VolumeUp = 128,
+    VolumeDown = 129,
     LeftControl = 224,
     RightControl = 228,
     RightAlt = 230,

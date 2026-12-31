@@ -8,6 +8,7 @@
       so that a change of it compiles the library anew, and no build keeps what an earlier one put inside.
     -->
     <DefineConstants Condition="'$(ShvlchckShaderFormat)' != ''">$(DefineConstants);SHVLCHCK_SHADERS_$(ShvlchckShaderFormat)</DefineConstants>
+    <DefineConstants Condition="'$(ShvlchckIntroVideo)' != ''">$(DefineConstants);SHVLCHCK_SHADERS_FOR_VIDEOS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +19,8 @@
     -->
     <EmbeddedResource Condition="'$(ShvlchckShaderFormat)' != 'msl'" Include="Shaders/Converted/*.dxil" LogicalName="Shaders/%(Filename)%(Extension)" />
     <EmbeddedResource Condition="'$(ShvlchckShaderFormat)' != 'dxil'" Include="Shaders/Converted/*.msl" LogicalName="Shaders/%(Filename)%(Extension)" />
+    <!-- Only the engine's intro plays a video. The export command sets ShvlchckIntroVideo for a game that has it. -->
+    <EmbeddedResource Condition="'$(ShvlchckShaderFormat)' != '' and '$(ShvlchckIntroVideo)' == ''" Remove="Shaders/Converted/Video.frag.*" />
   </ItemGroup>
 
   <ItemGroup>
@@ -27,6 +30,7 @@
     <InternalsVisibleTo Include="Shvlchck.Engine" />
     <InternalsVisibleTo Include="Shvlchck.Effects.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Graphics.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Videos.Tests" />
     <InternalsVisibleTo Include="SFXEDTR.Manual" />
   </ItemGroup>
 

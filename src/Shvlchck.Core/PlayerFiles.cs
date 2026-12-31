@@ -429,6 +429,63 @@ public sealed class PlayerFiles
         }
     }
 
+    /// <summary>
+    /// Reads a file without checking it, or gives null when it is not there or cannot be read. The engine looks at files this way that
+    /// must never keep a game from starting.
+    /// </summary>
+    internal byte[]? TryReadBytes(string name)
+    {
+        string path = GetPath(name);
+
+        if (memory is not null)
+        {
+            return memory.GetValueOrDefault(name);
+        }
+
+        try
+        {
+            return File.Exists(path) ? File.ReadAllBytes(path) : null;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Writes a file as it is.</summary>
+    /// <exception cref="IOException">It could not be written.</exception>
+    /// <exception cref="UnauthorizedAccessException">It may not be written.</exception>
+    internal void WriteBytes(string name, byte[] bytes)
+    {
+        string path = GetPath(name);
+
+        if (memory is not null)
+        {
+            memory[name] = bytes;
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        FileReplacement.Write(path, bytes);
+    }
+
+    /// <summary>Deletes a file. Nothing happens when it is not there.</summary>
+    /// <exception cref="IOException">It could not be deleted.</exception>
+    /// <exception cref="UnauthorizedAccessException">It may not be deleted.</exception>
+    internal void Delete(string name)
+    {
+        string path = GetPath(name);
+
+        if (memory is not null)
+        {
+            memory.Remove(name);
+        }
+        else if (File.Exists(path))
+        {
+            File.Delete(path);
+        }
+    }
+
     private string CreateArchive()
     {
         return DataArchive.Create(data!.FullPath, DateOnly.FromDateTime(Clock.GetLocalNow().DateTime), CreateArchiveFile);

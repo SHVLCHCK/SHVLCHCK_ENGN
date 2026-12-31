@@ -91,6 +91,8 @@ An AI agent is a program that can change files and run commands on your computer
 | **Version** * | The version of your game. It starts at 1.0.0.0 |
 | **Filename** * | The name of the game's folder and program. **From title** makes one, so "My Great Game!" becomes `MyGreatGame`. You can change it |
 | **Location** * | The folder that the game's folder goes into. It starts empty. The button with the folder opens a window to choose it |
+| **Include engine intro** | The finished game shows [the engine's intro video](../../../../docs/man/Exporting.md#show-the-engines-intro) when it starts. Any key skips it |
+| **Use short intro** | The intro has 4 seconds in place of 15. It appears when **Include engine intro** is checked |
 | **Resources** | Files for the game, see below. The number under the word says how many are attached, of 30 |
 
 Fields with * have to be filled in. The boxes grow with the window.
@@ -99,7 +101,7 @@ Fields with * have to be filled in. The boxes grow with the window.
 
 **Open** shows the game's folder, or the location while the game has no folder yet. That is where you start the agent.
 
-**Copy game generation prompt** puts the prompt on the clipboard. It is pale until the game's folder has a game. If you change the title, subtitle, author or version after **Create**, the new ones go into the game when you copy. A game that was made another time is not changed: the prompt tells the agent what to set in it. The title screen's letters are only the common English ones, so a title with other letters is also left to the agent.
+**Copy game generation prompt** puts the prompt on the clipboard. It is pale until the game's folder has a game. If you change the title, subtitle, author, version or the intro after **Create**, the new ones go into the game when you copy. A game that was made another time is not changed: the prompt tells the agent what to set in it. The title screen's letters are only the common English ones, so a title with other letters is also left to the agent.
 
 **Files for the game.** Drop them on the window, or click the box and choose one. The circle with the **i** lists the kinds of files. For each file, say what it is for: an example of the art style, a file to use in the game, music or a sound, a design document, or something else. A note says more, such as "the calm colors". The files are copied into a folder `resources` in the game's folder when you copy the prompt, and the prompt lists them. No file is written over.
 

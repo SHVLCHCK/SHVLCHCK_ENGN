@@ -638,6 +638,16 @@ The zips are committed, so that visitors can download the games. Git keeps every
 
 The files in `artifacts/publish/` are for finding the cause of a crash. Players do not need them.
 
+## Change the engine's intro
+
+`src/Shvlchck.Videos` reads the two videos in `media/EngineIntroVideo` and decodes them with dav1d and Opus. `Mp4` reads the file, `Decoders` calls the libraries, and `VideoStream` decodes on a thread of its own. The library is only for the engine: it has no public types, and reads only what these two files use. `src/Shvlchck.Engine/Intro` decides when the intro plays and when it ends, and `VideoPainter` in `src/Shvlchck.Graphics` draws the pictures.
+
+```sh
+dotnet test --project tests/Shvlchck.Videos.Tests
+```
+
+These tests and `--intro` need the libraries once, from `decoders` or `decoders --build`. Without them, the tests that decode are skipped. [Video decoders](Video-Decoders.md) says how the libraries are built and published. A game without `engineIntro` has none of this in it: the switch `Shvlchck.EngineIntro` removes the code while exporting, and `build/Shvlchck.Game.targets` adds the libraries and the video only when the switch is on.
+
 ## A game outside the repository
 
 A game that `new` makes in another folder may never change a file of the engine, because other games use the same one. A `ProjectReference` to a library would write its `bin` and `obj` folders here, so such a game has none:

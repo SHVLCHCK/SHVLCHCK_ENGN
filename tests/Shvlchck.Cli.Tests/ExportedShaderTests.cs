@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Text.Json;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.External;
@@ -13,6 +13,9 @@ namespace Shvlchck.Cli.Tests;
 /// </remarks>
 public sealed class ExportedShaderTests
 {
+    /// <summary>Draws the engine's intro, which most games do not have.</summary>
+    private const string VideoShader = "Video.frag";
+
     private static readonly string Repository = SavedSchema.FindRepository();
 
     public static TheoryData<string, string> Platforms => new()
@@ -23,10 +26,22 @@ public sealed class ExportedShaderTests
 
     [Theory]
     [MemberData(nameof(Platforms))]
-    public async Task AnExportedGameHasEveryShaderOfItsOwnSystemAndNoOther(string runtimeIdentifier, string shaderFormat)
+    public async Task AnExportedGameHasEveryShaderOfItsOwnSystemButNoneForVideos(string runtimeIdentifier, string shaderFormat)
     {
         string[] shaders = await ReadShadersAsync(
             $"-p:RuntimeIdentifier={runtimeIdentifier}", BuildProperty.Set("ShvlchckShaderFormat", shaderFormat));
+
+        Assert.Equal(ExpectedShaders(shaderFormat).Where(name => name != $"Shaders/{VideoShader}.{shaderFormat}"), shaders);
+    }
+
+    [Theory]
+    [MemberData(nameof(Platforms))]
+    public async Task AnExportedGameWithTheIntroHasTheShaderForVideosToo(string runtimeIdentifier, string shaderFormat)
+    {
+        string[] shaders = await ReadShadersAsync(
+            $"-p:RuntimeIdentifier={runtimeIdentifier}",
+            BuildProperty.Set("ShvlchckShaderFormat", shaderFormat),
+            BuildProperty.Set("ShvlchckIntroVideo", "intro.mp4"));
 
         Assert.Equal(ExpectedShaders(shaderFormat), shaders);
     }

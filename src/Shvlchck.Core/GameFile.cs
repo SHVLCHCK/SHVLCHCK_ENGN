@@ -64,6 +64,12 @@ public sealed record GameFile
             + "left out.")]
     public bool? ShowsManual { get; init; }
 
+    /// <summary>Gets which video of the engine the exported game shows when it starts, or null for none.</summary>
+    [DataValue(
+        "Shows the engine's intro video when the exported game starts: full has 15 seconds and short has 4. Any key or button skips it. "
+            + "Without it, the game starts at once.")]
+    public EngineIntroLength? EngineIntro { get; init; }
+
     /// <summary>Gets the size of the window when the game starts.</summary>
     [DataValue("The size of the window's drawing area when the game starts. The player can resize it.")]
     public required WindowSize Window { get; init; }

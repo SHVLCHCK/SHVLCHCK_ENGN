@@ -39,6 +39,7 @@
     <Project Path="src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
     <Project Path="src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
     <Project Path="src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
+    <Project Path="src/Shvlchck.Videos/Shvlchck.Videos.csproj" />
     <Project Path="src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
   </Folder>
   <Folder Name="/tools/">
@@ -132,6 +133,7 @@
     <Project Path="tests/Shvlchck.TurnedEarth.Tests/Shvlchck.TurnedEarth.Tests.csproj" />
     <Project Path="tests/Shvlchck.TurnPlanning.Tests/Shvlchck.TurnPlanning.Tests.csproj" />
     <Project Path="tests/Shvlchck.CallASpade.Tests/Shvlchck.CallASpade.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Videos.Tests/Shvlchck.Videos.Tests.csproj" />
     <Project Path="tests/Shvlchck.Voices.Tests/Shvlchck.Voices.Tests.csproj" />
     <Project Path="tests/Shvlchck.WellSpoken.Tests/Shvlchck.WellSpoken.Tests.csproj" />
     <Project Path="tests/Shvlchck.SFXEDTR.Tests/Shvlchck.SFXEDTR.Tests.csproj" />

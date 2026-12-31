@@ -131,6 +131,7 @@ src/
   Shvlchck.TurnPlanning/  a computer opponent for games with turns, only for games that ask for it
   Shvlchck.Dragging/    moving things to places with the mouse, clicks, keys and a gamepad, only for games that ask for it
   Shvlchck.Panels/      buttons, sliders, text fields and undo, only for editors and other tools
+  Shvlchck.Videos/      reading and decoding the two videos of the engine's intro. Games cannot use it
   Shvlchck.Engine/      the game loop, and the one library a game starts from
   Shared/               code that several libraries compile into themselves, such as the check for impossible numbers
 tools/
@@ -470,7 +471,8 @@ Exporting turns a game into its own program with its own name, icon and version.
 3. The game is compiled to native code with .NET's Native AOT, with SDL3 built in as a static library.
 4. The pack is embedded in the program during the build. On Windows the result is one `.exe`, and on macOS the program is inside the `.app`, which players see as one item.
 5. The manual becomes `docs/manual.html`, and `README.txt` is written for players, as [step 101](#what-step-101-settled) says. The program needs neither.
-6. Everything is moved into `games/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. A game outside the repository gets a `release/` in its own folder.
+6. A game with `"engineIntro"` in its `game.json` also gets the video and the libraries that play it, as [step 113](#what-step-113-settled) says. No other game has any of it.
+7. Everything is moved into `games/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. A game outside the repository gets a `release/` in its own folder.
 
 The Windows version is built on Windows and the Mac version on a Mac, because Native AOT does not build one from the other. The development commands are left out of exported games.
 
@@ -6378,7 +6380,7 @@ Step 98 gives SFXEDTR a timeline and curves that one draws, on 2026-12-29, as ve
 
 ### After SFXEDTR
 
-After the editor come [enemies and fights](#enemies-and-fights) in steps 103 to 111, and [files that players can change](#step-112-let-players-change-a-games-files) in step 112. Step 112b moved everything that another game could use from Common Ground into the engine. **FixinRunPong**, which csb had planned to come first, is skipped for now. It would put Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover, while the three originals stay as they are.
+After the editor come [enemies and fights](#enemies-and-fights) in steps 103 to 111, and [files that players can change](#step-112-let-players-change-a-games-files) in step 112. Step 112b moved everything that another game could use from Common Ground into the engine, and [step 113](#step-113-show-the-intro) shows the engine's intro when a game starts. **FixinRunPong**, which csb had planned to come first, is skipped for now. It would put Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover, while the three originals stay as they are.
 
 Then comes **ActionRoguelite**, formerly Not Sett in Stone, a dungeon game in the style of Cult of the Lamb: 2D figures in a 3D world, dungeons that change, and a village that grows. [The roadmap](../ROADMAP.md#after-that-the-next-games) lists the ten games after it, with the rules for their order and names, which csb agreed to on 2026-12-29.
 
@@ -7008,6 +7010,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [111. Let a new AI try](#step-111-let-a-new-ai-try) | Done, csb tries it | Three small games that an AI made from the prompt alone | Sonnet 5.6 | medium | |
 | [112. Let players change a game's files](#step-112-let-players-change-a-games-files) | Done, csb tries it | A game whose files players can change, and a way back | Opus 5.6 | high | |
 | [112b. Move the systems of Common Ground into the engine](#step-112b-move-the-systems-of-common-ground-into-the-engine) | Done, csb tries it | Common Ground as before, with fences that fit together, and new games with less code of their own | Opus 5.6 | high | |
+| [113. Show the intro](#step-113-show-the-intro) | Done, csb tries it | A new game starts with the engine's intro, full or short, and any key skips it | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -10965,6 +10968,97 @@ New beside them is `EffectSounds` in `Shvlchck.SoundMaking`, because three examp
 - **`StoryCheck` checks one map.** For several, a game uses `FindsCheck` itself.
 - **The new parts were used by one game only.** ActionRoguelite will show whether the names and files fit others.
 
+### Step 113: Show the intro
+
+**Model:** `claude-opus-5-6`, because it adds two native libraries for two systems and a setting that later games keep · **Effort:** high, because it touches the export, sound, graphics and input, and a mistake could keep a game from starting
+
+```text
+Do step 113 of the SHVLCHCK game engine: games can show the engine's intro video when they start.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, docs/man/AI-Guide.md, docs/man/Exporting.md, docs/dev/Engine-Design.md (above all "Exporting a game", "Sound and text" and "Rules for every step") and the plan in the project files, intro/Intro-Plan.md. Add this step to Engine-Design.md. First compare this text with the engine as it is now, and correct it where the two differ.
+
+The videos are media/EngineIntroVideo/SHVLCHCK_ENGN-Intro-Full.mp4 (15 s) and SHVLCHCK_ENGN-Intro-Short.mp4 (4 s): AV1 1920x1080 at 60, Opus stereo at 48 kHz, BT.709. Do not change them. If they are missing or named differently, say so and stop.
+
+1. Decoders: dav1d (8-bit only) and libopus, built from pinned source with checked hashes, static for exports and shared for development. A script builds them for Windows and macOS, and a GitHub workflow runs it. People who make games must not need Meson or NASM: the engine downloads the built libraries from a release of the engine with a checked hash, as with SDL3. csb publishes that release; ask before you need it, and use your own local build until then. Look up the current versions first.
+
+2. A reader of our own for what these .mp4 files use, and a player: decoding on its own thread, sound through the mixer, the picture kept to the sound, a shader from YUV to color, black bars in other window shapes.
+
+3. game.json: optional "engineIntro", "full" or "short". Without it, nothing changes: no library is linked, nothing is embedded, and the player code is trimmed away. With it, the export embeds that one video and adds both licenses (also in docs/NOTICES.md). Games outside the engine's folder work the same way.
+
+4. When it plays: in exported games, at every start, after the window opens and before the game loads. Never in tests, recordings, playback or runs without a window. In development only with --intro.
+
+5. Any key, mouse button or gamepad button skips it. That press and anything still held never reach the game until let go. Closing the window closes the game.
+
+6. Volume is main volume times music volume, "silent in the background" counts, and full screen is set before the first picture, all from the player's settings, or the game's own for a new player. The video plays in full whatever isCalm says.
+
+7. It never keeps a game from starting: any error skips it with one line on the console; no first picture within 2 s skips it; a slow computer drops pictures; more than 2 s behind, or longer than its length plus 3 s, ends it. Note in the player's files that it started, and remove the note when it ends or the window closes. If the note is still there at the next start, leave the intro out until the game's version changes.
+
+8. The shelf: show the checkboxes "Include engine intro" and "Use short intro" on the page "Make it with an AI agent" (now called "Create a new game"), which are hidden today. The first writes "engineIntro": "full", with the second "short", and unchecked removes it. The second shows only when the first is checked. The prompt for the AI agent says whether the game has the intro, and tells the agent to leave the line as it is. Do not change anything else on the page.
+
+Tests: the reader and both decoders on the real files (number of pictures and samples, one known picture), damaged, cut-off and missing files, each way the intro ends, the held button after a skip, the note after a crash, the game.json values, and an export with and without the intro, comparing the sizes. Then check in an exported game that it plays smoothly and that sound and picture stay together. csb judges how it looks and sounds, so tell them first that a window will open.
+
+Write it down: the guide, Exporting.md, TROUBLESHOOTING.md, the making-of file of the version, ToTest.md, and the real added size in Engine-Design.md. The Mac side is built but not tried, unless a Mac is at hand; say so.
+
+Done when a new game made with the checkbox starts with the intro, a key skips it without choosing anything on the title screen, and a game without it has the same size as before.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.12, on Windows. An exported new game shows the full or the short intro before its title screen, a key skips it without choosing anything there, and it stays out after a crash. csb has not seen or heard it in a game yet. For a Mac, everything is written, and nothing was built or tried. The package with the libraries waits for csb, who publishes it as [Video decoders](Video-Decoders.md) says.
+
+#### What step 113 settled
+
+**What was different from the plan**
+
+- **The names of the files were right by now,** so nothing had to be renamed.
+- **The page of the shelf** is called **Create a new game**. Its two checkboxes were there, hidden.
+- **The decoders are smaller than guessed:** 1.4 MB with the code that plays the video, and not 2 MB.
+
+**The real sizes,** of a new game on Windows. The same game was exported with 26.12.9.11 and with this version:
+
+| Game | Program | Added | Zip | Added |
+|---|---|---|---|---|
+| With 26.12.9.11 | 16,464,896 bytes | | 7,912,840 bytes | |
+| Without the intro | 16,526,336 bytes | 61,440 bytes | 7,929,249 bytes | 16,409 bytes |
+| With the short intro | 20,480,512 bytes | 4.0 MB | 11,099,481 bytes | 3.2 MB |
+| With the full intro | 22,476,800 bytes | 6.0 MB | 13,084,937 bytes | 5.2 MB |
+
+**Without the intro, a game is not exactly as large as before,** as the prompt wanted, but 0.4 % larger. A list of everything in both programs says why: about 53,000 bytes are what .NET adds to read one more named value from `game.json`, and the rest is mostly the code that ignores held buttons. There is no video, no library and no code of the player in it.
+
+**The libraries**
+
+- **dav1d 1.6.0 and Opus 1.6.1,** built from pinned source by `decoders --build`. Meson, Ninja, NASM and Python are downloaded into `artifacts/`, so nothing is installed.
+- **`decoders` downloads the finished package,** and `export` does so by itself for a game with the intro. `setup` does not, because most games never need it.
+- **The package has the number 1 and a release of its own,** `video-decoders-1`, so that a new version of the engine does not need a new package.
+
+**Reading and showing**
+
+- **`Shvlchck.Videos` is a library without public types,** like `Shvlchck.Platform`. Games cannot play videos of their own. That would need seeking, other formats and a public name for everything, and no game has asked for it.
+- **The sound leads.** A picture is shown when the sound reaches it. Without speakers, or when they stop, the clock of the computer counts.
+- **Measured in a window on csb's PC:** all 240 and all 900 pictures were shown, the full intro also in full screen. Picture and sound were never more than 17 ms apart. With all 16 processor threads busy with something else, all pictures were still shown, and the difference was at most 32 ms.
+- **The first picture** came about 10 ms after the speakers were open. In the exported game, the note was there less than a second after the program started.
+
+**Skipping**
+
+- **Pressing counts, holding does not.** Keys, mouse buttons, buttons and triggers of a gamepad skip. Sticks, the mouse, its wheel and the volume keys of a keyboard do not, because people touch them without meaning anything.
+- **A press before the first picture skips nothing,** so that the Enter that started the game does not skip its intro.
+- **What is held is ignored until it is let go,** in `InputDevices`, so every game gets this without code.
+
+**When something is wrong**
+
+- **The note is `engine-intro-running.txt`** in the player's files, with the version of the game. If it cannot be written, there is no intro, because a crash could then repeat at every start.
+- **A minimized window pauses the intro,** and the pause does not count for the 3 seconds.
+- **When the game begins again** because of a broken changed file, the intro does not play a second time.
+
+**In development,** `--intro` writes no note. It goes with playing only, not with recordings or runs without a window. A game without the line gets a message that says what to write.
+
+**What is still weak**
+
+- **Nobody has judged the intro in a game yet,** neither the picture nor the sound.
+- **Skipping was tried with key presses that a program put into SDL's own list.** Windows did not let a program bring the game to the front, so a real keyboard and a gamepad are for csb to try.
+- **`--intro` itself was not started,** because a game in development reads the player's own folder, which was off-limits. Its parts are tested, and the measurements above used the same parts and the same files.
+- **On a Mac nothing was tried.** GitHub builds the Mac package first.
+- **A weak PC was not at hand.**
+- **A game that is closed by force during the intro** leaves it out until its next version, also when the intro was not to blame.
+
 ***
 
 ## Sources
@@ -10984,6 +11078,7 @@ Checked on 2026-12-23, and the SDL releases again on 2026-12-24:
 - Source of .NET 11: [Vector3](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Vector3.cs) and [Quaternion](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Quaternion.cs), and its [compiler for each processor](https://github.com/dotnet/runtime/tree/v11.0.0/src/coreclr/jit)
 - [Box3D](https://github.com/erincatto/box3d) and [Jolt Physics](https://github.com/jrouwe/JoltPhysics), read from the copies in the reference folder
 - For the platformer: [Celeste & TowerFall Physics](https://maddymakesgames.com/articles/celeste_and_towerfall_physics), read on 2026-12-25, and [The guide to implementing 2D platformers](https://www.gamedev.net/tutorials/programming/general-and-gameplay-programming/the-guide-to-implementing-2d-platformers-r2936/), which could not be opened from here
+- For the intro: [dav1d](https://code.videolan.org/videolan/dav1d), [Opus](https://opus-codec.org), [Meson](https://mesonbuild.com), [Ninja](https://github.com/ninja-build/ninja/releases) and [NASM](https://www.nasm.us), whose versions were looked up on 2026-12-30
 - [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross)
 - [FNA's advice on Native AOT](https://fna-xna.github.io/docs/appendix/Appendix-E:-NativeAOT-on-PC)
 - [Choosing a Claude model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) and [effort levels](https://platform.claude.com/docs/en/build-with-claude/effort)

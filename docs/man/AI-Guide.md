@@ -7055,6 +7055,8 @@ protected override void ReportState(GameState state)
 
 The file gets its name, publisher, version and icon from `game.json`. A new game has no icon. Make a PNG of 1024 by 1024 pixels and add `"icon": "art/icon.png"`.
 
+With `"engineIntro": "full"` or `"engineIntro": "short"` in `game.json`, the exported game shows [the engine's intro video](Exporting.md#show-the-engines-intro) before its title screen. The engine does all of it, also skipping it. Add or change the line only when you were asked to, and do not draw an intro of the engine yourself. It never plays in tests, in the **run** command or in recordings. Your own code can start as if it did not exist.
+
 An exported game must let the player read the licenses of the software inside it. A new game does this with the line "Licenses" on its title screen, and a key works too. Keep `devices.Window` in `Load`, and call `ShowLicenses` in `Update`:
 
 <!-- from games/prototypes/Starter/src/StarterGame.cs -->

@@ -22,6 +22,7 @@ Not keen on typing? [The shelf](../../editors/Shelf/docs/man/README.md), started
 | [run](#run) |
 | [pack](#pack) |
 | [export](#export) |
+| [decoders](#decoders) |
 | [sounds](#sounds) |
 | [song](#song) |
 | [effects](#effects) |
@@ -65,6 +66,8 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 | [`run <program> <options>`](#run) | Plays a game without a window |
 | [`pack <program>`](#pack) | Puts a game's data into one file |
 | [`export <program>`](#export) | Makes the zip that you give to players |
+| [`decoders`](#decoders) | Downloads what plays the engine's intro |
+| [`decoders --build`](#decoders) | Builds the same from its source |
 | [`sounds <program>`](#sounds) | Makes simple sounds from descriptions |
 | [`sounds <effect> <wav> <seconds>`](#sounds) | Writes the sound of an effect into a WAV file |
 | [`song <file> <wav>`](#song) | Turns a song into a WAV file |
@@ -194,6 +197,20 @@ dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
 
 This replaces the game's earlier zip for the same system.
 
+## decoders
+
+Downloads the two libraries that play [the engine's intro](Exporting.md#show-the-engines-intro), and checks that the download is the expected one. You need it only to see the intro with `--intro`, because `export` does the same by itself when a game has the intro. When the libraries are already there, it says so and downloads nothing.
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- decoders
+```
+
+With `--build`, it builds them from their source instead, which takes a few minutes. It needs what an export needs, and on a Mac also Python 3.10 or newer. All other tools are downloaded into `artifacts/`, and nothing is installed. [Video decoders](../dev/Video-Decoders.md) has the details.
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- decoders --build
+```
+
 ## sounds
 
 Makes WAV files from the sound descriptions in a game's `src/sounds` folder, and saves them in `src/data/sounds`. Only files that change are written. Run it again after you change a description. [Make sounds](AI-Guide.md#make-sounds) shows what a description looks like.
@@ -281,7 +298,7 @@ dotnet run --project tools/Shvlchck.Cli -- help
 
 ## Options of a game
 
-A game has two options of its own. They are not commands of the tool: you give them to the game, and it opens a window. `--record` saves what you do while you play, and `--play` shows it again. Exported games ignore both.
+A game has options of its own. They are not commands of the tool: you give them to the game, and it opens a window. `--record` saves what you do while you play, and `--play` shows it again. `--intro` shows [the engine's intro](Exporting.md#show-the-engines-intro) first, if the game has it. Exported games ignore all of them.
 
 ```sh
 dotnet run --project games/prototypes/Breakout/src -- --record artifacts/my-game.json
@@ -290,6 +307,12 @@ dotnet run --project games/prototypes/Breakout/src -- --record artifacts/my-game
 ```sh
 dotnet run --project games/prototypes/Breakout/src -- --play artifacts/my-game.json
 ```
+
+```sh
+dotnet run --project src -- --intro
+```
+
+The last one is for a game in a folder of its own, because no game in the engine's folder has the intro.
 
 ***
 

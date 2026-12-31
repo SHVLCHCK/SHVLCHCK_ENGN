@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- One test asks how large the structures of the decoders are. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Pictures that a person has checked, which the drawn ones are compared with. -->
+    <None Include="Pictures/*.png" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../Shared/IntroVideos.cs" Link="IntroVideos.cs" />
+    <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
+    <Compile Include="../Shared/SavedPicture.cs" Link="SavedPicture.cs" />
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <ProjectReference Include="../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Platform/Shvlchck.Platform.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Videos/Shvlchck.Videos.csproj" />
+  </ItemGroup>
+
+</Project>

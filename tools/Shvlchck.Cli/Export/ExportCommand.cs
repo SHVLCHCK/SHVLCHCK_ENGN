@@ -1,10 +1,12 @@
-// 261229_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.External;
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.Setup;
+using Shvlchck.Cli.Videos;
 using Shvlchck.Core;
+using Shvlchck.Engine.Intro;
 using Shvlchck.Manuals;
 
 namespace Shvlchck.Cli.Export;
@@ -12,6 +14,7 @@ namespace Shvlchck.Cli.Export;
 /// <summary>Turns a program made with the engine into a file that runs on its own, for the system this runs on.</summary>
 internal sealed class ExportCommand(
     Sdl3StaticBuilder sdl3Builder,
+    VideoDecoderInstaller decoderInstaller,
     IProgramRunner programs,
     Func<ExportPlatform> findPlatform,
     TextWriter output,
@@ -54,12 +57,16 @@ internal sealed class ExportCommand(
         ExportedProgram program = await ExportedProgram.ReadAsync(programs, projectPath, platform);
         string sdl3Folder = await sdl3Builder.BuildAsync(workplace, Sdl3Source.Pinned, platform);
 
+        string? decoderFolder = game.EngineIntro is null
+            ? null
+            : await decoderInstaller.InstallAsync(workplace, VideoDecoderPackage.For(platform));
+
         if (game.Icon is null)
         {
             output.WriteLine("The game has no icon of its own. Name one with 'icon' in its game.json.");
         }
 
-        string executablePath = await CompileAsync(workplace, program, game, packPath, sdl3Folder, platform);
+        string executablePath = await CompileAsync(workplace, program, game, packPath, sdl3Folder, decoderFolder, platform);
         string exportFolder = GetProgramFolder(workplace.WorkFolder, "export", program, platform);
         OutputFolder.Recreate(exportFolder);
         await CreateProgramAsync(executablePath, game, exportFolder, platform);
@@ -91,7 +98,13 @@ internal sealed class ExportCommand(
 
     /// <summary>Compiles to native code, and returns the path of the one file that players need.</summary>
     private async Task<string> CompileAsync(
-        Workplace workplace, ExportedProgram program, GameDetails game, string packPath, string sdl3Folder, ExportPlatform platform)
+        Workplace workplace,
+        ExportedProgram program,
+        GameDetails game,
+        string packPath,
+        string sdl3Folder,
+        string? decoderFolder,
+        ExportPlatform platform)
     {
         string publishFolder = GetProgramFolder(workplace.WorkFolder, "publish", program, platform);
         OutputFolder.Recreate(publishFolder);
@@ -100,7 +113,8 @@ internal sealed class ExportCommand(
         string licensesPath = Path.ChangeExtension(packPath, ".licenses.txt");
         string dataFolder = GameDataFolder.Find(program.ProjectPath);
         File.WriteAllText(
-            licensesPath, LicenseText.Create(game.Title, workplace.EngineFolder, sdl3Folder, program.DotNetFolder, dataFolder));
+            licensesPath,
+            LicenseText.Create(game.Title, workplace.EngineFolder, sdl3Folder, program.DotNetFolder, dataFolder, decoderFolder));
 
         await programs.RunAsync(
             "dotnet",
@@ -118,11 +132,27 @@ internal sealed class ExportCommand(
             BuildProperty.Set("ShvlchckGamePublisher", game.Publisher),
             BuildProperty.Set("ShvlchckGameVersion", game.Version),
             BuildProperty.Set("ShvlchckGameIcon", platform == ExportPlatform.Windows ? SaveWindowsIcon(game, packPath) : ""),
+            BuildProperty.Set("ShvlchckIntroVideo", FindIntroVideo(workplace, game)),
+            BuildProperty.Set("ShvlchckVideoDecodersFolder", decoderFolder ?? ""),
             $"-p:AppleMinOSVersion={ExportPlatform.OldestMacOSVersion}");
 
         string executablePath = Path.Combine(publishFolder, program.Name + platform.ProgramExtension);
         CheckProgramIsOneFile(publishFolder, executablePath);
         return executablePath;
+    }
+
+    /// <summary>Returns the path of the engine's intro, or an empty text when the game shows none.</summary>
+    private static string FindIntroVideo(Workplace workplace, GameDetails game)
+    {
+        if (game.EngineIntro is not EngineIntroLength length)
+        {
+            return "";
+        }
+
+        string path = IntroVideoFile.GetPath(workplace.EngineFolder, length);
+        return File.Exists(path)
+            ? path
+            : throw new ExportException($"The game shows the engine's intro, but there is no file '{path}'.");
     }
 
     /// <summary>Returns the path of the icon, or an empty text when the game has none.</summary>

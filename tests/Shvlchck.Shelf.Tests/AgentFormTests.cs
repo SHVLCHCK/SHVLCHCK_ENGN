@@ -206,6 +206,35 @@ public sealed class AgentFormTests : IDisposable
     }
 
     [Fact]
+    public void TheIntroGoesIntoTheGameAndThePrompt()
+    {
+        FillIn();
+        Press("Include engine intro");
+        Press("Use short intro");
+        Press(CreateButton);
+        EndNewCommand();
+        Assert.Equal(EngineIntroLength.Short, ReadIntro());
+
+        programs.Last.End();
+        shelf.Play("wait 1 step");
+        Press("Use short intro");
+        Press(CopyButton);
+        Assert.Equal(EngineIntroLength.Full, ReadIntro());
+        Assert.Contains("\nEngine intro: full\n", shelf.CopiedText);
+
+        Press("Include engine intro");
+        Press(CopyButton);
+        Assert.Null(ReadIntro());
+        Assert.Contains("\nEngine intro: none\n", shelf.CopiedText);
+
+        EngineIntroLength? ReadIntro()
+        {
+            using GameData data = GameData.OpenFolder(Path.Combine(GameFolder, "src", "data"));
+            return data.ReadGameFile().EngineIntro;
+        }
+    }
+
+    [Fact]
     public void AnotherFilenameAfterCreateNeedsCreateAgain()
     {
         FillIn();
@@ -364,13 +393,6 @@ public sealed class AgentFormTests : IDisposable
     public void ATextOrPdfFileIsADesignDocument(string name)
     {
         Assert.Equal((int)ResourcePurpose.DesignDocument, new GameResource(name).Purpose);
-    }
-
-    [Fact]
-    public void TheIntroIsNotOfferedBeforeGamesCanPlayIt()
-    {
-        AssertCannotBeUsed("Include engine intro");
-        Assert.Equal(EngineIntro.None, Shelf.ChosenIntro);
     }
 
     [Fact]

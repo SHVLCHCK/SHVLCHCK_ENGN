@@ -363,6 +363,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The manual in a new download is as large as its pictures. That of SFXEDTR has about 15 MB of them, and 6 MB more are inside the program for F1.
 - The manual inside a program shows only the first picture of an animation, and it cannot be searched. The web page in the download plays them.
 - The page **How to play** and F1 in the editors were not tried on a Mac yet.
+- [The engine's intro](man/Exporting.md#show-the-engines-intro) was tried only on Windows. For a Mac, the libraries that play it are not built yet.
+- The libraries for the intro are not published yet. Until then, `decoders --build` has to build them once.
+- When a game with the intro is closed by force while it plays, the intro stays away until the game's next version, although nothing was wrong with it.
 - An exported program holds the paths of the folders it was built in.
 - Each exported zip that is committed makes the repository larger for good.
 

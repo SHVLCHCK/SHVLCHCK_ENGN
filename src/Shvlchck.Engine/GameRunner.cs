@@ -1,9 +1,11 @@
 // 261230_code
 // 261230_documentation
+using System.Reflection;
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
 using Shvlchck.Core.Portable;
+using Shvlchck.Engine.Intro;
 using Shvlchck.Graphics;
 using Shvlchck.Platform;
 
@@ -18,8 +20,9 @@ public static class GameRunner
     /// <summary>Runs a game. This is all that a game's <c>Program.cs</c> needs.</summary>
     /// <remarks>
     /// It reads <c>game.json</c> and <c>input.json</c>, opens the window and runs until the player closes it. The arguments can
-    /// ask for something else instead: <c>--show-boxes</c> sets <see cref="GameStart.ShowsBoxes"/>, <c>--record</c> and <c>--play</c> save and show what a player does, and the run command
-    /// uses <c>--headless</c> to play without a window. An exported game ignores all arguments.<br/>
+    /// ask for something else instead: <c>--show-boxes</c> sets <see cref="GameStart.ShowsBoxes"/>, <c>--intro</c> shows the engine's intro
+    /// first, <c>--record</c> and <c>--play</c> save and show what a player does, and the run command uses <c>--headless</c> to play without
+    /// a window. An exported game ignores all arguments.<br/>
     /// Call this from the program's <c>Main</c> method, because macOS allows windows only on that thread.
     /// </remarks>
     /// <typeparam name="TGame">The game's class. Its data is looked for next to the project that has this class.</typeparam>
@@ -34,7 +37,7 @@ public static class GameRunner
 
         return DevelopmentOptions.AreIncluded
             ? RunForDevelopment(args, createGame)
-            : new ExportedGame().Run(typeof(TGame).Assembly, data => PlayExported(data, createGame));
+            : new ExportedGame().Run(typeof(TGame).Assembly, data => PlayExported(typeof(TGame).Assembly, data, createGame));
     }
 
     private static int RunForDevelopment<TGame>(string[] args, Func<GameStart, TGame> createGame)
@@ -88,20 +91,26 @@ public static class GameRunner
                 break;
 
             default:
-                Play(data, settings, PlayerFiles.ForGame(data.ReadGameFile()), createGame, arguments.ShowsBoxes);
+                GameFile game = data.ReadGameFile();
+                PlayerFiles files = PlayerFiles.ForGame(game);
+                EngineIntro? intro = arguments is PlayArguments { ShowsIntro: true }
+                    ? EngineIntro.ForDevelopment(typeof(TGame).Assembly, game, files, data)
+                    : null;
+                Play(data, settings, files, createGame, arguments.ShowsBoxes, intro: intro);
                 break;
         }
     }
 
     /// <summary>Runs an exported game. Its files can be beside it, and its player can have changed the game's own.</summary>
-    private static void PlayExported(GameData data, Func<GameStart, Game> createGame)
+    private static void PlayExported(Assembly program, GameData data, Func<GameStart, Game> createGame)
     {
         // The game's own file says where the player's files are, whatever somebody changed.
         GameFile game = data.ReadGameFile();
         PlayerFiles files = new PlayerFilesOpener(SystemDesktop.ShowNotice, SystemDesktop.Ask)
             .Open(PlayerFiles.ForExportedGame(game, ProgramPlace.FindCurrent(), data), game.Title);
         ChangedFilesGuard guard = new(data, game.Title, SystemDesktop.ShowNotice);
-        guard.Run(() => Play(data, GameSettings.From(data), files, createGame, tellProblems: guard.TellProblems));
+        EngineIntro? intro = EngineIntroSwitch.IsIncluded ? EngineIntro.ForExportedGame(program, game, files, data) : null;
+        guard.Run(() => Play(data, GameSettings.From(data), files, createGame, tellProblems: guard.TellProblems, intro: intro));
     }
 
     /// <summary>Runs the game for someone who wants to play, with the player's own files.</summary>
@@ -111,11 +120,12 @@ public static class GameRunner
         PlayerFiles files,
         Func<GameStart, Game> createGame,
         bool showsBoxes = false,
-        Action? tellProblems = null)
+        Action? tellProblems = null,
+        EngineIntro? intro = null)
     {
         GameStart start = new(
             data, files, new RandomNumbers(ChooseSeed()), isExported: !DevelopmentOptions.AreIncluded, showsBoxes);
-        RunInWindow(createGame(start), data, settings, CreateLiveInput, tellProblems: tellProblems);
+        RunInWindow(createGame(start), data, settings, CreateLiveInput, tellProblems: tellProblems, intro: intro);
 
         IStepInput CreateLiveInput(PlatformWindow window, GameWindow gameWindow)
         {
@@ -144,13 +154,24 @@ public static class GameRunner
         GameSettings settings,
         Func<PlatformWindow, GameWindow, IStepInput> createInput,
         bool isPlayingRecording = false,
-        Action? tellProblems = null)
+        Action? tellProblems = null,
+        EngineIntro? intro = null)
     {
         // These close in the opposite order, which SDL needs: the devices, then the window, then SDL itself.
         using PlatformSession platform = new();
         using PlatformWindow window = new(settings.Title, settings.WindowWidth, settings.WindowHeight, settings.WindowGrowsWithDisplay);
         using GraphicsDevice graphics = new(debugMode: false);
         using WindowRenderer renderer = new(graphics, window, new EdgeSmoothing(settings.SmoothsEdges, Console.Error));
+
+        if (EngineIntroSwitch.IsIncluded && intro is not null)
+        {
+            intro.PlayOnce(window, renderer);
+
+            if (window.IsCloseRequested)
+            {
+                return;
+            }
+        }
 
         SoundMixer mixer = new();
         using SoundDevice? soundDevice = Speakers.TryOpen(mixer, Console.Error);

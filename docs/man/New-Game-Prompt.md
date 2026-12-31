@@ -64,7 +64,7 @@ The [shelf](../../editors/Shelf/docs/man/README.md) is a small program of the en
 
 1. Get the engine: on [its page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN), choose **Code** and then **Download ZIP**, and unpack it into a folder of your choice.
 2. Install the .NET 11 SDK, if you do not have it, and double-click **start/Windows/Shelf.cmd** (on a Mac, **start/MacOS/Shelf.command**) in the engine's folder. The shelf opens.
-3. On the shelf, choose **Use an AI Agent** and fill in the form. A title, an author, a version, a filename and a location are enough. To try it with a finished idea, press **Example game**.
+3. On the shelf, choose **Use an AI Agent** and fill in the form. A title, an author, a version, a filename and a location are enough. To try it with a finished idea, press **Example game**. With **Include engine intro**, your finished game shows [the engine's intro video](Exporting.md#show-the-engines-intro) when it starts.
 4. Press **Create**. The shelf makes a small game that already works, which takes about a minute. Then choose **Copy game generation prompt**.
 5. Install an AI agent, and open the folder of your new game in it. The shelf's **Open** button shows that folder.
 6. Paste the prompt into the agent, and let it work. It asks when it may do something.
@@ -99,7 +99,7 @@ You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon.
 
 ## The prompt
 
-The shelf fills this in for you. By hand, fill in the lines at the top, from **THE GAME** to **Folder for the game**, and leave out the lines that you have nothing for. Leave the rest as it is, because the AI agent takes the name and the folder from there.
+The shelf fills this in for you. By hand, fill in the lines at the top, from **THE GAME** to **Folder for the game**, and leave out the lines that you have nothing for. Leave the rest as it is, because the AI agent takes the name and the folder from there. **Engine intro** is about [a short video of the engine](Exporting.md#show-the-engines-intro) that a finished game can show when it starts.
 
 ```text
 Make a game with the SHVLCHCK game engine.
@@ -114,6 +114,7 @@ Title: <the name that players see>
 Subtitle: <a line under the title, or delete this line>
 Made by: <the name that players see as the maker>
 Version: <the version of the game, such as 1.0.0.0>
+Engine intro: <full, short or none>
 Name: <GameName> (the name of its folder and program: starts with a capital letter, only letters and digits)
 Folder of the engine: <the folder that has the file Shvlchck.slnx>
 Folder for the game: <a folder outside the engine's folder, new or with this game in it>
@@ -125,6 +126,7 @@ SETUP:
    If the folder already has the small game with a ball and a corner would be a better start, make a second game with --like in an empty folder beside it, and copy from there what this game needs.
 2. From then on, run all commands in the game's folder.
 3. In src/data/game.json, "title" is the Title above, "publisher" is Made by and "version" is Version. The title screen, in src/data/menus.json, shows the Title, and the Subtitle if there is one. Change what differs.
+   If the Engine intro above is full or short, the same file has the line "engineIntro" with that word, such as "engineIntro": "full". If it is none, the file has no such line. After that, leave it as it is, and build no intro of your own for the engine.
 4. Read the game's AGENTS.md, and all of docs/man/AI-Guide.md and docs/man/Engine-Systems.md in the engine's folder, before writing code. Do not guess names from other engines.
 5. If a build says that SDL3 is missing, run this once: dotnet run --project engine -- setup
 6. The game has a page for settings, src/data/settings-page.json. Keep it, and add a line for everything else that players can set, as "A page for settings" in the AI guide shows. Lines of the engine that the game does not need are left out. Keep "canBePortable" in src/data/game.json too.
@@ -254,6 +256,7 @@ Each star is a point. Three missed stars end the game.
 Title: Star Catch
 Made by: Robin's Games
 Version: 1.0.0.0
+Engine intro: none
 Name: StarCatch
 Folder of the engine: C:\Games\SHVLCHCK_ENGN
 Folder for the game: C:\Games\StarCatch

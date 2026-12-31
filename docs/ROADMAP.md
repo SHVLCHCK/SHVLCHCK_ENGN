@@ -131,6 +131,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 109 | [Quests, doors, keys and chests](man/AI-Guide.md#quests-doors-keys-and-chests), and a check that a game can be finished. The lane of Common Ground leads through the other three corners |
 | 110 | [Which kind of game needs which parts](man/AI-Guide.md#fights-and-enemies), [new games that start from a corner of Common Ground](man/Command-Line.md#start-from-a-corner-of-common-ground), and its cartridge on the shelf |
 | 112b | Everything in Common Ground that another game could use is in the engine now: [maps with fences that join](man/AI-Guide.md#draw-a-map-seen-from-above), [heroes, enemies and hearts](man/AI-Guide.md#draw-heroes-enemies-and-hearts), and [battles in turns that show themselves](man/AI-Guide.md#show-a-battle) |
+| 113 | [The engine's intro video](man/Exporting.md#show-the-engines-intro) at the start of a game, full or short, when the game asks for it. Any key skips it |
 
 All of it was made and tried on Windows.
 
@@ -255,7 +256,6 @@ The goal is an engine that can make games as simple as Mega Man, Final Fantasy I
 - **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine now has most of what such a program uses, such as typed text, scrolling, buttons, tabs and windows for files. [What is still missing](dev/Engine-Design.md#what-step-78-settled) is tables, text with several lines and drawing lines. SoundFonts wait for this rebuild, so that songs in a sampled style sound as intended. [NAudio](https://github.com/naudio/NAudio) (MIT) has a sampler to learn from.
 - **Realistic engine sounds.** [firing-order](https://github.com/Meenic/firing-order) (MIT) makes the sound of an engine while it runs, from the order in which its cylinders fire, its exhaust pipe and where the listener is. CarRacing2 can use it, perhaps with split screen. We would take the ideas, not the code.
 - **The voice synthesis editor.** Build it with SHVLCHCK too, next to SFXEDTR. The engine already [speaks with its voices](man/AI-Guide.md#speak-with-a-voice).
-- **A video intro.**
 - **Names of the older prototypes.** Their folders and projects could get names that say what they are. The titles inside the games can stay, and so can MarbleRun.
 
   | Game | New name |

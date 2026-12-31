@@ -50,6 +50,7 @@ public sealed class PublicApiTests
 
     private static readonly Assembly CoreLibrary = typeof(Color).Assembly;
     private static readonly Assembly PlatformLibrary = Assembly.Load("Shvlchck.Platform");
+    private static readonly Assembly VideosLibrary = Assembly.Load("Shvlchck.Videos");
     private static readonly Assembly AudioLibrary = typeof(SoundMixer).Assembly;
     private static readonly Assembly GraphicsLibrary = typeof(Frame).Assembly;
     private static readonly Assembly EngineLibrary = typeof(Game).Assembly;
@@ -96,6 +97,12 @@ public sealed class PublicApiTests
     }
 
     [Fact]
+    public void VideosLibraryShowsNothingToGames()
+    {
+        Assert.Empty(VideosLibrary.GetExportedTypes());
+    }
+
+    [Fact]
     public void NoPublicMemberUsesSdlOrPointers()
     {
         Assembly[] libraries =
@@ -124,7 +131,7 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(PlatformLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Platform"], GetEngineReferences(GraphicsLibrary));
         Assert.Equal(
-            ["Shvlchck.Audio", "Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Platform"],
+            ["Shvlchck.Audio", "Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Platform", "Shvlchck.Videos"],
             GetEngineReferences(EngineLibrary));
 
         // Only games know these, so a game carries only the ones that it uses.

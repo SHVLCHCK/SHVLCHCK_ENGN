@@ -1,6 +1,7 @@
 // 261230_code
 // 261230_documentation
 using System.Text;
+using Shvlchck.Core;
 
 namespace Shvlchck.Editors.Shelf;
 
@@ -23,6 +24,9 @@ internal sealed record PromptValues
     public required string Author { get; init; }
 
     public required string Version { get; init; }
+
+    /// <summary>Gets which intro of the engine the game shows, or null for none.</summary>
+    public EngineIntroLength? EngineIntro { get; init; }
 
     /// <summary>Gets the name of the game's folder and program.</summary>
     public required string Name { get; init; }
@@ -98,6 +102,7 @@ internal sealed class AgentGuide
             ["Subtitle:"] = values.Subtitle.Trim(),
             ["Made by:"] = values.Author.Trim(),
             ["Version:"] = values.Version.Trim(),
+            ["Engine intro:"] = DescribeIntro(values.EngineIntro),
             ["Name:"] = values.Name.Trim(),
             ["Folder of the engine:"] = values.EngineFolder,
             ["Folder for the game:"] = values.GameFolder,
@@ -142,6 +147,17 @@ internal sealed class AgentGuide
         }
 
         return values.Description.Trim().Length > 0 ? SeeDescription : NotDescribed;
+    }
+
+    /// <summary>The same words as in game.json.</summary>
+    private static string DescribeIntro(EngineIntroLength? intro)
+    {
+        return intro switch
+        {
+            EngineIntroLength.Full => "full",
+            EngineIntroLength.Short => "short",
+            _ => "none",
+        };
     }
 
     /// <returns>The line with its blank filled in, or null when it is left out because there is nothing for it.</returns>

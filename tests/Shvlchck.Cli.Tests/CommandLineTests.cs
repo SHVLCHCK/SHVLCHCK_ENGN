@@ -1,5 +1,5 @@
 // 261230_code
-// 261226_documentation
+// 261230_documentation
 using System.Net;
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
@@ -11,6 +11,7 @@ using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
 using Shvlchck.Cli.Songs;
 using Shvlchck.Cli.Sounds;
+using Shvlchck.Cli.Videos;
 
 namespace Shvlchck.Cli.Tests;
 
@@ -42,6 +43,7 @@ public sealed class CommandLineTests : IDisposable
         Assert.Contains("check", output.ToString());
         Assert.Contains("pack", output.ToString());
         Assert.Contains("export", output.ToString());
+        Assert.Contains("decoders", output.ToString());
         Assert.Contains("shaders", output.ToString());
         Assert.Contains("sounds <program>", output.ToString());
         Assert.Contains("song <file>", output.ToString());
@@ -151,6 +153,7 @@ public sealed class CommandLineTests : IDisposable
             new CheckCommand(output, errors),
             new PackCommand(output, errors),
             CreateExportCommand(downloads, output, errors),
+            CreateDecodersCommand(downloads, output, errors),
             CreateShadersCommand(downloads, output, errors),
             new SoundsCommand(output, errors),
             new SongCommand(output, errors),
@@ -165,7 +168,20 @@ public sealed class CommandLineTests : IDisposable
         FakePrograms programs = new((_, _) => "");
         Sdl3StaticBuilder sdl3Builder = new(
             new VerifiedDownloader(new HttpClient(downloads)), new CMakeFinder(programs, null), programs, output);
-        return new ExportCommand(sdl3Builder, programs, () => ExportPlatform.Windows, output, errors);
+        return new ExportCommand(
+            sdl3Builder, new VideoDecoderInstaller(new VerifiedDownloader(new HttpClient(downloads)), output), programs, () => ExportPlatform.Windows, output, errors);
+    }
+
+    private static DecodersCommand CreateDecodersCommand(FakeDownloads downloads, TextWriter output, TextWriter errors)
+    {
+        FakePrograms programs = new((_, _) => "");
+        VerifiedDownloader downloader = new(new HttpClient(downloads));
+        return new DecodersCommand(
+            new VideoDecoderInstaller(downloader, output),
+            new VideoDecoderBuilder(downloader, new CMakeFinder(programs, null), programs, output),
+            () => ExportPlatform.Windows,
+            output,
+            errors);
     }
 
     private static ShadersCommand CreateShadersCommand(FakeDownloads downloads, TextWriter output, TextWriter errors)

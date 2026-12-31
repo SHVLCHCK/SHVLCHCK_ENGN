@@ -347,6 +347,7 @@ internal sealed partial class ShelfProgram
             Resources = resourceLines,
             Author = details.Author,
             Version = details.Version,
+            EngineIntro = details.EngineIntro,
             Name = agentFileName,
             EngineFolder = services.EngineFolder,
             GameFolder = AgentGameFolder,

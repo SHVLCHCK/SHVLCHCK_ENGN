@@ -76,11 +76,12 @@ internal sealed partial class ShelfProgram
 
     public GameResources Resources => resources;
 
-    /// <summary>Gets the intro that the player chose for the game.</summary>
-    public EngineIntro ChosenIntro =>
-        includesIntro ? usesShortIntro ? EngineIntro.Short : EngineIntro.Full : EngineIntro.None;
+    /// <summary>Gets the intro that the player chose for the game, or null for none.</summary>
+    public EngineIntroLength? ChosenIntro =>
+        includesIntro ? usesShortIntro ? EngineIntroLength.Short : EngineIntroLength.Full : null;
 
-    private GameDetails Details => new(title.Trim(), subtitle.Trim(), author.Trim(), version.Trim());
+    private GameDetails Details =>
+        new(title.Trim(), subtitle.Trim(), author.Trim(), version.Trim()) { EngineIntro = ChosenIntro };
 
     private void OpenAgentPage()
     {
@@ -444,23 +445,21 @@ internal sealed partial class ShelfProgram
     /// <summary>The box for the short intro only shows while the intro is wanted.</summary>
     private void ShowIntroChoice()
     {
-        if (!services.OffersEngineIntro)
-        {
-            return;
-        }
-
         Screen.Indent(NameWidth);
-        Screen.CheckBox("Include engine intro", ref includesIntro);
+        bool isChanged = Screen.CheckBox("Include engine intro", ref includesIntro);
         Screen.Hint("The game shows the engine's intro video when it starts. Any key skips it.");
 
-        if (!includesIntro)
+        if (includesIntro)
         {
-            return;
+            Screen.Indent(NameWidth + ShortIntroIndent);
+            isChanged |= Screen.CheckBox("Use short intro", ref usesShortIntro);
+            Screen.Hint("Shows the shorter video in place of the full one.");
         }
 
-        Screen.Indent(NameWidth + ShortIntroIndent);
-        Screen.CheckBox("Use short intro", ref usesShortIntro);
-        Screen.Hint("Shows the shorter video in place of the full one.");
+        if (isChanged)
+        {
+            agentMessage = "";
+        }
     }
 
     private void AddResource(string path)

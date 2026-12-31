@@ -32,6 +32,8 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 - Parts that draw a map, a fight and a battle in turns for any game: ground, things, people, heroes, enemies, attacks, hearts, the bar of a boss, and sentences and sounds. Until now they were in Common Ground.
 - Fences on a map that join by themselves at corners, ends and gates.
 - Sounds that effects ask for are played by the engine.
+- [The engine's intro video](man/Exporting.md#show-the-engines-intro) for games that want it, with 15 or 4 seconds. The shelf has checkboxes for it, any key skips it, and `--intro` shows it while a game is made.
+- The `decoders` command, which downloads or builds what plays the intro.
 - A table in the guide that says which parts a kind of game needs.
 - A cartridge for Common Ground on the shelf.
 - A page [Sounds](../editors/SFXEDTR/docs/man/Sounds.md#find-a-sound) in SFXEDTR for the effects that are only heard. A card there is heard while the mouse rests on it.

@@ -6,7 +6,7 @@ description: Guides turning a game into a finished program for Windows and Apple
   SHVLCHCK Export Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261229
+  Last updated: 261230
 -->
 
 # SHVLCHCK Export Agent
@@ -30,6 +30,8 @@ Own how a game becomes something a player can start: building, packing data, nam
 - Beside the program lie `docs/manual.html`, the whole manual as one web page, and `README.txt`, a short text for somebody who only plays. The program never needs them. `"bringsManual": false` in `game.json` leaves the web page out.
 - A program with `"showsManual": true` carries its manual in its pack, in the folder `manual/`: the text, the pictures and the first picture of each animation. It never needs `docs/` or a connection for its own page. The line is separate from `bringsManual`, because finished games have no page for it and their packs must not grow.
 
+- A program with `"engineIntro": "full"` or `"short"` in its `game.json` shows the engine's intro before the game loads. Any error in it starts the game without it. Without the line, the program has no video, no decoder and none of the code: `ExportCommandTests` and `BreakoutExportTests` check the settings, and a comparison of sizes showed it. No finished game has the line.
+
 ## Approach
 
 The `export` command in `tools/Shvlchck.Cli` does the building. The settings for exported programs are in `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, which a program's folder imports the way `games/` does. A game in a folder of its own gets them through `build/Shvlchck.OutsideGame.targets`. Its export saves everything in the game's folder and never writes into the engine's.
@@ -45,6 +47,7 @@ The `export` command in `tools/Shvlchck.Cli` does the building. The settings for
 - Put the game's data in one pack, and embed it in the program as a resource on both systems. The export command does this after checking the data.
 - Take the name, publisher, version and icon from the pack, so that they always belong to the data inside. Add the licenses of the engine, SDL3 and .NET as a second resource, which `GameWindow.ShowLicenses` shows.
 - Leave out the development options with the `Shvlchck.DevelopmentOptions` switch, which removes their code during trimming. An exported game ignores all arguments and shows its errors in a message.
+- Link dav1d and Opus in the same way as SDL3, but only for a game with the intro. `VideoDecoderPackage` downloads them built, with a checked hash, because people who make games must not need Meson or NASM. [Video-Decoders.md](../../docs/dev/Video-Decoders.md) says how a package is made and published. Never replace a published package: raise its number.
 - If static SDL3 causes trouble, use the standard dynamic SDL3 library with Native AOT. Windows then ships the `.exe` and `SDL3.dll`, and the Mac version carries the library inside the `.app`. Tell the user before switching.
 
 ## What this rules out
@@ -75,6 +78,7 @@ The `export` command in `tools/Shvlchck.Cli` does the building. The settings for
 | Files that players change | Works for a new game, 2026-12-30, with version 26.12.9.10. A title changed in `mods/` was in the window's title. A broken menu, a wrong number and half a picture gave a message with the line and the original. An update kept a changed file and renewed the others. When the game stopped being portable, its saves were in the player's own folder, and the archive beside it had all 63 files | Not tested |
 | The manual and `README.txt` in the download | Works for a new game and for SFXEDTR, 2026-12-29. `docs/manual.html` opens from the unpacked folder. It made the download of SFXEDTR 16 MB larger, 35.8 MB in place of 19.7 | Not tested. `ditto` now packs the whole folder, not only the `.app` |
 | The manual inside the program | Works, 2026-12-29, with version 26.12.8.32. Starter and SFXEDTR were exported, and their packs were played without a window and without `docs`: "How to play" with the actions of a gamepad, and F1. SFXEDTR.exe grew from 35.9 to 42.6 MB, of which 6.0 MB are the manual. In Starter it is 2.2 MB, nearly all of it the picture of the cartridge, which new games do not have | Not tested |
+| The engine's intro | Works for a new game, 2026-12-30, with version 26.12.9.12. dav1d 1.6.0 and Opus 1.6.1 are linked in. The `.exe` grew from 16.5 to 22.5 MB with the full intro and to 20.5 MB with the short one. It played to its end, a key skipped it without choosing anything, closing the window ended the game, and after a crash the next start left it out | Not built and not tested |
 | Licenses for the player | Works for Breakout, 2026-12-23. The line in its settings opened the text file | Not tested |
 | Starts on a computer without developer tools | Not tested. The `.exe` asks only for libraries that are part of Windows | Not tested |
 | Player warnings match the description above | Not tested | Not tested |

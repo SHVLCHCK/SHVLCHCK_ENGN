@@ -33,12 +33,6 @@ internal interface IProgramStarter
 /// <param name="DocumentsFolder">Where a new game goes unless the player chooses another folder.</param>
 internal sealed record ShelfServices(IProgramStarter Programs, Func<string, bool> Open, string EngineFolder, string DocumentsFolder)
 {
-    /// <summary>
-    /// Gets whether the page about AI agents offers the engine's intro. It stays off until games can play it, because a box that does
-    /// nothing would mislead people.
-    /// </summary>
-    public bool OffersEngineIntro { get; init; }
-
     /// <summary>Gets the folder with the pictures of the cartridges and the wood, which is that of the program.</summary>
     public string PicturesFolder { get; init; } = AppContext.BaseDirectory;
 

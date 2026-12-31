@@ -1,9 +1,10 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Shvlchck.Core;
 
 namespace Shvlchck.Editors.Shelf;
 
@@ -19,6 +20,11 @@ internal sealed partial record GameDetails(string Title, string Subtitle, string
 
     private const string DataFolder = "src/data";
 
+    private const string IntroName = "engineIntro";
+
+    /// <summary>Gets which intro of the engine the game shows, or null for none.</summary>
+    public EngineIntroLength? EngineIntro { get; init; }
+
     /// <summary>The same rule as for "publisher" in game.json.</summary>
     public static bool IsAuthor(string author)
     {
@@ -33,7 +39,7 @@ internal sealed partial record GameDetails(string Title, string Subtitle, string
     }
 
     /// <summary>
-    /// Writes the title, the author and the version into the game's game.json, and the title and the subtitle onto its title screen.
+    /// Writes the title, the author, the version and the intro into the game's game.json, and the title and the subtitle onto its title screen.
     /// Everything else in the two files stays as it is.
     /// </summary>
     /// <param name="gameFolder">The folder of the game.</param>
@@ -48,7 +54,8 @@ internal sealed partial record GameDetails(string Title, string Subtitle, string
         {
             text = SetText(text, Title, "title");
             text = SetText(text, Author, "publisher");
-            return SetText(text, Version, "version");
+            text = SetText(text, Version, "version");
+            return SetIntro(text, EngineIntro);
         });
 
         string menus = Path.Combine(data, "menus.json");
@@ -88,6 +95,57 @@ internal sealed partial record GameDetails(string Title, string Subtitle, string
 
         string quoted = $"\"{JavaScriptEncoder.UnsafeRelaxedJsonEscaping.Encode(value)}\"";
         return Encoding.UTF8.GetString(bytes, 0, start) + quoted + Encoding.UTF8.GetString(bytes, end, bytes.Length - end);
+    }
+
+    /// <summary>Writes the line for the engine's intro after the version, changes it, or takes it out for null.</summary>
+    internal static string SetIntro(string json, EngineIntroLength? intro)
+    {
+        json = RemoveText(json, IntroName);
+
+        if (intro is null || FindText(Encoding.UTF8.GetBytes(json), ["version"]) is not (int start, int end))
+        {
+            return json;
+        }
+
+        byte[] bytes = Encoding.UTF8.GetBytes(json);
+        int name = bytes.AsSpan(0, start).LastIndexOf("\"version\""u8);
+        int gap = name - 1;
+
+        // The new line begins as the one of the version does.
+        while (gap >= 0 && char.IsWhiteSpace((char)bytes[gap]))
+        {
+            gap--;
+        }
+
+        string whiteSpace = Encoding.UTF8.GetString(bytes, gap + 1, name - gap - 1);
+        string line = $",{whiteSpace}\"{IntroName}\": \"{(intro == EngineIntroLength.Full ? "full" : "short")}\"";
+        return Encoding.UTF8.GetString(bytes, 0, end) + line + Encoding.UTF8.GetString(bytes, end, bytes.Length - end);
+    }
+
+    /// <summary>Takes a text with its name out of the outer object of a JSON document, with the comma that no longer belongs there.</summary>
+    private static string RemoveText(string json, string name)
+    {
+        byte[] bytes = Encoding.UTF8.GetBytes(json);
+
+        if (FindText(bytes, [name]) is not (int textStart, int end))
+        {
+            return json;
+        }
+
+        int start = bytes.AsSpan(0, textStart).LastIndexOf(Encoding.UTF8.GetBytes($"\"{name}\""));
+        int before = bytes.AsSpan(0, start).TrimEnd(" \r\n\t"u8).Length;
+
+        if (before > 0 && bytes[before - 1] == ',')
+        {
+            start = before - 1;
+        }
+        else
+        {
+            // It was the first one, so the comma after it goes.
+            end += bytes.AsSpan(end).IndexOfAnyExcept(", \r\n\t"u8);
+        }
+
+        return Encoding.UTF8.GetString(bytes, 0, start) + Encoding.UTF8.GetString(bytes, end, bytes.Length - end);
     }
 
     /// <returns>Where the text begins and ends, with its quotation marks, or null.</returns>

@@ -10,6 +10,7 @@ using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
 using Shvlchck.Cli.Songs;
 using Shvlchck.Cli.Sounds;
+using Shvlchck.Cli.Videos;
 
 namespace Shvlchck.Cli;
 
@@ -21,6 +22,7 @@ internal sealed class CommandLine(
     CheckCommand check,
     PackCommand pack,
     ExportCommand export,
+    DecodersCommand decoders,
     ShadersCommand shaders,
     SoundsCommand sounds,
     SongCommand song,
@@ -68,6 +70,9 @@ internal sealed class CommandLine(
           export <program>   Make a program that runs on its own, as a zip in its release folder, such as
                              games/prototypes/Breakout/release. Windows programs are exported on Windows, and Mac
                              programs on a Mac.
+          decoders           Download the video decoders, and check them. Only a game with the engine's intro needs them,
+                             and only for --intro, because the export command gets them by itself.
+                               --build                Build them from their source instead, which takes a few minutes.
           sounds <program>   Make a game's simple sounds from the descriptions in its src/sounds folder. They become WAV
                              files in src/data/sounds. Run it again after changing a description.
           sounds <effect> <wav> <seconds>
@@ -119,6 +124,12 @@ internal sealed class CommandLine(
 
             case ["export", string programPath]:
                 return await export.RunAsync(programPath);
+
+            case ["decoders"]:
+                return await decoders.RunAsync(AppContext.BaseDirectory, builds: false);
+
+            case ["decoders", DecodersCommand.BuildOption]:
+                return await decoders.RunAsync(AppContext.BaseDirectory, builds: true);
 
             case ["sounds", string programPath]:
                 return sounds.Run(programPath);
@@ -177,6 +188,7 @@ internal sealed class CommandLine(
             ["check", ..] => "The check command takes one argument, the program's folder.",
             ["pack", ..] => "The pack command takes one argument, the program's folder.",
             ["export", ..] => "The export command takes one argument, the program's folder.",
+            ["decoders", ..] => $"The decoders command takes no arguments, or {DecodersCommand.BuildOption}.",
             ["sounds", ..] => "The sounds command takes the program's folder, or the file of an effect, the WAV file to save and the seconds.",
             ["song", ..] => "The song command takes the song's project file, and then the WAV file to save if you want to choose it.",
             ["effects", ..] => "The effects command takes nothing, or the name of an effect and the game's folder.",

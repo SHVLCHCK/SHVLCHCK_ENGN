@@ -14,6 +14,10 @@ If saves seem to be missing after moving a game, check **Settings** and **Open t
 
 If a game says that it does not use [a file you changed](man/Exporting.md#files-that-players-can-change), the message names the file and what is wrong. Correct it and start the game again, or delete it to have the original back.
 
+If an exported game no longer shows [the engine's intro](man/Exporting.md#show-the-engines-intro), it was probably closed by force or crashed while the intro played. It then leaves the intro out until its `version` changes. To see it again at once, delete `engine-intro-running.txt` in the folder that **Open the save folder** shows.
+
+If the export says that the video decoders are not published yet, run the command `decoders --build`, or take the line `engineIntro` out of the game's `game.json`.
+
 | Code | Meaning | What to do |
 |---|---|---|
 | `SHV1001` | SDL3 has not been downloaded, or its library is not next to the program | Run `dotnet run --project tools/Shvlchck.Cli -- setup` from the repository folder, then build again. For a game with a folder of its own, the message has the right command |
@@ -79,6 +83,8 @@ If a game says that it does not use [a file you changed](man/Exporting.md#files-
 | `SHV26001` | A `ground.json` names a thing that is not in it, a fence has a side that does not exist, or a picture of a person is missing an animation | The message names the entry and says what to add. See [Draw a map seen from above](man/AI-Guide.md#draw-a-map-seen-from-above) |
 | `SHV28001` | The file with the look of a fight misses somebody or something that the fight needs, or the rows of the hearts have different lengths | The message names the entry and says what to add. See [Draw heroes, enemies and hearts](man/AI-Guide.md#draw-heroes-enemies-and-hearts) |
 | `SHV29001` | The file with the look of a battle misses a figure, a condition or a sentence that the battle needs | The message names the entry and says what to add. See [Show a battle](man/AI-Guide.md#show-a-battle) |
+| `SHV30001` | The video of the engine's intro is damaged, or is another kind of file. The game starts without it | Get `media/EngineIntroVideo` of the engine again, and export the game again. The engine plays only its own two videos |
+| `SHV30002` | The libraries that play the engine's intro are missing, or have the wrong version. The game starts without the intro | Run `dotnet run --project tools/Shvlchck.Cli -- decoders`. In a game with a folder of its own, that is `dotnet run --project engine -- decoders` |
 | `COMMONGROUND1` | A data file of Common Ground has a mistake that the check command cannot find, such as a map without the mark at which the heroine begins | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `BREAKOUT1` | A data file of Fixin' has a mistake that the check command cannot find, such as a row of bricks with the wrong length | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `MARBLERUN1` | A data file of Marble Run has a mistake that the check command cannot find, such as a course whose finish is in a pit | The message names the file and says how to correct it. The error comes from the game and not from the engine |
