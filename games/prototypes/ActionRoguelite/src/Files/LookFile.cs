@@ -26,11 +26,8 @@ internal sealed record ToolEntry
     [DataValue("The name. The parts of her figure that are only drawn with it say the same name.")]
     public required string Name { get; init; }
 
-    [DataValue("The movement with which she swings it.")]
+    [DataValue("The move in fight/moves.json with which she swings it. Her figure has a movement with the same name.")]
     public required string Swing { get; init; }
-
-    [DataValue("How many seconds after a swing the next one can begin.", Minimum = 0.02, Maximum = 10)]
-    public required float SecondsPerSwing { get; init; }
 }
 
 /// <summary>The contents of <c>look.json</c>: the figures and the texts while playing.</summary>
@@ -44,14 +41,8 @@ internal sealed record LookFile
     [DataValue("The heroine.")]
     public required FigureEntry Heroine { get; init; }
 
-    [DataValue("The clods.")]
-    public required FigureEntry Clod { get; init; }
-
     [DataValue("How she shows behind a wall or a pillar.")]
     public required HiddenLook Hidden { get; init; }
-
-    [DataValue("The effect at the blade of her tool when it hits.", FileExtension = ".json")]
-    public required string Sparks { get; init; }
 
     [DataValue("The font of the texts while playing.", FileExtension = ".json")]
     public required string Font { get; init; }

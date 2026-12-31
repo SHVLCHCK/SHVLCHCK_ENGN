@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Art;
@@ -25,6 +25,7 @@ public sealed class GameArtTests
     [Theory]
     [InlineData("heroine")]
     [InlineData("clod")]
+    [InlineData("rat")]
     public void TheFiguresMatchTheTextFiles(string name)
     {
         using GameData textFiles = OpenTextFiles();
@@ -41,7 +42,7 @@ public sealed class GameArtTests
     [Fact]
     public void EveryFigureIsTestedAndSaved()
     {
-        Assert.Equal(["heroine", "clod"], GameArt.FigureNames);
+        Assert.Equal(["heroine", "clod", "rat"], GameArt.FigureNames);
     }
 
     [Fact]

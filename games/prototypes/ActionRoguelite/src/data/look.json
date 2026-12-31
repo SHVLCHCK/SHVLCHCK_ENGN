@@ -2,11 +2,9 @@
   "$schema": "../schemas/look.schema.json",
   "formatVersion": 1,
   "heroine": { "figure": "figures/heroine.json", "movements": "figures/heroine-movements.json", "height": 1.5, "spotSize": [0.95, 0.6], "spotDarkness": 0.55 },
-  "clod": { "figure": "figures/clod.json", "movements": "figures/clod-movements.json", "height": 0.72, "spotSize": [0.75, 0.45], "spotDarkness": 0.55 },
   "hidden": { "inside": "#6b4a36", "edge": "#ffc878", "edgeWidth": 0.035, "from": 0.05 },
-  "sparks": "effects/metal-sparks.json",
   "font": "fonts/plain.json",
-  "helpText": "View: {view}  ({next-view})     Light: {light}  ({next-light})     Swing: {swing}     Tool: {tool}  ({next-tool})     Pause: {pause}",
+  "helpText": "Swing: {swing}    Roll: {roll}    Dig: {dig}    Tool: {tool} ({next-tool})    View: {view} ({next-view})    Light: {light} ({next-light})    Pause: {pause}",
   "helpHeight": 0.032,
   "helpColor": "#e6d8c8"
 }

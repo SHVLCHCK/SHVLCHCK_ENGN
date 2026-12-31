@@ -100,7 +100,12 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 [ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) is only one room so far.
 
-- She swings through everything, because nobody can be hit yet.
+- Nobody has played the fight in a window yet. Its numbers are one careful guess, and a program with the reactions of a person wins most times.
+- A clod that stands behind her or behind the pillar can warn without being seen well. The sign on the ground shows below them.
+- She walks over the holes that she digs as if they were covered.
+- An enemy that is pushed over a hole does not fall in. It has to walk there.
+- The big clod is the small one drawn larger, and its line is thicker for that reason.
+- With 1,000 enemies in the room, the picture is just about smooth on a fast graphics card, and with 2,000 it is not. The game needs about 80.
 - For a moment in some turns, a part of her jumps from one drawn side to the next. Her head has seven sides, and most other parts have five.
 - When she looks away from you, her head covers a part of the raised pickaxe.
 - Where she shows behind the pillar, she is one flat color, and her arms cannot be told from her body.

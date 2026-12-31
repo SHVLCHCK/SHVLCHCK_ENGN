@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.ActionRoguelite;
@@ -15,6 +15,10 @@ public sealed class RoomPictureTests
     private const string Play = "press menu-select\n";
     private const string GoBehindThePillar = "hold move-up for 55 steps\nhold move-right for 41 steps\nhold move-down for 20 steps\nwait 60 steps";
 
+    /// <summary>Three blows of the shovel. The picture shows the pieces shortly after the last one.</summary>
+    private const string BreakTheWall = "hold move-right for 90 steps\nhold move-right and move-up for 30 steps\nhold move-up for 25 steps\n"
+        + "hold swing for 1 step\nwait 24 steps\nhold swing for 1 step\nwait 24 steps\nhold swing for 1 step\nwait 22 steps";
+
     private static readonly ScreenSize Size = new(640, 360);
 
     [Theory]
@@ -23,7 +27,8 @@ public sealed class RoomPictureTests
     [InlineData("High.png", "press next-view\npress next-view\nwait 30 steps")]
     [InlineData("Moonlight.png", "press next-light\nwait 30 steps")]
     [InlineData("BehindThePillar.png", GoBehindThePillar)]
-    [InlineData("BehindAClod.png", "hold move-up for 26 steps\nhold move-left for 16 steps\nwait 30 steps")]
+    [InlineData("Fight.png", "wait 300 steps\nhold swing for 1 step\nwait 10 steps")]
+    [InlineData("BreakingWall.png", BreakTheWall)]
     public void TheRoomLooksLikeItsPicture(string fileName, string script)
     {
         SavedPicture.AssertLooksLike(fileName, Draw(Play + script));

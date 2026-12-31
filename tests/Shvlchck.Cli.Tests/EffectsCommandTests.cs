@@ -1,5 +1,5 @@
-// 261230_code
-// 261228_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
 using Shvlchck.Effects;
@@ -49,6 +49,9 @@ public sealed class EffectsCommandTests : IDisposable
     [Theory]
     [InlineData("healing", true)]
     [InlineData("torch", false)]
+
+    // Footprints have no parts, only marks.
+    [InlineData("footprints-in-sand", false)]
     public void ACopyOfAnEffectWithWordsSaysThatItNeedsAFont(string name, bool hasWords)
     {
         Assert.Equal(ExitCode.Success, Copy(name, games.AddGame("First")));

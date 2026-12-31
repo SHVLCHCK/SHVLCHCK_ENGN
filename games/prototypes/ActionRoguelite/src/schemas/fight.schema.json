@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "fight",
+  "description": "What the heroine can take, and the rules of digging.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "heroine": {
+      "description": "Her health, and what happens when she is hit.",
+      "type": "object",
+      "properties": {
+        "health": {
+          "description": "How much health there is at the beginning.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "whenHit": {
+          "description": "What a hit does, apart from taking health.",
+          "type": "object",
+          "properties": {
+            "dazedSeconds": {
+              "description": "How long somebody can do nothing after a hit, in seconds.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            },
+            "stopsMove": {
+              "description": "Whether a hit stops the move of this fighter. If not, a hit during a move only takes health: no push and no daze.",
+              "type": "boolean"
+            },
+            "pushShare": {
+              "description": "How much of a push counts. 1 is all of it, and somebody heavy has less. Leave it out for 1.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "safeSeconds": {
+              "description": "How long nothing can hit again after a hit, in seconds. It counts from the hit, so it must be longer than 'dazedSeconds' to help. Leave it out for not at all.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "dazedSeconds",
+            "stopsMove"
+          ],
+          "additionalProperties": false
+        },
+        "beatenSeconds": {
+          "description": "How long somebody who was beaten can still be seen, in seconds, such as for falling over. Nothing can hit them anymore.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "rememberSeconds": {
+          "description": "How long a move that is asked for too early is remembered, in seconds, such as a press shortly before the end of a swing. About 0.2 feels right for a player. Leave it out for not at all.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "onlyHitWhenOpen": {
+          "description": "Whether blows count only during a 'rest' with 'isOpen'. At all other times they bounce off. Leave it out when blows always count.",
+          "type": "boolean"
+        },
+        "touch": {
+          "description": "What it does to whoever touches the body, such as that of a beetle. Leave it out when touching hurts nobody.",
+          "type": "object",
+          "properties": {
+            "damage": {
+              "description": "How much health it takes. 0 only pushes.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "push": {
+              "description": "How far it pushes somebody away. Leave it out for not at all.",
+              "type": "object",
+              "properties": {
+                "tiles": {
+                  "description": "How far it pushes, in tiles, when no wall is in the way.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "seconds": {
+                  "description": "How long the push takes, in seconds. It begins fast and gets slower.",
+                  "type": "number",
+                  "minimum": 0.01,
+                  "maximum": 60
+                },
+                "tilesHigh": {
+                  "description": "How high the push throws somebody as well, in tiles, in a game that is seen from the side. Leave it out for a third of 'tiles'. Seen from above, it does nothing.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "tiles",
+                "seconds"
+              ],
+              "additionalProperties": false
+            },
+            "dazedSeconds": {
+              "description": "How long it dazes somebody, in seconds. Leave it out for the 'dazedSeconds' of the one who is hit.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "damage"
+          ],
+          "additionalProperties": false
+        },
+        "canBeJumpedOn": {
+          "description": "Whether somebody with 'jumpsOn' can jump on top of it, in a game that is seen from the side. Then the jump counts, and the touch does not. Leave it out for no.",
+          "type": "boolean"
+        },
+        "jumpsOn": {
+          "description": "What happens when this fighter falls on top of somebody with 'canBeJumpedOn', in a game that is seen from the side. Leave it out for nothing.",
+          "type": "object",
+          "properties": {
+            "damage": {
+              "description": "How much health it takes from the one below.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "bounceTilesHigh": {
+              "description": "How high the one who jumped bounces, in tiles. The fight says it in 'BounceTilesHigh', and the game does it.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "damage",
+            "bounceTilesHigh"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "health",
+        "whenHit",
+        "beatenSeconds"
+      ],
+      "additionalProperties": false
+    },
+    "holes": {
+      "description": "The holes that she digs.",
+      "type": "object",
+      "properties": {
+        "begins": {
+          "description": "The move that begins when somebody falls into a hole. Only an enemy with this move in its 'gameBegins' does.",
+          "type": "string"
+        },
+        "tilesInFront": {
+          "description": "How far in front of whoever digs it the middle of a hole is, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "tilesWide": {
+          "description": "How wide a hole is, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "mostAtOnce": {
+          "description": "How many holes there can be. One more closes the oldest one.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "mostHeld": {
+          "description": "How many a hole can hold. Everybody else runs over it.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "seconds": {
+          "description": "After how many seconds a hole closes when nobody fell into it. Otherwise it closes when the first one gets out.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3600
+        }
+      },
+      "required": [
+        "begins",
+        "tilesInFront",
+        "tilesWide",
+        "mostAtOnce",
+        "mostHeld",
+        "seconds"
+      ],
+      "additionalProperties": false
+    },
+    "softWallHealth": {
+      "description": "How much damage a soft wall takes until it breaks. The damage of her tools is in moves.json.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "secondsAfterWin": {
+      "description": "How many seconds after the last enemy the player can begin again.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    }
+  },
+  "required": [
+    "formatVersion",
+    "heroine",
+    "holes",
+    "softWallHealth",
+    "secondsAfterWin"
+  ],
+  "additionalProperties": false
+}

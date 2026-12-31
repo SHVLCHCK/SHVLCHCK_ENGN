@@ -501,11 +501,11 @@ public sealed class Frame
         if (PaintingInstance.IsOnSurface(painting, calmPose))
         {
             // The view can be a little larger than without zooming, and never much smaller, so the calm one is good enough for the corners.
-            DrawList.Add(PaintingInstance.OnSurface(painting, calmPose), painting.Layer, painting.IsLit, isOnSurface: true);
+            DrawList.Add(PaintingInstance.OnSurface(painting, calmPose), painting.Layer, painting.IsLit, isOnSurface: true, painting.IsBelowOthers);
             return;
         }
 
-        DrawList.Add(PaintingInstance.From(painting, calmPose), painting.Layer, painting.IsLit);
+        DrawList.Add(PaintingInstance.From(painting, calmPose), painting.Layer, painting.IsLit, isBelowOthers: painting.IsBelowOthers);
     }
 
     /// <summary>Draws a mixed pattern on something flat or on a ball, such as a magic circle or a shield.</summary>

@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Sword",
+  "about": "A bright crescent behind a blade that swings once.",
+  "theme": "hits",
+  "group": "Swings",
+  "tags": ["slash", "cut", "blade", "swoosh", "melee"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "weapon",
+  "colors": { "steel": "#c4dcf2", "deep": "#4a6f9c", "edge": "#ffffff" },
+  "controls": [
+    { "name": "Length", "about": "For how long the band stays behind the blade.", "most": 3, "changes": ["band.life", "edge.life"] },
+    { "name": "Width", "about": "How much of the blade leaves a band.", "most": 1.3, "changes": ["band.width", "edge.width"] },
+    { "name": "Light", "about": "How brightly it shines.", "most": 3, "changes": ["band.shine", "edge.shine"] }
+  ],
+  "styles": {
+    "cartoon": { "band.opacity": "lateFade", "edge.width": 0.13 },
+    "pixelArt": { "band.opacity": "lateFade" }
+  },
+  "parts": [
+    {
+      "id": "band", "kind": "ribbon", "isSwing": true, "color": "steel", "endColor": "deep", "hotColor": "edge", "width": 0.52,
+      "opacity": ["fade", 0.75], "life": 0.16, "shine": 0.5, "halo": 0.1
+    },
+    {
+      "id": "edge", "kind": "ribbon", "isSwing": true, "color": "edge", "endColor": "steel", "width": 0.1, "opacity": "quickFade",
+      "life": 0.112, "shine": 1.2, "halo": 0.35
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/swish-light.wav", "volume": 0.8, "pitch": [0.93, 1.07] }
+  ]
+}

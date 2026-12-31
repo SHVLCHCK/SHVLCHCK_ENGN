@@ -15,33 +15,58 @@ internal readonly record struct Torch(Vector2 Place, Vector2 AwayFromWall);
 /// <summary>A room from a file, and what its marks mean.</summary>
 internal sealed class Room
 {
+    /// <summary>The mark of the walls that break. They are not in the shapes of the room, because each of them goes away by itself.</summary>
+    public const string SoftWallMark = "soft-wall";
+
     private const string HeroineMark = "heroine";
     private const string TorchMark = "torch";
-    private const string ClodMark = "clod";
+    private const string HeartMark = "heart";
 
     /// <summary>The walls beside a tile in the order in which a torch chooses one: first the one that the viewer sees best.</summary>
     private static readonly (int Column, int Row)[] WallsToHangOn = [(0, 1), (-1, 0), (1, 0)];
 
-    private Room(TileMap map, Vector2 start, IReadOnlyList<Torch> torches, IReadOnlyList<Vector2> clods)
+    private readonly TileMap map;
+
+    private Room(TileMap map, Vector2 start, IReadOnlyList<Torch> torches, IReadOnlyList<Vector2> hearts)
     {
-        Map = map;
+        this.map = map;
         Start = start;
         Torches = torches;
-        Clods = clods;
+        Hearts = hearts;
     }
-
-    public TileMap Map { get; }
 
     /// <summary>Where she begins.</summary>
     public Vector2 Start { get; }
 
     public IReadOnlyList<Torch> Torches { get; }
 
-    /// <summary>Where clods stand.</summary>
-    public IReadOnlyList<Vector2> Clods { get; }
+    /// <summary>Where hearts lie from the beginning.</summary>
+    public IReadOnlyList<Vector2> Hearts { get; }
+
+    /// <summary>The tiles with walls that break.</summary>
+    public IEnumerable<TileMark> SoftWalls => Find(map, SoftWallMark);
 
     /// <summary>The middle of the map.</summary>
-    public Vector2 Middle => new Vector2(Map.Columns, Map.Rows) / 2f;
+    public Vector2 Middle => new Vector2(map.Columns, map.Rows) / 2f;
+
+    /// <summary>Makes a map for one visit, which may change it.</summary>
+    public TileMap CreateMap()
+    {
+        return map.Copy();
+    }
+
+    /// <summary>Makes a map in which all soft walls are gone, for the shapes of everything that always stays.</summary>
+    public TileMap CreateMapWithoutSoftWalls()
+    {
+        TileMap open = map.Copy();
+
+        foreach (TileMark wall in SoftWalls)
+        {
+            open.SetShape(wall.Column, wall.Row, TileShape.Empty);
+        }
+
+        return open;
+    }
 
     /// <summary>Reads a room.</summary>
     /// <param name="data">The game's data.</param>
@@ -57,7 +82,7 @@ internal sealed class Room
 
         foreach (TileMark mark in map.Marks)
         {
-            if (mark.Name is not (HeroineMark or TorchMark or ClodMark) && !look.Look.Kinds.ContainsKey(mark.Name))
+            if (mark.Name is not (HeroineMark or TorchMark or HeartMark or SoftWallMark) && !look.Look.Kinds.ContainsKey(mark.Name))
             {
                 throw DataMistake.In(
                     fileName, $"Nothing is known about the mark '{mark.Name}'. Correct its name, or add it to 'kinds' in {RoomLookFile.FileName}.");
@@ -75,7 +100,7 @@ internal sealed class Room
             map,
             GetMiddle(starts[0]),
             [.. Find(map, TorchMark).Select(mark => HangOnWall(map, mark, fileName))],
-            [.. Find(map, ClodMark).Select(GetMiddle)]);
+            [.. Find(map, HeartMark).Select(GetMiddle)]);
     }
 
     private static IEnumerable<TileMark> Find(TileMap map, string name)

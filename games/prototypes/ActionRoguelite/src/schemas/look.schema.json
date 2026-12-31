@@ -55,49 +55,6 @@
       ],
       "additionalProperties": false
     },
-    "clod": {
-      "description": "The clods.",
-      "type": "object",
-      "properties": {
-        "figure": {
-          "description": "The file with its joints and pictures, which the art program wrote.",
-          "type": "string",
-          "x-dataFile": ".json"
-        },
-        "movements": {
-          "description": "The file with its movements.",
-          "type": "string",
-          "x-dataFile": ".json"
-        },
-        "height": {
-          "description": "How high it is from the ground to the top, in tiles.",
-          "type": "number",
-          "minimum": 0.05,
-          "maximum": 20
-        },
-        "spotSize": {
-          "description": "How wide the soft dark spot below it is from left to right, and from front to back, in tiles.",
-          "type": "array",
-          "items": {
-            "type": "number"
-          }
-        },
-        "spotDarkness": {
-          "description": "How dark that spot is, from 0 to 1.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        }
-      },
-      "required": [
-        "figure",
-        "movements",
-        "height",
-        "spotSize",
-        "spotDarkness"
-      ],
-      "additionalProperties": false
-    },
     "hidden": {
       "description": "How she shows behind a wall or a pillar.",
       "type": "object",
@@ -137,11 +94,6 @@
       ],
       "additionalProperties": false
     },
-    "sparks": {
-      "description": "The effect at the blade of her tool when it hits.",
-      "type": "string",
-      "x-dataFile": ".json"
-    },
     "font": {
       "description": "The font of the texts while playing.",
       "type": "string",
@@ -168,9 +120,7 @@
   "required": [
     "formatVersion",
     "heroine",
-    "clod",
     "hidden",
-    "sparks",
     "font",
     "helpText",
     "helpHeight",

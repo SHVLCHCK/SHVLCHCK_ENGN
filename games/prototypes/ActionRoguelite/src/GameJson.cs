@@ -8,6 +8,8 @@ namespace Shvlchck.Games.ActionRoguelite;
 
 /// <summary>The code that .NET generates for reading and writing the game's files. Add a line for each new kind of file.</summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSerializable(typeof(FightFile))]
+[JsonSerializable(typeof(FightLookFile))]
 [JsonSerializable(typeof(FigureFile))]
 [JsonSerializable(typeof(HeroineFile))]
 [JsonSerializable(typeof(LightsFile))]

@@ -32,6 +32,10 @@ internal sealed class FigurePlayer
     private float flowSeconds;
     private float flowTime;
 
+    /// <summary>Whether the game says how far the movement on top is, and whether it did so since the last step.</summary>
+    private bool isLed;
+    private bool wasLed;
+
     /// <param name="skeleton">The joints.</param>
     /// <param name="movements">All movements of the figure.</param>
     /// <param name="first">The name of the one with which it begins.</param>
@@ -50,9 +54,7 @@ internal sealed class FigurePlayer
         Array.Fill(groupShares, 1f);
         wantedGroupShares = [.. groupShares];
         movement = Find(first);
-        moment = startsAt;
-        FindWantedPose(pose);
-        pose.CopyTo(previousPose, 0);
+        Restart(first, startsAt);
     }
 
     /// <summary>The name of the movement below, such as running.</summary>
@@ -68,6 +70,23 @@ internal sealed class FigurePlayer
 
     /// <summary>The pose of the step before, for smooth drawing.</summary>
     public ReadOnlySpan<JointPose> PreviousPose => previousPose;
+
+    /// <summary>Forgets everything and begins anew, such as when the figure becomes somebody else. It does not flow there.</summary>
+    /// <param name="first">The name of the movement with which it begins.</param>
+    /// <param name="startsAt">The part of it that is skipped.</param>
+    public void Restart(string first, float startsAt = 0f)
+    {
+        movement = Find(first);
+        moment = startsAt;
+        over = null;
+        isLed = false;
+        wasLed = false;
+        flowSeconds = 0f;
+        flowTime = 0f;
+        reached.Clear();
+        FindWantedPose(pose);
+        pose.CopyTo(previousPose, 0);
+    }
 
     /// <summary>Begins a movement, unless it goes on already.</summary>
     /// <param name="name">Its name.</param>
@@ -88,10 +107,26 @@ internal sealed class FigurePlayer
     /// <param name="name">Its name.</param>
     public void PlayOver(string name)
     {
-        over = Find(name);
-        overMoment = 0f;
-        wantedGroupShares.CopyTo(groupShares, 0);
-        BeginFlow(pose, over.FlowSeconds);
+        isLed = false;
+        BeginOver(name, 0f);
+    }
+
+    /// <summary>
+    /// Plays a movement over the other one, and says how far it is, so that it always fits the rules, also when they change their tempo. Call it before
+    /// each step. It ends with the first step without it.
+    /// </summary>
+    /// <param name="name">Its name.</param>
+    /// <param name="at">The part of it that is over, from 0 to 1. When it is less than before, the movement begins again.</param>
+    public void LeadOver(string name, float at)
+    {
+        if (!isLed || over is null || over.Name != name || at < overMoment)
+        {
+            BeginOver(name, at);
+        }
+
+        overMoment = at;
+        isLed = true;
+        wasLed = true;
     }
 
     /// <summary>Says how much of the movement on top counts for a group of joints, such as none for legs that run. It changes softly.</summary>
@@ -119,13 +154,7 @@ internal sealed class FigurePlayer
 
         if (over is not null)
         {
-            overMoment = Advance(over, overMoment, seconds, length);
-            StepShares(seconds);
-
-            if (overMoment >= 1f && !over.Repeats)
-            {
-                EndOver();
-            }
+            StepOver(over, seconds, length);
         }
 
         flowTime += seconds;
@@ -133,11 +162,33 @@ internal sealed class FigurePlayer
         AddFlow();
     }
 
+    private void StepOver(FigureMovement played, float seconds, float length)
+    {
+        overMoment = isLed ? overMoment : Advance(played, overMoment, seconds, length);
+        StepShares(seconds);
+        bool isOver = isLed ? !wasLed : overMoment >= 1f && !played.Repeats;
+        wasLed = false;
+
+        if (isOver)
+        {
+            EndOver();
+        }
+    }
+
+    private void BeginOver(string name, float at)
+    {
+        over = Find(name);
+        overMoment = at;
+        wantedGroupShares.CopyTo(groupShares, 0);
+        BeginFlow(pose, over.FlowSeconds);
+    }
+
     private void EndOver()
     {
         // The new pose would jump to the movement below, so the figure flows back from what was seen last.
         float back = over!.FlowSeconds;
         over = null;
+        isLed = false;
         BeginFlow(previousPose, back);
     }
 

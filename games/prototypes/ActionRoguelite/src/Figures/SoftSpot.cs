@@ -14,12 +14,6 @@ internal sealed class SoftSpot(GraphicsDevice graphics)
 {
     private const int Sides = 32;
 
-    /// <summary>
-    /// See-through things are drawn from back to front by their positions. A spot lies below everybody, so its position is far behind the
-    /// room, and its corners are as far in front of that. Otherwise it could be drawn over the feet of somebody who stands behind it.
-    /// </summary>
-    private const float FarBehind = 256f;
-
     /// <summary>High enough above the ground not to flicker, and too low to be seen.</summary>
     private const float AboveGround = 0.012f;
 
@@ -39,11 +33,14 @@ internal sealed class SoftSpot(GraphicsDevice graphics)
     {
         frame.Draw(new MeshInstance(mesh, white)
         {
-            Position = feet + (away * (FarBehind * size.Y / 2f)) + (Vector3.UnitY * AboveGround),
+            Position = feet + (Vector3.UnitY * AboveGround),
             Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Atan2(-away.X, -away.Z)),
             Scale = new Vector3(size.X / 2f, 1f, size.Y / 2f),
             Tint = Color.Black with { Alpha = darkness },
             IsLit = false,
+
+            // Otherwise it could be drawn over the feet of somebody who stands behind it.
+            IsBelowOthers = true,
         });
     }
 
@@ -72,7 +69,7 @@ internal sealed class SoftSpot(GraphicsDevice graphics)
 
     private static MeshVertex CreateCorner(Vector2 place, float darkness)
     {
-        return new MeshVertex(new Vector3(place.X, 0f, place.Y + FarBehind), Vector2.Zero, Color.White with { Alpha = darkness });
+        return new MeshVertex(new Vector3(place.X, 0f, place.Y), Vector2.Zero, Color.White with { Alpha = darkness });
     }
 
     private static Image CreateWhite()

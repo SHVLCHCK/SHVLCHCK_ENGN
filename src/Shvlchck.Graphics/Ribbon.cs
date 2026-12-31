@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -29,6 +29,12 @@ public readonly record struct Ribbon()
 
     /// <summary>Gets how it is drawn. A <see cref="PaintingLook.PixelSize"/> makes no difference to a band along one way.</summary>
     public PaintingLook Look { get; init; }
+
+    /// <summary>
+    /// Gets whether it is drawn before all other see-through things of its layer, for a line that lies on the ground below everybody.
+    /// Those that say so cover each other in the order in which they were drawn. What is solid still hides them.
+    /// </summary>
+    public bool IsBelowOthers { get; init; }
 
     /// <summary>Gets the draw layer.</summary>
     public int Layer { get; init; }

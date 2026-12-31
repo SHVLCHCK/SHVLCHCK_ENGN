@@ -296,6 +296,13 @@
       "type": "number",
       "minimum": 0,
       "maximum": 20
+    },
+    "keepsMarks": {
+      "description": "The pictures of the ground on which feet leave marks.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
   },
   "required": [
@@ -303,7 +310,8 @@
     "look",
     "torches",
     "air",
-    "airHeight"
+    "airHeight",
+    "keepsMarks"
   ],
   "additionalProperties": false
 }

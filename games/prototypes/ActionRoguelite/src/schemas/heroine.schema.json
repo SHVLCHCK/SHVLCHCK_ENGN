@@ -122,20 +122,13 @@
             "type": "string"
           },
           "swing": {
-            "description": "The movement with which she swings it.",
+            "description": "The move in fight/moves.json with which she swings it. Her figure has a movement with the same name.",
             "type": "string"
-          },
-          "secondsPerSwing": {
-            "description": "How many seconds after a swing the next one can begin.",
-            "type": "number",
-            "minimum": 0.02,
-            "maximum": 10
           }
         },
         "required": [
           "name",
-          "swing",
-          "secondsPerSwing"
+          "swing"
         ],
         "additionalProperties": false
       }

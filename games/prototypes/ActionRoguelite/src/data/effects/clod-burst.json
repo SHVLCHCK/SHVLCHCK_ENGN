@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Clod bursts",
+  "about": "A lump of earth falls apart into clods, crumbs and a few leaves. It is silent and shakes nothing, so many can burst at once.",
+  "theme": "hits",
+  "group": "Digging",
+  "tags": ["dirt", "soil", "leaf", "enemy", "crowd", "crumble"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "hit",
+  "colors": { "earth": "#a8693c", "dark": "#5f3a22", "dust": "#c39a6a", "leaf": "#7fc046" },
+  "controls": [
+    { "name": "Clods", "about": "How many clods fly.", "most": 4, "changes": ["clods.count", "crumbs.count"] },
+    { "name": "Dust", "about": "How much dust there is.", "most": 4, "changes": ["dust.count"] },
+    { "name": "Leaves", "about": "How many leaves fly.", "most": 6, "changes": ["leaves.count"] }
+  ],
+  "styles": {
+    "cartoon": { "dust.opacity": "lateFade" }
+  },
+  "parts": [
+    {
+      "id": "clods", "kind": "pieces", "form": "stone", "color": "earth", "otherColor": "dark", "count": [6, 8],
+      "life": [0.5, 0.9], "size": ["hold", 0.08, 0.2], "spread": 0.15, "forwardSpeed": [0.6, 2.6], "sidewaysSpeed": [0.2, 1.4],
+      "upwardSpeed": [1.2, 3.6], "gravity": 13, "groundBelow": 0.3, "bounce": 0.3, "turnDegrees": [-600, 600]
+    },
+    {
+      "id": "crumbs", "kind": "particles", "picture": "square", "color": "earth", "otherColor": "dark", "count": [6, 9],
+      "life": [0.3, 0.7], "size": ["hold", 0.03, 0.06], "spread": 0.15, "forwardSpeed": [0.4, 2.4], "outwardSpeed": [0.5, 2], "gravity": 10,
+      "groundBelow": 0.3
+    },
+    {
+      "id": "leaves", "kind": "particles", "picture": "square", "color": "leaf", "count": [2, 3], "life": [0.6, 1],
+      "size": ["hold", 0.06, 0.1], "spread": 0.1, "sidewaysSpeed": [0.3, 1.2], "upwardSpeed": [1.8, 3.4], "gravity": 6, "slowing": 1.2,
+      "turnDegrees": [-500, 500], "groundBelow": 0.3
+    },
+    {
+      "id": "dust", "kind": "puffs", "color": "dust", "count": [2, 3], "life": [0.25, 0.5], "size": ["swell", 0.35, 0.6],
+      "opacity": ["fade", 0.6], "forwardSpeed": [0.2, 1.2], "outwardSpeed": [0.2, 0.9], "slowing": 4
+    }
+  ]
+}

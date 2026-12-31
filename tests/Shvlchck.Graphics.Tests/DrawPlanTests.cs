@@ -1,5 +1,5 @@
 // 261230_code
-// 261228_documentation
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Graphics.Rendering;
 
@@ -59,6 +59,21 @@ public sealed class DrawPlanTests
         Build();
 
         Assert.Equal([1, 2, 0], plan.SpriteOrder.ToArray());
+    }
+
+    /// <summary>A sign on the ground may reach farther to the viewer than the feet of somebody who stands on it.</summary>
+    [Fact]
+    public void WhatIsBelowOthersIsDrawnBeforeThemInTheOrderOfDrawing()
+    {
+        DrawSprite(sheet, z: -3f);
+        frame.Draw(new Painting(PaintingPattern.Circle, Vector2.One) { Position = new Vector3(0f, 0f, 2f), IsBelowOthers = true });
+        frame.Draw(new Ribbon { IsBelowOthers = true }, [new RibbonEdge(Vector3.Zero, Vector3.UnitX, default), new RibbonEdge(Vector3.UnitY, Vector3.One, default)]);
+        frame.Draw(new Painting(PaintingPattern.Circle, Vector2.One) { Position = new Vector3(0f, 0f, 1f) });
+
+        Build();
+
+        Assert.Equal([DrawKind.Painting, DrawKind.Sprite, DrawKind.Painting], plan.Batches.ToArray().Select(batch => batch.Kind));
+        Assert.Equal([0, 1, 2], plan.PaintingOrder.ToArray());
     }
 
     [Fact]

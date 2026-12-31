@@ -25,9 +25,12 @@ internal sealed class RoomMeshes
     {
         surfaces =
         [
-            .. RoomShapes.Build(room.Map, look.Look).Select(surface => new MeshInstance(
+            .. RoomShapes.Build(room.CreateMapWithoutSoftWalls(), look.Look).Select(surface => new MeshInstance(
                 graphics.CreateMesh(surface.Shape),
-                graphics.CreateTexture(Image.Load(data, surface.Picture), smallerCopies: SmallerCopies))),
+                graphics.CreateTexture(Image.Load(data, surface.Picture), smallerCopies: SmallerCopies))
+            {
+                Marks = look.KeepsMarks.Contains(surface.Picture) ? GroundMarks.InGround : GroundMarks.None,
+            }),
         ];
 
         Mesh stick = graphics.CreateMesh(MeshData.CreateBox(Vector3.One));

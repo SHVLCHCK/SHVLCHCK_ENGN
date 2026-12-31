@@ -6990,7 +6990,7 @@ She gets a dark outline and two or three tones. SFXEDTR has the same cartoon sty
 
 Crowds, fighting basics and attack patterns were planned as parts of this game. Steps 103 to 111 built them before it, as csb decided on 2026-12-28. This game is the first to use them in 3D.
 
-**One thing does not fit yet.** Since step 112b the engine also draws fights: `Shvlchck.FightViews` and `Shvlchck.MapPictures` show warnings, shots, heroes and enemies. They draw flat sprites on a map that is seen from straight above. In a 3D room, a warning has to lie on the ground and a figure has to stand up. Step C decides whether they learn a second view or the game gets views of its own that move into the engine in step K. Fights themselves have places on a map and know nothing about drawing, so they fit.
+**One thing does not fit yet.** Since step 112b the engine also draws fights: `Shvlchck.FightViews` and `Shvlchck.MapPictures` show warnings, shots, heroes and enemies. They draw flat sprites on a map that is seen from straight above. In a 3D room, a warning has to lie on the ground and a figure has to stand up. Step C gave the game [views of its own](#what-step-c-settled) that move into the engine in step K. Fights themselves have places on a map and know nothing about drawing, so they fit without a change.
 
 | From [Enemies and fights](#enemies-and-fights) | What this game uses it for |
 |---|---|
@@ -7093,13 +7093,14 @@ A new effect still follows csb's four rules: it goes into the engine and into SF
 | `rooms/*.json` | Each room as a text map, with its ways out, places for enemies, soft walls and things |
 | `tunnels.json` | How many rooms a level has, which kinds, how often, and what is behind a door |
 | `figures/*.json`, `movements/*.json` | The parts and joints of everybody, and the key poses of each movement |
-| `heroine.json`, `tools.json`, `jars.json` | Hearts and speed, what each tool and jar is, and which move belongs to it |
-| `moves.json` | Every swing, roll, throw and attack, with reach, times and strength. The engine's format |
+| `heroine.json`, `tools.json`, `jars.json` | Speed, what each tool and jar is, and which move belongs to it. The tools are in `heroine.json` so far |
+| `fight/fight.json`, `fight-look.json` | Her hearts, holes and soft walls, and how enemies, warnings, blows and holes look |
+| `fight/moves.json` | Every swing, roll, throw and attack, with reach, times and strength. The engine's format |
 | `finds.json` | Every thing with name and sentence. The engine's format |
 | `items.json` | What the bag needs to know about each: picture, kind, how many fit into a square, and which numbers it changes. Step E2 decides whether it stays a file of its own |
 | `inventory.json` | How large the bag and the chest are, the five places to wear things, and how the page looks |
-| `enemies.json` | Each enemy with its moves, how many attack at once, and the Landlord with his stages. The engine's format |
-| `waves.json` | Who comes in which level, on easy, normal and hard. The engine's format. A room says which waves it uses |
+| `fight/enemies.json` | Each enemy with its moves, how many attack at once, and the Landlord with his stages. The engine's format |
+| `fight/waves.json` | Who comes in which level, on easy, normal and hard. The engine's format. A room says which waves it uses |
 | `upgrades.json` | Name, sentence, picture, how often it can come, and which numbers it changes |
 | `hall.json` | What only the Landlord's hall has: how its walls move, and how near he must be to the bell |
 | `village.json` | The five lost things, what each costs and gives |
@@ -7380,9 +7381,9 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [112b. Move the systems of Common Ground into the engine](#step-112b-move-the-systems-of-common-ground-into-the-engine) | Done, csb tries it | Common Ground as before, with fences that fit together, and new games with less code of their own | Opus 5.6 | high | |
 | [113. Show the intro](#step-113-show-the-intro) | Done, csb tries it | A new game starts with the engine's intro, full or short, and any key skips it | Opus 5.6 | high | |
 | [114. Stand in the light](#step-114-stand-in-the-light) | Done, csb looks at it | The heroine, large, in one lit 3D room | Opus 5.6 | high | godot, WickedEngine, three.js |
-| [115. Give her joints](#step-115-give-her-joints) | Next | She stands, runs and swings there, and changes her tool | Opus 5.6 | high | godot, three.js, Aether.Extras |
-| [116. Swing the shovel](#step-116-swing-the-shovel) | Waiting | A fight in one room with 300 clods. csb says whether it is fun | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library |
-| [117. Shift the tunnels](#step-117-shift-the-tunnels) | Waiting | A new dungeon each night | Opus 5.6 | high | ldtk, Nez |
+| [115. Give her joints](#step-115-give-her-joints) | Done, csb looks at it | She stands, runs and swings there, and changes her tool | Opus 5.6 | high | godot, three.js, Aether.Extras |
+| [116. Swing the shovel](#step-116-swing-the-shovel) | Done, csb plays it | A fight in one room with 300 clods. csb says whether it is fun | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library |
+| [117. Shift the tunnels](#step-117-shift-the-tunnels) | Next | A new dungeon each night | Opus 5.6 | high | ldtk, Nez |
 | [118. Choose an upgrade](#step-118-choose-an-upgrade) | Waiting | A whole night: upgrades, tools, jars, bricks, the rope | Opus 5.6 | medium |  |
 | [119. Fill the bag](#step-119-fill-the-bag) | Waiting | Bag, chest and things to wear | Opus 5.6 | medium | godot, Gum, MLEM |
 | [120. Build the village](#step-120-build-the-village) | Waiting | The way down and back, with plain houses | Sonnet 5.6 | medium |  |
@@ -11662,19 +11663,96 @@ Raise the version, and update the manual and README of the game, docs/dev/making
 Done when csb can beat the room, or be beaten in it, with keyboard and gamepad. In your report, attach a short animated picture of the fight, say what you chose and what is still weak, and ask csb whether it is fun. If it is not, the game stays at this step until it is, because nothing after it can repair that. Add it to ClaudeOnly/ToTest.md.
 ```
 
+**Result:** done on 2026-12-31 as version 26.12.9.15. In `dotnet run --project games/prototypes/ActionRoguelite/src`, she fights four waves with 78 enemies in the lit room, with a shovel, a pickaxe, a roll and holes. An automatic player wins, and also loses when it does nothing. csb has not played it yet, and whether it is fun is csb's to judge.
+
+#### What step C settled
+
+**What was different from the plan**
+
+- **The engine's fights fit as they are.** Only the drawing needed something: `IsBelowOthers` on `Ribbon`, `Painting` and `MeshInstance`, and `HeartsPicture.ToWorld`. Common Ground did not have to change.
+- **No source code of another project was read.** The recipes of SFXEDTR were enough.
+- **One recipe was missing** and is in the library now: `clod-burst`. The `effects` command crashed at recipes that have only marks, and no longer does.
+- **Two settings came along,** "Calm effects" and "Vibration", because blows shake now.
+
+**The rules**
+
+- **`RoomVisit` is one fight in one room.** It has the map, the `Fight`, her `Fighter`, `EnemyGroup`, `EnemyWaves`, `DugHoles` and `SoftWalls`, and one number for chance. It draws nothing. A new visit begins when she is beaten, or with a swing after the room is won.
+- **Everything is a move in `fight/moves.json`,** also digging and climbing out of the ground. Digging has a part of kind "own" with the name `open-hole`, at which the game opens the hole.
+- **Holes:** three at once, up to three enemies in each. One closes after 12 seconds, or when the first one gets out. A fourth closes the oldest. She walks over them. Whoever is in one plays `in-hole` for about two seconds, in which every blow finds them.
+- **At most four attack at once:** three clods, two rats and one big clod at the most.
+- **Everybody climbs out of the ground** in half a second and cannot attack meanwhile.
+- **The soft wall** needs three blows of the shovel or one of the pickaxe. Then `TileMap.SetShape` opens it and the enemies find the new way.
+- **`FightFiles.Load` checks the files together:** a missing move, a tool without a swing, an enemy that cannot climb out or be held.
+
+**How it is drawn**
+
+- **The game has its own signs,** in `src/GroundSigns`. The engine's `HitAreaPainting` is flat and seen from straight above. `SignOutline` asks the fight itself how far each line is free, so a sign ends where the blow ends, at a wall or beside the pillar.
+- **The rules lead and the pictures follow.** `MoveTiming` stretches each movement, so that its moment `strike` falls into the step in which the blow counts. So the times in `moves.json` can change without touching a movement.
+- **Attackers have an orange line,** and the crowd is tinted a little darker. Lighter clods alone were not enough with 80 of them.
+- **`FightShow` turns events of the fight into effects,** and with the switch for calm effects it leaves out most shaking and flashing.
+- **Movements stay within the length of the limbs.** A test finds a pose that would tear an arm.
+
+**Measured** on csb's PC, in a release build at 2560 by 1440, with joints, lamps, warnings and effects. The last column has reading the picture back in it, which a window does not do. That is most of its 26 to 32 milliseconds without enemies.
+
+| Enemies | Rules | Figures and effects | Preparing the picture | Whole picture, read back |
+|---|---|---|---|---|
+| 0 | 0.04 ms | 0.1 ms | 0.2 ms | 26 to 32 ms |
+| 80 | 0.2 ms | 0.2 ms | 0.3 ms | 28 ms |
+| 300 | 0.6 ms | 0.4 ms | 0.8 ms | 32 ms |
+| 600 | 1.4 ms | 0.7 ms | 1.6 ms | 36 ms |
+| 1,000 | 3.1 ms | 1.1 ms | 2.5 ms | 42 ms |
+| 2,000 | 9.2 ms | 2.0 ms | 5.1 ms | 64 ms |
+
+So 300 enemies add about 5 milliseconds to a picture and 1,000 about 15, and a picture may take 16.7. The goal is met, and it stops being smooth at about 1,000.
+
+**For step K:** `src/Digging` and `src/GroundSigns` know nothing about the game, like `src/Figures` and `src/Rooms`. The signs should become a second view of `AttackPicture`.
+
+**What is still weak**
+
+- **Nobody has played it.** The automatic player beat all four fights that were tried in about 45 seconds each. For a person it may be too easy or too hard.
+- **The big clod is only a larger clod.** Step H draws it.
+- **She walks over holes as if they were covered.**
+- **No sound for the enemies** and no music. Both come in step J.
+
 ### Step 117: Shift the tunnels
 
-This is step D of ActionRoguelite. The step before it writes the full prompt from this outline.
+This is step D of ActionRoguelite.
 
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** later games keep the format, mistakes may show in one night of a thousand.
 
-- A plan for one night from a number and `tunnels.json`: levels, rooms, ways and what each sign says.
-- About 24 rooms as text maps. Each can also be used mirrored.
-- Each room names its waves in `waves.json`.
-- Going from room to room, resting places, soft walls with something behind them, and saving at each room.
-- A page that shows the plan of a night, for making and testing.
-- One check goes through 10,000 nights without a window: each can be finished, no room comes twice in a row, and every promise on a sign is kept. This checks correctness and not balance.
-- *Look at:* ldtk (`docs/JSON_DOC.md`, how it describes rooms), Nez (`Nez.Portable/AI/`).
+```text
+Do step 117 of the SHVLCHCK game engine, which is step D of ActionRoguelite: tunnels that are different every night, from a number. Its version is 26.12.9.16.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "One night", "The rules of ActionRoguelite" and "The data files of ActionRoguelite"), "What step A settled", "What step A2 settled" and "What step C settled" with what csb said about them, "Rules for every step", in docs/man/AI-Guide.md the parts about tile maps, saved games, going between areas, quests with their check, and waves, games/prototypes/ActionRoguelite, src/Shvlchck.Travel, src/Shvlchck.SavedGames and src/Shvlchck.Quests. .github/development/ is off-limits, except ClaudeOnly. For ideas only, and only by reading: ldtk (docs/JSON_DOC.md, how it describes rooms) and Nez (Nez.Portable/AI/); the folders are in docs/dev/Reference-Catalog.md. First compare this text with what the engine can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- Room loads one text map (data/rooms/first.json) with torches, a pillar, a pit, soft ground, a soft wall and hearts behind it. It has one start and no ways out. RoomShapes and RoomMeshes make the 3D shapes from any such map.
+- RoomVisit is one fight in one room, from a room, the files of the fight and random numbers. When she is beaten, GameFlow begins a new visit. RoomPicture is made for one room.
+- FightFiles.Load reads fight/waves.json, which has one list of waves for the only room, and checks it against the room.
+- Nothing is saved yet except settings.
+- AutomaticPlayer in the tests plays a room with the reactions of a person.
+
+Build:
+- A plan of one night from a number and tunnels.json: three levels with four rooms each, a resting place after each level, and an empty hall for the Landlord below. Two or three ways lead on from a room, each with a sign: a fight, a treasure, something the village has lost, or a quiet visitor. The same number gives the same night, on every computer. The numbers of the plan and those of the fights must not disturb each other, so that a longer fight never changes the next room.
+- The part that makes the plan and checks it knows nothing about this game: it gets rules, kinds of rooms and a number. It is built in a folder of its own in the game and moves into the engine in step K.
+- About 24 rooms as text maps, with ways out as marks. Each can also be used mirrored, with its torches, ways and soft walls. Make them different to fight in: a narrow one, one with pits, one with pillars, a wide one. Each fight room names its waves in waves.json. If the engine's format has only one list of waves for each file, change the engine and Common Ground together, or give each kind of room a file.
+- Going from room to room with a short fade. The ways close when a fight begins and open when it is won, and both can be seen. Her hearts stay as they are from room to room. Only one room is drawn and loaded at a time, and going through a door must not stutter.
+- Resting places with a rope and a little healing. Up the rope ends the night. Upgrades, bricks and the village come later, so say plainly on the screen what is still missing.
+- Soft walls with something behind them, in some rooms. No sign says so.
+- Saving at each room: the number, the place in the plan, hearts, tool, and what was opened. A saved night goes on at the beginning of the room. When she is beaten, a new night begins with a new number.
+- A page that shows the plan of a night as a small map, for making and testing, and a way to type a number, so that csb can say "look at night 4711". Show the number in the pause menu too.
+- The views and lights of step A stay switchable.
+
+The check, without a window and in about a minute: it goes through 10,000 nights. Each can be finished, no room comes twice in a row, every room of the files is used, every way leads somewhere, every promise on a sign is kept, and no enemy, heart or start is in a wall, a pit or a soft wall, also mirrored. It checks correctness and not balance. When it finds a mistake, it names the night, the room and the file.
+
+Tests: the files load and their checks find mistakes, the same number gives the same night (compare a few with saved plans), a mirrored room is right, the ways close and open, saving and loading give the same night, a saved night of an older room file does not crash, and nothing makes garbage while playing. The automatic player goes through a few whole nights. The recorded pictures change: look at each before you save it. Other games stay the same byte for byte wherever the engine changes. No heavy balancing: one careful guess for each number, and one quick look.
+
+Measure in a release build at 2560 by 1440 on csb's PC: making the plan of a night, and loading a room with its shapes and enemies. Keep the limit for memory of step A2, and free what the last room had.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.16.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step D settled" and the full prompt of step 118 (E) into Engine-Design.md, from its outline there.
+
+Done when csb can go down three levels with keyboard and gamepad, choose ways, stop in the middle and go on later, and every night with another number is another one. In your report, show the plans of three nights as a picture, say what you chose and what is still weak. Add it to ClaudeOnly/ToTest.md.
+```
 
 ### Step 118: Choose an upgrade
 

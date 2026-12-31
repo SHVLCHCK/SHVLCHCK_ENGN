@@ -17,13 +17,13 @@ internal static class GameArt
     public const int MostBytesOfAFigure = 8 * 1024 * 1024;
 
     /// <summary>The figures. Each has a text file in <c>art/figures</c>.</summary>
-    public static IReadOnlyList<string> FigureNames { get; } = ["heroine", "clod"];
+    public static IReadOnlyList<string> FigureNames { get; } = ["heroine", "clod", "rat"];
 
     /// <summary>
     /// Figures that the game does not have yet. Their files show that the format is also right for four legs and for a giant with a ring of keys, and
     /// the tests draw them. Move a name to the others when the game needs it.
     /// </summary>
-    public static IReadOnlyList<string> PlannedFigureNames { get; } = ["rat", "landlord"];
+    public static IReadOnlyList<string> PlannedFigureNames { get; } = ["landlord"];
 
     /// <summary>Draws and saves everything.</summary>
     /// <param name="gameFolder">The folder of the game.</param>

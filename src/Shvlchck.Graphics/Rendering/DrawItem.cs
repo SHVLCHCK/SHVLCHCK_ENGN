@@ -62,4 +62,7 @@ internal readonly record struct DrawItem(DrawKind Kind, int Index, int Layer, bo
     /// Gets the number of the figure in <see cref="DrawList.FigurePlaces"/> that a sprite is a part of, counted from 1, or 0 when it is a whole thing.
     /// </summary>
     public int FigureNumber { get; init; }
+
+    /// <summary>Gets whether it comes before the other see-through things of its layer.</summary>
+    public bool IsBelowOthers { get; init; }
 }

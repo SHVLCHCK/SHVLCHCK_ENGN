@@ -127,7 +127,7 @@ internal sealed class DrawList
         DrawKind kind = isGlass ? DrawKind.Glass : isSeeThrough ? DrawKind.SeeThroughMesh : DrawKind.SolidMesh;
         HasGlass |= isGlass;
         HasGroundWithMarks |= mesh.Marks != GroundMarks.None;
-        items.Add(new DrawItem(kind, meshes.Count, mesh.Layer));
+        items.Add(new DrawItem(kind, meshes.Count, mesh.Layer) { IsBelowOthers = mesh.IsBelowOthers });
         meshes.Add(mesh);
     }
 
@@ -143,11 +143,11 @@ internal sealed class DrawList
         BendsPicture = true;
     }
 
-    public void Add(in PaintingInstance painting, int layer, bool isLit, bool isOnSurface = false)
+    public void Add(in PaintingInstance painting, int layer, bool isLit, bool isOnSurface = false, bool isBelowOthers = false)
     {
         HasLitPaintings |= isLit;
         HasSoftPaintings |= painting.IsSoft;
-        items.Add(new DrawItem(DrawKind.Painting, paintings.Count, layer, isLit, isOnSurface));
+        items.Add(new DrawItem(DrawKind.Painting, paintings.Count, layer, isLit, isOnSurface) { IsBelowOthers = isBelowOthers });
         paintings.Add(painting);
     }
 

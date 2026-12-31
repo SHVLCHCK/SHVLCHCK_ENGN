@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Healing",
+  "about": "A green number rises softly with a few bright signs around it.",
+  "theme": "hits",
+  "group": "Numbers and words",
+  "tags": ["number", "health", "life", "potion", "cure"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "hit",
+  "colors": { "word": "#7ef08a", "edge": "#0f3a1c", "light": "#c8ffd0" },
+  "controls": [
+    { "name": "Size", "about": "How large the letters are.", "most": 3, "changes": ["word.size"] },
+    { "name": "Height", "about": "How high it flies.", "most": 2, "changes": ["word.upwardSpeed"] },
+    { "name": "Time", "about": "For how long it is there.", "most": 2.5, "changes": ["word.seconds"] }
+  ],
+  "parts": [
+    {
+      "id": "word", "kind": "word", "text": "+15", "up": 0.35, "color": "word", "edgeColor": "edge", "size": ["pop", 0.44],
+      "seconds": 1.2, "upwardSpeed": 0.8
+    },
+    {
+      "id": "lights", "kind": "particles", "picture": "star", "color": "light", "count": [8, 11], "life": [0.6, 1.1],
+      "size": ["pulse", 0.08, 0.16], "spread": 0.45, "spreadUp": [-0.7, 0.3], "rising": [0.5, 1.2], "shine": 1.4, "halo": 0.4
+    }
+  ]
+}

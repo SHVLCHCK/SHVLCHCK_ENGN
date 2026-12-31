@@ -1,0 +1,33 @@
+{
+  "$schema": "../schemas/fight-look.schema.json",
+  "formatVersion": 1,
+  "enemies": {
+    "clod": { "figure": "figures/clod.json", "movements": "figures/clod-movements.json", "height": 0.72, "spotSize": [0.75, 0.45], "spotDarkness": 0.55 },
+    "big-clod": { "figure": "figures/clod.json", "movements": "figures/clod-movements.json", "height": 1.35, "spotSize": [1.4, 0.85], "spotDarkness": 0.6 },
+    "rat": { "figure": "figures/rat.json", "movements": "figures/rat-movements.json", "height": 0.55, "spotSize": [1, 0.55], "spotDarkness": 0.55 }
+  },
+  "crowd": { "tint": "#c2b6b4", "attackerLine": "#ff8a2a", "attackerLineWidth": 0.05 },
+  "signs": { "area": "#ff5a1a55", "growing": "#ff7a1a88", "line": "#fff0c8e6", "lineWidth": 0.045, "hits": "#fff0c8cc" },
+  "swings": {
+    "shovel-swing": { "band": "effects/sword.json", "isFlat": true },
+    "pickaxe-swing": { "band": "effects/heavy-axe.json", "isFlat": false, "atBlade": "effects/metal-sparks.json" }
+  },
+  "effects": {
+    "blow": "effects/earth-hit.json",
+    "flash": "effects/white-flash.json",
+    "damage": "effects/damage.json",
+    "crumbs": "effects/clod-burst.json",
+    "heroineHit": "effects/heavy-hit.json",
+    "slam": "effects/burst-from-the-ground.json",
+    "dig": "effects/flying-soil.json",
+    "heart": "effects/healing.json",
+    "wallHit": "effects/earth-hit.json",
+    "wallBreaks": "effects/crumbling-earth.json",
+    "footprints": "effects/footprints-in-sand.json"
+  },
+  "holes": { "rim": "surfaces/rim.png", "rimWidth": 0.2, "rimHeight": 0.09, "inside": "#4a3024", "secondsToOpen": 0.14 },
+  "softWalls": { "picture": "surfaces/soft.png", "height": 1.5, "inside": "#8a5a38", "pieces": 24 },
+  "wonText": "The room is quiet. Press {swing} to fight again.",
+  "wonHeight": 0.05,
+  "wonColor": "#fff0c8"
+}

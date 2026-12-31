@@ -134,6 +134,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 113 | [The engine's intro video](man/Exporting.md#show-the-engines-intro) at the start of a game, full or short, when the game asks for it. Any key skips it |
 | 114 | [Pictures of people that stand upright](man/AI-Guide.md#sprites-that-stand-in-a-3d-world) in a 3D world and are not squashed when the camera looks down. The first step of [ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) shows it: a lit room and a heroine to walk around with |
 | 115 | [People made of several sprites](man/AI-Guide.md#sprites-that-stand-in-a-3d-world) that count as one thing. In ActionRoguelite, the heroine runs, turns and swings at her joints, with a shovel or a pickaxe |
+| 116 | [Signs on the ground of a 3D world](man/AI-Guide.md#show-the-warnings) that lie below everybody. In ActionRoguelite, she fights clods and rats in the lit room, rolls through them and digs holes that hold them |
 
 All of it was made and tried on Windows.
 
@@ -236,8 +237,8 @@ Formerly Not Sett in Stone. A dungeon game in the style of Cult of the Lamb. Its
 |---|---|---|
 | 114 | One room in 3D, with light and shadows, and a heroine who is as tall as in a cartoon | Built, csb looks at it |
 | 115 | People made of parts that move at their joints | Built, csb looks at it |
-| 116 | A fight in the room with many clods, and digging | Next |
-| 117 | Tunnels that are different every night | Waiting |
+| 116 | A fight in the room with many clods, and digging | Built, csb plays it |
+| 117 | Tunnels that are different every night | Next |
 | 118 | Upgrades, three tools, jars and more enemies | Waiting |
 | 119 | A bag, a chest and things to wear | Waiting |
 | 120 | The village that grows | Waiting |

@@ -198,6 +198,8 @@ For the figures and the room of ActionRoguelite, three things were read: the par
 
 For the joints of these figures, no source code of another project was read. Three well-known techniques are in them: an elbow or a knee is found from both ends of the limb as the corner of a triangle, a curve between poses never goes beyond them because its slope is the harmonic mean of its neighbors, and a new movement begins at once while the rest of the old pose fades away. The skeleton with depth comes from our own `tools/Shvlchck.PixelArt/Puppets`.
 
+For the fight of ActionRoguelite, no source code of another project was read. pixelfx and 00GameDevs-VFX-Library had been suggested for the look of blows and warnings, but the recipes of SFXEDTR were enough. That the outline of a warning ends at walls follows from the engine's own question whether a line is free.
+
 For sounds that come from a place, parts of these were read, and the code was then written from our own design. The formula of Eyring for how long a room echoes is well-known physics, and so are the speed of sound and the change of pitch by movement.
 
 For the doorway, a search for one word in DOOM 3 BFG Edition was looked at. Of MonoSound only the names of its files were seen, and nothing was taken. `reverb_filter.cpp` of Godot was read, but our echo is built in another way: eight delays that all feed each other, with lengths from the size of the room.

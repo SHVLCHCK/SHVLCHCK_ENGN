@@ -1642,7 +1642,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 ### What the library has
 
 <!-- effect table: made from the files of the library, see EffectTableTests -->
-The library has 321 effects. 244 of them are seen, and [77 are only heard](#sounds-that-are-made-while-they-play). The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once. The sentence that says what one effect is for is listed by the `effects` command, and [Play an effect from the library](#play-an-effect-from-the-library) shows a tested game that uses one.
+The library has 322 effects. 245 of them are seen, and [77 are only heard](#sounds-that-are-made-while-they-play). The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once. The sentence that says what one effect is for is listed by the `effects` command, and [Play an effect from the library](#play-an-effect-from-the-library) shows a tested game that uses one.
 
 #### Hits
 
@@ -1650,7 +1650,7 @@ The library has 321 effects. 244 of them are seen, and [77 are only heard](#soun
 |---|---|---|---|---|
 | Bullets | Bright trail (`bright-trail`), Ricochet (`ricochet`) | Seeing where a shot goes | 52 particles, 2% | Find what the bullet hits |
 | Comic hit | Black and white moment (`black-and-white-moment`), Speed lines (`speed-lines`) | Drawn-film drama at a hit | No particles | Look right in a calm game. Calm effects leave it out |
-| Digging | Burst from the ground (`burst-from-the-ground`), Soil from a shovel (`flying-soil`), Running mound (`running-mound`) | Something under or out of the ground | 108 particles, 10% | Change the ground of the game |
+| Digging | Burst from the ground (`burst-from-the-ground`), Clod bursts (`clod-burst`), Soil from a shovel (`flying-soil`), Running mound (`running-mound`) | Something under or out of the ground | 108 particles, 10% | Change the ground of the game |
 | Heavy hit | Freeze and zoom (`freeze-and-zoom`), Ground slam (`ground-slam`) | A blow that stops the game for a moment | 40 particles, 34% | Freeze a game that does not leave out its steps |
 | Hit on a figure | Copies behind a dash (`copies-behind-a-dash`), Outline (`outline`), Outline through walls (`outline-through-walls`), White flash (`white-flash`) | A sign on the figure that was hit | No particles | Work without a `FigureLook` |
 | Hit sparks | Earth hit (`earth-hit`), Metal hit (`metal-hit`), Wood hit (`splinters`), Stone hit (`stone-chips`), Water hit (`water-splash`) | What flies off the material that is hit | 43 particles, 5% | Know the material. The game picks the effect |
@@ -4996,7 +4996,7 @@ hearts.DrawOnGround(frame, field.Enemies.Things, blend);
 | `FightPicture` | The ground, things and everybody, sorted by who stands farther down |
 | `SideHeroPicture`, `SideEnemyPictures` | The same from the side. `SideGround` of `Shvlchck.MapViews` draws the level, and `FarPicture.LoadAll` what is behind it |
 | `AttackPicture` | Warnings, swings, shots and clouds, from both views |
-| `HeartsPicture` | The hearts of the hero, from `hearts.json`, and hearts that lie on the ground |
+| `HeartsPicture` | The hearts of the hero, from `hearts.json`, and hearts that lie on the ground. In a 3D world, `ToWorld` says where a place of the map is |
 | `BossBar` | The health of the boss who is after the hero, from `boss-bar.json` |
 | `FightSounds` | The sounds of a fight: swings, warnings, hits, and somebody who was beaten |
 
@@ -5052,7 +5052,7 @@ private void DrawWarning(Frame frame, Fighter fighter)
 }
 ```
 
-- **Draw them below everybody,** so that they lie on the ground.
+- **Draw them below everybody,** so that they lie on the ground. In a 3D world, lay a `Ribbon`, a `Painting` or a `MeshInstance` a hair above the ground and set `IsBelowOthers = true`. It then covers the ground and is covered by everybody, whatever is nearer to the camera.
 - **A shot that follows somebody** is shown as if it flew straight.
 - **A leap from the side** gives many small pieces of its way and then the place where it lands. The pieces have `IsWayOfJump` and cover each other, so draw a dot for each and only the last area as a whole. `AttackPicture` [does it for you](#draw-heroes-enemies-and-hearts).
 - **What hits right now** says `Fight.FindHitArea`, and `fight.Shots` and `fight.Clouds` have the rest. Draw a shot between `PreviousPlace` and `Place`.

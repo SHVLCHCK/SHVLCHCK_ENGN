@@ -83,6 +83,7 @@ internal sealed class DrawPlan
             ulong key = item.Kind switch
             {
                 DrawKind.SolidMesh or DrawKind.Foliage => SortEntry.CreateSolidKey(item.Layer),
+                DrawKind.SeeThroughMesh or DrawKind.Painting when item.IsBelowOthers => SortEntry.CreateLowestKey(item.Layer),
                 DrawKind.SeeThroughMesh or DrawKind.Glass => CreateMeshKey(list, list.Meshes[item.Index], camera),
                 DrawKind.Water => SortEntry.CreateWaterKey(item.Layer),
                 DrawKind.Falling => SortEntry.CreateFallingKey(item.Layer),

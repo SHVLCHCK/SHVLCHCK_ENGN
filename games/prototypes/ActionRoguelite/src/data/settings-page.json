@@ -23,12 +23,14 @@
             { "id": "large", "text": "Large" },
             { "id": "largest", "text": "Largest" }
           ]
-        }
+        },
+        { "text": "Calm effects", "setting": "calm", "note": "The picture shakes and flashes much less after a hit." }
       ]
     },
     {
       "heading": "Controls",
       "lines": [
+        { "text": "Vibration", "setting": "vibration", "note": "How strongly the gamepad vibrates after a hit." },
         { "text": "Keys and buttons", "setting": "keys", "note": "Choose which key or button does what." }
       ]
     },

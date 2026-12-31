@@ -21,6 +21,7 @@ internal sealed class ActionRogueliteGame : Game
     private readonly LookFile look;
     private readonly RoomLookFile roomLook;
     private readonly Room room;
+    private readonly FightFiles fight;
     private readonly RoomView view;
     private readonly MenusFile menus;
     private readonly SafePlayerFiles playerFiles;
@@ -28,6 +29,7 @@ internal sealed class ActionRogueliteGame : Game
     private readonly ControlsKeeper keys;
     private readonly GameManual manual;
     private readonly ManualScreen manualScreen;
+    private readonly FightLookFile fightLook;
     private Devices? devices;
 
     public ActionRogueliteGame(GameStart start)
@@ -38,7 +40,8 @@ internal sealed class ActionRogueliteGame : Game
         room = Room.Load(data, FirstRoom, roomLook);
         view = new RoomView(
             data.Read(ViewsFile.FileName, ViewsFile.Format), data.Read(LightsFile.FileName, LightsFile.Format), room);
-        HeroineFile heroine = data.Read(HeroineFile.FileName, HeroineFile.Format);
+        fight = FightFiles.Load(data, room);
+        fightLook = data.Read(FightLookFile.FileName, FightLookFile.Format);
         int stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         menus = data.Read(MenusFile.FileName, MenusFile.Format);
 
@@ -54,7 +57,7 @@ internal sealed class ActionRogueliteGame : Game
         manualScreen = data.Read(ManualScreen.FileName, ManualScreen.Format);
         Flow = new GameFlow(
             menus,
-            () => new RoomVisit(room.Map, heroine, room.Start, stepsPerSecond),
+            () => new RoomVisit(room, fight, start.Random, stepsPerSecond),
             settings,
             () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys));
     }
@@ -74,12 +77,14 @@ internal sealed class ActionRogueliteGame : Game
     {
         GraphicsDevice graphics = gameDevices.Graphics;
         Font menuFont = Font.Load(data, menus.Style.Font, graphics);
+        Font font = Font.Load(data, look.Font, graphics);
 
         devices = new Devices(
             gameDevices.Window,
             gameDevices.Mixer,
-            new RoomPicture(room, roomLook, look, data, graphics),
-            Font.Load(data, look.Font, graphics),
+            gameDevices.Vibration,
+            new RoomPicture(room, roomLook, look, fightLook, fight, data, gameDevices, font),
+            font,
             new MenuPainter(menus.Style, menuFont, graphics),
             new ManualMenu(
                 manual, manualScreen, menus.Style, Font.Load(data, manualScreen.Font, graphics), graphics, Flow.Settings, keys));
@@ -112,8 +117,7 @@ internal sealed class ActionRogueliteGame : Game
     private void StepFlow(Devices loaded, StepTime time, InputState input)
     {
         RoomVisit visit = Flow.Visit;
-        bool wasPlaying = Flow.Step(
-            view.Steer(ReadDirection(input)), input.WasPressed("swing"), input.WasPressed("next-tool"), MenuInput.Read(input));
+        bool wasPlaying = Flow.Step(ReadWish(input), MenuInput.Read(input));
 
         // At the beginning she stands somewhere else again, and the camera should not fly there.
         if (visit != Flow.Visit)
@@ -209,7 +213,9 @@ internal sealed class ActionRogueliteGame : Game
         }
         else
         {
+            loaded.Picture.DrawHearts(frame, Flow.Visit);
             DrawHelp(frame, loaded.Font);
+            DrawWon(frame, loaded.Font);
         }
     }
 
@@ -224,13 +230,17 @@ internal sealed class ActionRogueliteGame : Game
             .Replace("{view}", view.View.Name, StringComparison.Ordinal)
             .Replace("{light}", view.LightEntry.Name, StringComparison.Ordinal)
             .Replace("{tool}", Flow.Visit.Tool.Name, StringComparison.Ordinal);
+        return NameKeys(help, canDraw);
+    }
 
+    private string NameKeys(string text, Func<string, bool> canDraw)
+    {
         foreach (ChangeableAction action in menus.Keys.Actions)
         {
-            help = help.Replace("{" + action.Action + "}", controls.GetName(action.Action, canDraw), StringComparison.Ordinal);
+            text = text.Replace("{" + action.Action + "}", controls.GetName(action.Action, canDraw), StringComparison.Ordinal);
         }
 
-        return help;
+        return text;
     }
 
     protected override void ReportState(GameState state)
@@ -247,10 +257,25 @@ internal sealed class ActionRogueliteGame : Game
         state.Add("feet", Flow.Visit.Feet);
         state.Add("heading", Flow.Visit.Heading);
         state.Add("tool", Flow.Visit.Tool.Name);
+        state.Add("isWon", Flow.Visit.IsWon);
+        state.Add("beaten", Flow.Visit.BeatenCount);
+        state.Add("holes", Flow.Visit.Holes.All.Length);
+        Flow.Visit.Fight.ReportState(state.AddGroup("fight"));
+        Flow.Visit.Enemies.ReportState(state.AddGroup("enemies"));
         state.Add("view", view.View.Name);
         state.Add("light", view.LightEntry.Name);
         state.Add("playerFileProblem", playerFiles.Problem);
         Settings.ReportState(state.AddGroup("settings"));
+    }
+
+    private RoomWish ReadWish(InputState input)
+    {
+        return new RoomWish(
+            view.Steer(ReadDirection(input)),
+            input.WasPressed("swing"),
+            input.WasPressed("roll"),
+            input.WasPressed("dig"),
+            input.WasPressed("next-tool"));
     }
 
     private static Vector2 ReadDirection(InputState input)
@@ -265,6 +290,8 @@ internal sealed class ActionRogueliteGame : Game
     {
         loaded.Mixer.MusicVolume = Settings.MusicLoudness;
         loaded.Mixer.EffectsVolume = Settings.EffectsLoudness;
+        loaded.Vibration.PlayerStrength = Settings.VibrationShare;
+        loaded.Picture.IsCalm = Settings.IsCalm == true;
         loaded.Window.IsSilentInBackground = Settings.IsSilentInBackground == true;
 
         if (Settings.IsFullScreen != wasFullScreen)
@@ -287,6 +314,24 @@ internal sealed class ActionRogueliteGame : Game
         });
     }
 
+    /// <summary>Says that nobody is left, and how to begin again.</summary>
+    private void DrawWon(Frame frame, Font font)
+    {
+        if (!Flow.Visit.CanBeginAgain)
+        {
+            return;
+        }
+
+        float lineHeight = fightLook.WonHeight * frame.ScreenSize.Height * Settings.TextScale;
+        frame.DrawOnScreen(new Text(font, NameKeys(fightLook.WonText, font.CanDraw))
+        {
+            LineHeight = lineHeight,
+            Position = new Vector3(frame.ScreenSize.Width / 2f, frame.ScreenSize.Height / 4f, 0f),
+            Alignment = TextAlignment.Center,
+            Color = fightLook.WonColor,
+        });
+    }
+
     private Devices GetDevices()
     {
         return devices ?? throw new InvalidOperationException("The engine plays and draws only after loading.");
@@ -296,6 +341,7 @@ internal sealed class ActionRogueliteGame : Game
     private sealed record Devices(
         GameWindow Window,
         SoundMixer Mixer,
+        GamepadVibration Vibration,
         RoomPicture Picture,
         Font Font,
         MenuPainter MenuPainter,

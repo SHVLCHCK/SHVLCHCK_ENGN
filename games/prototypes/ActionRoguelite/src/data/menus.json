@@ -54,6 +54,8 @@
       { "action": "move-left", "text": "Move left" },
       { "action": "move-right", "text": "Move right" },
       { "action": "swing", "text": "Swing" },
+      { "action": "roll", "text": "Roll" },
+      { "action": "dig", "text": "Dig a hole" },
       { "action": "next-tool", "text": "Next tool" },
       { "action": "next-view", "text": "Next view" },
       { "action": "next-light", "text": "Next light" },

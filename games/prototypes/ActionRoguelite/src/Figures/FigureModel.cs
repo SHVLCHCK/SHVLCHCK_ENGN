@@ -81,11 +81,12 @@ internal sealed class FigureModel
     /// <param name="height">How high it is, in units of the world.</param>
     /// <param name="camera">The camera of the frame.</param>
     /// <param name="screen">The size of the picture.</param>
+    /// <param name="tint">The color by which all of it is multiplied.</param>
     /// <param name="sprites">
     /// Gets the sprites in the order in which they are drawn. The first half are the dark shapes, which make the line around the whole figure.
     /// </param>
     public void CreateSprites(
-        FigureFrames frames, string? chosen, Vector2 heading, Vector3 feet, float height, Camera camera, ScreenSize screen, List<Sprite> sprites)
+        FigureFrames frames, string? chosen, Vector2 heading, Vector3 feet, float height, Camera camera, ScreenSize screen, Color tint, List<Sprite> sprites)
     {
         float stretch = camera.GetUprightStretch(feet, screen);
 
@@ -105,7 +106,8 @@ internal sealed class FigureModel
             Vector3.Transform(Vector3.UnitX, camera.Rotation) * unit,
             Vector3.UnitY * (unit * stretch),
             unit,
-            new SpriteFigure(feet, width * unit) { Stretch = stretch });
+            new SpriteFigure(feet, width * unit) { Stretch = stretch },
+            tint);
         sprites.Clear();
 
         foreach (ref readonly PlacedPart part in parts)
@@ -153,6 +155,7 @@ internal sealed class FigureModel
             Rotation = piece.Turn,
             Facing = SpriteFacing.Upright,
             IsLit = true,
+            Tint = place.Tint,
             PartOf = place.Figure,
         };
     }
@@ -172,5 +175,6 @@ internal sealed class FigureModel
     /// <param name="Up">1 up in the figure's own units.</param>
     /// <param name="Unit">How large one of its own units is.</param>
     /// <param name="Figure">What tells the engine that all sprites belong together.</param>
-    private readonly record struct PlaceOfSprites(Vector3 Feet, Vector3 Right, Vector3 Up, float Unit, SpriteFigure Figure);
+    /// <param name="Tint">The color by which they are multiplied.</param>
+    private readonly record struct PlaceOfSprites(Vector3 Feet, Vector3 Right, Vector3 Up, float Unit, SpriteFigure Figure, Color Tint);
 }

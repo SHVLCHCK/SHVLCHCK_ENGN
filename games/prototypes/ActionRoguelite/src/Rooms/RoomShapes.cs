@@ -74,6 +74,12 @@ internal sealed class RoomShapes
         return new Vector3(place.X, height, -place.Y);
     }
 
+    /// <summary>Turns a place or a direction of the map into one on the ground of the world, as X and Z.</summary>
+    public static Vector2 ToGround(Vector2 place)
+    {
+        return new Vector2(place.X, -place.Y);
+    }
+
     /// <summary>Gives the builder for everything with a certain picture.</summary>
     public SurfaceBuilder GetBuilder(string picture)
     {

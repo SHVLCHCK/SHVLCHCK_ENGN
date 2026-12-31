@@ -12,7 +12,7 @@
     "leanToTurn": 1.2
   },
   "tools": [
-    { "name": "shovel", "swing": "shovel-swing", "secondsPerSwing": 0.36 },
-    { "name": "pickaxe", "swing": "pickaxe-swing", "secondsPerSwing": 0.44 }
+    { "name": "shovel", "swing": "shovel-swing" },
+    { "name": "pickaxe", "swing": "pickaxe-swing" }
   ]
 }

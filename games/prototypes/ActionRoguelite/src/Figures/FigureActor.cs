@@ -42,11 +42,30 @@ internal sealed class FigureActor
         model.Skeleton.Solve(Player.Pose, swinging.Pulls, Frames);
     }
 
+    /// <summary>Lets the figure be somebody else, who stands somewhere else.</summary>
+    /// <param name="movement">The movement with which it begins.</param>
+    /// <param name="feet">Where it stands in the world.</param>
+    /// <param name="heading">Where it looks on the ground, as X and Z.</param>
+    /// <param name="startsAt">The part of the movement that is skipped.</param>
+    public void Restart(string movement, Vector3 feet, Vector2 heading, float startsAt = 0f)
+    {
+        place = feet * (model.Height / height);
+        degrees = GetDegrees(heading);
+        previousDegrees = degrees;
+        Player.Restart(movement, startsAt);
+        swinging.Restart();
+        Tint = Color.White;
+        model.Skeleton.Solve(Player.Pose, swinging.Pulls, Frames);
+    }
+
     /// <summary>What the figure does.</summary>
     public FigurePlayer Player { get; }
 
     /// <summary>What the figure holds, for the parts that are only drawn with it.</summary>
     public string? Chosen { get; set; }
+
+    /// <summary>The color by which the whole figure is multiplied, such as gray for one that nobody should look at now.</summary>
+    public Color Tint { get; set; } = Color.White;
 
     /// <summary>Where the joints are. They are those of the last step until the figure is drawn.</summary>
     public FigureFrames Frames { get; }
@@ -87,7 +106,7 @@ internal sealed class FigureActor
     public void CreateSprites(float blend, Vector3 feet, Camera camera, ScreenSize screen, List<Sprite> sprites)
     {
         Vector2 heading = Mix(blend);
-        model.CreateSprites(Frames, Chosen, heading, feet, height, camera, screen, sprites);
+        model.CreateSprites(Frames, Chosen, heading, feet, height, camera, screen, Tint, sprites);
     }
 
     /// <summary>Works out where everything is between the last two steps, and where the figure looks then.</summary>

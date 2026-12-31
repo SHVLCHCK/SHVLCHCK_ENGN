@@ -13,7 +13,7 @@ internal sealed record RoomFile
 
     [DataValue(
         "The room from above. The viewer is below the last row. These marks have a meaning: heroine is where she begins, torch is a torch on the "
-            + "nearest wall, clod is a clod that stands there, and all marks in room-look.json.")]
+            + "nearest wall, soft-wall is a wall that breaks when she hits it, heart is a heart that lies there, and all marks in room-look.json.")]
     public required TileMapEntry Map { get; init; }
 }
 
@@ -36,6 +36,9 @@ internal sealed record RoomLookFile
 
     [DataValue("How high above the ground that effect has its middle, in tiles.", Minimum = 0, Maximum = 20)]
     public required float AirHeight { get; init; }
+
+    [DataValue("The pictures of the ground on which feet leave marks.")]
+    public required IReadOnlyList<string> KeepsMarks { get; init; }
 }
 
 /// <summary>How the torches look.</summary>

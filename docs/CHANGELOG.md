@@ -38,7 +38,9 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 - A cartridge for Common Ground on the shelf.
 - Upright pictures in a 3D world that keep their right shape when the camera looks down.
 - People made of several sprites, such as a body with arms that turn, count as one thing in a 3D world. Their parts never mix with those of somebody beside them, and they have one shadow and one outline.
-- The beginning of [ActionRoguelite](../games/prototypes/ActionRoguelite/README.md), a dungeon game: one lit room to walk through, with a heroine who runs and swings a shovel or a pickaxe.
+- The beginning of [ActionRoguelite](../games/prototypes/ActionRoguelite/README.md), a dungeon game: one lit room in which a heroine fights four waves of living clods and rats, with a shovel, a pickaxe, a roll and holes that she digs.
+- Signs on the ground of a 3D world that everybody stands on, wherever the camera is.
+- An effect for SFXEDTR, a clod that bursts.
 - A page [Sounds](../editors/SFXEDTR/docs/man/Sounds.md#find-a-sound) in SFXEDTR for the effects that are only heard. A card there is heard while the mouse rests on it.
 
 ## [26.12.9.0] - 2026-12-30

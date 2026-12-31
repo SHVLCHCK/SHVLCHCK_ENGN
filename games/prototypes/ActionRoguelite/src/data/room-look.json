@@ -23,5 +23,6 @@
     "stickSize": [0.42, 0.07]
   },
   "air": "effects/drifting-dust.json",
-  "airHeight": 1
+  "airHeight": 1,
+  "keepsMarks": ["surfaces/soft.png"]
 }

@@ -1,6 +1,5 @@
 // 261230_code
 // 261230_documentation
-using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Menus;
@@ -72,12 +71,10 @@ internal sealed class GameFlow
     public bool IsQuitRequested { get; private set; }
 
     /// <summary>Plays one step. It steps either the menu or the room, so that one button press never does both.</summary>
-    /// <param name="direction">Where the player steers. Each part is from -1 to 1, and Y points away from the viewer.</param>
-    /// <param name="isSwinging">Whether the player wants to swing the tool.</param>
-    /// <param name="isChangingTool">Whether the player wants the next tool.</param>
+    /// <param name="wish">What the player wants in the room.</param>
     /// <param name="input">What the player does in the menus.</param>
     /// <returns>True when time went by in the room.</returns>
-    public bool Step(Vector2 direction, bool isSwinging, bool isChangingTool, in MenuInput input)
+    public bool Step(in RoomWish wish, in MenuInput input)
     {
         AreLicensesRequested = false;
 
@@ -93,7 +90,13 @@ internal sealed class GameFlow
             return false;
         }
 
-        Visit.Step(direction, isSwinging, isChangingTool);
+        Visit.Step(wish);
+
+        if (Visit.IsOver)
+        {
+            Visit = createVisit();
+        }
+
         return true;
     }
 

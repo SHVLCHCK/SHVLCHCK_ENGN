@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
@@ -48,6 +48,33 @@ public sealed class FightSignsDrawingTests(GraphicsCard graphicsCard) : DrawingT
         GameData data = WriteHearts(folder, rows);
         ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => new HeartsPicture(data, "hearts.json", Device));
         Assert.Contains("SHV28001", mistake.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>On a flat map a heart flies above everything. In a 3D world it stands on the ground, so a wall can hide it.</summary>
+    [Theory]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    public void AHeartOnTheGroundOfA3DWorldIsHiddenByAWall(bool is3D, bool hasWall, bool isSeen)
+    {
+        using TemporaryFolder folder = new();
+        using HeartsPicture hearts = new(WriteHearts(folder, """["##", "##"]"""), "hearts.json", Device)
+        {
+            ToWorld = is3D ? place => new Vector3(place.X, 0f, -place.Y) : null,
+        };
+        using Mesh wall = Device.CreateMesh(MeshData.CreateBox(new Vector3(2f, 2f, 0.2f)));
+        EnemyGroup enemies = new(new Fight(StepsPerSecond), WithHearts, map: null, new RandomNumbers(1), StepsPerSecond);
+        enemies.Drop("heart", Vector2.Zero);
+        Frame.UseCamera(new Camera { Target = new Vector3(0f, 0.2f, 0f), ViewHeight = 1f });
+
+        if (hasWall)
+        {
+            Frame.Draw(new MeshInstance(wall, White.Texture) { Position = Vector3.UnitZ, Tint = Color.Black, IsLit = false });
+        }
+
+        hearts.DrawOnGround(Frame, enemies.Things, blend: 1f);
+
+        Assert.Equal(isSeen, Draw().GetPixel(Middle, Middle).Red > 0.5f);
     }
 
     [Fact]
@@ -103,6 +130,11 @@ public sealed class FightSignsDrawingTests(GraphicsCard graphicsCard) : DrawingT
                 Stages = [CreateStage(), CreateStage()],
             },
         },
+    };
+
+    private static EnemiesFile WithHearts { get; } = BossFile with
+    {
+        Things = new Dictionary<string, ThingSettings> { ["heart"] = new() { FliesWithinTiles = 1f, TilesPerSecond = 1f } },
     };
 
     private static FighterSettings HeroSettings { get; } = new() { Health = 5, WhenHit = new WhenHit { DazedSeconds = 0.2f, StopsMove = true }, BeatenSeconds = 1f };

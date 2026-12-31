@@ -1,8 +1,10 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
+using Shvlchck.ActionRoguelite.Tests.Fights;
 using Shvlchck.Core;
 using Shvlchck.Engine;
+using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Drawing;
 using Shvlchck.Graphics;
@@ -65,7 +67,7 @@ public sealed class ActionRogueliteGameTests
     {
         using HeadlessGame<ActionRogueliteGame> game = StartPlaying();
 
-        game.Play($"hold {action} for 300 steps");
+        game.Play($"hold {action} for 200 steps");
 
         Vector2 feet = game.Game.Flow.Visit.Feet;
         Assert.InRange(feet.X, 1f, 15f);
@@ -109,7 +111,7 @@ public sealed class ActionRogueliteGameTests
         using HeadlessGame<ActionRogueliteGame> game = StartPlaying();
         float before = game.Game.View.GetCamera(1f).Target.X;
 
-        game.Play("hold move-right for 300 steps");
+        game.Play("hold move-right for 100 steps");
 
         float way = game.Game.View.GetCamera(1f).Target.X - before;
         Assert.InRange(way, 1f, 2.5f);
@@ -121,9 +123,43 @@ public sealed class ActionRogueliteGameTests
         using HeadlessGame<ActionRogueliteGame> game = StartPlaying();
         int swings = 0;
 
-        game.Play("wait 5 steps\nhold swing for 60 steps", () => swings += game.Game.Flow.Visit.HasSwung ? 1 : 0);
+        game.Play("wait 5 steps\nhold swing for 60 steps", () =>
+        {
+            RoomVisit visit = game.Game.Flow.Visit;
+            swings += visit.Fight.Count(FightEventKind.MoveBegan, visit.Heroine);
+        });
 
         Assert.Equal(1, swings);
+    }
+
+    [Theory]
+    [InlineData("roll")]
+    [InlineData("dig")]
+    public void AKeyBeginsEachMove(string move)
+    {
+        using HeadlessGame<ActionRogueliteGame> game = StartPlaying();
+
+        game.Play($"hold {move} for 1 step\nwait 2 steps");
+
+        Assert.Equal(move, game.Game.Flow.Visit.Heroine.Move);
+        Assert.Contains($"\"move\": \"{move}\"", game.GetState().ToJson());
+    }
+
+    [Fact]
+    public void TheRoomBeginsAgainWhenSheIsBeaten()
+    {
+        using HeadlessGame<ActionRogueliteGame> game = StartPlaying();
+        RoomVisit first = game.Game.Flow.Visit;
+
+        for (int second = 0; second < 90 && game.Game.Flow.Visit == first; second++)
+        {
+            game.Play("wait 60 steps");
+        }
+
+        RoomVisit next = game.Game.Flow.Visit;
+        Assert.NotSame(first, next);
+        Assert.True(first.Heroine.IsBeaten);
+        Assert.Equal((next.Heroine.MostHealth, GameScreen.Playing), (next.Heroine.Health, game.Game.Flow.Screen));
     }
 
     [Fact]
@@ -219,8 +255,8 @@ public sealed class ActionRogueliteGameTests
             Assert.Contains("(V)", GetHelp(game));
             OpenKeysFromTitle(game);
 
-            // The line "Next view" is the seventh one.
-            game.Play(string.Concat(Enumerable.Repeat("press menu-down\n", 6)));
+            // The line "Next view" is the ninth one.
+            game.Play(string.Concat(Enumerable.Repeat("press menu-down\n", 8)));
             game.Play("press menu-select\npress control keyJ\nwait 1 step");
 
             Assert.Contains("(J)", GetHelp(game));
@@ -264,7 +300,8 @@ public sealed class ActionRogueliteGameTests
 
         Assert.Equal(
             [
-                "effectsVolume", "silentInBackground", "fullScreen", "textSize", "keys", "saveFolder", "portable", "originalSettings", "back",
+                "effectsVolume", "silentInBackground", "fullScreen", "textSize", "calm", "vibration", "keys", "saveFolder", "portable",
+                "originalSettings", "back",
             ],
             names);
     }

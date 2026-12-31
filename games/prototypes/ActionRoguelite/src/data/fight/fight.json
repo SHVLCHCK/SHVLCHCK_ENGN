@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/fight.schema.json",
+  "formatVersion": 1,
+  "heroine": {
+    "health": 5,
+    "whenHit": { "dazedSeconds": 0.22, "stopsMove": true, "safeSeconds": 1.2 },
+    "beatenSeconds": 1.8,
+    "rememberSeconds": 0.2
+  },
+  "holes": { "begins": "in-hole", "tilesInFront": 0.95, "tilesWide": 0.95, "mostAtOnce": 3, "mostHeld": 3, "seconds": 12 },
+  "softWallHealth": 3,
+  "secondsAfterWin": 1.5
+}

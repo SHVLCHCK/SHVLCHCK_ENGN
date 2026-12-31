@@ -7,6 +7,8 @@
     "move-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickSteerUp"],
     "move-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickSteerDown"],
     "swing": ["keySpace", "gamepadSouth"],
+    "roll": ["keyLeftShift", "keyRightShift", "gamepadRightShoulder", "gamepadRightTrigger"],
+    "dig": ["keyE", "gamepadLeftShoulder", "gamepadLeftTrigger"],
     "next-tool": ["keyQ", "gamepadEast"],
     "next-view": ["keyV", "gamepadNorth"],
     "next-light": ["keyL", "gamepadWest"],

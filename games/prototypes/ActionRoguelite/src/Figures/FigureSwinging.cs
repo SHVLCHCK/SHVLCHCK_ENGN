@@ -26,6 +26,14 @@ internal sealed class FigureSwinging(FigureSkeleton skeleton)
     /// <summary>The same in the step before, for smooth drawing.</summary>
     public ReadOnlySpan<Vector3> PreviousPulls => previousPulls;
 
+    /// <summary>Lets everything hang still, because the figure is somebody else now.</summary>
+    public void Restart()
+    {
+        hasBegun = false;
+        Array.Clear(pulls);
+        Array.Clear(previousPulls);
+    }
+
     /// <summary>Plays one step.</summary>
     /// <param name="pose">The pose of the figure.</param>
     /// <param name="frames">Room for its joints, which this changes.</param>

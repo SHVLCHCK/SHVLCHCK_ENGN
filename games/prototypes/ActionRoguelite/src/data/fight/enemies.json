@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../../../schemas/enemies.schema.json",
+  "formatVersion": 1,
+  "makesRoom": { "tilesApart": 0.1, "tilesPerSecond": 2.5 },
+  "mostAttackersAtOnce": 4,
+  "things": {
+    "heart": { "fliesWithinTiles": 1.6, "tilesPerSecond": 9, "seconds": 14 },
+    "hidden-heart": { "fliesWithinTiles": 1, "tilesPerSecond": 9 }
+  },
+  "enemies": {
+    "clod": {
+      "health": 1,
+      "box": { "tilesWide": 0.55, "tilesHigh": 0.36 },
+      "goes": { "kind": "walk", "tilesPerSecond": 2.3, "varies": 0.18, "secondsToFullSpeed": 0.15 },
+      "mostAttackersAtOnce": 3,
+      "waitsAtTiles": 1.5,
+      "attacks": [{ "move": "headbutt", "withinTiles": 1.7 }],
+      "gameBegins": ["climb-out", "in-hole"],
+      "secondsBetweenAttacks": { "least": 0.3, "most": 1.2 },
+      "whenHit": { "dazedSeconds": 0.4, "stopsMove": true },
+      "beatenSeconds": 0.22,
+      "leaves": { "thing": "heart", "chance": 0.03 }
+    },
+    "big-clod": {
+      "health": 5,
+      "box": { "tilesWide": 0.95, "tilesHigh": 0.6 },
+      "goes": { "kind": "walk", "tilesPerSecond": 2, "varies": 0.1, "secondsToFullSpeed": 0.3 },
+      "mostAttackersAtOnce": 1,
+      "waitsAtTiles": 1.7,
+      "attacks": [{ "move": "slam", "withinTiles": 1.5 }],
+      "gameBegins": ["climb-out", "in-hole"],
+      "secondsBetweenAttacks": { "least": 0.8, "most": 1.8 },
+      "whenHit": { "dazedSeconds": 0.2, "stopsMove": false, "pushShare": 0.3 },
+      "beatenSeconds": 0.3,
+      "splitsInto": { "enemy": "clod", "count": 4 },
+      "leaves": { "thing": "heart", "chance": 0.4 }
+    },
+    "rat": {
+      "health": 2,
+      "box": { "tilesWide": 0.6, "tilesHigh": 0.36 },
+      "goes": { "kind": "walk", "tilesPerSecond": 3.5, "varies": 0.12, "secondsToFullSpeed": 0.12 },
+      "mostAttackersAtOnce": 2,
+      "waitsAtTiles": 2.2,
+      "attacks": [{ "move": "leap", "withinTiles": 2.3 }],
+      "gameBegins": ["climb-out", "in-hole"],
+      "secondsBetweenAttacks": { "least": 0.4, "most": 1.2 },
+      "whenHit": { "dazedSeconds": 0.4, "stopsMove": true },
+      "beatenSeconds": 0.35,
+      "leaves": { "thing": "heart", "chance": 0.1 }
+    }
+  }
+}

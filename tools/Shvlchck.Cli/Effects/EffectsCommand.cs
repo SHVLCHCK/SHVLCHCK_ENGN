@@ -86,7 +86,7 @@ internal sealed class EffectsCommand(TextWriter output, TextWriter errors)
 
     private static bool HasWords(ShelfEffect effect)
     {
-        return effect.File.Parts!.Any(part => part is WordPart && part.IsOff != true);
+        return effect.File.Parts?.Any(part => part is WordPart && part.IsOff != true) == true;
     }
 
     private int Run(string startingFolder, Func<EffectShelf, GameData, int> use)

@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 using Shvlchck.Games.ActionRoguelite.Art.Textures;
@@ -21,6 +21,8 @@ public sealed class SchemaTests
             (CartoonColorsFile.Format.CreateSchema(), $"{Art}/colors.schema.json"),
             (CartoonFigureFile.Format.CreateSchema(), $"{Art}/figure.schema.json"),
             (SurfacesFile.Format.CreateSchema(), $"{Art}/surfaces.schema.json"),
+            (FightFile.Format.CreateSchema(), $"{Game}/fight.schema.json"),
+            (FightLookFile.Format.CreateSchema(), $"{Game}/fight-look.schema.json"),
             (HeroineFile.Format.CreateSchema(), $"{Game}/heroine.schema.json"),
             (FigureFile.Format.CreateSchema(), $"{Game}/jointed-figure.schema.json"),
             (LightsFile.Format.CreateSchema(), $"{Game}/lights.schema.json"),

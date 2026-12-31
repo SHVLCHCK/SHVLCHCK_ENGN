@@ -1,10 +1,14 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
+using Shvlchck.ActionRoguelite.Tests.Fights;
 using Shvlchck.Core;
+using Shvlchck.Enemies;
+using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Art;
 using Shvlchck.Games.ActionRoguelite.Art.Cartoon;
+using Shvlchck.Games.ActionRoguelite.Drawing;
 using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Figures.Files;
 using Shvlchck.Games.ActionRoguelite.Files;
@@ -33,13 +37,11 @@ public sealed class FigureFilesTests
 
         foreach (ToolEntry tool in data.Read(HeroineFile.FileName, HeroineFile.Format).Tools)
         {
-            Assert.Contains(heroine.Movements[tool.Swing].Moments, moment => moment.Name == "blade-hits");
+            Assert.Contains(heroine.Movements[tool.Swing].Moments, moment => moment.Name == "strike");
             Assert.Contains(data.Read("figures/heroine.json", FigureFile.Format).Build.Parts, part => part.OnlyWith == tool.Name);
-
-            // The next swing may begin before the picture ends, but never before the blade has hit.
-            float hitAfter = heroine.Movements[tool.Swing].Moments[0].At * heroine.Movements[tool.Swing].Seconds!.Value;
-            Assert.True(hitAfter < tool.SecondsPerSwing, $"The {tool.Name} hits after {hitAfter} seconds.");
         }
+
+        Assert.Superset(new HashSet<string> { RoomVisit.Roll, RoomVisit.Dig, "hit", "beaten" }, heroine.Movements.Keys.ToHashSet());
 
         Assert.Contains("legs", heroine.Skeleton.Groups);
         Assert.NotNull(heroine.Movements["run"].RoundLength);
@@ -85,7 +87,49 @@ public sealed class FigureFilesTests
         }
     }
 
-    /// <summary>One format for a person, a rat, a clod and a giant. The game does not have the rat and the giant yet.</summary>
+    /// <summary>Each part of a move begins in the picture when it begins in the rules, so the picture needs a moment for it.</summary>
+    [Fact]
+    public void EveryMoveOfTheFightHasAMovementWithItsMoments()
+    {
+        using GameData data = OpenGame();
+        FightFiles files = FightFiles.Load(data, TestRoom.Load(data));
+        FightLookFile look = data.Read(FightLookFile.FileName, FightLookFile.Format);
+
+        foreach (string move in files.Heroine.Tools.Select(tool => tool.Swing).Append(RoomVisit.Roll).Append(RoomVisit.Dig))
+        {
+            AssertFits(LoadHeroine(data), move);
+        }
+
+        foreach ((string name, EnemySettings enemy) in files.Enemies.Enemies)
+        {
+            FigureEntry entry = look.Enemies[name];
+            FigureModel model = Load(data, entry.Figure, entry.Movements);
+            Assert.Superset(new HashSet<string> { "stand", "run", "hit", "beaten" }, model.Movements.Keys.ToHashSet());
+
+            foreach (string move in enemy.Attacks!.Select(attack => attack.Move).Concat(enemy.GameBegins!))
+            {
+                AssertFits(model, move);
+            }
+        }
+
+        void AssertFits(FigureModel model, string move)
+        {
+            IReadOnlyList<MovePart> parts = files.Moves.GetMove(move);
+            float last = 0f;
+
+            for (int index = 0; index < parts.Count; index++)
+            {
+                float begins = MoveTiming.Find(model.Movements[move], parts, index, 0f);
+                float ends = MoveTiming.Find(model.Movements[move], parts, index, 1f);
+                Assert.True(begins >= last && ends > begins, $"Part {index} of '{move}' goes from {begins} to {ends}.");
+                last = begins;
+            }
+
+            Assert.Equal(1f, MoveTiming.Find(model.Movements[move], parts, parts.Count - 1, 1f), 0.001f);
+        }
+    }
+
+    /// <summary>One format for a person, a rat, a clod and a giant. The game does not have the giant yet.</summary>
     [Theory]
     [InlineData("heroine")]
     [InlineData("clod")]
@@ -127,7 +171,6 @@ public sealed class FigureFilesTests
     }
 
     [Theory]
-    [InlineData("rat")]
     [InlineData("landlord")]
     public void ThePlannedFiguresCanBeDrawnAndPlayed(string name)
     {
@@ -143,7 +186,7 @@ public sealed class FigureFilesTests
     [Fact]
     public void EveryPlannedFigureIsTested()
     {
-        Assert.Equal(["rat", "landlord"], GameArt.PlannedFigureNames);
+        Assert.Equal(["landlord"], GameArt.PlannedFigureNames);
     }
 
     private static float LongestStretch(FigureSkeleton skeleton, FigureFrames frames)
@@ -168,12 +211,12 @@ public sealed class FigureFilesTests
 
     private static FigureModel LoadHeroine(GameData data)
     {
-        return new FigureModel(
-            data.Read("figures/heroine.json", FigureFile.Format),
-            data.Read("figures/heroine-movements.json", MovementsFile.Format),
-            "figures/heroine.json",
-            "figures/heroine-movements.json",
-            sheet: null);
+        return Load(data, "figures/heroine.json", "figures/heroine-movements.json");
+    }
+
+    private static FigureModel Load(GameData data, string figure, string movements)
+    {
+        return new FigureModel(data.Read(figure, FigureFile.Format), data.Read(movements, MovementsFile.Format), figure, movements, sheet: null);
     }
 
     private static GameData OpenGame()

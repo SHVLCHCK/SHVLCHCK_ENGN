@@ -1,8 +1,8 @@
 # ActionRoguelite
 
-The beginning of a dungeon game. A heroine with a shovel stands in a cellar with four torches, a pit, a pillar and four clods of earth, and you walk her around and let her swing it. There are no fights yet, and nothing to win.
+The beginning of a dungeon game. A heroine with a shovel stands in a cellar with four torches, and living clods of earth climb out of the ground around her. Beat all four waves and the room is won.
 
-The room is there to try how it all looks. People and clods are drawn pictures that stand in a 3D world. She can go behind the pillar, and then a line shows where she is.
+So far there is only this one room. People and enemies are drawn pictures that stand in a 3D world. She can go behind the pillar, and then a line shows where she is.
 
 ## Controls
 
@@ -10,6 +10,8 @@ The room is there to try how it all looks. People and clods are drawn pictures t
 |---|---|---|---|
 | Walk | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
 | Swing the shovel or the pickaxe | Space | | Bottom button |
+| Roll | Shift | | Right shoulder button or right trigger |
+| Dig a hole | E | | Left shoulder button or left trigger |
 | Change between shovel and pickaxe | Q | | Right face button |
 | Look from another height | V | | Top button |
 | Change the light | L | | Left face button |
@@ -23,9 +25,34 @@ The room is there to try how it all looks. People and clods are drawn pictures t
 
 These are the keys and buttons at the start. You can choose others in the settings, except for the menus. The line at the bottom of the picture names the keys that you have now, and says which view, which light and which tool you have.
 
-She can swing while she runs. When you press again during a swing, the next one follows at once. The pickaxe is slower than the shovel, and so far both hit nothing but the air.
+She can swing while she runs. When you press again during a swing, the next one follows at once.
 
 Push the stick a little to walk slowly. The game also pauses when you switch to another window.
+
+## The fight
+
+She has five hearts, at the top left. When all are gone, the room begins again. After the last wave the room is won, and a swing begins it anew.
+
+**Touching an enemy never hurts.** Only an attack does, and each one shows on the ground first where it will hit. An enemy that is about to attack also gets an orange line around it. Only a few attack at the same time, however many there are.
+
+| | What it does |
+|---|---|
+| Shovel | Fast and wide. It hits everybody in half a circle in front of her |
+| Pickaxe | Slow and narrow, but it hits three times as hard |
+| Roll | Goes through everybody, and for most of it nothing can hurt her. It also breaks off a swing |
+| Hole | She digs it in front of her. Whoever walks into it is stuck for about two seconds, and the next blow finds them there |
+
+**Holes:** there can be three at once, and each holds up to three enemies. A hole closes after 12 seconds, or as soon as the first one gets out of it. When she digs a fourth, the oldest closes. She walks over holes herself. Nobody falls into the large pit.
+
+| Enemy | How it attacks |
+|---|---|
+| Clod | Butts with its head, a short way straight ahead. One hit of the shovel breaks it |
+| Big clod | Jumps, and hits everything in a circle around it. When it breaks, four small ones come out |
+| Rat | Leaps farther than a clod, and warns for a shorter time |
+
+Enemies sometimes leave a heart. It flies to her when she comes near, and goes away after a while.
+
+**The lighter wall** at the back right is only soft earth. Three blows with the shovel or one with the pickaxe break it, and something useful is behind it.
 
 ## Three views and two lights
 
@@ -48,6 +75,8 @@ The line **Settings** is on the title screen and in the pause menu. The game rem
 | Silent in the background | Nothing is heard while you use another program |
 | Full screen | Fills the whole screen |
 | Text size | Makes the texts of the menus larger |
+| Calm effects | The picture shakes and flashes much less after a hit |
+| Vibration | How strongly the gamepad vibrates after a hit |
 | Keys and buttons | Which key or button does what |
 | Open the save folder | Shows the folder with your files |
 | Make portable | Keeps your files beside the game. The next section explains it |
@@ -63,7 +92,7 @@ The game can keep your files beside itself, so that you can play on another comp
 
 ## Change the game
 
-You can change the pictures, texts and numbers of the game. The room is a map made of letters, in `rooms/first.json`.
+You can change the pictures, texts and numbers of the game. The room is a map made of letters, in `rooms/first.json`. Who comes, how fast they are and how hard they hit is in the folder `fight`.
 
 1. Choose **Make portable** in the settings. All files of the game are then in the folder `data/game` beside it.
 2. Change a file there. Texts and numbers are in files that end with `.json`, which every text editor opens.

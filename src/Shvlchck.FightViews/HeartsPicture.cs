@@ -43,6 +43,12 @@ public sealed class HeartsPicture : IDisposable
     /// <summary>Gets the draw layer on the screen. The menus of the engine are on layer 0 and above.</summary>
     public int Layer { get; init; } = UsualLayer;
 
+    /// <summary>
+    /// Gets what puts a place of the map into a 3D world, or null for a flat map. In 3D, the hearts on the ground stand upright and turn to the camera, and
+    /// walls in front of them hide them.
+    /// </summary>
+    public Func<Vector2, Vector3>? ToWorld { get; init; }
+
     /// <summary>Draws the row on the screen.</summary>
     /// <param name="frame">The frame.</param>
     /// <param name="left">How many are left.</param>
@@ -86,10 +92,10 @@ public sealed class HeartsPicture : IDisposable
             Vector2 place = Vector2.Lerp(thing.PreviousPlace, thing.Place, blend);
             frame.Draw(new Sprite(full)
             {
-                Position = new Vector3(place + new Vector2(0f, size.Y / 2f), 0f),
+                Position = (ToWorld?.Invoke(place) ?? new Vector3(place, 0f)) + new Vector3(0f, size.Y / 2f, 0f),
                 Size = size,
                 Tint = Color.White with { Alpha = isPale ? 0.35f : 1f },
-                Layer = MapLayers.Flying,
+                Layer = ToWorld is null ? MapLayers.Flying : 0,
             });
         }
     }

@@ -1,101 +1,66 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
+using Shvlchck.ActionRoguelite.Tests.Fights;
 using Shvlchck.Core;
+using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Rooms;
 
 namespace Shvlchck.ActionRoguelite.Tests;
 
-/// <summary>The rules of swinging and changing the tool, without a picture.</summary>
+/// <summary>The rules of walking, swinging and changing the tool, without a picture.</summary>
 public sealed class RoomVisitTests
 {
-    private const int StepsPerSecond = 60;
-
-    private readonly RoomVisit visit;
-    private readonly HeroineFile heroine;
-
-    public RoomVisitTests()
-    {
-        using GameData data = GameData.Open(typeof(ActionRogueliteGame).Assembly);
-        heroine = data.Read(HeroineFile.FileName, HeroineFile.Format);
-        Room room = Room.Load(data, "rooms/first.json", data.Read(RoomLookFile.FileName, RoomLookFile.Format));
-        visit = new RoomVisit(room.Map, heroine, room.Start, StepsPerSecond);
-    }
+    private readonly RoomVisit visit = TestRoom.BeginAlone();
 
     [Fact]
     public void ASwingBeginsInTheStepOfThePress()
     {
-        Step(isSwinging: true);
-        Assert.True(visit.HasSwung);
+        visit.Step(new RoomWish(default, IsSwinging: true));
 
-        Step();
-        Assert.False(visit.HasSwung);
+        Assert.Equal("shovel-swing", visit.Heroine.Move);
+        Assert.Equal(1, visit.Fight.Count(FightEventKind.MoveBegan, visit.Heroine));
     }
 
     [Fact]
-    public void APressDuringASwingCountsForTheNextOneButOnlyOnce()
+    public void APressJustBeforeTheEndOfASwingCountsForTheNextOneButOnlyOnce()
     {
-        Step(isSwinging: true);
-        Step(isSwinging: true);
-        Step(isSwinging: true);
+        visit.Step(new RoomWish(default, IsSwinging: true));
+        visit.WaitUntil(() => visit.Heroine.Part is RestPart);
+        visit.Step(new RoomWish(default, IsSwinging: true));
+        visit.Step(new RoomWish(default, IsSwinging: true));
+        int swings = 0;
 
-        Assert.Equal(1, CountSwings(steps: 120));
-    }
-
-    [Fact]
-    public void TheNextSwingWaitsAsLongAsTheToolSays()
-    {
-        Step(isSwinging: true);
-        Step(isSwinging: true);
-        int waited = 1;
-
-        while (!visit.HasSwung)
+        for (int step = 0; step < 120; step++)
         {
-            Step();
-            waited++;
+            visit.Step(default);
+            swings += visit.Fight.Count(FightEventKind.MoveBegan, visit.Heroine);
         }
 
-        Assert.InRange(waited, (heroine.Tools[0].SecondsPerSwing * StepsPerSecond) - 1f, (heroine.Tools[0].SecondsPerSwing * StepsPerSecond) + 2f);
+        Assert.Equal(1, swings);
     }
 
     [Fact]
     public void AKeyGoesThroughAllToolsAndBackToTheFirst()
     {
         Assert.Equal("shovel", visit.Tool.Name);
-        visit.Step(Vector2.Zero, isSwinging: false, isChangingTool: true);
+        visit.Step(new RoomWish(default, IsChangingTool: true));
         Assert.Equal("pickaxe", visit.Tool.Name);
-        visit.Step(Vector2.Zero, isSwinging: false, isChangingTool: true);
+        visit.Step(new RoomWish(default, IsChangingTool: true));
         Assert.Equal("shovel", visit.Tool.Name);
     }
 
     [Fact]
-    public void SheWalksAsFastWhileSheSwings()
+    public void SheGoesOnMoreSlowlyWhileSheSwings()
     {
         for (int step = 0; step < 20; step++)
         {
-            visit.Step(Vector2.UnitX, isSwinging: step == 5, isChangingTool: false);
+            visit.Step(new RoomWish(Vector2.UnitX, IsSwinging: step == 15));
         }
 
-        Assert.Equal(heroine.Walk.TilesPerSecond / StepsPerSecond, visit.Feet.X - visit.PreviousFeet.X, 0.001f);
-    }
-
-    private int CountSwings(int steps)
-    {
-        int swings = 0;
-
-        for (int step = 0; step < steps; step++)
-        {
-            Step();
-            swings += visit.HasSwung ? 1 : 0;
-        }
-
-        return swings;
-    }
-
-    private void Step(bool isSwinging = false)
-    {
-        visit.Step(Vector2.Zero, isSwinging, isChangingTool: false);
+        using GameData data = TestRoom.OpenGame();
+        float usual = data.Read(HeroineFile.FileName, HeroineFile.Format).Walk.TilesPerSecond / TestRoom.StepsPerSecond;
+        Assert.InRange(visit.Feet.X - visit.PreviousFeet.X, usual * 0.3f, usual * 0.8f);
     }
 }
