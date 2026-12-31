@@ -38,8 +38,9 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 - A cartridge for Common Ground on the shelf.
 - Upright pictures in a 3D world that keep their right shape when the camera looks down.
 - People made of several sprites, such as a body with arms that turn, count as one thing in a 3D world. Their parts never mix with those of somebody beside them, and they have one shadow and one outline.
-- The beginning of [ActionRoguelite](../games/prototypes/ActionRoguelite/README.md), a dungeon game: a heroine fights living clods and rats with a shovel, a pickaxe, a roll and holes that she digs. The tunnels have three levels and are different every night. Each night has a number, and you can stop and go on later.
+- The beginning of [ActionRoguelite](../games/prototypes/ActionRoguelite/README.md), a dungeon game: a heroine fights clods, rats, boars, toads and lantern moles with a shovel, a pickaxe, two trowels, a roll, jars and holes that she digs. After each fight she chooses one of three upgrades, out of 20. The tunnels have three levels and are different every night. Each night has a number, and you can stop and go on later.
 - A fighter can come into a fight with fewer hearts than usual, such as from the room before.
+- A game can send a single shot or leave a cloud anywhere in a fight, without a move.
 - Signs on the ground of a 3D world that everybody stands on, wherever the camera is.
 - An effect for SFXEDTR, a clod that bursts.
 - A page [Sounds](../editors/SFXEDTR/docs/man/Sounds.md#find-a-sound) in SFXEDTR for the effects that are only heard. A card there is heard while the mouse rests on it.

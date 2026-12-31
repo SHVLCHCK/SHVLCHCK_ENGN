@@ -5,13 +5,14 @@
   "waves": [
     {
       "begins": { "kind": "afterSeconds", "seconds": 1.5 },
-      "comes": [{ "enemy": "clod", "count": 10, "overSeconds": 3, "from": { "kind": "edges" } }]
+      "comes": [{ "enemy": "clod", "count": 16, "overSeconds": 3, "from": { "kind": "edges" } }]
     },
     {
       "begins": { "kind": "whenBeaten", "seconds": 1 },
       "comes": [
-        { "enemy": "big-clod", "count": 2, "overSeconds": 4, "from": { "kind": "edges" } },
-        { "enemy": "clod", "count": 10, "afterSeconds": 1, "overSeconds": 4, "from": { "kind": "edges" } }
+        { "enemy": "big-clod", "count": 3, "overSeconds": 4, "from": { "kind": "edges" } },
+        { "enemy": "clod", "count": 16, "afterSeconds": 1, "overSeconds": 4, "from": { "kind": "edges" } },
+        { "enemy": "toad", "count": 3, "afterSeconds": 2, "overSeconds": 3, "from": { "kind": "edges" } }
       ]
     }
   ]

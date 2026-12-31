@@ -2,6 +2,7 @@
 // 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.Games.ActionRoguelite.Upgrades;
 using Shvlchck.Games.ActionRoguelite.Plans;
 using Shvlchck.SavedGames;
 using Shvlchck.Travel;
@@ -35,7 +36,11 @@ internal sealed class NightRun
     private readonly NightSave save;
     private readonly RandomNumbers random;
     private readonly int stepsPerSecond;
+    private readonly UpgradeOffers offers;
     private AreaJourney? journey;
+    private bool hasOfferedAfterFight;
+    private bool hasOfferedInChest;
+    private FightFiles withUpgrades;
 
     /// <param name="tunnels">The rooms, and what makes the plans.</param>
     /// <param name="fight">What the files say about fights.</param>
@@ -49,6 +54,8 @@ internal sealed class NightRun
         this.save = save;
         this.random = random;
         this.stepsPerSecond = stepsPerSecond;
+        offers = new UpgradeOffers(fight.Upgrades);
+        withUpgrades = fight;
 
         // This room is behind the title screen. Nothing is saved before she plays.
         SavedNight shown = FindSaved() ?? SavedNight.Begin(PickNumber());
@@ -75,20 +82,57 @@ internal sealed class NightRun
     /// <summary>Whether she climbed the rope, so that the night is over.</summary>
     public bool IsOver { get; private set; }
 
+    /// <summary>What she can choose from now, or null. Nothing goes on until <see cref="Choose"/>.</summary>
+    public UpgradeChoice? Choice { get; private set; }
+
+    /// <summary>How often she has each upgrade. One that she has just chosen shows in her moves from the next room on.</summary>
+    public IReadOnlyDictionary<string, int> Upgrades { get; private set; } = new Dictionary<string, int>();
+
+    /// <summary>How many hearts she has room for, with those of an upgrade that she has just chosen.</summary>
+    public int MostHealth => withUpgrades.Fight.Heroine.Health;
+
+    /// <summary>How many hearts she has. New ones come full.</summary>
+    public int Health => Visit.Heroine.IsBeaten ? 0 : Math.Clamp(Visit.Heroine.Health + MostHealth - Visit.Heroine.MostHealth, 1, MostHealth);
+
+    /// <summary>How many bricks she carries.</summary>
+    public int Bricks => Night.Bricks + Visit.BrickCount;
+
+    /// <summary>How many bricks are at home, from all nights before.</summary>
+    public int KeptBricks => save.KeptBricks;
+
     /// <summary>How much of the picture is covered on the way to another room, from 0 to 1.</summary>
     public float Cover => journey?.Cover ?? 0f;
 
     /// <summary>Finds the night that waits to go on, or null.</summary>
     public SavedNight? FindSaved()
     {
-        return save.Read() is SavedNight saved && saved.Number <= tunnels.File.Nights && saved.Place < tunnels.MakePlan(saved.Number).Places.Count
+        return save.Read(fight.Upgrades.Upgrades.Keys) is SavedNight saved && saved.Number <= tunnels.File.Nights && saved.Place < tunnels.MakePlan(saved.Number).Places.Count
             ? saved with
             {
                 // The files can have changed since then.
-                Health = Math.Clamp(saved.Health ?? fight.Fight.Heroine.Health, 1, fight.Fight.Heroine.Health),
+                Health = saved.Health is int health ? Math.Clamp(health, 1, FindMostHealth(saved)) : null,
                 ToolNumber = Math.Clamp(saved.ToolNumber, 0, fight.Heroine.Tools.Count - 1),
+                JarNumber = Math.Clamp(saved.JarNumber, 0, fight.Heroine.Jars.Count - 1),
+                Upgrades = LimitUpgrades(saved.Upgrades),
             }
             : null;
+    }
+
+    /// <summary>Takes one of the upgrades that she can choose from.</summary>
+    /// <param name="number">Which one, counted from 0.</param>
+    /// <exception cref="InvalidOperationException">Thrown when there is nothing to choose.</exception>
+    public void Choose(int number)
+    {
+        UpgradeChoice choice = Choice ?? throw new InvalidOperationException("There is nothing to choose now.");
+        Upgrades = UpgradeOffers.AddOne(Upgrades, choice.Names[number]);
+        withUpgrades = UpgradeMath.Apply(fight, Upgrades);
+        Choice = null;
+    }
+
+    /// <summary>Finds what one more of an upgrade would change now.</summary>
+    public IReadOnlyList<UpgradeStep> FindChanges(string upgrade)
+    {
+        return offers.FindChanges(upgrade, Upgrades);
     }
 
     /// <summary>Finds the place of a night in its plan.</summary>
@@ -103,9 +147,14 @@ internal sealed class NightRun
         Begin(PickNumber());
     }
 
-    /// <summary>Begins a certain night in its first room.</summary>
+    /// <summary>Begins a certain night in its first room. A saved night that she gives up costs as much as being beaten in it.</summary>
     public void Begin(int number)
     {
+        if (FindSaved() is SavedNight givenUp)
+        {
+            save.Forget(FindHalf(givenUp.Bricks));
+        }
+
         GoTo(SavedNight.Begin(number), Arrival.NewNight);
     }
 
@@ -126,7 +175,8 @@ internal sealed class NightRun
     /// <param name="roomName">The name of the room.</param>
     /// <param name="isMirrored">Whether left and right change sides.</param>
     /// <param name="level">The level, counted from 0.</param>
-    public void TryRoom(string roomName, bool isMirrored = false, int level = 0)
+    /// <param name="like">What she has with her, or null for nothing.</param>
+    public void TryRoom(string roomName, bool isMirrored = false, int level = 0, SavedNight? like = null)
     {
         string kind = tunnels.PlanRooms[roomName].Kind;
         Plan plan = tunnels.MakePlan(1);
@@ -136,7 +186,7 @@ internal sealed class NightRun
         journey = null;
         IsOver = false;
         Arrival = Arrival.WentOn;
-        (Night, Plan, Visit) = Enter(SavedNight.Begin(1) with { Place = place.Number }, plan with { Places = places });
+        (Night, Plan, Visit) = Enter((like ?? SavedNight.Begin(1)) with { Place = place.Number }, plan with { Places = places });
     }
 
     /// <summary>Plays one step.</summary>
@@ -149,18 +199,19 @@ internal sealed class NightRun
             return;
         }
 
-        if (IsOver)
+        if (IsOver || Choice is not null)
         {
             return;
         }
 
         Visit.Step(wish);
+        Choice = FindChoice();
 
         switch (Visit.End)
         {
             case VisitEnd.ClimbedRope:
                 IsOver = true;
-                save.Forget();
+                save.Forget(Bricks);
                 break;
 
             case VisitEnd.Beaten or VisitEnd.WentOn:
@@ -178,11 +229,12 @@ internal sealed class NightRun
         {
             if (Visit.End == VisitEnd.Beaten)
             {
+                save.Forget(FindHalf(Bricks));
                 GoTo(SavedNight.Begin(PickNumber()), Arrival.AfterBeaten);
             }
             else
             {
-                GoTo(Night.GoOn(Plan.Places[Place.LeadsTo[Visit.ChosenWay]].Number, Visit), Arrival.WentOn);
+                GoTo(Night.GoOn(Plan.Places[Place.LeadsTo[Visit.ChosenWay]].Number, Visit, Health, Upgrades), Arrival.WentOn);
             }
 
             // Going to a room ends every journey, but this one still has to show it.
@@ -193,6 +245,52 @@ internal sealed class NightRun
         {
             journey = null;
         }
+    }
+
+    /// <summary>The larger half stays hers.</summary>
+    private static int FindHalf(int bricks)
+    {
+        return (bricks + 1) / 2;
+    }
+
+    /// <summary>After a won fight she chooses, and once more at a chest. An empty offer is left out.</summary>
+    private UpgradeChoice? FindChoice()
+    {
+        if (!Visit.IsWon || Visit.End != VisitEnd.None)
+        {
+            return null;
+        }
+
+        if (Visit.Waves is not null && !hasOfferedAfterFight)
+        {
+            hasOfferedAfterFight = Visit.SecondsSinceWon >= fight.Upgrades.SecondsUntilChoice;
+            return hasOfferedAfterFight ? Offer(isFromChest: false) : null;
+        }
+
+        if (Visit.HasFoundThing && Place.Kind == RoomKinds.Treasure && !hasOfferedInChest)
+        {
+            hasOfferedInChest = true;
+            return Offer(isFromChest: true);
+        }
+
+        return null;
+    }
+
+    private UpgradeChoice? Offer(bool isFromChest)
+    {
+        int seed = Plan.GetSeedOfChoice(Place.Number, isFromChest ? 1 : 0);
+        IReadOnlyList<string> names = offers.Choose(Upgrades, Visit.Tool.Name, Visit.Jar.Name, seed);
+        return names.Count > 0 ? new UpgradeChoice(names, isFromChest) : null;
+    }
+
+    private IReadOnlyDictionary<string, int> LimitUpgrades(IReadOnlyDictionary<string, int> upgrades)
+    {
+        return upgrades.ToDictionary(upgrade => upgrade.Key, upgrade => Math.Min(upgrade.Value, fight.Upgrades.Upgrades[upgrade.Key].Most));
+    }
+
+    private int FindMostHealth(SavedNight night)
+    {
+        return UpgradeMath.Apply(fight, LimitUpgrades(night.Upgrades)).Fight.Heroine.Health;
     }
 
     private void GoTo(SavedNight night, Arrival arrival)
@@ -209,13 +307,18 @@ internal sealed class NightRun
     {
         PlanPlace place = plan.Places[night.Place];
         Room room = tunnels.GetRoom(place);
+        Choice = null;
+        hasOfferedAfterFight = false;
+        hasOfferedInChest = false;
+        Upgrades = night.Upgrades;
+        withUpgrades = UpgradeMath.Apply(fight, Upgrades);
         RoomVisit visit = new(
             room,
             tunnels.GetWaves(room, place.Level),
-            fight,
+            withUpgrades,
             new RandomNumbers(plan.GetSeed(place.Number)),
             stepsPerSecond,
-            new VisitBeginning(place.LeadsTo.Count, night.Health, night.ToolNumber));
+            new VisitBeginning(place.LeadsTo.Count, night.Health, night.ToolNumber, night.JarNumber));
         return (night, plan, visit);
     }
 

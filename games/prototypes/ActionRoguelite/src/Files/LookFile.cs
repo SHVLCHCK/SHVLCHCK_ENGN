@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.TopDown;
 
@@ -18,6 +18,22 @@ internal sealed record HeroineFile
 
     [DataValue("What she can hold. She begins with the first one, and a key changes to the next one.")]
     public required IReadOnlyList<ToolEntry> Tools { get; init; }
+
+    [DataValue("The kinds of jars, in the order in which the key goes through them. She wears one kind at a time.")]
+    public required IReadOnlyList<JarEntry> Jars { get; init; }
+}
+
+/// <summary>Something that the heroine throws. It refills with every room.</summary>
+internal sealed record JarEntry
+{
+    [DataValue("The name, such as 'bees'.")]
+    public required string Name { get; init; }
+
+    [DataValue("The move in fight/moves.json with which she uses it. Her figure has a movement with the same name.")]
+    public required string Move { get; init; }
+
+    [DataValue("Its picture, which shows beside her hearts.", FileExtension = ".png")]
+    public required string Picture { get; init; }
 }
 
 /// <summary>Something that the heroine digs and fights with.</summary>

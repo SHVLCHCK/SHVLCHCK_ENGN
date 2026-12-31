@@ -5,14 +5,16 @@
   "waves": [
     {
       "begins": { "kind": "afterSeconds", "seconds": 1.5 },
-      "comes": [{ "enemy": "clod", "count": 14, "overSeconds": 4, "from": { "kind": "edges" } }]
+      "comes": [{ "enemy": "clod", "count": 25, "overSeconds": 4, "from": { "kind": "edges" } }]
     },
     {
       "begins": { "kind": "whenBeaten", "seconds": 1 },
       "comes": [
-        { "enemy": "clod", "count": 24, "overSeconds": 6, "from": { "kind": "edges" } },
-        { "enemy": "rat", "count": 3, "afterSeconds": 3, "overSeconds": 3, "from": { "kind": "edges" } },
-        { "enemy": "big-clod", "count": 1, "afterSeconds": 5, "from": { "kind": "edges" } }
+        { "enemy": "clod", "count": 43, "overSeconds": 6, "from": { "kind": "edges" } },
+        { "enemy": "rat", "count": 5, "afterSeconds": 3, "overSeconds": 3, "from": { "kind": "edges" } },
+        { "enemy": "big-clod", "count": 2, "afterSeconds": 5, "from": { "kind": "edges" } },
+        { "enemy": "toad", "count": 5, "afterSeconds": 2, "overSeconds": 5, "from": { "kind": "edges" } },
+        { "enemy": "lantern-mole", "count": 1, "afterSeconds": 4, "from": { "kind": "edges" } }
       ]
     }
   ]

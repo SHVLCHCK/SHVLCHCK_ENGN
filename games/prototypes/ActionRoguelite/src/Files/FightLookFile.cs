@@ -25,6 +25,12 @@ internal sealed record FightLookFile
     [DataValue("How her swings look, by the names of their moves.")]
     public required IReadOnlyDictionary<string, SwingLook> Swings { get; init; }
 
+    [DataValue("Everything that flies, by the names of the shots in fight/moves.json.")]
+    public required IReadOnlyDictionary<string, ShotLook> Shots { get; init; }
+
+    [DataValue("Everything that lies on the ground for a while, by the names of the clouds in fight/moves.json.")]
+    public required IReadOnlyDictionary<string, CloudLook> Clouds { get; init; }
+
     [DataValue("The effects of everything else.")]
     public required FightEffects Effects { get; init; }
 
@@ -61,6 +67,47 @@ internal sealed record SwingLook
     public string? AtBlade { get; init; }
 }
 
+/// <summary>How something looks that flies.</summary>
+internal sealed record ShotLook
+{
+    [DataValue("Its picture, which flies to the right.", FileExtension = ".png")]
+    public required string Picture { get; init; }
+
+    [DataValue("How long the longer side of the picture is, in tiles.", Minimum = 0.02, Maximum = 5)]
+    public required float PictureTiles { get; init; }
+
+    [DataValue("How high above the ground it flies, in tiles.", Minimum = 0, Maximum = 5)]
+    public required float TilesUp { get; init; }
+
+    [DataValue("Whether the picture turns to where it flies. Otherwise it only looks to the left or to the right.")]
+    public required bool Turns { get; init; }
+
+    [DataValue("Whether light and shadow fall on it. Something that glows says no.")]
+    public required bool IsLit { get; init; }
+
+    [DataValue("The sound when it is sent off.", FileExtension = ".wav")]
+    public string? Sound { get; init; }
+
+    [DataValue("The effect where it hits somebody, instead of the usual one.", FileExtension = ".json")]
+    public string? Hit { get; init; }
+}
+
+/// <summary>How something looks that lies on the ground.</summary>
+internal sealed record CloudLook
+{
+    [DataValue("The color of the ground, which gets weaker to the edge.")]
+    public required Color Color { get; init; }
+
+    [DataValue("A picture that stands in it and flickers, such as a flame.", FileExtension = ".png")]
+    public string? Picture { get; init; }
+
+    [DataValue("How long the longer side of that picture is, in tiles.", Minimum = 0, Maximum = 5)]
+    public float? PictureTiles { get; init; }
+
+    [DataValue("An effect when it is there.", FileExtension = ".json")]
+    public string? Effect { get; init; }
+}
+
 /// <summary>The effects of a fight. Each is a file from the library of SFXEDTR.</summary>
 internal sealed record FightEffects
 {
@@ -81,6 +128,12 @@ internal sealed record FightEffects
 
     [DataValue("When an enemy strikes the ground.", FileExtension = ".json")]
     public required string Slam { get; init; }
+
+    [DataValue("When the ground shakes around a place. It grows with how far the blow reaches.", FileExtension = ".json")]
+    public required string Shock { get; init; }
+
+    [DataValue("How far that effect reaches as it is in its file, in tiles.", Minimum = 0.1, Maximum = 20)]
+    public required float ShockTiles { get; init; }
 
     [DataValue("When she digs a hole.", FileExtension = ".json")]
     public required string Dig { get; init; }

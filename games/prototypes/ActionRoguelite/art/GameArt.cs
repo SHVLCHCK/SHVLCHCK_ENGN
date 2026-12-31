@@ -17,7 +17,7 @@ internal static class GameArt
     public const int MostBytesOfAFigure = 8 * 1024 * 1024;
 
     /// <summary>The figures. Each has a text file in <c>art/figures</c>.</summary>
-    public static IReadOnlyList<string> FigureNames { get; } = ["heroine", "clod", "rat"];
+    public static IReadOnlyList<string> FigureNames { get; } = ["heroine", "clod", "rat", "boar", "toad", "lantern-mole"];
 
     /// <summary>
     /// Figures that the game does not have yet. Their files show that the format is also right for four legs and for a giant with a ring of keys, and
@@ -25,8 +25,10 @@ internal static class GameArt
     /// </summary>
     public static IReadOnlyList<string> PlannedFigureNames { get; } = ["landlord"];
 
-    /// <summary>The file with everything that has only one side, such as chests and signs.</summary>
-    private const string ThingsFileName = "things.json";
+    /// <summary>
+    /// The files with everything that has only one side: chests and signs in the first, and the pictures of the upgrades, the jars and what flies in the other.
+    /// </summary>
+    private static readonly string[] ThingsFileNames = ["things.json", "upgrades.json"];
 
     /// <summary>Draws and saves everything.</summary>
     /// <param name="gameFolder">The folder of the game.</param>
@@ -65,8 +67,10 @@ internal static class GameArt
     public static IReadOnlyDictionary<string, Image> DrawThings(GameData textFiles)
     {
         CartoonColorsFile colors = textFiles.Read(CartoonColorsFile.FileName, CartoonColorsFile.Format);
-        CartoonFigure things = CartoonFigure.Load(textFiles, ThingsFileName, colors);
-        return things.Pieces.ToDictionary(piece => piece.Key, piece => DrawThing(things.File, piece.Value));
+        return ThingsFileNames
+            .Select(name => CartoonFigure.Load(textFiles, name, colors))
+            .SelectMany(things => things.Pieces.Select(piece => (Name: piece.Key, Image: DrawThing(things.File, piece.Value))))
+            .ToDictionary(thing => thing.Name, thing => thing.Image);
     }
 
     private static Image DrawThing(CartoonFigureFile file, CartoonPiece piece)

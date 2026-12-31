@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -14,6 +14,10 @@ namespace Shvlchck.Games.ActionRoguelite.Drawing;
 /// <summary>The figure of one enemy. It shows what the rules say, and can be used again for another enemy of the same kind.</summary>
 internal sealed class EnemyFigure
 {
+    /// <summary>The parts of a figure that say one of these names only show while its lantern shines or is out.</summary>
+    private const string Lit = "lit";
+    private const string Dark = "dark";
+
     private const string Standing = "stand";
     private const string Running = "run";
     private const string BeingHit = "hit";
@@ -30,18 +34,16 @@ internal sealed class EnemyFigure
     private const float TintSpeed = 9f;
 
     private readonly FigureModel model;
-    private readonly MovesFile moves;
+    private MovesFile? moves;
     private readonly FigureActor actor;
     private float depth;
     private float previousDepth;
 
     /// <param name="model">What it looks like.</param>
     /// <param name="entry">How large it is.</param>
-    /// <param name="moves">All moves.</param>
-    public EnemyFigure(FigureModel model, FigureEntry entry, MovesFile moves)
+    public EnemyFigure(FigureModel model, FigureEntry entry)
     {
         this.model = model;
-        this.moves = moves;
         Entry = entry;
         actor = new FigureActor(model, Standing, Vector3.Zero, Vector2.UnitY, entry.Height);
     }
@@ -66,11 +68,14 @@ internal sealed class EnemyFigure
     /// <summary>Shows another enemy from now on.</summary>
     /// <param name="fighter">The enemy.</param>
     /// <param name="tint">The color of those who do not attack.</param>
-    public void Begin(Fighter fighter, Color tint)
+    /// <param name="moves">All moves as they are in this room.</param>
+    public void Begin(Fighter fighter, Color tint, MovesFile moves)
     {
         // Each begins somewhere else, so that a crowd does not breathe as one.
         const float ShareBetweenTwo = 0.382f;
+        this.moves = moves;
         Number = fighter.Number;
+        actor.Chosen = Lit;
         Flash.Stop();
         Look.Restore();
         actor.Restart(
@@ -83,13 +88,15 @@ internal sealed class EnemyFigure
     /// <summary>Plays one step.</summary>
     /// <param name="enemy">The enemy that it shows.</param>
     /// <param name="tint">The color of those who do not attack.</param>
+    /// <param name="canCall">Whether its lantern still shines.</param>
     /// <param name="holds">The move of those who are in a hole.</param>
     /// <param name="seconds">How long the step is.</param>
-    public void Step(Enemy enemy, Color tint, string holds, float seconds)
+    public void Step(Enemy enemy, Color tint, bool canCall, string holds, float seconds)
     {
         Fighter fighter = enemy.Fighter;
         bool isRunning = Vector2.Distance(fighter.Feet, fighter.PreviousFeet) > LeastRunningSpeed * seconds && !fighter.IsCarried;
         actor.Player.Play(isRunning ? Running : Standing);
+        actor.Chosen = canCall ? Lit : Dark;
         LeadMovement(fighter);
         previousDepth = depth;
         depth = FindDepth(fighter, holds, seconds);
@@ -118,7 +125,7 @@ internal sealed class EnemyFigure
         }
         else if (fighter.Move is string move && model.Movements.TryGetValue(move, out FigureMovement? movement))
         {
-            actor.Player.LeadOver(move, MoveTiming.Find(movement, moves.GetMove(move), fighter.PartIndex, fighter.PartProgress));
+            actor.Player.LeadOver(move, MoveTiming.Find(movement, moves!.GetMove(move), fighter.PartIndex, fighter.PartProgress));
         }
         else if (fighter.IsDazed)
         {

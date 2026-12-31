@@ -64,6 +64,21 @@ internal static class TestRoom
         return WavesFile.Load(data, room.File.Waves![^1], files.Enemies, room.CreateMap());
     }
 
+    /// <summary>Lets her walk to a place, which has to be free.</summary>
+    public static void WalkTo(this RoomVisit visit, Vector2 place)
+    {
+        AutomaticPlayer player = new();
+
+        for (int step = 0; Vector2.Distance(visit.Feet, place) > 0.06f; step++)
+        {
+            Xunit.Assert.True(step < 600, $"She does not get to {place} from {visit.Feet}.");
+            Vector2 way = place - visit.Feet;
+            visit.Step(new RoomWish(way.Length() > 0.8f ? player.FindWay(visit, place) : way * 2f));
+        }
+
+        visit.Wait(10);
+    }
+
     /// <summary>Lets the player do nothing for some steps.</summary>
     public static void Wait(this RoomVisit visit, int steps)
     {

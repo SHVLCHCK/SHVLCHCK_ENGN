@@ -1,6 +1,7 @@
 // 261231_code
 // 261231_documentation
 using System.Numerics;
+using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Enemies;
@@ -22,6 +23,8 @@ internal sealed class FightShow
     private const float HitHeight = 0.35f;
     private const float BandHeight = 0.42f;
 
+    private const float ShotVolume = 0.45f;
+
     /// <summary>More bursts than this in one step would only hide each other.</summary>
     private const int MostBurstsInOneStep = 10;
 
@@ -40,17 +43,24 @@ internal sealed class FightShow
     private readonly Effect heart;
     private readonly Effect wallHit;
     private readonly Effect wallBreaks;
+    private readonly Effect shock;
+    private readonly float shockTiles;
+    private readonly SoundMixer mixer;
+    private readonly Dictionary<string, (Sound? Sound, Effect? Hit)> shots;
+    private readonly Dictionary<string, Effect> clouds;
     private PlayingEffect band;
     private int burstCount;
 
     /// <param name="look">How the fight looks.</param>
     /// <param name="data">The game's data.</param>
     /// <param name="player">What plays the effects.</param>
+    /// <param name="mixer">Plays the sounds of what flies.</param>
     /// <param name="heroine">The figure of the heroine.</param>
     /// <param name="enemies">The figures of the enemies.</param>
-    public FightShow(FightLookFile look, GameData data, EffectPlayer player, HeroineFigure heroine, EnemyFigures enemies)
+    public FightShow(FightLookFile look, GameData data, EffectPlayer player, SoundMixer mixer, HeroineFigure heroine, EnemyFigures enemies)
     {
         this.player = player;
+        this.mixer = mixer;
         this.heroine = heroine;
         this.enemies = enemies;
 
@@ -66,6 +76,12 @@ internal sealed class FightShow
         heart = Read(look.Effects.Heart);
         wallHit = Read(look.Effects.WallHit);
         wallBreaks = Read(look.Effects.WallBreaks);
+        shock = Read(look.Effects.Shock);
+        shockTiles = look.Effects.ShockTiles;
+        shots = look.Shots.ToDictionary(
+            shot => shot.Key,
+            shot => (shot.Value.Sound is string sound ? Sound.Load(data, sound) : null, shot.Value.Hit is string hit ? Read(hit) : null));
+        clouds = look.Clouds.Where(cloud => cloud.Value.Effect is not null).ToDictionary(cloud => cloud.Key, cloud => Read(cloud.Value.Effect!));
 
         Effect Read(string fileName)
         {
@@ -92,16 +108,29 @@ internal sealed class FightShow
                     ShowHeroineHit(happened);
                     break;
 
-                case FightEventKind.Hit:
+                // Honey only holds, and shows nothing on whoever stands in it.
+                case FightEventKind.Hit when happened.Damage > 0:
                     ShowHit(happened, isFirst: !hasShownBlow);
                     hasShownBlow = true;
+                    break;
+
+                case FightEventKind.ShotFired:
+                    ShowShot(happened);
+                    break;
+
+                case FightEventKind.CloudLeft:
+                    ShowCloud(visit, happened);
+                    break;
+
+                case FightEventKind.PartBegan when happened.Fighter == visit.Heroine && happened.Fighter is { Part: StrikePart, Move: string move } && move == visit.Jar.Move:
+                    ShowShock(happened.Fighter.Middle, Fight.FindHitArea(happened.Fighter)!.Value.Tiles);
                     break;
 
                 case FightEventKind.Beaten when happened.Fighter != visit.Heroine:
                     Burst(happened.Fighter, FindWay(happened));
                     break;
 
-                case FightEventKind.MoveBegan when happened.Fighter != visit.Heroine && happened.Fighter.Part is RestPart:
+                case FightEventKind.MoveBegan when happened.Fighter != visit.Heroine && happened.Fighter.Part is RestPart && happened.Move != RoomVisit.LanternOut:
                     // Somebody comes out of the ground or falls into a hole.
                     Burst(happened.Fighter, Vector2.Zero);
                     break;
@@ -118,7 +147,7 @@ internal sealed class FightShow
 
         foreach (DroppedThing thing in visit.Enemies.PickedUp)
         {
-            player.Start(heart, RoomShapes.ToWorld(visit.Feet, HitHeight * 2f)).Say("+1");
+            player.Start(thing.Name == RoomVisit.Brick ? damage : heart, RoomShapes.ToWorld(visit.Feet, HitHeight * 2f)).Say("+1");
         }
     }
 
@@ -141,7 +170,11 @@ internal sealed class FightShow
     {
         Vector3 place = RoomShapes.ToWorld(happened.Place, HitHeight);
 
-        if (isFirst)
+        if (happened.Thing is string thing && shots.TryGetValue(thing, out (Sound? Sound, Effect? Hit) shot) && shot.Hit is Effect own)
+        {
+            player.Start(own, place).Adjust(size: 0.7f, strength: 1f);
+        }
+        else if (isFirst)
         {
             player.Start(blow, place).PointAlong(ToWorldWay(FindWay(happened)));
         }
@@ -157,6 +190,28 @@ internal sealed class FightShow
         {
             player.Start(damage, RoomShapes.ToWorld(happened.Fighter.Feet, HitHeight * 2f)).Say(happened.Damage);
         }
+    }
+
+    private void ShowShot(in FightEvent happened)
+    {
+        if (shots[happened.Thing!].Sound is Sound sound)
+        {
+            mixer.PlayEffect(sound, ShotVolume);
+        }
+    }
+
+    private void ShowCloud(RoomVisit visit, in FightEvent happened)
+    {
+        if (clouds.TryGetValue(happened.Thing!, out Effect? effect))
+        {
+            float tiles = visit.Files.Moves.Clouds![happened.Thing!].Tiles;
+            player.Start(effect, RoomShapes.ToWorld(happened.Place)).Adjust(size: tiles / shockTiles, strength: 1f);
+        }
+    }
+
+    private void ShowShock(Vector2 middle, float tiles)
+    {
+        player.Start(shock, RoomShapes.ToWorld(middle)).Adjust(size: tiles / shockTiles, strength: 1f);
     }
 
     private void Burst(Fighter fighter, Vector2 way)

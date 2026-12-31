@@ -1,7 +1,77 @@
 {
   "$schema": "../../../../../../schemas/moves.schema.json",
   "formatVersion": 1,
+  "shots": {
+    "bee": { "tilesPerSecond": 6.5, "tiles": 11, "size": 0.3, "damage": 1, "turnsDegreesPerSecond": 420, "push": { "tiles": 0.3, "seconds": 0.1 } },
+    "honey-jar": { "tilesPerSecond": 11, "tiles": 4, "size": 0.4, "damage": 0, "leaves": "honey" },
+    "spark": { "tilesPerSecond": 20, "tiles": 4, "size": 0.35, "damage": 1, "dazedSeconds": 0.3 },
+    "spit": { "tilesPerSecond": 5.5, "tiles": 9, "size": 0.35, "damage": 1, "canBeSweptAway": true, "push": { "tiles": 0.6, "seconds": 0.15 } }
+  },
+  "clouds": {
+    "honey": { "tiles": 1.7, "secondsToGrow": 0.2, "seconds": 6, "mostAtOnce": 3, "damage": 0, "secondsBetweenHits": 0.5, "dazedSeconds": 0.3 },
+    "hot-earth": { "tiles": 0.5, "secondsToGrow": 0.1, "seconds": 1, "mostAtOnce": 24, "damage": 1, "secondsBetweenHits": 0.6 },
+    "shaken-ground": {
+      "tiles": 1.5, "secondsToGrow": 0, "seconds": 0.1, "damage": 1, "secondsBetweenHits": 5, "dazedSeconds": 0.7, "push": { "tiles": 0.8, "seconds": 0.2 }
+    },
+    "prickles": {
+      "tiles": 1.6, "secondsToGrow": 0, "seconds": 0.1, "damage": 1, "secondsBetweenHits": 5, "dazedSeconds": 0.6, "push": { "tiles": 2.2, "seconds": 0.25 }
+    }
+  },
   "moves": {
+    "trowels-swing": [
+      { "kind": "windUp", "seconds": 0.04, "speedShare": 0.7, "stopsFor": ["roll"] },
+      {
+        "kind": "strike", "seconds": 0.07, "speedShare": 0.7, "damage": 1, "stopsFor": ["roll"],
+        "area": { "shape": "slice", "tiles": 1.4, "degrees": 110, "tilesBehind": 0.1 },
+        "push": { "tiles": 0.5, "seconds": 0.12 }
+      },
+      { "kind": "rest", "seconds": 0.05, "speedShare": 0.7, "stopsFor": ["roll"] },
+      {
+        "kind": "strike", "seconds": 0.07, "speedShare": 0.7, "damage": 1, "freezeSeconds": 0.03, "stopsFor": ["roll"],
+        "area": { "shape": "slice", "tiles": 1.4, "degrees": 110, "tilesBehind": 0.1 },
+        "push": { "tiles": 0.9, "seconds": 0.15 }
+      },
+      { "kind": "rest", "seconds": 0.09, "speedShare": 0.7, "stopsFor": ["roll"] }
+    ],
+    "throw-bees": [
+      { "kind": "windUp", "seconds": 0.15, "speedShare": 0.5, "stopsFor": ["roll"] },
+      { "kind": "shoot", "seconds": 0.1, "speedShare": 0.5, "shot": "bee", "count": 5, "degrees": 360 },
+      { "kind": "rest", "seconds": 0.15, "speedShare": 0.5, "stopsFor": ["roll"] }
+    ],
+    "throw-honey": [
+      { "kind": "windUp", "seconds": 0.15, "speedShare": 0.5, "stopsFor": ["roll"] },
+      { "kind": "shoot", "seconds": 0.1, "speedShare": 0.5, "shot": "honey-jar" },
+      { "kind": "rest", "seconds": 0.15, "speedShare": 0.5, "stopsFor": ["roll"] }
+    ],
+    "throw-thunder": [
+      { "kind": "windUp", "seconds": 0.15, "speedShare": 0.5, "stopsFor": ["roll"] },
+      {
+        "kind": "strike", "seconds": 0.1, "speedShare": 0.5, "damage": 1, "freezeSeconds": 0.06, "dazedSeconds": 0.9,
+        "area": { "shape": "circle", "tiles": 3.2 },
+        "push": { "tiles": 3.5, "seconds": 0.35 }
+      },
+      { "kind": "rest", "seconds": 0.15, "speedShare": 0.5, "stopsFor": ["roll"] }
+    ],
+    "charge": [
+      { "kind": "warn", "seconds": 0.8, "stopsAimingBefore": 0.25 },
+      {
+        "kind": "dash", "seconds": 0.6, "tiles": 6, "damage": 1, "tilesAround": 0.05, "hitsOwnSide": true, "atWall": "stunned",
+        "push": { "tiles": 2, "seconds": 0.25 }
+      },
+      { "kind": "rest", "seconds": 0.7 }
+    ],
+    "stunned": [{ "kind": "rest", "seconds": 1.7, "isOpen": true }],
+    "spit": [
+      { "kind": "warn", "seconds": 0.6, "stopsAimingBefore": 0.2 },
+      { "kind": "shoot", "seconds": 0.15, "shot": "spit" },
+      { "kind": "rest", "seconds": 0.7 }
+    ],
+    "call-clods": [
+      { "kind": "windUp", "seconds": 0.9 },
+      { "kind": "call", "seconds": 0.2, "enemy": "clod", "count": 2, "mostAlive": 12 },
+      { "kind": "rest", "seconds": 0.8 }
+    ],
+    "lantern-out": [{ "kind": "rest", "seconds": 1.4, "isOpen": true }],
     "shovel-swing": [
       { "kind": "windUp", "seconds": 0.07, "speedShare": 0.5, "stopsFor": ["roll"] },
       {
@@ -22,7 +92,7 @@
     ],
     "roll": [
       { "kind": "dash", "seconds": 0.36, "tiles": 2.8, "endSpeedShare": 0.6, "safeSeconds": 0.3 },
-      { "kind": "rest", "seconds": 0.1, "speedShare": 1, "stopsFor": ["shovel-swing", "pickaxe-swing", "dig"] }
+      { "kind": "rest", "seconds": 0.1, "speedShare": 1, "stopsFor": ["shovel-swing", "pickaxe-swing", "trowels-swing", "dig", "throw-bees", "throw-honey", "throw-thunder"] }
     ],
     "dig": [
       { "kind": "windUp", "seconds": 0.32, "stopsFor": ["roll"] },

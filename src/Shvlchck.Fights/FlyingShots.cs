@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -28,15 +28,15 @@ internal sealed class FlyingShots(Fight fight, FightGround ground, LeftClouds cl
 
         for (int index = 0; index < (part.Count ?? 1); index++)
         {
-            Shot shot = unused.Count > 0 ? unused.Pop() : new Shot();
-            ShotSettings settings = attack.Moves.GetShot(part.Shot);
-            Fighter? target = settings.TurnsDegreesPerSecond is null ? null : fight.FindNearestOpponent(owner, settings.Tiles);
-            shot.Begin(
-                ++lastNumber, part.Shot, attack, part.FindBeginning(owner.Feet, owner.Body), GetDirection(part, attack.Aim, index), target);
-            owner.ThingCount++;
-            shots.Add(shot);
-            fight.Note(new FightEvent(FightEventKind.ShotFired, owner, owner, attack.Move, 0, shot.Place, shot.Name));
+            Begin(
+                owner, attack.Moves, part.Shot, attack.Move, part.FindBeginning(owner.Feet, owner.Body), GetDirection(part, attack.Aim, index));
         }
+    }
+
+    /// <summary>Sends one shot off from any place. Its name is also the name of its move.</summary>
+    public void Send(Fighter owner, MovesFile moves, string name, Vector2 place, Vector2 direction)
+    {
+        Begin(owner, moves, name, move: name, place, direction);
     }
 
     /// <summary>Gives the direction of one of the shots that a part sends off.</summary>
@@ -85,6 +85,17 @@ internal sealed class FlyingShots(Fight fight, FightGround ground, LeftClouds cl
         }
 
         ForgetThoseEnded();
+    }
+
+    private void Begin(Fighter owner, MovesFile moves, string name, string move, Vector2 place, Vector2 direction)
+    {
+        ShotSettings settings = moves.GetShot(name);
+        Fighter? target = settings.TurnsDegreesPerSecond is null ? null : fight.FindNearestOpponent(owner, settings.Tiles);
+        Shot shot = unused.Count > 0 ? unused.Pop() : new Shot();
+        shot.Begin(++lastNumber, name, settings, owner, moves, move, place, direction, target);
+        owner.ThingCount++;
+        shots.Add(shot);
+        fight.Note(new FightEvent(FightEventKind.ShotFired, owner, owner, move, 0, shot.Place, shot.Name));
     }
 
     private static Rectangle FindBody(Shot shot)

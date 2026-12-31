@@ -1,7 +1,9 @@
 // 261231_code
 // 261231_documentation
+using System.Globalization;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.Games.ActionRoguelite.Upgrades;
 using Shvlchck.Menus;
 
 namespace Shvlchck.Games.ActionRoguelite;
@@ -22,6 +24,9 @@ internal enum GameScreen
     /// <summary>The page with the map of a night.</summary>
     Night,
 
+    /// <summary>The page that lists what she has with her.</summary>
+    Belongings,
+
     /// <summary>The page on which players change their settings, with the one for keys and buttons.</summary>
     Settings,
 
@@ -35,6 +40,7 @@ internal sealed class GameFlow
     private readonly MenusFile menus;
     private readonly Func<NightRun, bool, NightPage> createNightPage;
     private readonly Func<SettingsMenu> createSettingsPage;
+    private readonly Func<UpgradeChoice, CardPage> createCardPage;
     private readonly NightWords words;
 
     /// <summary>The menu that opened a page, and its selected line. Both show again after it.</summary>
@@ -46,6 +52,7 @@ internal sealed class GameFlow
     /// <param name="createNightPage">Creates the page with the map. It gets whether the page belongs to a pause.</param>
     /// <param name="settings">What keeps the settings.</param>
     /// <param name="createSettingsPage">Creates the page for settings.</param>
+    /// <param name="createCardPage">Creates the page with the cards for an offer.</param>
     /// <exception cref="Core.ShvlchckException">Thrown when a menu has a mistake, such as no lines.</exception>
     public GameFlow(
         MenusFile menus,
@@ -53,12 +60,14 @@ internal sealed class GameFlow
         NightWords words,
         Func<NightRun, bool, NightPage> createNightPage,
         SettingsKeeper settings,
-        Func<SettingsMenu> createSettingsPage)
+        Func<SettingsMenu> createSettingsPage,
+        Func<UpgradeChoice, CardPage> createCardPage)
     {
         this.menus = menus;
         this.words = words;
         this.createNightPage = createNightPage;
         this.createSettingsPage = createSettingsPage;
+        this.createCardPage = createCardPage;
         Settings = settings;
         Run = run;
 
@@ -84,6 +93,12 @@ internal sealed class GameFlow
     /// <summary>The page with the map while it is open, or null.</summary>
     public NightPage? NightPage { get; private set; }
 
+    /// <summary>The page with the cards while she can choose an upgrade, or null. A pause can lie on top of it.</summary>
+    public CardPage? CardPage { get; private set; }
+
+    /// <summary>Whether she took a card in the last step.</summary>
+    public bool HasJustChosen { get; private set; }
+
     /// <summary>The night in the tunnels.</summary>
     public NightRun Run { get; }
 
@@ -105,6 +120,7 @@ internal sealed class GameFlow
     public bool Step(in RoomWish wish, in MenuInput input)
     {
         AreLicensesRequested = false;
+        HasJustChosen = false;
 
         if (Menu is not null)
         {
@@ -118,7 +134,14 @@ internal sealed class GameFlow
             return false;
         }
 
+        if (CardPage is not null)
+        {
+            StepCards(CardPage, input);
+            return false;
+        }
+
         Run.Step(wish);
+        ShowCards();
 
         if (Run.IsOver)
         {
@@ -126,6 +149,35 @@ internal sealed class GameFlow
         }
 
         return true;
+    }
+
+    /// <summary>Lets the player look at what she has. Call it instead of <see cref="Step"/> while the page is open.</summary>
+    /// <param name="input">What the player does.</param>
+    public void StepBelongings(in MenuInput input)
+    {
+        if (Screen == GameScreen.Belongings && (input.IsBackPressed || input.IsPausePressed || input.IsSelectPressed || input.IsClickPressed))
+        {
+            GoBackToMenu();
+        }
+    }
+
+    private void StepCards(CardPage page, in MenuInput input)
+    {
+        if (page.Step(input) is int card)
+        {
+            Run.Choose(card);
+            HasJustChosen = true;
+            ShowCards();
+        }
+    }
+
+    /// <summary>The cards belong to one offer. When the night changes, they go with it.</summary>
+    private void ShowCards()
+    {
+        if (CardPage?.Choice != Run.Choice)
+        {
+            CardPage = Run.Choice is UpgradeChoice choice ? createCardPage(choice) : null;
+        }
     }
 
     /// <summary>Lets the player use the page with the map for one step. Call it instead of <see cref="Step"/> while the page is open.</summary>
@@ -248,6 +300,10 @@ internal sealed class GameFlow
                 NightPage = createNightPage(Run, true);
                 break;
 
+            case MenuAction.Belongings:
+                OpenPage(GameScreen.Belongings);
+                break;
+
             case MenuAction.Title:
                 Open(GameScreen.Title);
                 break;
@@ -275,6 +331,7 @@ internal sealed class GameFlow
     {
         // A menu saves while nothing is held down, so a change can still be waiting when the player leaves it.
         Settings.Save();
+        ShowCards();
         Screen = screen;
         Menu = CreateMenu(screen);
     }
@@ -320,6 +377,8 @@ internal sealed class GameFlow
         (SavedNight night, NightTally tally) = screen == GameScreen.Saved && Run.FindSaved() is SavedNight saved
             ? (saved, saved.Tally)
             : (Run.Night, Run.Tally);
-        return words.Fill(text, Run.FindPlace(night), night.Number, tally);
+        return words.Fill(text, Run.FindPlace(night), night.Number, tally)
+            .Replace("{bricks}", Run.Bricks.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{kept}", Run.KeptBricks.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 }

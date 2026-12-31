@@ -4,13 +4,29 @@
   "enemies": {
     "clod": { "figure": "figures/clod.json", "movements": "figures/clod-movements.json", "height": 0.72, "spotSize": [0.75, 0.45], "spotDarkness": 0.55 },
     "big-clod": { "figure": "figures/clod.json", "movements": "figures/clod-movements.json", "height": 1.35, "spotSize": [1.4, 0.85], "spotDarkness": 0.6 },
-    "rat": { "figure": "figures/rat.json", "movements": "figures/rat-movements.json", "height": 0.55, "spotSize": [1, 0.55], "spotDarkness": 0.55 }
+    "rat": { "figure": "figures/rat.json", "movements": "figures/rat-movements.json", "height": 0.55, "spotSize": [1, 0.55], "spotDarkness": 0.55 },
+    "boar": { "figure": "figures/boar.json", "movements": "figures/boar-movements.json", "height": 0.95, "spotSize": [1.5, 0.8], "spotDarkness": 0.55 },
+    "toad": { "figure": "figures/toad.json", "movements": "figures/toad-movements.json", "height": 0.62, "spotSize": [0.95, 0.6], "spotDarkness": 0.55 },
+    "lantern-mole": { "figure": "figures/lantern-mole.json", "movements": "figures/lantern-mole-movements.json", "height": 1.1, "spotSize": [0.95, 0.55], "spotDarkness": 0.55 }
   },
   "crowd": { "tint": "#c2b6b4", "attackerLine": "#ff8a2a", "attackerLineWidth": 0.05 },
   "signs": { "area": "#ff5a1a55", "growing": "#ff7a1a88", "line": "#fff0c8e6", "lineWidth": 0.045, "hits": "#fff0c8cc" },
   "swings": {
     "shovel-swing": { "band": "effects/sword.json", "isFlat": true },
+    "trowels-swing": { "band": "effects/sword.json", "isFlat": true },
     "pickaxe-swing": { "band": "effects/heavy-axe.json", "isFlat": false, "atBlade": "effects/metal-sparks.json" }
+  },
+  "shots": {
+    "bee": { "picture": "things/bee.png", "pictureTiles": 0.42, "tilesUp": 0.7, "turns": false, "isLit": true, "sound": "sounds/bees.wav" },
+    "honey-jar": { "picture": "things/jar-of-honey.png", "pictureTiles": 0.5, "tilesUp": 0.7, "turns": false, "isLit": true, "sound": "sounds/throw.wav" },
+    "spark": { "picture": "things/spark.png", "pictureTiles": 0.75, "tilesUp": 0.5, "turns": true, "isLit": false, "hit": "effects/metal-sparks.json" },
+    "spit": { "picture": "things/spit.png", "pictureTiles": 0.5, "tilesUp": 0.45, "turns": true, "isLit": false, "sound": "sounds/spit.wav" }
+  },
+  "clouds": {
+    "honey": { "color": "#f0a020d8" },
+    "hot-earth": { "color": "#ff7a1ab0", "picture": "things/flame.png", "pictureTiles": 0.75 },
+    "shaken-ground": { "color": "#fff0c860", "effect": "effects/ground-slam.json" },
+    "prickles": { "color": "#ffd0a060", "effect": "effects/ground-slam.json" }
   },
   "effects": {
     "blow": "effects/earth-hit.json",
@@ -19,6 +35,8 @@
     "crumbs": "effects/clod-burst.json",
     "heroineHit": "effects/heavy-hit.json",
     "slam": "effects/burst-from-the-ground.json",
+    "shock": "effects/ground-slam.json",
+    "shockTiles": 2.6,
     "dig": "effects/flying-soil.json",
     "heart": "effects/healing.json",
     "wallHit": "effects/earth-hit.json",

@@ -48,6 +48,8 @@ public sealed class RoomVisitTests
         visit.Step(new RoomWish(default, IsChangingTool: true));
         Assert.Equal("pickaxe", visit.Tool.Name);
         visit.Step(new RoomWish(default, IsChangingTool: true));
+        Assert.Equal("trowels", visit.Tool.Name);
+        visit.Step(new RoomWish(default, IsChangingTool: true));
         Assert.Equal("shovel", visit.Tool.Name);
     }
 

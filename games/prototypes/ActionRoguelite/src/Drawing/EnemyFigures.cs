@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
@@ -16,7 +16,6 @@ internal sealed class EnemyFigures
     private readonly Dictionary<string, Kind> kinds;
     private readonly Dictionary<Fighter, (Kind Kind, EnemyFigure Figure)> shown = [];
     private readonly CrowdLook crowd;
-    private readonly MovesFile moves;
     private readonly string holds;
     private readonly Silhouette attackerLine;
 
@@ -28,7 +27,6 @@ internal sealed class EnemyFigures
     public EnemyFigures(FightLookFile look, FightFiles files, GameData data, GraphicsDevice graphics)
     {
         crowd = look.Crowd;
-        moves = files.Moves;
         holds = files.Fight.Holes.Begins;
         attackerLine = new Silhouette(crowd.AttackerLine) { Part = SilhouettePart.Edge, Width = crowd.AttackerLineWidth };
 
@@ -76,11 +74,11 @@ internal sealed class EnemyFigures
         shown.Clear();
     }
 
-    public void Step(ReadOnlySpan<Enemy> enemies, float seconds)
+    public void Step(RoomVisit visit, float seconds)
     {
-        foreach (Enemy enemy in enemies)
+        foreach (Enemy enemy in visit.Enemies.All)
         {
-            FindOrBegin(enemy).Step(enemy, crowd.Tint, holds, seconds);
+            FindOrBegin(enemy, visit.Files.Moves).Step(enemy, crowd.Tint, visit.Calls.CanCall(enemy.Fighter), holds, seconds);
         }
     }
 
@@ -92,7 +90,7 @@ internal sealed class EnemyFigures
         }
     }
 
-    private EnemyFigure FindOrBegin(Enemy enemy)
+    private EnemyFigure FindOrBegin(Enemy enemy, MovesFile moves)
     {
         Fighter fighter = enemy.Fighter;
 
@@ -104,8 +102,8 @@ internal sealed class EnemyFigures
         // The fight uses the object of somebody who is gone again, also for another kind.
         Forget(fighter);
         Kind kind = kinds[enemy.Name];
-        EnemyFigure figure = kind.Unused.Count > 0 ? kind.Unused.Pop() : new EnemyFigure(kind.Model, kind.Entry, moves);
-        figure.Begin(fighter, crowd.Tint);
+        EnemyFigure figure = kind.Unused.Count > 0 ? kind.Unused.Pop() : new EnemyFigure(kind.Model, kind.Entry);
+        figure.Begin(fighter, crowd.Tint, moves);
         shown.Add(fighter, (kind, figure));
         return figure;
     }

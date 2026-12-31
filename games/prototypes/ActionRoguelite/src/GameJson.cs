@@ -1,5 +1,5 @@
 // 261231_code
-// 261230_documentation
+// 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Games.ActionRoguelite.Figures.Files;
 using Shvlchck.Games.ActionRoguelite.Files;
@@ -9,6 +9,8 @@ namespace Shvlchck.Games.ActionRoguelite;
 /// <summary>The code that .NET generates for reading and writing the game's files. Add a line for each new kind of file.</summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(FightFile))]
+[JsonSerializable(typeof(UpgradesFile))]
+[JsonSerializable(typeof(UpgradeLookFile))]
 [JsonSerializable(typeof(FightLookFile))]
 [JsonSerializable(typeof(FigureFile))]
 [JsonSerializable(typeof(HeroineFile))]

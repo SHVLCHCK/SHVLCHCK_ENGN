@@ -132,12 +132,41 @@
         ],
         "additionalProperties": false
       }
+    },
+    "jars": {
+      "description": "The kinds of jars, in the order in which the key goes through them. She wears one kind at a time.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name, such as 'bees'.",
+            "type": "string"
+          },
+          "move": {
+            "description": "The move in fight/moves.json with which she uses it. Her figure has a movement with the same name.",
+            "type": "string"
+          },
+          "picture": {
+            "description": "Its picture, which shows beside her hearts.",
+            "type": "string",
+            "x-dataFile": ".png"
+          }
+        },
+        "required": [
+          "name",
+          "move",
+          "picture"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
     "formatVersion",
     "walk",
-    "tools"
+    "tools",
+    "jars"
   ],
   "additionalProperties": false
 }

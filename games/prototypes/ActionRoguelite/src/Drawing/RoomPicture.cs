@@ -4,6 +4,7 @@ using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Effects;
+using Shvlchck.Enemies;
 using Shvlchck.Engine;
 using Shvlchck.FightViews;
 using Shvlchck.Games.ActionRoguelite.Files;
@@ -37,6 +38,7 @@ internal sealed class RoomPicture
     private readonly Sound waySound;
     private readonly WaysPicture ways;
     private readonly ThingsPicture things;
+    private readonly ShotsPicture shots;
     private readonly FigurePainter painter;
     private readonly HeroineFigure heroine;
     private readonly EnemyFigures enemies;
@@ -59,6 +61,7 @@ internal sealed class RoomPicture
     /// <param name="look">How the figures look.</param>
     /// <param name="fightLook">How the fight looks.</param>
     /// <param name="nightLook">How the ways and the things in the rooms look.</param>
+    /// <param name="supply">How bricks look.</param>
     /// <param name="files">What the files say about the fight.</param>
     /// <param name="mostSoftWalls">How many tiles that break the room with the most of them has.</param>
     /// <param name="data">The game's data.</param>
@@ -69,6 +72,7 @@ internal sealed class RoomPicture
         LookFile look,
         FightLookFile fightLook,
         NightLookFile nightLook,
+        SupplyLook supply,
         FightFiles files,
         int mostSoftWalls,
         GameData data,
@@ -85,8 +89,9 @@ internal sealed class RoomPicture
         ways = new WaysPicture(nightLook.Ways, nightLook.Signs, shelf, graphics);
         things = new ThingsPicture(nightLook.Things, shelf, graphics);
         waySound = Sound.Load(data, nightLook.Ways.Sound);
+        shots = new ShotsPicture(fightLook, supply, files.Moves, shelf, graphics);
         painter = new FigurePainter(graphics);
-        heroine = new HeroineFigure(look, files.Moves, data, graphics);
+        heroine = new HeroineFigure(look, data, graphics);
         enemies = new EnemyFigures(fightLook, files, data, graphics);
         holes = new HolesPicture(fightLook.Holes, files.Fight.Holes.TilesWide / 2f, data, graphics);
 
@@ -104,7 +109,7 @@ internal sealed class RoomPicture
             sounds.Prepare(sound);
         }
 
-        show = new FightShow(fightLook, data, effects, heroine, enemies);
+        show = new FightShow(fightLook, data, effects, devices.Mixer, heroine, enemies);
         flame = Effect.Read(data, roomLook.Torches.Effect);
         air = Effect.Read(data, roomLook.Air);
     }
@@ -175,22 +180,36 @@ internal sealed class RoomPicture
         things.Draw(frame, visit, view, camera);
         holes.Draw(frame, drawing.Blend);
         signs.Draw(frame);
-        hearts.DrawOnGround(frame, visit.Enemies.Things, drawing.Blend);
+        shots.DrawGround(drawing, visit);
+        DrawHeartsOnGround(frame, visit.Enemies.Things, drawing.Blend);
+        shots.Draw(drawing, visit);
         enemies.Draw(drawing, painter, visit.Enemies.All);
         heroine.Draw(drawing, painter, visit);
         effects.Draw(frame, blend);
     }
 
     /// <summary>Draws her hearts on the screen.</summary>
-    public void DrawHearts(Frame frame, RoomVisit visit)
+    public void DrawHearts(Frame frame, NightRun run)
     {
-        hearts.Draw(frame, visit.Heroine.Health, visit.Heroine.MostHealth);
+        hearts.Draw(frame, run.Health, run.MostHealth);
+    }
+
+    /// <summary>Everything that lies around is a heart, apart from the bricks.</summary>
+    private void DrawHeartsOnGround(Frame frame, ReadOnlySpan<DroppedThing> lying, float blend)
+    {
+        for (int index = 0; index < lying.Length; index++)
+        {
+            if (lying[index].Name != RoomVisit.Brick)
+            {
+                hearts.DrawOnGround(frame, lying.Slice(index, 1), blend);
+            }
+        }
     }
 
     private void StepFight(RoomVisit visit, RoomView view, float seconds)
     {
         enemies.Forget(visit.Fight.Events);
-        enemies.Step(visit.Enemies.All, seconds);
+        enemies.Step(visit, seconds);
         heroine.Step(visit, seconds);
         holes.Step(visit.Holes.All, seconds);
 

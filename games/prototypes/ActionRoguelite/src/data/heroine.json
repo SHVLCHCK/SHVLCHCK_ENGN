@@ -13,6 +13,12 @@
   },
   "tools": [
     { "name": "shovel", "swing": "shovel-swing" },
-    { "name": "pickaxe", "swing": "pickaxe-swing" }
+    { "name": "pickaxe", "swing": "pickaxe-swing" },
+    { "name": "trowels", "swing": "trowels-swing" }
+  ],
+  "jars": [
+    { "name": "bees", "move": "throw-bees", "picture": "things/jar-of-bees.png" },
+    { "name": "honey", "move": "throw-honey", "picture": "things/jar-of-honey.png" },
+    { "name": "thunder", "move": "throw-thunder", "picture": "things/jar-of-thunder.png" }
   ]
 }

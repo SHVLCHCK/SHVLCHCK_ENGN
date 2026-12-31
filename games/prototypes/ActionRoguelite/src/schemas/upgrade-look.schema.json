@@ -1,0 +1,463 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "upgrade-look",
+  "description": "How upgrades, jars and bricks look.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "cards": {
+      "description": "The page on which she chooses an upgrade.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The line at the top after a fight.",
+          "type": "string"
+        },
+        "headingOfChest": {
+          "description": "The line at the top at a chest.",
+          "type": "string"
+        },
+        "help": {
+          "description": "The line below the cards.",
+          "type": "string"
+        },
+        "owned": {
+          "description": "What a card says about an upgrade that she has already. {count} is how often, and {most} how often she can.",
+          "type": "string"
+        },
+        "new": {
+          "description": "What a card says about an upgrade that she does not have.",
+          "type": "string"
+        },
+        "text": {
+          "description": "The height and the color of the lines at the top and below the cards.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "name": {
+          "description": "The name on a card.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "sentence": {
+          "description": "The sentence on a card.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "numbers": {
+          "description": "The numbers on a card.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "headingTop": {
+          "description": "How far the line at the top is from the upper edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "helpTop": {
+          "description": "How far the line below the cards is from the upper edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "cardSize": {
+          "description": "How wide and how high a card is.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "cardsTop": {
+          "description": "How far the cards are from the upper edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "gap": {
+          "description": "How far two cards are apart.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "raised": {
+          "description": "How far the selected card is raised.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "pictureHeight": {
+          "description": "How high the dark field behind the picture is.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 1000
+        },
+        "secondsUntilChosen": {
+          "description": "How long nothing can be chosen after the page opens, in seconds. Without it, somebody who still swings would choose by mistake.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "shade": {
+          "description": "The color over the room.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "card": {
+          "description": "The color of a card.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "edge": {
+          "description": "The color of its edge.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "selected": {
+          "description": "The color around the selected card.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "behindPicture": {
+          "description": "The color behind the picture.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "behindNumbers": {
+          "description": "The color behind the numbers.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "selectSound": {
+          "description": "The sound when another card is selected.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "chooseSound": {
+          "description": "The sound when a card is chosen.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        }
+      },
+      "required": [
+        "heading",
+        "headingOfChest",
+        "help",
+        "owned",
+        "new",
+        "text",
+        "name",
+        "sentence",
+        "numbers",
+        "headingTop",
+        "helpTop",
+        "cardSize",
+        "cardsTop",
+        "gap",
+        "raised",
+        "pictureHeight",
+        "secondsUntilChosen",
+        "shade",
+        "card",
+        "edge",
+        "selected",
+        "behindPicture",
+        "behindNumbers",
+        "selectSound",
+        "chooseSound"
+      ],
+      "additionalProperties": false
+    },
+    "belongings": {
+      "description": "The page that lists what she has, which opens from the pause.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The line at the top.",
+          "type": "string"
+        },
+        "note": {
+          "description": "The line below it. {tool}, {jar}, {jars}, {bricks} and {kept} become what she has now, and {kept} is how many bricks are at home.",
+          "type": "string"
+        },
+        "nothing": {
+          "description": "What it says while she has no upgrades.",
+          "type": "string"
+        },
+        "help": {
+          "description": "The line at the lower edge.",
+          "type": "string"
+        },
+        "name": {
+          "description": "The names.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "numbers": {
+          "description": "The numbers below the names.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "headingTop": {
+          "description": "How far the line at the top is from the upper edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "noteTop": {
+          "description": "How far the line below it is from the upper edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "listTop": {
+          "description": "How far the list is from the upper edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "helpTop": {
+          "description": "How far the line at the lower edge is from the upper edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "columns": {
+          "description": "How many upgrades are beside each other.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "placeSize": {
+          "description": "How wide and how high the place for one upgrade is.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "heading",
+        "note",
+        "nothing",
+        "help",
+        "name",
+        "numbers",
+        "headingTop",
+        "noteTop",
+        "listTop",
+        "helpTop",
+        "columns",
+        "placeSize"
+      ],
+      "additionalProperties": false
+    },
+    "supply": {
+      "description": "Her jars and bricks at the edge of the picture while playing.",
+      "type": "object",
+      "properties": {
+        "height": {
+          "description": "How high the pictures are.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 0.5
+        },
+        "margin": {
+          "description": "How far they are from the edges.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "textHeight": {
+          "description": "The height of the numbers.",
+          "type": "number",
+          "minimum": 0.005,
+          "maximum": 0.5
+        },
+        "textColor": {
+          "description": "The color of the numbers.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "empty": {
+          "description": "The color by which a jar is multiplied when none is left.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "behind": {
+          "description": "The color behind them.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "brick": {
+          "description": "The picture of a brick.",
+          "type": "string",
+          "x-dataFile": ".png"
+        },
+        "brickTiles": {
+          "description": "How high a brick is that lies on the ground, in tiles.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "height",
+        "margin",
+        "textHeight",
+        "textColor",
+        "empty",
+        "behind",
+        "brick",
+        "brickTiles"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "cards",
+    "belongings",
+    "supply"
+  ],
+  "additionalProperties": false
+}

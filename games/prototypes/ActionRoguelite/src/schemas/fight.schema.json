@@ -206,6 +206,51 @@
       ],
       "additionalProperties": false
     },
+    "bricks": {
+      "description": "Who and what leaves bricks.",
+      "type": "object",
+      "properties": {
+        "enemyChances": {
+          "description": "The chance that an enemy leaves one, by the names in enemies.json.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "wallChance": {
+          "description": "The chance that a tile of a soft wall leaves one when it breaks.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "digChance": {
+          "description": "The chance that one comes out of a hole that she digs.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "mostFromDigging": {
+          "description": "How many bricks can come out of her holes in one room, so that nobody has to dig for hours.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "enemyChances",
+        "wallChance",
+        "digChance",
+        "mostFromDigging"
+      ],
+      "additionalProperties": false
+    },
+    "mostCalls": {
+      "description": "How often one enemy of a kind can call others, by the names in enemies.json. Then its light goes out, and a fight always ends. Every kind whose moves have a 'call' needs a number.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
     "softWallHealth": {
       "description": "How much damage a soft wall takes until it breaks. The damage of her tools is in moves.json.",
       "type": "integer",
@@ -235,6 +280,8 @@
     "formatVersion",
     "heroine",
     "holes",
+    "bricks",
+    "mostCalls",
     "softWallHealth",
     "secondsUntilWaysClose",
     "secondsUntilWaysOpen",

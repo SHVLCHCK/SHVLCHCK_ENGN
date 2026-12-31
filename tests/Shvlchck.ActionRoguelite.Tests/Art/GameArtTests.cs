@@ -26,6 +26,9 @@ public sealed class GameArtTests
     [InlineData("heroine")]
     [InlineData("clod")]
     [InlineData("rat")]
+    [InlineData("boar")]
+    [InlineData("toad")]
+    [InlineData("lantern-mole")]
     public void TheFiguresMatchTheTextFiles(string name)
     {
         using GameData textFiles = OpenTextFiles();
@@ -42,7 +45,7 @@ public sealed class GameArtTests
     [Fact]
     public void EveryFigureIsTestedAndSaved()
     {
-        Assert.Equal(["heroine", "clod", "rat"], GameArt.FigureNames);
+        Assert.Equal(["heroine", "clod", "rat", "boar", "toad", "lantern-mole"], GameArt.FigureNames);
     }
 
     [Fact]

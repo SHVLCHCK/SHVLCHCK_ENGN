@@ -28,6 +28,11 @@ public sealed class FightFilesTests : IDisposable
     [InlineData("fight/fight.json", "\"begins\": \"in-hole\"", "\"begins\": \"in-a-hole\"", "in-a-hole")]
     [InlineData("fight/waves/level-3-crowd.json", "\"enemy\": \"rat\"", "\"enemy\": \"cat\"", "cat")]
     [InlineData("heroine.json", "shovel-swing", "spade-swing", "spade-swing")]
+    [InlineData("fight/upgrades.json", "\"tools\": [ \"shovel\", \"pickaxe\" ]", "\"tools\": [ \"spoon\" ]", "spoon")]
+    [InlineData("fight/upgrades.json", "\"jars\": [ \"honey\" ]", "\"jars\": [ \"jam\" ]", "jam")]
+    [InlineData("fight/upgrades.json", "\"number\": \"roll\", \"times\": 1.2", "\"number\": \"tumble\", \"times\": 1.2", "tumble")]
+    [InlineData("fight/upgrades.json", "\"number\": \"roll\", \"times\": 1.2", "\"number\": \"roll\", \"times\": 1", "roll")]
+    [InlineData("fight/upgrades.json", "\"tea\": { \"start\": 0, \"least\": 0, \"most\": 2", "\"tea\": { \"start\": 0, \"least\": 0, \"most\": 0", "most")]
     public void AMistakeIsNamed(string fileName, string old, string changed, string named)
     {
         folder.Change(fileName, old, changed);

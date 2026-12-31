@@ -7094,7 +7094,8 @@ A new effect still follows csb's four rules: it goes into the engine and into SF
 | `tunnels.json` | How many rooms a level has, which kinds, how often, how many ways lead on, and how long the fade lasts |
 | `night-look.json` | Doors, signs and things, the page with the map, and what is written on the screen in the tunnels |
 | `figures/*.json`, `movements/*.json` | The parts and joints of everybody, and the key poses of each movement |
-| `heroine.json`, `tools.json`, `jars.json` | Speed, what each tool and jar is, and which move belongs to it. The tools are in `heroine.json` so far |
+| `heroine.json`, `tools.json`, `jars.json` | Speed, what each tool and jar is, and which move belongs to it. All of it is in `heroine.json` so far |
+| `fight/upgrades.json`, `upgrade-look.json` | The upgrades with their sentences and numbers, the limit of each number, and how the cards look |
 | `fight/fight.json`, `fight-look.json` | Her hearts, holes and soft walls, and how enemies, warnings, blows and holes look |
 | `fight/moves.json` | Every swing, roll, throw and attack, with reach, times and strength. The engine's format |
 | `finds.json` | Every thing with name and sentence. The engine's format |
@@ -7102,7 +7103,6 @@ A new effect still follows csb's four rules: it goes into the engine and into SF
 | `inventory.json` | How large the bag and the chest are, the five places to wear things, and how the page looks |
 | `fight/enemies.json` | Each enemy with its moves, how many attack at once, and the Landlord with his stages. The engine's format |
 | `fight/waves/*.json` | Who comes, on easy, normal and hard. The engine's format, with one list of waves for each file. A room names its files, one for each level |
-| `upgrades.json` | Name, sentence, picture, how often it can come, and which numbers it changes |
 | `hall.json` | What only the Landlord's hall has: how its walls move, and how near he must be to the bell |
 | `village.json` | The five lost things, what each costs and gives |
 | `room-look.json`, `views.json`, `lights.json` | How the shapes of a room look, how the camera looks into it, and the light |
@@ -11854,22 +11854,103 @@ Raise the version, and update the manual and README of the game, docs/dev/making
 Done when csb can play a whole night in which upgrades change how she fights, with keyboard and gamepad. In your report, show the cards and the new enemies as pictures, say what you chose and what is still weak. Add it to ClaudeOnly/ToTest.md.
 ```
 
+**Result:** done on 2026-12-31 as version 26.12.9.17. In `dotnet run --project games/prototypes/ActionRoguelite/src`, she chooses one of three upgrades after each won fight and in each chest, out of 20. She has a third tool, three jars and bricks, and meets boars, toads and lantern moles. csb has not played it yet.
+
+#### What step E settled
+
+**What was different from the plan**
+
+- **20 upgrades instead of about 18.** 15 of them only change numbers. The other five do something of their own: sparks, fire behind a roll, shaken ground, bees from the apron, and the scarf.
+- **An addition to the engine:** `Fight.SendShot` and `Fight.LeaveCloud` send a shot or leave a cloud without a move. Sparks, bees from the apron and fire need them.
+- **Jars are moves.** Their bees are shots that follow, honey is a shot that leaves a cloud, and thunder is a strike in a circle. Honey slows by a short daze every half second and does no damage.
+- **No source code of another project was read.**
+
+**Numbers that change**
+
+- **`src/Numbers` knows nothing about this game.** A `NumberSource` has a name, a group, how often it counts, and its changes. `NumberCounter` counts group after group. In each group it adds first and multiplies then, sorted by name, so the order in which she got something makes no difference.
+- **The limit comes at the end,** and each result lists its reasons, with the limit as the last one.
+- **Group 0 is for things that she wears, and group 1 for upgrades.** So step E2 only adds sources.
+- **`UpgradeMath` makes a new `FightFiles`** with changed moves. The warning, the picture and the blow all read the same move, so they always fit.
+- **A move cannot change during a fight,** so an upgrade changes her moves from the next room on. A new heart counts at once. The card page says so.
+
+**What is offered**
+
+- **`UpgradeOffers` chooses from a seed of the place,** and a chest has another one than the fight. It leaves out what does not fit her tool and jar, what is at its limit, and what would change nothing. With fewer than three left, fewer cards come.
+- **The check when the game starts** finds an upgrade that changes nothing, also when only its third one does nothing.
+
+**Tools, jars and bricks**
+
+- **Two jars for each room,** shared by all three kinds, and full again after a won fight.
+- **Tools and jars can still be changed at any time,** for trying. Step F lets her choose them in the village.
+- **View and light moved to pressing the sticks** on a gamepad, because the jars need the buttons.
+- **Bricks at home are saved apart from the night.** Up the rope she keeps all, and beaten half. Beginning a new night over a saved one counts as beaten.
+
+**The three new enemies**
+
+- **The boar** warns for 0.8 seconds, runs six tiles, hits other enemies too, and is stunned at a wall.
+- **The toad** keeps away and spits. **The lantern mole** calls two clods at a time, five times at most and never above 12 in the room. Then its lantern goes out.
+- **They are in the waves of levels 2 and 3,** and six rooms have waves of their own. All other waves got 1.3, 1.6 and 1.8 times as many enemies on the three levels.
+
+**Measured** on csb's PC, in a release build at 2560 by 1440, with all upgrades, four clods to one of each other kind. She fights on meanwhile, so fewer are left at the end. The last column has reading the picture back in it, as in step C:
+
+| Enemies at the start | Left | Rules, middle | Rules, worst | Whole picture |
+|---|---|---|---|---|
+| 0 | 0 | 0.01 ms | 0.1 ms | 24 ms |
+| 80 | 34 | 0.1 ms | 0.5 ms | 26 ms |
+| 300 | 165 | 0.4 ms | 0.6 ms | 28 ms |
+| 600 | 405 | 1.3 ms | 3.2 ms | 32 ms |
+| 1,000 | 728 | 2.8 ms | 4.2 ms | 37 ms |
+
+- **That is about what step C measured,** although the enemies differ now. Upgrades beat enemies faster, which saves more time than sparks and fire cost.
+- **The run without upgrades came first in the same program** and was slower, up to 2.3 ms for the rules with 300 enemies, because .NET was still getting ready. So the two runs cannot be compared with each other.
+- **Memory on the graphics card:** 5.8 MB for the heroine with three tools, and at most 1.6 MB for each other figure. All figures and things together take 15 MB. The limits are 8 and 64.
+
+**How hard it is:** the automatic player won 56 of 60 nights with random upgrades, and 50 of 60 after more enemies came. A night takes it four to six minutes, with 10 to 16 upgrades and 78 to 105 bricks.
+
+**What is still weak**
+
+- **The upgrades are not balanced against each other,** and nobody has tried them.
+- **A night with many hearts is easy.** Three breakfasts and tea forgive much.
+- **Bees and jars are single pictures** without movement of their own. The three new enemies are first drawings.
+- **The help line has eleven keys** and is nearly as wide as the picture. Step F can take out what is only there for trying.
+- **The page waits for a choice.** Nobody can go on without one, or take bricks instead.
+
 ### Step 119: Fill the bag
 
-This is step E2 of ActionRoguelite. The step before it writes the full prompt from this outline.
+This is step E2 of ActionRoguelite.
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** later games keep the format and saved games.
 
-- The rules first, without any picture: squares, stacks, what each square accepts, moving, changing places, halving, sorting and sending over. A move happens completely or not at all.
-- About 20 things that `Shvlchck.Finds` knows, so that a chest or a villager can give any of them. Five places to wear them, and their values together with the upgrades.
-- The page with bag, chest and what she wears, still with plain pictures. It works completely with the mouse alone, with keys alone and with a gamepad alone, also in a narrow window. The hint beside it compares two things.
-- Up, down, left and right in a grid, and from one grid to the next, as an addition to `Shvlchck.Dragging`. Call a Spade plays as before.
-- The second version of the saved game. Saved games of Deep Sett still load, and Deep Sett itself does not change.
-- Picking up while she walks, and a full bag.
-- Write down, without building it, how these would look in the same files: a party of four with a sword and a shield each, a shop, and a sword that was found with +3. Change the format where they do not fit.
-- Tests make 100,000 random moves: nothing is ever lost or doubled, nothing lies where it is not allowed, and saving and loading give the same bag.
-- **csb tries the bag** with the mouse and with a gamepad, and says what feels slow.
-- *Look at:* godot (`scene/gui/`, for grids and hints), Gum and MLEM (moving through a grid with a gamepad). OpenDiablo2 and DGEngine have inventories too, but OpenDiablo2 is GPL and DGEngine partly, so they are not needed.
+```text
+Do step 119 of the SHVLCHCK game engine, which is step E2 of ActionRoguelite: a bag, a storage chest and things to wear. Its version is 26.12.9.18.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The bag, the chest and what she wears", "The data files of ActionRoguelite" and "The rules of ActionRoguelite"), "What step D settled" and "What step E settled" with what csb said about them, "Rules for every step", in docs/man/AI-Guide.md the parts about things, chests, drag and drop, menus and saved games, games/prototypes/ActionRoguelite, src/Shvlchck.Finds, src/Shvlchck.Dragging and src/Shvlchck.SavedGames. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Look at godot (scene/gui/, for grids and hints), Gum and MLEM (moving through a grid with a gamepad) for ideas, and only by reading; the folders are in docs/dev/Reference-Catalog.md. OpenDiablo2 and DGEngine are not needed, because of their licenses. First compare this text with what the engine can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- src/Numbers in the game counts numbers from sources, group after group. Group 0 is free for things that she wears, and group 1 has the upgrades. UpgradeMath makes the changed FightFiles from them, at the beginning of each room.
+- fight/upgrades.json has the numbers with their limits, and the words with which a card shows a change. The hint beside the bag can use the same.
+- The tools and jars are in heroine.json, and SavedNight keeps which ones she has. Q and R change them at any time, only for trying.
+- NightRun counts the bricks of a night, and the bricks at home are saved apart from it. Being beaten costs half.
+- CarriedThings in Shvlchck.Finds counts things as facts in GameMemory, without places and without a limit. ActionRoguelite does not use it yet.
+- DragAndDrop in Shvlchck.Dragging knows sources and targets from an IDragGame. Call a Spade, Well, Spoken and Common Ground use it.
+- A chest gives an upgrade. CardPage and CardPainter show how a page over the game works with keys, mouse and gamepad.
+
+Build, in this order:
+1. The rules without any picture, in a folder of its own that knows nothing about this game: grids of squares, stacks with a limit for each thing, what each square accepts, moving, changing places, putting together, halving, sorting, and sending to the other side. A move happens completely or not at all, and says why when it does not.
+2. About 20 things that Shvlchck.Finds knows, so that a chest or a villager can give any of them: three tools, three jars, four hats, four boots, four charms, bricks and honey cakes. Each thing to wear exists once. They differ in what they do, and not only in a higher number. Decide whether items.json stays a file of its own.
+3. Five places to wear things: tool, jar, hat, boots and charm. Their values count in group 0, before the upgrades. The check finds a thing that changes nothing.
+4. Up, down, left and right in a grid and from one grid to the next, as an addition to Shvlchck.Dragging. Other games that use it stay the same byte for byte.
+5. The page with the bag of 12 squares, the storage chest of 40 and what she wears, with plain pictures. It works completely with the mouse alone, with keys alone and with a gamepad alone, also in a narrow window. The hint has name, sentence and values, and compares with what she wears, with signs and numbers and not only with colors. Until the village comes, the chest opens at a resting place, and the page says so.
+6. Picking up while she walks, and a full bag: the thing stays on the ground, and a word says why. The bag opens only when a room is quiet. One button eats a honey cake at any time. Bricks lie in the bag, up to 20 in a square.
+7. The second version of the saved game. A saved night of 26.12.9.17 goes on, with its bricks, tool and jar in the bag. Saved games of Deep Sett still load, and Deep Sett itself does not change.
+8. Write down, without building it, how these would look in the same files: a party of four with a sword and a shield each, a shop, and a sword that was found with +3. Change the format where they do not fit.
+
+Tests: 100,000 random moves after which nothing is lost or doubled, nothing lies where it is not allowed, and saving and loading give the same bag. Each move that is refused changes nothing. Every thing does what its sentence says, and its numbers have their reasons. The page with each kind of control alone. The files load and their checks find mistakes. The automatic player finishes a few dozen nights and wears what it finds. The 10,000 nights stay right. Nothing makes garbage while playing. Look at each recorded picture before you save it.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.18.md, the guide where the engine changed, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step E2 settled" and the full prompt of step 120 (F) into Engine-Design.md, from its outline there.
+
+Done when csb can fill, sort and empty the bag with the mouse and with a gamepad, and what she wears changes how she fights. In your report, show the page as pictures, say what you chose and what is still weak, and ask csb what feels slow. Add it to ClaudeOnly/ToTest.md.
+```
 
 ### Step 120: Build the village
 

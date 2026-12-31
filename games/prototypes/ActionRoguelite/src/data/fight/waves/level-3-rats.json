@@ -6,15 +6,16 @@
     {
       "begins": { "kind": "afterSeconds", "seconds": 1.5 },
       "comes": [
-        { "enemy": "clod", "count": 10, "overSeconds": 3, "from": { "kind": "edges" } },
-        { "enemy": "rat", "count": 3, "afterSeconds": 2, "overSeconds": 3, "from": { "kind": "edges" } }
+        { "enemy": "clod", "count": 18, "overSeconds": 3, "from": { "kind": "edges" } },
+        { "enemy": "rat", "count": 5, "afterSeconds": 2, "overSeconds": 3, "from": { "kind": "edges" } }
       ]
     },
     {
       "begins": { "kind": "whenBeaten", "seconds": 1 },
       "comes": [
-        { "enemy": "clod", "count": 14, "overSeconds": 5, "from": { "kind": "edges" } },
-        { "enemy": "rat", "count": 6, "afterSeconds": 2, "overSeconds": 6, "from": { "kind": "edges" } }
+        { "enemy": "clod", "count": 25, "overSeconds": 5, "from": { "kind": "edges" } },
+        { "enemy": "rat", "count": 11, "afterSeconds": 2, "overSeconds": 6, "from": { "kind": "edges" } },
+        { "enemy": "boar", "count": 4, "afterSeconds": 4, "overSeconds": 7, "from": { "kind": "edges" } }
       ]
     }
   ]

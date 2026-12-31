@@ -39,11 +39,22 @@ internal sealed record Plan(int Number, IReadOnlyList<PlanPlace> Places)
     /// <summary>Each number has so many seeds of its own: one for the plan, and one for what happens at each place.</summary>
     private const int SeedsOfEachNumber = 1024;
 
+    /// <summary>One after the fight, and one in a chest.</summary>
+    private const int MostChoicesAtOnePlace = 2;
+
     /// <summary>Gives a seed for the chance at one place, so that whatever happens there changes no other place and not the plan.</summary>
     /// <param name="place">The number of the place.</param>
     public int GetSeed(int place)
     {
         return FindSeed(Number) + place + 1;
+    }
+
+    /// <summary>Gives a seed for what she can choose at one place, so that neither the fight nor the way there changes the offer.</summary>
+    /// <param name="place">The number of the place.</param>
+    /// <param name="choice">Which choice it is at that place, counted from 0.</param>
+    public int GetSeedOfChoice(int place, int choice)
+    {
+        return FindSeed(Number) + (SeedsOfEachNumber / 2) + (place * MostChoicesAtOnePlace) + choice;
     }
 
     /// <summary>Gives the seed with which the plan itself is made.</summary>

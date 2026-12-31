@@ -9,27 +9,45 @@ using Shvlchck.TileMaps;
 
 namespace Shvlchck.ActionRoguelite.Tests.Nights;
 
-/// <summary>Plays whole nights: it fights, takes what the sign promised, chooses a way by chance, and climbs the rope of the last room.</summary>
-/// <param name="seed">Decides which ways it takes.</param>
-internal sealed class NightPlayer(int seed)
+/// <summary>Plays whole nights: it fights, takes what the sign promised, chooses upgrades and ways by chance, and climbs the rope of the last room.</summary>
+/// <param name="seed">Decides which ways and upgrades it takes.</param>
+/// <param name="usesEverything">Whether it also changes its tool and its jar for each room, and throws jars.</param>
+internal sealed class NightPlayer(int seed, bool usesEverything = false)
 {
     private readonly RandomNumbers random = new(seed);
     private readonly AutomaticPlayer fighter = new();
     private RoomVisit? visit;
     private int chosenWay;
+    private int toolChanges;
+    private int jarChanges;
+    private int steps;
 
     /// <summary>Decides what to do in the next step.</summary>
     public RoomWish Decide(NightRun run)
     {
+        if (run.Choice is not null)
+        {
+            run.Choose(random.NextInteger(0, run.Choice.Names.Count - 1));
+            return default;
+        }
+
         if (visit != run.Visit)
         {
             visit = run.Visit;
             chosenWay = random.NextInteger(0, Math.Max(run.Place.LeadsTo.Count - 1, 0));
+            toolChanges = usesEverything ? random.NextInteger(0, 2) : 0;
+            jarChanges = usesEverything ? random.NextInteger(0, 2) : 0;
+        }
+
+        if (toolChanges > 0 || jarChanges > 0)
+        {
+            return new RoomWish(default, IsChangingTool: toolChanges-- > 0, IsChangingJar: jarChanges-- > 0);
         }
 
         if (!visit.IsWon)
         {
-            return fighter.Decide(visit);
+            RoomWish wish = fighter.Decide(visit);
+            return usesEverything && ++steps % 200 == 0 && visit.Enemies.All.Length > 4 ? wish with { IsThrowing = true } : wish;
         }
 
         if (visit.ThingPlace is Vector2 thing && !visit.HasFoundThing)

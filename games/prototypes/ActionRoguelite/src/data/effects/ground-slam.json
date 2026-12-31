@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Ground slam",
+  "about": "Something heavy strikes the ground: a ring of dust, stones and cracks that stay.",
+  "theme": "hits",
+  "group": "Heavy hit",
+  "tags": ["stomp", "smash", "landing", "quake", "shock wave", "boss"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "colors": { "dust": "#cbb593", "stone": "#6d5a48", "dark": "#463a30", "crack": "#1e1712", "ring": "#fff0d4" },
+  "controls": [
+    { "name": "Freeze", "about": "For how long the game stands still.", "most": 2.5, "changes": ["hold.freeze"] },
+    { "name": "Shaking", "about": "How far the view shakes.", "most": 3, "changes": ["shake.shake"] },
+    { "name": "Dust", "about": "How much dust runs over the ground.", "most": 3, "changes": ["dust.count"] },
+    { "name": "Cracks", "about": "How large the cracks are.", "most": 2, "changes": ["crack.size"] }
+  ],
+  "styles": {
+    "cartoon": { "dust.opacity": "lateFade" }
+  },
+  "parts": [
+    { "id": "hold", "kind": "feel", "freeze": 0.09, "zoom": 0.05, "seconds": 0.3 },
+    { "id": "shake", "kind": "feel", "start": 0.09, "shake": 0.26, "seconds": 0.6 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 1, "vibrateQuick": 0.4, "seconds": 0.45 },
+    { "id": "crack", "kind": "mark", "form": "crack", "color": "crack", "hotColor": "dust", "size": 3.6, "seconds": 8, "rays": 8 },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "liesOnGround": true, "color": "ring", "size": ["swell", 5],
+      "opacity": ["fade", 0.8], "seconds": 0.32, "ringWidth": 0.12
+    },
+    {
+      "id": "dust", "kind": "puffs", "color": "dust", "count": [22, 28], "life": [0.5, 1.1], "size": ["swell", 0.5, 0.95],
+      "opacity": ["fade", 0.65], "spread": 0.5, "sidewaysSpeed": [2, 5.5], "upwardSpeed": [0.1, 0.9], "slowing": 3.6
+    },
+    {
+      "id": "stones", "kind": "pieces", "form": "stone", "color": "stone", "otherColor": "dark", "count": [14, 18],
+      "life": [0.8, 1.4], "size": ["hold", 0.08, 0.22], "spread": 0.6, "sidewaysSpeed": [0.5, 2.6], "upwardSpeed": [2.5, 6],
+      "gravity": 14, "groundBelow": 0.02, "bounce": 0.3, "turnDegrees": [-500, 500]
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/heavy-hit.wav", "volume": 0.95, "pitch": [0.85, 0.95] }
+  ]
+}

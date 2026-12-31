@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 
 namespace Shvlchck.Fights;
@@ -56,15 +56,16 @@ public sealed class Shot
 
     internal float Radius => Settings.Size / 2f;
 
-    internal void Begin(int number, string name, in Attack attack, Vector2 place, Vector2 direction, Fighter? target)
+    internal void Begin(
+        int number, string name, ShotSettings settings, Fighter owner, MovesFile moves, string move, Vector2 place, Vector2 direction, Fighter? target)
     {
         Number = number;
         Name = name;
-        Settings = attack.Moves.GetShot(name);
-        Moves = attack.Moves;
-        Owner = attack.Attacker;
-        Side = Owner.Side;
-        Move = attack.Move;
+        Settings = settings;
+        Moves = moves;
+        Owner = owner;
+        Side = owner.Side;
+        Move = move;
         Place = place;
         PreviousPlace = Place;
         Direction = direction;

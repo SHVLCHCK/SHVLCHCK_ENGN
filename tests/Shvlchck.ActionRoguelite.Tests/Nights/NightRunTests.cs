@@ -16,6 +16,8 @@ namespace Shvlchck.ActionRoguelite.Tests.Nights;
 /// <summary>Going from room to room, and going on with a saved night.</summary>
 public sealed class NightRunTests
 {
+    private static readonly IReadOnlyDictionary<string, int> None = new Dictionary<string, int>();
+
     [Fact]
     public void TheWaysCloseWhenTheFightBeginsAndOpenWhenItIsWon()
     {
@@ -91,7 +93,7 @@ public sealed class NightRunTests
     }
 
     [Theory]
-    [InlineData("\"tool\": 0", "\"tool\": 7", 5, 1)]
+    [InlineData("\"tool\": 0", "\"tool\": 7", 5, 2)]
     [InlineData("\"tool\": 0", "\"tool\": 0, \"health\": 99", 5, 0)]
     [InlineData("\"tool\": 0", "\"tool\": 0, \"health\": -4", 1, 0)]
     public void WhatDoesNotFitAnymoreBecomesTheNearestThatDoes(string old, string changed, int health, int tool)
@@ -148,41 +150,36 @@ public sealed class NightRunTests
         NightRun run = TestNight.Create(files);
         run.Begin(5);
         run.TryRoom(room);
-        Vector2 rope = run.Visit.Room.FindPlace(RoomKinds.RopeMark)!.Value;
-        AutomaticPlayer player = new();
         run.Step(new RoomWish(default, IsSwinging: true));
         Assert.False(run.IsOver);
 
-        for (int step = 0; step < 600 && !run.Visit.IsAtRope; step++)
-        {
-            run.Step(new RoomWish(player.FindWay(run.Visit, rope - Vector2.UnitY)));
-        }
-
-        run.Step(new RoomWish(default, IsSwinging: true));
+        ClimbUp(run);
 
         Assert.True(run.IsOver);
         Assert.Null(TestNight.Create(files).FindSaved());
     }
 
     [Fact]
-    public void AChestOpensAfterTheFightAndGivesAHeart()
+    public void AChestOpensAfterTheFightAndGivesAnUpgrade()
     {
         NightRun run = TestNight.Create(health: TestNight.ManyHearts);
-        run.TryRoom("treasure-vault");
+        run.TryRoom("treasure-corner");
         RoomVisit visit = run.Visit;
         Vector2 chest = visit.ThingPlace!.Value;
-        bool wasBesideIt = false;
+        AutomaticPlayer guide = new();
 
-        run.PlayUntil(new NightPlayer(1), () =>
+        for (int step = 0; step < 240; step++)
         {
-            wasBesideIt |= !visit.IsWon && Vector2.Distance(visit.Heroine.Middle, chest) < 1f;
-            Assert.True(visit.IsWon || !visit.HasFoundThing, "The chest opened during the fight.");
-            return visit.HasFoundThing;
-        });
+            run.Step(new RoomWish(guide.FindWay(visit, chest - Vector2.UnitY)));
+        }
 
-        Assert.True(wasBesideIt, "She never came near the chest during the fight, so this test shows nothing.");
-        Assert.Contains(visit.Enemies.Things.ToArray(), thing => Vector2.Distance(thing.Place, chest) < 1f);
-        Assert.Equal(1, run.Tally.Treasures);
+        Assert.InRange(Vector2.Distance(visit.Heroine.Middle, chest), 0f, 1.2f);
+        Assert.Equal((false, false), (visit.IsWon, visit.HasFoundThing));
+
+        run.PlayUntil(new NightPlayer(1), () => visit.HasFoundThing);
+
+        Assert.Equal((true, 1), (run.Choice?.IsFromChest, run.Tally.Treasures));
+        Assert.Single(run.Upgrades);
     }
 
     /// <summary>Every room with enemies can be won in both directions and on each level, and nobody ever stands in a wall or a pit.</summary>
@@ -280,6 +277,100 @@ public sealed class NightRunTests
         GarbageCheck.AssertMakesNone(play);
     }
 
+    [Fact]
+    public void AfterEveryWonFightSheChoosesOnceAndNothingGoesOnMeanwhile()
+    {
+        NightRun run = TestNight.Create(health: TestNight.ManyHearts);
+        run.Begin(8);
+        NightPlayer player = new(1);
+        run.PlayUntil(player, () => run.Choice is not null);
+        float seconds = run.Visit.Seconds;
+        run.Step(new RoomWish(Vector2.UnitX));
+        Assert.Equal((seconds, false), (run.Visit.Seconds, run.Choice!.IsFromChest));
+        string name = run.Choice.Names[2];
+
+        run.Choose(2);
+
+        Assert.Equal([(name, 1)], run.Upgrades.Select(upgrade => (upgrade.Key, upgrade.Value)));
+        run.Visit.Wait(120);
+        run.Step(default);
+        Assert.Null(run.Choice);
+        Assert.Throws<InvalidOperationException>(() => run.Choose(0));
+        run.PlayIntoNextRoom(player);
+        Assert.Equal(1, run.Night.Upgrades[name]);
+    }
+
+    /// <summary>The game says so on the first screen that shows the bricks: up the rope she keeps all, and being beaten costs half.</summary>
+    [Fact]
+    public void BricksComeHomeUpTheRopeAndHalfOfThemWhenSheIsBeaten()
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+        NightRun run = TestNight.Create(files);
+        run.TryRoom("rope-chamber", like: SavedNight.Begin(1) with { Bricks = 21 });
+        ClimbUp(run);
+        Assert.Equal((true, 21), (run.IsOver, run.KeptBricks));
+
+        run.TryRoom("first", like: SavedNight.Begin(1) with { Bricks = 21 });
+        RoomVisit visit = run.Visit;
+        int bricks = 0;
+
+        for (int step = 0; step < 36000 && run.Visit == visit; step++)
+        {
+            bricks = run.Bricks;
+            run.Step(default);
+        }
+
+        Assert.Equal((21 + ((bricks + 1) / 2), 0), (run.KeptBricks, run.Bricks));
+        Assert.Equal(run.KeptBricks, TestNight.Create(files).KeptBricks);
+    }
+
+    [Fact]
+    public void UpgradesJarsAndBricksAreSaved()
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+        NightRun run = TestNight.Create(files, health: TestNight.ManyHearts);
+        run.Begin(4711);
+        NightPlayer player = new(3, usesEverything: true);
+
+        for (int room = 0; room < 6; room++)
+        {
+            run.PlayIntoNextRoom(player);
+        }
+
+        SavedNight night = run.Night;
+        Assert.NotEmpty(night.Upgrades);
+        Assert.True(night.Bricks > 0);
+
+        NightRun later = TestNight.Create(files, seed: 9, health: TestNight.ManyHearts);
+        later.GoOn();
+
+        AssertSame(night, later.Night);
+        Assert.Equal((run.Visit.Jar, run.Visit.JarsLeft, run.Visit.Tool), (later.Visit.Jar, later.Visit.JarsLeft, later.Visit.Tool));
+    }
+
+    /// <summary>Version 26.12.9.16 saved no jar, no bricks and no upgrades. A file without them still counts.</summary>
+    [Fact]
+    public void ANightOfTheVersionBeforeGoesOn()
+    {
+        NightRun run = SaveAndChange("\"night\": 4711", "\"night\": 4711", remove: ["jar", "bricks", "bricks-at-home"]);
+        run.GoOn();
+        Assert.Equal((Arrival.GoesOn, 4711, 0, 0, 0), (run.Arrival, run.Night.Number, run.Night.JarNumber, run.Bricks, run.Upgrades.Count));
+        run.Step(default);
+    }
+
+    private static void ClimbUp(NightRun run)
+    {
+        Vector2 rope = run.Visit.Room.FindPlace(RoomKinds.RopeMark)!.Value;
+        AutomaticPlayer player = new();
+
+        for (int step = 0; step < 600 && !run.Visit.IsAtRope; step++)
+        {
+            run.Step(new RoomWish(player.FindWay(run.Visit, rope - Vector2.UnitY)));
+        }
+
+        run.Step(new RoomWish(default, IsSwinging: true));
+    }
+
     private static List<(string Name, Vector2 Feet)> RecordEnemies(RoomVisit visit)
     {
         List<(string, Vector2)> enemies = [];
@@ -304,7 +395,7 @@ public sealed class NightRunTests
         }
     }
 
-    private static NightRun SaveAndChange(string old, string changed)
+    private static NightRun SaveAndChange(string old, string changed, string[]? remove = null)
     {
         DirectoryInfo folder = Directory.CreateTempSubdirectory("shvlchck-tests-");
 
@@ -315,7 +406,15 @@ public sealed class NightRunTests
             string path = Assert.Single(Directory.GetFiles(folder.FullName, "*.json", SearchOption.AllDirectories));
             string text = File.ReadAllText(path);
             Assert.Contains(old, text);
-            File.WriteAllText(path, text.Replace(old, changed, StringComparison.Ordinal));
+            text = text.Replace(old, changed, StringComparison.Ordinal);
+
+            foreach (string name in remove ?? [])
+            {
+                text = System.Text.RegularExpressions.Regex.Replace(text, $",\\s*\"{name}\": \\d+", "");
+                Assert.DoesNotContain($"\"{name}\"", text);
+            }
+
+            File.WriteAllText(path, text);
             return TestNight.Create(files);
         }
         finally
@@ -327,7 +426,8 @@ public sealed class NightRunTests
 
     private static void AssertSame(SavedNight expected, SavedNight actual)
     {
-        Assert.Equal(expected with { Visited = [], Found = [] }, actual with { Visited = [], Found = [] });
+        Assert.Equal(expected with { Visited = [], Found = [], Upgrades = None }, actual with { Visited = [], Found = [], Upgrades = None });
+        Assert.Equal(expected.Upgrades.OrderBy(upgrade => upgrade.Key), actual.Upgrades.OrderBy(upgrade => upgrade.Key));
         Assert.Equal(expected.Visited, actual.Visited);
         Assert.Equal(expected.Found, actual.Found);
     }

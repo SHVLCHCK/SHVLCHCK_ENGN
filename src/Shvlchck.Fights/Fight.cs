@@ -183,6 +183,48 @@ public sealed class Fight
     }
 
     /// <summary>
+    /// Sends a shot off from any place, without a move. It is for what the game itself lets happen, such as a spark that jumps from somebody
+    /// who was hit to the next one. Call it between <see cref="BeginStep"/> and <see cref="EndStep"/>. Its events have the name of the shot as
+    /// their move. Whoever stands where it begins is hit at once, so begin beside them when it should pass them by.
+    /// </summary>
+    /// <param name="owner">Whose shot it is. It hits only those of another side, unless its settings say otherwise.</param>
+    /// <param name="moves">The file with the shot.</param>
+    /// <param name="shot">The name of the shot in the file.</param>
+    /// <param name="place">Where it begins, in tiles.</param>
+    /// <param name="direction">Where it flies. Its length does not matter, but it cannot be 0.</param>
+    /// <exception cref="ArgumentException">Thrown when there is no such shot, or the direction is 0.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when no step has begun.</exception>
+    public void SendShot(Fighter owner, MovesFile moves, string shot, Vector2 place, Vector2 direction)
+    {
+        ThrowIfNotReadyFor(owner, moves);
+        float length = AreaCheck.GetLength(direction);
+
+        if (!(length > 0f))
+        {
+            throw new ArgumentException("A shot needs a direction, so its two numbers cannot both be 0.", nameof(direction));
+        }
+
+        shots.Send(owner, moves, shot, place, direction / length);
+    }
+
+    /// <summary>
+    /// Leaves a cloud at any place, without a move, such as fire behind somebody who rolls. A cloud that grows in no time and stays for a moment
+    /// is a blow around a place. Call it between <see cref="BeginStep"/> and <see cref="EndStep"/>. Its events have the name of the cloud as
+    /// their move.
+    /// </summary>
+    /// <param name="owner">Whose cloud it is. It hurts only those of another side, unless its settings say otherwise.</param>
+    /// <param name="moves">The file with the cloud.</param>
+    /// <param name="cloud">The name of the cloud in the file.</param>
+    /// <param name="place">Its middle, in tiles.</param>
+    /// <exception cref="ArgumentException">Thrown when there is no such cloud.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when no step has begun.</exception>
+    public void LeaveCloud(Fighter owner, MovesFile moves, string cloud, Vector2 place)
+    {
+        ThrowIfNotReadyFor(owner, moves);
+        clouds.Leave(owner, cloud, moves.GetCloud(cloud), cloud, place);
+    }
+
+    /// <summary>
     /// Begins a step: moves go on or begin, and everybody knows how fast to go. When it says no, the fight stands still for a moment after
     /// a heavy hit. Then move nobody, and do not call <see cref="EndStep"/>. What somebody asked for is not forgotten.
     /// </summary>
@@ -394,6 +436,22 @@ public sealed class Fight
         }
 
         return nearest;
+    }
+
+    private void ThrowIfNotReadyFor(Fighter owner, MovesFile moves)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        ArgumentNullException.ThrowIfNull(moves);
+
+        if (!isInStep)
+        {
+            throw new InvalidOperationException("No step has begun. Send shots and leave clouds between BeginStep and EndStep.");
+        }
+
+        if (owner.IsGone || !fighters.Contains(owner))
+        {
+            throw new ArgumentException("This fighter is not in the fight.", nameof(owner));
+        }
     }
 
     private void BeginStepOfWeapons()

@@ -1,0 +1,178 @@
+{
+  "$schema": "../../schemas/upgrades.schema.json",
+  "formatVersion": 1,
+  "choices": 3,
+  "secondsUntilChoice": 0.6,
+  "swingsUntilShake": 5,
+  "secondsBetweenBees": 2.4,
+  "secondsBetweenFires": 0.07,
+  "tilesToNextSpark": 3.5,
+  "numbers": {
+    "reach": { "start": 1, "least": 0.5, "most": 1.5, "word": "Reach", "shown": "share" },
+    "width": { "start": 1, "least": 0.5, "most": 1.6, "word": "Width", "shown": "share" },
+    "damage": { "start": 0, "least": 0, "most": 3, "word": "Extra damage", "shown": "count" },
+    "swing-time": { "start": 1, "least": 0.6, "most": 1.5, "word": "Time for a swing", "shown": "share" },
+    "push": { "start": 1, "least": 0.5, "most": 2, "word": "Throws back", "shown": "share" },
+    "speed": { "start": 1, "least": 0.5, "most": 1.3, "word": "Speed", "shown": "share" },
+    "roll": { "start": 1, "least": 0.5, "most": 1.6, "word": "Roll", "shown": "share" },
+    "more-hearts": { "start": 0, "least": -3, "most": 5, "word": "Hearts", "shown": "hearts" },
+    "tea": { "start": 0, "least": 0, "most": 2, "word": "Hearts after a fight", "shown": "count" },
+    "pull": { "start": 1, "least": 1, "most": 3, "word": "Pull", "shown": "share" },
+    "sparks": { "start": 0, "least": 0, "most": 5, "word": "Jumps", "shown": "count" },
+    "fire": { "start": 0, "least": 0, "most": 5, "word": "Fire", "shown": "seconds" },
+    "shake": { "start": 0, "least": 0, "most": 4, "word": "Reach", "shown": "tiles" },
+    "apron-bees": { "start": 0, "least": 0, "most": 5, "word": "Bees", "shown": "count" },
+    "prickles": { "start": 0, "least": 0, "most": 4, "word": "Reach", "shown": "tiles" },
+    "hole-time": { "start": 1, "least": 0.5, "most": 2.5, "word": "Time in a hole", "shown": "share" },
+    "jars": { "start": 2, "least": 1, "most": 6, "word": "Jars", "shown": "count" },
+    "jar-bees": { "start": 5, "least": 1, "most": 15, "word": "Bees", "shown": "count" },
+    "honey-time": { "start": 1, "least": 0.5, "most": 3, "word": "Time", "shown": "share" },
+    "thunder": { "start": 1, "least": 0.5, "most": 2, "word": "Reach", "shown": "share" }
+  },
+  "upgrades": {
+    "longer-handle": {
+      "name": "Longer handle",
+      "sentence": "Every swing reaches farther.",
+      "picture": "things/upgrade-longer-handle.png",
+      "most": 3,
+      "changes": [ { "number": "reach", "times": 1.12 } ]
+    },
+    "broad-shoulders": {
+      "name": "Broad shoulders",
+      "sentence": "Every swing is wider.",
+      "picture": "things/upgrade-broad-shoulders.png",
+      "most": 2,
+      "changes": [ { "number": "width", "times": 1.25 } ]
+    },
+    "fresh-edge": {
+      "name": "Fresh edge",
+      "sentence": "Every swing does more damage.",
+      "picture": "things/upgrade-fresh-edge.png",
+      "most": 2,
+      "changes": [ { "number": "damage", "add": 1 } ]
+    },
+    "light-wrists": {
+      "name": "Light wrists",
+      "sentence": "Heavy tools swing faster.",
+      "picture": "things/upgrade-light-wrists.png",
+      "most": 3,
+      "tools": [ "shovel", "pickaxe" ],
+      "changes": [ { "number": "swing-time", "times": 0.87 } ]
+    },
+    "strong-arms": {
+      "name": "Strong arms",
+      "sentence": "Swings throw enemies farther back.",
+      "picture": "things/upgrade-strong-arms.png",
+      "most": 2,
+      "changes": [ { "number": "push", "times": 1.35 } ]
+    },
+    "good-boots": {
+      "name": "Good boots",
+      "sentence": "She runs faster.",
+      "picture": "things/upgrade-good-boots.png",
+      "most": 3,
+      "changes": [ { "number": "speed", "times": 1.07 } ]
+    },
+    "somersault": {
+      "name": "Somersault",
+      "sentence": "A roll goes farther.",
+      "picture": "things/upgrade-somersault.png",
+      "most": 2,
+      "changes": [ { "number": "roll", "times": 1.2 } ]
+    },
+    "second-breakfast": {
+      "name": "Second breakfast",
+      "sentence": "One heart more, and it is full.",
+      "picture": "things/upgrade-second-breakfast.png",
+      "most": 3,
+      "changes": [ { "number": "more-hearts", "add": 1 } ]
+    },
+    "warm-tea": {
+      "name": "Warm tea",
+      "sentence": "A heart comes back after every fight that she wins.",
+      "picture": "things/upgrade-warm-tea.png",
+      "most": 1,
+      "changes": [ { "number": "tea", "add": 1 } ]
+    },
+    "magnet": {
+      "name": "Magnet",
+      "sentence": "Bricks and hearts fly to her from farther away.",
+      "picture": "things/upgrade-magnet.png",
+      "most": 2,
+      "changes": [ { "number": "pull", "times": 1.7 } ]
+    },
+    "jumping-sparks": {
+      "name": "Jumping sparks",
+      "sentence": "A swing that hits sends a spark, which jumps from enemy to enemy.",
+      "picture": "things/upgrade-jumping-sparks.png",
+      "most": 3,
+      "changes": [ { "number": "sparks", "add": 1 } ]
+    },
+    "hot-heels": {
+      "name": "Hot heels",
+      "sentence": "A roll leaves fire behind.",
+      "picture": "things/upgrade-hot-heels.png",
+      "most": 3,
+      "changes": [ { "number": "fire", "add": 1.2 } ]
+    },
+    "heavy-step": {
+      "name": "Heavy step",
+      "sentence": "Every fifth swing that hits shakes the ground.",
+      "picture": "things/upgrade-heavy-step.png",
+      "most": 2,
+      "changes": [ { "number": "shake", "add": 1.5 } ]
+    },
+    "apron-bees": {
+      "name": "Bees in the apron",
+      "sentence": "While she fights, bees fly out by themselves.",
+      "picture": "things/upgrade-apron-bees.png",
+      "most": 3,
+      "changes": [ { "number": "apron-bees", "add": 1 } ]
+    },
+    "prickly-scarf": {
+      "name": "Prickly scarf",
+      "sentence": "Whoever hurts her is thrown back, with everybody near.",
+      "picture": "things/upgrade-prickly-scarf.png",
+      "most": 2,
+      "changes": [ { "number": "prickles", "add": 1.6 } ]
+    },
+    "deep-holes": {
+      "name": "Deep holes",
+      "sentence": "Holes hold enemies longer.",
+      "picture": "things/upgrade-deep-holes.png",
+      "most": 2,
+      "changes": [ { "number": "hole-time", "times": 1.4 } ]
+    },
+    "one-more-jar": {
+      "name": "One more jar",
+      "sentence": "She takes one more jar into every room.",
+      "picture": "things/upgrade-one-more-jar.png",
+      "most": 2,
+      "changes": [ { "number": "jars", "add": 1 } ]
+    },
+    "queen-bee": {
+      "name": "Queen bee",
+      "sentence": "More bees fly out of each jar.",
+      "picture": "things/upgrade-queen-bee.png",
+      "most": 2,
+      "jars": [ "bees" ],
+      "changes": [ { "number": "jar-bees", "add": 3 } ]
+    },
+    "thick-honey": {
+      "name": "Thick honey",
+      "sentence": "Honey stays on the ground longer.",
+      "picture": "things/upgrade-thick-honey.png",
+      "most": 2,
+      "jars": [ "honey" ],
+      "changes": [ { "number": "honey-time", "times": 1.5 } ]
+    },
+    "rolling-thunder": {
+      "name": "Rolling thunder",
+      "sentence": "Thunder reaches farther.",
+      "picture": "things/upgrade-rolling-thunder.png",
+      "most": 2,
+      "jars": [ "thunder" ],
+      "changes": [ { "number": "thunder", "times": 1.25 } ]
+    }
+  }
+}

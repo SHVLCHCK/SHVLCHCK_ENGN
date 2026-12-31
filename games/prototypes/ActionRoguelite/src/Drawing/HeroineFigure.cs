@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -33,17 +33,14 @@ internal sealed class HeroineFigure
 
     private readonly FigureEntry entry;
     private readonly HiddenLook hidden;
-    private readonly MovesFile moves;
     private readonly FigureModel model;
     private readonly FigureActor actor;
 
     /// <param name="look">How she looks.</param>
-    /// <param name="moves">All moves.</param>
     /// <param name="data">The game's data.</param>
     /// <param name="graphics">The graphics card.</param>
-    public HeroineFigure(LookFile look, MovesFile moves, GameData data, GraphicsDevice graphics)
+    public HeroineFigure(LookFile look, GameData data, GraphicsDevice graphics)
     {
-        this.moves = moves;
         entry = look.Heroine;
         hidden = look.Hidden;
         model = FigureModel.Load(data, entry.Figure, entry.Movements, graphics);
@@ -72,10 +69,11 @@ internal sealed class HeroineFigure
         bool isRunning = Vector2.Distance(visit.Feet, visit.PreviousFeet) > LeastRunningSpeed * seconds && !heroine.IsCarried;
         actor.Player.Play(isRunning ? Running : Standing);
 
-        // Her legs go on running below a swing. While she rolls, digs or falls, her whole body does it.
+        // Her legs go on running below a swing or a throw. While she rolls, digs or falls, her whole body does it.
         bool isSwinging = heroine.Move == visit.Tool.Swing;
-        actor.Player.UseOverFor(Legs, isRunning && isSwinging ? 0f : 1f);
-        LeadMovement(heroine);
+        bool isThrowing = heroine.Move == visit.Jar.Move;
+        actor.Player.UseOverFor(Legs, isRunning && (isSwinging || isThrowing) ? 0f : 1f);
+        LeadMovement(heroine, visit.Files.Moves);
 
         // She holds the tool of a swing until it ends.
         if (heroine.Move is null || isSwinging)
@@ -103,7 +101,7 @@ internal sealed class HeroineFigure
         DrawHidden(drawing.Frame, painter.DarkShapes);
     }
 
-    private void LeadMovement(Fighter heroine)
+    private void LeadMovement(Fighter heroine, MovesFile moves)
     {
         if (heroine.IsBeaten)
         {

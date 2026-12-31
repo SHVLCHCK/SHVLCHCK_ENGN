@@ -280,8 +280,20 @@ public sealed class ActionRogueliteGameTests
     public void TheMapShowsInAPauseAndLeadsBackToItsLine()
     {
         using HeadlessGame<ActionRogueliteGame> game = StartPlaying();
-        game.Play("press pause\npress menu-down\npress menu-select");
+        game.Play("press pause\npress menu-down\npress menu-down\npress menu-select");
         Assert.Equal((GameScreen.Night, game.Game.Flow.Run.Night), (game.Game.Flow.Screen, game.Game.Flow.NightPage!.Current));
+
+        game.Play("press menu-back");
+
+        Assert.Equal((GameScreen.Paused, 2), (game.Game.Flow.Screen, game.Game.Flow.Menu!.SelectedIndex));
+    }
+
+    [Fact]
+    public void WhatSheHasShowsInAPauseAndLeadsBackToItsLine()
+    {
+        using HeadlessGame<ActionRogueliteGame> game = StartPlaying();
+        game.Play("press pause\npress menu-down\npress menu-select");
+        Assert.Equal(GameScreen.Belongings, game.Game.Flow.Screen);
 
         game.Play("press menu-back");
 
@@ -294,7 +306,7 @@ public sealed class ActionRogueliteGameTests
         using HeadlessGame<ActionRogueliteGame> game = StartPlaying("rope-chamber");
         game.Play("hold move-up for 40 steps\nhold move-left for 60 steps\nhold swing for 1 step");
         Assert.Equal(GameScreen.NightOver, game.Game.Flow.Screen);
-        Assert.Contains("Still missing", game.Game.Flow.Menu!.Screen.Note);
+        Assert.Contains("Bricks for the village: 0", game.Game.Flow.Menu!.Screen.Note);
         Assert.DoesNotContain("{", game.Game.Flow.Menu.Screen.Note);
 
         // The second line plays the same night again.
@@ -355,19 +367,19 @@ public sealed class ActionRogueliteGameTests
 
         using (HeadlessGame<ActionRogueliteGame> game = Start(playerFiles))
         {
-            Assert.Contains("(V)", GetHelp(game));
+            Assert.Contains("V: ", GetHelp(game));
             OpenKeysFromTitle(game);
 
-            // The line "Next view" is the ninth one.
-            game.Play(string.Concat(Enumerable.Repeat("press menu-down\n", 8)));
+            // The line "Next view" is the eleventh one.
+            game.Play(string.Concat(Enumerable.Repeat("press menu-down\n", 10)));
             game.Play("press menu-select\npress control keyJ\nwait 1 step");
 
-            Assert.Contains("(J)", GetHelp(game));
+            Assert.Contains("J: ", GetHelp(game));
         }
 
         using HeadlessGame<ActionRogueliteGame> restarted = Start(playerFiles);
 
-        Assert.Contains("(J)", GetHelp(restarted));
+        Assert.Contains("J: ", GetHelp(restarted));
     }
 
     [Fact]
@@ -519,11 +531,11 @@ public sealed class ActionRogueliteGameTests
         RoomVisit visit = game.Game.Flow.Visit;
         Vector2 feet = visit.Feet;
 
-        game.Play("press menu-down\npress menu-down\npress menu-select\nhold menu-down for 100 steps\npress menu-right");
+        game.Play("press menu-down\npress menu-down\npress menu-down\npress menu-select\nhold menu-down for 100 steps\npress menu-right");
         Assert.Equal(GameScreen.Manual, game.Game.Flow.Screen);
         game.Play("press pause\npress pause");
 
-        Assert.Equal((GameScreen.Paused, 2), (game.Game.Flow.Screen, game.Game.Flow.Menu!.SelectedIndex));
+        Assert.Equal((GameScreen.Paused, 3), (game.Game.Flow.Screen, game.Game.Flow.Menu!.SelectedIndex));
         Assert.Same(visit, game.Game.Flow.Visit);
         Assert.Equal(feet, visit.Feet);
     }

@@ -27,8 +27,8 @@ public sealed class EnemyFigureTests
             Fight = given.Fight with { Heroine = given.Fight.Heroine with { Health = 100_000 } },
         });
         Enemy clod = visit.Enemies.Add("clod", TestRoom.OpenPlace);
-        EnemyFigure figure = new(model, entry, files.Moves);
-        figure.Begin(clod.Fighter, Color.White);
+        EnemyFigure figure = new(model, entry);
+        figure.Begin(clod.Fighter, Color.White, visit.Files.Moves);
         HashSet<string?> moves = [];
 
         Action play = () =>
@@ -37,7 +37,7 @@ public sealed class EnemyFigureTests
             {
                 visit.Step(default);
                 moves.Add(clod.Fighter.Move);
-                figure.Step(clod, Color.White, files.Fight.Holes.Begins, 1f / TestRoom.StepsPerSecond);
+                figure.Step(clod, Color.White, canCall: true, files.Fight.Holes.Begins, 1f / TestRoom.StepsPerSecond);
             }
         };
 

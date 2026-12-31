@@ -166,6 +166,94 @@
         "additionalProperties": false
       }
     },
+    "shots": {
+      "description": "Everything that flies, by the names of the shots in fight/moves.json.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "picture": {
+            "description": "Its picture, which flies to the right.",
+            "type": "string",
+            "x-dataFile": ".png"
+          },
+          "pictureTiles": {
+            "description": "How long the longer side of the picture is, in tiles.",
+            "type": "number",
+            "minimum": 0.02,
+            "maximum": 5
+          },
+          "tilesUp": {
+            "description": "How high above the ground it flies, in tiles.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "turns": {
+            "description": "Whether the picture turns to where it flies. Otherwise it only looks to the left or to the right.",
+            "type": "boolean"
+          },
+          "isLit": {
+            "description": "Whether light and shadow fall on it. Something that glows says no.",
+            "type": "boolean"
+          },
+          "sound": {
+            "description": "The sound when it is sent off.",
+            "type": "string",
+            "x-dataFile": ".wav"
+          },
+          "hit": {
+            "description": "The effect where it hits somebody, instead of the usual one.",
+            "type": "string",
+            "x-dataFile": ".json"
+          }
+        },
+        "required": [
+          "picture",
+          "pictureTiles",
+          "tilesUp",
+          "turns",
+          "isLit"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "clouds": {
+      "description": "Everything that lies on the ground for a while, by the names of the clouds in fight/moves.json.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "description": "The color of the ground, which gets weaker to the edge.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "picture": {
+            "description": "A picture that stands in it and flickers, such as a flame.",
+            "type": "string",
+            "x-dataFile": ".png"
+          },
+          "pictureTiles": {
+            "description": "How long the longer side of that picture is, in tiles.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "effect": {
+            "description": "An effect when it is there.",
+            "type": "string",
+            "x-dataFile": ".json"
+          }
+        },
+        "required": [
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
     "effects": {
       "description": "The effects of everything else.",
       "type": "object",
@@ -200,6 +288,17 @@
           "type": "string",
           "x-dataFile": ".json"
         },
+        "shock": {
+          "description": "When the ground shakes around a place. It grows with how far the blow reaches.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "shockTiles": {
+          "description": "How far that effect reaches as it is in its file, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
         "dig": {
           "description": "When she digs a hole.",
           "type": "string",
@@ -233,6 +332,8 @@
         "crumbs",
         "heroineHit",
         "slam",
+        "shock",
+        "shockTiles",
         "dig",
         "heart",
         "wallHit",
@@ -329,6 +430,8 @@
     "crowd",
     "signs",
     "swings",
+    "shots",
+    "clouds",
     "effects",
     "holes",
     "softWalls"

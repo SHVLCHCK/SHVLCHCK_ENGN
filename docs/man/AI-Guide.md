@@ -4838,6 +4838,7 @@ fight.AddWeapon(hero, weapons, "sling");
 - **One fighter can have several weapons,** and `RemoveWeapon` takes one away. `fight.Weapons` has them all, for drawing.
 - **The move** can have every part except `dash`, `jump`, `call` and `own`.
 - **Its numbers do not change while the game runs.** For a better weapon, put a second one into the file, such as `sling-2`, and exchange them.
+- **A single shot or cloud without a move** is `fight.SendShot(hero, moves, "stone", place, direction)` or `fight.LeaveCloud(hero, moves, "fire", place)`. Both take their settings from the `moves.json` that is given, and work only between `BeginStep` and `EndStep`. Use them for what happens beside a move, such as fire that a roll leaves behind. Nothing warns of them, so do not send them at the player.
 
 ### Fights seen from the side
 

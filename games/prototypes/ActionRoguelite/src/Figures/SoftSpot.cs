@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -31,12 +31,18 @@ internal sealed class SoftSpot(GraphicsDevice graphics)
     /// <param name="away">The direction on the ground that goes away from the viewer.</param>
     public void Draw(Frame frame, Vector3 feet, Vector2 size, float darkness, Vector3 away)
     {
+        Draw(frame, feet, size, Color.Black with { Alpha = darkness }, away);
+    }
+
+    /// <summary>Draws the spot in any color, such as for honey on the ground.</summary>
+    public void Draw(Frame frame, Vector3 feet, Vector2 size, Color color, Vector3 away)
+    {
         frame.Draw(new MeshInstance(mesh, white)
         {
             Position = feet + (Vector3.UnitY * AboveGround),
             Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Atan2(-away.X, -away.Z)),
             Scale = new Vector3(size.X / 2f, 1f, size.Y / 2f),
-            Tint = Color.Black with { Alpha = darkness },
+            Tint = color,
             IsLit = false,
 
             // Otherwise it could be drawn over the feet of somebody who stands behind it.

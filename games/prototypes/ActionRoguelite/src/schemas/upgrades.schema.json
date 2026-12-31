@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "upgrades",
+  "description": "What the heroine can choose after a fight.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "choices": {
+      "description": "How many upgrades she can choose from.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "secondsUntilChoice": {
+      "description": "How many seconds after the last enemy is beaten the choice opens.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "swingsUntilShake": {
+      "description": "Which swing that hits shakes the ground, such as 5 for every fifth.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "secondsBetweenBees": {
+      "description": "How long it takes until the bees in her apron fly out again, in seconds.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 60
+    },
+    "secondsBetweenFires": {
+      "description": "How long it takes from one fire to the next while she rolls, in seconds.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 10
+    },
+    "tilesToNextSpark": {
+      "description": "How far a spark can jump, in tiles.",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 20
+    },
+    "numbers": {
+      "description": "The numbers that upgrades change. The game needs exactly these names, and says so when one is missing.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "description": "What a card calls the number, such as 'Reach'.",
+            "type": "string"
+          },
+          "shown": {
+            "description": "How a card shows it: 'share' as a part of 100 %, 'count' as a whole number, 'seconds' and 'tiles' with their unit, and 'hearts' together with the hearts that she always has.",
+            "enum": [
+              "share",
+              "count",
+              "seconds",
+              "tiles",
+              "hearts"
+            ]
+          },
+          "start": {
+            "description": "The number while nothing changes it.",
+            "type": "number"
+          },
+          "least": {
+            "description": "The least that it can become, whatever changes it.",
+            "type": "number"
+          },
+          "most": {
+            "description": "The most that it can become, whatever changes it.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "word",
+          "shown",
+          "start",
+          "least",
+          "most"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "upgrades": {
+      "description": "The upgrades, by names of your own, such as 'longer-handle'. A saved night remembers these names.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name on the card.",
+            "type": "string"
+          },
+          "sentence": {
+            "description": "One sentence that says what it does.",
+            "type": "string"
+          },
+          "picture": {
+            "description": "The picture on the card.",
+            "type": "string",
+            "x-dataFile": ".png"
+          },
+          "most": {
+            "description": "How often she can choose it in one night. Each time counts more.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "tools": {
+            "description": "The tools for which it is useful, by their names in heroine.json. Leave it out for all.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "jars": {
+            "description": "The jars for which it is useful, by their names in heroine.json. Leave it out for all.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "changes": {
+            "description": "What it does to the numbers.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "description": "The number that it changes, which is one of the 'numbers' of this file.",
+                  "type": "string"
+                },
+                "add": {
+                  "description": "What it adds, such as 1, or -1 to take something away. Leave it out when it only multiplies.",
+                  "type": "number"
+                },
+                "times": {
+                  "description": "What it multiplies by, such as 1.1 for a tenth more. All that is added counts first. Leave it out when it only adds.",
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "number"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "sentence",
+          "picture",
+          "most",
+          "changes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "choices",
+    "secondsUntilChoice",
+    "swingsUntilShake",
+    "secondsBetweenBees",
+    "secondsBetweenFires",
+    "tilesToNextSpark",
+    "numbers",
+    "upgrades"
+  ],
+  "additionalProperties": false
+}

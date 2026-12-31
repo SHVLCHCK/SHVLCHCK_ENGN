@@ -41,7 +41,7 @@ public sealed class FightTests
         Assert.NotEqual(Record(3), Record(4));
     }
 
-    /// <summary>Every hit has a whole warning before it, and nobody attacks who has just come.</summary>
+    /// <summary>Every hit has a whole warning before it, and nobody attacks who has just come. What a toad spits flies on after it, and has tests of its own.</summary>
     [Fact]
     public void NobodyIsHurtWithoutAFullWarning()
     {
@@ -60,7 +60,7 @@ public sealed class FightTests
 
                 foreach (FightEvent happened in visit.Fight.Events)
                 {
-                    if (happened.Kind == FightEventKind.Hit && happened.Fighter == visit.Heroine)
+                    if (happened.Kind == FightEventKind.Hit && happened.Fighter == visit.Heroine && happened.Thing is null)
                     {
                         string move = happened.Attacker!.Move!;
                         float seconds = move == "slam" ? 0.95f : move == "leap" ? 0.5f : 0.6f;

@@ -2,29 +2,32 @@
 
 The beginning of a dungeon game. A heroine with a shovel goes down into tunnels that are different every night, and living clods of earth climb out of the ground around her. Three levels lead down to the hall of the Landlord.
 
-The village, the upgrades and the Landlord himself are still missing. People and enemies are drawn pictures that stand in a 3D world. She can go behind a pillar, and then a line shows where she is.
+After each fight she chooses an upgrade that changes how she fights. The village and the Landlord himself are still missing. People and enemies are drawn pictures that stand in a 3D world. She can go behind a pillar, and then a line shows where she is.
 
 ## Controls
 
 | | Keyboard | Mouse | Gamepad |
 |---|---|---|---|
 | Walk | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
-| Swing the shovel or the pickaxe | Space | | Bottom button |
+| Swing her tool | Space | | Bottom button |
 | Roll | Shift | | Right shoulder button or right trigger |
 | Dig a hole | E | | Left shoulder button or left trigger |
-| Change between shovel and pickaxe | Q | | Right face button |
-| Look from another height | V | | Top button |
-| Change the light | L | | Left face button |
+| Throw a jar | F | | Left face button |
+| Change the tool: shovel, pickaxe or trowels | Q | | Right face button |
+| Change the jar: bees, honey or thunder | R | | Top button |
+| Look from another height | V | | Press the right stick |
+| Change the light | L | | Press the left stick |
 | Climb up a rope | Space, beside the rope | | Bottom button |
 | Pause | Escape or P | | Start button |
 | Choose a line of a menu | Up and down arrow keys, or W and S | Point at it | Left stick or direction buttons |
 | Do what the line says | Enter or Space | Click | Bottom button |
 | Change a setting that has a bar or choices | Left and right arrow keys, or A and D | Drag the bar, or click the choice | Left stick or direction buttons |
+| Choose an upgrade | Left and right arrow keys, or A and D, then Enter or Space | Click a card | Left stick or direction buttons, then the bottom button |
 | Go back from a menu | Escape or Backspace | Click **Back** | Right face button |
 | Turn the pages of **How to play** | Left and right arrow keys, or A and D | Click **< Previous** and **Next >** | Left stick or direction buttons |
 | Go on after a pause | Escape, Backspace or P | | Right face button or Start button |
 
-These are the keys and buttons at the start. You can choose others in the settings, except for the menus. The line at the bottom of the picture names the keys that you have now, and says which view, which light and which tool you have.
+These are the keys and buttons at the start. You can choose others in the settings, except for the menus. The line at the bottom of the picture names the keys that you have now, and says which view, light, tool and jar you have.
 
 She can swing while she runs. When you press again during a swing, the next one follows at once.
 
@@ -39,7 +42,7 @@ Each level has four rooms and a resting place. Below the third level is the hall
 | Sign | What is there |
 |---|---|
 | Shovel and pickaxe | A fight |
-| Chest | A treasure with guards. The chest opens when they are beaten. So far there is only a heart in it |
+| Chest | A treasure with guards. The chest opens when they are beaten, and gives an upgrade |
 | House | Something that the village has lost, also with guards. Walk up to it to take it. Nobody can take it back yet |
 | Mole | A quiet visitor. Nobody fights here, and he has something to say |
 | Lantern | A resting place with two hearts and a rope |
@@ -47,11 +50,15 @@ Each level has four rooms and a resting place. Below the third level is the hall
 
 - **The ways close when a fight begins** and open when it is won. Bars and dark signs show that they are closed.
 - **She walks through a way,** without pressing anything. No way leads back.
-- **Her hearts and her tool** stay as they are from room to room.
-- **The rope** ends the night. A page then shows what she did.
+- **Her hearts, her tool, her upgrades and her bricks** stay as they are from room to room.
+- **The rope** ends the night, and she keeps all of her bricks. A page then shows what she did.
 - **Some rooms have walls of soft earth** with something behind them. No sign says so, but they are lighter than other walls.
 
-**When all hearts are gone,** a new night begins in other tunnels.
+**When all hearts are gone,** a new night begins in other tunnels, without upgrades. She keeps half of her bricks. The same happens when you begin a new night although one is saved.
+
+### Bricks
+
+Enemies, walls of soft earth and holes in soft ground leave bricks behind, which fly to her when she comes near. The number at the top right shows how many she has. Bricks that she brought home are counted too, but there is nothing to build yet. That comes with the village.
 
 ### The number of a night
 
@@ -61,7 +68,7 @@ Every night has a number from 1 to 10,000. The same number always gives the same
 
 ### Stop and go on
 
-The game saves by itself whenever she comes into a room. When you choose **Play** and a night is saved, you can go on with it or begin a new one. It goes on at the beginning of the room, with the hearts that she had there.
+The game saves by itself whenever she comes into a room. When you choose **Play** and a night is saved, you can go on with it or begin a new one. It goes on at the beginning of the room, with the hearts, upgrades and bricks that she had there.
 
 ## The fight
 
@@ -73,8 +80,14 @@ She has five hearts, at the top left.
 |---|---|
 | Shovel | Fast and wide. It hits everybody in half a circle in front of her |
 | Pickaxe | Slow and narrow, but it hits three times as hard |
+| Trowels | Very fast, but short. They hit twice with each swing |
+| Jar of bees | Bees fly out and follow enemies |
+| Jar of honey | Leaves honey on the ground. Whoever walks through it is slow |
+| Jar of thunder | Throws everybody around her far back |
 | Roll | Goes through everybody, and for most of it nothing can hurt her. It also breaks off a swing |
 | Hole | She digs it in front of her. Whoever walks into it is stuck for about two seconds, and the next blow finds them there |
+
+**Jars:** she carries one kind at a time, and two for each room. The number at the top left shows how many are left. After a won fight they are full again. In this version you can change the tool and the jar at any time, to try them. Later she chooses them before she goes down.
 
 **Holes:** there can be three at once, and each holds up to three enemies. A hole closes after 12 seconds, or as soon as the first one gets out of it. When she digs a fourth, the oldest closes. She walks over holes herself. Nobody falls into the large pit.
 
@@ -83,10 +96,48 @@ She has five hearts, at the top left.
 | Clod | Butts with its head, a short way straight ahead. One hit of the shovel breaks it |
 | Big clod | Jumps, and hits everything in a circle around it. When it breaks, four small ones come out |
 | Rat | Leaps farther than a clod, and warns for a shorter time |
+| Boar | Runs a long way straight ahead, and throws over other enemies too. When it runs into a wall, it is stunned for a moment |
+| Toad | Keeps away and spits |
+| Lantern mole | Does not attack. As long as its lantern shines, it calls new clods out of the ground, five times at most. Beat it first |
 
 Enemies sometimes leave a heart. It flies to her when she comes near, and goes away after a while.
 
+Boars, toads and lantern moles live on the second and third level.
+
 **A wall of soft earth** breaks after three blows with the shovel or one with the pickaxe.
+
+## Upgrades
+
+After each won fight, and in each chest, three cards show what she can have. Choose one. It says what it does, and which number changes and how. A line at the bottom says how often she has it already.
+
+- **It counts from the next room on.** Only a new heart is there at once.
+- **An upgrade can come again,** and then counts more, up to a limit.
+- **Cards fit what she has.** With the jar of honey, no card for bees in a jar comes.
+- **What she has** in the pause menu shows all of them.
+- **The same night offers the same cards,** as long as she has the same upgrades, tool and jar.
+
+| Upgrade | How often | What it does |
+|---|---|---|
+| Longer handle | 3 | Every swing reaches farther. |
+| Broad shoulders | 2 | Every swing is wider. |
+| Fresh edge | 2 | Every swing does more damage. |
+| Light wrists | 3 | Heavy tools swing faster. For the shovel and the pickaxe |
+| Strong arms | 2 | Swings throw enemies farther back. |
+| Good boots | 3 | She runs faster. |
+| Somersault | 2 | A roll goes farther. |
+| Second breakfast | 3 | One heart more, and it is full. |
+| Warm tea | 1 | A heart comes back after every fight that she wins. |
+| Magnet | 2 | Bricks and hearts fly to her from farther away. |
+| Jumping sparks | 3 | A swing that hits sends a spark, which jumps from enemy to enemy. |
+| Hot heels | 3 | A roll leaves fire behind. |
+| Heavy step | 2 | Every fifth swing that hits shakes the ground. |
+| Bees in the apron | 3 | While she fights, bees fly out by themselves. |
+| Prickly scarf | 2 | Whoever hurts her is thrown back, with everybody near. |
+| Deep holes | 2 | Holes hold enemies longer. |
+| One more jar | 2 | She takes one more jar into every room. |
+| Queen bee | 2 | More bees fly out of each jar. For the jar of bees |
+| Thick honey | 2 | Honey stays on the ground longer. For the jar of honey |
+| Rolling thunder | 2 | Thunder reaches farther. For the jar of thunder |
 
 ## Three views and two lights
 
@@ -132,6 +183,8 @@ You can change the pictures, texts and numbers of the game:
 |---|---|
 | `rooms` | One file for each room, with a map made of letters. A new file there is a new room, and the game uses it by itself. Then every number gives another night than before |
 | `tunnels.json` | How many levels and rooms a night has, and how often each kind of room comes |
+| `fight/upgrades.json` | The upgrades: their names, sentences and numbers, and the limit of each number |
+| `upgrade-look.json` | How the cards look, and the texts around them |
 | `fight` | How fast everybody is and how hard they hit. `fight/waves` says who comes in a room. Each room names its files there, one for each level |
 | `night-look.json` | The signs, and what is written on the screen in the tunnels |
 

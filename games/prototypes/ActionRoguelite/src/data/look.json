@@ -4,7 +4,7 @@
   "heroine": { "figure": "figures/heroine.json", "movements": "figures/heroine-movements.json", "height": 1.5, "spotSize": [0.95, 0.6], "spotDarkness": 0.55 },
   "hidden": { "inside": "#6b4a36", "edge": "#ffc878", "edgeWidth": 0.035, "from": 0.05 },
   "font": "fonts/plain.json",
-  "helpText": "Swing: {swing}    Roll: {roll}    Dig: {dig}    Tool: {tool} ({next-tool})    View: {view} ({next-view})    Light: {light} ({next-light})    Pause: {pause}",
+  "helpText": "{swing}: swing    {roll}: roll    {dig}: dig    {throw}: throw    {next-tool}: {tool}    {next-jar}: {jar}    {next-view}: {view}    {next-light}: {light}    {pause}: pause",
   "helpHeight": 0.032,
   "helpColor": "#e6d8c8"
 }

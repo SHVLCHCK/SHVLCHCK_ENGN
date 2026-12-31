@@ -30,6 +30,9 @@ internal enum MenuAction
 
     /// <summary>Opens the page with the map of the night that goes on.</summary>
     ShowNight,
+
+    /// <summary>Shows the upgrades and everything else that she has with her.</summary>
+    Belongings,
     Title,
     Manual,
     Settings,

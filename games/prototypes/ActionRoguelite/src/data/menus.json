@@ -54,6 +54,7 @@
     "itemsTop": 262,
     "items": [
       { "text": "Continue", "action": "continue" },
+      { "text": "What she has", "action": "belongings" },
       { "text": "Map of this night", "action": "showNight" },
       { "text": "How to play", "action": "manual" },
       { "text": "Settings", "action": "settings" },
@@ -63,7 +64,7 @@
   "nightOver": {
     "heading": "Up the rope",
     "headingTop": 30,
-    "note": "Night {night}    Enemies: {beaten}    Chests: {treasures}    Lost things: {lost}\nVisitors: {visitors}    Soft walls: {walls}\nStill missing in the game: the village above, bricks for it, and upgrades.",
+    "note": "Night {night}    Enemies: {beaten}    Chests: {treasures}    Lost things: {lost}\nVisitors: {visitors}    Soft walls: {walls}\nBricks for the village: {bricks}    At home: {kept}\nThe village itself comes later.",
     "noteTop": 150,
     "itemsTop": 330,
     "items": [
@@ -83,7 +84,9 @@
       { "action": "swing", "text": "Swing" },
       { "action": "roll", "text": "Roll" },
       { "action": "dig", "text": "Dig a hole" },
+      { "action": "throw", "text": "Throw a jar" },
       { "action": "next-tool", "text": "Next tool" },
+      { "action": "next-jar", "text": "Next jar" },
       { "action": "next-view", "text": "Next view" },
       { "action": "next-light", "text": "Next light" },
       { "action": "pause", "text": "Pause" }

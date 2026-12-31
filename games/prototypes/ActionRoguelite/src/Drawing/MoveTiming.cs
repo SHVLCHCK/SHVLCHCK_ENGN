@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite.Figures;
 
@@ -7,7 +7,7 @@ namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
 /// <summary>
 /// Fits a movement to the times in <c>moves.json</c>. The movement names the moments in which the parts of the move begin, such as <c>strike</c>. So a blade is
-/// down in the step in which the blow counts, whatever the times are.
+/// down in the step in which the blow counts, whatever the times are. The second part of a kind begins at <c>strike-2</c>.
 /// </summary>
 internal static class MoveTiming
 {
@@ -36,16 +36,40 @@ internal static class MoveTiming
         }
 
         string name = GetName(parts[partIndex]);
+        int earlier = CountEarlier(parts, partIndex, name);
 
         for (int index = 0; index < movement.Moments.Count; index++)
         {
-            if (movement.Moments[index].Name == name)
+            if (IsMoment(movement.Moments[index].Name, name, earlier + 1))
             {
                 return movement.Moments[index].At;
             }
         }
 
         throw new ArgumentException($"The movement '{movement.Name}' needs a moment '{name}', because its move has such a part.", nameof(movement));
+    }
+
+    private static int CountEarlier(IReadOnlyList<MovePart> parts, int partIndex, string name)
+    {
+        int count = 0;
+
+        for (int index = 1; index < partIndex; index++)
+        {
+            if (GetName(parts[index]) == name)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>Compares without making a text, because this happens in every step.</summary>
+    private static bool IsMoment(string moment, string name, int number)
+    {
+        return number == 1
+            ? moment == name
+            : moment.Length == name.Length + 2 && moment.StartsWith(name, StringComparison.Ordinal) && moment[^2] == '-' && moment[^1] == '0' + number;
     }
 
     private static string GetName(MovePart part)
@@ -57,6 +81,9 @@ internal static class MoveTiming
             StrikePart => "strike",
             DashPart => "dash",
             RestPart => "rest",
+            ShootPart => "shoot",
+            LeavePart => "leave",
+            CallPart => "call",
             OwnPart own => own.Name,
             _ => throw new ArgumentOutOfRangeException(nameof(part), part, "No figure of this game shows such a part yet."),
         };

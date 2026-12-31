@@ -6,6 +6,7 @@ using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite.Digging;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.Games.ActionRoguelite.Upgrades;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -17,14 +18,23 @@ namespace Shvlchck.Games.ActionRoguelite;
 /// <param name="IsRolling">Whether she shall roll.</param>
 /// <param name="IsDigging">Whether she shall dig a hole.</param>
 /// <param name="IsChangingTool">Whether she shall take the next tool.</param>
+/// <param name="IsThrowing">Whether she shall use a jar.</param>
+/// <param name="IsChangingJar">Whether she shall take the next kind of jars.</param>
 internal readonly record struct RoomWish(
-    Vector2 Steering, bool IsSwinging = false, bool IsRolling = false, bool IsDigging = false, bool IsChangingTool = false);
+    Vector2 Steering,
+    bool IsSwinging = false,
+    bool IsRolling = false,
+    bool IsDigging = false,
+    bool IsChangingTool = false,
+    bool IsThrowing = false,
+    bool IsChangingJar = false);
 
 /// <summary>How she comes into a room.</summary>
 /// <param name="Ways">How many ways lead on.</param>
 /// <param name="Health">How many hearts she still has, or null for all.</param>
 /// <param name="ToolNumber">Which tool she holds, counted from 0.</param>
-internal readonly record struct VisitBeginning(int Ways, int? Health = null, int ToolNumber = 0);
+/// <param name="JarNumber">Which kind of jars she wears, counted from 0.</param>
+internal readonly record struct VisitBeginning(int Ways, int? Health = null, int ToolNumber = 0, int JarNumber = 0);
 
 /// <summary>How a visit ended.</summary>
 internal enum VisitEnd
@@ -54,11 +64,14 @@ internal sealed class RoomVisit
     /// <summary>The move with which every enemy begins.</summary>
     public const string ClimbOut = "climb-out";
 
+    /// <summary>The move of an enemy whose light has gone out, so that it calls nobody any more.</summary>
+    public const string LanternOut = "lantern-out";
+
+    /// <summary>The bricks among the things that fly to her. Everything else is a heart.</summary>
+    public const string Brick = "brick";
+
     private const string HeroineName = "heroine";
     private const string HiddenHeart = "hidden-heart";
-
-    /// <summary>What a chest gives her. The upgrades are not there yet.</summary>
-    private const string TreasureThing = "heart";
 
     /// <summary>A stick that is pushed less than this does not turn her.</summary>
     private const float LeastSteering = 0.2f;
@@ -67,7 +80,10 @@ internal sealed class RoomVisit
     private readonly Walker walker;
     private readonly float secondsPerStep;
     private readonly Vector2? rope;
+    private readonly HeroineTricks tricks;
+    private readonly Bricks bricks;
     private int lastArrival;
+    private bool wasWon;
 
     /// <param name="room">The room.</param>
     /// <param name="waves">Who comes, or null when nobody does.</param>
@@ -81,6 +97,8 @@ internal sealed class RoomVisit
         this.files = files;
         Room = room;
         ToolNumber = beginning.ToolNumber;
+        JarNumber = beginning.JarNumber;
+        JarsLeft = files.Extras.Jars;
         secondsPerStep = 1f / stepsPerSecond;
         rope = room.FindPlace(RoomKinds.RopeMark);
         ThingPlace = RoomKinds.GetPromise(room.File.Kind).Contains(room.File.Kind) ? room.FindPlace(room.File.Kind) : null;
@@ -95,6 +113,10 @@ internal sealed class RoomVisit
         Vector2 body = new(files.Heroine.Walk.Box.TilesWide, files.Heroine.Walk.Box.TilesHigh);
         Heroine = Fight.Add(FightSide.Players, files.Fight.Heroine, files.Moves, body, room.Start, HeroineName, beginning.Health);
         lastArrival = Heroine.Number;
+        tricks = new HeroineTricks(Fight, Heroine, files, Map, stepsPerSecond);
+        bricks = new Bricks(files.Fight.Bricks, Enemies, random);
+        Calls = new CallLimits(files.Fight.MostCalls);
+        wasWon = IsWon;
 
         foreach (Vector2 heart in room.Hearts)
         {
@@ -123,6 +145,12 @@ internal sealed class RoomVisit
 
     public SoftWalls SoftWalls { get; }
 
+    /// <summary>Who can still call others.</summary>
+    public CallLimits Calls { get; }
+
+    /// <summary>The files as they are with her upgrades. Whoever draws her moves or her blows uses these.</summary>
+    public FightFiles Files => files;
+
     /// <summary>How much room she needs.</summary>
     public BoxSize WalkBox => files.Heroine.Walk.Box;
 
@@ -140,6 +168,18 @@ internal sealed class RoomVisit
 
     /// <summary>Which of the tools that is, counted from 0.</summary>
     public int ToolNumber { get; private set; }
+
+    /// <summary>The kind of jars that she wears.</summary>
+    public JarEntry Jar => files.Heroine.Jars[JarNumber];
+
+    /// <summary>Which kind of jars that is, counted from 0.</summary>
+    public int JarNumber { get; private set; }
+
+    /// <summary>How many jars are left. They are full again in every room, and after every won fight.</summary>
+    public int JarsLeft { get; private set; }
+
+    /// <summary>How many bricks she picked up in this room.</summary>
+    public int BrickCount => bricks.Count;
 
     /// <summary>Where the chest, the lost thing or the visitor is, or null.</summary>
     public Vector2? ThingPlace { get; }
@@ -214,12 +254,17 @@ internal sealed class RoomVisit
         StrikeSoftWalls();
         DigHole();
         Holes.Step(Enemies.All);
+        Calls.Step(Fight, files.Moves);
+        CountJars();
         Waves?.Step(Heroine);
         Enemies.Step(Heroine);
         LetNewOnesClimbOut();
-        Heroine.Heal(Enemies.PickedUp.Length);
+        PickThingsUp();
+        tricks.Send();
         Fight.EndStep();
+        tricks.Listen(Tool.Swing);
         CountBeaten();
+        NoteVictory();
         SecondsSinceWon = IsWon ? SecondsSinceWon + secondsPerStep : 0f;
         SecondsSinceFound += secondsPerStep;
         FindThing();
@@ -243,11 +288,45 @@ internal sealed class RoomVisit
         SecondsSinceFound = 0f;
         HasFoundThing = true;
         HasJustFoundThing = true;
+    }
 
-        if (Room.File.Kind == RoomKinds.Treasure)
+    private void PickThingsUp()
+    {
+        foreach (DroppedThing thing in Enemies.PickedUp)
         {
-            _ = Enemies.Drop(TreasureThing, place);
+            if (thing.Name == Brick)
+            {
+                bricks.PickUp();
+            }
+            else
+            {
+                Heroine.Heal(1);
+            }
         }
+    }
+
+    /// <summary>A jar is used up when the move begins, and not when the player asks for it.</summary>
+    private void CountJars()
+    {
+        foreach (FightEvent happened in Fight.Events)
+        {
+            if (happened.Kind == FightEventKind.MoveBegan && happened.Fighter == Heroine && happened.Move == Jar.Move)
+            {
+                JarsLeft--;
+            }
+        }
+    }
+
+    /// <summary>The jars are full again when a fight is won, and tea brings hearts back.</summary>
+    private void NoteVictory()
+    {
+        if (IsWon && !wasWon)
+        {
+            JarsLeft = files.Extras.Jars;
+            Heroine.Heal(files.Extras.HeartsAfterFight);
+        }
+
+        wasWon = IsWon;
     }
 
     private void StepWays()
@@ -275,6 +354,11 @@ internal sealed class RoomVisit
             ToolNumber = (ToolNumber + 1) % files.Heroine.Tools.Count;
         }
 
+        if (wish.IsChangingJar)
+        {
+            JarNumber = (JarNumber + 1) % files.Heroine.Jars.Count;
+        }
+
         if (wish.Steering.Length() > LeastSteering)
         {
             Heroine.TurnTo(wish.Steering);
@@ -288,6 +372,11 @@ internal sealed class RoomVisit
         if (wish.IsDigging)
         {
             Heroine.Wish(Dig);
+        }
+
+        if (wish.IsThrowing && JarsLeft > 0)
+        {
+            Heroine.Wish(Jar.Move);
         }
 
         // Getting away is the most urgent, so it counts when two buttons are pressed at once.
@@ -322,6 +411,7 @@ internal sealed class RoomVisit
         if (HasBegun<StrikePart>() is StrikePart strike && Fight.FindHitArea(Heroine) is HitArea area && SoftWalls.Strike(area, strike.Damage))
         {
             Enemies.UpdateAfterMapChange();
+            bricks.LeaveFrom(SoftWalls);
         }
     }
 
@@ -330,6 +420,11 @@ internal sealed class RoomVisit
         if (HasBegun<OwnPart>() is { Name: OpenHole })
         {
             DugHole = Holes.Dig(Heroine);
+        }
+
+        if (DugHole is DugHole hole)
+        {
+            bricks.LeaveFrom(hole);
         }
     }
 
@@ -369,7 +464,11 @@ internal sealed class RoomVisit
     {
         foreach (FightEvent happened in Fight.Events)
         {
-            BeatenCount += happened.Kind == FightEventKind.Beaten && happened.Fighter != Heroine ? 1 : 0;
+            if (happened.Kind == FightEventKind.Beaten && happened.Fighter != Heroine)
+            {
+                BeatenCount++;
+                bricks.LeaveFrom(happened.Fighter);
+            }
         }
     }
 }
