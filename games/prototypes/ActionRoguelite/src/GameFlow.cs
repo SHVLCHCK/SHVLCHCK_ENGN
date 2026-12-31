@@ -6,6 +6,8 @@ using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Bag;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.Games.ActionRoguelite.Plans;
+using Shvlchck.Games.ActionRoguelite.Story;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
 using Shvlchck.Games.ActionRoguelite.Village;
 using Shvlchck.Menus;
@@ -27,6 +29,9 @@ internal enum GameScreen
 
     /// <summary>The menu after she beat the Landlord and climbed up.</summary>
     NightWon,
+
+    /// <summary>The menu after she was beaten.</summary>
+    NightBeaten,
 
     /// <summary>The page with the map of a night.</summary>
     Night,
@@ -74,6 +79,8 @@ internal sealed class GameFlow
     /// <summary>The screen that the bag was opened from.</summary>
     private GameScreen beforeBag;
     private readonly NightWords words;
+    private readonly Storyteller story;
+    private bool isSomethingRising;
 
     /// <summary>The menu that opened a page, and its selected line. Both show again after it.</summary>
     private (GameScreen Screen, int SelectedIndex) beforePage;
@@ -88,6 +95,7 @@ internal sealed class GameFlow
     /// <param name="createBagPage">Creates the page with the bag.</param>
     /// <param name="createVillage">Creates a walk through the village. It gets whether she comes because she was beaten.</param>
     /// <param name="createTalk">Creates the box of who she stands near in a walk through the village.</param>
+    /// <param name="story">Chooses the pages of the story that are due.</param>
     /// <exception cref="Core.ShvlchckException">Thrown when a menu has a mistake, such as no lines.</exception>
     public GameFlow(
         MenusFile menus,
@@ -99,8 +107,10 @@ internal sealed class GameFlow
         Func<UpgradeChoice, CardPage> createCardPage,
         Func<IBagHolder, BagPage> createBagPage,
         Func<bool, VillageVisit> createVillage,
-        Func<VillageVisit, ConversationBox> createTalk)
+        Func<VillageVisit, ConversationBox> createTalk,
+        Storyteller story)
     {
+        this.story = story;
         this.createVillage = createVillage;
         this.createTalk = createTalk;
         this.menus = menus;
@@ -117,6 +127,7 @@ internal sealed class GameFlow
         _ = CreateMenu(GameScreen.Saved);
         _ = CreateMenu(GameScreen.NightOver);
         _ = CreateMenu(GameScreen.NightWon);
+        _ = CreateMenu(GameScreen.NightBeaten);
         _ = CreateMenu(GameScreen.Well);
         _ = CreateMenu(GameScreen.VillagePaused);
         _ = createNightPage(run, false);
@@ -148,6 +159,9 @@ internal sealed class GameFlow
 
     /// <summary>What somebody says to her, or null.</summary>
     public ConversationBox? Talk { get; private set; }
+
+    /// <summary>The pages of the story that she reads now in the village, or null.</summary>
+    public StoryReading? Reading { get; private set; }
 
     /// <summary>What the last step in the village asks the game to do.</summary>
     public VillageRequest VillageRequest { get; private set; }
@@ -217,15 +231,8 @@ internal sealed class GameFlow
 
         if (Run.IsOver)
         {
-            // Beaten, she wakes beside the well. After the rope, she reads first what the night brought.
-            if (Run.WasBeaten)
-            {
-                EnterVillage(wokeUp: true);
-            }
-            else
-            {
-                Open(Run.Visit.Hall?.IsOver == true ? GameScreen.NightWon : GameScreen.NightOver);
-            }
+            // She reads first what the night brought. Beaten, she wakes beside the well after that.
+            Open(Run.WasBeaten ? GameScreen.NightBeaten : Run.Visit.Hall?.IsOver == true ? GameScreen.NightWon : GameScreen.NightOver);
         }
 
         return true;
@@ -235,7 +242,8 @@ internal sealed class GameFlow
     /// <param name="wish">What the player wants in the village.</param>
     /// <param name="input">What the player does in the menus.</param>
     /// <param name="isOpeningBag">Whether the player wants to open the bag and the chest.</param>
-    public void StepVillage(in VillageWish wish, in MenuInput input, bool isOpeningBag = false)
+    /// <param name="isTurningPage">Whether the player pressed something that turns a page of the story.</param>
+    public void StepVillage(in VillageWish wish, in MenuInput input, bool isOpeningBag = false, bool isTurningPage = false)
     {
         ForgetRequests();
 
@@ -244,7 +252,13 @@ internal sealed class GameFlow
             return;
         }
 
-        if (input.IsPausePressed || input.WasFocusLost)
+        if (Reading is not null && !input.WasFocusLost)
+        {
+            // While she reads, the village waits. The button that leaves all pages does not pause.
+            Reading.Step(isTurningPage, input.IsPausePressed || input.IsBackPressed);
+            Reading = Reading.IsOver ? null : Reading;
+        }
+        else if (input.IsPausePressed || input.WasFocusLost)
         {
             Open(GameScreen.VillagePaused);
         }
@@ -261,6 +275,13 @@ internal sealed class GameFlow
         {
             VillageRequest = Village.Step(wish.Steering, wish.IsUsing, wish.Clicked);
             DoVillageRequest(Village);
+
+            // The pages come when the new building stands, and not while it still rises.
+            if (isSomethingRising && Village.RisenShare >= 1f)
+            {
+                isSomethingRising = false;
+                Reading = story.FindDue(Village.Stay.State);
+            }
         }
     }
 
@@ -278,6 +299,10 @@ internal sealed class GameFlow
 
             case VillageRequest.Talk:
                 Talk = createTalk(village);
+                break;
+
+            case VillageRequest.Built:
+                isSomethingRising = true;
                 break;
         }
     }
@@ -300,6 +325,8 @@ internal sealed class GameFlow
     {
         Village = createVillage(wokeUp);
         Talk = null;
+        isSomethingRising = false;
+        Reading = story.FindDue(Village.Stay.State);
         Open(GameScreen.Village);
     }
 
@@ -458,7 +485,7 @@ internal sealed class GameFlow
 
                 if (Village is null)
                 {
-                    EnterVillage(wokeUp: false);
+                    EnterVillage(wokeUp: Screen == GameScreen.NightBeaten);
                 }
                 else
                 {
@@ -552,6 +579,7 @@ internal sealed class GameFlow
         {
             Village = null;
             Talk = null;
+            Reading = null;
         }
 
         Screen = screen;
@@ -580,6 +608,7 @@ internal sealed class GameFlow
             GameScreen.Saved => menus.Saved,
             GameScreen.NightOver => menus.NightOver,
             GameScreen.NightWon => menus.NightWon,
+            GameScreen.NightBeaten => menus.NightBeaten,
             GameScreen.Well => menus.Well,
             GameScreen.VillagePaused => menus.VillagePaused,
             _ => null,
@@ -596,13 +625,24 @@ internal sealed class GameFlow
             menuScreen with { Heading = Fill(menuScreen.Heading, screen), Note = menuScreen.Note is string note ? Fill(note, screen) : null }, style, Settings);
     }
 
+    /// <summary>Names what is still missing in the village.</summary>
+    private string FindMissing()
+    {
+        Village.VillageState state = Run.Save.ReadVillage();
+        string[] missing = [.. Run.VillageRules.Buildings.Where(building => !state.IsHome(building.Name)).Select(building => building.Lost)];
+        return missing.Length == 0 ? Run.VillageRules.File.Texts.NothingMissing : string.Join(", ", missing);
+    }
+
     /// <summary>Puts the numbers of the night into a text of a menu.</summary>
     private string Fill(string text, GameScreen screen)
     {
         (SavedNight night, NightTally tally) = screen == GameScreen.Saved && Run.FindSaved() is SavedNight saved
             ? (saved, saved.Tally)
             : (Run.Night, Run.Tally);
-        return words.Fill(text, Run.FindPlace(night), night.Number, tally)
+        PlanPlace place = Run.FindPlace(night);
+        return words.Fill(text, place, night.Number, tally)
+            .Replace("{reached}", words.Fill(words.FindPlace(place), place, night.Number, tally), StringComparison.Ordinal)
+            .Replace("{missing}", screen is GameScreen.NightOver or GameScreen.NightWon or GameScreen.NightBeaten ? FindMissing() : "", StringComparison.Ordinal)
             .Replace("{bricks}", (Run.IsOver ? Run.BroughtHome : Run.Bricks).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{kept}", Run.KeptBricks.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }

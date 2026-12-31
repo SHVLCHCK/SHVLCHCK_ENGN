@@ -3,6 +3,8 @@
   "formatVersion": 1,
   "tunnels": {
     "badger-tunnels": {
+      "echo": "effects/sounds/burrow-room.json",
+      "step": "effects/sounds/step-earth.json",
       "look": {
         "wallHeight": 1.7,
         "frontWallHeight": 0.35,
@@ -32,6 +34,8 @@
       ]
     },
     "sunken-cellar": {
+      "echo": "effects/sounds/cellar-room.json",
+      "step": "effects/sounds/step-stone.json",
       "look": {
         "wallHeight": 1.7,
         "frontWallHeight": 0.35,
@@ -62,6 +66,8 @@
       ]
     },
     "landlords-corridors": {
+      "echo": "effects/sounds/corridor-room.json",
+      "step": "effects/sounds/step-wood.json",
       "look": {
         "wallHeight": 1.7,
         "frontWallHeight": 0.35,
@@ -91,6 +97,8 @@
       ]
     },
     "landlords-hall": {
+      "echo": "effects/sounds/hall-room.json",
+      "step": "effects/sounds/step-stone.json",
       "look": {
         "wallHeight": 1.7,
         "frontWallHeight": 0.35,

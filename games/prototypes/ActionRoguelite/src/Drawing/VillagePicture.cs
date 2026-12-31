@@ -1,5 +1,6 @@
 // 261231_code
 // 261231_documentation
+using Shvlchck.Audio;
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -38,7 +39,11 @@ internal sealed class VillagePicture
     private readonly Haze haze = new() { StartDistance = HazeStarts, HalfDistance = HazeHalf };
     private readonly FigurePainter painter;
     private readonly HeroineFigure heroine;
+    private const float StepVolume = 0.3f;
+
     private readonly (string Word, Vector2 Place, PersonFigure Figure)[] villagers;
+    private readonly PersonFigure landlord;
+    private readonly Vector2 landlordPlace;
     private readonly GrassPush[] feet;
     private readonly (ModelMeshes Model, Vector3 Place, Quaternion Turn, bool Sways)[] scenery;
 
@@ -46,6 +51,9 @@ internal sealed class VillagePicture
     private readonly ModelMeshes[][] places;
     private readonly EffectPlayer effects;
     private readonly EffectSounds sounds;
+    private readonly SoundMaker maker;
+    private readonly SoundRecipe step;
+    private readonly SoundMixer mixer;
     private readonly EffectFeel feel;
     private readonly Effect[] lasting;
     private readonly PlayingEffect[] playing;
@@ -57,13 +65,14 @@ internal sealed class VillagePicture
     private bool isRising;
     private VillageVisit? shownVisit;
 
+    /// <param name="story">The Landlord who comes up for the story.</param>
     /// <param name="rules">What the village is.</param>
     /// <param name="look">How she looks.</param>
     /// <param name="shelf">The pictures.</param>
     /// <param name="models">The models.</param>
     /// <param name="data">The game's data.</param>
     /// <param name="devices">What draws, sounds and vibrates.</param>
-    public VillagePicture(VillageRules rules, LookFile look, PictureShelf shelf, ModelShelf models, GameData data, GameDevices devices)
+    public VillagePicture(StoryFile story, VillageRules rules, LookFile look, PictureShelf shelf, ModelShelf models, GameData data, GameDevices devices)
     {
         file = rules.File;
         GraphicsDevice graphics = devices.Graphics;
@@ -80,6 +89,9 @@ internal sealed class VillagePicture
                 new PersonFigure(
                     villager.Look, FigureModel.Load(data, villager.Look.Figure, villager.Look.Movements, graphics), number * ShareBetweenTwo % 1f))),
         ];
+        landlordPlace = VillageVisit.ToPlace(story.LandlordStandsAt);
+        landlord = new PersonFigure(
+            story.LandlordLook, FigureModel.Load(data, story.LandlordLook.Figure, story.LandlordLook.Movements, graphics), 0f);
         feet = [default, .. villagers.Select(villager => new GrassPush(RoomShapes.ToWorld(villager.Place), PushedGrass))];
 
         Dictionary<string, ModelMeshes> shapes = file.Scenery.Select(thing => thing.Model).Distinct().ToDictionary(name => name, models.Create);
@@ -96,7 +108,10 @@ internal sealed class VillagePicture
 
         effects = new EffectPlayer(graphics, ParticleView.Space);
         effects.UseWind(meadow.Wind);
-        sounds = new EffectSounds(data, devices.Mixer);
+        maker = new SoundMaker(devices.Mixer);
+        sounds = new EffectSounds(data, devices.Mixer, maker);
+        step = SoundRecipe.Read(data, file.Sounds.Step);
+        mixer = devices.Mixer;
         feel = new EffectFeel { CanFreeze = false, Vibration = devices.Vibration };
         lasting = [.. file.Effects.Select(effect => Read(effect.Effect))];
         playing = new PlayingEffect[lasting.Length];
@@ -111,6 +126,9 @@ internal sealed class VillagePicture
             return effect;
         }
     }
+
+    /// <summary>Whether the Landlord is drawn.</summary>
+    public bool IsLandlordHere { get; private set; }
 
     /// <summary>The camera at the last step, which turns a click into a place on the ground.</summary>
     public Camera Camera => camera.GetCamera(1f);
@@ -136,8 +154,15 @@ internal sealed class VillagePicture
     /// <param name="visit">What happens in the village.</param>
     /// <param name="talker">The word for the villager who talks to her, or null.</param>
     /// <param name="seconds">How long the step is.</param>
-    public void Step(VillageVisit visit, string? talker, float seconds)
+    /// <param name="visit">What happens in the village.</param>
+    /// <param name="talker">The word of who talks, or null.</param>
+    /// <param name="seconds">How long the step is.</param>
+    /// <param name="looks">Where the camera looks while the story is read, or null for her.</param>
+    /// <param name="showsLandlord">Whether the Landlord stands by the well.</param>
+    public void Step(VillageVisit visit, string? talker, float seconds, Vector2? looks = null, bool showsLandlord = false)
     {
+        IsLandlordHere = showsLandlord;
+        landlord.Step(landlordPlace, visit.Feet, RoomShapes.ToMap(-camera.Away), isTalking: false, seconds);
         Enter(visit);
         Vector2 toViewer = RoomShapes.ToMap(-camera.Away);
 
@@ -147,7 +172,15 @@ internal sealed class VillagePicture
         }
 
         heroine.Walk(visit.Feet, visit.PreviousFeet, visit.Heading, FindTool(visit), visit.Stay.Belongings, seconds);
-        camera.Step(visit.Feet, seconds);
+        // Outside nothing echoes.
+        mixer.Space.ListenerRoom = null;
+
+        if (heroine.FootDown is not null)
+        {
+            maker.Play(step, StepVolume);
+        }
+
+        camera.Step(looks ?? visit.Feet, seconds);
         meadow.Step(seconds);
         sky.Seconds += seconds;
         ShowBuilding(visit, seconds);
@@ -190,6 +223,12 @@ internal sealed class VillagePicture
         }
 
         heroine.Draw(drawing, painter, foot);
+
+        if (IsLandlordHere)
+        {
+            landlord.Draw(drawing, painter, landlordPlace);
+        }
+
         effects.Draw(frame, blend);
     }
 

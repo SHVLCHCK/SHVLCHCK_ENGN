@@ -98,8 +98,13 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## ActionRoguelite
 
-[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) has no end of its story yet. After the Landlord, she only climbs up, and the night is won. The people have not much to say, and there is no music.
+[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) has its story, music and sounds, but nobody has judged how they sound.
 
+- The villagers have six lines of gossip each, which come around again after six nights.
+- A villager who is talked to more than three times in one evening says the same again.
+- The quiet visitor still says single sentences, without a voice.
+- Sounds made while they play get the echo of the place where she stands, not where they happen.
+- The music was made for the game and has not been heard in it by a person.
 - Nobody has played it in a window or with a gamepad yet. Its numbers are one careful guess. The upgrades and the things to wear are not balanced against each other.
 - The charm that she wears cannot be seen on her. Her boots can, but they are small.
 - A pickaxe seen exactly from its edge is still thin.

@@ -7394,8 +7394,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [120. Build the village](#step-120-build-the-village) | Built, csb plays it | The way down and back, with plain houses | Sonnet 5.6 | medium |  |
 | [121. Meet the Landlord](#step-121-meet-the-landlord) | Built, csb plays it | The boss, in plain shapes | Opus 5.6 | medium | 00GameDevs-VFX-Library |
 | [122. Draw everybody](#step-122-draw-everybody) | Built, csb looks at it | Everybody, finished | Opus 5.6 | high |  |
-| [123. Draw below and above](#step-123-draw-below-and-above) | Next | Tunnels, village, all effects | Opus 5.6 | medium | three.js |
-| [124. Tell the story](#step-124-tell-the-story) | Waiting | A complete game with menus, sounds and music | Sonnet 5.6 | medium |  |
+| [123. Draw below and above](#step-123-draw-below-and-above) | Built, csb looks at it | Tunnels, village, all effects | Opus 5.6 | medium | three.js |
+| [124. Tell the story](#step-124-tell-the-story) | Built, csb looks and listens | A complete game with menus, sounds and music | Sonnet 5.6 | medium |  |
 | [125. Move shared parts into the engine and release](#step-125-move-shared-parts-into-the-engine-and-release) | Waiting | A download, and parts for any game | Opus 5.6 | high |  |
 
 Status is one of Waiting, Next, In progress or Done.
@@ -12406,11 +12406,68 @@ Raise the version, and update the manual and README of the game, docs/dev/making
 Done when a new player understands from the game alone why she goes down, how it ends and what is still missing. Attach pictures of the beginning, a talk, a reminder, the page after a night and the end. Say which sounds and texts csb should hear and read first, and what is still weak. Add it to ClaudeOnly/ToTest.md.
 ```
 
+#### What step J settled
+
+**What was different from the plan**
+
+- **The song was ready.** It is `songs/action-roguelite.song`, and `music.json` is the one place that names it.
+- **The middle view stays,** because csb chose it on 2026-12-31. The two others, their key and their lines are gone. The light is not chosen yet, so all lights and the key L stay.
+- **Steps, hits, earth and the walls are made while they play,** and the six sound files that nothing names any more are gone.
+- **The page after being beaten is new.** Before, she woke in the village at once.
+- **Nothing in `src` of the engine changed.** Conversations, music, voices, made sounds and rooms already did all of it.
+
+**How it works**
+
+- **`story.json`** has the pages of the beginning and the end, the letters after a night and while buildings rise, what the Landlord says in his hall, the voice of everybody and how the Landlord looks in the village.
+- **`Storyteller`** gives the pages that are due when she comes into the village or a building has risen. The beginning comes first and only in a new village, then the end, then a building letter, then a night letter. Each comes once.
+- **`StoryFacts`** tells the conversations how the last night ended (`after-rope`, `after-beaten`, `after-won`), and which of six gossip lines it is. Facts beginning with `said-` stay, and those with `tonight-` count until the next night is over.
+- **`LandlordSpeech`** watches the fight and never stops it.
+- **`Acoustics`** gives each kind of tunnel its echo from `room-look.json`, with its own sound of a step.
+- **`GameAudio`** tells the music the states `village`, `tunnels`, `fight` and `landlord` and asks for the short tunes, and lets whoever speaks murmur.
+
+**What was chosen until csb says otherwise**
+
+- **A page turns** with Enter, Space, a click, or the keys for swinging, rolling, digging, throwing, eating and the bag. Escape or Start skips all pages.
+- **Sounds get the echo of the place where she stands.** The effects do not say where each sound is.
+- **The voices** are babble voices made from one voice of the game Voices, with another pitch and speed for each person.
+
+**What is still weak**
+
+- **Nobody has heard any of it in the game.** Loudness and length of the sounds were measured, between 0.06 and 0.63 seconds with peaks from -12 to -1 dB.
+- **The village has few gossip lines,** six each, which come around again.
+- **The quiet visitor** still speaks single sentences without a voice.
+- **The Landlord in the village** is his figure standing still.
+
 ### Step 125: Move shared parts into the engine and release
 
-This is step K of ActionRoguelite. The step before it writes the full prompt from this outline.
+This is step K of ActionRoguelite. **It begins only when csb says so,** after csb has played the whole game.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** public names that stay.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** public names that stay, and new libraries in the engine.
+
+```text
+Do step 125 of the SHVLCHCK game engine, which is step K of ActionRoguelite: move its shared parts into the engine, show them in Common Ground and prepare the release. Its version is 26.12.9.24.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-Fights.agent.md, .github/agents/SHVLCHCK-Export.agent.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "What the engine gains from ActionRoguelite", "How the corners stay separate", "The inventory as a part of the engine" and "The song of ActionRoguelite"), "What step A settled" to "What step J settled" with what csb said about them, "Rules for every step", docs/man/AI-Guide.md, docs/man/Engine-Systems.md, games/prototypes/ActionRoguelite and games/CommonGround. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. For ideas only, and only by reading, look at the projects in docs/dev/Reference-Catalog.md that fit what you move. First compare this text with what the engine and the game can do now, and correct it where the two differ.
+
+Before you start, ask csb which of the findings from playing the game should be fixed, and whether a light was chosen. If csb chose a light, take the others out with the key, the lines in the manual and the tests.
+
+Build, in this order:
+1. Decide which libraries the new parts become. Lit figures, joints, changing levels, numbers and the inventory can each be used without the others. Write the decision and the public names into Engine-Design.md before you move code.
+2. Move each system from the game into the engine, one at a time, and switch the game to it before you move the next. The game plays the same after each one. Each part gets XML documentation, tests of its own, clear mistakes that name the file and the line, and a small tested example in the guide. The inventory example is a bag and a chest. Crowds, fights and attack patterns are in the engine already.
+3. Put into the guide what had to change in the engine's fights because of this game, and into Engine-Systems.md which parts a game now takes.
+4. A new corner in Common Ground: a small lit cellar in 3D with a figure with joints, rooms that change, and the bag. If that is too much for one corner, it becomes two. Its pictures, sounds, effects and data are plain blocks and lines, and every name of them begins with placeholder_. It copies nothing from ActionRoguelite. It follows "How the corners stay separate", with its test, and new <Name> <folder> --like gets the new corner.
+5. Prepare the release of ActionRoguelite: its icon, manual, README, export for Windows and the Mac, the list of games, the roadmap and known issues. Downloads go on the Releases page of GitHub from now on, not into the repository, and the README files link there. Prepare the files and the text of the release, and csb publishes them. Do not publish anything yourself. ActionRoguelite is the first game that is released this way.
+
+The rules of the game do not change. Public names are chosen for any game, not after this one: no heroine, clod or Landlord in the engine.
+
+Tests: the tests of the game pass before and after each move, each new library has tests of its own without the game, the example of each part runs, the new corner keeps its rules and can be started and copied, and nothing makes garbage that made none before. Before the commit run all tests.
+
+Raise the version, and update the manuals and READMEs, docs/dev/makingof/R26.12.09.24.md, the changelog, release notes, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push.
+
+After this step comes only one code review by ChatGPT with Claude's fixes, and then the release. There is no refactoring round and no documentation round for this game; the foundation round after it does both. Say this in the report, with what the review should look at first.
+
+Done when a new game can take each part without copying from ActionRoguelite, the game plays as before, and the files of the release are ready. Say which names csb should read first, and what is still weak. Add it to ClaudeOnly/ToTest.md.
+```
 
 - The parts of [chapter 4](#what-the-engine-gains-from-actionroguelite) that another game would use, with a small tested example of each in the guide. Crowds, fights and attack patterns are in the engine already.
 - The new systems move from the game into the engine here, and the game switches to them.
@@ -12419,7 +12476,7 @@ This is step K of ActionRoguelite. The step before it writes the full prompt fro
 - What had to change in the engine's fights because of this game is in the guide.
 - Icon, manual, README, export, the list of games, roadmap and known issues.
 
-Afterward comes one closing round for enemies and fights and this game together: code review, refactoring, documentation, version and csb's push.
+Afterward comes only one code review by ChatGPT with Claude's fixes, then the release and csb's push. There is no refactoring round and no documentation round for this game; the foundation round after it does both, as csb decided on 2026-12-31.
 
 **By agreeing to this plan, csb agrees that later games will use these parts.** That is the condition for moving them.
 

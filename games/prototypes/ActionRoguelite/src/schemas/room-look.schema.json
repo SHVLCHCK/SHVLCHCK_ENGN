@@ -240,6 +240,16 @@
             ],
             "additionalProperties": false
           },
+          "echo": {
+            "description": "The room of the echo, as a file of an effect with a section room.",
+            "type": "string",
+            "x-dataFile": ".json"
+          },
+          "step": {
+            "description": "The effect with the sound of a step on this ground.",
+            "type": "string",
+            "x-dataFile": ".json"
+          },
           "torches": {
             "description": "The torches, or other lamps on the walls.",
             "type": "object",
@@ -341,6 +351,8 @@
         },
         "required": [
           "look",
+          "echo",
+          "step",
           "torches",
           "air",
           "airHeight",

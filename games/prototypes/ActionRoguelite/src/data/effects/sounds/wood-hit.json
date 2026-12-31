@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "A knock on wood",
+  "about": "A knock on wood. It is made while it plays.",
+  "theme": "sounds",
+  "group": "Hits that are heard",
+  "tags": [
+    "dungeon"
+  ],
+  "views": [
+    "2d",
+    "3d"
+  ],
+  "style": "realistic",
+  "colors": {},
+  "sound": {
+    "kind": "hit",
+    "ground": "wood",
+    "strength": 0.6,
+    "size": 1,
+    "variety": 0.5
+  }
+}

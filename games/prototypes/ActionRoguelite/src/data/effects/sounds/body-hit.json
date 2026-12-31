@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "A heavy blow on a body",
+  "about": "A heavy blow on a body. It is made while it plays.",
+  "theme": "sounds",
+  "group": "Hits that are heard",
+  "tags": [
+    "dungeon"
+  ],
+  "views": [
+    "2d",
+    "3d"
+  ],
+  "style": "realistic",
+  "colors": {},
+  "sound": {
+    "kind": "hit",
+    "ground": "cloth",
+    "strength": 0.9,
+    "size": 1.3,
+    "pitch": 700,
+    "grains": 15,
+    "variety": 0.5
+  }
+}

@@ -7,20 +7,19 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
-/// <summary>Where the camera is and what the light is like. A key goes to the next of each, so that they can be compared.</summary>
+/// <summary>Where the camera is and what the light is like. A key goes to the next kind of light, so that they can be compared.</summary>
 internal sealed class RoomView
 {
     private readonly ViewsFile views;
     private readonly LightsFile lights;
     private RoomVisit shownVisit;
     private FollowCamera camera;
-    private int viewIndex;
     private string placeLight;
 
     /// <summary>Which of the lights that are the same everywhere, or -1 for that of the place.</summary>
     private int lightIndex = -1;
 
-    /// <param name="views">The ways of looking into a room.</param>
+    /// <param name="views">How the camera looks into a room.</param>
     /// <param name="lights">The kinds of light.</param>
     /// <param name="visit">The visit with which the game begins.</param>
     /// <param name="placeLight">The name of the light that its room has.</param>
@@ -30,12 +29,9 @@ internal sealed class RoomView
         this.lights = lights;
         this.placeLight = placeLight;
         shownVisit = visit;
-        camera = new FollowCamera(View.Camera, FindTarget(visit.Feet));
+        camera = new FollowCamera(views.Camera, FindTarget(visit.Feet));
         Light = LightEntry.CreateLight();
     }
-
-    /// <summary>How the camera looks now.</summary>
-    public ViewEntry View => views.Views[viewIndex];
 
     /// <summary>Which kind of light there is now.</summary>
     public LightEntry LightEntry => lightIndex < 0 ? lights.Places[placeLight] : lights.Lights[lightIndex];
@@ -75,13 +71,6 @@ internal sealed class RoomView
             placeLight = ownLight;
             Light = LightEntry.CreateLight();
         }
-    }
-
-    /// <summary>Goes to the next way of looking into the room.</summary>
-    public void ShowNextView(Vector2 feet)
-    {
-        viewIndex = (viewIndex + 1) % views.Views.Count;
-        camera = new FollowCamera(View.Camera, FindTarget(feet));
     }
 
     /// <summary>Goes to the next kind of light. After the last one comes that of the place again.</summary>

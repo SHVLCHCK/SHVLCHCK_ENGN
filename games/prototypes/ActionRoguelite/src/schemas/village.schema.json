@@ -68,7 +68,7 @@
       "type": "object",
       "properties": {
         "name": {
-          "description": "The name, which shows on the screen.",
+          "description": "The name of the view.",
           "type": "string"
         },
         "camera": {
@@ -1106,11 +1106,17 @@
         "refuse": {
           "description": "When she cannot build.",
           "type": "string"
+        },
+        "step": {
+          "description": "Her steps in the village.",
+          "type": "string",
+          "x-dataFile": ".json"
         }
       },
       "required": [
         "build",
-        "refuse"
+        "refuse",
+        "step"
       ],
       "additionalProperties": false
     },
@@ -1162,6 +1168,10 @@
           "description": "After the bell was built.",
           "type": "string"
         },
+        "nothingMissing": {
+          "description": "On the page after a night, when nothing is missing any more.",
+          "type": "string"
+        },
         "found": {
           "description": "When she finds a lost thing below. {name} is the thing.",
           "type": "string"
@@ -1183,6 +1193,7 @@
         "finished",
         "wokeUp",
         "theEnd",
+        "nothingMissing",
         "found",
         "allHome"
       ],

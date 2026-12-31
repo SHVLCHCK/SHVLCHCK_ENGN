@@ -21,7 +21,6 @@
     "throw": ["keyF", "gamepadWest"],
     "next-tool": ["keyQ", "gamepadEast"],
     "next-jar": ["keyR", "gamepadNorth"],
-    "next-view": ["keyV", "gamepadRightStickPress"],
     "next-light": ["keyL", "gamepadLeftStickPress"],
     "pause": ["keyEscape", "keyP", "gamepadStart"],
     "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],

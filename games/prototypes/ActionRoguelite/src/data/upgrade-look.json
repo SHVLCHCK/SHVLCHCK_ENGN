@@ -28,8 +28,8 @@
     "selected": "#ffc93f",
     "behindPicture": "#472a3d",
     "behindNumbers": "#e0bf8a",
-    "selectSound": "sounds/swish-light.wav",
-    "chooseSound": "sounds/heavy-hit.wav"
+    "selectSound": "sounds/tick.wav",
+    "chooseSound": "sounds/choose.wav"
   },
   "belongings": {
     "heading": "What she has",

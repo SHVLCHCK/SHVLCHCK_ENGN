@@ -100,7 +100,7 @@
       "x-dataFile": ".json"
     },
     "helpText": {
-      "description": "The line at the lower edge. {view}, {light} and {tool} become the names of what is chosen now, and the name of an action in braces, such as {next-view}, becomes its key or button.",
+      "description": "The line at the lower edge. {light} and {tool} become the names of what is chosen now, and the name of an action in braces, such as {next-light}, becomes its key or button.",
       "type": "string"
     },
     "helpHeight": {

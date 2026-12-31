@@ -52,6 +52,8 @@ internal sealed class RoomPicture
     private readonly HeartsPicture hearts;
     private readonly EffectPlayer effects;
     private readonly EffectSounds sounds;
+    private readonly Acoustics acoustics;
+    private readonly RoomLookFile roomLooks;
     private readonly EffectFeel feel;
     private readonly FightShow show;
     private readonly HallPicture hall;
@@ -119,7 +121,10 @@ internal sealed class RoomPicture
 
         // The rules stand still after a hit by themselves, so that a recorded fight always goes on in the same way.
         feel = new EffectFeel { CanFreeze = false, Vibration = devices.Vibration };
-        sounds = new EffectSounds(data, devices.Mixer);
+        SoundMaker maker = new(devices.Mixer);
+        sounds = new EffectSounds(data, devices.Mixer, maker);
+        acoustics = new Acoustics(data, devices.Mixer, maker, roomLook.Tunnels.Values);
+        roomLooks = roomLook;
 
         foreach (string sound in data.FileNames.Where(name => name.StartsWith(SoundsFolder, StringComparison.Ordinal)))
         {
@@ -127,7 +132,7 @@ internal sealed class RoomPicture
         }
 
         show = new FightShow(fightLook, data, effects, devices.Mixer, heroine, enemies);
-        hall = new HallPicture(hallLook, roomLook.FindTunnel(roomLook.Levels.Count, RoomKinds.Hall).Look, hallRoom, files.Hall, data, effects, enemies, shelf, devices);
+        hall = new HallPicture(hallLook, roomLook.FindTunnel(roomLook.Levels.Count, RoomKinds.Hall).Look, hallRoom, files.Hall, data, effects, enemies, shelf, devices, acoustics);
         visitShow = new VisitShow(nightLook.Effects, data, effects);
         lastingEffects = roomLook.ListEffects().ToDictionary(name => name, name => Effect.Read(data, name));
 
@@ -158,6 +163,7 @@ internal sealed class RoomPicture
     {
         RoomVisit visit = run.Visit;
         RoomScene current = Enter(run);
+        acoustics.Listen(roomLooks.FindTunnel(run.Place.Level, run.Place.Kind), visit.Feet);
 
         // After a hit, everybody stands still, but what flies goes on. It also does on the way to the next room.
         if (!visit.IsFrozen && visit.End == VisitEnd.None && run.Cover == 0f)
@@ -177,7 +183,7 @@ internal sealed class RoomPicture
 
         effects.Step(seconds);
         feel.Step(seconds, effects.Wishes);
-        sounds.Play(effects.Wishes);
+        sounds.Play(effects.Wishes, acoustics.FindPlace);
     }
 
     /// <summary>What shows what waits for her, for tests.</summary>
@@ -281,6 +287,11 @@ internal sealed class RoomPicture
 
         signs.Step(visit.Fight, visit.Enemies.All, isLineFree!);
         footprints.Step(visit, heroine.FootDown, seconds);
+
+        if (heroine.FootDown is not null)
+        {
+            acoustics.Step();
+        }
         show.Step(visit, view.GetCamera(1f), softWalls);
         hall.Step(visit);
         visitShow.Step(visit, IsCalm, seconds);

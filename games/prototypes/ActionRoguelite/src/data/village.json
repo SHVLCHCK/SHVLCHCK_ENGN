@@ -303,7 +303,7 @@
   },
   "secondsToBuild": 1.6,
   "bricksWhenAllAreHome": 12,
-  "sounds": { "build": "sounds/earth-crumble.wav", "refuse": "sounds/earth-thud.wav" },
+  "sounds": { "build": "sounds/earth-crumble.wav", "refuse": "sounds/earth-thud.wav", "step": "effects/sounds/step-grass.json" },
   "texts": {
     "title": "The village  -  {light}",
     "bricks": "Bricks at home: {bricks}",
@@ -315,7 +315,7 @@
     "tooFew": "{name}, {price} bricks\n{sentence}\nShe has {bricks}. More bricks are below.",
     "finished": "{name}\n{sentence}",
     "wokeUp": "She wakes beside the well. Half of the bricks in her bag are gone, and everything else is hers.",
-    "theEnd": "The bell rings over the village. (The end of the story comes later.)",
+    "theEnd": "The bell rings over the village. (The end of the story comes later.)", "nothingMissing": "Nothing. Everything is home.",
     "found": "{name}! She ties it to her back. It is hers now, whatever happens.",
     "allHome": "Everything that was lost is home. Somebody left bricks here."
   }

@@ -48,7 +48,7 @@ public sealed class ActionRogueliteGameTests
 
         // Play leads into the village, where she stands beside the well. Its first line climbs down.
         Assert.Equal(GameScreen.Village, game.Game.Flow.Screen);
-        game.Play("press menu-select\npress menu-select");
+        game.Play("press pause\npress menu-select\npress menu-select");
 
         Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
         Assert.Null(game.Game.Flow.Menu);
@@ -110,22 +110,19 @@ public sealed class ActionRogueliteGameTests
     }
 
     [Fact]
-    public void AKeyGoesThroughAllViewsAndAnotherThroughAllLights()
+    public void AKeyGoesThroughAllLights()
     {
         using HeadlessGame<ActionRogueliteGame> game = StartPlaying();
         RoomView view = game.Game.View;
-        List<string> views = [view.View.Name];
         List<string> lights = [view.LightEntry.Name];
 
         // The light of the level comes first, and the two that all places can have after it.
         for (int press = 0; press < 3; press++)
         {
-            game.Play("press next-view\npress next-light");
-            views.Add(view.View.Name);
+            game.Play("press next-light");
             lights.Add(view.LightEntry.Name);
         }
 
-        Assert.Equal((views[0], 3), (views[3], views.Distinct().Count()));
         Assert.Equal((lights[0], 3), (lights[3], lights.Distinct().Count()));
         Assert.Contains(view.LightEntry.Name, GetHelp(game));
     }
@@ -183,6 +180,11 @@ public sealed class ActionRogueliteGameTests
         }
 
         Assert.True(first.Heroine.IsBeaten);
+
+        // First the page that says how far she came.
+        Assert.Equal(GameScreen.NightBeaten, game.Game.Flow.Screen);
+        game.Play("press menu-select");
+
         Assert.Equal(GameScreen.Village, game.Game.Flow.Screen);
         Assert.True(game.Game.Flow.Village!.WokeUp);
         Assert.Null(game.Game.Flow.Run.FindSaved());
@@ -255,7 +257,7 @@ public sealed class ActionRogueliteGameTests
 
         using (HeadlessGame<ActionRogueliteGame> game = Start(playerFiles))
         {
-            game.Play("press menu-select\npress menu-select\npress menu-select\nhold move-right for 10 steps");
+            game.Play("press menu-select\npress pause\npress menu-select\npress menu-select\nhold move-right for 10 steps");
             number = game.Game.Flow.Run.Night.Number;
         }
 
@@ -392,10 +394,10 @@ public sealed class ActionRogueliteGameTests
 
         using (HeadlessGame<ActionRogueliteGame> game = Start(playerFiles))
         {
-            Assert.Contains("V: ", GetHelp(game));
+            Assert.Contains("L: ", GetHelp(game));
             OpenKeysFromTitle(game);
 
-            // The line "Next view" is the eleventh one.
+            // The line "Next light" is the eleventh one.
             game.Play(string.Concat(Enumerable.Repeat("press menu-down\n", 10)));
             game.Play("press menu-select\npress control keyJ\nwait 1 step");
 
@@ -440,7 +442,7 @@ public sealed class ActionRogueliteGameTests
 
         Assert.Equal(
             [
-                "effectsVolume", "silentInBackground", "fullScreen", "textSize", "calm", "vibration", "keys", "saveFolder", "portable",
+                "effectsVolume", "musicVolume", "silentInBackground", "fullScreen", "textSize", "calm", "vibration", "keys", "saveFolder", "portable",
                 "originalSettings", "back",
             ],
             names);
@@ -624,6 +626,8 @@ public sealed class ActionRogueliteGameTests
             OpenKeysFromTitle(game);
             Image keys = game.TakeScreenshot();
             game.Play("press menu-back\npress menu-back\npress menu-up\npress menu-up\npress menu-up\npress menu-select");
+            Image beginning = game.TakeScreenshot();
+            game.Play("press pause");
             Image village = game.TakeScreenshot();
             game.Play("press menu-select");
             Image well = game.TakeScreenshot();
@@ -635,7 +639,7 @@ public sealed class ActionRogueliteGameTests
             game.Play("press menu-down\npress menu-select");
             Image map = game.TakeScreenshot();
 
-            Assert.All([title, contents, manual, settings, keys, village, well, playing, paused, map], picture => AssertShowsSomething(picture));
+            Assert.All([title, beginning, contents, manual, settings, keys, village, well, playing, paused, map], picture => AssertShowsSomething(picture));
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {
@@ -671,7 +675,7 @@ public sealed class ActionRogueliteGameTests
     {
         HeadlessGame<ActionRogueliteGame> game = Start();
         // Into the village, to the well, and down.
-        game.Play("press menu-select\npress menu-select\npress menu-select");
+        game.Play("press menu-select\npress pause\npress menu-select\npress menu-select");
         game.Game.Flow.Run.TryRoom(room);
         return game;
     }

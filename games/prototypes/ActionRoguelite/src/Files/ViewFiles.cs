@@ -6,16 +6,16 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.ActionRoguelite.Files;
 
-/// <summary>The contents of <c>views.json</c>: the ways in which the camera can look into a room.</summary>
+/// <summary>The contents of <c>views.json</c>: how the camera looks into a room.</summary>
 internal sealed record ViewsFile
 {
     public const string FileName = "views.json";
 
     public static DataFormat<ViewsFile> Format { get; } = new(
-        "views", version: 1, "The ways in which the camera can look into a room.", GameJson.Default.ViewsFile);
+        "views", version: 1, "How the camera looks into a room.", GameJson.Default.ViewsFile);
 
-    [DataValue("The views. The first one counts, and a key goes to the next one for comparing them.")]
-    public required IReadOnlyList<ViewEntry> Views { get; init; }
+    [DataValue("The angle and the distance.")]
+    public required FollowCameraSettings Camera { get; init; }
 
     [DataValue("How high above her feet the camera looks, in tiles.", Minimum = 0, Maximum = 10)]
     public required float LooksAbove { get; init; }
@@ -26,10 +26,10 @@ internal sealed record ViewsFile
     public required IReadOnlyList<float> ShowsTiles { get; init; }
 }
 
-/// <summary>One way of looking into a room.</summary>
+/// <summary>One way of looking, such as the one at the village.</summary>
 internal sealed record ViewEntry
 {
-    [DataValue("The name, which shows on the screen.")]
+    [DataValue("The name of the view.")]
     public required string Name { get; init; }
 
     [DataValue("The angle and the distance.")]

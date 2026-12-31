@@ -20,6 +20,6 @@
     "won": "effects/confetti.json",
     "clodFalls": "effects/clod-burst.json"
   },
-  "sounds": { "wallComes": "sounds/rumble.wav", "wallStops": "sounds/dust-thump.wav", "won": "sounds/victory.wav" },
+  "sounds": { "wallComes": "effects/sounds/walls-grind.json", "wallStops": "effects/sounds/walls-stop.json", "won": "sounds/victory.wav" },
   "title": { "text": "The Landlord", "top": 0.028, "lineHeight": 0.045, "color": "#fff0c8" }
 }

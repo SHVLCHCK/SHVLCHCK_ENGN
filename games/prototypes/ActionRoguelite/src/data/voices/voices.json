@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "sampleRate": 22050,
+  "volume": 0.8,
+  "voices": [
+    {
+      "name": "baker",
+      "engine": "babble",
+      "seed": 21,
+      "pitch": {
+        "hertz": 300,
+        "variance": 0.16,
+        "glide": 0.3
+      },
+      "timing": {
+        "syllable": 0.065,
+        "wordGap": 0.09,
+        "sentenceGap": 0.32
+      },
+      "tone": {
+        "waveform": "triangle",
+        "vowelStrength": 0.5,
+        "breath": 0.05,
+        "formantScale": 1.05,
+        "jitter": 0.008,
+        "volume": 0.3,
+        "consonantHiss": 1
+      },
+      "prosody": {
+        "declination": 0.2,
+        "accent": 0.12
+      },
+      "preview": "Cake tonight."
+    },
+    {
+      "name": "smith",
+      "engine": "babble",
+      "seed": 22,
+      "pitch": {
+        "hertz": 140,
+        "variance": 0.16,
+        "glide": 0.15
+      },
+      "timing": {
+        "syllable": 0.08,
+        "wordGap": 0.09,
+        "sentenceGap": 0.32
+      },
+      "tone": {
+        "waveform": "square",
+        "vowelStrength": 0.5,
+        "breath": 0.05,
+        "formantScale": 0.85,
+        "jitter": 0.008,
+        "volume": 0.2,
+        "consonantHiss": 1
+      },
+      "prosody": {
+        "declination": 0.2,
+        "accent": 0.12
+      },
+      "preview": "Hit them first."
+    },
+    {
+      "name": "beekeeper",
+      "engine": "babble",
+      "seed": 23,
+      "pitch": {
+        "hertz": 265,
+        "variance": 0.16,
+        "glide": 0.4
+      },
+      "timing": {
+        "syllable": 0.055,
+        "wordGap": 0.09,
+        "sentenceGap": 0.32
+      },
+      "tone": {
+        "waveform": "triangle",
+        "vowelStrength": 0.5,
+        "breath": 0.05,
+        "formantScale": 1.1,
+        "jitter": 0.008,
+        "volume": 0.3,
+        "consonantHiss": 1
+      },
+      "prosody": {
+        "declination": 0.2,
+        "accent": 0.12
+      },
+      "preview": "Bees!"
+    },
+    {
+      "name": "grandmother",
+      "engine": "babble",
+      "seed": 24,
+      "pitch": {
+        "hertz": 225,
+        "variance": 0.16,
+        "glide": 0.35
+      },
+      "timing": {
+        "syllable": 0.085,
+        "wordGap": 0.09,
+        "sentenceGap": 0.32
+      },
+      "tone": {
+        "waveform": "triangle",
+        "vowelStrength": 0.5,
+        "breath": 0.14,
+        "formantScale": 1,
+        "jitter": 0.008,
+        "volume": 0.3,
+        "consonantHiss": 1
+      },
+      "prosody": {
+        "declination": 0.2,
+        "accent": 0.12
+      },
+      "preview": "Sit a moment."
+    },
+    {
+      "name": "landlord",
+      "engine": "babble",
+      "seed": 25,
+      "pitch": {
+        "hertz": 95,
+        "variance": 0.16,
+        "glide": 0.2
+      },
+      "timing": {
+        "syllable": 0.095,
+        "wordGap": 0.09,
+        "sentenceGap": 0.32
+      },
+      "tone": {
+        "waveform": "sawtooth",
+        "vowelStrength": 0.5,
+        "breath": 0.05,
+        "formantScale": 0.75,
+        "jitter": 0.008,
+        "volume": 0.22,
+        "consonantHiss": 1
+      },
+      "prosody": {
+        "declination": 0.2,
+        "accent": 0.12
+      },
+      "preview": "Rent, please."
+    }
+  ],
+  "pronunciations": {}
+}

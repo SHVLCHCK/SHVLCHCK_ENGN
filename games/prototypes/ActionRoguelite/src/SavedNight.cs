@@ -6,6 +6,7 @@ using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Inventory;
 using Shvlchck.Games.ActionRoguelite.Plans;
+using Shvlchck.Games.ActionRoguelite.Story;
 using Shvlchck.Games.ActionRoguelite.Village;
 using Shvlchck.SavedGames;
 
@@ -112,6 +113,13 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
     private const string VillageStart = "village-";
     private const string HomeStart = "home-";
 
+    /// <summary>What the story has said and seen begins with this, and outlives every night.</summary>
+    private const string StoryStart = "story-";
+    private const string StoryNights = "story-nights";
+    private const string StoryOutcome = "story-outcome";
+    private const string StoryFound = "story-found";
+    private static readonly string[] StoryNumbers = [StoryNights, StoryOutcome, StoryFound, "story-night-letters", "story-letter-night", "story-building-letters"];
+
     /// <summary>The titles are only for whoever looks into the file.</summary>
     private readonly SingleSave save = new(files, "No night", warnings);
 
@@ -120,6 +128,47 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
 
     /// <summary>How many bricks she has brought home in all nights before.</summary>
     public int KeptBricks => Math.Max(save.Memory.GetNumber(BricksAtHome) ?? 0, 0);
+
+    /// <summary>How many nights are over.</summary>
+    public int Nights => GetStoryNumber(StoryNights);
+
+    /// <summary>How the last night ended.</summary>
+    public NightOutcome LastOutcome => (NightOutcome)GetStoryNumber(StoryOutcome);
+
+    /// <summary>Whether something lost was found in the last night.</summary>
+    public bool HasFoundLost => GetStoryNumber(StoryFound) > 0;
+
+    public bool HasStory(string fact)
+    {
+        return save.Memory.HasFact(StoryStart + fact);
+    }
+
+    /// <summary>Remembers something of the story, and saves it at once.</summary>
+    public void AddStory(string fact)
+    {
+        save.Memory.AddFact(StoryStart + fact);
+        save.Save();
+    }
+
+    public int GetStoryNumber(string name)
+    {
+        return Math.Max(save.Memory.GetNumber(name) ?? 0, 0);
+    }
+
+    public void SetStoryNumber(string name, int number)
+    {
+        save.Memory.SetNumber(name, number);
+        save.Save();
+    }
+
+    /// <summary>Counts a night that is over. Call it before the night is forgotten.</summary>
+    public void CountNight(NightOutcome outcome, bool foundLost)
+    {
+        save.Memory.SetNumber(StoryNights, Nights + 1);
+        save.Memory.SetNumber(StoryOutcome, (int)outcome);
+        save.Memory.SetNumber(StoryFound, foundLost ? 1 : 0);
+        save.Save();
+    }
 
     /// <summary>Gives what is hers between two nights, or null when nothing was saved yet.</summary>
     /// <param name="carrying">Which bags and chests there are.</param>
@@ -256,7 +305,20 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
     private void StartAgain(int keptBricks, IReadOnlyList<PlacedThing>? things)
     {
         VillageState village = ReadVillage();
+        string[] story = [.. save.Memory.Facts.Where(fact => fact.StartsWith(StoryStart, StringComparison.Ordinal))];
+        (string Name, int Number)[] counts = [.. StoryNumbers.Select(name => (name, GetStoryNumber(name)))];
         save.StartAgain();
+
+        foreach (string fact in story)
+        {
+            save.Memory.AddFact(fact);
+        }
+
+        foreach ((string name, int number) in counts)
+        {
+            save.Memory.SetNumber(name, number);
+        }
+
         save.Memory.SetNumber(BricksAtHome, keptBricks);
         SetVillage(village);
         SetThings(things);

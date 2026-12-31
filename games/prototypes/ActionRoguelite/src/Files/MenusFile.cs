@@ -71,6 +71,9 @@ internal sealed record MenusFile
     [DataValue("The menu after she beat the Landlord and climbed up.")]
     public required MenuScreen<MenuAction> NightWon { get; init; }
 
+    [DataValue("The menu after she was beaten.")]
+    public required MenuScreen<MenuAction> NightBeaten { get; init; }
+
     [DataValue("The menu at the well in the village, which leads down into the tunnels.")]
     public required MenuScreen<MenuAction> Well { get; init; }
 

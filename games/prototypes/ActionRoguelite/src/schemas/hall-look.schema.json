@@ -185,12 +185,12 @@
         "wallComes": {
           "description": "When a wall begins to tremble.",
           "type": "string",
-          "x-dataFile": ".wav"
+          "x-dataFile": ".json"
         },
         "wallStops": {
           "description": "When a wall stops.",
           "type": "string",
-          "x-dataFile": ".wav"
+          "x-dataFile": ".json"
         },
         "won": {
           "description": "When he is beaten.",

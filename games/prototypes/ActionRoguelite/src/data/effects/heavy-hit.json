@@ -22,7 +22,7 @@
   "parts": [
     { "id": "blow", "kind": "feel", "shake": 0.26, "flash": 0.14, "color": "flash", "seconds": 0.5 },
     { "id": "buzz", "kind": "feel", "vibrateSlow": 1, "vibrateQuick": 0.6, "seconds": 0.25 },
-    { "id": "thud", "kind": "sound", "file": "sounds/heavy-hit.wav", "volume": 0.8, "pitch": [0.92, 1.05] },
+    { "id": "thud", "kind": "sound", "file": "effects/sounds/body-hit.json", "volume": 0.8, "pitch": [0.92, 1.05] },
     {
       "id": "dust", "kind": "particles", "picture": "glow", "color": "dust",
       "count": [22, 28], "life": [0.6, 1.3], "size": ["swell", 0.9, 1.7], "opacity": ["fade", 0.55],

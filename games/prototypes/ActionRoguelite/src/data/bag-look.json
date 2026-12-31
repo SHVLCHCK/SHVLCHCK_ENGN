@@ -94,5 +94,5 @@
   "newsSeconds": 2.5,
   "clickDistance": 0.012,
   "tilesOnGround": 0.6,
-  "sounds": { "move": "sounds/swish-light.wav", "refuse": "sounds/earth-thud.wav", "take": "sounds/swish-light.wav", "eat": "sounds/throw.wav" }
+  "sounds": { "move": "sounds/rustle.wav", "refuse": "sounds/earth-thud.wav", "take": "sounds/pocket.wav", "eat": "sounds/munch.wav" }
 }

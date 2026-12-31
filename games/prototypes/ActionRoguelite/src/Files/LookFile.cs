@@ -64,8 +64,8 @@ internal sealed record LookFile
     public required string Font { get; init; }
 
     [DataValue(
-        "The line at the lower edge. {view}, {light} and {tool} become the names of what is chosen now, and the name of an action in braces, such as "
-            + "{next-view}, becomes its key or button.")]
+        "The line at the lower edge. {light} and {tool} become the names of what is chosen now, and the name of an action in braces, such as "
+            + "{next-light}, becomes its key or button.")]
     public required string HelpText { get; init; }
 
     [DataValue("The height of that line, as a part of the height of the picture.", Minimum = 0.005, Maximum = 0.5)]

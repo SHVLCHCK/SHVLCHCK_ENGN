@@ -34,6 +34,6 @@
       "id": "dust", "kind": "puffs", "color": "dust", "count": [5, 7], "life": [0.4, 0.9], "size": ["swell", 0.3, 0.55],
       "opacity": ["fade", 0.45], "spread": 0.1, "forwardSpeed": [0.6, 2], "upwardSpeed": [0.6, 1.8], "slowing": 2.5
     },
-    { "id": "sound", "kind": "sound", "file": "sounds/dig.wav", "volume": 0.8, "pitch": [0.93, 1.07] }
+    { "id": "sound", "kind": "sound", "file": "effects/sounds/earth-dig.json", "volume": 0.8, "pitch": [0.93, 1.07] }
   ]
 }

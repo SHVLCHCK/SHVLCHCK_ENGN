@@ -189,6 +189,9 @@ internal sealed class LandlordFight
         }
     }
 
+    /// <summary>His stage, counted from 0.</summary>
+    public int Stage => landlord.Fighter.Stage;
+
     /// <summary>Tells tools and models how the hall is.</summary>
     public void ReportState(GameState state)
     {

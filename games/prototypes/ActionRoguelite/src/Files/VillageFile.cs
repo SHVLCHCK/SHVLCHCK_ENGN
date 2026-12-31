@@ -310,6 +310,9 @@ internal sealed record VillageSounds
 
     [DataValue("When she cannot build.")]
     public required string Refuse { get; init; }
+
+    [DataValue("Her steps in the village.", FileExtension = ".json")]
+    public required string Step { get; init; }
 }
 
 /// <summary>The texts of the village. {bricks}, {price}, {name}, {sentence} and the actions of input.json are put into them.</summary>
@@ -347,6 +350,9 @@ internal sealed record VillageTexts
 
     [DataValue("After the bell was built.")]
     public required string TheEnd { get; init; }
+
+    [DataValue("On the page after a night, when nothing is missing any more.")]
+    public required string NothingMissing { get; init; }
 
     [DataValue("When she finds a lost thing below. {name} is the thing.")]
     public required string Found { get; init; }

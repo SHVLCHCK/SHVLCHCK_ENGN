@@ -28,6 +28,7 @@ namespace Shvlchck.Games.ActionRoguelite;
 [JsonSerializable(typeof(NightLookFile))]
 [JsonSerializable(typeof(RoomFile))]
 [JsonSerializable(typeof(RoomLookFile))]
+[JsonSerializable(typeof(StoryFile))]
 [JsonSerializable(typeof(TunnelsFile))]
 [JsonSerializable(typeof(ViewsFile))]
 internal sealed partial class GameJson : JsonSerializerContext;

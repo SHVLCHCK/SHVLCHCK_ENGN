@@ -26,8 +26,6 @@ public sealed class RoomPictureTests
 
     [Theory]
     [InlineData("Middle.png", "wait 30 steps")]
-    [InlineData("Low.png", "press next-view\nwait 30 steps")]
-    [InlineData("High.png", "press next-view\npress next-view\nwait 30 steps")]
     [InlineData("Moonlight.png", "press next-light\npress next-light\nwait 30 steps")]
     [InlineData("BehindThePillar.png", GoBehindThePillar)]
     [InlineData("Fight.png", "wait 300 steps\nhold swing for 1 step\nwait 10 steps")]
@@ -53,7 +51,7 @@ public sealed class RoomPictureTests
     {
         using HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(
             start => new ActionRogueliteGame(start), canTakeScreenshots: true, screenSize: new ScreenSize(640, 360));
-        game.Play("press menu-select\npress menu-select\npress menu-select");
+        game.Play("press menu-select\npress pause\npress menu-select\npress menu-select");
         game.Game.Flow.Run.TryRoom(FirstRoom);
         game.Play(BreakTheWall);
         Assert.True(game.Game.Flow.Visit.SoftWalls.BrokenCount > 0);
@@ -70,7 +68,7 @@ public sealed class RoomPictureTests
     {
         using HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(
             start => new ActionRogueliteGame(start), canTakeScreenshots: true, screenSize: Size);
-        game.Play("press menu-select\npress menu-select\npress menu-select");
+        game.Play("press menu-select\npress pause\npress menu-select\npress menu-select");
         game.Game.Flow.Run.TryRoom("rope-chamber");
         RoomVisit visit = game.Game.Flow.Visit;
         Vector2 rope = visit.Room.FindPlace(RoomKinds.RopeMark)!.Value;
@@ -135,7 +133,7 @@ public sealed class RoomPictureTests
         {
             using HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(
                 start => new ActionRogueliteGame(start), canTakeScreenshots: true, screenSize: Size);
-            game.Play("press menu-select\npress menu-select\npress menu-select");
+            game.Play("press menu-select\npress pause\npress menu-select\npress menu-select");
             game.Game.Flow.Run.TryRoom(room, isMirrored);
             game.Play(script);
             return game.TakeScreenshot();

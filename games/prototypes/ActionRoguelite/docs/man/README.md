@@ -17,7 +17,6 @@ After each fight she chooses an upgrade that changes how she fights. A bag holds
 | Change the jar: bees, honey or thunder | R | | Top button |
 | Eat a honey cake | C | | Left trigger |
 | Open or close the bag | I or Tab | | Back button |
-| Look from another height | V | | Press the right stick |
 | Change the light | L | | Press the left stick |
 | Climb up a rope | Space, beside the rope | | Bottom button |
 | Use the well, the chest, a building place or a villager | Space or Enter, beside it | Click it | Bottom button |
@@ -31,11 +30,20 @@ After each fight she chooses an upgrade that changes how she fights. A bag holds
 | Turn the pages of **How to play** | Left and right arrow keys, or A and D | Click **< Previous** and **Next >** | Left stick or direction buttons |
 | Go on after a pause | Escape, Backspace or P | | Right face button or Start button |
 
-These are the keys and buttons at the start. You can choose others in the settings, except for the menus and the page with the bag, which has [controls of its own](#use-the-page). The line at the bottom of the picture names the keys that you have now, and says which view, light, tool and jar you have.
+These are the keys and buttons at the start. You can choose others in the settings, except for the menus and the page with the bag, which has [controls of its own](#use-the-page). The line at the bottom of the picture names the keys that you have now, and says which light, tool and jar you have.
 
 She can swing while she runs. When you press again during a swing, the next one follows at once.
 
 Push the stick a little to walk slowly. The game also pauses when you switch to another window.
+
+## The story
+
+The first time you play, a few pages say why the village is full of holes, who the Landlord is and why she goes down. Each new saved game shows them once. **Enter** or **Space** (the bottom button) turns a page, and **Escape** (the Start button) skips them all.
+
+- **The Landlord writes.** After a night, and when a building rises, a letter from him asks for the rent. Each letter comes once.
+- **The villagers have something new to say** after each night, about what she found, how the night ended and what stands. They murmur, and no words are spoken aloud.
+- **In his hall** the Landlord speaks when the fight begins, at each new stage and when he is beaten. It never stops the fight.
+- **The story ends** when the bell hangs in its tower. A few pages show it, and then you can go on playing.
 
 ## The village
 
@@ -51,7 +59,7 @@ The game begins in the village, in the evening light. **The well** in the middle
 | The anvil | Smithy | 60, later 120 | The pickaxe, later the trowels |
 | The beehives | Garden | 60, later 120 | Jars of bees and of honey, later jars of thunder |
 | Grandmother's bench | Grandmother's corner | 60, later 140 | Once a night, three other upgrades (press X or the top button on the cards, or click the button), later a bag of 16 squares |
-| The bell | Bell tower | 150 | The village has its bell again. The story ends here, and the end of it comes later |
+| The bell | Bell tower | 150 | The village has its bell again, and the story ends. You can go on playing |
 
 A new game starts with the shovel, the helmet with a candle, the rolling boots and the clover. Everything else comes from the village or the tunnels.
 
@@ -82,10 +90,10 @@ Each level has four rooms and a resting place. Below the third level is the hall
 - **The ways close when a fight begins** and open when it is won. Bars and dark signs show that they are closed.
 - **She walks through a way,** without pressing anything. No way leads back.
 - **Her hearts, her upgrades and all her things** stay as they are from room to room.
-- **The rope** ends the night, and she keeps all of her bricks. A page then shows what she did, and leads back into the village. In the hall, the rope counts only when the Landlord is beaten.
+- **The rope** ends the night, and she keeps all of her bricks. A page then shows what she did, how far she came and what is still missing at home, and leads back into the village. In the hall, the rope counts only when the Landlord is beaten.
 - **Some rooms have walls of soft earth** with something behind them. No sign says so, but they are lighter than other walls.
 
-**When all hearts are gone,** she wakes beside the well in the village. The upgrades are gone, and she loses half of the bricks in her bag. Everything else stays hers. The same happens when you give up a saved night.
+**When all hearts are gone,** a page shows how far she came, and she wakes beside the well in the village. The upgrades are gone, and she loses half of the bricks in her bag. Everything else stays hers. The same happens when you give up a saved night.
 
 ### Bricks
 
@@ -154,7 +162,7 @@ He has three stages, which the bar at the top shows. In each one, he does the sa
 | Calls clods | They come out of the ground around him |
 | Sends one wall, later both | Yellow arrows show how far a wall comes. It pushes everybody out of the way and hurts nobody, but the hall gets narrow. After three seconds it goes back |
 
-When he is beaten, the clods fall apart, he leaves bricks behind, and the rope in the hall leads up. **The night is won.** The end of the story comes later.
+When he is beaten, the clods fall apart, he leaves bricks behind, and the rope in the hall leads up. **The night is won.** The story ends later, when the bell tower stands.
 
 **To try him at once,** without a night before, start the game from the source like this in the Command Prompt:
 
@@ -254,15 +262,14 @@ After each won fight, and in each chest, three cards show what she can have. Cho
 | Thick honey | 2 | Honey stays on the ground longer. For the jar of honey |
 | Rolling thunder | 2 | Thunder reaches farther. For the jar of thunder |
 
-## Three views and the lights
+## The lights
 
 | | Choices |
 |---|---|
-| View | Middle (50 degrees), low (38) and high (62). The game starts with the middle one |
 | Light in the tunnels | Each place has a light of its own: the three levels, the resting place and the hall. Torches and cold moonlight are there too, and are the same everywhere |
 | Light in the village | Evening, blue hour or golden afternoon. The game starts with the evening |
 
-They are only there to compare. The finished game will have one view, and one light for each place.
+They are only there to compare. The finished game will have one light for each place.
 
 The line **How to play** shows this manual inside the game. It is on the title screen and in the pause menu. The line **Licenses** on the title screen shows the licenses of the software inside the game.
 
@@ -272,7 +279,8 @@ The line **Settings** is on the title screen and in the pause menu. The game rem
 
 | Line | What it does |
 |---|---|
-| Sounds | How loud the sounds are |
+| Sounds | How loud the sounds are, and how loud people murmur |
+| Music | How loud the music is |
 | Silent in the background | Nothing is heard while you use another program |
 | Full screen | Fills the whole screen |
 | Text size | Makes the texts of the menus larger |
@@ -312,10 +320,13 @@ You can change the pictures, texts and numbers of the game:
 | `room-look.json` | How each kind of tunnel looks and what stands around in it, and which level has which tunnel and light |
 | `lights.json` | The light of each place in the tunnels |
 | `models.json` | Houses, trees, lamps, shelves and everything else that is put together from simple shapes |
-| `effects` | The effects. SFXEDTR opens them |
+| `effects` | The effects. SFXEDTR opens them. `effects/sounds` has the sounds that are made while they play, such as steps, hits and earth, and the echo of each place |
+| `story.json` | The pages of the beginning and the end, the Landlord's letters and what he says |
+| `conversations` | What the villagers say |
+| `music.json` | Which song plays where. `songs` has the song, and another one can take its place there |
+| `voices` | How the murmur of each person sounds |
 | `night-look.json` | The signs, and what is written on the screen in the tunnels |
 | `village.json` | The buildings with their prices and what they give, the places, houses and villagers, and the texts of the village |
-| `conversations` | What each villager says |
 
 
 1. Choose **Make portable** in the settings. All files of the game are then in the folder `data/game` beside it.

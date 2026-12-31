@@ -24,9 +24,18 @@ public sealed partial class EffectsTests
         using GameData data = TestRoom.OpenGame();
         string[] files = [.. data.FileNames.Where(name => name.EndsWith(".json", StringComparison.Ordinal))];
         string[] effects = [.. files.Where(name => name.StartsWith("effects/", StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
-        string[] named = [.. files.Except(effects).SelectMany(file => EffectName().Matches(ReadText(data, file))).Select(match => match.Groups[1].Value).Distinct().Order(StringComparer.Ordinal)];
+        string[] named = [.. files.SelectMany(file => EffectName().Matches(ReadText(data, file))).Select(match => match.Groups[1].Value).Distinct().Order(StringComparer.Ordinal)];
 
         Assert.Equal(effects, named);
+    }
+
+    [Fact]
+    public void EverySoundFileIsUsed()
+    {
+        using GameData data = TestRoom.OpenGame();
+        string texts = string.Concat(data.FileNames.Where(name => name.EndsWith(".json", StringComparison.Ordinal)).Select(name => ReadText(data, name)));
+
+        Assert.All(data.FileNames.Where(name => name.EndsWith(".wav", StringComparison.Ordinal)), sound => Assert.Contains($"\"{sound}\"", texts, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -139,6 +148,6 @@ public sealed partial class EffectsTests
         return HeadlessGame.Start(start => new ActionRogueliteGame(start, room), canTakeScreenshots: true, screenSize: new ScreenSize(320, 180));
     }
 
-    [GeneratedRegex("\"(effects/[a-z0-9-]+\\.json)\"")]
+    [GeneratedRegex("\"(effects/[a-z0-9/-]+\\.json)\"")]
     private static partial Regex EffectName();
 }

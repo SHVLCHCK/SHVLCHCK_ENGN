@@ -37,6 +37,6 @@
       "size": ["hold", 0.025, 0.05], "forwardSpeed": [0.4, 2.6], "outwardSpeed": [0.4, 2], "gravity": 7, "slowing": 1.5,
       "groundBelow": 0.8
     },
-    { "id": "sound", "kind": "sound", "file": "sounds/wood-knock.wav", "volume": 0.8, "pitch": [0.93, 1.07] }
+    { "id": "sound", "kind": "sound", "file": "effects/sounds/wood-hit.json", "volume": 0.8, "pitch": [0.93, 1.07] }
   ]
 }

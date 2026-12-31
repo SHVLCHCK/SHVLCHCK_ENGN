@@ -6,44 +6,212 @@
       "needs": [
         "oven-large"
       ],
-      "goTo": "large"
+      "unless": [
+        "said-baker-large-1"
+      ],
+      "goTo": "large-1"
     },
     {
       "needs": [
         "oven-built"
       ],
-      "goTo": "built"
+      "unless": [
+        "oven-large",
+        "said-baker-built-1"
+      ],
+      "goTo": "built-1"
     },
     {
       "needs": [
         "oven-home"
       ],
-      "goTo": "home"
+      "unless": [
+        "oven-built",
+        "said-baker-home-1"
+      ],
+      "goTo": "home-1"
     },
     {
-      "goTo": "hello"
+      "unless": [
+        "oven-home",
+        "said-baker-missing-1"
+      ],
+      "goTo": "missing-1"
+    },
+    {
+      "needs": [
+        "found-lost"
+      ],
+      "unless": [
+        "tonight-baker-outcome"
+      ],
+      "goTo": "lost"
+    },
+    {
+      "needs": [
+        "after-won"
+      ],
+      "unless": [
+        "tonight-baker-outcome"
+      ],
+      "goTo": "won"
+    },
+    {
+      "needs": [
+        "after-beaten"
+      ],
+      "unless": [
+        "tonight-baker-outcome"
+      ],
+      "goTo": "beaten"
+    },
+    {
+      "needs": [
+        "after-rope"
+      ],
+      "unless": [
+        "tonight-baker-outcome"
+      ],
+      "goTo": "rope"
+    },
+    {
+      "needs": [
+        "many-bricks"
+      ],
+      "unless": [
+        "tonight-baker-outcome"
+      ],
+      "goTo": "bricks"
+    },
+    {
+      "needs": [
+        "gossip-1"
+      ],
+      "unless": [
+        "tonight-baker-gossip"
+      ],
+      "goTo": "gossip-1"
+    },
+    {
+      "needs": [
+        "gossip-2"
+      ],
+      "unless": [
+        "tonight-baker-gossip"
+      ],
+      "goTo": "gossip-2"
+    },
+    {
+      "needs": [
+        "gossip-3"
+      ],
+      "unless": [
+        "tonight-baker-gossip"
+      ],
+      "goTo": "gossip-3"
+    },
+    {
+      "needs": [
+        "gossip-4"
+      ],
+      "unless": [
+        "tonight-baker-gossip"
+      ],
+      "goTo": "gossip-4"
+    },
+    {
+      "needs": [
+        "gossip-5"
+      ],
+      "unless": [
+        "tonight-baker-gossip"
+      ],
+      "goTo": "gossip-5"
+    },
+    {
+      "needs": [
+        "gossip-6"
+      ],
+      "unless": [
+        "tonight-baker-gossip"
+      ],
+      "goTo": "gossip-6"
+    },
+    {
+      "needs": [
+        "oven-large"
+      ],
+      "unless": [
+        "said-baker-large-2"
+      ],
+      "goTo": "large-2"
+    },
+    {
+      "needs": [
+        "oven-built"
+      ],
+      "unless": [
+        "oven-large",
+        "said-baker-built-2"
+      ],
+      "goTo": "built-2"
+    },
+    {
+      "needs": [
+        "oven-home"
+      ],
+      "unless": [
+        "oven-built",
+        "said-baker-home-2"
+      ],
+      "goTo": "home-2"
+    },
+    {
+      "unless": [
+        "oven-home",
+        "said-baker-missing-2"
+      ],
+      "goTo": "missing-2"
+    },
+    {
+      "needs": [
+        "oven-large"
+      ],
+      "goTo": "large-1"
+    },
+    {
+      "needs": [
+        "oven-built"
+      ],
+      "goTo": "built-1"
+    },
+    {
+      "needs": [
+        "oven-home"
+      ],
+      "goTo": "home-1"
+    },
+    {
+      "goTo": "missing-1"
     }
   ],
   "parts": {
-    "hello": {
+    "large-1": {
+      "sets": [
+        "said-baker-large-1"
+      ],
       "lines": [
         {
           "who": "Baker",
-          "says": "My oven went down a hole in the night. I have been staring at the flour ever since."
+          "says": "Two ovens would be greedy. One large one is only sensible."
         }
       ],
       "goTo": "end"
     },
-    "home": {
-      "lines": [
-        {
-          "who": "Baker",
-          "says": "You carried my oven up the rope. Give me bricks and it will have a house."
-        }
+    "built-1": {
+      "sets": [
+        "said-baker-built-1"
       ],
-      "goTo": "end"
-    },
-    "built": {
       "lines": [
         {
           "who": "Baker",
@@ -52,11 +220,206 @@
       ],
       "goTo": "end"
     },
-    "large": {
+    "home-1": {
+      "sets": [
+        "said-baker-home-1"
+      ],
       "lines": [
         {
           "who": "Baker",
-          "says": "Two ovens would be greedy. One large one is only sensible."
+          "says": "You carried my oven up the rope. Give me bricks and it will have a house."
+        }
+      ],
+      "goTo": "end"
+    },
+    "missing-1": {
+      "sets": [
+        "said-baker-missing-1"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "My oven went down a hole in the night. I have been staring at the flour ever since."
+        }
+      ],
+      "goTo": "end"
+    },
+    "lost": {
+      "sets": [
+        "tonight-baker-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "Something of ours came up with you. I smelled it before I saw it."
+        }
+      ],
+      "goTo": "end"
+    },
+    "won": {
+      "sets": [
+        "tonight-baker-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "You beat that mole? I will bake him something with raisins. He deserves it."
+        }
+      ],
+      "goTo": "end"
+    },
+    "beaten": {
+      "sets": [
+        "tonight-baker-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "They hauled you in by the well. Sit. Eat something. Then argue."
+        }
+      ],
+      "goTo": "end"
+    },
+    "rope": {
+      "sets": [
+        "tonight-baker-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "You came up on your own legs. That is how I like a customer."
+        }
+      ],
+      "goTo": "end"
+    },
+    "bricks": {
+      "sets": [
+        "tonight-baker-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "You have a fine heap of bricks. A baker notices a heap."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-1": {
+      "sets": [
+        "tonight-baker-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "The dough rose twice today. Nerves."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-2": {
+      "sets": [
+        "tonight-baker-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "I heard keys under the floor last night. Very rude."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-3": {
+      "sets": [
+        "tonight-baker-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "A hen walked past and did not buy anything."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-4": {
+      "sets": [
+        "tonight-baker-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "My cousin says moles dislike cinnamon. My cousin is often wrong."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-5": {
+      "sets": [
+        "tonight-baker-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "I salted a cake by accident. It was for the Landlord, so no harm."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-6": {
+      "sets": [
+        "tonight-baker-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "Some night you should just sleep. Tell me how it goes."
+        }
+      ],
+      "goTo": "end"
+    },
+    "large-2": {
+      "sets": [
+        "said-baker-large-2"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "Two cakes a night now. You look like somebody who needs two."
+        }
+      ],
+      "goTo": "end"
+    },
+    "built-2": {
+      "sets": [
+        "said-baker-built-2"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "The crust is perfect. I would not say so about anyone else's."
+        }
+      ],
+      "goTo": "end"
+    },
+    "home-2": {
+      "sets": [
+        "said-baker-home-2"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "It stands in the grass for now. I keep apologising to it."
+        }
+      ],
+      "goTo": "end"
+    },
+    "missing-2": {
+      "sets": [
+        "said-baker-missing-2"
+      ],
+      "lines": [
+        {
+          "who": "Baker",
+          "says": "Cold dough does not bake itself. I have asked it twice."
         }
       ],
       "goTo": "end"

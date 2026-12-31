@@ -1,0 +1,47 @@
+{
+  "$schema": "../schemas/story.schema.json",
+  "formatVersion": 1,
+  "beginning": [
+    { "text": "Last night, the ground under the village got a new tenant. By morning, the oven, the anvil, the beehives, grandmother's bench and the bell had gone down into it.", "looks": "oven" },
+    { "text": "He is the Landlord, an old mole with a heavy ring of keys. Everything below the ground is his, he says, and nobody has ever paid him any rent.", "looks": "start", "showsLandlord": true },
+    { "text": "The badger is not at home. So it is up to you, and your shovel.", "looks": "start" },
+    { "text": "Go down the well, bring back what was taken, and build it up again. The bell comes last.", "looks": "well" }
+  ],
+  "ending": [
+    { "text": "The bell hangs in its tower again. It rang at seven, and nobody minded.", "looks": "bell" },
+    { "text": "The village has written to the Landlord. It is a bill: one oven, one anvil, one bench, five hives, and the noise.", "looks": "start" },
+    { "text": "Dear tenants. I have read your bill. I have read it again. May I pay in bricks?", "who": "The Landlord", "looks": "start", "showsLandlord": true },
+    { "text": "The tunnels stay open for whoever wants another night.", "looks": "well" }
+  ],
+  "lettersAfterNights": [
+    { "text": "Dear tenants of the upper floor. You have been walking in my tunnels. I would be grateful for the rent, at your convenience. Yours, the Landlord.", "who": "A letter" },
+    { "text": "Dear tenants. A reminder. My convenience was yesterday. Yours, the Landlord.", "who": "A second letter" },
+    { "text": "Tenants. Somebody dug a hole in my hole. That is charged separately. The Landlord.", "who": "A third letter" },
+    { "text": "I have counted my clods, and some are missing. I will not say who. It is you. L.", "who": "A fourth letter" },
+    { "text": "I am not angry. I have written this with a very hard pencil. L.", "who": "A fifth letter" },
+    { "text": "This is the last letter. The next one is also the last letter. L.", "who": "A sixth letter" }
+  ],
+  "lettersWhileBuilding": [
+    { "text": "I see a building going up. Buildings have floors, and floors stand on my ceiling. There is a ceiling charge. The Landlord.", "who": "A letter" },
+    { "text": "You are building again. I can hear it. Everything hears it. The Landlord.", "who": "A second letter" },
+    { "text": "A chimney, I notice. Whose smoke goes into whose air holes, I ask you? L.", "who": "A third letter" },
+    { "text": "Stop building. Please. I have a headache and a ring of keys, and I will not say which is worse. L.", "who": "A fourth letter" }
+  ],
+  "hall": {
+    "name": "The Landlord",
+    "begins": "Rent! You have come at last. Leave it by the door.",
+    "stages": ["That was a good coat. You owe me for the coat.", "I have other keys! I have so many keys!"],
+    "beaten": "Very well. We can talk about the rent. Another day.",
+    "seconds": 4.5
+  },
+  "voices": {
+    "Baker": "baker",
+    "Smith": "smith",
+    "Beekeeper": "beekeeper",
+    "Grandmother": "grandmother",
+    "The Landlord": "landlord"
+  },
+  "landlordLook": { "figure": "figures/landlord.json", "movements": "figures/landlord-movements.json", "height": 2.3, "spotSize": [2, 1.1], "spotDarkness": 0.6 },
+  "landlordStandsAt": [13, 8.6],
+  "texts": { "hint": "{menu-select}: go on    {pause}: skip" }
+}

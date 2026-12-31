@@ -37,7 +37,8 @@ public sealed class VillageGameTests
         // It takes a moment to rise, and another press in this time pays nothing.
         game.Play($"press {use}\nwait 1 step");
         Assert.Equal(1, village.Stay.State.GetLevel("oven"));
-        game.Play($"wait 120 steps\npress {use}");
+        // The Landlord writes while the bakery rises, and the letter is put away first.
+        game.Play($"wait 120 steps\npress pause\nwait 1 step\npress {use}");
         Assert.Equal(2, village.Stay.State.GetLevel("oven"));
 
         Walk(game, "move-down", () => village.Feet.Y <= 7.2f);
@@ -78,6 +79,7 @@ public sealed class VillageGameTests
         Click(game, VillageVisit.ToPlace(oven.At));
 
         Assert.Equal(1, village.Stay.State.GetLevel("oven"));
+        game.Play("wait 120 steps\npress pause\nwait 1 step");
 
         Click(game, VillageVisit.ToPlace(village.Stay.Rules.File.Well));
         game.Play("wait 120 steps");
@@ -200,6 +202,12 @@ public sealed class VillageGameTests
             start => new ActionRogueliteGame(start), canTakeScreenshots: canTakeScreenshots, screenSize: new ScreenSize(640, 360), playerFiles: playerFiles);
         game.Play("press menu-select\nwait 1 step");
         Assert.Equal(GameScreen.Village, game.Game.Flow.Screen);
+
+        if (game.Game.Flow.Reading is not null)
+        {
+            game.Play("press pause\nwait 1 step");
+        }
+
         return game;
     }
 

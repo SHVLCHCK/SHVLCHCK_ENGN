@@ -46,7 +46,7 @@ internal sealed class VillageRules
         map.IsSolidAboveAndBelow = true;
 
         // The conversations ask for what stands.
-        IEnumerable<string> facts = file.Buildings.SelectMany(building => new[] { $"{building.Name}-home", $"{building.Name}-built", $"{building.Name}-large" });
+        IEnumerable<string> facts = file.Buildings.SelectMany(building => new[] { $"{building.Name}-home", $"{building.Name}-built", $"{building.Name}-large" }).Concat(Story.StoryFacts.Computed);
         var conversations = ConversationFile.LoadAll(data, file.Villagers.Select(villager => villager.Conversation), file.Talk, facts);
         return new VillageRules(file, conversations, map, carrying);
     }

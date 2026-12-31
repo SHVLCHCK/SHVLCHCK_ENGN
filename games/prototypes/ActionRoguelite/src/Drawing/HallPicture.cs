@@ -10,6 +10,7 @@ using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Halls;
 using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Graphics;
+using Shvlchck.SoundMaking;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
@@ -51,8 +52,9 @@ internal sealed class HallPicture
     private readonly Effect nextStage;
     private readonly Effect beaten;
     private readonly Effect clodFalls;
-    private readonly Sound wallComes;
-    private readonly Sound wallStops;
+    private readonly Acoustics acoustics;
+    private readonly SoundRecipe wallComes;
+    private readonly SoundRecipe wallStops;
     private readonly Sound won;
     private readonly int rows;
     private PlayingEffect mound;
@@ -69,12 +71,14 @@ internal sealed class HallPicture
     /// <param name="enemies">The figures of the enemies.</param>
     /// <param name="shelf">The pictures.</param>
     /// <param name="devices">What draws and sounds.</param>
+    /// <param name="acoustics">How it sounds below the ground.</param>
     public HallPicture(
-        HallLookFile look, RoomLook roomLook, Room hall, HallFile settings, GameData data, EffectPlayer player, EnemyFigures enemies, PictureShelf shelf, Engine.GameDevices devices)
+        HallLookFile look, RoomLook roomLook, Room hall, HallFile settings, GameData data, EffectPlayer player, EnemyFigures enemies, PictureShelf shelf, Engine.GameDevices devices, Acoustics acoustics)
     {
         this.player = player;
         this.enemies = enemies;
         mixer = devices.Mixer;
+        this.acoustics = acoustics;
         rows = (int)hall.Size.Y - 2;
         walls = new PushingWallsPicture(look.Walls, settings.Walls, roomLook, rows, shelf, devices.Graphics);
         bell = new BellPicture(look.Bell, settings.Bell, shelf, devices.Graphics);
@@ -86,8 +90,8 @@ internal sealed class HallPicture
         nextStage = Read(look.Effects.NextStage);
         beaten = Read(look.Effects.Won);
         clodFalls = Read(look.Effects.ClodFalls);
-        wallComes = Sound.Load(data, look.Sounds.WallComes);
-        wallStops = Sound.Load(data, look.Sounds.WallStops);
+        wallComes = SoundRecipe.Read(data, look.Sounds.WallComes);
+        wallStops = SoundRecipe.Read(data, look.Sounds.WallStops);
         won = Sound.Load(data, look.Sounds.Won);
 
         Effect Read(string fileName)
@@ -169,7 +173,7 @@ internal sealed class HallPicture
 
         if (shown is PushingWallPhase.Warns or PushingWallPhase.Stays)
         {
-            mixer.PlayEffect(shown == PushingWallPhase.Warns ? wallComes : wallStops, SoundVolume);
+            acoustics.Play(shown == PushingWallPhase.Warns ? wallComes : wallStops, SoundVolume);
 
             for (float row = 1f + (BetweenDust / 2f); row < rows + 1f; row += BetweenDust)
             {

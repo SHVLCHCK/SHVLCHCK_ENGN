@@ -64,9 +64,9 @@
   "nightOver": {
     "heading": "Up the rope",
     "headingTop": 30,
-    "note": "Night {night}    Enemies: {beaten}    Chests: {treasures}    Lost things: {lost}\nVisitors: {visitors}    Soft walls: {walls}\nBricks for the village: {bricks}    At home: {kept}",
-    "noteTop": 150,
-    "itemsTop": 330,
+    "note": "Night {night}    Enemies: {beaten}    Chests: {treasures}    Lost things: {lost}\nVisitors: {visitors}    Soft walls: {walls}\nBricks for the village: {bricks}    At home: {kept}\nYou came to: {reached}\nStill missing: {missing}",
+    "noteTop": 140,
+    "itemsTop": 390,
     "items": [
       { "text": "Into the village", "action": "village" },
       { "text": "Begin a new night", "action": "newNight" },
@@ -77,9 +77,22 @@
   "nightWon": {
     "heading": "The night is won",
     "headingTop": 30,
-    "note": "The Landlord is beaten. Tomorrow he will want his rent again.\nNight {night}    Enemies: {beaten}    Chests: {treasures}    Lost things: {lost}    Visitors: {visitors}\nBricks for the village: {bricks}    At home: {kept}",
-    "noteTop": 150,
-    "itemsTop": 330,
+    "note": "The Landlord is beaten. Tomorrow he will want his rent again.\nNight {night}    Enemies: {beaten}    Chests: {treasures}    Lost things: {lost}    Visitors: {visitors}\nBricks for the village: {bricks}    At home: {kept}\nStill missing: {missing}",
+    "noteTop": 140,
+    "itemsTop": 390,
+    "items": [
+      { "text": "Into the village", "action": "village" },
+      { "text": "Begin a new night", "action": "newNight" },
+      { "text": "The same night again", "action": "sameNight" },
+      { "text": "Title screen", "action": "title" }
+    ]
+  },
+  "nightBeaten": {
+    "heading": "Beaten",
+    "headingTop": 30,
+    "note": "You will wake up beside the well. Half of the bricks in your bag are gone.\nNight {night}    Enemies: {beaten}    Chests: {treasures}    Lost things: {lost}\nBricks for the village: {bricks}    At home: {kept}\nYou came to: {reached}\nStill missing: {missing}",
+    "noteTop": 140,
+    "itemsTop": 390,
     "items": [
       { "text": "Into the village", "action": "village" },
       { "text": "Begin a new night", "action": "newNight" },
@@ -129,7 +142,6 @@
       { "action": "eat", "text": "Eat a honey cake" },
       { "action": "bag", "text": "Open the bag" },
       { "action": "swap", "text": "Swap the upgrades" },
-      { "action": "next-view", "text": "Next view" },
       { "action": "next-light", "text": "Next light" },
       { "action": "pause", "text": "Pause" }
     ],

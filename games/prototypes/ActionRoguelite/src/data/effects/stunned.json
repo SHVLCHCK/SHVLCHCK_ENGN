@@ -38,7 +38,7 @@
       "id": "pale", "kind": "look", "form": "tint", "color": "ring", "pattern": "spiral", "repeat": 1.4, "opacity": 0.3, "fill": 0.1,
       "flowUp": 0.2
     },
-    { "id": "hit-sound", "kind": "sound", "file": "sounds/wood-knock.wav", "volume": 0.6 },
+    { "id": "hit-sound", "kind": "sound", "file": "effects/sounds/wood-hit.json", "volume": 0.6 },
     { "id": "birds", "kind": "sound", "file": "sounds/dizzy.wav", "start": 0.1, "volume": 0.5, "repeatAfter": 1.25 }
   ]
 }

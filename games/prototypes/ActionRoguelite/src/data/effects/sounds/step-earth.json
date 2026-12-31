@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Step on earth",
+  "about": "Step on earth. It is made while it plays.",
+  "theme": "sounds",
+  "group": "Steps",
+  "tags": [
+    "dungeon"
+  ],
+  "views": [
+    "2d",
+    "3d"
+  ],
+  "style": "realistic",
+  "colors": {},
+  "sound": {
+    "kind": "step",
+    "ground": "mud",
+    "strength": 0.35,
+    "size": 1,
+    "grains": 20,
+    "variety": 0.7
+  }
+}

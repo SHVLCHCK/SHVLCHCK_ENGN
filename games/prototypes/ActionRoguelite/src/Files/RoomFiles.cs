@@ -146,6 +146,12 @@ internal sealed record TunnelLook
     [DataValue("The shapes and pictures.")]
     public required RoomLook Look { get; init; }
 
+    [DataValue("The room of the echo, as a file of an effect with a section room.", FileExtension = ".json")]
+    public required string Echo { get; init; }
+
+    [DataValue("The effect with the sound of a step on this ground.", FileExtension = ".json")]
+    public required string Step { get; init; }
+
     [DataValue("The torches, or other lamps on the walls.")]
     public required TorchLook Torches { get; init; }
 

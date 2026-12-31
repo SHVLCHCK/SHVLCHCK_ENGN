@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "A shovel against something hard",
+  "about": "A shovel against something hard. It is made while it plays.",
+  "theme": "sounds",
+  "group": "Hits that are heard",
+  "tags": [
+    "dungeon"
+  ],
+  "views": [
+    "2d",
+    "3d"
+  ],
+  "style": "realistic",
+  "colors": {},
+  "sound": {
+    "kind": "hit",
+    "ground": "metal",
+    "strength": 0.55,
+    "size": 0.8,
+    "tone": 0.4,
+    "variety": 0.5
+  }
+}

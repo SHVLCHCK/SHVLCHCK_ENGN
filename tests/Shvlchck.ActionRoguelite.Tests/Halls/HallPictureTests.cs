@@ -73,7 +73,7 @@ public sealed class HallPictureTests
     private static HeadlessGame<ActionRogueliteGame> Begin()
     {
         HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(start => new ActionRogueliteGame(start), canTakeScreenshots: true, screenSize: Size);
-        game.Play("press menu-select\npress menu-select\npress menu-select");
+        game.Play("press menu-select\npress pause\npress menu-select\npress menu-select");
         game.Game.Flow.Run.TryRoom(TestHall.RoomName);
         return game;
     }

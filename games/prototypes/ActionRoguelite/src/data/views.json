@@ -3,18 +3,5 @@
   "formatVersion": 1,
   "looksAbove": 0.5,
   "showsTiles": [13.2, 9.6],
-  "views": [
-    {
-      "name": "Middle",
-      "camera": { "degreesDown": 50, "degreesAround": 0, "distance": 20, "degreesOfView": 28, "secondsBehind": 0.18, "secondsBehindInHeight": 0.18 }
-    },
-    {
-      "name": "Low",
-      "camera": { "degreesDown": 38, "degreesAround": 0, "distance": 20, "degreesOfView": 28, "secondsBehind": 0.18, "secondsBehindInHeight": 0.18 }
-    },
-    {
-      "name": "High",
-      "camera": { "degreesDown": 62, "degreesAround": 0, "distance": 20, "degreesOfView": 28, "secondsBehind": 0.18, "secondsBehindInHeight": 0.18 }
-    }
-  ]
+  "camera": { "degreesDown": 50, "degreesAround": 0, "distance": 20, "degreesOfView": 28, "secondsBehind": 0.18, "secondsBehindInHeight": 0.18 }
 }

@@ -8,6 +8,7 @@ using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Inventory;
 using Shvlchck.Games.ActionRoguelite.Numbers;
 using Shvlchck.Games.ActionRoguelite.Plans;
+using Shvlchck.Games.ActionRoguelite.Story;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
 using Shvlchck.Games.ActionRoguelite.Village;
 using Shvlchck.SavedGames;
@@ -264,6 +265,7 @@ internal sealed class NightRun : IBagHolder
     {
         if (FindSaved() is SavedNight givenUp)
         {
+            save.CountNight(NightOutcome.Beaten, givenUp.Tally.Lost > 0);
             LoseHalf(new Belongings(fight.Carrying, givenUp.Things, CountBagSquares()));
         }
     }
@@ -352,6 +354,7 @@ internal sealed class NightRun : IBagHolder
                 IsOver = true;
                 BroughtHome = Bricks + Belongings.Grids.Count(Belongings.Chest, CarryingRules.Brick);
                 Belongings.Grids.Remove(Belongings.Chest, CarryingRules.Brick, Belongings.Grids.Count(Belongings.Chest, CarryingRules.Brick));
+                save.CountNight(Visit.Hall?.IsOver == true ? NightOutcome.Won : NightOutcome.ClimbedUp, Tally.Lost > 0);
                 TakeHome(Belongings, BroughtHome);
                 break;
 
@@ -370,6 +373,8 @@ internal sealed class NightRun : IBagHolder
         {
             if (Visit.End == VisitEnd.Beaten)
             {
+                BroughtHome = (Belongings.Bricks + 1) / 2;
+                save.CountNight(NightOutcome.Beaten, Tally.Lost > 0);
                 LoseHalf(Belongings);
                 IsOver = true;
                 WasBeaten = true;

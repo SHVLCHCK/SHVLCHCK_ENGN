@@ -38,6 +38,6 @@
       "spreadUp": [0, 0.4], "outwardSpeed": [0.1, 0.6], "slowing": 2.5, "rising": [-0.5, 0], "opacity": ["fade", 0.55]
     },
     { "id": "shake", "kind": "feel", "shake": 0.02, "vibrateSlow": 0.4, "seconds": 0.18 },
-    { "id": "sound", "kind": "sound", "file": "sounds/earth-crumble.wav", "volume": 0.85, "pitch": [0.92, 1.08] }
+    { "id": "sound", "kind": "sound", "file": "effects/sounds/earth-crumble.json", "volume": 0.85, "pitch": [0.92, 1.08] }
   ]
 }

@@ -141,7 +141,8 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 120 | [A village that grows](../games/prototypes/ActionRoguelite/docs/man/README.md#the-village) in ActionRoguelite, from the bricks and the lost things that the heroine brings home |
 | 121 | [The Landlord](../games/prototypes/ActionRoguelite/docs/man/README.md#the-landlord) in ActionRoguelite, a boss with three stages whose walls move and whom only a bell dazes. Any game can now [put an enemy somewhere else](man/AI-Guide.md#fights-and-enemies) during a fight |
 | 122 | [Everybody drawn and moving](../games/prototypes/ActionRoguelite/docs/man/README.md#the-bag-and-what-she-wears) in ActionRoguelite. The heroine wears the hats and boots that she finds, and the villagers look at her and talk |
-| 123 | [Three kinds of tunnel and a finished village](../games/prototypes/ActionRoguelite/docs/man/README.md#three-views-and-the-lights) in ActionRoguelite, each place in its own light, and an effect for everything that happens. The library of SFXEDTR has four more effects from it: honey that splashes, something picked up, light from a chest, and flames on the ground |
+| 123 | [Three kinds of tunnel and a finished village](../games/prototypes/ActionRoguelite/docs/man/README.md#the-lights) in ActionRoguelite, each place in its own light, and an effect for everything that happens. The library of SFXEDTR has four more effects from it: honey that splashes, something picked up, light from a chest, and flames on the ground |
+| 124 | [The story](../games/prototypes/ActionRoguelite/docs/man/README.md#the-story) of ActionRoguelite: why she goes down and how it ends, the Landlord's letters, villagers with something new after each night, music, and sounds with the echo of each place. Only the middle view is left |
 
 All of it was made and tried on Windows.
 

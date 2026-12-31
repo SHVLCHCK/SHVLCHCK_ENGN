@@ -7,7 +7,8 @@
     {
       "heading": "Sound",
       "lines": [
-        { "text": "Sounds", "setting": "effectsVolume" },
+        { "text": "Sounds", "setting": "effectsVolume", "note": "Also how loud people murmur." },
+        { "text": "Music", "setting": "musicVolume" },
         { "text": "Silent in the background", "setting": "silentInBackground", "note": "Nothing is heard while you use another program." }
       ]
     },

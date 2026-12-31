@@ -98,7 +98,7 @@ public sealed class FightPictureTests
     private static HeadlessGame<ActionRogueliteGame> Begin(ScreenSize size)
     {
         HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(start => new ActionRogueliteGame(start), canTakeScreenshots: true, screenSize: size);
-        game.Play("press menu-select\npress menu-select\npress menu-select");
+        game.Play("press menu-select\npress pause\npress menu-select\npress menu-select");
         game.Game.Flow.Run.TryRoom("first");
         return game;
     }

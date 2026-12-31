@@ -6,44 +6,212 @@
       "needs": [
         "anvil-large"
       ],
-      "goTo": "large"
+      "unless": [
+        "said-smith-large-1"
+      ],
+      "goTo": "large-1"
     },
     {
       "needs": [
         "anvil-built"
       ],
-      "goTo": "built"
+      "unless": [
+        "anvil-large",
+        "said-smith-built-1"
+      ],
+      "goTo": "built-1"
     },
     {
       "needs": [
         "anvil-home"
       ],
-      "goTo": "home"
+      "unless": [
+        "anvil-built",
+        "said-smith-home-1"
+      ],
+      "goTo": "home-1"
     },
     {
-      "goTo": "hello"
+      "unless": [
+        "anvil-home",
+        "said-smith-missing-1"
+      ],
+      "goTo": "missing-1"
+    },
+    {
+      "needs": [
+        "found-lost"
+      ],
+      "unless": [
+        "tonight-smith-outcome"
+      ],
+      "goTo": "lost"
+    },
+    {
+      "needs": [
+        "after-won"
+      ],
+      "unless": [
+        "tonight-smith-outcome"
+      ],
+      "goTo": "won"
+    },
+    {
+      "needs": [
+        "after-beaten"
+      ],
+      "unless": [
+        "tonight-smith-outcome"
+      ],
+      "goTo": "beaten"
+    },
+    {
+      "needs": [
+        "after-rope"
+      ],
+      "unless": [
+        "tonight-smith-outcome"
+      ],
+      "goTo": "rope"
+    },
+    {
+      "needs": [
+        "many-bricks"
+      ],
+      "unless": [
+        "tonight-smith-outcome"
+      ],
+      "goTo": "bricks"
+    },
+    {
+      "needs": [
+        "gossip-1"
+      ],
+      "unless": [
+        "tonight-smith-gossip"
+      ],
+      "goTo": "gossip-1"
+    },
+    {
+      "needs": [
+        "gossip-2"
+      ],
+      "unless": [
+        "tonight-smith-gossip"
+      ],
+      "goTo": "gossip-2"
+    },
+    {
+      "needs": [
+        "gossip-3"
+      ],
+      "unless": [
+        "tonight-smith-gossip"
+      ],
+      "goTo": "gossip-3"
+    },
+    {
+      "needs": [
+        "gossip-4"
+      ],
+      "unless": [
+        "tonight-smith-gossip"
+      ],
+      "goTo": "gossip-4"
+    },
+    {
+      "needs": [
+        "gossip-5"
+      ],
+      "unless": [
+        "tonight-smith-gossip"
+      ],
+      "goTo": "gossip-5"
+    },
+    {
+      "needs": [
+        "gossip-6"
+      ],
+      "unless": [
+        "tonight-smith-gossip"
+      ],
+      "goTo": "gossip-6"
+    },
+    {
+      "needs": [
+        "anvil-large"
+      ],
+      "unless": [
+        "said-smith-large-2"
+      ],
+      "goTo": "large-2"
+    },
+    {
+      "needs": [
+        "anvil-built"
+      ],
+      "unless": [
+        "anvil-large",
+        "said-smith-built-2"
+      ],
+      "goTo": "built-2"
+    },
+    {
+      "needs": [
+        "anvil-home"
+      ],
+      "unless": [
+        "anvil-built",
+        "said-smith-home-2"
+      ],
+      "goTo": "home-2"
+    },
+    {
+      "unless": [
+        "anvil-home",
+        "said-smith-missing-2"
+      ],
+      "goTo": "missing-2"
+    },
+    {
+      "needs": [
+        "anvil-large"
+      ],
+      "goTo": "large-1"
+    },
+    {
+      "needs": [
+        "anvil-built"
+      ],
+      "goTo": "built-1"
+    },
+    {
+      "needs": [
+        "anvil-home"
+      ],
+      "goTo": "home-1"
+    },
+    {
+      "goTo": "missing-1"
     }
   ],
   "parts": {
-    "hello": {
+    "large-1": {
+      "sets": [
+        "said-smith-large-1"
+      ],
       "lines": [
         {
           "who": "Smith",
-          "says": "No anvil, no pickaxe. I can only offer advice, and it is mostly: hit them first."
+          "says": "Two trowels, quick as a gossip. Do not use them on the porridge."
         }
       ],
       "goTo": "end"
     },
-    "home": {
-      "lines": [
-        {
-          "who": "Smith",
-          "says": "That is my anvil. A smithy needs bricks, though."
-        }
+    "built-1": {
+      "sets": [
+        "said-smith-built-1"
       ],
-      "goTo": "end"
-    },
-    "built": {
       "lines": [
         {
           "who": "Smith",
@@ -52,11 +220,206 @@
       ],
       "goTo": "end"
     },
-    "large": {
+    "home-1": {
+      "sets": [
+        "said-smith-home-1"
+      ],
       "lines": [
         {
           "who": "Smith",
-          "says": "Two trowels, quick as a gossip. Do not use them on the porridge."
+          "says": "That is my anvil. A smithy needs bricks, though."
+        }
+      ],
+      "goTo": "end"
+    },
+    "missing-1": {
+      "sets": [
+        "said-smith-missing-1"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "No anvil, no pickaxe. I can only offer advice, and it is mostly: hit them first."
+        }
+      ],
+      "goTo": "end"
+    },
+    "lost": {
+      "sets": [
+        "tonight-smith-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "That came out of the ground in one piece. I am a little offended how easy you made it look."
+        }
+      ],
+      "goTo": "end"
+    },
+    "won": {
+      "sets": [
+        "tonight-smith-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "The keys are quiet. I could make you a lovely lock for them."
+        }
+      ],
+      "goTo": "end"
+    },
+    "beaten": {
+      "sets": [
+        "tonight-smith-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "Beaten, were you? Hold the handle nearer the end next time."
+        }
+      ],
+      "goTo": "end"
+    },
+    "rope": {
+      "sets": [
+        "tonight-smith-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "Not a dent on the shovel that I would call a dent."
+        }
+      ],
+      "goTo": "end"
+    },
+    "bricks": {
+      "sets": [
+        "tonight-smith-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "All those bricks. Build something loud."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-1": {
+      "sets": [
+        "tonight-smith-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "I sharpened the baker's knife. It is now dangerous to bread."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-2": {
+      "sets": [
+        "tonight-smith-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "The ground is warm over by the well. I do not like it."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-3": {
+      "sets": [
+        "tonight-smith-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "Somebody asked me for a key. I said which lock, and he ran."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-4": {
+      "sets": [
+        "tonight-smith-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "I counted my nails. One is gone. Moles."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-5": {
+      "sets": [
+        "tonight-smith-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "I dreamt about iron. Nothing happened, it was lovely."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-6": {
+      "sets": [
+        "tonight-smith-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "Keep your feet moving down there. Iron is for standing still."
+        }
+      ],
+      "goTo": "end"
+    },
+    "large-2": {
+      "sets": [
+        "said-smith-large-2"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "My smithy is larger than my house now. My wife has noticed."
+        }
+      ],
+      "goTo": "end"
+    },
+    "built-2": {
+      "sets": [
+        "said-smith-built-2"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "The forge is hot again. I had missed being sooty."
+        }
+      ],
+      "goTo": "end"
+    },
+    "home-2": {
+      "sets": [
+        "said-smith-home-2"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "An anvil outdoors is a very expensive chair."
+        }
+      ],
+      "goTo": "end"
+    },
+    "missing-2": {
+      "sets": [
+        "said-smith-missing-2"
+      ],
+      "lines": [
+        {
+          "who": "Smith",
+          "says": "I hammered a spoon on a stone today. It did not help either of us."
         }
       ],
       "goTo": "end"

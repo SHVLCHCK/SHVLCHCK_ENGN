@@ -106,10 +106,10 @@ internal sealed record HallEffects
 /// <summary>The sounds of the hall.</summary>
 internal sealed record HallSounds
 {
-    [DataValue("When a wall begins to tremble.", FileExtension = ".wav")]
+    [DataValue("When a wall begins to tremble.", FileExtension = ".json")]
     public required string WallComes { get; init; }
 
-    [DataValue("When a wall stops.", FileExtension = ".wav")]
+    [DataValue("When a wall stops.", FileExtension = ".json")]
     public required string WallStops { get; init; }
 
     [DataValue("When he is beaten.", FileExtension = ".wav")]

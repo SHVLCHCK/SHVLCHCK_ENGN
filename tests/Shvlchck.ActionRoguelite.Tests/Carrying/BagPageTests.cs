@@ -420,7 +420,14 @@ public sealed class BagPageTests
 
         HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(
             start => new ActionRogueliteGame(start), canTakeScreenshots: true, screenSize: screenSize, playerFiles: playerFiles);
-        game.Play("press menu-select\npress bag");
+        game.Play("press menu-select");
+
+        if (game.Game.Flow.Reading is not null)
+        {
+            game.Play("press pause");
+        }
+
+        game.Play("press bag");
         Assert.Equal(GameScreen.Bag, game.Game.Flow.Screen);
         return game;
     }
@@ -518,7 +525,7 @@ public sealed class BagPageTests
     {
         windowSize = screenSize;
         HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(start => new ActionRogueliteGame(start), canTakeScreenshots: true, screenSize: screenSize);
-        game.Play("press menu-select\npress menu-select\npress menu-select");
+        game.Play("press menu-select\npress pause\npress menu-select\npress menu-select");
         return game;
     }
 }

@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "The Landlord's corridors",
+  "about": "How sounds echo there.",
+  "theme": "sounds",
+  "group": "Rooms",
+  "tags": [
+    "room",
+    "dungeon"
+  ],
+  "views": [
+    "2d",
+    "3d"
+  ],
+  "style": "realistic",
+  "colors": {},
+  "room": {
+    "size": 3,
+    "length": 35,
+    "hardness": 0.7,
+    "strength": 0.4
+  }
+}

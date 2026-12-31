@@ -37,6 +37,6 @@
       "life": [0.4, 0.9], "size": ["hold", 0.03, 0.06], "forwardSpeed": [0.3, 2], "outwardSpeed": [0.5, 2.2], "gravity": 10,
       "groundBelow": 0.8
     },
-    { "id": "sound", "kind": "sound", "file": "sounds/earth-thud.wav", "volume": 0.8, "pitch": [0.93, 1.07] }
+    { "id": "sound", "kind": "sound", "file": "effects/sounds/earth-hit.json", "volume": 0.8, "pitch": [0.93, 1.07] }
   ]
 }
