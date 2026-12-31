@@ -7,7 +7,7 @@ using Shvlchck.Games.ActionRoguelite.Upgrades;
 
 namespace Shvlchck.Games.ActionRoguelite.Files;
 
-/// <summary>The contents of <c>fight/upgrades.json</c>: the upgrades, and the numbers that they change.</summary>
+/// <summary>The contents of <c>fight/upgrades.json</c>: the upgrades, and the numbers that they and the things she wears change.</summary>
 internal sealed record UpgradesFile
 {
     public const string FileName = "fight/upgrades.json";
@@ -33,7 +33,7 @@ internal sealed record UpgradesFile
     [DataValue("How far a spark can jump, in tiles.", Minimum = 0.5, Maximum = 20)]
     public required float TilesToNextSpark { get; init; }
 
-    [DataValue("The numbers that upgrades change. The game needs exactly these names, and says so when one is missing.")]
+    [DataValue("The numbers that upgrades and worn things change. The game needs exactly these names, and says so when one is missing.")]
     public required IReadOnlyDictionary<string, ShownNumber> Numbers { get; init; }
 
     [DataValue("The upgrades, by names of your own, such as 'longer-handle'. A saved night remembers these names.")]
@@ -46,10 +46,16 @@ internal sealed record ShownNumber : NumberSettings
     [DataValue("What a card calls the number, such as 'Reach'.")]
     public required string Word { get; init; }
 
+    [DataValue("What it is called where nothing else says what it belongs to, such as 'Shaken ground'. Leave it out when the word is clear by itself.")]
+    public string? LongWord { get; init; }
+
     [DataValue(
-        "How a card shows it: 'share' as a part of 100 %, 'count' as a whole number, 'seconds' and 'tiles' with their unit, and 'hearts' together with "
-            + "the hearts that she always has.")]
+        "How a card shows it: 'share' as a part of 100 %, 'count' as a whole number, 'seconds' and 'tiles' with their unit, 'hearts' together with "
+            + "the hearts that she always has, and 'yesNo' as a word, where anything above 0 is a yes.")]
     public required NumberKind Shown { get; init; }
+
+    [DataValue("Whether less of it is better, such as the time for a swing. Leave it out for no.")]
+    public bool? LessIsBetter { get; init; }
 }
 
 /// <summary>How a number is written.</summary>
@@ -61,6 +67,7 @@ internal enum NumberKind
     Seconds,
     Tiles,
     Hearts,
+    YesNo,
 }
 
 /// <summary>One upgrade.</summary>

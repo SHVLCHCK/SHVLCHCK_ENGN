@@ -63,7 +63,7 @@ public sealed class FightPictureTests
         game.Game.Flow.Run.TryRoom("rope-chamber", like: SavedNight.Begin(1) with
         {
             Upgrades = new Dictionary<string, int> { ["longer-handle"] = 2, ["hot-heels"] = 1, ["second-breakfast"] = 3, ["queen-bee"] = 1, ["warm-tea"] = 1 },
-            Bricks = 37,
+            Things = game.Game.Flow.Run.Belongings.Rules.ListStart(bricks: 37),
         });
         game.Play("press pause\npress menu-down\npress menu-select\nwait 10 steps");
         return game.TakeScreenshot();
@@ -83,8 +83,7 @@ public sealed class FightPictureTests
     {
         game.Game.Flow.Run.TryRoom("first", like: SavedNight.Begin(1) with
         {
-            ToolNumber = 2,
-            JarNumber = 1,
+            Things = game.Game.Flow.Run.Belongings.Rules.ListStart(tool: 2, jar: 1),
             Upgrades = new Dictionary<string, int> { ["hot-heels"] = 3, ["apron-bees"] = 3 },
         });
         RoomVisit visit = game.Game.Flow.Visit;

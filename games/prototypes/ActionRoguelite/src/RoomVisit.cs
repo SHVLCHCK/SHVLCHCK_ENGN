@@ -4,8 +4,10 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
+using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Digging;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.Games.ActionRoguelite.Inventory;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
@@ -20,6 +22,7 @@ namespace Shvlchck.Games.ActionRoguelite;
 /// <param name="IsChangingTool">Whether she shall take the next tool.</param>
 /// <param name="IsThrowing">Whether she shall use a jar.</param>
 /// <param name="IsChangingJar">Whether she shall take the next kind of jars.</param>
+/// <param name="IsEating">Whether she shall eat a honey cake.</param>
 internal readonly record struct RoomWish(
     Vector2 Steering,
     bool IsSwinging = false,
@@ -27,14 +30,14 @@ internal readonly record struct RoomWish(
     bool IsDigging = false,
     bool IsChangingTool = false,
     bool IsThrowing = false,
-    bool IsChangingJar = false);
+    bool IsChangingJar = false,
+    bool IsEating = false);
 
 /// <summary>How she comes into a room.</summary>
 /// <param name="Ways">How many ways lead on.</param>
 /// <param name="Health">How many hearts she still has, or null for all.</param>
-/// <param name="ToolNumber">Which tool she holds, counted from 0.</param>
-/// <param name="JarNumber">Which kind of jars she wears, counted from 0.</param>
-internal readonly record struct VisitBeginning(int Ways, int? Health = null, int ToolNumber = 0, int JarNumber = 0);
+/// <param name="Belongings">What she has with her, or null for what she has before the first night.</param>
+internal readonly record struct VisitBeginning(int Ways, int? Health = null, Belongings? Belongings = null);
 
 /// <summary>How a visit ended.</summary>
 internal enum VisitEnd
@@ -76,8 +79,9 @@ internal sealed class RoomVisit
     /// <summary>A stick that is pushed less than this does not turn her.</summary>
     private const float LeastSteering = 0.2f;
 
-    private readonly FightFiles files;
-    private readonly Walker walker;
+    private readonly int stepsPerSecond;
+    private FightFiles files;
+    private Walker walker;
     private readonly float secondsPerStep;
     private readonly Vector2? rope;
     private readonly HeroineTricks tricks;
@@ -95,9 +99,10 @@ internal sealed class RoomVisit
         Room room, WavesFile? waves, FightFiles files, RandomNumbers random, int stepsPerSecond, VisitBeginning beginning = default)
     {
         this.files = files;
+        this.stepsPerSecond = stepsPerSecond;
         Room = room;
-        ToolNumber = beginning.ToolNumber;
-        JarNumber = beginning.JarNumber;
+        Belongings = beginning.Belongings ?? new Belongings(files.Carrying);
+        Ground = new GroundThings(Belongings, files.Carrying.Inventory.PicksUpWithinTiles);
         JarsLeft = files.Extras.Jars;
         secondsPerStep = 1f / stepsPerSecond;
         rope = room.FindPlace(RoomKinds.RopeMark);
@@ -148,7 +153,7 @@ internal sealed class RoomVisit
     /// <summary>Who can still call others.</summary>
     public CallLimits Calls { get; }
 
-    /// <summary>The files as they are with her upgrades. Whoever draws her moves or her blows uses these.</summary>
+    /// <summary>The files as they are with her upgrades and the things that she wears. Whoever draws her moves or her blows uses these.</summary>
     public FightFiles Files => files;
 
     /// <summary>How much room she needs.</summary>
@@ -167,16 +172,31 @@ internal sealed class RoomVisit
     public ToolEntry Tool => files.Heroine.Tools[ToolNumber];
 
     /// <summary>Which of the tools that is, counted from 0.</summary>
-    public int ToolNumber { get; private set; }
+    public int ToolNumber => Belongings.ToolNumber;
 
     /// <summary>The kind of jars that she wears.</summary>
     public JarEntry Jar => files.Heroine.Jars[JarNumber];
 
     /// <summary>Which kind of jars that is, counted from 0.</summary>
-    public int JarNumber { get; private set; }
+    public int JarNumber => Belongings.JarNumber;
 
     /// <summary>How many jars are left. They are full again in every room, and after every won fight.</summary>
     public int JarsLeft { get; private set; }
+
+    /// <summary>What is in her bag and what she wears.</summary>
+    public Belongings Belongings { get; }
+
+    /// <summary>What lies on the ground, apart from hearts and the bricks that fly to her.</summary>
+    public GroundThings Ground { get; }
+
+    /// <summary>What happened last with her things.</summary>
+    public CarryingNews News { get; private set; }
+
+    /// <summary>How long ago that was.</summary>
+    public float SecondsSinceNews { get; private set; }
+
+    /// <summary>Whether it happened in the last step.</summary>
+    public bool IsNewsNew { get; private set; }
 
     /// <summary>How many bricks she picked up in this room.</summary>
     public int BrickCount => bricks.Count;
@@ -228,6 +248,7 @@ internal sealed class RoomVisit
         SoftWalls.BeginStep();
         DugHole = null;
         HasJustFoundThing = false;
+        IsNewsNew = false;
 
         if (IsAtRope && wish.IsSwinging)
         {
@@ -259,6 +280,7 @@ internal sealed class RoomVisit
         Waves?.Step(Heroine);
         Enemies.Step(Heroine);
         LetNewOnesClimbOut();
+        SecondsSinceNews += secondsPerStep;
         PickThingsUp();
         tricks.Send();
         Fight.EndStep();
@@ -270,6 +292,75 @@ internal sealed class RoomVisit
         FindThing();
         StepWays();
         return true;
+    }
+
+    /// <summary>
+    /// Changes everything that she can do, because she put something on or chose an upgrade. It counts at once. Only how far away things fly to
+    /// her from stays as it is until the next room.
+    /// </summary>
+    /// <param name="changed">The files with everything in them that she has now.</param>
+    public void Change(FightFiles changed)
+    {
+        JarsLeft = Math.Clamp(JarsLeft + changed.Extras.Jars - files.Extras.Jars, 0, changed.Extras.Jars);
+
+        if (changed.Heroine.Walk != files.Heroine.Walk)
+        {
+            walker = new Walker(Map, changed.Heroine.Walk, Feet, stepsPerSecond);
+        }
+
+        files = changed;
+        tricks.Files = changed;
+        bricks.Settings = changed.Fight.Bricks;
+        Fight.Change(Heroine, changed.Fight.Heroine, changed.Moves);
+    }
+
+    /// <summary>Puts everything in a square of the bag on the ground.</summary>
+    /// <returns>Why it did not happen, or that it did.</returns>
+    public MoveAnswer PutDown(SquarePlace square)
+    {
+        MoveAnswer answer = Belongings.Grids.Take(square, out ThingStack stack);
+
+        if (answer == MoveAnswer.Done)
+        {
+            Ground.Lay(stack, Feet, isPutDown: true);
+        }
+
+        return answer;
+    }
+
+    /// <summary>Eats a honey cake out of the bag, at any time.</summary>
+    /// <returns>Whether she ate one.</returns>
+    public bool Eat()
+    {
+        if (Heroine.IsBeaten)
+        {
+            return false;
+        }
+
+        CarryingNewsKind kind = Heroine.Health == Heroine.MostHealth ? CarryingNewsKind.NotHungry
+            : Belongings.Grids.Remove(Belongings.Bag, CarryingRules.Cake, 1) != MoveAnswer.Done ? CarryingNewsKind.NoCake
+            : CarryingNewsKind.Ate;
+        Tell(new CarryingNews(kind));
+
+        if (kind == CarryingNewsKind.Ate)
+        {
+            Heroine.Heal(files.Extras.CakeHearts);
+        }
+
+        return kind == CarryingNewsKind.Ate;
+    }
+
+    /// <summary>Says that the bag stays shut while there is a fight.</summary>
+    public void RefuseBag()
+    {
+        Tell(new CarryingNews(CarryingNewsKind.FightGoesOn));
+    }
+
+    private void Tell(CarryingNews news)
+    {
+        News = news;
+        SecondsSinceNews = 0f;
+        IsNewsNew = true;
     }
 
     private bool Reaches(Vector2 place)
@@ -296,12 +387,38 @@ internal sealed class RoomVisit
         {
             if (thing.Name == Brick)
             {
-                bricks.PickUp();
+                PickBrickUp();
             }
             else
             {
                 Heroine.Heal(1);
             }
+        }
+
+        Ground.Step(Heroine.Middle);
+
+        foreach (ThingStack taken in Ground.Taken)
+        {
+            Tell(new CarryingNews(CarryingNewsKind.Took, taken.Thing, taken.Count));
+        }
+
+        if (Ground.WasRefused)
+        {
+            Tell(new CarryingNews(CarryingNewsKind.BagIsFull));
+        }
+    }
+
+    /// <summary>A brick that has no room in the bag falls down again beside her.</summary>
+    private void PickBrickUp()
+    {
+        if (Belongings.Grids.Add(Belongings.Bag, new ThingStack(Brick)) == MoveAnswer.Done)
+        {
+            bricks.PickUp();
+        }
+        else
+        {
+            Ground.Lay(new ThingStack(Brick), Feet, isRefused: true);
+            Tell(new CarryingNews(CarryingNewsKind.BagIsFull));
         }
     }
 
@@ -349,14 +466,19 @@ internal sealed class RoomVisit
     /// <summary>The fight remembers what the player wishes, also while everybody stands still.</summary>
     private void Listen(in RoomWish wish)
     {
-        if (wish.IsChangingTool)
+        if (wish.IsChangingTool && !Belongings.TakeNextTool())
         {
-            ToolNumber = (ToolNumber + 1) % files.Heroine.Tools.Count;
+            Tell(new CarryingNews(CarryingNewsKind.NoOtherTool));
         }
 
-        if (wish.IsChangingJar)
+        if (wish.IsChangingJar && !Belongings.TakeNextJar())
         {
-            JarNumber = (JarNumber + 1) % files.Heroine.Jars.Count;
+            Tell(new CarryingNews(CarryingNewsKind.NoOtherJar));
+        }
+
+        if (wish.IsEating)
+        {
+            _ = Eat();
         }
 
         if (wish.Steering.Length() > LeastSteering)

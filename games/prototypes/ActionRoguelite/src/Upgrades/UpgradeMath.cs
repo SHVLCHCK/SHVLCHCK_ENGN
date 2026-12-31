@@ -13,7 +13,10 @@ namespace Shvlchck.Games.ActionRoguelite.Upgrades;
 /// </summary>
 internal static class UpgradeMath
 {
-    /// <summary>What she wears counts before the upgrades, which are this group.</summary>
+    /// <summary>What she wears counts first.</summary>
+    public const int WornGroup = 0;
+
+    /// <summary>The upgrades of the night count on top of what she wears.</summary>
     public const int UpgradeGroup = 1;
 
     public const string Bee = "bee";
@@ -22,22 +25,27 @@ internal static class UpgradeMath
     public const string HotEarth = "hot-earth";
     public const string ShakenGround = "shaken-ground";
     public const string Prickles = "prickles";
+    public const string Burst = "burst";
 
     /// <summary>Works out all numbers, with the reasons for each.</summary>
     /// <param name="file">The upgrades.</param>
     /// <param name="upgrades">How often she has each upgrade.</param>
-    public static IReadOnlyDictionary<string, NumberResult> CountNumbers(UpgradesFile file, IReadOnlyDictionary<string, int> upgrades)
+    /// <param name="worn">What the things that she wears do, or null for nothing.</param>
+    public static IReadOnlyDictionary<string, NumberResult> CountNumbers(
+        UpgradesFile file, IReadOnlyDictionary<string, int> upgrades, IReadOnlyList<NumberSource>? worn = null)
     {
         return NumberCounter.Count(
-            file.Numbers, [.. upgrades.Select(upgrade => new NumberSource(upgrade.Key, UpgradeGroup, upgrade.Value, file.Upgrades[upgrade.Key].Changes))]);
+            file.Numbers,
+            [.. worn ?? [], .. upgrades.Select(upgrade => new NumberSource(upgrade.Key, UpgradeGroup, upgrade.Value, file.Upgrades[upgrade.Key].Changes))]);
     }
 
-    /// <summary>Gives the files as they are with some upgrades. The files that were read stay as they are.</summary>
+    /// <summary>Gives the files as they are with some upgrades and worn things. The files that were read stay as they are.</summary>
     /// <param name="files">The files as they were read.</param>
     /// <param name="upgrades">How often she has each upgrade.</param>
-    public static FightFiles Apply(FightFiles files, IReadOnlyDictionary<string, int> upgrades)
+    /// <param name="worn">What the things that she wears do, or null for nothing.</param>
+    public static FightFiles Apply(FightFiles files, IReadOnlyDictionary<string, int> upgrades, IReadOnlyList<NumberSource>? worn = null)
     {
-        IReadOnlyDictionary<string, NumberResult> numbers = CountNumbers(files.Upgrades, upgrades);
+        IReadOnlyDictionary<string, NumberResult> numbers = CountNumbers(files.Upgrades, upgrades, worn);
         MovesFile moves = ChangeMoves(files, Get);
 
         return files with
@@ -47,6 +55,7 @@ internal static class UpgradeMath
             Fight = files.Fight with
             {
                 Heroine = files.Fight.Heroine with { Health = Math.Max(files.Fight.Heroine.Health + GetWhole(HeroineNumbers.MoreHearts), 1) },
+                Bricks = ChangeBricks(files.Fight.Bricks, Get(HeroineNumbers.Bricks)),
             },
             Enemies = files.Enemies with
             {
@@ -61,7 +70,10 @@ internal static class UpgradeMath
                 Get(HeroineNumbers.Fire) > 0f,
                 Get(HeroineNumbers.Shake) > 0f,
                 GetWhole(HeroineNumbers.ApronBees),
-                Get(HeroineNumbers.Prickles) > 0f),
+                Get(HeroineNumbers.Prickles) > 0f,
+                Get(HeroineNumbers.Burst) > 0f,
+                GetWhole(HeroineNumbers.CakeHearts),
+                Get(HeroineNumbers.SeesWalls) > 0f),
         };
 
         float Get(string name)
@@ -73,6 +85,16 @@ internal static class UpgradeMath
         {
             return (int)MathF.Round(Get(name));
         }
+    }
+
+    private static BrickSettings ChangeBricks(BrickSettings bricks, float share)
+    {
+        return bricks with
+        {
+            EnemyChances = bricks.EnemyChances.ToDictionary(chance => chance.Key, chance => MathF.Min(chance.Value * share, 1f)),
+            WallChance = MathF.Min(bricks.WallChance * share, 1f),
+            DigChance = MathF.Min(bricks.DigChance * share, 1f),
+        };
     }
 
     private static MovesFile ChangeMoves(FightFiles files, Func<string, float> get)
@@ -91,6 +113,7 @@ internal static class UpgradeMath
         }
 
         Change(RoomVisit.Roll, part => part is DashPart dash ? dash with { Tiles = dash.Tiles * get(HeroineNumbers.Roll) } : part);
+        Change(RoomVisit.Dig, part => part with { Seconds = part.Seconds * get(HeroineNumbers.DigTime) });
         Change(
             files.Fight.Holes.Begins,
             part => part is RestPart { IsOpen: true } rest ? rest with { Seconds = rest.Seconds * get(HeroineNumbers.HoleTime) } : part);
@@ -99,6 +122,7 @@ internal static class UpgradeMath
         clouds[HotEarth] = clouds[HotEarth] with { Seconds = get(HeroineNumbers.Fire) };
         clouds[ShakenGround] = clouds[ShakenGround] with { Tiles = get(HeroineNumbers.Shake) };
         clouds[Prickles] = clouds[Prickles] with { Tiles = get(HeroineNumbers.Prickles) };
+        clouds[Burst] = clouds[Burst] with { Tiles = get(HeroineNumbers.Burst) };
         return files.Moves with { Moves = moves, Clouds = clouds };
 
         void Change(string name, Func<MovePart, MovePart> change)

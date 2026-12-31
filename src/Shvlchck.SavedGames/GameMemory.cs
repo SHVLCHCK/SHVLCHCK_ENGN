@@ -1,14 +1,14 @@
-// 261226_code
-// 261226_documentation
+// 261231_code
+// 261231_documentation
 namespace Shvlchck.SavedGames;
 
 /// <summary>
-/// What a game remembers while it is played, and keeps in a saved game: facts, numbers, and tiles where something changed. It does not
-/// know what they mean.
+/// What a game remembers while it is played, and keeps in a saved game: facts, numbers, tiles where something changed, and which things lie
+/// in the squares of bags and chests. It does not know what they mean.
 /// </summary>
 /// <remarks>
 /// A fact is a name that is either set or not, such as <c>met-the-baker</c>. Everything here goes into the file when
-/// <see cref="SaveSlots.Save"/> is called, and nothing else does. Whatever a game must not forget has to be one of these three.
+/// <see cref="SaveSlots.Save"/> is called, and nothing else does. Whatever a game must not forget has to be one of these four.
 /// </remarks>
 public sealed class GameMemory
 {
@@ -18,6 +18,9 @@ public sealed class GameMemory
     /// <summary>The tiles of each area and each kind of change, in the order in which they are written.</summary>
     private readonly SortedDictionary<(string AreaPath, string Change), SortedSet<(int Row, int Column)>> tiles = new(
         Comparer<(string AreaPath, string Change)>.Create(CompareNames));
+
+    /// <summary>What lies in each bag or chest, by its name. It is null until the game says something about one.</summary>
+    private SortedDictionary<string, IReadOnlyList<SavedThing>>? things;
 
     /// <summary>Creates a memory for a new game, with nothing in it.</summary>
     public GameMemory()
@@ -42,6 +45,11 @@ public sealed class GameMemory
             {
                 SetTiles(area, change, changedTiles.Select(tile => (tile.Column, tile.Row)));
             }
+        }
+
+        foreach ((string place, IReadOnlyList<SavedThing> placed) in saved.Things ?? new Dictionary<string, IReadOnlyList<SavedThing>>())
+        {
+            SetThings(place, placed);
         }
     }
 
@@ -108,6 +116,45 @@ public sealed class GameMemory
             : new HashSet<(int Column, int Row)>();
     }
 
+    /// <summary>Remembers what lies in the squares of a bag or a chest, in place of everything that was known before about it.</summary>
+    /// <param name="place">Its name, such as <c>bag</c>. In a party, each member needs names of their own, such as <c>first-bag</c>.</param>
+    /// <param name="placed">The things. Leave out empty squares. An empty list says that nothing is in it.</param>
+    /// <exception cref="ArgumentException">Thrown when two of them are in the same square, or when there are none of one.</exception>
+    public void SetThings(string place, IEnumerable<SavedThing> placed)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+        ArgumentNullException.ThrowIfNull(placed);
+        SavedThing[] inOrder = [.. placed.OrderBy(thing => thing.Square)];
+
+        for (int index = 0; index < inOrder.Length; index++)
+        {
+            if (inOrder[index].Count < 1)
+            {
+                throw new ArgumentException($"There are {inOrder[index].Count} of '{inOrder[index].Thing}'. Leave out what is not there.", nameof(placed));
+            }
+
+            if (index > 0 && inOrder[index].Square == inOrder[index - 1].Square)
+            {
+                throw new ArgumentException($"Two things are in square {inOrder[index].Square} of '{place}'.", nameof(placed));
+            }
+        }
+
+        things ??= new SortedDictionary<string, IReadOnlyList<SavedThing>>(StringComparer.Ordinal);
+        things[place] = inOrder;
+    }
+
+    /// <summary>Gives what lies in the squares of a bag or a chest.</summary>
+    /// <param name="place">Its name, such as <c>bag</c>.</param>
+    /// <returns>
+    /// The things in the order of their squares. Null when nothing was ever remembered about it, such as in a saved game from before the game
+    /// had bags.
+    /// </returns>
+    public IReadOnlyList<SavedThing>? GetThings(string place)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+        return things?.GetValueOrDefault(place);
+    }
+
     /// <summary>Makes a saved game with everything that is remembered now. The same memory always gives the same file.</summary>
     /// <param name="place">Where the hero is.</param>
     /// <param name="number">The number of the save.</param>
@@ -127,6 +174,7 @@ public sealed class GameMemory
                 .Where(changed => changed.Value.Count > 0)
                 .GroupBy(changed => changed.Key.AreaPath)
                 .ToDictionary(area => area.Key, ListChanges),
+            Things = things is null ? null : new Dictionary<string, IReadOnlyList<SavedThing>>(things),
         };
     }
 

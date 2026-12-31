@@ -49,14 +49,15 @@ internal static class TestRoom
     }
 
     /// <summary>Begins a visit in which nobody comes by themselves.</summary>
-    public static RoomVisit BeginAlone(int seed = 1, Func<FightFiles, FightFiles>? change = null)
+    public static RoomVisit BeginAlone(int seed = 1, Func<FightFiles, FightFiles>? change = null, int? health = null)
     {
         using GameData data = OpenGame();
         Room room = Load(data);
         FightFiles files = FightFiles.Load(data);
         WavesFile waves = LoadWaves(data, room, files);
         waves = waves with { Waves = [waves.Waves[0] with { Begins = new BeginsAfterSeconds { Seconds = 1000f } }] };
-        return new RoomVisit(room, waves, change?.Invoke(files) ?? files, new RandomNumbers(seed), StepsPerSecond);
+        return new RoomVisit(
+            room, waves, change?.Invoke(files) ?? files, new RandomNumbers(seed), StepsPerSecond, new VisitBeginning(Ways: 0, health));
     }
 
     private static WavesFile LoadWaves(GameData data, Room room, FightFiles files)

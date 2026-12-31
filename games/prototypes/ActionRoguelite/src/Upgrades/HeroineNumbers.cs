@@ -2,7 +2,7 @@
 // 261231_documentation
 namespace Shvlchck.Games.ActionRoguelite.Upgrades;
 
-/// <summary>The names of the numbers that upgrades can change. A share is 1 while nothing changes it.</summary>
+/// <summary>The names of the numbers that upgrades and worn things can change. A share is 1 while nothing changes it.</summary>
 internal static class HeroineNumbers
 {
     /// <summary>How far swings reach, as a share.</summary>
@@ -65,10 +65,25 @@ internal static class HeroineNumbers
     /// <summary>How far thunder reaches, as a share.</summary>
     public const string Thunder = "thunder";
 
+    /// <summary>How long it takes to dig a hole, as a share.</summary>
+    public const string DigTime = "dig-time";
+
+    /// <summary>How often bricks lie around, as a share.</summary>
+    public const string Bricks = "bricks";
+
+    /// <summary>How far those burst whom she beats, in tiles.</summary>
+    public const string Burst = "burst";
+
+    /// <summary>How many hearts a honey cake gives.</summary>
+    public const string CakeHearts = "cake-hearts";
+
+    /// <summary>Whether soft walls glow.</summary>
+    public const string SeesWalls = "sees-walls";
+
     /// <summary>Gets all of them.</summary>
     public static IReadOnlyList<string> All { get; } =
     [
         Reach, Width, Damage, SwingTime, Push, Speed, Roll, MoreHearts, Tea, Pull, Sparks, Fire, Shake, ApronBees, Prickles, HoleTime, Jars, JarBees,
-        HoneyTime, Thunder,
+        HoneyTime, Thunder, DigTime, Bricks, Burst, CakeHearts, SeesWalls,
     ];
 }

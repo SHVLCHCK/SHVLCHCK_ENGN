@@ -22,6 +22,14 @@ internal sealed class SoftWallsPicture
     private const float Trembling = 0.03f;
     private const float TremblesPerSecond = 28f;
 
+    /// <summary>How brightly the blocks glow for somebody who sees them, how much that goes up and down, and how often in a second.</summary>
+    private const float Glow = 0.45f;
+    private const float GlowWaves = 0.2f;
+    private const float WavesPerSecond = 0.6f;
+
+    /// <summary>The glow has less blue, so that it looks like the light of a candle.</summary>
+    private const float YellowShare = 0.3f;
+
     /// <summary>A block is a little smaller than its tile, so that its sides do not flicker where it touches a wall.</summary>
     private const float Gap = 0.004f;
 
@@ -77,8 +85,15 @@ internal sealed class SoftWallsPicture
         }
     }
 
-    public void Draw(Frame frame, SoftWalls walls)
+    /// <summary>Draws all blocks.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="walls">Which of them are still there.</param>
+    /// <param name="glowsAt">The time in the room while they glow, or null while they do not.</param>
+    public void Draw(Frame frame, SoftWalls walls, float? glowsAt)
     {
+        float glow = glowsAt is float seconds ? Glow + (GlowWaves * MathF.Sin(seconds * WavesPerSecond * MathF.Tau)) : 0f;
+        Color tint = new(1f + glow, 1f + glow, 1f + (glow * YellowShare), 1f);
+
         for (int tile = 0; tile < blocks.Length; tile++)
         {
             Block block = blocks[tile];
@@ -88,7 +103,7 @@ internal sealed class SoftWallsPicture
             // The effect breaks it one step after the rules opened the way, so until then it is still whole.
             if (!walls.IsBroken(tile) || block.Look.IsGone || block.SecondsSinceHit < SecondsOfTrembling)
             {
-                block.Look.Draw(frame, block.Whole with { Position = block.Whole.Position + (Vector3.UnitX * aside) });
+                block.Look.Draw(frame, block.Whole with { Position = block.Whole.Position + (Vector3.UnitX * aside), Tint = tint });
             }
         }
     }

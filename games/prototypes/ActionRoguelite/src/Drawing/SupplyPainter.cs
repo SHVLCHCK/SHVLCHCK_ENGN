@@ -8,13 +8,17 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
-/// <summary>Draws how many jars and bricks she has while playing. The jars are below her hearts, and the bricks below the number of the room.</summary>
+/// <summary>
+/// Draws how many jars, honey cakes and bricks she has while playing. The jars and cakes are below her hearts, and the bricks below the number of the room.
+/// </summary>
 /// <param name="look">What it looks like.</param>
 /// <param name="jars">The kinds of jars.</param>
+/// <param name="cakePicture">The picture of a honey cake.</param>
 /// <param name="font">The font.</param>
 /// <param name="shapes">Draws boxes.</param>
 /// <param name="shelf">The pictures.</param>
-internal sealed class SupplyPainter(SupplyLook look, IReadOnlyList<JarEntry> jars, Font font, PlainShapes shapes, PictureShelf shelf)
+internal sealed class SupplyPainter(
+    SupplyLook look, IReadOnlyList<JarEntry> jars, string cakePicture, Font font, PlainShapes shapes, PictureShelf shelf)
 {
     /// <summary>In parts of the height: how wide the dark field is, with room for two digits.</summary>
     private const float Width = 2.1f;
@@ -24,12 +28,14 @@ internal sealed class SupplyPainter(SupplyLook look, IReadOnlyList<JarEntry> jar
 
     private readonly SpriteSheet[] jarSheets = [.. jars.Select(jar => new SpriteSheet(shelf.Get(jar.Picture), 1f))];
     private readonly SpriteSheet brick = new(shelf.Get(look.Brick), 1f);
+    private readonly SpriteSheet cake = new(shelf.Get(cakePicture), 1f);
 
     /// <summary>Writing a number makes a new text, so it only happens when the number changes.</summary>
     private (int Number, string Text) jarsShown = (0, "0");
     private (int Number, string Text) bricksShown = (0, "0");
+    private (int Number, string Text) cakesShown = (0, "0");
 
-    /// <summary>Draws both.</summary>
+    /// <summary>Draws all three.</summary>
     /// <param name="frame">The frame.</param>
     /// <param name="run">The night.</param>
     public void Draw(Frame frame, NightRun run)
@@ -40,6 +46,9 @@ internal sealed class SupplyPainter(SupplyLook look, IReadOnlyList<JarEntry> jar
         RoomVisit visit = run.Visit;
         Color tint = visit.JarsLeft > 0 ? Color.White : look.Empty;
         DrawOne(frame, new Vector2(margin, top), height, jarSheets[visit.JarNumber], tint, Remember(ref jarsShown, visit.JarsLeft));
+        int cakes = run.Belongings.Cakes;
+        DrawOne(
+            frame, new Vector2(margin + (height * (Width + 0.2f)), top), height, cake, cakes > 0 ? Color.White : look.Empty, Remember(ref cakesShown, cakes));
         DrawOne(
             frame, new Vector2(frame.ScreenSize.Width - margin - (height * Width), top), height, brick, Color.White, Remember(ref bricksShown, run.Bricks));
     }

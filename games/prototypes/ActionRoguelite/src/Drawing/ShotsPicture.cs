@@ -4,6 +4,7 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
+using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Rooms;
@@ -11,7 +12,7 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
-/// <summary>Draws what flies through the room, what lies on the ground after it, and the bricks.</summary>
+/// <summary>Draws what flies through the room, what lies on the ground after it, and the bricks and other things that she can pick up.</summary>
 internal sealed class ShotsPicture
 {
     /// <summary>A cloud on the ground is seen from above, so its circle looks as wide as the fight counts it.</summary>
@@ -27,16 +28,20 @@ internal sealed class ShotsPicture
     private readonly Dictionary<string, (CloudLook Look, SpriteSheet? Sheet)> clouds;
     private readonly SpriteSheet brick;
     private readonly float brickTiles;
+    private readonly Dictionary<string, SpriteSheet> items;
+    private readonly float itemTiles;
     private readonly SoftSpot spot;
 
     /// <param name="look">How shots and clouds look.</param>
     /// <param name="supply">How a brick looks.</param>
-    /// <param name="moves">All shots and clouds that there are.</param>
+    /// <param name="itemTiles">How high things on the ground are, in tiles.</param>
+    /// <param name="files">All shots, clouds and things that there are.</param>
     /// <param name="shelf">The pictures.</param>
     /// <param name="graphics">The graphics card.</param>
     /// <exception cref="ShvlchckException">Thrown when a shot or a cloud has no look.</exception>
-    public ShotsPicture(FightLookFile look, SupplyLook supply, MovesFile moves, PictureShelf shelf, GraphicsDevice graphics)
+    public ShotsPicture(FightLookFile look, SupplyLook supply, float itemTiles, FightFiles files, PictureShelf shelf, GraphicsDevice graphics)
     {
+        MovesFile moves = files.Moves;
         IEnumerable<string> names = [.. moves.Shots?.Keys.Except(look.Shots.Keys) ?? [], .. moves.Clouds?.Keys.Except(look.Clouds.Keys) ?? []];
 
         if (names.FirstOrDefault() is string missing)
@@ -48,6 +53,8 @@ internal sealed class ShotsPicture
         clouds = look.Clouds.ToDictionary(cloud => cloud.Key, cloud => (cloud.Value, cloud.Value.Picture is string picture ? Open(picture) : null));
         brick = Open(supply.Brick);
         brickTiles = supply.BrickTiles;
+        items = files.Carrying.Items.ToDictionary(item => item.Key, item => Open(item.Value.Picture));
+        this.itemTiles = itemTiles;
         spot = new SoftSpot(graphics);
 
         SpriteSheet Open(string picture)
@@ -104,6 +111,13 @@ internal sealed class ShotsPicture
                 spot.Draw(drawing.Frame, place, new Vector2(brickTiles, brickTiles * 0.6f), Color.Black with { Alpha = SpotDarkness }, drawing.View.Away);
                 DrawUpright(drawing, brick, place, brickTiles, isLit: true);
             }
+        }
+
+        foreach (GroundThing thing in visit.Ground.All)
+        {
+            Vector3 place = RoomShapes.ToWorld(thing.Place);
+            spot.Draw(drawing.Frame, place, new Vector2(itemTiles, itemTiles * 0.6f), Color.Black with { Alpha = SpotDarkness }, drawing.View.Away);
+            DrawUpright(drawing, items[thing.Stack.Thing], place, itemTiles, isLit: true);
         }
     }
 

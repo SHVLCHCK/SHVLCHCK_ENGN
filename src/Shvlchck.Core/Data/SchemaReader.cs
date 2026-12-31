@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261231_code
+// 261231_documentation
 using System.Text.Json;
 
 namespace Shvlchck.Core.Data;
@@ -27,12 +27,14 @@ internal static class SchemaReader
     private static DataFileShape ReadFile(JsonElement root)
     {
         ThrowIfUnknownKeywords(root, "$schema", "title", "description", "type", "properties", "required", "additionalProperties");
-        int version = root.GetProperty("properties")
-            .GetProperty(DataFileShape.VersionProperty)
-            .GetProperty("const")
-            .GetInt32();
+        JsonElement versions = root.GetProperty("properties").GetProperty(DataFileShape.VersionProperty);
+        bool isOnlyOne = versions.TryGetProperty("const", out JsonElement only);
+        int version = (isOnlyOne ? only : versions.GetProperty("maximum")).GetInt32();
         return new DataFileShape(
-            root.GetProperty("title").GetString()!, version, root.GetProperty("description").GetString()!, ReadGroup(root));
+            root.GetProperty("title").GetString()!, version, root.GetProperty("description").GetString()!, ReadGroup(root))
+        {
+            OldestVersion = isOnlyOne ? version : versions.GetProperty("minimum").GetInt32(),
+        };
     }
 
     private static DataShape ReadValue(JsonElement schema)

@@ -28,7 +28,10 @@ internal sealed class UpgradeWords(UpgradesFile file, int hearts)
             ", ", file.Upgrades[upgrade].Changes.Select(change => $"{file.Numbers[change.Number].Word} {WriteNumber(change.Number, numbers[change.Number].Value)}"));
     }
 
-    private string WriteNumber(string name, float value)
+    /// <summary>Writes one number in its own way.</summary>
+    /// <param name="name">Which number it is.</param>
+    /// <param name="value">How much it is.</param>
+    public string WriteNumber(string name, float value)
     {
         return file.Numbers[name].Shown switch
         {
@@ -36,6 +39,7 @@ internal sealed class UpgradeWords(UpgradesFile file, int hearts)
             NumberKind.Hearts => string.Create(CultureInfo.InvariantCulture, $"{MathF.Round(value) + hearts}"),
             NumberKind.Seconds => string.Create(CultureInfo.InvariantCulture, $"{value:0.#} s"),
             NumberKind.Tiles => string.Create(CultureInfo.InvariantCulture, $"{value:0.#} tiles"),
+            NumberKind.YesNo => value > 0f ? "yes" : "no",
             _ => string.Create(CultureInfo.InvariantCulture, $"{MathF.Round(value)}"),
         };
     }

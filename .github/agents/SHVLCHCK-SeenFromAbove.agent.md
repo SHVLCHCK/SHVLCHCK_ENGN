@@ -34,7 +34,7 @@ Each of these has tests.
 
 - **The same steps give the same result.** Everything counts steps and never looks at a clock. A walker's place comes from a `TileBox`, so it is made of whole numbers.
 - **Walking and finding a way make no garbage** after they were created.
-- **Every saved game that a released version wrote still loads.** The file of the first version in `GameMemoryTests` must never change. A change to the format needs a new version, and a way to read the old one.
+- **Every saved game that a released version wrote still loads.** The file of the first version in `GameMemoryTests` must never change. A change to the format needs a new version, and a way to read the old one. A game that uses nothing new goes on writing the older version, byte for byte.
 - **A damaged file or a full disk never stops a game.** The slot says that it is unreadable, and the file is kept.
 - **A conversation that passes the check can always be finished.** A new kind of way or condition needs its part in `ConversationWaysCheck`. Between `ways` the player cannot choose, so all of them have to lead to an end.
 - **A conversation knows no voices.** The game hands `ConversationBox.Step` how many characters were spoken. Without that number, every game types its text as before.

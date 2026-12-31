@@ -3,6 +3,7 @@
 using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
+using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Digging;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
 
@@ -68,12 +69,14 @@ internal sealed record BrickSettings
 /// <param name="Moves">All moves.</param>
 /// <param name="Enemies">All enemies.</param>
 /// <param name="Upgrades">What she can choose after a fight.</param>
-internal sealed record FightFiles(HeroineFile Heroine, FightFile Fight, MovesFile Moves, EnemiesFile Enemies, UpgradesFile Upgrades)
+/// <param name="Carrying">What she can carry and wear.</param>
+internal sealed record FightFiles(
+    HeroineFile Heroine, FightFile Fight, MovesFile Moves, EnemiesFile Enemies, UpgradesFile Upgrades, CarryingRules Carrying)
 {
     private const string MovesFileName = "fight/moves.json";
     private const string EnemiesFileName = "fight/enemies.json";
 
-    /// <summary>What her upgrades do beyond the files. <see cref="UpgradeMath"/> fills it.</summary>
+    /// <summary>What her upgrades and the things that she wears do beyond the files. <see cref="UpgradeMath"/> fills it.</summary>
     public HeroineExtras Extras { get; init; }
 
     /// <summary>Reads all files, and checks what they say about each other.</summary>
@@ -104,6 +107,7 @@ internal sealed record FightFiles(HeroineFile Heroine, FightFile Fight, MovesFil
         CheckBricksAndCalls(fight, moves, enemies);
         CheckThingsOfUpgrades(moves);
         UpgradesCheck.ThrowIfWrong(upgrades, heroine);
+        CarryingRules carrying = CarryingRules.Load(data, heroine, upgrades);
 
         if (!moves.GetMove(RoomVisit.Dig).Any(part => part is OwnPart { Name: RoomVisit.OpenHole }))
         {
@@ -111,7 +115,7 @@ internal sealed record FightFiles(HeroineFile Heroine, FightFile Fight, MovesFil
         }
 
         ThrowIfMissing(moves, fight.Holes.Begins, FightFile.FileName);
-        return UpgradeMath.Apply(new FightFiles(heroine, fight, moves, enemies, upgrades), new Dictionary<string, int>());
+        return UpgradeMath.Apply(new FightFiles(heroine, fight, moves, enemies, upgrades, carrying), new Dictionary<string, int>());
     }
 
     private static void CheckBricksAndCalls(FightFile fight, MovesFile moves, EnemiesFile enemies)
@@ -145,7 +149,7 @@ internal sealed record FightFiles(HeroineFile Heroine, FightFile Fight, MovesFil
     private static void CheckThingsOfUpgrades(MovesFile moves)
     {
         string[] shots = [UpgradeMath.Bee, UpgradeMath.Spark];
-        string[] clouds = [UpgradeMath.Honey, UpgradeMath.HotEarth, UpgradeMath.ShakenGround, UpgradeMath.Prickles];
+        string[] clouds = [UpgradeMath.Honey, UpgradeMath.HotEarth, UpgradeMath.ShakenGround, UpgradeMath.Prickles, UpgradeMath.Burst];
 
         if (shots.FirstOrDefault(shot => moves.Shots?.ContainsKey(shot) != true) is string missingShot)
         {

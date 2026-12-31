@@ -137,6 +137,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 116 | [Signs on the ground of a 3D world](man/AI-Guide.md#show-the-warnings) that lie below everybody. In ActionRoguelite, she fights clods and rats in the lit room, rolls through them and digs holes that hold them |
 | 117 | [Tunnels that are different every night](../games/prototypes/ActionRoguelite/docs/man/README.md#a-night-in-the-tunnels) in ActionRoguelite, with 25 rooms, ways to choose, resting places, and saving at each room. A check goes through all 10,000 nights |
 | 118 | [Upgrades after each fight](../games/prototypes/ActionRoguelite/docs/man/README.md#upgrades) in ActionRoguelite, 20 of them on cards, with a third tool, three jars, bricks, and a boar, a toad and a lantern mole |
+| 119 | [A bag, a storage chest and things to wear](../games/prototypes/ActionRoguelite/docs/man/README.md#the-bag-and-what-she-wears) in ActionRoguelite. For any game, keys and gamepads now go [up, down, left and right through a field of squares](man/AI-Guide.md#drag-things-to-places), and [saved games](man/AI-Guide.md#save-the-game) keep what lies in each square |
 
 All of it was made and tried on Windows.
 
@@ -242,8 +243,8 @@ Formerly Not Sett in Stone. A dungeon game in the style of Cult of the Lamb. Its
 | 116 | A fight in the room with many clods, and digging | Built, csb plays it |
 | 117 | Tunnels that are different every night | Built, csb plays it |
 | 118 | Upgrades, three tools, jars and more enemies | Built, csb plays it |
-| 119 | A bag, a chest and things to wear | Next |
-| 120 | The village that grows | Waiting |
+| 119 | A bag, a chest and things to wear | Built, csb plays it |
+| 120 | The village that grows | Next |
 | 121 | The Landlord, a boss whose walls move | Waiting |
 | 122 | The finished pictures of everybody | Waiting |
 | 123 | The finished tunnels, the village and all effects | Waiting |

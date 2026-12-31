@@ -26,7 +26,8 @@
     "honey": { "color": "#f0a020d8" },
     "hot-earth": { "color": "#ff7a1ab0", "picture": "things/flame.png", "pictureTiles": 0.75 },
     "shaken-ground": { "color": "#fff0c860", "effect": "effects/ground-slam.json" },
-    "prickles": { "color": "#ffd0a060", "effect": "effects/ground-slam.json" }
+    "prickles": { "color": "#ffd0a060", "effect": "effects/ground-slam.json" },
+    "burst": { "color": "#ffc93f70", "effect": "effects/ground-slam.json" }
   },
   "effects": {
     "blow": "effects/earth-hit.json",

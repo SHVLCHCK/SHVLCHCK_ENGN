@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inventory",
+  "description": "The bag, the storage chest, what she wears, and what she begins with.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "bagSquares": {
+      "description": "How many squares the bag has.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "chestSquares": {
+      "description": "How many squares the storage chest has.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 400
+    },
+    "worn": {
+      "description": "The places where she wears things, from top to bottom.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "description": "The word beside it, such as 'Hat'.",
+            "type": "string"
+          },
+          "accepts": {
+            "description": "The kinds of things that fit there, as items.json names them. In a game with swords and shields, a hand could accept both.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isNeeded": {
+            "description": "Whether something must always be there, such as a tool. Leave it out for no.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "word",
+          "accepts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "startsWearing": {
+      "description": "What she wears before the first night, by the names of the things in items.json.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "startsWith": {
+      "description": "What is in her bag before the first night, with how many of each.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 999
+      }
+    },
+    "picksUpWithinTiles": {
+      "description": "How near she has to come to a thing on the ground to pick it up, in tiles.",
+      "type": "number",
+      "minimum": 0.2,
+      "maximum": 5
+    },
+    "cakesAtRest": {
+      "description": "How many honey cakes lie at a resting place.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "cakesInChest": {
+      "description": "How many honey cakes are in a treasure chest once she has everything else.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    }
+  },
+  "required": [
+    "formatVersion",
+    "bagSquares",
+    "chestSquares",
+    "worn",
+    "startsWearing",
+    "startsWith",
+    "picksUpWithinTiles",
+    "cakesAtRest",
+    "cakesInChest"
+  ],
+  "additionalProperties": false
+}

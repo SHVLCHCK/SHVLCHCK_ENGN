@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.SavedGames;
@@ -43,10 +43,18 @@ public sealed record SavedGame
     [DataValue("The tiles where something changed, by the file of the area and then by what happened there, such as 'dug'.")]
     public required IReadOnlyDictionary<string, IReadOnlyDictionary<string, IReadOnlyList<SavedTile>>> Tiles { get; init; }
 
+    /// <summary>Gets the things of the <see cref="GameMemory"/>, or null when the game never said where any are.</summary>
+    [DataValue("What lies in the squares of each bag or chest, by its name, such as 'bag'. Only version 2 of this format has it.")]
+    public IReadOnlyDictionary<string, IReadOnlyList<SavedThing>>? Things { get; init; }
+
     /// <summary>
-    /// Players keep these files for years, so a change that old files do not have needs another version of the format, which still reads
-    /// this one.
+    /// Players keep these files for years, so every version of the format still reads all older ones. What is new must be a value that can be
+    /// null. A game without <see cref="Things"/> goes on writing version 1, byte for byte as before.
     /// </summary>
     internal static DataFormat<SavedGame> Format { get; } = new(
-        "saved-game", version: 1, "A saved game that the player can continue.", SavedGamesJson.Default.SavedGame);
+        "saved-game", version: 2, "A saved game that the player can continue.", SavedGamesJson.Default.SavedGame)
+    {
+        OldestVersion = 1,
+        ChooseVersion = static game => game.Things is null ? 1 : 2,
+    };
 }

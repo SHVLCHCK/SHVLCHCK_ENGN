@@ -1,12 +1,15 @@
 // 261231_code
 // 261231_documentation
 using System.Numerics;
+using System.Text.Json.Nodes;
 using Shvlchck.ActionRoguelite.Tests.Fights;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite;
+using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.Games.ActionRoguelite.Inventory;
 using Shvlchck.Games.ActionRoguelite.Plans;
 using Shvlchck.TileMaps;
 using Shvlchck.Tests.Shared;
@@ -93,9 +96,9 @@ public sealed class NightRunTests
     }
 
     [Theory]
-    [InlineData("\"tool\": 0", "\"tool\": 7", 5, 2)]
-    [InlineData("\"tool\": 0", "\"tool\": 0, \"health\": 99", 5, 0)]
-    [InlineData("\"tool\": 0", "\"tool\": 0, \"health\": -4", 1, 0)]
+    [InlineData("\"place\": 0", "\"place\": 0, \"health\": 99", 5, 0)]
+    [InlineData("\"place\": 0", "\"place\": 0, \"health\": -4", 1, 0)]
+    [InlineData("\"thing\": \"shovel\"", "\"thing\": \"spade\"", 5, 1)]
     public void WhatDoesNotFitAnymoreBecomesTheNearestThatDoes(string old, string changed, int health, int tool)
     {
         NightRun run = SaveAndChange(old, changed);
@@ -306,11 +309,12 @@ public sealed class NightRunTests
     {
         PlayerFiles files = PlayerFiles.InMemory();
         NightRun run = TestNight.Create(files);
-        run.TryRoom("rope-chamber", like: SavedNight.Begin(1) with { Bricks = 21 });
+        IReadOnlyList<PlacedThing> with21Bricks = run.Belongings.Rules.ListStart(bricks: 21);
+        run.TryRoom("rope-chamber", like: SavedNight.Begin(1, with21Bricks));
         ClimbUp(run);
         Assert.Equal((true, 21), (run.IsOver, run.KeptBricks));
 
-        run.TryRoom("first", like: SavedNight.Begin(1) with { Bricks = 21 });
+        run.TryRoom("first", like: SavedNight.Begin(1, with21Bricks));
         RoomVisit visit = run.Visit;
         int bricks = 0;
 
@@ -339,7 +343,7 @@ public sealed class NightRunTests
 
         SavedNight night = run.Night;
         Assert.NotEmpty(night.Upgrades);
-        Assert.True(night.Bricks > 0);
+        Assert.Contains(night.Things!, placed => placed.Stack.Thing == CarryingRules.Brick);
 
         NightRun later = TestNight.Create(files, seed: 9, health: TestNight.ManyHearts);
         later.GoOn();
@@ -348,13 +352,18 @@ public sealed class NightRunTests
         Assert.Equal((run.Visit.Jar, run.Visit.JarsLeft, run.Visit.Tool), (later.Visit.Jar, later.Visit.JarsLeft, later.Visit.Tool));
     }
 
-    /// <summary>Version 26.12.9.16 saved no jar, no bricks and no upgrades. A file without them still counts.</summary>
-    [Fact]
-    public void ANightOfTheVersionBeforeGoesOn()
+    /// <summary>Version 26.12.9.16 saved only a tool, and 26.12.9.17 also a jar and bricks. The bricks lie in the bag now.</summary>
+    [Theory]
+    [InlineData("\"tool\": 2", 2, 0, 0, 0)]
+    [InlineData("\"tool\": 1, \"jar\": 2, \"bricks\": 33, \"upgrade-longer-handle\": 2", 1, 2, 33, 1)]
+    [InlineData("\"tool\": 9, \"jar\": -1, \"bricks\": 500", 2, 0, 80, 0)]
+    public void ANightOfAnEarlierVersionGoesOn(string numbers, int tool, int jar, int bricks, int upgrades)
     {
-        NightRun run = SaveAndChange("\"night\": 4711", "\"night\": 4711", remove: ["jar", "bricks", "bricks-at-home"]);
+        NightRun run = SaveAndChange("\"night\": 4711", $"\"night\": 4711, {numbers}", isFirstVersion: true);
         run.GoOn();
-        Assert.Equal((Arrival.GoesOn, 4711, 0, 0, 0), (run.Arrival, run.Night.Number, run.Night.JarNumber, run.Bricks, run.Upgrades.Count));
+        Assert.Equal((Arrival.GoesOn, 4711, tool, jar, upgrades), (run.Arrival, run.Night.Number, run.Visit.ToolNumber, run.Visit.JarNumber, run.Upgrades.Count));
+        Assert.Equal((bricks, bricks == 80 ? 420 : 0), (run.Bricks, run.Belongings.Grids.Count(Belongings.Chest, CarryingRules.Brick)));
+        Assert.All(run.Belongings.Rules.Tools.Concat(run.Belongings.Rules.Jars), thing => Assert.True(run.Belongings.Has(thing)));
         run.Step(default);
     }
 
@@ -395,7 +404,7 @@ public sealed class NightRunTests
         }
     }
 
-    private static NightRun SaveAndChange(string old, string changed, string[]? remove = null)
+    private static NightRun SaveAndChange(string old, string changed, bool isFirstVersion = false)
     {
         DirectoryInfo folder = Directory.CreateTempSubdirectory("shvlchck-tests-");
 
@@ -408,10 +417,12 @@ public sealed class NightRunTests
             Assert.Contains(old, text);
             text = text.Replace(old, changed, StringComparison.Ordinal);
 
-            foreach (string name in remove ?? [])
+            if (isFirstVersion)
             {
-                text = System.Text.RegularExpressions.Regex.Replace(text, $",\\s*\"{name}\": \\d+", "");
-                Assert.DoesNotContain($"\"{name}\"", text);
+                JsonObject save = JsonNode.Parse(text)!.AsObject();
+                Assert.True(save.Remove("things"));
+                save["formatVersion"] = 1;
+                text = save.ToJsonString();
             }
 
             File.WriteAllText(path, text);
@@ -426,7 +437,9 @@ public sealed class NightRunTests
 
     private static void AssertSame(SavedNight expected, SavedNight actual)
     {
-        Assert.Equal(expected with { Visited = [], Found = [], Upgrades = None }, actual with { Visited = [], Found = [], Upgrades = None });
+        Assert.Equal(
+            expected with { Visited = [], Found = [], Upgrades = None, Things = null }, actual with { Visited = [], Found = [], Upgrades = None, Things = null });
+        Assert.Equal(expected.Things!, actual.Things!);
         Assert.Equal(expected.Upgrades.OrderBy(upgrade => upgrade.Key), actual.Upgrades.OrderBy(upgrade => upgrade.Key));
         Assert.Equal(expected.Visited, actual.Visited);
         Assert.Equal(expected.Found, actual.Found);

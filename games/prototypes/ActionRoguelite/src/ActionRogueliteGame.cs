@@ -4,6 +4,8 @@ using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Engine;
+using Shvlchck.Games.ActionRoguelite.Bag;
+using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Drawing;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Graphics;
@@ -16,6 +18,9 @@ namespace Shvlchck.Games.ActionRoguelite;
 internal sealed class ActionRogueliteGame : Game
 {
     private static readonly string[] DigitActions = [.. Enumerable.Range(0, 10).Select(digit => $"digit-{digit}")];
+
+    /// <summary>Texts can also name the keys of these actions, although players cannot choose them.</summary>
+    private static readonly string[] FixedActions = ["menu-select", .. BagInput.Commands.Select(command => command.Action)];
 
     private readonly GameData data;
     private readonly LookFile look;
@@ -34,6 +39,8 @@ internal sealed class ActionRogueliteGame : Game
 
     private readonly FightLookFile fightLook;
     private readonly UpgradeLookFile upgradeLook;
+    private readonly BagLookFile bagLook;
+    private Vector2? pointer;
     private Devices? devices;
 
     public ActionRogueliteGame(GameStart start)
@@ -46,6 +53,7 @@ internal sealed class ActionRogueliteGame : Game
         tunnels = Tunnels.Load(data, roomLook, fight.Enemies);
         fightLook = data.Read(FightLookFile.FileName, FightLookFile.Format);
         upgradeLook = data.Read(UpgradeLookFile.FileName, UpgradeLookFile.Format);
+        bagLook = BagLookFile.Load(data);
         int stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         menus = data.Read(MenusFile.FileName, MenusFile.Format);
 
@@ -63,11 +71,12 @@ internal sealed class ActionRogueliteGame : Game
         Flow = new GameFlow(
             menus,
             run,
-            new NightWords(nightLook),
+            new NightWords(nightLook, bagLook),
             (night, isInPause) => new NightPage(tunnels, menus.Style, nightLook.Page, night.Night.Number, isInPause ? night.Night : null),
             settings,
             () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys),
-            choice => new CardPage(choice, menus.Style, upgradeLook.Cards, stepsPerSecond));
+            choice => new CardPage(choice, menus.Style, upgradeLook.Cards, stepsPerSecond),
+            night => new BagPage(night, bagLook));
         view = new RoomView(data.Read(ViewsFile.FileName, ViewsFile.Format), data.Read(LightsFile.FileName, LightsFile.Format), run.Visit);
     }
 
@@ -90,7 +99,7 @@ internal sealed class ActionRogueliteGame : Game
         MenuPainter menuPainter = new(menus.Style, menuFont, graphics);
         PlainShapes shapes = new(graphics);
         int mostSoftWalls = tunnels.Rooms.Max(room => room.SoftWalls.Count());
-        RoomPicture picture = new(roomLook, look, fightLook, nightLook, upgradeLook.Supply, fight, mostSoftWalls, data, gameDevices, font);
+        RoomPicture picture = new(roomLook, look, fightLook, nightLook, upgradeLook.Supply, bagLook, fight, mostSoftWalls, data, gameDevices, font);
 
         devices = new Devices(
             gameDevices.Window,
@@ -100,9 +109,11 @@ internal sealed class ActionRogueliteGame : Game
             font,
             menuPainter,
             new NightPagePainter(nightLook, menuPainter, shapes, picture.Shelf),
-            new NightOverlay(nightLook, tunnels.File.Fade.Color, font, shapes),
+            new NightOverlay(nightLook, bagLook, tunnels.File.Fade.Color, font, shapes),
             new CardPainter(upgradeLook, fight, menus.Style, menuFont, shapes, picture.Shelf),
-            new SupplyPainter(upgradeLook.Supply, fight.Heroine.Jars, font, shapes, picture.Shelf),
+            new SupplyPainter(upgradeLook.Supply, fight.Heroine.Jars, fight.Carrying.Items[CarryingRules.Cake].Picture, font, shapes, picture.Shelf),
+            new BagPainter(bagLook, fight.Carrying, menuFont, shapes, picture.Shelf),
+            new CarryingSounds(bagLook.Sounds, data, gameDevices.Mixer),
             Sound.Load(data, upgradeLook.Cards.SelectSound),
             Sound.Load(data, upgradeLook.Cards.ChooseSound),
             new ManualMenu(
@@ -132,10 +143,17 @@ internal sealed class ActionRogueliteGame : Game
         {
             Flow.StepBelongings(MenuInput.Read(input));
         }
+        else if (Flow.BagPage is BagPage bag)
+        {
+            Flow.StepBag(BagInput.Read(input));
+            loaded.CarryingSounds.Play(bag.Deed);
+        }
         else
         {
             StepFlow(loaded, time, input);
         }
+
+        pointer = input.MousePosition;
 
         view.Show(Flow.Visit);
         ApplySettings(loaded, wasFullScreen);
@@ -144,13 +162,14 @@ internal sealed class ActionRogueliteGame : Game
 
     private void StepFlow(Devices loaded, StepTime time, InputState input)
     {
-        bool wasPlaying = Flow.Step(ReadWish(input), MenuInput.Read(input));
+        bool wasPlaying = Flow.Step(ReadWish(input), MenuInput.Read(input), input.WasPressed(BagInput.Open));
         view.Show(Flow.Visit);
 
         if (wasPlaying)
         {
             StepView(input, time.StepSeconds);
             loaded.Picture.Step(Flow.Run, view, time.StepSeconds);
+            loaded.CarryingSounds.Play(Flow.Visit);
         }
 
         PlayCardSounds(loaded);
@@ -264,6 +283,11 @@ internal sealed class ActionRogueliteGame : Game
         {
             loaded.CardPainter.DrawBelongings(frame, Flow.Run);
         }
+        else if (Flow.BagPage is BagPage bag)
+        {
+            loaded.BagPainter.Draw(
+                frame, bag, Flow.Run, pointer, Settings.TextScale, text => NameKeys(text, loaded.Font.CanDraw), controls.IsGamepadInUse);
+        }
         else if (Flow.Menu is Menu<MenuAction> menu)
         {
             loaded.MenuPainter.Draw(frame, menu, menu.Screen.Note);
@@ -281,6 +305,7 @@ internal sealed class ActionRogueliteGame : Game
             }
 
             DrawHelp(frame, loaded.Font);
+            loaded.BagPainter.DrawWordsOnGround(frame, Flow.Visit, view.GetCamera(frame.Blend), look.HelpHeight * frame.ScreenSize.Height * Settings.TextScale);
             loaded.Overlay.Draw(
                 frame, Flow.Run, Settings.TextScale, text => NameKeys(text, loaded.Font.CanDraw), controls.IsGamepadInUse);
         }
@@ -308,6 +333,11 @@ internal sealed class ActionRogueliteGame : Game
             text = text.Replace("{" + action.Action + "}", controls.GetName(action.Action, canDraw), StringComparison.Ordinal);
         }
 
+        foreach (string action in FixedActions)
+        {
+            text = text.Replace("{" + action + "}", controls.GetName(action, canDraw), StringComparison.Ordinal);
+        }
+
         return text;
     }
 
@@ -318,6 +348,7 @@ internal sealed class ActionRogueliteGame : Game
         Flow.SettingsPage?.ReportState(state);
         Flow.NightPage?.ReportState(state);
         Flow.CardPage?.ReportState(state);
+        Flow.BagPage?.ReportState(state);
         state.Add("night", Flow.Run.Night.Number);
         state.Add("place", Flow.Run.Night.Place);
         state.Add("kind", Flow.Run.Place.Kind);
@@ -339,6 +370,10 @@ internal sealed class ActionRogueliteGame : Game
         state.Add("jarsLeft", Flow.Visit.JarsLeft);
         state.Add("bricks", Flow.Run.Bricks);
         state.Add("keptBricks", Flow.Run.KeptBricks);
+        state.Add("cakes", Flow.Run.Belongings.Cakes);
+        state.Add("worn", string.Join(", ", Flow.Run.Belongings.ListWorn()));
+        state.Add("onGround", string.Join(", ", Flow.Visit.Ground.All.Select(thing => $"{thing.Stack.Count} {thing.Stack.Thing}")));
+        state.Add("news", Flow.Visit.News.Kind);
         state.Add("upgrades", string.Join(", ", Flow.Run.Upgrades.OrderBy(upgrade => upgrade.Key, StringComparer.Ordinal).Select(upgrade => $"{upgrade.Key} {upgrade.Value}")));
         state.Add("isWon", Flow.Visit.IsWon);
         state.Add("beaten", Flow.Visit.BeatenCount);
@@ -360,7 +395,8 @@ internal sealed class ActionRogueliteGame : Game
             input.WasPressed("dig"),
             input.WasPressed("next-tool"),
             input.WasPressed("throw"),
-            input.WasPressed("next-jar"));
+            input.WasPressed("next-jar"),
+            input.WasPressed("eat"));
     }
 
     private static Vector2 ReadDirection(InputState input)
@@ -417,6 +453,8 @@ internal sealed class ActionRogueliteGame : Game
         NightOverlay Overlay,
         CardPainter CardPainter,
         SupplyPainter SupplyPainter,
+        BagPainter BagPainter,
+        CarryingSounds CarryingSounds,
         Sound SelectSound,
         Sound ChooseSound,
         ManualMenu ManualPage);

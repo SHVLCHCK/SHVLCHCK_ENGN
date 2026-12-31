@@ -2,7 +2,7 @@
 
 The beginning of a dungeon game. A heroine with a shovel goes down into tunnels that are different every night, and living clods of earth climb out of the ground around her. Three levels lead down to the hall of the Landlord.
 
-After each fight she chooses an upgrade that changes how she fights. The village and the Landlord himself are still missing. People and enemies are drawn pictures that stand in a 3D world. She can go behind a pillar, and then a line shows where she is.
+After each fight she chooses an upgrade that changes how she fights. A bag holds what she finds, and she can wear some of it. The village and the Landlord himself are still missing. People and enemies are drawn pictures that stand in a 3D world. She can go behind a pillar, and then a line shows where she is.
 
 ## Controls
 
@@ -11,10 +11,12 @@ After each fight she chooses an upgrade that changes how she fights. The village
 | Walk | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
 | Swing her tool | Space | | Bottom button |
 | Roll | Shift | | Right shoulder button or right trigger |
-| Dig a hole | E | | Left shoulder button or left trigger |
+| Dig a hole | E | | Left shoulder button |
 | Throw a jar | F | | Left face button |
 | Change the tool: shovel, pickaxe or trowels | Q | | Right face button |
 | Change the jar: bees, honey or thunder | R | | Top button |
+| Eat a honey cake | C | | Left trigger |
+| Open or close the bag | I or Tab | | Back button |
 | Look from another height | V | | Press the right stick |
 | Change the light | L | | Press the left stick |
 | Climb up a rope | Space, beside the rope | | Bottom button |
@@ -27,7 +29,7 @@ After each fight she chooses an upgrade that changes how she fights. The village
 | Turn the pages of **How to play** | Left and right arrow keys, or A and D | Click **< Previous** and **Next >** | Left stick or direction buttons |
 | Go on after a pause | Escape, Backspace or P | | Right face button or Start button |
 
-These are the keys and buttons at the start. You can choose others in the settings, except for the menus. The line at the bottom of the picture names the keys that you have now, and says which view, light, tool and jar you have.
+These are the keys and buttons at the start. You can choose others in the settings, except for the menus and the page with the bag, which has [controls of its own](#use-the-page). The line at the bottom of the picture names the keys that you have now, and says which view, light, tool and jar you have.
 
 She can swing while she runs. When you press again during a swing, the next one follows at once.
 
@@ -42,23 +44,23 @@ Each level has four rooms and a resting place. Below the third level is the hall
 | Sign | What is there |
 |---|---|
 | Shovel and pickaxe | A fight |
-| Chest | A treasure with guards. The chest opens when they are beaten, and gives an upgrade |
+| Chest | A treasure with guards. The chest opens when they are beaten. It gives an upgrade, and something to wear or honey cakes |
 | House | Something that the village has lost, also with guards. Walk up to it to take it. Nobody can take it back yet |
 | Mole | A quiet visitor. Nobody fights here, and he has something to say |
-| Lantern | A resting place with two hearts and a rope |
+| Lantern | A resting place with two hearts, a honey cake, the storage chest and a rope |
 | Key | The hall of the Landlord |
 
 - **The ways close when a fight begins** and open when it is won. Bars and dark signs show that they are closed.
 - **She walks through a way,** without pressing anything. No way leads back.
-- **Her hearts, her tool, her upgrades and her bricks** stay as they are from room to room.
+- **Her hearts, her upgrades and all her things** stay as they are from room to room.
 - **The rope** ends the night, and she keeps all of her bricks. A page then shows what she did.
 - **Some rooms have walls of soft earth** with something behind them. No sign says so, but they are lighter than other walls.
 
-**When all hearts are gone,** a new night begins in other tunnels, without upgrades. She keeps half of her bricks. The same happens when you begin a new night although one is saved.
+**When all hearts are gone,** a new night begins in other tunnels, without upgrades. She loses half of the bricks in her bag. Everything else stays hers. The same happens when you begin a new night although one is saved.
 
 ### Bricks
 
-Enemies, walls of soft earth and holes in soft ground leave bricks behind, which fly to her when she comes near. The number at the top right shows how many she has. Bricks that she brought home are counted too, but there is nothing to build yet. That comes with the village.
+Enemies, walls of soft earth and holes in soft ground leave bricks behind, which fly to her when she comes near. They lie in her bag, up to 20 in a square. The number at the top right shows how many she has. Bricks that she brought home are counted too, but there is nothing to build yet. That comes with the village.
 
 ### The number of a night
 
@@ -68,7 +70,7 @@ Every night has a number from 1 to 10,000. The same number always gives the same
 
 ### Stop and go on
 
-The game saves by itself whenever she comes into a room. When you choose **Play** and a night is saved, you can go on with it or begin a new one. It goes on at the beginning of the room, with the hearts, upgrades and bricks that she had there.
+The game saves by itself whenever she comes into a room. When you choose **Play** and a night is saved, you can go on with it or begin a new one. It goes on at the beginning of the room, with the hearts, upgrades and things that she had there.
 
 ## The fight
 
@@ -87,7 +89,7 @@ She has five hearts, at the top left.
 | Roll | Goes through everybody, and for most of it nothing can hurt her. It also breaks off a swing |
 | Hole | She digs it in front of her. Whoever walks into it is stuck for about two seconds, and the next blow finds them there |
 
-**Jars:** she carries one kind at a time, and two for each room. The number at the top left shows how many are left. After a won fight they are full again. In this version you can change the tool and the jar at any time, to try them. Later she chooses them before she goes down.
+**Jars:** she carries one kind at a time, and two for each room. The number at the top left shows how many are left. After a won fight they are full again. You can change the tool and the jar at any time, also in a fight, as long as she has another one in her bag.
 
 **Holes:** there can be three at once, and each holds up to three enemies. A hole closes after 12 seconds, or as soon as the first one gets out of it. When she digs a fourth, the oldest closes. She walks over holes herself. Nobody falls into the large pit.
 
@@ -106,11 +108,64 @@ Boars, toads and lantern moles live on the second and third level.
 
 **A wall of soft earth** breaks after three blows with the shovel or one with the pickaxe.
 
+## The bag and what she wears
+
+The bag has 12 squares. She picks up things by walking over them.
+
+**When the bag is full,** a thing stays on the ground, and a word above it says why. Make room, and she takes it. What still lies there when she leaves the room is gone if it is bricks or cakes. Something to wear is never lost: a treasure chest can give it again.
+
+**She can wear five things:** a tool, a jar, a hat, boots and a charm. She always needs a tool and a jar. What she wears counts at once and comes before the upgrades. More hearts from a hat are empty at first.
+
+**The storage chest** has 40 squares and keeps what she does not need. Until there is a village, it opens at resting places. What is in it stays safe, also when all hearts are gone.
+
+**The bag opens when the room is quiet,** and not in a fight. A **honey cake** gives two hearts back and can be eaten at any time, also in a fight. The number beside the jars shows how many she has.
+
+| Hat | What it does |
+|---|---|
+| Helmet with a candle | Walls of soft earth glow in its light |
+| Cooking pot | Two more hearts, but she is a bit slower |
+| Hat of a beekeeper | A bee lives in it and helps, and every jar holds two more bees |
+| Red hat | Quicker swings, but one heart fewer |
+
+| Boots | What they do |
+|---|---|
+| Rolling boots | A roll goes much farther, but she runs a bit slower |
+| Felt slippers | She runs faster, but pushes enemies less far |
+| Hobnailed boots | Every fifth swing that hits shakes the ground, but a roll is shorter |
+| Badger boots | She digs twice as fast, and holes hold enemies longer |
+
+| Charm | What it does |
+|---|---|
+| Four-leaf clover | Bricks turn up more often |
+| Cracked bell | Whoever she beats bursts and hurts everybody near |
+| Honey spoon | A honey cake gives three hearts, and honey stays longer |
+| Horseshoe magnet | Bricks and hearts fly to her from twice as far away |
+
+She has the helmet, the rolling boots, the clover and two honey cakes from the beginning. The others are in treasure chests.
+
+### Use the page
+
+| | Keyboard | Mouse | Gamepad |
+|---|---|---|---|
+| Go to a square | Arrow keys, or W, A, S and D | Point at it | Left stick or direction buttons |
+| Pick up, and put down somewhere else | Enter or Space | Click twice, or drag | Bottom button |
+| Put it back | Escape or Backspace | Click its own square | Right face button |
+| Put on, take off or eat | E | Right button, or **On, off, eat** | Right shoulder button |
+| Send to the chest or back | F | **To chest or bag** | Right trigger |
+| Take half of a stack out | X | **Halve** | Left face button |
+| Sort | T | **Sort** | Top button |
+| Lay on the ground | G | **Put down** | Left shoulder button |
+| Close | I, Tab or Escape | **Back** | Back button or right face button |
+
+- **Two things change places** when one is put on the other. The same things go together, as far as they fit into one square.
+- **Squares that refuse what you carry are dark,** and the line below says why.
+- **The box at the bottom** says what a thing does. A line with + gets better than what she wears now, and a line with - gets worse.
+
 ## Upgrades
 
 After each won fight, and in each chest, three cards show what she can have. Choose one. It says what it does, and which number changes and how. A line at the bottom says how often she has it already.
 
-- **It counts from the next room on.** Only a new heart is there at once.
+- **It counts at once.**
 - **An upgrade can come again,** and then counts more, up to a limit.
 - **Cards fit what she has.** With the jar of honey, no card for bees in a jar comes.
 - **What she has** in the pause menu shows all of them.
@@ -143,7 +198,7 @@ After each won fight, and in each chest, three cards show what she can have. Cho
 
 | | Choices |
 |---|---|
-| View | From the middle (50 degrees), lower (38) and higher (62). The game starts with the middle one |
+| View | Middle (50 degrees), low (38) and high (62). The game starts with the middle one |
 | Light | Torches, or cold moonlight. The game starts with torches |
 
 They are only there to compare. The finished game will have one view.
@@ -185,6 +240,10 @@ You can change the pictures, texts and numbers of the game:
 | `tunnels.json` | How many levels and rooms a night has, and how often each kind of room comes |
 | `fight/upgrades.json` | The upgrades: their names, sentences and numbers, and the limit of each number |
 | `upgrade-look.json` | How the cards look, and the texts around them |
+| `finds.json` | The names and sentences of all things |
+| `items.json` | What each thing is, its picture, how many fit into a square, and which numbers it changes |
+| `inventory.json` | How large the bag and the chest are, where she can wear things, and what she has at the beginning |
+| `bag-look.json` | How the page with the bag looks, and its texts |
 | `fight` | How fast everybody is and how hard they hit. `fight/waves` says who comes in a room. Each room names its files there, one for each level |
 | `night-look.json` | The signs, and what is written on the screen in the tunnels |
 

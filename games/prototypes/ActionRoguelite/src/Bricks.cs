@@ -17,6 +17,9 @@ internal sealed class Bricks(BrickSettings settings, EnemyGroup enemies, RandomN
 {
     private int dugCount;
 
+    /// <summary>How often bricks lie around. It changes with what she wears.</summary>
+    public BrickSettings Settings { get; set; } = settings;
+
     /// <summary>How many she picked up in this room.</summary>
     public int Count { get; private set; }
 
@@ -29,7 +32,7 @@ internal sealed class Bricks(BrickSettings settings, EnemyGroup enemies, RandomN
     /// <summary>Lets an enemy leave one by chance.</summary>
     public void LeaveFrom(Fighter enemy)
     {
-        DropByChance(settings.EnemyChances.GetValueOrDefault(enemy.Name ?? ""), enemy.Feet);
+        DropByChance(Settings.EnemyChances.GetValueOrDefault(enemy.Name ?? ""), enemy.Feet);
     }
 
     /// <summary>Lets the soft walls that broke in this step leave some.</summary>
@@ -39,7 +42,7 @@ internal sealed class Bricks(BrickSettings settings, EnemyGroup enemies, RandomN
         {
             if (hit.IsBroken)
             {
-                DropByChance(settings.WallChance, new Vector2(walls.Tiles[hit.Tile].Column + 0.5f, walls.Tiles[hit.Tile].Row + 0.5f));
+                DropByChance(Settings.WallChance, new Vector2(walls.Tiles[hit.Tile].Column + 0.5f, walls.Tiles[hit.Tile].Row + 0.5f));
             }
         }
     }
@@ -47,7 +50,7 @@ internal sealed class Bricks(BrickSettings settings, EnemyGroup enemies, RandomN
     /// <summary>Lets a new hole give one by chance, but only a few in each room.</summary>
     public void LeaveFrom(DugHole hole)
     {
-        if (dugCount < settings.MostFromDigging && DropByChance(settings.DigChance, hole.Place))
+        if (dugCount < Settings.MostFromDigging && DropByChance(Settings.DigChance, hole.Place))
         {
             dugCount++;
         }

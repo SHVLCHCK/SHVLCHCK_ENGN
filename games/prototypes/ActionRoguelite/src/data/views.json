@@ -5,15 +5,15 @@
   "showsTiles": [13.2, 9.6],
   "views": [
     {
-      "name": "Middle, 50 degrees",
+      "name": "Middle",
       "camera": { "degreesDown": 50, "degreesAround": 0, "distance": 20, "degreesOfView": 28, "secondsBehind": 0.18, "secondsBehindInHeight": 0.18 }
     },
     {
-      "name": "Low, 38 degrees",
+      "name": "Low",
       "camera": { "degreesDown": 38, "degreesAround": 0, "distance": 20, "degreesOfView": 28, "secondsBehind": 0.18, "secondsBehindInHeight": 0.18 }
     },
     {
-      "name": "High, 62 degrees",
+      "name": "High",
       "camera": { "degreesDown": 62, "degreesAround": 0, "distance": 20, "degreesOfView": 28, "secondsBehind": 0.18, "secondsBehindInHeight": 0.18 }
     }
   ]

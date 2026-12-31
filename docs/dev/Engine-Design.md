@@ -6905,13 +6905,13 @@ csb asked for a true inventory system on 2026-12-28, as a part of the engine for
 | Last | For this night only | For good |
 | Decide | How the night goes | How she begins it |
 
-Both change the same numbers, such as reach or speed. What she wears counts first, then the upgrades.
+Both change the same numbers, such as reach or speed. What she wears counts first, then the upgrades. Both count at once.
 
 | Part | Plan |
 |---|---|
 | **The bag** | 12 squares, later 16. Bricks lie in it too, up to 20 in a square. So when it is full, she has to choose: more bricks, or the boots she just found? |
 | **What she wears** | Five places: tool, jar, hat, boots and a lucky charm. The tool and the hat can be seen on her, which the [joints](#how-actionroguelite-looks) make easy |
-| **The storage chest** | 40 squares, beside the well from the first night on |
+| **The storage chest** | 40 squares, beside the well from the first night on. Until step F, it opens at the resting places |
 | **Things** | About 20: three tools, three jars, four hats, four boots, four charms, bricks and honey cakes. Each thing to wear exists only once, so there are never three of the same hat |
 | **Moving them** | With the mouse, with keys or with a gamepad. Change places, put stacks together, take half a stack, send to the other side with one press, and sort |
 | **Hints** | Name, a sentence and the values. Beside it is what she wears now, and what would become better or worse, with signs and numbers and not only with colors |
@@ -7014,7 +7014,7 @@ Crowds, fighting basics and attack patterns were planned as parts of this game. 
 | Values that count | Reach, speed, hearts and others | Uses the numbers of step E, which know nothing about this game |
 | Hints that compare | One worn thing | The same |
 | A shop | No | Moving under a condition, such as "costs 5 bricks", is prepared. A shop itself is built when a game needs one |
-| Things with values of their own, such as a sword found with +3 | No | Step E2 writes down how one would look in the file, so that it can come later without breaking saved games |
+| Things with values of their own, such as a sword found with +3 | No | [Step E2](#what-step-e2-settled) wrote down how one looks in the files, and saved games have the place for it already |
 | Things that fill several squares | No | Not planned |
 
 **Three layers that do not need each other:** the rules (what is where, and what is allowed), the page that shows them, and the values. A game can take the rules and draw its own page.
@@ -7023,11 +7023,11 @@ Crowds, fighting basics and attack patterns were planned as parts of this game. 
 
 | Part | Fits? |
 |---|---|
-| `Shvlchck.Dragging` | **Yes.** It already has the mouse, clicks, keys and gamepad, and was tried with five squares. But keys only go to the next and the one before. Up, down, and from one grid to another are missing |
+| `Shvlchck.Dragging` | **Yes.** It already has the mouse, clicks, keys and gamepad, and was tried with five squares. Since step E2, keys also go up, down, left and right, and from one grid to another |
 | `Shvlchck.Menus` | **Yes,** for the style and for fitting into every window. It has lists only, so the grid is new |
 | `Shvlchck.Panels` | **No.** It is for tools, and a gamepad does not reach it |
 | `Shvlchck.Finds` | **Yes,** as the list of all things, with name and text, and as the way in which chests and people give them. It counts things and knows no squares. A game without a bag keeps that simple list |
-| `Shvlchck.SavedGames` | **Not yet.** It keeps facts, whole numbers and tiles, but no names. "Square 3 holds the boots" does not fit, so the format gets a second version that still reads every older saved game |
+| `Shvlchck.SavedGames` | **Yes,** since step E2. The second version of its format keeps what lies in each square, and every older saved game still loads |
 
 #### What ActionRoguelite uses as it is
 
@@ -7099,8 +7099,9 @@ A new effect still follows csb's four rules: it goes into the engine and into SF
 | `fight/fight.json`, `fight-look.json` | Her hearts, holes and soft walls, and how enemies, warnings, blows and holes look |
 | `fight/moves.json` | Every swing, roll, throw and attack, with reach, times and strength. The engine's format |
 | `finds.json` | Every thing with name and sentence. The engine's format |
-| `items.json` | What the bag needs to know about each: picture, kind, how many fit into a square, and which numbers it changes. Step E2 decides whether it stays a file of its own |
-| `inventory.json` | How large the bag and the chest are, the five places to wear things, and how the page looks |
+| `items.json` | What the bag needs to know about each: picture, kind, how many fit into a square, and which numbers it changes |
+| `inventory.json` | How large the bag and the chest are, the five places to wear things, and what she has at the beginning |
+| `bag-look.json` | How the page with the bag looks in a wide and a narrow window, and its texts |
 | `fight/enemies.json` | Each enemy with its moves, how many attack at once, and the Landlord with his stages. The engine's format |
 | `fight/waves/*.json` | Who comes, on easy, normal and hard. The engine's format, with one list of waves for each file. A room names its files, one for each level |
 | `hall.json` | What only the Landlord's hall has: how its walls move, and how near he must be to the bell |
@@ -11952,19 +11953,105 @@ Raise the version, and update the manual and README of the game, docs/dev/making
 Done when csb can fill, sort and empty the bag with the mouse and with a gamepad, and what she wears changes how she fights. In your report, show the page as pictures, say what you chose and what is still weak, and ask csb what feels slow. Add it to ClaudeOnly/ToTest.md.
 ```
 
+#### What step E2 settled
+
+**What was different from the plan**
+
+- **What she wears counts at once,** and so do upgrades now. Step E had them count from the next room on. For the bag that would be hard to understand, so the engine got `Fight.Change`, which gives somebody other settings and moves in the middle of a fight. A move that goes on ends as it began.
+- **`Shvlchck.Core` can read older versions of a file.** `DataFormat` has `OldestVersion` and `ChooseVersion` for that. The saved game is the first to use them.
+- **Of the reference projects, only one part of MLEM was read:** how a gamepad finds the next element. godot and Gum were not needed.
+
+**The rules of squares**
+
+- **`src/Inventory` knows nothing about this game.** A `ThingGrids` has any number of named grids. A `GridRule` says what each square accepts and whether it may be empty, and a `ThingRule` says of which kind a thing is and how many fit into a square.
+- **Every move first checks and then changes,** and gives a `MoveAnswer`, such as `SquareIsFull` or `IsNeeded`. The page shows the text for it, and shows it already while the thing is carried.
+- **`src/Carrying` connects it with the game:** which grid is the bag, which tool goes with which thing, things on the ground, and the check of the files.
+
+**The things**
+
+- **`items.json` stays a file of its own.** `finds.json` has the engine's format and says what a thing is called. What only a bag needs is in `items.json`: kind, picture, how many fit into a square, and which numbers it changes.
+- **20 things.** Five numbers are new: time to dig, chance of bricks, the burst of the cracked bell, hearts of a cake, and whether soft walls glow. The bell never starts a chain.
+- **She begins with** all three tools and jars, the helmet, the rolling boots, the clover and two cakes. So the page can be tried at once. The other nine are in treasure chests, one in each, until she has all.
+- **A thing to wear that is left behind** can come out of a chest again. Bricks and cakes that are left behind are gone.
+- **New hearts from a thing are empty,** or taking a hat off and on would heal. Those of an upgrade are full, as before.
+
+**The page**
+
+- **Two layouts are in `bag-look.json`,** a wide and a narrow one. The page takes the one that can be drawn larger.
+- **Every command has a button, a key and a button of the gamepad.** A test plays each kind of control alone, and another one checks that no key does two things.
+- **The bag, Q and R agree.** Q and R put on the next tool or jar out of the bag.
+- **The hint reads tools and jars out of `moves.json`,** so it cannot say anything else than the fight does.
+
+**Saved games**
+
+- **Version 2 of the saved game** has `things`: for each named bag or chest, the square, the name, how many, and a `variant`. A game without things still writes version 1, byte for byte. So Deep Sett did not change.
+- **A night saved by 26.12.9.17 goes on.** Its tool and jar are worn, and its bricks are in the bag. What does not fit goes into the chest.
+
+**Measured** on csb's PC:
+
+- **60 nights each way, played by the automatic player with her usual hearts:** it won 60 of 60 when it wore what it found, and 59 of 60 when it only kept it. In step E it won 50 of 60. Most of the difference comes from the honey cakes, which it eats at the right moment. A person will not play that well, so the numbers stay until csb has played.
+- **A won night** takes about five minutes and brings home about 121 bricks. When it wore nothing new, it was 70, because the things then lie in the bag and take the squares of the bricks. The bag was full at some time in 40 and 57 of the 60 nights.
+- **The page costs almost nothing.** Drawing a picture and reading it back at 2560 by 1440 takes 30.0 ms with the page and 28.8 without. A step of the page takes about a thousandth of a millisecond, and makes no garbage.
+
+**How the same files would hold other games**
+
+| Game | How it would look | Fits? |
+|---|---|---|
+| **A party of four,** each with a sword and a shield | One grid of things to wear for each member, such as `first-worn`. Its squares accept `weapon` and `shield`. The hint compares with the member who is chosen | The rules and the saved game fit. `inventory.json` has only one list `worn`, so in step K it becomes several named ones |
+| **A shop** | Its shelves are one more grid. Buying is a move out of it under a condition: enough coins, which are a thing that lies in the bag or a number | The rules need one addition, a question that the game answers before a move, beside `CheckMove`. A price is one more value of a thing. Nothing saved changes |
+| **A sword found with +3** | `items.json` gets `variants`, such as `plus-3` with changes of its own, which count after those of the sword. The saved game says `"thing": "sword", "variant": "plus-3"` | The saved game and the stacks have the variant already, and two different ones never share a square. Only the list of variants is missing |
+
+**The format was changed for this once:** `variant` came into the saved game now, so that it does not need a third version later.
+
+**What is still weak**
+
+- **Hats, boots and charms cannot be seen on her.** Step H draws the hats.
+- **Bricks fill the bag.** The automatic player, which never uses the chest, ended most nights with every free square full of them. That is meant as a choice, but it can annoy. The number of squares is in `inventory.json`.
+- **The nights are easier than in step E,** as measured above. The numbers of the cakes are in `inventory.json`.
+- **The things are not balanced.** The helmet does the least, because walls of soft earth are lighter than others anyway.
+- **The sounds are borrowed** from swings, earth and throwing.
+- **The help line in the tunnels is as long as the picture allows.** Step F can take out what is only there for trying.
+- **Nobody has tried the page in a window or with a real gamepad.**
+
 ### Step 120: Build the village
 
-This is step F of ActionRoguelite. The step before it writes the full prompt from this outline.
+This is step F of ActionRoguelite.
 
 **Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** uses talking, saving and menus that exist.
 
-- The small village in 3D with plain shapes, the well, five empty places, and nine moments in which something grows.
-- Building: choose, pay, watch it rise. What it gives counts from the next night on.
-- Saving the village and the night in progress. Bag and chest are saved since step E2, and facts and whole numbers are enough for the rest.
-- The storage chest beside the well, and the larger bag.
-- If the villagers get quests, they use `Shvlchck.Quests`.
-- The check: with the bricks and things that one can find, everything can be built.
-- *Look at:* nothing new. Deep Sett and Turned Earth are the examples.
+```text
+Do step 120 of the SHVLCHCK game engine, which is step F of ActionRoguelite: a small village above the tunnels that grows with what she brings home. Its version is 26.12.9.19.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The dungeon game in short", "The village above the tunnels", "The bag, the chest and what she wears" and "The rules of ActionRoguelite"), "What step D settled", "What step E settled" and "What step E2 settled" with what csb said about them, "Rules for every step", in docs/man/AI-Guide.md the parts about talking to people, quests, saved games, soft movements and sprites in a 3D world, and games/prototypes/ActionRoguelite. .github/development/ is off-limits, also for searches over the whole repository. Deep Sett and Turned Earth are the examples for a village and for people who talk. No other project has to be read. First compare this text with what the engine and the game can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- A room is a text map in data/rooms with a kind, and src/Rooms makes its floor, walls and corners in 3D. The village is one more map, or a file of its own if that gets simpler. Night plans must never choose it: the saved plans of the 10,000 nights stay as they are.
+- NightRun knows how a night ends: up the rope, at the hall, or beaten. It counts the bricks at home, and NightTally counts lost things that she found in this night. Which of the five it was is not known yet.
+- Belongings has the bag, the storage chest and what she wears. The chest opens where NightRun.IsChestHere is true, which is at resting places. BagPage lists the squares of the chest only there.
+- She begins with all three tools and jars, only for trying. inventory.json says so. The village gives the pickaxe, the trowels and the jars later, and Q and R only change to what is in the bag.
+- Bricks lie in the bag, up to 20 in a square. Up the rope they are counted at home and leave the bag, and beaten half of them do.
+- CardPage and BagPage show how a page over the game works with keys, mouse and gamepad.
+- Saved games keep facts, whole numbers and what lies in squares. That is enough for the village.
+
+Build, in this order:
+1. village.json: the five lost things in the order of the story, what each costs in bricks the first and the second time, and what each gives. The bell has no second time, so there are nine moments in which something grows. A check when the game starts finds a building that gives nothing, and a gift that does not exist.
+2. The rules without any picture: what was found, what stands, what can be paid, and what counts from the next night on. The oven gives one honey cake for each night, later two. The anvil gives the pickaxe, later the trowels. The beehives give the jars. The bench lets her swap the three upgrades for three others once a night, and later the bag has 16 squares. The bell ends the story, which step J tells.
+3. Which lost thing lies in a room with that sign: the next one that is still missing. It needs no square of the bag, and it comes home up the rope or from the hall. When she is beaten, the plan says that lost things stay hers.
+4. The village as a small 3D place with plain shapes: the well, five empty places, a few houses, and evening light. She walks through it as through a room. The well begins a night, with a new number or a chosen one.
+5. Building: stand at an empty place, see the price and what it gives, pay, and watch it rise. Holding or pressing one button is enough, with keys, mouse and gamepad.
+6. The storage chest beside the well, open at any time. Decide whether it stays open at resting places too, and say why. Change the sentences that say "until the village stands".
+7. Four or five villagers with a few sentences each, who say something else after something was built. Use Shvlchck.Conversations. Quests come only if they make the way clearer, and then with Shvlchck.Quests.
+8. Saving the village and the night in progress. A saved game of 26.12.9.18 goes on: its bricks at home count, and nothing that she has is taken away, also not the tools and jars that a new game gives only later.
+9. The whole way: title, village, well, night, and back into the village, also after she was beaten, when she wakes up beside the well.
+
+The check: with the bricks and lost things that one can find, everything can be built in a fair number of nights. Measure it with the automatic player. In step E2, a night that it won brought home about 120 bricks, and most nights ended with a full bag. If the bag is too small for it, change numbers in the data files and say which. The same player won 60 of 60 nights, mostly because of the honey cakes. When the oven gives the cakes, she no longer needs any at the beginning, so measure again and choose the numbers of the cakes and the enemies so that it wins about 50 of 60, as after step E.
+
+Tests: every building in every order that is allowed, paying exactly once, and never without enough bricks. What each building gives counts in the next night. The village with each kind of control alone. Files load and their checks find mistakes. An older saved game goes on. The automatic player plays from an empty village until all nine moments have come, with a new night after each. The 10,000 nights stay right. Nothing makes garbage while walking. Look at each recorded picture before you save it, and show the village at the beginning, half built and finished.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.19.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step F settled" and the full prompt of step 121 (G) into Engine-Design.md, from its outline there.
+
+Done when csb can go down the well, come back, build something and feel what it gives in the next night. In your report, show the village as pictures, say how many nights everything takes, what you chose and what is still weak, and ask csb whether the village makes them want one more night.
+```
 
 ### Step 121: Meet the Landlord
 

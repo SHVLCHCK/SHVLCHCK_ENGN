@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
 
@@ -92,6 +92,42 @@ public sealed class GameMemoryTests
         Assert.Equal([(0, 3)], memory.GetTiles(Forest, "dug"));
         Assert.Equal(["met-the-baker"], memory.Facts);
         Assert.Equal(2, memory.GetNumber("hitsLeft"));
+    }
+
+    [Fact]
+    public void ThingsInSquaresComeBackFromAFile()
+    {
+        GameMemory memory = new();
+        memory.SetThings("chest", []);
+        memory.SetThings("bag", [new SavedThing { Square = 4, Thing = "brick", Count = 20 }, new SavedThing { Square = 1, Thing = "sword", Count = 1, Variant = "plus-3" }]);
+
+        SavedGame saved = WriteAndRead(memory.CreateSavedGame(Place, 1));
+        GameMemory loaded = new(saved);
+
+        Assert.Equal([(1, "sword", 1, "plus-3"), (4, "brick", 20, null)], loaded.GetThings("bag")!.Select(thing => (thing.Square, thing.Thing, thing.Count, thing.Variant)));
+        Assert.Empty(loaded.GetThings("chest")!);
+        Assert.Null(loaded.GetThings("worn"));
+        Assert.Contains("\"formatVersion\": 2", WriteAsText(saved));
+    }
+
+    /// <summary>Games without a bag write the same files as before, so an older version of such a game can still read them.</summary>
+    [Fact]
+    public void WithoutThingsTheFileStaysInTheFirstVersion()
+    {
+        string text = WriteAsText(new GameMemory().CreateSavedGame(Place, 1));
+
+        Assert.Contains("\"formatVersion\": 1", text);
+        Assert.DoesNotContain("things", text);
+        Assert.Null(new GameMemory().GetThings("bag"));
+    }
+
+    [Fact]
+    public void ThingsThatCannotBeAreRefused()
+    {
+        SavedThing cake = new() { Square = 2, Thing = "cake", Count = 1 };
+
+        Assert.Contains("square 2 of 'bag'", Assert.Throws<ArgumentException>(() => new GameMemory().SetThings("bag", [cake, cake])).Message);
+        Assert.Contains("0 of 'cake'", Assert.Throws<ArgumentException>(() => new GameMemory().SetThings("bag", [cake with { Count = 0 }])).Message);
     }
 
     /// <summary>In an area without a tile map, the middle can be at 0, 0.</summary>

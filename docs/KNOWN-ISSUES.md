@@ -100,8 +100,13 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 [ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) has no village and no boss yet. Bricks and what the village has lost only count.
 
-- Nobody has played it in a window or with a gamepad yet. Its numbers are one careful guess. A program with the reactions of a person finished 50 of 60 nights with random upgrades, in four to six minutes each. The upgrades are not balanced against each other.
-- An upgrade changes her moves from the next room on. Only a new heart counts at once.
+- Nobody has played it in a window or with a gamepad yet. Its numbers are one careful guess. A program with the reactions of a person finished all of 60 nights with random upgrades, in about five minutes each, because it eats honey cakes at the right moment. The upgrades and the things to wear are not balanced against each other.
+- What she wears cannot be seen on her, apart from the tool.
+- In one long night, bricks can fill the bag. More of them then stay on the ground until she makes room, and are gone when she leaves the room.
+- The storage chest opens only at resting places, because there is no village yet.
+- The horseshoe changes how far hearts and bricks fly to her only from the next room on.
+- Picking up, moving and eating have sounds that were made for something else.
+- After quitting in the middle of a room, everything is as it was when she came in, also the bag.
 - On the cards and in the list of what she has, only names, sentences and numbers tell upgrades apart that do similar things. No picture shows the change itself.
 - The boar, the toad and the lantern mole are a first drawing. The jars and the bees are single pictures.
 - In deep rooms, the signs above the ways are at the upper edge of the picture while she stands at the front, and the hearts cover a part of the left one.

@@ -87,6 +87,8 @@
       { "action": "throw", "text": "Throw a jar" },
       { "action": "next-tool", "text": "Next tool" },
       { "action": "next-jar", "text": "Next jar" },
+      { "action": "eat", "text": "Eat a honey cake" },
+      { "action": "bag", "text": "Open the bag" },
       { "action": "next-view", "text": "Next view" },
       { "action": "next-light", "text": "Next light" },
       { "action": "pause", "text": "Pause" }

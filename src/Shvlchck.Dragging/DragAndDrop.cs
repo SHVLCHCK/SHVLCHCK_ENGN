@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 
 namespace Shvlchck.Dragging;
@@ -25,6 +25,9 @@ public sealed class DragAndDrop<TThing, TPlace>
     private bool wasClickedBefore;
     private int keyIndex;
 
+    /// <summary>The place where the keys are or were last, or null before they were anywhere.</summary>
+    private TPlace? keyPlace;
+
     /// <summary>Makes dragging, with nothing carried.</summary>
     /// <param name="settings">How it feels.</param>
     /// <exception cref="ArgumentException">Thrown when a setting is outside of its limits.</exception>
@@ -40,6 +43,12 @@ public sealed class DragAndDrop<TThing, TPlace>
 
     /// <summary>Gets what is carried, or null.</summary>
     public TThing? Carried { get; private set; }
+
+    /// <summary>
+    /// Gets the place where the keys are, also when it is empty, or null while the mouse leads. Only a game that is an
+    /// <see cref="IDragMap{TThing, TPlace}"/> has one. Show it to the player. While something is carried, look at <see cref="Place"/>.
+    /// </summary>
+    public TPlace? KeyPlace => isLedByMouse || Carried is not null ? null : keyPlace;
 
     /// <summary>Gets how it is carried.</summary>
     public DragKind Kind { get; private set; }
@@ -63,11 +72,20 @@ public sealed class DragAndDrop<TThing, TPlace>
     /// <param name="input">What the player does.</param>
     /// <param name="game">What can be picked up, and where it can go.</param>
     /// <returns>How the way of a thing ended in this step. Change the game only when it is <see cref="DragEnd.Dropped"/>.</returns>
-    /// <exception cref="ArgumentException">Thrown when the input has a mouse without a screen, or more than one step to the next place.</exception>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the input has a mouse without a screen, more than one step to the next place, or a step to a side although the game is no
+    /// <see cref="IDragMap{TThing, TPlace}"/>.
+    /// </exception>
     public DragResult<TThing, TPlace> Step(in DragInput input, IDragGame<TThing, TPlace> game)
     {
         ArgumentNullException.ThrowIfNull(game);
         input.ThrowIfWrong();
+
+        if (input.HasDirection && game is not IDragMap<TThing, TPlace>)
+        {
+            throw new ArgumentException(
+                $"Keys can only go up, down, left and right when the game says where everything is. Let it be an {nameof(IDragMap<,>)}.", nameof(game));
+        }
 
         if (Carried is not TThing thing)
         {
@@ -154,9 +172,17 @@ public sealed class DragAndDrop<TThing, TPlace>
             return;
         }
 
-        if (input.StepsToNext != 0 || input.IsChoosePressed)
+        if (input.HasKeys)
         {
-            PointWithKeys(input, game);
+            if (game is IDragMap<TThing, TPlace> map)
+            {
+                PointOnMap(input, map);
+            }
+            else
+            {
+                PointWithKeys(input, game);
+            }
+
             return;
         }
 
@@ -193,8 +219,80 @@ public sealed class DragAndDrop<TThing, TPlace>
         Pointed = GetThingOfKeys(game);
     }
 
+    /// <summary>Where things lie in places, the keys go through the places. The first key only shows where they are, when nothing was pointed at.</summary>
+    private void PointOnMap(in DragInput input, IDragMap<TThing, TPlace> map)
+    {
+        bool wasShown = !isLedByMouse || Pointed is not null;
+        keyPlace = (Pointed is TThing pointed ? FindPlaceOf(map, pointed) : null) ?? GetKeyPlaceIn(map);
+        isLedByMouse = false;
+
+        if (wasShown && keyPlace is TPlace from)
+        {
+            if (input.HasDirection)
+            {
+                keyPlace = DragDirections.Find(map, from, input, carried: null) ?? from;
+            }
+            else if (input.StepsToNext != 0)
+            {
+                keyPlace = FindNextFull(map, from, input.StepsToNext);
+            }
+
+            if (input.IsChoosePressed && map.GetThingAt(keyPlace!.Value) is TThing thing)
+            {
+                PickUp(thing, DragKind.Keys);
+                Place = map.CanDrop(thing, keyPlace.Value) ? keyPlace : FindAccepted(map, thing, keyPlace, steps: 1);
+                IsAccepted = Place is not null;
+                return;
+            }
+        }
+
+        Pointed = GetThingOfKeys(map);
+    }
+
+    private static TPlace? FindPlaceOf(IDragMap<TThing, TPlace> map, TThing thing)
+    {
+        for (int index = 0; index < map.Places.Count; index++)
+        {
+            if (map.GetThingAt(map.Places[index]) is TThing there && AreSame(there, thing))
+            {
+                return map.Places[index];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The place where the keys were can be gone, such as when a chest was shut.</summary>
+    private TPlace? GetKeyPlaceIn(IDragMap<TThing, TPlace> map)
+    {
+        return keyPlace is TPlace place && IndexOf(map.Places, place) >= 0 ? place : map.Places.Count > 0 ? map.Places[0] : null;
+    }
+
+    private static TPlace FindNextFull(IDragMap<TThing, TPlace> map, TPlace from, int steps)
+    {
+        int index = IndexOf(map.Places, from);
+
+        for (int count = 0; count < map.Places.Count; count++)
+        {
+            index = Wrap(index + steps, map.Places.Count);
+
+            if (map.GetThingAt(map.Places[index]) is not null)
+            {
+                return map.Places[index];
+            }
+        }
+
+        return from;
+    }
+
     private TThing? GetThingOfKeys(IDragGame<TThing, TPlace> game)
     {
+        if (game is IDragMap<TThing, TPlace> map)
+        {
+            keyPlace = GetKeyPlaceIn(map);
+            return keyPlace is TPlace place ? map.GetThingAt(place) : null;
+        }
+
         return game.Things.Count == 0 ? null : game.Things[Math.Min(keyIndex, game.Things.Count - 1)];
     }
 
@@ -250,7 +348,7 @@ public sealed class DragAndDrop<TThing, TPlace>
 
     private DragResult<TThing, TPlace> CarryClicked(in DragInput input, IDragGame<TThing, TPlace> game, TThing thing)
     {
-        if (input.StepsToNext != 0 || input.IsChoosePressed)
+        if (input.HasKeys)
         {
             Kind = DragKind.Keys;
             return CarryWithKeys(input, game, thing);
@@ -286,7 +384,7 @@ public sealed class DragAndDrop<TThing, TPlace>
         {
             isLedByMouse = true;
             Kind = DragKind.Clicked;
-            return CarryClicked(input with { StepsToNext = 0, IsChoosePressed = false }, game, thing);
+            return CarryClicked(input with { StepsToNext = 0, StepsRight = 0, StepsUp = 0, IsChoosePressed = false }, game, thing);
         }
 
         isLedByMouse = false;
@@ -300,6 +398,11 @@ public sealed class DragAndDrop<TThing, TPlace>
             Place = FindAccepted(game, thing, isPlaceThere ? Place : null, input.StepsToNext == 0 ? 1 : input.StepsToNext);
             IsAccepted = Place is not null;
             return default;
+        }
+
+        if (input.HasDirection)
+        {
+            Place = DragDirections.Find((IDragMap<TThing, TPlace>)game, Place!.Value, input, thing) ?? Place;
         }
 
         return input.IsChoosePressed ? LetGo() : default;
@@ -319,6 +422,7 @@ public sealed class DragAndDrop<TThing, TPlace>
     private DragResult<TThing, TPlace> End(DragEnd end)
     {
         DragResult<TThing, TPlace> result = new(end, Carried, Place);
+        keyPlace = end == DragEnd.Dropped ? Place : keyPlace;
         Carried = null;
         Kind = DragKind.None;
         Place = null;

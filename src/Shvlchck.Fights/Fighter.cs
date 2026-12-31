@@ -1,5 +1,5 @@
 // 261231_code
-// 261230_documentation
+// 261231_documentation
 using System.Numerics;
 
 namespace Shvlchck.Fights;
@@ -396,6 +396,16 @@ public sealed class Fighter
         stepsSinceHit = int.MaxValue;
         TilesFromGoal = float.MaxValue;
         EndMove();
+    }
+
+    /// <summary>Takes other settings and moves. A wish for a move that is gone is forgotten.</summary>
+    internal void Change(FighterSettings chosenSettings, MovesFile? chosenMoves)
+    {
+        settings = chosenSettings;
+        Moves = chosenMoves;
+        Health = Math.Min(Health, MostHealth);
+        WishedMove = WishedMove is string wish && chosenMoves?.Moves.ContainsKey(wish) == true ? wish : null;
+        nextMove = nextMove is string next && chosenMoves?.Moves.ContainsKey(next) == true ? next : null;
     }
 
     /// <summary>The picture stands still too while the fight does.</summary>

@@ -15,10 +15,12 @@ internal sealed class UpgradeOffers(UpgradesFile file)
     /// <param name="tool">The name of her tool.</param>
     /// <param name="jar">The name of her jar.</param>
     /// <param name="seed">The same seed offers the same.</param>
+    /// <param name="worn">What the things that she wears do, or null for nothing.</param>
     /// <returns>The names of the upgrades.</returns>
-    public IReadOnlyList<string> Choose(IReadOnlyDictionary<string, int> upgrades, string tool, string jar, int seed)
+    public IReadOnlyList<string> Choose(
+        IReadOnlyDictionary<string, int> upgrades, string tool, string jar, int seed, IReadOnlyList<NumberSource>? worn = null)
     {
-        List<string> useful = [.. file.Upgrades.Keys.Order(StringComparer.Ordinal).Where(name => IsUseful(name, upgrades, tool, jar))];
+        List<string> useful = [.. file.Upgrades.Keys.Order(StringComparer.Ordinal).Where(name => IsUseful(name, upgrades, tool, jar, worn))];
         RandomNumbers random = new(seed);
         List<string> offer = [];
 
@@ -33,21 +35,23 @@ internal sealed class UpgradeOffers(UpgradesFile file)
     }
 
     /// <summary>Finds out whether one more of an upgrade would do something for her.</summary>
-    public bool IsUseful(string name, IReadOnlyDictionary<string, int> upgrades, string tool, string jar)
+    public bool IsUseful(
+        string name, IReadOnlyDictionary<string, int> upgrades, string tool, string jar, IReadOnlyList<NumberSource>? worn = null)
     {
         UpgradeEntry entry = file.Upgrades[name];
         return upgrades.GetValueOrDefault(name) < entry.Most
             && entry.Tools?.Contains(tool) != false
             && entry.Jars?.Contains(jar) != false
-            && FindChanges(name, upgrades).Count > 0;
+            && FindChanges(name, upgrades, worn).Count > 0;
     }
 
     /// <summary>Finds what one more of an upgrade would change.</summary>
     /// <returns>Each number that changes, with what it is before and after.</returns>
-    public IReadOnlyList<UpgradeStep> FindChanges(string name, IReadOnlyDictionary<string, int> upgrades)
+    public IReadOnlyList<UpgradeStep> FindChanges(
+        string name, IReadOnlyDictionary<string, int> upgrades, IReadOnlyList<NumberSource>? worn = null)
     {
-        IReadOnlyDictionary<string, NumberResult> before = UpgradeMath.CountNumbers(file, upgrades);
-        IReadOnlyDictionary<string, NumberResult> after = UpgradeMath.CountNumbers(file, AddOne(upgrades, name));
+        IReadOnlyDictionary<string, NumberResult> before = UpgradeMath.CountNumbers(file, upgrades, worn);
+        IReadOnlyDictionary<string, NumberResult> after = UpgradeMath.CountNumbers(file, AddOne(upgrades, name), worn);
         return
         [
             .. file.Upgrades[name].Changes

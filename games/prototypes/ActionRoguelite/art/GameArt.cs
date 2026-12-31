@@ -26,9 +26,10 @@ internal static class GameArt
     public static IReadOnlyList<string> PlannedFigureNames { get; } = ["landlord"];
 
     /// <summary>
-    /// The files with everything that has only one side: chests and signs in the first, and the pictures of the upgrades, the jars and what flies in the other.
+    /// The files with everything that has only one side: chests and signs in the first, the pictures of the upgrades, the jars and what flies in the second, and
+    /// the things that lie in a bag in the third.
     /// </summary>
-    private static readonly string[] ThingsFileNames = ["things.json", "upgrades.json"];
+    private static readonly string[] ThingsFileNames = ["things.json", "upgrades.json", "bag.json"];
 
     /// <summary>Draws and saves everything.</summary>
     /// <param name="gameFolder">The folder of the game.</param>

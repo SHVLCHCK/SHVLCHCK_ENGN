@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261231_code
+// 261231_documentation
 using System.Globalization;
 
 namespace Shvlchck.Core.Data;
@@ -147,7 +147,7 @@ internal sealed record DataProperty(string Name, string Description, DataShape S
 
 /// <summary>What a whole data file must look like.</summary>
 /// <param name="Name">The name of the format, such as "game".</param>
-/// <param name="Version">The one formatVersion that is accepted.</param>
+/// <param name="Version">The newest formatVersion, and the only one that is accepted unless <see cref="OldestVersion"/> says something else.</param>
 /// <param name="Description">What the file is for.</param>
 /// <param name="Contents">The values, without the formatVersion and $schema that every file has.</param>
 internal sealed record DataFileShape(string Name, int Version, string Description, GroupShape Contents)
@@ -158,6 +158,12 @@ internal sealed record DataFileShape(string Name, int Version, string Descriptio
 
     /// <summary>Gets which program makes the files.</summary>
     public DataFileOrigin Origin { get; init; } = DataFileOrigin.Engine;
+
+    /// <summary>Gets the oldest formatVersion that is still accepted.</summary>
+    public int OldestVersion { get; init; } = Version;
+
+    /// <summary>Gets the versions that are accepted, for messages.</summary>
+    public string AcceptedVersions => OldestVersion == Version ? $"{Version}" : $"from {OldestVersion} to {Version}";
 
     public string SchemaFileName => Name + SchemaFileExtension;
 }

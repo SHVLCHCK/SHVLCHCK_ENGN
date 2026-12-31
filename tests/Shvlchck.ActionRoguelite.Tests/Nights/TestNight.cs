@@ -48,6 +48,16 @@ internal static class TestNight
         throw new TimeoutException($"It was not so after {mostMinutes} minutes in night {run.Night.Number}, in {run.Visit.Room.FileName} at {run.Visit.Feet}.");
     }
 
+    /// <summary>Wins the fight in this room, however long it takes, and takes the first card.</summary>
+    public static void PlayToQuiet(this NightRun run)
+    {
+        run.PlayUntil(new NightPlayer(1), () =>
+        {
+            run.Visit.Heroine.Heal(run.MostHealth);
+            return run.CanOpenBag;
+        });
+    }
+
     /// <summary>Plays on into the next room.</summary>
     public static void PlayIntoNextRoom(this NightRun run, NightPlayer player)
     {

@@ -2495,7 +2495,7 @@ private Vector2 FindItem(int square)
 What it cannot do:
 
 - It carries one thing at a time, and always a whole one. Parts of a stack are up to your game.
-- Keys go through things and places in one row, to the next and to the one before. In a field of squares, up and down do nothing by themselves.
+- With `StepsToNext`, keys go through things and places in one row. For a field of squares, implement `IDragMap` instead of `IDragGame` and set `StepsRight` and `StepsUp`. [Go up, down, left and right](Dragging.md#go-up-down-left-and-right) says how.
 - Things go to places from your list. For putting something down anywhere, see [Carry something with the mouse](#carry-something-with-the-mouse).
 - It draws nothing and plays no sound. A list does not scroll by itself while something is carried.
 
@@ -4211,6 +4211,7 @@ slots.Save(0, memory, place);
 
 - The first slot is 0. `Newest` is the one that was saved last, and `FirstEmpty` one without a file. `GetState` says whether a slot is empty, used or unreadable.
 - `memory.SetNumber("coins", 12)` keeps a number, and `memory.SetTiles(areaFile, "dug", tiles)` keeps the tiles where something was dug. Only what is in the memory is saved.
+- `memory.SetThings("bag", things)` keeps what lies in the squares of a bag or a chest, as a list of `SavedThing` with `Square`, `Thing` and `Count`. `GetThings("bag")` gives it back, or null when the saved game is from before there was a bag. It only remembers. The rules of a bag are [not in the engine yet](Engine-Systems.md#systems-that-are-missing).
 - A damaged file or a full disk never stops the game. `Problem` says what went wrong, and `MenuPainter.DrawProblem` shows it.
 - The next version of your game reads old saved games too, but an area can be gone or have a wall somewhere else. Look whether `Walker.IsFree` is true, and let the player begin at a safe place otherwise.
 - **For a single saved game without slots,** take `SingleSave`. It has the memory and the place, `Save` and `StartAgain`. `Story.cs` in Common Ground uses it.
@@ -4838,6 +4839,7 @@ fight.AddWeapon(hero, weapons, "sling");
 - **One fighter can have several weapons,** and `RemoveWeapon` takes one away. `fight.Weapons` has them all, for drawing.
 - **The move** can have every part except `dash`, `jump`, `call` and `own`.
 - **Its numbers do not change while the game runs.** For a better weapon, put a second one into the file, such as `sling-2`, and exchange them.
+- **Somebody can change in the middle of a fight,** such as a hero who puts on heavy boots: `fight.Change(hero, settings, moves)` gives other settings and other moves. A move that goes on ends as it began. New health is empty until something heals it. A boss with stages cannot change.
 - **A single shot or cloud without a move** is `fight.SendShot(hero, moves, "stone", place, direction)` or `fight.LeaveCloud(hero, moves, "fire", place)`. Both take their settings from the `moves.json` that is given, and work only between `BeginStep` and `EndStep`. Use them for what happens beside a move, such as fire that a roll leaves behind. Nothing warns of them, so do not send them at the player.
 
 ### Fights seen from the side

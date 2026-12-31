@@ -2,6 +2,7 @@
 // 261231_documentation
 using System.Globalization;
 using Shvlchck.Core;
+using Shvlchck.Games.ActionRoguelite.Bag;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
 using Shvlchck.Menus;
@@ -27,6 +28,9 @@ internal enum GameScreen
     /// <summary>The page that lists what she has with her.</summary>
     Belongings,
 
+    /// <summary>The page with the bag, the storage chest and what she wears.</summary>
+    Bag,
+
     /// <summary>The page on which players change their settings, with the one for keys and buttons.</summary>
     Settings,
 
@@ -41,6 +45,7 @@ internal sealed class GameFlow
     private readonly Func<NightRun, bool, NightPage> createNightPage;
     private readonly Func<SettingsMenu> createSettingsPage;
     private readonly Func<UpgradeChoice, CardPage> createCardPage;
+    private readonly Func<NightRun, BagPage> createBagPage;
     private readonly NightWords words;
 
     /// <summary>The menu that opened a page, and its selected line. Both show again after it.</summary>
@@ -53,6 +58,7 @@ internal sealed class GameFlow
     /// <param name="settings">What keeps the settings.</param>
     /// <param name="createSettingsPage">Creates the page for settings.</param>
     /// <param name="createCardPage">Creates the page with the cards for an offer.</param>
+    /// <param name="createBagPage">Creates the page with the bag.</param>
     /// <exception cref="Core.ShvlchckException">Thrown when a menu has a mistake, such as no lines.</exception>
     public GameFlow(
         MenusFile menus,
@@ -61,13 +67,15 @@ internal sealed class GameFlow
         Func<NightRun, bool, NightPage> createNightPage,
         SettingsKeeper settings,
         Func<SettingsMenu> createSettingsPage,
-        Func<UpgradeChoice, CardPage> createCardPage)
+        Func<UpgradeChoice, CardPage> createCardPage,
+        Func<NightRun, BagPage> createBagPage)
     {
         this.menus = menus;
         this.words = words;
         this.createNightPage = createNightPage;
         this.createSettingsPage = createSettingsPage;
         this.createCardPage = createCardPage;
+        this.createBagPage = createBagPage;
         Settings = settings;
         Run = run;
 
@@ -96,6 +104,9 @@ internal sealed class GameFlow
     /// <summary>The page with the cards while she can choose an upgrade, or null. A pause can lie on top of it.</summary>
     public CardPage? CardPage { get; private set; }
 
+    /// <summary>The page with the bag while it is open, or null.</summary>
+    public BagPage? BagPage { get; private set; }
+
     /// <summary>Whether she took a card in the last step.</summary>
     public bool HasJustChosen { get; private set; }
 
@@ -116,8 +127,9 @@ internal sealed class GameFlow
     /// <summary>Plays one step. It steps either the menu or the room, so that one button press never does both.</summary>
     /// <param name="wish">What the player wants in the room.</param>
     /// <param name="input">What the player does in the menus.</param>
+    /// <param name="isOpeningBag">Whether the player wants to open the bag.</param>
     /// <returns>True when time went by in the room.</returns>
-    public bool Step(in RoomWish wish, in MenuInput input)
+    public bool Step(in RoomWish wish, in MenuInput input, bool isOpeningBag = false)
     {
         AreLicensesRequested = false;
         HasJustChosen = false;
@@ -140,7 +152,20 @@ internal sealed class GameFlow
             return false;
         }
 
+        if (isOpeningBag && Run.CanOpenBag)
+        {
+            Open(GameScreen.Bag);
+            BagPage = createBagPage(Run);
+            return false;
+        }
+
         Run.Step(wish);
+
+        if (isOpeningBag)
+        {
+            Run.Visit.RefuseBag();
+        }
+
         ShowCards();
 
         if (Run.IsOver)
@@ -158,6 +183,17 @@ internal sealed class GameFlow
         if (Screen == GameScreen.Belongings && (input.IsBackPressed || input.IsPausePressed || input.IsSelectPressed || input.IsClickPressed))
         {
             GoBackToMenu();
+        }
+    }
+
+    /// <summary>Lets the player use the page with the bag for one step. Call it instead of <see cref="Step"/> while the page is open.</summary>
+    /// <param name="input">What the player does.</param>
+    public void StepBag(in BagInput input)
+    {
+        if (BagPage?.Step(input) == true)
+        {
+            BagPage = null;
+            Open(GameScreen.Playing);
         }
     }
 
@@ -378,7 +414,7 @@ internal sealed class GameFlow
             ? (saved, saved.Tally)
             : (Run.Night, Run.Tally);
         return words.Fill(text, Run.FindPlace(night), night.Number, tally)
-            .Replace("{bricks}", Run.Bricks.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{bricks}", (Run.IsOver ? Run.BroughtHome : Run.Bricks).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{kept}", Run.KeptBricks.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 }

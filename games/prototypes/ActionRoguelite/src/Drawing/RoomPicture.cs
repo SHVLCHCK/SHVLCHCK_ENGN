@@ -62,6 +62,7 @@ internal sealed class RoomPicture
     /// <param name="fightLook">How the fight looks.</param>
     /// <param name="nightLook">How the ways and the things in the rooms look.</param>
     /// <param name="supply">How bricks look.</param>
+    /// <param name="bagLook">How things on the ground look.</param>
     /// <param name="files">What the files say about the fight.</param>
     /// <param name="mostSoftWalls">How many tiles that break the room with the most of them has.</param>
     /// <param name="data">The game's data.</param>
@@ -73,6 +74,7 @@ internal sealed class RoomPicture
         FightLookFile fightLook,
         NightLookFile nightLook,
         SupplyLook supply,
+        BagLookFile bagLook,
         FightFiles files,
         int mostSoftWalls,
         GameData data,
@@ -89,7 +91,7 @@ internal sealed class RoomPicture
         ways = new WaysPicture(nightLook.Ways, nightLook.Signs, shelf, graphics);
         things = new ThingsPicture(nightLook.Things, shelf, graphics);
         waySound = Sound.Load(data, nightLook.Ways.Sound);
-        shots = new ShotsPicture(fightLook, supply, files.Moves, shelf, graphics);
+        shots = new ShotsPicture(fightLook, supply, bagLook.TilesOnGround, files, shelf, graphics);
         painter = new FigurePainter(graphics);
         heroine = new HeroineFigure(look, data, graphics);
         enemies = new EnemyFigures(fightLook, files, data, graphics);
@@ -175,7 +177,7 @@ internal sealed class RoomPicture
         // Whoever stands still must not tremble between the last two steps.
         FigureDrawing drawing = new(frame, view, camera, visit.IsFrozen || run.Cover > 0f || visit.End != VisitEnd.None ? 1f : blend);
         current.Draw(frame);
-        softWalls.Draw(frame, visit.SoftWalls);
+        softWalls.Draw(frame, visit.SoftWalls, visit.Files.Extras.SeesWalls ? visit.Seconds : null);
         ways.Draw(frame, visit.Ways, current.Kinds, camera);
         things.Draw(frame, visit, view, camera);
         holes.Draw(frame, drawing.Blend);

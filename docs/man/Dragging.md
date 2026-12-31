@@ -32,7 +32,19 @@ Keep one `DragAndDrop` as in [InventoryGame.cs](../../tests/Shvlchck.Samples.Tes
 
 - Pass `MousePosition`, `HasMouseMoved` and `ScreenSize` in `DragInput`. Use the press and release of the mouse action for `IsGrabPressed` and `IsGrabReleased`. Suppress the press over a menu button.
 - Bind keys and gamepad buttons to the same actions. Set `StepsToNext` to −1, 0 or 1 for previous, neither or next. Set `IsChoosePressed` to pick up or drop and `IsBackPressed` to cancel.
+- For squares in rows and columns, give the four directions instead, as [below](#go-up-down-left-and-right).
 - Call `Step` once per update while playing. On pause or loss of focus call `Interrupt` instead, even if a release arrived in that step.
+
+## Go up, down, left and right
+
+In a bag of several rows, going to the next square one after the other is tiring. Implement `IDragMap<TThing, TPlace>`, which has two more members:
+
+| Member | What the game supplies |
+|---|---|
+| `GetThingAt` | What lies in a place, as a member of `Things`, or null when it is empty |
+| `GetMiddle` | The middle of a place on the picture, in pixels |
+
+Then set `StepsRight` and `StepsUp` to −1, 0 or 1, and leave `StepsToNext` at 0. The keys go to the nearest place in that direction, also into another field of squares beside or below. While nothing is carried, they stop at empty squares too, and `KeyPlace` says where they are. While something is carried, they leave out places that refuse it.
 
 ## Show the move before making it
 

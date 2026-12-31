@@ -4,7 +4,7 @@
   "cards": {
     "heading": "The room is quiet. Choose one.",
     "headingOfChest": "The chest is full of old things. Choose one.",
-    "help": "Left and right: choose    Enter, A or a click: take it    It counts from the next room on",
+    "help": "Left and right: choose    Enter, A or a click: take it    It counts at once",
     "owned": "You have {count} of {most}",
     "new": "New",
     "text": { "lineHeight": 34, "color": "#ffe9b8" },

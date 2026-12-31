@@ -2,7 +2,9 @@
 // 261231_documentation
 using System.Globalization;
 using Shvlchck.Core;
+using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.Games.ActionRoguelite.Inventory;
 using Shvlchck.Games.ActionRoguelite.Plans;
 using Shvlchck.SavedGames;
 
@@ -33,10 +35,8 @@ internal readonly record struct NightTally(int Beaten, int Treasures, int Lost, 
 /// <param name="Number">The number of the night.</param>
 /// <param name="Place">Where she is in the plan. She goes on at the beginning of that room.</param>
 /// <param name="Health">How many hearts she had when she came in, or null for all.</param>
-/// <param name="ToolNumber">Which tool she held, counted from 0.</param>
-/// <param name="JarNumber">Which kind of jars she wore, counted from 0.</param>
 /// <param name="Upgrades">How often she has each upgrade, by its name.</param>
-/// <param name="Bricks">How many bricks she carried when she came in.</param>
+/// <param name="Things">What was in her bag, in her chest and on her when she came in, or null for what she has before the first night.</param>
 /// <param name="Tally">What happened before this room.</param>
 /// <param name="Visited">The places where she was, in their order, with this one.</param>
 /// <param name="Found">The places where she opened or found what the sign promised.</param>
@@ -44,18 +44,18 @@ internal sealed record SavedNight(
     int Number,
     int Place,
     int? Health,
-    int ToolNumber,
-    int JarNumber,
     IReadOnlyDictionary<string, int> Upgrades,
-    int Bricks,
+    IReadOnlyList<PlacedThing>? Things,
     NightTally Tally,
     IReadOnlyList<int> Visited,
     IReadOnlyList<int> Found)
 {
     /// <summary>The beginning of a night.</summary>
-    public static SavedNight Begin(int number)
+    /// <param name="number">The number of the night.</param>
+    /// <param name="things">What she has, or null for what she has before the first night.</param>
+    public static SavedNight Begin(int number, IReadOnlyList<PlacedThing>? things = null)
     {
-        return new SavedNight(number, 0, null, 0, 0, new Dictionary<string, int>(), 0, default, [0], []);
+        return new SavedNight(number, 0, null, new Dictionary<string, int>(), things, default, [0], []);
     }
 
     /// <summary>The night as it is in the next room.</summary>
@@ -69,17 +69,15 @@ internal sealed record SavedNight(
             Number,
             next,
             health,
-            visit.ToolNumber,
-            visit.JarNumber,
             upgrades,
-            Bricks + visit.BrickCount,
+            visit.Belongings.Grids.List(),
             Tally.Add(visit),
             [.. Visited, next],
             visit.HasFoundThing ? [.. Found, Place] : Found);
     }
 }
 
-/// <summary>Saves one night in the player's files, and reads it again.</summary>
+/// <summary>Saves one night in the player's files together with everything that is hers, and reads it again.</summary>
 /// <param name="files">The player's files.</param>
 /// <param name="warnings">Gets the details when something goes wrong. Without it, the console does.</param>
 internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
@@ -87,14 +85,16 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
     private const string Night = "night";
     private const string Place = "place";
     private const string Health = "health";
-    private const string Tool = "tool";
+
+    /// <summary>A night from before she had a bag says these three as numbers.</summary>
+    private const string OldTool = "tool";
+    private const string OldJar = "jar";
+    private const string OldBricks = "bricks";
     private const string Beaten = "beaten";
     private const string Treasures = "treasures";
     private const string Lost = "lost";
     private const string Visitors = "visitors";
     private const string Walls = "walls";
-    private const string Jar = "jar";
-    private const string BricksCarried = "bricks";
 
     /// <summary>The bricks of all nights before, which wait for the village.</summary>
     private const string BricksAtHome = "bricks-at-home";
@@ -111,9 +111,23 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
     /// <summary>How many bricks she has brought home in all nights before.</summary>
     public int KeptBricks => Math.Max(save.Memory.GetNumber(BricksAtHome) ?? 0, 0);
 
+    /// <summary>Gives what is hers between two nights, or null when nothing was saved yet.</summary>
+    /// <param name="carrying">Which bags and chests there are.</param>
+    public IReadOnlyList<PlacedThing>? ReadThings(CarryingRules carrying)
+    {
+        GameMemory memory = save.Memory;
+        PlacedThing[] things =
+        [
+            .. from grid in carrying.CreateGrids().Grids
+               from saved in memory.GetThings(grid.Name) ?? []
+               select new PlacedThing(grid.Name, saved.Square, new ThingStack(saved.Thing, saved.Count, saved.Variant)),
+        ];
+        return things.Length > 0 ? things : null;
+    }
+
     /// <summary>Gives the saved night, or null when there is none.</summary>
-    /// <param name="upgradeNames">The upgrades that there are. Others in the file are left out.</param>
-    public SavedNight? Read(IEnumerable<string> upgradeNames)
+    /// <param name="fight">The upgrades and things that there are. Others in the file are left out.</param>
+    public SavedNight? Read(FightFiles fight)
     {
         GameMemory memory = save.Memory;
 
@@ -126,10 +140,8 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
             number,
             place,
             memory.GetNumber(Health),
-            Get(Tool),
-            Get(Jar),
-            upgradeNames.Where(name => Get(UpgradeStart + name) > 0).ToDictionary(name => name, name => Get(UpgradeStart + name)),
-            Get(BricksCarried),
+            fight.Upgrades.Upgrades.Keys.Where(name => Get(UpgradeStart + name) > 0).ToDictionary(name => name, name => Get(UpgradeStart + name)),
+            ReadThings(fight.Carrying) ?? fight.Carrying.ListStart(Get(OldTool), Get(OldJar), Get(OldBricks)),
             new NightTally(Get(Beaten), Get(Treasures), Get(Lost), Get(Visitors), Get(Walls)),
             ReadPlaces(memory, VisitedStart),
             ReadPlaces(memory, FoundStart));
@@ -149,15 +161,13 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
         // Facts can only be added, so another night begins with nothing. Within a night, there are only more of them.
         if (save.Memory.GetNumber(Night) != night.Number || night.Visited.Count == 1)
         {
-            StartAgain(KeptBricks);
+            StartAgain(KeptBricks, night.Things);
         }
 
         GameMemory memory = save.Memory;
         memory.SetNumber(Night, night.Number);
         memory.SetNumber(Place, night.Place);
-        memory.SetNumber(Tool, night.ToolNumber);
-        memory.SetNumber(Jar, night.JarNumber);
-        memory.SetNumber(BricksCarried, night.Bricks);
+        SetThings(night.Things);
 
         foreach ((string name, int count) in night.Upgrades)
         {
@@ -190,17 +200,41 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
 
     /// <summary>Forgets the night, because it is over.</summary>
     /// <param name="broughtHome">How many bricks she brings home from it.</param>
-    public void Forget(int broughtHome)
+    /// <param name="things">What stays hers.</param>
+    public void Forget(int broughtHome, IReadOnlyList<PlacedThing> things)
     {
-        StartAgain(KeptBricks + broughtHome);
+        StartAgain(KeptBricks + broughtHome, things);
     }
 
-    /// <summary>The bricks at home outlive every night.</summary>
-    private void StartAgain(int keptBricks)
+    /// <summary>The bricks at home and everything that is hers outlive every night.</summary>
+    private void StartAgain(int keptBricks, IReadOnlyList<PlacedThing>? things)
     {
         save.StartAgain();
         save.Memory.SetNumber(BricksAtHome, keptBricks);
+        SetThings(things);
         save.Save();
+    }
+
+    /// <summary>Also says which bags are empty, because a file without them is from before she had one.</summary>
+    private void SetThings(IReadOnlyList<PlacedThing>? things)
+    {
+        if (things is null)
+        {
+            return;
+        }
+
+        foreach (string grid in CarryingRules.GridNames)
+        {
+            save.Memory.SetThings(
+                grid,
+                things.Where(thing => thing.Grid == grid).Select(thing => new SavedThing
+                {
+                    Square = thing.Square,
+                    Thing = thing.Stack.Thing,
+                    Count = thing.Stack.Count,
+                    Variant = thing.Stack.Variant,
+                }));
+        }
     }
 
     /// <summary>Every way leads to a place farther back in the plan, so the order of the numbers is the order of the visits.</summary>

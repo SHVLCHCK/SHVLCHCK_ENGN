@@ -121,6 +121,35 @@ public sealed class Fight
     }
 
     /// <summary>
+    /// Gives somebody other settings and other moves, such as a hero who puts on heavy boots. Whoever it is stays where they are. A move that goes
+    /// on ends as it began, and the next one is one of the new ones.
+    /// </summary>
+    /// <param name="fighter">Who changes.</param>
+    /// <param name="settings">
+    /// What they can take from now on. With more health than before, the new part is empty, see <see cref="Fighter.Heal"/>. With less, what is
+    /// too much is lost.
+    /// </param>
+    /// <param name="moves">What they can do from now on, or null for nothing. It needs the shots and clouds of the move that goes on.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the settings make no sense, or have stages. A boss with stages goes through its fight with the settings of its beginning.
+    /// </exception>
+    public void Change(Fighter fighter, FighterSettings settings, MovesFile? moves)
+    {
+        ArgumentNullException.ThrowIfNull(fighter);
+        ArgumentNullException.ThrowIfNull(settings);
+        settings.ThrowIfWrong();
+        ThrowIfOnlyForTheSide(settings, moves);
+
+        if (fighter.StageCount > 1 || settings.HealthOfStages is not null)
+        {
+            throw new ArgumentException("Somebody with stages cannot get other settings during the fight.", nameof(settings));
+        }
+
+        contacts.NoteSettings(settings);
+        fighter.Change(settings, moves);
+    }
+
+    /// <summary>
     /// Takes somebody out of the fight who was not beaten, such as one who runs away. Nothing can hit them from now on. The next step says
     /// <see cref="FightEventKind.Gone"/>.
     /// </summary>

@@ -49,7 +49,7 @@
       "maximum": 20
     },
     "numbers": {
-      "description": "The numbers that upgrades change. The game needs exactly these names, and says so when one is missing.",
+      "description": "The numbers that upgrades and worn things change. The game needs exactly these names, and says so when one is missing.",
       "type": "object",
       "additionalProperties": {
         "type": "object",
@@ -58,15 +58,24 @@
             "description": "What a card calls the number, such as 'Reach'.",
             "type": "string"
           },
+          "longWord": {
+            "description": "What it is called where nothing else says what it belongs to, such as 'Shaken ground'. Leave it out when the word is clear by itself.",
+            "type": "string"
+          },
           "shown": {
-            "description": "How a card shows it: 'share' as a part of 100 %, 'count' as a whole number, 'seconds' and 'tiles' with their unit, and 'hearts' together with the hearts that she always has.",
+            "description": "How a card shows it: 'share' as a part of 100 %, 'count' as a whole number, 'seconds' and 'tiles' with their unit, 'hearts' together with the hearts that she always has, and 'yesNo' as a word, where anything above 0 is a yes.",
             "enum": [
               "share",
               "count",
               "seconds",
               "tiles",
-              "hearts"
+              "hearts",
+              "yesNo"
             ]
+          },
+          "lessIsBetter": {
+            "description": "Whether less of it is better, such as the time for a swing. Leave it out for no.",
+            "type": "boolean"
           },
           "start": {
             "description": "The number while nothing changes it.",

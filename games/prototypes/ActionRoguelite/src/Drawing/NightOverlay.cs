@@ -2,6 +2,7 @@
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Graphics;
 
@@ -9,10 +10,11 @@ namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
 /// <summary>Writes over the picture where she is and what there is to know, and covers it on the way to another room.</summary>
 /// <param name="look">The texts and their colors.</param>
+/// <param name="bagLook">The texts about things.</param>
 /// <param name="fade">The color of the cover.</param>
 /// <param name="font">The font.</param>
 /// <param name="shapes">Draws boxes.</param>
-internal sealed class NightOverlay(NightLookFile look, Color fade, Font font, PlainShapes shapes)
+internal sealed class NightOverlay(NightLookFile look, BagLookFile bagLook, Color fade, Font font, PlainShapes shapes)
 {
     /// <summary>In heights of a line: the space at the edge of the picture and around a text.</summary>
     private const float Margin = 0.6f;
@@ -23,10 +25,10 @@ internal sealed class NightOverlay(NightLookFile look, Color fade, Font font, Pl
     /// <summary>How wide a line can be, as a part of the width of the picture.</summary>
     private const float MostWidth = 0.8f;
 
-    private readonly NightWords words = new(look);
+    private readonly NightWords words = new(look, bagLook);
 
     /// <summary>Filling in a text makes a new one, so it only happens when something about it changes.</summary>
-    private (string? Text, SavedNight Night, bool IsGamepadInUse) shownFor;
+    private (string? Text, SavedNight Night, CarryingNews News, bool IsGamepadInUse) shownFor;
     private string? shown;
     private (string? Text, SavedNight Night) placeFor;
     private string place = "";
@@ -58,10 +60,10 @@ internal sealed class NightOverlay(NightLookFile look, Color fade, Font font, Pl
     {
         string? text = words.Find(run);
 
-        if (shownFor.Text != text || shownFor.Night != run.Night || shownFor.IsGamepadInUse != isGamepadInUse)
+        if (shownFor.Text != text || shownFor.Night != run.Night || shownFor.News != run.Visit.News || shownFor.IsGamepadInUse != isGamepadInUse)
         {
-            shownFor = (text, run.Night, isGamepadInUse);
-            shown = text is null ? null : nameKeys(words.Fill(text, run.Place, run.Night.Number, run.Tally));
+            shownFor = (text, run.Night, run.Visit.News, isGamepadInUse);
+            shown = text is null ? null : nameKeys(CarryingWords.Fill(words.Fill(text, run.Place, run.Night.Number, run.Tally), run.Visit));
         }
 
         return shown;

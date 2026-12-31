@@ -1,0 +1,97 @@
+{
+  "$schema": "../schemas/bag-look.schema.json",
+  "formatVersion": 1,
+  "layouts": [
+    {
+      "width": 1280, "height": 720, "squareSize": 64, "gap": 8,
+      "worn": { "left": 134, "top": 100, "columns": 1, "heading": "She wears" },
+      "bag": { "left": 292, "top": 100, "columns": 4, "heading": "Bag" },
+      "chest": { "left": 646, "top": 100, "columns": 8, "heading": "Storage chest" },
+      "notes": [292, 336],
+      "message": [640, 478],
+      "hint": [50, 514, 1180, 134],
+      "buttons": [50, 662],
+      "buttonSize": [190, 42],
+      "buttonColumns": 6
+    },
+    {
+      "width": 660, "height": 1090, "squareSize": 64, "gap": 8,
+      "worn": { "left": 46, "top": 48, "columns": 5, "gap": 62, "heading": "" },
+      "bag": { "left": 46, "top": 180, "columns": 6, "heading": "Bag" },
+      "chest": { "left": 46, "top": 382, "columns": 8, "heading": "Storage chest" },
+      "notes": [494, 182],
+      "message": [330, 754],
+      "hint": [28, 816, 604, 176],
+      "buttons": [28, 1002],
+      "buttonSize": [196, 36],
+      "buttonColumns": 3
+    }
+  ],
+  "buttons": [
+    { "command": "use", "text": "On, off, eat ({bag-use})" },
+    { "command": "send", "text": "To chest or bag ({bag-send})" },
+    { "command": "halve", "text": "Halve ({bag-halve})" },
+    { "command": "sort", "text": "Sort ({bag-sort})" },
+    { "command": "putDown", "text": "Put down ({bag-put-down})" },
+    { "command": "close", "text": "Back ({bag})" }
+  ],
+  "colors": {
+    "shade": "#150a12d0",
+    "panel": "#3a2233",
+    "edge": "#9a6b48",
+    "square": "#261420",
+    "chosen": "#ffc93f",
+    "accepted": "#a5e05a",
+    "closed": "#1a0d16b8",
+    "better": "#b4ec74",
+    "worse": "#ff9d86",
+    "heading": { "lineHeight": 30, "color": "#ffe9b8" },
+    "text": { "lineHeight": 24, "color": "#f0e2d2" },
+    "small": { "lineHeight": 21, "color": "#e6cfae" }
+  },
+  "texts": {
+    "chestIsShut": "The chest is shut. Until the village stands, it opens at resting places.",
+    "notes": "Hearts: {hearts} of {most}\nBricks: {bricks}\nAt home: {kept}",
+    "nothing": "Nothing lies there.",
+    "help": "Click or press {menu-select} to pick up, and again to lay down.",
+    "insteadOf": "Instead of: {thing}",
+    "insteadOfNothing": "She wears nothing there yet",
+    "isWorn": "She wears it",
+    "putDown": "It lies on the ground now. Leave it, and it turns up in a treasure chest again. Bricks and cakes do not.",
+    "noUse": "It only has to be carried home.",
+    "cake": "Hearts back: {hearts}",
+    "noRoom": "No room in the bag",
+    "damage": "Damage of a hit",
+    "hits": "Hits in a swing",
+    "reach": "Reach",
+    "width": "Width",
+    "time": "Time for a swing",
+    "count": "Out of one jar",
+    "stays": "Stays for"
+  },
+  "answers": {
+    "nothingThere": "There is nothing in this square.",
+    "samePlace": "It is there already.",
+    "notAccepted": "It does not fit there.",
+    "cannotChangePlaces": "What lies there cannot go where this comes from.",
+    "squareIsFull": "This square is full.",
+    "noRoom": "There is no room left.",
+    "isNeeded": "She always needs one of these. Put another one there instead.",
+    "tooFew": "There is only one of it.",
+    "cannotBeSorted": "This cannot be sorted."
+  },
+  "news": {
+    "took": "Into the bag: {thing}",
+    "bagIsFull": "The bag is full, so it stays on the ground. Open the bag with {bag} when the room is quiet.",
+    "ate": "She eats a honey cake. Left: {cakes}",
+    "noCake": "There is no honey cake in the bag.",
+    "notHungry": "She has all her hearts. The honey cake can wait.",
+    "noOtherTool": "There is no other tool in the bag.",
+    "noOtherJar": "There is no other jar in the bag.",
+    "fightGoesOn": "The bag stays shut while there is a fight."
+  },
+  "newsSeconds": 2.5,
+  "clickDistance": 0.012,
+  "tilesOnGround": 0.6,
+  "sounds": { "move": "sounds/swish-light.wav", "refuse": "sounds/earth-thud.wav", "take": "sounds/swish-light.wav", "eat": "sounds/throw.wav" }
+}

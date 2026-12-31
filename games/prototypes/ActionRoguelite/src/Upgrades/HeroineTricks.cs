@@ -8,7 +8,7 @@ using Shvlchck.TileMaps;
 namespace Shvlchck.Games.ActionRoguelite.Upgrades;
 
 /// <summary>
-/// Everything that upgrades do by themselves while she fights: sparks that jump, ground that shakes, fire behind a roll, bees from her apron and
+/// Everything that upgrades and worn things do by themselves while she fights: sparks that jump, ground that shakes, fire behind a roll, bees from her apron and
 /// prickles when she is hurt. All of it are shots and clouds of the fight, so it hits, pushes and shows like everything else.
 /// </summary>
 internal sealed class HeroineTricks
@@ -20,8 +20,11 @@ internal sealed class HeroineTricks
 
     private readonly Fight fight;
     private readonly Fighter heroine;
-    private readonly FightFiles files;
     private readonly TileMap map;
+
+    /// <summary>Where somebody was beaten in this step, and bursts in the next one.</summary>
+    private readonly List<Vector2> bursts = new(capacity: 64);
+
     private readonly List<Fighter> near = new(capacity: 64);
     private readonly int stepsBetweenFires;
     private readonly int stepsBetweenBees;
@@ -44,14 +47,17 @@ internal sealed class HeroineTricks
     {
         this.fight = fight;
         this.heroine = heroine;
-        this.files = files;
+        Files = files;
         this.map = map;
-        stepsBetweenFires = Math.Max((int)MathF.Round(files.Upgrades.SecondsBetweenFires * stepsPerSecond), 1);
-        stepsBetweenBees = Math.Max((int)MathF.Round(files.Upgrades.SecondsBetweenBees * stepsPerSecond), 1);
+        stepsBetweenFires = Math.Max((int)MathF.Round(Files.Upgrades.SecondsBetweenFires * stepsPerSecond), 1);
+        stepsBetweenBees = Math.Max((int)MathF.Round(Files.Upgrades.SecondsBetweenBees * stepsPerSecond), 1);
         stepsUntilBees = stepsBetweenBees;
     }
 
-    private HeroineExtras Extras => files.Extras;
+    /// <summary>The files with everything that changes her numbers in them. They change when she wears something else.</summary>
+    public FightFiles Files { get; set; }
+
+    private HeroineExtras Extras => Files.Extras;
 
     /// <summary>Sends everything off. Call it between the beginning and the end of a step of the fight.</summary>
     public void Send()
@@ -65,15 +71,22 @@ internal sealed class HeroineTricks
         SendBees();
         SendSpark();
 
+        foreach (Vector2 burst in bursts)
+        {
+            fight.LeaveCloud(heroine, Files.Moves, UpgradeMath.Burst, burst);
+        }
+
+        bursts.Clear();
+
         if (shakesAt is Vector2 place)
         {
-            fight.LeaveCloud(heroine, files.Moves, UpgradeMath.ShakenGround, place);
+            fight.LeaveCloud(heroine, Files.Moves, UpgradeMath.ShakenGround, place);
             shakesAt = null;
         }
 
         if (isHurt)
         {
-            fight.LeaveCloud(heroine, files.Moves, UpgradeMath.Prickles, heroine.Middle);
+            fight.LeaveCloud(heroine, Files.Moves, UpgradeMath.Prickles, heroine.Middle);
             isHurt = false;
         }
     }
@@ -96,6 +109,11 @@ internal sealed class HeroineTricks
             {
                 NoteHit(happened, swing);
             }
+            else if (happened.Kind == FightEventKind.Beaten && happened.Attacker == heroine && Extras.LetsThemBurst && happened.Thing != UpgradeMath.Burst)
+            {
+                // Whoever is beaten by a burst does not burst, or a crowd would be gone after one blow.
+                bursts.Add(happened.Fighter.Middle);
+            }
         }
     }
 
@@ -108,7 +126,7 @@ internal sealed class HeroineTricks
             jumpsLeft = Extras.SparkJumps;
             JumpFrom(hit.Fighter);
 
-            if (Extras.ShakesGround && swingsThatHit % files.Upgrades.SwingsUntilShake == 0)
+            if (Extras.ShakesGround && swingsThatHit % Files.Upgrades.SwingsUntilShake == 0)
             {
                 shakesAt = hit.Fighter.Middle;
             }
@@ -136,8 +154,8 @@ internal sealed class HeroineTricks
         if (FindNext(middle, number) is Vector2 next && next != middle)
         {
             Vector2 way = Vector2.Normalize(next - middle);
-            float gap = (body.Length() / 2f) + (files.Moves.Shots![UpgradeMath.Spark].Size / 2f) + SparkGap;
-            fight.SendShot(heroine, files.Moves, UpgradeMath.Spark, middle + (way * gap), way);
+            float gap = (body.Length() / 2f) + (Files.Moves.Shots![UpgradeMath.Spark].Size / 2f) + SparkGap;
+            fight.SendShot(heroine, Files.Moves, UpgradeMath.Spark, middle + (way * gap), way);
             jumpsLeft--;
         }
     }
@@ -145,7 +163,7 @@ internal sealed class HeroineTricks
     /// <summary>Finds the nearest enemy apart from the one from whom the spark jumps.</summary>
     private Vector2? FindNext(Vector2 middle, int number)
     {
-        fight.FindWithin(middle, files.Upgrades.TilesToNextSpark, near, FightSide.Enemies);
+        fight.FindWithin(middle, Files.Upgrades.TilesToNextSpark, near, FightSide.Enemies);
         Vector2? next = null;
         float least = float.MaxValue;
 
@@ -168,7 +186,7 @@ internal sealed class HeroineTricks
 
         if (Extras.LeavesFire && stepsUntilFire == 0 && heroine is { Move: RoomVisit.Roll, Part: DashPart })
         {
-            fight.LeaveCloud(heroine, files.Moves, UpgradeMath.HotEarth, heroine.Feet);
+            fight.LeaveCloud(heroine, Files.Moves, UpgradeMath.HotEarth, heroine.Feet);
             stepsUntilFire = stepsBetweenFires;
         }
     }
@@ -183,7 +201,7 @@ internal sealed class HeroineTricks
             return;
         }
 
-        fight.FindWithin(heroine.Middle, files.Moves.Shots![UpgradeMath.Bee].Tiles, near, FightSide.Enemies);
+        fight.FindWithin(heroine.Middle, Files.Moves.Shots![UpgradeMath.Bee].Tiles, near, FightSide.Enemies);
 
         if (near.Count == 0)
         {
@@ -193,7 +211,7 @@ internal sealed class HeroineTricks
         for (int bee = 0; bee < Extras.ApronBees; bee++)
         {
             fight.SendShot(
-                heroine, files.Moves, UpgradeMath.Bee, heroine.Middle, Vector2.Transform(heroine.Aim, Matrix3x2.CreateRotation(FullCircle * bee / Extras.ApronBees)));
+                heroine, Files.Moves, UpgradeMath.Bee, heroine.Middle, Vector2.Transform(heroine.Aim, Matrix3x2.CreateRotation(FullCircle * bee / Extras.ApronBees)));
         }
 
         stepsUntilBees = stepsBetweenBees;

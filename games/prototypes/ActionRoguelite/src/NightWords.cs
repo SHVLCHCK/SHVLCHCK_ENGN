@@ -1,6 +1,7 @@
 // 261231_code
 // 261231_documentation
 using System.Globalization;
+using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Plans;
 
@@ -8,7 +9,8 @@ namespace Shvlchck.Games.ActionRoguelite;
 
 /// <summary>Chooses what the game says while playing, and puts the numbers of a night into its texts.</summary>
 /// <param name="look">The texts.</param>
-internal sealed class NightWords(NightLookFile look)
+/// <param name="bagLook">The texts about things.</param>
+internal sealed class NightWords(NightLookFile look, BagLookFile bagLook)
 {
     /// <summary>Puts the numbers of a night into a text.</summary>
     /// <param name="text">The text, with names in braces.</param>
@@ -45,6 +47,11 @@ internal sealed class NightWords(NightLookFile look)
         if (visit.IsAtRope)
         {
             return texts.AtRope;
+        }
+
+        if (visit.News.Kind != CarryingNewsKind.None && visit.SecondsSinceNews < bagLook.NewsSeconds)
+        {
+            return bagLook.GetText(visit.News.Kind);
         }
 
         if (visit.Ways.AreOpen && visit.IsWon && visit.Ways.FindNear(visit.Feet, look.Ways.NameWithinTiles) is int way)

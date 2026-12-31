@@ -37,6 +37,7 @@ Own what lives outside the engine and how it is laid out, described, checked and
 - Give every kind of file a format version and a JSON Schema. The schema is the format's reference: describe each property, its unit, its limits and whether it is required. Do not maintain a second full description in prose.
 - Change the schema, the C# type, the existing data files and the tests together.
 - Raise the format version when existing files would no longer load or would mean something different, and say how to update them.
+- For files that players keep for years, such as saved games, set `OldestVersion` of the `DataFormat`, so that the older ones still load. What is new must be a value that can be null. `ChooseVersion` keeps the older number for contents without anything new.
 
 ## Loading and checking
 
