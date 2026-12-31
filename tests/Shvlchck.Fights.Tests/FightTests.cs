@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Tests.Shared;
 
@@ -18,6 +18,31 @@ public sealed class FightTests
             new RestPart { Seconds = 0.2f },
         ]),
         ("roll", [new DashPart { Seconds = 0.3f, Tiles = 2f, SafeSeconds = 0.2f }]));
+
+    /// <summary>A hero can come from another room with fewer hearts, and somebody new who takes a used place has all of them again.</summary>
+    [Fact]
+    public void AFighterCanBeginWithLessHealth()
+    {
+        Fight fight = TestFight.Create();
+        Fighter hurt = fight.Add(FightSide.Players, TestFight.Settings, Moves, TestFight.Body, Vector2.Zero, "hero", health: 2);
+        Fighter well = Add(fight, FightSide.Players, 3f);
+
+        Assert.Equal((2, TestFight.Settings.Health), (hurt.Health, hurt.MostHealth));
+        Assert.Equal(TestFight.Settings.Health, well.Health);
+        hurt.Heal(1);
+        Assert.Equal(3, hurt.Health);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1000)]
+    public void AFighterCannotBeginWithHealthThatDoesNotExist(int health)
+    {
+        Fight fight = TestFight.Create();
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => fight.Add(FightSide.Players, TestFight.Settings, Moves, TestFight.Body, Vector2.Zero, "hero", health));
+        Assert.Equal(0, fight.Fighters.Length);
+    }
 
     [Fact]
     public void AHeavyHitStopsEverybodyForAMoment()

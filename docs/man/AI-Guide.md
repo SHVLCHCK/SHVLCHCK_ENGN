@@ -4602,6 +4602,8 @@ foreach (TileMark mark in map.Marks.Where(mark => mark.Name != "hero"))
 }
 ```
 
+A hero who comes from another room with fewer hearts gets them with `health`: `fight.Add(..., "hero", health: 3)`.
+
 **The home of an enemy** is where you bring it in.
 
 Every step has the same order: say what everybody wishes, begin the step, move everybody, and end the step:

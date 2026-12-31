@@ -12,7 +12,7 @@
     "selectedColor": "#ffffff",
     "selectedRowColor": "#4a5f99cc",
     "rowWidth": 680,
-    "rowHeight": 56,
+    "rowHeight": 50,
     "rowMargin": 24,
     "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
     "volumeStep": 10,
@@ -21,27 +21,54 @@
   },
   "title": {
     "heading": "ActionRoguelite",
-    "headingTop": 50,
-    "note": "Down below, only the torches burn",
-    "noteTop": 170,
-    "itemsTop": 240,
+    "headingTop": 36,
+    "note": "Every night, the tunnels are different",
+    "noteTop": 150,
+    "itemsTop": 212,
     "items": [
       { "text": "Play", "action": "play" },
+      { "text": "Choose a night", "action": "chooseNight" },
       { "text": "How to play", "action": "manual" },
       { "text": "Settings", "action": "settings" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }
     ]
   },
-  "paused": {
-    "heading": "Paused",
-    "headingTop": 110,
-    "noteTop": 240,
+  "saved": {
+    "heading": "Night {night}",
+    "headingTop": 90,
+    "note": "{place}",
+    "noteTop": 230,
     "itemsTop": 320,
     "items": [
+      { "text": "Go on with this night", "action": "goOn" },
+      { "text": "Begin a new night", "action": "newNight" },
+      { "text": "Back", "action": "title" }
+    ]
+  },
+  "paused": {
+    "heading": "Paused",
+    "headingTop": 60,
+    "note": "Night {night}    {place}",
+    "noteTop": 190,
+    "itemsTop": 262,
+    "items": [
       { "text": "Continue", "action": "continue" },
+      { "text": "Map of this night", "action": "showNight" },
       { "text": "How to play", "action": "manual" },
       { "text": "Settings", "action": "settings" },
+      { "text": "Title screen", "action": "title" }
+    ]
+  },
+  "nightOver": {
+    "heading": "Up the rope",
+    "headingTop": 30,
+    "note": "Night {night}    Enemies: {beaten}    Chests: {treasures}    Lost things: {lost}\nVisitors: {visitors}    Soft walls: {walls}\nStill missing in the game: the village above, bricks for it, and upgrades.",
+    "noteTop": 150,
+    "itemsTop": 330,
+    "items": [
+      { "text": "Begin a new night", "action": "newNight" },
+      { "text": "The same night again", "action": "sameNight" },
       { "text": "Title screen", "action": "title" }
     ]
   },

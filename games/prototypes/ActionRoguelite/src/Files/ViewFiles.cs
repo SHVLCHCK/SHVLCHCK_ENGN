@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -21,9 +21,9 @@ internal sealed record ViewsFile
     public required float LooksAbove { get; init; }
 
     [DataValue(
-        "How far from the middle of the room the camera goes with her, to the sides and to the front and back, in tiles. This keeps the dark "
-            + "around the room out of the picture.")]
-    public required IReadOnlyList<float> GoesAside { get; init; }
+        "About how many tiles of a room are in the picture, from left to right and from front to back. In a room that is larger, the camera goes with her "
+            + "until its edge is in the picture. This keeps the dark around the room out of it.")]
+    public required IReadOnlyList<float> ShowsTiles { get; init; }
 }
 
 /// <summary>One way of looking into a room.</summary>

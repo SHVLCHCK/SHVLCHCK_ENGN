@@ -200,6 +200,8 @@ For the joints of these figures, no source code of another project was read. Thr
 
 For the fight of ActionRoguelite, no source code of another project was read. pixelfx and 00GameDevs-VFX-Library had been suggested for the look of blows and warnings, but the recipes of SFXEDTR were enough. That the outline of a warning ends at walls follows from the engine's own question whether a line is free.
 
+For the tunnels of ActionRoguelite, no source code of another project was read. ldtk and Nez had been suggested for the format of rooms and for choosing by chance, but our own text maps and random numbers were enough. A map on which one chooses the next room by its sign is well known from many games, among them Slay the Spire. Ours differs: the same number gives the same night to everybody, the signs hang above real doors, and the map is a page for testing and for looking back.
+
 For sounds that come from a place, parts of these were read, and the code was then written from our own design. The formula of Eyring for how long a room echoes is well-known physics, and so are the speed of sound and the change of pitch by movement.
 
 For the doorway, a search for one word in DOOM 3 BFG Edition was looked at. Of MonoSound only the names of its files were seen, and nothing was taken. `reverb_filter.cpp` of Godot was read, but our echo is built in another way: eight delays that all feed each other, with lengths from the size of the room.

@@ -2,7 +2,7 @@
   "$schema": "../schemas/views.schema.json",
   "formatVersion": 1,
   "looksAbove": 0.5,
-  "goesAside": [1.4, 0.6],
+  "showsTiles": [13.2, 9.6],
   "views": [
     {
       "name": "Middle, 50 degrees",

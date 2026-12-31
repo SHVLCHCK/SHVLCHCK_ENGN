@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Menus;
@@ -13,6 +13,15 @@ internal enum GameScreen
     Playing,
     Paused,
 
+    /// <summary>The question whether the saved night goes on.</summary>
+    Saved,
+
+    /// <summary>The menu after she climbed a rope.</summary>
+    NightOver,
+
+    /// <summary>The page with the map of a night.</summary>
+    Night,
+
     /// <summary>The page on which players change their settings, with the one for keys and buttons.</summary>
     Settings,
 
@@ -20,31 +29,44 @@ internal enum GameScreen
     Manual,
 }
 
-/// <summary>Leads from the title screen into the room and back. It knows nothing about pictures or sounds, or which key does what.</summary>
+/// <summary>Leads from the title screen into the tunnels and back. It knows nothing about pictures or sounds, or which key does what.</summary>
 internal sealed class GameFlow
 {
     private readonly MenusFile menus;
-    private readonly Func<RoomVisit> createVisit;
+    private readonly Func<NightRun, bool, NightPage> createNightPage;
     private readonly Func<SettingsMenu> createSettingsPage;
+    private readonly NightWords words;
 
-    /// <summary>The menu that opened the page for settings or the manual, and its selected line. Both show again after it.</summary>
+    /// <summary>The menu that opened a page, and its selected line. Both show again after it.</summary>
     private (GameScreen Screen, int SelectedIndex) beforePage;
 
     /// <param name="menus">The texts and places of the menus.</param>
-    /// <param name="createVisit">Puts her at the beginning of the room.</param>
+    /// <param name="run">The night in the tunnels.</param>
+    /// <param name="words">Puts the numbers of the night into the texts of the menus.</param>
+    /// <param name="createNightPage">Creates the page with the map. It gets whether the page belongs to a pause.</param>
     /// <param name="settings">What keeps the settings.</param>
     /// <param name="createSettingsPage">Creates the page for settings.</param>
     /// <exception cref="Core.ShvlchckException">Thrown when a menu has a mistake, such as no lines.</exception>
-    public GameFlow(MenusFile menus, Func<RoomVisit> createVisit, SettingsKeeper settings, Func<SettingsMenu> createSettingsPage)
+    public GameFlow(
+        MenusFile menus,
+        NightRun run,
+        NightWords words,
+        Func<NightRun, bool, NightPage> createNightPage,
+        SettingsKeeper settings,
+        Func<SettingsMenu> createSettingsPage)
     {
         this.menus = menus;
-        this.createVisit = createVisit;
+        this.words = words;
+        this.createNightPage = createNightPage;
         this.createSettingsPage = createSettingsPage;
         Settings = settings;
-        Visit = createVisit();
+        Run = run;
 
         // A mistake in a menu stops the game at the start, and not when the player gets there.
         _ = CreateMenu(GameScreen.Paused);
+        _ = CreateMenu(GameScreen.Saved);
+        _ = CreateMenu(GameScreen.NightOver);
+        _ = createNightPage(run, false);
         _ = createSettingsPage();
         Open(GameScreen.Title);
     }
@@ -53,14 +75,20 @@ internal sealed class GameFlow
 
     public GameScreen Screen { get; private set; }
 
-    /// <summary>The menu on the screen, or null while playing, on the page for settings and in the manual.</summary>
+    /// <summary>The menu on the screen, or null while playing and on the pages.</summary>
     public Menu<MenuAction>? Menu { get; private set; }
 
     /// <summary>The page for settings while it is open, or null.</summary>
     public SettingsMenu? SettingsPage { get; private set; }
 
+    /// <summary>The page with the map while it is open, or null.</summary>
+    public NightPage? NightPage { get; private set; }
+
+    /// <summary>The night in the tunnels.</summary>
+    public NightRun Run { get; }
+
     /// <summary>What happens in the room.</summary>
-    public RoomVisit Visit { get; private set; }
+    public RoomVisit Visit => Run.Visit;
 
     /// <summary>True when the player asked for the licenses in the last step.</summary>
     public bool AreLicensesRequested { get; private set; }
@@ -90,14 +118,39 @@ internal sealed class GameFlow
             return false;
         }
 
-        Visit.Step(wish);
+        Run.Step(wish);
 
-        if (Visit.IsOver)
+        if (Run.IsOver)
         {
-            Visit = createVisit();
+            Open(GameScreen.NightOver);
         }
 
         return true;
+    }
+
+    /// <summary>Lets the player use the page with the map for one step. Call it instead of <see cref="Step"/> while the page is open.</summary>
+    /// <param name="input">What the player does.</param>
+    /// <param name="typedDigit">A digit that the player typed, or null.</param>
+    public void StepNightPage(in MenuInput input, int? typedDigit)
+    {
+        if (NightPage is null)
+        {
+            return;
+        }
+
+        NightPageResponse response = NightPage.Step(input, typedDigit);
+
+        if (response.NightToPlay is int number)
+        {
+            NightPage = null;
+            Run.Begin(number);
+            Open(GameScreen.Playing);
+        }
+        else if (response.IsLeaving)
+        {
+            NightPage = null;
+            GoBackToMenu();
+        }
     }
 
     /// <summary>Lets the player use the page for settings for one step. Call it instead of <see cref="Step"/> while the page is open.</summary>
@@ -137,6 +190,12 @@ internal sealed class GameFlow
             return;
         }
 
+        if (Screen == GameScreen.Saved && input.IsBackPressed)
+        {
+            Open(GameScreen.Title);
+            return;
+        }
+
         if (menu.Step(input).Chosen is MenuAction action)
         {
             Do(action);
@@ -148,16 +207,48 @@ internal sealed class GameFlow
         switch (action)
         {
             case MenuAction.Play:
-                Visit = createVisit();
-                Open(GameScreen.Playing);
+                if (Run.FindSaved() is null)
+                {
+                    Run.BeginNew();
+                    Open(GameScreen.Playing);
+                }
+                else
+                {
+                    Open(GameScreen.Saved);
+                }
+
                 break;
 
             case MenuAction.Continue:
                 Open(GameScreen.Playing);
                 break;
 
+            case MenuAction.GoOn:
+                Run.GoOn();
+                Open(GameScreen.Playing);
+                break;
+
+            case MenuAction.NewNight:
+                Run.BeginNew();
+                Open(GameScreen.Playing);
+                break;
+
+            case MenuAction.SameNight:
+                Run.Begin(Run.Night.Number);
+                Open(GameScreen.Playing);
+                break;
+
+            case MenuAction.ChooseNight:
+                OpenPage(GameScreen.Night);
+                NightPage = createNightPage(Run, false);
+                break;
+
+            case MenuAction.ShowNight:
+                OpenPage(GameScreen.Night);
+                NightPage = createNightPage(Run, true);
+                break;
+
             case MenuAction.Title:
-                Visit = createVisit();
                 Open(GameScreen.Title);
                 break;
 
@@ -207,11 +298,28 @@ internal sealed class GameFlow
         {
             GameScreen.Title => menus.Title,
             GameScreen.Paused => menus.Paused,
+            GameScreen.Saved => menus.Saved,
+            GameScreen.NightOver => menus.NightOver,
             _ => null,
         };
 
+        if (menuScreen is null)
+        {
+            return null;
+        }
+
         // A menu keeps the text size that it was made with, and the player can only change it on the page for settings.
         MenuStyle style = menus.Style.WithTextSize(Settings.Current.TextSize);
-        return menuScreen is null ? null : new Menu<MenuAction>(menuScreen, style, Settings);
+        return new Menu<MenuAction>(
+            menuScreen with { Heading = Fill(menuScreen.Heading, screen), Note = menuScreen.Note is string note ? Fill(note, screen) : null }, style, Settings);
+    }
+
+    /// <summary>Puts the numbers of the night into a text of a menu.</summary>
+    private string Fill(string text, GameScreen screen)
+    {
+        (SavedNight night, NightTally tally) = screen == GameScreen.Saved && Run.FindSaved() is SavedNight saved
+            ? (saved, saved.Tally)
+            : (Run.Night, Run.Tally);
+        return words.Fill(text, Run.FindPlace(night), night.Number, tally);
     }
 }

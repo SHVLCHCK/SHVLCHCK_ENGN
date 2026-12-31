@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 using Shvlchck.Games.ActionRoguelite.Art.Textures;
@@ -25,6 +25,9 @@ internal static class GameArt
     /// </summary>
     public static IReadOnlyList<string> PlannedFigureNames { get; } = ["landlord"];
 
+    /// <summary>The file with everything that has only one side, such as chests and signs.</summary>
+    private const string ThingsFileName = "things.json";
+
     /// <summary>Draws and saves everything.</summary>
     /// <param name="gameFolder">The folder of the game.</param>
     /// <exception cref="ShvlchckException">Thrown when a text file has a mistake.</exception>
@@ -33,6 +36,7 @@ internal static class GameArt
         string dataFolder = Path.Combine(gameFolder, "src", "data");
         Directory.CreateDirectory(Path.Combine(dataFolder, "figures"));
         Directory.CreateDirectory(Path.Combine(dataFolder, "surfaces"));
+        Directory.CreateDirectory(Path.Combine(dataFolder, "things"));
 
         using GameData textFiles = GameData.OpenFolder(Path.Combine(gameFolder, "art"));
 
@@ -47,6 +51,28 @@ internal static class GameArt
         {
             picture.SavePng(Path.Combine(dataFolder, "surfaces", $"{name}.png"));
         }
+
+        foreach ((string name, Image picture) in DrawThings(textFiles))
+        {
+            picture.SavePng(Path.Combine(dataFolder, "things", $"{name}.png"));
+        }
+    }
+
+    /// <summary>
+    /// Draws everything that has only one side, such as chests and signs. Unlike the pieces of a figure, each is one picture with the line around it.
+    /// </summary>
+    /// <param name="textFiles">The folder <c>art</c> of the game.</param>
+    public static IReadOnlyDictionary<string, Image> DrawThings(GameData textFiles)
+    {
+        CartoonColorsFile colors = textFiles.Read(CartoonColorsFile.FileName, CartoonColorsFile.Format);
+        CartoonFigure things = CartoonFigure.Load(textFiles, ThingsFileName, colors);
+        return things.Pieces.ToDictionary(piece => piece.Key, piece => DrawThing(things.File, piece.Value));
+    }
+
+    private static Image DrawThing(CartoonFigureFile file, CartoonPiece piece)
+    {
+        (CartoonPicture inside, CartoonPicture line) = new CartoonPainter(file, piece, piece.Entry.Around[0], piece.Entry.Above[0]).Draw();
+        return line.Cover(inside).Image;
     }
 
     /// <summary>Draws all pieces of one figure from all sides.</summary>

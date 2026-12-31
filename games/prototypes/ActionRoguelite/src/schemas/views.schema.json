@@ -87,8 +87,8 @@
       "minimum": 0,
       "maximum": 10
     },
-    "goesAside": {
-      "description": "How far from the middle of the room the camera goes with her, to the sides and to the front and back, in tiles. This keeps the dark around the room out of the picture.",
+    "showsTiles": {
+      "description": "About how many tiles of a room are in the picture, from left to right and from front to back. In a room that is larger, the camera goes with her until its edge is in the picture. This keeps the dark around the room out of it.",
       "type": "array",
       "items": {
         "type": "number"
@@ -99,7 +99,7 @@
     "formatVersion",
     "views",
     "looksAbove",
-    "goesAside"
+    "showsTiles"
   ],
   "additionalProperties": false
 }

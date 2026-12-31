@@ -13,9 +13,11 @@
     <ProjectReference Include="../../../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
     <ProjectReference Include="../../../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
     <ProjectReference Include="../../../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
+    <ProjectReference Include="../../../../src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
     <ProjectReference Include="../../../../src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
     <ProjectReference Include="../../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
     <ProjectReference Include="../../../../src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
+    <ProjectReference Include="../../../../src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
     <InternalsVisibleTo Include="ActionRoguelite.Art" />
     <InternalsVisibleTo Include="Shvlchck.ActionRoguelite.Tests" />
   </ItemGroup>

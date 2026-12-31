@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.GroundSigns;
 
@@ -33,15 +33,6 @@ internal sealed record FightLookFile
 
     [DataValue("The walls that break.")]
     public required SoftWallLook SoftWalls { get; init; }
-
-    [DataValue("The line in the middle when nobody is left. The name of an action in braces, such as {swing}, becomes its key or button.")]
-    public required string WonText { get; init; }
-
-    [DataValue("The height of that line, as a part of the height of the picture.", Minimum = 0.005, Maximum = 0.5)]
-    public required float WonHeight { get; init; }
-
-    [DataValue("The color of that line.")]
-    public required Color WonColor { get; init; }
 }
 
 /// <summary>How somebody who attacks stands out.</summary>

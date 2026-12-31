@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "fight",
-  "description": "What the heroine can take, and the rules of digging.",
+  "description": "What the heroine can take, and the rules of a room.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -212,11 +212,23 @@
       "minimum": 1,
       "maximum": 1000
     },
-    "secondsAfterWin": {
-      "description": "How many seconds after the last enemy the player can begin again.",
+    "secondsUntilWaysClose": {
+      "description": "How many seconds after she came in the ways close, when enemies come.",
       "type": "number",
       "minimum": 0,
       "maximum": 60
+    },
+    "secondsUntilWaysOpen": {
+      "description": "How many seconds after the last enemy is beaten the ways open.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "reachesTiles": {
+      "description": "How near she has to be to open a chest, to pick something up, to listen to a visitor or to climb a rope, in tiles between the middles.",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 10
     }
   },
   "required": [
@@ -224,7 +236,9 @@
     "heroine",
     "holes",
     "softWallHealth",
-    "secondsAfterWin"
+    "secondsUntilWaysClose",
+    "secondsUntilWaysOpen",
+    "reachesTiles"
   ],
   "additionalProperties": false
 }

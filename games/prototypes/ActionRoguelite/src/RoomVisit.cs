@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
@@ -20,7 +20,28 @@ namespace Shvlchck.Games.ActionRoguelite;
 internal readonly record struct RoomWish(
     Vector2 Steering, bool IsSwinging = false, bool IsRolling = false, bool IsDigging = false, bool IsChangingTool = false);
 
-/// <summary>The rules while she is in a room: she fights whoever comes out of the ground, and digs. It needs no window, and never draws.</summary>
+/// <summary>How she comes into a room.</summary>
+/// <param name="Ways">How many ways lead on.</param>
+/// <param name="Health">How many hearts she still has, or null for all.</param>
+/// <param name="ToolNumber">Which tool she holds, counted from 0.</param>
+internal readonly record struct VisitBeginning(int Ways, int? Health = null, int ToolNumber = 0);
+
+/// <summary>How a visit ended.</summary>
+internal enum VisitEnd
+{
+    None,
+
+    /// <summary>She has no hearts left.</summary>
+    Beaten,
+
+    /// <summary>She went through one of the ways, which is <see cref="RoomVisit.ChosenWay"/>.</summary>
+    WentOn,
+
+    /// <summary>She climbed the rope to the village.</summary>
+    ClimbedRope,
+}
+
+/// <summary>The rules while she is in a room: she fights whoever comes out of the ground, digs, and goes on. It needs no window, and never draws.</summary>
 /// <remarks>Places are those of the map: X to the right, and Y away from the viewer.</remarks>
 internal sealed class RoomVisit
 {
@@ -36,33 +57,43 @@ internal sealed class RoomVisit
     private const string HeroineName = "heroine";
     private const string HiddenHeart = "hidden-heart";
 
+    /// <summary>What a chest gives her. The upgrades are not there yet.</summary>
+    private const string TreasureThing = "heart";
+
     /// <summary>A stick that is pushed less than this does not turn her.</summary>
     private const float LeastSteering = 0.2f;
 
     private readonly FightFiles files;
     private readonly Walker walker;
     private readonly float secondsPerStep;
-    private int toolNumber;
+    private readonly Vector2? rope;
     private int lastArrival;
-    private float secondsSinceWon;
 
     /// <param name="room">The room.</param>
-    /// <param name="files">What the files say about the fight.</param>
+    /// <param name="waves">Who comes, or null when nobody does.</param>
+    /// <param name="files">What the files say about fights.</param>
     /// <param name="random">Decides where enemies appear, and when somebody attacks.</param>
     /// <param name="stepsPerSecond">How many steps the game plays in one second.</param>
-    public RoomVisit(Room room, FightFiles files, RandomNumbers random, int stepsPerSecond)
+    /// <param name="beginning">How she comes in.</param>
+    public RoomVisit(
+        Room room, WavesFile? waves, FightFiles files, RandomNumbers random, int stepsPerSecond, VisitBeginning beginning = default)
     {
         this.files = files;
+        Room = room;
+        ToolNumber = beginning.ToolNumber;
         secondsPerStep = 1f / stepsPerSecond;
+        rope = room.FindPlace(RoomKinds.RopeMark);
+        ThingPlace = RoomKinds.GetPromise(room.File.Kind).Contains(room.File.Kind) ? room.FindPlace(room.File.Kind) : null;
         Map = room.CreateMap();
+        Ways = new RoomWays(Map, room.ChooseExits(beginning.Ways));
         walker = new Walker(Map, files.Heroine.Walk, room.Start, stepsPerSecond);
         Fight = new Fight(stepsPerSecond, Map.IsLineFree);
         Enemies = new EnemyGroup(Fight, files.Enemies, Map, random, stepsPerSecond);
-        Waves = new EnemyWaves(Enemies, files.Waves, random, stepsPerSecond);
+        Waves = waves is null ? null : new EnemyWaves(Enemies, waves, random, stepsPerSecond);
         Holes = new DugHoles(files.Fight.Holes, Map, secondsPerStep);
-        SoftWalls = new SoftWalls(Map, Room.SoftWallMark, files.Fight.SoftWallHealth);
+        SoftWalls = new SoftWalls(Map, Games.ActionRoguelite.Room.SoftWallMark, files.Fight.SoftWallHealth);
         Vector2 body = new(files.Heroine.Walk.Box.TilesWide, files.Heroine.Walk.Box.TilesHigh);
-        Heroine = Fight.Add(FightSide.Players, files.Fight.Heroine, files.Moves, body, room.Start, HeroineName);
+        Heroine = Fight.Add(FightSide.Players, files.Fight.Heroine, files.Moves, body, room.Start, HeroineName, beginning.Health);
         lastArrival = Heroine.Number;
 
         foreach (Vector2 heart in room.Hearts)
@@ -71,7 +102,9 @@ internal sealed class RoomVisit
         }
     }
 
-    /// <summary>The walls. They change when a soft one breaks.</summary>
+    public Room Room { get; }
+
+    /// <summary>The walls. They change when a soft one breaks, and when the ways open and close.</summary>
     public TileMap Map { get; }
 
     public Fight Fight { get; }
@@ -80,11 +113,18 @@ internal sealed class RoomVisit
 
     public EnemyGroup Enemies { get; }
 
-    public EnemyWaves Waves { get; }
+    /// <summary>Who comes, or null in a quiet room.</summary>
+    public EnemyWaves? Waves { get; }
+
+    /// <summary>The ways that lead on.</summary>
+    public RoomWays Ways { get; }
 
     public DugHoles Holes { get; }
 
     public SoftWalls SoftWalls { get; }
+
+    /// <summary>How much room she needs.</summary>
+    public BoxSize WalkBox => files.Heroine.Walk.Box;
 
     /// <summary>Where she stands.</summary>
     public Vector2 Feet => Heroine.Feet;
@@ -96,7 +136,31 @@ internal sealed class RoomVisit
     public Vector2 Heading => Heroine.Aim;
 
     /// <summary>What she holds.</summary>
-    public ToolEntry Tool => files.Heroine.Tools[toolNumber];
+    public ToolEntry Tool => files.Heroine.Tools[ToolNumber];
+
+    /// <summary>Which of the tools that is, counted from 0.</summary>
+    public int ToolNumber { get; private set; }
+
+    /// <summary>Where the chest, the lost thing or the visitor is, or null.</summary>
+    public Vector2? ThingPlace { get; }
+
+    /// <summary>Whether she opened the chest, picked up the lost thing or met the visitor.</summary>
+    public bool HasFoundThing { get; private set; }
+
+    /// <summary>Whether that happened in the last step.</summary>
+    public bool HasJustFoundThing { get; private set; }
+
+    /// <summary>How long ago it was.</summary>
+    public float SecondsSinceFound { get; private set; }
+
+    /// <summary>How long nobody has been left who could come. In a quiet room it counts from the beginning.</summary>
+    public float SecondsSinceWon { get; private set; }
+
+    /// <summary>Whether she stands at a rope that she can climb now.</summary>
+    public bool IsAtRope => rope is Vector2 place && IsWon && Reaches(place);
+
+    /// <summary>How long the visit has gone on.</summary>
+    public float Seconds { get; private set; }
 
     /// <summary>Whether everybody stood still in the last step, because of a hit.</summary>
     public bool IsFrozen { get; private set; }
@@ -104,14 +168,14 @@ internal sealed class RoomVisit
     /// <summary>The hole that she dug in the last step, or null.</summary>
     public DugHole? DugHole { get; private set; }
 
-    /// <summary>Whether nobody is left who could come.</summary>
-    public bool IsWon => Waves.AreOver && !Heroine.IsBeaten;
+    /// <summary>Whether nobody is left who could come. In a quiet room it is always so.</summary>
+    public bool IsWon => Waves?.AreOver != false && !Heroine.IsBeaten;
 
-    /// <summary>Whether the player can begin again after winning.</summary>
-    public bool CanBeginAgain => IsWon && secondsSinceWon >= files.Fight.SecondsAfterWin;
+    /// <summary>How the visit ended, or none while it goes on.</summary>
+    public VisitEnd End { get; private set; }
 
-    /// <summary>Whether the room shall begin again, because she was beaten, or because the player wants it after winning.</summary>
-    public bool IsOver { get; private set; }
+    /// <summary>The way that she took, counted from the left.</summary>
+    public int ChosenWay { get; private set; }
 
     /// <summary>How many she beat.</summary>
     public int BeatenCount { get; private set; }
@@ -123,8 +187,15 @@ internal sealed class RoomVisit
     {
         SoftWalls.BeginStep();
         DugHole = null;
+        HasJustFoundThing = false;
+
+        if (IsAtRope && wish.IsSwinging)
+        {
+            End = VisitEnd.ClimbedRope;
+            return false;
+        }
+
         Listen(wish);
-        IsOver |= CanBeginAgain && wish.IsSwinging;
         IsFrozen = !Fight.BeginStep();
 
         if (IsFrozen)
@@ -132,25 +203,68 @@ internal sealed class RoomVisit
             return false;
         }
 
-        IsOver |= Heroine.IsGone;
-
-        if (IsOver)
+        if (Heroine.IsGone)
         {
+            End = VisitEnd.Beaten;
             return false;
         }
 
+        Seconds += secondsPerStep;
         Walk(wish.Steering);
         StrikeSoftWalls();
         DigHole();
         Holes.Step(Enemies.All);
-        Waves.Step(Heroine);
+        Waves?.Step(Heroine);
         Enemies.Step(Heroine);
         LetNewOnesClimbOut();
         Heroine.Heal(Enemies.PickedUp.Length);
         Fight.EndStep();
         CountBeaten();
-        secondsSinceWon = IsWon ? secondsSinceWon + secondsPerStep : 0f;
+        SecondsSinceWon = IsWon ? SecondsSinceWon + secondsPerStep : 0f;
+        SecondsSinceFound += secondsPerStep;
+        FindThing();
+        StepWays();
         return true;
+    }
+
+    private bool Reaches(Vector2 place)
+    {
+        return Vector2.Distance(Heroine.Middle, place) <= files.Fight.ReachesTiles;
+    }
+
+    /// <summary>After the fight, it is enough to go there.</summary>
+    private void FindThing()
+    {
+        if (HasFoundThing || !IsWon || ThingPlace is not Vector2 place || !Reaches(place))
+        {
+            return;
+        }
+
+        SecondsSinceFound = 0f;
+        HasFoundThing = true;
+        HasJustFoundThing = true;
+
+        if (Room.File.Kind == RoomKinds.Treasure)
+        {
+            _ = Enemies.Drop(TreasureThing, place);
+        }
+    }
+
+    private void StepWays()
+    {
+        bool shallBeOpen = Waves is null || (IsWon ? SecondsSinceWon >= files.Fight.SecondsUntilWaysOpen : Seconds < files.Fight.SecondsUntilWaysClose);
+
+        if (shallBeOpen != Ways.AreOpen)
+        {
+            Ways.Set(shallBeOpen);
+            Enemies.UpdateAfterMapChange();
+        }
+
+        if (Ways.Find(Feet) is int way && !Heroine.IsBeaten)
+        {
+            End = VisitEnd.WentOn;
+            ChosenWay = way;
+        }
     }
 
     /// <summary>The fight remembers what the player wishes, also while everybody stands still.</summary>
@@ -158,7 +272,7 @@ internal sealed class RoomVisit
     {
         if (wish.IsChangingTool)
         {
-            toolNumber = (toolNumber + 1) % files.Heroine.Tools.Count;
+            ToolNumber = (ToolNumber + 1) % files.Heroine.Tools.Count;
         }
 
         if (wish.Steering.Length() > LeastSteering)

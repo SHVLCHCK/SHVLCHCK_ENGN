@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Fights;
@@ -39,6 +39,9 @@ internal sealed class SoftWalls
     /// <summary>What the last blow did.</summary>
     public ReadOnlySpan<SoftWallHit> Hits => CollectionsMarshal.AsSpan(hits);
 
+    /// <summary>How many tiles are broken.</summary>
+    public int BrokenCount { get; private set; }
+
     public bool IsBroken(int tile)
     {
         return health[tile] <= 0;
@@ -71,6 +74,7 @@ internal sealed class SoftWalls
             {
                 map.SetShape(Tiles[tile].Column, Tiles[tile].Row, TileShape.Empty);
                 hasOpened = true;
+                BrokenCount++;
             }
 
             hits.Add(new SoftWallHit(tile, area.Place, IsBroken(tile)));

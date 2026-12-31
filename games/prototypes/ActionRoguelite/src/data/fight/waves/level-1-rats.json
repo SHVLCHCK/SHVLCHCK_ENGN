@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../../schemas/waves.schema.json",
+  "formatVersion": 1,
+  "tilesFromHero": 4,
+  "waves": [
+    {
+      "begins": { "kind": "afterSeconds", "seconds": 1.5 },
+      "comes": [{ "enemy": "clod", "count": 6, "overSeconds": 3, "from": { "kind": "edges" } }]
+    },
+    {
+      "begins": { "kind": "whenBeaten", "seconds": 1 },
+      "comes": [
+        { "enemy": "clod", "count": 6, "overSeconds": 3, "from": { "kind": "edges" } },
+        { "enemy": "rat", "count": 2, "afterSeconds": 1.5, "overSeconds": 2, "from": { "kind": "edges" } }
+      ]
+    }
+  ]
+}

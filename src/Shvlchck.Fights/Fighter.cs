@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using System.Numerics;
 
@@ -358,7 +358,7 @@ public sealed class Fighter
     }
 
     internal void Enter(
-        int number, string? name, FightSide side, FighterSettings chosenSettings, MovesFile? chosenMoves, Vector2 body, Vector2 feet)
+        int number, string? name, FightSide side, FighterSettings chosenSettings, MovesFile? chosenMoves, Vector2 body, Vector2 feet, int? health)
     {
         Number = number;
         Name = name;
@@ -379,7 +379,7 @@ public sealed class Fighter
         wantedTarget = null;
         Stage = 0;
         Tempo = 1f;
-        Health = MostHealth;
+        Health = health ?? MostHealth;
         IsBeaten = false;
         IsGone = false;
         IsDazed = false;

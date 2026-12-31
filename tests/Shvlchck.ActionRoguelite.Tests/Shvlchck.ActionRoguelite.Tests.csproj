@@ -3,6 +3,8 @@
   <ItemGroup>
     <!-- Pictures of the room that a person has checked. -->
     <None Include="Pictures/*.png" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Plans of nights, which must never change by themselves. -->
+    <None Include="Nights/SavedPlans/*.txt" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
     <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
     <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />

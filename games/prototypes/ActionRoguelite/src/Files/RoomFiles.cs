@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.TileMaps;
@@ -12,8 +12,23 @@ internal sealed record RoomFile
     public static DataFormat<RoomFile> Format { get; } = new("room", version: 1, "One room of the tunnels.", GameJson.Default.RoomFile);
 
     [DataValue(
+        "What the sign at the way to this room says: fight, treasure, lost for something that the village has lost, visitor, rest for a resting place, "
+            + "or hall for the hall of the Landlord.")]
+    public required string Kind { get; init; }
+
+    [DataValue("On which levels it can be, counted from 1. Leave it out for all levels.")]
+    public IReadOnlyList<int>? Levels { get; init; }
+
+    [DataValue(
+        "The files with its waves of enemies: the first one for the first level, the second one for the second level, and so on. The last one also counts for "
+            + "all deeper levels. The kinds fight, treasure and lost need it, and the others must not have it.")]
+    public IReadOnlyList<string>? Waves { get; init; }
+
+    [DataValue(
         "The room from above. The viewer is below the last row. These marks have a meaning: heroine is where she begins, torch is a torch on the "
-            + "nearest wall, soft-wall is a wall that breaks when she hits it, heart is a heart that lies there, and all marks in room-look.json.")]
+            + "nearest wall, soft-wall is a wall that breaks when she hits it, heart is a heart that lies there, and way is a place in the first row where "
+            + "a way can lead on. A room has one or three of them, each a few tiles wide. Then there is what the kind of the room promises: treasure, lost "
+            + "and visitor, rope for rest, and rope and landlord for hall. All marks in room-look.json work too. The game also uses each room mirrored.")]
     public required TileMapEntry Map { get; init; }
 }
 

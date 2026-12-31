@@ -26,8 +26,5 @@
     "footprints": "effects/footprints-in-sand.json"
   },
   "holes": { "rim": "surfaces/rim.png", "rimWidth": 0.2, "rimHeight": 0.09, "inside": "#4a3024", "secondsToOpen": 0.14 },
-  "softWalls": { "picture": "surfaces/soft.png", "height": 1.5, "inside": "#8a5a38", "pieces": 24 },
-  "wonText": "The room is quiet. Press {swing} to fight again.",
-  "wonHeight": 0.05,
-  "wonColor": "#fff0c8"
+  "softWalls": { "picture": "surfaces/soft.png", "height": 1.5, "inside": "#8a5a38", "pieces": 24 }
 }

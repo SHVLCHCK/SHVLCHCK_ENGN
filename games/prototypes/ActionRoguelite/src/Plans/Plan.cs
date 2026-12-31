@@ -1,0 +1,70 @@
+// 261231_code
+// 261231_documentation
+using System.Globalization;
+using System.Text;
+
+namespace Shvlchck.Games.ActionRoguelite.Plans;
+
+/// <summary>A room that a plan can use.</summary>
+/// <param name="Name">Its name, such as the one of its file.</param>
+/// <param name="Kind">Its kind, which is one of <see cref="PlanRules.Kinds"/>.</param>
+/// <param name="Levels">On which levels it can be, counted from 1, or null for all.</param>
+/// <param name="ExitCount">How many ways can lead out of it.</param>
+internal sealed record PlanRoom(string Name, string Kind, IReadOnlyList<int>? Levels, int ExitCount)
+{
+    /// <summary>Whether it can be on a level, counted from 0.</summary>
+    public bool FitsLevel(int level)
+    {
+        return Levels?.Contains(level + 1) ?? true;
+    }
+}
+
+/// <summary>One place of a plan, which is a room with a certain way there and certain ways on.</summary>
+/// <param name="Number">Its number in the plan. It is also its place in <see cref="Plan.Places"/>.</param>
+/// <param name="Level">Its level, counted from 0.</param>
+/// <param name="Row">Its row in the level, counted from 0.</param>
+/// <param name="Column">Its place in the row from left to right, counted from 0.</param>
+/// <param name="Kind">Its kind.</param>
+/// <param name="Room">The name of its room.</param>
+/// <param name="IsMirrored">Whether left and right of the room change sides.</param>
+/// <param name="LeadsTo">The numbers of the places to which its ways lead, from left to right.</param>
+internal sealed record PlanPlace(
+    int Number, int Level, int Row, int Column, string Kind, string Room, bool IsMirrored, IReadOnlyList<int> LeadsTo);
+
+/// <summary>Rooms and the ways between them. The same number always gives the same plan, on every computer.</summary>
+/// <param name="Number">The number from which it was made.</param>
+/// <param name="Places">All places. The first one is where it begins, and every way leads to a place farther back in this list.</param>
+internal sealed record Plan(int Number, IReadOnlyList<PlanPlace> Places)
+{
+    /// <summary>Each number has so many seeds of its own: one for the plan, and one for what happens at each place.</summary>
+    private const int SeedsOfEachNumber = 1024;
+
+    /// <summary>Gives a seed for the chance at one place, so that whatever happens there changes no other place and not the plan.</summary>
+    /// <param name="place">The number of the place.</param>
+    public int GetSeed(int place)
+    {
+        return FindSeed(Number) + place + 1;
+    }
+
+    /// <summary>Gives the seed with which the plan itself is made.</summary>
+    internal static int FindSeed(int number)
+    {
+        return unchecked(number * SeedsOfEachNumber);
+    }
+
+    /// <summary>Writes the plan as text, with one line for each place, for tests and for looking at it.</summary>
+    public string Describe()
+    {
+        StringBuilder text = new();
+
+        foreach (PlanPlace place in Places)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"{place.Number}: level {place.Level + 1}, row {place.Row + 1}, {place.Kind}, {place.Room}");
+            text.Append(place.IsMirrored ? " mirrored" : "");
+            text.Append(place.LeadsTo.Count == 0 ? ", the end" : $", leads to {string.Join(" ", place.LeadsTo)}");
+            text.Append('\n');
+        }
+
+        return text.ToString();
+    }
+}

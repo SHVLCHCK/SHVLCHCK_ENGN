@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 using Shvlchck.Menus;
@@ -10,8 +10,26 @@ namespace Shvlchck.Games.ActionRoguelite.Files;
 [JsonConverter(typeof(DataEnumConverter<MenuAction>))]
 internal enum MenuAction
 {
+    /// <summary>Goes on with the saved night after asking, or begins a new one.</summary>
     Play,
+
+    /// <summary>Ends a pause.</summary>
     Continue,
+
+    /// <summary>Goes on with the saved night.</summary>
+    GoOn,
+
+    /// <summary>Begins a night with another number.</summary>
+    NewNight,
+
+    /// <summary>Begins the night again that has just ended.</summary>
+    SameNight,
+
+    /// <summary>Opens the page with the map, where the player can choose a number.</summary>
+    ChooseNight,
+
+    /// <summary>Opens the page with the map of the night that goes on.</summary>
+    ShowNight,
     Title,
     Manual,
     Settings,
@@ -33,8 +51,16 @@ internal sealed record MenusFile
     [DataValue("The first screen.")]
     public required MenuScreen<MenuAction> Title { get; init; }
 
+    [DataValue(
+        "The question after 'play' when there is a saved night. In this menu and the next two, {night} becomes the number of the night, {place} the "
+            + "level and the room, and {beaten}, {treasures}, {lost}, {visitors} and {walls} what happened in it.")]
+    public required MenuScreen<MenuAction> Saved { get; init; }
+
     [DataValue("The pause menu.")]
     public required MenuScreen<MenuAction> Paused { get; init; }
+
+    [DataValue("The menu after she climbed a rope.")]
+    public required MenuScreen<MenuAction> NightOver { get; init; }
 
     [DataValue("The page on which players choose their keys and buttons. It opens on the page for settings.")]
     public required ControlsScreen Keys { get; init; }

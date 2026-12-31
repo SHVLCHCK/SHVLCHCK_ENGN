@@ -1,8 +1,8 @@
 # ActionRoguelite
 
-The beginning of a dungeon game. A heroine with a shovel stands in a cellar with four torches, and living clods of earth climb out of the ground around her. Beat all four waves and the room is won.
+The beginning of a dungeon game. A heroine with a shovel goes down into tunnels that are different every night, and living clods of earth climb out of the ground around her. Three levels lead down to the hall of the Landlord.
 
-So far there is only this one room. People and enemies are drawn pictures that stand in a 3D world. She can go behind the pillar, and then a line shows where she is.
+The village, the upgrades and the Landlord himself are still missing. People and enemies are drawn pictures that stand in a 3D world. She can go behind a pillar, and then a line shows where she is.
 
 ## Controls
 
@@ -15,6 +15,7 @@ So far there is only this one room. People and enemies are drawn pictures that s
 | Change between shovel and pickaxe | Q | | Right face button |
 | Look from another height | V | | Top button |
 | Change the light | L | | Left face button |
+| Climb up a rope | Space, beside the rope | | Bottom button |
 | Pause | Escape or P | | Start button |
 | Choose a line of a menu | Up and down arrow keys, or W and S | Point at it | Left stick or direction buttons |
 | Do what the line says | Enter or Space | Click | Bottom button |
@@ -29,9 +30,42 @@ She can swing while she runs. When you press again during a swing, the next one 
 
 Push the stick a little to walk slowly. The game also pauses when you switch to another window.
 
+## A night in the tunnels
+
+Each level has four rooms and a resting place. Below the third level is the hall of the Landlord, which is still empty.
+
+**Two or three ways** lead on at the back of a room, and a sign above each one says what is behind it. When she comes near, its name appears too.
+
+| Sign | What is there |
+|---|---|
+| Shovel and pickaxe | A fight |
+| Chest | A treasure with guards. The chest opens when they are beaten. So far there is only a heart in it |
+| House | Something that the village has lost, also with guards. Walk up to it to take it. Nobody can take it back yet |
+| Mole | A quiet visitor. Nobody fights here, and he has something to say |
+| Lantern | A resting place with two hearts and a rope |
+| Key | The hall of the Landlord |
+
+- **The ways close when a fight begins** and open when it is won. Bars and dark signs show that they are closed.
+- **She walks through a way,** without pressing anything. No way leads back.
+- **Her hearts and her tool** stay as they are from room to room.
+- **The rope** ends the night. A page then shows what she did.
+- **Some rooms have walls of soft earth** with something behind them. No sign says so, but they are lighter than other walls.
+
+**When all hearts are gone,** a new night begins in other tunnels.
+
+### The number of a night
+
+Every night has a number from 1 to 10,000. The same number always gives the same tunnels. The pause menu shows it.
+
+**Choose a night** on the title screen shows the map of a night and lets you play it. Type the number, or change each digit with up and down. With the mouse, click the upper or lower half of a digit. **Map of this night** in the pause menu shows the night that you play. A star marks where she is.
+
+### Stop and go on
+
+The game saves by itself whenever she comes into a room. When you choose **Play** and a night is saved, you can go on with it or begin a new one. It goes on at the beginning of the room, with the hearts that she had there.
+
 ## The fight
 
-She has five hearts, at the top left. When all are gone, the room begins again. After the last wave the room is won, and a swing begins it anew.
+She has five hearts, at the top left.
 
 **Touching an enemy never hurts.** Only an attack does, and each one shows on the ground first where it will hit. An enemy that is about to attack also gets an orange line around it. Only a few attack at the same time, however many there are.
 
@@ -52,7 +86,7 @@ She has five hearts, at the top left. When all are gone, the room begins again. 
 
 Enemies sometimes leave a heart. It flies to her when she comes near, and goes away after a while.
 
-**The lighter wall** at the back right is only soft earth. Three blows with the shovel or one with the pickaxe break it, and something useful is behind it.
+**A wall of soft earth** breaks after three blows with the shovel or one with the pickaxe.
 
 ## Three views and two lights
 
@@ -92,7 +126,15 @@ The game can keep your files beside itself, so that you can play on another comp
 
 ## Change the game
 
-You can change the pictures, texts and numbers of the game. The room is a map made of letters, in `rooms/first.json`. Who comes, how fast they are and how hard they hit is in the folder `fight`.
+You can change the pictures, texts and numbers of the game:
+
+| Where | What |
+|---|---|
+| `rooms` | One file for each room, with a map made of letters. A new file there is a new room, and the game uses it by itself. Then every number gives another night than before |
+| `tunnels.json` | How many levels and rooms a night has, and how often each kind of room comes |
+| `fight` | How fast everybody is and how hard they hit. `fight/waves` says who comes in a room. Each room names its files there, one for each level |
+| `night-look.json` | The signs, and what is written on the screen in the tunnels |
+
 
 1. Choose **Make portable** in the settings. All files of the game are then in the folder `data/game` beside it.
 2. Change a file there. Texts and numbers are in files that end with `.json`, which every text editor opens.

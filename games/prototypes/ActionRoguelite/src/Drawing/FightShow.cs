@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -28,7 +28,7 @@ internal sealed class FightShow
     private readonly EffectPlayer player;
     private readonly HeroineFigure heroine;
     private readonly EnemyFigures enemies;
-    private readonly SoftWallsPicture walls;
+
     private readonly Dictionary<string, Swing> swings;
     private readonly Effect blow;
     private readonly Effect flash;
@@ -48,14 +48,12 @@ internal sealed class FightShow
     /// <param name="player">What plays the effects.</param>
     /// <param name="heroine">The figure of the heroine.</param>
     /// <param name="enemies">The figures of the enemies.</param>
-    /// <param name="walls">The walls that break.</param>
-    public FightShow(
-        FightLookFile look, GameData data, EffectPlayer player, HeroineFigure heroine, EnemyFigures enemies, SoftWallsPicture walls)
+    public FightShow(FightLookFile look, GameData data, EffectPlayer player, HeroineFigure heroine, EnemyFigures enemies)
     {
         this.player = player;
         this.heroine = heroine;
         this.enemies = enemies;
-        this.walls = walls;
+
         swings = look.Swings.ToDictionary(
             pair => pair.Key, pair => new Swing(Read(pair.Value.Band), pair.Value.IsFlat, pair.Value.AtBlade is string atBlade ? Read(atBlade) : null));
         blow = Read(look.Effects.Blow);
@@ -80,7 +78,8 @@ internal sealed class FightShow
     /// <summary>Shows what happened in a step. Call it after the figures moved, and before the effects do.</summary>
     /// <param name="visit">What happens in the room.</param>
     /// <param name="camera">The camera, because a blade is where it is seen.</param>
-    public void Step(RoomVisit visit, Camera camera)
+    /// <param name="walls">The walls that break.</param>
+    public void Step(RoomVisit visit, Camera camera, SoftWallsPicture walls)
     {
         burstCount = 0;
         bool hasShownBlow = false;
@@ -115,7 +114,7 @@ internal sealed class FightShow
 
         ShowSwing(visit, camera);
         ShowDigging(visit);
-        ShowWalls(visit.SoftWalls);
+        ShowWalls(visit.SoftWalls, walls);
 
         foreach (DroppedThing thing in visit.Enemies.PickedUp)
         {
@@ -221,7 +220,7 @@ internal sealed class FightShow
         }
     }
 
-    private void ShowWalls(SoftWalls softWalls)
+    private void ShowWalls(SoftWalls softWalls, SoftWallsPicture walls)
     {
         foreach (ref readonly SoftWallHit hit in softWalls.Hits)
         {

@@ -4,6 +4,7 @@ using System.Numerics;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.ActionRoguelite.Tests.Fights;
 
@@ -32,6 +33,25 @@ internal sealed class AutomaticPlayer
     private readonly List<(HitArea Area, int StepsLeft)> dangers = [];
     private int stepNumber;
     private int nextSwing;
+    private RoomVisit? knownVisit;
+    private WayFinder? ways;
+
+    /// <summary>Finds the direction in which she gets to a place, around walls and pits.</summary>
+    /// <param name="visit">The visit.</param>
+    /// <param name="goal">A place in an empty tile.</param>
+    public Vector2 FindWay(RoomVisit visit, Vector2 goal)
+    {
+        if (ways is null || knownVisit != visit)
+        {
+            knownVisit = visit;
+            ways = new WayFinder(visit.Map, visit.WalkBox);
+        }
+
+        ways.SetGoal(goal);
+        ways.UpdateAfterMapChange();
+        Vector2 way = (ways.FindNextFeet(visit.Feet) ?? goal) - visit.Feet;
+        return way.Length() < 0.02f ? Vector2.Zero : Vector2.Normalize(way);
+    }
 
     /// <summary>Decides what to do in the next step.</summary>
     public RoomWish Decide(RoomVisit visit)
@@ -55,6 +75,11 @@ internal sealed class AutomaticPlayer
     {
         Vector2 way = enemy.Middle - visit.Heroine.Middle;
         Vector2 toEnemy = Directions.MaxBy(direction => Vector2.Dot(direction, way));
+
+        if (!visit.Map.IsLineFree(visit.Heroine.Middle, enemy.Middle))
+        {
+            return new RoomWish(FindWay(visit, enemy.Middle));
+        }
 
         if (way.Length() > SwingDistance)
         {

@@ -1,0 +1,396 @@
+{
+  "$schema": "schemas/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 3.4,
+  "degreesFromAbove": 14,
+  "lines": { "color": "#1a0f14", "outside": 3, "inside": 2, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": {
+    "joints": { "ground": { "at": [0, 0, 0] } },
+    "parts": [
+      { "picture": "chest", "on": "ground" },
+      { "picture": "chest-open", "on": "ground" },
+      { "picture": "bundle", "on": "ground" },
+      { "picture": "mole", "on": "ground" },
+      { "picture": "rope", "on": "ground" },
+      { "picture": "sign-fight", "on": "ground" },
+      { "picture": "sign-treasure", "on": "ground" },
+      { "picture": "sign-lost", "on": "ground" },
+      { "picture": "sign-visitor", "on": "ground" },
+      { "picture": "sign-rest", "on": "ground" },
+      { "picture": "sign-hall", "on": "ground" }
+    ]
+  },
+  "pictures": {
+    "chest": { "parts": ["chest-body", "chest-lid", "chest-bands", "chest-lock"], "around": [22], "above": [24] },
+    "chest-open": { "parts": ["chest-body", "open-lid", "chest-bands-low", "open-lid-bands", "chest-inside", "chest-coins"], "around": [22], "above": [24] },
+    "bundle": { "parts": ["bag", "bag-top", "bag-string", "bag-spoon", "bag-doll"], "around": [0], "above": [16] },
+    "mole": { "parts": ["mole-body", "mole-belly", "mole-snout", "mole-hands", "mole-glasses", "mole-hat", "mole-feet"], "around": [20], "above": [12] },
+    "rope": { "parts": ["rope-line", "rope-knots", "rope-end"], "around": [0], "above": [4] },
+    "sign-fight": { "parts": ["plate", "plate-inside", "s-axe-stick", "s-axe", "s-shovel-stick", "s-shovel"], "around": [0], "above": [0] },
+    "sign-treasure": { "parts": ["plate", "plate-inside", "s-chest", "s-chest-lid", "s-chest-lock"], "around": [0], "above": [0] },
+    "sign-lost": { "parts": ["plate", "plate-inside", "s-house", "s-roof"], "around": [0], "above": [0] },
+    "sign-visitor": { "parts": ["plate", "plate-inside", "s-mole", "s-mole-nose", "s-mole-eyes"], "around": [0], "above": [0] },
+    "sign-rest": { "parts": ["plate", "plate-inside", "s-lantern", "s-lantern-frame"], "around": [0], "above": [0] },
+    "sign-hall": { "parts": ["plate", "plate-inside", "s-key"], "around": [0], "above": [0] }
+  },
+  "parts": {
+    "chest-body": {
+      "color": "wood",
+      "boxes": [
+        { "at": [0, 8, 0], "size": [9, 8, 15], "roundness": 1.6 }
+      ],
+      "marks": [
+        { "color": "wood", "tone": "dark", "line": [[5.4, -15], [5.4, 15]], "thickness": 0.45 },
+        { "color": "wood", "tone": "dark", "line": [[10.6, -15], [10.6, 15]], "thickness": 0.45 }
+      ]
+    },
+    "chest-lid": {
+      "color": "wood",
+      "lighter": 0.12,
+      "boxes": [
+        { "at": [0, 18.6, 0], "size": [9.4, 3, 15.4], "roundness": 2.4 }
+      ],
+      "balls": [
+        { "at": [0, 19.4, 0], "size": [8.4, 5.6, 14.8] }
+      ]
+    },
+    "chest-bands": {
+      "color": "metal",
+      "lighter": -0.35,
+      "boxes": [
+        { "at": [0.4, 8, -10], "size": [9.4, 8.3, 1.5], "roundness": 0.6 },
+        { "at": [0.4, 8, 10], "size": [9.4, 8.3, 1.5], "roundness": 0.6 },
+        { "at": [0.2, 19.4, -10], "size": [9.9, 4.4, 1.5], "roundness": 1.6 },
+        { "at": [0.2, 19.4, 10], "size": [9.9, 4.4, 1.5], "roundness": 1.6 }
+      ]
+    },
+    "chest-lock": {
+      "color": "gold",
+      "boxes": [
+        { "at": [9.8, 15, 0], "size": [1.2, 3.6, 3], "roundness": 1 }
+      ],
+      "marks": [
+        { "color": "eye", "tone": "dark", "at": [15.4, 0], "size": [1.3, 0.9] },
+        { "color": "eye", "tone": "dark", "line": [[15, 0], [12.8, 0]], "thickness": 0.5 }
+      ]
+    },
+    "open-lid": {
+      "color": "wood",
+      "lighter": -0.12,
+      "boxes": [
+        { "at": [-9.6, 24.4, 0], "size": [2.4, 8.4, 15.4], "roundness": 2 }
+      ]
+    },
+    "open-lid-bands": {
+      "color": "metal",
+      "lighter": -0.45,
+      "boxes": [
+        { "at": [-9.2, 24.4, -10], "size": [2.7, 8.7, 1.5], "roundness": 0.8 },
+        { "at": [-9.2, 24.4, 10], "size": [2.7, 8.7, 1.5], "roundness": 0.8 }
+      ]
+    },
+    "chest-inside": {
+      "color": "leather",
+      "lighter": -0.5,
+      "boxes": [
+        { "at": [0, 15.8, 0], "size": [7.4, 0.7, 13], "roundness": 0.4 }
+      ]
+    },
+    "chest-coins": {
+      "color": "gold",
+      "blend": 0.6,
+      "balls": [
+        { "at": [2, 16.6, -7], "size": [3, 2, 3.6] },
+        { "at": [1, 17.6, -1], "size": [4, 2.6, 4.6] },
+        { "at": [3, 16.8, 5], "size": [3, 2.2, 4] },
+        { "at": [-2, 17.4, 8.4], "size": [3, 2, 3] }
+      ]
+    },
+    "chest-bands-low": {
+      "color": "metal",
+      "lighter": -0.35,
+      "boxes": [
+        { "at": [0.4, 8, -10], "size": [9.4, 8.3, 1.5], "roundness": 0.6 },
+        { "at": [0.4, 8, 10], "size": [9.4, 8.3, 1.5], "roundness": 0.6 }
+      ]
+    },
+    "bag": {
+      "color": "jacket",
+      "blend": 5,
+      "balls": [
+        { "at": [0, 8, 0], "size": [10, 8.4, 11.4] },
+        { "at": [0, 14, 0.6], "size": [6.4, 6, 7] }
+      ],
+      "marks": [
+        { "color": "jacket", "tone": "dark", "line": [[12.4, -4], [7, -6.4], [3, -5]], "thickness": 0.55 },
+        { "color": "jacket", "tone": "dark", "line": [[12, 4.6], [8, 6.6]], "thickness": 0.5 },
+        { "color": "scarf", "tone": "middle", "at": [7.4, 1], "size": [3.6, 3.6] },
+        { "color": "scarf", "tone": "light", "line": [[7.4, -1.4], [7.4, 3.4]], "thickness": 0.35 },
+        { "color": "scarf", "tone": "light", "line": [[9.8, 1], [5, 1]], "thickness": 0.35 }
+      ]
+    },
+    "bag-top": {
+      "color": "jacket",
+      "lighter": 0.1,
+      "balls": [
+        { "at": [0, 21, 0], "size": [4.6, 2.6, 6] },
+        { "at": [0, 22.4, -4], "size": [2.4, 2.6, 2.6] },
+        { "at": [0, 22.4, 4.6], "size": [2.4, 2.6, 2.6] }
+      ]
+    },
+    "bag-string": {
+      "color": "gold",
+      "balls": [
+        { "at": [0, 18.2, 0], "size": [5, 1.5, 5.4] }
+      ],
+      "sticks": [
+        { "points": [[4.8, 18, 1], [6.4, 14, 2.6], [6.6, 11.4, 2]], "thickness": [0.8, 0.7, 0.7] }
+      ]
+    },
+    "bag-spoon": {
+      "color": "metal",
+      "sticks": [
+        { "points": [[-1, 20, 3], [-1, 29, 6.4]], "thickness": [0.9, 0.8] }
+      ],
+      "balls": [
+        { "at": [-1, 31.4, 7.2], "size": [1.4, 3.2, 2.3], "turned": [0, 18, 0] }
+      ]
+    },
+    "bag-doll": {
+      "color": "leaf",
+      "balls": [
+        { "at": [-1, 26, -3.4], "size": [2.6, 3, 2.8] }
+      ],
+      "sticks": [
+        { "points": [[-1, 28, -3.4], [-1, 32, -5], [-1, 33.4, -7.6]], "thickness": [0.7, 0.6, 0.5] }
+      ]
+    },
+    "mole-body": {
+      "color": "fur",
+      "blend": 6,
+      "balls": [
+        { "at": [0, 11, 0], "size": [10, 12, 11.4] },
+        { "at": [1, 21, 0], "size": [8.6, 9, 9.2] }
+      ]
+    },
+    "mole-belly": {
+      "color": "fur",
+      "lighter": 0.35,
+      "joinedWith": "mole-body",
+      "balls": [
+        { "at": [4.6, 9.6, 0], "size": [6.6, 8.4, 7.4] }
+      ]
+    },
+    "mole-snout": {
+      "color": "skin",
+      "balls": [
+        { "at": [9.6, 19.4, 0], "size": [4.4, 2.7, 3.2] },
+        { "at": [13.4, 20, 0], "size": [1.7, 1.5, 1.7] }
+      ]
+    },
+    "mole-hands": {
+      "color": "skin",
+      "isOnBothSides": true,
+      "balls": [
+        { "at": [8, 11, 9], "size": [2.6, 3.4, 3.8] }
+      ],
+      "sticks": [
+        { "points": [[9.4, 11.6, 7], [11.4, 10, 6.2]], "thickness": [0.9, 0.4] },
+        { "points": [[9.6, 10.4, 8.6], [11.8, 8.6, 8.2]], "thickness": [0.9, 0.4] },
+        { "points": [[9.4, 9.6, 10.4], [11.4, 7.6, 10.4]], "thickness": [0.9, 0.4] }
+      ]
+    },
+    "mole-glasses": {
+      "color": "eye",
+      "lighter": 0.6,
+      "isOnBothSides": true,
+      "balls": [
+        { "at": [8.4, 23.6, 3.9], "size": [1.4, 2.7, 2.7] }
+      ],
+      "marks": [
+        { "color": "eye", "tone": "dark", "line": [[23.4, 2], [23.4, 5.8]], "thickness": 0.7 }
+      ]
+    },
+    "mole-hat": {
+      "color": "scarf",
+      "balls": [
+        { "at": [-0.6, 29.4, 0], "size": [7.6, 3, 8] },
+        { "at": [-1, 32, 0], "size": [4.8, 3, 5] }
+      ]
+    },
+    "mole-feet": {
+      "color": "skin",
+      "lighter": -0.15,
+      "isOnBothSides": true,
+      "balls": [
+        { "at": [6, 1.6, 5.4], "size": [5, 1.8, 3.4] }
+      ]
+    },
+    "rope-line": {
+      "color": "wood",
+      "lighter": 0.25,
+      "sticks": [
+        { "points": [[0, 6, 0], [0, 14, 0.3916634548137417], [0, 22, 0.4869238154390976], [0, 30, 0.2136899401169149], [0, 38, -0.22126022164742623], [0, 46, -0.4887650588325485], [0, 54, -0.3863822437779936], [0, 62, 0.008406950242174856], [0, 70, 0.3968339319245766], [0, 78, 0.48494490542254315], [0, 86, 0.2060592426208783], [0, 94, -0.2287679468876607], [0, 102, -0.4904681150332458], [0, 110, -0.38099179195951605], [0, 118, 0.016811523610568348], [0, 126, 0.4018922132758105], [0, 134, 0.4828288882746387]], "thickness": [1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5] }
+      ]
+    },
+    "rope-knots": {
+      "color": "wood",
+      "lighter": 0.05,
+      "balls": [
+        { "at": [0, 26, 0.3], "size": [2.7, 2.3, 2.7] },
+        { "at": [0, 54, 0], "size": [2.7, 2.3, 2.7] },
+        { "at": [0, 82, 0.4], "size": [2.7, 2.3, 2.7] },
+        { "at": [0, 110, 0], "size": [2.7, 2.3, 2.7] }
+      ]
+    },
+    "rope-end": {
+      "color": "wood",
+      "lighter": 0.15,
+      "sticks": [
+        { "points": [[0, 7, 0], [1, 3, 1.4], [2, 1.4, 4], [0, 1.2, 7], [-2, 1.2, 5]], "thickness": [1.5, 1.5, 1.4, 1.3, 1.1] }
+      ]
+    },
+    "plate": {
+      "color": "wood",
+      "balls": [
+        { "at": [0, 16, 0], "size": [2.4, 16, 16] }
+      ]
+    },
+    "plate-inside": {
+      "color": "leather",
+      "lighter": -0.1,
+      "balls": [
+        { "at": [1.4, 16, 0], "size": [1.8, 13.4, 13.4] }
+      ]
+    },
+    "s-shovel": {
+      "color": "metal",
+      "balls": [
+        { "at": [4.6, 8.6, 6.6], "size": [1.4, 4.6, 3.6], "turned": [0, 40, 0] }
+      ]
+    },
+    "s-shovel-stick": {
+      "color": "wood",
+      "lighter": 0.4,
+      "sticks": [
+        { "points": [[4.4, 11, 4.4], [4.4, 24, -7]], "thickness": [1.2, 1.2] }
+      ],
+      "balls": [
+        { "at": [4.4, 24.6, -7.6], "size": [1.4, 1.6, 3], "turned": [0, 40, 0] }
+      ]
+    },
+    "s-axe-stick": {
+      "color": "wood",
+      "lighter": 0.4,
+      "sticks": [
+        { "points": [[4, 7.4, -6.6], [4, 23.4, 6.2]], "thickness": [1.2, 1.2] }
+      ]
+    },
+    "s-axe": {
+      "color": "metal",
+      "sticks": [
+        { "points": [[4.4, 26.4, -0.6], [4.6, 24.8, 5.2], [4.6, 20.6, 8.6], [4.4, 15, 9.4]], "thickness": [0.5, 1.7, 1.7, 0.5] }
+      ]
+    },
+    "s-chest": {
+      "color": "wood",
+      "lighter": 0.35,
+      "boxes": [
+        { "at": [4, 12.4, 0], "size": [2, 4, 8.4], "roundness": 0.8 }
+      ]
+    },
+    "s-chest-lid": {
+      "color": "gold",
+      "balls": [
+        { "at": [4, 17.4, 0], "size": [2.2, 4.4, 8.6] }
+      ]
+    },
+    "s-chest-lock": {
+      "color": "metal",
+      "boxes": [
+        { "at": [6.4, 15, 0], "size": [0.7, 2.4, 1.9], "roundness": 0.6 }
+      ]
+    },
+    "s-house": {
+      "color": "streak",
+      "lighter": -0.1,
+      "boxes": [
+        { "at": [4, 11.6, 0], "size": [2, 4.4, 6.4], "roundness": 0.5 }
+      ],
+      "marks": [
+        { "color": "leather", "tone": "dark", "line": [[7.4, 0], [11, 0]], "thickness": 1.7 }
+      ]
+    },
+    "s-roof": {
+      "color": "scarf",
+      "sticks": [
+        { "points": [[4.6, 16.4, -8.4], [4.6, 23.4, 0], [4.6, 16.4, 8.4]], "thickness": [1.5, 1.7, 1.5] }
+      ],
+      "balls": [
+        { "at": [4, 18.4, 0], "size": [1.6, 3.4, 5] }
+      ]
+    },
+    "s-mole": {
+      "color": "fur",
+      "lighter": 0.15,
+      "blend": 3,
+      "balls": [
+        { "at": [4, 15.4, 0], "size": [2.6, 8.4, 9] }
+      ]
+    },
+    "s-mole-nose": {
+      "color": "skin",
+      "balls": [
+        { "at": [6.8, 13, 0], "size": [1.4, 2.6, 3.6] }
+      ],
+      "marks": [
+        { "color": "eye", "tone": "dark", "at": [14, 0], "size": [1, 1.5] }
+      ]
+    },
+    "s-mole-eyes": {
+      "color": "eye",
+      "lighter": 0.9,
+      "isOnBothSides": true,
+      "balls": [
+        { "at": [6.2, 18.4, 4], "size": [1, 2.3, 2.3] }
+      ],
+      "marks": [
+        { "color": "eye", "tone": "dark", "line": [[18.2, 2.4], [18.2, 5.6]], "thickness": 0.7 }
+      ]
+    },
+    "s-lantern": {
+      "color": "gold",
+      "lighter": 0.25,
+      "balls": [
+        { "at": [4.4, 13.6, 0], "size": [2.2, 5.6, 5] }
+      ]
+    },
+    "s-lantern-frame": {
+      "color": "metal",
+      "lighter": -0.2,
+      "boxes": [
+        { "at": [5, 7.6, 0], "size": [2.2, 1.2, 5.4], "roundness": 0.6 },
+        { "at": [5, 19.6, 0], "size": [2.2, 1.2, 5], "roundness": 0.6 }
+      ],
+      "sticks": [
+        { "points": [[5, 20, -3.6], [5, 25, 0], [5, 20, 3.6]], "thickness": [0.8, 0.8, 0.8] }
+      ]
+    },
+    "s-key": {
+      "color": "gold",
+      "balls": [
+        { "at": [4.6, 21.4, 0], "size": [1.8, 5.4, 5.4] }
+      ],
+      "sticks": [
+        { "points": [[4.8, 17, 0], [4.8, 6.4, 0]], "thickness": [1.5, 1.5] },
+        { "points": [[4.8, 7, 0], [4.8, 7, 4.4]], "thickness": [1.3, 1.3] },
+        { "points": [[4.8, 11, 0], [4.8, 11, 3.6]], "thickness": [1.2, 1.2] }
+      ],
+      "marks": [
+        { "color": "leather", "tone": "dark", "at": [21.6, 0], "size": [2.3, 2.3] }
+      ]
+    }
+  }
+}

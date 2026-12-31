@@ -264,6 +264,99 @@
                 "enum": [
                   "play",
                   "continue",
+                  "goOn",
+                  "newNight",
+                  "sameNight",
+                  "chooseNight",
+                  "showNight",
+                  "title",
+                  "manual",
+                  "settings",
+                  "licenses",
+                  "quit"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen",
+                  "voicesVolume",
+                  "vibrationStrength"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "saved": {
+      "description": "The question after 'play' when there is a saved night. In this menu and the next two, {night} becomes the number of the night, {place} the level and the room, and {beaten}, {treasures}, {lost}, {visitors} and {walls} what happened in it.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "play",
+                  "continue",
+                  "goOn",
+                  "newNight",
+                  "sameNight",
+                  "chooseNight",
+                  "showNight",
                   "title",
                   "manual",
                   "settings",
@@ -347,6 +440,99 @@
                 "enum": [
                   "play",
                   "continue",
+                  "goOn",
+                  "newNight",
+                  "sameNight",
+                  "chooseNight",
+                  "showNight",
+                  "title",
+                  "manual",
+                  "settings",
+                  "licenses",
+                  "quit"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen",
+                  "voicesVolume",
+                  "vibrationStrength"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "nightOver": {
+      "description": "The menu after she climbed a rope.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "play",
+                  "continue",
+                  "goOn",
+                  "newNight",
+                  "sameNight",
+                  "chooseNight",
+                  "showNight",
                   "title",
                   "manual",
                   "settings",
@@ -608,7 +794,9 @@
     "formatVersion",
     "style",
     "title",
+    "saved",
     "paused",
+    "nightOver",
     "keys",
     "playerFiles"
   ],

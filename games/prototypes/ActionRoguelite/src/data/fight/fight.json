@@ -9,5 +9,7 @@
   },
   "holes": { "begins": "in-hole", "tilesInFront": 0.95, "tilesWide": 0.95, "mostAtOnce": 3, "mostHeld": 3, "seconds": 12 },
   "softWallHealth": 3,
-  "secondsAfterWin": 1.5
+  "secondsUntilWaysClose": 0.5,
+  "secondsUntilWaysOpen": 0.7,
+  "reachesTiles": 1.5
 }

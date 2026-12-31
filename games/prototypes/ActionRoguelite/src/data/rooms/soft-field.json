@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/room.schema.json",
+  "formatVersion": 1,
+  "kind": "fight",
+  "waves": ["fight/waves/level-1-rats.json", "fight/waves/level-2-rats.json", "fight/waves/level-3-rats.json"],
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "H": { "shape": "empty", "mark": "heroine" },
+      "t": { "shape": "empty", "mark": "torch" },
+      "P": { "shape": "solid", "mark": "pillar" },
+      "s": { "shape": "empty", "mark": "soft" },
+      "=": { "shape": "solid", "mark": "way" }
+    },
+    "rows": [
+      "##==####==###==###",
+      "#.....t....t.....#",
+      "#................#",
+      "#..sssss..ssss...#",
+      "#t.ssssss.sssss.t#",
+      "#..sssss..sssss..#",
+      "#.........ssss...#",
+      "#...P........P...#",
+      "#........H.......#",
+      "#................#",
+      "##################"
+    ]
+  }
+}

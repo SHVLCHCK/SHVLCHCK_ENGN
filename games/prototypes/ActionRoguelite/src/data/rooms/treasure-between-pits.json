@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/room.schema.json",
+  "formatVersion": 1,
+  "kind": "treasure",
+  "waves": ["fight/waves/level-1-guards.json", "fight/waves/level-2-guards.json", "fight/waves/level-3-guards.json"],
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "H": { "shape": "empty", "mark": "heroine" },
+      "t": { "shape": "empty", "mark": "torch" },
+      "o": { "shape": "solid", "mark": "hole" },
+      "=": { "shape": "solid", "mark": "way" },
+      "T": { "shape": "solid", "mark": "treasure" }
+    },
+    "rows": [
+      "##==####==####==##",
+      "#.....t....t.....#",
+      "#................#",
+      "#..oooo....oooo..#",
+      "#..oooo.T..oooo..#",
+      "#t.oooo....oooo.t#",
+      "#................#",
+      "#................#",
+      "#........H.......#",
+      "#................#",
+      "##################"
+    ]
+  }
+}

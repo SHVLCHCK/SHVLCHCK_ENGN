@@ -1,0 +1,490 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "night-look",
+  "description": "How a night in the tunnels looks, and what it says.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "signs": {
+      "description": "The signs at the ways, by the kinds of the rooms.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "picture": {
+            "description": "Its picture.",
+            "type": "string",
+            "x-dataFile": ".png"
+          },
+          "name": {
+            "description": "What it means, for the text beside a way and for the map.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "picture",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "things": {
+      "description": "What stands in the rooms, by the names of the marks. A mark without an entry is only a place.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "picture": {
+            "description": "Its picture.",
+            "type": "string",
+            "x-dataFile": ".png"
+          },
+          "pictureAfter": {
+            "description": "Its picture after she was there, such as an open chest. Leave it out for something that stays as it is.",
+            "type": "string",
+            "x-dataFile": ".png"
+          },
+          "isTaken": {
+            "description": "True for something that is gone after she was there, because she takes it with her.",
+            "type": "boolean"
+          },
+          "height": {
+            "description": "How high the picture is, in tiles.",
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 20
+          },
+          "spotSize": {
+            "description": "How wide the soft dark spot below it is from left to right, and from front to back, in tiles.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "picture",
+          "height",
+          "spotSize"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ways": {
+      "description": "The frames and bars of the ways.",
+      "type": "object",
+      "properties": {
+        "wood": {
+          "description": "The color of the wood around a way.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "bars": {
+          "description": "The color of the bars that close it.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "height": {
+          "description": "How high the opening is, in tiles.",
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 20
+        },
+        "woodThickness": {
+          "description": "How thick the wood is, in tiles.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 1
+        },
+        "barThickness": {
+          "description": "How thick a bar is, in tiles.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 1
+        },
+        "barsApart": {
+          "description": "How far the middles of two bars are apart, in tiles.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 2
+        },
+        "secondsToMove": {
+          "description": "How many seconds the bars take to rise out of the ground or to sink into it.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5
+        },
+        "signAbove": {
+          "description": "How high above the opening the middle of the sign is, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "signHeight": {
+          "description": "How high the sign is, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
+        "closedSign": {
+          "description": "The color by which a sign is multiplied while the way is closed.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "light": {
+          "description": "The light in an open way.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "lightStrength": {
+          "description": "How strong that light is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "nameWithinTiles": {
+          "description": "From how far away a text says where a way leads, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "sound": {
+          "description": "The sound with which the ways open and close.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        }
+      },
+      "required": [
+        "wood",
+        "bars",
+        "height",
+        "woodThickness",
+        "barThickness",
+        "barsApart",
+        "secondsToMove",
+        "signAbove",
+        "signHeight",
+        "closedSign",
+        "light",
+        "lightStrength",
+        "nameWithinTiles",
+        "sound"
+      ],
+      "additionalProperties": false
+    },
+    "texts": {
+      "description": "What the game says while playing. The name of an action in braces, such as {swing}, becomes its key or button, and {night}, {level} and {room} become the numbers.",
+      "type": "object",
+      "properties": {
+        "place": {
+          "description": "The line at the top.",
+          "type": "string"
+        },
+        "placeInHall": {
+          "description": "The line at the top in the hall, which is below all levels.",
+          "type": "string"
+        },
+        "newNight": {
+          "description": "When a night begins.",
+          "type": "string"
+        },
+        "afterBeaten": {
+          "description": "When a night begins because she was beaten in the one before.",
+          "type": "string"
+        },
+        "goesOn": {
+          "description": "When a saved night goes on.",
+          "type": "string"
+        },
+        "waysOpen": {
+          "description": "When a fight is won.",
+          "type": "string"
+        },
+        "atRope": {
+          "description": "At a rope.",
+          "type": "string"
+        },
+        "resting": {
+          "description": "In a resting place. It also says what is still missing in the game.",
+          "type": "string"
+        },
+        "inHall": {
+          "description": "In the hall of the Landlord.",
+          "type": "string"
+        },
+        "treasure": {
+          "description": "After opening a chest.",
+          "type": "string"
+        },
+        "lost": {
+          "description": "After finding something that the village has lost.",
+          "type": "string"
+        },
+        "visitor": {
+          "description": "What a visitor says. Each room has one of them.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "seconds": {
+          "description": "How long a text about something that has just happened stays, in seconds.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 60
+        },
+        "lineHeight": {
+          "description": "The height of a line, as a part of the height of the picture.",
+          "type": "number",
+          "minimum": 0.005,
+          "maximum": 0.5
+        },
+        "color": {
+          "description": "The color of the texts.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "placeColor": {
+          "description": "The color of the line at the top.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "behind": {
+          "description": "The color of the soft box behind the texts.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "place",
+        "placeInHall",
+        "newNight",
+        "afterBeaten",
+        "goesOn",
+        "waysOpen",
+        "atRope",
+        "resting",
+        "inHall",
+        "treasure",
+        "lost",
+        "visitor",
+        "seconds",
+        "lineHeight",
+        "color",
+        "placeColor",
+        "behind"
+      ],
+      "additionalProperties": false
+    },
+    "page": {
+      "description": "The page with the map of a night.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The text above the number.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of that text is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "digits": {
+          "description": "The size and color of the number. The chosen digit has the color of a chosen line in a menu.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "digitsTop": {
+          "description": "Where the top of the number is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "digitWidth": {
+          "description": "How far the middles of two digits are apart.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "map": {
+          "description": "Where the map is: left, top, width and height.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "signSize": {
+          "description": "How large the sign of a room is.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "lineWidth": {
+          "description": "How thick the line of a way is.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 100
+        },
+        "line": {
+          "description": "The color of a way.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "takenLine": {
+          "description": "The color of the ways that she took, and of the star behind the room in which she is.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "text": {
+          "description": "The size and color of the small texts.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "level": {
+          "description": "The name of a level. {level} becomes its number.",
+          "type": "string"
+        },
+        "legendTop": {
+          "description": "Where the top of the line is that says which sign means what.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "help": {
+          "description": "What to press while the number can change. The name of an action in braces becomes its key or button.",
+          "type": "string"
+        },
+        "wrongNumber": {
+          "description": "The same when there is no night with the number. {nights} becomes how many there are.",
+          "type": "string"
+        },
+        "helpInPause": {
+          "description": "The same while the map only shows the night that goes on.",
+          "type": "string"
+        },
+        "helpTop": {
+          "description": "Where the top of that line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "buttons": {
+          "description": "The words that can be clicked for playing the night and for going back.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "buttonsTop": {
+          "description": "Where the top of these words is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "buttonSize": {
+          "description": "How wide and high the box around each of these words is.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "digits",
+        "digitsTop",
+        "digitWidth",
+        "map",
+        "signSize",
+        "lineWidth",
+        "line",
+        "takenLine",
+        "text",
+        "level",
+        "legendTop",
+        "help",
+        "wrongNumber",
+        "helpInPause",
+        "helpTop",
+        "buttons",
+        "buttonsTop",
+        "buttonSize"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "signs",
+    "things",
+    "ways",
+    "texts",
+    "page"
+  ],
+  "additionalProperties": false
+}

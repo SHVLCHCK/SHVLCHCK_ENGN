@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Games.ActionRoguelite.Rooms;
@@ -31,6 +31,13 @@ internal sealed record RoomLook
 
     [DataValue("What is different at tiles with a mark in the map. The name is that of the mark, such as pillar. Other marks change nothing.")]
     public required IReadOnlyDictionary<string, RoomKind> Kinds { get; init; }
+
+    /// <summary>Lists all pictures that a room can have.</summary>
+    public IEnumerable<string> ListPictures()
+    {
+        IEnumerable<string?> ofKinds = Kinds.Values.SelectMany(kind => new[] { kind.Top, kind.Sides, kind.Patch?.Picture, kind.Hole?.RoundRim?.Picture });
+        return new[] { Pictures.Ground, Pictures.Sides, Pictures.Top }.Concat(ofKinds.OfType<string>()).Distinct();
+    }
 }
 
 /// <summary>The pictures of a room.</summary>

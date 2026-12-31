@@ -135,6 +135,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 114 | [Pictures of people that stand upright](man/AI-Guide.md#sprites-that-stand-in-a-3d-world) in a 3D world and are not squashed when the camera looks down. The first step of [ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) shows it: a lit room and a heroine to walk around with |
 | 115 | [People made of several sprites](man/AI-Guide.md#sprites-that-stand-in-a-3d-world) that count as one thing. In ActionRoguelite, the heroine runs, turns and swings at her joints, with a shovel or a pickaxe |
 | 116 | [Signs on the ground of a 3D world](man/AI-Guide.md#show-the-warnings) that lie below everybody. In ActionRoguelite, she fights clods and rats in the lit room, rolls through them and digs holes that hold them |
+| 117 | [Tunnels that are different every night](../games/prototypes/ActionRoguelite/docs/man/README.md#a-night-in-the-tunnels) in ActionRoguelite, with 25 rooms, ways to choose, resting places, and saving at each room. A check goes through all 10,000 nights |
 
 All of it was made and tried on Windows.
 

@@ -56,6 +56,21 @@ public sealed class GameArtTests
         }
     }
 
+    [Fact]
+    public void TheThingsMatchTheTextFile()
+    {
+        using GameData textFiles = OpenTextFiles();
+        IReadOnlyDictionary<string, Image> things = GameArt.DrawThings(textFiles);
+        string[] saved = [.. Directory.GetFiles(Path.Combine(GameFolder, "src", "data", "things")).Select(path => Path.GetFileNameWithoutExtension(path)!)];
+
+        Assert.Equal(things.Keys.Order(), saved.Order());
+
+        foreach ((string name, Image picture) in things)
+        {
+            AssertIsSaved(picture, $"things/{name}.png");
+        }
+    }
+
     /// <summary>The surfaces repeat, so their left edge must go on from their right one, and their top from their bottom.</summary>
     [Fact]
     public void TheSurfacesHaveNoSeam()

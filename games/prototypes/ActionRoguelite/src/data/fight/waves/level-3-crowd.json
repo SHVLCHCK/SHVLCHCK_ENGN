@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../../../schemas/waves.schema.json",
+  "$schema": "../../../../../../../schemas/waves.schema.json",
   "formatVersion": 1,
   "tilesFromHero": 4,
   "waves": [

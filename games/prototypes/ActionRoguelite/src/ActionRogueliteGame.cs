@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -12,15 +12,16 @@ using Shvlchck.Menus;
 
 namespace Shvlchck.Games.ActionRoguelite;
 
-/// <summary>A heroine in a lit room below the ground. This class connects the rules and menus to the player and the picture.</summary>
+/// <summary>A heroine in the tunnels below the ground. This class connects the rules and menus to the player and the picture.</summary>
 internal sealed class ActionRogueliteGame : Game
 {
-    private const string FirstRoom = "rooms/first.json";
+    private static readonly string[] DigitActions = [.. Enumerable.Range(0, 10).Select(digit => $"digit-{digit}")];
 
     private readonly GameData data;
     private readonly LookFile look;
     private readonly RoomLookFile roomLook;
-    private readonly Room room;
+    private readonly NightLookFile nightLook;
+    private readonly Tunnels tunnels;
     private readonly FightFiles fight;
     private readonly RoomView view;
     private readonly MenusFile menus;
@@ -37,10 +38,9 @@ internal sealed class ActionRogueliteGame : Game
         data = start.Data;
         look = data.Read(LookFile.FileName, LookFile.Format);
         roomLook = data.Read(RoomLookFile.FileName, RoomLookFile.Format);
-        room = Room.Load(data, FirstRoom, roomLook);
-        view = new RoomView(
-            data.Read(ViewsFile.FileName, ViewsFile.Format), data.Read(LightsFile.FileName, LightsFile.Format), room);
-        fight = FightFiles.Load(data, room);
+        nightLook = data.Read(NightLookFile.FileName, NightLookFile.Format);
+        fight = FightFiles.Load(data);
+        tunnels = Tunnels.Load(data, roomLook, fight.Enemies);
         fightLook = data.Read(FightLookFile.FileName, FightLookFile.Format);
         int stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         menus = data.Read(MenusFile.FileName, MenusFile.Format);
@@ -55,11 +55,15 @@ internal sealed class ActionRogueliteGame : Game
         keys = new ControlsKeeper(playerFiles, controls, menus.Keys);
         manual = GameManual.Open(data);
         manualScreen = data.Read(ManualScreen.FileName, ManualScreen.Format);
+        NightRun run = new(tunnels, fight, new NightSave(start.PlayerFiles), start.Random, stepsPerSecond);
         Flow = new GameFlow(
             menus,
-            () => new RoomVisit(room, fight, start.Random, stepsPerSecond),
+            run,
+            new NightWords(nightLook),
+            (night, isInPause) => new NightPage(tunnels, menus.Style, nightLook.Page, night.Night.Number, isInPause ? night.Night : null),
             settings,
             () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys));
+        view = new RoomView(data.Read(ViewsFile.FileName, ViewsFile.Format), data.Read(LightsFile.FileName, LightsFile.Format), run.Visit);
     }
 
     /// <summary>The screens that lead through the game.</summary>
@@ -78,14 +82,20 @@ internal sealed class ActionRogueliteGame : Game
         GraphicsDevice graphics = gameDevices.Graphics;
         Font menuFont = Font.Load(data, menus.Style.Font, graphics);
         Font font = Font.Load(data, look.Font, graphics);
+        MenuPainter menuPainter = new(menus.Style, menuFont, graphics);
+        PlainShapes shapes = new(graphics);
+        int mostSoftWalls = tunnels.Rooms.Max(room => room.SoftWalls.Count());
+        RoomPicture picture = new(roomLook, look, fightLook, nightLook, fight, mostSoftWalls, data, gameDevices, font);
 
         devices = new Devices(
             gameDevices.Window,
             gameDevices.Mixer,
             gameDevices.Vibration,
-            new RoomPicture(room, roomLook, look, fightLook, fight, data, gameDevices, font),
+            picture,
             font,
-            new MenuPainter(menus.Style, menuFont, graphics),
+            menuPainter,
+            new NightPagePainter(nightLook, menuPainter, shapes, picture.Shelf),
+            new NightOverlay(nightLook, tunnels.File.Fade.Color, font, shapes),
             new ManualMenu(
                 manual, manualScreen, menus.Style, Font.Load(data, manualScreen.Font, graphics), graphics, Flow.Settings, keys));
         devices.Window.IsFullScreen = Settings.IsFullScreen;
@@ -105,36 +115,49 @@ internal sealed class ActionRogueliteGame : Game
         {
             Flow.StepSettingsPage(time, input);
         }
+        else if (Flow.NightPage is not null)
+        {
+            Flow.StepNightPage(MenuInput.Read(input), FindTypedDigit(input));
+        }
         else
         {
             StepFlow(loaded, time, input);
         }
 
+        view.Show(Flow.Visit);
         ApplySettings(loaded, wasFullScreen);
         DoRequests(loaded);
     }
 
     private void StepFlow(Devices loaded, StepTime time, InputState input)
     {
-        RoomVisit visit = Flow.Visit;
         bool wasPlaying = Flow.Step(ReadWish(input), MenuInput.Read(input));
-
-        // At the beginning she stands somewhere else again, and the camera should not fly there.
-        if (visit != Flow.Visit)
-        {
-            view.JumpTo(Flow.Visit.Feet);
-        }
+        view.Show(Flow.Visit);
 
         if (wasPlaying)
         {
             StepView(input, time.StepSeconds);
-            loaded.Picture.Step(Flow.Visit, view, time.StepSeconds);
+            loaded.Picture.Step(Flow.Run, view, time.StepSeconds);
         }
 
         if (Flow.Screen == GameScreen.Manual)
         {
             loaded.ManualPage.Open();
         }
+    }
+
+
+    private static int? FindTypedDigit(InputState input)
+    {
+        for (int digit = 0; digit < DigitActions.Length; digit++)
+        {
+            if (input.WasPressed(DigitActions[digit]))
+            {
+                return digit;
+            }
+        }
+
+        return null;
     }
 
     private void StepView(InputState input, float seconds)
@@ -195,7 +218,7 @@ internal sealed class ActionRogueliteGame : Game
         Devices loaded = GetDevices();
 
         // Behind a menu nothing moves, and drawing between the last two steps would make her tremble.
-        loaded.Picture.Draw(frame, Flow.Visit, view, Flow.Screen == GameScreen.Playing ? frame.Blend : 1f);
+        loaded.Picture.Draw(frame, Flow.Run, view, Flow.Screen == GameScreen.Playing ? frame.Blend : 1f);
 
         if (Flow.Screen == GameScreen.Manual)
         {
@@ -206,6 +229,10 @@ internal sealed class ActionRogueliteGame : Game
             loaded.MenuPainter.Draw(frame, settingsPage);
             loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
         }
+        else if (Flow.NightPage is NightPage nightPage)
+        {
+            loaded.NightPainter.Draw(frame, nightPage, menus.Style.WithTextSize(Settings.TextSize), tunnels.File.Nights);
+        }
         else if (Flow.Menu is Menu<MenuAction> menu)
         {
             loaded.MenuPainter.Draw(frame, menu, menu.Screen.Note);
@@ -215,7 +242,8 @@ internal sealed class ActionRogueliteGame : Game
         {
             loaded.Picture.DrawHearts(frame, Flow.Visit);
             DrawHelp(frame, loaded.Font);
-            DrawWon(frame, loaded.Font);
+            loaded.Overlay.Draw(
+                frame, Flow.Run, Settings.TextScale, text => NameKeys(text, loaded.Font.CanDraw), controls.IsGamepadInUse);
         }
     }
 
@@ -248,6 +276,15 @@ internal sealed class ActionRogueliteGame : Game
         state.Add("screen", Flow.Screen);
         Flow.Menu?.ReportState(state);
         Flow.SettingsPage?.ReportState(state);
+        Flow.NightPage?.ReportState(state);
+        state.Add("night", Flow.Run.Night.Number);
+        state.Add("place", Flow.Run.Night.Place);
+        state.Add("kind", Flow.Run.Place.Kind);
+        state.Add("room", Flow.Visit.Room.Name);
+        state.Add("isMirrored", Flow.Visit.Room.IsMirrored);
+        state.Add("areWaysOpen", Flow.Visit.Ways.AreOpen);
+        state.Add("isAtRope", Flow.Visit.IsAtRope);
+        state.Add("hasFoundThing", Flow.Visit.HasFoundThing);
 
         if (Flow.Screen == GameScreen.Manual)
         {
@@ -314,23 +351,6 @@ internal sealed class ActionRogueliteGame : Game
         });
     }
 
-    /// <summary>Says that nobody is left, and how to begin again.</summary>
-    private void DrawWon(Frame frame, Font font)
-    {
-        if (!Flow.Visit.CanBeginAgain)
-        {
-            return;
-        }
-
-        float lineHeight = fightLook.WonHeight * frame.ScreenSize.Height * Settings.TextScale;
-        frame.DrawOnScreen(new Text(font, NameKeys(fightLook.WonText, font.CanDraw))
-        {
-            LineHeight = lineHeight,
-            Position = new Vector3(frame.ScreenSize.Width / 2f, frame.ScreenSize.Height / 4f, 0f),
-            Alignment = TextAlignment.Center,
-            Color = fightLook.WonColor,
-        });
-    }
 
     private Devices GetDevices()
     {
@@ -345,5 +365,7 @@ internal sealed class ActionRogueliteGame : Game
         RoomPicture Picture,
         Font Font,
         MenuPainter MenuPainter,
+        NightPagePainter NightPainter,
+        NightOverlay Overlay,
         ManualMenu ManualPage);
 }

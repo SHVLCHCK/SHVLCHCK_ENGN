@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -11,7 +11,10 @@ using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
-/// <summary>Draws the walls that break. Each tile is a block of its own, which falls into solid pieces of earth.</summary>
+/// <summary>
+/// Draws the walls that break. Each tile is a block of its own, which falls into solid pieces of earth. Breaking a block takes about 30 milliseconds,
+/// so the pieces are made once, before the first room, and every room uses them again.
+/// </summary>
 internal sealed class SoftWallsPicture
 {
     /// <summary>A block that was hit trembles for this long, and moves this far, in tiles.</summary>
@@ -22,36 +25,32 @@ internal sealed class SoftWallsPicture
     /// <summary>A block is a little smaller than its tile, so that its sides do not flicker where it touches a wall.</summary>
     private const float Gap = 0.004f;
 
-    private readonly Block[] blocks;
+    private readonly MeshInstance whole;
+    private readonly BrokenMesh[] pieces;
     private readonly float middle;
+    private Block[] blocks = [];
 
-    /// <param name="walls">The tiles.</param>
+    /// <param name="mostInARoom">How many tiles that break the room with the most of them has.</param>
     /// <param name="look">How they look.</param>
-    /// <param name="data">The game's data.</param>
+    /// <param name="shelf">The pictures.</param>
     /// <param name="graphics">The graphics card.</param>
-    public SoftWallsPicture(IEnumerable<TileMark> walls, SoftWallLook look, GameData data, GraphicsDevice graphics)
+    public SoftWallsPicture(int mostInARoom, SoftWallLook look, PictureShelf shelf, GraphicsDevice graphics)
     {
         middle = look.Height / 2f;
         MeshData shape = MeshData.CreateBox(new Vector3(1f - Gap, look.Height, 1f - Gap));
-        Mesh mesh = graphics.CreateMesh(shape);
-        Texture picture = graphics.CreateTexture(Image.Load(data, look.Picture), smallerCopies: 4);
-        blocks =
+        whole = new MeshInstance(graphics.CreateMesh(shape), shelf.Get(look.Picture));
+        pieces =
         [
-            .. walls.Select((tile, index) => new Block(
-                new MeshInstance(mesh, picture) { Position = FindMiddle(tile) },
-                new BrokenMesh(graphics, shape, BreakMaterial.Earth, new Vector3(0f, 0f, 0.5f), look.Inside, FindChance(index), look.Pieces))),
+            .. Enumerable.Range(0, mostInARoom).Select(index =>
+                new BrokenMesh(graphics, shape, BreakMaterial.Earth, new Vector3(0f, 0f, 0.5f), look.Inside, FindChance(index), look.Pieces)),
         ];
     }
 
-    /// <summary>Lets all of them stand again, because another visit begins.</summary>
-    public void Restore()
+    /// <summary>Puts whole blocks where the walls of another room are.</summary>
+    /// <param name="walls">The tiles.</param>
+    public void Enter(IEnumerable<TileMark> walls)
     {
-        foreach (Block block in blocks)
-        {
-            block.Look.Restore();
-            block.Look.BreaksInto = block.Pieces;
-            block.SecondsSinceHit = SecondsOfTrembling;
-        }
+        blocks = [.. walls.Select((tile, index) => new Block(whole with { Position = FindMiddle(tile) }, pieces[index]))];
     }
 
     /// <summary>Gives the middle of a block in the world.</summary>
@@ -110,7 +109,6 @@ internal sealed class SoftWallsPicture
     {
         public MeshInstance Whole { get; } = whole;
 
-        public BrokenMesh Pieces { get; } = pieces;
 
         public FigureLook Look { get; } = new() { BreaksInto = pieces };
 

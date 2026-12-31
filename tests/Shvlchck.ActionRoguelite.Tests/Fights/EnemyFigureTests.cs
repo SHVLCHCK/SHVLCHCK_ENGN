@@ -18,7 +18,7 @@ public sealed class EnemyFigureTests
     public void AFigureMakesNoGarbage()
     {
         using GameData data = TestRoom.OpenGame();
-        FightFiles files = FightFiles.Load(data, TestRoom.Load(data));
+        FightFiles files = FightFiles.Load(data);
         FigureEntry entry = data.Read(FightLookFile.FileName, FightLookFile.Format).Enemies["clod"];
         FigureModel model = new(
             data.Read(entry.Figure, FigureFile.Format), data.Read(entry.Movements, MovementsFile.Format), entry.Figure, entry.Movements, sheet: null);

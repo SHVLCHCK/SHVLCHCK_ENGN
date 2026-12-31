@@ -27,8 +27,9 @@ public sealed class FightTests
     {
         RoomVisit visit = TestRoom.Begin();
 
-        visit.WaitUntil(() => visit.IsOver, StepsOfFiveMinutes);
+        visit.WaitUntil(() => visit.End != VisitEnd.None, StepsOfFiveMinutes);
 
+        Assert.Equal(VisitEnd.Beaten, visit.End);
         Assert.False(visit.IsWon);
         Assert.True(visit.Heroine.IsBeaten);
     }
@@ -50,7 +51,7 @@ public sealed class FightTests
             AutomaticPlayer player = new();
             Dictionary<int, int> warned = [];
 
-            for (int step = 0; step < StepsOfFiveMinutes && !visit.IsOver && !visit.IsWon; step++)
+            for (int step = 0; step < StepsOfFiveMinutes && visit.End == VisitEnd.None && !visit.IsWon; step++)
             {
                 if (!visit.Step(player.Decide(visit)))
                 {
@@ -173,20 +174,6 @@ public sealed class FightTests
         }
     }
 
-    [Fact]
-    public void TheRoomBeginsAgainOnlyWhenThePlayerWantsItAfterWinning()
-    {
-        RoomVisit visit = Play(FindWinningSeed());
-        Assert.True(visit.IsWon);
-        visit.Step(new RoomWish(default, IsSwinging: true));
-        Assert.False(visit.IsOver);
-
-        visit.Wait(2 * TestRoom.StepsPerSecond);
-        Assert.False(visit.IsOver);
-        visit.Step(new RoomWish(default, IsSwinging: true));
-
-        Assert.True(visit.IsOver);
-    }
 
     [Fact]
     public void AFightMakesNoGarbage()
@@ -215,17 +202,13 @@ public sealed class FightTests
         GarbageCheck.AssertMakesNone(fight);
     }
 
-    private static int FindWinningSeed()
-    {
-        return Enumerable.Range(1, 30).First(seed => Play(seed).IsWon);
-    }
 
     private static RoomVisit Play(int seed)
     {
         RoomVisit visit = TestRoom.Begin(seed);
         AutomaticPlayer player = new();
 
-        for (int step = 0; step < StepsOfFiveMinutes && !visit.IsOver && !visit.IsWon; step++)
+        for (int step = 0; step < StepsOfFiveMinutes && visit.End == VisitEnd.None && !visit.IsWon; step++)
         {
             visit.Step(player.Decide(visit));
         }

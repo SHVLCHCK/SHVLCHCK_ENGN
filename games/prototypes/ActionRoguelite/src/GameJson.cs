@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Games.ActionRoguelite.Figures.Files;
@@ -16,7 +16,9 @@ namespace Shvlchck.Games.ActionRoguelite;
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
 [JsonSerializable(typeof(MovementsFile))]
+[JsonSerializable(typeof(NightLookFile))]
 [JsonSerializable(typeof(RoomFile))]
 [JsonSerializable(typeof(RoomLookFile))]
+[JsonSerializable(typeof(TunnelsFile))]
 [JsonSerializable(typeof(ViewsFile))]
 internal sealed partial class GameJson : JsonSerializerContext;

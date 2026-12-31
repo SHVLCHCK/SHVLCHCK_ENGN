@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Figures;
@@ -356,6 +356,39 @@ internal sealed class CartoonPainter
 /// <param name="HangsY">The same from the top.</param>
 internal sealed record CartoonPicture(Image Image, int HangsX, int HangsY)
 {
+    /// <summary>Lays another picture over this one, with both hanging on the same place. It must not be larger.</summary>
+    public CartoonPicture Cover(CartoonPicture other)
+    {
+        Image both = new(Image.Width, Image.Height);
+
+        for (int y = 0; y < both.Height; y++)
+        {
+            for (int x = 0; x < both.Width; x++)
+            {
+                (int otherX, int otherY) = (x - HangsX + other.HangsX, y - HangsY + other.HangsY);
+                bool isInside = otherX >= 0 && otherX < other.Image.Width && otherY >= 0 && otherY < other.Image.Height;
+                both.SetPixel(x, y, Mix(Image.GetPixel(x, y), isInside ? other.Image.GetPixel(otherX, otherY) : default));
+            }
+        }
+
+        return this with { Image = both };
+    }
+
+    /// <summary>Gives the color of a pixel that covers another one, also when both are partly see-through.</summary>
+    private static Color Mix(Color below, Color above)
+    {
+        float alpha = above.Alpha + (below.Alpha * (1f - above.Alpha));
+
+        if (alpha <= 0f)
+        {
+            return below;
+        }
+
+        float share = above.Alpha / alpha;
+        return new Color(
+            float.Lerp(below.Red, above.Red, share), float.Lerp(below.Green, above.Green, share), float.Lerp(below.Blue, above.Blue, share), alpha);
+    }
+
     /// <summary>Cuts off the empty edges.</summary>
     public CartoonPicture Crop()
     {

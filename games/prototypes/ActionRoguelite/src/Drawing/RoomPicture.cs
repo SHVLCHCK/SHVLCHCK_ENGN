@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -18,9 +18,6 @@ namespace Shvlchck.Games.ActionRoguelite.Drawing;
 /// <summary>Draws a room with everybody in it, and lets it be heard and felt. It never changes the rules.</summary>
 internal sealed class RoomPicture
 {
-    /// <summary>A number for the chance in effects that never end, so that every start of the game looks the same.</summary>
-    private const int FirstChance = 1;
-
     /// <summary>A crowd that bursts needs more room than the usual effects.</summary>
     private const int MostThings = 4000;
     private const int MostEffects = 128;
@@ -28,14 +25,23 @@ internal sealed class RoomPicture
     private const string HeartsFileName = "hearts.json";
     private const string SoundsFolder = "sounds/";
 
-    private readonly Room room;
+    private const float WaySoundVolume = 0.7f;
+
     private readonly RoomLookFile roomLook;
-    private readonly RoomMeshes meshes;
+    private readonly SoftWallsPicture softWalls;
+    private readonly GraphicsDevice graphics;
+    private readonly SoundMixer mixer;
+    private readonly PictureShelf shelf;
+    private readonly Effect flame;
+    private readonly Effect air;
+    private readonly Sound waySound;
+    private readonly WaysPicture ways;
+    private readonly ThingsPicture things;
     private readonly FigurePainter painter;
     private readonly HeroineFigure heroine;
     private readonly EnemyFigures enemies;
     private readonly HolesPicture holes;
-    private readonly SoftWallsPicture softWalls;
+
     private readonly AttackSigns signs;
     private readonly Footprints footprints;
     private readonly HeartsPicture hearts;
@@ -43,31 +49,47 @@ internal sealed class RoomPicture
     private readonly EffectSounds sounds;
     private readonly EffectFeel feel;
     private readonly FightShow show;
-    private readonly PlayingEffect[] torches;
     private readonly WorldEffects worldEffects = new();
+    private RoomScene? scene;
     private RoomVisit? shownVisit;
+    private bool wereWaysOpen;
     private Func<Vector2, Vector2, bool>? isLineFree;
 
-    /// <param name="room">The room.</param>
     /// <param name="roomLook">How rooms look.</param>
     /// <param name="look">How the figures look.</param>
     /// <param name="fightLook">How the fight looks.</param>
+    /// <param name="nightLook">How the ways and the things in the rooms look.</param>
     /// <param name="files">What the files say about the fight.</param>
+    /// <param name="mostSoftWalls">How many tiles that break the room with the most of them has.</param>
     /// <param name="data">The game's data.</param>
     /// <param name="devices">What draws, sounds and vibrates.</param>
     /// <param name="words">The font of the numbers in the air.</param>
-    public RoomPicture(Room room, RoomLookFile roomLook, LookFile look, FightLookFile fightLook, FightFiles files, GameData data, GameDevices devices, Font words)
+    public RoomPicture(
+        RoomLookFile roomLook,
+        LookFile look,
+        FightLookFile fightLook,
+        NightLookFile nightLook,
+        FightFiles files,
+        int mostSoftWalls,
+        GameData data,
+        GameDevices devices,
+        Font words)
     {
-        this.room = room;
         this.roomLook = roomLook;
-        GraphicsDevice graphics = devices.Graphics;
-        
-        meshes = new RoomMeshes(room, roomLook, data, graphics);
+
+        graphics = devices.Graphics;
+        mixer = devices.Mixer;
+        shelf = new PictureShelf(data, graphics);
+        shelf.Prepare(roomLook.Look.ListPictures());
+        softWalls = new SoftWallsPicture(mostSoftWalls, fightLook.SoftWalls, shelf, graphics);
+        ways = new WaysPicture(nightLook.Ways, nightLook.Signs, shelf, graphics);
+        things = new ThingsPicture(nightLook.Things, shelf, graphics);
+        waySound = Sound.Load(data, nightLook.Ways.Sound);
         painter = new FigurePainter(graphics);
         heroine = new HeroineFigure(look, files.Moves, data, graphics);
         enemies = new EnemyFigures(fightLook, files, data, graphics);
         holes = new HolesPicture(fightLook.Holes, files.Fight.Holes.TilesWide / 2f, data, graphics);
-        softWalls = new SoftWallsPicture(room.SoftWalls, fightLook.SoftWalls, data, graphics);
+
         signs = new AttackSigns(new SignPainter(fightLook.Signs, RoomShapes.ToWorld));
         footprints = new Footprints(fightLook.Effects.Footprints, data);
         hearts = new HeartsPicture(data, HeartsFileName, graphics) { ToWorld = place => RoomShapes.ToWorld(place) };
@@ -82,11 +104,13 @@ internal sealed class RoomPicture
             sounds.Prepare(sound);
         }
 
-        show = new FightShow(fightLook, data, effects, heroine, enemies, softWalls);
-        torches = StartTorches(data);
-        effects.Start(
-            Effect.Read(data, roomLook.Air), RoomShapes.ToWorld(room.Middle, roomLook.AirHeight), FirstChance);
+        show = new FightShow(fightLook, data, effects, heroine, enemies);
+        flame = Effect.Read(data, roomLook.Torches.Effect);
+        air = Effect.Read(data, roomLook.Air);
     }
+
+    /// <summary>The pictures that all rooms and the page with the map share.</summary>
+    public PictureShelf Shelf => shelf;
 
     /// <summary>Whether flashes and shaking are weak, because the player wants it.</summary>
     public bool IsCalm
@@ -96,22 +120,28 @@ internal sealed class RoomPicture
     }
 
     /// <summary>Moves the figures, flames, sparks and dust on by one step.</summary>
-    /// <param name="visit">What happens in the room.</param>
+    /// <param name="run">The night with the room in which she is.</param>
     /// <param name="view">The camera and the light.</param>
     /// <param name="seconds">How long the step is.</param>
-    public void Step(RoomVisit visit, RoomView view, float seconds)
+    public void Step(NightRun run, RoomView view, float seconds)
     {
-        BeginIfNew(visit);
+        RoomVisit visit = run.Visit;
+        RoomScene current = Enter(run);
 
-        // After a hit, everybody stands still, but what flies goes on.
-        if (!visit.IsFrozen)
+        // After a hit, everybody stands still, but what flies goes on. It also does on the way to the next room.
+        if (!visit.IsFrozen && visit.End == VisitEnd.None && run.Cover == 0f)
         {
             StepFight(visit, view, seconds);
         }
 
-        foreach (PlayingEffect torch in torches)
+        current.Step(view.LightEntry);
+        softWalls.Step(seconds);
+        ways.Step(visit.Ways, seconds);
+
+        if (visit.Ways.AreOpen != wereWaysOpen)
         {
-            torch.Adjust(size: roomLook.Torches.Size, strength: view.LightEntry.TorchStrength);
+            wereWaysOpen = visit.Ways.AreOpen;
+            mixer.PlayEffect(waySound, WaySoundVolume);
         }
 
         effects.Step(seconds);
@@ -121,12 +151,13 @@ internal sealed class RoomPicture
 
     /// <summary>Draws everything.</summary>
     /// <param name="frame">The frame.</param>
-    /// <param name="visit">What happens in the room.</param>
+    /// <param name="run">The night with the room in which she is.</param>
     /// <param name="view">The camera and the light.</param>
     /// <param name="blend">How far the drawn moment is between the last two steps.</param>
-    public void Draw(Frame frame, RoomVisit visit, RoomView view, float blend)
+    public void Draw(Frame frame, NightRun run, RoomView view, float blend)
     {
-        BeginIfNew(visit);
+        RoomVisit visit = run.Visit;
+        RoomScene current = Enter(run);
         Camera camera = view.GetCamera(blend);
         worldEffects.DarkCorners = view.LightEntry.DarkCorners;
         frame.Clear(view.LightEntry.Background);
@@ -137,9 +168,11 @@ internal sealed class RoomPicture
         frame.UseGroundMemory(footprints.Memory);
 
         // Whoever stands still must not tremble between the last two steps.
-        FigureDrawing drawing = new(frame, view, camera, visit.IsFrozen ? 1f : blend);
-        meshes.Draw(frame);
+        FigureDrawing drawing = new(frame, view, camera, visit.IsFrozen || run.Cover > 0f || visit.End != VisitEnd.None ? 1f : blend);
+        current.Draw(frame);
         softWalls.Draw(frame, visit.SoftWalls);
+        ways.Draw(frame, visit.Ways, current.Kinds, camera);
+        things.Draw(frame, visit, view, camera);
         holes.Draw(frame, drawing.Blend);
         signs.Draw(frame);
         hearts.DrawOnGround(frame, visit.Enemies.Things, drawing.Blend);
@@ -160,18 +193,22 @@ internal sealed class RoomPicture
         enemies.Step(visit.Enemies.All, seconds);
         heroine.Step(visit, seconds);
         holes.Step(visit.Holes.All, seconds);
-        softWalls.Step(seconds);
+
         signs.Step(visit.Fight, visit.Enemies.All, isLineFree!);
         footprints.Step(visit, heroine.FootDown, seconds);
-        show.Step(visit, view.GetCamera(1f));
+        show.Step(visit, view.GetCamera(1f), softWalls);
     }
 
-    /// <summary>Each visit begins with a room in which nothing happened yet.</summary>
-    private void BeginIfNew(RoomVisit visit)
+    /// <summary>
+    /// Makes the shapes of the room when she has just come into it, and frees those of the room before. So only one room is ever on the graphics card.
+    /// </summary>
+    private RoomScene Enter(NightRun run)
     {
-        if (shownVisit == visit)
+        RoomVisit visit = run.Visit;
+
+        if (scene is not null && shownVisit == visit)
         {
-            return;
+            return scene;
         }
 
         shownVisit = visit;
@@ -179,22 +216,20 @@ internal sealed class RoomPicture
         enemies.Clear();
         signs.Clear();
         holes.Clear();
-        softWalls.Restore();
         footprints.Memory.Clear();
         show.Clear();
         feel.Clear();
+        effects.Clear();
         effects.ClearMarks();
         heroine.Begin(visit);
-    }
-
-    private PlayingEffect[] StartTorches(GameData data)
-    {
-        Effect flame = Effect.Read(data, roomLook.Torches.Effect);
-
-        return
-        [
-            .. room.Torches.Select((torch, index) =>
-                effects.Start(flame, RoomMeshes.FindFlame(torch, roomLook.Torches), FirstChance + index)),
-        ];
+        ways.Begin(visit.Ways);
+        wereWaysOpen = visit.Ways.AreOpen;
+        softWalls.Enter(visit.Room.SoftWalls);
+        scene?.Dispose();
+        scene = new RoomScene(visit, roomLook, flame, air, effects, shelf, graphics)
+        {
+            Kinds = [.. run.Place.LeadsTo.Select(place => run.Plan.Places[place].Kind)],
+        };
+        return scene;
     }
 }

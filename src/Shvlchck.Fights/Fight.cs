@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -91,8 +91,13 @@ public sealed class Fight
     /// <param name="body">How wide and high the body is, in tiles. For somebody who walks, take the box of the walker.</param>
     /// <param name="feet">The middle of the lower side of the body, in tiles.</param>
     /// <param name="name">Who it is, for reports, or null.</param>
+    /// <param name="health">
+    /// How much health is left at the beginning, such as for a hero who comes from another room with fewer hearts. Null is all of it.
+    /// </param>
     /// <returns>The fighter.</returns>
-    public Fighter Add(FightSide side, FighterSettings settings, MovesFile? moves, Vector2 body, Vector2 feet, string? name = null)
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the health is below 1 or above what the settings say.</exception>
+    public Fighter Add(
+        FightSide side, FighterSettings settings, MovesFile? moves, Vector2 body, Vector2 feet, string? name = null, int? health = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         settings.ThrowIfWrong();
@@ -100,10 +105,17 @@ public sealed class Fight
         NumberCheck.ThrowIfNotAboveZero(body.Y, nameof(body));
         NumberCheck.ThrowIfNotFinite(feet, nameof(feet));
         ThrowIfOnlyForTheSide(settings, moves);
+
+        if (health is int left)
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(left, 1, nameof(health));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(left, settings.HealthOfStages?[0] ?? settings.Health, nameof(health));
+        }
+
         contacts.NoteSettings(settings);
 
         Fighter fighter = unused.Count > 0 ? unused.Pop() : new Fighter(stepsPerSecond, IsSeenFromTheSide);
-        fighter.Enter(++lastNumber, name, side, settings, moves, body, feet);
+        fighter.Enter(++lastNumber, name, side, settings, moves, body, feet, health);
         fighters.Add(fighter);
         return fighter;
     }

@@ -12,8 +12,26 @@
       "description": "The version of this file format. It changes only when older files stop working.",
       "const": 1
     },
+    "kind": {
+      "description": "What the sign at the way to this room says: fight, treasure, lost for something that the village has lost, visitor, rest for a resting place, or hall for the hall of the Landlord.",
+      "type": "string"
+    },
+    "levels": {
+      "description": "On which levels it can be, counted from 1. Leave it out for all levels.",
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "waves": {
+      "description": "The files with its waves of enemies: the first one for the first level, the second one for the second level, and so on. The last one also counts for all deeper levels. The kinds fight, treasure and lost need it, and the others must not have it.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "map": {
-      "description": "The room from above. The viewer is below the last row. These marks have a meaning: heroine is where she begins, torch is a torch on the nearest wall, soft-wall is a wall that breaks when she hits it, heart is a heart that lies there, and all marks in room-look.json.",
+      "description": "The room from above. The viewer is below the last row. These marks have a meaning: heroine is where she begins, torch is a torch on the nearest wall, soft-wall is a wall that breaks when she hits it, heart is a heart that lies there, and way is a place in the first row where a way can lead on. A room has one or three of them, each a few tiles wide. Then there is what the kind of the room promises: treasure, lost and visitor, rope for rest, and rope and landlord for hall. All marks in room-look.json work too. The game also uses each room mirrored.",
       "type": "object",
       "properties": {
         "legend": {
@@ -66,6 +84,7 @@
   },
   "required": [
     "formatVersion",
+    "kind",
     "map"
   ],
   "additionalProperties": false

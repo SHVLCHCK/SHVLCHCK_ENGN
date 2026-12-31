@@ -7090,8 +7090,9 @@ A new effect still follows csb's four rules: it goes into the engine and into SF
 
 | File | What it says |
 |---|---|
-| `rooms/*.json` | Each room as a text map, with its ways out, places for enemies, soft walls and things |
-| `tunnels.json` | How many rooms a level has, which kinds, how often, and what is behind a door |
+| `rooms/*.json` | Each room as a text map, with its kind, its ways out, soft walls and things, and which waves come in it on each level |
+| `tunnels.json` | How many rooms a level has, which kinds, how often, how many ways lead on, and how long the fade lasts |
+| `night-look.json` | Doors, signs and things, the page with the map, and what is written on the screen in the tunnels |
 | `figures/*.json`, `movements/*.json` | The parts and joints of everybody, and the key poses of each movement |
 | `heroine.json`, `tools.json`, `jars.json` | Speed, what each tool and jar is, and which move belongs to it. The tools are in `heroine.json` so far |
 | `fight/fight.json`, `fight-look.json` | Her hearts, holes and soft walls, and how enemies, warnings, blows and holes look |
@@ -7100,7 +7101,7 @@ A new effect still follows csb's four rules: it goes into the engine and into SF
 | `items.json` | What the bag needs to know about each: picture, kind, how many fit into a square, and which numbers it changes. Step E2 decides whether it stays a file of its own |
 | `inventory.json` | How large the bag and the chest are, the five places to wear things, and how the page looks |
 | `fight/enemies.json` | Each enemy with its moves, how many attack at once, and the Landlord with his stages. The engine's format |
-| `fight/waves.json` | Who comes in which level, on easy, normal and hard. The engine's format. A room says which waves it uses |
+| `fight/waves/*.json` | Who comes, on easy, normal and hard. The engine's format, with one list of waves for each file. A room names its files, one for each level |
 | `upgrades.json` | Name, sentence, picture, how often it can come, and which numbers it changes |
 | `hall.json` | What only the Landlord's hall has: how its walls move, and how near he must be to the bell |
 | `village.json` | The five lost things, what each costs and gives |
@@ -11754,21 +11755,104 @@ Raise the version, and update the manual and README of the game, docs/dev/making
 Done when csb can go down three levels with keyboard and gamepad, choose ways, stop in the middle and go on later, and every night with another number is another one. In your report, show the plans of three nights as a picture, say what you chose and what is still weak. Add it to ClaudeOnly/ToTest.md.
 ```
 
+**Result:** done on 2026-12-31 as version 26.12.9.16. In `dotnet run --project games/prototypes/ActionRoguelite/src`, she goes down three levels with four rooms each, chooses her way by the signs, rests, and climbs up a rope. The night is saved at each room, and each of 10,000 numbers gives another one. An automatic player finishes them. csb has not played it yet.
+
+#### What step D settled
+
+**What was different from the plan**
+
+- **The engine's format for waves did not change.** A file has one list of waves, so each kind of crowd has a file of its own in `fight/waves`, and a room names one for each level.
+- **`Shvlchck.Travel` only gives the fade and `Shvlchck.SavedGames` the file.** Ways between fixed areas do not fit tunnels that change, so the plan is a part of its own.
+- **`Shvlchck.Quests` was not used.** Its check asks whether a story can be finished, and here the plan itself has to be checked.
+- **One addition to the engine:** `Fight.Add` takes `health`, for a hero who comes from another room.
+- **No source code of another project was read.**
+
+**The plan of a night**
+
+- **`src/Plans` knows nothing about this game.** `PlanRules` has kinds, levels with rows, and how many ways lead on. `PlanMaker` makes a `Plan` from the rules, the rooms and a number. `PlanRulesCheck` finds mistakes in the rules before a plan is made, and `PlanCheck` looks at a finished plan without trusting the maker. Step K moves them into the engine.
+- **A level is a row with one place, three rows with three, and a resting place.** Every place leads to two or three places of the next row, or to the only one there is.
+- **Numbers do not disturb each other.** The plan has a seed from the number of the night, and each place has its own. So a longer fight never changes the next room.
+- **Rooms are sorted by name first,** so that the order in a folder makes no difference. Three plans are saved in the tests. A new room or another weight changes all nights, and then these are saved again.
+- **Kinds:** a fight comes most often, then a treasure, something lost, and a visitor. Only fights may come twice in a row.
+
+**Rooms**
+
+- **25 rooms:** 14 fights, among them the room of the earlier steps, three with a treasure, three with something lost, two with a visitor, two resting places, and the hall.
+- **`Room.Mirror()`** gives the same room with left and right changed, with its torches, ways, hearts and soft walls. `MapMirror` knows nothing about this game.
+- **Three exits at the back.** With two ways the outer ones are used, and with one the middle one. An exit without a way stays a wall.
+- **`Tunnels.Load` checks rooms and rules together** and names the file. `NightCheck` goes through the nights and looks whether she can walk to every way, thing and heart.
+
+**The rules**
+
+- **`NightRun` is one night.** It has the plan, the place, the visit and the save. `RoomVisit` is still one stay in one room, and `RoomWays` opens and closes its ways.
+- **Saved is what is needed to begin the room again:** number, place, hearts, tool, visited places, what was found, and counts for the page at the end. What does not fit anymore becomes the nearest that does, so an old saved night never crashes.
+- **When she is beaten,** a new night with a new number begins at once.
+- **The upgrade is missing where it will be:** the words on the screen say so after each fight and in a chest.
+
+**How it is drawn**
+
+- **`RoomScene` is what belongs to one room,** and it is freed when she leaves. Pictures are shared by all rooms (`PictureShelf`), and so are the pieces of the soft walls. Breaking one wall into pieces takes about 30 milliseconds, so they are made at the start.
+- **The new shapes are made in one step while the picture is dark.**
+- **`NightMap` draws a plan** for the title screen and for the pause.
+
+**Measured** on csb's PC, in a release build at 2560 by 1440:
+
+| What | Time or size |
+|---|---|
+| The plan of a night | 0.13 ms |
+| Rules of a room with its enemies | 0.13 ms, at most 2.3 |
+| Shapes of a room on the graphics card | 14 ms, at most 35 |
+| Start of the game, with all pictures | 1.6 s |
+| Memory after 25 rooms and after 200 | The same: 21 MB in the program, 176 MB on the graphics card for the whole program at this size |
+| Check of 10,000 nights | About 3 s |
+
+**What is still weak**
+
+- **It may be too easy and too short.** The automatic player finished 40 of 40 nights with five hearts, in about four minutes each. A person needs longer, and nobody has tried it.
+- **Rooms of the same kind come again soon.** There are only two visitors and two resting places.
+- **In deep rooms the signs are at the upper edge** while she stands at the front, and the hearts cover a part of the left one.
+- **Many ways cross each other on the map.**
+- **The same waves in every fight of a kind.** Upgrades and three more enemies come in step E.
+
 ### Step 118: Choose an upgrade
 
-This is step E of ActionRoguelite. The step before it writes the full prompt from this outline.
+This is step E of ActionRoguelite.
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** later games keep how upgrades change numbers.
 
-- Numbers that upgrades change, with a fixed order and a list of reasons for each result.
-- They give the fight a changed move, such as a longer swing. The files stay as they are.
-- These numbers must also fit things to wear, which come in step E2.
-- About 18 upgrades, three to choose from, and none that does nothing for the tool she has.
-- Pickaxe and trowels, bricks, the rope, and what being beaten costs. Bricks fly to her as things that enemies leave behind.
-- Three jars, as shots and clouds of the engine.
-- Boar, toad and lantern mole, as entries in `enemies.json`.
-- The automatic player finishes a few dozen nights with random upgrades: every night ends, nobody gets stuck, and no number runs away.
-- *Look at:* godot and Nez only if a question comes up. No project fits especially well.
+```text
+Do step 118 of the SHVLCHCK game engine, which is step E of ActionRoguelite: upgrades, jars, bricks and three more enemies. Its version is 26.12.9.17.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "One night", "Tools, jars and upgrades", "The bag, the chest and what she wears" and "The rules of ActionRoguelite"), "What step C settled" and "What step D settled" with what csb said about them, "Rules for every step", in docs/man/AI-Guide.md the parts about fights, moves, shots, clouds and things that enemies leave behind, games/prototypes/ActionRoguelite, src/Shvlchck.Fights and src/Shvlchck.Enemies. .github/development/ is off-limits, except ClaudeOnly. Look at godot and Nez only if a question comes up, and only by reading; the folders are in docs/dev/Reference-Catalog.md. First compare this text with what the engine can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- NightRun has the plan, the place, the visit and the save of one night. RoomVisit is one stay in one room and gets the FightFiles. Every fighter takes its moves from fight/moves.json when it is added to the fight.
+- SavedNight keeps whole numbers and facts: night, place, hearts, tool, visited places, what was found, and counts. An old saved night must still go on after this step.
+- After a won fight, the ways open and a sentence says that an upgrade is missing. A chest gives a heart and says the same. The rope ends the night with a page that counts what she did.
+- Her tools are in heroine.json: the shovel and the pickaxe. Each has a swing in moves.json.
+- Each place of a night has a seed of its own (Plan.GetSeed). What is offered must come from such a seed too, so that the same number gives the same choices and a longer fight changes nothing.
+- NightPlayer in the tests plays whole nights, and finished 40 of 40 with five hearts in about four minutes each.
+
+Build:
+- Numbers that upgrades change, such as reach, speed, strength and hearts: a fixed order of adding and multiplying, a limit for each, and a list of reasons for every result. This part knows nothing about this game, is built in a folder of its own and moves into the engine in step K. It must also fit things to wear, which come in step E2 and count before the upgrades.
+- They give the fight a changed move, such as a longer swing. The files stay as they are. The warning, the picture and the blow must still be the same size.
+- About 18 upgrades in upgrades.json, with name, sentence, picture, how often each can come, and its numbers. What one does beyond numbers is C#. The check finds an upgrade that changes nothing.
+- After each won fight and in each chest, she chooses one of three on cards, with keys, mouse and gamepad. None may be useless for the tool and jar she has, and none is offered twice at once. The same one can come again and then counts more, up to its limit. The pause menu lists what she has.
+- The two trowels as a third tool: fast and short.
+- Three jars, one worn at a time, refilled with each won room: bees that follow enemies, honey that slows them, and thunder that throws them back. Use the shots and clouds of the engine.
+- Bricks that enemies, soft walls and soft ground leave behind and that fly to her. Show how many she has. Up the rope she keeps all of them, and being beaten costs half. The village comes in step F, so only count them for now, and say so on the screen.
+- Boar, toad and lantern mole as entries in enemies.json, with a first drawing in art/figures. Step H finishes them. As long as the lantern shines, new clods come out of the ground, but never without end.
+- Put the three new enemies into the waves of levels 2 and 3. If the waves of a room feel alike, give the rooms more files.
+- Saving all of this with the night.
+
+Tests: the files load and their checks find mistakes, every number has its reasons and stays within its limit, the order of upgrades makes no difference, each upgrade does what its sentence says, an offer never holds something useless, the same number gives the same offers, saving and loading keep everything, a saved night of 26.12.9.16 goes on, warnings still cover exactly what hits, and nothing makes garbage while playing. The automatic player finishes a few dozen nights with random upgrades, tools and jars: every night ends, nobody gets stuck, and no number runs away. The 10,000 nights stay right. Look at each recorded picture before you save it. Other games stay the same byte for byte wherever the engine changes. No heavy balancing: one careful guess for each number, and one quick look. If all nights are still won easily, let more enemies come.
+
+Measure the heaviest fight with all upgrades in a release build at 2560 by 1440, and compare it with "What step C settled". Keep the limit for memory of step A2.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.17.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step E settled" and the full prompt of step 119 (E2) into Engine-Design.md, from its outline there.
+
+Done when csb can play a whole night in which upgrades change how she fights, with keyboard and gamepad. In your report, show the cards and the new enemies as pictures, say what you chose and what is still weak. Add it to ClaudeOnly/ToTest.md.
+```
 
 ### Step 119: Fill the bag
 

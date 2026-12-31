@@ -321,23 +321,6 @@
         "pieces"
       ],
       "additionalProperties": false
-    },
-    "wonText": {
-      "description": "The line in the middle when nobody is left. The name of an action in braces, such as {swing}, becomes its key or button.",
-      "type": "string"
-    },
-    "wonHeight": {
-      "description": "The height of that line, as a part of the height of the picture.",
-      "type": "number",
-      "minimum": 0.005,
-      "maximum": 0.5
-    },
-    "wonColor": {
-      "description": "The color of that line.",
-      "type": "string",
-      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-      "format": "color-hex"
     }
   },
   "required": [
@@ -348,10 +331,7 @@
     "swings",
     "effects",
     "holes",
-    "softWalls",
-    "wonText",
-    "wonHeight",
-    "wonColor"
+    "softWalls"
   ],
   "additionalProperties": false
 }

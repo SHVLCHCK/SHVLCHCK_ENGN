@@ -98,9 +98,12 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## ActionRoguelite
 
-[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) is only one room so far.
+[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) has no village, no upgrades and no boss yet. A chest gives only a heart, and what the village has lost only counts.
 
-- Nobody has played the fight in a window yet. Its numbers are one careful guess, and a program with the reactions of a person wins most times.
+- Nobody has played it in a window or with a gamepad yet. Its numbers are one careful guess. A program with the reactions of a person finished 40 of 40 nights, in about four minutes each, so it may be too easy and too short.
+- In deep rooms, the signs above the ways are at the upper edge of the picture while she stands at the front, and the hearts cover a part of the left one.
+- On the map of a night, many ways cross each other.
+- A saved night goes on with the rooms that the game has now. After a room was added or changed, the rest of the night can be different.
 - A clod that stands behind her or behind the pillar can warn without being seen well. The sign on the ground shows below them.
 - She walks over the holes that she digs as if they were covered.
 - An enemy that is pushed over a hole does not fall in. It has to walk there.

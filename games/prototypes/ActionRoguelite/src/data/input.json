@@ -19,6 +19,16 @@
     "menu-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
     "menu-select": ["keyEnter", "keypadEnter", "keySpace", "gamepadSouth", "gamepadStart"],
     "menu-back": ["keyEscape", "keyBackspace", "gamepadEast"],
-    "menu-click": ["mouseLeft"]
+    "menu-click": ["mouseLeft"],
+    "digit-0": ["key0", "keypad0"],
+    "digit-1": ["key1", "keypad1"],
+    "digit-2": ["key2", "keypad2"],
+    "digit-3": ["key3", "keypad3"],
+    "digit-4": ["key4", "keypad4"],
+    "digit-5": ["key5", "keypad5"],
+    "digit-6": ["key6", "keypad6"],
+    "digit-7": ["key7", "keypad7"],
+    "digit-8": ["key8", "keypad8"],
+    "digit-9": ["key9", "keypad9"]
   }
 }

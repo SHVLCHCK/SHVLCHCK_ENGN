@@ -92,7 +92,7 @@ public sealed class FigureFilesTests
     public void EveryMoveOfTheFightHasAMovementWithItsMoments()
     {
         using GameData data = OpenGame();
-        FightFiles files = FightFiles.Load(data, TestRoom.Load(data));
+        FightFiles files = FightFiles.Load(data);
         FightLookFile look = data.Read(FightLookFile.FileName, FightLookFile.Format);
 
         foreach (string move in files.Heroine.Tools.Select(tool => tool.Swing).Append(RoomVisit.Roll).Append(RoomVisit.Dig))

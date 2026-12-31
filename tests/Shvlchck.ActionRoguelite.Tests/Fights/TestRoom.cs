@@ -19,7 +19,13 @@ internal static class TestRoom
 
     public static Room Load(GameData data)
     {
-        return Room.Load(data, "rooms/first.json", data.Read(RoomLookFile.FileName, RoomLookFile.Format));
+        return Room.Load(data, "first", data.Read(RoomLookFile.FileName, RoomLookFile.Format));
+    }
+
+    /// <summary>Reads all rooms with their waves, and what makes the plans.</summary>
+    public static Tunnels LoadTunnels(GameData data)
+    {
+        return Tunnels.Load(data, data.Read(RoomLookFile.FileName, RoomLookFile.Format), FightFiles.Load(data).Enemies);
     }
 
     public static GameData OpenGame()
@@ -27,12 +33,19 @@ internal static class TestRoom
         return GameData.Open(typeof(ActionRogueliteGame).Assembly);
     }
 
-    /// <summary>Begins a visit in which everything is as in the game.</summary>
+    /// <summary>Begins a visit in which everything is as in the game, on the deepest level.</summary>
     public static RoomVisit Begin(int seed = 1)
     {
         using GameData data = OpenGame();
         Room room = Load(data);
-        return new RoomVisit(room, FightFiles.Load(data, room), new RandomNumbers(seed), StepsPerSecond);
+        FightFiles files = FightFiles.Load(data);
+        return new RoomVisit(room, LoadWaves(data, room, files), files, new RandomNumbers(seed), StepsPerSecond);
+    }
+
+    /// <summary>Begins a visit of any room.</summary>
+    public static RoomVisit BeginIn(Tunnels tunnels, FightFiles files, Room room, int level = 0, int seed = 1, VisitBeginning beginning = default)
+    {
+        return new RoomVisit(room, tunnels.GetWaves(room, level), files, new RandomNumbers(seed), StepsPerSecond, beginning);
     }
 
     /// <summary>Begins a visit in which nobody comes by themselves.</summary>
@@ -40,9 +53,15 @@ internal static class TestRoom
     {
         using GameData data = OpenGame();
         Room room = Load(data);
-        FightFiles files = FightFiles.Load(data, room);
-        files = files with { Waves = files.Waves with { Waves = [files.Waves.Waves[0] with { Begins = new BeginsAfterSeconds { Seconds = 1000f } }] } };
-        return new RoomVisit(room, change?.Invoke(files) ?? files, new RandomNumbers(seed), StepsPerSecond);
+        FightFiles files = FightFiles.Load(data);
+        WavesFile waves = LoadWaves(data, room, files);
+        waves = waves with { Waves = [waves.Waves[0] with { Begins = new BeginsAfterSeconds { Seconds = 1000f } }] };
+        return new RoomVisit(room, waves, change?.Invoke(files) ?? files, new RandomNumbers(seed), StepsPerSecond);
+    }
+
+    private static WavesFile LoadWaves(GameData data, Room room, FightFiles files)
+    {
+        return WavesFile.Load(data, room.File.Waves![^1], files.Enemies, room.CreateMap());
     }
 
     /// <summary>Lets the player do nothing for some steps.</summary>

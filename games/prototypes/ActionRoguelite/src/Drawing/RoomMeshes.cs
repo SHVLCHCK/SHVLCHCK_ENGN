@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Files;
@@ -9,31 +9,29 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
 /// <summary>The shapes of a room on the graphics card, with their pictures.</summary>
-internal sealed class RoomMeshes
+internal sealed class RoomMeshes : IDisposable
 {
-    /// <summary>The ground is seen at a slant and from far away, so its pictures need smaller copies to stay calm.</summary>
-    private const int SmallerCopies = 6;
-
     private readonly MeshInstance[] surfaces;
     private readonly MeshInstance[] sticks;
+    private readonly Mesh stick;
 
     /// <param name="room">The room.</param>
+    /// <param name="ways">How many ways lead on.</param>
     /// <param name="look">How it looks.</param>
-    /// <param name="data">The game's data.</param>
+    /// <param name="shelf">The pictures.</param>
     /// <param name="graphics">The graphics card.</param>
-    public RoomMeshes(Room room, RoomLookFile look, GameData data, GraphicsDevice graphics)
+    public RoomMeshes(Room room, int ways, RoomLookFile look, PictureShelf shelf, GraphicsDevice graphics)
     {
         surfaces =
         [
-            .. RoomShapes.Build(room.CreateMapWithoutSoftWalls(), look.Look).Select(surface => new MeshInstance(
-                graphics.CreateMesh(surface.Shape),
-                graphics.CreateTexture(Image.Load(data, surface.Picture), smallerCopies: SmallerCopies))
+            .. RoomShapes.Build(room.CreateMapForShapes(ways), look.Look).Select(surface => new MeshInstance(
+                graphics.CreateMesh(surface.Shape), shelf.Get(surface.Picture))
             {
                 Marks = look.KeepsMarks.Contains(surface.Picture) ? GroundMarks.InGround : GroundMarks.None,
             }),
         ];
 
-        Mesh stick = graphics.CreateMesh(MeshData.CreateBox(Vector3.One));
+        stick = graphics.CreateMesh(MeshData.CreateBox(Vector3.One));
         Material wood = new() { Color = look.Torches.StickColor, Roughness = 1f };
         sticks = [.. room.Torches.Select(torch => CreateStick(torch, look.Torches, stick, wood))];
     }
@@ -44,6 +42,17 @@ internal sealed class RoomMeshes
         return RoomShapes.ToWorld(torch.Place + (torch.AwayFromWall * look.FromWall), look.Height);
     }
 
+    /// <summary>Frees the shapes. The pictures stay, because the next room needs them too.</summary>
+    public void Dispose()
+    {
+        stick.Dispose();
+
+        foreach (MeshInstance surface in surfaces)
+        {
+            surface.Mesh.Dispose();
+        }
+    }
+
     public void Draw(Frame frame)
     {
         foreach (MeshInstance surface in surfaces)
@@ -51,9 +60,9 @@ internal sealed class RoomMeshes
             frame.Draw(surface);
         }
 
-        foreach (MeshInstance stick in sticks)
+        foreach (MeshInstance torch in sticks)
         {
-            frame.Draw(stick);
+            frame.Draw(torch);
         }
     }
 
