@@ -56,9 +56,9 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p><img src="../../img/Logo.png" alt="SHVLCHCK" width="179" height="179"></p>
 <h1 id="the-shelf">The shelf</h1>
 </header>
-<p>The shelf is a wooden case with cartridges. A click on one starts an editor or makes a new game, so you do not have to type any commands.</p>
+<p>The shelf is a wooden case with cartridges. A click on one starts an editor or a game, or makes a new game, so you do not have to type any commands.</p>
 <header>
-<p><img src="../../img/Shelf.png" alt="A wooden shelf with the cartridges SFXEDTR and Starter. SFXEDTR is raised, and a box says what it does. Under Starter is the button Use an AI Agent" width="720" height="405"></p>
+<p><img src="../../img/Shelf.png" alt="A wooden shelf with the cartridges SFXEDTR, Starter and Common Ground. SFXEDTR is raised, and a box says what it does. Under Starter is the button Use an AI Agent" width="720" height="405"></p>
 </header>
 <div class="table"><table>
 <tr><th>CONTENTS</th></tr>
@@ -66,6 +66,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><a href="#sfxedtr">SFXEDTR</a></td></tr>
 <tr><td><a href="#make-a-new-game">Make a new game</a></td></tr>
 <tr><td><a href="#use-an-ai-agent">Use an AI agent</a></td></tr>
+<tr><td><a href="#common-ground">Common Ground</a></td></tr>
 <tr><td><a href="#when-something-goes-wrong">When something goes wrong</a></td></tr>
 <tr><td><a href="#on-a-mac">On a Mac</a></td></tr>
 </table></div>
@@ -117,12 +118,14 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><strong>Version</strong> *</td><td>The version of your game. It starts at 1.0.0.0</td></tr>
 <tr><td><strong>Filename</strong> *</td><td>The name of the game's folder and program. <strong>From title</strong> makes one, so &quot;My Great Game!&quot; becomes <code>MyGreatGame</code>. You can change it</td></tr>
 <tr><td><strong>Location</strong> *</td><td>The folder that the game's folder goes into. It starts empty. The button with the folder opens a window to choose it</td></tr>
+<tr><td><strong>Include engine intro</strong></td><td>The finished game shows <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/Exporting.md#show-the-engines-intro">the engine's intro video</a> when it starts. Any key skips it</td></tr>
+<tr><td><strong>Use short intro</strong></td><td>The intro has 4 seconds in place of 15. It appears when <strong>Include engine intro</strong> is checked</td></tr>
 <tr><td><strong>Resources</strong></td><td>Files for the game, see below. The number under the word says how many are attached, of 30</td></tr>
 </table></div>
 <p>Fields with * have to be filled in. The boxes grow with the window.</p>
 <p><strong>Create</strong> makes the game's folder inside the location, with a small game that works. That takes about a minute, as with <strong>Make the game</strong>, and the game gets your title, subtitle, author and version. It is pale until the location can be used, and also when the folder has a game already, so nothing is written over.</p>
 <p><strong>Open</strong> shows the game's folder, or the location while the game has no folder yet. That is where you start the agent.</p>
-<p><strong>Copy game generation prompt</strong> puts the prompt on the clipboard. It is pale until the game's folder has a game. If you change the title, subtitle, author or version after <strong>Create</strong>, the new ones go into the game when you copy. A game that was made another time is not changed: the prompt tells the agent what to set in it. The title screen's letters are only the common English ones, so a title with other letters is also left to the agent.</p>
+<p><strong>Copy game generation prompt</strong> puts the prompt on the clipboard. It is pale until the game's folder has a game. If you change the title, subtitle, author, version or the intro after <strong>Create</strong>, the new ones go into the game when you copy. A game that was made another time is not changed: the prompt tells the agent what to set in it. The title screen's letters are only the common English ones, so a title with other letters is also left to the agent.</p>
 <p><strong>Files for the game.</strong> Drop them on the window, or click the box and choose one. The circle with the <strong>i</strong> lists the kinds of files. For each file, say what it is for: an example of the art style, a file to use in the game, music or a sound, a design document, or something else. A note says more, such as &quot;the calm colors&quot;. The files are copied into a folder <code>resources</code> in the game's folder when you copy the prompt, and the prompt lists them. No file is written over.</p>
 <ul>
 <li>AI agents match an art style only roughly, and most cannot listen to music.
@@ -132,6 +135,8 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <li>Only add files that you are allowed to use.
 </li>
 </ul>
+<h2 id="common-ground">Common Ground</h2>
+<p>A game with a corner for each kind of fight that the engine has, and a small quest that leads through them. It starts from the source, like SFXEDTR, and the first start builds it. It is made to be copied from: <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/Command-Line.md#start-from-a-corner-of-common-ground">a new game can start from one of its corners</a>. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/docs/man/README.md">Its manual</a> explains how to play.</p>
 <h2 id="when-something-goes-wrong">When something goes wrong</h2>
 <ul>
 <li><strong>The black window stays and shows a problem.</strong> Copy what it says and ask for help with it.
