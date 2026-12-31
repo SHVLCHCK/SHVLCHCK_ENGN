@@ -8,4 +8,4 @@ A small game to start your own from.
 
 - [Manual](docs/man/README.md)
 - [Source code](src)
-- [Releases](release)
+- [Releases](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases)

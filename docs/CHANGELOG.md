@@ -21,6 +21,7 @@ Versions after 27.1.0.0 to 27.1.0.1.
 ### Changed
 
 - A new release has its downloads on the Releases page of GitHub, and no zip is added to the repository.
+- The downloads of SFXEDTR and Starter moved from the repository to the Releases page.
 
 ## [27.1.0.0] - 2026-12-31
 

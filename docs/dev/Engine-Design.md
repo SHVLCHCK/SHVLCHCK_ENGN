@@ -13043,7 +13043,7 @@ Step F1 of [the foundation round](#part-1-save-everything). Its version is 27.1.
 
 - **The engine copy is commit `10b9726c`,** because there is no tag. No release is published on the engine's Releases page.
 - **The copy is not exactly the commit.** It leaves out the old downloads, which would double its size. The manuals of the old programs linked to them, and `export` stops at a link to a missing file, so in the copy they link to the archive.
-- **SFXEDTR's and Starter's zips are still in the engine.** Removing them before a release is published would leave dead links. The change is one commit on the branch `f1-downloads-on-releases-page`. It goes into `development` once csb has published the release 27.1.0.0.
+- **SFXEDTR's and Starter's zips left the engine** in a commit of their own, because their new links need the release 27.1.0.0 to be published.
 - **The documents zip is made from the commit of this step,** so it has this plan.
 
 **What the archive rule is.** csb's own folders there, `TheOriginalExperiments` and `TheNewExperiments`, are never opened, listed, searched, changed or staged.
