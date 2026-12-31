@@ -26,3 +26,4 @@ The colors of all blocks are in [placeholder_blocks.json](../data/placeholder_bl
 - **A ledge cannot be reached.** A jump is `tilesHigh` tiles high, here 3.25, and that counts from the ground below. So put a ledge at most three tiles higher than the place to jump from.
 - **A block trembles while it stands still.** Between two steps, it is drawn between its last two places. So it needs its step in every step of the game, also with no direction, as `BetweenAreasSpace.cs` does during the fade.
 - **A block gets stuck in a gap of one tile.** `WayFinder` is for boxes up to 0.95 tiles. The blocks here have 0.8.
+- **A box from above has names, not two numbers.** It is written `new BoxSize { TilesWide = 0.6f, TilesHigh = 0.4f }`.

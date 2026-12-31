@@ -220,3 +220,4 @@ The documents get smaller, and Common Ground is built again with all of the engi
 - [27.1.0.1](R27.01.00.01.md): step 126 (F1), the plan of the round, and the archive of prototypes is filled.
 - [27.1.0.2](R27.01.00.02.md): step 127 (F2), the engine design is split into one short page for each system.
 - [27.1.0.3](R27.01.00.03.md): step 128 (F3), the map and the first spaces of the new Common Ground.
+- [27.1.0.4](R27.01.00.04.md): step 129 (F4), a trial of four fresh AIs that compares the old way of starting a game with the new one.

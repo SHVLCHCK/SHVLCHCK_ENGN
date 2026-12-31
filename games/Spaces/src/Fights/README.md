@@ -25,3 +25,4 @@ A new attack needs a move in `placeholder_moves.json`, an action with the same n
 - **An arrow flies past a red block.** A shot is only as wide as its `size`, and a block beside the line is not hit. The red block that waits below the player is in the same column for this reason.
 - **A test finds no lost health after a fireball.** The red block was beaten, and the fight had already removed it. Count who is beaten as well.
 - **A beaten red block does not come back.** It comes only when the player is at least `tilesFromHero` tiles away from its home, so that nobody appears beside the player.
+- **A game of its own cannot take `[0]` of its marks.** `FindMarks("bat")` of a tile map gives a list to go through, not one to index. Go through it with `foreach`, or take `First()`.

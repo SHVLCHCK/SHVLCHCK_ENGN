@@ -21,5 +21,6 @@ A new chest needs an entry in `placeholder_finds.json`, and a mark with the same
 ## What usually goes wrong
 
 - **The player stands at a chest and cannot open it.** `withinTiles` was 0.9 and too short. It counts from the feet, and from below the block itself is 0.8 tiles high and in the way. It is 1.1 now.
+- **A test asks whether the quest is `Done`.** The status of a quest whose steps are all done is `QuestStatus.Finished`, and there is no `Done`.
 
-This is the only mistake so far. Whether every chest can be opened and the quest can be finished is checked when the space starts, and an error names the file.
+Whether every chest can be opened and the quest can be finished is checked when the space starts, and an error names the file.
