@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "look",
+  "description": "How the figures and the texts look while playing.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "heroine": {
+      "description": "The heroine.",
+      "type": "object",
+      "properties": {
+        "picture": {
+          "description": "The file that the art program wrote.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "height": {
+          "description": "How high it is from the ground to the top, in tiles.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 20
+        },
+        "spotSize": {
+          "description": "How wide the soft dark spot below it is from left to right, and from front to back, in tiles.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "spotDarkness": {
+          "description": "How dark that spot is, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "picture",
+        "height",
+        "spotSize",
+        "spotDarkness"
+      ],
+      "additionalProperties": false
+    },
+    "clod": {
+      "description": "The clods.",
+      "type": "object",
+      "properties": {
+        "picture": {
+          "description": "The file that the art program wrote.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "height": {
+          "description": "How high it is from the ground to the top, in tiles.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 20
+        },
+        "spotSize": {
+          "description": "How wide the soft dark spot below it is from left to right, and from front to back, in tiles.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "spotDarkness": {
+          "description": "How dark that spot is, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "picture",
+        "height",
+        "spotSize",
+        "spotDarkness"
+      ],
+      "additionalProperties": false
+    },
+    "hidden": {
+      "description": "How she shows behind a wall or a pillar.",
+      "type": "object",
+      "properties": {
+        "inside": {
+          "description": "The color that fills the shape. Its last two digits are how much of it covers the wall.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "edge": {
+          "description": "The color of the line around the shape.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "edgeWidth": {
+          "description": "How wide the line is, in tiles.",
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1
+        },
+        "from": {
+          "description": "How far in front of her something must be to count, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "inside",
+        "edge",
+        "edgeWidth",
+        "from"
+      ],
+      "additionalProperties": false
+    },
+    "sparks": {
+      "description": "The effect when she strikes sparks.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "sparksAt": {
+      "description": "Where the sparks fly, in tiles: how high above the ground, and how far in front of her.",
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "font": {
+      "description": "The font of the texts while playing.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "helpText": {
+      "description": "The line at the lower edge. {view} and {light} become the names of what is chosen now, and the name of an action in braces, such as {next-view}, becomes its key or button.",
+      "type": "string"
+    },
+    "helpHeight": {
+      "description": "The height of that line, as a part of the height of the picture.",
+      "type": "number",
+      "minimum": 0.005,
+      "maximum": 0.5
+    },
+    "helpColor": {
+      "description": "The color of that line.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "heroine",
+    "clod",
+    "hidden",
+    "sparks",
+    "sparksAt",
+    "font",
+    "helpText",
+    "helpHeight",
+    "helpColor"
+  ],
+  "additionalProperties": false
+}

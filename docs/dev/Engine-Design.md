@@ -29,6 +29,7 @@ On 2026-12-28 our games, now called prototypes, moved from `games/<Name>` to `ga
 | [The visual novel](#the-visual-novel) |
 | [SFXEDTR](#sfxedtr) |
 | [Enemies and fights](#enemies-and-fights) |
+| [ActionRoguelite](#actionroguelite) |
 | [Risks](#risks) |
 | [Open questions](#open-questions) |
 | [How the steps work](#how-the-steps-work) |
@@ -92,6 +93,8 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | A visual novel, "Well, Spoken", comes after the card game | Decided on 2026-12-27 | csb agreed to [its plan](#the-visual-novel). Its voices come from csb's own voice editor, and its large, moving people and its scenes can serve later games |
 | SFXEDTR, an editor for special effects, comes after the visual novel | Decided on 2026-12-28 | csb agreed to [its plan](#sfxedtr), which replaces "Demo Scenes" of the day before. Each new effect goes into the engine, and later games copy its recipes. We make all sounds ourselves, and no recording is used without asking csb |
 | FixinRunPong is skipped for now | Decided on 2026-12-28, changed on 2026-12-30 | Fixin', Marble Run and Paddle Duel in one game, with a big makeover. It was to come after SFXEDTR. Now enemies and fights come first, then ActionRoguelite. It has no plan yet, and is [looked at again later](../ROADMAP.md#to-revisit) |
+| ActionRoguelite, a dungeon game with flat figures in a 3D world, comes after enemies and fights | Decided on 2026-12-30 | csb agreed to [its plan](#actionroguelite). It brings figures with joints, rooms from a text map, levels that change, numbers for upgrades and an inventory |
+| Enemies and fights get no review, refactoring or documentation round of their own | Decided on 2026-12-30 | csb wants one release for them and ActionRoguelite. All rounds wait until [the last step](#the-steps-of-actionroguelite) of that game |
 | Editors live in this repository, in `editors/` | Decided on 2026-12-28 | csb wants SFXEDTR here, and the Soundtrack Editor too when it is made again. The folder was suggested by Claude |
 | Games can also be made outside the engine's folder | Done, step 38b | Other people and other AI models can then use the engine without changing it |
 | Steps start from Sonnet at low effort, and use Opus and higher effort wherever there is a reason | Decided on 2026-12-26 | [How the steps work](#how-the-steps-work) has csb's rules |
@@ -4942,9 +4945,9 @@ About every six months, between two games. csb says when. It differs from the li
 
 | Project | License | Version looked at |
 |---|---|---|
-| OpenVFX | zlib | `bc5d49dd28274b4f76c3dd2f3ecc6f4097054d91`, 2026-12-28 |
-| TsubuNova | MIT, sound recordings CC0 | `52c2360857e164c4d931556f3a893ff9c561864d`, 2026-12-26 |
-| 00GameDevs-VFX-Library | MIT, without its website and brand | `c3aaa68745cd712c7aee22b79733e6100cc2407a`, 2026-12-26 |
+| OpenVFX | zlib | `a6a6db3ef80d02131abac3bd280ff78f017f58d3`, 2026-12-31. Only the list of changes since `bc5d49dd`, 2026-12-28 |
+| TsubuNova | MIT, sound recordings CC0 | `734af236eab2a00272dfeb6c2b29a7c9bfcf2cb8`, 2026-12-30. Only the list of changes since `52c23608`, 2026-12-26 |
+| 00GameDevs-VFX-Library | MIT, without its website and brand | `43f679ec2d98a37c4ede64426d8ac6e55c3757fb`, 2026-12-29. Only the list of changes since `c3aaa687`, 2026-12-26 |
 | pixelfx | MIT, one font not covered | `5294518ce7c72e48b6100a744596e0acf57f2826`, 2026-11-12 |
 | nixie-fx | MIT | `1a62276c42abe2f5a523b95e8a442d5bf99b6ab6`, 2026-12-24 |
 | IG-VFX-Unity-Mobile-Toolkit | MIT | `6e9e80ae08f94c77943420d48fc50e863ffce8c4`, 2025-09-09 |
@@ -6382,7 +6385,7 @@ Step 98 gives SFXEDTR a timeline and curves that one draws, on 2026-12-29, as ve
 
 After the editor come [enemies and fights](#enemies-and-fights) in steps 103 to 111, and [files that players can change](#step-112-let-players-change-a-games-files) in step 112. Step 112b moved everything that another game could use from Common Ground into the engine, and [step 113](#step-113-show-the-intro) shows the engine's intro when a game starts. **FixinRunPong**, which csb had planned to come first, is skipped for now. It would put Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover, while the three originals stay as they are.
 
-Then comes **ActionRoguelite**, formerly Not Sett in Stone, a dungeon game in the style of Cult of the Lamb: 2D figures in a 3D world, dungeons that change, and a village that grows. [The roadmap](../ROADMAP.md#after-that-the-next-games) lists the ten games after it, with the rules for their order and names, which csb agreed to on 2026-12-29.
+Then comes [**ActionRoguelite**](#actionroguelite), formerly Not Sett in Stone, a dungeon game in the style of Cult of the Lamb: 2D figures in a 3D world, dungeons that change, and a village that grows. [The roadmap](../ROADMAP.md#after-that-the-next-games) lists the ten games after it, with the rules for their order and names, which csb agreed to on 2026-12-29.
 
 FixinRunPong is a good test of the four rules, because it can take a lot from the library:
 
@@ -6790,7 +6793,7 @@ When two corners need the same code, that is a sign: it belongs into the engine 
 
 ### What the dungeon game needs from this
 
-ActionRoguelite is the dungeon game. Its plan already counts on these parts: an attack that also hurts its own side, because the boar runs into clods. Splitting into small ones, for the big clod. Calling as long as somebody is there, for the lantern mole. Beginning a move from outside, for the hole and the bell. A roll that goes through a crowd, and a rule that no enemy hurts by touching.
+[ActionRoguelite](#actionroguelite) is the dungeon game. Its plan already counts on these parts: an attack that also hurts its own side, because the boar runs into clods. Splitting into small ones, for the big clod. Calling as long as somebody is there, for the lantern mole. Beginning a move from outside, for the hole and the bell. A roll that goes through a crowd, and a rule that no enemy hurts by touching.
 
 ### Risks of enemies and fights
 
@@ -6817,6 +6820,371 @@ ActionRoguelite is the dungeon game. Its plan already counts on these parts: an 
 | 5 | When is it released? | Together with ActionRoguelite, without a closing round of its own |
 
 csb supplies a cartridge for Common Ground, 346 by 461 pixels, before step 110.
+
+***
+
+## ActionRoguelite
+
+A small action game with flat figures in a real 3D world: a dungeon that changes every night, crowds of enemies, upgrades, a true inventory, and a village that grows. It is in `games/prototypes/ActionRoguelite`.
+
+The plan was written on 2026-12-28 under the name Not Sett in Stone. On 2026-12-30 it was compared with the engine of 26.12.9.12 and corrected here, before and while step A was built. csb said yes to it, and to building all steps, on 2026-12-30. What csb asked for and what Claude proposed is [at the end of the chapter](#what-csb-decided-about-actionroguelite).
+
+### The dungeon game in short
+
+**What makes it fun:** every night you go down with a shovel and one heart too few, and every night the tunnels are different. Small lumps of earth come at you in crowds and burst when you hit them. After each fight you choose one of three upgrades, and they pile up until one swing clears half a room. Then you decide: go home with what you carry, or one level deeper?
+
+**The story.** It is the summer after "Well, Spoken". Under the village are old badger tunnels, and somebody new has moved in: **the Landlord**, an enormous old mole with a heavy ring of keys. He says that everything below the ground belongs to him, and that nobody has ever paid any rent. So he collects it. Every night he digs the tunnels anew, and every night something of the village sinks into the ground: the oven, the anvil, the beehives, the bench, and at last the bell. The heroine is the only one who can dig after it.
+
+**The tone** is warm and a little absurd, as in the other games. The Landlord writes reminders. The lumps of earth fall apart and nobody is killed. When he is beaten, the village hands *him* a bill.
+
+| Part | Plan |
+|---|---|
+| One night (a run) | 12 to 15 minutes: three levels with four rooms each, a resting place after each level, then the Landlord |
+| The whole game | About an hour and a half, which is six to eight nights. This is a guess, not a promise |
+| Afterward | The tunnels stay open for whoever wants another night |
+| Players | One |
+| Controls | Gamepad or keyboard and mouse. Keys can be changed, and the gamepad vibrates. The engine has both now |
+| Kept for the player | The village, the night in progress from the last room on, and settings |
+
+#### One night
+
+1. **In the village** she takes what she wants from the storage chest, puts it on, and climbs down the well.
+2. **A room.** The ways out close, the fight begins, the ways open again.
+3. **An upgrade:** one of three. Now is also the time to look into the [bag](#the-bag-the-chest-and-what-she-wears).
+4. **Which way?** Two or three ways lead on. A sign at each shows what is behind it: a fight, a treasure, something the village has lost, or a quiet visitor. What is behind a soft wall is shown by nobody.
+5. **A resting place** after each level, with a rope. Up the rope, she keeps everything. Deeper, the finds get better.
+6. **The Landlord** waits below the third level.
+
+#### The village above the tunnels
+
+A small place in 3D that she walks through. At the start there are holes where things used to stand. **Three things are brought home:** bricks, things to wear and use, and the five lost things.
+
+| Lost thing | What comes back | What it gives her below |
+|---|---|---|
+| The oven | The bakery | One honey cake for each night, later two |
+| The anvil | The smithy | The pickaxe, later the trowels |
+| The beehives | The garden with the bees | Jars to throw |
+| Grandmother's bench | Her corner under the tree | She may swap the three upgrades for three others, once a night. Later, grandmother sews her a larger bag |
+| The bell | The bell tower | The end of the story |
+
+Each of the first four can be built a second time larger, with bricks. So there are nine moments in which the village visibly grows. She always has a real chance at the Landlord, also without any of it.
+
+#### What she fights
+
+| Who | What it does | Where it comes from |
+|---|---|---|
+| Clod | A lump of earth with two eyes. Weak and slow, but there are many | New |
+| Big clod | Bursts into four small ones | New |
+| Rat | Leaps, dangerous from behind | The rules of Deep Sett |
+| Boar | Charges, runs into walls, and into clods | The rules of Deep Sett |
+| Toad | Keeps away and spits | The rules of Deep Sett |
+| Lantern mole | The Landlord's helper. As long as its lantern shines, new clods come out of the ground | New |
+
+**The Landlord** is the only boss. He pushes the walls of his hall to and fro, digs himself in and comes up elsewhere, throws furniture of the village, and calls clods. The stolen bell hangs in the middle of the hall. When she strikes it while he is near, the noise dazes him, and then every blow counts. So this fight is won by luring him, and not by digging, as the badger's is. He has three stages, each with a list of attacks that repeats, so that a player can learn them.
+
+#### Tools, jars and upgrades
+
+| | Plan |
+|---|---|
+| Tools | The shovel (wide swing), the pickaxe (slow and heavy) and two trowels (fast and short) |
+| Digging | Belongs to her and needs no tool. Soft walls hide rooms, soft ground hides things, and a hole holds whoever runs into it for a moment |
+| Jars | Bees that follow enemies, honey that slows them, and thunder that throws them back. She wears one kind at a time, and it refills with each cleared room |
+| Upgrades | About 18, each with a picture, a sentence and an effect that one can see |
+
+Upgrades, as examples: a longer handle, sparks that jump to the next enemy, a roll that leaves fire, every fifth blow shakes the ground, bees in every hit, a second breakfast (one heart more), a magnet for bricks.
+
+#### The bag, the chest and what she wears
+
+csb asked for a true inventory system on 2026-12-28, as a part of the engine for later games.
+
+**How it fits with the upgrades:**
+
+| | Upgrades | Things |
+|---|---|---|
+| Come from | Every cleared room, one of three | Chests, hidden rooms and the village |
+| Last | For this night only | For good |
+| Decide | How the night goes | How she begins it |
+
+Both change the same numbers, such as reach or speed. What she wears counts first, then the upgrades.
+
+| Part | Plan |
+|---|---|
+| **The bag** | 12 squares, later 16. Bricks lie in it too, up to 20 in a square. So when it is full, she has to choose: more bricks, or the boots she just found? |
+| **What she wears** | Five places: tool, jar, hat, boots and a lucky charm. The tool and the hat can be seen on her, which the [joints](#how-actionroguelite-looks) make easy |
+| **The storage chest** | 40 squares, beside the well from the first night on |
+| **Things** | About 20: three tools, three jars, four hats, four boots, four charms, bricks and honey cakes. Each thing to wear exists only once, so there are never three of the same hat |
+| **Moving them** | With the mouse, with keys or with a gamepad. Change places, put stacks together, take half a stack, send to the other side with one press, and sort |
+| **Hints** | Name, a sentence and the values. Beside it is what she wears now, and what would become better or worse, with signs and numbers and not only with colors |
+
+- **It never stops a fight.** Picking up happens by itself while she walks. The bag opens only when a room is quiet, and in the village. One button eats a honey cake at any time.
+- **When there is no room,** a thing stays on the ground, and a word above it says why. Nothing disappears by itself.
+- **The five lost things are too large for a bag.** She ties one to her back, and it needs no square.
+- **Things differ in what they do, and not only in a higher number.** Examples: a helmet with a candle that shows soft walls, boots that roll farther but run slower, a charm that lets one more clod burst.
+
+**Not in this game:** two players, experience points, shops, weight, things that wear out, making things from others, values that chance decides, fishing or farming, running a village as a business, followers, heights and jumping, several bosses, daily challenges, online tables, and spoken words. The villagers murmur, as before.
+
+#### The name of ActionRoguelite
+
+**ActionRoguelite.** The prototypes get names that say what they do (csb, 2026-12-29). The story and the Landlord stay.
+
+### The rules of ActionRoguelite
+
+1. **She walks freely in every direction,** swings, rolls and digs. A roll gives a short moment in which nothing hurts.
+2. **Touching an enemy never hurts, only its attack does,** and every attack has a warning. This is from Deep Sett and stays true for a crowd. In the engine's files it means that no enemy has a `touch` that hurts.
+3. **Only a few attack at the same time,** whatever their number. The others crowd around, push each other and get in the way. A number in a data file says how many.
+4. **A blow hits everybody in its reach,** and each one only once. Whoever is hit is thrown back, and pushes those behind.
+5. **She can always get out.** A crowd slows her down but cannot hold her, and a roll goes through it.
+6. **After each fight she chooses one of three upgrades.** The same one can come twice and then counts more, up to a limit.
+7. **The rope at each resting place** brings her home with everything.
+8. **When she is beaten,** she wakes up beside the well. Half of the bricks in her bag are gone. Everything else stays hers: other things in the bag, what she wears, what is in the chest, and lost things. There is no other punishment.
+9. **Each night has a number.** The same number gives the same tunnels and the same choices. That helps when testing, and csb can say "look at night 4711".
+10. **Easy, normal and hard** change how many come and how many may attack at once. They never change a rule.
+
+The numbers get one careful guess and one quick look, and csb changes what bothers them. There is no heavy balancing, as rule 8 of the "Rules for every step" says.
+
+### How ActionRoguelite looks
+
+**A real 3D world with flat figures in it.** The camera looks down by about 50 degrees and follows her. Floors, walls and houses are 3D shapes made by code, as in Roadworks. She, the villagers and the animals are drawn pictures that stand upright in it.
+
+**The style: large, clean figures with joints.** csb asked for "whatever style will expand the engine the most". Three ways were compared:
+
+| Way | What the engine gains | Verdict |
+|---|---|---|
+| **Large cartoon figures, moved by the engine at their joints** | A whole new ability: people made of parts, such as head, body, arms and legs, who are moved while the game runs | **Chosen.** It adds the most |
+| Large cartoon figures as finished pictures, one for every moment | Little. It is what Deep Sett does, only larger | The way out if joints look stiff |
+| The pixel art of Deep Sett in a 3D world | A way to keep pixels calm at a slant. Useful, but only for this one look | Not now |
+
+She gets a dark outline and two or three tones. SFXEDTR has the same cartoon style for its effects made of parts.
+
+**What joints make possible that finished pictures do not:**
+
+- **She can hold anything.** Three tools need three pictures, and not every movement three times.
+- **Movements flow into each other** and can be mixed, such as running with the legs while the arms swing.
+- **The controls never wait for a picture,** because a movement can change at any moment.
+- **Little memory.** The walking and running pictures of Deep Sett's heroine take about 51 MB on the graphics card. As finished pictures two and a half times as tall, they would need about 320 MB from 16 sides, and about 80 even from only 4. In parts, a whole person should need only a small share of that. Step A2 measures it.
+- **A step toward 3D characters.** Joints, key poses and mixing movements are also what a moving 3D character needs, as in XCOM 2. The 3D model itself is still missing then.
+
+**What we have already** is more than the first outline said. The art programs have a **skeleton with depth**: `tools/Shvlchck.PixelArt/Puppets` works out every joint from key poses in text files and shows it from any side. Deep Sett's heroine has movements there for standing, walking, running, turning, swinging, digging, rolling and being hurt. Step A2 takes that idea into the running game. "Well, Spoken" puts large people together from parts while the game runs (`Shvlchck.Figures`), but they only lean, look around and speak.
+
+**What is difficult about it:**
+
+- **Turning.** A flat arm looks wrong when it points at the viewer. So each part is drawn from about five sides, and the other three are mirrored. Some parts, such as arms, also need a few pictures for how far they point toward the viewer.
+- **One person must stay one thing.** Two people who stand close must not mix their arms and legs. Outline, white flash and dissolving already work for a figure of several sprites (`Silhouette`, `FigureLook`, `Guise`). What is missing is the **order of drawing**: each sprite is sorted by its own middle. A `DrawnPicture` for each person is no way out as it is, because it is never see-through.
+
+**Rooms are cut open.** The walls toward the viewer are only knee-high, so that nobody disappears behind them. Only one room is drawn at a time, which also keeps lamps from shining into the next one.
+
+### What the engine gains from ActionRoguelite
+
+#### New parts, and what they do for csb's goal
+
+| New part | What it can do afterward | Which games on csb's list need it | Built in |
+|---|---|---|---|
+| **Figures that stand in a lit 3D world** | Large 2D people who take the light of lamps, stand right in front of or behind things, look right at a slant, and can be seen behind a wall | Cult of the Lamb. Also a Final Fantasy III in the modern 2D/3D look | A |
+| **Figures with joints** | People and animals made of parts, moved while the game runs, from key poses in a file. They hold any tool, and movements flow into each other | Cult of the Lamb, Streets of Rage, Mega Man in a modern look. Joints and poses also prepare the moving 3D characters of XCOM 2 and Armello | A2 |
+| **Rooms from a text map** | Floors, walls, corners and holes in 3D from the same kind of map that 2D games have | Cult of the Lamb, XCOM 2 and Armello for their boards, any 3D dungeon | A |
+| **Levels that change** | A plan of rooms from rules and a number, put together from rooms that a person made, and a check that every one can be finished | Cult of the Lamb, Vampire Survivors for its maps, XCOM 2 for its missions | D |
+| **Numbers that upgrades change** | "Reach 1.5, plus a tenth, twice", always in the same order, with a list of what caused it | Final Fantasy III and XCOM 2 for equipment and skills, Vampire Survivors, Armello | E |
+| **A true inventory** | Squares, stacks, things to wear that change numbers, several bags and chests, and hints that compare. See [below](#the-inventory-as-a-part-of-the-engine) | Final Fantasy III and XCOM 2 for equipment, Cult of the Lamb, Armello, and every RPG | E2 |
+
+#### What the engine has by then
+
+Crowds, fighting basics and attack patterns were planned as parts of this game. Steps 103 to 111 built them before it, as csb decided on 2026-12-28. This game is the first to use them in 3D.
+
+**One thing does not fit yet.** Since step 112b the engine also draws fights: `Shvlchck.FightViews` and `Shvlchck.MapPictures` show warnings, shots, heroes and enemies. They draw flat sprites on a map that is seen from straight above. In a 3D room, a warning has to lie on the ground and a figure has to stand up. Step C decides whether they learn a second view or the game gets views of its own that move into the engine in step K. Fights themselves have places on a map and know nothing about drawing, so they fit.
+
+| From [Enemies and fights](#enemies-and-fights) | What this game uses it for |
+|---|---|
+| `Shvlchck.Fights` | Her swing, roll and hearts, warnings, pushes, jars, and blows that hit a whole crowd |
+| `Shvlchck.Enemies` | 300 clods, the other enemies, waves, bricks that fly to her, and the Landlord's stages and attacks |
+| `Shvlchck.Finds` and `Shvlchck.Quests` | Things in chests and from villagers. The [bag](#the-bag-the-chest-and-what-she-wears) holds the same things |
+| `Shvlchck.Records` | A list of the best nights, if csb wants one |
+| `Shvlchck.Music` with moods | Music for the village, the tunnels, a fight and the Landlord |
+
+**What this game does not bring:** two players on one screen (Streets of Rage), a party with menu fights (Final Fantasy III), 3D models from files, 3D characters that walk, and cover (XCOM 2, Armello). These stay with [later games](../ROADMAP.md#after-that-the-next-games).
+
+#### The inventory as a part of the engine
+
+**What the game uses, and what stays general:**
+
+| Ability | In this game | For other games |
+|---|---|---|
+| Squares and stacks | Bag, chest | Any number of them, of any size. Each says what it accepts |
+| Moving, changing places, putting together, halving, sorting, sending over | All of it | The same, also between the bags of two people |
+| Things to wear | Five places for one person | Places are named in a file, so a sword and a shield work too, and so does one set for each member of a party |
+| Values that count | Reach, speed, hearts and others | Uses the numbers of step E, which know nothing about this game |
+| Hints that compare | One worn thing | The same |
+| A shop | No | Moving under a condition, such as "costs 5 bricks", is prepared. A shop itself is built when a game needs one |
+| Things with values of their own, such as a sword found with +3 | No | Step E2 writes down how one would look in the file, so that it can come later without breaking saved games |
+| Things that fill several squares | No | Not planned |
+
+**Three layers that do not need each other:** the rules (what is where, and what is allowed), the page that shows them, and the values. A game can take the rules and draw its own page.
+
+**What we build on:**
+
+| Part | Fits? |
+|---|---|
+| `Shvlchck.Dragging` | **Yes.** It already has the mouse, clicks, keys and gamepad, and was tried with five squares. But keys only go to the next and the one before. Up, down, and from one grid to another are missing |
+| `Shvlchck.Menus` | **Yes,** for the style and for fitting into every window. It has lists only, so the grid is new |
+| `Shvlchck.Panels` | **No.** It is for tools, and a gamepad does not reach it |
+| `Shvlchck.Finds` | **Yes,** as the list of all things, with name and text, and as the way in which chests and people give them. It counts things and knows no squares. A game without a bag keeps that simple list |
+| `Shvlchck.SavedGames` | **Not yet.** It keeps facts, whole numbers and tiles, but no names. "Square 3 holds the boots" does not fit, so the format gets a second version that still reads every older saved game |
+
+#### What ActionRoguelite uses as it is
+
+| What | From |
+|---|---|
+| `Walker` and `WayFinder` in `Shvlchck.TopDown` | Deep Sett. One count of the way already leads any number of walkers, which is just what a crowd needs |
+| `TileMap` | Spadework. A room is a map, seen from above |
+| `Shvlchck.Effects` and the recipes of SFXEDTR | SFXEDTR |
+| Lamps in 3D, bright light, background blur | Steps 80 and 81 |
+| `FollowCamera` | Marble Run |
+| Conversations, travel, menus, scrolling lists | Deep Sett |
+| Drag and drop, with an addition for grids | Call a Spade |
+| `SmoothedValue` and `SmoothedPose`, for upgrade cards and for houses that rise | Call a Spade |
+| Songs with states, voices that murmur | The jukebox, "Well, Spoken" |
+| Recordings, playing without a window, state reports | Step 7 |
+| The art programs in `tools/Shvlchck.PixelArt`, the shapes of Roadworks | Turned Earth, Roadworks |
+
+#### What was missing before step A
+
+Checked in the code on 2026-12-30, before step A. What step A changed is in brackets.
+
+**Now there, and so no longer part of this game:**
+
+- Upright sprites take the light, its shadows and up to 32 lamps (`IsLit`, `Facing = Upright`).
+- A figure shows through walls, as an edge or filled (`Silhouette`).
+- Flash, outline and copies behind a dash for a figure of several sprites (`FigureLook`).
+- Earth hits, the group "Digging", leaving out unimportant parts of effects, and earth that breaks into solid pieces.
+
+**Still missing:**
+
+- **An upright sprite looks squashed from a slant,** because it only turns around the vertical axis. Making it taller by the same share should cancel this. Its shadow then grows too, which step A checks. (Solved by `Camera.GetUprightStretch`.)
+- **Parts of one person cannot be kept together** in the order of drawing. A small addition to `Shvlchck.Graphics` in step A2.
+- **Lamps throw no shadows** and shine through walls. Rooms are cut open and only one is drawn, which is enough for this game.
+- **Nothing puts levels together,** and no part of the engine makes 3D shapes from a tile map. (`src/Rooms` of the game makes the shapes now.)
+
+New systems are built in the game first, in folders that know nothing about it, and move into the engine in step K. That is the repository's rule for a game that grows the engine. Two exceptions have to be in the engine at once: the height of upright sprites, and the drawing order of step A2.
+
+**Finished games stay as they are.**
+
+### Effects of ActionRoguelite from SFXEDTR
+
+**Everything the first outline asked for is there.** The four additions that csb said yes to are built: earth as a material, the group "Digging", leaving out unimportant parts, and the outline through walls.
+
+| What happens in the game | What it uses |
+|---|---|
+| Swings, strong hits, numbers, warnings on the floor | The hit effects, `EffectFeel` and `FigureLook` |
+| Jars, sparks that jump, a roll that leaves fire | Magic, fire and lightning recipes |
+| A clod bursts, soil flies, something comes out of the ground | `earth-hit` and "Digging" |
+| Soft walls crumble into real pieces | `BrokenMesh` with earth |
+| Footprints and trodden soil in the tunnels | Ground that remembers |
+| Wet stone, wood, metal | Materials |
+| Tunnels that echo, steps and hits that never sound the same | Rooms for sounds and `Shvlchck.SoundMaking` |
+| The village: grass, wind, evening sky | Wind and grass, time of day and moods |
+| Chests, cards, a house that rises, confetti, scene changes | Rewards and changes |
+| Settings, keys, "How to play" inside the game | The engine's pages |
+
+A new effect still follows csb's four rules: it goes into the engine and into SFXEDTR, and the game takes it from there.
+
+### The data files of ActionRoguelite
+
+| File | What it says |
+|---|---|
+| `rooms/*.json` | Each room as a text map, with its ways out, places for enemies, soft walls and things |
+| `tunnels.json` | How many rooms a level has, which kinds, how often, and what is behind a door |
+| `figures/*.json`, `movements/*.json` | The parts and joints of everybody, and the key poses of each movement |
+| `heroine.json`, `tools.json`, `jars.json` | Hearts and speed, what each tool and jar is, and which move belongs to it |
+| `moves.json` | Every swing, roll, throw and attack, with reach, times and strength. The engine's format |
+| `finds.json` | Every thing with name and sentence. The engine's format |
+| `items.json` | What the bag needs to know about each: picture, kind, how many fit into a square, and which numbers it changes. Step E2 decides whether it stays a file of its own |
+| `inventory.json` | How large the bag and the chest are, the five places to wear things, and how the page looks |
+| `enemies.json` | Each enemy with its moves, how many attack at once, and the Landlord with his stages. The engine's format |
+| `waves.json` | Who comes in which level, on easy, normal and hard. The engine's format. A room says which waves it uses |
+| `upgrades.json` | Name, sentence, picture, how often it can come, and which numbers it changes |
+| `hall.json` | What only the Landlord's hall has: how its walls move, and how near he must be to the bell |
+| `village.json` | The five lost things, what each costs and gives |
+| `room-look.json`, `views.json`, `lights.json` | How the shapes of a room look, how the camera looks into it, and the light |
+| `effects/`, `look.json` | Recipes from SFXEDTR, and how figures, hints and outlines look |
+| `conversations/`, `menus.json`, `sounds/` | As in Deep Sett |
+| `music.json` | Moods, places and short tunes. The engine's format |
+
+What an upgrade, a jar or a charm *does* is C#. The files hold its numbers. The checks find a room without a way out, a door that leads nowhere, an enemy in a wall, an upgrade or a thing that changes nothing, a thing that nobody can find, a chest that is too small for everything there is, and a building that costs more bricks than can be found.
+
+### The steps of ActionRoguelite
+
+**The order:** first the things that could fail, which are the look and the joints. After step C it can be played with plain rooms. There is no step B, because the crowd is built with the fights.
+
+| Step | Version | What csb sees at the end |
+|---|---|---|
+| [114, A: Stand in the light](#step-114-stand-in-the-light) | 26.12.9.13 | The heroine, large, in one lit 3D room |
+| [115, A2: Give her joints](#step-115-give-her-joints) | 26.12.9.14 | She stands, runs and swings there, and changes her tool |
+| [116, C: Swing the shovel](#step-116-swing-the-shovel) | 26.12.9.15 | A fight in one room with 300 clods. csb says whether it is fun |
+| [117, D: Shift the tunnels](#step-117-shift-the-tunnels) | 26.12.9.16 | A new dungeon each night |
+| [118, E: Choose an upgrade](#step-118-choose-an-upgrade) | 26.12.9.17 | A whole night: upgrades, tools, jars, bricks, the rope |
+| [119, E2: Fill the bag](#step-119-fill-the-bag) | 26.12.9.18 | Bag, chest and things to wear |
+| [120, F: Build the village](#step-120-build-the-village) | 26.12.9.19 | The way down and back, with plain houses |
+| [121, G: Meet the Landlord](#step-121-meet-the-landlord) | 26.12.9.20 | The boss, in plain shapes |
+| [122, H: Draw everybody](#step-122-draw-everybody) | 26.12.9.21 | Everybody, finished |
+| [123, I: Draw below and above](#step-123-draw-below-and-above) | 26.12.9.22 | Tunnels, village, all effects |
+| [124, J: Tell the story](#step-124-tell-the-story) | 26.12.9.23 | A complete game with menus, sounds and music |
+| [125, K: Move shared parts into the engine and release](#step-125-move-shared-parts-into-the-engine-and-release) | 26.12.9.24 | A download, and parts for any game |
+
+**No review comes before these steps.** csb decided on 2026-12-30 that enemies and fights are released together with this game. Reviews, refactoring and documentation rounds for both wait until step K is done. This is an exception to [the rules for new games](../../.github/agents/SHVLCHCK-NewGame.agent.md#before-a-new-game-starts), which start from a reviewed engine. Do not ask for those rounds before.
+
+**The steps run one after the other.** csb said on 2026-12-30 to build all of them and looks afterward. Whatever csb finds is corrected then. A look that is wrong in step A or movement that is wrong in A2 would change the pictures of step H, but not the rules of any step.
+
+### Risks of ActionRoguelite
+
+| Risk | What we do about it |
+|---|---|
+| **Flat figures look like cardboard in a 3D room** | Step A is only about that, and csb judges it. The ways out are a softer light and a steeper or flatter camera |
+| **Figures with joints move like paper dolls** | Step A2 is only about that. More sides, or finished pictures from the same poses |
+| **A crowd is a mess in which one sees nothing** | Few attack at once, warnings lie on the floor above everything else, and clods are dull while attackers stand out. csb plays it in step C with plain rooms |
+| It is slow with many enemies, lamps and effects | The crowd alone is measured before this game, and everything together in C and I. The ways out are fewer in a room (about 80 are enough for the game), fewer lamps, and effects that leave out parts |
+| The large pictures need too much memory or load too long | Parts instead of finished pictures, and only the enemies of the current level are loaded. Step A2 measures it and sets a limit |
+| Random dungeons feel random and not designed | People make the rooms, and chance only puts them together |
+| A night cannot be finished | The check goes through 10,000 nights |
+| **The bag interrupts the fun** | It never opens in a fight, picking up needs no button, and one press sends everything over. If 12 squares annoy csb, the number is in a data file |
+| A thing gets lost or doubled | A move happens completely or not at all, and random moves test it |
+| Things to wear make her too strong, together with upgrades | Every number has a limit, and things change how she plays more than how strong she is |
+| Upgrades together break something | Every number has a limit in the data, and the automatic player tries random ones |
+| It feels too close to Cult of the Lamb | No cult, no followers, no sacrifice, no cards of fate. It is our village, our heroine and our digging. Nothing of that game is looked at for art, texts or numbers |
+| It grows too large | One boss, six enemies, five buildings, 24 rooms, 20 things. The first things to go are half of the hats, boots and charms, the trowels, the second size of the buildings and the quiet visitors |
+| The engine's fights do not fit in 3D, or not this game | The Landlord was written down on paper before their format was fixed. What still does not fit shows in step C and is changed in the engine |
+| The fight steps turn out differently from their plan | Step A compares this plan with the engine first, and the prompt of C is written after that |
+| Steps run faster than csb can look | csb wants all of them built and looks afterward. The report of A, A2 and C shows pictures, and what csb finds there is corrected before step H draws everybody |
+
+### What csb decided about ActionRoguelite
+
+On 2026-12-28:
+
+| | Question | Decision |
+|---|---|---|
+| 1 | The name | Not Sett in Stone, renamed on 2026-12-29 (question 7) |
+| 2 | The style of the figures | "Whatever style will expand the engine the most." Claude chose [large cartoon figures with joints](#how-actionroguelite-looks) for that reason |
+| 3 | The enemy | **The Landlord,** with crowds of living clods |
+| 4 | The [four additions](#effects-of-actionroguelite-from-sfxedtr) to steps 82, 84 and 86 of SFXEDTR | **Yes** |
+| 5 | An inventory | **"Let's add a true inventory system."** How it works is [Claude's proposal](#the-bag-the-chest-and-what-she-wears) |
+| 6 | Enemies and fights in the engine before this game | **Yes.** Crowds, fighting basics and attack patterns come from there, and finished games keep their own fights |
+| 7 | The new name (2026-12-29) | **ActionRoguelite,** so that the name says what the prototype does |
+| 8 | FixinRunPong (2026-12-30) | **Skipped.** This game is next, and may start before the double usage |
+| 9 | Reviews of the fight steps (2026-12-30) | **One release for the fights and this game.** All reviews and refactoring wait until then |
+| 10 | Who writes the song (2026-12-30) | **Claude** |
+
+Nothing is open now.
+
+### The song of ActionRoguelite
+
+One project of the Soundtrack Editor, written by Claude in a thread of its own, as csb decided on 2026-12-30, and needed for step J. A bouncy, slightly sneaky tune at about 100 beats a minute, warm rather than dark: plucked bass and marimba-like notes for digging, and a low, pompous brass theme with jingling keys for the Landlord. It opens with the heroine's leap, as the other songs do.
+
+| State | When | How it sounds |
+|---|---|---|
+| `village` | Above ground | Light and warm, the full tune |
+| `tunnels` | A quiet room | Sparse, plucked, with much space |
+| `fight` | Clods are up | The same with drums and a driving bass |
+| `landlord` | The boss | A stiff march in minor, keys as percussion |
+
+Short tunes: room cleared, upgrade, treasure, a lost thing comes home, beaten, won.
 
 ***
 
@@ -7011,6 +7379,18 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [112. Let players change a game's files](#step-112-let-players-change-a-games-files) | Done, csb tries it | A game whose files players can change, and a way back | Opus 5.6 | high | |
 | [112b. Move the systems of Common Ground into the engine](#step-112b-move-the-systems-of-common-ground-into-the-engine) | Done, csb tries it | Common Ground as before, with fences that fit together, and new games with less code of their own | Opus 5.6 | high | |
 | [113. Show the intro](#step-113-show-the-intro) | Done, csb tries it | A new game starts with the engine's intro, full or short, and any key skips it | Opus 5.6 | high | |
+| [114. Stand in the light](#step-114-stand-in-the-light) | Done, csb looks at it | The heroine, large, in one lit 3D room | Opus 5.6 | high | godot, WickedEngine, three.js |
+| [115. Give her joints](#step-115-give-her-joints) | Next | She stands, runs and swings there, and changes her tool | Opus 5.6 | high | godot, three.js, Aether.Extras |
+| [116. Swing the shovel](#step-116-swing-the-shovel) | Waiting | A fight in one room with 300 clods. csb says whether it is fun | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library |
+| [117. Shift the tunnels](#step-117-shift-the-tunnels) | Waiting | A new dungeon each night | Opus 5.6 | high | ldtk, Nez |
+| [118. Choose an upgrade](#step-118-choose-an-upgrade) | Waiting | A whole night: upgrades, tools, jars, bricks, the rope | Opus 5.6 | medium |  |
+| [119. Fill the bag](#step-119-fill-the-bag) | Waiting | Bag, chest and things to wear | Opus 5.6 | medium | godot, Gum, MLEM |
+| [120. Build the village](#step-120-build-the-village) | Waiting | The way down and back, with plain houses | Sonnet 5.6 | medium |  |
+| [121. Meet the Landlord](#step-121-meet-the-landlord) | Waiting | The boss, in plain shapes | Opus 5.6 | medium | 00GameDevs-VFX-Library |
+| [122. Draw everybody](#step-122-draw-everybody) | Waiting | Everybody, finished | Opus 5.6 | high |  |
+| [123. Draw below and above](#step-123-draw-below-and-above) | Waiting | Tunnels, village, all effects | Opus 5.6 | medium | three.js |
+| [124. Tell the story](#step-124-tell-the-story) | Waiting | A complete game with menus, sounds and music | Sonnet 5.6 | medium |  |
+| [125. Move shared parts into the engine and release](#step-125-move-shared-parts-into-the-engine-and-release) | Waiting | A download, and parts for any game | Opus 5.6 | high |  |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -11058,6 +11438,279 @@ Done when a new game made with the checkbox starts with the intro, a key skips i
 - **On a Mac nothing was tried.** GitHub builds the Mac package first.
 - **A weak PC was not at hand.**
 - **A game that is closed by force during the intro** leaves it out until its next version, also when the intro was not to blame.
+
+### Step 114: Stand in the light
+
+This is step A of [ActionRoguelite](#actionroguelite).
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** a wrong look only "seems odd", and everything after this step depends on it. The review of the reference library is part of it.
+
+```text
+Do step A of ActionRoguelite, the next game of the SHVLCHCK game engine: one lit 3D room with a large 2D heroine in it.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. The plan of the game is attached (dungeon-game/ActionRoguelite-Plan.md). Before you start, read AGENTS.md, .github/agents/SHVLCHCK-NewGame.agent.md and SHVLCHCK-Prototypes.agent.md, docs/man/AI-Guide.md (above all drawing, "Light and shadows", "Lamps in a world with depth" and "Sprites that stand in a 3D world") and docs/dev/Engine-Design.md, above all "Rules for every step". .github/development/ is off-limits, except ClaudeOnly.
+
+First:
+1. Put the plan into Engine-Design.md, with a version number for each step, and bring docs/ROADMAP.md up to date. Compare the plan with the engine as it is after the fight steps, and correct it.
+2. csb decided that the fight steps get no review, refactoring or documentation round now: they are released with this game. Write that into Engine-Design.md, and do not ask for those rounds first. Do the other preparations of the new-game rules: look through the reference library again and bring docs/dev/Reference-Catalog.md up to date. For this step, look at godot (how pictures stand in 3D), WickedEngine (shaders) and three.js (examples). Only read them.
+
+Then start games/prototypes/ActionRoguelite from the Starter game, with the usual folders, a short manual, a README with a plain placeholder cartridge, and its line in games/README.md.
+
+Build:
+- One room from a text map: floor, walls, low front walls toward the viewer, a pillar, soft ground and a hole. Code that knows nothing about this game makes the 3D shapes from the map, so that it can move into the engine later.
+- The heroine, the same person as in Deep Sett, drawn anew at two and a half times the height: large, clean cartoon with a dark outline and two or three tones. Five sides, three of them mirrored for eight. Make her with an art program from text files, and start from the puppet in games/prototypes/DeepSett/art. No movement yet.
+- She can be moved around with keys and gamepad, sliding, so that one can put her in front of and behind things.
+- She stands upright (SpriteFacing.Upright), is lit (IsLit), takes the light of torches and throws a shadow. She does not look squashed from the slant; correct that and check what it does to her shadow. She is drawn in the right order against walls, sparks and a second figure. Behind the pillar or a wall, a Silhouette shows her.
+- Camera angle, field of view, light, outline and sizes are in data files.
+
+Tests cover the map and its shapes, and recorded pictures. No other game changes. Measure loading time and picture memory.
+
+Commit as "Rules for every step" says. Never push. Done when the room runs on csb's PC. In your report, attach pictures side by side: three camera angles and two kinds of light, and one of her behind the pillar. Say which you recommend, and ask csb whether the look is right. Everything after this step depends on the answer. Add what csb should check to ClaudeOnly/ToTest.md.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.13. `dotnet run --project games/prototypes/ActionRoguelite/src` shows the heroine in a lit room with four torches, and she goes behind a pillar, around a hole and between four clods. csb has not seen it yet, and the look is csb's to judge.
+
+#### What step A settled
+
+**What was different from the plan**
+
+- **The cartridge was finished before the step,** and csb likes the mock-ups that it follows. So there is no placeholder.
+- **Two kinds of figure, not one.** A clod stands in the room as the second figure, because the order of drawing needs somebody to be compared with.
+- **The heroine does not come from the puppet of Deep Sett.** Its proportions, colors and shovel were the pattern, but its parts are drawn as pixels. Hers are new.
+
+**The view**
+
+- **The camera looks down by 50 degrees,** with an angle of view of 28 degrees from 20 tiles away. `views.json` has 38 and 62 degrees too, and the key V compares them. At 38 the ground gets narrow and people cover each other. At 62 the walls and the faces of tall things disappear.
+- **It follows her only 1.4 tiles to the sides and 0.6 to the front and back** in this room, so that the dark around it stays out of the picture.
+- **She is about 105 pixels high in a window of 720 lines,** and 1.5 tiles in the world.
+
+**The light**
+
+- **Two kinds, in `lights.json`:** torches, which is recommended, and moonlight. The key L compares them. One weak light from the front left throws the shadows, because lamps throw none. It stands 62 degrees high, so that the shadows stay short.
+- **A soft dark spot lies below everybody** (`SoftSpot`), so that nobody floats where only lamps shine.
+- **Corners are darkened in the shapes of the room,** in the colors of their corners. That costs nothing while playing.
+
+**People who are not squashed**
+
+- **`Camera.GetUprightStretch` is in the engine,** because every game with upright sprites at a slant needs it. It says how much taller a sprite has to be at its place. In the middle of the picture this is 1.56 at 50 degrees, 1.27 at 38 and 2.13 at 62.
+- **The shadow grows by the same share.** At 50 degrees it still looks right with this light. At 62 it looks a little long, which is one more reason for 50.
+- **The toes are drawn below the place where somebody stands,** and the ground cut them off. `FigurePicture` therefore moves the sprite toward the camera until its lower edge is out of the ground. On the picture, nothing moves.
+- **Upper ends are a little broader.** A stretched sprite reaches toward the camera, so with this camera her head is drawn about 10 percent larger than her boots. That is hard to see here. A camera with a wide angle of view would show it.
+- **When she presses herself against the back of the pillar,** a bit more of her head shows above it than is right. That comes from this small way.
+
+**The order of drawing** needed nothing new. The room is solid, and sprites and sparks are sorted by their places. Sparks fly in front of her and behind her in the same moment. The soft spots have their middle far behind the room, so that they are drawn before everybody.
+
+**The figures**
+
+- **`art/Cartoon` draws a figure from balls, sticks and boxes with depth,** which flow into each other. For each side it finds what is in front, gives it three tones and draws the lines. The text file has 22 parts for her. A change of a number changes all five sides.
+- **Five sides, mirrored for eight.** Mirrored, she holds the shovel in the other hand. Nobody notices while she stands, but a swing would change hands in the middle of a turn. Step A2 has to decide.
+- **They have no movement,** and glide.
+
+**The room**
+
+- **`src/Rooms` makes the shapes** from a `TileMap` and a `RoomLook`: ground, walls, low walls toward the viewer, pillars, round holes with a rim, holes with corners, and patches with an uneven edge. It knows nothing about this game.
+- **Front walls are found and not marked:** the solid tiles at the lower end of a column, as long as something open is behind them.
+- **A round hole needs tiles that form a rectangle,** and the error says so.
+- **Who comes near a hole stops,** because its tiles are solid. Falling in or holding somebody is for step C.
+- **All tiles of a kind are one patch,** also when they lie apart.
+
+**In folders that know nothing about the game, for step K:** `src/Rooms`, `src/Figures`, `art/Cartoon` and `art/Textures`. `RoomPicture`, `RoomMeshes` and `RoomView` connect them.
+
+**Measured** on csb's PC, in a release build:
+
+| What | Result |
+|---|---|
+| Loading everything with the graphics card, without a window | 0.5 seconds. The game's own files without the card take 25 milliseconds |
+| The shapes of the room | 7 milliseconds, and about 7,000 triangles |
+| One picture of 1920 by 1080, with reading it back | 15 to 17 milliseconds. A window does not read it back, and was not measured |
+| One step of the game | 0.016 milliseconds |
+| Memory of the heroine from five sides, with the smaller copies | 1.05 MB |
+| Memory of all pictures of the figures and surfaces | 3.4 MB |
+| Drawing all pictures anew with the art program | 4.5 seconds |
+
+**What is still weak**
+
+- **Only csb can say whether the look is right.** The torches make everything orange, and the clods have nearly the color of the ground. For a crowd, they may have to stand out more.
+- **The front wall is the plainest part of the picture,** because one sees only its upper side.
+- **It was looked at in recorded pictures only,** and not in a window or with a gamepad.
+
+### Step 115: Give her joints
+
+This is step A2 of ActionRoguelite.
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it is new, later games keep the format, and stiff movement is hard to check.
+
+```text
+Do step 115 of the SHVLCHCK game engine, which is step A2 of ActionRoguelite: figures that are moved at their joints while the game runs. Its version is 26.12.9.14.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md, "What step A settled" with what csb said about it, "Rules for every step", games/prototypes/ActionRoguelite (src/Figures, src/Drawing and art/Cartoon with art/figures/heroine.json), tools/Shvlchck.PixelArt/Puppets (the skeleton with depth and the key poses), games/prototypes/DeepSett/art/hero (puppet.json and motions), src/Shvlchck.Figures, src/Shvlchck.Animation and src/Shvlchck.Graphics/Rendering/DrawPlan.cs. .github/development/ is off-limits, except ClaudeOnly. For ideas only, and only by reading: godot (joints in 2D), three.js (src/animation, mixing movements) and Aether.Extras (Animation); the folders are in docs/dev/Reference-Catalog.md. Never spine-runtimes: its license is restricted.
+
+What step A left for you:
+- art/Cartoon draws a figure from balls, sticks and boxes with depth. heroine.json has 22 parts at fixed places. Let the same program draw each part alone, with its outline and tones, so that the parts and today's finished picture come from one file. The parts have to be grouped to limbs: thigh and shin, upper arm and forearm, hand, boot, body, head with hair, and what she holds.
+- FigurePicture makes one upright sprite: GetUprightStretch keeps it from looking squashed, and FindWayOutOfGround keeps her toes out of the ground. Both must count for the whole figure and not for each part.
+- FigureSides chooses one of five sides and mirrors three. Mirrored, the shovel changes hands. Decide what a figure with joints does: the joints can be mirrored back, so that only the pictures of the parts are mirrored and the shovel stays in her right hand.
+- Two lines are drawn per figure when it is behind something (HiddenEdge, then HiddenInside), and SoftSpot lies below it.
+
+Build, in the game, in folders that know nothing about this game:
+- A file for a figure (parts, joints, which picture from which side) and one for its movements (key poses). The joints have depth, as in the art program: work them out in 3D, then show them from the camera's side, and lay the part pictures from joint to joint. Before you fix the format, write four figures down as files: a person, a rat on four legs, a clod without limbs and the Landlord, a giant mole with a ring of keys.
+- Playing a movement, flowing into the next, mixing legs of one with arms of another, and named moments such as "the foot is down" and "the blade hits", as in Shvlchck.Animation.
+- The heroine in parts, about five sides and a few pictures for an arm or leg that points at the viewer: standing, running and one swing, with shovel and pickaxe. A movement can change at any moment, and the controls never wait for a picture. Until fights come in step C, one key swings and one changes the tool. Space struck sparks in step A, so it can swing now and strike them at "the blade hits".
+
+In the engine: parts of one figure must keep their order and be sorted as one, so that two people who stand close do not mix their arms and legs. Today each sprite is sorted by its own middle. Add the smallest way to say that sprites belong together and where the figure stands. Without it, every picture stays the same byte for byte. Check that outline, outline through walls, flash (FigureLook) and dissolving (Guise) work around the whole figure.
+
+Measure memory, loading time and 300 figures at once at 2560 by 1440, and set a limit for memory that step H has to keep. For comparison: today the heroine takes 1.05 MB from five sides without any movement.
+
+If she looks like a paper doll and more sides do not help, say so plainly, and show the way out: finished pictures from 4 or 8 sides, made by the same program from the same poses. The later steps stay the same either way.
+
+Tests cover the file checks, blending, the moments, the drawing order, and that no other game changes. The recorded pictures of step A change with her new pictures: look at each before you save it. Commit as "Rules for every step" says. Never push. At the end, write "What step A2 settled" and the full prompt of step 116 (C) into Engine-Design.md, from its outline there.
+
+Done when she runs, turns, swings and changes her tool on csb's PC. In your report, attach short animated pictures of running, turning and swinging, and of two figures passing each other, and ask csb whether she moves well. Add it to ClaudeOnly/ToTest.md.
+```
+
+### Step 116: Swing the shovel
+
+This is step C of ActionRoguelite. The step before it writes the full prompt from this outline.
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** fights exist, but digging is new, and joints, lamps and a crowd must be fast together.
+
+- Swing, roll, clods, big clods and rats as entries in the files of `Shvlchck.Fights` and `Shvlchck.Enemies`. Being hit and being beaten.
+- How the fight lies on the ground of the 3D room, so that a warning on the floor shows exactly what will hit.
+- Digging a hole, which holds whoever runs into it. That is a rule of this game, in C#.
+- Blows with freeze, shake, sparks and vibration from SFXEDTR, and everything calm when the switch is on.
+- Soft walls break into solid pieces of earth, and the soil keeps her footprints.
+- **Measure 300 clods in the lit room,** with joints, lamps and effects. Goal: at least 60 pictures a second at 2560 by 1440 on csb's PC, with room to spare. Also say at which number it stops being smooth. The crowd alone is measured before this game.
+- An automatic player with the reactions of a person beats the room.
+- If a file of the engine does not fit, change the engine and Common Ground, its example game, together. Do not build a second way in this game.
+- **csb plays and says whether it feels good.** If it does not, stay here. Nothing after it can repair that.
+- *Look at:* pixelfx (`src/fx/melee`, `src/fx/impacts`), 00GameDevs-VFX-Library (`effects/area`).
+
+### Step 117: Shift the tunnels
+
+This is step D of ActionRoguelite. The step before it writes the full prompt from this outline.
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** later games keep the format, mistakes may show in one night of a thousand.
+
+- A plan for one night from a number and `tunnels.json`: levels, rooms, ways and what each sign says.
+- About 24 rooms as text maps. Each can also be used mirrored.
+- Each room names its waves in `waves.json`.
+- Going from room to room, resting places, soft walls with something behind them, and saving at each room.
+- A page that shows the plan of a night, for making and testing.
+- One check goes through 10,000 nights without a window: each can be finished, no room comes twice in a row, and every promise on a sign is kept. This checks correctness and not balance.
+- *Look at:* ldtk (`docs/JSON_DOC.md`, how it describes rooms), Nez (`Nez.Portable/AI/`).
+
+### Step 118: Choose an upgrade
+
+This is step E of ActionRoguelite. The step before it writes the full prompt from this outline.
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** later games keep how upgrades change numbers.
+
+- Numbers that upgrades change, with a fixed order and a list of reasons for each result.
+- They give the fight a changed move, such as a longer swing. The files stay as they are.
+- These numbers must also fit things to wear, which come in step E2.
+- About 18 upgrades, three to choose from, and none that does nothing for the tool she has.
+- Pickaxe and trowels, bricks, the rope, and what being beaten costs. Bricks fly to her as things that enemies leave behind.
+- Three jars, as shots and clouds of the engine.
+- Boar, toad and lantern mole, as entries in `enemies.json`.
+- The automatic player finishes a few dozen nights with random upgrades: every night ends, nobody gets stuck, and no number runs away.
+- *Look at:* godot and Nez only if a question comes up. No project fits especially well.
+
+### Step 119: Fill the bag
+
+This is step E2 of ActionRoguelite. The step before it writes the full prompt from this outline.
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** later games keep the format and saved games.
+
+- The rules first, without any picture: squares, stacks, what each square accepts, moving, changing places, halving, sorting and sending over. A move happens completely or not at all.
+- About 20 things that `Shvlchck.Finds` knows, so that a chest or a villager can give any of them. Five places to wear them, and their values together with the upgrades.
+- The page with bag, chest and what she wears, still with plain pictures. It works completely with the mouse alone, with keys alone and with a gamepad alone, also in a narrow window. The hint beside it compares two things.
+- Up, down, left and right in a grid, and from one grid to the next, as an addition to `Shvlchck.Dragging`. Call a Spade plays as before.
+- The second version of the saved game. Saved games of Deep Sett still load, and Deep Sett itself does not change.
+- Picking up while she walks, and a full bag.
+- Write down, without building it, how these would look in the same files: a party of four with a sword and a shield each, a shop, and a sword that was found with +3. Change the format where they do not fit.
+- Tests make 100,000 random moves: nothing is ever lost or doubled, nothing lies where it is not allowed, and saving and loading give the same bag.
+- **csb tries the bag** with the mouse and with a gamepad, and says what feels slow.
+- *Look at:* godot (`scene/gui/`, for grids and hints), Gum and MLEM (moving through a grid with a gamepad). OpenDiablo2 and DGEngine have inventories too, but OpenDiablo2 is GPL and DGEngine partly, so they are not needed.
+
+### Step 120: Build the village
+
+This is step F of ActionRoguelite. The step before it writes the full prompt from this outline.
+
+**Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** uses talking, saving and menus that exist.
+
+- The small village in 3D with plain shapes, the well, five empty places, and nine moments in which something grows.
+- Building: choose, pay, watch it rise. What it gives counts from the next night on.
+- Saving the village and the night in progress. Bag and chest are saved since step E2, and facts and whole numbers are enough for the rest.
+- The storage chest beside the well, and the larger bag.
+- If the villagers get quests, they use `Shvlchck.Quests`.
+- The check: with the bricks and things that one can find, everything can be built.
+- *Look at:* nothing new. Deep Sett and Turned Earth are the examples.
+
+### Step 121: Meet the Landlord
+
+This is step G of ActionRoguelite. The step before it writes the full prompt from this outline.
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** stages exist, but moving walls are hard to check.
+
+- The Landlord as an entry in `enemies.json`, with three stages, attacks in order, throwing and calling clods.
+- What only he has, in C#: walls that move, digging in and coming up elsewhere, and the bell that dazes him.
+- The walls push the clods along, and nobody ends up inside one or finds no way anymore.
+- Tests as for the badger: random play first, then a player who knows how. Every stage can be won, and nothing hurts without a full warning.
+- *Look at:* 00GameDevs-VFX-Library (`effects/area`, for warnings that are easy to read).
+
+### Step 122: Draw everybody
+
+This is step H of ActionRoguelite. The step before it writes the full prompt from this outline.
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** pictures are hard to check.
+
+- A picture for each thing in the bag, and the hats on her head.
+- All parts and movements of the heroine with each tool, clod and big clod, rat, boar, toad, lantern mole, the villagers, and the Landlord.
+- The rules do not change, and pictures follow the warnings, whatever times the data has.
+- Memory and loading time for a whole night, with a limit that step A2 sets.
+- **csb looks at the pictures** before step I.
+- *Look at:* no project fits especially well. Deep Sett and "Well, Spoken" are the examples.
+
+### Step 123: Draw below and above
+
+This is step I of ActionRoguelite. The step before it writes the full prompt from this outline.
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** shapes, lamps and recipes exist.
+
+- Three kinds of tunnel: badger tunnels with roots, a cellar full of sunken village things, and the Landlord's tidy corridors with door plates.
+- The village with its two sizes of each building.
+- Lamps, moods, and all effects from [chapter 5](#effects-of-actionroguelite-from-sfxedtr), copied from the library by rule 4. New recipes go back into the library by rule 2.
+- Measure the heaviest fight at three window sizes.
+- *Look at:* three.js (`examples/`), for simple shapes that look good.
+
+### Step 124: Tell the story
+
+This is step J of ActionRoguelite. The step before it writes the full prompt from this outline.
+
+**Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** follows earlier games.
+
+- The beginning, what the villagers say as the village grows, the Landlord's reminders, and the end.
+- It has to be true after all three endings of "Well, Spoken". In one of them the badger has left for good, so here it is simply not at home, and nobody says why.
+- Title, pause, settings, keys, and a page after each night with what was found.
+- Sounds (steps, hits and earth made while they play, and an echo in the tunnels), the pages for settings, keys and "How to play", the murmuring of the villagers, and music with moods for the village, the tunnels, a fight and the Landlord. The engine changes them, so only `music.json` and the song are left.
+- The song is written before this step, in a thread of its own, as for the earlier games.
+- *Look at:* YarnSpinner is not needed. `Shvlchck.Conversations` does it.
+
+### Step 125: Move shared parts into the engine and release
+
+This is step K of ActionRoguelite. The step before it writes the full prompt from this outline.
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** public names that stay.
+
+- The parts of [chapter 4](#what-the-engine-gains-from-actionroguelite) that another game would use, with a small tested example of each in the guide. Crowds, fights and attack patterns are in the engine already.
+- The new systems move from the game into the engine here, and the game switches to them.
+- A new corner in Common Ground, the game that others copy from: a small lit cellar in 3D with a figure with joints, rooms that change, and the bag. If that is too much for one corner, it becomes two. Its rules are under [How the corners stay separate](#how-the-corners-stay-separate).
+- Which libraries they become is decided here. Lit figures, joints, changing levels, numbers and the inventory should be usable without each other. The inventory gets a small example in the guide: a bag and a chest.
+- What had to change in the engine's fights because of this game is in the guide.
+- Icon, manual, README, export, the list of games, roadmap and known issues.
+
+Afterward comes one closing round for enemies and fights and this game together: code review, refactoring, documentation, version and csb's push.
+
+**By agreeing to this plan, csb agrees that later games will use these parts.** That is the condition for moving them.
 
 ***
 

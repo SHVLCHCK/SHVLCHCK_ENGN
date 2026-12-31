@@ -1,0 +1,61 @@
+// 261230_code
+// 261230_documentation
+using Shvlchck.Core;
+using Shvlchck.Games.ActionRoguelite.Rooms;
+using Shvlchck.TileMaps;
+
+namespace Shvlchck.Games.ActionRoguelite.Files;
+
+/// <summary>A file in the folder <c>rooms</c>: one room.</summary>
+internal sealed record RoomFile
+{
+    public static DataFormat<RoomFile> Format { get; } = new("room", version: 1, "One room of the tunnels.", GameJson.Default.RoomFile);
+
+    [DataValue(
+        "The room from above. The viewer is below the last row. These marks have a meaning: heroine is where she begins, torch is a torch on the "
+            + "nearest wall, clod is a clod that stands there, and all marks in room-look.json.")]
+    public required TileMapEntry Map { get; init; }
+}
+
+/// <summary>The contents of <c>room-look.json</c>.</summary>
+internal sealed record RoomLookFile
+{
+    public const string FileName = "room-look.json";
+
+    public static DataFormat<RoomLookFile> Format { get; } = new(
+        "room-look", version: 1, "How the rooms of the tunnels look.", GameJson.Default.RoomLookFile);
+
+    [DataValue("The shapes and pictures.")]
+    public required RoomLook Look { get; init; }
+
+    [DataValue("The torches.")]
+    public required TorchLook Torches { get; init; }
+
+    [DataValue("The effect that plays in the whole room, such as dust.", FileExtension = ".json")]
+    public required string Air { get; init; }
+
+    [DataValue("How high above the ground that effect has its middle, in tiles.", Minimum = 0, Maximum = 20)]
+    public required float AirHeight { get; init; }
+}
+
+/// <summary>How the torches look.</summary>
+internal sealed record TorchLook
+{
+    [DataValue("The effect of the flame, with its light.", FileExtension = ".json")]
+    public required string Effect { get; init; }
+
+    [DataValue("How high the flame is, in tiles.", Minimum = 0, Maximum = 20)]
+    public required float Height { get; init; }
+
+    [DataValue("How far the flame is from the wall, in tiles.", Minimum = 0, Maximum = 1)]
+    public required float FromWall { get; init; }
+
+    [DataValue("How large the flame is. 1 is as large as in the file of the effect.", Minimum = 0.05, Maximum = 10)]
+    public required float Size { get; init; }
+
+    [DataValue("The color of the stick.")]
+    public required Color StickColor { get; init; }
+
+    [DataValue("How long and how thick the stick is, in tiles.")]
+    public required IReadOnlyList<float> StickSize { get; init; }
+}

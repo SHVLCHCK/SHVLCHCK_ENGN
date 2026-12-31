@@ -1,0 +1,33 @@
+{
+  "$schema": "schemas/surfaces.schema.json",
+  "formatVersion": 1,
+  "size": 256,
+  "earth": {
+    "floor": {
+      "seed": 11, "dark": "#724935", "middle": "#7e523b", "light": "#8a5c43",
+      "patches": 5, "shares": [0.4, 0.4], "pebbles": 16, "pebbleSize": 0.026, "pebbleColor": "#a07a5e"
+    },
+    "soft": {
+      "seed": 5, "dark": "#935f39", "middle": "#a46c40", "light": "#b47b4b",
+      "patches": 9, "shares": [0.44, 0.42], "pebbles": 34, "pebbleSize": 0.036, "pebbleColor": "#b67d47"
+    },
+    "rim": {
+      "seed": 23, "dark": "#a8845c", "middle": "#c09a6c", "light": "#d6b384",
+      "patches": 8, "shares": [0.4, 0.4], "pebbles": 0, "pebbleSize": 0.02, "pebbleColor": "#c09a6c"
+    },
+    "wall-top": {
+      "seed": 31, "dark": "#7d5742", "middle": "#906650", "light": "#9f745b",
+      "patches": 4, "shares": [0.38, 0.38], "pebbles": 0, "pebbleSize": 0.02, "pebbleColor": "#8a6a52"
+    }
+  },
+  "walls": {
+    "wall": {
+      "seed": 3, "rows": 8, "stonesInARow": 4, "gap": 0.14, "gapColor": "#33201c",
+      "stones": ["#80523d", "#8c5b44", "#76493a", "#946349"], "edges": 0.3
+    },
+    "pillar": {
+      "seed": 9, "rows": 6, "stonesInARow": 4, "gap": 0.12, "gapColor": "#241c22",
+      "stones": ["#66575c", "#72626a", "#5c4e55"], "edges": 0.3
+    }
+  }
+}

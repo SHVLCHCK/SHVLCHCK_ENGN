@@ -1,0 +1,22 @@
+{
+  "$schema": "schemas/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "skin": { "dark": "#c98059", "middle": "#f2b58b", "light": "#fccfa9" },
+    "blush": { "dark": "#e58f74", "middle": "#ee9b7e", "light": "#f4ab8f" },
+    "mouth": { "dark": "#5e2118", "middle": "#8c3a2c", "light": "#b85a48" },
+    "eye": { "dark": "#1b1016", "middle": "#4a2a22", "light": "#fffaf0" },
+    "hair": { "dark": "#17111c", "middle": "#2a2030", "light": "#4e3d55" },
+    "streak": { "dark": "#a99fae", "middle": "#e6dfe6", "light": "#ffffff" },
+    "scarf": { "dark": "#8c1c22", "middle": "#cf3335", "light": "#ee5a4d" },
+    "jacket": { "dark": "#5e3a26", "middle": "#93613d", "light": "#b98353" },
+    "trousers": { "dark": "#263f73", "middle": "#3f64a6", "light": "#6289c8" },
+    "leather": { "dark": "#331d17", "middle": "#5b3627", "light": "#84523a" },
+    "gold": { "dark": "#a8711d", "middle": "#efb53a", "light": "#ffe07d" },
+    "metal": { "dark": "#7788a3", "middle": "#b7c6da", "light": "#eef5ff" },
+    "wood": { "dark": "#6e4022", "middle": "#a86b38", "light": "#d09552" },
+    "earth": { "dark": "#4d2c1f", "middle": "#7d4c31", "light": "#a56d47" },
+    "stone": { "dark": "#5b4a45", "middle": "#8b7469", "light": "#b39c8c" },
+    "leaf": { "dark": "#3c6a2a", "middle": "#6aa53c", "light": "#9ccd5a" }
+  }
+}

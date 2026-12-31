@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Draws the figures and the walls of ActionRoguelite. The game itself does not need it. docs/man/README.md says how to start it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Games.ActionRoguelite.Art</RootNamespace>
+    <!-- It follows millions of lines of sight, so it is fast in debug builds and tests too. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.ActionRoguelite.Tests" />
+  </ItemGroup>
+
+</Project>

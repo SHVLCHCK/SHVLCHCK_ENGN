@@ -96,6 +96,16 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - To finish the quest of the lane, all three other corners have to be won, the green with all of its six waves and the badger.
 - A game made with `--like lane` gets all four corners, because the quest leads through them. No game can start from two corners of your choice.
 
+## ActionRoguelite
+
+[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) is only one room so far.
+
+- She glides, because nobody has movements yet.
+- When she turns to the other side, the shovel changes hands.
+- Pressed against the back of the pillar, a little too much of her head shows above it.
+- The torches throw no shadows. The shadows come from one weak light above.
+- Nobody has tried it with a gamepad.
+
 ## Fights and enemies
 
 - The part that draws a hero seen from above knows two moves, a swing and a roll.

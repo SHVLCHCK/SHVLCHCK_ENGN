@@ -2154,6 +2154,23 @@ frame.Draw(new Sprite(sprites!)
 
 `Position` is the middle of the sprite, so lift it by half its height to stand it on the ground.
 
+**When the camera looks down, everything upright looks shorter.** That is right for a wall, but a drawn person looks squashed. `GetUprightStretch` says how much taller the sprite has to be at its place:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StandingPicture.cs -->
+```csharp
+float height = size.Y * camera.GetUprightStretch(placeOnGround, frame.ScreenSize);
+frame.Draw(new Sprite(pictures)
+{
+    Position = placeOnGround + new Vector3(0f, height / 2f, 0f),
+    Size = new Vector2(size.X, height),
+    Facing = SpriteFacing.Upright,
+});
+```
+
+- Look down by 60 degrees at most. From straight above, nothing helps, and the answer is never more than 4.
+- Give the camera a narrow `FieldOfView`, such as 28 degrees. The upper end of a taller sprite is nearer to the camera, and a wide view shows it broader.
+- The shadow gets longer by the same share. A light that stands high keeps it short.
+
 In a dark world, give it `IsLit = true`, so that the light, its shadows and [lamps](#lamps-in-a-world-with-depth) change it as they change models.
 
 ### Free what is no longer needed

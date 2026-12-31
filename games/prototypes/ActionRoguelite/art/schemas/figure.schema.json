@@ -1,0 +1,375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "figure",
+  "description": "A cartoon figure made of round shapes, for the art program.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "pixelsPerUnit": {
+      "description": "How many pixels of the picture are as long as 1 in this file.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 20
+    },
+    "degreesFromAbove": {
+      "description": "How far from above the figure is seen, in degrees. The more it is, the more of the top of the head shows.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "lines": {
+      "description": "The lines around the figure and between its parts.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "Their color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "outside": {
+          "description": "How many pixels wide the line around the whole figure is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "inside": {
+          "description": "How many pixels wide the lines between the parts are.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "depthForLine": {
+          "description": "How much deeper a part must be than what is in front of it for a line between them, when both are one part.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "color",
+        "outside",
+        "inside",
+        "depthForLine"
+      ],
+      "additionalProperties": false
+    },
+    "light": {
+      "description": "The light that decides which tone of a color shows. It stays in front of the figure, whatever side is drawn.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "Where the light comes from, as seen in the picture: up, and toward the viewer. It never comes from the side, or mirrored pictures would look wrong.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "lightFrom": {
+          "description": "A surface that gets at least this much of the light shows the light tone.",
+          "type": "number",
+          "minimum": -1,
+          "maximum": 2
+        },
+        "darkBelow": {
+          "description": "A surface that gets less than this shows the dark tone.",
+          "type": "number",
+          "minimum": -1,
+          "maximum": 2
+        }
+      },
+      "required": [
+        "from",
+        "lightFrom",
+        "darkBelow"
+      ],
+      "additionalProperties": false
+    },
+    "sides": {
+      "description": "The sides to draw. The game shows a side that is missing here with the mirrored picture of the opposite one. 0 degrees is the front, 90 is a figure that looks to the right, and 180 is its back.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name, which the game uses too.",
+            "type": "string"
+          },
+          "degrees": {
+            "description": "How far the figure is turned to the right side of the picture.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "name",
+          "degrees"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "parts": {
+      "description": "The parts. Where two of them meet, there is a line.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "description": "The name of the color in colors.json.",
+            "type": "string"
+          },
+          "lighter": {
+            "description": "How much lighter than usual it is, or darker below 0.",
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2
+          },
+          "blend": {
+            "description": "How far shapes that touch flow into each other.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "isOnBothSides": {
+            "description": "True for a part that the figure has on both sides, such as an arm. The file describes the one on its right.",
+            "type": "boolean"
+          },
+          "joinedWith": {
+            "description": "Parts with the same name here have no line between them. Left out, each part has its own.",
+            "type": "string"
+          },
+          "balls": {
+            "description": "Round shapes.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "Its middle: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "size": {
+                  "description": "From its middle to its edge: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "turned": {
+                  "description": "How it is turned, in degrees: its front up, its right side up, and around itself to the right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "size"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "cuts": {
+            "description": "Round shapes that are cut out of the others, such as the hair in front of the face.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "Its middle: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "size": {
+                  "description": "From its middle to its edge: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "turned": {
+                  "description": "How it is turned, in degrees: its front up, its right side up, and around itself to the right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "size"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sticks": {
+            "description": "Round sticks with corners, such as arms and strands of hair.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "points": {
+                  "description": "Its corners: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "thickness": {
+                  "description": "From its middle to its edge at each corner.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "points",
+                "thickness"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "boxes": {
+            "description": "Boxes with round edges.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "Its middle: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "size": {
+                  "description": "From its middle to its sides: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "roundness": {
+                  "description": "How round its edges are.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "turned": {
+                  "description": "How it is turned, in degrees: its front up, its right side up, and around itself to the right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "size",
+                "roundness"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "marks": {
+            "description": "Flat colors on its surface, such as eyes. Later ones cover earlier ones.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "color": {
+                  "description": "The name of the color in colors.json.",
+                  "type": "string"
+                },
+                "tone": {
+                  "description": "Which tone of the color it has everywhere.",
+                  "enum": [
+                    "dark",
+                    "middle",
+                    "light"
+                  ]
+                },
+                "at": {
+                  "description": "Its middle: up, and to the figure's right. For a round mark.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "size": {
+                  "description": "From its middle to its edge: up, and to the side. For a round mark.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "line": {
+                  "description": "The corners of a line: up, and to the figure's right each. For a mark that is a line.",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "thickness": {
+                  "description": "How wide the line is from its middle to its edge.",
+                  "type": "number",
+                  "minimum": 0.05,
+                  "maximum": 50
+                },
+                "isOnBothSides": {
+                  "description": "True for a mark that is on both sides, such as an eye. The file describes the one on the figure's right.",
+                  "type": "boolean"
+                },
+                "isOnBack": {
+                  "description": "True for a mark on the back.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "color",
+                "tone"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "pixelsPerUnit",
+    "degreesFromAbove",
+    "lines",
+    "light",
+    "sides",
+    "parts"
+  ],
+  "additionalProperties": false
+}

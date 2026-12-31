@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
@@ -13,6 +13,8 @@ namespace Shvlchck.Graphics;
 /// </remarks>
 public sealed class Camera
 {
+    private const float MostUprightStretch = 4f;
+
     /// <summary>Gets or sets whether far things look smaller. A new camera is flat.</summary>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when the value is not one of the views.
@@ -236,6 +238,37 @@ public sealed class Camera
         ThrowIfEmpty(screen);
         CameraPose pose = new(this, screen);
         return Vector3.Dot(position - (pose.Eye ?? pose.Target), pose.Forward);
+    }
+
+    /// <summary>
+    /// Finds how much taller an <see cref="SpriteFacing.Upright"/> sprite must be to have its right shape on the picture. Seen from above at a
+    /// slant, everything upright looks shorter, but a drawn person should not.
+    /// </summary>
+    /// <remarks>
+    /// Multiply the height of the sprite by it, and lift the sprite by half of the new height. It is a little different everywhere on the picture
+    /// of a perspective view, so ask for the place where the sprite stands. The shadow gets longer by the same share.<br/>
+    /// <code>
+    /// float height = 1.5f * camera.GetUprightStretch(feet, frame.ScreenSize);
+    /// frame.Draw(new Sprite(person)
+    /// {
+    ///     Position = feet + new Vector3(0f, height / 2f, 0f),
+    ///     Size = new Vector2(1f, height),
+    ///     Facing = SpriteFacing.Upright,
+    /// });
+    /// </code>
+    /// </remarks>
+    /// <param name="position">The point in the world where the sprite stands.</param>
+    /// <param name="screen">The size of the picture, such as <see cref="Frame.ScreenSize"/>.</param>
+    /// <returns>
+    /// 1 for a camera that looks straight ahead, about 1.4 for one that looks down by 45 degrees, and never more than 4, because nothing can make
+    /// up for a view from straight above.
+    /// </returns>
+    /// <exception cref="ArgumentException">Thrown when the screen has no size, or a part of the position is not an ordinary number.</exception>
+    public float GetUprightStretch(Vector3 position, ScreenSize screen)
+    {
+        ThrowIfEmpty(screen);
+        NumberCheck.ThrowIfNotFinite(position, nameof(position));
+        return 1f / Math.Clamp(new CameraPose(this, screen).GetUprightShare(position), 1f / MostUprightStretch, 1f);
     }
 
     /// <summary>Gives a place on the picture from -1 to 1, with Y pointing up.</summary>

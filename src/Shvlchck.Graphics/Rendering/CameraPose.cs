@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -169,6 +169,21 @@ internal readonly struct CameraPose
     public float GetViewHeightAt(Vector3 position)
     {
         return isFlat ? ViewHeight : ViewHeight * MathF.Max(GetDistance(position), NearestDistance) / targetDistance;
+    }
+
+    /// <summary>Gives how long something short and upright looks on the picture, compared with something level that is as long and as far away.</summary>
+    /// <param name="position">Where it is.</param>
+    public float GetUprightShare(Vector3 position)
+    {
+        if (isFlat)
+        {
+            return Up.Y;
+        }
+
+        // Its upper end is higher on the picture, and also a little nearer. What is nearer is farther from the middle of the picture.
+        Vector3 way = position - origin;
+        float distance = MathF.Max(Vector3.Dot(way, Forward), NearestDistance);
+        return Up.Y - (Vector3.Dot(way, Up) / distance * Forward.Y);
     }
 
     /// <summary>Gives where a point is on the picture, or null when it is not in front of the viewer.</summary>

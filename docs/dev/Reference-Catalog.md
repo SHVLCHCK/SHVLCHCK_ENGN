@@ -28,7 +28,7 @@ These projects change often. [The engine design](Engine-Design.md#looking-at-the
 | Project | Useful for | Look in | Language | Licence |
 |---|---|---|---|---|
 | OpenVFX | More than 7,000 live effects: parts that start a moment apart, shared controls with limits, variants, art styles, calm versions, a limit for flashes | `effects/` (start with `effects/explosion/blast.ts`), `kinds/` | TypeScript | zlib |
-| TsubuNova | A complete effects editor in the browser: simple and full view, library, variations, timeline, effects as small JSON files | `docs/guide.md`, `docs/authoring.md`, `web/`, `CHANGELOG.md` | JavaScript, C++ | MIT (sound recordings CC0, see `web/SOUND-CREDITS.md`) |
+| TsubuNova | A complete effects editor in the browser: simple and full view, library, variations, timeline, effects as small JSON files, export to PixiJS | `docs/guide.md`, `docs/authoring.md`, `web/`, `CHANGELOG.md` | JavaScript, C++ | MIT (sound recordings CC0, see `web/SOUND-CREDITS.md`) |
 | 00GameDevs-VFX-Library | Large stylized 3D effects: fog that parts when walked through, weapon trails, a black and white moment for hits, warning areas | `effects/`, `runtime/`, `docs/` | JavaScript, GLSL | MIT without the website and brand (see `NOTICE.md`) |
 | pixelfx | Pixel art effects: timing of hits with freeze and shake, a separate layer for light, palettes | `src/fx/`, `docs/AUTHORING.md` | JavaScript | MIT (parts from other MIT projects; the gallery's font is not covered, see `NOTICE.md`) |
 | nixie-fx | Particle modules in the style of Unity, JSON that no engine is tied to, values as a number, range or curve | `src/engine/`, `src/runtime/`. Its editor is not included | TypeScript | MIT |
@@ -105,7 +105,7 @@ These projects change often. [The engine design](Engine-Design.md#looking-at-the
 |---|---|---|---|---|
 | NAudio | Deep audio library: mixing, resampling, DSP and effects, file formats, device output (Windows, Linux), a sampler that plays SoundFonts | `src/NAudio.Core/`, `src/NAudio.Wasapi/`, `src/NAudio.Sampler/` | C# | MIT |
 | Duack | Game audio layer: crossfades, ducking, buses, playlists, voice limits, 2D positional sound with distance | `src/Duack/` (`BusMixer.cs`, `DuckMixer.cs`, `MusicManager.cs`, `SfxManager.cs`, `SpatialMath.cs`) | C# | MIT |
-| firing-order | Synthesizing vehicle sounds in real time from cylinder firing order, exhaust pipe reflections, and microphone position. Since 1.4.0 a game can include it, give it the engine speed and throttle, and get samples without an allocation | `firing-order.cpp` (Engine, Pipe, Studio), `README.md` (use in your own program) | C++ | MIT |
+| firing-order | Synthesizing vehicle sounds in real time from cylinder firing order, exhaust pipe reflections, and microphone position. Since 1.4.0 a game can include it, give it the engine speed and throttle, and get samples without an allocation. 1.5.0 has starters for several engines, and less hiss | `firing-order.cpp` (Engine, Pipe, Studio), `README.md` (use in your own program) | C++ | MIT |
 | MonoSound | Loading many audio formats, streaming, sound filters ported from SoLoud | `Audio/`, `Streaming/`, `Filters/`, `XACT/` | C# | MIT; some files are MonoGame's under Ms-PL |
 
 ## SpriteAndAnimation

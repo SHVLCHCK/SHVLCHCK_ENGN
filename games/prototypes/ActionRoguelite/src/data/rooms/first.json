@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schemas/room.schema.json",
+  "formatVersion": 1,
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "H": { "shape": "empty", "mark": "heroine" },
+      "t": { "shape": "empty", "mark": "torch" },
+      "P": { "shape": "solid", "mark": "pillar" },
+      "s": { "shape": "empty", "mark": "soft" },
+      "o": { "shape": "solid", "mark": "hole" },
+      "c": { "shape": "empty", "mark": "clod" }
+    },
+    "rows": [
+      "################",
+      "#...t......t...#",
+      "#.c............#",
+      "#.........P....#",
+      "#.....c........#",
+      "#t..........c.t#",
+      "#..oo..H..sss..#",
+      "#..oo.....sss..#",
+      "#.......c......#",
+      "################"
+    ]
+  }
+}

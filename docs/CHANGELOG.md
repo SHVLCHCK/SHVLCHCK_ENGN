@@ -36,6 +36,8 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 - The `decoders` command, which downloads or builds what plays the intro.
 - A table in the guide that says which parts a kind of game needs.
 - A cartridge for Common Ground on the shelf.
+- Upright pictures in a 3D world that keep their right shape when the camera looks down.
+- The beginning of [ActionRoguelite](../games/prototypes/ActionRoguelite/README.md), a dungeon game: one lit room to walk through.
 - A page [Sounds](../editors/SFXEDTR/docs/man/Sounds.md#find-a-sound) in SFXEDTR for the effects that are only heard. A card there is heard while the mouse rests on it.
 
 ## [26.12.9.0] - 2026-12-30

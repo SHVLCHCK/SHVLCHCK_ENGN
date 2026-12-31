@@ -13,11 +13,14 @@ public sealed class FinishedGamesTests
 {
     private static readonly string Repository = SavedSchema.FindRepository();
 
-    /// <summary>All folders with the data of a game that is not Starter, which new games are copies of.</summary>
+    /// <summary>Starter, which new games are copies of, and the games that began as a copy of it after it got the new pages.</summary>
+    private static readonly string[] NewGames = ["Starter", "ActionRoguelite"];
+
+    /// <summary>All folders with the data of a game that was finished before the new pages.</summary>
     public static TheoryData<string> DataFolders => [
         .. Directory.EnumerateFiles(Path.Combine(Repository, "games", "prototypes"), GameFile.FileName, SearchOption.AllDirectories)
             .Select(file => Path.GetRelativePath(Repository, Path.GetDirectoryName(file)!).Replace('\\', '/'))
-            .Where(folder => folder.EndsWith("/src/data", StringComparison.Ordinal) && !folder.Contains("/Starter/")),
+            .Where(folder => folder.EndsWith("/src/data", StringComparison.Ordinal) && !NewGames.Any(game => folder.Contains($"/{game}/"))),
     ];
 
     [Theory]

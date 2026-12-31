@@ -132,10 +132,11 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 110 | [Which kind of game needs which parts](man/AI-Guide.md#fights-and-enemies), [new games that start from a corner of Common Ground](man/Command-Line.md#start-from-a-corner-of-common-ground), and its cartridge on the shelf |
 | 112b | Everything in Common Ground that another game could use is in the engine now: [maps with fences that join](man/AI-Guide.md#draw-a-map-seen-from-above), [heroes, enemies and hearts](man/AI-Guide.md#draw-heroes-enemies-and-hearts), and [battles in turns that show themselves](man/AI-Guide.md#show-a-battle) |
 | 113 | [The engine's intro video](man/Exporting.md#show-the-engines-intro) at the start of a game, full or short, when the game asks for it. Any key skips it |
+| 114 | [Pictures of people that stand upright](man/AI-Guide.md#sprites-that-stand-in-a-3d-world) in a 3D world and are not squashed when the camera looks down. The first step of [ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) shows it: a lit room and a heroine to walk around with |
 
 All of it was made and tried on Windows.
 
-All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. Next are [enemies and fights, and games whose files players can change](#after-that-the-next-games), and then [eleven games](#after-that-the-next-games), beginning with ActionRoguelite.
+All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is being made.
 
 ## The special effects editor
 
@@ -198,7 +199,7 @@ After the release of 26.12.9.0, two things come first:
 | 110 | The guide, and new games that start from Common Ground | Built |
 | 111 | A trial: another AI model makes three small games with all of it | Built |
 
-These steps are released together with ActionRoguelite. [The engine design](dev/Engine-Design.md#enemies-and-fights) has the plan.
+These steps are released together with ActionRoguelite. Until then they get no review, refactoring or documentation round of their own, as csb decided on 2026-12-30. [The engine design](dev/Engine-Design.md#enemies-and-fights) has the plan.
 
 ### The games
 
@@ -229,6 +230,23 @@ Only the first three are firm. The list is looked at again after each game. Thes
 ### ActionRoguelite
 
 Formerly Not Sett in Stone. A dungeon game in the style of Cult of the Lamb. Its figures are 2D and stand in a 3D world. The dungeons are different each time, and between them a village grows. It uses much of what SFXEDTR brings, such as hits, magic, lamps in 3D and digging.
+
+| Step | What it gives | State |
+|---|---|---|
+| 114 | One room in 3D, with light and shadows, and a heroine who is as tall as in a cartoon | Built, csb looks at it |
+| 115 | People made of parts that move at their joints | Next |
+| 116 | A fight in the room with many clods, and digging | Waiting |
+| 117 | Tunnels that are different every night | Waiting |
+| 118 | Upgrades, three tools, jars and more enemies | Waiting |
+| 119 | A bag, a chest and things to wear | Waiting |
+| 120 | The village that grows | Waiting |
+| 121 | The Landlord, a boss whose walls move | Waiting |
+| 122 | The finished pictures of everybody | Waiting |
+| 123 | The finished tunnels, the village and all effects | Waiting |
+| 124 | The story, menus, sounds and music | Waiting |
+| 125 | Its new systems move into the engine, and the release | Waiting |
+
+[The engine design](dev/Engine-Design.md#actionroguelite) has the plan.
 
 ### PCTREDTR
 

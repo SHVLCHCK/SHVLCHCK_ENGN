@@ -1,0 +1,20 @@
+{
+  "$schema": "../schemas/views.schema.json",
+  "formatVersion": 1,
+  "looksAbove": 0.5,
+  "goesAside": [1.4, 0.6],
+  "views": [
+    {
+      "name": "Middle, 50 degrees",
+      "camera": { "degreesDown": 50, "degreesAround": 0, "distance": 20, "degreesOfView": 28, "secondsBehind": 0.18, "secondsBehindInHeight": 0.18 }
+    },
+    {
+      "name": "Low, 38 degrees",
+      "camera": { "degreesDown": 38, "degreesAround": 0, "distance": 20, "degreesOfView": 28, "secondsBehind": 0.18, "secondsBehindInHeight": 0.18 }
+    },
+    {
+      "name": "High, 62 degrees",
+      "camera": { "degreesDown": 62, "degreesAround": 0, "distance": 20, "degreesOfView": 28, "secondsBehind": 0.18, "secondsBehindInHeight": 0.18 }
+    }
+  ]
+}

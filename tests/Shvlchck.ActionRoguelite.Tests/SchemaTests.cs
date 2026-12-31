@@ -1,0 +1,33 @@
+// 261230_code
+// 261230_documentation
+using Shvlchck.Games.ActionRoguelite.Art.Cartoon;
+using Shvlchck.Games.ActionRoguelite.Art.Textures;
+using Shvlchck.Games.ActionRoguelite.Figures;
+using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.Tests.Shared;
+
+namespace Shvlchck.ActionRoguelite.Tests;
+
+public sealed class SchemaTests
+{
+    private const string Game = "games/prototypes/ActionRoguelite/src/schemas";
+    private const string Art = "games/prototypes/ActionRoguelite/art/schemas";
+
+    /// <summary>When a record of a data file changes, this fails and says how to save its schema again.</summary>
+    [Fact]
+    public void TheSavedSchemasAreCurrent()
+    {
+        SavedSchema.AssertAreCurrent(
+            (CartoonColorsFile.Format.CreateSchema(), $"{Art}/colors.schema.json"),
+            (CartoonFigureFile.Format.CreateSchema(), $"{Art}/figure.schema.json"),
+            (SurfacesFile.Format.CreateSchema(), $"{Art}/surfaces.schema.json"),
+            (FigurePictureFile.Format.CreateSchema(), $"{Game}/figure-picture.schema.json"),
+            (HeroineFile.Format.CreateSchema(), $"{Game}/heroine.schema.json"),
+            (LightsFile.Format.CreateSchema(), $"{Game}/lights.schema.json"),
+            (LookFile.Format.CreateSchema(), $"{Game}/look.schema.json"),
+            (MenusFile.Format.CreateSchema(), $"{Game}/menus.schema.json"),
+            (RoomFile.Format.CreateSchema(), $"{Game}/room.schema.json"),
+            (RoomLookFile.Format.CreateSchema(), $"{Game}/room-look.schema.json"),
+            (ViewsFile.Format.CreateSchema(), $"{Game}/views.schema.json"));
+    }
+}

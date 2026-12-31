@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/figure-picture.schema.json",
+  "formatVersion": 1,
+  "picture": "figures/heroine.png",
+  "cellWidth": 176,
+  "cellHeight": 224,
+  "feetX": 88,
+  "feetY": 199,
+  "figureHeight": 194,
+  "sides": [0, 45, 90, 135, 180]
+}

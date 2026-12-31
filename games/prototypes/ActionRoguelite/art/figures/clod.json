@@ -1,0 +1,52 @@
+{
+  "$schema": "../schemas/figure.schema.json",
+  "formatVersion": 1,
+  "pixelsPerUnit": 2.2,
+  "degreesFromAbove": 14,
+  "lines": { "color": "#1a0f14", "outside": 3.2, "inside": 1.8, "depthForLine": 6 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "sides": [
+    { "name": "front", "degrees": 0 },
+    { "name": "front-side", "degrees": 45 },
+    { "name": "side", "degrees": 90 },
+    { "name": "back-side", "degrees": 135 },
+    { "name": "back", "degrees": 180 }
+  ],
+  "parts": {
+    "foot": {
+      "color": "earth", "lighter": -0.3, "isOnBothSides": true,
+      "balls": [{ "at": [2.6, 2.6, 6.4], "size": [5, 2.8, 4] }]
+    },
+    "body": {
+      "color": "earth", "blend": 7,
+      "balls": [
+        { "at": [0, 15.4, 0], "size": [13, 12.6, 15.6] },
+        { "at": [-2, 22, 6], "size": [8, 7, 7.6] },
+        { "at": [1, 10.4, -7.6], "size": [9.6, 7.4, 8.4] },
+        { "at": [2, 9.6, 8.6], "size": [8, 6.6, 7] }
+      ],
+      "marks": [
+        { "color": "stone", "tone": "middle", "at": [8.4, 11.4], "size": [1.7, 2.2] },
+        { "color": "stone", "tone": "middle", "at": [23.4, -8.6], "size": [1.3, 1.8] },
+        { "color": "stone", "tone": "middle", "at": [12.4, 9], "size": [2, 2.6], "isOnBack": true },
+        { "color": "stone", "tone": "middle", "at": [21, -6], "size": [1.5, 2], "isOnBack": true },
+        { "color": "earth", "tone": "dark", "line": [[8, -10], [10.4, -7]], "thickness": 0.6 },
+        { "color": "eye", "tone": "light", "at": [17, 5.4], "size": [3.9, 3.9], "isOnBothSides": true },
+        { "color": "eye", "tone": "dark", "at": [16.4, 4.6], "size": [2.2, 1.9], "isOnBothSides": true },
+        { "color": "eye", "tone": "dark", "line": [[22.6, 10], [19.4, 2]], "thickness": 1.35, "isOnBothSides": true },
+        { "color": "mouth", "tone": "dark", "line": [[9, 3.4], [10.4, 0], [9, -3.4]], "thickness": 0.75 }
+      ]
+    },
+    "stem": {
+      "color": "leaf", "lighter": -0.3,
+      "sticks": [{ "points": [[-1, 26, 0], [0, 32, -1], [0.6, 36, 0.4]], "thickness": [1.3, 1, 0.9] }]
+    },
+    "leaf": {
+      "color": "leaf",
+      "balls": [
+        { "at": [0.6, 38.6, -4.4], "size": [2, 1.6, 5], "turned": [0, -26, 0] },
+        { "at": [0.6, 37.6, 4.6], "size": [1.8, 1.4, 4.2], "turned": [0, 22, 0] }
+      ]
+    }
+  }
+}

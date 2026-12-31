@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "figure-picture",
+  "description": "The sides of a figure in its picture. The art program writes this file.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "picture": {
+      "description": "The picture. All sides are beside each other in it.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "cellWidth": {
+      "description": "How many pixels wide the place of each side is.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16384
+    },
+    "cellHeight": {
+      "description": "How many pixels high it is.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16384
+    },
+    "feetX": {
+      "description": "Where the figure stands in each place, in pixels from its left.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16384
+    },
+    "feetY": {
+      "description": "Where the figure stands in each place, in pixels from its top.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16384
+    },
+    "figureHeight": {
+      "description": "How many pixels it is from the ground to the top of the figure.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16384
+    },
+    "sides": {
+      "description": "The sides from left to right, in degrees. 0 looks at the viewer, 90 to the right and 180 away. The others are mirrored.",
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "picture",
+    "cellWidth",
+    "cellHeight",
+    "feetX",
+    "feetY",
+    "figureHeight",
+    "sides"
+  ],
+  "additionalProperties": false
+}

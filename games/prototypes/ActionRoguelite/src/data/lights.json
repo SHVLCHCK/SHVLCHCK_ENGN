@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/lights.schema.json",
+  "formatVersion": 1,
+  "lights": [
+    {
+      "name": "Torches",
+      "main": { "degreesAround": -28, "degreesUp": 62, "color": "#ffd9ae", "strength": 0.62 },
+      "ambientColor": "#d8b4b8", "ambientStrength": 0.3,
+      "torchStrength": 0.5,
+      "background": "#0c080c",
+      "darkCorners": 0.35
+    },
+    {
+      "name": "Moonlight",
+      "main": { "degreesAround": -28, "degreesUp": 62, "color": "#a9c4ff", "strength": 0.6 },
+      "ambientColor": "#8fa3e0", "ambientStrength": 0.24,
+      "torchStrength": 0.4,
+      "background": "#070a14",
+      "darkCorners": 0.35
+    }
+  ]
+}
