@@ -75,6 +75,21 @@ public sealed partial class EngineInfoTests
         Assert.Equal(Version.Parse(EngineInfo.Version), newest);
     }
 
+    [Fact]
+    public void TheMakingOfPageListsEveryMakingOfFile()
+    {
+        string folder = Path.Combine(Repository, "docs", "dev", "makingof");
+        string page = File.ReadAllText(Path.Combine(folder, "README.md"));
+
+        string[] missing = Directory.GetFiles(folder, "R*.md")
+            .Select(path => Path.GetFileName(path))
+            .Where(name => MakingOfName().IsMatch(name) && !page.Contains($"]({name})"))
+            .Order()
+            .ToArray();
+
+        Assert.True(missing.Length == 0, $"docs/dev/makingof/README.md has no line for: {string.Join(", ", missing)}");
+    }
+
     private static string ReadChangelog()
     {
         return File.ReadAllText(Path.Combine(Repository, "docs", "CHANGELOG.md")).ReplaceLineEndings("\n");
