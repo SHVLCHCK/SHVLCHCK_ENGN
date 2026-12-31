@@ -8,7 +8,9 @@ Everything in SFXEDTR up to version 26.12.8.24 was tried on the PC and the Mac a
 |---|---|
 | [SFXEDTR on the PC](#sfxedtr-on-the-pc) | Library, sounds, rooms, timeline, scenes, manual |
 | [A new game on the PC](#a-new-game-on-the-pc) | Settings, portable, download, gamepad, breakout |
-| [Common Ground on the PC](#common-ground-on-the-pc) | A round with a badger at its end, a large crowd, the hillside with a boar, and a battle in the yard |
+| [ActionRoguelite on the PC](#actionroguelite-on-the-pc) | The first room: her look, the view, the light, how she moves, the fight, and the tunnels |
+| [Common Ground on the PC](#common-ground-on-the-pc) | A quest in the lane, a round with a badger at its end, a large crowd, the hillside with a boar, and a battle in the yard |
+| [The wooden shelf](#the-wooden-shelf) | Wood, cartridges that rise, the new Starter cartridge |
 | [The AI agent page](#the-ai-agent-page) | The new design of the shelf's page, with your changes |
 | [Start page](#start-page) | The page that links to all manuals |
 | [On the Mac](#on-the-mac) | After you push |
@@ -87,6 +89,17 @@ Start `start\Windows\SFXEDTR.cmd`. A large file was split, so this is a quick lo
 - [ ] Open a few effects and change the backdrop. Is the picture as before?
 - [ ] With the pointer in the view: touch water and the pond, pull the ball, draw marks and turn the camera.
 
+### The page Sounds
+
+Start `start\Windows\SFXEDTR.cmd` and go to **Sounds**, beside **Library**.
+
+- [ ] Rest the mouse on a few cards. Do you hear each one, and does it stop when the mouse leaves?
+- [ ] Move the mouse quickly over many cards. Is that pleasant, or should a card wait a moment before it is heard?
+- [ ] Take **Sound** away. Is the page silent?
+- [ ] Press **New sound**, choose one, give it a name and make it. Is it easy to understand?
+- [ ] In the **Library**, search for `thunder hills`. Does it say that the page Sounds has something?
+- [ ] Do you miss anything in the library that is now under **Sounds**?
+
 ## A new game on the PC
 
 Make one on the shelf (`start\Windows\Shelf.cmd`, cartridge **Starter**, **Make the game**). Then, in the new game's folder:
@@ -96,6 +109,20 @@ dotnet run --project engine -- export .
 ```
 
 Unpack the zip from `release` into a folder of its own, and start the game there.
+
+### The engine's intro (26.12.9.12)
+
+Two small games with the intro are ready in `D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\artifacts\intro-trial`. Start `Intro Trial.exe` in `Full` and in `Short`.
+
+- [ ] Does the picture look as it should, in colors and sharpness, and does it run smoothly?
+- [ ] Is the sound clean, loud enough, and together with the picture?
+- [ ] Press **Enter** in the middle of the intro. Does the title screen come, and stay until you press **Enter** again?
+- [ ] The same with a mouse button and with a gamepad.
+- [ ] In the game's settings, change the main volume and turn on full screen. Does the intro follow both at the next start?
+- [ ] Close the window during the intro. The game should close, and show the intro again at the next start.
+- [ ] On the shelf, open **Use an AI Agent** and check **Include engine intro**. Does **Use short intro** appear below it?
+- [ ] Publish the package with the decoders. [Video-Decoders.md](../../../docs/dev/Video-Decoders.md#publish-the-package-for-windows) has the six clicks.
+- [ ] After your push, take the Mac package from GitHub, as [the same page](../../../docs/dev/Video-Decoders.md#add-the-package-for-the-mac) says, or ask Claude to do its part.
 
 ### Download
 
@@ -125,19 +152,262 @@ Title screen, **Settings**.
 
 - [ ] **Keys and buttons** with the 8BitDo gamepad: give an action a new button and use it. Skip if you did this already.
 
+### Change its files (26.12.9.10)
+
+Make the game anew and export it, because one from before cannot do this. Unpack the zip into a folder of its own.
+
+- [ ] Choose **Make portable**. Are all files of the game in `data\game` beside it? Close the game, change something there, such as `title` in `game.json`, a text in `menus.json` or a picture, and start it again. Is the change there?
+- [ ] Break a file, for example by deleting a comma in `data\game\menus.json`. Does the message make sense to a player, and does the game go on with its own file?
+- [ ] Choose **Stop being portable**. Is a file such as `data-2026-12-31.zip` beside the game with everything in it, is `data` gone, and are your settings still there?
+- [ ] Without portable mode: make a folder `mods` beside the game with only one changed file, with the same name and folder as in the zip. Is the change there after a start?
+- [ ] Read **CHANGE THE GAME** in `README.txt`. Would a player understand it?
+
 ### Breakout from the new prompt
 
 - [ ] Make a new breakout game with the prompt from the shelf (**Use an AI Agent**). Do the bricks really break into pieces?
 
+## ActionRoguelite on the PC
+
+Run this in `D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN`:
+
+```powershell
+dotnet run --project games/prototypes/ActionRoguelite/src -c Release
+```
+
+Walk with the arrow keys or W, A, S and D. **Space** swings the tool, **Q** changes it, **V** changes the view, and **L** changes the light.
+
+### The first room (26.12.9.13)
+
+- [ ] Do you like her look, and the look of the clods and the room? Everything after this is drawn in that style.
+- [ ] Press V a few times. Which view is best: 50 degrees (Claude's choice), 38 or 62?
+- [ ] Press L. Torches (Claude's choice) or moonlight? Are the torches too orange?
+- [ ] Does she stand on the ground, or does she float or look like cardboard?
+- [ ] Walk behind the pillar and behind a clod. Is the line around her good, and is she always where she should be?
+- [ ] Walk around with a gamepad. Nobody has tried it yet.
+
+### She moves (26.12.9.14)
+
+She is now made of parts that move at their joints. There is nothing to hit yet.
+
+- [ ] Run in circles and zigzags. Does she move well, or like a paper doll? Do her feet slide?
+- [ ] Swing the shovel and the pickaxe, standing and running, to all sides. Does a blow feel as if it has weight? Is it fast enough?
+- [ ] Watch her ponytail and scarf. Too much, too little, or right?
+- [ ] Stop and turn quickly. Does a part of her jump in a way that bothers you?
+- [ ] Can you see the clods better now? They are lighter, and the ground is darker.
+
+### The fight (26.12.9.15)
+
+Swing with **Space**, roll with **Shift**, dig with **E** and change the tool with **Q**. On a gamepad: bottom button, right shoulder, left shoulder and right face button. Four waves come, and the last one is the largest.
+
+- [ ] **Is it fun?** Would you play this room again? This matters more than everything below.
+- [ ] Can you beat it, and is it too easy or too hard?
+- [ ] Was each hit you took your own fault, because you had seen the warning?
+- [ ] In the last wave, do you still see who attacks and where she is?
+- [ ] Do the blows feel strong? Are shaking, flashing and the short stops right, or too much?
+- [ ] Shovel or pickaxe: is there a reason to change between them?
+- [ ] Do holes help, and does it look right when somebody falls into one and climbs out?
+- [ ] Break the lighter wall at the back right, and get the hearts behind it.
+- [ ] Try a gamepad. Does it vibrate well, and do the buttons lie well in the hand?
+- [ ] Turn on **Calm effects** in the settings. Is it calm enough?
+- [ ] Does everything stay smooth on your PC in full screen?
+
+### Tunnels that change every night (26.12.9.16)
+
+The same command. Walk through a way at the back of a room to go on. In a resting place, **Space** beside the rope climbs up. Upgrades, the village and the Landlord are still missing.
+
+- [ ] Go down all three levels to the empty hall. An automatic player needs about four minutes. How long do you need, and is it too easy?
+- [ ] Do the signs help you to choose, and can you see them well above the ways?
+- [ ] Do the ways close and open clearly enough?
+- [ ] Is going from room to room smooth, and is the fade too long or too short?
+- [ ] Are the rooms different to fight in? Is there one that you do not like? The pause menu shows the number of the night, and the top right corner the level and the room.
+- [ ] Break a wall of lighter earth in another room than the first. Did you notice it by yourself?
+- [ ] Quit in the middle of a night, start again and choose **Play**. Does it go on where you were?
+- [ ] Get beaten. Is it right that the next night begins at once?
+- [ ] Choose **Choose a night** on the title screen, type 4711 and play it. Try the page with the mouse and a gamepad too.
+- [ ] Look at the map in the pause menu. Can you follow the lines, although many cross?
+
+### Upgrades (26.12.9.17)
+
+The same command. New keys: **F** throws a jar, **R** changes the jar, **Q** has a third tool, the two trowels. On a gamepad: left face button throws, top button changes the jar, and right face button the tool. View and light are now on pressing the right and the left stick. After a won fight, choose a card with left and right and **Enter**, with a click, or with the bottom button.
+
+- [ ] **Does a night feel different because of what you chose?** This matters more than everything below.
+- [ ] Do you understand each card at once? Do you like how the cards look?
+- [ ] Is there an upgrade that you always take, or never?
+- [ ] An upgrade counts from the next room on. Is that all right, or does it feel wrong?
+- [ ] Try the three tools. Are the trowels worth it?
+- [ ] Try the three jars. Do you use them, and are two for each room right?
+- [ ] On level 2 or 3, meet the boar, the toad and the lantern mole. Do you see what each one is about to do? Does the boar run into walls, and do you go for the mole first?
+- [ ] There are more enemies in every room than before. Too many, too few, or right?
+- [ ] Do you like the first drawings of the three new enemies? They are finished in step H.
+- [ ] Get beaten, or begin a new night over a saved one. Half of the bricks are gone. Fair?
+- [ ] Look at **What she has** in the pause menu.
+- [ ] Quit in the middle of a night and go on. Are upgrades, bricks, tool and jar still there?
+
+### The bag (26.12.9.18)
+
+The same command. **I** or **Tab** opens the bag when a room is quiet. **C** eats a honey cake.
+
+- [ ] Fill, sort and empty the bag with the mouse, and then with a gamepad. What feels slow?
+- [ ] Put on other hats, boots and charms. Do you feel a difference when you fight?
+- [ ] Are 12 squares too few?
+
+### The village (26.12.9.19)
+
+The same command, and **Play**. Walk with the arrow keys, or click the ground. **Space**, **Enter** or a click uses what you stand beside: the well, the chest, an empty place or a villager. **Escape** pauses. The chest is now only here, no longer at resting places.
+
+- [ ] **Does the village make you want one more night?** This matters more than everything below.
+- [ ] Find the oven (a house sign), climb the rope, and build the bakery. Do you feel the honey cake in the next night?
+- [ ] Is it clear what each empty place wants, and what it gives?
+- [ ] Does watching it rise feel good, or is it too short?
+- [ ] Talk to the villagers before and after you build.
+- [ ] Put things into the chest. Is it annoying that you must do this by hand, or a good choice?
+- [ ] The enemies now attack a bit more often. Too hard, too easy, or right?
+- [ ] Try the village with a gamepad.
+
+### The Landlord (26.12.9.20)
+
+To try him at once, without playing a night down to him, run this. Nothing of it is saved:
+
+```bat
+set "ACTIONROGUELITE_ROOM=landlords-hall" & dotnet run --project games/prototypes/ActionRoguelite/src -c Release & set "ACTIONROGUELITE_ROOM="
+```
+
+She has every tool and jar there, but no upgrades and only five hearts, so he is harder than at the end of a night. Blows count only while he is dazed: lure him to the bell and swing at it.
+
+- [ ] **Is he fair?** Was each hit your own fault, because you had seen the sign? This matters more than everything below.
+- [ ] Do you understand by yourself what the bell is for, and when it is ready again?
+- [ ] Can you learn his attacks, because they come in the same order each time? Does each of the three stages feel different?
+- [ ] Do the yellow arrows tell you in time how far a wall comes? Is it all right that walls push and do not hurt?
+- [ ] He stands behind the bell, or very close to her. Do you still see enough?
+- [ ] Is the fight too long or too short? An automatic player needs about a minute.
+- [ ] Do you like how he looks and moves? He is finished in step H.
+- [ ] Go down to him in a whole night, with upgrades. Is he still strong enough? Then climb the rope.
+- [ ] Try him with a gamepad.
+
+### Everybody is drawn (26.12.9.21)
+
+Start the game as above, and **Play**.
+
+- [ ] **Do they all belong together?** Is anybody still wrong?
+- [ ] Is the heroine the one from the cartridge?
+- [ ] Open the bag and put on each hat and each pair of boots. Do you see at once what she wears?
+- [ ] Roll, throw a jar, dig and eat a honey cake (**C**) while you have lost a heart. Does each movement look right?
+- [ ] Can you tell the big clod, the rat, the boar, the toad and the lantern mole apart at once in a crowd?
+- [ ] Walk close to the villagers and talk to them. Do they look at you, and is the talking pleasant?
+- [ ] The Landlord, with the command above: are his attacks easy to read from how he moves?
+
+### Tunnels, village and effects (26.12.9.22)
+
+Start the game as above, and **Play**. To go straight to a room, run this in the Command Prompt. The number after `@` is the level, 1 to 3:
+
+```bat
+set "ACTIONROGUELITE_ROOM=wide-hall@2" & dotnet run --project games/prototypes/ActionRoguelite/src -c Release & set "ACTIONROGUELITE_ROOM="
+```
+
+- [ ] **Which view should stay?** Press **V** in a fight: middle, low or high. I would keep the middle one.
+- [ ] **Which light should stay in the tunnels?** Press **L**: each place its own, torches, or moonlight. I would keep each place its own.
+- [ ] **Which light should stay in the village?** Press **L** there: evening, blue hour or golden afternoon. I would keep the evening.
+- [ ] Do the three levels feel like three places? Is one of them too dark or too colorful?
+- [ ] Do you always see her, every enemy and every orange sign at once? Look at the brown clods on the first level above all.
+- [ ] Does anything that stands around look as if you could pick it up?
+- [ ] In the village: do you see from the well what is built and what is missing?
+- [ ] Do you like the moments when a building rises, a chest waits, an upgrade is chosen and only one heart is left?
+- [ ] Confetti when the Landlord is beaten, deep under the ground: funny or wrong?
+- [ ] Is it smooth in a large fight, at the size of your screen?
+- [ ] Turn on **Calm effects**. Is anything still too restless?
+- [ ] In SFXEDTR, look at the four new effects: **Honey splash**, **Picked up**, **Light from a chest** and **Flames on the ground**.
+
+### The story, sounds and music (26.12.9.23)
+
+Start it with headphones, in the Command Prompt:
+
+```bat
+dotnet run --project games/prototypes/ActionRoguelite/src -c Release
+```
+
+The beginning only comes in a new village. To see it again, move your saved game aside first (**Settings**, **Open the save folder**).
+
+- [ ] **Read the four pages of the beginning.** Do you understand why she goes down? Is the Landlord funny or too much?
+- [ ] **Listen to the music** in the village, in a tunnel, in a fight and in the hall. Is it the song you want? Is it too loud or too quiet? Set **Music** in the settings if it is.
+- [ ] Listen to steps on the four kinds of ground, hits, earth and the walls of the hall. Does anything sound wrong or tiring?
+- [ ] Can you hear the echo change from one level to the next?
+- [ ] Do the murmurs fit the four villagers and the Landlord?
+- [ ] Talk to each villager, also after a night. Are the lines good, and is any one repeated too soon?
+- [ ] Read the Landlord's first letter after a night, and his words in the hall. Can you read them while you fight?
+- [ ] After a night, does the page say what you need: what you found, how far you came, what is missing?
+- [ ] When the bell tower stands: is the end a good one?
+- [ ] **Which light should stay?** Press **L**. The view is settled: only the middle one is left.
+
 ## Common Ground on the PC
 
-The first five of the nine steps for enemies and fights. Run this in `D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN`:
+The first eight of the nine steps for enemies and fights. Run this in `D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN`:
 
 ```powershell
 dotnet run --project games/CommonGround/src -c Release -- green
 ```
 
 Walk with the arrow keys or W, A, S and D. **X** swings, **Space** rolls, **E** and **Q** choose what comes: an easy, normal or hard round, or a crowd of rats. **X** begins it.
+
+### Systems in the engine, and the fence (26.12.9.11)
+
+The code that draws the maps, fights and battles is in the engine now. Nothing should look or play differently.
+
+- [ ] Play each corner for a minute: `-- green`, `-- hillside`, `-- yard` and `-- lane` at the end of the command above. Is anything different from before?
+- [ ] See the new fence. In `games/CommonGround/src/data/lane/lane.json`, change the second, third and fourth line of `"rows"` to these, start `-- lane` and walk to the right of the well:
+
+  ```text
+      "T....b...::....ffff.PT",
+      "P..xxxxx.::....f..f..T",
+      "T..xxxxx.::....ffff..T",
+  ```
+
+  Do the corners and the sides look right? Put the old lines back afterward, or discard the change in GitHub Desktop.
+- [ ] The Miller's Key keeps its old fence, because it was made before. Should it get the new one?
+
+### Three games that a new AI made (26.12.9.9)
+
+Sonnet 5.6 made them from the prompt alone. Start each with `dotnet run --project src` in its folder.
+
+- [ ] `D:\SHVLCHCKGames\LanternLeap`, a platformer. Can you get to the boss with five hearts, and beat it?
+- [ ] `D:\SHVLCHCKGames\BogNight`, five minutes against a crowd. Is it too hard or too easy?
+- [ ] `D:\SHVLCHCKGames\MillersKey`, a village, a key and one fight in turns. Can you finish it?
+- [ ] The real test: give one of the three descriptions with [the prompt](../../../docs/man/New-Game-Prompt.md#the-prompt) to ChatGPT, with a copy of the engine and an empty folder. [What to look at afterward](../../../docs/dev/Engine-Design.md#what-step-111-settled).
+
+### A new game from a corner (26.12.9.8)
+
+This makes a new game that starts with the green, in a folder of its own:
+
+```powershell
+dotnet run --project tools/Shvlchck.Cli -- new RatParty "C:/Games/Rat Party" --like green
+```
+
+```powershell
+dotnet run --project "C:/Games/Rat Party/src"
+```
+
+- [ ] Does it start, with its own title and only the green?
+- [ ] Open its **How to play**. Does anything there speak of the hillside, the yard or the lane?
+- [ ] If you like, try `hillside`, `yard` or `lane` instead of `green`, each with another name and folder.
+- [ ] Look at [which kind of game needs which parts](../../../docs/man/AI-Guide.md#fights-and-enemies) in the guide. Does it answer it for a game you have in mind?
+
+### The lane (26.12.9.7)
+
+```powershell
+dotnet run --project games/CommonGround/src -c Release -- lane
+```
+
+Walk with the arrow keys or W, A, S and D. **E** talks and opens, **Q** shows what is to do.
+
+- [ ] Talk to the baker. Is it clear what you have to do?
+- [ ] Take the way west, win on the green (easy is fine), and see that you come back by yourself. Three seconds after the win: too fast or too slow?
+- [ ] Do the same on the hillside (north) and in the yard (east). The best results page shows first on the green and the hillside.
+- [ ] Try the chest before all three are won. Does it say why it stays shut?
+- [ ] Open the chest, then the gate, and take the cake to the beekeeper. Do you hear the tune at the end?
+- [ ] Close the game in the middle and start it again. Are you where you were, with your things and wins?
+- [ ] Press **Q**, and also **What is to do** in the pause menu. Is the page clear, open and done?
+- [ ] **Start the story again** and **Back to the lane** in the pause menus. Do they do what you expect?
+- [ ] The same with a gamepad: bottom button talks and opens, top button shows what is to do.
+- [ ] Do the baker, the chest, the gate and the beekeeper look right? The pictures are from Deep Sett and the green.
 
 ### Music and best results (26.12.9.6)
 
@@ -240,6 +510,18 @@ Choose a crowd with **E** before you begin, and press **E** until the line at th
 - [ ] Roll through the crowd. Does it get you out?
 - [ ] Press **E** until there are 800 rats. Does it stay smooth?
 - [ ] Try it with a gamepad: the left face button swings, the bottom one rolls.
+
+## The wooden shelf
+
+Start the shelf with `start/Windows/Shelf.cmd`.
+
+- [ ] Does it look like real wood, and like the drawing you approved?
+- [ ] Point at both cartridges. Do they rise nicely, and is the sentence easy to read?
+- [ ] New in 26.12.9.8: the cartridge of **Common Ground**. Does it look right between the others, and does a click start the game?
+- [ ] Click **SFXEDTR**. Can you read the box that says it is being built?
+- [ ] Use only the keyboard: **Tab**, the arrow keys and **Enter**. Do you always see where you are?
+- [ ] Make the window very wide, very narrow and very low. Does the wood follow, and can you scroll in the low one?
+- [ ] Is the wood sharp enough on your screen? With Windows at more than 100 percent it is a little soft.
 
 ## The AI agent page
 

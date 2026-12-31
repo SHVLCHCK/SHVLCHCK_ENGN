@@ -147,6 +147,8 @@ Nobody has listened to these yet. The rows come from measurements and from what 
 | Where | What looks poor | Idea | Step | Status |
 |---|---|---|---|---|
 | Anything very bright, such as lit windows | Small steps at its edges, also with smooth edges | Tame the four samples of an edge before they are mixed | 80 | Open |
+| Smoke | Chimney smoke | From far away, as in the village of ActionRoguelite, it looks like a row of pink beads | More and softer puffs that overlap | 123 | Open |
+| Copies behind a dash | Copies behind a dash | Plain blue shapes that are easy to miss in a fight | Let the copies keep the picture of the person, only fainter | 123 | Open |
 | Backdrops with roofs | Ragged edges of the shadows below roofs | Softer edges, or a finer picture of the shadows near the camera | 80 | Open |
 | Bright light in pixel art | The glare is smooth, while everything else has large pixels | Draw the glare in the pixels of the art, with few colors | 80 | csb decides |
 | The timeline of SFXEDTR | A sound is only a short mark, so one cannot see when it ends | Read how long the file is, and give it a bar | 98 | Open |
