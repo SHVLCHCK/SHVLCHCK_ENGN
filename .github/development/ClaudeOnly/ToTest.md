@@ -176,6 +176,14 @@ dotnet run --project games/prototypes/ActionRoguelite/src -c Release
 
 Walk with the arrow keys or W, A, S and D. **Space** swings the tool, **Q** changes it, **V** changes the view, and **L** changes the light.
 
+### Publishing it (27.1.0.0)
+
+The zip in `artifacts\release` is made with 27.1.0.0.
+
+- [ ] Push `development`, wait until the build on GitHub is green, and merge it into `main`.
+- [ ] Unpack `D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN\artifacts\release\ActionRoguelite.zip` into an empty folder, start `ActionRoguelite.exe` and play for a minute.
+- [ ] Publish it with the steps under **Publish** in [GitHub-Release.md](../../../games/prototypes/ActionRoguelite/release/GitHub-Release.md).
+
 ### After the code review (26.12.9.25)
 
 What a player notices is small, so a short look is enough. Use the new `artifacts\release\ActionRoguelite.zip` for the points under **The release**.
