@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../schemas/quest-map.schema.json",
+  "formatVersion": 1,
+  "player": {
+    "box": { "tilesWide": 0.8, "tilesHigh": 0.8 },
+    "tilesPerSecond": 5,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.07,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+  "withinTiles": 1.1,
+  "secondsOfMessage": 4,
+  "view": {
+    "tilesWide": 20,
+    "tilesHigh": 11.25,
+    "camera": {
+      "waitingArea": { "width": 0, "up": 0, "down": 0 },
+      "lookAhead": { "distance": 0, "secondsBehind": 0 },
+      "heightAboveFeet": 0.4,
+      "secondsBehind": 0.12,
+      "secondsBehindInHeight": 0.12,
+      "edgeSpace": 3
+    }
+  },
+  "texts": {
+    "help": "Walk: {move-up}, {move-left}, {move-down} and {move-right}.  Open: {use}.  Map: {back-to-map}.  Pause: {pause}.",
+    "open": "Open it: {use}",
+    "carries": "You carry: {things}",
+    "found": "Found: {things}",
+    "opened": "The door is open.",
+    "empty": "The chest is empty."
+  },
+  "openSound": "sounds/placeholder_open.wav",
+  "lockedSound": "sounds/placeholder_locked.wav",
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "empty", "mark": "player" },
+      "1": { "shape": "empty", "mark": "first-chest" },
+      "2": { "shape": "empty", "mark": "second-chest" },
+      "D": { "shape": "empty", "mark": "door" }
+    },
+    "rows": [
+      "########################",
+      "#..............#.......#",
+      "#..............#.......#",
+      "#..1...........#.......#",
+      "#..............#.......#",
+      "#.....####.....#.......#",
+      "#..............D....2..#",
+      "#......P.......D.......#",
+      "#..............#.......#",
+      "#.....####.....#.......#",
+      "#..............#.......#",
+      "#..............#.......#",
+      "########################"
+    ]
+  }
+}

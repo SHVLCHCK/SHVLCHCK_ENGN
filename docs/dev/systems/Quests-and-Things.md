@@ -66,6 +66,7 @@ The files are `quests.json`, `finds.json` and `inventory.json`.
 
 ## Read next
 
+- [The space Quests and things](../../../games/Spaces/src/QuestsAndThings/README.md) in the new Common Ground, to see a quest with a key and two chests
 - [Quests, doors, keys and chests](../../man/AI-Guide.md#quests-doors-keys-and-chests) and [Things in a bag and a chest](../../man/AI-Guide.md#things-in-a-bag-and-a-chest) in the guide
 - [The rules for quests and finds](../../../.github/agents/SHVLCHCK-Fights.agent.md), and [for bags and numbers](../../../.github/agents/SHVLCHCK-RoomsAndThings.agent.md)
 

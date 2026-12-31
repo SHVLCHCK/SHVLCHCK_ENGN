@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../schemas/area.schema.json",
+  "formatVersion": 1,
+  "name": "first area",
+  "exitColor": "#5cc8a8",
+  "exits": {
+    "to-second": { "leadsTo": "moving/between-areas/placeholder_second-area.json", "place": "to-first" }
+  },
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "empty", "mark": "player" },
+      "2": { "shape": "empty", "mark": "to-second" }
+    },
+    "rows": [
+      "####################",
+      "#..................#",
+      "#..................#",
+      "#....##............#",
+      "#....##............#",
+      "#...............####",
+      "#....P............2#",
+      "#...............####",
+      "#..................#",
+      "#.......####.......#",
+      "#..................#",
+      "####################"
+    ]
+  }
+}

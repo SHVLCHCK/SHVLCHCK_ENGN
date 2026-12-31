@@ -29,8 +29,8 @@ This page says what we build next: the steps that are still to come, the rules f
 |---|---|---|---|---|
 | [126. Fill the archive](#what-step-126-settled) | Done | A shelf of all our games, each with a download | Sonnet 5.6 | high |
 | [127. Shrink the documents](#what-step-127-settled) | Done | Short pages that you can read | Opus 5.6 | high |
-| [128. Draw the map and the first spaces](#step-128-draw-the-map-and-the-first-spaces) | Next | A map to click through, and a fight with a red block | Opus 5.6 | high |
-| [129. Try the new way once](#part-2-the-new-common-ground) | Waiting | A short table that says which way was better | Sonnet 5.6 | medium |
+| [128. Draw the map and the first spaces](#what-step-128-settled) | Done | A map to click through, and a fight with a red block | Opus 5.6 | high |
+| [129. Try the new way once](#step-129-try-the-new-way-once) | Next | A short table that says which way was better | Sonnet 5.6 | medium |
 | [130. Add fights, quests and talking](#part-2-the-new-common-ground) | Waiting | Many more places light up on the map | Opus 5.6 | medium |
 | [131. Add the worlds in 3D](#part-2-the-new-common-ground) | Waiting | A block car to drive and a block boat that floats | Opus 5.6 | medium |
 | [132. Add sound, menus and the crowd](#part-2-the-new-common-ground) | Waiting | The whole map, with dashed places for what is missing | Opus 5.6 | medium |
@@ -60,40 +60,46 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 128: Draw the map and the first spaces
+### Step 129: Try the new way once
 
-Step F3 of [the foundation round](#part-2-the-new-common-ground). Its version is 27.1.0.3.
+Step F4 of [the foundation round](#part-2-the-new-common-ground). Its version is 27.1.0.4.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** every later space copies what is built here, and csb judges the look.
+**Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** the work is starting fresh AIs, measuring and comparing. The fresh AIs do the thinking.
 
 ```text
-Do step 128 of the SHVLCHCK game engine, which is step F3 of the foundation round: draw the map and the first spaces of the new Common Ground. Its version is 27.1.0.3.
+Do step 129 of the SHVLCHCK game engine, which is step F4 of the foundation round: a small trial that shows whether fresh AIs make a game better in the new way than in the old one. Its version is 27.1.0.4.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What the last steps settled", and in "The foundation round" chapter 1 with "How a space is built" and "The rule for old code", "Part 2: The new Common Ground", and "The page for each space" in chapter 5. Then read docs/dev/Engine-Design.md, the pages Moving, Fights, Quests-and-Things, Levels and Menus in docs/dev/systems, docs/man/Engine-Systems.md, and .github/agents/SHVLCHCK-Fights.agent.md and SHVLCHCK-SeenFromAbove.agent.md. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What the last steps settled", and in "The foundation round" chapter 1 and "Part 2: The new Common Ground". Then read games/Spaces/docs/man/README.md and the three pages beside its spaces. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository.
 
-The common ground that exists stays as it is, in games/CommonGround. "new --like" copies its corners until step F23, so nothing in it may change. Build the new one beside it, in a folder of its own under games/. Make it with the command "new", so that it begins like any new game. Step F7 switches over.
+The question: which way gives a new AI the better game?
+- The old way: "new" with "--like green", from a corner of games/CommonGround, as the guide says today.
+- The new way: "new" without "--like". The AI then takes what it needs from the spaces in games/Spaces, by the pages beside their code.
 
-Build:
-1. The list of spaces: one place in the code or data that names all 15 spaces with their subspaces, as the table in chapter 1 has them, and says which are built.
-2. The menu, a map that draws itself from this list: Common Ground in the middle, the spaces around it, their subspaces outside. What is not built yet is dashed. A click goes in, Escape goes back. It also works with the keyboard and a gamepad. Leave room for red places, which step F7 adds for spaces whose tests fail.
-3. The blocks and lines that all spaces share: the player is a blue block, an enemy a red one, each with a mark that shows where it faces. A sword is a line. An arrow, a fireball and lightning are lines from A to B. The behavior is real: an arrow flies, lightning hits at once, a fireball explodes.
-4. Three spaces, with only the engine's systems:
-   - Moving: from above, run and jump, and between areas.
-   - Fights: from above. A sword, an arrow, a fireball and lightning against red blocks that notice, warn and strike.
-   - Quests and things: quests, keys and chests.
-   Their other subspaces are dashed and come in step F5.
+Prepare:
+1. Make two copies of the repository outside of it, in the Windows Temp folder, with "git clone" from the local folder. Nothing in the real repository may change during the trial.
+2. In the copy for the new way, take games/CommonGround out of the way of the reader: AGENTS.md, docs/man/AI-Guide.md, docs/man/Engine-Systems.md and docs/man/Command-Line.md there must lead to games/Spaces and its pages instead of the corners. Write in a few lines how to take a space: its folder, its data, src/Shared, and its libraries in the project file. Keep this text, because step F16 needs it. The copy for the old way stays as it is.
+3. Both copies must build before the trial starts.
 
-Rules for a space: at most 300 lines of code for each subspace, only what the system needs, in names that a new AI understands. Everything that changes how it looks or plays is in data files. Names of pictures, sounds, effects and data begin with placeholder_, names in code never do. When a space needs something that another game could use too, it belongs into the engine: if it is small, build it there with tests and name it in your report, and otherwise stop and ask. Do not copy from the finished games.
+The trial:
+- Use one sentence that describes a small game which both ways can make, such as: "Make a small game seen from above in which a miner walks through a cave, fights off three bats and opens a chest with a key." Write it down before the first run, and give every AI exactly the same one, with only the folder of its copy and the folder for its game added. No hints and no answers to questions: if an AI asks, tell it to decide by itself.
+- Start four fresh AIs as subagents, Claude Sonnet 5.6 with medium effort: two for each way. This prompt is the permission for these four. Run them one after the other, so that they do not slow each other down.
+- Measure for each: the time, the tool calls and tokens, how many builds and test runs failed on the way, whether the game starts, whether its tests pass, and whether everything in the sentence is in the game. Check this yourself with "run" and with pictures. Do not take the AI's word for it.
+- Then read what each one made: lines of code, what was copied and is never used, what was built again although the engine has it, names and pictures left over from the example, and mistakes. Write down what each AI looked for and did not find.
 
-Each space has tests of its own, and one page beside its code with three parts: what it does, in three sentences and one picture, which files to change, and what usually goes wrong. Take the last part from mistakes that really happened. A test checks that every built space has its page and that the files named in it exist. Another one checks the limit of 300 lines and the names with placeholder_.
+Four runs are a small trial, so say how sure the result is. If the new way isn't better, stop and tell csb before step F5, with what you think is the reason. If it is better, say what would make it better still.
 
-Look at the map and each space yourself in pictures that the command "run" saves, at 1280 by 720 and 2560 by 1440, before you say that it is done. csb may be using the PC: need no visible window, mouse or keyboard, and play no sound out loud.
+Afterward:
+- Put mistakes that really happened into the pages of the spaces, under "What usually goes wrong", and correct what the AIs misunderstood there. If a page or a space of the new Common Ground has a fault, repair it with a test.
+- Do not change "new", and do not build the command "add". That is step F16.
+- Delete the copies in the Temp folder that you made. Keep the four games only as pictures and numbers.
 
-Done when csb can start the new Common Ground, click through the map, walk, jump, go to another area, fight a red block and open a chest with a key, and when the tests of the new game, of what you changed in the engine and of the documents pass.
+csb may be using the PC: need no visible window, mouse or keyboard, and play no sound out loud. Install nothing.
 
-Raise the version, and update docs/dev/makingof/R27.01.00.03.md, the changelog, the release notes page and the pages in docs/dev/systems that change. In docs/dev/Plan.md set the status of the step, write "What step 128 settled", and put the full prompt of step 129 (F4, the small trial) in the place of this one. Commit as "Rules for every step" says. Never push. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+Done when a short table compares both ways, when what was learned is in the pages and in the plan, and when the tests of games/Spaces, of what you changed and of the documents pass.
 
-Report in a few plain lines, with one picture of the map: what is there, how csb starts it, what you chose yourself, and that csb now judges the look, which takes about ten minutes.
+Raise the version, and update docs/dev/makingof/R27.01.00.04.md with the sentence, all numbers and what each AI did, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 129 settled", and put the full prompt of step 130 (F5, fights, quests and talking) in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+
+Report in a few plain lines: the table, which way was better and how sure that is, and what changes in the steps to come.
 ```
 
 ***
@@ -133,7 +139,7 @@ When a step is finished, csb says **"Start the next step on a new thread"** in t
 
 | Work | When |
 |---|---|
-| Move to SDL 3.6 | On its own and not within another step, so that a new problem has only one possible cause. Wait for the first bug-fix release of 3.6. The reason to move is that 3.4 probably stops getting fixes then. Afterward try a real gamepad, because 3.6 can read them through Microsoft GameInput. Try the setting `SDL_JOYSTICK_ASYNC` too: with a search for gamepads on a thread of its own, the engine could stop [leaving out DirectInput](systems/Engine-Base.md#why-directinput-is-left-out). The move needs both checksums, the tests of the structure layouts, and an export on Windows and on a real Mac |
+| Move to SDL 3.6 | On its own and not within another step, so that a new problem has only one possible cause. Wait for the first bug-fix release of 3.6. The reason to move is that 3.4 probably stops getting fixes then. Afterward try a real gamepad, because 3.6 can read them through Microsoft GameInput. Try the setting `SDL_JOYSTICK_ASYNC` too: with a search for gamepads on a thread of its own, the engine could stop [leaving out DirectInput](systems/Engine-Base.md). The move needs both checksums, the tests of the structure layouts, and an export on Windows and on a real Mac |
 | Graphics quality: low, medium and high | Without a date. Water, grass and weather were never tried on a weak graphics card |
 | More for the settings page: window size, choice of screen, a limit for pictures per second, colors for color-blind players, stick sensitivity, languages | Later, without a date |
 | Rebuild the Soundtrack Editor with SHVLCHCK | Right after this round. Its first step is done and waits as `S1-Compose.bundle`, which goes in at the start of step F13. It then lives in `editors/`. [Menus](systems/Menus.md) says what `Shvlchck.Panels` still lacks for it |
@@ -164,6 +170,18 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 128 settled
+
+Step F3 built the map and the first three spaces of the new Common Ground on 2026-12-31, as version 27.1.0.3. It is in `games/Spaces`, and [its manual](../../games/Spaces/docs/man/README.md) says how to use it and how to add a space. The old Common Ground did not change.
+
+- **The list is `src/SpaceList.cs`.** It names all 15 spaces and their subspaces, and the map draws itself from it. A place with a class in the list is built, and all others are dashed.
+- **Three spaces with five subspaces are built:** Moving (from above, run and jump, between areas), Fights (from above), and Quests and things (quests, keys and chests). They have between 111 and 369 lines each with comments and empty lines, and all are below 300 lines of code.
+- **A subspace is a folder for its code and one for its data,** both with its name, and no subspace uses another one. What all share is in `src/Shared`. One page beside the code covers a space with all its subspaces. `SpaceRulesTests` checks all of this for every place that is built, without a change to the test.
+- **Red places are ready.** `SpaceMap` takes the names of the places whose tests fail. Step F7 only has to read them from the small file.
+- **A space without a subspace of its own name opens its first built one.** The middle of the map, and Escape on it, open a small menu with the settings, the manual and the licenses.
+- **Nothing in the engine changed.** The five subspaces needed nothing that it does not have.
+- **Still weak:** the code that draws blocks and lines, `BlockPainter`, is in the game and is copied with a space. Step F16 decides whether it moves into the engine. `new` begins with the round of Starter, so about ten files had to be deleted before the first space could be built. F16 should know that too. No person has played it, and nobody has heard its sounds. The map is made for these 44 places, and its test says when another one no longer fits.
 
 ***
 
@@ -337,7 +355,7 @@ These are [steps 126 to 149](#steps). The times are my own working time, estimat
 
 | Step | What happens | What you see or try | Model, effort | Hours |
 |---|---|---|---|---|
-| **F3. The map and the first spaces** | The map menu, the blocks and lines, and three spaces: Moving, Fights from above, Quests and things | Click around on the map and fight a red block. **You judge the look** | Opus 5.6, high | 1.5 |
+| **F3. The map and the first spaces** | [What step 128 settled](#what-step-128-settled). Done in 27.1.0.3 | Click around on the map and fight a red block. **You judge the look** | Opus 5.6, high | 1.5 |
 | **F4. A small trial** | Fresh AIs make the same small game, some in the old way and some in the new way. We compare | A short table that says which way was better | Sonnet 5.6, medium | 1 |
 | **F5. Fights, quests, talking** | The rest of spaces 1, 2, 4, 5, 9, 12 and 14 that the engine already has, with what ActionRoguelite added | Many more places light up on the map | Opus 5.6, medium | 1.5 |
 | **F6. Worlds in 3D** | Driving, physics, floating, lamps, weather, water, materials | Drive a block car, let a block boat float | Opus 5.6, medium | 1.5 |

@@ -12,12 +12,13 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.0.0 to 27.1.0.2.
+Versions after 27.1.0.0 to 27.1.0.3.
 
 ### Added
 
 - [An archive of our prototypes](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES), with the source, manual, cartridge and songs of every finished game, test program and the first Common Ground, and a copy of the engine that builds them.
 - One short page for each system of the engine in [`docs/dev/systems/`](dev/Engine-Design.md#the-systems), with its libraries, public names, decisions and weak spots.
+- [The new Common Ground](../games/Spaces/docs/man/README.md), a map of everything that the engine can do, made of plain blocks and lines. Its first three spaces show how somebody moves, fights, and follows a quest with keys and chests. The Common Ground of today stays until the new one is complete.
 - [The plan](dev/Plan.md) of what comes next, and [the plan of IMGEDTR](dev/IMGEDTR-Plan.md), the Image Editor.
 
 ### Changed

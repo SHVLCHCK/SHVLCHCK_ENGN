@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../../../schemas/quests.schema.json",
+  "formatVersion": 1,
+  "quests": [
+    {
+      "id": "treasure",
+      "name": "The treasure",
+      "steps": [
+        { "doneWith": ["opened-first-chest"], "says": "Quest: open the yellow chest. It has a key." },
+        { "doneWith": ["opened-door"], "says": "Quest: open the brown door with the key." },
+        { "doneWith": ["opened-second-chest"], "says": "Quest: open the chest behind the door." }
+      ],
+      "finished": "You found the treasure. The quest is done."
+    }
+  ]
+}

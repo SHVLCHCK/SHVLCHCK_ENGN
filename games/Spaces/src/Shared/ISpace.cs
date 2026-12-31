@@ -1,0 +1,29 @@
+// 261231_code
+// 261231_documentation
+using Shvlchck.Core;
+using Shvlchck.Graphics;
+
+namespace Shvlchck.Games.Spaces.Shared;
+
+/// <summary>
+/// A place that shows how one system of the engine works. It knows nothing about the other spaces and nothing about the menus, so it can be
+/// copied into another game.
+/// </summary>
+internal interface ISpace
+{
+    /// <summary>What the game writes at the top now. Names of actions in braces, such as <c>{jump}</c>, become keys.</summary>
+    string TopText { get; }
+
+    /// <summary>What the game writes at the bottom now, such as the keys.</summary>
+    string HelpText { get; }
+
+    /// <summary>Goes on by one step. Nobody calls it while the game is paused.</summary>
+    void Step(InputState input);
+
+    /// <param name="frame">The frame.</param>
+    /// <param name="blend">How far the picture is between the last two steps. It is 1 while the game is paused.</param>
+    void Draw(Frame frame, float blend);
+
+    /// <summary>Says what is true now, for tests and for the command <c>run</c>.</summary>
+    void ReportState(GameState state);
+}

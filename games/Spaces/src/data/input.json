@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../schemas/input.schema.json",
+  "formatVersion": 1,
+  "actions": {
+    "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickSteerLeft"],
+    "move-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickSteerRight"],
+    "move-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickSteerUp"],
+    "move-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickSteerDown"],
+    "walk-slowly": ["keyLeftShift", "gamepadLeftShoulder"],
+    "jump": ["keySpace", "keyUp", "keyW", "gamepadSouth"],
+    "sword": ["keyJ", "keySpace", "gamepadSouth"],
+    "arrow": ["keyK", "gamepadWest"],
+    "fireball": ["keyL", "gamepadNorth"],
+    "lightning": ["keyI", "gamepadEast"],
+    "use": ["keyE", "keySpace", "keyEnter", "gamepadSouth"],
+    "back-to-map": ["keyEscape", "gamepadBack"],
+    "pause": ["keyP", "gamepadStart"],
+    "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
+    "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
+    "menu-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+    "menu-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
+    "menu-select": ["keyEnter", "keypadEnter", "keySpace", "gamepadSouth", "gamepadStart"],
+    "menu-back": ["keyEscape", "keyBackspace", "gamepadEast"],
+    "menu-click": ["mouseLeft"]
+  }
+}

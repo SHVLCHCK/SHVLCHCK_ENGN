@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../schemas/area.schema.json",
+  "formatVersion": 1,
+  "name": "third area",
+  "exitColor": "#c58cff",
+  "exits": {
+    "to-second": { "leadsTo": "moving/between-areas/placeholder_second-area.json", "place": "to-third" }
+  },
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "2": { "shape": "empty", "mark": "to-second" }
+    },
+    "rows": [
+      "####################",
+      "#..................#",
+      "#..................#",
+      "#.....########.....#",
+      "#.....#......#.....#",
+      "#.....#......#.....#",
+      "#.....#......#.....#",
+      "#.....###..###.....#",
+      "#..................#",
+      "#..................#",
+      "#2.................#",
+      "####################"
+    ]
+  }
+}

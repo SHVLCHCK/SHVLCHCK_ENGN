@@ -14,6 +14,10 @@ The downloads of Starter, of ActionRoguelite and of all later games are on [the 
 
 [Common Ground](CommonGround/README.md) is not a prototype. It has a corner for each kind of enemy, move or fight that the engine has, and is **the one game here that is made to be copied from**. There are five corners: a green with a round of six waves and a giant badger, a hillside seen from the side on which you run, jump and throw, with a boar before the flag, a yard with a battle in turns, a lane with a quest that leads through these three, and a small lit cellar in 3D with a bag and a chest. [A new game can start from one of them](../docs/man/Command-Line.md#start-from-a-corner-of-common-ground). It has no download yet, but [the shelf](../editors/Shelf/docs/man/README.md) starts it. [Manual](CommonGround/docs/man/README.md) · [Source](CommonGround/src)
 
+## The new Common Ground
+
+[The new Common Ground](Spaces/docs/man/README.md) will replace the one above. It is a map of everything that the engine can do, made of plain blocks and lines, with a space for each system. Moving, Fights, and Quests and things are built, and what is still missing has a dashed line on the map. [Manual](Spaces/docs/man/README.md) · [Source](Spaces/src)
+
 ## Prototypes
 
 | Game&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it is | | | |

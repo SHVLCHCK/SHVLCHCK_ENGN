@@ -62,6 +62,7 @@ Errors: `SHV10001` for an exit that leads nowhere, `SHV21001` for a feel that ca
 
 ## Read next
 
+- [The space Moving](../../../games/Spaces/src/Moving/README.md) in the new Common Ground, to see all three libraries with plain blocks
 - [Games seen from above](../../man/AI-Guide.md#games-seen-from-above), [Run and jump](../../man/AI-Guide.md#run-and-jump) and [Go from one area to another](../../man/AI-Guide.md#go-from-one-area-to-another) in the guide
 - [The rules for changing the view from above](../../../.github/agents/SHVLCHCK-SeenFromAbove.agent.md), and [those for fights and jumping](../../../.github/agents/SHVLCHCK-Fights.agent.md)
 

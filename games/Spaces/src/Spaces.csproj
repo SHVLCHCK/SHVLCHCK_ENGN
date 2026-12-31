@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Games.Spaces</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Fights/Shvlchck.Fights.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Finds/Shvlchck.Finds.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Platforming/Shvlchck.Platforming.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Quests/Shvlchck.Quests.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Spaces.Tests" />
+  </ItemGroup>
+
+</Project>

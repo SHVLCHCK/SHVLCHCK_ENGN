@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../schemas/area.schema.json",
+  "formatVersion": 1,
+  "name": "second area",
+  "exitColor": "#f2c14e",
+  "exits": {
+    "to-first": { "leadsTo": "moving/between-areas/placeholder_first-area.json", "place": "to-second" },
+    "to-third": { "leadsTo": "moving/between-areas/placeholder_third-area.json", "place": "to-second" }
+  },
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "1": { "shape": "empty", "mark": "to-first" },
+      "3": { "shape": "empty", "mark": "to-third" }
+    },
+    "rows": [
+      "####################",
+      "#..................#",
+      "#..#..#..#..#..#...#",
+      "#..................#",
+      "####...............#",
+      "#1.................#",
+      "####...............#",
+      "#..................#",
+      "#..#..#..#..#..#...#",
+      "#..................#",
+      "#.................3#",
+      "####################"
+    ]
+  }
+}

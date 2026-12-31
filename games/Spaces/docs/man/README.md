@@ -1,0 +1,108 @@
+# The new Common Ground
+
+A map of everything that the SHVLCHCK engine can do. Each place on it is a **space**, which shows one part of the engine with plain blocks and lines, so that people and AI models can see how it works and copy it. It is being built and will replace [the Common Ground that exists](../../../CommonGround/docs/man/README.md).
+
+![The map, with Common Ground in the middle and its spaces around it](img/map.png)
+
+## The map
+
+Common Ground is in the middle, the spaces are around it, and their subspaces are outside. What has a dashed line is not built yet. Click a space, and Escape brings you back. The line below the map says what the selected place shows.
+
+| Space | What you can do there |
+|---|---|
+| [Moving](../../src/Moving/README.md) | Walk between walls while a small block follows you, run and jump, and go from one area to the next |
+| [Fights](../../src/Fights/README.md) | Fight red blocks with a sword, an arrow, a fireball and lightning |
+| [Quests and things](../../src/QuestsAndThings/README.md) | Follow a quest to a chest with a key, through a door and to a second chest |
+
+You are the blue block. Red blocks are enemies, and the white mark on a block shows where it faces.
+
+## Controls
+
+| | Keyboard | Mouse | Gamepad |
+|---|---|---|---|
+| Choose a place on the map | Arrow keys, or W, A, S and D | Point at it | Left stick or direction buttons |
+| Go in | Enter or Space | Click | Bottom button |
+| Walk or run | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
+| Walk slowly | Left Shift | | Left shoulder button, or push the stick only a little |
+| Jump | Space, W or the up arrow key | | Bottom button |
+| Strike with the sword | J or Space | | Bottom button |
+| Shoot an arrow | K | | Left face button |
+| Throw a fireball | L | | Top button |
+| Strike with lightning | I | | Right face button |
+| Open a chest or a door | E, Space or Enter | | Bottom button |
+| Back to the map | Escape | | Back button |
+| Pause | P | | Start button |
+| Open the menu from the map | Escape or Backspace | Click the middle | Right face button |
+| Choose a line of a menu | Up and down arrow keys, or W and S | Point at it | Left stick or direction buttons |
+| Change a setting that has a bar or choices | Left and right arrow keys, or A and D | Drag the bar, or click the choice | Left stick or direction buttons |
+| Go back from a menu | Escape or Backspace | Click **Back** | Right face button |
+| Turn the pages of **How to play** | Left and right arrow keys, or A and D | Click **< Previous** and **Next >** | Left stick or direction buttons |
+
+These are the keys and buttons at the start. You can choose others for everything inside the spaces in the settings. The keys of the map and the menus stay as they are. The line at the bottom of a space names the keys that you have now.
+
+A space also pauses when you switch to another window. When you are beaten, the fight begins again by itself.
+
+The line **How to play** shows this manual inside the game, and **Licenses** shows the licenses of the software inside it. Both are in the menu that Escape opens on the map.
+
+## Settings
+
+The line **Settings** is in the menu of the map and in the pause menu. The game remembers what you choose.
+
+| Line | What it does |
+|---|---|
+| Sounds | How loud the sounds are |
+| Silent in the background | Nothing is heard while you use another program |
+| Full screen | Fills the whole screen |
+| Text size | Makes the texts of the menus larger |
+| Keys and buttons | Which key or button does what |
+| Open the save folder | Shows the folder with your files |
+| Make portable | Keeps your files beside the game. The next section explains it |
+| Original settings | Sets everything on this page back, also the keys |
+
+## Take it with you
+
+The game can keep your files beside itself, so that you can play on another computer from a USB stick. Unpack the zip into a folder of your own first, and then choose **Make portable** in the settings.
+
+- Your files are then in the folder `data` beside the game. To take everything with you, copy the whole folder that has the game.
+- To install a new version, replace only the program and leave `data` where it is.
+- **Stop being portable** is in the same place. It copies your saves and settings back to your own folder on this computer. If your own folder has different files, the game asks before replacing them. Keep a copy first if you want both sets. The folder `data` is then packed into a file such as `data-2026-12-30.zip` beside the game.
+
+## Change the game
+
+You can change the pictures, sounds, texts and numbers of the game.
+
+1. Choose **Make portable** in the settings. All files of the game are then in the folder `data/game` beside it.
+2. Change a file there. Texts and numbers are in files that end with `.json`, which every text editor opens.
+3. Start the game again.
+
+- You can also make a folder `mods` beside the game and put only the changed files there, with the same names and folders as in `data/game`. This works without making the game portable, and `mods` counts first.
+- When a file has a mistake, the game says which file and line it is, and uses its own file.
+- To have the original again, delete the changed file.
+- A new version of the game keeps the files that you changed, and renews all others.
+
+## Add a space
+
+1. The list in [SpaceList.cs](../../src/SpaceList.cs) has all 15 spaces with their subspaces. The map draws itself from it, and a place without code is dashed.
+2. Put the code into the folder with the name of the place, such as `src/Fights/OnAGrid` for `fights/on-a-grid`, and its data into `src/data/fights/on-a-grid`. Give the place its class in the list.
+3. Write its part of the page beside the code: what it does, which files to change, and what usually goes wrong.
+4. Add its tests to [the test project](../../../../tests/Shvlchck.Spaces.Tests).
+
+The tests check these rules for every place that is built: at most 300 lines of code, no use of another space, a page whose links work, and names of pictures, sounds and data that begin with `placeholder_`.
+
+[placeholder_map.json](../../src/data/placeholder_map.json) has the sizes, colors and words of the map, and [placeholder_blocks.json](../../src/data/placeholder_blocks.json) the colors of the blocks and lines in every space.
+
+## Start the game
+
+Run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+
+```sh
+dotnet run --project games/Spaces/src
+```
+
+To start right in one space, add its name:
+
+```sh
+dotnet run --project games/Spaces/src -- fights/from-above
+```
+
+There is no download, because this is the example for whoever makes a game. An exported game of your own keeps its files beside itself when you make it portable. From the source, use **Open the save folder** to find them.

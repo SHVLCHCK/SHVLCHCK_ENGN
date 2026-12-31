@@ -85,6 +85,7 @@
     <Project Path="games/prototypes/WellSpoken/src/WellSpoken.csproj" />
     <Project Path="games/prototypes/ActionRoguelite/art/ActionRoguelite.Art.csproj" />
     <Project Path="games/prototypes/ActionRoguelite/src/ActionRoguelite.csproj" />
+    <Project Path="games/Spaces/src/Spaces.csproj" />
   </Folder>
   <Folder Name="/editors/">
     <Project Path="editors/SFXEDTR/art/SFXEDTR.Art.csproj" />
@@ -158,5 +159,6 @@
     <Project Path="tests/Shvlchck.StoryMaps.Tests/Shvlchck.StoryMaps.Tests.csproj" />
     <Project Path="tests/Shvlchck.Shelf.Tests/Shvlchck.Shelf.Tests.csproj" />
     <Project Path="tests/Shvlchck.ActionRoguelite.Tests/Shvlchck.ActionRoguelite.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Spaces.Tests/Shvlchck.Spaces.Tests.csproj" />
   </Folder>
 </Solution>
