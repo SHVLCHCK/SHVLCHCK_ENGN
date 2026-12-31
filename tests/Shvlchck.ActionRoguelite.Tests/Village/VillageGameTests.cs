@@ -6,8 +6,10 @@ using Shvlchck.ActionRoguelite.Tests.Nights;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.ActionRoguelite;
+using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Village;
+using Shvlchck.Inventory;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.ActionRoguelite.Tests.Village;
@@ -85,6 +87,25 @@ public sealed class VillageGameTests
         game.Play("wait 120 steps");
         Click(game, VillageVisit.ToPlace(village.Stay.Rules.File.Well));
         Assert.Equal(GameScreen.Well, game.Game.Flow.Screen);
+    }
+
+    /// <summary>She has enough bricks. The text beside the smithy says what is missing, and changes as soon as there is room.</summary>
+    [Fact]
+    public void AFullBagAndChestSayWhySheCannotBuild()
+    {
+        using HeadlessGame<ActionRogueliteGame> game = StartInVillage(Plenty, prepare: TestVillage.FillEverything);
+        VillageVisit village = game.Game.Flow.Village!;
+        Walk(game, "move-up", () => village.Feet.Y >= 8f);
+        Walk(game, "move-right", () => village.Target is { Kind: VillageTargetKind.Place, Name: "anvil" });
+        Assert.Contains("are full", village.FindPrompt(), StringComparison.Ordinal);
+
+        game.Play("press swing");
+        Assert.Equal((0, Plenty), (village.Stay.State.GetLevel("anvil"), village.Stay.KeptBricks));
+
+        village.Stay.Belongings.Grids.Take(new SquarePlace(Belongings.Chest, 0), out _);
+        Assert.DoesNotContain("are full", village.FindPrompt(), StringComparison.Ordinal);
+        game.Play("press swing");
+        Assert.True(village.Stay.Belongings.Has("pickaxe"));
     }
 
     [Fact]
@@ -188,10 +209,12 @@ public sealed class VillageGameTests
         game.Play($"wait {talkSteps} steps");
     }
 
-    private static HeadlessGame<ActionRogueliteGame> StartInVillage(int bricks, bool isBakeryBuilt = false, bool canTakeScreenshots = false)
+    private static HeadlessGame<ActionRogueliteGame> StartInVillage(
+        int bricks, bool isBakeryBuilt = false, bool canTakeScreenshots = false, Action<VillageStay>? prepare = null)
     {
         PlayerFiles playerFiles = PlayerFiles.InMemory();
         VillageStay stay = TestVillage.Create(playerFiles, bricks);
+        prepare?.Invoke(stay);
 
         if (isBakeryBuilt)
         {

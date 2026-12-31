@@ -1156,6 +1156,10 @@
           "description": "At a place where she cannot pay yet.",
           "type": "string"
         },
+        "noRoom": {
+          "description": "At a place where she can pay, but has no room for what the building gives.",
+          "type": "string"
+        },
         "finished": {
           "description": "At a building that is as large as it gets.",
           "type": "string"
@@ -1190,6 +1194,7 @@
         "empty",
         "build",
         "tooFew",
+        "noRoom",
         "finished",
         "wokeUp",
         "theEnd",

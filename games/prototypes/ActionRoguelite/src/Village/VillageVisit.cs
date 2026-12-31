@@ -43,8 +43,8 @@ internal enum VillageRequest
     /// <summary>Something was built.</summary>
     Built,
 
-    /// <summary>She cannot pay yet.</summary>
-    TooFew,
+    /// <summary>She cannot build now, because bricks are missing, or room for what the building gives.</summary>
+    Refused,
 }
 
 /// <summary>Her walk through the village. It needs no window, and never draws.</summary>
@@ -65,7 +65,7 @@ internal sealed class VillageVisit
     private readonly Walker walker;
     private readonly float secondsPerStep;
     private readonly float tilesPerSecond;
-    private (VillageTarget Target, int Level, int Bricks, bool IsSet) promptFor;
+    private (VillageTarget Target, int Level, int Bricks, int Changes, bool IsSet) promptFor;
     private string prompt = "";
     private Vector2? goal;
     private int stepsStuck;
@@ -117,7 +117,7 @@ internal sealed class VillageVisit
     {
         VillageTarget target = Target;
         int level = target.Kind == VillageTargetKind.Place ? Stay.State.GetLevel(target.Name) : 0;
-        var current = (target, level, Stay.KeptBricks, true);
+        var current = (target, level, Stay.KeptBricks, Stay.Belongings.Grids.ChangeCount, true);
 
         // Filling in a text makes a new one, so it only happens when something about it changes.
         if (promptFor != current)
@@ -237,7 +237,10 @@ internal sealed class VillageVisit
         }
 
         VillageLevel? next = Stay.Rules.FindNext(Stay.State, name);
-        string text = next is null ? texts.Finished : Stay.CanBuild(name) ? texts.Build : texts.TooFew;
+        string text = next is null ? texts.Finished
+            : !Stay.CanBuild(name) ? texts.TooFew
+            : !Stay.HasRoomFor(name) ? texts.NoRoom
+            : texts.Build;
         return text
             .Replace("{name}", building.Building, StringComparison.Ordinal)
             .Replace("{price}", (next?.Bricks ?? 0).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
@@ -255,7 +258,7 @@ internal sealed class VillageVisit
 
         if (Stay.Build(name) is null)
         {
-            return Stay.State.IsHome(name) && Stay.Rules.FindNext(Stay.State, name) is not null ? VillageRequest.TooFew : VillageRequest.None;
+            return Stay.State.IsHome(name) && Stay.Rules.FindNext(Stay.State, name) is not null ? VillageRequest.Refused : VillageRequest.None;
         }
 
         Rising = name;

@@ -107,6 +107,11 @@ public static class LevelPlanRulesCheck
             yield break;
         }
 
+        if (index == 0 && row.Places != 1)
+        {
+            yield return $"It has {row.Places} places, but a plan begins at a single one. Set 'places' to 1.";
+        }
+
         if (index + 1 < rows.Length && rows[index + 1].Entry.Places > row.Places * rules.Ways.Most)
         {
             yield return $"The next row has {rows[index + 1].Entry.Places} places, but only {row.Places * rules.Ways.Most} ways can lead there.";

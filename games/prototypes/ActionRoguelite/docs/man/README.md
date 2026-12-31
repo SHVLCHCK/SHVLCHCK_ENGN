@@ -51,7 +51,7 @@ The game begins in the village, in the evening light. **The well** in the middle
 
 **The village has lost five things.** They lie below in rooms with the house sign, and each such room holds the next missing one. A lost thing is hers as soon as she finds it, even if she is beaten, and it takes no room in her bag.
 
-**Building:** walk to an empty place, which is a fenced hole with a sign. Each building has two sizes that look different, apart from the bell tower. It says what it costs and what it gives. When the lost thing is home and she has enough bricks, press once, and it rises.
+**Building:** walk to an empty place, which is a fenced hole with a sign. Each building has two sizes that look different, apart from the bell tower. It says what it costs and what it gives. When the lost thing is home and she has enough bricks, press once, and it rises. What it gives goes into the bag, or into the storage chest when the bag is full. When both are full, she cannot build it and pays nothing. Put something down below, and there is room again.
 
 | Lost thing | Building | Bricks | What it gives |
 |---|---|---|---|

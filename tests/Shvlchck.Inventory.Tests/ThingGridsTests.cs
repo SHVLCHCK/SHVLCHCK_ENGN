@@ -146,6 +146,45 @@ public sealed class ThingGridsTests
         Assert.Equal(["bag 0: 20 brick", "bag 1: 17 brick"], Describe());
     }
 
+    [Fact]
+    public void PayingLeavesOneInASquareThatMustNotBeEmpty()
+    {
+        ThingGrids pouch = new(Things, [new GridRule("pouch", [new SquareRule(["food"], IsNeeded: true), new SquareRule(["food"])])]);
+        pouch.Add(0, new ThingStack("cake", 7));
+
+        Assert.Equal(MoveAnswer.TooFew, pouch.Remove(0, "cake", 8));
+        Assert.Equal(MoveAnswer.IsNeeded, pouch.Remove(0, "cake", 7));
+        Assert.Equal(7, pouch.Count(0, "cake"));
+        Assert.Equal(MoveAnswer.Done, pouch.Remove(0, "cake", 6));
+        Assert.Equal((1, 0), (pouch[new(0, 0)].Count, pouch[new(0, 1)].Count));
+        Assert.Equal(MoveAnswer.IsNeeded, pouch.Remove(0, "cake", 1));
+    }
+
+    /// <summary>Two of the same cannot change places, so without room for all of them none of them goes.</summary>
+    [Theory]
+    [InlineData(4)]
+    [InlineData(5)]
+    public void SendingToAPlaceForOneKindNeverSendsAPart(int there)
+    {
+        ThingGrids meal = new(Things, [GridRule.CreateOpen("bag", 1), new GridRule("plate", [new SquareRule(["food"])])]);
+        meal.Add(0, new ThingStack("cake", 3));
+        meal.Add(1, new ThingStack("cake", there));
+
+        Assert.Equal(MoveAnswer.NoRoom, meal.Send(new(0, 0), 1));
+        Assert.Equal((3, there), (meal.Count(0, "cake"), meal.Count(1, "cake")));
+    }
+
+    /// <summary>Nobody puts something on by loading a game, also when the place for it is free. The caller gets it back.</summary>
+    [Fact]
+    public void LoadingPutsNothingIntoAPlaceForOneKindInAnotherGrid()
+    {
+        ThingGrids head = new(Things, [new GridRule("worn", [new SquareRule(["hat"])])]);
+        PlacedThing saved = new("cellar", 0, new ThingStack("cap"));
+
+        Assert.Equal([saved], head.Load([saved]));
+        Assert.Empty(head.List());
+    }
+
     /// <summary>In a later version, the bag can be smaller, a thing can be gone and a square can be full with fewer.</summary>
     [Fact]
     public void WhatNoLongerFitsGoesSomewhereElseAndIsNeverLostSilently()
@@ -234,7 +273,7 @@ public sealed class ThingGridsTests
         SquarePlace from = Pick(random);
 
         // Taking something out and putting it back is what a player does with the ground.
-        switch (random.NextInteger(0, 9))
+        switch (random.NextInteger(0, 10))
         {
             case < 5:
                 return grids.Move(from, Pick(random));
@@ -244,10 +283,27 @@ public sealed class ThingGridsTests
                 return grids.Halve(from);
             case 8:
                 return random.NextInteger(0, 9) == 0 ? grids.Sort(random.NextInteger(0, 2)) : grids.Remove(from.Grid, "cap", 2);
+            case 9:
+                return PayWithWhatIsWorn(random.NextInteger(0, 1));
             default:
                 MoveAnswer taken = grids.Take(from, out ThingStack stack);
                 return taken == MoveAnswer.Done ? grids.Add(from.Grid, stack) : taken;
         }
+    }
+
+    /// <summary>What is in the hands cannot be paid with. The hat comes back at once, so nothing is missing in the end.</summary>
+    private MoveAnswer PayWithWhatIsWorn(int square)
+    {
+        ThingStack worn = grids[new(Worn, square)];
+
+        if (worn.IsEmpty)
+        {
+            return MoveAnswer.NothingThere;
+        }
+
+        MoveAnswer paid = grids.Remove(Worn, worn.Thing, 1);
+        Assert.Equal(grids.Grids[Worn].Squares[square].IsNeeded ? MoveAnswer.IsNeeded : MoveAnswer.Done, paid);
+        return paid == MoveAnswer.Done ? grids.Add(Worn, worn) : paid;
     }
 
     private SquarePlace Pick(RandomNumbers random)

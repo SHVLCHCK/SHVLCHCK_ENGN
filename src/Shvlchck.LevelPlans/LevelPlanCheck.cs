@@ -34,13 +34,26 @@ public static class LevelPlanCheck
             yield break;
         }
 
+        LevelPlanMistake[] misplaced = [.. FindMisplaced(plan, rules)];
+
+        // Everything else relies on the rows, so with a wrong one it would only find more of the same.
+        if (misplaced.Length > 0)
+        {
+            foreach (LevelPlanMistake mistake in misplaced)
+            {
+                yield return mistake;
+            }
+
+            yield break;
+        }
+
         HashSet<int> reached = [0];
 
         for (int index = 0; index < plan.Places.Count; index++)
         {
             LevelPlanPlace place = plan.Places[index];
 
-            if (place.Number != index || !reached.Contains(index))
+            if (!reached.Contains(index))
             {
                 yield return new LevelPlanMistake(place, "No way leads there from the beginning.");
             }
@@ -51,6 +64,38 @@ public static class LevelPlanCheck
             }
 
             reached.UnionWith(place.LeadsTo);
+        }
+    }
+
+    /// <summary>Goes through the rows of the rules, and finds each place of the plan that is not where they say. So no row can be missing.</summary>
+    private static IEnumerable<LevelPlanMistake> FindMisplaced(LevelPlan plan, LevelPlanRules rules)
+    {
+        int index = 0;
+
+        for (int level = 0; level < rules.Levels.Count; level++)
+        {
+            for (int row = 0; row < rules.Levels[level].Rows.Count; row++)
+            {
+                for (int column = 0; column < rules.Levels[level].Rows[row].Places; column++)
+                {
+                    LevelPlanPlace place = plan.Places[index];
+
+                    if (place.Number != index)
+                    {
+                        yield return new LevelPlanMistake(place, $"Its number is {place.Number}, but in the list of places it has the number {index}.");
+                    }
+
+                    if ((place.Level, place.Row, place.Column) != (level, row, column))
+                    {
+                        yield return new LevelPlanMistake(
+                            place,
+                            $"By the rules it has to be on level {level + 1}, row {row + 1}, column {column + 1}, "
+                            + $"but it is on level {place.Level + 1}, row {place.Row + 1}, column {place.Column + 1}.");
+                    }
+
+                    index++;
+                }
+            }
         }
     }
 

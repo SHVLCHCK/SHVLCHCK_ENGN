@@ -99,7 +99,7 @@
           "additionalProperties": false
         },
         "levels": {
-          "description": "The levels, from the first to the last. Every way leads to the next row, and from the last row of a level to the next level.",
+          "description": "The levels, from the first to the last. Every way leads to the next row, and from the last row of a level to the next level. The first row of the first level has one place, because the plan begins there.",
           "type": "array",
           "items": {
             "type": "object",
@@ -117,7 +117,7 @@
                       "maximum": 9
                     },
                     "kinds": {
-                      "description": "Which kinds they can have, and how often. A kind with 2 comes twice as often as one with 1.",
+                      "description": "Which kinds they can have, and how often. A kind with 2 comes twice as often as one with 1, and one with 0 never comes.",
                       "type": "object",
                       "additionalProperties": {
                         "type": "number"

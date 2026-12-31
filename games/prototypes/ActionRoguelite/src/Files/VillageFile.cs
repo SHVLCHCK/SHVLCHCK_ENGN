@@ -342,6 +342,9 @@ internal sealed record VillageTexts
     [DataValue("At a place where she cannot pay yet.")]
     public required string TooFew { get; init; }
 
+    [DataValue("At a place where she can pay, but has no room for what the building gives.")]
+    public required string NoRoom { get; init; }
+
     [DataValue("At a building that is as large as it gets.")]
     public required string Finished { get; init; }
 

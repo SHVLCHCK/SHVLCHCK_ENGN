@@ -147,7 +147,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 
 All of it was made and tried on Windows.
 
-All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is built. A code review comes next, and then its release.
+All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is built, and its code review is done. Its release comes next.
 
 ## The special effects editor
 
@@ -257,7 +257,7 @@ Formerly Not Sett in Stone. A dungeon game in the style of Cult of the Lamb. Its
 | 124 | The story, menus, sounds and music | Built, csb played it |
 | 125 | Its new systems move into the engine, and the files of the release | Built, csb looks at the cellar |
 
-csb played the whole game on 2026-12-31 and had nothing to correct. A code review comes next, and then the release. The refactoring and documentation rounds are a part of the foundation round after it.
+csb played the whole game on 2026-12-31 and had nothing to correct. The code review found nine things, and all of them are fixed. The release comes next, with version 27.1.0.0 of the engine. The refactoring and documentation rounds are a part of the foundation round after it.
 
 [The engine design](dev/Engine-Design.md#actionroguelite) has the plan.
 

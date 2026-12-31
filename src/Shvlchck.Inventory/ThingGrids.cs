@@ -177,7 +177,8 @@ public sealed class ThingGrids
 
     /// <summary>
     /// Sends everything in a square to another grid: first to others of the same, then into empty squares. Where the squares are for certain kinds and all
-    /// that would accept it are taken, it changes places with the first of them, such as new boots with old ones.
+    /// that would accept it are taken, it changes places with the first of them, such as new boots with old ones. It never sends only a part, which
+    /// <see cref="Move"/> does.
     /// </summary>
     /// <param name="from">The square from which it goes.</param>
     /// <param name="grid">The number of the grid to which it goes.</param>
@@ -213,9 +214,14 @@ public sealed class ThingGrids
             return MoveAnswer.Done;
         }
 
-        return FindAccepting(grid, sent) is not int square ? MoveAnswer.NotAccepted
-            : grids[grid].Squares[square].Accepts is null ? MoveAnswer.NoRoom
-            : Move(from, new SquarePlace(grid, square));
+        if (FindAccepting(grid, sent) is not int square)
+        {
+            return MoveAnswer.NotAccepted;
+        }
+
+        // Two of the same do not change places. A move would put them together as far as they fit, and leave the others behind.
+        SquarePlace to = new(grid, square);
+        return grids[grid].Squares[square].Accepts is null || this[to].IsLike(sent) ? MoveAnswer.NoRoom : Move(from, to);
     }
 
     /// <summary>Puts half of what is in a square into the first empty square of the same grid. Of an odd number, the larger half stays.</summary>
@@ -322,11 +328,14 @@ public sealed class ThingGrids
         return MoveAnswer.Done;
     }
 
-    /// <summary>Uses up or pays with things of a grid. The last squares are emptied first.</summary>
+    /// <summary>
+    /// Uses up or pays with things of a grid. The last squares are emptied first. One stays in each square that must not become empty, and cannot be paid
+    /// with.
+    /// </summary>
     /// <param name="grid">The number of the grid.</param>
     /// <param name="thing">The name of the thing.</param>
     /// <param name="count">How many to take.</param>
-    /// <returns>Whether that many were there. If not, nothing changes.</returns>
+    /// <returns>Whether that many could be taken, or why not. If not, nothing changes.</returns>
     public MoveAnswer Remove(int grid, string thing, int count)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(count);
@@ -336,14 +345,19 @@ public sealed class ThingGrids
             return MoveAnswer.TooFew;
         }
 
+        if (CountRemovable(grid, thing) < count)
+        {
+            return MoveAnswer.IsNeeded;
+        }
+
         for (int square = squares[grid].Length - 1; square >= 0 && count > 0; square--)
         {
-            ThingStack stack = squares[grid][square];
+            SquarePlace place = new(grid, square);
+            int taken = Math.Min(CountRemovable(place, thing), count);
 
-            if (!stack.IsEmpty && stack.Thing == thing)
+            if (taken > 0)
             {
-                int taken = Math.Min(stack.Count, count);
-                Set(new SquarePlace(grid, square), stack with { Count = stack.Count - taken });
+                Set(place, this[place] with { Count = this[place].Count - taken });
                 count -= taken;
             }
         }
@@ -388,10 +402,11 @@ public sealed class ThingGrids
 
     /// <summary>
     /// Puts everything where it was, in place of what is here now. The rules can have changed since it was saved. What does not fit into its square any more
-    /// goes into another one of its grid, and then into the other grids.
+    /// goes into another one of its grid, and then into the other grids, but only into those that accept everything in every square. So nothing is put on
+    /// by itself, also when the place for it is free.
     /// </summary>
     /// <param name="list">What <see cref="List"/> gave.</param>
-    /// <returns>What does not exist any more, or fits nowhere.</returns>
+    /// <returns>What does not exist any more, or found no place. It is in no grid now, so decide what happens to it, or it is lost.</returns>
     public IReadOnlyList<PlacedThing> Load(IEnumerable<PlacedThing> list)
     {
         ArgumentNullException.ThrowIfNull(list);
@@ -440,8 +455,8 @@ public sealed class ThingGrids
         return left;
     }
 
-    /// <summary>Puts as many as fit into the grid in which they were, and then into the others.</summary>
-    /// <returns>How many fit nowhere.</returns>
+    /// <summary>Puts as many as fit into the grid in which they were, and then into the others that accept everything.</summary>
+    /// <returns>How many found no place.</returns>
     private int PutAnywhere(PlacedThing placed)
     {
         int left = placed.Stack.Count;
@@ -505,6 +520,25 @@ public sealed class ThingGrids
         }
 
         return null;
+    }
+
+    /// <summary>Counts how many of a thing can be taken out of a grid without emptying a square that is needed.</summary>
+    private int CountRemovable(int grid, string thing)
+    {
+        int count = 0;
+
+        for (int square = 0; square < squares[grid].Length; square++)
+        {
+            count += CountRemovable(new SquarePlace(grid, square), thing);
+        }
+
+        return count;
+    }
+
+    private int CountRemovable(SquarePlace place, string thing)
+    {
+        ThingStack stack = this[place];
+        return stack.IsEmpty || stack.Thing != thing ? 0 : IsNeeded(place) ? stack.Count - 1 : stack.Count;
     }
 
     private MoveAnswer AskGame(in ThingStack stack, int from, int to)

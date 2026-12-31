@@ -13,6 +13,36 @@ public sealed class LevelPlanTests
         Assert.True(plans.Distinct().Count() > 190, $"Only {plans.Distinct().Count()} of 200 plans are different.");
     }
 
+    /// <summary>Numbers this far apart have the same seed. The plans of saved games depend on that, so it stays.</summary>
+    [Fact]
+    public void NumbersRepeatAfterALongTime()
+    {
+        LevelPlanMaker maker = new(CreateRules(), CreateRooms());
+        Assert.Equal(maker.Make(1).Describe(), maker.Make(1 + 4_194_304).Describe());
+    }
+
+    /// <summary>A kind that never comes cannot be the one that repeats.</summary>
+    [Fact]
+    public void AKindWithZeroNeverComes()
+    {
+        LevelPlanRow start = new() { Places = 1, Kinds = new Dictionary<string, float> { ["fight"] = 1f } };
+        LevelPlanRow pair = new() { Places = 2, Kinds = new Dictionary<string, float> { ["fight"] = 0f, ["gift"] = 1f, ["shop"] = 1f } };
+        LevelPlanRules rules = CreateRules() with
+        {
+            Kinds = new Dictionary<string, LevelPlanKind> { ["fight"] = new() { MayRepeat = true }, ["gift"] = new(), ["shop"] = new() },
+            Levels = [new LevelPlanLevel { Rows = [start, pair] }],
+        };
+        LevelPlanRoom[] rooms = [.. CreateRooms(), new LevelPlanRoom("shop", "shop", null, 3)];
+        LevelPlanMaker maker = new(rules, rooms);
+        Dictionary<string, LevelPlanRoom> byName = rooms.ToDictionary(room => room.Name);
+
+        Assert.All(Enumerable.Range(1, 50).Select(maker.Make), plan =>
+        {
+            Assert.Equal(["gift", "shop"], plan.Places.Skip(1).Select(place => place.Kind).Order());
+            Assert.Empty(LevelPlanCheck.FindMistakes(plan, rules, byName));
+        });
+    }
+
     /// <summary>The order in a folder can be different on another computer.</summary>
     [Fact]
     public void TheOrderOfTheRoomsMakesNoDifference()
@@ -57,6 +87,49 @@ public sealed class LevelPlanTests
     }
 
     [Fact]
+    public void ThePlanCheckFindsAPlaceThatIsSomewhereElse()
+    {
+        AssertFinds("has to be on level 1, row 1", place => place with { Row = place.Row + 1 });
+        AssertFinds("has to be on level 1, row 1", place => place with { Row = 99 });
+        AssertFinds("has to be on level 1, row 1", place => place with { Level = 99 });
+        AssertFinds("has to be on level 1, row 1", place => place with { Column = 7 });
+        AssertFinds("Its number is 77", place => place with { Number = 77 }, number: 77);
+    }
+
+    /// <summary>It has as many places as the rules say, and every way ends somewhere, but nobody gets to the third row.</summary>
+    [Fact]
+    public void ThePlanCheckFindsAMissingRow()
+    {
+        LevelPlanRow row = new() { Places = 1, Kinds = new Dictionary<string, float> { ["fight"] = 1f } };
+        LevelPlanRules rules = CreateRules() with { Ways = new LevelPlanWays { Least = 1, Most = 2 }, Levels = [new LevelPlanLevel { Rows = [row, row, row] }] };
+        LevelPlan withoutEnd = new(1,
+        [
+            new(0, 0, 0, 0, "fight", "fight-1", false, [1, 2]),
+            new(1, 0, 1, 0, "fight", "fight-2", false, []),
+            new(2, 0, 1, 1, "fight", "fight-3", false, []),
+        ]);
+
+        LevelPlanMistake mistake = Assert.Single(LevelPlanCheck.FindMistakes(withoutEnd, rules, CreateRooms().ToDictionary(room => room.Name)));
+
+        Assert.Equal(2, mistake.Place?.Number);
+        Assert.Contains("has to be on level 1, row 3", mistake.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>The player begins at one place, so nobody could ever get to a second one beside it. Later levels can begin with several.</summary>
+    [Fact]
+    public void OnlyTheVeryFirstRowNeedsASinglePlace()
+    {
+        LevelPlanRules rules = CreateRules();
+        LevelPlanRow[] rows = [.. rules.Levels[0].Rows];
+        LevelPlanLevel wide = new() { Rows = [rows[1], .. rows.Skip(1)] };
+
+        AssertMistake("Level 1, row 1: It has 3 places", rules with { Levels = [wide, rules.Levels[1]] }, CreateRooms());
+        Assert.DoesNotContain(
+            LevelPlanRulesCheck.FindMistakes(rules with { Levels = [rules.Levels[0], wide] }, CreateRooms()),
+            mistake => mistake.Contains("begins", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void RulesThatCannotWorkAreNamed()
     {
         LevelPlanRules rules = CreateRules();
@@ -76,12 +149,12 @@ public sealed class LevelPlanTests
         Assert.Contains(LevelPlanRulesCheck.FindMistakes(rules, rooms), mistake => mistake.Contains(expected, StringComparison.Ordinal));
     }
 
-    private static void AssertFinds(string expected, Func<LevelPlanPlace, LevelPlanPlace> change)
+    private static void AssertFinds(string expected, Func<LevelPlanPlace, LevelPlanPlace> change, int? number = null)
     {
-        AssertFinds(expected, (place, _) => change(place));
+        AssertFinds(expected, (place, _) => change(place), number);
     }
 
-    private static void AssertFinds(string expected, Func<LevelPlanPlace, LevelPlan, LevelPlanPlace> change)
+    private static void AssertFinds(string expected, Func<LevelPlanPlace, LevelPlan, LevelPlanPlace> change, int? number = null)
     {
         LevelPlanRules rules = CreateRules();
         LevelPlanRoom[] rooms = [.. CreateRooms(), new LevelPlanRoom("narrow", "fight", null, 1)];
@@ -92,7 +165,7 @@ public sealed class LevelPlanTests
 
         LevelPlanMistake[] mistakes = [.. LevelPlanCheck.FindMistakes(plan with { Places = places }, rules, rooms.ToDictionary(room => room.Name))];
 
-        Assert.Contains(mistakes, mistake => mistake.Place?.Number == changed && mistake.Message.Contains(expected, StringComparison.Ordinal));
+        Assert.Contains(mistakes, mistake => mistake.Place?.Number == (number ?? changed) && mistake.Message.Contains(expected, StringComparison.Ordinal));
     }
 
     private static LevelPlanRules ChangeRow(LevelPlanRules rules, Func<LevelPlanRow, LevelPlanRow> change)

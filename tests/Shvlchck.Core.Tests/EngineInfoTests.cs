@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261231_code
+// 261231_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
@@ -20,14 +20,17 @@ public sealed partial class EngineInfoTests
         Assert.Matches(@"^\d+\.\d+\.\d+\.\d+$", EngineInfo.Version);
     }
 
+    /// <summary>In both texts, {0} is the version, and {1} is its year and month, such as 27.1. Each month has a page of release notes.</summary>
     [Theory]
     [InlineData("README.md", "[![Release {0}](https://img.shields.io/badge/Release-{0}-teal)]")]
-    [InlineData("docs/rn/rn26.12.md", "These notes describe version {0}.")]
+    [InlineData("docs/rn/rn{1}.md", "These notes describe version {0}.")]
+    [InlineData("docs/rn/README.md", "[{1}](rn{1}.md)")]
     public void EveryPageThatShowsTheVersionHasTheSame(string path, string expected)
     {
-        string text = File.ReadAllText(Path.Combine(Repository, path)).ReplaceLineEndings("\n");
+        string yearAndMonth = string.Join('.', EngineInfo.Version.Split('.').Take(2));
+        string text = File.ReadAllText(Path.Combine(Repository, string.Format(path, EngineInfo.Version, yearAndMonth))).ReplaceLineEndings("\n");
 
-        Assert.Contains(string.Format(expected, EngineInfo.Version), text);
+        Assert.Contains(string.Format(expected, EngineInfo.Version, yearAndMonth), text);
     }
 
     // Before a release the version ends a "Versions" line under "Unreleased". The commit of a release gives it a heading of its own.

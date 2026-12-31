@@ -8,6 +8,7 @@ using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Village;
 using Shvlchck.MapRooms;
+using Shvlchck.SavedGames;
 
 namespace Shvlchck.ActionRoguelite.Tests.Village;
 
@@ -133,6 +134,68 @@ public sealed class VillageRulesTests
         Assert.True(run.Belongings.Has("trowels"));
     }
 
+    /// <summary>The bag and the chest are full, or only one of two jars fits. Then she pays nothing, and can build it later.</summary>
+    [Theory]
+    [InlineData("anvil", "pickaxe", 0)]
+    [InlineData("beehives", "jar-of-honey", 1)]
+    public void NothingIsBuiltWithoutRoomForWhatItGives(string building, string thing, int emptySquares)
+    {
+        PlayerFiles playerFiles = PlayerFiles.InMemory();
+        VillageStay stay = TestVillage.Create(playerFiles, Plenty);
+        int cakesInSquare = stay.Belongings.Grids.GetRule(CarryingRules.Cake).MostInSquare;
+        TestVillage.FillEverything(stay);
+        stay.Belongings.Grids.Remove(Belongings.Chest, CarryingRules.Cake, emptySquares * cakesInSquare);
+
+        // A first jar goes onto her belt, but only out of the bag.
+        stay.Store();
+        Assert.False(stay.HasRoomFor(building));
+        Assert.Null(stay.Build(building));
+        AssertStands(0, Plenty, hasThing: false);
+
+        stay.Belongings.Grids.Remove(Belongings.Bag, CarryingRules.Cake, 2 * cakesInSquare);
+        Assert.True(stay.HasRoomFor(building));
+        Assert.NotNull(stay.Build(building));
+        AssertStands(1, Plenty - stay.Rules.Find(building).Levels[0].Bricks, hasThing: true);
+
+        void AssertStands(int level, int bricks, bool hasThing)
+        {
+            VillageStay later = new(TestVillage.LoadFight(), TestVillage.Save(playerFiles));
+            Assert.All([stay, later], one => Assert.Equal((level, bricks, hasThing), (one.State.GetLevel(building), one.KeptBricks, one.Belongings.Has(thing))));
+        }
+    }
+
+    /// <summary>The number of a saved game goes up with each time that the file is written.</summary>
+    [Fact]
+    public void PayingAndBuildingAreSavedTogether()
+    {
+        PlayerFiles playerFiles = PlayerFiles.InMemory();
+        VillageStay stay = TestVillage.Create(playerFiles, Plenty);
+        int before = CountSaves(playerFiles);
+
+        stay.Build("anvil");
+
+        Assert.Equal(before + 1, CountSaves(playerFiles));
+    }
+
+    /// <summary>With one write each, the file never holds a village that is empty for a moment.</summary>
+    [Fact]
+    public void ANightBeginsAndEndsWithASingleSave()
+    {
+        PlayerFiles playerFiles = PlayerFiles.InMemory();
+        VillageStay stay = TestVillage.Create(playerFiles, Plenty);
+        stay.Build("oven");
+        NightRun run = TestNight.Create(playerFiles, isNewGame: true);
+        int before = CountSaves(playerFiles);
+
+        run.Begin(7);
+        Assert.Equal(before + 1, CountSaves(playerFiles));
+
+        NightSave save = TestVillage.Save(playerFiles);
+        save.Forget(5, run.Belongings.Grids.List());
+        Assert.Equal(before + 2, CountSaves(playerFiles));
+        Assert.Equal((1, stay.KeptBricks + 5), (save.ReadVillage().GetLevel("oven"), save.KeptBricks));
+    }
+
     [Fact]
     public void TheBenchGivesOneSwapANightAndThenALargerBag()
     {
@@ -225,5 +288,10 @@ public sealed class VillageRulesTests
         Assert.Equal((5, 9), (fight.Village.Buildings.Count, names.Length));
         Assert.Equal(names.Length, names.Distinct().Count());
         Assert.All(names, name => Assert.NotEmpty(models.Models[name].Pieces));
+    }
+
+    private static int CountSaves(PlayerFiles playerFiles)
+    {
+        return new SaveSlots(playerFiles, count: 1).GetGame(0)!.Number;
     }
 }

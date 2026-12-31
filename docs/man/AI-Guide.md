@@ -4223,7 +4223,7 @@ slots.Save(0, memory, place);
 - `memory.SetThings("bag", things)` keeps what lies in the squares of a bag or a chest, as a list of `SavedThing` with `Square`, `Thing` and `Count`. `GetThings("bag")` gives it back, or null when the saved game is from before there was a bag. It only remembers. The rules of a bag are [not in the engine yet](Engine-Systems.md#systems-that-are-missing).
 - A damaged file or a full disk never stops the game. `Problem` says what went wrong, and `MenuPainter.DrawProblem` shows it.
 - The next version of your game reads old saved games too, but an area can be gone or have a wall somewhere else. Look whether `Walker.IsFree` is true, and let the player begin at a safe place otherwise.
-- **For a single saved game without slots,** take `SingleSave`. It has the memory and the place, `Save` and `StartAgain`. `Story.cs` in Common Ground uses it.
+- **For a single saved game without slots,** take `SingleSave`. It has the memory and the place, `Save` and `StartAgain`. When something stays for the next try, such as a village, put it into a new `GameMemory` first and give that to `StartAgain`. The file is then replaced once, and never holds a game without it. `Story.cs` in Common Ground uses it.
 - To show the slots in a menu, make its lines in code with `menus.Title with { Items = [...] }`.
 
 ### What the parts for games seen from above cannot do
@@ -4443,10 +4443,11 @@ ground = new GroundThings(grids, bag, reach: 0.6f);
 ```
 
 - **What is in a square** says `grids[place]`: a `ThingStack` with the name and how many. `Count`, `Find` and `GetSquares` look at a whole grid.
-- **`Add`, `Move`, `Send`, `Halve`, `Sort`, `Take` and `Remove` give a `MoveAnswer`.** Everything but `Done` says why nothing happened, and then nothing has changed.
-- **What somebody wears is a grid with `places` instead of `squares`.** Each place says which kinds it `accepts`, and `isNeeded` keeps the last lamp in the hand. [The cellar of Common Ground](../../games/CommonGround/src/data/cellar/placeholder_things.json) has one.
+- **`Add`, `Move`, `Send`, `Halve`, `Sort`, `Take` and `Remove` give a `MoveAnswer`.** Everything but `Done` says why nothing happened, and then nothing has changed. Look at the answer before you take a price: a full bag gives `NoRoom`.
+- **`Send` moves everything or nothing.** Only `Move` fills up a square with the same things and leaves the others where they were.
+- **What somebody wears is a grid with `places` instead of `squares`.** Each place says which kinds it `accepts`, and `isNeeded` keeps the last lamp in the hand, so `Remove` cannot take it either. [The cellar of Common Ground](../../games/CommonGround/src/data/cellar/placeholder_things.json) has one.
 - **What lies on the ground is in `GroundThings`.** Tell its `Step` where the player is. It puts everything within reach into the bag, and `Taken` has what came in this step. What the player put down stays until they went away once, and `WasRefused` says that the bag is full.
-- **Save it** with `List()`, and give that to `Load` later. Things that a new version of the game does not know any more are left out.
+- **Save it** with `List()`, and give that to `Load` later. `Load` gives back what found no place: things that a new version of the game does not know any more, and things from a grid that is gone or smaller when all open grids are full. Decide what happens to them, or they are lost. Nothing is put on by itself, also when the place for it is free.
 - **`Variant`** of a stack is a word of your own, for things of the same kind that are not equal, such as a hat with a feather. They never share a square.
 
 ### The page with the bag
@@ -5436,7 +5437,8 @@ private static readonly LevelPlanRoom[] Rooms =
 return new LevelPlanMaker(Rules, Rooms).Make(number);
 ```
 
-- **The same number always gives the same plan,** on every computer. Write it into the saved game and you need nothing else, and tell it to a player who found a mistake.
+- **The same number always gives the same plan,** on every computer, as long as the rules and the rooms stay the same. Write it into the saved game and you need nothing else, and tell it to a player who found a mistake. Another number nearly always gives another plan. After 4,194,304 numbers they repeat.
+- **The very first row has one place,** because the plan begins there. A later level can begin with several.
 - **A place has a `Kind`, a `Room` and `LeadsTo`,** the numbers of the places after it. Every way reaches the end.
 - **`IsMirrored`** says that the room is the other way around. `TileMap.Mirror()` does that.
 - **`plan.GetSeed(place)`** is a number for what lies in that room, so that it stays the same when the player comes back.

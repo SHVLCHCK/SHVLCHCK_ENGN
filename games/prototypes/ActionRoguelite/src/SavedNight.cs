@@ -220,15 +220,11 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
     public void Write(SavedNight night, LevelPlanPlace place, Room room)
     {
         // Facts can only be added, so another night begins with nothing. Within a night, there are only more of them.
-        if (save.Memory.GetNumber(Night) != night.Number || night.Visited.Count == 1)
-        {
-            StartAgain(KeptBricks, night.Things);
-        }
-
-        GameMemory memory = save.Memory;
+        bool isAnother = save.Memory.GetNumber(Night) != night.Number || night.Visited.Count == 1;
+        GameMemory memory = isAnother ? CreateMemoryWithoutNight(KeptBricks) : save.Memory;
         memory.SetNumber(Night, night.Number);
         memory.SetNumber(Place, night.Place);
-        SetThings(night.Things);
+        SetThings(memory, night.Things);
 
         foreach ((string name, int count) in night.Upgrades)
         {
@@ -257,7 +253,16 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
             memory.AddFact(FoundStart + found.ToString(CultureInfo.InvariantCulture));
         }
 
-        save.Save(new SavedPlace($"Night {night.Number}, level {place.Level + 1}", room.FileName, room.Start.X, room.Start.Y, ""));
+        SavedPlace savedPlace = new($"Night {night.Number}, level {place.Level + 1}", room.FileName, room.Start.X, room.Start.Y, "");
+
+        if (isAnother)
+        {
+            save.StartAgain(memory, savedPlace);
+        }
+        else
+        {
+            save.Save(savedPlace);
+        }
     }
 
     /// <summary>Reads which lost things are home and what stands.</summary>
@@ -280,17 +285,14 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
     }
 
     /// <summary>Saves what stands and what is home, and, when given, everything that is hers.</summary>
-    public void WriteVillage(VillageState state, IReadOnlyList<PlacedThing>? things = null)
+    /// <param name="state">What stands and what is home.</param>
+    /// <param name="things">Everything that is hers, or null when that stays as it is.</param>
+    /// <param name="paidBricks">How many of the bricks at home she has paid for it.</param>
+    public void WriteVillage(VillageState state, IReadOnlyList<PlacedThing>? things = null, int paidBricks = 0)
     {
-        SetVillage(state);
-        SetThings(things);
-        save.Save();
-    }
-
-    /// <summary>Pays for a building out of the bricks at home.</summary>
-    public void Pay(int bricks)
-    {
-        save.Memory.SetNumber(BricksAtHome, Math.Max(KeptBricks - bricks, 0));
+        save.Memory.SetNumber(BricksAtHome, Math.Max(KeptBricks - paidBricks, 0));
+        SetVillage(save.Memory, state);
+        SetThings(save.Memory, things);
         save.Save();
     }
 
@@ -299,48 +301,49 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
     /// <param name="things">What stays hers.</param>
     public void Forget(int broughtHome, IReadOnlyList<PlacedThing> things)
     {
-        StartAgain(KeptBricks + broughtHome, things);
+        GameMemory memory = CreateMemoryWithoutNight(KeptBricks + broughtHome);
+        SetThings(memory, things);
+        save.StartAgain(memory);
     }
 
-    /// <summary>The bricks at home and everything that is hers outlive every night.</summary>
-    private void StartAgain(int keptBricks, IReadOnlyList<PlacedThing>? things)
+    /// <summary>
+    /// Makes a memory with what outlives every night, apart from her things: the story, the village and the bricks at home. The saved game stays as it is
+    /// until the new memory is complete.
+    /// </summary>
+    private GameMemory CreateMemoryWithoutNight(int keptBricks)
     {
-        VillageState village = ReadVillage();
-        string[] story = [.. save.Memory.Facts.Where(fact => fact.StartsWith(StoryStart, StringComparison.Ordinal))];
-        (string Name, int Number)[] counts = [.. StoryNumbers.Select(name => (name, GetStoryNumber(name)))];
-        save.StartAgain();
+        GameMemory memory = new();
 
-        foreach (string fact in story)
+        foreach (string fact in save.Memory.Facts.Where(fact => fact.StartsWith(StoryStart, StringComparison.Ordinal)))
         {
-            save.Memory.AddFact(fact);
+            memory.AddFact(fact);
         }
 
-        foreach ((string name, int number) in counts)
+        foreach (string name in StoryNumbers)
         {
-            save.Memory.SetNumber(name, number);
+            memory.SetNumber(name, GetStoryNumber(name));
         }
 
-        save.Memory.SetNumber(BricksAtHome, keptBricks);
-        SetVillage(village);
-        SetThings(things);
-        save.Save();
+        memory.SetNumber(BricksAtHome, keptBricks);
+        SetVillage(memory, ReadVillage());
+        return memory;
     }
 
-    private void SetVillage(VillageState state)
+    private static void SetVillage(GameMemory memory, VillageState state)
     {
         foreach (string name in state.Home)
         {
-            save.Memory.AddFact(HomeStart + name);
+            memory.AddFact(HomeStart + name);
         }
 
         foreach ((string name, int level) in state.Levels)
         {
-            save.Memory.SetNumber(VillageStart + name, level);
+            memory.SetNumber(VillageStart + name, level);
         }
     }
 
     /// <summary>Also says which bags are empty, because a file without them is from before she had one.</summary>
-    private void SetThings(IReadOnlyList<PlacedThing>? things)
+    private static void SetThings(GameMemory memory, IReadOnlyList<PlacedThing>? things)
     {
         if (things is null)
         {
@@ -349,7 +352,7 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
 
         foreach (string grid in CarryingRules.GridNames)
         {
-            save.Memory.SetThings(
+            memory.SetThings(
                 grid,
                 things.Where(thing => thing.Grid == grid).Select(thing => new SavedThing
                 {

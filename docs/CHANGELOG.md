@@ -8,11 +8,11 @@
 
 </div>
 
-A version such as 26.12.7.9 is the year, the month, a number for each game or editor and a number for each step, not [Semantic Versioning](https://semver.org). Each section below is one release on `main`, and the [release notes](rn/rn26.12.md) say more.
+A version such as 26.12.7.9 is the year, the month, a number for each game or editor and a number for each step, not [Semantic Versioning](https://semver.org). Each section below is one release on `main`, and the [release notes](rn/README.md) say more.
 
 ## [Unreleased]
 
-Versions 26.12.9.1 to 26.12.9.24.
+Versions 26.12.9.1 to 26.12.9.25.
 
 ### Added
 

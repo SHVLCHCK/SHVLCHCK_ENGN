@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.SavedGames;
@@ -32,7 +32,7 @@ public sealed class SingleSave
             : null;
     }
 
-    /// <summary>Gets what the game remembers. After <see cref="StartAgain"/> it is another one.</summary>
+    /// <summary>Gets what the game remembers. After <see cref="StartAgain()"/> it is another one.</summary>
     public GameMemory Memory { get; private set; }
 
     /// <summary>Gets where the hero was last, or null when the hero has not been anywhere yet.</summary>
@@ -56,11 +56,23 @@ public sealed class SingleSave
         slots.Save(Slot, Memory, Place ?? new SavedPlace(titleBefore, "", 0f, 0f, ""));
     }
 
-    /// <summary>Forgets everything, and saves that too.</summary>
+    /// <summary>Forgets everything, and saves that too. When something has to stay, give a memory with it.</summary>
     public void StartAgain()
     {
-        Memory = new GameMemory();
-        Place = null;
+        StartAgain(new GameMemory());
+    }
+
+    /// <summary>
+    /// Goes on with another memory in place of this one, and saves it. The file is written once, so whatever happens to the computer, it holds either the
+    /// old game or the new one. Put everything that stays into the memory first, such as what a player keeps from one try to the next.
+    /// </summary>
+    /// <param name="memory">What the game remembers from now on.</param>
+    /// <param name="place">Where the hero is, or null when the hero has no place yet.</param>
+    public void StartAgain(GameMemory memory, SavedPlace? place = null)
+    {
+        ArgumentNullException.ThrowIfNull(memory);
+        Memory = memory;
+        Place = place;
         Save();
     }
 }

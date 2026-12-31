@@ -34,7 +34,10 @@ public sealed class LevelPlanMaker
     }
 
     /// <summary>Makes a plan.</summary>
-    /// <param name="number">Any number. Another one gives another plan.</param>
+    /// <param name="number">
+    /// Any number. The same one always gives the same plan with the same rules and rooms. Another one nearly always gives another plan, but two can be alike,
+    /// and from 4,194,304 numbers on they repeat.
+    /// </param>
     /// <returns>The plan.</returns>
     public LevelPlan Make(int number)
     {
@@ -68,7 +71,7 @@ public sealed class LevelPlanMaker
     private string[] ChooseKinds(LevelPlanRow row, string[] before, RandomNumbers random)
     {
         List<string> chosen = [];
-        bool needsRepeating = row.Places > 1 && row.Kinds.Keys.Any(MayRepeat);
+        bool needsRepeating = row.Places > 1 && LevelPlanRulesCheck.ListOpenKinds(rules, row, before).Any(MayRepeat);
 
         while (chosen.Count < row.Places)
         {

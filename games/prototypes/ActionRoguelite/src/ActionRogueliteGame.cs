@@ -340,7 +340,7 @@ internal sealed class ActionRogueliteGame : Game
         {
             loaded.Mixer.PlayEffect(loaded.BuildSound, CardVolume);
         }
-        else if (Flow.VillageRequest == VillageRequest.TooFew && !isTalking)
+        else if (Flow.VillageRequest == VillageRequest.Refused && !isTalking)
         {
             loaded.Mixer.PlayEffect(loaded.RefuseSound, CardVolume);
         }

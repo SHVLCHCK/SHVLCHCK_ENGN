@@ -16,7 +16,9 @@ public sealed record LevelPlanRules
     public required LevelPlanWays Ways { get; init; }
 
     /// <summary>Gets the levels, from the first to the last.</summary>
-    [DataValue("The levels, from the first to the last. Every way leads to the next row, and from the last row of a level to the next level.")]
+    [DataValue(
+        "The levels, from the first to the last. Every way leads to the next row, and from the last row of a level to the next level. "
+        + "The first row of the first level has one place, because the plan begins there.")]
     public required IReadOnlyList<LevelPlanLevel> Levels { get; init; }
 }
 
@@ -57,6 +59,6 @@ public sealed record LevelPlanRow
     public required int Places { get; init; }
 
     /// <summary>Gets which kinds they can have, and how often.</summary>
-    [DataValue("Which kinds they can have, and how often. A kind with 2 comes twice as often as one with 1.")]
+    [DataValue("Which kinds they can have, and how often. A kind with 2 comes twice as often as one with 1, and one with 0 never comes.")]
     public required IReadOnlyDictionary<string, float> Kinds { get; init; }
 }

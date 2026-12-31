@@ -33,12 +33,15 @@ public sealed record LevelPlanRoom(string Name, string Kind, IReadOnlyList<int>?
 public sealed record LevelPlanPlace(
     int Number, int Level, int Row, int Column, string Kind, string Room, bool IsMirrored, IReadOnlyList<int> LeadsTo);
 
-/// <summary>Rooms and the ways between them. The same number always gives the same plan, on every computer.</summary>
+/// <summary>Rooms and the ways between them. With the same rules and rooms, the same number always gives the same plan, on every computer.</summary>
 /// <param name="Number">The number from which it was made.</param>
 /// <param name="Places">All places. The first one is where it begins, and every way leads to a place farther back in this list.</param>
 public sealed record LevelPlan(int Number, IReadOnlyList<LevelPlanPlace> Places)
 {
-    /// <summary>Each number has so many seeds of its own: one for the plan, and one for what happens at each place.</summary>
+    /// <summary>
+    /// Each number has so many seeds: one for the plan, and one for what happens at each place. A seed has 32 bits, so the seeds repeat after 4,194,304
+    /// numbers. That stays, because another way to count would change every saved plan.
+    /// </summary>
     private const int SeedsOfEachNumber = 1024;
 
     private const int MostChoicesAtOnePlace = 2;

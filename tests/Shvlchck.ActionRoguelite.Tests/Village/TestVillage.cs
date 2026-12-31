@@ -72,6 +72,19 @@ internal static class TestVillage
         stay.Store();
     }
 
+    /// <summary>Fills every square of the bag and of the storage chest up with honey cakes, and saves that.</summary>
+    public static void FillEverything(VillageStay stay)
+    {
+        ThingStack cake = new(CarryingRules.Cake);
+
+        foreach (int grid in new[] { Belongings.Bag, Belongings.Chest })
+        {
+            Assert.Equal(MoveAnswer.Done, stay.Belongings.Grids.Add(grid, cake with { Count = stay.Belongings.Grids.CountRoom(grid, cake) }));
+        }
+
+        stay.Store();
+    }
+
     /// <summary>Builds everything that can be paid for, the first lost thing first.</summary>
     public static void BuildAll(VillageStay stay)
     {

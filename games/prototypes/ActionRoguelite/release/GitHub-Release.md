@@ -4,7 +4,7 @@ This is the text for the [Releases page](https://github.com/SHVLCHCK/SHVLCHCK_EN
 
 ## Before
 
-1. The code review is done, its fixes are in, and the version for `main` is merged and pushed.
+1. The code review is done and its fixes are in. The version for `main`, 27.1.0.0, is merged and pushed.
 2. Export the game again, so that the download has the fixes. On Windows, in the folder of the repository:
 
    ```sh

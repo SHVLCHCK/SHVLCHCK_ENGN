@@ -313,6 +313,7 @@
     "empty": "{name}\nThis place is empty. It is still somewhere below.",
     "build": "{name}, {price} bricks\n{sentence}\n{swing}: build it",
     "tooFew": "{name}, {price} bricks\n{sentence}\nShe has {bricks}. More bricks are below.",
+    "noRoom": "{name}, {price} bricks\n{sentence}\nHer bag and the storage chest are full. Below, she can put something down.",
     "finished": "{name}\n{sentence}",
     "wokeUp": "She wakes beside the well. Half of the bricks in her bag are gone, and everything else is hers.",
     "theEnd": "The bell rings over the village. (The end of the story comes later.)", "nothingMissing": "Nothing. Everything is home.",

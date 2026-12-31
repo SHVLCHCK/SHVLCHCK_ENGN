@@ -55,30 +55,25 @@ internal sealed class VillageStay : IBagHolder
         return Rules.CanBuild(State, name, KeptBricks);
     }
 
-    /// <summary>Pays for the next size of a building, and gets what it gives.</summary>
+    /// <summary>Whether everything that the next size of a building gives fits into the bag or the chest.</summary>
+    public bool HasRoomFor(string name)
+    {
+        return Rules.FindNext(State, name) is not VillageLevel next || GiveAll(next) is not null;
+    }
+
+    /// <summary>Pays for the next size of a building, and gets what it gives. Without room for all of that, she pays nothing.</summary>
     /// <returns>What it gave, or null when she cannot build it.</returns>
     public VillageLevel? Build(string name)
     {
-        if (!CanBuild(name))
+        if (!CanBuild(name) || Rules.FindNext(State, name) is not VillageLevel level || GiveAll(level) is not Belongings after)
         {
             return null;
         }
 
-        VillageLevel level = Rules.FindNext(State, name)!;
         State.SetLevel(name, State.GetLevel(name) + 1);
-        save.Pay(level.Bricks);
-
-        if (level.BagSquares is not null)
-        {
-            Belongings = new Belongings(fight.Carrying, Belongings.Grids.List(), Rules.CountBagSquares(State));
-        }
-
-        foreach (string thing in level.Things ?? [])
-        {
-            Give(thing);
-        }
-
-        Store();
+        Belongings = after;
+        CountWorn();
+        save.WriteVillage(State, Belongings.Grids.List(), level.Bricks);
         return level;
     }
 
@@ -116,24 +111,36 @@ internal sealed class VillageStay : IBagHolder
         save.WriteVillage(State, Belongings.Grids.List());
     }
 
-    /// <summary>A thing goes into the bag, or into the chest when the bag is full. A first jar goes on at once.</summary>
-    private void Give(string thing)
+    /// <summary>Gives everything of a size to a copy of what is hers, so that either all of it arrives or nothing changes.</summary>
+    /// <returns>What is hers then, or null when not all of it fits.</returns>
+    private Belongings? GiveAll(VillageLevel level)
     {
-        if (Belongings.Has(thing))
+        int bagSquares = Math.Max(level.BagSquares ?? 0, Rules.CountBagSquares(State));
+        Belongings after = new(fight.Carrying, Belongings.Grids.List(), bagSquares);
+        return (level.Things ?? []).All(thing => Give(after, thing)) ? after : null;
+    }
+
+    /// <summary>A thing goes into the bag, or into the chest when the bag is full. A first jar goes on at once.</summary>
+    /// <returns>Whether she has it now.</returns>
+    private bool Give(Belongings to, string thing)
+    {
+        if (to.Has(thing))
         {
-            return;
+            return true;
         }
 
-        if (Belongings.Grids.Add(Belongings.Bag, new ThingStack(thing)) != MoveAnswer.Done)
+        ThingStack given = new(thing);
+
+        if (to.Grids.Add(Belongings.Bag, given) != MoveAnswer.Done && to.Grids.Add(Belongings.Chest, given) != MoveAnswer.Done)
         {
-            Belongings.Grids.Add(Belongings.Chest, new ThingStack(thing));
+            return false;
         }
 
-        if (!Belongings.HasJar && Belongings.Grids.Find(Belongings.Bag, thing) is SquarePlace place && fight.Carrying.Jars.Contains(thing))
+        if (!to.HasJar && to.Grids.Find(Belongings.Bag, thing) is SquarePlace place && fight.Carrying.Jars.Contains(thing))
         {
-            Belongings.Grids.Send(place, Belongings.Worn);
+            to.Grids.Send(place, Belongings.Worn);
         }
 
-        CountWorn();
+        return true;
     }
 }

@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
 
@@ -52,6 +52,31 @@ public sealed class SingleSaveTests
             Assert.Null(one.Place);
             Assert.False(one.Memory.HasFact("won"));
         });
+    }
+
+    /// <summary>What stays is in the new memory before anything is written, so the file never holds a game without it.</summary>
+    [Fact]
+    public void StartingAgainWithAMemoryReplacesTheFileOnce()
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+        SingleSave saved = new(files, "Beginning");
+        saved.Memory.AddFact("won");
+        saved.Save(Place);
+        int before = new SaveSlots(files, count: 1).GetGame(0)!.Number;
+        GameMemory memory = new();
+        memory.AddFact("has-a-house");
+
+        saved.StartAgain(memory, Place with { Title = "House" });
+
+        Assert.Equal(before + 1, new SaveSlots(files, count: 1).GetGame(0)!.Number);
+        Assert.All(new[] { saved, new SingleSave(files, "Beginning") }, one =>
+        {
+            Assert.Equal("House", one.Place?.Title);
+            Assert.Equal(["has-a-house"], one.Memory.Facts);
+        });
+
+        saved.StartAgain(new GameMemory());
+        Assert.Null(new SingleSave(files, "Beginning").Place);
     }
 
     [Fact]
