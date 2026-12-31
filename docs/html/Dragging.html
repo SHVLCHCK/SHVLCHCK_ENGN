@@ -70,15 +70,25 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p>The mouse position is in screen pixels. Use <code>Camera.ScreenToWorld</code> with the current screen size for squares in the world. For a table in 3D, see <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/CallASpade/src/CardDragTable.cs">CardDragTable.cs</a>.</p>
 <p>In <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/CallASpade/src/Drawing/TableLayout.cs">TableLayout</a>, <code>Camera.ScreenToGround</code> finds a point on the table for a hole and a point at carry height for a moving card. Handle a null result when the view misses the plane. Where cards overlap, test the top card first.</p>
 <h2 id="read-one-step">Read one step</h2>
-<p>Keep one <code>DragAndDrop</code> as in <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Samples.Tests/Guide/InventoryGame.cs">InventoryGame.cs</a>. Its <code>ClickDistance</code> of 0.012 allows 12 pixels of travel in a window 1,000 pixels high. Moving farther with the button down makes the thing follow the mouse. A short click leaves it picked up for a second click.</p>
+<p>For a bag or a chest in a game, <code>Shvlchck.InventoryViews</code> has <a href="AI-Guide.html#the-page-with-the-bag">a finished page</a>. For everything else, keep one <code>DragAndDrop</code> as in <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Samples.Tests/Guide/InventoryGame.cs">InventoryGame.cs</a>. Its <code>ClickDistance</code> of 0.012 allows 12 pixels of travel in a window 1,000 pixels high. Moving farther with the button down makes the thing follow the mouse. A short click leaves it picked up for a second click.</p>
 <ul>
 <li>Pass <code>MousePosition</code>, <code>HasMouseMoved</code> and <code>ScreenSize</code> in <code>DragInput</code>. Use the press and release of the mouse action for <code>IsGrabPressed</code> and <code>IsGrabReleased</code>. Suppress the press over a menu button.
 </li>
 <li>Bind keys and gamepad buttons to the same actions. Set <code>StepsToNext</code> to −1, 0 or 1 for previous, neither or next. Set <code>IsChoosePressed</code> to pick up or drop and <code>IsBackPressed</code> to cancel.
 </li>
+<li>For squares in rows and columns, give the four directions instead, as <a href="#go-up-down-left-and-right">below</a>.
+</li>
 <li>Call <code>Step</code> once per update while playing. On pause or loss of focus call <code>Interrupt</code> instead, even if a release arrived in that step.
 </li>
 </ul>
+<h2 id="go-up-down-left-and-right">Go up, down, left and right</h2>
+<p>In a bag of several rows, going to the next square one after the other is tiring. Implement <code>IDragMap&lt;TThing, TPlace&gt;</code>, which has two more members:</p>
+<div class="table"><table>
+<tr><th>Member</th><th>What the game supplies</th></tr>
+<tr><td><code>GetThingAt</code></td><td>What lies in a place, as a member of <code>Things</code>, or null when it is empty</td></tr>
+<tr><td><code>GetMiddle</code></td><td>The middle of a place on the picture, in pixels</td></tr>
+</table></div>
+<p>Then set <code>StepsRight</code> and <code>StepsUp</code> to −1, 0 or 1, and leave <code>StepsToNext</code> at 0. The keys go to the nearest place in that direction, also into another field of squares beside or below. While nothing is carried, they stop at empty squares too, and <code>KeyPlace</code> says where they are. While something is carried, they leave out places that refuse it.</p>
 <h2 id="show-the-move-before-making-it">Show the move before making it</h2>
 <p>Highlight <code>Pointed</code> before pickup. While carrying, draw <code>Carried</code> at the mouse when <code>FollowsMouse</code> is true. Otherwise show its destination or lift it above its old spot. Use <code>Place</code> and <code>IsAccepted</code> together so a refused square looks different from a gap.</p>
 <p>Only <code>DragEnd.Dropped</code> means move the returned <code>Thing</code> to the returned <code>Place</code> and update the lists. Check the shovel again. A mouse drop on the food square gives <code>Refused</code>, a drop in a gap gives <code>LetGoElsewhere</code>, and the keys skip the food square. All three should leave the shovel where it was until a legal drop.</p>

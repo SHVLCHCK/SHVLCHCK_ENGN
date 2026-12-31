@@ -126,11 +126,13 @@ hold move-up for 30 steps</code></pre>
 <p>Pick the part you want to try. The middle column shows how to build it. The last column shows how a player uses it in a finished game.</p>
 <div class="table"><table>
 <tr><th>I want to</th><th>Start here</th><th>Try it in a game</th></tr>
-<tr><td>Keep a high score</td><td><a href="AI-Guide.html#what-is-kept-for-the-player">What is kept for the player</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Breakout/docs/man/README.md#bricks">Fixin'</a></td></tr>
+<tr><td>Keep a list of the best results</td><td><a href="AI-Guide.html#a-list-of-the-best-results">A list of the best results</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/docs/man/README.md#best-results">Common Ground</a></td></tr>
+<tr><td>Let the music follow the game</td><td><a href="AI-Guide.html#music-that-follows-the-game">Music that follows the game</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/docs/man/README.md#music">Common Ground</a></td></tr>
 <tr><td>Roll a ball down a slope</td><td><a href="AI-Guide.html#a-ball-on-a-floor-with-a-slope">A ball on a floor with a slope</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/MarbleRun/docs/man/README.md#what-is-on-the-course">Marble Run</a></td></tr>
 <tr><td>Let a player open a file</td><td><a href="AI-Guide.html#files-that-the-player-drags-onto-the-window">Files dragged onto the window</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Jukebox/docs/man/README.md#play-your-own-songs">Jukebox</a></td></tr>
 <tr><td>Make a level out of text</td><td><a href="AI-Guide.html#a-level-from-text">A level from text</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Spadework/docs/man/README.md#change-a-level">Spadework</a></td></tr>
 <tr><td>Remember a conversation</td><td><a href="AI-Guide.html#talk-to-people">Talk to people</a> and <a href="AI-Guide.html#save-the-game">save the game</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/DeepSett/docs/man/README.md#change-what-somebody-says">Deep Sett</a></td></tr>
+<tr><td>Give quests, keys and chests</td><td><a href="AI-Guide.html#quests-doors-keys-and-chests">Quests, doors, keys and chests</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/docs/man/README.md#the-lane">Common Ground</a></td></tr>
 <tr><td>Tell a story with voices</td><td><a href="AI-Guide.html#stories-with-scenes-and-large-figures">Stories with scenes and large figures</a> and <a href="AI-Guide.html#speak-with-a-voice">speak with a voice</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/WellSpoken/docs/man/README.md#write-a-scene">Well, Spoken</a></td></tr>
 <tr><td>Show people who blink and have feelings</td><td><a href="AI-Guide.html#a-person-with-two-feelings">A person with two feelings</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/WellSpoken/docs/man/README.md#look-at-the-people-and-places">Well, Spoken</a></td></tr>
 <tr><td>Let something move softly</td><td><a href="AI-Guide.html#a-value-that-follows-a-goal">A value that follows a goal</a></td><td><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/CallASpade/docs/man/README.md#movement">Call a Spade</a></td></tr>
@@ -163,9 +165,11 @@ hold move-up for 30 steps</code></pre>
 <p>One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. A light from one direction makes 3D shapes throw shadows, and sprites can stand upright among them. A camera can follow something smoothly, such as the player. A game can turn on <a href="AI-Guide.html#smooth-edges">smooth edges</a> for its 3D shapes, or <a href="AI-Guide.html#pixel-art">pixel art</a>, which stays crisp in a window of any size. A flat world can be dark, with <a href="AI-Guide.html#night-lamps-and-glow">lamps and things that glow</a>, and so can <a href="AI-Guide.html#lamps-in-a-world-with-depth">a world with depth</a>, with street lamps and torches. <a href="AI-Guide.html#light-that-is-brighter-than-white">Light can be brighter than white</a>, so that the sun dazzles and hot metal glows. <a href="AI-Guide.html#blur-the-background-and-bend-the-picture">The background can be blurred</a>, and hot air or a blast can bend the picture. Dust, sparks and smoke can fly, and <a href="AI-Guide.html#particles-and-shaking">the view can shake</a> for a moment. The particles are in a library of their own, <code>Shvlchck.Particles</code>, so a game without them does not carry it.</p>
 <p><a href="AI-Guide.html#draw">Draw</a> has complete examples, including 3D, light and shadows.</p>
 <h3 id="2d-levels">2D levels</h3>
-<p>For a game with 2D levels, seen from the side or from above, the engine has four parts. Use any of them on its own:</p>
+<p>For a game with 2D levels, seen from the side or from above, the engine has these parts. Use any of them on its own:</p>
 <ul>
 <li><strong>Tile maps:</strong> a level is a drawing made of text in a data file. Boxes move through it, stop at walls and walk up slopes, and the game can change a tile while it plays.
+</li>
+<li><strong>Running and jumping,</strong> <code>Shvlchck.Platforming</code>: a character seen from the side whose jumps feel good. How high and how fast is in a data file.
 </li>
 <li><strong>Animations:</strong> a picture has all frames of a character, and a file says which ones make up each movement.
 </li>
@@ -174,7 +178,7 @@ hold move-up for 30 steps</code></pre>
 <li><strong>Backgrounds</strong> that repeat and scroll more slowly than the level.
 </li>
 </ul>
-<p>The game decides how things fall and jump. Tile maps and animations are in libraries of their own, <code>Shvlchck.TileMaps</code> and <code>Shvlchck.Animation</code>, so a game without them does not carry them. <a href="AI-Guide.html#2d-levels">2D levels</a> builds a small game with all four, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Spadework/docs/man/README.md">Spadework</a> is a whole one. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/DeepSett/docs/man/README.md">Deep Sett</a>, which is seen from above, has a village, a forest and a burrow with fights, a boss, conversations, items and quests, and can be played from start to end.</p>
+<p>Tile maps, running and jumping, and animations are in libraries of their own, <code>Shvlchck.TileMaps</code>, <code>Shvlchck.Platforming</code> and <code>Shvlchck.Animation</code>, so a game without them does not carry them. <a href="AI-Guide.html#2d-levels">2D levels</a> builds small games with them, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Spadework/docs/man/README.md">Spadework</a> is a whole one. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/DeepSett/docs/man/README.md">Deep Sett</a>, which is seen from above, has a village, a forest and a burrow with fights, a boss, conversations, items and quests, and can be played from start to end.</p>
 <h3 id="games-seen-from-above">Games seen from above</h3>
 <p>For <a href="AI-Guide.html#talk-to-people">a conversation</a>, use <code>ways</code> to take the first open route automatically and <code>choices</code> to ask the player. <code>Answer</code> gives the choice that led here, if any. Watch <code>LinesBegun</code> to start a voice even when a line repeats. Pass <code>CharactersBegun</code> to <code>ConversationBox.Step</code> after the input while following speech. Stop the voice if the player finishes the line early.</p>
 <p>Save <code>Conversation.Place</code> with the game's facts to resume in the middle. It is null after the end. Check that the part and its line, counted from zero, still exist before passing the place to the constructor. Adding the part's facts again must be safe.</p>
@@ -189,6 +193,50 @@ hold move-up for 30 steps</code></pre>
 <li><strong>Conversations,</strong> <code>Shvlchck.Conversations</code>: people talk in a box at the lower edge, with choices, and remember what was said. Each conversation is a data file. The words can appear together with <a href="#voices">a voice</a>.
 </li>
 </ul>
+<p>Two more are for fights, seen from above or from the side:</p>
+<ul>
+<li><strong>Fights,</strong> <code>Shvlchck.Fights</code>: health, swings, rolls, leaps, warnings, shots, clouds, pushes and jumping on enemies. Every move is described in a data file, and a hit can stop everybody for a moment. Weapons can also fire by themselves.
+</li>
+<li><strong>Enemies,</strong> <code>Shvlchck.Enemies</code>: a crowd of hundreds that goes around walls and surrounds the player, and enemies that notice somebody, warn, attack and give up. Seen from the side, they walk to and fro, hop, fly or stand and shoot. They can come in waves, split, leave hearts, and be bosses with several stages.
+</li>
+</ul>
+<p>Three draw what these decide, from the pictures of the game:</p>
+<ul>
+<li><strong>Maps,</strong> <code>Shvlchck.MapViews</code>: the ground, walls, things and people of a map in the right order, and fences that join by themselves.
+</li>
+<li><strong>Fights,</strong> <code>Shvlchck.FightViews</code>: heroes, enemies, attacks with their warnings, hearts and the bar of a boss, with sounds.
+</li>
+<li><strong>Battles in turns,</strong> <code>Shvlchck.BattleViews</code>: figures, marks on tiles, and sentences that say what an action will do.
+</li>
+</ul>
+<p>For what somebody carries, wears and chooses:</p>
+<ul>
+<li><strong>An inventory,</strong> <code>Shvlchck.Inventory</code>: bags, chests and things to wear, in squares, with stacks, sorting, and things that lie on the ground. <code>Shvlchck.InventoryViews</code> is <a href="AI-Guide.html#the-page-with-the-bag">a page for it</a>, for the mouse, the keyboard and a gamepad.
+</li>
+<li><strong>Numbers,</strong> <code>Shvlchck.Numbers</code>: how fast or strong somebody is with all that they wear and chose, and <a href="AI-Guide.html#numbers-that-things-and-upgrades-change">upgrades to choose from</a>.
+</li>
+</ul>
+<p>For a game that is seen from above and shown <a href="AI-Guide.html#rooms-in-3d">in 3D</a>:</p>
+<ul>
+<li><strong>Rooms,</strong> <code>Shvlchck.MapRooms</code>: walls, ground, pillars and pits from a flat map, with things along the walls.
+</li>
+<li><strong>Figures with joints,</strong> <code>Shvlchck.JointedFigures</code>: people and animals of a few pictures, which walk, swing and look in every direction. A command makes plain ones from blocks.
+</li>
+<li><strong>Rooms that are different each time,</strong> <code>Shvlchck.LevelPlans</code>: which room follows which, and which ways the player can choose. The same number always gives the same plan.
+</li>
+<li><strong>Traps,</strong> <code>Shvlchck.Traps</code> and <code>Shvlchck.TrapViews</code>: holes that hold enemies, walls that break, a bell that dazes, and walls that close in.
+</li>
+</ul>
+<p>A small one, <code>Shvlchck.StoryMaps</code>, finds who can be talked to on a map, and checks that its story can be finished.</p>
+<p><a href="AI-Guide.html#fights-and-enemies">Fights and enemies</a> shows how, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/docs/man/README.md">Common Ground</a> is a game to try and to copy from. <a href="Command-Line.html#start-from-a-corner-of-common-ground">A new game can start from one of its corners</a>, with a hero, enemies and tests that already work.</p>
+<p>Two more are for stories, and work with the same facts as conversations and saved games:</p>
+<ul>
+<li><strong>Finds,</strong> <code>Shvlchck.Finds</code>: things that somebody carries, chests, doors and keys, and a check that the game can be finished: no key behind its own door, and no step that can never be done.
+</li>
+<li><strong>Quests,</strong> <code>Shvlchck.Quests</code>: quests with steps that may be done in any order, with a page in the menus that shows what is open and done.
+</li>
+</ul>
+<p><a href="AI-Guide.html#quests-doors-keys-and-chests">Quests, doors, keys and chests</a> shows how.</p>
 <p>Saved games and conversations fit other kinds of games too. <a href="AI-Guide.html#games-seen-from-above">Games seen from above</a> builds a small village with all four.</p>
 <h3 id="special-effects">Special effects</h3>
 <p><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/SFXEDTR/docs/man/README.md">SFXEDTR</a> has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots, hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes, water, materials, skies, wind, rain, snow, footprints, slime and jelly for flat games, and sounds. Copy one into your game with the editor or with <a href="Command-Line.html#effects">the <code>effects</code> command</a>. <code>Shvlchck.Effects</code> plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. <a href="AI-Guide.html#play-an-effect-from-the-library">Play an effect from the library</a> shows a game in which a click starts one, <a href="AI-Guide.html#make-a-hit-feel-strong">Make a hit feel strong</a> one in which somebody swings an axe, <a href="AI-Guide.html#cast-a-spell">Cast a spell</a> one with lightning, a beam, a shield and ice, and <a href="AI-Guide.html#break-dissolve-and-change-the-picture">Break, dissolve and change the picture</a> one with a pot that breaks, an old TV and a change of scenes. <a href="AI-Guide.html#water-that-mirrors-the-world">Water that mirrors the world</a> shows a lake with rings.</p>
@@ -234,18 +282,20 @@ hold move-up for 30 steps</code></pre>
 <p><a href="AI-Guide.html#cars-and-roads">Cars and roads</a> builds a small driving game with all three, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Roadworks/docs/man/README.md">Roadworks</a> is a whole racing game.</p>
 <h3 id="games-with-turns">Games with turns</h3>
 <p>For hidden cards, give <code>TurnPlanner.BeginWithGuesses</code> several possible hands consistent with what the computer knows. It plans its own moves in the first situation and compares the average results of replies across guesses. The guesses share one limit. If a card becomes known mid-turn, plan again. <a href="AI-Guide.html#a-computer-opponent">A computer opponent</a> shows how to check what the computer can see.</p>
-<p>Two libraries are for games in which everybody stands on tiles or takes turns. Neither needs the other:</p>
+<p>Three libraries are for games in which everybody stands on tiles or takes turns. The first two do not need each other, and the third uses both:</p>
 <ul>
 <li><strong>Grids,</strong> <code>Shvlchck.Grids</code>: every tile that somebody can reach when ground takes a different number of steps, what can be seen from a tile, a tile that the player chooses with the mouse, the keys or a gamepad, and a view that moves over a large map.
 </li>
 <li><strong>A computer opponent,</strong> <code>Shvlchck.TurnPlanning</code>: it plans whole turns and thinks about the answer of the other side. When something is hidden, such as the cards in a hand, it can try its turn in several guesses. It works for any game with two sides that take turns, also without a grid.
 </li>
+<li><strong>Battles,</strong> <code>Shvlchck.Battles</code>: a few people on each side go over tiles, strike, throw, charge, push and help each other, one side after the other. The game says beforehand exactly what an action will do. Fighters, actions and maps are data files, and the computer can play the other side on easy, normal or hard.
+</li>
 </ul>
 <p>A tool, <code>tools/Shvlchck.Measuring</code>, lets the computer play a game many times and says how sure the result is, such as whether the first player has an advantage. No game carries it.</p>
-<p><a href="AI-Guide.html#games-with-turns-on-a-grid">Games with turns on a grid</a> shows all three with small examples. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/TurnedEarth/docs/man/README.md">Turned Earth</a> is a whole strategy game, and the computer in <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/CallASpade/docs/man/README.md">Call a Spade</a> guesses hidden cards.</p>
+<p><a href="AI-Guide.html#games-with-turns-on-a-grid">Games with turns on a grid</a> shows all of them with small examples. The yard of <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/docs/man/README.md#the-yard">Common Ground</a> is a battle to try and to copy from. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/TurnedEarth/docs/man/README.md">Turned Earth</a> is a whole strategy game, and the computer in <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/CallASpade/docs/man/README.md">Call a Spade</a> guesses hidden cards.</p>
 <h3 id="drag-and-drop">Drag and drop</h3>
 <p><a href="Dragging.html">Move things with a mouse, keys or a gamepad</a> explains where to test a drop, how to show a refusal and when to change the game.</p>
-<p><code>Shvlchck.Dragging</code> lets the player move things to places that accept them, such as cards on a table or things in the squares of an inventory. The player can drag with the mouse, click the thing and then its place, or use keys or a gamepad. The library knows nothing about your game: it asks what can be picked up, what is below the mouse and what a place accepts, and it says where something was dropped. Only games that name it in their project carry it.</p>
+<p><code>Shvlchck.Dragging</code> lets the player move things to places that accept them, such as cards on a table or pieces on a board. For a bag or a chest, take <a href="AI-Guide.html#the-page-with-the-bag">the finished page</a>. The player can drag with the mouse, click the thing and then its place, or use keys or a gamepad. The library knows nothing about your game: it asks what can be picked up, what is below the mouse and what a place accepts, and it says where something was dropped. Only games that name it in their project carry it.</p>
 <p><a href="AI-Guide.html#drag-things-to-places">Drag things to places</a> shows a row of five squares, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/CallASpade/docs/man/README.md">Call a Spade</a> drags cards into holes on a 3D table.</p>
 <h3 id="stories-and-large-figures">Stories and large figures</h3>
 <p><a href="Scenes.html">Tell a story with choices</a> follows one decision through a second visit. <a href="Figures.html">Draw a large figure</a> shows how to prepare the parts and put a moving face on the speaker.</p>
@@ -261,7 +311,8 @@ hold move-up for 30 steps</code></pre>
 <p>For a separate voice slider, use <code>MenuSetting.VoicesVolume</code> and apply <code>PlayerSettings.VoicesLoudness</code> to <code>SoundMixer.VoicesVolume</code>. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/WellSpoken/src/data/settings.json">Well, Spoken</a> starts at 80. <code>SettingsKeeper</code> fills in a missing voice volume from the new player settings when loading an older save.</p>
 <p>The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, of the sounds or of the voices, full screen, or how strongly the gamepad vibrates. The menu changes and saves settings by itself.</p>
 <p>Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, <code>Shvlchck.Menus</code>, so a game without them does not carry it. <a href="AI-Guide.html#menus">Menus</a> shows a whole title screen.</p>
-<p><strong>A page for settings</strong> is ready too. A data file says which lines it has: volumes, silence in the background, how voices speak, full screen, calm effects, the size and speed of texts, keys and buttons, vibration, the folder with the saves, and going back to the original settings. A game can add lines of its own, such as how hard it is. With one line, players make the game portable, so that it keeps its saves beside itself. A game made with the <code>new</code> command has this page already, on its title screen and in its pause menu. <a href="AI-Guide.html#a-page-for-settings">A page for settings</a> shows all of it.</p>
+<p><strong>A page for settings</strong> is ready too. A data file says which lines it has: volumes, silence in the background, how voices speak, full screen, calm effects, the size and speed of texts, keys and buttons, vibration, the folder with the saves, and going back to the original settings. A game can add lines of its own, such as how hard it is. With one line, players make the game portable, so that it keeps its saves beside itself, together with <a href="Exporting.html#files-that-players-can-change">all files that players can change</a>. A game made with the <code>new</code> command has this page already, on its title screen and in its pause menu. <a href="AI-Guide.html#a-page-for-settings">A page for settings</a> shows all of it.</p>
+<p><strong>A page for the best results</strong> shows lists of scores or times, and after a game the place of the new result. The library <code>Shvlchck.Records</code> keeps the lists, with one for each course or level if you like. <a href="AI-Guide.html#a-list-of-the-best-results">A list of the best results</a> shows both in a small game.</p>
 <p><strong>The manual inside the game</strong> is on a page &quot;How to play&quot;, also on the title screen and in the pause menu of a new game. You write <code>docs/man/README.md</code> once, and each main heading becomes a page. <a href="AI-Guide.html#the-manual-inside-the-game">The manual inside the game</a> shows how it works.</p>
 <p>Players can also choose their own keys and buttons on a page of this library. It keeps them, and it never lets anybody lock themselves out of the menus. In a new game, it opens from the page for settings. <a href="AI-Guide.html#let-players-choose-their-keys">Let players choose their keys</a> shows a small game with it, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Controls/docs/man/README.md">Controls</a> is a program to try it.</p>
 <p>The same library has a list that scrolls, for lines that change while the game runs. <a href="AI-Guide.html#a-list-that-scrolls">A list that scrolls</a> shows one.</p>
@@ -271,6 +322,7 @@ hold move-up for 30 steps</code></pre>
 <p><a href="AI-Guide.html#buttons-sliders-and-text-fields">Buttons, sliders and text fields</a> shows a small tool, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/SFXEDTR/docs/man/README.md">SFXEDTR</a> has a page with every control.</p>
 <h2 id="sound">Sound</h2>
 <p>Keep the <code>PlayingSound</code> returned by <code>PlayEffect</code> or <code>PlayVoice</code> if you want to stop one sound early. During a fade <code>IsPlaying</code> stays true. After the sound ends <code>SecondsPlayed</code> is null. <a href="AI-Guide.html#stop-a-sound-let-it-echo-or-make-it-in-code">The sound example</a> makes an effect with <code>Sound.FromSamples</code> and shares a <code>SoundEcho</code> between the effect and a voice. Give the voice a <code>MusicDip</code> to lower the music while it speaks. The mixer allows eight echoes at once and eight simultaneous voices. A ninth voice replaces the oldest.</p>
+<p><strong>Music can follow the game.</strong> A file says which mood has which state of a song, such as calm, a fight and a boss, how long a mood lasts on, which short tune belongs to what, and which place has which song. The game only says what is true. <a href="AI-Guide.html#music-that-follows-the-game">Music that follows the game</a> shows it.</p>
 <p>Sounds are uncompressed WAV files. Load them in <code>Load</code> and play them in <code>Update</code>. An effect can have a volume, a place from left to right and a pitch, and one piece of music can repeat. When its file has loop points, which many music programs can write, an intro plays only once. One piece can fade into the next. A sound can also go on until the game stops it, and change while it plays, such as an engine that gets faster. An effect can also be stopped early, and any sound can echo, as in a cave. Effects, music and voices each have a volume for the player's settings. On a computer without sound the game goes on in silence.</p>
 <p>Bring your own sounds, or describe simple ones in JSON and let the <code>sounds</code> command make the files. <a href="AI-Guide.html#sound">Sound</a> has the calls, and <a href="AI-Guide.html#make-sounds">Make sounds</a> the command.</p>
 <p>Rain, wind, water, waves, fire, thunder, blasts, steps, hits, magic and rewards can be made while the game runs, from a few numbers in a file. They never repeat, and rain gets stronger and weaker without a click. <a href="AI-Guide.html#sounds-that-are-made-while-they-play">Sounds that are made while they play</a> shows how, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/SFXEDTR/docs/man/Sounds.md">SFXEDTR</a> has 68 to begin with.</p>
@@ -292,7 +344,7 @@ hold move-up for 30 steps</code></pre>
 </li>
 <li>A misspelled name or a missing value is an error that names the file and the line. Nothing is quietly replaced with a default.
 </li>
-<li>File names have only lowercase letters, digits, hyphens and dots.
+<li>File names have only lowercase letters, digits, hyphens and dots. A file that waits for a better one can begin with <code>placeholder_</code>.
 </li>
 <li>Settings, high scores and saves go in the player's own folder. Only <a href="Exporting.html#a-game-that-can-be-taken-along">a portable game</a> keeps them next to itself.
 </li>

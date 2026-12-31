@@ -68,7 +68,9 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><a href="#run">run</a></td></tr>
 <tr><td><a href="#pack">pack</a></td></tr>
 <tr><td><a href="#export">export</a></td></tr>
+<tr><td><a href="#decoders">decoders</a></td></tr>
 <tr><td><a href="#sounds">sounds</a></td></tr>
+<tr><td><a href="#figures">figures</a></td></tr>
 <tr><td><a href="#song">song</a></td></tr>
 <tr><td><a href="#effects">effects</a></td></tr>
 <tr><td><a href="#manual">manual</a></td></tr>
@@ -91,12 +93,16 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><th>Command</th><th>What it does</th></tr>
 <tr><td><a href="#setup"><code>setup</code></a></td><td>Downloads SDL3, which the engine needs</td></tr>
 <tr><td><a href="#new"><code>new &lt;Name&gt; &lt;folder&gt;</code></a></td><td>Makes a new game that works right away</td></tr>
+<tr><td><a href="#start-from-a-corner-of-common-ground"><code>new &lt;Name&gt; &lt;folder&gt; --like &lt;corner&gt;</code></a></td><td>Makes a new game with fights, jumping, a battle, a quest or a bag</td></tr>
 <tr><td><a href="#check"><code>check &lt;program&gt;</code></a></td><td>Lists every mistake in a game's data</td></tr>
 <tr><td><a href="#run"><code>run &lt;program&gt; &lt;options&gt;</code></a></td><td>Plays a game without a window</td></tr>
 <tr><td><a href="#pack"><code>pack &lt;program&gt;</code></a></td><td>Puts a game's data into one file</td></tr>
 <tr><td><a href="#export"><code>export &lt;program&gt;</code></a></td><td>Makes the zip that you give to players</td></tr>
+<tr><td><a href="#decoders"><code>decoders</code></a></td><td>Downloads what plays the engine's intro</td></tr>
+<tr><td><a href="#decoders"><code>decoders --build</code></a></td><td>Builds the same from its source</td></tr>
 <tr><td><a href="#sounds"><code>sounds &lt;program&gt;</code></a></td><td>Makes simple sounds from descriptions</td></tr>
 <tr><td><a href="#sounds"><code>sounds &lt;effect&gt; &lt;wav&gt; &lt;seconds&gt;</code></a></td><td>Writes the sound of an effect into a WAV file</td></tr>
+<tr><td><a href="#figures"><code>figures &lt;program&gt;</code></a></td><td>Draws figures with joints from plain blocks</td></tr>
 <tr><td><a href="#song"><code>song &lt;file&gt; &lt;wav&gt;</code></a></td><td>Turns a song into a WAV file</td></tr>
 <tr><td><a href="#effects"><code>effects &lt;effect&gt; &lt;program&gt;</code></a></td><td>Lists the special effects of the library, or copies one into a game</td></tr>
 <tr><td><a href="#manual"><code>manual &lt;folder&gt;</code></a></td><td>Makes web pages from a manual</td></tr>
@@ -116,6 +122,18 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch</code></pre>
 <p>The name starts with a capital letter and has only the letters A to Z and digits. A name that C# or the engine already uses, such as <code>Camera</code>, is refused.</p>
 <p>In both places the new game gets <code>engine-version.json</code>, which says which version of the engine it was started with. Nothing reads it while the game runs. It helps later, when the engine has moved on and something behaves differently.</p>
+<h3 id="start-from-a-corner-of-common-ground">Start from a corner of Common Ground</h3>
+<p><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/README.md">Common Ground</a> is the game that shows how the engine's fights, enemies, battles, quests and bags are used. With <code>--like &lt;corner&gt;</code>, the name of one of its corners, the new game starts from there and not from the ball. It works with and without a folder:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch &quot;C:/Games/Star Catch&quot; --like green</code></pre>
+<div class="table"><table>
+<tr><th>Corner</th><th>The new game has</th></tr>
+<tr><td><code>green</code></td><td>A hero seen from above with a swing and a roll, enemies in six waves, a boss, and the best times</td></tr>
+<tr><td><code>hillside</code></td><td>A hero seen from the side who runs, jumps and throws, enemies, a small boss, and a best time</td></tr>
+<tr><td><code>yard</code></td><td>A battle in turns on tiles against the computer</td></tr>
+<tr><td><code>lane</code></td><td>People to talk to, a quest, a chest, a key and a gate, with all five corners, because the quest leads through some of them</td></tr>
+<tr><td><code>cellar</code></td><td>Rooms in 3D that are put together anew each time, somebody with joints and a lamp, a bag and a chest. Its pictures and sounds are placeholders</td></tr>
+</table></div>
+<p>It also has the title screen, the settings, the pause, the manual, the music and the tests of that corner, and nothing of the others. <code>README.md</code> beside the code of the corner, such as <code>src/Green/README.md</code>, says what is in which file. <a href="AI-Guide.html#fights-and-enemies">The guide</a> says which corner is closest to which kind of game.</p>
 <h2 id="check">check</h2>
 <p>Reads all of a game's data without starting the game, and lists every problem at once, such as a misspelled name or a missing value. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a> explains each error code.</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- check games/prototypes/Breakout</code></pre>
@@ -139,6 +157,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><code>--screenshots &lt;steps&gt;</code></td><td>After which steps to save a picture, such as <code>0,60,end</code></td></tr>
 <tr><td><code>--size &lt;size&gt;</code></td><td>The size of the pictures, such as <code>640x360</code></td></tr>
 <tr><td><code>--display-scale &lt;number&gt;</code></td><td>How large the system shows everything, in percent, such as <code>150</code>. It matters for programs whose texts and window grow with it, such as an editor</td></tr>
+<tr><td><code>--show-boxes</code></td><td>Shows the boxes of the rules in the pictures, such as who hits what in a fight. The game needs <a href="AI-Guide.html#see-the-boxes-of-a-fight">such a view</a></td></tr>
 <tr><td><code>--output &lt;folder&gt;</code></td><td>Where to save. Files there with the same names are replaced</td></tr>
 </table></div>
 <p>Without <code>--output</code>, the results are in <code>artifacts/runs/&lt;Name&gt;/</code>, which is emptied first. A script is a text file that says which actions to press and for how long. <a href="AI-Guide.html#play-without-a-window">The guide</a> shows how to write one.</p>
@@ -150,12 +169,22 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <h2 id="export">export</h2>
 <p>Makes a game that players can start without installing anything, as a zip in the game's <code>release</code> folder. The zip also has the game's manual as a web page, and a short text for players. Windows games are exported on Windows, and Mac games on a Mac. <a href="Exporting.html">Exporting a game</a> says what you need to install, and how to set the name and icon.</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout</code></pre>
-<p>This replaces the game's earlier zip for the same system.</p>
+<p>This replaces the game's earlier zip for the same system. With <code>--to &lt;folder&gt;</code>, the zip goes into another folder, such as for a download that is not a part of the repository:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/ActionRoguelite --to artifacts/release</code></pre>
+<h2 id="decoders">decoders</h2>
+<p>Downloads the two libraries that play <a href="Exporting.html#show-the-engines-intro">the engine's intro</a>, and checks that the download is the expected one. You need it only to see the intro with <code>--intro</code>, because <code>export</code> does the same by itself when a game has the intro. When the libraries are already there, it says so and downloads nothing.</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- decoders</code></pre>
+<p>With <code>--build</code>, it builds them from their source instead, which takes a few minutes. It needs what an export needs, and on a Mac also Python 3.10 or newer. All other tools are downloaded into <code>artifacts/</code>, and nothing is installed. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/dev/Video-Decoders.md">Video decoders</a> has the details.</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- decoders --build</code></pre>
 <h2 id="sounds">sounds</h2>
 <p>Makes WAV files from the sound descriptions in a game's <code>src/sounds</code> folder, and saves them in <code>src/data/sounds</code>. Only files that change are written. Run it again after you change a description. <a href="AI-Guide.html#make-sounds">Make sounds</a> shows what a description looks like.</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/MarbleRun</code></pre>
 <p>With the file of an effect, it writes the sound that a game would make <a href="AI-Guide.html#sounds-that-are-made-while-they-play">while it plays</a>, such as rain or a step, so that you can listen to it. The last number is how many seconds of it you want. Without it, a sound that goes on has 20. A <a href="AI-Guide.html#sounds-that-come-from-a-place-and-rooms">filter and a movement</a> in the file are heard too, so a car comes from the left and passes. A file with only a room or a filter makes no sound, and the command says so:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- sounds editors/SFXEDTR/src/data/effects/sounds/heavy-rain.json artifacts/rain.wav 30</code></pre>
+<h2 id="figures">figures</h2>
+<p>Draws figures with joints from the blocks that are described in a game's <code>src/figures</code> folder. Each file there becomes a picture and a file with the same name in <code>src/data/figures</code>, which the game loads. Only files that change are written. Run it again after you change a block. <a href="AI-Guide.html#somebody-with-joints">Somebody with joints</a> shows what a description looks like.</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- figures games/CommonGround</code></pre>
+<p>The figures are plain on purpose, so that a new game can be played before somebody draws for it. A drawing program can write the same two files later, and nothing else changes.</p>
 <h2 id="song">song</h2>
 <p>Turns a project file of the <a href="https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR">Soundtrack Editor</a> into a WAV file, so that you can listen to it without a game. The file has the intro, and then the loop twice.</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- song games/prototypes/Jukebox/src/data/songs/test1.song</code></pre>
@@ -195,9 +224,11 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p>Lists the commands and the options of <code>run</code>. <code>--help</code> and <code>-h</code> do the same.</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- help</code></pre>
 <h2 id="options-of-a-game">Options of a game</h2>
-<p>A game has two options of its own. They are not commands of the tool: you give them to the game, and it opens a window. <code>--record</code> saves what you do while you play, and <code>--play</code> shows it again. Exported games ignore both.</p>
+<p>A game has options of its own. They are not commands of the tool: you give them to the game, and it opens a window. <code>--record</code> saves what you do while you play, and <code>--play</code> shows it again. <code>--intro</code> shows <a href="Exporting.html#show-the-engines-intro">the engine's intro</a> first, if the game has it. Exported games ignore all of them.</p>
 <pre><code>dotnet run --project games/prototypes/Breakout/src -- --record artifacts/my-game.json</code></pre>
 <pre><code>dotnet run --project games/prototypes/Breakout/src -- --play artifacts/my-game.json</code></pre>
+<pre><code>dotnet run --project src -- --intro</code></pre>
+<p>The last one is for a game in a folder of its own, because no game in the engine's folder has the intro.</p>
 <hr>
 <p>❰ <a href="README.html">Back to the manual</a></p>
 </main>

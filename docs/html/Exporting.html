@@ -65,6 +65,8 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><a href="#what-is-in-the-zip">What is in the zip</a></td></tr>
 <tr><td><a href="#name-version-and-icon">Name, version and icon</a></td></tr>
 <tr><td><a href="#a-game-that-can-be-taken-along">A game that can be taken along</a></td></tr>
+<tr><td><a href="#files-that-players-can-change">Files that players can change</a></td></tr>
+<tr><td><a href="#show-the-engines-intro">Show the engine's intro</a></td></tr>
 <tr><td><a href="#licenses">Licenses</a></td></tr>
 <tr><td><a href="#what-differs-from-the-development-build">What differs from the development build</a></td></tr>
 <tr><td><a href="#before-you-give-it-to-players">Before you give it to players</a></td></tr>
@@ -93,7 +95,9 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 </table></div>
 <p>A game with a folder of its own has its zip in <code>release/</code> there. Its export never writes into the engine's folder: it uses the SDL3 that the engine has already built, or builds one in the game's <code>artifacts/</code>.</p>
 <p>A release folder that has no Mac zip yet has a <code>Where-is-the-MacOS-version.md</code> instead, which asks visitors to check back later. Delete it when you add the Mac zip.</p>
-<p>A new export replaces the zip for its system. Give players only this zip. The zips in <code>games/</code> are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. <code>artifacts/publish/</code> has files for finding the cause of a crash, which players do not need.</p>
+<p>To keep the zip out of the game's folder, such as for GitHub's Releases page, add <code>--to</code> and another folder. Zips there are not a part of the repository:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/ActionRoguelite --to artifacts/release</code></pre>
+<p>A new export replaces the zip for its system. Give players only this zip. The zips in <code>games/</code> are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. Newer games are on the Releases page instead. <code>artifacts/publish/</code> has files for finding the cause of a crash, which players do not need.</p>
 <h2 id="what-is-in-the-zip">What is in the zip</h2>
 <div class="table"><table>
 <tr><th>File</th><th>What it is</th></tr>
@@ -127,12 +131,17 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><th>Folder</th><th>What is in it</th></tr>
 <tr><td><code>data/save/</code></td><td>Saved games</td></tr>
 <tr><td><code>data/config/</code></td><td>Settings, and the player's keys</td></tr>
+<tr><td><code>data/game/</code></td><td>All files of the game that <a href="#files-that-players-can-change">players can change</a></td></tr>
 </table></div>
 <p>Here is what happens then:</p>
 <ul>
-<li>Files are copied and never moved. The player's own folder keeps all it had, and <strong>Stop being portable</strong> copies the files back. If other files are there by now, the game asks before it replaces them. The folder <code>data</code> then gets the name <code>data-unused</code>, so that nothing is lost.
+<li>Files are copied and never moved. The player's own folder keeps all it had.
 </li>
-<li>If a copy fails halfway, everything stays as it was.
+<li><strong>Stop being portable</strong> goes back in this order: it copies the saves and settings to the player's own folder, packs <code>data</code> into an archive beside the game, such as <code>data-2026-12-30.zip</code>, compares every file in it with the folder, and only then deletes the folder. If other saves are in the own folder by now, the game asks before it replaces them.
+</li>
+<li>The archive has everything that was in <code>data</code>, also files that somebody else put there. To be portable with all of it again, close the game, delete a newer <code>data</code> if there is one, and unpack the archive into a folder <code>data</code> beside the game.
+</li>
+<li>If something fails before the archive is complete, such as a full disk or a file that another program has open, <code>data</code> stays and the game goes on being portable.
 </li>
 <li>To take the game along, the player copies the whole folder. To install a new version, they replace only the program.
 </li>
@@ -148,24 +157,78 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 </table></div>
 <p>The last one is a protection of macOS. It starts a downloaded app from a hidden folder until somebody has moved it with Finder. Nothing beside the app can be found from there. A game that has a <code>data</code> folder but cannot write to it says so at the start, and uses the player's own folder that time.</p>
 <p><strong>This works on Windows. Nobody has tried it on a Mac yet.</strong></p>
+<h2 id="files-that-players-can-change">Files that players can change</h2>
+<p>Every game that can be portable also lets players change its files: pictures, sounds, songs, texts, levels, the story and all numbers. The line <code>canBePortable</code> is enough, and your code needs nothing for it. Only the C# code and the shaders stay inside the program.</p>
+<p>The game looks for each file in this order and takes the first one:</p>
+<div class="table"><table>
+<tr><th>Place</th><th>When it counts</th></tr>
+<tr><td>1. <code>mods/</code> beside the game</td><td>Whenever a player makes this folder, also in a game that is not portable</td></tr>
+<tr><td>2. <code>data/game/</code> beside the game</td><td>In a portable game. The game writes all its files there, so this is also where players see what there is</td></tr>
+<tr><td>3. Inside the program</td><td>Always. Without the other two, a game uses the values that it was exported with</td></tr>
+</table></div>
+<p>To change a file, a player edits it in <code>data/game/</code>, or puts only the changed one into <code>mods/</code> with the same name and folder. <code>mods/art/hero.png</code> counts instead of <code>art/hero.png</code>. The change is there at the next start.</p>
+<p><strong>A mistake never stops the game.</strong> It shows a message with the file, and with the line when it is a text file, and uses the next place in the table for this file. If the files only do not fit together, the game begins again without them.</p>
+<p><strong>What happens with other files:</strong></p>
+<ul>
+<li>A new file, which the game does not have, is used when a changed file names it, or when the game lists all files of a folder, such as its levels. Otherwise nothing happens.
+</li>
+<li>A name with other capital letters than the game's own is not used, and a message says how to write it.
+</li>
+<li>Notes such as <code>README.txt</code> do no harm.
+</li>
+<li>In a changed <code>game.json</code>, <code>id</code> and <code>publisher</code> must stay, because the saves are kept under them.
+</li>
+</ul>
+<p><strong>An update</strong> replaces only the program. At its first start, a portable game compares <code>data/game/</code> with a list of what it wrote there itself, <code>data/game-files.txt</code>. It keeps the files that the player changed and renews all others. A deleted file comes back as the original. If a kept file no longer fits the new version, that is a mistake like any other.</p>
+<p><strong>When nothing can be written beside the game,</strong> <code>mods/</code> still works, because it is only read. A portable game says that it cannot write, and uses its own files and the player's own folder that time.</p>
+<p>Results in lists of best scores are the same with and without changed files. Players cannot change the C# code, and there is no page that turns changes on and off. Two games in one folder would share <code>mods/</code>, so each game needs a folder of its own.</p>
+<blockquote>
+<p><strong>Careful:</strong> Everything in the game's data can be read by players, also the end of the story. Never put a password or a key there.</p>
+</blockquote>
+<p>The finished games in <code>games/prototypes/</code> do not have this. To leave it out of a new game, remove <code>canBePortable</code>. The game can then not be portable either.</p>
+<h2 id="show-the-engines-intro">Show the engine's intro</h2>
+<p>A game can start with the engine's intro, a video with sound. This line in <code>game.json</code> turns it on:</p>
+<pre><code>&quot;engineIntro&quot;: &quot;full&quot;</code></pre>
+<div class="table"><table>
+<tr><th>Value</th><th>What players see</th><th>The program grows by</th><th>The download grows by</th></tr>
+<tr><td><code>&quot;full&quot;</code></td><td>The whole intro, 15 seconds</td><td>6.0 MB</td><td>5.2 MB</td></tr>
+<tr><td><code>&quot;short&quot;</code></td><td>Its end, 4 seconds</td><td>4.0 MB</td><td>3.2 MB</td></tr>
+<tr><td>No line</td><td>Nothing. The game starts at once</td><td>Nothing</td><td>Nothing</td></tr>
+</table></div>
+<p>On the shelf's page <strong>Create a new game</strong>, <strong>Include engine intro</strong> and <strong>Use short intro</strong> write the line for you.</p>
+<ul>
+<li><strong>It plays at every start of an exported game,</strong> before the title screen. Any key, mouse button or button of a gamepad skips it, and that press does nothing in the game.
+</li>
+<li><strong>It follows the player's settings:</strong> the main volume and the volume of the music, silence in the background, and full screen.
+</li>
+<li><strong>It never keeps a game from starting.</strong> When something is wrong with it, the game starts without it. If a game ends while the intro plays, because of a crash or because somebody stopped it, the intro stays out until the game has another <code>version</code>.
+</li>
+<li><strong>While you make the game, it does not play.</strong> To see it, start the game with <code>--intro</code>:
+</li>
+</ul>
+<pre><code>dotnet run --project src -- --intro</code></pre>
+<p>The first export with the intro also downloads the two libraries that play it. <a href="Command-Line.html#decoders">The command <code>decoders</code></a> does that alone, for <code>--intro</code>. If the download is not published yet, the command says so, and how to build the libraries yourself.</p>
+<p><strong>On a Mac, the intro has not been tried yet.</strong></p>
 <h2 id="licenses">Licenses</h2>
-<p>An exported game contains the engine, SDL3 and parts of .NET. Their licenses ask you to pass their notices on, so the export command puts all of them in the game.</p>
+<p>An exported game contains the engine, SDL3 and parts of .NET. With <a href="#show-the-engines-intro">the engine's intro</a>, it also contains dav1d and Opus. Their licenses ask you to pass their notices on, so the export command puts all of them in the game.</p>
 <p>The game must offer a way to read them. Call <code>ShowLicenses()</code> on the window that <code>Load</code> gets as <code>devices.Window</code>. It opens the texts in the player's text program. Fixin' has a <strong>Licenses</strong> line in its settings, and a game made with the <code>new</code> command has one on its title screen. The command cannot notice when a game leaves this out.</p>
 <p>If your game uses pictures, sounds or fonts by other people, put each license into the game's data as <code>&lt;name&gt;-license.txt</code>, such as <code>fonts/roboto-license.txt</code>. The export command adds all of them to the texts. Whether a license allows what you do with it is still yours to find out.</p>
 <h2 id="what-differs-from-the-development-build">What differs from the development build</h2>
 <ul>
-<li>It reads its own data from inside the program, and nothing is ever unpacked. A <code>data</code> folder next to it is only for the saves of <a href="#a-game-that-can-be-taken-along">a portable game</a>.
+<li>It reads its own data from inside the program. Only <a href="#a-game-that-can-be-taken-along">a portable game</a> has them in a folder beside itself too, so that <a href="#files-that-players-can-change">players can change them</a>.
 </li>
 <li>It has only the shaders that its own system reads. A game run from the source has those for Windows and for a Mac.
 </li>
-<li>It ignores all options, such as <code>--headless</code>, <code>--record</code> and <code>--play</code>.
+<li>It ignores all options, such as <code>--headless</code>, <code>--record</code>, <code>--play</code> and <code>--intro</code>.
+</li>
+<li>Only an exported game shows <a href="#show-the-engines-intro">the engine's intro</a> by itself, when it has one.
 </li>
 <li>Settings and saves are in <code>%APPDATA%</code> on Windows and in <code>~/Library/Application Support</code> on a Mac, in folders named after the publisher and the game's <code>id</code>. Only <a href="#a-game-that-can-be-taken-along">a portable game</a> writes next to itself. The licenses are written to the temporary folder when the player asks for them.
 </li>
 <li>When it cannot start, or an error ends it, it shows a message. The message says what the player can do and has the error text for you.
 </li>
 </ul>
-<p>A new version replaces the old file. It uses its own data at once, and the player's settings and saves stay.</p>
+<p>A new version replaces the old file. It uses its own data at once, and the player's settings, saves and changed files stay.</p>
 <h2 id="before-you-give-it-to-players">Before you give it to players</h2>
 <ol>
 <li>Raise <code>version</code> in <code>game.json</code>, and export.
