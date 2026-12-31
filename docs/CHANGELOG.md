@@ -12,6 +12,16 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
+Versions after 27.1.0.0 to 27.1.0.1.
+
+### Added
+
+- [An archive of our prototypes](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES), with the source, manual, cartridge and songs of every finished game, test program and the first Common Ground, and a copy of the engine that builds them.
+
+### Changed
+
+- A new release has its downloads on the Releases page of GitHub, and no zip is added to the repository.
+
 ## [27.1.0.0] - 2026-12-31
 
 Versions 26.12.9.1 to 27.1.0.0.

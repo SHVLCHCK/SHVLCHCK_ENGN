@@ -120,7 +120,7 @@ A game can also be in the engine's `games/` folder, beside the folder `prototype
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 ```
 
-This makes the game in `games/StarCatch/` and its tests in `tests/Shvlchck.StarCatch.Tests/`, and adds both to the solution. Add a row for it to [games/README.md](../../games/README.md), with links to `StarCatch/docs/man/README.md`, `StarCatch/src` and, after the first export, `StarCatch/release/StarCatch.zip`. A test of the engine fails until you do. Commands then run in the engine's folder and name the game, such as `dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch`. The other pages of this manual show commands in this way, and [the guide](AI-Guide.md#where-the-game-is) has a table with both.
+This makes the game in `games/StarCatch/` and its tests in `tests/Shvlchck.StarCatch.Tests/`, and adds both to the solution. Add a row for it to [games/README.md](../../games/README.md), with links to `StarCatch/docs/man/README.md`, `StarCatch/src` and, once you publish it, to its download on the Releases page of your repository. Git ignores the zip that `export` makes. A test of the engine fails until you do. Commands then run in the engine's folder and name the game, such as `dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch`. The other pages of this manual show commands in this way, and [the guide](AI-Guide.md#where-the-game-is) has a table with both.
 
 ## Find an example
 

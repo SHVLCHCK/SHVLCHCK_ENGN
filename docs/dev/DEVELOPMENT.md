@@ -656,7 +656,7 @@ The data is checked first, and a problem stops the export. The first export down
 | Windows | `games/prototypes/Breakout/release/Breakout.zip` |
 | macOS | `games/prototypes/Breakout/release/Breakout-macOS.zip` |
 
-The zips are committed, so that visitors can download the games. Git keeps every version, so commit a new one only when it is worth its size.
+Git ignores these zips. For a release, export with `--to artifacts/for-release/<version>`, put every program that we offer there, and publish them on GitHub's Releases page as one release whose tag is the version. The READMEs link to `releases/latest/download/<Name>.zip`, so every release needs all of them, and no other release may be the latest.
 
 The files in `artifacts/publish/` are for finding the cause of a crash. Players do not need them.
 

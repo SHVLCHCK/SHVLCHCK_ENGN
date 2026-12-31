@@ -30,6 +30,7 @@ On 2026-12-28 our games, now called prototypes, moved from `games/<Name>` to `ga
 | [SFXEDTR](#sfxedtr) |
 | [Enemies and fights](#enemies-and-fights) |
 | [ActionRoguelite](#actionroguelite) |
+| [The foundation round](#the-foundation-round) |
 | [Risks](#risks) |
 | [Open questions](#open-questions) |
 | [How the steps work](#how-the-steps-work) |
@@ -7194,6 +7195,465 @@ Short tunes: room cleared, upgrade, treasure, a lost thing comes home, beaten, w
 
 ***
 
+## The foundation round
+
+csb agreed to this plan on 2026-12-31. It is [steps 126 to 149](#steps), which the plan calls F1 to F24. The steps up to F11 are built one after the other. Then csb and Claude look at the plan again together, so F12 to F24 are a proposal until then.
+
+**What changed after the plan was written** (2026-12-31):
+
+- The release of ActionRoguelite has the version 27.1.0.0, because of the new year. The steps count on from 27.1.0.1.
+- It is merged into `main`, but neither it nor anything else is published on the Releases page, and the repository has no tag. The engine copy of the archive is made from commit `10b9726c`.
+- One of csb's own folders in the archive is called `TheOriginalExperiments`.
+
+### The plan on one page
+
+**What it is.** After ActionRoguelite is released, we make the ground under our games solid before we build the next one. At the end there are four clear parts:
+
+| Part | What it is for |
+|---|---|
+| **Engine** | The logic that any game can use |
+| **Editors** | The effects, sounds, images and later soundtracks that any game can use |
+| **Prototypes** | Games where we invent and prove new systems, which then move into the engine |
+| **Common Ground** | One simple space for each system, made of blocks and lines, where everything is shown and tested together |
+
+**The order.** It is 24 steps and about 37 hours of my work (30 to 45), one step after the other.
+
+| Part | Steps | Hours | What you have afterward |
+|---|---|---|---|
+| 1. Save everything | F1, F2 | 3 | Every finished game and the old documents are safe in `SHVLCHCK_PROTOTYPES`. The big design document is split into short pages |
+| 2. The new Common Ground | F3 to F7 | 7 | A map you can click, with a space for each system |
+| 3. Rescue, then let go | F8 to F12 | 8¼ | Races, cards and painted places are in the engine. The ten old games leave the main repository |
+| 4. Make it good | F13 to F16 | 5¾ | Tidy names, no duplicates, a test that plays like a person, and a new way to start a game |
+| 5. Image Editor and release | F17 to F24 | 12¾ | IMGEDTR works, the old way of copying is gone, and one release closes the round |
+
+The soundtrack editor comes right after that.
+
+**What I found out.**
+
+- We have **14,397 tests**. Yes, we still run the attack tests of Spadework and the others: about 480 tests check fighting rules that only old games use.
+- The ten finished games have **2,679 tests, which is 19%**. Freezing them saves about a fifth. The larger gain is that 29% of our code no longer has to be repaired each time the engine changes.
+- Of the engine's 41 libraries, **14 don't appear in Common Ground at all**, such as physics, cars, water and effects.
+- Three large systems exist only in old games and must be rescued: **racing, cards and painted places**. I found two small ones as well: what each side has seen (needed for the strategy games) and first-time tips.
+- The old games can't simply be deleted. The engine's tests, SFXEDTR and the automatic check on GitHub use some of their files. Step F12 takes care of that first.
+
+**What you do.**
+
+1. Create and clone the empty repository `SHVLCHCK_PROTOTYPES`. **You did this on December 31.**
+2. Push after the steps, as you do now.
+3. Publish the downloads on GitHub's Releases page: once for ActionRoguelite's release, once for the archive and once at the end. I prepare the files, and you drag them into the page (clicks in chapter 6).
+4. Look at the new Common Ground after F3 and tell me if you like it.
+5. Play each archived game for a few minutes before the old games leave.
+6. Build the Mac versions whenever you like. They have low priority, and no step waits for them.
+7. Do the ChatGPT rounds. Before this round there is only a code review. The documentation comes at the end.
+
+**What you decided on December 31.**
+
+| Question | Your answer |
+|---|---|
+| 1. Which systems do we rescue? | **Racing, cards, painted places, what each side has seen, and first-time tips.** Everything else stays in the archive |
+| 2. When are the Mac versions built? | **You take care of them, with low priority.** F1 keeps everything they need, so they can still be built after the old games leave |
+| 3. How far do I build without stopping? | **Up to and including F11. Then we stop and look at the plan again together.** F12 to F24 are a proposal until then |
+| 4. How do we take over old code? | **We bring it up to date with what we've learned since.** We check whether the engine can do it already, then rebuild it today's way (the rule is in chapter 1) |
+| 5. Where do the downloads go? | **On GitHub's Releases page,** for the engine and for the archive. The repositories only link to them, so they stop growing with every new version |
+| 6. What happens between ActionRoguelite and this round? | **Only ChatGPT's code review, my fixes and the release.** Refactoring and the documentation are part of this round (F13, F14, F24) |
+
+### 1. The systems, and where each one stands
+
+A system isn't finished until it has its own space. A space gets subspaces only when the logic is really different, and only one level deep.
+
+**Signs:** ✔ Common Ground shows it today (it gets rebuilt from blocks). ○ The engine has it, but it has no space. **K** ActionRoguelite has it, and its last step (K, step 125) moves it into the engine. **R** Only an old prototype has it, so it must be rescued. – Doesn't exist yet. It appears dashed on the map and comes with a later game.
+
+There are 15 spaces with 44 places in them: 13 ✔, 14 ○, 6 K, 6 R and 5 –.
+
+| Space | Subspaces | Libraries or source |
+|---|---|---|
+| 1. Moving | From above ✔, Run and jump ✔, Between areas ○, Climb and swim – | TopDown, Platforming, Travel |
+| 2. Fights | From above ✔, From the side ✔, On a grid ✔, In a 3D room **K**, In turns without a map – | Fights, FightViews, Enemies, Battles, BattleViews |
+| 3. The crowd | One busy space with everything at once ○ | All of them. It shows when something gets slow |
+| 4. Quests and things | Quests, keys and chests ✔, Bag and things to wear **K**, Upgrades **K**, Shops – | Quests, Finds, ActionRoguelite |
+| 5. Story | Talking ✔, Large people ○, Painted places **R**, First-time tips **R** | Conversations, Scenes, Well, Spoken, Call a Spade |
+| 6. Cards | Deck and hand **R**, Counting cards **R**, Cards with powers – (CardGame2) | Call a Spade, Dragging |
+| 7. Racing | Driving ○, A race **R** | Cars, ChaseCameras, Roads, Roadworks |
+| 8. Physics | Balls and platforms ○, Floating ○, Turning obstacles – | Physics, Floating |
+| 9. Levels | Maps from tiles ✔, Rooms in 3D **K**, Levels that change **K** | TileMaps, MapViews, StoryMaps, ActionRoguelite |
+| 10. Light and weather | Lamps and night ○, Sky and weather ○, Water ○, Materials ○ | Graphics |
+| 11. Effects | One space ○ | Effects, Particles |
+| 12. Figures | Finished pictures ✔, With joints **K** | Animation, Figures, ActionRoguelite |
+| 13. Sound | Music ✔, Sounds from a place ○, Voices ○ | Music, Audio, SoundMaking, Voices |
+| 14. The computer's turn | Planning ✔, What each side has seen **R** | TurnPlanning, Grids, Turned Earth |
+| 15. Menus | Settings and keys ✔, Saving and best results ✔, Buttons for editors ○ | Menus, SavedGames, Records, Panels |
+
+- **Not in Common Ground at all today (14 of 41 libraries):** Cars, ChaseCameras, Dragging, Effects, Figures, Floating, Panels, Particles, Physics, Roads, Scenes, SoundMaking, Travel, Voices.
+- **Used only through other libraries (9), with no space needed of their own:** Animation, Audio, Core, Graphics, Grids, Manuals, Platform, TurnPlanning, Videos. The ones that a player can see are shown inside the spaces above.
+- Our five test programs (Controls, Voices, MixedScene, ManySprites, Window) do the same job as spaces. They are archived with the games, and spaces replace them.
+
+#### How a space is built
+
+- The player is a blue block and an enemy is a red block, with a mark that shows where each one faces. A sword is a line. An arrow, a fireball and lightning are lines from A to B.
+- **The behavior is real:** an arrow flies, lightning hits at once, a fireball explodes.
+- The code of a space is short and contains only what the system needs. Anything longer belongs in the engine. Suggested limit: 300 lines for each subspace (a corner may have 700 today).
+- Names of pictures, sounds, effects and data start with `placeholder_`. Code never does.
+- Every space has its own tests and its own page (chapter 5).
+- The menu is a map that draws itself from the list of spaces: Common Ground in the middle, spaces around it, subspaces outside. Dashed means missing and red means its tests fail. A click goes in, and Escape goes back.
+- The last test results are written into a small file that the map reads. If there is no file, no place is red.
+
+#### The rule for old code
+
+Old code is a description of what worked. It isn't something to paste in. This holds for the systems rescued in this round and for everything we take from the archive later (csb, December 31):
+
+1. **Look in the engine first.** Can it already do this, or most of it? Then use or extend that.
+2. **Read the old code for what it knows:** the rules, the numbers that felt right, and the mistakes that were already solved.
+3. **Rebuild it the way we would today,** with what we have learned since: today's names, values in data files, and the engine's newer parts.
+4. **Finish it like any system:** with its own tests, its own space and its own page.
+5. **Write down what changed and why** in the making-of file, in a few lines.
+
+Good numbers and data, such as how a car handles, may be taken over as they are. Old code is only kept when a look at it shows that we would write it the same way today.
+
+#### What gets rescued
+
+| System | From | What to read and rebuild | Who needs it next |
+|---|---|---|---|
+| **Racing** | Roadworks | `src/Racing` (792 lines: races, computer drivers), `src/Tracks` (377: laps, checkpoints), `src/Drawing/Instruments` (track map, speed dial), scenery beside the road (about 760) | CarRacing2 |
+| **Cards** | Call a Spade | Deck, shuffling, hand, piles, turning over and moving cards, from `Showing` (1,249) and `Drawing` (1,641, which includes the room) | CardGame2 |
+| **Painted places** | Well, Spoken | `PlaceShow` and `PlacePainter`, from `Showing` (753) and `Drawing` (544) | The next story game |
+| **What each side has seen** | Turned Earth | `SideMemory`, `SideView` | TurnBasedStrategy2, RealTimeStrategy |
+| **First-time tips** | Call a Spade | `Lessons` (171 lines) | Every game |
+| **Drawing programs** | The `art/` folders of seven games | Well, Spoken 5,195 lines, Spadework 3,821, Call a Spade 2,563, Roadworks 2,324, Marble Run 522, also Turned Earth and Deep Sett | IMGEDTR, step F11 |
+
+Clock, laps and checkpoints also exist separately in Marble Run and Spadework. Build **one** shared part from the three.
+
+**These stay only in the archive.** Their source stays readable there, so nothing is lost:
+
+- Digging. Four games do it in four different ways, and EndlessWorld2D will need a new one.
+- Ball, paddle and bricks (Breakout, Pong), and marble courses built from pieces (Marble Run).
+- Deep Sett's own inventory, quests and fights. The engine has newer ones, or gets them in step K.
+- Turned Earth's battle rules, the card table's guests, the jars, and Roadworks' engine sound (CarRacing2 makes a better one).
+
+**A suggestion for ActionRoguelite's step K:** build its new part of Common Ground from plain blocks with `placeholder_` names from the start, so that F5 doesn't have to do it again.
+
+### 2. The tests
+
+These are exact counts, read from a build of version 26.12.9.20: 14,397 tests in 58 test projects.
+
+| Leaves | Tests | | Stays | Tests |
+|---|---|---|---|---|
+| Turned Earth | 628 | | Engine libraries | 7,640 |
+| Deep Sett | 545 | | SFXEDTR | 2,577 |
+| Spadework | 388 | | Commands (`new`, `export` and so on) | 502 |
+| Roadworks | 290 | | ActionRoguelite | 470 |
+| Call a Spade | 272 | | Samples and the guide's examples | 205 |
+| Marble Run | 207 | | Shelf | 185 |
+| Well, Spoken | 167 | | Common Ground | 93 |
+| Breakout (Fixin') | 101 | | Starter | 27 |
+| Jukebox | 59 | | Measuring | 19 |
+| Pong (Paddle Duel) | 22 | | | |
+| **Together** | **2,679** | | **Together** | **11,718** |
+
+- **Time.** A full run took about 20 minutes on csb's PC on December 30, when we had 12,817 tests. I couldn't measure the time per game properly: my cloud computer has no graphics card, so its times don't count. I expect a full run to get a few minutes shorter. F12 measures it before and after.
+- **The larger gain.** The old games, the five test programs and the games' tests are about 134,600 of our 467,800 lines of code (29%). All of them must be repaired today whenever the engine changes.
+- **Size.** 1,882 of 7,353 files leave, which is 152 of 342 MB. The download of the repository gets that much smaller. A *clone* doesn't, because Git keeps the full history (408 MB). The history stays as it is, since rewriting it is risky and gains little. About 275 MB of it are game downloads, so putting them on the Releases page stops most of the growth. In F1, another 50 MB leave the folder: the downloads of SFXEDTR and Starter.
+- **Honest note.** SFXEDTR and the Effects library have 4,227 tests together, more than all the old games. F14 looks for tests there that check the same thing twice, but doesn't delete any just to have fewer.
+- **The rule afterward.** We test the engine, Common Ground, the editors and the newest prototype. When the next game is finished, ActionRoguelite leaves the same way.
+
+### 3. The steps
+
+In `Engine-Design.md` these are steps 126 to 149, unless the numbers move. The times are my own working time, estimated from how long the ActionRoguelite steps took (60 to 95 minutes each). Versions: ActionRoguelite's release is 27.1.0.0 if nothing comes between, and these steps count on from 27.1.0.1.
+
+**Before F1,** in this order:
+
+1. **ActionRoguelite's last step (K).** It gets its manual, changelog and release notes as usual.
+2. **ChatGPT's code review** of everything since the last one: the nine fight steps, the intro and all of ActionRoguelite. The archived games keep this engine for good, so bugs are fixed now.
+3. **Claude's fixes.** There is no refactoring round and no documentation round. F13 and F14 do the first, F2 and F24 the second.
+4. **The release 27.1.0.0.** csb merges to `main` and publishes it on the Releases page with fresh downloads of ActionRoguelite, SFXEDTR and Starter. Publishing also creates the tag `27.1.0.0`, which is the first one in the repository.
+
+**From step K on, no new `.zip` is committed.** Exports for a release go into `artifacts/for-release/<version>/`. ActionRoguelite's README links to the Releases page from the start. The old downloads that are in the repository stay where they are until F1 and F12.
+
+#### Part 1: Save everything
+
+| Step | What happens | What you see or try | Model, effort | Hours |
+|---|---|---|---|---|
+| **F1. Fill the archive** | Fresh Windows exports of the ten games, the five test programs and the old Common Ground. Source, manuals, cartridges, songs and the zipped documents go in. The games and the engine copy become downloads on its Releases page | A shelf of all our games, each with a download. Play each one for a few minutes | Sonnet 5.6, high | 1.5 |
+| **F2. Shrink the documents** | The 1.2 MB design document becomes one short page for each system, plus a small plan of what comes next. The history is in the archive | Short pages that you can read | Opus 5.6, high | 1.5 |
+
+**F1, details**
+
+- The layout of the archive is in chapter 4.
+- **Leave `TheOriginalExperiments` and `TheNewExperiments` alone.** They are csb's own folders in the archive repository, so it isn't empty when F1 starts. Chapter 4 has the rule, and it goes into the prompt of every step that works there.
+- All old games build with the engine of release 27.1.0.0, so its tag and one engine copy are enough for all of them. Check that the tag exists. If it doesn't, ask csb to publish that release first.
+- The source copy of the engine is about 115 MB zipped. As a download on the Releases page it can stay one file, because the limit there is 2 GB for each file.
+- **Make the exports from the unpacked engine copy** in `artifacts/`. This proves that the copy works, and it doesn't overwrite the old zips that are still committed in the games' `release/` folders.
+- Put everything for the Releases page into `artifacts/for-release/prototypes-1/`, and check that each file has the name that the links use. Then ask csb to publish it (clicks in chapter 6). Afterward, open every download link once.
+- SDL3 and the video decoders are downloaded during setup. Put copies into one zip with their license files, and write down the .NET SDK version. Otherwise the engine copy may not build in a few years.
+- **Leave `.github/development/` out of everything**, because it is private to csb. Check each zip's list of files for it before anything is committed or published.
+- **Keep what the Mac versions need,** because csb builds them later, perhaps after the games have left: the tag, the engine copy, the Mac package of the video decoders, the exact SDL3 version with its source (the Mac builds SDL3 itself), and `How-to-build.md` with a chapter for the Mac: what to install, which commands to type, and how to add the finished `<Name>-macOS.zip` to the release `prototypes-1`. The file `Where-is-the-MacOS-version.md` isn't needed anymore, because there is no folder with a Windows zip that it could sit in. Each game's README says the same in one line, with a link to the release. If the Mac package of the decoders doesn't exist yet, say so to csb. Nothing here can be tried without a Mac, so the chapter says that too.
+- **Move the engine's own downloads to the Releases page** as well. Chapter 4 has the list of what changes.
+- *Done when* every export starts, csb has pushed the archive and published `prototypes-1`, and every download link works.
+
+**F2, details**
+
+- Don't start until the documents zip is in the archive **and pushed**. It is small and never changes, so it is a normal file there and doesn't wait for the Releases page. The zip holds `docs`, `AGENTS.md`, `README.md`, `OVERVIEW.md`, `.github/agents`, `.github/status` and `games/README.md`, about 4 MB.
+- `Engine-Design.md` has 12,290 lines, and 601 KB of it is finished steps. Suggested result: `docs/dev/systems/<System>.md` (one page each), `docs/dev/Plan.md` (what comes next, with this plan in it), and a short `Engine-Design.md` that only lists the pages.
+- 69 files mention `Engine-Design.md`, and about 149 links point at its sections. Five of Turned Earth's test files name it too. Correct the links in the same step.
+- Shorten `AI-Guide.md` (409 KB) in F16, once the new way of starting a game exists. Leave `docs/api` for ChatGPT's round at the end.
+- Rename PCTREDTR to IMGEDTR in `docs/ROADMAP.md`, its plan and its mock-ups.
+- *Done when* no link is broken, and a fresh AI finds the answer to five questions about the engine faster than before.
+
+#### Part 2: The new Common Ground
+
+| Step | What happens | What you see or try | Model, effort | Hours |
+|---|---|---|---|---|
+| **F3. The map and the first spaces** | The map menu, the blocks and lines, and three spaces: Moving, Fights from above, Quests and things | Click around on the map and fight a red block. **You judge the look** | Opus 5.6, high | 1.5 |
+| **F4. A small trial** | Fresh AIs make the same small game, some in the old way and some in the new way. We compare | A short table that says which way was better | Sonnet 5.6, medium | 1 |
+| **F5. Fights, quests, talking** | The rest of spaces 1, 2, 4, 5, 9, 12 and 14 that the engine already has, with what ActionRoguelite added | Many more places light up on the map | Opus 5.6, medium | 1.5 |
+| **F6. Worlds in 3D** | Driving, physics, floating, lamps, weather, water, materials | Drive a block car, let a block boat float | Opus 5.6, medium | 1.5 |
+| **F7. Sound, menus, the crowd** | Sounds, voices, effects, saving, buttons for editors, the crowd, and red marks for failing tests | The whole map, with dashed places for what is missing | Opus 5.6, medium | 1.5 |
+
+- Build the new Common Ground beside the old one, and switch over in F7. `new --like` keeps working with the old one until F23.
+- Each space gets its page in the same step (chapter 5).
+- F4: give the AIs nothing but the repository and one sentence that describes a game. Measure how long they need, how many tries, whether the game starts, and what they copied without needing it. If the new way isn't better, stop and tell csb before F5.
+- The crowd space writes down how long a frame takes. Its test fails only for a large slowdown, so that a busy PC doesn't turn it red.
+
+#### Part 3: Rescue, then let go
+
+| Step | What happens | What you see or try | Model, effort | Hours |
+|---|---|---|---|---|
+| **F8. Racing** | Races, computer drivers, laps, track map and speed dial are rebuilt in the engine | Race three red block cars | Opus 5.6, high | 1.5 |
+| **F9. Cards** | Deck, hand, piles, dragging and turning over are rebuilt in the engine | Draw, hold and play plain cards, and a tiny game of 21 | Opus 5.6, high | 1.5 |
+| **F10. Three smaller ones** | Painted places, what each side has seen, first-time tips | Three more places on the map | Opus 5.6, medium | 1.25 |
+| **F11. Collect the images** | Step 1 of the IMGEDTR plan: the drawing programs of all games move into one library | A page with every image we have | Opus 5.6, high | 2 |
+| **F12. Let the games go** | What still depends on them is moved first. Then the ten games and the five test programs leave the repository | A smaller repository, and `games/README.md` as a shelf with links to the archive | Opus 5.6, high | 2 |
+
+- F8 to F10 follow **the rule for old code** in chapter 1. Each step starts with a short list: what the engine can already do, what gets rebuilt, and what we do differently today.
+- F8 to F10: the old games aren't changed to use the new version. They stay as they are and serve as the comparison: the new space has to do everything that the old game's system did, except where the list says that we changed it on purpose.
+- F11: the plan lists 95 pictures (87 pixel art, 8 cartoon). Add ActionRoguelite's.
+- **After F11 we stop.** Report what the archive, the new Common Ground and the rescued systems look like, and what F4 and F11 taught us about the rest of the plan. Then csb and Claude decide together how it goes on.
+- **F12 starts only after csb's yes.** It doesn't wait for a Mac version. The list of what to move first is in chapter 5. Remove the games in one commit of their own, so that it can be undone with one click. Their old downloads leave with them, so check first that every game's download in the archive works.
+- *F12 is done when* a full test run passes, GitHub's automatic check is green, SFXEDTR and the shelf start, and a search finds no link to a removed folder.
+
+#### Part 4: Make it good (a proposal until we have talked after F11)
+
+| Step | What happens | What you see or try | Model, effort | Hours |
+|---|---|---|---|---|
+| **F13. The same names everywhere** | One word for one thing in the whole engine | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
+| **F14. One of each** | Parts that do nearly the same become one | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
+| **F15. A test that plays like a person** | It opens the real window, presses real buttons and takes a picture | A page with pictures of every space | Opus 5.6, medium | 1.25 |
+| **F16. Starting a new game** | A game starts nearly empty, takes the spaces it needs, and swaps placeholders | Make a game with two spaces and turn the blue block into a real picture | Opus 5.6, high | 1.5 |
+
+**F13 and F14: what I saw**
+
+- `Settings`, `Feel`, `Look`, `File` and `Rules` are used for the same kind of thing. 25 methods are called `Load` and 40 are called `Read`.
+- Four cameras that follow something, in three libraries: `FollowCamera`, `LevelCamera`, `MapCamera`, `ChaseCamera`.
+- Two ways to find a path: `WayFinder` in TopDown and `GridWays` in Grids.
+- `Fights` and `Battles` each have their own health, pushes and conditions.
+- Look at whether `FightViews`, `BattleViews` and `MapViews` belong together, and likewise `Conversations` and `Scenes`, and `Finds` and the new bag.
+- Very small libraries: `StoryMaps` (95 lines), `Travel` (254).
+- Every game has its own copy of `GameFlow` (10 copies, 4,024 lines) and `MenusFile` (10 copies, 1,333 lines). `SoundPlayer`, `DataMistake` and `Notice` are copied as well. They belong in the engine.
+- **First put in the soundtrack editor's finished first step** (`S1-Compose.bundle`, made on commit 64fb199). After the renaming it would no longer fit.
+- F13 starts with a table of old and new names. Merge only what is really the same. When two parts only look alike, leave them and write down why.
+
+**F15: how**
+
+- It uses SDL's own events and a virtual gamepad, so it doesn't take over the mouse or keyboard. csb can keep working.
+- It walks through the map, enters every space, presses its buttons and compares the picture with the last good one.
+- It runs before releases, or when csb says that the PC is free, and not with every test run. It takes pictures **of its own window only**, never of the screen.
+
+**F16: the commands** (the names are suggestions)
+
+| Command | What it does |
+|---|---|
+| `new MyGame` | Makes a nearly empty game: a window, a title screen, settings |
+| `add fights/from-above` | Copies that space's code and its placeholders into the game |
+| `swap placeholder_Arrow MagicArrow` | Puts the real resource in and changes the name everywhere |
+| `placeholders` | Lists what is still a stand-in |
+
+`export` gives a warning when placeholders are left. `AGENTS.md`, the prompt for new games, `Engine-Systems.md` and `AI-Guide.md` change to the new way here.
+
+**After F16 there is a full test run and a safe point.** If csb wants a new version on `main` before the Image Editor is done, this is the place for it.
+
+#### Part 5: Image Editor and release (a proposal until we have talked after F11)
+
+| Step | What happens | What you see or try | Model, effort | Hours |
+|---|---|---|---|---|
+| **F17. IMGEDTR opens** | The library with cards, tags, search and the Reserved tab | Look through all images. **You judge the look** | Opus 5.6, medium | 1.5 |
+| **F18. Copy into a game** | A button and a command, which also swap placeholders | An image appears in a game | Sonnet 5.6, high | 1 |
+| **F19. Change colors** | Recolor an image and save it as a new one | Make a red house blue | Opus 5.6, high | 2 |
+| **F20. Sets and the map** | Pieces that belong together, such as fences | Draw a fenced yard with a gate | Opus 5.6, medium | 1.5 |
+| **F21. Your own images** | Drop in a file. The New tab with Keep, Redo and Remove | Add an image of your own | Sonnet 5.6, medium | 1.25 |
+| **F22. Finish IMGEDTR** | Manual, cartridge, the export for Windows, website. The download is published with F24's release | It stands on the shelf | Opus 5.6, medium | 1.5 |
+| **F23. The large trial** | Fresh AIs make three different games in the new way. Then the old copying (`--like`) is removed | Three small games that don't look alike | Opus 5.6, medium | 1.5 |
+| **F24. Closing round** | Fixes from ChatGPT's review, the full documentation, status, version, downloads, release | A release on `main` | Opus 5.6, high | 2.5 |
+
+- F17 to F22 are steps 2 to 7 of the IMGEDTR plan in the files of the project, which has their details.
+- F23: `--like` is mentioned in about 18 files. Remove it only if the trial went well. The old Common Ground leaves with it.
+- F24 follows our usual order: ChatGPT's review, Claude's fixes, a short refactoring of what is new since F14, ChatGPT's documentation, Claude's check, version, csb's push and release. The engine reference in `docs/api` (41 pages) must be written again, because many names have changed.
+- F24's documentation also covers what had no documentation round before this one: the nine fight steps, the intro and ActionRoguelite.
+- F24's downloads are fresh exports of **every** program that has a download: SFXEDTR, IMGEDTR, Starter and ActionRoguelite. Chapter 4 says why none may be missing.
+- **One closing round for the whole foundation round**, as with ActionRoguelite.
+
+**Afterward:** the soundtrack editor (step S1 is done, about 17 hours left). Don't start its next step before F14 is finished. Then the next game, CarRacing2, is the first to start in the new way.
+
+### 4. The archive and the downloads
+
+#### The archive: `SHVLCHCK_PROTOTYPES`
+
+**In the repository:**
+
+```
+README.md                 A shelf with all cartridges. A click opens a game
+games/<Name>/
+  README.md               Cartridge, one sentence, engine version, download link
+  manual/  source/  song/
+engine/
+  How-to-build.md         How to open an old game again, and how to build it on a Mac
+documents/
+  documents-<date>.zip    The documents as they were before F2 (about 4 MB)
+```
+
+**On its Releases page,** in one release called `prototypes-1`:
+
+| File | What it is |
+|---|---|
+| `<Name>.zip` | The finished game for Windows, 16 files: the ten games, the five test programs and the old Common Ground |
+| `<Name>-macOS.zip` | Added by csb later, one at a time |
+| `engine-27.1.0.0.zip` | The engine that all these games build with |
+| `engine-tools.zip` | SDL3 and the video decoders for Windows and Mac, with their licenses |
+
+**csb's own folders.** `TheOriginalExperiments` and `TheNewExperiments` hold test games that csb made outside of our work (csb, December 31). Every step that works in this repository ignores them, wherever they are in it:
+
+- Don't open, search, change, move or delete anything in them, and leave them out when you list or search the repository.
+- Stage only the files that you added or changed yourself, by name, and never with `git add .` or `git add -A`. csb may have work of their own there that isn't committed yet.
+- Don't list them in the archive's README, unless csb asks for it.
+- Get the newest version from GitHub before starting, because csb adds to the repository too. If `README.md` or another file is already there, build on it and don't replace it.
+
+**About the rest:**
+
+- Visitors can still see and play everything we have made, as csb wants.
+- A download link looks like this: `https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/releases/download/prototypes-1/DeepSett.zip`. It never changes, because this release stays as it is, apart from Mac versions being added.
+- The old Common Ground goes in as a game too, with its nice pictures and its story.
+- **How a prototype leaves** becomes a short checklist in the archive's README: export, copy, publish, play, rescue, move the proofs, remove, correct the links. ActionRoguelite uses it next and gets the release `prototypes-2`.
+
+#### The engine's downloads
+
+Each version that csb releases gets one release on the engine's Releases page. Its tag is the version, such as `27.1.0.0`, and it holds the download of every program that we still offer.
+
+- **The links always lead to the newest version:** `https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/latest/download/SFXEDTR.zip`. No README has to change for a new version.
+- **So every release needs all downloads, with the same names.** If one is missing, its link leads nowhere. Claude puts the complete set into `artifacts/for-release/<version>/` and opens every link after csb has published.
+- **Other releases must never be "latest".** This is important for `video-decoders-1`, which holds the video decoders. Its instructions already say to take that tick away.
+- Mac versions are added to the same release. The READMEs link to the Releases page for them, because a direct link would lead nowhere until csb has built one.
+
+**What changes for it in F1:**
+
+| Place | Change |
+|---|---|
+| `.gitignore` | The lines that let Git keep the `release/` folders go away. `export` still puts its zip there, but Git ignores it, so the command and its tests stay as they are |
+| SFXEDTR and Starter | Their zips and `Where-is-the-MacOS-version.md` leave the repository. Their READMEs, `editors/README.md`, `games/README.md` and SFXEDTR's `First-Steps.md` link to the Releases page |
+| The old games | Nothing in F1. They leave with their downloads in F12, and `games/README.md` then links to the archive |
+| `GamesListTests` | It checks only links to files in the repository, and its error text asks for `release/<Name>.zip`. Correct the text, and add a check that no `.zip` in a `release/` folder is committed (the old games are the exception until F12) |
+| `Exporting.md`, `docs/man/README.md`, `DEVELOPMENT.md`, `AI-Guide.md` | They say where a download goes. csb's own games outside the repository keep their `release/` folder |
+| The agent files Export and Prototypes, `AGENTS.md` | The rules "the zips are committed" and "give a new release folder that file" are replaced by this chapter. The release steps get "prepare the downloads" and "open every link" |
+| GitHub's automatic check | Nothing. It exports Breakout and uses that zip on GitHub's computer. F12 changes the game |
+
+### 5. What could go wrong
+
+#### Links and lists that break when the games leave
+
+| Place | What happens to it | Fixed in |
+|---|---|---|
+| `games/README.md` (82 mentions) | Becomes a shelf that links to the archive, so older links from outside still lead somewhere useful | F12 |
+| Website: `docs/index.html` (16 links, made from `docs/index.json`) and the pages in `docs/html` | Links go to the archive, and the pages are made again | F12 |
+| Manuals: `docs/man/README.md` (24 links), Command-Line (13), Reading-a-Run (5), Voices (4), Exporting (3) | Examples use Starter or Common Ground instead | F12 |
+| `ROADMAP.md` (68), `KNOWN-ISSUES.md` (20), `DEVELOPMENT.md` (50), `AI-Guide.md` (72), `OVERVIEW.md` (4), `Inspiration.md` (11), `TROUBLESHOOTING.md` | Corrected. Issues of old games move to the archive | F2, F12 |
+| `.github/status/ProjectStructure.md` (1,925 mentions) | Written again | F12 |
+| `CHANGELOG.md`, release notes, making-of files | History stays as it is. Only real links change | F12 |
+| The agent files (Documentation, Refactoring, Voices, Prototypes, NewGame, Fights) | "Keep earlier games building" and "copy from Common Ground" are replaced by the new rules | F12, F16 |
+| `README.md` | Has no direct links to old games. Add one to the archive | F12 |
+| The shelf (`editors/Shelf`) | Shows only SFXEDTR, Starter and Common Ground, so no old game disappears from it. It needs the new path of Starter's cartridge | F12 |
+
+#### Things that still need the old games' files
+
+Move all of these **before** removing anything in F12:
+
+- **Starter** is in `games/prototypes`, and `new` copies it from there (`StarterCopy.StarterFolder`, which also has a rule for the deeper folder). It is no prototype, so it moves to `games/Starter`.
+- **SFXEDTR** builds with two of Marble Run's files (`art/Canvas.cs`, `art/Shape.cs`). Its fighters use descriptions from `TurnedEarth/art/schemas`. `EffectLibrary.cs` searches `games/prototypes`.
+- **Engine tests** read files from Well, Spoken (Figures, Samples), Deep Sett (Enemies, Quests), Jukebox (Samples), and the Voices and MixedScene programs. The Menus, Conversations and Scenes tests use Starter's fonts. The tests of the commands export Breakout. `Shvlchck.Physics.csproj` names Marble Run's tests.
+- **GitHub's automatic check** (`.github/workflows/build.yml`) exports Breakout and keeps Marble Run's recorded runs. It switches to Starter and Common Ground.
+- `Shvlchck.slnx` has 27 lines for the prototypes.
+
+#### Proof that we would lose
+
+The recorded runs of Marble Run, Deep Sett, Spadework, Roadworks, Breakout and Pong, and `SameEnemiesTests` in Deep Sett, notice when physics, cars, jumping or enemies change by accident. The useful ones move into the tests of the matching spaces **before** the games leave. Otherwise the engine would be less safe than today.
+
+#### Other risks
+
+| What | What we do about it |
+|---|---|
+| An archived game doesn't start later | csb plays each one before F12, and the engine copy is unpacked, built and tried in F1 |
+| A game doesn't work on the Mac | No game has been started on a real Mac so far, so this can happen. The tag `27.1.0.0` and the engine copy from F1 let us fix it later, even after the games have left |
+| Renaming breaks csb's own small games | They use their own engine folder for each version, so older ones keep working |
+| The new way of starting games isn't better for AIs | F4 finds that out early, and `--like` stays until F23 |
+| Blocks and lines get copied into finished games | The `placeholders` list, and the warning in `export` |
+| Something private gets into the public archive | `.github/development/` is left out, and every zip's file list is checked |
+| A download link leads nowhere | Each release holds the complete set of downloads, and every link is opened after publishing |
+| The round gets too long | There is a safe point after F16. IMGEDTR could then follow as its own release |
+
+#### The page for each space
+
+One page, always with the same three parts, stored beside the space's code:
+
+1. **What it does,** in three sentences and one picture.
+2. **Which files to change:** the data file first, then the code, then the engine library behind it.
+3. **What usually goes wrong,** taken from mistakes that really happened, in our making-of files and in the trials.
+
+A test checks that every space has its page and that the files named in it exist.
+
+### 6. What csb does, click by click
+
+**The archive repository is ready.** csb created and cloned it on December 31. It has only a `main` branch, and F1 works directly on that. csb adds two folders of their own, `TheOriginalExperiments` and `TheNewExperiments`, which I leave alone. When F1 starts, your PC may ask once whether I may use its folder. Click *Allow*.
+
+**Publish downloads**
+
+This is the same for each release. I tell you the numbers and the folder each time.
+
+| | ActionRoguelite's release | F1, the archive | F24 |
+|---|---|---|---|
+| Page | [Engine, new release](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/new) | [Archive, new release](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/releases/new) | The same as for ActionRoguelite |
+| Tag | `27.1.0.0` | `prototypes-1` | The new version |
+| Files | `artifacts\for-release\27.1.0.0` | `artifacts\for-release\prototypes-1` | `artifacts\for-release\` and the version |
+
+1. Push first. For the engine, also merge to `main`.
+2. Open the page. In the list of tags, type the tag and choose *Create new tag*. The target is `main`.
+3. Type the same text as the title. I give you a short description to paste.
+4. Open the folder in File Explorer, select all files, and drag them into the box for files. Wait until all are uploaded.
+5. Leave the tick at *Set as the latest release*.
+6. Click *Publish release*, and tell me. I then try every link.
+
+**Add a Mac version:** open the release, click the pencil, drag the `-macOS.zip` into the box and click *Update release*.
+
+**During the round**
+
+- **After F1:** push both repositories, publish `prototypes-1`, and play each game for a few minutes. I'll put a list into `ToTest.md`, so you can tick them off.
+- **After F3:** open Common Ground, click around and tell me whether you like it. Ten minutes are enough.
+- **After F11:** we stop and look at the plan again together. The old games leave only after your yes.
+- **Whenever you like:** build the Mac versions. The steps are in the archive's `How-to-build.md`, and no step waits for them.
+- **After F17:** tell me whether you like the look of IMGEDTR.
+- **For F22:** draw a cartridge for IMGEDTR, or let me draw it.
+- **F24:** ChatGPT's review and documentation, then push, merge and publish the release.
+
+### 7. Settled without asking
+
+These follow from what we agreed. Say so if you want one of them changed.
+
+- Starter moves to `games/Starter`.
+- The old Common Ground is archived like a game.
+- The five test programs are archived, and spaces take over their job.
+- Git's history isn't rewritten.
+- The documents zip is a normal file in the archive, because it is small and never changes. Everything larger is a download on the Releases page.
+- `Where-is-the-MacOS-version.md` goes away together with the committed downloads. One line in each README says the same.
+- There is one release at the end, with a safe point after F16.
+- The steps run one after the other, because they all change the same engine folder.
+
+***
+
 ## Risks
 
 | Risk | What we do about it |
@@ -7209,8 +7669,8 @@ Short tunes: room cleared, upgrade, treasure, a lost thing comes home, beaten, w
 | The Metal shaders have never drawn anything, and those for light and shadows are the most complicated ones | Nothing draws on a Mac automatically, and the tests that draw are skipped there. Save the pictures of MixedScene on a real Mac and look at them. MixedScene has no light, so look at the marble game too |
 | Graphics cards draw slightly differently, so saved pictures may not match on another one | The comparison allows small differences. It has only been tried on an NVIDIA card |
 | Windows warns players about unsigned programs | Accepted for now, and mentioned in the notes that ship with a game |
-| `.gitignore` skips `x64/`, `artifacts/`, `Release/`, `*.obj`, `*.cache` and `*.meta` | Avoid those names for files we want to keep, and use glTF for models. `games/*/release/` is an exception and is kept |
-| Each committed export makes the repository about 5 to 10 MB larger forever | Commit a new zip only for a version that visitors should have |
+| `.gitignore` skips `x64/`, `artifacts/`, `Release/`, `*.obj`, `*.cache` and `*.meta` | Avoid those names for files we want to keep, and use glTF for models. Exported zips are in `release/` folders and are meant to be ignored |
+| Each committed export makes the repository about 5 to 10 MB larger forever | Commit no zip. Downloads go on GitHub's Releases page |
 
 ***
 
@@ -7397,6 +7857,30 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [123. Draw below and above](#step-123-draw-below-and-above) | Built, csb looks at it | Tunnels, village, all effects | Opus 5.6 | medium | three.js |
 | [124. Tell the story](#step-124-tell-the-story) | Built, csb looks and listens | A complete game with menus, sounds and music | Sonnet 5.6 | medium |  |
 | [125. Move shared parts into the engine and release](#step-125-move-shared-parts-into-the-engine-and-release) | Waiting | A download, and parts for any game | Opus 5.6 | high |  |
+| [126. Fill the archive](#step-126-fill-the-archive) | Done, csb publishes it | A shelf of all our games, each with a download | Sonnet 5.6 | high | |
+| [127. Shrink the documents](#step-127-shrink-the-documents) | Next | Short pages that you can read | Opus 5.6 | high | |
+| [128. Draw the map and the first spaces](#part-2-the-new-common-ground) | Waiting | A map to click through, and a fight with a red block | Opus 5.6 | high | |
+| [129. Try the new way once](#part-2-the-new-common-ground) | Waiting | A short table that says which way was better | Sonnet 5.6 | medium | |
+| [130. Add fights, quests and talking](#part-2-the-new-common-ground) | Waiting | Many more places light up on the map | Opus 5.6 | medium | |
+| [131. Add the worlds in 3D](#part-2-the-new-common-ground) | Waiting | A block car to drive and a block boat that floats | Opus 5.6 | medium | |
+| [132. Add sound, menus and the crowd](#part-2-the-new-common-ground) | Waiting | The whole map, with dashed places for what is missing | Opus 5.6 | medium | |
+| [133. Rescue the races](#part-3-rescue-then-let-go) | Waiting | A race of red block cars | Opus 5.6 | high | |
+| [134. Rescue the cards](#part-3-rescue-then-let-go) | Waiting | Plain cards to draw and play, and a tiny game of 21 | Opus 5.6 | high | |
+| [135. Rescue three smaller parts](#part-3-rescue-then-let-go) | Waiting | Three more places on the map | Opus 5.6 | medium | |
+| [136. Collect the images](#part-3-rescue-then-let-go) | Waiting | A page with every image we have | Opus 5.6 | high | |
+| [137. Let the games go](#part-3-rescue-then-let-go) | Waiting for csb's yes | A smaller repository, with a shelf that links to the archive | Opus 5.6 | high | |
+| [138. Use the same names everywhere](#part-4-make-it-good-a-proposal-until-we-have-talked-after-f11) | Proposal | Games play as before | Opus 5.6 | high | |
+| [139. Keep one of each](#part-4-make-it-good-a-proposal-until-we-have-talked-after-f11) | Proposal | Games play as before | Opus 5.6 | high | |
+| [140. Test like a person plays](#part-4-make-it-good-a-proposal-until-we-have-talked-after-f11) | Proposal | A page with pictures of every space | Opus 5.6 | medium | |
+| [141. Start a new game the new way](#part-4-make-it-good-a-proposal-until-we-have-talked-after-f11) | Proposal | A game with two spaces and a real picture | Opus 5.6 | high | |
+| [142. Open IMGEDTR](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | All images, to look through | Opus 5.6 | medium | |
+| [143. Copy an image into a game](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | An image appears in a game | Sonnet 5.6 | high | |
+| [144. Change colors](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | A red house turns blue | Opus 5.6 | high | |
+| [145. Make sets and draw the map](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | A fenced yard with a gate | Opus 5.6 | medium | |
+| [146. Add images of your own](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | Your own image in the library | Sonnet 5.6 | medium | |
+| [147. Finish IMGEDTR](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | IMGEDTR stands on the shelf | Opus 5.6 | medium | |
+| [148. Let fresh AIs make three games](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | Three small games that do not look alike | Opus 5.6 | medium | |
+| [149. Close the round and release](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | A release on main | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -12544,6 +13028,70 @@ Afterward comes only one code review by ChatGPT with Claude's fixes, then the re
 - **A jointed figure looks right up to 60 degrees from above,** and its feet do not find uneven ground.
 - **The page with the bag** has one arrangement for wide and one for narrow windows, and no scrolling. A chest with more squares than fit needs smaller squares.
 - **The Mac version has not been built.** It needs csb's Mac.
+
+### Step 126: Fill the archive
+
+Step F1 of [the foundation round](#part-1-save-everything). Its version is 27.1.0.1.
+
+**Model:** `claude-sonnet-5-6` · **Effort:** high · **Why:** many files in two repositories, and downloads that csb publishes.
+
+#### What step 126 settled
+
+**Result:** [SHVLCHCK_PROTOTYPES](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) has all ten games, the five test programs and the first Common Ground, with their source, manuals, cartridges and songs. All sixteen build from the engine copy, and each export starts.
+
+**What was different from the plan**
+
+- **The engine copy is commit `10b9726c`,** because there is no tag. No release is published on the engine's Releases page.
+- **The copy is not exactly the commit.** It leaves out the old downloads, which would double its size. The manuals of the old programs linked to them, and `export` stops at a link to a missing file, so in the copy they link to the archive.
+- **SFXEDTR's and Starter's zips are still in the engine.** Removing them before a release is published would leave dead links. The change is one commit on the branch `f1-downloads-on-releases-page`. It goes into `development` once csb has published the release 27.1.0.0.
+- **The documents zip is made from the commit of this step,** so it has this plan.
+
+**What the archive rule is.** csb's own folders there, `TheOriginalExperiments` and `TheNewExperiments`, are never opened, listed, searched, changed or staged.
+
+**How it was checked**
+
+- Every program was exported from the unpacked engine copy, and each export was started without sound, beside the screen, for a few seconds. None was played.
+- The relative links of the archive were checked by a script.
+
+**What is still weak**
+
+- **Nobody has played the sixteen downloads.** csb plays each one before F12.
+- **Nothing was tried on a Mac,** also not the chapter for the Mac in `engine/How-to-build.md`. The package of video decoders for the Mac does not exist, and none of the archived programs needs it.
+- **Building after the makers' downloads are gone** was not tried. `engine-tools.zip` has the files, and the addresses have to be changed by hand.
+- **The source in the archive does not build where it is.** It is for reading, and the engine copy builds.
+
+### Step 127: Shrink the documents
+
+Step F2 of [the foundation round](#part-1-save-everything). Its version is 27.1.0.2.
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the work touches many parts, a lot can get lost without notice, and later threads read the result.
+
+```text
+Do step 127 of the SHVLCHCK game engine, which is step F2 of the foundation round: shrink the documents. Its version is 27.1.0.2.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md, .github/agents/Dotnet-CSharp-TechnicalDocumentationAndManuals.agent.md, the chapter "The foundation round" in docs/dev/Engine-Design.md (above all "F2, details"), "What step 126 settled" and "Rules for every step". .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. It is private: it goes into no copy and no zip.
+
+Do not start until the documents zip is in the archive and pushed. Check it: in D:\Repositories\SHVLCHCK\SHVLCHCK_PROTOTYPES, fetch, and see that documents/documents-2026-12-31.zip is on origin/main. That repository has two folders of csb's own, TheOriginalExperiments and TheNewExperiments. Never open, list, search, change or stage anything in them. You change nothing else there either.
+
+See whether the branch f1-downloads-on-releases-page is in development. If it is not, leave it. If csb has published the release 27.1.0.0 by now, try every releases/latest/download link of its commit and merge it first.
+
+Build:
+1. One short page for each system in docs/dev/systems/<System>.md: what it does, which libraries it has, its public names, the decisions that still hold and what is still weak. Take the systems from the table in chapter 1 of the plan.
+2. docs/dev/Plan.md: what comes next, with the chapter "The foundation round" and the rows of the steps that are still to come, with their prompts.
+3. A short docs/dev/Engine-Design.md that lists the pages. The history of finished steps leaves the repository: it is in the documents zip of the archive, so link there.
+4. Correct every link and every mention in the same step. 69 files mention Engine-Design.md, about 149 links point at its sections, and five test files of Turned Earth name it. Find them again, because the numbers may have moved.
+5. Rename PCTREDTR to IMGEDTR in docs/ROADMAP.md, its plan and its mock-ups.
+
+Leave docs/man/AI-Guide.md as it is, for F16, and docs/api for ChatGPT's round at the end.
+
+Keep every rule that still holds. Before you delete a section, say for yourself where its rules and reasons went. Do not rewrite history in docs/CHANGELOG.md, the release notes or the making-of files.
+
+Done when no relative link or anchor in the repository is broken (check it with a script), the affected tests pass, and a fresh AI, which gets only the repository, finds the answers to five questions about the engine faster than in the old documents. Ask two agents, one with each version, the same five questions, and say what you measured. This step asks for these agents.
+
+Raise the version, and update docs/dev/makingof/R27.01.00.02.md, the changelog and the release notes page as AGENTS.md says. Set the status in the table of steps, write "What step 127 settled" and the full prompt of step 128 (F3, the map and the first spaces) into docs/dev/Plan.md, from the plan. Commit as "Rules for every step" says. Never push.
+
+Report in a few plain lines: what the pages are, what was left out, and the clicks csb needs.
+```
 
 ***
 

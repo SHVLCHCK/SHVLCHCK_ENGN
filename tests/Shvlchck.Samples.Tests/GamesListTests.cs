@@ -1,5 +1,7 @@
-// 261229_code
-// 261229_documentation
+// 261231_code
+// 261231_documentation
+using System.Diagnostics;
+using System.Text;
 using System.Text.RegularExpressions;
 using Shvlchck.Tests.Shared;
 
@@ -12,6 +14,29 @@ namespace Shvlchck.Samples.Tests;
 public sealed partial class GamesListTests
 {
     private static readonly string Repository = SavedSchema.FindRepository();
+
+    /// <summary>
+    /// The downloads that were committed before GitHub's Releases page took them. The old programs keep theirs until they move to the
+    /// archive. Add nothing here.
+    /// </summary>
+    private static readonly string[] OldDownloads =
+    [
+        "editors/SFXEDTR/release/SFXEDTR.zip",
+        "games/prototypes/Breakout/release/Breakout.zip",
+        "games/prototypes/CallASpade/release/CallASpade.zip",
+        "games/prototypes/DeepSett/release/DeepSett.zip",
+        "games/prototypes/Jukebox/release/Jukebox.zip",
+        "games/prototypes/ManySprites/release/ManySprites.zip",
+        "games/prototypes/MarbleRun/release/MarbleRun.zip",
+        "games/prototypes/MixedScene/release/MixedScene.zip",
+        "games/prototypes/Pong/release/Pong.zip",
+        "games/prototypes/Roadworks/release/Roadworks.zip",
+        "games/prototypes/Spadework/release/Spadework.zip",
+        "games/prototypes/Starter/release/Starter.zip",
+        "games/prototypes/TurnedEarth/release/TurnedEarth.zip",
+        "games/prototypes/WellSpoken/release/WellSpoken.zip",
+        "games/prototypes/Window/release/Window.zip",
+    ];
 
     [Theory]
     [InlineData("games")]
@@ -29,7 +54,7 @@ public sealed partial class GamesListTests
             Assert.True(
                 list.Contains($"({name}/docs/man/README.md)", StringComparison.Ordinal),
                 $"{programs}/{name} is not in {programs}/README.md. Add a row with what it is, and links to {name}/docs/man/README.md, "
-                    + $"{name}/src and, after the first export, {name}/release/{Path.GetFileName(name)}.zip.");
+                    + $"{name}/src and, once it is published, to its download on GitHub's Releases page.");
         });
     }
 
@@ -78,6 +103,34 @@ public sealed partial class GamesListTests
                 FindManualPages(owner).Select(Path.GetFullPath).Where(page => page != Path.GetFullPath(firstPage)),
                 page => Assert.True(linked.Contains(page), $"{firstPage} has no link to {page}. Link every page of a manual there."));
         });
+    }
+
+    /// <summary>A committed zip stays in the history forever, so downloads go on GitHub's Releases page instead.</summary>
+    [Fact]
+    public void NoNewDownloadIsCommitted()
+    {
+        Assert.All(
+            ListCommittedFiles().Where(path => path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && path.Contains("/release/")),
+            path => Assert.True(
+                OldDownloads.Contains(path),
+                $"{path} is in the repository. Take it out with 'git rm --cached', and publish it on GitHub's Releases page."));
+    }
+
+    private static string[] ListCommittedFiles()
+    {
+        ProcessStartInfo start = new("git", ["ls-files", "-z", "--cached"])
+        {
+            WorkingDirectory = Repository,
+            RedirectStandardOutput = true,
+            StandardOutputEncoding = Encoding.UTF8,
+        };
+
+        using Process git = Process.Start(start)!;
+        string output = git.StandardOutput.ReadToEnd();
+        git.WaitForExit();
+        Assert.Equal(0, git.ExitCode);
+
+        return output.Split('\0', StringSplitOptions.RemoveEmptyEntries);
     }
 
     private static string[] FindManualPages(string owner)

@@ -59,15 +59,13 @@ The command first checks the game's data and its manual, and any problem stops i
 
 A game with a folder of its own has its zip in `release/` there. Its export never writes into the engine's folder: it uses the SDL3 that the engine has already built, or builds one in the game's `artifacts/`.
 
-A release folder that has no Mac zip yet has a `Where-is-the-MacOS-version.md` instead, which asks visitors to check back later. Delete it when you add the Mac zip.
-
-To keep the zip out of the game's folder, such as for GitHub's Releases page, add `--to` and another folder. Zips there are not a part of the repository:
+To put the zip somewhere else, such as into a folder with everything for one release, add `--to` and that folder:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/ActionRoguelite --to artifacts/release
 ```
 
-A new export replaces the zip for its system. Give players only this zip. The zips in `games/` are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. Newer games are on the Releases page instead. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
+A new export replaces the zip for its system. Give players only this zip. A game in a folder of its own keeps it in its `release/` folder. In the engine's repository, Git ignores it: the engine's downloads go on GitHub's Releases page, so that the repository does not grow with every new version. Only the finished prototypes still have their old zips beside them. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
 
 ## What is in the zip
 

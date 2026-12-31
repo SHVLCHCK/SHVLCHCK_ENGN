@@ -147,7 +147,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 
 All of it was made and tried on Windows.
 
-All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is built, and its code review is done. Version 27.1.0.0 has all of this. The release of the game on GitHub comes next.
+All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is built, and its code review is done. Version 27.1.0.0 has all of this. Now comes [the foundation round](#the-foundation-round).
 
 ## The special effects editor
 
@@ -260,6 +260,10 @@ Formerly Not Sett in Stone. A dungeon game in the style of Cult of the Lamb. Its
 csb played the whole game on 2026-12-31 and had nothing to correct. The code review found nine things, and all of them are fixed. Version 27.1.0.0 of the engine is made for its release, and csb publishes it. The refactoring and documentation rounds are a part of the foundation round after it.
 
 [The engine design](dev/Engine-Design.md#actionroguelite) has the plan.
+
+### The foundation round
+
+Before the next game, the ground under our games is made solid. Every finished game moves into [an archive of its own](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). Common Ground is built anew, as a map with a space for each system. Races, cards and painted places move into the engine. After that step the plan is looked at again. [The engine design](dev/Engine-Design.md#the-foundation-round) has it.
 
 ### PCTREDTR
 
