@@ -1,5 +1,5 @@
 // 261231_code
-// 261230_documentation
+// 261231_documentation
 using Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 using Shvlchck.Games.ActionRoguelite.Art.Textures;
 using Shvlchck.Games.ActionRoguelite.Figures.Files;
@@ -24,6 +24,8 @@ public sealed class SchemaTests
             (BagLookFile.Format.CreateSchema(), $"{Game}/bag-look.schema.json"),
             (FightFile.Format.CreateSchema(), $"{Game}/fight.schema.json"),
             (FightLookFile.Format.CreateSchema(), $"{Game}/fight-look.schema.json"),
+            (HallFile.Format.CreateSchema(), $"{Game}/hall.schema.json"),
+            (HallLookFile.Format.CreateSchema(), $"{Game}/hall-look.schema.json"),
             (HeroineFile.Format.CreateSchema(), $"{Game}/heroine.schema.json"),
             (InventoryFile.Format.CreateSchema(), $"{Game}/inventory.schema.json"),
             (ItemsFile.Format.CreateSchema(), $"{Game}/items.schema.json"),

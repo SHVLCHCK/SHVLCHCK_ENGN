@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/hall-look.schema.json",
+  "formatVersion": 1,
+  "walls": {
+    "height": 1.62,
+    "sides": "surfaces/pillar.png",
+    "top": "surfaces/wall-top.png",
+    "arrows": "#ffd257",
+    "arrowsApart": 1.25,
+    "arrowSize": 0.62
+  },
+  "bell": { "picture": "things/bell.png", "height": 5.6, "tilesUp": 0.5, "swingDegrees": 9, "ring": "#fff0c890", "ringReady": "#ffe07d", "ringWidth": 0.06 },
+  "effects": {
+    "bell": "effects/bell-rings.json",
+    "wallMoves": "effects/dust-cloud.json",
+    "blocked": "effects/blocked-blow.json",
+    "digs": "effects/flying-soil.json",
+    "clodFalls": "effects/clod-burst.json"
+  },
+  "sounds": { "wallComes": "sounds/rumble.wav", "wallStops": "sounds/dust-thump.wav", "won": "sounds/victory.wav" },
+  "title": { "text": "The Landlord", "top": 0.028, "lineHeight": 0.045, "color": "#fff0c8" }
+}

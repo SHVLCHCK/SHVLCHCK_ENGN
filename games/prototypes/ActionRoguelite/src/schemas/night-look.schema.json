@@ -220,7 +220,19 @@
           "type": "string"
         },
         "inHall": {
-          "description": "In the hall of the Landlord.",
+          "description": "When she comes into the hall of the Landlord.",
+          "type": "string"
+        },
+        "atBell": {
+          "description": "In the hall while he is near the bell and she could daze him.",
+          "type": "string"
+        },
+        "dazed": {
+          "description": "While he is dazed, and every blow counts.",
+          "type": "string"
+        },
+        "hallWon": {
+          "description": "In the hall after he is beaten.",
           "type": "string"
         },
         "treasure": {
@@ -281,6 +293,9 @@
         "atRope",
         "resting",
         "inHall",
+        "atBell",
+        "dazed",
+        "hallWon",
         "treasure",
         "lost",
         "visitor",

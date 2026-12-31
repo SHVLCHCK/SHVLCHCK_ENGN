@@ -2,6 +2,7 @@
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.ActionRoguelite.Tests.Fights;
+using Shvlchck.ActionRoguelite.Tests.Nights;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Fights;
@@ -17,6 +18,25 @@ namespace Shvlchck.ActionRoguelite.Tests;
 [Collection(SavedPicture.CollectionName)]
 public sealed class ActionRogueliteGameTests
 {
+    /// <summary>To try the hall, nobody has to play down to it, and what is saved stays as it is.</summary>
+    [Fact]
+    public void AGameCanBeginInOneRoomWithoutTouchingWhatIsSaved()
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+        TestNight.Create(files).Begin(4711);
+
+        using (HeadlessGame<ActionRogueliteGame> game = HeadlessGame.Start(start => new ActionRogueliteGame(start, "landlords-hall"), playerFiles: files))
+        {
+            game.Play("wait 60 steps");
+            Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
+            Assert.NotNull(game.Game.Flow.Run.Visit.Hall);
+        }
+
+        Assert.Equal(4711, TestNight.Create(files).FindSaved()?.Number);
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => HeadlessGame.Start(start => new ActionRogueliteGame(start, "cellar")));
+        Assert.Contains("'cellar'", exception.Message);
+    }
+
     [Fact]
     public void TheTitleScreenWaitsUntilThePlayerChoosesPlay()
     {

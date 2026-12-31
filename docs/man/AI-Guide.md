@@ -4676,6 +4676,7 @@ foreach (FightEvent happened in fight.Events)
 - **After `Gone`, do not keep a `Fighter`.** The fight uses the object again for the next one. When something of yours belongs to a fighter, remember its `Number`.
 - **Without a map,** leave out `map.IsLineFree` and give `null` to `EnemyGroup`. Everybody goes straight then.
 - **When a wall comes or goes,** call `enemies.UpdateAfterMapChange()`.
+- **To put an enemy somewhere else at once,** such as one that digs itself in and comes up elsewhere, or one that a moving wall pushes, call `enemies.TryMoveTo(enemy, feet)`. It gives false when a wall is there, and the enemy stays. Do it while a part with `isHidden` goes on, or everybody sees the jump.
 - **The fight freezes, and not the effects.** If your game also uses `EffectFeel` for [strong hits](#make-a-hit-feel-strong), set its `CanFreeze` to false, and let it do only the shaking and the vibration.
 - **How many:** 300 rats take about 0.4 milliseconds of a step on a fast computer, and 2,400 about 5. Enemies without a mind do not pay for those who have one.
 

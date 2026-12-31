@@ -3,6 +3,7 @@
 using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.Games.ActionRoguelite.Halls;
 using Shvlchck.Games.ActionRoguelite.Plans;
 using Shvlchck.TileMaps;
 
@@ -74,11 +75,17 @@ internal sealed class Tunnels
                 .Order(StringComparer.Ordinal)
                 .Select(name => Room.Load(data, name[RoomsFolder.Length..^Ending.Length], look)),
         ];
+        HallFile hall = data.Read(HallFile.FileName, HallFile.Format);
         Dictionary<string, WavesFile> waves = [];
 
         foreach (Room room in rooms)
         {
             ThrowIfPromiseIsBroken(room);
+
+            if (room.File.Kind == RoomKinds.Hall && LandlordFight.FindMistake(room.CreateMap(), hall) is string mistakeOfHall)
+            {
+                throw DataMistake.In(room.FileName, mistakeOfHall);
+            }
 
             foreach (string waveFile in room.File.Waves ?? [])
             {

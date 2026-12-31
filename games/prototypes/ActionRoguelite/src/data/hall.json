@@ -1,0 +1,7 @@
+{
+  "$schema": "../schemas/hall.schema.json",
+  "formatVersion": 1,
+  "walls": { "warnSeconds": 0.9, "tiles": 5, "tilesPerSecond": 2.4, "staysSeconds": 3, "tilesPerSecondBack": 1.6 },
+  "bell": { "nearTiles": 1.7, "tilesWide": 0.7, "secondsBetween": 9, "begins": "bell-dazed" },
+  "bricks": 12
+}

@@ -51,6 +51,7 @@ internal sealed class RoomPicture
     private readonly EffectSounds sounds;
     private readonly EffectFeel feel;
     private readonly FightShow show;
+    private readonly HallPicture hall;
     private readonly WorldEffects worldEffects = new();
     private RoomScene? scene;
     private RoomVisit? shownVisit;
@@ -63,6 +64,8 @@ internal sealed class RoomPicture
     /// <param name="nightLook">How the ways and the things in the rooms look.</param>
     /// <param name="supply">How bricks look.</param>
     /// <param name="bagLook">How things on the ground look.</param>
+    /// <param name="hallLook">How the hall of the Landlord looks.</param>
+    /// <param name="hallRoom">That hall.</param>
     /// <param name="files">What the files say about the fight.</param>
     /// <param name="mostSoftWalls">How many tiles that break the room with the most of them has.</param>
     /// <param name="data">The game's data.</param>
@@ -75,6 +78,8 @@ internal sealed class RoomPicture
         NightLookFile nightLook,
         SupplyLook supply,
         BagLookFile bagLook,
+        HallLookFile hallLook,
+        Room hallRoom,
         FightFiles files,
         int mostSoftWalls,
         GameData data,
@@ -112,6 +117,7 @@ internal sealed class RoomPicture
         }
 
         show = new FightShow(fightLook, data, effects, devices.Mixer, heroine, enemies);
+        hall = new HallPicture(hallLook, roomLook.Look, hallRoom, files.Hall, data, effects, shelf, devices);
         flame = Effect.Read(data, roomLook.Torches.Effect);
         air = Effect.Read(data, roomLook.Air);
     }
@@ -180,6 +186,8 @@ internal sealed class RoomPicture
         softWalls.Draw(frame, visit.SoftWalls, visit.Files.Extras.SeesWalls ? visit.Seconds : null);
         ways.Draw(frame, visit.Ways, current.Kinds, camera);
         things.Draw(frame, visit, view, camera);
+        hall.DrawGround(frame, visit, drawing.Blend);
+        hall.Draw(frame, visit, view, camera, drawing.Blend);
         holes.Draw(frame, drawing.Blend);
         signs.Draw(frame);
         shots.DrawGround(drawing, visit);
@@ -218,6 +226,7 @@ internal sealed class RoomPicture
         signs.Step(visit.Fight, visit.Enemies.All, isLineFree!);
         footprints.Step(visit, heroine.FootDown, seconds);
         show.Step(visit, view.GetCamera(1f), softWalls);
+        hall.Step(visit, seconds);
     }
 
     /// <summary>
@@ -233,12 +242,13 @@ internal sealed class RoomPicture
         }
 
         shownVisit = visit;
-        isLineFree = visit.Map.IsLineFree;
+        isLineFree = visit.IsLineFree;
         enemies.Clear();
         signs.Clear();
         holes.Clear();
         footprints.Memory.Clear();
         show.Clear();
+        hall.Clear();
         feel.Clear();
         effects.Clear();
         effects.ClearMarks();

@@ -87,6 +87,29 @@
       "whenHit": { "dazedSeconds": 0.2, "stopsMove": true, "pushShare": 0.6 },
       "beatenSeconds": 0.4,
       "leaves": { "thing": "heart", "chance": 0.5 }
+    },
+    "landlord": {
+      "box": { "tilesWide": 0.95, "tilesHigh": 0.6 },
+      "goes": { "kind": "walk", "tilesPerSecond": 2.4, "secondsToFullSpeed": 0.3 },
+      "waitsAtTiles": 3.1,
+      "onlyHitWhenOpen": true,
+      "gameBegins": ["climb-out", "bell-dazed"],
+      "whenHit": { "dazedSeconds": 0, "stopsMove": false },
+      "beatenSeconds": 1.8,
+      "stages": [
+        {
+          "health": 26, "beginsWith": "landlord-roar", "secondsBetweenMoves": 0.7, "tempo": 1.15,
+          "moves": ["throw-chairs", "pounce", "call-tenants", "throw-chairs", "send-one-wall", "pounce"]
+        },
+        {
+          "health": 32, "beginsWith": "landlord-roar", "secondsBetweenMoves": 0.45, "tempo": 1.35,
+          "moves": ["burrow", "throw-stools", "call-tenants", "send-one-wall", "pounce-twice", "burrow", "throw-stools"]
+        },
+        {
+          "health": 38, "beginsWith": "landlord-roar", "secondsBetweenMoves": 0.3, "tempo": 1.5,
+          "moves": ["send-both-walls", "throw-everything", "burrow", "call-tenants", "pounce-twice", "throw-stools", "burrow"]
+        }
+      ]
     }
   }
 }

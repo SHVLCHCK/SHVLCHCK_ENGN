@@ -97,7 +97,7 @@ internal sealed class ShotsPicture
             {
                 Position = ground + (Vector3.UnitY * look.TilesUp),
                 Size = GetSize(sheet, look.PictureTiles) * new Vector2(!look.Turns && way.X < 0f ? -1f : 1f, 1f),
-                Rotation = look.Turns ? MathF.Atan2(-way.Y, way.X) : 0f,
+                Rotation = look.Turns ? MathF.Atan2(-way.Y, way.X) : FindSpin(look, visit.Seconds, way),
                 Facing = SpriteFacing.Camera,
                 IsLit = look.IsLit,
             });
@@ -119,6 +119,12 @@ internal sealed class ShotsPicture
             spot.Draw(drawing.Frame, place, new Vector2(itemTiles, itemTiles * 0.6f), Color.Black with { Alpha = SpotDarkness }, drawing.Away);
             DrawUpright(drawing, items[thing.Stack.Thing], place, itemTiles, isLit: true);
         }
+    }
+
+    /// <summary>Something that turns over rolls to where it flies.</summary>
+    private static float FindSpin(ShotLook look, float seconds, Vector2 way)
+    {
+        return (look.SpinsPerSecond ?? 0f) * seconds * MathF.Tau * (way.X < 0f ? 1f : -1f);
     }
 
     private static Vector2 FindWayOnScreen(in FigureDrawing drawing, Vector3 from, Vector3 way)

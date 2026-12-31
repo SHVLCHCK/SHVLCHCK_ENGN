@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -185,6 +185,40 @@ public sealed class EnemyGroup
     }
 
     /// <summary>
+    /// Puts an enemy somewhere else at once, for something that only the game knows: one that digs itself in and comes up elsewhere, or a wall
+    /// that moves and pushes everybody along. What the enemy does goes on.
+    /// </summary>
+    /// <param name="enemy">An enemy of this group that is still in the fight.</param>
+    /// <param name="feet">The middle of the lower side of its box, in tiles.</param>
+    /// <returns>False when there is no room, such as in a wall. The enemy then stays where it is.</returns>
+    /// <exception cref="ArgumentException">Thrown when the enemy is not in the group, because it is gone or belongs to another one.</exception>
+    public bool TryMoveTo(Enemy enemy, Vector2 feet)
+    {
+        ArgumentNullException.ThrowIfNull(enemy);
+        NumberCheck.ThrowIfNotFinite(feet, nameof(feet));
+
+        if (!enemies.Contains(enemy))
+        {
+            throw new ArgumentException($"This '{enemy.Name}' is not in the group. Do not keep an enemy after its fighter is gone.", nameof(enemy));
+        }
+
+        Vector2 before = enemy.Fighter.Feet;
+        PutAt(enemy, feet);
+
+        if (FindObstacle(enemy) is not null)
+        {
+            PutAt(enemy, before);
+            return false;
+        }
+
+        enemy.Fighter.MoveTo(enemy.Walker?.Feet ?? feet);
+
+        // Its next step to the hero was chosen for the place where it was.
+        enemy.NextFeet = null;
+        return true;
+    }
+
+    /// <summary>
     /// Drops a thing somewhere, such as for a jar that breaks. Beaten enemies with <see cref="EnemySettings.Leaves"/> do it by themselves.
     /// </summary>
     /// <param name="thing">Its name, which is one of the <see cref="EnemiesFile.Things"/>.</param>
@@ -217,9 +251,8 @@ public sealed class EnemyGroup
     {
         EnemySettings settings = file.GetEnemy(name);
         Enemy enemy = unused.TryGetValue(name, out Stack<Enemy>? left) && left.Count > 0 ? left.Pop() : Create(name, settings, feet);
-        enemy.Walker?.PlaceAt(feet);
-        enemy.Side?.Begin(feet);
-        obstacle = enemy.Walker?.IsFree == false ? "because a wall is there" : enemy.Side?.FindObstacle();
+        PutAt(enemy, feet);
+        obstacle = FindObstacle(enemy);
 
         if (obstacle is not null)
         {
@@ -482,6 +515,18 @@ public sealed class EnemyGroup
     }
 
     /// <summary>Whoever was beaten leaves something, once it can no longer be seen.</summary>
+    private static void PutAt(Enemy enemy, Vector2 feet)
+    {
+        enemy.Walker?.PlaceAt(feet);
+        enemy.Side?.Begin(feet);
+    }
+
+    /// <summary>Says why there is no room for an enemy where it is, or gives null when there is.</summary>
+    private static string? FindObstacle(Enemy enemy)
+    {
+        return enemy.Walker?.IsFree == false ? "because a wall is there" : enemy.Side?.FindObstacle();
+    }
+
     private void LeaveBehind(Enemy enemy)
     {
         if (enemy.Settings.Leaves is EnemyLeaves leaves && random.NextBool(leaves.Chance))

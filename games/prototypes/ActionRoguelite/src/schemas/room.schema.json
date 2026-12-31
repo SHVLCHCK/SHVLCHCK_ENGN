@@ -31,7 +31,7 @@
       }
     },
     "map": {
-      "description": "The room from above. The viewer is below the last row. These marks have a meaning: heroine is where she begins, torch is a torch on the nearest wall, soft-wall is a wall that breaks when she hits it, heart is a heart that lies there, and way is a place in the first row where a way can lead on. A room has one or three of them, each a few tiles wide. Then there is what the kind of the room promises: treasure, lost and visitor, rope for rest, and rope and landlord for hall. All marks in room-look.json work too. The game also uses each room mirrored.",
+      "description": "The room from above. The viewer is below the last row. These marks have a meaning: heroine is where she begins, torch is a torch on the nearest wall, soft-wall is a wall that breaks when she hits it, heart is a heart that lies there, and way is a place in the first row where a way can lead on. A room has one or three of them, each a few tiles wide. Then there is what the kind of the room promises: treasure, lost and visitor, rope for rest, and rope, bell and landlord for hall. All marks in room-look.json work too. The game also uses each room mirrored.",
       "type": "object",
       "properties": {
         "legend": {

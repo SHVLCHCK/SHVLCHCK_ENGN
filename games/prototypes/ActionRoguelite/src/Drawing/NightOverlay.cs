@@ -2,6 +2,7 @@
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.FightViews;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Graphics;
@@ -14,7 +15,10 @@ namespace Shvlchck.Games.ActionRoguelite.Drawing;
 /// <param name="fade">The color of the cover.</param>
 /// <param name="font">The font.</param>
 /// <param name="shapes">Draws boxes.</param>
-internal sealed class NightOverlay(NightLookFile look, BagLookFile bagLook, Color fade, Font font, PlainShapes shapes)
+/// <param name="bossBar">The bar with the stages of the Landlord.</param>
+/// <param name="bossTitle">His name above it.</param>
+internal sealed class NightOverlay(
+    NightLookFile look, BagLookFile bagLook, Color fade, Font font, PlainShapes shapes, BossBar bossBar, BossTitle bossTitle)
 {
     /// <summary>In heights of a line: the space at the edge of the picture and around a text.</summary>
     private const float Margin = 0.6f;
@@ -43,6 +47,12 @@ internal sealed class NightOverlay(NightLookFile look, BagLookFile bagLook, Colo
     {
         float lineHeight = look.Texts.LineHeight * frame.ScreenSize.Height * textScale;
         WritePlace(frame, run, lineHeight);
+
+        if (run.Visit.Hall is { IsOver: false })
+        {
+            bossBar.Draw(frame, run.Visit.Enemies);
+            WriteBossTitle(frame, textScale);
+        }
 
         // On the way to another room, nobody can read.
         if (run.Cover == 0f && FindText(run, nameKeys, isGamepadInUse) is string text)
@@ -85,6 +95,17 @@ internal sealed class NightOverlay(NightLookFile look, BagLookFile bagLook, Colo
             Position = new Vector3(frame.ScreenSize.Width - (lineHeight * Margin), lineHeight * Margin, 0f),
             Alignment = TextAlignment.Right,
             Color = look.Texts.PlaceColor,
+        });
+    }
+
+    private void WriteBossTitle(Frame frame, float textScale)
+    {
+        frame.DrawOnScreen(new Text(font, bossTitle.Text)
+        {
+            LineHeight = bossTitle.LineHeight * frame.ScreenSize.Height * textScale,
+            Position = new Vector3(frame.ScreenSize.Width / 2f, bossTitle.Top * frame.ScreenSize.Height, 0f),
+            Alignment = TextAlignment.Center,
+            Color = bossTitle.Color,
         });
     }
 

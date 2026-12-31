@@ -98,13 +98,16 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## ActionRoguelite
 
-[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) has no boss yet. The village is built from plain shapes, and the story has no end yet.
+[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) has no end of its story yet. After the Landlord, she only climbs up, and the night is won. The village is built from plain shapes.
 
-- Nobody has played it in a window or with a gamepad yet. Its numbers are one careful guess. A program with the reactions of a person finished all of 60 nights with random upgrades, in about five minutes each, because it eats honey cakes at the right moment. The upgrades and the things to wear are not balanced against each other.
+- Nobody has played it in a window or with a gamepad yet. Its numbers are one careful guess. The upgrades and the things to wear are not balanced against each other.
 - What she wears cannot be seen on her, apart from the tool.
 - In one long night, bricks can fill the bag. More of them then stay on the ground until she makes room, and are gone when she leaves the room.
 - The storage chest stands only in the village. Things that she finds stay in her bag until she puts them there, and a bag full of things brings no bricks home.
-- The automatic player wins every night once the village is finished, so it gets easy at the end.
+- An automatic player that hesitates like a person beats the Landlord in 8 of 10 tries with an empty village, and in 9 of 10 with a finished one. Whether he is fair for a person is not known.
+- The Landlord always repeats his attacks in the same order, and nothing on the screen says which one comes next before its sign shows.
+- When the Landlord stands behind the bell or close to her, they cover each other for a moment. The bell gets fainter only when she is behind it.
+- The walls of the hall have no sound of their own yet. Their rumble was made for something else.
 - The villagers are single drawn pictures that stand still.
 - Walking with the mouse goes straight towards the click and does not go around things.
 - The horseshoe changes how far hearts and bricks fly to her only from the next room on.

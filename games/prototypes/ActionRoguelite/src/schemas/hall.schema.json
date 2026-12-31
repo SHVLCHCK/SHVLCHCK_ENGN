@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hall",
+  "description": "The walls and the bell in the hall of the Landlord.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "walls": {
+      "description": "How the walls at the left and at the right move. They push everybody along and hurt nobody.",
+      "type": "object",
+      "properties": {
+        "warnSeconds": {
+          "description": "How long a wall trembles before it comes, in seconds.",
+          "type": "number",
+          "minimum": 0.4,
+          "maximum": 10
+        },
+        "tiles": {
+          "description": "How far it comes into the room, in tiles.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "tilesPerSecond": {
+          "description": "How fast it comes, in tiles per second. Whoever walks has to be faster.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "staysSeconds": {
+          "description": "How long it stays there, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "tilesPerSecondBack": {
+          "description": "How fast it goes back, in tiles per second.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "warnSeconds",
+        "tiles",
+        "tilesPerSecond",
+        "staysSeconds",
+        "tilesPerSecondBack"
+      ],
+      "additionalProperties": false
+    },
+    "bell": {
+      "description": "The bell in the middle. When she strikes it while he is near, he is dazed, and every blow counts.",
+      "type": "object",
+      "properties": {
+        "nearTiles": {
+          "description": "How near he has to be when she strikes it, in tiles from the bell to his middle.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 20
+        },
+        "tilesWide": {
+          "description": "How wide the bell is, in tiles. A blow has to reach its edge.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 4
+        },
+        "secondsBetween": {
+          "description": "How long after it dazed him the bell cannot do it again, in seconds. When he is not near, striking it costs nothing.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "begins": {
+          "description": "The move that he begins then, which has a 'rest' with 'isOpen'.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "nearTiles",
+        "tilesWide",
+        "secondsBetween",
+        "begins"
+      ],
+      "additionalProperties": false
+    },
+    "bricks": {
+      "description": "How many bricks fall out of his pockets when he is beaten.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 200
+    }
+  },
+  "required": [
+    "formatVersion",
+    "walls",
+    "bell",
+    "bricks"
+  ],
+  "additionalProperties": false
+}

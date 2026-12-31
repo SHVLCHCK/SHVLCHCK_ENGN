@@ -5,6 +5,7 @@ using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Digging;
+using Shvlchck.Games.ActionRoguelite.Halls;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
 using Shvlchck.Games.ActionRoguelite.Village;
 
@@ -83,6 +84,9 @@ internal sealed record FightFiles(
     /// <summary>What the village above the tunnels gives and costs.</summary>
     public required VillageRules Village { get; init; }
 
+    /// <summary>What only the hall of the Landlord has.</summary>
+    public required HallFile Hall { get; init; }
+
     /// <summary>Reads all files, and checks what they say about each other.</summary>
     /// <param name="data">The game's data.</param>
     /// <exception cref="ShvlchckException">Thrown when a file has a mistake.</exception>
@@ -119,7 +123,11 @@ internal sealed record FightFiles(
         }
 
         ThrowIfMissing(moves, fight.Holes.Begins, FightFile.FileName);
-        return UpgradeMath.Apply(new FightFiles(heroine, fight, moves, enemies, upgrades, carrying) { Village = VillageRules.Load(data, carrying) }, new Dictionary<string, int>());
+        HallFile hall = data.Read(HallFile.FileName, HallFile.Format);
+        ThrowIfMissing(moves, hall.Bell.Begins, HallFile.FileName);
+        LandlordFight.ThrowIfWrong(hall, enemies, moves, EnemiesFileName, MovesFileName);
+        FightFiles files = new(heroine, fight, moves, enemies, upgrades, carrying) { Village = VillageRules.Load(data, carrying), Hall = hall };
+        return UpgradeMath.Apply(files, new Dictionary<string, int>());
     }
 
     private static void CheckBricksAndCalls(FightFile fight, MovesFile moves, EnemiesFile enemies)

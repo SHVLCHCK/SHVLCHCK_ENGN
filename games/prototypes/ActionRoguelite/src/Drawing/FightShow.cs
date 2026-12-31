@@ -130,7 +130,7 @@ internal sealed class FightShow
                     Burst(happened.Fighter, FindWay(happened));
                     break;
 
-                case FightEventKind.MoveBegan when happened.Fighter != visit.Heroine && happened.Fighter.Part is RestPart && happened.Move != RoomVisit.LanternOut:
+                case FightEventKind.MoveBegan when happened.Move == RoomVisit.ClimbOut || happened.Move == visit.Files.Fight.Holes.Begins:
                     // Somebody comes out of the ground or falls into a hole.
                     Burst(happened.Fighter, Vector2.Zero);
                     break;

@@ -7,7 +7,8 @@
     "rat": { "figure": "figures/rat.json", "movements": "figures/rat-movements.json", "height": 0.55, "spotSize": [1, 0.55], "spotDarkness": 0.55 },
     "boar": { "figure": "figures/boar.json", "movements": "figures/boar-movements.json", "height": 0.95, "spotSize": [1.5, 0.8], "spotDarkness": 0.55 },
     "toad": { "figure": "figures/toad.json", "movements": "figures/toad-movements.json", "height": 0.62, "spotSize": [0.95, 0.6], "spotDarkness": 0.55 },
-    "lantern-mole": { "figure": "figures/lantern-mole.json", "movements": "figures/lantern-mole-movements.json", "height": 1.1, "spotSize": [0.95, 0.55], "spotDarkness": 0.55 }
+    "lantern-mole": { "figure": "figures/lantern-mole.json", "movements": "figures/lantern-mole-movements.json", "height": 1.1, "spotSize": [0.95, 0.55], "spotDarkness": 0.55 },
+    "landlord": { "figure": "figures/landlord.json", "movements": "figures/landlord-movements.json", "height": 2.3, "spotSize": [2, 1.1], "spotDarkness": 0.6 }
   },
   "crowd": { "tint": "#c2b6b4", "attackerLine": "#ff8a2a", "attackerLineWidth": 0.05 },
   "signs": { "area": "#ff5a1a55", "growing": "#ff7a1a88", "line": "#fff0c8e6", "lineWidth": 0.045, "hits": "#fff0c8cc" },
@@ -18,6 +19,8 @@
   },
   "shots": {
     "bee": { "picture": "things/bee.png", "pictureTiles": 0.42, "tilesUp": 0.7, "turns": false, "isLit": true, "sound": "sounds/bees.wav" },
+    "chair": { "picture": "things/chair.png", "pictureTiles": 0.85, "tilesUp": 0.55, "turns": false, "spinsPerSecond": 1.6, "isLit": true, "sound": "sounds/throw.wav" },
+    "stool": { "picture": "things/stool.png", "pictureTiles": 0.62, "tilesUp": 0.5, "turns": false, "spinsPerSecond": 2, "isLit": true, "sound": "sounds/throw.wav" },
     "honey-jar": { "picture": "things/jar-of-honey.png", "pictureTiles": 0.5, "tilesUp": 0.7, "turns": false, "isLit": true, "sound": "sounds/throw.wav" },
     "spark": { "picture": "things/spark.png", "pictureTiles": 0.75, "tilesUp": 0.5, "turns": true, "isLit": false, "hit": "effects/metal-sparks.json" },
     "spit": { "picture": "things/spit.png", "pictureTiles": 0.5, "tilesUp": 0.45, "turns": true, "isLit": false, "sound": "sounds/spit.wav" }

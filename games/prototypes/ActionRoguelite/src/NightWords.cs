@@ -3,6 +3,7 @@
 using System.Globalization;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.Games.ActionRoguelite.Halls;
 using Shvlchck.Games.ActionRoguelite.Plans;
 
 namespace Shvlchck.Games.ActionRoguelite;
@@ -71,7 +72,7 @@ internal sealed class NightWords(NightLookFile look, BagLookFile bagLook)
 
         if (run.Place.Kind == RoomKinds.Hall)
         {
-            return texts.InHall;
+            return FindTextOfHall(visit);
         }
 
         if (visit.Waves is not null && visit.Ways.AreOpen && visit.IsWon && visit.SecondsSinceWon < texts.Seconds)
@@ -80,6 +81,17 @@ internal sealed class NightWords(NightLookFile look, BagLookFile bagLook)
         }
 
         return visit.Seconds < texts.Seconds ? FindGreeting(run.Arrival) : null;
+    }
+
+    /// <summary>The bell is named until it has dazed him for the first time in each visit. After that she knows.</summary>
+    private string? FindTextOfHall(RoomVisit visit)
+    {
+        LandlordFight hall = visit.Hall!;
+        return hall.IsOver ? look.Texts.HallWon
+            : hall.IsDazed && hall.DazedCount == 1 ? look.Texts.Dazed
+            : visit.Seconds < look.Texts.Seconds ? look.Texts.InHall
+            : hall.CanBeDazed && hall.DazedCount == 0 ? look.Texts.AtBell
+            : null;
     }
 
     private string? FindGreeting(Arrival arrival)

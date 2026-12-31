@@ -193,6 +193,12 @@
             "description": "Whether the picture turns to where it flies. Otherwise it only looks to the left or to the right.",
             "type": "boolean"
           },
+          "spinsPerSecond": {
+            "description": "How many times it turns over in each second, such as a chair. Leave it out for something that does not.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20
+          },
           "isLit": {
             "description": "Whether light and shadow fall on it. Something that glows says no.",
             "type": "boolean"

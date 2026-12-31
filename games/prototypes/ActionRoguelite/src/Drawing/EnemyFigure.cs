@@ -18,6 +18,9 @@ internal sealed class EnemyFigure
     private const string Lit = "lit";
     private const string Dark = "dark";
 
+    /// <summary>The parts with this name only show while it is about to throw something, such as a chair.</summary>
+    private const string Loaded = "loaded";
+
     private const string Standing = "stand";
     private const string Running = "run";
     private const string BeingHit = "hit";
@@ -96,7 +99,7 @@ internal sealed class EnemyFigure
         Fighter fighter = enemy.Fighter;
         bool isRunning = Vector2.Distance(fighter.Feet, fighter.PreviousFeet) > LeastRunningSpeed * seconds && !fighter.IsCarried;
         actor.Player.Play(isRunning ? Running : Standing);
-        actor.Chosen = canCall ? Lit : Dark;
+        actor.Chosen = IsAboutToThrow(fighter) ? Loaded : canCall ? Lit : Dark;
         LeadMovement(fighter);
         previousDepth = depth;
         depth = FindDepth(fighter, holds, seconds);
@@ -112,9 +115,20 @@ internal sealed class EnemyFigure
     /// <param name="attackerLine">The line around whoever attacks.</param>
     public void Draw(in FigureDrawing drawing, FigurePainter painter, Fighter fighter, Graphics.Silhouette attackerLine)
     {
+        // Nothing of it is above the ground, and its line would shine through.
+        if (fighter.IsHidden || depth >= Entry.Height)
+        {
+            return;
+        }
+
         Vector2 place = Vector2.Lerp(fighter.PreviousFeet, fighter.Feet, drawing.Blend);
         Vector3 feet = RoomShapes.ToWorld(place, -float.Lerp(previousDepth, depth, drawing.Blend));
         painter.Draw(drawing, actor, Look, Entry, feet, IsAttacking(fighter) ? attackerLine : null);
+    }
+
+    private bool IsAboutToThrow(Fighter fighter)
+    {
+        return fighter is { Move: string move, Part: WarnPart, IsBeaten: false } && moves!.GetMove(move)[fighter.PartIndex + 1] is ShootPart;
     }
 
     private void LeadMovement(Fighter fighter)
@@ -142,8 +156,56 @@ internal sealed class EnemyFigure
             return Entry.Height * left * left;
         }
 
+        if (FindDepthOfDigging(fighter) is float digging)
+        {
+            return digging;
+        }
+
         // A hole is left with the last part of the move.
         bool isInHole = fighter.Move == holds && !fighter.IsBeaten && fighter.Part is RestPart;
         return float.Lerp(depth, isInHole ? Entry.Height * ShareInHole : 0f, MathF.Min(FallingSpeed * seconds, 1f));
+    }
+
+    /// <summary>
+    /// Finds how deep somebody is who digs through the ground: it sinks until the hidden part of its move begins, stays below while it warns, and comes up
+    /// with the blow.
+    /// </summary>
+    /// <returns>The depth, or null when its move has no hidden part or that is over.</returns>
+    private float? FindDepthOfDigging(Fighter fighter)
+    {
+        if (fighter is not { Move: string move, IsBeaten: false })
+        {
+            return null;
+        }
+
+        IReadOnlyList<MovePart> parts = moves!.GetMove(move);
+        int hidden = FindHiddenPart(parts);
+
+        if (hidden < 0)
+        {
+            return null;
+        }
+
+        return fighter.Part switch
+        {
+            _ when fighter.PartIndex == hidden - 1 => Entry.Height * fighter.PartProgress * fighter.PartProgress,
+            _ when fighter.PartIndex < hidden => null,
+            StrikePart => Entry.Height * (1f - fighter.PartProgress),
+            RestPart => null,
+            _ => Entry.Height,
+        };
+    }
+
+    private static int FindHiddenPart(IReadOnlyList<MovePart> parts)
+    {
+        for (int index = 0; index < parts.Count; index++)
+        {
+            if (parts[index] is OwnPart { IsHidden: true })
+            {
+                return index;
+            }
+        }
+
+        return -1;
     }
 }

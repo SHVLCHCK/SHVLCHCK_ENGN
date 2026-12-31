@@ -17,13 +17,7 @@ internal static class GameArt
     public const int MostBytesOfAFigure = 8 * 1024 * 1024;
 
     /// <summary>The figures. Each has a text file in <c>art/figures</c>.</summary>
-    public static IReadOnlyList<string> FigureNames { get; } = ["heroine", "clod", "rat", "boar", "toad", "lantern-mole"];
-
-    /// <summary>
-    /// Figures that the game does not have yet. Their files show that the format is also right for four legs and for a giant with a ring of keys, and
-    /// the tests draw them. Move a name to the others when the game needs it.
-    /// </summary>
-    public static IReadOnlyList<string> PlannedFigureNames { get; } = ["landlord"];
+    public static IReadOnlyList<string> FigureNames { get; } = ["heroine", "clod", "rat", "boar", "toad", "lantern-mole", "landlord"];
 
     /// <summary>
     /// The files with everything that has only one side: chests and signs in the first, the pictures of the upgrades, the jars and what flies in the second, and

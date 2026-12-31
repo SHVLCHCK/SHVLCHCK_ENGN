@@ -286,6 +286,12 @@ internal sealed class NightRun : IBagHolder
         }
     }
 
+    /// <summary>Says whether there is such a room.</summary>
+    public bool HasRoom(string roomName)
+    {
+        return tunnels.PlanRooms.ContainsKey(roomName);
+    }
+
     /// <summary>Goes into any room, for tests and pictures of it. Nothing is saved.</summary>
     /// <param name="roomName">The name of the room.</param>
     /// <param name="isMirrored">Whether left and right change sides.</param>

@@ -15,6 +15,8 @@ namespace Shvlchck.Games.ActionRoguelite;
 [JsonSerializable(typeof(FightLookFile))]
 [JsonSerializable(typeof(FigureFile))]
 [JsonSerializable(typeof(BagLookFile))]
+[JsonSerializable(typeof(HallFile))]
+[JsonSerializable(typeof(HallLookFile))]
 [JsonSerializable(typeof(HeroineFile))]
 [JsonSerializable(typeof(InventoryFile))]
 [JsonSerializable(typeof(ItemsFile))]

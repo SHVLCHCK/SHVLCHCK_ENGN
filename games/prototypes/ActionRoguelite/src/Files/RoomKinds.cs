@@ -1,5 +1,7 @@
 // 261231_code
 // 261231_documentation
+using Shvlchck.Games.ActionRoguelite.Halls;
+
 namespace Shvlchck.Games.ActionRoguelite.Files;
 
 /// <summary>The kinds of rooms, by their names in the files. Each is also a promise on the sign at the way there.</summary>
@@ -15,6 +17,9 @@ internal static class RoomKinds
     /// <summary>The mark of the rope that leads up into the village.</summary>
     public const string RopeMark = "rope";
 
+    /// <summary>The mark of the bell in the hall.</summary>
+    public const string BellMark = "bell";
+
     /// <summary>The marks with which a kind keeps its promise. A room needs exactly one tile with each of them.</summary>
     private static readonly Dictionary<string, string[]> Promises = new()
     {
@@ -23,7 +28,7 @@ internal static class RoomKinds
         [Lost] = [Lost],
         [Visitor] = [Visitor],
         [Rest] = [RopeMark],
-        [Hall] = [RopeMark, "landlord"],
+        [Hall] = [RopeMark, BellMark, LandlordFight.LandlordName],
     };
 
     public static IReadOnlyCollection<string> All => Promises.Keys;

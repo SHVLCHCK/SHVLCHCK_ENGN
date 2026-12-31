@@ -15,10 +15,12 @@ namespace Shvlchck.ActionRoguelite.Tests.Nights;
 /// <param name="seed">Decides which ways and upgrades it takes.</param>
 /// <param name="usesEverything">Whether it also changes its tool and its jar for each room, throws jars, eats, and wears what it finds.</param>
 /// <param name="wearsThings">Whether it wears what it finds, or null for doing so when it uses everything. The other way is for comparing.</param>
-internal sealed class NightPlayer(int seed, bool usesEverything = false, bool? wearsThings = null)
+/// <param name="hesitatesInHall">Whether it is slower to see what the Landlord does, as a person who does not know him well.</param>
+internal sealed class NightPlayer(int seed, bool usesEverything = false, bool? wearsThings = null, bool hesitatesInHall = false)
 {
     private readonly RandomNumbers random = new(seed);
     private readonly AutomaticPlayer fighter = new();
+    private readonly AutomaticPlayer fighterInHall = new(hesitatesInHall ? new RandomNumbers(seed) : null);
     private RoomVisit? visit;
     private int wornAt = -1;
     private int chosenWay;
@@ -50,7 +52,7 @@ internal sealed class NightPlayer(int seed, bool usesEverything = false, bool? w
 
         if (!visit.IsWon)
         {
-            RoomWish wish = fighter.Decide(visit);
+            RoomWish wish = (visit.Hall is null ? fighter : fighterInHall).Decide(visit);
             bool isHungry = usesEverything && visit.Belongings.Cakes > 0 && visit.Heroine.MostHealth - visit.Heroine.Health >= 2;
             return isHungry ? wish with { IsEating = true }
                 : usesEverything && ++steps % 200 == 0 && visit.Enemies.All.Length > 4 ? wish with { IsThrowing = true }

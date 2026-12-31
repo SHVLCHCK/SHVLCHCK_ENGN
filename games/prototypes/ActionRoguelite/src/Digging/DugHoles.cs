@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Enemies;
@@ -74,6 +74,20 @@ internal sealed class DugHoles(HoleSettings settings, TileMap map, float seconds
             if (enemy.Settings.GameBegins?.Contains(settings.Begins) == true && CanFall(enemy.Fighter))
             {
                 Catch(enemy.Fighter);
+            }
+        }
+    }
+
+    /// <summary>Closes every hole that reaches out of the part of the room between two walls.</summary>
+    /// <param name="left">Where the wall at the left ends, in tiles.</param>
+    /// <param name="right">Where the wall at the right begins.</param>
+    public void CloseOutside(float left, float right)
+    {
+        for (int index = holes.Count - 1; index >= 0; index--)
+        {
+            if (holes[index].Place.X - Reach < left || holes[index].Place.X + Reach > right)
+            {
+                holes.RemoveAt(index);
             }
         }
     }

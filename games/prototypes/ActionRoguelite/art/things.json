@@ -23,7 +23,10 @@
       { "picture": "villager-baker", "on": "ground" },
       { "picture": "villager-smith", "on": "ground" },
       { "picture": "villager-beekeeper", "on": "ground" },
-      { "picture": "villager-grandmother", "on": "ground" }
+      { "picture": "villager-grandmother", "on": "ground" },
+      { "picture": "bell", "on": "ground" },
+      { "picture": "chair", "on": "ground" },
+      { "picture": "stool", "on": "ground" }
     ]
   },
   "pictures": {
@@ -41,9 +44,41 @@
     "villager-baker": { "parts": ["v-baker-legs", "v-baker-body", "v-baker-head", "v-baker-hair", "v-baker-eyes", "v-baker-hands", "v-baker-hat0", "v-baker-apron"], "around": [14], "above": [12] },
     "villager-smith": { "parts": ["v-smith-legs", "v-smith-body", "v-smith-head", "v-smith-hair", "v-smith-eyes", "v-smith-hands", "v-smith-apron", "v-smith-beard"], "around": [14], "above": [12] },
     "villager-beekeeper": { "parts": ["v-beekeeper-legs", "v-beekeeper-body", "v-beekeeper-head", "v-beekeeper-hair", "v-beekeeper-eyes", "v-beekeeper-hands", "v-beekeeper-hat0"], "around": [14], "above": [12] },
-    "villager-grandmother": { "parts": ["v-grandmother-legs", "v-grandmother-body", "v-grandmother-head", "v-grandmother-hair", "v-grandmother-eyes", "v-grandmother-hands", "v-grandmother-hat0", "v-grandmother-glasses"], "around": [14], "above": [12] }
+    "villager-grandmother": { "parts": ["v-grandmother-legs", "v-grandmother-body", "v-grandmother-head", "v-grandmother-hair", "v-grandmother-eyes", "v-grandmother-hands", "v-grandmother-hat0", "v-grandmother-glasses"], "around": [14], "above": [12] },
+    "bell": { "parts": ["bell-rope", "bell-crown", "bell-body", "bell-band", "bell-clapper"], "around": [0], "above": [10] },
+    "chair": { "parts": ["chair-seat", "chair-legs", "chair-back"], "around": [28], "above": [24] },
+    "stool": { "parts": ["stool-seat", "stool-legs"], "around": [28], "above": [30] }
   },
   "parts": {
+    "bell-rope": { "color": "wood", "lighter": 0.25, "sticks": [{ "points": [[0, 150, 0], [0, 48, 0]], "thickness": [1.4, 1.4] }] },
+    "bell-crown": { "color": "gold", "lighter": -0.15, "balls": [{ "at": [0, 46, 0], "size": [4, 4.6, 4] }] },
+    "bell-body": {
+      "color": "gold", "blend": 3,
+      "sticks": [{ "points": [[0, 38, 0], [0, 30, 0], [0, 20, 0]], "thickness": [6.6, 9.4, 12] }],
+      "balls": [{ "at": [0, 15, 0], "size": [16.4, 3, 16.4] }]
+    },
+    "bell-band": { "color": "gold", "lighter": -0.3, "balls": [{ "at": [0, 25, 0], "size": [11.8, 1.3, 11.8] }] },
+    "bell-clapper": { "color": "metal", "lighter": -0.25, "balls": [{ "at": [0, 9.4, 0], "size": [3.6, 3.8, 3.6] }] },
+    "chair-seat": { "color": "wood", "boxes": [{ "at": [0, 14, 0], "size": [8, 1.5, 8], "roundness": 0.9 }] },
+    "chair-legs": { "color": "wood", "lighter": -0.15, "joinedWith": "chair-legs", "sticks": [
+      { "points": [[-6, 13, -6], [-6.6, 0, -6.6]], "thickness": [1.4, 1.1] },
+      { "points": [[6, 13, -6], [6.6, 0, -6.6]], "thickness": [1.4, 1.1] },
+      { "points": [[-6, 13, 6], [-6.6, 0, 6.6]], "thickness": [1.4, 1.1] },
+      { "points": [[6, 13, 6], [6.6, 0, 6.6]], "thickness": [1.4, 1.1] }
+    ] },
+    "chair-back": { "color": "wood", "lighter": 0.1, "joinedWith": "chair-back", "sticks": [
+      { "points": [[-6.8, 14, -6], [-9, 33, -6]], "thickness": [1.4, 1.3] },
+      { "points": [[-6.8, 14, 6], [-9, 33, 6]], "thickness": [1.4, 1.3] }
+    ], "boxes": [
+      { "at": [-8.6, 30, 0], "size": [1.1, 2.6, 6.6], "roundness": 0.7 },
+      { "at": [-7.8, 23, 0], "size": [1.1, 1.6, 6.6], "roundness": 0.7 }
+    ] },
+    "stool-seat": { "color": "leather", "lighter": 0.2, "balls": [{ "at": [0, 14, 0], "size": [10, 2.6, 10] }] },
+    "stool-legs": { "color": "wood", "joinedWith": "stool-legs", "sticks": [
+      { "points": [[5, 13, 0], [8, 0, 0]], "thickness": [1.6, 1.3] },
+      { "points": [[-3, 13, 5], [-5, 0, 8]], "thickness": [1.6, 1.3] },
+      { "points": [[-3, 13, -5], [-5, 0, -8]], "thickness": [1.6, 1.3] }
+    ] },
     "chest-body": {
       "color": "wood",
       "boxes": [

@@ -33,6 +33,11 @@ public sealed class FightFilesTests : IDisposable
     [InlineData("fight/upgrades.json", "\"number\": \"roll\", \"times\": 1.2", "\"number\": \"tumble\", \"times\": 1.2", "tumble")]
     [InlineData("fight/upgrades.json", "\"number\": \"roll\", \"times\": 1.2", "\"number\": \"roll\", \"times\": 1", "roll")]
     [InlineData("fight/upgrades.json", "\"tea\": { \"start\": 0, \"least\": 0, \"most\": 2", "\"tea\": { \"start\": 0, \"least\": 0, \"most\": 0", "most")]
+    [InlineData("hall.json", "\"begins\": \"bell-dazed\"", "\"begins\": \"bell-dizzy\"", "bell-dizzy")]
+    [InlineData("fight/enemies.json", "\"landlord\": {", "\"lord\": {", "landlord")]
+    [InlineData("fight/moves.json", "\"isHidden\": true, ", "", "under-ground")]
+    [InlineData("rooms/landlords-hall.json", "\"empty\", \"mark\": \"bell\"", "\"empty\"", "bell")]
+    [InlineData("rooms/landlords-hall.json", "\"empty\", \"mark\": \"landlord\"", "\"empty\"", "landlord")]
     public void AMistakeIsNamed(string fileName, string old, string changed, string named)
     {
         folder.Change(fileName, old, changed);
@@ -40,6 +45,16 @@ public sealed class FightFilesTests : IDisposable
         ShvlchckException exception = Assert.Throws<ShvlchckException>(Load);
 
         Assert.Contains($"'{named}'", exception.Message);
+    }
+
+    [Fact]
+    public void AHallWithSomethingInTheWayOfItsWallsIsNamed()
+    {
+        folder.Change("rooms/landlords-hall.json", "\"#.....................#\"", "\"#..P..................#\"");
+
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(Load);
+
+        Assert.Contains("because a wall comes there", exception.Message);
     }
 
     private void Load()

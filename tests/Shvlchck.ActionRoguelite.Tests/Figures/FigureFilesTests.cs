@@ -106,7 +106,9 @@ public sealed class FigureFilesTests
             FigureModel model = Load(data, entry.Figure, entry.Movements);
             Assert.Superset(new HashSet<string> { "stand", "run", "hit", "beaten" }, model.Movements.Keys.ToHashSet());
 
-            foreach (string move in enemy.Attacks!.Select(attack => attack.Move).Concat(enemy.GameBegins!))
+            IEnumerable<string> ofStages = (enemy.Stages ?? []).SelectMany(stage => stage.Moves.Append(stage.BeginsWith!));
+
+            foreach (string move in (enemy.Attacks ?? []).Select(attack => attack.Move).Concat(ofStages).Concat(enemy.GameBegins!).Distinct())
             {
                 AssertFits(model, move);
             }
@@ -129,7 +131,7 @@ public sealed class FigureFilesTests
         }
     }
 
-    /// <summary>One format for a person, a rat, a clod and a giant. The game does not have the giant yet.</summary>
+    /// <summary>One format for a person, a rat, a clod and a giant.</summary>
     [Theory]
     [InlineData("heroine")]
     [InlineData("clod")]
@@ -141,8 +143,7 @@ public sealed class FigureFilesTests
         using GameData game = OpenGame();
         CartoonFigureFile figure = art.Read($"figures/{name}.json", CartoonFigureFile.Format);
         FigureSkeleton skeleton = new(figure.Build, name);
-        GameData withMovements = GameArt.PlannedFigureNames.Contains(name) ? art : game;
-        MovementsFile movements = withMovements.Read($"figures/{name}-movements.json", MovementsFile.Format);
+        MovementsFile movements = game.Read($"figures/{name}-movements.json", MovementsFile.Format);
         FigureFile file = new()
         {
             Picture = "none.png",
@@ -168,25 +169,6 @@ public sealed class FigureFilesTests
         {
             Assert.True(place.Length() < FarthestPlace * figure.Height, $"Something is at {place}.");
         }
-    }
-
-    [Theory]
-    [InlineData("landlord")]
-    public void ThePlannedFiguresCanBeDrawnAndPlayed(string name)
-    {
-        using GameData art = GameData.OpenFolder(ArtFolder);
-        CartoonSheet sheet = GameArt.DrawFigure(art, name);
-
-        FigureModel model = new(sheet.Figure, art.Read($"figures/{name}-movements.json", MovementsFile.Format), name, name, sheet: null);
-
-        Assert.True(model.Movements.Count >= 3);
-        Assert.InRange(sheet.BytesOnTheCard, 1, GameArt.MostBytesOfAFigure);
-    }
-
-    [Fact]
-    public void EveryPlannedFigureIsTested()
-    {
-        Assert.Equal(["landlord"], GameArt.PlannedFigureNames);
     }
 
     private static float LongestStretch(FigureSkeleton skeleton, FigureFrames frames)

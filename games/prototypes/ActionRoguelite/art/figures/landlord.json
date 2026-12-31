@@ -39,7 +39,8 @@
       { "picture": "forearm", "limb": "left-arm", "bone": "lower", "isMirrored": true, "nearer": 8 },
       { "picture": "forearm", "limb": "right-arm", "bone": "lower", "nearer": 8 },
       { "picture": "hand", "on": "left-hand", "isMirrored": true, "nearer": 12 },
-      { "picture": "hand", "on": "right-hand", "nearer": 12 }
+      { "picture": "hand", "on": "right-hand", "nearer": 12 },
+      { "picture": "chair", "on": "right-hand", "nearer": 10, "onlyWith": "loaded" }
     ]
   },
   "pictures": {
@@ -54,7 +55,8 @@
     "forearm": {
       "parts": ["forearm"], "around": [0, 45, 90, 135, 180], "above": [-60, -20, 20, 60], "isLitFromFront": true, "openAt": [[-2, 62, 47, 12]]
     },
-    "hand": { "parts": ["hand", "claw"], "around": [0, 45, 90, 135, 180], "above": [-50, 0, 50] }
+    "hand": { "parts": ["hand", "claw"], "around": [0, 45, 90, 135, 180], "above": [-50, 0, 50] },
+    "chair": { "parts": ["seat", "legs", "back"], "around": [0, 45, 90, 135, 180], "above": [14] }
   },
   "parts": {
     "foot": { "color": "blush", "isOnBothSides": true, "balls": [{ "at": [8, 6, 13], "size": [16, 6.4, 10] }] },
@@ -93,6 +95,20 @@
       { "points": [[36, 36, 37], [50, 27, 35]], "thickness": [3.6, 0.8] },
       { "points": [[38, 36, 46], [54, 26, 46]], "thickness": [3.8, 0.8] },
       { "points": [[36, 36, 55], [50, 27, 57]], "thickness": [3.6, 0.8] }
+    ] },
+    "seat": { "color": "wood", "boxes": [{ "at": [28, 68, 46], "size": [13, 2.4, 13], "roundness": 1.4 }] },
+    "legs": { "color": "wood", "lighter": -0.15, "joinedWith": "legs", "sticks": [
+      { "points": [[18, 67, 36], [17, 44, 35]], "thickness": [2.2, 1.8] },
+      { "points": [[38, 67, 36], [39, 44, 35]], "thickness": [2.2, 1.8] },
+      { "points": [[18, 67, 56], [17, 44, 57]], "thickness": [2.2, 1.8] },
+      { "points": [[38, 67, 56], [39, 44, 57]], "thickness": [2.2, 1.8] }
+    ] },
+    "back": { "color": "wood", "lighter": 0.1, "joinedWith": "back", "sticks": [
+      { "points": [[17, 68, 36], [13, 100, 36]], "thickness": [2.2, 2] },
+      { "points": [[17, 68, 56], [13, 100, 56]], "thickness": [2.2, 2] }
+    ], "boxes": [
+      { "at": [14, 94, 46], "size": [1.8, 4, 11], "roundness": 1 },
+      { "at": [15.6, 82, 46], "size": [1.8, 2.6, 11], "roundness": 1 }
     ] }
   }
 }

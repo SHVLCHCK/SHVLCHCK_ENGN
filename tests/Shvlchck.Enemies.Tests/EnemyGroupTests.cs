@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Fights;
@@ -61,6 +61,47 @@ public sealed class EnemyGroupTests
         crowd.Enemies.UpdateAfterMapChange();
         crowd.StepSeconds(4f);
         Assert.InRange(crowd.GetDistance(rat), 0f, 1f);
+    }
+
+    [Fact]
+    public void TheGameCanPutAnEnemySomewhereElse()
+    {
+        TileMap map = TestWalk.ReadMap(
+            ".....#...",
+            ".....#...",
+            ".....#...");
+        TestCrowd crowd = new(map, hero: new Vector2(7.5f, 1.3f));
+        Enemy rat = crowd.Enemies.Add("rat", new Vector2(1.5f, 1.3f));
+        crowd.StepSeconds(0.5f);
+
+        Assert.False(crowd.Enemies.TryMoveTo(rat, new Vector2(5.5f, 1.3f)));
+        Assert.Equal(new Vector2(1.5f, 1.3f), rat.Fighter.Feet, new CloseEnough());
+
+        // Behind the wall it goes on at once.
+        Assert.True(crowd.Enemies.TryMoveTo(rat, new Vector2(8.5f, 0.3f)));
+        Assert.Equal(new Vector2(8.5f, 0.3f), rat.Fighter.Feet, new CloseEnough());
+        crowd.StepSeconds(1f);
+        Assert.InRange(crowd.GetDistance(rat), 0f, 1f);
+    }
+
+    [Fact]
+    public void AnEnemyOnOpenGroundCanBePutAnywhere()
+    {
+        TestCrowd crowd = new(map: null, hero: Vector2.Zero);
+        Enemy rat = crowd.Enemies.Add("rat", new Vector2(5f, 5f));
+
+        Assert.True(crowd.Enemies.TryMoveTo(rat, new Vector2(-40f, 3f)));
+        Assert.Equal(new Vector2(-40f, 3f), rat.Fighter.Feet);
+    }
+
+    [Fact]
+    public void OnlyAnEnemyOfTheGroupCanBePutSomewhereElse()
+    {
+        TestCrowd crowd = new(map: null, hero: Vector2.Zero);
+        TestCrowd other = new(map: null, hero: Vector2.Zero);
+        Enemy stranger = other.Enemies.Add("rat", new Vector2(5f, 5f));
+
+        Assert.Throws<ArgumentException>(() => crowd.Enemies.TryMoveTo(stranger, Vector2.One));
     }
 
     [Fact]

@@ -1,9 +1,11 @@
 // 261231_code
 // 261231_documentation
 using System.Numerics;
+using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite;
+using Shvlchck.Games.ActionRoguelite.Halls;
 using Shvlchck.TopDown;
 
 namespace Shvlchck.ActionRoguelite.Tests.Fights;
@@ -12,10 +14,12 @@ namespace Shvlchck.ActionRoguelite.Tests.Fights;
 /// Plays the fight as a person would: it uses eight directions, sees a warning only after a moment, and does not press a button more often than a
 /// hand can.
 /// </summary>
-internal sealed class AutomaticPlayer
+/// <param name="hesitation">Decides how much longer than usual it needs to see each warning, up to half a second, or null for a player who is always awake.</param>
+internal sealed class AutomaticPlayer(RandomNumbers? hesitation = null)
 {
     /// <summary>A quarter of a second, as people need to see something and to press a button.</summary>
     private const int StepsToReact = 15;
+    private const int MostStepsOfHesitation = 30;
     private const int StepsBetweenSwings = 20;
 
     /// <summary>In tiles: how far she wants to be from the edge of a warning, and from whom she can hit.</summary>
@@ -28,7 +32,7 @@ internal sealed class AutomaticPlayer
     private static readonly Vector2[] Directions =
         [.. Enumerable.Range(0, 8).Select(index => Snap(new Vector2(MathF.Cos(index * MathF.PI / 4f), MathF.Sin(index * MathF.PI / 4f))))];
 
-    private readonly Dictionary<int, int> warnedSince = [];
+    private readonly Dictionary<int, int> seesWarningAt = [];
     private readonly List<HitArea> areas = [];
     private readonly List<(HitArea Area, int StepsLeft)> dangers = [];
     private int stepNumber;
@@ -68,15 +72,46 @@ internal sealed class AutomaticPlayer
             return new RoomWish(away, IsRolling: rolls && stepNumber % 2 == 0);
         }
 
+        if (visit.Hall is LandlordFight { Landlord: Fighter landlord } hall)
+        {
+            return FightLandlord(visit, hall, landlord);
+        }
+
         return FindNearest(visit) is Fighter nearest ? Attack(visit, nearest) : default;
+    }
+
+    /// <summary>
+    /// It knows how the Landlord is beaten: it stands behind the bell, so that he has to come near it, strikes the bell, and hits him while he is dazed.
+    /// </summary>
+    private RoomWish FightLandlord(RoomVisit visit, LandlordFight hall, Fighter landlord)
+    {
+        if (landlord.Part is RestPart { IsOpen: true })
+        {
+            return Attack(visit, landlord);
+        }
+
+        Vector2 toBell = hall.Bell.Place - visit.Heroine.Middle;
+
+        if (hall.CanBeDazed && toBell.Length() < SwingDistance)
+        {
+            return Swing(toBell);
+        }
+
+        if (FindNearest(visit, except: landlord) is Fighter clod && Vector2.Distance(clod.Middle, visit.Heroine.Middle) < SwingDistance)
+        {
+            return Attack(visit, clod);
+        }
+
+        Vector2 fromLandlord = hall.Bell.Place - landlord.Middle;
+        Vector2 behindBell = hall.Bell.Place + (fromLandlord.Length() < 0.1f ? -Vector2.UnitY : Vector2.Normalize(fromLandlord));
+        return Vector2.Distance(behindBell, visit.Heroine.Middle) < 0.3f ? default : new RoomWish(FindWay(visit, behindBell));
     }
 
     private RoomWish Attack(RoomVisit visit, Fighter enemy)
     {
         Vector2 way = enemy.Middle - visit.Heroine.Middle;
-        Vector2 toEnemy = Directions.MaxBy(direction => Vector2.Dot(direction, way));
 
-        if (!visit.Map.IsLineFree(visit.Heroine.Middle, enemy.Middle))
+        if (!visit.IsLineFree(visit.Heroine.Middle, enemy.Middle))
         {
             return new RoomWish(FindWay(visit, enemy.Middle));
         }
@@ -89,13 +124,18 @@ internal sealed class AutomaticPlayer
             return new RoomWish(next);
         }
 
+        return Swing(way);
+    }
+
+    private RoomWish Swing(Vector2 way)
+    {
         if (stepNumber < nextSwing)
         {
             return default;
         }
 
         nextSwing = stepNumber + StepsBetweenSwings;
-        return new RoomWish(toEnemy, IsSwinging: true);
+        return new RoomWish(Directions.MaxBy(direction => Vector2.Dot(direction, way)), IsSwinging: true);
     }
 
     private void SeeWarnings(RoomVisit visit)
@@ -108,13 +148,16 @@ internal sealed class AutomaticPlayer
 
             if (fighter.Part is not WarnPart warn)
             {
-                warnedSince.Remove(fighter.Number);
+                seesWarningAt.Remove(fighter.Number);
                 continue;
             }
 
-            warnedSince.TryAdd(fighter.Number, stepNumber);
+            if (!seesWarningAt.ContainsKey(fighter.Number))
+            {
+                seesWarningAt.Add(fighter.Number, stepNumber + StepsToReact + (hesitation?.NextInteger(0, MostStepsOfHesitation) ?? 0));
+            }
 
-            if (stepNumber - warnedSince[fighter.Number] >= StepsToReact)
+            if (stepNumber >= seesWarningAt[fighter.Number])
             {
                 visit.Fight.FindWarnedAreas(fighter, areas);
                 int stepsLeft = (int)((1f - fighter.PartProgress) * warn.Seconds * TestRoom.StepsPerSecond);
@@ -129,7 +172,7 @@ internal sealed class AutomaticPlayer
         float rating = 0f;
 
         // Along a wall, she only goes as far as there is room.
-        if (!visit.Map.IsLineFree(from, to + (direction * 0.3f)))
+        if (!visit.IsLineFree(from, to + (direction * 0.3f)))
         {
             rating -= 5f;
         }
@@ -158,7 +201,7 @@ internal sealed class AutomaticPlayer
         return along > -SafeDistance && along < area.Tiles + SafeDistance && aside < (area.TilesWide / 2f) + SafeDistance;
     }
 
-    private static Fighter? FindNearest(RoomVisit visit)
+    private static Fighter? FindNearest(RoomVisit visit, Fighter? except = null)
     {
         Fighter? nearest = null;
 
@@ -166,7 +209,7 @@ internal sealed class AutomaticPlayer
         {
             Fighter fighter = enemy.Fighter;
 
-            if (!fighter.IsBeaten && !fighter.IsGone && (nearest is null || GetDistance(fighter) < GetDistance(nearest)))
+            if (fighter != except && !fighter.IsBeaten && !fighter.IsGone && (nearest is null || GetDistance(fighter) < GetDistance(nearest)))
             {
                 nearest = fighter;
             }

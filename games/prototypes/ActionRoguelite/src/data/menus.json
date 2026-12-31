@@ -74,6 +74,19 @@
       { "text": "Title screen", "action": "title" }
     ]
   },
+  "nightWon": {
+    "heading": "The night is won",
+    "headingTop": 30,
+    "note": "The Landlord is beaten. Tomorrow he will want his rent again.\nNight {night}    Enemies: {beaten}    Chests: {treasures}    Lost things: {lost}    Visitors: {visitors}\nBricks for the village: {bricks}    At home: {kept}",
+    "noteTop": 150,
+    "itemsTop": 330,
+    "items": [
+      { "text": "Into the village", "action": "village" },
+      { "text": "Begin a new night", "action": "newNight" },
+      { "text": "The same night again", "action": "sameNight" },
+      { "text": "Title screen", "action": "title" }
+    ]
+  },
   "well": {
     "heading": "The well",
     "headingTop": 90,

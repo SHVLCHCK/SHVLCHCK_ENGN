@@ -132,8 +132,17 @@ internal sealed record NightTexts
     [DataValue("In a resting place.")]
     public required string Resting { get; init; }
 
-    [DataValue("In the hall of the Landlord.")]
+    [DataValue("When she comes into the hall of the Landlord.")]
     public required string InHall { get; init; }
+
+    [DataValue("In the hall while he is near the bell and she could daze him.")]
+    public required string AtBell { get; init; }
+
+    [DataValue("While he is dazed, and every blow counts.")]
+    public required string Dazed { get; init; }
+
+    [DataValue("In the hall after he is beaten.")]
+    public required string HallWon { get; init; }
 
     [DataValue("After opening a chest.")]
     public required string Treasure { get; init; }

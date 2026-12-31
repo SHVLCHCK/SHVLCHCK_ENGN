@@ -82,6 +82,9 @@ internal sealed record ShotLook
     [DataValue("Whether the picture turns to where it flies. Otherwise it only looks to the left or to the right.")]
     public required bool Turns { get; init; }
 
+    [DataValue("How many times it turns over in each second, such as a chair. Leave it out for something that does not.", Minimum = 0, Maximum = 20)]
+    public float? SpinsPerSecond { get; init; }
+
     [DataValue("Whether light and shadow fall on it. Something that glows says no.")]
     public required bool IsLit { get; init; }
 

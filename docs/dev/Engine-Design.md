@@ -6880,7 +6880,7 @@ Each of the first four can be built a second time larger, with bricks. So there 
 | Toad | Keeps away and spits | The rules of Deep Sett |
 | Lantern mole | The Landlord's helper. As long as its lantern shines, new clods come out of the ground | New |
 
-**The Landlord** is the only boss. He pushes the walls of his hall to and fro, digs himself in and comes up elsewhere, throws furniture of the village, and calls clods. The stolen bell hangs in the middle of the hall. When she strikes it while he is near, the noise dazes him, and then every blow counts. So this fight is won by luring him, and not by digging, as the badger's is. He has three stages, each with a list of attacks that repeats, so that a player can learn them.
+**The Landlord** is the only boss. He pushes the walls of his hall to and fro, digs himself in and comes up elsewhere, throws furniture of the village, and calls clods. The stolen bell hangs in the middle of the hall. His coat stops every blow, but when she strikes the bell while he is near, the noise dazes him, and then every blow counts. So this fight is won by luring him, and not by digging, as the badger's is. He has three stages, each with a list of attacks that repeats, so that a player can learn them.
 
 #### Tools, jars and upgrades
 
@@ -7389,8 +7389,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [118. Choose an upgrade](#step-118-choose-an-upgrade) | Waiting | A whole night: upgrades, tools, jars, bricks, the rope | Opus 5.6 | medium |  |
 | [119. Fill the bag](#step-119-fill-the-bag) | Built, csb plays it | Bag, chest and things to wear | Opus 5.6 | medium | godot, Gum, MLEM |
 | [120. Build the village](#step-120-build-the-village) | Built, csb plays it | The way down and back, with plain houses | Sonnet 5.6 | medium |  |
-| [121. Meet the Landlord](#step-121-meet-the-landlord) | Next | The boss, in plain shapes | Opus 5.6 | medium | 00GameDevs-VFX-Library |
-| [122. Draw everybody](#step-122-draw-everybody) | Waiting | Everybody, finished | Opus 5.6 | high |  |
+| [121. Meet the Landlord](#step-121-meet-the-landlord) | Built, csb plays it | The boss, in plain shapes | Opus 5.6 | medium | 00GameDevs-VFX-Library |
+| [122. Draw everybody](#step-122-draw-everybody) | Next | Everybody, finished | Opus 5.6 | high |  |
 | [123. Draw below and above](#step-123-draw-below-and-above) | Waiting | Tunnels, village, all effects | Opus 5.6 | medium | three.js |
 | [124. Tell the story](#step-124-tell-the-story) | Waiting | A complete game with menus, sounds and music | Sonnet 5.6 | medium |  |
 | [125. Move shared parts into the engine and release](#step-125-move-shared-parts-into-the-engine-and-release) | Waiting | A download, and parts for any game | Opus 5.6 | high |  |
@@ -12129,19 +12129,95 @@ Raise the version, and update the manual and README of the game, docs/dev/making
 Done when csb can reach the hall, fight him with keys or a gamepad and win or lose. In your report, show him as pictures, say what you chose and what is still weak, and ask csb whether he is fair. Add it to ClaudeOnly/ToTest.md.
 ```
 
+**Result:** done on 2026-12-31 as version 26.12.9.20. In `dotnet run --project games/prototypes/ActionRoguelite/src`, the Landlord waits in the hall below the third level, with three stages, walls that move and a bell. Whoever beats him climbs up and wins the night. csb has not played it yet, and whether he is fair is csb's to judge.
+
+#### What step G settled
+
+**What was different from the plan**
+
+- **He is already drawn and moves,** with one movement for each attack. His movements are in `src/data/figures` like all others, and `GameArt.PlannedFigureNames` is gone.
+- **The fight needed one new thing in the engine:** `EnemyGroup.TryMoveTo`, which puts an enemy somewhere else when there is room. Stages, open rests, hidden moves, shots, calls and the bar of a boss were there.
+- **The bell hangs in the hall in every night,** also when the bell tower stands in the village.
+- **One room can be tried at once,** with `ACTIONROGUELITE_ROOM` set to the name of a room file. Nothing is saved then.
+
+**The rules**
+
+- **`src/Halls`** has the walls (`PushingWalls`), the bell (`StruckBell`) and what connects them with him (`LandlordFight`). The first two know nothing about the game, and step K can move them.
+- **A wall closes a column of the map only when it covers all of it.** Before that it pushes everybody with `FindPush`. If somebody has no room, both walls wait. So nobody is ever inside one.
+- **One column stays free** between a wall and a pillar. The check of the files finds a hall where that is not so.
+- **Walls push and never hurt.** Their sign is yellow, and orange stays the color of an attack.
+- **He is only hit while a rest is open** (`onlyHitWhenOpen`). The bell begins the move `bell-dazed`, which is such a rest.
+- **He begins dazed,** so that a player learns at once what an open Landlord looks like.
+- **When he falls,** clods fall apart, walls go back, 12 bricks lie there, and the rope counts.
+
+**Numbers**
+
+| | Stage 1 | Stage 2 | Stage 3 |
+|---|---|---|---|
+| Health | 26 | 32 | 38 |
+| Tempo | 1.15 | 1.35 | 1.5 |
+| Seconds between attacks | 0.7 | 0.45 | 0.3 |
+| Attacks | Chairs, pounce, clods, chairs, one wall, pounce | Digs, stools, clods, one wall, two pounces, digs, stools | Both walls, everything, digs, clods, two pounces, stools, digs |
+
+- **Bell:** he must be within 1.7 tiles, is dazed for 3 seconds, and it needs 9 seconds after that.
+- **Walls:** 0.9 seconds of warning, 5 of 21 tiles, 2.4 tiles a second, 3 seconds there, and back with 1.6.
+
+**Measured** in 60 whole nights each, with an automatic player that hesitates in the hall like a person:
+
+| | Empty village | Finished village |
+|---|---|---|
+| Came to the hall | 50 | 58 |
+| Beat him | 40 (80 %) | 52 (90 %) |
+| Seconds of the fight, on average | 61 | 52 |
+| Longest fight | 107 | 119 |
+
+It mostly loses in the third stage. With the first numbers, it won every time and was never hit. A test plays 30 nights of each and fails when he gets sure or hopeless.
+
+**What is still weak**
+
+- **Nobody has fought him in a window or with a real gamepad,** and only csb can say whether he is fair.
+- **He and the bell cover each other** when he stands right behind it, which is where a player wants him.
+- **His sounds and those of the walls** were made for something else. Step J.
+- **The hall is plain.** Step I gives it door plates and furniture.
+- **After him comes only a page.** The bill of the village and the end of the story are step J.
+
 ### Step 122: Draw everybody
 
-This is step H of ActionRoguelite. The step before it writes the full prompt from this outline.
+This is step H of ActionRoguelite.
 
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** pictures are hard to check.
 
-- A picture for each thing in the bag, and the hats on her head.
-- The rat and the Landlord have a first drawing and first movements from step A2, in `art/figures`.
-- All parts and movements of the heroine with each tool, clod and big clod, rat, boar, toad, lantern mole, the villagers, and the Landlord.
-- The rules do not change, and pictures follow the warnings, whatever times the data has.
-- Memory and loading time for a whole night, within [the limit of step A2](#what-step-a2-settled): 8 MB on the graphics card for each figure, and 64 MB for all that are loaded at once. A test in `GameArtTests` keeps the first one. The second needs a test here.
-- **csb looks at the pictures** before step I.
-- *Look at:* no project fits especially well. Deep Sett and "Well, Spoken" are the examples.
+```text
+Do step 122 of the SHVLCHCK game engine, which is step H of ActionRoguelite: the finished pictures and movements of everybody. Its version is 26.12.9.21.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The dungeon game in short" and "The rules of ActionRoguelite"), "What step A2 settled" to "What step G settled" with what csb said about them, "Rules for every step", games/prototypes/ActionRoguelite with its folder art, and tests/Shvlchck.ActionRoguelite.Tests/Art, Figures and Halls. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. No other project fits especially well. Deep Sett and "Well, Spoken" are our own examples for how people and animals look and move. First compare this text with what the engine and the game can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- Figures are made of parts at joints. art/figures/<name>.json says how the parts look, and the art program (dotnet run --project games/prototypes/ActionRoguelite/art -- games/prototypes/ActionRoguelite) writes src/data/figures/<name>.json and .png from it. src/data/figures/<name>-movements.json is written by hand.
+- Seven figures are there: heroine, clod, rat, boar, toad, lantern mole and Landlord. The big clod is the small one, drawn larger. Boar, toad and lantern mole are a first drawing. The Landlord has one movement for each attack.
+- The four villagers and the quiet visitor are single pictures in src/data/things, and stand still.
+- Each thing in the bag has a picture of its own, item-*.png in src/data/things. What she wears cannot be seen on her, apart from the tool.
+- A part can have "onlyWith", as the chair in the Landlord's hand has. That is one way to put hats on her head.
+- A movement names moments, and FigureFilesTests checks that each move of the fight has a movement that fits its parts.
+
+Build, in this order:
+1. Look at everybody in recorded pictures, from all sides and in each movement, and write down what is weak. Correct the worst first.
+2. The heroine: all parts and movements with each of the three tools, and how she digs, rolls, throws, eats, is hit, is beaten and climbs the rope. The four hats show on her head, and boots too if it can be seen at her size.
+3. Clod and big clod, so that the big one is a figure of its own, then rat, boar, toad and lantern mole.
+4. The Landlord: his attacks, how he digs, how he is dazed and beaten.
+5. The villagers and the visitor as figures that breathe, look at her and talk.
+6. The pictures of the things in the bag, wherever two are hard to tell apart.
+
+The rules do not change. The pictures follow the warnings, whatever times the data has, and a sign on the ground is never covered by a figure in a way that hides it.
+
+Memory and loading time for a whole night stay within the limit of step A2: 8 MB on the graphics card for each figure, and 64 MB for all that are loaded at once. GameArtTests keeps the first one. Add a test for the second, and measure how long the game takes to load. If a figure gets too large, draw its dark shapes at half size first.
+
+Tests: each figure has every movement that the game asks for, with moments that fit, each hat shows only while she wears it, memory of each and of all, the art program writes the same files again, and nothing makes garbage while everybody moves. Look at each recorded picture before you save it.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.21.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step H settled" and the full prompt of step 123 (I) into Engine-Design.md, from its outline there.
+
+Done when everybody has finished pictures and movements in the game. csb looks at the pictures before step I: attach one picture with everybody side by side, and short animated pictures of the heroine with each tool, of each enemy and of the Landlord. Say what you chose and what is still weak, and ask csb whether they belong together and who is still wrong. Add it to ClaudeOnly/ToTest.md.
+```
 
 ### Step 123: Draw below and above
 

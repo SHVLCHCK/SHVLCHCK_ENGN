@@ -142,15 +142,13 @@ public sealed class NightRunTests
         Assert.Null(TestNight.Create(files).FindSaved());
     }
 
-    [Theory]
-    [InlineData("rope-chamber")]
-    [InlineData("landlords-hall")]
-    public void TheRopeEndsTheNight(string room)
+    [Fact]
+    public void TheRopeEndsTheNight()
     {
         PlayerFiles files = PlayerFiles.InMemory();
         NightRun run = TestNight.Create(files);
         run.Begin(5);
-        run.TryRoom(room);
+        run.TryRoom("rope-chamber");
         run.Step(new RoomWish(default, IsSwinging: true));
         Assert.False(run.IsOver);
 
@@ -158,6 +156,44 @@ public sealed class NightRunTests
 
         Assert.True(run.IsOver);
         Assert.Null(TestNight.Create(files).FindSaved());
+    }
+
+    /// <summary>In the hall, the rope counts only when the Landlord is beaten, and then the night is won.</summary>
+    [Fact]
+    public void TheRopeInTheHallCountsOnlyAfterTheFight()
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+        NightRun run = TestNight.Create(files, health: TestNight.ManyHearts);
+        run.Begin(5);
+        run.TryRoom("landlords-hall");
+        ClimbUp(run);
+        Assert.False(run.IsOver);
+
+        run.PlayUntil(new NightPlayer(1), () => run.IsOver);
+
+        Assert.Equal((true, false, true), (run.IsOver, run.WasBeaten, run.Visit.Hall!.IsOver));
+        Assert.Null(TestNight.Create(files).FindSaved());
+    }
+
+    /// <summary>
+    /// Version 26.12.9.19 saved nights in the same way, also when the hall was still empty. Such a night goes on in the hall, and now the Landlord is there.
+    /// </summary>
+    [Fact]
+    public void ANightThatWasSavedInTheEmptyHallGoesOnWithTheLandlord()
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+        NightRun first = TestNight.Create(files, health: TestNight.ManyHearts);
+        first.Begin(4711);
+        first.PlayUntil(new NightPlayer(4), () => first.Place.Kind == RoomKinds.Hall && first.Cover == 0f, mostMinutes: 40);
+
+        NightRun later = TestNight.Create(files, health: TestNight.ManyHearts);
+        Assert.NotNull(later.FindSaved());
+        later.GoOn();
+
+        Assert.Equal((RoomKinds.Hall, 4711, Arrival.GoesOn), (later.Place.Kind, later.Night.Number, later.Arrival));
+        Assert.Equal((0, false), (later.Visit.Hall!.Landlord!.Stage, later.Visit.IsWon));
+        later.PlayUntil(new NightPlayer(4), () => later.IsOver);
+        Assert.False(later.WasBeaten);
     }
 
     [Fact]

@@ -39,7 +39,10 @@
     "waysOpen": "The ways are open.",
     "atRope": "{swing}: climb up to the village. This ends the night.",
     "resting": "A resting place. Climb the rope, or go on through the way at the back.\nOpen the bag with {bag}.",
-    "inHall": "The hall of the Landlord. It is still empty: he and his fight come later.\nThis was the last room. The rope leads up.",
+    "inHall": "The hall of the Landlord. His coat is thicker than any shovel.\nBut a mole has good ears, and there hangs a bell.",
+    "atBell": "He is near the bell. {swing}: strike it!",
+    "dazed": "He is dazed. Now every blow counts!",
+    "hallWon": "The Landlord is beaten, and his keys are silent. The rope leads up.",
     "treasure": "The chest is empty now. Something from it lies on the ground.",
     "lost": "Found something for the village! Nobody there can take it back yet.",
     "visitor": [

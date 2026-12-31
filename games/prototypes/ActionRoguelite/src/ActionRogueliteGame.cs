@@ -5,6 +5,7 @@ using Shvlchck.Audio;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Engine;
+using Shvlchck.FightViews;
 using Shvlchck.Games.ActionRoguelite.Bag;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Drawing;
@@ -43,11 +44,14 @@ internal sealed class ActionRogueliteGame : Game
     private readonly FightLookFile fightLook;
     private readonly UpgradeLookFile upgradeLook;
     private readonly BagLookFile bagLook;
+    private readonly HallLookFile hallLook;
     private Vector2? pointer;
     private ScreenSize screenSize;
     private Devices? devices;
 
-    public ActionRogueliteGame(GameStart start)
+    /// <param name="start">What the engine gives the game.</param>
+    /// <param name="triedRoom">A room in which the game begins at once, with every tool and jar, or null for the title screen. Then no night and no village is read or saved.</param>
+    public ActionRogueliteGame(GameStart start, string? triedRoom = null)
     {
         data = start.Data;
         look = data.Read(LookFile.FileName, LookFile.Format);
@@ -58,6 +62,7 @@ internal sealed class ActionRogueliteGame : Game
         fightLook = data.Read(FightLookFile.FileName, FightLookFile.Format);
         upgradeLook = data.Read(UpgradeLookFile.FileName, UpgradeLookFile.Format);
         bagLook = BagLookFile.Load(data);
+        hallLook = data.Read(HallLookFile.FileName, HallLookFile.Format);
         int stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         menus = data.Read(MenusFile.FileName, MenusFile.Format);
 
@@ -71,7 +76,7 @@ internal sealed class ActionRogueliteGame : Game
         keys = new ControlsKeeper(playerFiles, controls, menus.Keys);
         manual = GameManual.Open(data);
         manualScreen = data.Read(ManualScreen.FileName, ManualScreen.Format);
-        NightRun run = new(tunnels, fight, new NightSave(start.PlayerFiles), start.Random, stepsPerSecond);
+        NightRun run = new(tunnels, fight, new NightSave(triedRoom is null ? start.PlayerFiles : PlayerFiles.InMemory()), start.Random, stepsPerSecond);
         Flow = new GameFlow(
             menus,
             run,
@@ -84,6 +89,12 @@ internal sealed class ActionRogueliteGame : Game
             wokeUp => new VillageVisit(
                 new VillageStay(fight, run.Save), fight.Heroine.Walk, fight.Village.Map, stepsPerSecond, wokeUp),
             CreateTalk);
+
+        if (triedRoom is not null)
+        {
+            Flow.TryRoom(triedRoom);
+        }
+
         view = new RoomView(data.Read(ViewsFile.FileName, ViewsFile.Format), data.Read(LightsFile.FileName, LightsFile.Format), run.Visit);
     }
 
@@ -108,7 +119,9 @@ internal sealed class ActionRogueliteGame : Game
         int mostSoftWalls = tunnels.Rooms.Max(room => room.SoftWalls.Count());
         VillageFile village = fight.Village.File;
         Font talkFont = Font.Load(data, village.Talk.Font, graphics);
-        RoomPicture picture = new(roomLook, look, fightLook, nightLook, upgradeLook.Supply, bagLook, fight, mostSoftWalls, data, gameDevices, font);
+        Room hall = tunnels.Rooms.First(room => room.File.Kind == RoomKinds.Hall);
+        RoomPicture picture = new(
+            roomLook, look, fightLook, nightLook, upgradeLook.Supply, bagLook, hallLook, hall, fight, mostSoftWalls, data, gameDevices, font);
 
         VillagePicture villagePicture = new(fight.Village, look, picture.Shelf, data, graphics);
 
@@ -120,7 +133,8 @@ internal sealed class ActionRogueliteGame : Game
             font,
             menuPainter,
             new NightPagePainter(nightLook, menuPainter, shapes, picture.Shelf),
-            new NightOverlay(nightLook, bagLook, tunnels.File.Fade.Color, font, shapes),
+            new NightOverlay(
+                nightLook, bagLook, tunnels.File.Fade.Color, font, shapes, new BossBar(data, "boss-bar.json", graphics), hallLook.Title),
             new CardPainter(upgradeLook, fight, menus.Style, menuFont, shapes, picture.Shelf),
             new SupplyPainter(upgradeLook.Supply, fight.Heroine.Jars, fight.Carrying.Items[CarryingRules.Cake].Picture, font, shapes, picture.Shelf),
             new BagPainter(bagLook, fight.Carrying, menuFont, shapes, picture.Shelf),
@@ -487,6 +501,7 @@ internal sealed class ActionRogueliteGame : Game
         state.Add("isWon", Flow.Visit.IsWon);
         state.Add("beaten", Flow.Visit.BeatenCount);
         state.Add("holes", Flow.Visit.Holes.All.Length);
+        Flow.Visit.Hall?.ReportState(state.AddGroup("hall"));
         Flow.Visit.Fight.ReportState(state.AddGroup("fight"));
         Flow.Visit.Enemies.ReportState(state.AddGroup("enemies"));
         state.Add("view", view.View.Name);

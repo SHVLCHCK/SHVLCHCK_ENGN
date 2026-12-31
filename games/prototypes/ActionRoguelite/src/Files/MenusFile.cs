@@ -58,7 +58,7 @@ internal sealed record MenusFile
     public required MenuScreen<MenuAction> Title { get; init; }
 
     [DataValue(
-        "The question after 'play' when there is a saved night. In this menu and the next two, {night} becomes the number of the night, {place} the "
+        "The question after 'play' when there is a saved night. In this menu and the next three, {night} becomes the number of the night, {place} the "
             + "level and the room, and {beaten}, {treasures}, {lost}, {visitors} and {walls} what happened in it.")]
     public required MenuScreen<MenuAction> Saved { get; init; }
 
@@ -67,6 +67,9 @@ internal sealed record MenusFile
 
     [DataValue("The menu after she climbed a rope.")]
     public required MenuScreen<MenuAction> NightOver { get; init; }
+
+    [DataValue("The menu after she beat the Landlord and climbed up.")]
+    public required MenuScreen<MenuAction> NightWon { get; init; }
 
     [DataValue("The menu at the well in the village, which leads down into the tunnels.")]
     public required MenuScreen<MenuAction> Well { get; init; }

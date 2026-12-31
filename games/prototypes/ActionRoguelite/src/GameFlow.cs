@@ -25,6 +25,9 @@ internal enum GameScreen
     /// <summary>The menu after she climbed a rope.</summary>
     NightOver,
 
+    /// <summary>The menu after she beat the Landlord and climbed up.</summary>
+    NightWon,
+
     /// <summary>The page with the map of a night.</summary>
     Night,
 
@@ -113,6 +116,7 @@ internal sealed class GameFlow
         _ = CreateMenu(GameScreen.Paused);
         _ = CreateMenu(GameScreen.Saved);
         _ = CreateMenu(GameScreen.NightOver);
+        _ = CreateMenu(GameScreen.NightWon);
         _ = CreateMenu(GameScreen.Well);
         _ = CreateMenu(GameScreen.VillagePaused);
         _ = createNightPage(run, false);
@@ -217,7 +221,7 @@ internal sealed class GameFlow
             }
             else
             {
-                Open(GameScreen.NightOver);
+                Open(Run.Visit.Hall?.IsOver == true ? GameScreen.NightWon : GameScreen.NightOver);
             }
         }
 
@@ -512,6 +516,19 @@ internal sealed class GameFlow
         }
     }
 
+    /// <summary>Begins at once in one room, to try it.</summary>
+    /// <param name="roomName">The name of its file without the ending.</param>
+    public void TryRoom(string roomName)
+    {
+        if (!Run.HasRoom(roomName))
+        {
+            throw DataMistake.In("rooms", $"There is no room '{roomName}'. Its name is that of its file without the ending, such as 'landlords-hall'.");
+        }
+
+        Run.TryRoom(roomName);
+        Open(GameScreen.Playing);
+    }
+
     private void Open(GameScreen screen)
     {
         // A menu saves while nothing is held down, so a change can still be waiting when the player leaves it.
@@ -550,6 +567,7 @@ internal sealed class GameFlow
             GameScreen.Paused => menus.Paused,
             GameScreen.Saved => menus.Saved,
             GameScreen.NightOver => menus.NightOver,
+            GameScreen.NightWon => menus.NightWon,
             GameScreen.Well => menus.Well,
             GameScreen.VillagePaused => menus.VillagePaused,
             _ => null,

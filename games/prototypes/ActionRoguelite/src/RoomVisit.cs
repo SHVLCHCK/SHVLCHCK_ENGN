@@ -7,6 +7,7 @@ using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Digging;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.Games.ActionRoguelite.Halls;
 using Shvlchck.Games.ActionRoguelite.Inventory;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
 using Shvlchck.TileMaps;
@@ -112,7 +113,7 @@ internal sealed class RoomVisit
         Map = room.CreateMap();
         Ways = new RoomWays(Map, room.ChooseExits(beginning.Ways));
         walker = new Walker(Map, files.Heroine.Walk, room.Start, stepsPerSecond);
-        Fight = new Fight(stepsPerSecond, Map.IsLineFree);
+        Fight = new Fight(stepsPerSecond, IsLineFree);
         Enemies = new EnemyGroup(Fight, files.Enemies, Map, random, stepsPerSecond);
         Waves = waves is null ? null : new EnemyWaves(Enemies, waves, random, stepsPerSecond);
         Holes = new DugHoles(files.Fight.Holes, Map, secondsPerStep);
@@ -123,6 +124,7 @@ internal sealed class RoomVisit
         tricks = new HeroineTricks(Fight, Heroine, files, Map, stepsPerSecond);
         bricks = new Bricks(files.Fight.Bricks, Enemies, random);
         Calls = new CallLimits(files.Fight.MostCalls);
+        Hall = room.File.Kind == RoomKinds.Hall ? new LandlordFight(room, files.Hall, Fight, Enemies, Map, Heroine, Holes, secondsPerStep) : null;
         wasWon = IsWon;
 
         foreach (Vector2 heart in room.Hearts)
@@ -151,6 +153,9 @@ internal sealed class RoomVisit
     public DugHoles Holes { get; }
 
     public SoftWalls SoftWalls { get; }
+
+    /// <summary>What only the hall of the Landlord has, or null in every other room.</summary>
+    public LandlordFight? Hall { get; }
 
     /// <summary>Who can still call others.</summary>
     public CallLimits Calls { get; }
@@ -234,7 +239,7 @@ internal sealed class RoomVisit
     public DugHole? DugHole { get; private set; }
 
     /// <summary>Whether nobody is left who could come. In a quiet room it is always so.</summary>
-    public bool IsWon => Waves?.AreOver != false && !Heroine.IsBeaten;
+    public bool IsWon => Waves?.AreOver != false && Hall?.IsOver != false && !Heroine.IsBeaten;
 
     /// <summary>How the visit ended, or none while it goes on.</summary>
     public VisitEnd End { get; private set; }
@@ -251,6 +256,7 @@ internal sealed class RoomVisit
     public bool Step(in RoomWish wish)
     {
         SoftWalls.BeginStep();
+        Hall?.BeginStep();
         DugHole = null;
         HasJustFoundThing = false;
         IsNewsNew = false;
@@ -277,7 +283,7 @@ internal sealed class RoomVisit
 
         Seconds += secondsPerStep;
         Walk(wish.Steering);
-        StrikeSoftWalls();
+        StrikeThings();
         DigHole();
         Holes.Step(Enemies.All);
         Calls.Step(Fight, files.Moves);
@@ -285,10 +291,12 @@ internal sealed class RoomVisit
         Waves?.Step(Heroine);
         Enemies.Step(Heroine);
         LetNewOnesClimbOut();
+        Hall?.Step(walker);
         SecondsSinceNews += secondsPerStep;
         PickThingsUp();
         tricks.Send();
         Fight.EndStep();
+        Hall?.EndStep();
         tricks.Listen(Tool.Swing);
         CountBeaten();
         NoteVictory();
@@ -321,6 +329,12 @@ internal sealed class RoomVisit
         tricks.Files = changed;
         bricks.Settings = changed.Fight.Bricks;
         Fight.Change(Heroine, changed.Fight.Heroine, changed.Moves);
+    }
+
+    /// <summary>Says whether nothing solid is between two places, neither a wall of the room nor one that moves.</summary>
+    public bool IsLineFree(Vector2 from, Vector2 to)
+    {
+        return Hall?.Walls.IsLineFree(from, to) ?? Map.IsLineFree(from, to);
     }
 
     /// <summary>Puts everything in a square of the bag on the ground.</summary>
@@ -536,10 +550,17 @@ internal sealed class RoomVisit
         Heroine.MoveTo(walker.Feet);
     }
 
-    /// <summary>A blow counts for a soft wall in the step in which it begins to hit.</summary>
-    private void StrikeSoftWalls()
+    /// <summary>A blow counts for a soft wall and for the bell in the step in which it begins to hit.</summary>
+    private void StrikeThings()
     {
-        if (HasBegun<StrikePart>() is StrikePart strike && Fight.FindHitArea(Heroine) is HitArea area && SoftWalls.Strike(area, strike.Damage))
+        if (HasBegun<StrikePart>() is not StrikePart strike || Fight.FindHitArea(Heroine) is not HitArea area)
+        {
+            return;
+        }
+
+        Hall?.Strike(area);
+
+        if (SoftWalls.Strike(area, strike.Damage))
         {
             Enemies.UpdateAfterMapChange();
             bricks.LeaveFrom(SoftWalls);
@@ -598,7 +619,12 @@ internal sealed class RoomVisit
             if (happened.Kind == FightEventKind.Beaten && happened.Fighter != Heroine)
             {
                 BeatenCount++;
-                bricks.LeaveFrom(happened.Fighter);
+
+                // In the hall, new clods come for as long as she likes, and nobody shall stay there to collect bricks.
+                if (Hall is null)
+                {
+                    bricks.LeaveFrom(happened.Fighter);
+                }
             }
         }
     }

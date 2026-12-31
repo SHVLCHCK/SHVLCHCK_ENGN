@@ -2,7 +2,7 @@
 
 A dungeon game with a village. A heroine with a shovel goes down the well into tunnels that are different every night, and living clods of earth climb out of the ground around her. Three levels lead down to the hall of the Landlord.
 
-After each fight she chooses an upgrade that changes how she fights. A bag holds what she finds, and she can wear some of it. With the bricks that she brings home, and the things that the village has lost, she builds the village up again. The Landlord himself is still missing. People and enemies are drawn pictures that stand in a 3D world. She can go behind a pillar, and then a line shows where she is.
+After each fight she chooses an upgrade that changes how she fights. A bag holds what she finds, and she can wear some of it. With the bricks that she brings home, and the things that the village has lost, she builds the village up again. Then she faces the Landlord himself. People and enemies are drawn pictures that stand in a 3D world. She can go behind a pillar, and then a line shows where she is.
 
 ## Controls
 
@@ -57,7 +57,7 @@ A new game starts with the shovel, the helmet with a candle, the rolling boots a
 
 ## A night in the tunnels
 
-Each level has four rooms and a resting place. Below the third level is the hall of the Landlord, which is still empty.
+Each level has four rooms and a resting place. Below the third level is the hall of [the Landlord](#the-landlord).
 
 **Two or three ways** lead on at the back of a room, and a sign above each one says what is behind it. When she comes near, its name appears too.
 
@@ -73,7 +73,7 @@ Each level has four rooms and a resting place. Below the third level is the hall
 - **The ways close when a fight begins** and open when it is won. Bars and dark signs show that they are closed.
 - **She walks through a way,** without pressing anything. No way leads back.
 - **Her hearts, her upgrades and all her things** stay as they are from room to room.
-- **The rope** ends the night, and she keeps all of her bricks. A page then shows what she did, and leads back into the village.
+- **The rope** ends the night, and she keeps all of her bricks. A page then shows what she did, and leads back into the village. In the hall, the rope counts only when the Landlord is beaten.
 - **Some rooms have walls of soft earth** with something behind them. No sign says so, but they are lighter than other walls.
 
 **When all hearts are gone,** she wakes beside the well in the village. The upgrades are gone, and she loses half of the bricks in her bag. Everything else stays hers. The same happens when you give up a saved night.
@@ -125,6 +125,35 @@ She has five hearts, at the top left.
 Enemies sometimes leave a heart. It flies to her when she comes near, and goes away after a while.
 
 Boars, toads and lantern moles live on the second and third level.
+
+### The Landlord
+
+He waits in the hall below the third level. **His coat stops every blow.** The bell of the village hangs in the middle of the hall. Lure him close to it and strike the bell. He holds his ears for about three seconds, and now every blow counts.
+
+- **The ring on the ground** below the bell shows how near he must be. It glows when striking the bell will daze him.
+- **After that, the bell needs 9 seconds.** The ring closes slowly until it is ready.
+- **At the beginning,** he has just climbed out and is dazed for a moment. Use it.
+
+He has three stages, which the bar at the top shows. In each one, he does the same things in the same order again and again, but faster.
+
+| What he does | How to get away |
+|---|---|
+| Throws a chair, two times | Step aside when the line on the ground stops following you |
+| Throws many stools at once | Stand between two lines. A swing also knocks chairs and stools away |
+| Pounces, later twice in a row | Leave the circle, or roll. Then he rests, near the bell if you stood there |
+| Digs himself in and comes up under her | Keep walking, and leave the circle |
+| Calls clods | They come out of the ground around him |
+| Sends one wall, later both | Yellow arrows show how far a wall comes. It pushes everybody out of the way and hurts nobody, but the hall gets narrow. After three seconds it goes back |
+
+When he is beaten, the clods fall apart, he leaves bricks behind, and the rope in the hall leads up. **The night is won.** The end of the story comes later.
+
+**To try him at once,** without a night before, start the game from the source like this in PowerShell:
+
+```powershell
+$env:ACTIONROGUELITE_ROOM = "landlords-hall"; dotnet run --project games/prototypes/ActionRoguelite/src -c Release; $env:ACTIONROGUELITE_ROOM = $null
+```
+
+She then has every tool and jar, but no upgrades and only five hearts, so he is harder than at the end of a night. Your own nights and your village are not touched.
 
 **A wall of soft earth** breaks after three blows with the shovel or one with the pickaxe.
 
@@ -265,6 +294,8 @@ You can change the pictures, texts and numbers of the game:
 | `inventory.json` | How large the bag and the chest are, where she can wear things, and what she has at the beginning |
 | `bag-look.json` | How the page with the bag looks, and its texts |
 | `fight` | How fast everybody is and how hard they hit. `fight/waves` says who comes in a room. Each room names its files there, one for each level |
+| `hall.json` | How the walls of the Landlord's hall move, how near he must be to the bell, and how many bricks he leaves |
+| `hall-look.json` | How the walls, the arrows and the bell look and sound |
 | `night-look.json` | The signs, and what is written on the screen in the tunnels |
 | `village.json` | The buildings with their prices and what they give, the places, houses and villagers, and the texts of the village |
 | `conversations` | What each villager says |
