@@ -176,6 +176,15 @@ dotnet run --project games/prototypes/ActionRoguelite/src -c Release
 
 Walk with the arrow keys or W, A, S and D. **Space** swings the tool, **Q** changes it, **V** changes the view, and **L** changes the light.
 
+### After the code review (26.12.9.25)
+
+What a player notices is small, so a short look is enough. Use the new `artifacts\release\ActionRoguelite.zip` for the points under **The release**.
+
+- [ ] Your saved game still loads, with the village, the bricks and all things.
+- [ ] Build something that gives a tool or a jar. Is it in the bag, or on her belt?
+- [ ] Close the game in the middle of a night with Alt and F4, and start it again. Is everything still there?
+- [ ] Only if the bag and the chest are ever both full: does the text at the smithy tell you what to do?
+
 ### The release (26.12.9.24)
 
 Nothing about how it plays should be different. Its parts are in the engine now.
