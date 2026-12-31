@@ -2,7 +2,7 @@
 
 A visual novel: you read a story, hear its people, and decide what the heroine says and does. Winter is over, the well of the village gives only mud, and there is something in its wall.
 
-One time through takes about half an hour. The game has people and places in large pixel art, voices, a song of its own and sounds. [The plan](../../../../../docs/dev/Engine-Design.md#the-visual-novel) says how it came to be.
+One time through takes about half an hour. The game has people and places in large pixel art, voices, a song of its own and sounds. [The plan](../../../../../docs/dev/Engine-Design.md#the-history-of-the-steps) says how it came to be.
 
 | CONTENTS | |
 |---|---|

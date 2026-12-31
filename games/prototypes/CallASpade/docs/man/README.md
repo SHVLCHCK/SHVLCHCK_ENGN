@@ -1,6 +1,6 @@
 # Call a Spade
 
-A small card game for one player and about half an hour. You and the computer dig for treasures in four holes on a wooden table. An evening of five games leads from the baker to the badger. It has a story, sounds and music. [The plan](../../../../../docs/dev/Engine-Design.md#the-card-game) says how the game came to be.
+A small card game for one player and about half an hour. You and the computer dig for treasures in four holes on a wooden table. An evening of five games leads from the baker to the badger. It has a story, sounds and music. [The plan](../../../../../docs/dev/Engine-Design.md#the-history-of-the-steps) says how the game came to be.
 
 | CONTENTS | |
 |---|---|

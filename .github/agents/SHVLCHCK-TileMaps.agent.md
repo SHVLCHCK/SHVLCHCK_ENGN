@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.TileMaps` and `tests/Shvlchck.TileMaps.Tests`. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, and with the [Game Data agent](SHVLCHCK-GameData.agent.md) for the map format. A game that only uses maps needs [the guide](../../docs/man/AI-Guide.md#2d-levels) and not this file.
 
-Spadework proved this library. [What step 25 settled](../../docs/dev/Engine-Design.md#what-step-25-settled), [What step 33 settled](../../docs/dev/Engine-Design.md#what-step-33-settled) and, for wide boxes and the view from above, [What step 35 settled](../../docs/dev/Engine-Design.md#what-step-35-settled) have the reasons behind its design. Read them before changing how something moves.
+Spadework proved this library. [Levels](../../docs/dev/systems/Levels.md) has the decisions that hold, with their reasons, and what is still weak. Read it before changing how something moves.
 
 ## Boundaries
 

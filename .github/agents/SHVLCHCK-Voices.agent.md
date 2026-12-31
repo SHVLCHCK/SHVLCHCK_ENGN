@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.Voices` with its test project, `tools/Shvlchck.VoiceReferences`, and the test program `games/prototypes/Voices`. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, also for the mixer. A game that only lets somebody speak needs the guide and not this file: [Speak with a voice](../../docs/man/AI-Guide.md#speak-with-a-voice).
 
-[What step 71 settled](../../docs/dev/Engine-Design.md#what-step-71-settled) has the reasons.
+[Sound](../../docs/dev/systems/Sound.md) has the decisions that hold, with their reasons, and what is still weak.
 
 ## Boundaries
 

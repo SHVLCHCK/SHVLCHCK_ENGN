@@ -340,7 +340,7 @@ You can change the pictures, texts and numbers of the game:
 
 ## Start the game
 
-The download for 64-bit Windows 10 or newer is on [the Releases page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases), as soon as it is published there. Unpack all of it, and start `ActionRoguelite.exe`. Nothing has to be installed. Windows can show a warning, because the program is not signed: choose **More info** and then **Run anyway**. There is no download for a Mac yet.
+The download for 64-bit Windows 10 or newer is on [the Releases page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases). Unpack all of it, and start `ActionRoguelite.exe`. Nothing has to be installed. Windows can show a warning, because the program is not signed: choose **More info** and then **Run anyway**. There is no download for a Mac yet.
 
 Only the download can keep files beside itself. When you run from the source, use **Open the save folder** to find your files.
 

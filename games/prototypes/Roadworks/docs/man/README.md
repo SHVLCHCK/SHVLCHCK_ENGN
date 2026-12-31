@@ -6,7 +6,7 @@
 
 A 3D racing game. You race against three computer drivers on three tracks, or drive alone against the clock.
 
-[The plan](../../../../../docs/dev/Engine-Design.md#the-racing-game) says how the game came to be.
+[The plan](../../../../../docs/dev/Engine-Design.md#the-history-of-the-steps) says how the game came to be.
 
 | CONTENTS | |
 |---|---|

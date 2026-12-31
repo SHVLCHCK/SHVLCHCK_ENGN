@@ -1,12 +1,12 @@
 // 261227_code
-// 261227_documentation
+// 261231_documentation
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Grids;
 using static Shvlchck.TurnedEarth.Tests.DrawnBattle;
 
 namespace Shvlchck.TurnedEarth.Tests.Rules;
 
-/// <summary>Rules 9, 10 and 12 of "The rules in plain words" in Engine-Design.md: what a side sees, and what follows from it.</summary>
+/// <summary>Rules 9, 10 and 12 of "The rules in plain words" in the old design document: what a side sees, and what follows from it.</summary>
 public sealed class HiddenAreaTests
 {
     private const int First = 0;

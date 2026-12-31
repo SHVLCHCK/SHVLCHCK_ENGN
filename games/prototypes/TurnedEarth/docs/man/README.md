@@ -4,7 +4,7 @@
 
 </div>
 
-A small turn-based strategy game. It has a story in [three battles](#the-three-battles), in which you lead the villagers against the raiders of the computer. The last one is against [the giant honey badger](#the-giant-honey-badger). [The music](#the-music) follows the battle. [The plan](../../../../../docs/dev/Engine-Design.md#the-strategy-game) says how the game came to be.
+A small turn-based strategy game. It has a story in [three battles](#the-three-battles), in which you lead the villagers against the raiders of the computer. The last one is against [the giant honey badger](#the-giant-honey-badger). [The music](#the-music) follows the battle. [The plan](../../../../../docs/dev/Engine-Design.md#the-history-of-the-steps) says how the game came to be.
 
 | CONTENTS | |
 |---|---|

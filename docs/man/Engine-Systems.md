@@ -174,7 +174,7 @@ The rule is the same for a game that somebody starts by copying another one from
 
 ## The engine's own games
 
-There is one exception. The games with which we grow the engine build new systems first, and what proves itself moves into the engine later. This is only for a game with steps of its own in [the plan of the engine](../dev/Engine-Design.md#steps), which its owner has agreed to. [How we add a game](../dev/Adding-a-Game.md) describes that. When a system moves into the engine, Common Ground gets a corner that shows it in the same step.
+There is one exception. The games with which we grow the engine build new systems first, and what proves itself moves into the engine later. This is only for a game with steps of its own in [the plan of the engine](../dev/Plan.md#steps), which its owner has agreed to. [How we add a game](../dev/Adding-a-Game.md) describes that. When a system moves into the engine, Common Ground gets a corner that shows it in the same step.
 
 A game in a folder of its own is never one of them. Neither is a game only because it is in `games/`, or because its description asks for something new.
 

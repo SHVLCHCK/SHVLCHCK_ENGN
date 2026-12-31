@@ -193,7 +193,19 @@ For choosing keys, a part of `input_map.cpp` of Godot was read, and of MLEM only
 
 For vibration, `GamePad.cs` of FNA was read, which sets the two motors of a gamepad until the game sets them again. Nothing was taken from it: each of our requests has a time of its own and ends by itself.
 
-For sounds that are made while they play, `audio_stream_randomizer.cpp` of Godot was read. How rain, thunder, waves, streams, fire and steps sound follows from measurements and well-known physics, which [the plan](Engine-Design.md#what-step-96-settled) lists with their sources. That a bubble rings higher the smaller it is comes from Marcel Minnaert, and that it rises while it dies away from a paper by Kees van den Doel. No code of another project was read for it, and all numbers were chosen by measuring our own sounds.
+For sounds that are made while they play, `audio_stream_randomizer.cpp` of Godot was read. How rain, thunder, waves, streams, fire and steps sound follows from measurements and well-known physics, which the table below lists with their sources. That a bubble rings higher the smaller it is comes from Marcel Minnaert, and that it rises while it dies away from a paper by Kees van den Doel. No code of another project was read for it, and all numbers were chosen by measuring our own sounds.
+
+| Sound | What is known | Ours |
+|---|---|---|
+| Thunder | Most of its strength is at 40 to 200 Hz ([measurements](https://apps.dtic.mil/sti/pdfs/ADA051954.pdf)). It seldom rolls longer than 30 to 40 seconds and is rarely heard beyond 20 km ([WMO](https://cloudatlas.wmo.int/en/thunder.html)) | 110 places along a crooked line bang at the same moment and arrive one after the other. Air takes the high tones first |
+| Waves | Even from 100 to 1600 Hz, then about 6 decibels less for each octave ([measurements](https://core.ac.uk/download/343434177.pdf)) | Each wave swells, breaks and runs back, with this slope |
+| Leaves in wind | About 500 to 10,000 Hz, and hardly heard below 3 to 4 meters in a second ([Boersma and Etienne](https://www.ioa.org.uk/system/files/proceedings/hf_boersma_rs_etienne_characterization_of_the_natural_ambient_sound_environment.pdf)) | Rustling in this range, which grows faster than the wind, so that a weak one hardly has any |
+| Streams | Most of it from 500 Hz to 16 kHz for small ones ([Galbrun and Ali](https://www.ioa.org.uk/system/files/proceedings/l_galbrun_tt_ali_acoustic_design_of_water_features_for_the_built_environment.pdf)), and from 125 to 2000 Hz for rivers | Bubbles and rushing, deeper with `size` |
+| Drops, streams and splashes | A bubble with a radius of 3 millimeters rings at about 1000 Hz, and rises while it dies away ([Sounding Liquids](https://gamma.cs.unc.edu/SoundingLiquids/soundingliquids.pdf), after Minnaert and van den Doel) | `Bubble` |
+| Fire | From 30 to over 1000 crackles in a minute ([NIST](https://www.nist.gov/publications/acoustic-emission-structural-materials-exposed-open-flames-0)) | `grains` is the number in a second, and they come in groups |
+| Steps | Hard ground rings once for the heel and once for the toe, and loose ground is many small grains | Both, for each ground |
+
+- **For rain on the ground, no measurement in air was found.** Those under water peak at 13 to 15 kHz and are something else. Our rain follows only how drops hit things.
 
 For the figures and the room of ActionRoguelite, three things were read: the part of Godot's `material.cpp` that turns pictures around the vertical axis, WickedEngine's `impostorVS.hlsl` with the beginning of `impostor_prepareCS.hlsl`, and the description at the beginning of `OutlineEffect.js` of three.js. In Godot, an upright picture keeps facing the viewer in the shadow picture too, while ours stands broadside to the light. three.js draws an outline while the program runs, and ours is part of the drawn picture. So only the idea of the sides was taken, and all code was written from our own design. How much taller an upright picture has to be follows from the geometry of the camera, and the shapes of a room from a map, the round holes, and drawing a figure from balls and sticks follow no other project.
 

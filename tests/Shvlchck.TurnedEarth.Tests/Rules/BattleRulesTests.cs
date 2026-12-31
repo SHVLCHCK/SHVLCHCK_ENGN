@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261231_documentation
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Grids;
 using static Shvlchck.TurnedEarth.Tests.DrawnBattle;
@@ -7,8 +7,8 @@ using static Shvlchck.TurnedEarth.Tests.DrawnBattle;
 namespace Shvlchck.TurnedEarth.Tests.Rules;
 
 /// <summary>
-/// One test or more for each of the rules 1 to 7 and 12 of "The rules in plain words" in Engine-Design.md, where nothing is hidden and
-/// nobody has dug.
+/// One test or more for each of the rules 1 to 7 and 12 of "The rules in plain words" in the old design document, where nothing is
+/// hidden and nobody has dug.
 /// </summary>
 public sealed class BattleRulesTests
 {

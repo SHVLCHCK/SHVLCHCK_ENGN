@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.MapRooms`, `src/Shvlchck.JointedFigures`, `src/Shvlchck.LevelPlans`, `src/Shvlchck.Inventory`, `src/Shvlchck.InventoryViews`, `src/Shvlchck.Numbers`, `src/Shvlchck.Traps` and `src/Shvlchck.TrapViews`, the test project of each (`TrapViews` has its tests in `tests/Shvlchck.Graphics.Tests`), and the command `figures` in `tools/Shvlchck.Cli/Figures`. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, and with the [Game Data agent](SHVLCHCK-GameData.agent.md) for the formats of files. A game that only uses these libraries needs [the guide](../../docs/man/AI-Guide.md#rooms-in-3d) and not this file.
 
-ActionRoguelite proved them. [What step K settled](../../docs/dev/Engine-Design.md#what-step-k-settled) has the libraries, their names and the reasons, and what is still weak.
+ActionRoguelite proved them. [Levels](../../docs/dev/systems/Levels.md), [Quests and things](../../docs/dev/systems/Quests-and-Things.md) and [Figures](../../docs/dev/systems/Figures.md) have the decisions that hold, with their reasons, and what is still weak.
 
 ## Boundaries
 

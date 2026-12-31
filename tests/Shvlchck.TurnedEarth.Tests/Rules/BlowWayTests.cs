@@ -1,12 +1,12 @@
 // 261227_code
-// 261227_documentation
+// 261231_documentation
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Grids;
 using static Shvlchck.TurnedEarth.Tests.DrawnBattle;
 
 namespace Shvlchck.TurnedEarth.Tests.Rules;
 
-/// <summary>How the people and animals of "Who can do what" in Engine-Design.md strike: thrown, charged and together.</summary>
+/// <summary>How the people and animals of "Who can do what" in the old design document strike: thrown, charged and together.</summary>
 public sealed class BlowWayTests
 {
     private const int First = 0;

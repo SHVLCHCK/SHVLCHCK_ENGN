@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.Physics` and `tests/Shvlchck.Physics.Tests`. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. A game that only uses the physics needs [the guide](../../docs/man/AI-Guide.md#physics) and not this file.
 
-The marble game proved this library, and [What step 13 settled](../../docs/dev/Engine-Design.md#what-step-13-settled) and [What step 14 settled](../../docs/dev/Engine-Design.md#what-step-14-settled) have the reasons behind its design. Read both before changing how something moves. The racing game added bodies and the look along a line, and [What step 47 settled](../../docs/dev/Engine-Design.md#what-step-47-settled) has the reasons for those. Races added bodies that push each other, and [What step 49 settled](../../docs/dev/Engine-Design.md#what-step-49-settled) has the reasons.
+The marble game proved this library. The racing game added bodies, the look along a line, and bodies that push each other. [Physics](../../docs/dev/systems/Physics.md) has the decisions that hold, with their reasons, and what is still weak. Read it before changing how something moves.
 
 ## Boundaries
 

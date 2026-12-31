@@ -42,7 +42,7 @@ Every chunk gets one turn per cycle, and after the sixth the cycle starts again.
 The user's usage is limited, so a round is what fits in one sitting.
 
 1. **Check the start.** `git status` shows no changes of others in the chunk, and its tests pass. Ask before a long or heavy run, because it can disturb other work on the computer.
-2. **List the findings first.** Read what was left over last time. For each finding give the place, the gain, the risk and roughly the size. [KNOWN-ISSUES.md](../../docs/KNOWN-ISSUES.md) and [Engine-Design.md](../../docs/dev/Engine-Design.md) explain many choices that look odd.
+2. **List the findings first.** Read what was left over last time. For each finding give the place, the gain, the risk and roughly the size. [KNOWN-ISSUES.md](../../docs/KNOWN-ISSUES.md) and [the pages of the systems](../../docs/dev/Engine-Design.md#the-systems) explain many choices that look odd.
 3. **Do the most useful ones.** You need not wait for an answer, except before changing a public engine name or removing something that the user might still want.
 4. **Write down the rest** in [the chunk's row](#done-and-left-over), with the date and the version.
 

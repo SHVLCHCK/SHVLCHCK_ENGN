@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261231_documentation
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Grids;
 using Shvlchck.Tests.Shared;
@@ -7,7 +7,7 @@ using static Shvlchck.TurnedEarth.Tests.DrawnBattle;
 
 namespace Shvlchck.TurnedEarth.Tests.Rules;
 
-/// <summary>"The badger" in Engine-Design.md: each of its rules, and the moments in which two of them meet.</summary>
+/// <summary>"The badger" in the old design document: each of its rules, and the moments in which two of them meet.</summary>
 public sealed class BadgerTests
 {
     /// <summary>The badger is always the first one of each drawing here.</summary>

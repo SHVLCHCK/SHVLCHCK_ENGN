@@ -1,12 +1,12 @@
 // 261227_code
-// 261227_documentation
+// 261231_documentation
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Grids;
 using static Shvlchck.TurnedEarth.Tests.DrawnBattle;
 
 namespace Shvlchck.TurnedEarth.Tests.Rules;
 
-/// <summary>Rule 8 of "The rules in plain words" in Engine-Design.md, alone and together with the other rules.</summary>
+/// <summary>Rule 8 of "The rules in plain words" in the old design document, alone and together with the other rules.</summary>
 public sealed class DiggingTests
 {
     private const int First = 0;

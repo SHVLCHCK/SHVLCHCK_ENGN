@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.TopDown`, `src/Shvlchck.Travel`, `src/Shvlchck.SavedGames`, `src/Shvlchck.Conversations`, `src/Shvlchck.MapViews` and `src/Shvlchck.StoryMaps`, and the test project of each. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, and with the [Game Data agent](SHVLCHCK-GameData.agent.md) for the formats of files. A game that only uses these libraries needs [the guide](../../docs/man/AI-Guide.md#games-seen-from-above) and not this file.
 
-Deep Sett proved them. [What step 35 settled](../../docs/dev/Engine-Design.md#what-step-35-settled) has the reasons for how somebody walks, [step 37](../../docs/dev/Engine-Design.md#what-step-37-settled) for the way finder, [step 39](../../docs/dev/Engine-Design.md#what-step-39-settled) for areas and saved games, [step 40](../../docs/dev/Engine-Design.md#what-step-40-settled) for conversations, and [step 46](../../docs/dev/Engine-Design.md#what-step-46-settled) for the libraries.
+Deep Sett proved them. [Moving](../../docs/dev/systems/Moving.md), [Story](../../docs/dev/systems/Story.md), [Levels](../../docs/dev/systems/Levels.md) and [Menus](../../docs/dev/systems/Menus.md) have the decisions that hold, with their reasons, and what is still weak.
 
 ## Boundaries
 

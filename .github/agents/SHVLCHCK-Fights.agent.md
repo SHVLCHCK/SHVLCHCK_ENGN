@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.Fights`, `src/Shvlchck.Enemies`, `src/Shvlchck.FightViews`, `src/Shvlchck.Platforming`, `src/Shvlchck.Finds`, `src/Shvlchck.Quests` and `src/Shvlchck.Records`, the test project of each, `GameMusic` in `src/Shvlchck.Music`, and `games/CommonGround` with the part of the `new` command that copies its corners. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, and with the [Game Data agent](SHVLCHCK-GameData.agent.md) for the formats of files. Battles in turns belong to the [Turns agent](SHVLCHCK-Turns.agent.md). A game that only uses these libraries needs [the guide](../../docs/man/AI-Guide.md#fights-and-enemies) and not this file.
 
-The reasons are in what the steps settled: [crowds](../../docs/dev/Engine-Design.md#what-step-103-settled), [minds and warnings](../../docs/dev/Engine-Design.md#what-step-104-settled), [the view from the side](../../docs/dev/Engine-Design.md#what-step-105-settled), [waves, bosses and weapons](../../docs/dev/Engine-Design.md#what-step-106-settled), [music and results](../../docs/dev/Engine-Design.md#what-step-108-settled), [quests and finds](../../docs/dev/Engine-Design.md#what-step-109-settled), and [names and copies of corners](../../docs/dev/Engine-Design.md#what-step-110-settled).
+[Fights](../../docs/dev/systems/Fights.md), [The crowd](../../docs/dev/systems/The-Crowd.md), [Moving](../../docs/dev/systems/Moving.md), [Quests and things](../../docs/dev/systems/Quests-and-Things.md) and [Sound](../../docs/dev/systems/Sound.md) have the decisions that hold, with their reasons, and what is still weak.
 
 ## Boundaries
 
@@ -53,7 +53,7 @@ Each of these has tests.
 
 ## Rules for Common Ground
 
-- **It is the one game that others copy from.** So it has no system of its own. When a corner needs one, it goes into the engine, or the corner does without. That includes everything that draws: `src/Shared` has only what connects the corners to the menus, the music and the story. [Step 112b](../../docs/dev/Engine-Design.md#what-step-112b-settled) lists what was moved and what stayed, and why.
+- **It is the one game that others copy from.** So it has no system of its own. When a corner needs one, it goes into the engine, or the corner does without. That includes everything that draws: `src/Shared` has only what connects the corners to the menus, the music and the story.
 - **When a system moves into the engine, its corner is made in the same step.** Without it, the step is not done. It is written fresh and kept short, and is no piece of the game that proved the system. When it fits into a corner that exists, put it there.
 - **No corner uses another one,** and none has more than 700 lines of C#. `CornerRulesTests` checks both. When a corner gets longer, move what another game could use into the engine, and do not raise the limit.
 - **`new --like` makes its copies from the real files.** What nobody uses any more is left out by itself. Only a paragraph of a shared file that belongs to some corners needs a mark:

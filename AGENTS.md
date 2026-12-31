@@ -46,6 +46,7 @@ Keep a record of what we do for each version in `docs/dev/makingof/`, one file p
 - Name the file `R##.##.##.##.md`, with two digits for each part of the version. Version 26.12.0.1 is `R26.12.00.01.md`, and 27.1.0.0 is `R27.01.00.00.md`. The current version is on the release badge in the root `README.md`. The programs take it from `ShvlchckEngineVersion` in `Directory.Build.props`, so raise both together. The release notes of each month have a page of their own in `docs/rn/`, without zeros in front, such as `rn27.1.md`. A test compares all of them.
 - Any task that changes the repository adds its work to the current version's file as part of the same change. Create the file if it does not exist.
 - Be concise, but cover all of the work: what was done, and why when the reason is not obvious. Include decisions and removals. Record only work that was actually done.
+- [The engine design](docs/dev/Engine-Design.md) leads to one short page for each system. A change that makes such a page wrong corrects it in the same change.
 
 ## Manuals
 

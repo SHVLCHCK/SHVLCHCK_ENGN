@@ -6,7 +6,7 @@
 
 A short role-playing game that is seen from above, about 20 minutes long. Something is digging under the village toward the Heartroot, which holds up the ground of the whole world. A woman takes her grandmother's advice and her good shovel, goes through the forest and down into a burrow, and drives off a giant honey badger. The game can be played from start to end. It has sounds, and music that follows the places and the fights.
 
-[The plan](../../../../../docs/dev/Engine-Design.md#the-honey-badger-rpg) says how the game came to be.
+[The plan](../../../../../docs/dev/Engine-Design.md#the-history-of-the-steps) says how the game came to be.
 
 | CONTENTS | |
 |---|---|
@@ -467,7 +467,7 @@ The same program draws everything else from these text files:
 | [`art/world/colors.json`](../../art/world/colors.json) | The colors of the ground, walls, water, houses and plants |
 | [`art/world/grounds.json`](../../art/world/grounds.json) | The patterns of the ground, how uneven their edges are, and which ones belong to which place |
 | [`art/world/things.json`](../../art/world/things.json) | Houses, trees and all other things, each made of layers |
-| [`art/figures/colors.json`](../../art/figures/colors.json) | The colors of the animals and the villagers |
+| [`art/figures/colors.json`](../../art/Figures/colors.json) | The colors of the animals and the villagers |
 | `art/figures/rat.json` and the others | One animal or villager each: its parts and all its movements. The badger, its mound and its cloud are there too |
 
 Run the program after a change, as above, and press F5.
@@ -495,4 +495,4 @@ Walking, going between areas, saved games, conversations and the scrolling list 
 
 Things are drawn from the top of the screen to the bottom, sorted by the lower edge of their box on the ground. So whoever stands lower covers what is behind.
 
-The design document has the reasons for [how she walks](../../../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../../../docs/dev/Engine-Design.md#what-step-39-settled), [how conversations work](../../../../../docs/dev/Engine-Design.md#what-step-40-settled), [how items and quests work](../../../../../docs/dev/Engine-Design.md#what-step-41-settled), [how the badger fights](../../../../../docs/dev/Engine-Design.md#what-step-42-settled), [how the adventure is put together](../../../../../docs/dev/Engine-Design.md#what-step-43-settled), [how it sounds](../../../../../docs/dev/Engine-Design.md#what-step-44-settled), [how the music follows](../../../../../docs/dev/Engine-Design.md#what-step-45-settled) and [what moved into the engine](../../../../../docs/dev/Engine-Design.md#what-step-46-settled).
+[The old design document](../../../../../docs/dev/Engine-Design.md#the-history-of-the-steps) has the reasons for how the game was built, in the chapter "The honey badger RPG" and in what steps 34 to 46 settled.

@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.Cars`, `src/Shvlchck.ChaseCameras` and `src/Shvlchck.Roads`, and the test project of each. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, and with the [Physics agent](SHVLCHCK-Physics.agent.md) for anything that changes how a body moves. A game that only uses these libraries needs [the guide](../../docs/man/AI-Guide.md#cars-and-roads) and not this file.
 
-Roadworks proved them. [What step 47 settled](../../docs/dev/Engine-Design.md#what-step-47-settled) has the reasons for how the car drives, [step 48](../../docs/dev/Engine-Design.md#what-step-48-settled) for the roads, and [step 53](../../docs/dev/Engine-Design.md#what-step-53-settled) for the libraries.
+Roadworks proved them. [Racing](../../docs/dev/systems/Racing.md) has the decisions that hold, with their reasons, and what is still weak.
 
 ## Boundaries
 

@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.Dragging` with its test project, and `SmoothedValue`, `SmoothedTurn`, `SmoothedPose` and `Pose` in `src/Shvlchck.Graphics` with their tests. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. A game that only uses these parts needs the guide and not this file: [Drag things to places](../../docs/man/AI-Guide.md#drag-things-to-places) and [A value that follows a goal](../../docs/man/AI-Guide.md#a-value-that-follows-a-goal).
 
-Call a Spade proved them. [What step 64 settled](../../docs/dev/Engine-Design.md#what-step-64-settled) has the reasons for dragging, [step 67](../../docs/dev/Engine-Design.md#what-step-67-settled) for the movements, and [step 70](../../docs/dev/Engine-Design.md#what-step-70-settled) for their places in the engine.
+Call a Spade proved them. [Cards](../../docs/dev/systems/Cards.md) has the decisions that hold, with their reasons, and what is still weak.
 
 ## Boundaries
 

@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.Panels` with its test project, `src/Shvlchck.Graphics/Fonts` as far as it reads and paints `.ttf` files, and the parts of `Platform`, `Core` and `Engine` for typed text, the mouse wheel, copying and pasting, and windows for files. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. A program that only uses the controls needs the guide and not this file: [Buttons, sliders and text fields](../../docs/man/AI-Guide.md#buttons-sliders-and-text-fields).
 
-[What step 78 settled](../../docs/dev/Engine-Design.md#what-step-78-settled) has the reasons, and what is still missing for the Soundtrack Editor.
+[Menus](../../docs/dev/systems/Menus.md) has the decisions that hold, with their reasons, and what is still missing for the Soundtrack Editor.
 
 ## Boundaries
 

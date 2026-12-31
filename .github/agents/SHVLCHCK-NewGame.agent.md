@@ -23,7 +23,7 @@ These rules are not for a game that only uses the engine. [New-Game-Prompt.md](.
 
 | | A game that grows the engine | A game that uses the engine |
 |---|---|---|
-| How to tell | It has steps of its own in [Engine-Design.md](../../docs/dev/Engine-Design.md#steps), and the user has said yes to them | Every other game: in a folder of its own, a copy of one of our games, or in `games/` without such steps |
+| How to tell | It has steps of its own in [Plan.md](../../docs/dev/Plan.md#steps), and the user has said yes to them | Every other game: in a folder of its own, a copy of one of our games, or in `games/` without such steps |
 | A system that the engine lacks | Is built in the game first, as the plan says, and moves into the engine when [the Prototypes agent](SHVLCHCK-Prototypes.agent.md) allows it | Is never built. Stop and ask, as [Engine-Systems.md](../../docs/man/Engine-Systems.md#the-rule) says |
 
 When it is not clear, it is a game that uses the engine. Do not write steps into the plan yourself to change that: the user decides it. A game that grows the engine builds only the new systems that its plan names. For any other one that it turns out to need, ask the user first.
@@ -47,7 +47,7 @@ Go through these in order.
    - Claude makes [the web pages of the manuals](../../docs/dev/DEVELOPMENT.md#make-the-web-pages-of-the-manuals) and the start page again.
    - Claude makes one commit that raises the version to the next x.x.X.0, with the changelog and the release notes, once all tests pass. In [the changelog](Repository-Changelog.md#release-format), what was under `Unreleased` gets a section with that version and the date.
    - The user pushes and brings `development` into `main`. So every version on `main` ends in .0.
-2. **Say what the game is for.** Name the features that the engine gains. The game stays only as big as it has to be to prove them. Rule 8 of "Rules for every step" in [Engine-Design.md](../../docs/dev/Engine-Design.md#rules-for-every-step) says how much to test it.
+2. **Say what the game is for.** Name the features that the engine gains. The game stays only as big as it has to be to prove them. Rule 8 of "Rules for every step" in [Plan.md](../../docs/dev/Plan.md#rules-for-every-step) says how much to test it.
 3. **Check what is already there.** Say which parts of the engine the game can use again, and whether something that stayed in an older game is now needed twice and should move into the engine. The Prototypes agent says when a feature may move.
 4. **Review the reference library** in `D:\Repositories\SHVLCHCK_DEV`. Only read it: do not change, build or run anything there.
    - Bring [Reference-Catalog.md](../../docs/dev/Reference-Catalog.md) up to date: projects that are new, removed or changed, and their licenses.
@@ -57,9 +57,9 @@ Go through these in order.
    - The user decides what happens to a find. It goes into the engine as work of its own, apart from the new game, when it makes something better or faster without changing how a game plays. Older games then get it too. If it changes the feel a little, the engine offers it and each game chooses, as with the exact direction of a stick.
    - Or a new game or sequel is built around it, usually with something else that is new, and the older games stay as they are.
    - A find that has to wait goes under "To revisit" in [ROADMAP.md](../../docs/ROADMAP.md#to-revisit).
-5. **Write the plan.** Describe the game in plain words, what goes into data files, and the risks. Split the work into small steps, each with a prompt, a model, an effort and the reason for both, as "Choose the model and the effort" in `AGENTS.md` and "How the steps work" in `Engine-Design.md` say. The riskiest part comes early.
+5. **Write the plan.** Describe the game in plain words, what goes into data files, and the risks. Split the work into small steps, each with a prompt, a model, an effort and the reason for both, as "Choose the model and the effort" in `AGENTS.md` and "How the steps work" in `docs/dev/Plan.md` say. The riskiest part comes early.
 6. **The user decides** the name, the idea and the open questions. Nothing gets built before the user's yes.
-7. **Start clean.** The first step takes the version x.x.X.1, and each step after it is one higher. Add the plan to `Engine-Design.md`, and ask for what only the user can supply, such as a cartridge or a song.
+7. **Start clean.** The first step takes the version x.x.X.1, and each step after it is one higher. Add the plan to `docs/dev/Plan.md`, and ask for what only the user can supply, such as a cartridge or a song.
 
 ## Special effects
 

@@ -293,7 +293,7 @@ Every C# and JSON example in `docs/man/AI-Guide.md` is copied from a file that t
 
 ## Change how songs sound
 
-`src/Shvlchck.Music` must give the same samples as the Soundtrack Editor, so a change there may not alter the order of a calculation or its number types. [What step 21 settled](Engine-Design.md#what-step-21-settled) has the reasons. Its tests compare it with files that the editor's own code made:
+`src/Shvlchck.Music` must give the same samples as the Soundtrack Editor, so a change there may not alter the order of a calculation or its number types. [Sound](systems/Sound.md) has the decisions about songs. Its tests compare it with files that the editor's own code made:
 
 ```sh
 dotnet test --project tests/Shvlchck.Music.Tests
@@ -310,7 +310,7 @@ dotnet test --project tests/Shvlchck.Music.Tests
 dotnet test --project tests/Shvlchck.Spadework.Tests
 ```
 
-[What step 108 settled](Engine-Design.md#what-step-108-settled) has a table of what each game needs.
+[Sound](systems/Sound.md) has the decisions about music that follows the game.
 
 ## Change the lists of results
 
@@ -318,7 +318,7 @@ dotnet test --project tests/Shvlchck.Spadework.Tests
 
 ## Change how voices sound
 
-`src/Shvlchck.Voices` must give the same samples as the voice editor, so the same rule holds for it. [What step 71 settled](Engine-Design.md#what-step-71-settled) has the reasons, and [its rules](../../.github/agents/SHVLCHCK-Voices.agent.md) say what a change must keep. Its tests compare 160 lines with checksums that the editor's own code made:
+`src/Shvlchck.Voices` must give the same samples as the voice editor, so the same rule holds for it. [Sound](systems/Sound.md) has the decisions about voices, and [its rules](../../.github/agents/SHVLCHCK-Voices.agent.md) say what a change must keep. Its tests compare 160 lines with checksums that the editor's own code made:
 
 ```sh
 dotnet test --project tests/Shvlchck.Voices.Tests
@@ -422,7 +422,7 @@ dotnet test --project tests/Shvlchck.Graphics.Tests -- --filter-class "*MapGroun
 
 ## Change fights and enemies
 
-`src/Shvlchck.Fights` knows only `Core`, so it works from above and from the side. `src/Shvlchck.Enemies` moves a crowd with tile maps and `Shvlchck.TopDown`. `src/Shvlchck.FightViews` draws a fight, and `src/Shvlchck.BattleViews` a battle in turns, both with `src/Shvlchck.MapViews`. Their tests are `FightSignsDrawingTests` in `tests/Shvlchck.Graphics.Tests` and `tests/Shvlchck.BattleViews.Tests`. [Enemies and fights](Engine-Design.md#enemies-and-fights) has the plan, and [what step 103 settled](Engine-Design.md#what-step-103-settled), [step 104](Engine-Design.md#what-step-104-settled), [step 105](Engine-Design.md#what-step-105-settled) and [step 106](Engine-Design.md#what-step-106-settled) the reasons. `src/Shvlchck.Platforming` runs and jumps, and the fights do not know it. `src/Shvlchck.FightViews` draws both, so the rules need no graphics. Their tests need no game:
+`src/Shvlchck.Fights` knows only `Core`, so it works from above and from the side. `src/Shvlchck.Enemies` moves a crowd with tile maps and `Shvlchck.TopDown`. `src/Shvlchck.FightViews` draws a fight, and `src/Shvlchck.BattleViews` a battle in turns, both with `src/Shvlchck.MapViews`. Their tests are `FightSignsDrawingTests` in `tests/Shvlchck.Graphics.Tests` and `tests/Shvlchck.BattleViews.Tests`. [Fights](systems/Fights.md) and [The crowd](systems/The-Crowd.md) have the reasons. `src/Shvlchck.Platforming` runs and jumps, and the fights do not know it. `src/Shvlchck.FightViews` draws both, so the rules need no graphics. Their tests need no game:
 
 ```sh
 dotnet test --project tests/Shvlchck.Fights.Tests
@@ -442,7 +442,7 @@ dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*LikeCornerBui
 
 ## Change rooms in 3D, figures with joints and inventories
 
-Eight libraries came from ActionRoguelite. `src/Shvlchck.MapRooms`, `src/Shvlchck.JointedFigures`, `src/Shvlchck.LevelPlans`, `src/Shvlchck.Inventory` and `src/Shvlchck.Numbers` do not know each other. `src/Shvlchck.InventoryViews` draws an inventory, and `src/Shvlchck.TrapViews` the traps of `src/Shvlchck.Traps`. [Rooms in 3D](../man/AI-Guide.md#rooms-in-3d) and [Things in a bag and a chest](../man/AI-Guide.md#things-in-a-bag-and-a-chest) in the guide show how a game uses them, [their rules](../../.github/agents/SHVLCHCK-RoomsAndThings.agent.md) say what a change must keep, and [what step K settled](Engine-Design.md#what-step-k-settled) has the reasons. Their own tests need no game:
+Eight libraries came from ActionRoguelite. `src/Shvlchck.MapRooms`, `src/Shvlchck.JointedFigures`, `src/Shvlchck.LevelPlans`, `src/Shvlchck.Inventory` and `src/Shvlchck.Numbers` do not know each other. `src/Shvlchck.InventoryViews` draws an inventory, and `src/Shvlchck.TrapViews` the traps of `src/Shvlchck.Traps`. [Rooms in 3D](../man/AI-Guide.md#rooms-in-3d) and [Things in a bag and a chest](../man/AI-Guide.md#things-in-a-bag-and-a-chest) in the guide show how a game uses them, [their rules](../../.github/agents/SHVLCHCK-RoomsAndThings.agent.md) say what a change must keep, and [Levels](systems/Levels.md), [Quests and things](systems/Quests-and-Things.md) and [Figures](systems/Figures.md) have the reasons. Their own tests need no game:
 
 ```sh
 dotnet test --project tests/Shvlchck.MapRooms.Tests
@@ -495,7 +495,7 @@ dotnet test --project tests/Shvlchck.Battles.Tests
 dotnet test --project tests/Shvlchck.Measuring.Tests
 ```
 
-For battles, `RandomBattleTests` play thousands of random ones, `OpponentTests` let the computer play against itself, and `EngineBattleTests` in `tests/Shvlchck.TurnedEarth.Tests` compare the rules with those of Turned Earth. [The trials](../../tests/Shvlchck.Battles.Tests/Trials/README.md) are battles of several kinds of games as files. Look at them before you change the format. [What step 107 settled](Engine-Design.md#what-step-107-settled) has the reasons.
+For battles, `RandomBattleTests` play thousands of random ones, `OpponentTests` let the computer play against itself, and `EngineBattleTests` in `tests/Shvlchck.TurnedEarth.Tests` compare the rules with those of Turned Earth. [The trials](../../tests/Shvlchck.Battles.Tests/Trials/README.md) are battles of several kinds of games as files. Look at them before you change the format. [Fights](systems/Fights.md) has the reasons.
 
 The battles of Turned Earth show whether a change alters how the opponent plays. Run this before and after the change with two different folders, and compare `battles.csv` in them. When every line is the same, the computer plays the same:
 
@@ -578,7 +578,7 @@ Three things about the converter are easy to miss:
 - **On a Mac, a texture that is only read with `Load` can get a wrong number,** because the converter counts it differently from the ones with a sampler. A test of the command line tool compares the numbers in the `.msl` files with those in the `.hlsl` files.
 - **A row of a matrix that is read both in a branch and after it can become a pointer,** such as `constant float4*(...)`. A Mac refuses that, and Windows does not notice. Read the row once, before the branch, as `PatternPainting.vert.hlsl` does. The same tests find this mistake.
 
-Bright light has shaders of its own, whose names begin with `Bright`. When you change how something is drawn in plain light, look at both. `ScreenLight.hlsli` has the curve that turns bright light into colors for the screen. [What step 80 settled](Engine-Design.md#what-step-80-settled) says how the picture is put together.
+Bright light has shaders of its own, whose names begin with `Bright`. When you change how something is drawn in plain light, look at both. `ScreenLight.hlsli` has the curve that turns bright light into colors for the screen. [Light and weather](systems/Light-and-Weather.md) has the decisions about light.
 
 Things that lamps light have shaders of their own too, so that a picture without lamps needs none of them: `LampLitMesh`, `LitSprite`, and the same with `Hazy` and `Bright`. `WorldLighting.hlsli` adds up the light for all of them. Its lamps come from `LampLight.cs` and `LampLightUniforms.cs`, in the same order.
 

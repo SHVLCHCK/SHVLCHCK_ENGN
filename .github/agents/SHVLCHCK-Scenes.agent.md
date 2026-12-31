@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.Scenes` and `src/Shvlchck.Figures` with their test projects, and `BlendedValue` in `src/Shvlchck.Graphics`. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, and with the [Game Data agent](SHVLCHCK-GameData.agent.md) when a file format changes. A game that only tells a story needs the guide and not this file: [Stories with scenes and large figures](../../docs/man/AI-Guide.md#stories-with-scenes-and-large-figures).
 
-Well, Spoken proved them. [What step 72 settled](../../docs/dev/Engine-Design.md#what-step-72-settled) has the reasons for scenes, [step 74](../../docs/dev/Engine-Design.md#what-step-74-settled) for the people, and [step 77](../../docs/dev/Engine-Design.md#what-step-77-settled) for their places in the engine.
+Well, Spoken proved them. [Story](../../docs/dev/systems/Story.md) and [Figures](../../docs/dev/systems/Figures.md) have the decisions that hold, with their reasons, and what is still weak.
 
 ## Boundaries
 

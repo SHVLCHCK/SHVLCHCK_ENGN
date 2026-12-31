@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.Grids`, `src/Shvlchck.TurnPlanning`, `src/Shvlchck.Battles`, `src/Shvlchck.BattleViews` and `tools/Shvlchck.Measuring`, and the test project of each. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. A game that only uses these parts needs [the guide](../../docs/man/AI-Guide.md#games-with-turns-on-a-grid) and not this file.
 
-Turned Earth proved them. [What step 54 settled](../../docs/dev/Engine-Design.md#what-step-54-settled) has the reasons for the ways and the view, [step 55](../../docs/dev/Engine-Design.md#what-step-55-settled) for what can be seen, [step 56](../../docs/dev/Engine-Design.md#what-step-56-settled) for the opponent, [step 57](../../docs/dev/Engine-Design.md#what-step-57-settled) for measuring, [step 63](../../docs/dev/Engine-Design.md#what-step-63-settled) for the libraries, and [step 65](../../docs/dev/Engine-Design.md#what-step-65-settled) for guessing what is hidden. Call a Spade proved the guessing. [Step 107](../../docs/dev/Engine-Design.md#what-step-107-settled) has the reasons for the battles, and [their trials](../../tests/Shvlchck.Battles.Tests/Trials/README.md) show which kinds of games the format was tried with.
+Turned Earth proved them, and Call a Spade the guessing. [The computer's turn](../../docs/dev/systems/Computer-Turn.md) and, for battles, [Fights](../../docs/dev/systems/Fights.md) have the decisions that hold, with their reasons, and what is still weak. [The trials](../../tests/Shvlchck.Battles.Tests/Trials/README.md) show which kinds of games the format of battles was tried with.
 
 ## Boundaries
 

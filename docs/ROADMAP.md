@@ -8,7 +8,7 @@
 
 </div>
 
-SHVLCHCK is built in steps, and each one ends with something to see. There are no dates. [The engine design](dev/Engine-Design.md) has the details of every step, and [known issues](KNOWN-ISSUES.md) lists what is missing or untested today.
+SHVLCHCK is built in steps, and each one ends with something to see. There are no dates. [The plan](dev/Plan.md) has the steps that come next, [the engine design](dev/Engine-Design.md) says what the engine has today, and [known issues](KNOWN-ISSUES.md) lists what is missing or untested today.
 
 ## Done
 
@@ -24,7 +24,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 8 | Fixin' exported as a game that players can start |
 | 9 | A second game, Paddle Duel, built from the guide alone |
 | 10 | This front page, manual, roadmap and list of known issues |
-| 11 | [What the first two games taught us](dev/Engine-Design.md#what-the-first-two-games-taught-us), and a corrected plan |
+| 11 | What the first two games taught us, and a corrected plan |
 | 12 | A camera that keeps a whole field visible, tests that can check sounds, and less code in each game |
 | 13 | [A marble](../games/prototypes/MarbleRun/docs/man/README.md) that rolls over a plain test course, the first part of the marble game below |
 | 14 | A moving platform, a bumper and loose marbles on the same course |
@@ -180,7 +180,7 @@ Step 102 has put the manual inside: a "How to play" page in new games, and the m
 
 Only new games get the settings page, portable mode and "How to play", and Starter, because new games are copied from it. The finished games stay as they are. **Graphics quality** in low, medium and high comes soon after it. Without a date yet: window size, choice of screen, a limit for pictures per second, colors for color-blind players, stick sensitivity, and languages.
 
-[The engine design](dev/Engine-Design.md#sfxedtr) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
+[The editors](dev/systems/Editors.md) and [Effects](dev/systems/Effects.md) say what holds today, and the plan [lists other work](dev/Plan.md#not-in-a-step-yet) that has no step yet.
 
 An effect is something the engine can do, such as rain. A recipe is a file with values for it, such as a drizzle or hard rain. Four rules say how SFXEDTR grows together with the games:
 
@@ -210,7 +210,7 @@ After the release of 26.12.9.0, two things come first:
 | 110 | The guide, and new games that start from Common Ground | Built |
 | 111 | A trial: another AI model makes three small games with all of it | Built |
 
-These steps are released together with ActionRoguelite. Until then they get no review, refactoring or documentation round of their own, as csb decided on 2026-12-30. [The engine design](dev/Engine-Design.md#enemies-and-fights) has the plan.
+These steps are released together with ActionRoguelite. Until then they get no review, refactoring or documentation round of their own, as csb decided on 2026-12-30. [Fights](dev/systems/Fights.md) says what holds today.
 
 ### The games
 
@@ -259,15 +259,15 @@ Formerly Not Sett in Stone. A dungeon game in the style of Cult of the Lamb. Its
 
 csb played the whole game on 2026-12-31 and had nothing to correct. The code review found nine things, and all of them are fixed. Version 27.1.0.0 of the engine is made for its release, and csb publishes it. The refactoring and documentation rounds are a part of the foundation round after it.
 
-[The engine design](dev/Engine-Design.md#actionroguelite) has the plan.
+[The old plan](dev/Engine-Design.md#the-history-of-the-steps) is in our archive.
 
 ### The foundation round
 
-Before the next game, the ground under our games is made solid. Every finished game moves into [an archive of its own](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). Common Ground is built anew, as a map with a space for each system. Races, cards and painted places move into the engine. After that step the plan is looked at again. [The engine design](dev/Engine-Design.md#the-foundation-round) has it.
+Before the next game, the ground under our games is made solid. Every finished game moves into [an archive of its own](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). Common Ground is built anew, as a map with a space for each system. Races, cards and painted places move into the engine. After that step the plan is looked at again. [The plan](dev/Plan.md#the-foundation-round) has the details.
 
-### PCTREDTR
+### IMGEDTR
 
-After ActionRoguelite comes a project of its own: the Picture Editor, or PCTREDTR for short, an editor beside SFXEDTR. It is a library of pictures, sorted by kind and style. One can change their colors and size, try pieces on a small map, and copy them into a game. So an AI does not have to draw everything itself, and new games do not all look like Common Ground.
+After ActionRoguelite comes a project of its own: the Image Editor, or IMGEDTR for short, an editor beside SFXEDTR. [Its plan](dev/IMGEDTR-Plan.md) is written. It is a library of pictures, sorted by kind and style. One can change their colors and size, try pieces on a small map, and copy them into a game. So an AI does not have to draw everything itself, and new games do not all look like Common Ground.
 
 It starts with the pictures that we already have. 2D comes first, which includes flat pictures in a 3D world. A page for looking at 3D models may follow after CarRacing2.
 
@@ -288,7 +288,7 @@ The goal is an engine that can make games as simple as Mega Man, Final Fantasy I
 - **FixinRunPong.** New versions of Fixin' (formerly Breakout), Marble Run and Paddle Duel in one game, with a big makeover and many effects of SFXEDTR, such as fireworks when all blocks are broken. It has no plan yet.
 - **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
 - **Turning obstacles for balls.** A surface that balls hit can slide but cannot turn, so there are no windmill blades, flippers or paddles. It would be a medium job in `Shvlchck.Physics`. The mini golf [example](man/New-Game-Prompt.md#example-a-mini-golf-game) uses a sliding gate in place of blades that hit.
-- **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine now has most of what such a program uses, such as typed text, scrolling, buttons, tabs and windows for files. [What is still missing](dev/Engine-Design.md#what-step-78-settled) is tables, text with several lines and drawing lines. SoundFonts wait for this rebuild, so that songs in a sampled style sound as intended. [NAudio](https://github.com/naudio/NAudio) (MIT) has a sampler to learn from.
+- **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine now has most of what such a program uses, such as typed text, scrolling, buttons, tabs and windows for files. [What is still missing](dev/systems/Menus.md#what-is-still-weak) is tables, text with several lines and drawing lines. SoundFonts wait for this rebuild, so that songs in a sampled style sound as intended. [NAudio](https://github.com/naudio/NAudio) (MIT) has a sampler to learn from.
 - **Realistic engine sounds.** [firing-order](https://github.com/Meenic/firing-order) (MIT) makes the sound of an engine while it runs, from the order in which its cylinders fire, its exhaust pipe and where the listener is. CarRacing2 can use it, perhaps with split screen. We would take the ideas, not the code.
 - **The voice synthesis editor.** Build it with SHVLCHCK too, next to SFXEDTR. The engine already [speaks with its voices](man/AI-Guide.md#speak-with-a-voice).
 - **Names of the older prototypes.** Their folders and projects could get names that say what they are. The titles inside the games can stay, and so can MarbleRun.

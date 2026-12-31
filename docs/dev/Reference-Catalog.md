@@ -23,7 +23,7 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 
 ## Effect
 
-These projects change often. [The engine design](Engine-Design.md#looking-at-the-projects-again) has the version of each that we looked at, and how to look again. Some of them contain files with instructions for AI models. Those are not for us.
+These projects change often. [Looking at the effect projects again](#looking-at-the-effect-projects-again) has the version of each that we looked at. Some of them contain files with instructions for AI models. Those are not for us.
 
 | Project | Useful for | Look in | Language | Licence |
 |---|---|---|---|---|
@@ -35,6 +35,37 @@ These projects change often. [The engine design](Engine-Design.md#looking-at-the
 | IG-VFX-Unity-Mobile-Toolkit | Cheap shaders for phones: dissolving, bending, shine, slime from two soft pictures ("Fusion") | `Assets/Assets/Content/ToolKit/Shaders/` | Unity shaders, C# | MIT |
 | UnityVisualizations | Small shader experiments: shield that ripples where it is hit, things that only a lamp shows, night vision, snow on top | `ShieldShader/`, `RevealingShader/`, `NightVision/`, `SnowTopped/` | Unity shaders, C# | Apache-2.0 |
 | godot-visual-effects | Simple particle and camera effects for learning | `particles/`, `camera-effects/` | Godot, C# | **NONE** (no licence file. The README says MIT for the code, but five camera shaders come from public websites) |
+
+### Looking at the effect projects again
+
+About every six months, between two games. csb says when. It differs from [asking for new effects](Adding-Effects.md) in one way: it looks at **what is new in the projects**, and not only at what our library lacks.
+
+1. **Our own wishes first:** [the list "later"](Adding-Effects.md#later-and-not-for-us), and what csb or a game missed.
+2. **Update the copies in `SHVLCHCK_DEV\Effect`,** after csb says yes.
+3. **Compare only with the version in the table,** and not everything again:
+   - *TsubuNova:* read its list of changes.
+   - *OpenVFX:* nearly all its commits have the same title. Compare the lists of files and kinds. Look for new kinds and new ways of drawing, not for the thousandth glow.
+   - *00GameDevs, nixie-fx, pixelfx:* new folders and new effects.
+   - *The other three:* one look whether anything happened.
+4. **Check the licenses again.** They can change.
+5. **Look for new projects,** and drop those that have been asleep for long.
+6. **Suggest one round of at most about five steps,** or just a list of effects when no new engine work is needed. "Nothing is worth it this time" is a fine result.
+7. **Bring the table up to date.**
+
+**What was looked at so far:**
+
+| Project | License | Version looked at |
+|---|---|---|
+| OpenVFX | zlib | `a6a6db3ef80d02131abac3bd280ff78f017f58d3`, 2026-12-31. Only the list of changes since `bc5d49dd`, 2026-12-28 |
+| TsubuNova | MIT, sound recordings CC0 | `734af236eab2a00272dfeb6c2b29a7c9bfcf2cb8`, 2026-12-30. Only the list of changes since `52c23608`, 2026-12-26 |
+| 00GameDevs-VFX-Library | MIT, without its website and brand | `43f679ec2d98a37c4ede64426d8ac6e55c3757fb`, 2026-12-29. Only the list of changes since `c3aaa687`, 2026-12-26 |
+| pixelfx | MIT, one font not covered | `5294518ce7c72e48b6100a744596e0acf57f2826`, 2026-11-12 |
+| nixie-fx | MIT | `1a62276c42abe2f5a523b95e8a442d5bf99b6ab6`, 2026-12-24 |
+| IG-VFX-Unity-Mobile-Toolkit | MIT | `6e9e80ae08f94c77943420d48fc50e863ffce8c4`, 2025-09-09 |
+| UnityVisualizations | Apache-2.0 | `afe69c0cde91790748a61afbd42fbe3795fe0d4a`, 2023-12-03 |
+| godot-visual-effects | Unclear: no license file, and five shaders come from public websites | `a38db5e6ed5abbac3803dc5008e4aa48e99f7aee`, 2024-01-01 |
+
+Some of these folders contain files that tell AI assistants what to do or offer them a server. We follow and connect none of them.
 
 ## Engine
 
