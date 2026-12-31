@@ -1,5 +1,5 @@
 {
-  "$schema": "../../schemas/ground.schema.json",
+  "$schema": "../../../../../schemas/map-ground.schema.json",
   "formatVersion": 1,
   "groundPicture": "ground/grounds.png",
   "thingPicture": "ground/things.png",
@@ -30,7 +30,46 @@
     "fence": { "part": { "x": 188, "y": 450, "width": 40, "height": 42 }, "below": 4, "isFlat": false },
     "chest": { "part": { "x": 0, "y": 450, "width": 40, "height": 44 }, "below": 6, "isFlat": false },
     "chest-open": { "part": { "x": 206, "y": 384, "width": 40, "height": 54 }, "below": 6, "isFlat": false },
-    "gate": { "part": { "x": 162, "y": 384, "width": 40, "height": 58 }, "below": 6, "isFlat": false },
-    "gate-open": { "part": { "x": 44, "y": 450, "width": 44, "height": 44 }, "below": 6, "isFlat": true }
+    "gate": { "part": { "x": 162, "y": 384, "width": 40, "height": 58 }, "below": 6, "isFlat": false, "fromSide": "gate-side" },
+    "gate-open": { "part": { "x": 44, "y": 450, "width": 44, "height": 44 }, "below": 6, "isFlat": true, "fromSide": "gate-side-open" },
+    "fence-alone": { "part": { "x": 468, "y": 0, "width": 40, "height": 42 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-left": { "part": { "x": 88, "y": 108, "width": 40, "height": 42 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-down": { "part": { "x": 0, "y": 108, "width": 40, "height": 42 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-down-left": { "part": { "x": 44, "y": 108, "width": 40, "height": 42 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-right": { "part": { "x": 132, "y": 108, "width": 40, "height": 42 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-right-down": { "part": { "x": 176, "y": 108, "width": 40, "height": 42 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-right-down-left": { "part": { "x": 220, "y": 108, "width": 40, "height": 42 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-up": { "part": { "x": 116, "y": 0, "width": 40, "height": 66 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-up-left": { "part": { "x": 248, "y": 0, "width": 40, "height": 66 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-up-down": { "part": { "x": 160, "y": 0, "width": 40, "height": 66 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-up-down-left": { "part": { "x": 204, "y": 0, "width": 40, "height": 66 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-up-right": { "part": { "x": 292, "y": 0, "width": 40, "height": 66 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-up-right-left": { "part": { "x": 424, "y": 0, "width": 40, "height": 66 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-up-right-down": { "part": { "x": 336, "y": 0, "width": 40, "height": 66 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "fence-up-right-down-left": { "part": { "x": 380, "y": 0, "width": 40, "height": 66 }, "below": 4, "isFlat": false, "picture": "ground/fences.png" },
+    "gate-side": { "part": { "x": 0, "y": 0, "width": 40, "height": 104 }, "below": 6, "isFlat": false, "picture": "ground/fences.png" },
+    "gate-side-open": { "part": { "x": 44, "y": 0, "width": 68, "height": 104 }, "below": 6, "isFlat": true, "picture": "ground/fences.png" }
+  },
+  "fences": {
+    "fence": {
+      "joins": ["gate", "lane-gate"],
+      "pieces": {
+        "alone": "fence-alone",
+        "left": "fence-left",
+        "down": "fence-down",
+        "down-left": "fence-down-left",
+        "right": "fence-right",
+        "right-down": "fence-right-down",
+        "right-down-left": "fence-right-down-left",
+        "up": "fence-up",
+        "up-left": "fence-up-left",
+        "up-down": "fence-up-down",
+        "up-down-left": "fence-up-down-left",
+        "up-right": "fence-up-right",
+        "up-right-left": "fence-up-right-left",
+        "up-right-down": "fence-up-right-down",
+        "up-right-down-left": "fence-up-right-down-left"
+      }
+    }
   }
 }

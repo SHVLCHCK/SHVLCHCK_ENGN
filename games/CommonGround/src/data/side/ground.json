@@ -1,5 +1,5 @@
 {
-  "$schema": "../../schemas/side-ground.schema.json",
+  "$schema": "../../../../../schemas/side-ground.schema.json",
   "formatVersion": 1,
   "picture": "side/tiles.png",
   "pixelsPerTile": 32,

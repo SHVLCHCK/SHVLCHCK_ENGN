@@ -2,6 +2,7 @@
 // 261230_documentation
 using System.Diagnostics;
 using Shvlchck.Battles;
+using Shvlchck.BattleViews;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.CommonGround.Shared;
@@ -52,7 +53,7 @@ public sealed class YardTests(ITestOutputHelper output)
 
             while (field.Battle.End == BattleEnd.None)
             {
-                if (field.Chooser.IsTurn)
+                if (field.Turns.Chooser.IsTurn)
                 {
                     SimpleYardPlayer.PlayTurn(field.Battle, random);
                 }
@@ -60,7 +61,7 @@ public sealed class YardTests(ITestOutputHelper output)
                 long start = Stopwatch.GetTimestamp();
                 field.Step(default, StepSeconds, isShowing: false);
                 longestMilliseconds = Math.Max(longestMilliseconds, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
-                stepsOfThinking = field.IsThinking ? stepsOfThinking + 1 : 0;
+                stepsOfThinking = field.Turns.IsThinking ? stepsOfThinking + 1 : 0;
                 mostSteps = Math.Max(mostSteps, stepsOfThinking);
             }
 
@@ -100,17 +101,17 @@ public sealed class YardTests(ITestOutputHelper output)
         Assert.Equal((BattleLevel.Hard, false), (field.Battle.Level, field.IsChoosingLevel));
 
         // The heroine goes a tile, takes it back, and braces.
-        while (field.Chooser.Fighter?.Name != "heroine")
+        while (field.Turns.Chooser.Fighter?.Name != "heroine")
         {
             game.Play("press next-person\nwait 1 step");
         }
 
-        GridPlace start = field.Chooser.Fighter!.Area.Place;
+        GridPlace start = field.Turns.Chooser.Fighter!.Area.Place;
         game.Play("press move-left\nwait 1 step\npress choose\nwait 60 steps");
-        Assert.Equal(start with { Column = start.Column - 1 }, field.Chooser.Fighter!.Area.Place);
+        Assert.Equal(start with { Column = start.Column - 1 }, field.Turns.Chooser.Fighter!.Area.Place);
         Assert.Contains("Heroine", game.GetState().ToJson(), StringComparison.Ordinal);
         game.Play("press back\nwait 60 steps");
-        Assert.Equal(start, field.Chooser.Fighter!.Area.Place);
+        Assert.Equal(start, field.Turns.Chooser.Fighter!.Area.Place);
         game.Play("press next-person\npress next-person\npress next-person\npress more\nwait 1 step");
         Assert.Contains("brace", game.GetState().ToJson(), StringComparison.Ordinal);
         game.Play("press choose\nwait 60 steps");
@@ -135,9 +136,9 @@ public sealed class YardTests(ITestOutputHelper output)
         using GameData data = GameData.OpenFolder(DataFolder);
         YardLook look = data.Read(YardLook.FileName, YardLook.Format);
         FightersFile fighters = FightersFile.Load(data, YardField.FightersFileName);
-        Assert.Equal(fighters.Fighters.Keys.Order(), look.Figures.Keys.Order());
-        Assert.Equal(fighters.Conditions!.Keys.Order(), look.Conditions.Keys.Order());
-        Assert.Equal(fighters.Actions.Keys.Order(), look.Sounds.Actions.Keys.Order());
+        Assert.Equal(fighters.Fighters.Keys.Order(), look.Battle.Figures.Keys.Order());
+        Assert.Equal(fighters.Conditions!.Keys.Order(), look.Battle.Conditions.Keys.Order());
+        Assert.Equal(fighters.Actions.Keys.Order(), look.Sounds.Battle.Actions.Keys.Order());
         Assert.Equal(GetKeys<BattleRefusal>(), look.Texts.Refusals.Keys.Order());
         Assert.Equal(GetKeys<BattleEnd>(), look.Texts.Ends.Keys.Order());
         Assert.Equal(["easy", "hard", "normal"], look.Texts.Levels.Keys.Order());
@@ -146,7 +147,7 @@ public sealed class YardTests(ITestOutputHelper output)
         Assert.Equal(actionsOfHeroes.Order(), look.Texts.Actions.Keys.Order());
 
         // Every name of an event with a sound exists.
-        Assert.Empty(look.Sounds.Events.Keys.Except(Enum.GetValues<BattleEventKind>().Select(BattleWords.ToKey)));
+        Assert.Empty(look.Sounds.Battle.Events.Keys.Except(Enum.GetValues<BattleEventKind>().Select(BattleWords.ToKey)));
     }
 
     private static string DataFolder => Path.Combine(GameFolder.Source, "data");

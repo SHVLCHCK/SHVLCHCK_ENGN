@@ -2,12 +2,12 @@
 
 Seen from the side: the heroine runs and jumps across a hillside, throws clods of earth and jumps on enemies. Beetles walk to and fro, frogs hop, bees fly, and toads stand still and spit after a warning. Only beetles, frogs and bees hurt when she touches them. A boar with two stages guards the flag, and before it is a place at which she begins again.
 
-It shows the libraries `Shvlchck.Platforming`, `Shvlchck.Fights`, `Shvlchck.Enemies` and `Shvlchck.FightViews`. The guide explains [running and jumping](../../../../docs/man/AI-Guide.md#run-and-jump) and [fights seen from the side](../../../../docs/man/AI-Guide.md#fights-seen-from-the-side).
+It shows the libraries `Shvlchck.Platforming`, `Shvlchck.Fights`, `Shvlchck.Enemies`, `Shvlchck.FightViews` and `Shvlchck.MapViews`. The guide explains [running and jumping](../../../../docs/man/AI-Guide.md#run-and-jump) and [fights seen from the side](../../../../docs/man/AI-Guide.md#fights-seen-from-the-side).
 
 | File | What it does |
 |---|---|
 | [HillsideField.cs](HillsideField.cs) | The rules. This is the file to read first |
-| [HillsidePicture.cs](HillsidePicture.cs) | Draws the level and everybody |
+| [HillsidePicture.cs](HillsidePicture.cs) | Says in which order the engine draws the level, everybody and the signs |
 | [HillsideCorner.cs](HillsideCorner.cs) | Connects the rules to the keys and the sounds |
 | [HillsideFiles.cs](HillsideFiles.cs) | What is in the data files |
 | [data/hillside/](../data/hillside) | How she runs and jumps, the moves, the enemies, the level and the look |

@@ -21,10 +21,11 @@ The reasons are in what the steps settled: [crowds](../../docs/dev/Engine-Design
 
 ## Boundaries
 
-- **`Fights` knows only `Core`.** It does not know how somebody walks, so it works from above and from the side. `Enemies` moves them, and `FightViews` draws. `PublicApiTests` checks what may depend on what.
+- **`Fights` knows only `Core`.** It does not know how somebody walks, so it works from above and from the side. `Enemies` moves them, and `FightViews` draws, with `MapViews` for maps and figures, and plays the sounds of a fight. `PublicApiTests` checks what may depend on what.
 - **`Finds`, `Quests`, `Records` and `Menus` do not need each other.** What connects them are facts, numbers and lines of text, and the game hands them over.
 - **They know no story and no game.** A thing, a fact, a mood and a mark are only names. What a heart does when it is picked up is a rule of the game.
-- **They play no sound.** They say what happened in this step, and the game does the rest.
+- **`Fights`, `Enemies`, `Finds` and `Quests` draw nothing and play no sound.** They say what happened in this step. `FightViews` shows it and lets it be heard, from pictures and sounds that the game names.
+- **A picture never changes a fight.** What `FightViews` does is worked out from the fight in each step.
 - **Deep Sett, Spadework and Turned Earth keep fights of their own,** which are older. Do not switch them over, and do not copy from them. csb decided this.
 
 ## Rules for fights and enemies
@@ -35,6 +36,7 @@ Each of these has tests.
 - **A step makes no garbage,** also with 800 enemies.
 - **A warning shows exactly what will hit.** It is worked out from the parts that follow it, with the same code that decides who is hit. Never describe a warning a second time, in a file or in a picture.
 - **An attack of an enemy without a warning is a mistake,** unless the file says that it is on purpose. No tempo makes a warning shorter than 0.4 seconds.
+- **Nobody appears beside the hero,** in waves, crowds or homes. When no place is free, nobody comes.
 - **Every wave ends,** also when somebody is behind a wall.
 - **A boss that can only be hit when it is open has an open moment in each stage.**
 - **New fields of the files are optional,** so that files from before stay right.
@@ -51,9 +53,9 @@ Each of these has tests.
 
 ## Rules for Common Ground
 
-- **It is the one game that others copy from.** So it has no system of its own. When a corner needs one, it goes into the engine, or the corner does without.
+- **It is the one game that others copy from.** So it has no system of its own. When a corner needs one, it goes into the engine, or the corner does without. That includes everything that draws: `src/Shared` has only what connects the corners to the menus, the music and the story. [Step 112b](../../docs/dev/Engine-Design.md#what-step-112b-settled) lists what was moved and what stayed, and why.
 - **When a system moves into the engine, its corner is made in the same step.** Without it, the step is not done. It is written fresh and kept short, and is no piece of the game that proved the system. When it fits into a corner that exists, put it there.
-- **No corner uses another one,** and none has more than 700 lines of C#. `CornerRulesTests` checks both. When a corner gets longer, move what knows nothing of it into `src/Shared` or the engine, and do not raise the limit.
+- **No corner uses another one,** and none has more than 700 lines of C#. `CornerRulesTests` checks both. When a corner gets longer, move what another game could use into the engine, and do not raise the limit.
 - **`new --like` makes its copies from the real files.** What nobody uses any more is left out by itself. Only a paragraph of a shared file that belongs to some corners needs a mark:
 
   | Mark | What it does |
@@ -63,6 +65,8 @@ Each of these has tests.
   | `// Only in Common Ground.` | No new game gets it |
 
 - **A new corner** needs a folder in `src` with a `README.md`, a folder in `src/data` with the same name in small letters, a line in `CornerList.cs`, in `MenuAction` and in `menus.json`, a section in the manual, and a line in `LikeCornerBuildTests`. In the manual, say "the" and the name of the corner wherever something belongs only there, because the copy keeps or drops paragraphs and rows by that.
+
+- **The pictures of the fence are drawn** by `games/CommonGround/art`. A test compares them. New games get the pictures and not the program.
 
 ## Changing a public name
 

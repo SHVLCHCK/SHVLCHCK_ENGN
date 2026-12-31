@@ -13,6 +13,8 @@ namespace Shvlchck.Games.CommonGround.Shared;
 /// <summary>The small frame around the corners: the title screen, the settings, the manual, and the corner where the player is.</summary>
 internal sealed partial class CommonGroundGame : Game
 {
+    private const string ScreenTextFileName = "screen-text.json";
+
     private readonly GameData data;
     private readonly MenusFile menus;
     private readonly SafePlayerFiles playerFiles;
@@ -91,7 +93,7 @@ internal sealed partial class CommonGroundGame : Game
             graphics,
             menuPainter,
             manualPage,
-            new HelpText(data, controls, menus.Keys, Flow.Settings, graphics),
+            new ScreenText(data, ScreenTextFileName, controls, menus.Keys, Flow.Settings, graphics),
             Sound.Load(data, menus.MoveSound),
             Sound.Load(data, menus.SelectSound));
         devices.Window.IsFullScreen = Settings.IsFullScreen;
@@ -320,7 +322,7 @@ internal sealed partial class CommonGroundGame : Game
         GraphicsDevice Graphics,
         MenuPainter MenuPainter,
         ManualMenu ManualPage,
-        HelpText Help,
+        ScreenText Help,
         Sound MoveSound,
         Sound SelectSound);
 }

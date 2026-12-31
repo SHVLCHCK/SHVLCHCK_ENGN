@@ -144,6 +144,33 @@ public sealed class EnemyGroup
         }
     }
 
+    /// <summary>Gets the boss who is after the hero, such as for the bar with its stages, or null.</summary>
+    /// <remarks>A boss is somebody with several stages. One who is beaten counts only when no other one is there.</remarks>
+    public Enemy? FollowingBoss
+    {
+        get
+        {
+            Enemy? beaten = null;
+
+            foreach (Enemy enemy in enemies)
+            {
+                if (enemy.Fighter.StageCount <= 1 || enemy.Activity != EnemyActivity.Following)
+                {
+                    continue;
+                }
+
+                if (!enemy.Fighter.IsBeaten)
+                {
+                    return enemy;
+                }
+
+                beaten ??= enemy;
+            }
+
+            return beaten;
+        }
+    }
+
     /// <summary>Brings an enemy. Where it comes in is its home.</summary>
     /// <param name="name">The kind of enemy, which is its name in the file.</param>
     /// <param name="feet">The middle of the lower side of its box, in tiles. There must be room.</param>

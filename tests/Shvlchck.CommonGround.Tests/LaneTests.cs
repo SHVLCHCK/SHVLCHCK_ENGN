@@ -222,7 +222,7 @@ public sealed class LaneTests
 
         for (int turn = 0; turn < 600 && yard.Field.Battle.End == BattleEnd.None; turn++)
         {
-            if (yard.Field.Chooser.IsTurn)
+            if (yard.Field.Turns.Chooser.IsTurn)
             {
                 SimpleYardPlayer.PlayTurn(yard.Field.Battle, random);
             }

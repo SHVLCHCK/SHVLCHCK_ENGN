@@ -4,8 +4,8 @@ using System.Text.Json.Serialization;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Games.CommonGround.Shared;
-using Shvlchck.Games.CommonGround.Shared.Drawing;
 using Shvlchck.Graphics;
+using Shvlchck.MapViews;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -94,10 +94,10 @@ internal sealed record LaneLook
     public required LevelCameraSettings Camera { get; init; }
 
     [DataValue("The heroine.")]
-    public required FigureLook Heroine { get; init; }
+    public required MapFigureLook Heroine { get; init; }
 
     [DataValue("How the people look, by their marks of the map.")]
-    public required IReadOnlyDictionary<string, FigureLook> People { get; init; }
+    public required IReadOnlyDictionary<string, MapFigureLook> People { get; init; }
 
     [DataValue("The box in which they speak.")]
     public required ConversationStyle Box { get; init; }

@@ -45,7 +45,7 @@ internal sealed class GreenField
     private readonly Vector2 start;
     private readonly Vector2[] holes;
     private readonly GreenChoice[] choices;
-    private readonly ResidentHomes homes;
+    private readonly EnemyHomes homes;
     private readonly EnemyCrowd crowd;
     private Walker walker;
     private int choiceIndex;
@@ -64,7 +64,7 @@ internal sealed class GreenField
         Map = TileMap.Load(data, GreenFile.FileName, file.Map, "map");
         Map.IsSolidAboveAndBelow = true;
         holes = [.. FindMarks(HoleMark).Select(place => place + new Vector2(0f, 0.5f))];
-        homes = new ResidentHomes(file.Residents, Map, stepsPerSecond);
+        homes = new EnemyHomes(file.Residents, Map, stepsPerSecond);
         crowd = new EnemyCrowd(file.Crowd, Map, random, stepsPerSecond);
         Moves = MovesFile.Load(data, GreenFile.MovesFileName);
         enemies = EnemiesFile.Load(data, GreenFile.EnemiesFileName, Moves);

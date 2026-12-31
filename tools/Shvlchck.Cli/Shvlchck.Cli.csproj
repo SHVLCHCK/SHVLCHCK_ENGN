@@ -36,6 +36,7 @@
     <Compile Include="../../src/Shvlchck.Menus/MenusJson.cs" Link="Data/Settings/MenusJson.cs" />
     <Compile Include="../../src/Shvlchck.Menus/PlayerSettings.cs" Link="Data/Settings/PlayerSettings.cs" />
     <Compile Include="../../src/Shvlchck.Menus/Reading*.cs" LinkBase="Data/Settings" />
+    <Compile Include="../../src/Shvlchck.Menus/ScreenTextFile.cs" Link="Data/Settings/ScreenTextFile.cs" />
     <Compile Include="../../src/Shvlchck.Menus/SettingsScreen*.cs" LinkBase="Data/Settings" />
     <Compile Include="../../src/Shvlchck.Menus/SettingsValues.cs" Link="Data/Settings/SettingsValues.cs" />
     <Compile Include="../../src/Shvlchck.Menus/VoicesSetting.cs" Link="Data/Settings/VoicesSetting.cs" />

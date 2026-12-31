@@ -2,7 +2,6 @@
 // 261230_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
-using Shvlchck.Games.CommonGround.Shared.Drawing;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
 
@@ -89,9 +88,4 @@ internal sealed record MenusFile
 /// <summary>The code that .NET generates for reading and writing the files that all corners share.</summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(MenusFile))]
-[JsonSerializable(typeof(HelpTextFile))]
-[JsonSerializable(typeof(HeartsFile))]
-[JsonSerializable(typeof(BossBarFile))]
-[JsonSerializable(typeof(GroundFile))]
-[JsonSerializable(typeof(SideGroundFile))]
 internal sealed partial class FrameJson : JsonSerializerContext;

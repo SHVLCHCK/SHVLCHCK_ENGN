@@ -3,6 +3,7 @@
     <Project Path="src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
     <Project Path="src/Shvlchck.Audio/Shvlchck.Audio.csproj" />
     <Project Path="src/Shvlchck.Battles/Shvlchck.Battles.csproj" />
+    <Project Path="src/Shvlchck.BattleViews/Shvlchck.BattleViews.csproj" />
     <Project Path="src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
     <Project Path="src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
     <Project Path="src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
@@ -19,6 +20,7 @@
     <Project Path="src/Shvlchck.Floating/Shvlchck.Floating.csproj" />
     <Project Path="src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
     <Project Path="src/Shvlchck.Manuals/Shvlchck.Manuals.csproj" />
+    <Project Path="src/Shvlchck.MapViews/Shvlchck.MapViews.csproj" />
     <Project Path="src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
     <Project Path="src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <Project Path="src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
@@ -32,6 +34,7 @@
     <Project Path="src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
     <Project Path="src/Shvlchck.Scenes/Shvlchck.Scenes.csproj" />
     <Project Path="src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
+    <Project Path="src/Shvlchck.StoryMaps/Shvlchck.StoryMaps.csproj" />
     <Project Path="src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
     <Project Path="src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
     <Project Path="src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
@@ -44,6 +47,7 @@
     <Project Path="tools/Shvlchck.PixelArt/Shvlchck.PixelArt.csproj" />
   </Folder>
   <Folder Name="/games/">
+    <Project Path="games/CommonGround/art/CommonGround.Art.csproj" />
     <Project Path="games/CommonGround/src/CommonGround.csproj" />
     <Project Path="games/prototypes/Breakout/src/Breakout.csproj" />
     <Project Path="games/prototypes/ManySprites/src/ManySprites.csproj" />
@@ -82,6 +86,7 @@
     <Project Path="tests/Shvlchck.Audio.Tests/Shvlchck.Audio.Tests.csproj" />
     <Project Path="tests/Shvlchck.Breakout.Tests/Shvlchck.Breakout.Tests.csproj" />
     <Project Path="tests/Shvlchck.Battles.Tests/Shvlchck.Battles.Tests.csproj" />
+    <Project Path="tests/Shvlchck.BattleViews.Tests/Shvlchck.BattleViews.Tests.csproj" />
     <Project Path="tests/Shvlchck.Cars.Tests/Shvlchck.Cars.Tests.csproj" />
     <Project Path="tests/Shvlchck.ChaseCameras.Tests/Shvlchck.ChaseCameras.Tests.csproj" />
     <Project Path="tests/Shvlchck.Cli.Tests/Shvlchck.Cli.Tests.csproj" />
@@ -99,6 +104,7 @@
     <Project Path="tests/Shvlchck.Grids.Tests/Shvlchck.Grids.Tests.csproj" />
     <Project Path="tests/Shvlchck.Measuring.Tests/Shvlchck.Measuring.Tests.csproj" />
     <Project Path="tests/Shvlchck.Manuals.Tests/Shvlchck.Manuals.Tests.csproj" />
+    <Project Path="tests/Shvlchck.MapViews.Tests/Shvlchck.MapViews.Tests.csproj" />
     <Project Path="tests/Shvlchck.Menus.Tests/Shvlchck.Menus.Tests.csproj" />
     <Project Path="tests/Shvlchck.Music.Tests/Shvlchck.Music.Tests.csproj" />
     <Project Path="tests/Shvlchck.Panels.Tests/Shvlchck.Panels.Tests.csproj" />
@@ -130,6 +136,7 @@
     <Project Path="tests/Shvlchck.WellSpoken.Tests/Shvlchck.WellSpoken.Tests.csproj" />
     <Project Path="tests/Shvlchck.SFXEDTR.Tests/Shvlchck.SFXEDTR.Tests.csproj" />
     <Project Path="tests/Shvlchck.SoundMaking.Tests/Shvlchck.SoundMaking.Tests.csproj" />
+    <Project Path="tests/Shvlchck.StoryMaps.Tests/Shvlchck.StoryMaps.Tests.csproj" />
     <Project Path="tests/Shvlchck.Shelf.Tests/Shvlchck.Shelf.Tests.csproj" />
   </Folder>
 </Solution>

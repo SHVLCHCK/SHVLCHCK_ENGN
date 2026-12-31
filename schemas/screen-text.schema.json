@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "screen-text",
+  "description": "How the texts look that a game writes on the screen.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "font": {
+      "description": "The font.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "lineShare": {
+      "description": "The height of a line, as a share of the height of the window.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 0.2
+    },
+    "marginShare": {
+      "description": "The space around a text, as a share of the height of the window.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.2
+    },
+    "color": {
+      "description": "The color of the text.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "panel": {
+      "description": "The color behind it.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "font",
+    "lineShare",
+    "marginShare",
+    "color",
+    "panel"
+  ],
+  "additionalProperties": false
+}

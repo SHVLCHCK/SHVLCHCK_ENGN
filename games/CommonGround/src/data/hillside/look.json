@@ -16,11 +16,16 @@
     { "speed": 0.5, "picture": "side/near.png" }
   ],
   "hero": {
-    "animations": "side/hero.json",
-    "poses": {
-      "stand": "stand", "walk": "walk", "run": "run", "rise": "rise", "fall": "fall", "land": "land",
-      "attack": "dig-front", "dazed": "hurt", "beaten": "hurt"
-    }
+    "figure": {
+      "animations": "side/hero.json",
+      "poses": {
+        "stand": "stand", "walk": "walk", "run": "run", "rise": "rise", "fall": "fall", "land": "land",
+        "attack": "dig-front", "dazed": "hurt", "beaten": "hurt"
+      }
+    },
+    "runsFrom": 4,
+    "secondsOfBlink": 0.07,
+    "opacityOfBlink": 0.45
   },
   "enemies": {
     "beetle": { "animations": "side/beetle.json", "poses": { "walk": "walk", "turn": "turn", "beaten": "squashed" } },
@@ -58,9 +63,6 @@
       "spit": { "edge": "#5b2a66", "middle": "#c46bd6", "tilesUp": 0 }
     }
   },
-  "runsFrom": 4,
-  "secondsOfBlink": 0.07,
-  "opacityOfBlink": 0.45,
   "overText": "The hillside has driven you off. Try again: {throw}.",
   "guardedText": "The boar guards the flag. Go back and drive it off.",
   "goalText": "You crossed the hillside. Once more: {throw}.",
@@ -72,8 +74,8 @@
     "moves": { "throw": "sounds/swing.wav", "spit": "sounds/warn.wav", "charge": "sounds/warn.wav", "leap": "sounds/warn.wav", "against-the-wall": "sounds/thud.wav" },
     "enemyHit": "sounds/hit.wav",
     "enemyDrivenOff": "sounds/beaten-enemy.wav",
-    "heroineHit": "sounds/hurt.wav",
-    "heroineDrivenOff": "sounds/beaten.wav",
+    "heroHit": "sounds/hurt.wav",
+    "heroDrivenOff": "sounds/beaten.wav",
     "shotFired": "sounds/spit.wav",
     "shotSweptAway": "sounds/sweep.wav",
     "pitchRange": 0.08

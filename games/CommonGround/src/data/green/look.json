@@ -76,8 +76,8 @@
     },
     "enemyHit": "sounds/hit.wav",
     "enemyDrivenOff": "sounds/beaten-enemy.wav",
-    "heroineHit": "sounds/hurt.wav",
-    "heroineDrivenOff": "sounds/beaten.wav",
+    "heroHit": "sounds/hurt.wav",
+    "heroDrivenOff": "sounds/beaten.wav",
     "shotFired": "sounds/spit.wav",
     "shotSweptAway": "sounds/sweep.wav",
     "pitchRange": 0.08

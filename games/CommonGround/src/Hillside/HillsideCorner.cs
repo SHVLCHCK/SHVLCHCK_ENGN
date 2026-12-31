@@ -2,6 +2,7 @@
 // 261230_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
+using Shvlchck.FightViews;
 using Shvlchck.Games.CommonGround.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Platforming;
@@ -24,7 +25,7 @@ internal sealed class HillsideCorner : ICorner
         Field = new HillsideField(tools.Data, tools.Random, tools.StepsPerSecond);
         look = tools.Data.Read(HillsideLook.FileName, HillsideLook.Format);
         picture = new HillsidePicture(tools, Field, look);
-        sounds = new FightSounds(tools, look.Sounds);
+        sounds = new FightSounds(tools.Data, look.Sounds, tools.Mixer);
         jumpSound = Sound.Load(tools.Data, look.JumpSound);
         goalSound = Sound.Load(tools.Data, look.GoalSound);
     }
@@ -72,7 +73,7 @@ internal sealed class HillsideCorner : ICorner
             tools.Help.Draw(frame, tools.Help.NameControls(topText), isAtTop: true);
         }
 
-        tools.Help.Draw(frame, tools.Help.NameControls(HelpText.FindHint(look.Hints, Field.Enemies.All) ?? look.HelpText), isAtTop: false);
+        tools.Help.Draw(frame, tools.Help.NameControls(EnemyHints.Find(look.Hints, Field.Enemies.All) ?? look.HelpText), isAtTop: false);
     }
 
     public void ReportState(GameState state)

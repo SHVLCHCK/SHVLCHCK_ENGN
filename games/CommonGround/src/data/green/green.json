@@ -22,10 +22,10 @@
     "enemy": "rat",
     "sizes": [5, 10, 20, 50, 100, 200, 300, 500, 800],
     "arrivesAt": "arrival",
-    "tilesFromHeroine": 7,
+    "tilesFromHero": 7,
     "arriveInSecond": 40
   },
-  "residents": { "kinds": ["boar", "toad"], "secondsUntilNew": 12, "tilesFromHeroine": 7 },
+  "residents": { "kinds": ["boar", "toad"], "secondsUntilNew": 12, "tilesFromHero": 7 },
   "holes": { "begins": "stuck", "tilesInFront": 0.6, "withinTiles": 0.7 },
   "map": {
     "legend": {

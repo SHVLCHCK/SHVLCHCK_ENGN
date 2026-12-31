@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/SmallFigure.cs" Link="SmallFigure.cs" />
+    <Compile Include="../Shvlchck.Battles.Tests/TestBattle.cs" Link="TestBattle.cs" />
+    <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
+    <ProjectReference Include="../../src/Shvlchck.BattleViews/Shvlchck.BattleViews.csproj" />
+  </ItemGroup>
+
+</Project>

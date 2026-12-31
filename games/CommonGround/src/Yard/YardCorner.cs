@@ -3,7 +3,9 @@
 using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Battles;
+using Shvlchck.BattleViews;
 using Shvlchck.Core;
+using Shvlchck.FightViews;
 using Shvlchck.Games.CommonGround.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Grids;
@@ -13,26 +15,32 @@ namespace Shvlchck.Games.CommonGround.Yard;
 /// <summary>The yard: a battle in turns on a map with tiles. It connects the rules to the player.</summary>
 internal sealed class YardCorner : ICorner
 {
+    private const string GroundFileName = "ground/ground.json";
+    private const string HeartsFileName = "hearts.json";
+
     /// <summary>A stick counts as a direction from this strength on.</summary>
     private const float DirectionStrength = 0.5f;
 
     private readonly CornerTools tools;
-    private readonly YardPicture picture;
+    private readonly BattlePicture picture;
     private readonly BattleWords words;
-    private readonly Dictionary<string, Sound> soundsOfActions;
-    private readonly Dictionary<string, Sound> soundsOfEvents;
+    private readonly HeartsPicture hearts;
+    private readonly BattleSounds sounds;
     private readonly Sound wonSound;
     private readonly Sound lostSound;
+    private int shownBattle;
 
     public YardCorner(CornerTools tools)
     {
         this.tools = tools;
         YardLook look = tools.Data.Read(YardLook.FileName, YardLook.Format);
         Field = new YardField(tools.Data, look.Pointing, tools.Random);
-        picture = new YardPicture(tools, Field, look);
-        words = new BattleWords(look.Texts, look.Figures, look.Conditions);
-        soundsOfActions = look.Sounds.Actions.ToDictionary(sound => sound.Key, sound => Sound.Load(tools.Data, sound.Value));
-        soundsOfEvents = look.Sounds.Events.ToDictionary(sound => sound.Key, sound => Sound.Load(tools.Data, sound.Value));
+        picture = new BattlePicture(
+            tools.Data, look.Battle, YardLook.FileName, GroundFileName, Field.File, Field.Battle, tools.Graphics, tools.StepsPerSecond);
+        shownBattle = Field.BattleNumber;
+        hearts = new HeartsPicture(tools.Data, HeartsFileName, tools.Graphics);
+        words = new BattleWords(look.Texts, look.Battle, YardLook.FileName);
+        sounds = new BattleSounds(tools.Data, look.Sounds.Battle, tools.Mixer);
         wonSound = Sound.Load(tools.Data, look.Sounds.Won);
         lostSound = Sound.Load(tools.Data, look.Sounds.Lost);
     }
@@ -60,7 +68,14 @@ internal sealed class YardCorner : ICorner
             EndsTurn = input.WasPressed("end-turn"),
         };
         Field.Step(new YardWish(choice, GetSteps(input)), 1f / tools.StepsPerSecond, picture.Show.IsShowing);
-        picture.Step();
+
+        if (shownBattle != Field.BattleNumber)
+        {
+            shownBattle = Field.BattleNumber;
+            picture.Begin(Field.Battle);
+        }
+
+        picture.Step(Field.Turns.Events, Field.Turns.Way);
         tools.Music.SetMood(CornerMusic.Fight, Field.IsRaidersTurn);
 
         foreach (BattleEvent begun in picture.Show.Begun)
@@ -71,12 +86,13 @@ internal sealed class YardCorner : ICorner
 
     public void Draw(Frame frame, float blend)
     {
-        picture.Draw(frame, blend);
+        picture.Draw(frame, Field.IsChoosingLevel ? null : Field.Turns.Chooser, blend);
+        DrawHeartsOfProtected(frame);
         tools.Help.Draw(frame, tools.Help.NameControls(words.WriteTop(Field.Battle, Field.IsChoosingLevel)), isAtTop: true);
 
-        if (!Field.IsChoosingLevel && Field.Chooser.IsTurn && !picture.Show.IsShowing)
+        if (!Field.IsChoosingLevel && Field.Turns.Chooser.IsTurn && !picture.Show.IsShowing)
         {
-            tools.Help.Draw(frame, tools.Help.NameControls(words.WriteChoice(Field.Battle, Field.Chooser, Field.DoneCount)), isAtTop: false);
+            tools.Help.Draw(frame, tools.Help.NameControls(words.WriteChoice(Field.Battle, Field.Turns.Chooser, Field.Turns.DoneCount)), isAtTop: false);
         }
     }
 
@@ -84,13 +100,13 @@ internal sealed class YardCorner : ICorner
     {
         GameState yard = state.AddGroup("yard");
         yard.Add("isChoosingLevel", Field.IsChoosingLevel);
-        yard.Add("isThinking", Field.IsThinking);
+        yard.Add("isThinking", Field.Turns.IsThinking);
         yard.Add("isShowing", picture.Show.IsShowing);
         yard.Add("top", words.WriteTop(Field.Battle, Field.IsChoosingLevel));
-        yard.Add("choice", words.WriteChoice(Field.Battle, Field.Chooser, Field.DoneCount));
-        yard.Add("chosen", Field.Chooser.Fighter?.Name);
+        yard.Add("choice", words.WriteChoice(Field.Battle, Field.Turns.Chooser, Field.Turns.DoneCount));
+        yard.Add("chosen", Field.Turns.Chooser.Fighter?.Name);
 
-        if (Field.Chooser.Tile is GridPlace tile)
+        if (Field.Turns.Chooser.Tile is GridPlace tile)
         {
             yard.Add("column", tile.Column);
             yard.Add("row", tile.Row);
@@ -102,6 +118,19 @@ internal sealed class YardCorner : ICorner
     public void Dispose()
     {
         picture.Dispose();
+        hearts.Dispose();
+    }
+
+    /// <summary>The player loses with whoever has to be kept safe, so those hearts are also in the corner of the screen.</summary>
+    private void DrawHeartsOfProtected(Frame frame)
+    {
+        foreach (BattleFighter fighter in Field.Battle.Fighters)
+        {
+            if (fighter.Side == BattleSide.Heroes && fighter.Name == Field.Battle.Aim.Fighter)
+            {
+                hearts.Draw(frame, picture.Show.Fighters[fighter.Number].Health, fighter.Kind.Health);
+            }
+        }
     }
 
     private void PlaySound(in BattleEvent begun)
@@ -111,10 +140,9 @@ internal sealed class YardCorner : ICorner
             bool isWon = begun.Side == BattleSide.Heroes;
             CornerMusic.PlayEnd(tools, isWon ? CornerMusic.Won : CornerMusic.Lost, isWon ? wonSound : lostSound);
         }
-        else if ((begun.Kind == BattleEventKind.Acted && soundsOfActions.TryGetValue(begun.Name!, out Sound? sound))
-            || soundsOfEvents.TryGetValue(BattleWords.ToKey(begun.Kind), out sound))
+        else
         {
-            tools.Mixer.PlayEffect(sound);
+            sounds.Play(begun);
         }
     }
 

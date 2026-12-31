@@ -98,6 +98,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Fights and enemies
 
+- The part that draws a hero seen from above knows two moves, a swing and a roll.
 - A boss that is wider than a tile finds no way around walls. It goes straight to the hero.
 - Things that enemies leave cannot be kept, and the numbers of a weapon cannot change while the game runs.
 - On the green of Common Ground, the badger covers its own warning when it stands on it.

@@ -209,6 +209,14 @@ Two more are for fights, seen from above or from the side:
 - **Fights,** `Shvlchck.Fights`: health, swings, rolls, leaps, warnings, shots, clouds, pushes and jumping on enemies. Every move is described in a data file, and a hit can stop everybody for a moment. Weapons can also fire by themselves.
 - **Enemies,** `Shvlchck.Enemies`: a crowd of hundreds that goes around walls and surrounds the player, and enemies that notice somebody, warn, attack and give up. Seen from the side, they walk to and fro, hop, fly or stand and shoot. They can come in waves, split, leave hearts, and be bosses with several stages.
 
+Three draw what these decide, from the pictures of the game:
+
+- **Maps,** `Shvlchck.MapViews`: the ground, walls, things and people of a map in the right order, and fences that join by themselves.
+- **Fights,** `Shvlchck.FightViews`: heroes, enemies, attacks with their warnings, hearts and the bar of a boss, with sounds.
+- **Battles in turns,** `Shvlchck.BattleViews`: figures, marks on tiles, and sentences that say what an action will do.
+
+A small one, `Shvlchck.StoryMaps`, finds who can be talked to on a map, and checks that its story can be finished.
+
 [Fights and enemies](AI-Guide.md#fights-and-enemies) shows how, and [Common Ground](../../games/CommonGround/docs/man/README.md) is a game to try and to copy from. [A new game can start from one of its corners](Command-Line.md#start-from-a-corner-of-common-ground), with a hero, enemies and tests that already work.
 
 Two more are for stories, and work with the same facts as conversations and saved games:

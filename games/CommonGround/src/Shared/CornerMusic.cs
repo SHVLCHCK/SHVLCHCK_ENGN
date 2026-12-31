@@ -53,14 +53,7 @@ internal static class CornerMusic
     /// <param name="isOver">Whether the player was driven off. Then nobody is after her any more.</param>
     public static void Follow(GameMusic music, EnemyGroup enemies, bool isOver)
     {
-        bool isBossThere = false;
-
-        foreach (Enemy enemy in enemies.All)
-        {
-            isBossThere |= enemy.Fighter is { StageCount: > 1, IsBeaten: false } && enemy.Activity == EnemyActivity.Following;
-        }
-
-        music.SetMood(Boss, isBossThere && !isOver);
+        music.SetMood(Boss, enemies.FollowingBoss is { Fighter.IsBeaten: false } && !isOver);
         music.SetMood(Fight, enemies.IsAnyoneFollowing && !isOver);
     }
 

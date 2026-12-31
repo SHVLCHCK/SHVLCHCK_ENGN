@@ -38,13 +38,14 @@ Own how prototype games are planned and built, and when their code moves into th
 A feature is ready to move when all of these are true:
 
 - It works in a finished or playable game, and its tests pass.
-- A second game needs it, or the user has agreed that a planned one will.
+- Another game could use it, with other names, numbers and pictures. Common Ground, which shows it, is the second game that uses it.
 - It can be described without mentioning the game it came from.
 - Its public API is small, documented and usable without knowing how it works inside.
 
 Then:
 
-- Move only the parts another game would reuse. Leave the rest in the game.
+- Move every part that another game could use, [also those that draw](../../AGENTS.md#systems-belong-in-the-engine). Leave in the game what makes it itself, such as its story and how points count.
+- Do it in the last step of the game at the latest.
 - Make it a separate module only when a game would really want to leave it out. Otherwise add it to the module it fits.
 - Switch the original game to the engine's version in the same change, delete the old copy, and confirm that the game still behaves the same.
 - Give [Common Ground](../../games/CommonGround/README.md) a corner that shows the system, in the same step. Without it, the step is not done. The [Fights agent](SHVLCHCK-Fights.agent.md#rules-for-common-ground) has the rules for corners.

@@ -1,164 +1,168 @@
 {
   "$schema": "../../schemas/yard-look.schema.json",
   "formatVersion": 1,
-  "viewTilesWide": 20,
-  "viewTilesHigh": 11.25,
-  "mapTilesUp": 0.35,
+  "battle": {
+    "viewTilesWide": 20,
+    "viewTilesHigh": 11.25,
+    "mapTilesUp": 0.35,
+    "things": {
+      "1": "path",
+      "2": "path",
+      "3": "path",
+      "T": "tree",
+      "P": "pine",
+      "b": "bush",
+      "s": "stone",
+      "o": "barrel",
+      "=": "path",
+      "H": "path",
+      ",": "fern"
+    },
+    "figures": {
+      "heroine": {
+        "name": "Heroine",
+        "look": {
+          "animations": [
+            "figures/heroine.json"
+          ],
+          "shadowTilesWide": 0.8125,
+          "shadowTilesDown": 0.15625
+        },
+        "signsTilesUp": 2.25,
+        "act": "strike",
+        "hurt": "hit",
+        "out": "leave"
+      },
+      "beekeeper": {
+        "name": "Beekeeper",
+        "look": {
+          "animations": [
+            "figures/beekeeper.json"
+          ],
+          "shadowTilesWide": 0.8125,
+          "shadowTilesDown": 0.15625
+        },
+        "signsTilesUp": 2.2,
+        "act": "strike",
+        "hurt": "hit",
+        "out": "leave"
+      },
+      "baker": {
+        "name": "Baker",
+        "look": {
+          "animations": [
+            "figures/baker.json"
+          ],
+          "shadowTilesWide": 0.875,
+          "shadowTilesDown": 0.15625
+        },
+        "signsTilesUp": 2.3,
+        "act": "strike",
+        "hurt": "hit",
+        "out": "leave"
+      },
+      "rat": {
+        "name": "Rat",
+        "look": {
+          "animations": [
+            "figures/rat.json"
+          ],
+          "shadowTilesWide": 0.75,
+          "shadowTilesDown": 0.1875
+        },
+        "signsTilesUp": 1.15,
+        "act": "attack",
+        "hurt": "dazed",
+        "out": "beaten"
+      },
+      "boar": {
+        "name": "Boar",
+        "look": {
+          "animations": [
+            "figures/boar.json"
+          ],
+          "shadowTilesWide": 1.375,
+          "shadowTilesDown": 0.28125
+        },
+        "signsTilesUp": 1.5,
+        "act": "attack",
+        "hurt": "dazed",
+        "out": "beaten"
+      },
+      "toad": {
+        "name": "Toad",
+        "look": {
+          "animations": [
+            "figures/toad.json"
+          ],
+          "shadowTilesWide": 1,
+          "shadowTilesDown": 0.21875
+        },
+        "signsTilesUp": 1.1,
+        "act": "attack",
+        "hurt": "dazed",
+        "out": "beaten"
+      }
+    },
+    "conditions": {
+      "dazed": {
+        "color": "#ffe45c",
+        "text": "is dazed and misses a turn"
+      },
+      "slower": {
+        "color": "#6fc3ff",
+        "text": "goes only a short way next turn"
+      },
+      "braced": {
+        "color": "#f4f4f4",
+        "text": "loses 1 less until the next turn"
+      }
+    },
+    "seconds": {
+      "tile": 0.13,
+      "fastTile": 0.07,
+      "act": 0.6,
+      "toHit": 0.25,
+      "change": 0.35,
+      "leave": 0.45,
+      "turn": 0.5
+    },
+    "colors": {
+      "place": "#5fa8ff55",
+      "way": "#bfe0ffb0",
+      "pointer": "#ffffff",
+      "chosen": "#ffd257",
+      "target": "#ff5a3c",
+      "foreseen": "#ff9d2e",
+      "heroHealth": "#5bd66b",
+      "enemyHealth": "#e8574a",
+      "lostHealth": "#3a3a3a"
+    }
+  },
   "pointing": {
     "secondsBeforeRepeat": 0.28,
     "secondsBetweenRepeats": 0.08
   },
-  "things": {
-    "1": "path",
-    "2": "path",
-    "3": "path",
-    "T": "tree",
-    "P": "pine",
-    "b": "bush",
-    "s": "stone",
-    "o": "barrel",
-    "=": "path",
-    "H": "path",
-    ",": "fern"
-  },
-  "figures": {
-    "heroine": {
-      "name": "Heroine",
-      "look": {
-        "animations": [
-          "figures/heroine.json"
-        ],
-        "shadowTilesWide": 0.8125,
-        "shadowTilesDown": 0.15625
-      },
-      "signsTilesUp": 2.25,
-      "act": "strike",
-      "hurt": "hit",
-      "out": "leave"
-    },
-    "beekeeper": {
-      "name": "Beekeeper",
-      "look": {
-        "animations": [
-          "figures/beekeeper.json"
-        ],
-        "shadowTilesWide": 0.8125,
-        "shadowTilesDown": 0.15625
-      },
-      "signsTilesUp": 2.2,
-      "act": "strike",
-      "hurt": "hit",
-      "out": "leave"
-    },
-    "baker": {
-      "name": "Baker",
-      "look": {
-        "animations": [
-          "figures/baker.json"
-        ],
-        "shadowTilesWide": 0.875,
-        "shadowTilesDown": 0.15625
-      },
-      "signsTilesUp": 2.3,
-      "act": "strike",
-      "hurt": "hit",
-      "out": "leave"
-    },
-    "rat": {
-      "name": "Rat",
-      "look": {
-        "animations": [
-          "figures/rat.json"
-        ],
-        "shadowTilesWide": 0.75,
-        "shadowTilesDown": 0.1875
-      },
-      "signsTilesUp": 1.15,
-      "act": "attack",
-      "hurt": "dazed",
-      "out": "beaten"
-    },
-    "boar": {
-      "name": "Boar",
-      "look": {
-        "animations": [
-          "figures/boar.json"
-        ],
-        "shadowTilesWide": 1.375,
-        "shadowTilesDown": 0.28125
-      },
-      "signsTilesUp": 1.5,
-      "act": "attack",
-      "hurt": "dazed",
-      "out": "beaten"
-    },
-    "toad": {
-      "name": "Toad",
-      "look": {
-        "animations": [
-          "figures/toad.json"
-        ],
-        "shadowTilesWide": 1,
-        "shadowTilesDown": 0.21875
-      },
-      "signsTilesUp": 1.1,
-      "act": "attack",
-      "hurt": "dazed",
-      "out": "beaten"
-    }
-  },
-  "conditions": {
-    "dazed": {
-      "color": "#ffe45c",
-      "text": "is dazed and misses a turn"
-    },
-    "slower": {
-      "color": "#6fc3ff",
-      "text": "goes only a short way next turn"
-    },
-    "braced": {
-      "color": "#f4f4f4",
-      "text": "loses 1 less until the next turn"
-    }
-  },
-  "seconds": {
-    "tile": 0.13,
-    "fastTile": 0.07,
-    "act": 0.6,
-    "toHit": 0.25,
-    "change": 0.35,
-    "leave": 0.45,
-    "turn": 0.5
-  },
-  "colors": {
-    "place": "#5fa8ff55",
-    "way": "#bfe0ffb0",
-    "pointer": "#ffffff",
-    "chosen": "#ffd257",
-    "target": "#ff5a3c",
-    "foreseen": "#ff9d2e",
-    "heroHealth": "#5bd66b",
-    "enemyHealth": "#e8574a",
-    "lostHealth": "#3a3a3a"
-  },
   "sounds": {
-    "actions": {
-      "shovel": "sounds/shovel.wav",
-      "bees": "sounds/bees.wav",
-      "honey-cake": "sounds/cakes.wav",
-      "rolling-pin": "sounds/rolling-pin.wav",
-      "bite": "sounds/bite.wav",
-      "tusks": "sounds/warn.wav",
-      "spit": "sounds/spit.wav",
-      "brace": "sounds/pick-up.wav"
-    },
-    "events": {
-      "lostHealth": "sounds/hit.wav",
-      "gotHealth": "sounds/pick-up.wav",
-      "wasPushedAgainst": "sounds/thud.wav",
-      "hitWall": "sounds/thud.wav",
-      "wentOut": "sounds/beaten-enemy.wav",
-      "turnBegan": "sounds/menu-move.wav"
+    "battle": {
+      "actions": {
+        "shovel": "sounds/shovel.wav",
+        "bees": "sounds/bees.wav",
+        "honey-cake": "sounds/cakes.wav",
+        "rolling-pin": "sounds/rolling-pin.wav",
+        "bite": "sounds/bite.wav",
+        "tusks": "sounds/warn.wav",
+        "spit": "sounds/spit.wav",
+        "brace": "sounds/pick-up.wav"
+      },
+      "events": {
+        "lostHealth": "sounds/hit.wav",
+        "gotHealth": "sounds/pick-up.wav",
+        "wasPushedAgainst": "sounds/thud.wav",
+        "hitWall": "sounds/thud.wav",
+        "wentOut": "sounds/beaten-enemy.wav",
+        "turnBegan": "sounds/menu-move.wav"
+      }
     },
     "won": "sounds/arrive.wav",
     "lost": "sounds/beaten.wav"

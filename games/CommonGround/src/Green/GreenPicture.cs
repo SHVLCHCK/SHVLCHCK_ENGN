@@ -5,17 +5,21 @@ using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.FightViews;
 using Shvlchck.Games.CommonGround.Shared;
-using Shvlchck.Games.CommonGround.Shared.Drawing;
 using Shvlchck.Graphics;
+using Shvlchck.MapViews;
 
 namespace Shvlchck.Games.CommonGround.Green;
 
 /// <summary>Draws the green. It only watches the rules and never changes them.</summary>
 internal sealed class GreenPicture : IDisposable
 {
+    private const string GroundFileName = "ground/ground.json";
+    private const string HeartsFileName = "hearts.json";
+    private const string BossBarFileName = "boss-bar.json";
+
     private readonly GreenField field;
-    private readonly GroundPicture ground;
-    private readonly HeroinePicture heroine;
+    private readonly MapGround ground;
+    private readonly HeroPicture heroine;
     private readonly EnemyPictures enemies;
     private readonly AttackPicture attacks;
     private readonly HeartsPicture hearts;
@@ -23,20 +27,22 @@ internal sealed class GreenPicture : IDisposable
 
     /// <summary>What shows the boxes of the rules, or null when nobody asked for it.</summary>
     private readonly FightView? boxes;
-    private readonly StandingPicture standing;
+    private readonly FightPicture standing;
     private readonly LevelCamera camera;
     private int shownFight;
 
     public GreenPicture(CornerTools tools, GreenField field, LookFile look)
     {
         this.field = field;
-        ground = new GroundPicture(tools.Data, field.Map, tools.Graphics);
-        heroine = new HeroinePicture(tools, look.Heroine, field.Moves, GreenField.Swing, GreenField.Roll);
-        enemies = new EnemyPictures(tools, look.Enemies, look.SecondsOfWhite);
-        standing = new StandingPicture(ground, heroine, enemies);
-        attacks = new AttackPicture(look.Attacks);
-        hearts = new HeartsPicture(tools.Data, tools.Graphics);
-        bossBar = new BossBar(tools.Data, tools.Graphics);
+        ground = new MapGround(tools.Data, GroundFileName, field.Map, tools.Graphics);
+        heroine = new HeroPicture(
+            tools.Data, look.Heroine, field.Moves, tools.Graphics, tools.StepsPerSecond, GreenField.Swing, GreenField.Roll);
+        enemies = new EnemyPictures(
+            tools.Data, look.Enemies, LookFile.FileName, look.SecondsOfWhite, tools.Graphics, tools.StepsPerSecond);
+        standing = new FightPicture(ground, heroine, enemies);
+        attacks = new AttackPicture(look.Attacks, LookFile.FileName);
+        hearts = new HeartsPicture(tools.Data, HeartsFileName, tools.Graphics);
+        bossBar = new BossBar(tools.Data, BossBarFileName, tools.Graphics);
         boxes = tools.ShowsBoxes ? new FightView() : null;
         shownFight = field.FightNumber;
 
@@ -82,7 +88,7 @@ internal sealed class GreenPicture : IDisposable
         }
 
         hearts.Draw(frame, field.Heroine.Health, field.Heroine.MostHealth);
-        bossBar.Draw(frame, field.Enemies.All);
+        bossBar.Draw(frame, field.Enemies);
     }
 
     public void Dispose()

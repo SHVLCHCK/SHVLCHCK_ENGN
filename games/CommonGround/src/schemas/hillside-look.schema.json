@@ -123,12 +123,12 @@
         "type": "object",
         "properties": {
           "picture": {
-            "description": "The picture.",
+            "description": "The picture. It repeats to both sides.",
             "type": "string",
             "x-dataFile": ".png"
           },
           "speed": {
-            "description": "How fast it moves compared to the hillside. 0 stands still, and 1 moves with it.",
+            "description": "How fast it moves compared to the map. 0 stands still, and 1 moves with it.",
             "type": "number",
             "minimum": 0,
             "maximum": 1
@@ -145,28 +145,59 @@
       "description": "The hero.",
       "type": "object",
       "properties": {
-        "animations": {
-          "description": "The file with its animations. In all of them it looks to the right.",
-          "type": "string",
-          "x-dataFile": ".json"
-        },
-        "poses": {
-          "description": "The name of the animation for each thing that it does: stand, walk, run, turn, crouch, rise, fall, land, fly, warn, attack, rest, dazed and beaten. For one without an animation, the picture before stays.",
+        "figure": {
+          "description": "The pictures.",
           "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          }
+          "properties": {
+            "animations": {
+              "description": "The file with its animations. In all of them it looks to the right.",
+              "type": "string",
+              "x-dataFile": ".json"
+            },
+            "poses": {
+              "description": "The name of the animation for each thing that it does: stand, walk, run, turn, crouch, rise, fall, land, fly, warn, attack, rest, dazed and beaten. For one without an animation, the picture before stays.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "tilesUp": {
+              "description": "How far its pictures are moved up, in tiles, such as for one that is drawn from above and stands a little below its feet. Leave it out for not at all.",
+              "type": "number",
+              "minimum": -5,
+              "maximum": 5
+            }
+          },
+          "required": [
+            "animations",
+            "poses"
+          ],
+          "additionalProperties": false
         },
-        "tilesUp": {
-          "description": "How far its pictures are moved up, in tiles, such as for one that is drawn from above and stands a little below its feet. Leave it out for not at all.",
+        "runsFrom": {
+          "description": "From which speed on the hero runs instead of walking, in tiles per second.",
           "type": "number",
-          "minimum": -5,
-          "maximum": 5
+          "minimum": 0,
+          "maximum": 100
+        },
+        "secondsOfBlink": {
+          "description": "How long the hero is pale and then not, while nothing can hit the hero after a hit.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 1
+        },
+        "opacityOfBlink": {
+          "description": "How much of the hero is seen while pale, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       },
       "required": [
-        "animations",
-        "poses"
+        "figure",
+        "runsFrom",
+        "secondsOfBlink",
+        "opacityOfBlink"
       ],
       "additionalProperties": false
     },
@@ -327,24 +358,6 @@
       ],
       "additionalProperties": false
     },
-    "runsFrom": {
-      "description": "From which speed on the hero runs instead of walking, in tiles per second.",
-      "type": "number",
-      "minimum": 0,
-      "maximum": 100
-    },
-    "secondsOfBlink": {
-      "description": "How long the hero is pale and then not, while nothing can hit her after a hit.",
-      "type": "number",
-      "minimum": 0.02,
-      "maximum": 1
-    },
-    "opacityOfBlink": {
-      "description": "How much of her is seen while she is pale, from 0 to 1.",
-      "type": "number",
-      "minimum": 0,
-      "maximum": 1
-    },
     "overText": {
       "description": "The line at the top after the hero was driven off. The name of an action in braces, such as {throw}, becomes its key.",
       "type": "string"
@@ -399,13 +412,13 @@
           "type": "string",
           "x-dataFile": ".wav"
         },
-        "heroineHit": {
-          "description": "When the heroine is hit.",
+        "heroHit": {
+          "description": "When the hero is hit.",
           "type": "string",
           "x-dataFile": ".wav"
         },
-        "heroineDrivenOff": {
-          "description": "When she is driven off.",
+        "heroDrivenOff": {
+          "description": "When the hero is driven off.",
           "type": "string",
           "x-dataFile": ".wav"
         },
@@ -430,8 +443,8 @@
         "moves",
         "enemyHit",
         "enemyDrivenOff",
-        "heroineHit",
-        "heroineDrivenOff",
+        "heroHit",
+        "heroDrivenOff",
         "shotFired",
         "shotSweptAway",
         "pitchRange"
@@ -449,9 +462,6 @@
     "enemies",
     "goal",
     "attacks",
-    "runsFrom",
-    "secondsOfBlink",
-    "opacityOfBlink",
     "overText",
     "guardedText",
     "goalText",

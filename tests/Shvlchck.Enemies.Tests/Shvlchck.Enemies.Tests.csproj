@@ -10,6 +10,7 @@
     <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
     <Compile Include="../Shared/GroundCheck.cs" Link="GroundCheck.cs" />
     <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
+    <Compile Include="../Shared/MarkedMaps.cs" Link="MarkedMaps.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <Compile Include="../Shared/TestWalk.cs" Link="TestWalk.cs" />
     <Compile Include="../Shvlchck.Platforming.Tests/TestFeel.cs" Link="TestFeel.cs" />

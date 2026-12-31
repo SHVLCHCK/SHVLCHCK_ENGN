@@ -15,18 +15,18 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Own `src/Shvlchck.Grids`, `src/Shvlchck.TurnPlanning`, `src/Shvlchck.Battles` and `tools/Shvlchck.Measuring`, and the test project of each. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. A game that only uses these parts needs [the guide](../../docs/man/AI-Guide.md#games-with-turns-on-a-grid) and not this file.
+Own `src/Shvlchck.Grids`, `src/Shvlchck.TurnPlanning`, `src/Shvlchck.Battles`, `src/Shvlchck.BattleViews` and `tools/Shvlchck.Measuring`, and the test project of each. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. A game that only uses these parts needs [the guide](../../docs/man/AI-Guide.md#games-with-turns-on-a-grid) and not this file.
 
 Turned Earth proved them. [What step 54 settled](../../docs/dev/Engine-Design.md#what-step-54-settled) has the reasons for the ways and the view, [step 55](../../docs/dev/Engine-Design.md#what-step-55-settled) for what can be seen, [step 56](../../docs/dev/Engine-Design.md#what-step-56-settled) for the opponent, [step 57](../../docs/dev/Engine-Design.md#what-step-57-settled) for measuring, [step 63](../../docs/dev/Engine-Design.md#what-step-63-settled) for the libraries, and [step 65](../../docs/dev/Engine-Design.md#what-step-65-settled) for guessing what is hidden. Call a Spade proved the guessing. [Step 107](../../docs/dev/Engine-Design.md#what-step-107-settled) has the reasons for the battles, and [their trials](../../tests/Shvlchck.Battles.Tests/Trials/README.md) show which kinds of games the format was tried with.
 
 ## Boundaries
 
-- **`Grids`, `TurnPlanning` and `Measuring` do not know each other.** `Grids` depends on `Core` and `Graphics`, `TurnPlanning` only on `Core`, and `Measuring` on nothing of the engine. Only `Battles` depends on the first two, and on `Core`. `PublicApiTests` checks it.
-- **`Battles` draws nothing and does not know `Shvlchck.Fights`,** in which everybody moves at the same time. Showing a battle is up to the game. Common Ground has an example in `src/Shared/BattleShow.cs`.
+- **`Grids`, `TurnPlanning` and `Measuring` do not know each other.** `Grids` depends on `Core` and `Graphics`, `TurnPlanning` only on `Core`, and `Measuring` on nothing of the engine. Only `Battles` and `BattleViews` depend on them. `PublicApiTests` checks it.
+- **`Battles` draws nothing and does not know `Shvlchck.Fights`,** in which everybody moves at the same time. `BattleViews` shows a battle, with `MapViews` for the map and the figures. It never decides anything: it follows the events and tells `BattleTurns` whether it still shows them. The yard of Common Ground is the example.
 - **No game carries the tool.** Only a program beside a game refers to it.
 - **A grid knows no map, person or rule.** A game answers its questions with a struct (`IGridGround`, `IGridCover`).
 - **The planner knows no game.** It sees `ITurnGame` and nothing else, so it must never need to know what a tile, a card or a piece is.
-- **They play no sound and open no window.** `MapCamera` gives a camera, and draws nothing.
+- **All but `BattleViews` play no sound and open no window.** `MapCamera` gives a camera, and draws nothing.
 
 ## Rules to keep
 

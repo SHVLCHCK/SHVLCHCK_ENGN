@@ -3,9 +3,9 @@
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 using Shvlchck.Fights;
-using Shvlchck.Games.CommonGround.Shared;
-using Shvlchck.Games.CommonGround.Shared.Drawing;
+using Shvlchck.FightViews;
 using Shvlchck.Graphics;
+using Shvlchck.MapViews;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.CommonGround.Hillside;
@@ -54,7 +54,7 @@ internal sealed record HillsideLook
     public required IReadOnlyList<FarPicture> Background { get; init; }
 
     [DataValue("The hero.")]
-    public required SideFigureLook Hero { get; init; }
+    public required SideHeroLook Hero { get; init; }
 
     [DataValue("Each kind of enemy, by its name.")]
     public required IReadOnlyDictionary<string, SideFigureLook> Enemies { get; init; }
@@ -64,15 +64,6 @@ internal sealed record HillsideLook
 
     [DataValue("Warnings and shots.")]
     public required AttackLook Attacks { get; init; }
-
-    [DataValue("From which speed on the hero runs instead of walking, in tiles per second.", Minimum = 0, Maximum = 100)]
-    public required float RunsFrom { get; init; }
-
-    [DataValue("How long the hero is pale and then not, while nothing can hit her after a hit.", Minimum = 0.02, Maximum = 1)]
-    public required float SecondsOfBlink { get; init; }
-
-    [DataValue("How much of her is seen while she is pale, from 0 to 1.", Minimum = 0, Maximum = 1)]
-    public required float OpacityOfBlink { get; init; }
 
     [DataValue("The line at the top after the hero was driven off. The name of an action in braces, such as {throw}, becomes its key.")]
     public required string OverText { get; init; }
@@ -97,16 +88,6 @@ internal sealed record HillsideLook
 
     [DataValue("The sounds of the fight.")]
     public required FightSoundsLook Sounds { get; init; }
-}
-
-/// <summary>A picture behind the hillside.</summary>
-internal sealed record FarPicture
-{
-    [DataValue("The picture.", FileExtension = ".png")]
-    public required string Picture { get; init; }
-
-    [DataValue("How fast it moves compared to the hillside. 0 stands still, and 1 moves with it.", Minimum = 0, Maximum = 1)]
-    public required float Speed { get; init; }
 }
 
 /// <summary>The code that .NET generates for reading and writing the files of the hillside.</summary>

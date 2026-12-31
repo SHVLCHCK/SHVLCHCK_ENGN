@@ -16,6 +16,7 @@ The game uses only systems that the engine has. Never build a missing one yourse
 - A system is something that other games could use too, with other names, numbers and pictures. Examples: fighting (health, damage, weapons), enemies that notice, follow or attack, inventories, quests, shops and money, experience and skills, crafting, computer drivers.
 - A rule makes this one game itself, and you write it. Examples: how points count, how many lives there are, when somebody wins, when and where the next star falls, a ghost that goes back and forth and costs a life when touched, what one card does.
 - If you are not sure which of the two something is, it is a system.
+- Parts that draw count too, such as a map with fences that join, hearts, the bar of a boss, or a battle that is shown step by step. The engine has these. Only the pictures and the data files are the game's.
 
 Do this before you write any code:
 

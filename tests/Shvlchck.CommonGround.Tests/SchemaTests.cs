@@ -4,7 +4,6 @@ using Shvlchck.Games.CommonGround.Green;
 using Shvlchck.Games.CommonGround.Hillside;
 using Shvlchck.Games.CommonGround.Lane;
 using Shvlchck.Games.CommonGround.Shared;
-using Shvlchck.Games.CommonGround.Shared.Drawing;
 using Shvlchck.Games.CommonGround.Yard;
 using Shvlchck.Tests.Shared;
 
@@ -14,28 +13,10 @@ namespace Shvlchck.CommonGround.Tests;
 public sealed class SchemaTests
 {
     [Fact]
-    public void TheSchemasOfTheFrameAreCurrent()
+    public void TheSchemaOfTheFrameIsCurrent()
     {
         SavedSchema.AssertAreCurrent(
-            (MenusFile.Format.CreateSchema(), "games/CommonGround/src/schemas/menus.schema.json"),
-            (HelpTextFile.Format.CreateSchema(), "games/CommonGround/src/schemas/help-text.schema.json"));
-    }
-
-    // Only with the green or the hillside.
-    [Fact]
-    public void TheSchemasForHeartsAndBossesAreCurrent()
-    {
-        SavedSchema.AssertAreCurrent(
-            (HeartsFile.Format.CreateSchema(), "games/CommonGround/src/schemas/hearts.schema.json"),
-            (BossBarFile.Format.CreateSchema(), "games/CommonGround/src/schemas/boss-bar.schema.json"));
-    }
-
-    // Only with the green, the yard or the lane.
-    [Fact]
-    public void TheSchemaOfTheGroundIsCurrent()
-    {
-        SavedSchema.AssertAreCurrent(
-            (GroundFile.Format.CreateSchema(), "games/CommonGround/src/schemas/ground.schema.json"));
+            (MenusFile.Format.CreateSchema(), "games/CommonGround/src/schemas/menus.schema.json"));
     }
 
     // Only with the green.
@@ -53,7 +34,6 @@ public sealed class SchemaTests
     {
         SavedSchema.AssertAreCurrent(
             (HillsideFile.Format.CreateSchema(), "games/CommonGround/src/schemas/hillside.schema.json"),
-            (SideGroundFile.Format.CreateSchema(), "games/CommonGround/src/schemas/side-ground.schema.json"),
             (HillsideLook.Format.CreateSchema(), "games/CommonGround/src/schemas/hillside-look.schema.json"));
     }
 

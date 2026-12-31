@@ -3,6 +3,7 @@
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
+using Shvlchck.Menus;
 using Shvlchck.Music;
 
 namespace Shvlchck.Games.CommonGround.Shared;
@@ -22,7 +23,7 @@ internal sealed record CornerTools(
     SoundMixer Mixer,
     GameMusic Music,
     RandomNumbers Random,
-    HelpText Help,
+    ScreenText Help,
     int StepsPerSecond,
     bool ShowsBoxes)
 {

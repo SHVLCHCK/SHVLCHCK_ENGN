@@ -96,6 +96,22 @@ public sealed partial class NewLikeCornerTests : IDisposable
         Assert.All(Directory.GetFiles(Path.Combine(GameFolder, "src", "schemas")), schema => Assert.Contains(schema, schemas));
     }
 
+    /// <summary>The parts for drawing are in the engine. The pictures come along, but not the program that draws them.</summary>
+    [Theory]
+    [InlineData("green")]
+    [InlineData("hillside")]
+    [InlineData("yard")]
+    [InlineData("lane")]
+    public void TheNewGameHasThePicturesAndNoPartsForDrawing(string corner)
+    {
+        Create(corner);
+
+        Assert.False(Directory.Exists(Path.Combine(GameFolder, "src", "Shared", "Drawing")));
+        Assert.False(Directory.Exists(Path.Combine(GameFolder, "art")));
+        Assert.All(FindTexts("tests"), file => Assert.DoesNotContain(".Art.csproj", File.ReadAllText(file), StringComparison.Ordinal));
+        Assert.Equal(corner != "hillside", File.Exists(Path.Combine(GameFolder, "src", "data", "ground", "fences.png")));
+    }
+
     [Fact]
     public void AGameLikeTheLaneHasAllCornersAndTheOthersHaveOne()
     {

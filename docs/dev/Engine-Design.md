@@ -6378,7 +6378,7 @@ Step 98 gives SFXEDTR a timeline and curves that one draws, on 2026-12-29, as ve
 
 ### After SFXEDTR
 
-After the editor come [enemies and fights](#enemies-and-fights) in steps 103 to 111, and [files that players can change](#step-112-let-players-change-a-games-files) in step 112. **FixinRunPong**, which csb had planned to come first, is skipped for now. It would put Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover, while the three originals stay as they are.
+After the editor come [enemies and fights](#enemies-and-fights) in steps 103 to 111, and [files that players can change](#step-112-let-players-change-a-games-files) in step 112. Step 112b moved everything that another game could use from Common Ground into the engine. **FixinRunPong**, which csb had planned to come first, is skipped for now. It would put Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover, while the three originals stay as they are.
 
 Then comes **ActionRoguelite**, formerly Not Sett in Stone, a dungeon game in the style of Cult of the Lamb: 2D figures in a 3D world, dungeons that change, and a village that grows. [The roadmap](../ROADMAP.md#after-that-the-next-games) lists the ten games after it, with the rules for their order and names, which csb agreed to on 2026-12-29.
 
@@ -6473,7 +6473,7 @@ Three games have fights of their own. All were read for this plan: Deep Sett (`s
 |---|---|---|
 | **`Shvlchck.Fights`** | Health, sides, moves, areas that hit, pushes, shots, clouds, what happened | `Core` |
 | **`Shvlchck.Enemies`** | Getting around, noticing, following, striking, giving up, crowds, bosses, waves, things to pick up | `Core`, `Fights`, `TileMaps`, `TopDown` |
-| **`Shvlchck.FightViews`** | Warnings on the ground, and the boxes of a fight above any game | `Core`, `Fights`, `Enemies`, `Graphics` |
+| **`Shvlchck.FightViews`** | Warnings on the ground, and the boxes of a fight above any game. Since [step 112b](#what-step-112b-settled) also everybody, hearts, the bar of a boss and sounds | `Core`, `Fights`, `Enemies`, `Graphics`, and since step 112b `Audio`, `MapViews` and `TileMaps` |
 | **`Shvlchck.Platforming`** | Running and jumping, seen from the side. It is Spadework's own character | `Core`, `TileMaps` |
 | **`Shvlchck.Battles`** | [Fights in turns](#fights-in-turns) on a grid | `Core`, `Grids`, `TurnPlanning` |
 | **`Shvlchck.Quests`** | [What to do next](#quests-doors-keys-and-chests) | `Core`, `SavedGames` |
@@ -6784,7 +6784,7 @@ csb agreed to this on 2026-12-28. **Whenever a system moves into the engine, Com
 | **700 lines of C# at most for each corner.** Step 110 looked at the number again and kept it: the four have between 643 and 683, with their drawing | What does not fit is either too much for an example, or belongs into the engine |
 | **The same thing is done in the same way everywhere,** with the same names and folders | Whoever knows one corner finds the way in all |
 
-When two corners need the same code, that is a sign: it belongs into the engine or the frame, and is not copied.
+When two corners need the same code, that is a sign: it belongs into the engine or the frame, and is not copied. Since [step 112b](#what-step-112b-settled), whatever another game could use belongs into the engine, also when only one corner needs it.
 
 ### What the dungeon game needs from this
 
@@ -7007,6 +7007,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [110. Write down enemies and fights](#step-110-write-down-enemies-and-fights) | Done, csb tries it | The guide, and new games that start from Common Ground | Opus 5.6 | medium | |
 | [111. Let a new AI try](#step-111-let-a-new-ai-try) | Done, csb tries it | Three small games that an AI made from the prompt alone | Sonnet 5.6 | medium | |
 | [112. Let players change a game's files](#step-112-let-players-change-a-games-files) | Done, csb tries it | A game whose files players can change, and a way back | Opus 5.6 | high | |
+| [112b. Move the systems of Common Ground into the engine](#step-112b-move-the-systems-of-common-ground-into-the-engine) | Done, csb tries it | Common Ground as before, with fences that fit together, and new games with less code of their own | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -10899,6 +10900,70 @@ The rules in full, as csb gave them:
 - **Two games in one folder** share `mods/`. `data` notices the other game, but `mods/` does not.
 - **Nothing was tried on a Mac.** The lines of the settings page were pressed only in tests. In the exported game, a few lines of code in a trial copy did the same.
 - **Results are the same with changed files,** as csb wants it, so a best score says nothing about fairness.
+
+### Step 112b: Move the systems of Common Ground into the engine
+
+**Model:** `claude-opus-5-6`, because it makes public names that others will rely on and touches many parts at once · **Effort:** high for the libraries, because games that others make will build on them
+
+csb's rule of 2026-12-30: "I think the any system that a game uses should be in the engine, and Common Ground builds on that as an example of the system." Common Ground's rules came from the engine, but what drew them was in the game, so every new game got a copy of it.
+
+1. Go through the code of Common Ground, and say for each part whether another game could use it.
+2. Move those parts into the libraries of the engine, with names that last, tests, and examples in the guide. Values that change the game stay in data files.
+3. Common Ground and `new --like` use the engine's parts, and look and play as before.
+4. Write the rule into `AGENTS.md`, the guide, the prompt and the rules for new games.
+5. Draw the missing pieces of the fence, and let the engine choose the right one. csb had seen in The Miller's Key that a fence going up and down was made of pieces that go left and right.
+
+**Result:** done on 2026-12-30 as version 26.12.9.11. Of 40 pictures of the five ways to play Common Ground, all were the same as before, with the old fence. With the new pieces, only the fence and its gate differ. csb has not tried it yet.
+
+#### What step 112b settled
+
+**What moved**
+
+| Part of Common Ground | Now in |
+|---|---|
+| Drawing the ground, walls and things, their order, figures and people, the ground from the side and what is far away | `Shvlchck.MapViews`, new |
+| Showing a battle in turns: figures, marks on tiles, sentences, sounds | `Shvlchck.BattleViews`, new |
+| Who has the turn in a battle, and when the computer thinks | `BattleTurns` in `Shvlchck.Battles` |
+| Pictures of heroes, enemies and attacks, hearts, the bar of a boss, the sounds of a fight | `Shvlchck.FightViews` |
+| A crowd that stays as large as wanted, and enemies with a home | `EnemyCrowd` and `EnemyHomes` in `Shvlchck.Enemies` |
+| Which boss is after the hero | `EnemyGroup.FollowingBoss` |
+| Lines above and below the game, and messages that stay for a while | `ScreenText` and `Notice` in `Shvlchck.Menus` |
+| "2 x Honey cake" | `ThingWords` in `Shvlchck.Finds` |
+| One saved game without slots | `SingleSave` in `Shvlchck.SavedGames` |
+| Who can be talked to, and the check of a story on a map | `Shvlchck.StoryMaps`, new |
+
+New beside them is `EffectSounds` in `Shvlchck.SoundMaking`, because three examples of the guide played the sounds of effects by hand. Shaking and flashes were in the engine already.
+
+**What stayed, because it makes this one game itself**
+
+| Part | Why |
+|---|---|
+| The rules of each corner, such as holes that a badger runs into | They are the game |
+| `HeroineWalk` | A few lines that connect keys, walking and a fight |
+| `CornerMusic` and `StorySounds` | Which moods and sounds this game has |
+| The list of corners, their tools and what a corner is | Another game has no corners |
+| Which corners were won | Facts of this story |
+| `EnemyHints` | Which hint belongs to which enemy |
+| `DataMistake` | The game's own error code |
+
+**Later:** the way through title, pause, settings and results (`GameFlow`, `CommonGroundGame`, `ResultsBook`). Starter has almost the same, so both should change together, in a step of its own.
+
+**Decisions**
+
+- **The finished prototypes stay as they are,** also their drawing.
+- **The pictures stay in the game.** A library of pictures comes with [PCTREDTR](../ROADMAP.md#pctredtr).
+- **The formats of the files that every game may use** are in `schemas/`: `map-ground`, `side-ground`, `hearts`, `boss-bar` and `screen-text`. The look of a fight or a battle is a part of the game's own `look.json`.
+- **A fence is one mark in the map.** `ground.json` names a picture for each of the 16 ways in which neighbors can be there. A gate in a fence that goes up and down has a picture of its own, `fromSide`.
+- **The new pieces are drawn by `games/CommonGround/art`** with the engine's own tool, in the colors of the old sheet. New games get the pictures and not the program.
+- **Other things in the sheet that can stand in a row,** such as trees, bushes, barrels and crates, look right beside each other in every direction. Only the fence had the problem.
+- **Common Ground's own code in `Shared`** went from 4,326 to 1,418 lines, and the yard from about 650 to 291.
+
+**What is still weak**
+
+- **Deep Sett, Turned Earth and games that were made from Common Ground before,** such as The Miller's Key, keep the old fence.
+- **`HeroPicture` knows two moves,** a swing and a roll, as the heroine has them. A hero with more needs the next step of this part.
+- **`StoryCheck` checks one map.** For several, a game uses `FindsCheck` itself.
+- **The new parts were used by one game only.** ActionRoguelite will show whether the names and files fit others.
 
 ***
 

@@ -15,16 +15,18 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Own `src/Shvlchck.TopDown`, `src/Shvlchck.Travel`, `src/Shvlchck.SavedGames` and `src/Shvlchck.Conversations`, and the test project of each. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, and with the [Game Data agent](SHVLCHCK-GameData.agent.md) for the formats of files. A game that only uses these libraries needs [the guide](../../docs/man/AI-Guide.md#games-seen-from-above) and not this file.
+Own `src/Shvlchck.TopDown`, `src/Shvlchck.Travel`, `src/Shvlchck.SavedGames`, `src/Shvlchck.Conversations`, `src/Shvlchck.MapViews` and `src/Shvlchck.StoryMaps`, and the test project of each. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, and with the [Game Data agent](SHVLCHCK-GameData.agent.md) for the formats of files. A game that only uses these libraries needs [the guide](../../docs/man/AI-Guide.md#games-seen-from-above) and not this file.
 
 Deep Sett proved them. [What step 35 settled](../../docs/dev/Engine-Design.md#what-step-35-settled) has the reasons for how somebody walks, [step 37](../../docs/dev/Engine-Design.md#what-step-37-settled) for the way finder, [step 39](../../docs/dev/Engine-Design.md#what-step-39-settled) for areas and saved games, [step 40](../../docs/dev/Engine-Design.md#what-step-40-settled) for conversations, and [step 46](../../docs/dev/Engine-Design.md#what-step-46-settled) for the libraries.
 
 ## Boundaries
 
-- **None of the four knows another.** `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` only on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. `PublicApiTests` checks it. Of the other engine libraries, only `Shvlchck.Enemies` depends on one of them, which is `TopDown`.
+- **None of the first four knows another.** `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` only on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. `PublicApiTests` checks it. 
+- **`StoryMaps` connects** maps, conversations, chests and quests, so that these need not know each other.
+- **`MapViews` only draws.** It knows maps and figures, and no fight, story or battle. `FightViews` and `BattleViews` build on it.
 - **A game names each one in its project,** so that other games do not carry it.
 - **They know no story.** A fact, a mark and a kind of change are only names. Things and quests are in `Shvlchck.Finds` and `Shvlchck.Quests`, and fights and enemies in `Shvlchck.Fights` and `Shvlchck.Enemies`, which the [Fights agent](SHVLCHCK-Fights.agent.md) owns.
-- **They play no sound, load no area and open no window.** They say what happened, such as `HasNewWords`, and the game does the rest.
+- **They play no sound of their own, load no area and open no window.** They say what happened, such as `HasNewWords`, and the game does the rest.
 
 ## Rules to keep
 
@@ -39,6 +41,9 @@ Each of these has tests.
 - **`ConversationPlace` can be in saved games.** The names of parts and the counting of lines from 0 must not change.
 - **The schema in `schemas/conversation.schema.json` comes from the C# records.** A test says how to save it again.
 - **Every mistake in a file has its file, line and column,** and all of them come at once.
+
+- **A fence always gets the piece that its neighbors ask for.** `MapFencesTests` goes through all 16 cases, walls and gates.
+- **`MapOrder` sorts without garbage,** and two at the same height always come in the same order.
 
 ## Verification
 

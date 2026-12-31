@@ -97,6 +97,36 @@ public sealed class BossTests
         Assert.Equal(1.2f * 1.15f, badger.Fighter.Tempo, 5);
     }
 
+    /// <summary>The bar of a boss shall show the one who still fights, and the empty bar only when nobody else is there.</summary>
+    [Fact]
+    public void TheBossWhoIsAfterTheHeroIsFoundAndABeatenOneOnlyWhenHeIsTheLast()
+    {
+        TrialArena arena = CreateArena("badger", heroHealth: 100000);
+        Assert.Null(arena.Enemies.FollowingBoss);
+        Enemy first = arena.Enemies.Add("badger", new Vector2(12f, 8f));
+        arena.StepSeconds(1f);
+        Assert.Same(first, arena.Enemies.FollowingBoss);
+
+        while (!first.Fighter.IsBeaten)
+        {
+            if (first.Fighter.Move != "stuck")
+            {
+                first.Fighter.Interrupt("stuck");
+            }
+
+            SwingAt(arena, first, seconds: 1f / StepsPerSecond);
+        }
+
+        Assert.Same(first, arena.Enemies.FollowingBoss);
+        Enemy second = arena.Enemies.Add("badger", arena.Hero.Feet + new Vector2(2f, 0f));
+        arena.StepSeconds(0.1f);
+        Assert.False(first.Fighter.IsGone);
+        Assert.Same(second, arena.Enemies.FollowingBoss);
+        arena.Fight.Remove(second.Fighter);
+        arena.StepSeconds(1f / StepsPerSecond);
+        Assert.Same(first, arena.Enemies.FollowingBoss);
+    }
+
     [Fact]
     public void ChancePicksTheMovesWhenTheFileSaysSo()
     {

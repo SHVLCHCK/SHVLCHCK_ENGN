@@ -1,12 +1,12 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Numerics;
-using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
 using Shvlchck.Particles;
+using Shvlchck.SoundMaking;
 
 namespace Shvlchck.Samples.Tests.Guide;
 
@@ -18,11 +18,10 @@ internal sealed class BlastGame(GameStart start) : Game
     private readonly ViewShake shake = new();
     private readonly ViewFlash flash = new();
     private readonly WorldEffects world = new();
-    private readonly Dictionary<string, Sound> sounds = [];
 
     private EffectPlayer? effects;
     private Effect? heavyHit;
-    private SoundMixer? mixer;
+    private EffectSounds? sounds;
 
     /// <summary>True for a player who does not want strong shaking and flashes.</summary>
     public bool IsCalm { get; set; }
@@ -36,8 +35,8 @@ internal sealed class BlastGame(GameStart start) : Game
         effects = new EffectPlayer(devices.Graphics, ParticleView.Flat);
         heavyHit = Effect.Read(data, "effects/heavy-hit.json");
         effects.Prepare(heavyHit);
-        sounds["sounds/heavy-hit.wav"] = Sound.Load(data, "sounds/heavy-hit.wav");
-        mixer = devices.Mixer;
+        sounds = new EffectSounds(data, devices.Mixer);
+        sounds.Prepare("sounds/heavy-hit.wav");
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -69,12 +68,10 @@ internal sealed class BlastGame(GameStart start) : Game
                 case EffectWishKind.Flash:
                     flash.Begin(wish);
                     break;
-
-                case EffectWishKind.Sound:
-                    mixer!.PlayEffect(sounds[wish.File!], wish.Volume, pan: 0f, wish.Pitch);
-                    break;
             }
         }
+
+        sounds!.Play(effects.Wishes);
     }
 
     protected override void Draw(Frame frame)

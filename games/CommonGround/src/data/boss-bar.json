@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/boss-bar.schema.json",
+  "$schema": "../../../../schemas/boss-bar.schema.json",
   "formatVersion": 1,
   "widthShare": 0.7,
   "heightShare": 0.02,

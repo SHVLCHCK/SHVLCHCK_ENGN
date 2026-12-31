@@ -29,6 +29,9 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 - Common Ground, an example game to try and to copy from. On the green, a round of six waves ends with a giant badger. On the hillside, a heroine runs, jumps and throws clods of earth, and a boar guards the flag. In the yard, three villagers keep the baker safe in a battle in turns. In the lane, a quest leads through all three to a chest, a gate and a feast. Its music follows the fights, and it keeps the best times of the green and the hillside.
 - [The shelf](../editors/Shelf/docs/man/README.md) is a wooden case now, whose cartridges rise when you point at them, and Starter has a new cartridge.
 - New games that start from a corner of Common Ground, with `new` and `--like green`, `hillside`, `yard` or `lane`.
+- Parts that draw a map, a fight and a battle in turns for any game: ground, things, people, heroes, enemies, attacks, hearts, the bar of a boss, and sentences and sounds. Until now they were in Common Ground.
+- Fences on a map that join by themselves at corners, ends and gates.
+- Sounds that effects ask for are played by the engine.
 - A table in the guide that says which parts a kind of game needs.
 - A cartridge for Common Ground on the shelf.
 - A page [Sounds](../editors/SFXEDTR/docs/man/Sounds.md#find-a-sound) in SFXEDTR for the effects that are only heard. A card there is heard while the mouse rests on it.

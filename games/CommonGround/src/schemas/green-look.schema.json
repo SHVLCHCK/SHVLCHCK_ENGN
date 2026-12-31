@@ -121,7 +121,7 @@
       "type": "object",
       "properties": {
         "figure": {
-          "description": "Her pictures and her shadow.",
+          "description": "The pictures and the shadow.",
           "type": "object",
           "properties": {
             "animations": {
@@ -169,25 +169,25 @@
           "additionalProperties": false
         },
         "runsFrom": {
-          "description": "From which speed on she runs instead of walking, in tiles per second.",
+          "description": "From which speed on the hero runs instead of walking, in tiles per second.",
           "type": "number",
           "minimum": 0,
           "maximum": 100
         },
         "secondsOfWhite": {
-          "description": "How long she is white after a hit.",
+          "description": "How long the hero is white after a hit.",
           "type": "number",
           "minimum": 0,
           "maximum": 2
         },
         "secondsOfBlink": {
-          "description": "How long she is pale and then not, while nothing can hit her after a hit.",
+          "description": "How long the hero is pale and then not, while nothing can hit the hero after a hit.",
           "type": "number",
           "minimum": 0.02,
           "maximum": 1
         },
         "opacityOfBlink": {
-          "description": "How much of her is seen while she is pale, from 0 to 1.",
+          "description": "How much of the hero is seen while pale, from 0 to 1.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -446,13 +446,13 @@
           "type": "string",
           "x-dataFile": ".wav"
         },
-        "heroineHit": {
-          "description": "When the heroine is hit.",
+        "heroHit": {
+          "description": "When the hero is hit.",
           "type": "string",
           "x-dataFile": ".wav"
         },
-        "heroineDrivenOff": {
-          "description": "When she is driven off.",
+        "heroDrivenOff": {
+          "description": "When the hero is driven off.",
           "type": "string",
           "x-dataFile": ".wav"
         },
@@ -477,8 +477,8 @@
         "moves",
         "enemyHit",
         "enemyDrivenOff",
-        "heroineHit",
-        "heroineDrivenOff",
+        "heroHit",
+        "heroDrivenOff",
         "shotFired",
         "shotSweptAway",
         "pitchRange"

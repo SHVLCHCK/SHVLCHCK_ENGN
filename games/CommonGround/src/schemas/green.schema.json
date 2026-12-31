@@ -279,8 +279,8 @@
           "description": "The mark of the map where new ones come.",
           "type": "string"
         },
-        "tilesFromHeroine": {
-          "description": "How far from the heroine they appear at least, in tiles.",
+        "tilesFromHero": {
+          "description": "How far from the hero they appear at least, in tiles.",
           "type": "number",
           "minimum": 0,
           "maximum": 100
@@ -296,7 +296,7 @@
         "enemy",
         "sizes",
         "arrivesAt",
-        "tilesFromHeroine",
+        "tilesFromHero",
         "arriveInSecond"
       ],
       "additionalProperties": false
@@ -318,8 +318,8 @@
           "minimum": 0,
           "maximum": 600
         },
-        "tilesFromHeroine": {
-          "description": "How far away the heroine has to be then, in tiles.",
+        "tilesFromHero": {
+          "description": "How far away the hero has to be then, in tiles.",
           "type": "number",
           "minimum": 0,
           "maximum": 100
@@ -328,7 +328,7 @@
       "required": [
         "kinds",
         "secondsUntilNew",
-        "tilesFromHeroine"
+        "tilesFromHero"
       ],
       "additionalProperties": false
     },

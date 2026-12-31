@@ -6,8 +6,10 @@ using Shvlchck.Core;
 using Shvlchck.Finds;
 using Shvlchck.Games.CommonGround.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Menus;
 using Shvlchck.Quests;
 using Shvlchck.SavedGames;
+using Shvlchck.StoryMaps;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -146,7 +148,7 @@ internal sealed class LaneField
     {
         IReadOnlyList<CarriedThing> things = Carried.List();
         return things.Count == 0 ? null : look.Texts.Carries.Replace(
-            "{things}", string.Join(", ", things.Select(thing => Notice.Count(thing.Thing.Name, thing.Count))), StringComparison.Ordinal);
+            "{things}", ThingWords.Write(things), StringComparison.Ordinal);
     }
 
     /// <summary>The sentence of the first quest that is being followed, or the end of the last one.</summary>
@@ -250,7 +252,7 @@ internal sealed class LaneField
         {
             case OpeningOutcome.Opened:
                 Events |= StoryEvents.Opened;
-                notice.Add(look.Texts.Found, opening.Things);
+                Announce(look.Texts.Found, opening.Things);
                 Keep(safeFeet);
                 break;
 
@@ -285,14 +287,25 @@ internal sealed class LaneField
 
         if (changes.Count > 0)
         {
-            notice.Add(look.Texts.Given, changes.Where(change => change.Count > 0));
-            notice.Add(look.Texts.Taken, changes.Where(change => change.Count < 0));
+            Announce(look.Texts.Given, changes.Where(change => change.Count > 0));
+            Announce(look.Texts.Taken, changes.Where(change => change.Count < 0));
         }
 
         foreach (QuestNews news in Quests.Step())
         {
             Events |= StoryEvents.QuestNews;
             notice.Add(look.Texts.New.Replace("{says}", news.Quest.Says, StringComparison.Ordinal));
+        }
+    }
+
+    /// <summary>Says which things came or went, or nothing when none did.</summary>
+    private void Announce(string pattern, IEnumerable<ThingChange> changes)
+    {
+        string things = ThingWords.Write(changes);
+
+        if (things.Length > 0)
+        {
+            notice.Add(pattern.Replace("{things}", things, StringComparison.Ordinal));
         }
     }
 

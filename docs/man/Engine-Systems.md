@@ -31,11 +31,11 @@ Before writing any code, list every system that the game needs and find each one
 
 Never build a missing system in the game, also not a small one, and also not when the description of the game asks for it. Never copy one from an older game. When the game is done, list every system that is in its own code. There should be none.
 
-**The one game to copy from is [Common Ground](../../games/CommonGround/README.md).** It shows how the systems on this page are used, and has none of its own. [A new game can start from one of its corners](AI-Guide.md#start-from-a-corner), and [this table](AI-Guide.md#fights-and-enemies) says which parts each kind of game needs.
+**The one game to copy from is [Common Ground](../../games/CommonGround/README.md).** It shows how the systems on this page are used, and has none of its own, also none that draw. [A new game can start from one of its corners](AI-Guide.md#start-from-a-corner), and [this table](AI-Guide.md#fights-and-enemies) says which parts each kind of game needs.
 
 ## A system or a rule of the game?
 
-Ask this: **could another game use the same thing, with other names, numbers and pictures?** Then it is a system, and belongs in the engine. What makes this one game itself is a rule, and belongs in the game. When you are not sure, it is a system.
+Ask this: **could another game use the same thing, with other names, numbers and pictures?** Then it is a system, and belongs in the engine. What makes this one game itself is a rule, and belongs in the game. When you are not sure, it is a system. Parts that draw something, play its sounds or show it on the screen count too, such as fences that join or the bar of a boss.
 
 | A rule of the game: write it | A system: only from the engine |
 |---|---|
@@ -43,6 +43,7 @@ Ask this: **could another game use the same thing, with other names, numbers and
 | When and where the next star falls, and how fast | Enemies that notice somebody, follow them and attack |
 | A ghost goes back and forth, and touching it costs a life | Fighting, with health, damage, weapons or blocking |
 | Touching the golden bell ends the level | An inventory: things that are kept, looked at, used or worn |
+| Which things stand on this map, and what the pictures look like | Drawing a map with things and people in the right order, and fences that join |
 | Reaching the flag wins the level | Quests: tasks that are given, followed and finished. Doors, keys and chests |
 | A gold coin counts ten points, a silver one five, and the best score is kept | Money and a shop to spend it in |
 | What one card does, how a piece moves on the board, or a paddle that follows the ball | Computer drivers, or battles between groups on a map in general |
@@ -66,6 +67,7 @@ These change nothing: giving a system another name, building only a small part o
 | Finished special effects, such as fire, smoke, explosions, fireworks, hits, moods and water | `Shvlchck.Effects` | [Play an effect](AI-Guide.md#play-an-effect-from-the-library) | |
 | Animations from a picture with many frames | `Shvlchck.Animation` | [An animation](AI-Guide.md#an-animation) | |
 | Sounds and music from files | `Shvlchck.Audio` | [Sound](AI-Guide.md#sound) | MP3 and OGG files |
+| The sounds that effects ask for, from files or made while they play | `EffectSounds` in `Shvlchck.SoundMaking` | [Play an effect](AI-Guide.md#play-an-effect-from-the-library) | |
 | Rain, wind, water, fire, thunder, blasts, steps, hits, magic and rewards that are made while they play and never repeat | `Shvlchck.SoundMaking` | [Sounds that are made while they play](AI-Guide.md#sounds-that-are-made-while-they-play) | Finding out which sounds a game needs |
 | Sounds that come from a place, rooms with an echo, doors, and filters such as under water | `SoundMixer.Space` in `Shvlchck.Audio` | [Sounds that come from a place, and rooms](AI-Guide.md#sounds-that-come-from-a-place-and-rooms) | Finding rooms, doors and walls in a level. The game says where they are |
 | Songs with states that the game can ask for | `Shvlchck.Music` | [Play a song](AI-Guide.md#play-a-song-of-the-soundtrack-editor) | Making a song. The Soundtrack Editor does that |
@@ -88,17 +90,23 @@ These change nothing: giving a system another name, building only a small part o
 | Waves of enemies, with easy and hard | `Shvlchck.Enemies` | [Waves and a boss](AI-Guide.md#waves-and-a-boss) | |
 | Bosses with stages, whose moves can be learned, and who call others | `Shvlchck.Enemies` | [Waves and a boss](AI-Guide.md#waves-and-a-boss) | Bosses that find a way around walls |
 | Things that beaten enemies leave, such as hearts, and enemies that split | `Shvlchck.Enemies` | [Things to pick up](AI-Guide.md#things-to-pick-up-and-enemies-that-split) | They work at once. Keeping them would be an [inventory](#systems-that-are-missing) |
+| A crowd that always has as many enemies as the player wants, and enemies who live at a place and come back | `Shvlchck.Enemies` | [A crowd, and enemies with a home](AI-Guide.md#a-crowd-and-enemies-with-a-home) | |
+| Pictures of heroes, enemies, attacks, hearts and the bar of a boss, from above and from the side, and the sounds of a fight | `Shvlchck.FightViews` | [Draw heroes, enemies and hearts](AI-Guide.md#draw-heroes-enemies-and-hearts) | The pictures themselves. The game brings them, or copies those of Common Ground |
 | The boxes of a fight above the picture, and warnings on the ground | `Shvlchck.FightViews` | [See the boxes of a fight](AI-Guide.md#see-the-boxes-of-a-fight) | |
+| Drawing a map seen from above: the ground, walls, things, fences that join by themselves, and everybody in the right order. The ground of a level seen from the side | `Shvlchck.MapViews` | [Draw a map seen from above](AI-Guide.md#draw-a-map-seen-from-above) | The pictures themselves |
 | Walking seen from above, and finding a way around walls | `Shvlchck.TopDown` | [Games seen from above](AI-Guide.md#games-seen-from-above) | [Limits](AI-Guide.md#what-the-parts-for-games-seen-from-above-cannot-do) |
 | Going from one area to another | `Shvlchck.Travel` | [Go to another area](AI-Guide.md#go-from-one-area-to-another) | |
 | Talking to people, with answers to choose | `Shvlchck.Conversations` | [Talk to people](AI-Guide.md#talk-to-people) | |
 | Quests with steps, which can be done in any order, and a page with what is open and done | `Shvlchck.Quests`, shown by `Shvlchck.Menus` | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | Arrows or a map that show the way to the goal |
 | Chests, doors and keys, things that somebody carries, and a check that the game can be finished | `Shvlchck.Finds` | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | What is carried is only names and numbers. It is no [inventory](#systems-that-are-missing) |
+| Somebody to talk to on a map, and a check of a whole story with people, chests, doors and quests | `Shvlchck.StoryMaps` | [Check that the game can be finished](AI-Guide.md#check-that-the-game-can-be-finished) | Several maps in one check. `FindsCheck` can do that |
+| Lines above and below the game with the names of keys, and messages that stay for a while | `Shvlchck.Menus` | [Lines above and below the game](AI-Guide.md#lines-above-and-below-the-game) | |
 | Saved games, and remembering facts and numbers | `Shvlchck.SavedGames` | [Save the game](AI-Guide.md#save-the-game) | It remembers what the game tells it. It is no inventory |
 | Stories in scenes, with choices | `Shvlchck.Scenes` | [Stories](AI-Guide.md#stories-with-scenes-and-large-figures) | [Limits](AI-Guide.md#what-the-parts-for-stories-cannot-do) |
 | Large people with feelings | `Shvlchck.Figures` | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | The same limits |
 | Reach, sight and pointing on a grid, and the view over a map | `Shvlchck.Grids` | [Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) | [Limits](AI-Guide.md#what-the-parts-for-games-with-turns-cannot-do), such as hexagons |
 | Battles in turns on a map: steps, blows, throws, charges, pushes, conditions, aims, and an opponent that plays by itself | `Shvlchck.Battles` | [Battles in turns](AI-Guide.md#battles-in-turns) | [Limits](AI-Guide.md#what-the-parts-for-games-with-turns-cannot-do), such as chance and cover |
+| Showing a battle in turns: figures, marks on tiles, what an action would do, sentences and sounds | `Shvlchck.BattleViews` | [Show a battle](AI-Guide.md#show-a-battle) | The pictures themselves |
 | A computer opponent for games with turns | `Shvlchck.TurnPlanning` | [A computer opponent](AI-Guide.md#a-computer-opponent) | More than two sides, and good chess |
 | Balls and turning bodies on 3D ground | `Shvlchck.Physics` | [Physics](AI-Guide.md#physics) | [Limits](AI-Guide.md#what-the-physics-cannot-do), such as 2D physics and surfaces that turn |
 | Cars | `Shvlchck.Cars` | [A car](AI-Guide.md#a-car) | [Limits](AI-Guide.md#what-the-parts-for-cars-and-roads-cannot-do) |

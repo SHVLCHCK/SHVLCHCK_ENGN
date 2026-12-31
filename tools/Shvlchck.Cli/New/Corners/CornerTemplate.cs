@@ -60,6 +60,9 @@ internal sealed partial class CornerTemplate : IGameTemplate
         }
 
         RemoveUnusedLinks(tests);
+
+        // The pictures come along, and the program that draws them stays with Common Ground.
+        tests.Change(TestProject, project => ArtReference().Replace(project, ""));
         tests.Write(target, name, adapt);
     }
 
@@ -128,6 +131,9 @@ internal sealed partial class CornerTemplate : IGameTemplate
 
     [GeneratedRegex(@"(?m)^ *<Compile Include=""(?<path>[^""]*/(?<type>\w+)\.cs)"" .*\n")]
     private static partial Regex Links();
+
+    [GeneratedRegex(@"(?m)^ *<ProjectReference Include=""[^""]*\.Art\.csproj"" />\n")]
+    private static partial Regex ArtReference();
 
     /// <summary>The paragraph in the README.md of a corner that says how to take it into a game, which has happened now.</summary>
     [GeneratedRegex(@"(?m)^To use it in a game of your own,.*\n\n")]

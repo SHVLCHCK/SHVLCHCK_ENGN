@@ -2,10 +2,11 @@
 // 261230_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
+using Shvlchck.Enemies;
 using Shvlchck.Fights;
-using Shvlchck.Games.CommonGround.Shared;
-using Shvlchck.Games.CommonGround.Shared.Drawing;
+using Shvlchck.FightViews;
 using Shvlchck.Graphics;
+using Shvlchck.MapViews;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -32,10 +33,10 @@ internal sealed record GreenFile
     public required string StartsWith { get; init; }
 
     [DataValue("The rats, for a player who tries a crowd instead of a round.")]
-    public required CrowdSettings Crowd { get; init; }
+    public required EnemyCrowdSettings Crowd { get; init; }
 
     [DataValue("The enemies who live on the green when a crowd is there.")]
-    public required Residents Residents { get; init; }
+    public required EnemyHomesSettings Residents { get; init; }
 
     [DataValue("The holes, which catch the badger.")]
     public required HoleRule Holes { get; init; }
@@ -78,10 +79,10 @@ internal sealed record LookFile
     public required LevelCameraSettings Camera { get; init; }
 
     [DataValue("The heroine.")]
-    public required HeroineLook Heroine { get; init; }
+    public required HeroLook Heroine { get; init; }
 
     [DataValue("Each kind of enemy, by its name.")]
-    public required IReadOnlyDictionary<string, FigureLook> Enemies { get; init; }
+    public required IReadOnlyDictionary<string, MapFigureLook> Enemies { get; init; }
 
     [DataValue("Warnings, shots and clouds.")]
     public required AttackLook Attacks { get; init; }

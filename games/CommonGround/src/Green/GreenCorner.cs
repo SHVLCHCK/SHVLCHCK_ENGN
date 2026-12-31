@@ -4,6 +4,7 @@ using System.Globalization;
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
+using Shvlchck.FightViews;
 using Shvlchck.Games.CommonGround.Shared;
 using Shvlchck.Graphics;
 
@@ -30,7 +31,7 @@ internal sealed class GreenCorner : ICorner
         LookFile look = tools.Data.Read(LookFile.FileName, LookFile.Format);
         texts = look.Texts;
         picture = new GreenPicture(tools, Field, look);
-        sounds = new FightSounds(tools, look.Sounds);
+        sounds = new FightSounds(tools.Data, look.Sounds, tools.Mixer);
         waveSound = Sound.Load(tools.Data, look.WaveSound);
         heartSound = Sound.Load(tools.Data, look.HeartSound);
         wonSound = Sound.Load(tools.Data, look.WonSound);
@@ -71,7 +72,7 @@ internal sealed class GreenCorner : ICorner
         picture.Draw(frame, Field.Fight.IsFrozen ? 1f : blend);
         tools.Help.Draw(frame, WriteTopLine(), isAtTop: true);
         string help = Field.WantedCount > 0 ? texts.CrowdHelp : texts.Help;
-        tools.Help.Draw(frame, tools.Help.NameControls(HelpText.FindHint(texts.Hints, Field.Enemies.All) ?? help), isAtTop: false);
+        tools.Help.Draw(frame, tools.Help.NameControls(EnemyHints.Find(texts.Hints, Field.Enemies.All) ?? help), isAtTop: false);
     }
 
     public void ReportState(GameState state)

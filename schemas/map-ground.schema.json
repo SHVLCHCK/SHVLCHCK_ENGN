@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "map-ground",
+  "description": "Where the pictures of the ground, the walls and the things of a map are that is seen from above.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "groundPicture": {
+      "description": "The picture with the grounds and the walls.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "thingPicture": {
+      "description": "The picture with the things.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "pixelsPerTile": {
+      "description": "How many pixels of the pictures a tile is wide and high.",
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 256
+    },
+    "groundTiles": {
+      "description": "After how many tiles the pattern of the usual ground repeats.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64
+    },
+    "patternTiles": {
+      "description": "After how many tiles the other patterns repeat.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64
+    },
+    "ground": {
+      "description": "Where the usual ground is.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "The pixels from the left edge.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "description": "The pixels from the upper edge.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "wallTop": {
+      "description": "Where the upper side of the walls is: five patterns beside each other, for the inside, the edges and the corners.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "The pixels from the left edge.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "description": "The pixels from the upper edge.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "wallFront": {
+      "description": "Where the front of the walls is: two patterns beside each other, for the inside and the ends.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "The pixels from the left edge.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "description": "The pixels from the upper edge.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "laidGrounds": {
+      "description": "The other grounds, with their marks of the map. Each has five patterns like the walls.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "description": "The pixels from the left edge.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "y": {
+            "description": "The pixels from the upper edge.",
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "things": {
+      "description": "Trees and other things, with their marks of the map.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "description": "Where it is in the picture.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "How many pixels it is from the left side of the picture.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 16384
+              },
+              "y": {
+                "description": "How many pixels it is from the top of the picture.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 16384
+              },
+              "width": {
+                "description": "The width in pixels.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16384
+              },
+              "height": {
+                "description": "The height in pixels.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16384
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ],
+            "additionalProperties": false
+          },
+          "below": {
+            "description": "How many pixels of it are below its tile.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "isFlat": {
+            "description": "Whether it lies flat on the ground, so that nobody is behind it.",
+            "type": "boolean"
+          },
+          "picture": {
+            "description": "The picture that it is in. Left out, it is the picture with the things.",
+            "type": "string",
+            "x-dataFile": ".png"
+          },
+          "fromSide": {
+            "description": "The thing that is drawn instead where a fence goes up and down through it, such as a gate from the side. Left out, it always looks the same.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "part",
+          "below",
+          "isFlat"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "fences": {
+      "description": "Things that join each other in rows, such as fences, with their marks of the map. Left out, there are none.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "joins": {
+            "description": "The marks that it joins besides its own, such as the one of a gate.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pieces": {
+            "description": "The thing to draw for each set of joined sides. The sides are always in the order up, right, down, left, such as 'up-right' for a corner, and 'alone' is for no side. For a set that is missing, it is the thing with the mark of the fence itself.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "joins",
+          "pieces"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "groundPicture",
+    "thingPicture",
+    "pixelsPerTile",
+    "groundTiles",
+    "patternTiles",
+    "ground",
+    "wallTop",
+    "wallFront",
+    "laidGrounds",
+    "things"
+  ],
+  "additionalProperties": false
+}

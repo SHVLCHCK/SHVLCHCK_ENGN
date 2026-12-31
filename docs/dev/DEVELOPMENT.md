@@ -411,9 +411,18 @@ dotnet test --project tests/Shvlchck.CommonGround.Tests
 
 `DeepSett.txt` and `DeepSett-fight.txt` in `artifacts/recorded-runs` show whether a change alters how somebody walks. Compare them from before and after, as for the tile maps.
 
+Drawing a map, with fences, things and people, is in `src/Shvlchck.MapViews`, and a story on a map in `src/Shvlchck.StoryMaps`. The fence of Common Ground is drawn by a program from `games/CommonGround/art/world`, and a test compares it:
+
+```sh
+dotnet run --project games/CommonGround/art -- games/CommonGround
+dotnet test --project tests/Shvlchck.MapViews.Tests
+dotnet test --project tests/Shvlchck.StoryMaps.Tests
+dotnet test --project tests/Shvlchck.Graphics.Tests -- --filter-class "*MapGroundDrawingTests"
+```
+
 ## Change fights and enemies
 
-`src/Shvlchck.Fights` knows only `Core`, so it works from above and from the side. `src/Shvlchck.Enemies` moves a crowd with tile maps and `Shvlchck.TopDown`. [Enemies and fights](Engine-Design.md#enemies-and-fights) has the plan, and [what step 103 settled](Engine-Design.md#what-step-103-settled), [step 104](Engine-Design.md#what-step-104-settled), [step 105](Engine-Design.md#what-step-105-settled) and [step 106](Engine-Design.md#what-step-106-settled) the reasons. `src/Shvlchck.Platforming` runs and jumps, and the fights do not know it. `src/Shvlchck.FightViews` draws both, so the rules need no graphics. Their tests need no game:
+`src/Shvlchck.Fights` knows only `Core`, so it works from above and from the side. `src/Shvlchck.Enemies` moves a crowd with tile maps and `Shvlchck.TopDown`. `src/Shvlchck.FightViews` draws a fight, and `src/Shvlchck.BattleViews` a battle in turns, both with `src/Shvlchck.MapViews`. Their tests are `FightSignsDrawingTests` in `tests/Shvlchck.Graphics.Tests` and `tests/Shvlchck.BattleViews.Tests`. [Enemies and fights](Engine-Design.md#enemies-and-fights) has the plan, and [what step 103 settled](Engine-Design.md#what-step-103-settled), [step 104](Engine-Design.md#what-step-104-settled), [step 105](Engine-Design.md#what-step-105-settled) and [step 106](Engine-Design.md#what-step-106-settled) the reasons. `src/Shvlchck.Platforming` runs and jumps, and the fights do not know it. `src/Shvlchck.FightViews` draws both, so the rules need no graphics. Their tests need no game:
 
 ```sh
 dotnet test --project tests/Shvlchck.Fights.Tests

@@ -7,6 +7,7 @@ using Shvlchck.Games.CommonGround.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
 using Shvlchck.Quests;
+using Shvlchck.StoryMaps;
 
 namespace Shvlchck.Games.CommonGround.Lane;
 

@@ -1,10 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Audio/Shvlchck.Audio.csproj" />
     <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
     <ProjectReference Include="../Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
     <ProjectReference Include="../Shvlchck.Fights/Shvlchck.Fights.csproj" />
     <ProjectReference Include="../Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../Shvlchck.MapViews/Shvlchck.MapViews.csproj" />
+    <ProjectReference Include="../Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
   </ItemGroup>
 
 </Project>

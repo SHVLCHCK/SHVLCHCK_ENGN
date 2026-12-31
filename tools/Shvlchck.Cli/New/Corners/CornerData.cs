@@ -16,6 +16,7 @@ internal sealed partial class CornerData(GameFiles all, GameFiles files, Corner 
 {
     private const string DataFolder = "src/data/";
     private const string SchemasFolder = "src/schemas/";
+    private const string Ground = DataFolder + "ground/ground.json";
     private const string Menus = DataFolder + "menus.json";
     private const string Records = DataFolder + "records.json";
     private const string Input = DataFolder + "input.json";
@@ -39,6 +40,7 @@ internal sealed partial class CornerData(GameFiles all, GameFiles files, Corner 
         files.Change(Menus, menus => ChangeMenus(menus, lostParts, lostActions, lostControls));
         files.Change(Input, input => RemoveLines(input, lostControls.Select(control => $"\"{control}\": ")));
         files.Change(Records, records => RemoveLines(records, others.Select(other => $"{{ \"name\": \"{other.Name}\",")));
+        files.Change(Ground, RemoveMarksOfOthers);
         files.Change(MenusSchema, schema => ChangeSchema(schema, lostParts, lostActions));
         RemoveUnusedFiles();
     }
@@ -61,6 +63,13 @@ internal sealed partial class CornerData(GameFiles all, GameFiles files, Corner 
         // The title screen has a single line for the game now, and nothing to explain.
         menus = NoteOfTitle().Replace(menus, "", count: 1);
         return Regex.Replace(menus, $@"""text"": ""[^""]*"", ""action"": ""{corner.Name}""", $"\"text\": \"Play\", \"action\": \"{corner.Name}\"");
+    }
+
+    /// <summary>A fence joins the gates of all corners, and their marks begin with the name of the corner.</summary>
+    private string RemoveMarksOfOthers(string ground)
+    {
+        string names = string.Join('|', others.Select(other => Regex.Escape(other.Name)));
+        return Regex.Replace(ground, $@", ""({names})-[\w-]+""(?=[\],])", "");
     }
 
     /// <summary>Finds what the C# type of the menus had before and does not have any more, as the names are in the file.</summary>
