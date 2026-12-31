@@ -4,8 +4,8 @@
   "size": 256,
   "earth": {
     "floor": {
-      "seed": 11, "dark": "#724935", "middle": "#7e523b", "light": "#8a5c43",
-      "patches": 5, "shares": [0.4, 0.4], "pebbles": 16, "pebbleSize": 0.026, "pebbleColor": "#a07a5e"
+      "seed": 11, "dark": "#5a4036", "middle": "#64483b", "light": "#6e5042",
+      "patches": 5, "shares": [0.4, 0.4], "pebbles": 16, "pebbleSize": 0.026, "pebbleColor": "#8a6c5a"
     },
     "soft": {
       "seed": 5, "dark": "#935f39", "middle": "#a46c40", "light": "#b47b4b",

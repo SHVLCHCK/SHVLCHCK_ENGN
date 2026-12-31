@@ -116,14 +116,26 @@ public sealed class ActionRogueliteGameTests
     }
 
     [Fact]
-    public void SparksFlyOnlyInTheStepInWhichTheyAreStruck()
+    public void SheSwingsOnceForEachPress()
     {
         using HeadlessGame<ActionRogueliteGame> game = StartPlaying();
-        int struck = 0;
+        int swings = 0;
 
-        game.Play("wait 5 steps\nhold strike for 20 steps", () => struck += game.Game.Flow.Visit.HasStruckSparks ? 1 : 0);
+        game.Play("wait 5 steps\nhold swing for 60 steps", () => swings += game.Game.Flow.Visit.HasSwung ? 1 : 0);
 
-        Assert.Equal(1, struck);
+        Assert.Equal(1, swings);
+    }
+
+    [Fact]
+    public void AKeyChangesTheToolAndTheHelpLineNamesIt()
+    {
+        using HeadlessGame<ActionRogueliteGame> game = StartPlaying();
+        Assert.Contains("shovel", GetHelp(game));
+
+        game.Play("press next-tool");
+
+        Assert.Contains("pickaxe", GetHelp(game));
+        Assert.Contains("\"tool\": \"pickaxe\"", game.GetState().ToJson());
     }
 
     [Theory]
@@ -207,8 +219,8 @@ public sealed class ActionRogueliteGameTests
             Assert.Contains("(V)", GetHelp(game));
             OpenKeysFromTitle(game);
 
-            // The line "Next view" is the sixth one.
-            game.Play(string.Concat(Enumerable.Repeat("press menu-down\n", 5)));
+            // The line "Next view" is the seventh one.
+            game.Play(string.Concat(Enumerable.Repeat("press menu-down\n", 6)));
             game.Play("press menu-select\npress control keyJ\nwait 1 step");
 
             Assert.Contains("(J)", GetHelp(game));

@@ -2,17 +2,18 @@
 // 261230_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
+using Shvlchck.Games.ActionRoguelite.Figures.Files;
 
 namespace Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 
 /// <summary>
-/// A figure made of simple round shapes, which <see cref="CartoonPainter"/> draws from several sides. All places are lists of three
+/// A figure made of simple round shapes, whose pieces <see cref="CartoonPainter"/> draws from several sides. All places are lists of three
 /// numbers: forward, up, and to the figure's right. The ground is at height 0, and its feet stand around the middle.
 /// </summary>
 internal sealed record CartoonFigureFile
 {
     public static DataFormat<CartoonFigureFile> Format { get; } = new(
-        "figure", version: 1, "A cartoon figure made of round shapes, for the art program.", CartoonJson.Default.CartoonFigureFile);
+        "figure", version: 2, "A cartoon figure made of round shapes, for the art program.", CartoonJson.Default.CartoonFigureFile);
 
     [DataValue("How many pixels of the picture are as long as 1 in this file.", Minimum = 0.1, Maximum = 20)]
     public required float PixelsPerUnit { get; init; }
@@ -23,16 +24,47 @@ internal sealed record CartoonFigureFile
     [DataValue("The lines around the figure and between its parts.")]
     public required CartoonLines Lines { get; init; }
 
-    [DataValue("The light that decides which tone of a color shows. It stays in front of the figure, whatever side is drawn.")]
+    [DataValue("The light that decides which tone of a color shows. It stays in front of what is drawn, from whatever side.")]
     public required CartoonLight Light { get; init; }
 
-    [DataValue(
-        "The sides to draw. The game shows a side that is missing here with the mirrored picture of the opposite one. 0 degrees is the "
-            + "front, 90 is a figure that looks to the right, and 180 is its back.")]
-    public required IReadOnlyList<CartoonSide> Sides { get; init; }
+    [DataValue("How high the standing figure is, from the ground to its top. The game makes this as high as its own files say.", Minimum = 0.1, Maximum = 10000)]
+    public required float Height { get; init; }
 
-    [DataValue("The parts. Where two of them meet, there is a line.")]
+    [DataValue("The joints of the figure, and which picture hangs on which of them. The game gets the same.")]
+    public required FigureBuild Build { get; init; }
+
+    [DataValue("The pictures of which the build speaks. Each is drawn alone and from several sides.")]
+    public required IReadOnlyDictionary<string, CartoonPieceEntry> Pictures { get; init; }
+
+    [DataValue("The shapes of which the pictures are made. Where two of them meet, there is a line.")]
     public required IReadOnlyDictionary<string, CartoonPart> Parts { get; init; }
+}
+
+/// <summary>Some parts that move together, and from where they are drawn.</summary>
+internal sealed record CartoonPieceEntry
+{
+    [DataValue(
+        "The names of its shapes. One that the figure has on both sides is there twice, but only once in a picture that the build also uses mirrored.")]
+    public required IReadOnlyList<string> Parts { get; init; }
+
+    [DataValue(
+        "From where it is drawn, in degrees around it: 0 is the front, 90 its right side, and 180 its back. The game mirrors the pictures for the other side.",
+        Minimum = -180, Maximum = 180)]
+    public required IReadOnlyList<float> Around { get; init; }
+
+    [DataValue("How far from above it is drawn, in degrees. Each goes with each of the directions around it.", Minimum = -90, Maximum = 90)]
+    public required IReadOnlyList<float> Above { get; init; }
+
+    [DataValue("True when its right side looks different from its left one, so that the game must not mirror it.")]
+    public bool? IsUneven { get; init; }
+
+    [DataValue("True for something that turns a lot, such as an arm. The light then comes from the viewer, and not from above.")]
+    public bool? IsLitFromFront { get; init; }
+
+    [DataValue(
+        "Balls at whose places the picture has no line at its edge, because another picture goes on there, such as at an elbow: forward, up, to the right, "
+            + "and from the middle to the edge.")]
+    public IReadOnlyList<IReadOnlyList<float>>? OpenAt { get; init; }
 }
 
 /// <summary>How dark lines look.</summary>
@@ -44,7 +76,7 @@ internal sealed record CartoonLines
     [DataValue("How many pixels wide the line around the whole figure is.", Minimum = 0, Maximum = 20)]
     public required float Outside { get; init; }
 
-    [DataValue("How many pixels wide the lines between the parts are.", Minimum = 0, Maximum = 20)]
+    [DataValue("How many pixels wide the lines between the parts and at the edge of each picture are.", Minimum = 0, Maximum = 20)]
     public required float Inside { get; init; }
 
     [DataValue("How much deeper a part must be than what is in front of it for a line between them, when both are one part.", Minimum = 0.1, Maximum = 1000)]
@@ -62,16 +94,6 @@ internal sealed record CartoonLight
 
     [DataValue("A surface that gets less than this shows the dark tone.", Minimum = -1, Maximum = 2)]
     public required float DarkBelow { get; init; }
-}
-
-/// <summary>One of the sides from which the figure is drawn.</summary>
-internal sealed record CartoonSide
-{
-    [DataValue("The name, which the game uses too.")]
-    public required string Name { get; init; }
-
-    [DataValue("How far the figure is turned to the right side of the picture.", Minimum = 0, Maximum = 180)]
-    public required float Degrees { get; init; }
 }
 
 /// <summary>Shapes that flow into each other and have one color.</summary>

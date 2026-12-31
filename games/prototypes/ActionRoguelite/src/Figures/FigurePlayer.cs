@@ -1,0 +1,248 @@
+// 261230_code
+// 261230_documentation
+using System.Numerics;
+
+namespace Shvlchck.Games.ActionRoguelite.Figures;
+
+/// <summary>
+/// Plays the movements of one figure. A movement can change at any moment: the figure flows into the new one from wherever it is. A second movement,
+/// such as a blow, can go on over the first one, and leaves out the joints that are busy.
+/// </summary>
+internal sealed class FigurePlayer
+{
+    /// <summary>How long a group of joints needs to join the movement on top, or to leave it.</summary>
+    private const float SecondsToChange = 0.12f;
+
+    private readonly FigureSkeleton skeleton;
+    private readonly IReadOnlyDictionary<string, FigureMovement> movements;
+    private readonly float[] groupShares;
+    private readonly float[] wantedGroupShares;
+    private readonly int[] groupOfJoint;
+    private readonly float[] jointShares;
+    private readonly List<string> reached = [];
+
+    /// <summary>What is left of the way from the old pose to the new movement, when the flow began.</summary>
+    private readonly JointPose[] rest;
+    private JointPose[] pose;
+    private JointPose[] previousPose;
+    private FigureMovement movement;
+    private FigureMovement? over;
+    private float moment;
+    private float overMoment;
+    private float flowSeconds;
+    private float flowTime;
+
+    /// <param name="skeleton">The joints.</param>
+    /// <param name="movements">All movements of the figure.</param>
+    /// <param name="first">The name of the one with which it begins.</param>
+    /// <param name="startsAt">The part of it that is skipped.</param>
+    public FigurePlayer(FigureSkeleton skeleton, IReadOnlyDictionary<string, FigureMovement> movements, string first, float startsAt = 0f)
+    {
+        this.skeleton = skeleton;
+        this.movements = movements;
+        int jointCount = skeleton.JointNames.Count;
+        rest = new JointPose[jointCount];
+        pose = new JointPose[jointCount];
+        previousPose = new JointPose[jointCount];
+        jointShares = new float[jointCount];
+        groupOfJoint = [.. Enumerable.Range(0, jointCount).Select(joint => IndexOfGroup(skeleton.GetGroup(joint)))];
+        groupShares = new float[skeleton.Groups.Count];
+        Array.Fill(groupShares, 1f);
+        wantedGroupShares = [.. groupShares];
+        movement = Find(first);
+        moment = startsAt;
+        FindWantedPose(pose);
+        pose.CopyTo(previousPose, 0);
+    }
+
+    /// <summary>The name of the movement below, such as running.</summary>
+    public string Playing => movement.Name;
+
+    /// <summary>The name of the movement that goes on over it, such as a blow, or null.</summary>
+    public string? PlayingOver => over?.Name;
+
+    /// <summary>The part of the movement below that is over, from 0 to 1.</summary>
+    public float Moment => moment;
+
+    public ReadOnlySpan<JointPose> Pose => pose;
+
+    /// <summary>The pose of the step before, for smooth drawing.</summary>
+    public ReadOnlySpan<JointPose> PreviousPose => previousPose;
+
+    /// <summary>Begins a movement, unless it goes on already.</summary>
+    /// <param name="name">Its name.</param>
+    /// <param name="startsAt">The part of it that is skipped.</param>
+    public void Play(string name, float startsAt = 0f)
+    {
+        if (movement.Name == name)
+        {
+            return;
+        }
+
+        movement = Find(name);
+        moment = startsAt;
+        BeginFlow(pose, movement.FlowSeconds);
+    }
+
+    /// <summary>Begins a movement over the other one. The same one begins again.</summary>
+    /// <param name="name">Its name.</param>
+    public void PlayOver(string name)
+    {
+        over = Find(name);
+        overMoment = 0f;
+        wantedGroupShares.CopyTo(groupShares, 0);
+        BeginFlow(pose, over.FlowSeconds);
+    }
+
+    /// <summary>Says how much of the movement on top counts for a group of joints, such as none for legs that run. It changes softly.</summary>
+    /// <param name="group">The name of the group.</param>
+    /// <param name="share">From 0 for none to 1 for all.</param>
+    public void UseOverFor(string group, float share)
+    {
+        wantedGroupShares[IndexOfGroup(group)] = share;
+    }
+
+    /// <summary>Whether a movement came to a moment with this name in the last step.</summary>
+    public bool HasReached(string momentName)
+    {
+        return reached.Contains(momentName);
+    }
+
+    /// <summary>Plays one step.</summary>
+    /// <param name="seconds">How long it is.</param>
+    /// <param name="length">How far the figure went, in its own units.</param>
+    public void Step(float seconds, float length)
+    {
+        reached.Clear();
+        (pose, previousPose) = (previousPose, pose);
+        moment = Advance(movement, moment, seconds, length);
+
+        if (over is not null)
+        {
+            overMoment = Advance(over, overMoment, seconds, length);
+            StepShares(seconds);
+
+            if (overMoment >= 1f && !over.Repeats)
+            {
+                EndOver();
+            }
+        }
+
+        flowTime += seconds;
+        FindWantedPose(pose);
+        AddFlow();
+    }
+
+    private void EndOver()
+    {
+        // The new pose would jump to the movement below, so the figure flows back from what was seen last.
+        float back = over!.FlowSeconds;
+        over = null;
+        BeginFlow(previousPose, back);
+    }
+
+    /// <summary>Remembers the way from the pose that is seen now to the new movement. This way then gets shorter until nothing of it is left.</summary>
+    private void BeginFlow(JointPose[] seen, float seconds)
+    {
+        FindWantedPose(rest);
+
+        for (int joint = 0; joint < rest.Length; joint++)
+        {
+            rest[joint] = seen[joint] - rest[joint];
+        }
+
+        flowSeconds = seconds;
+        flowTime = 0f;
+    }
+
+    private void AddFlow()
+    {
+        float left = FindRestOfFlow();
+
+        if (left <= 0f)
+        {
+            return;
+        }
+
+        for (int joint = 0; joint < pose.Length; joint++)
+        {
+            pose[joint] += rest[joint] * left;
+        }
+    }
+
+    /// <summary>Gives how much of the old pose is left, from 1 to 0. It begins and ends softly.</summary>
+    private float FindRestOfFlow()
+    {
+        float share = flowSeconds <= 0f ? 1f : MathF.Min(flowTime / flowSeconds, 1f);
+        return 1f - (share * share * (3f - (2f * share)));
+    }
+
+    private void FindWantedPose(Span<JointPose> wanted)
+    {
+        wanted.Clear();
+        movement.Apply(moment, wanted);
+
+        if (over is not null)
+        {
+            for (int joint = 0; joint < jointShares.Length; joint++)
+            {
+                jointShares[joint] = groupShares[groupOfJoint[joint]];
+            }
+
+            over.Apply(overMoment, wanted, jointShares);
+        }
+    }
+
+    private void StepShares(float seconds)
+    {
+        float most = seconds / SecondsToChange;
+
+        for (int group = 0; group < groupShares.Length; group++)
+        {
+            groupShares[group] += Math.Clamp(wantedGroupShares[group] - groupShares[group], -most, most);
+        }
+    }
+
+    /// <summary>Goes on with a movement, and remembers the moments on the way.</summary>
+    private float Advance(FigureMovement played, float before, float seconds, float length)
+    {
+        float step = played.RoundLength is float round ? length / round : seconds / played.Seconds!.Value;
+        float after = before + step;
+
+        // Counted, because going through a list of an unknown kind makes garbage in every step.
+        for (int index = 0; index < played.Moments.Count; index++)
+        {
+            FigureMoment named = played.Moments[index];
+            bool isInThisRound = named.At > before && named.At <= after;
+            bool isInNextRound = played.Repeats && named.At + 1f > before && named.At + 1f <= after;
+            bool isAtTheStart = before == 0f && named.At == 0f && after > 0f;
+
+            if (isInThisRound || isInNextRound || isAtTheStart)
+            {
+                reached.Add(named.Name);
+            }
+        }
+
+        return played.Repeats ? after - MathF.Floor(after) : MathF.Min(after, 1f);
+    }
+
+    private int IndexOfGroup(string group)
+    {
+        for (int index = 0; index < skeleton.Groups.Count; index++)
+        {
+            if (skeleton.Groups[index] == group)
+            {
+                return index;
+            }
+        }
+
+        throw new ArgumentException($"The figure has no group of joints with the name '{group}'. It has: {string.Join(", ", skeleton.Groups)}.", nameof(group));
+    }
+
+    private FigureMovement Find(string name)
+    {
+        return movements.TryGetValue(name, out FigureMovement? found)
+            ? found
+            : throw new ArgumentException($"The figure has no movement '{name}'. It has: {string.Join(", ", movements.Keys)}.", nameof(name));
+    }
+}

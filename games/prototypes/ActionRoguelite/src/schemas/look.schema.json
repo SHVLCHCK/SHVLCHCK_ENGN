@@ -16,8 +16,13 @@
       "description": "The heroine.",
       "type": "object",
       "properties": {
-        "picture": {
-          "description": "The file that the art program wrote.",
+        "figure": {
+          "description": "The file with its joints and pictures, which the art program wrote.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "movements": {
+          "description": "The file with its movements.",
           "type": "string",
           "x-dataFile": ".json"
         },
@@ -42,7 +47,8 @@
         }
       },
       "required": [
-        "picture",
+        "figure",
+        "movements",
         "height",
         "spotSize",
         "spotDarkness"
@@ -53,8 +59,13 @@
       "description": "The clods.",
       "type": "object",
       "properties": {
-        "picture": {
-          "description": "The file that the art program wrote.",
+        "figure": {
+          "description": "The file with its joints and pictures, which the art program wrote.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "movements": {
+          "description": "The file with its movements.",
           "type": "string",
           "x-dataFile": ".json"
         },
@@ -79,7 +90,8 @@
         }
       },
       "required": [
-        "picture",
+        "figure",
+        "movements",
         "height",
         "spotSize",
         "spotDarkness"
@@ -91,7 +103,7 @@
       "type": "object",
       "properties": {
         "inside": {
-          "description": "The color that fills the shape. Its last two digits are how much of it covers the wall.",
+          "description": "The color that fills the shape. It covers the wall, because see-through parts of a figure would show where they cover each other.",
           "type": "string",
           "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
@@ -126,16 +138,9 @@
       "additionalProperties": false
     },
     "sparks": {
-      "description": "The effect when she strikes sparks.",
+      "description": "The effect at the blade of her tool when it hits.",
       "type": "string",
       "x-dataFile": ".json"
-    },
-    "sparksAt": {
-      "description": "Where the sparks fly, in tiles: how high above the ground, and how far in front of her.",
-      "type": "array",
-      "items": {
-        "type": "number"
-      }
     },
     "font": {
       "description": "The font of the texts while playing.",
@@ -143,7 +148,7 @@
       "x-dataFile": ".json"
     },
     "helpText": {
-      "description": "The line at the lower edge. {view} and {light} become the names of what is chosen now, and the name of an action in braces, such as {next-view}, becomes its key or button.",
+      "description": "The line at the lower edge. {view}, {light} and {tool} become the names of what is chosen now, and the name of an action in braces, such as {next-view}, becomes its key or button.",
       "type": "string"
     },
     "helpHeight": {
@@ -166,7 +171,6 @@
     "clod",
     "hidden",
     "sparks",
-    "sparksAt",
     "font",
     "helpText",
     "helpHeight",

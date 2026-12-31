@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -109,7 +109,7 @@ internal sealed unsafe class LightRenderer : IDisposable
         hasWeather = scene.Weather is not null;
         aspectRatio = size.AspectRatio;
         ShadowPose shadow = new(light, camera, ShadowMap.Size);
-        DrawCommands.PushScene(commandBuffer, SceneUniforms.ForShadows(shadow));
+        DrawCommands.PushScene(commandBuffer, SceneUniforms.ForShadows(shadow, camera));
         SdlGpuRenderPass* renderPass = shadowMap.BeginPass(commandBuffer);
 
         if (light.HasShadows)

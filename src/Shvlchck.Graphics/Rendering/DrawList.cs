@@ -1,5 +1,6 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
+using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -19,6 +20,9 @@ internal sealed class DrawList
     private readonly List<PatternInstance> patterns = [];
     private readonly List<GuiseInstance> guises = [];
     private readonly List<WaterInstance> waters = [];
+
+    /// <summary>Stays empty until a sprite is a part of a figure, so that other games do not fill it.</summary>
+    private readonly List<Vector3> figurePlaces = [];
 
     /// <summary>Is there only from the first thing in it, so that other games do not have it.</summary>
     private FoliageList? foliage;
@@ -54,6 +58,9 @@ internal sealed class DrawList
     public ReadOnlySpan<GuiseInstance> Guises => CollectionsMarshal.AsSpan(guises);
 
     public ReadOnlySpan<WaterInstance> Waters => CollectionsMarshal.AsSpan(waters);
+
+    /// <summary>Where the figures stand whose parts are in the list. Parts that follow each other share a place.</summary>
+    public ReadOnlySpan<Vector3> FigurePlaces => CollectionsMarshal.AsSpan(figurePlaces);
 
     /// <summary>The copied meshes, meadows and flags, or null when there never were any.</summary>
     public FoliageList? Foliage => foliage;
@@ -102,12 +109,12 @@ internal sealed class DrawList
     /// </summary>
     public bool HasSoftPaintings { get; private set; }
 
-    public void Add(in SpriteInstance sprite, Texture texture, int layer, Glow glow = default, bool isLit = false)
+    public void Add(in SpriteInstance sprite, Texture texture, int layer, Glow glow = default, bool isLit = false, SpriteFigure? figure = null)
     {
         AddGlow(glow);
         HasUprightSprites |= sprite.Facing == SpriteFacing.Upright;
         HasLitSprites |= isLit;
-        items.Add(new DrawItem(DrawKind.Sprite, sprites.Count, layer, isLit));
+        items.Add(new DrawItem(DrawKind.Sprite, sprites.Count, layer, isLit) { FigureNumber = FindNumber(figure) });
         sprites.Add(sprite);
         spriteTextures.Add(texture);
     }
@@ -144,9 +151,9 @@ internal sealed class DrawList
         paintings.Add(painting);
     }
 
-    public void Add(in SilhouetteInstance silhouette)
+    public void Add(in SilhouetteInstance silhouette, SpriteFigure? figure = null)
     {
-        items.Add(new DrawItem(DrawKind.Silhouette, silhouettes.Count, silhouette.Layer));
+        items.Add(new DrawItem(DrawKind.Silhouette, silhouettes.Count, silhouette.Layer) { FigureNumber = FindNumber(figure) });
         silhouettes.Add(silhouette);
     }
 
@@ -160,10 +167,11 @@ internal sealed class DrawList
         patterns.Add(pattern);
     }
 
-    public void Add(in GuiseInstance guise)
+    public void Add(in GuiseInstance guise, SpriteFigure? figure = null)
     {
         BendsPicture |= guise.IsShimmer;
-        items.Add(new DrawItem(guise.IsShimmer ? DrawKind.Shimmer : DrawKind.Guise, guises.Count, guise.Layer));
+        DrawKind kind = guise.IsShimmer ? DrawKind.Shimmer : DrawKind.Guise;
+        items.Add(new DrawItem(kind, guises.Count, guise.Layer) { FigureNumber = FindNumber(figure) });
         guises.Add(guise);
     }
 
@@ -263,6 +271,7 @@ internal sealed class DrawList
         patterns.Clear();
         guises.Clear();
         waters.Clear();
+        figurePlaces.Clear();
         foliage?.Clear();
         flat?.Clear();
         glows.Clear();
@@ -276,6 +285,22 @@ internal sealed class DrawList
         HasLitSprites = false;
         HasLitPaintings = false;
         HasSoftPaintings = false;
+    }
+
+    /// <summary>Remembers where a figure stands and gives its number, or 0 for none.</summary>
+    private int FindNumber(SpriteFigure? figure)
+    {
+        if (figure is not SpriteFigure whole)
+        {
+            return 0;
+        }
+
+        if (figurePlaces.Count == 0 || figurePlaces[^1] != whole.StandsAt)
+        {
+            figurePlaces.Add(whole.StandsAt);
+        }
+
+        return figurePlaces.Count;
     }
 
     /// <summary>Remembers where the next thing comes in the order, and gives the list for it.</summary>

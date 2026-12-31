@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -26,7 +26,7 @@ internal struct GuiseUniforms
     /// <summary>How bright the thing is by itself, how strong its halo is, 1 for light, and 1 for haze.</summary>
     public Vector4 OwnLight;
 
-    /// <summary>The middle of the figure, seen from the thing and turned with it. Then half the width of a sprite.</summary>
+    /// <summary>The middle of the figure, seen from the thing and turned with it. Then half the width of a sprite, or of its whole figure.</summary>
     public Vector4 MiddleOfFigure;
 
     /// <summary>The point where it begins, or the lamp. Then how far the lamp reaches.</summary>
@@ -64,7 +64,7 @@ internal struct GuiseUniforms
                 guise.Glow.Halo,
                 guise.IsLit && surroundings.HasLight ? 1f : 0f,
                 surroundings.HasHaze && (!guise.IsMesh || guise.Mesh.HasHaze) ? 1f : 0f),
-            MiddleOfFigure = new Vector4(thing.FindPlace(center), MathF.Abs(guise.Sprite.Size.X) / 2f),
+            MiddleOfFigure = new Vector4(thing.FindPlace(center), FindHalfWidth(guise.Sprite)),
             Source = new Vector4(thing.FindPlace(look.Point ?? center), 1f),
             Way = new Vector4(thing.FindDirection(Vector3.Normalize(look.Side)), 0f),
             Viewer = surroundings.Camera.Eye is Vector3 eye ? new Vector4(eye, 1f) : new Vector4(-surroundings.Camera.Forward, 0f),
@@ -81,6 +81,11 @@ internal struct GuiseUniforms
         }
 
         return uniforms;
+    }
+
+    private static float FindHalfWidth(in SpriteInstance sprite)
+    {
+        return sprite.Part.IsPart ? (float)sprite.Part.HalfWidth : MathF.Abs(sprite.Size.X) / 2f;
     }
 
     private void PlaceLamp(in Lamp lamp, Vector3 position, in ThingFrame thing, bool isFlat)
@@ -102,7 +107,8 @@ internal struct GuiseUniforms
         Look.X = GuiseInstance.PieceForm;
 
         // The pieces are parts of the sprite as it was, however small they are now.
-        Pattern.SpriteSize = new Vector4(guise.Sprite.Size / piece.Size, 0f, 0f);
+        Pattern.SpriteSize.X /= piece.Size;
+        Pattern.SpriteSize.Y /= piece.Size;
         Border.W = pattern.Count;
         MiddleOfFigure = new Vector4(guise.MiddleBeforeBreaking, 0f, MiddleOfFigure.W);
         Way = new Vector4(cosine, sine, 0f, 0f);

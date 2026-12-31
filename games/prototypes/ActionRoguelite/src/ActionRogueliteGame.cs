@@ -112,7 +112,8 @@ internal sealed class ActionRogueliteGame : Game
     private void StepFlow(Devices loaded, StepTime time, InputState input)
     {
         RoomVisit visit = Flow.Visit;
-        bool wasPlaying = Flow.Step(view.Steer(ReadDirection(input)), input.WasPressed("strike"), MenuInput.Read(input));
+        bool wasPlaying = Flow.Step(
+            view.Steer(ReadDirection(input)), input.WasPressed("swing"), input.WasPressed("next-tool"), MenuInput.Read(input));
 
         // At the beginning she stands somewhere else again, and the camera should not fly there.
         if (visit != Flow.Visit)
@@ -221,7 +222,8 @@ internal sealed class ActionRogueliteGame : Game
     {
         string help = look.HelpText
             .Replace("{view}", view.View.Name, StringComparison.Ordinal)
-            .Replace("{light}", view.LightEntry.Name, StringComparison.Ordinal);
+            .Replace("{light}", view.LightEntry.Name, StringComparison.Ordinal)
+            .Replace("{tool}", Flow.Visit.Tool.Name, StringComparison.Ordinal);
 
         foreach (ChangeableAction action in menus.Keys.Actions)
         {
@@ -244,6 +246,7 @@ internal sealed class ActionRogueliteGame : Game
 
         state.Add("feet", Flow.Visit.Feet);
         state.Add("heading", Flow.Visit.Heading);
+        state.Add("tool", Flow.Visit.Tool.Name);
         state.Add("view", view.View.Name);
         state.Add("light", view.LightEntry.Name);
         state.Add("playerFileProblem", playerFiles.Problem);

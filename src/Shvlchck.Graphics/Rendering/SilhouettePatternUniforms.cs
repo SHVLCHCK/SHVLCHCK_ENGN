@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -26,13 +26,19 @@ internal struct SilhouettePatternUniforms
     /// <summary>How much it swings, how much has grown, how much color is between its lines, and the reach.</summary>
     public Vector4 Shape;
 
-    /// <summary>How far a sprite is from the center of the figure, to the right and up. Then the size of a pixel of the art, or 0.</summary>
+    /// <summary>
+    /// How far a sprite is from the center of the figure, to the right and up. Then the size of a pixel of the art, or 0, and how much higher a part of
+    /// a figure becomes after it was turned.
+    /// </summary>
     public Vector4 Start;
 
     /// <summary>The middle of the figure, for a mesh.</summary>
     public Vector4 Center;
 
-    /// <summary>The width and height of the sprite, which are below 0 for one that is mirrored.</summary>
+    /// <summary>
+    /// The width and height of the sprite, which are below 0 for one that is mirrored. Then the cosine and sine of how far a part of a figure is turned,
+    /// so that the pattern goes on from one part to the next. On every other sprite, the pattern turns with it.
+    /// </summary>
     public Vector4 SpriteSize;
 
     /// <param name="silhouette">The shape, which must have a pattern.</param>
@@ -58,9 +64,9 @@ internal struct SilhouettePatternUniforms
             Repeats = new Vector4(pattern.Repeat, pattern.SecondRepeat, look.Chance, look.Look.HasHardEdges ? 1f : 0f),
             Motion = new Vector4(pattern.Flow, pattern.Spin, pattern.Stretch),
             Shape = new Vector4(pattern.Wobble, pattern.Grown, pattern.Fill, look.Reach),
-            Start = new Vector4(Vector3.Dot(fromCenter, camera.Right), Vector3.Dot(fromCenter, camera.Up), pixelSize, 0f),
+            Start = FindStart(fromCenter, silhouette.Sprite, pixelSize, camera),
             Center = new Vector4(center, 0f),
-            SpriteSize = new Vector4(silhouette.IsMesh ? Vector2.One : silhouette.Sprite.Size, 0f, 0f),
+            SpriteSize = FindSize(silhouette.IsMesh, silhouette.Sprite),
         };
     }
 
@@ -86,10 +92,28 @@ internal struct SilhouettePatternUniforms
             Repeats = new Vector4(pattern.Repeat, pattern.SecondRepeat, look.Chance, look.Look.HasHardEdges ? 1f : 0f),
             Motion = new Vector4(pattern.Flow, pattern.Spin, pattern.Stretch),
             Shape = new Vector4(pattern.Wobble, 1f, pattern.Fill, look.Reach),
-            Start = new Vector4(Vector3.Dot(fromCenter, camera.Right), Vector3.Dot(fromCenter, camera.Up), pixelSize, 0f),
+            Start = FindStart(fromCenter, guise.Sprite, pixelSize, camera),
             Center = new Vector4(center, 0f),
-            SpriteSize = new Vector4(guise.IsMesh ? Vector2.One : guise.Sprite.Size, 0f, 0f),
+            SpriteSize = FindSize(guise.IsMesh, guise.Sprite),
         };
+    }
+
+    private static Vector4 FindStart(Vector3 fromCenter, in SpriteInstance sprite, float pixelSize, in CameraPose camera)
+    {
+        if (!sprite.Part.IsPart)
+        {
+            return new Vector4(Vector3.Dot(fromCenter, camera.Right), Vector3.Dot(fromCenter, camera.Up), pixelSize, 0f);
+        }
+
+        ThingFrame figure = ThingFrame.OfSprite(Vector3.Zero, rotation: 0f, sprite.Facing, camera);
+        Vector3 onFigure = figure.FindDirection(fromCenter);
+        return new Vector4(onFigure.X, onFigure.Y, pixelSize, (float)sprite.Part.ExtraHeight);
+    }
+
+    private static Vector4 FindSize(bool isMesh, in SpriteInstance sprite)
+    {
+        (float sine, float cosine) = MathF.SinCos(sprite.Part.IsPart ? sprite.Rotation : 0f);
+        return new Vector4(isMesh ? Vector2.One : sprite.Size, cosine, sine);
     }
 
     /// <summary>On a pixelated texture, everything has the pixels of that one.</summary>

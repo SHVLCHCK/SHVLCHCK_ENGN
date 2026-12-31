@@ -100,8 +100,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 [ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) is only one room so far.
 
-- She glides, because nobody has movements yet.
-- When she turns to the other side, the shovel changes hands.
+- She swings through everything, because nobody can be hit yet.
+- For a moment in some turns, a part of her jumps from one drawn side to the next. Her head has seven sides, and most other parts have five.
+- When she looks away from you, her head covers a part of the raised pickaxe.
+- Where she shows behind the pillar, she is one flat color, and her arms cannot be told from her body.
 - Pressed against the back of the pillar, a little too much of her head shows above it.
 - The torches throw no shadows. The shadows come from one weak light above.
 - Nobody has tried it with a gamepad.

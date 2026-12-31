@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -589,7 +589,7 @@ public sealed class Frame
             look = look with { Width = pixel > 0f ? MathF.Max(MathF.Round(silhouette.Width / pixel), 1f) * pixel : look.Width };
         }
 
-        DrawList.Add(new SilhouetteInstance(look, sprite.Sheet.Texture, sprite.Layer) { Sprite = instance });
+        DrawList.Add(new SilhouetteInstance(look, sprite.Sheet.Texture, sprite.Layer) { Sprite = instance }, sprite.PartOf);
     }
 
     /// <summary>Draws the shape of a mesh in one color, or an edge around it. The mesh itself is not drawn.</summary>
@@ -628,7 +628,7 @@ public sealed class Frame
     public void Draw(in Guise guise, in Sprite sprite)
     {
         guise.ThrowIfImpossible();
-        DrawList.Add(CreateGuise(guise, sprite, SpriteInstance.Create(sprite)));
+        DrawList.Add(CreateGuise(guise, sprite, SpriteInstance.Create(sprite)), sprite.PartOf);
     }
 
     /// <summary>Draws a mesh in a guise, such as one that is burning away, in place of the mesh itself.</summary>
@@ -697,8 +697,8 @@ public sealed class Frame
         {
             Piece = piece,
             MiddleBeforeBreaking = movement.MiddleSeenFromSprite,
-            RotationBeforeBreaking = sprite.Rotation,
-        });
+            RotationBeforeBreaking = sprite.PartOf is null ? sprite.Rotation : 0f,
+        }, movement.Move(sprite.PartOf));
     }
 
     /// <summary>Draws a band along a way, such as the light behind something fast.</summary>
@@ -753,7 +753,7 @@ public sealed class Frame
         SpriteInstance instance = SpriteInstance.Create(sprite);
         sprite.Glow.ThrowIfImpossible();
         DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
-        DrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer, sprite.Glow, sprite.IsLit);
+        DrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer, sprite.Glow, sprite.IsLit, sprite.PartOf);
     }
 
     /// <summary>Draws a mesh.</summary>
@@ -903,6 +903,7 @@ public sealed class Frame
     /// </exception>
     public void DrawOnScreen(in Sprite sprite)
     {
+        ThrowIfPartOfFigure(sprite);
         SpriteInstance instance = SpriteInstance.Create(sprite);
         DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
         instance.Size = sprite.Size ?? instance.Size * sprite.Sheet.PixelsPerUnit;
@@ -927,6 +928,7 @@ public sealed class Frame
     /// </exception>
     public void DrawOnScreen(in Sprite sprite, ScreenArea clip)
     {
+        ThrowIfPartOfFigure(sprite);
         SpriteInstance instance = SpriteInstance.Create(sprite);
         DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
         instance.Size = sprite.Size ?? instance.Size * sprite.Sheet.PixelsPerUnit;
@@ -1076,6 +1078,14 @@ public sealed class Frame
             Width = MathF.Max(silhouette.Width, 1f / FindPixelsPerUnit(position)),
             Color = silhouette.Color with { Alpha = silhouette.Color.Alpha * alpha },
         };
+    }
+
+    private static void ThrowIfPartOfFigure(in Sprite sprite)
+    {
+        if (sprite.PartOf is not null)
+        {
+            throw new ArgumentException("A sprite on the screen cannot be a part of a figure. Leave out PartOf, and draw the parts from back to front.", nameof(sprite));
+        }
     }
 
     private GuiseInstance CreateGuise(in Guise guise, in Sprite sprite, in SpriteInstance instance)

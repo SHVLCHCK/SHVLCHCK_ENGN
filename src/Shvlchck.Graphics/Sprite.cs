@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -48,6 +48,12 @@ public readonly record struct Sprite(SpriteSheet Sheet)
 
     /// <summary>Gets how the sprite shines by itself in a dark world. It counts only for pictures with <see cref="WorldEffects"/> and for lit sprites.</summary>
     public Glow Glow { get; init; }
+
+    /// <summary>
+    /// Gets the figure that the sprite is a part of, such as the person whose arm it is, or null for a whole thing. It is only for the world and not for
+    /// the screen.
+    /// </summary>
+    public SpriteFigure? PartOf { get; init; }
 
     /// <summary>Gets the draw layer. A higher layer always covers a lower one, whatever their positions are.</summary>
     public int Layer { get; init; }

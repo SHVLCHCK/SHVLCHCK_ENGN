@@ -8,6 +8,7 @@ struct type_Scene
     float4x4 WorldToClip;
     float4 RightOf[3];
     float4 UpOf[3];
+    float4 RightOfViewer;
 };
 
 struct type_Placement
@@ -23,6 +24,9 @@ struct type_Placement
     float Rotation;
     float2 Size;
     float Facing;
+    float ExtraHeight;
+    float2 ToFigure;
+    float LastTurn;
     float Unused;
 };
 

@@ -12,6 +12,7 @@
     <ProjectReference Include="../../../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
     <ProjectReference Include="../../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
     <ProjectReference Include="../../../../src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
+    <InternalsVisibleTo Include="ActionRoguelite.Art" />
     <InternalsVisibleTo Include="Shvlchck.ActionRoguelite.Tests" />
   </ItemGroup>
 

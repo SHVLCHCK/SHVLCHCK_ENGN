@@ -4,7 +4,7 @@
 
 </div>
 
-The beginning of a dungeon game in which a heroine with a shovel digs through tunnels that change every night. So far it is one lit room in 3D, in which you can walk around.
+The beginning of a dungeon game in which a heroine with a shovel digs through tunnels that change every night. So far it is one lit room in 3D, in which you can walk around and swing her tools.
 
 [Start the game](docs/man/README.md#start-the-game) or check [the controls](docs/man/README.md#controls). [The plan](../../../docs/dev/Engine-Design.md#actionroguelite) says what is still to come.
 

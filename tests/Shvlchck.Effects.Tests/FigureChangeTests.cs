@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -397,6 +397,43 @@ public sealed class FigureChangeTests
     public void AValueThatDoesNotFitOwnPiecesIsFound(string old, string changed, string message)
     {
         Assert.Contains(message, EffectSamples.FindMistake(EffectSamples.Write(Break.Replace(old, changed))), StringComparison.Ordinal);
+    }
+
+    /// <summary>Where an arm covers the body, two flashes on top of each other would be brighter than one.</summary>
+    [Fact]
+    public void EachPartOfAFigureFlashesBeforeTheNextOneCoversIt()
+    {
+        Sprite part = figure with { PartOf = new SpriteFigure(Vector3.Zero, Width: 1f) };
+        Start(WriteLook("flash", ", \"seconds\": 0.5"));
+        Step(0.1f);
+        frame.Begin(blend: 1f, new ScreenSize(640, 360));
+        frame.UseCamera(flatCamera);
+
+        look.Draw(frame, [part, part]);
+        look.Draw(frame, [figure, figure]);
+
+        Assert.Equal(
+            [
+                DrawKind.Sprite, DrawKind.Silhouette, DrawKind.Sprite, DrawKind.Silhouette,
+                DrawKind.Sprite, DrawKind.Sprite, DrawKind.Silhouette, DrawKind.Silhouette,
+            ],
+            frame.DrawList.Items.ToArray().Select(item => item.Kind));
+    }
+
+    /// <summary>Otherwise holes would wander over a figure while its arms move.</summary>
+    [Fact]
+    public void AJointedFigureDissolvesAroundTheSamePlaceWhileItMoves()
+    {
+        Sprite part = figure with { PartOf = new SpriteFigure(Vector3.UnitX, Width: 1f) { Stretch = 1.5f } };
+        Start(WriteLook("dissolve", ", \"seconds\": 0.5"));
+        Step(0.1f);
+        frame.Begin(blend: 1f, new ScreenSize(640, 360));
+        frame.UseCamera(flatCamera);
+
+        look.Draw(frame, [part, part with { Position = new Vector3(3f, 4f, 0f) }]);
+
+        // The figure is 2 units high, and 1.5 times as high on the picture.
+        Assert.All(Guises.ToArray(), guise => Assert.Equal(new Vector3(1f, 1.5f, 0f), guise.Look.Center));
     }
 
     private static string WriteLook(string form, string more)

@@ -110,11 +110,41 @@
         "leanToTurn"
       ],
       "additionalProperties": false
+    },
+    "tools": {
+      "description": "What she can hold. She begins with the first one, and a key changes to the next one.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name. The parts of her figure that are only drawn with it say the same name.",
+            "type": "string"
+          },
+          "swing": {
+            "description": "The movement with which she swings it.",
+            "type": "string"
+          },
+          "secondsPerSwing": {
+            "description": "How many seconds after a swing the next one can begin.",
+            "type": "number",
+            "minimum": 0.02,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "name",
+          "swing",
+          "secondsPerSwing"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
     "formatVersion",
-    "walk"
+    "walk",
+    "tools"
   ],
   "additionalProperties": false
 }

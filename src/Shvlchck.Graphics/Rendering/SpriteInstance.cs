@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -25,6 +25,8 @@ internal struct SpriteInstance
     /// <summary>A number for the shader, which has a place for each way that a sprite can face.</summary>
     public SpriteFacing Facing;
 
+    public PartOfFigure Part;
+
     /// <summary>Checks a sprite and works out the values that it leaves open.</summary>
     public static SpriteInstance Create(in Sprite sprite)
     {
@@ -43,6 +45,7 @@ internal struct SpriteInstance
         NumberCheck.ThrowIfNotFinite(sprite.Rotation, nameof(sprite.Rotation));
 
         CheckFacing(sprite.Facing);
+        sprite.PartOf?.ThrowIfImpossible();
 
         return new SpriteInstance
         {
@@ -56,6 +59,7 @@ internal struct SpriteInstance
                 (float)(region.Y + region.Height) / texture.Height),
             Tint = PackedColor.From(sprite.Tint),
             Facing = sprite.Facing,
+            Part = sprite.PartOf is SpriteFigure figure ? PartOfFigure.From(figure, sprite.Position) : default,
         };
     }
 

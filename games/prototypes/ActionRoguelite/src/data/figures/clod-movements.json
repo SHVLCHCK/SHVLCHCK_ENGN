@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/movements.schema.json",
+  "formatVersion": 1,
+  "movements": {
+    "stand": {
+      "seconds": 1.7, "repeats": true, "flowSeconds": 0.2,
+      "poses": [
+        { "at": 0, "joints": { "body": { "high": 1 } } },
+        { "at": 0.5, "joints": { "body": { "high": 1.07 } } }
+      ]
+    }
+  }
+}

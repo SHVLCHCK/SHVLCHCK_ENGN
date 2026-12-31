@@ -15,6 +15,22 @@ internal sealed record HeroineFile
 
     [DataValue("How she walks.")]
     public required WalkSettings Walk { get; init; }
+
+    [DataValue("What she can hold. She begins with the first one, and a key changes to the next one.")]
+    public required IReadOnlyList<ToolEntry> Tools { get; init; }
+}
+
+/// <summary>Something that the heroine digs and fights with.</summary>
+internal sealed record ToolEntry
+{
+    [DataValue("The name. The parts of her figure that are only drawn with it say the same name.")]
+    public required string Name { get; init; }
+
+    [DataValue("The movement with which she swings it.")]
+    public required string Swing { get; init; }
+
+    [DataValue("How many seconds after a swing the next one can begin.", Minimum = 0.02, Maximum = 10)]
+    public required float SecondsPerSwing { get; init; }
 }
 
 /// <summary>The contents of <c>look.json</c>: the figures and the texts while playing.</summary>
@@ -34,17 +50,14 @@ internal sealed record LookFile
     [DataValue("How she shows behind a wall or a pillar.")]
     public required HiddenLook Hidden { get; init; }
 
-    [DataValue("The effect when she strikes sparks.", FileExtension = ".json")]
+    [DataValue("The effect at the blade of her tool when it hits.", FileExtension = ".json")]
     public required string Sparks { get; init; }
-
-    [DataValue("Where the sparks fly, in tiles: how high above the ground, and how far in front of her.")]
-    public required IReadOnlyList<float> SparksAt { get; init; }
 
     [DataValue("The font of the texts while playing.", FileExtension = ".json")]
     public required string Font { get; init; }
 
     [DataValue(
-        "The line at the lower edge. {view} and {light} become the names of what is chosen now, and the name of an action in braces, such as "
+        "The line at the lower edge. {view}, {light} and {tool} become the names of what is chosen now, and the name of an action in braces, such as "
             + "{next-view}, becomes its key or button.")]
     public required string HelpText { get; init; }
 
@@ -58,8 +71,11 @@ internal sealed record LookFile
 /// <summary>A drawn figure.</summary>
 internal sealed record FigureEntry
 {
-    [DataValue("The file that the art program wrote.", FileExtension = ".json")]
-    public required string Picture { get; init; }
+    [DataValue("The file with its joints and pictures, which the art program wrote.", FileExtension = ".json")]
+    public required string Figure { get; init; }
+
+    [DataValue("The file with its movements.", FileExtension = ".json")]
+    public required string Movements { get; init; }
 
     [DataValue("How high it is from the ground to the top, in tiles.", Minimum = 0.05, Maximum = 20)]
     public required float Height { get; init; }
@@ -74,7 +90,7 @@ internal sealed record FigureEntry
 /// <summary>What is seen of somebody who is behind something.</summary>
 internal sealed record HiddenLook
 {
-    [DataValue("The color that fills the shape. Its last two digits are how much of it covers the wall.")]
+    [DataValue("The color that fills the shape. It covers the wall, because see-through parts of a figure would show where they cover each other.")]
     public required Color Inside { get; init; }
 
     [DataValue("The color of the line around the shape.")]

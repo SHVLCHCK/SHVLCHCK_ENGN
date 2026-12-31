@@ -2,28 +2,28 @@
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Games.ActionRoguelite.Figures;
+using Shvlchck.Games.ActionRoguelite.Figures.Files;
 
 namespace Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 
-/// <summary>A figure from a file, ready to be drawn. Parts that it has on both sides are here twice.</summary>
+/// <summary>A figure from a file, ready to be drawn.</summary>
 internal sealed class CartoonFigure
 {
     public const string ErrorCode = "CARTOON1";
 
     private const int NumbersOfAPlace = 3;
 
-    private CartoonFigure(CartoonFigureFile file, IReadOnlyList<SolidCartoonPart> parts)
+    private CartoonFigure(CartoonFigureFile file, IReadOnlyDictionary<string, CartoonPiece> pieces)
     {
         File = file;
-        Parts = parts;
-        Bounds = parts.Select(part => part.Shape.Bounds).Aggregate((all, next) => all.Hold(next));
+        Pieces = pieces;
     }
 
     public CartoonFigureFile File { get; }
 
-    public IReadOnlyList<SolidCartoonPart> Parts { get; }
-
-    public Sphere Bounds { get; }
+    /// <summary>What is drawn alone, by the name of its picture.</summary>
+    public IReadOnlyDictionary<string, CartoonPiece> Pieces { get; }
 
     /// <summary>Reads a figure.</summary>
     /// <param name="data">The folder with the text files.</param>
@@ -33,32 +33,76 @@ internal sealed class CartoonFigure
     public static CartoonFigure Load(GameData data, string fileName, CartoonColorsFile colors)
     {
         CartoonFigureFile file = data.Read(fileName, CartoonFigureFile.Format);
-        List<string> joints = [];
-        List<SolidCartoonPart> parts = [];
+        FigureSkeleton skeleton = new(file.Build, fileName);
+        FigureFrames frames = new(skeleton);
+        skeleton.Solve(new JointPose[skeleton.JointNames.Count], new Vector3[skeleton.SwingCount], frames);
 
         try
         {
-            foreach ((string name, CartoonPart part) in file.Parts)
-            {
-                parts.Add(CreatePart(name, part, colors, joints, isOnLeft: false));
-
-                if (part.IsOnBothSides == true)
-                {
-                    parts.Add(CreatePart(name, part, colors, joints, isOnLeft: true));
-                }
-            }
-
-            if (parts.Count == 0 || file.Sides.Count == 0)
-            {
-                throw new ArtFileException("It needs at least one part and one side.");
-            }
-
-            return new CartoonFigure(file, parts);
+            return new CartoonFigure(
+                file, file.Pictures.ToDictionary(pair => pair.Key, pair => CreatePiece(pair.Key, pair.Value, file, colors, skeleton, frames)));
         }
         catch (ArtFileException exception)
         {
             throw new ShvlchckException(ErrorCode, $"{fileName}: {exception.Message}");
         }
+    }
+
+    private static CartoonPiece CreatePiece(
+        string name, CartoonPieceEntry entry, CartoonFigureFile file, CartoonColorsFile colors, FigureSkeleton skeleton, FigureFrames frames)
+    {
+        if (entry.Parts.Count == 0 || entry.Around.Count == 0 || entry.Above.Count == 0)
+        {
+            throw new ArtFileException($"The picture '{name}' needs at least one part, and one number each in 'around' and 'above'.");
+        }
+
+        FigurePart user = file.Build.Parts.FirstOrDefault(part => part.Picture == name && part.IsMirrored != true)
+            ?? throw new ArtFileException($"No part of the build shows the picture '{name}' without mirroring it.");
+        bool isAlsoMirrored = file.Build.Parts.Any(part => part.Picture == name && part.IsMirrored == true);
+        List<string> joints = [];
+        List<SolidCartoonPart> parts = [];
+
+        foreach (string partName in entry.Parts)
+        {
+            CartoonPart part = file.Parts.GetValueOrDefault(partName) ?? throw new ArtFileException($"The picture '{name}' needs the part '{partName}', which is missing.");
+            parts.Add(CreatePart(partName, part, colors, joints, isOnLeft: false));
+
+            if (part.IsOnBothSides == true && !isAlsoMirrored)
+            {
+                parts.Add(CreatePart(partName, part, colors, joints, isOnLeft: true));
+            }
+        }
+
+        return new CartoonPiece(parts, FindPlace(user, skeleton, frames), entry, [.. (entry.OpenAt ?? []).Select(ReadBall)]);
+    }
+
+    /// <summary>Finds from where the shapes of a picture are seen as its own: the joint or the bone on which it hangs.</summary>
+    private static PlaceInSpace FindPlace(FigurePart user, FigureSkeleton skeleton, FigureFrames frames)
+    {
+        if (user.Turned is not null)
+        {
+            return PlaceInSpace.Ground;
+        }
+
+        if (user.On is not null)
+        {
+            return frames.Joints[skeleton.FindJoint(user.On, user.Picture)];
+        }
+
+        if (user.Limb is null || user.Bone is null)
+        {
+            throw new ArtFileException($"The part with the picture '{user.Picture}' needs either 'on' with a joint, or 'limb' and 'bone'.");
+        }
+
+        BoneInSpace bone = frames.Bones[skeleton.FindBone(user.Limb, user.Bone.Value, user.Picture)];
+        return new PlaceInSpace(bone.Start, bone.Turn, 1f);
+    }
+
+    private static Sphere ReadBall(IReadOnlyList<float> numbers)
+    {
+        return numbers.Count == 4
+            ? new Sphere(new Vector3(numbers[0], numbers[1], numbers[2]), numbers[3])
+            : throw new ArtFileException("A ball in 'openAt' needs four numbers.");
     }
 
     private static SolidCartoonPart CreatePart(string name, CartoonPart part, CartoonColorsFile colors, List<string> joints, bool isOnLeft)
@@ -191,6 +235,17 @@ internal sealed class CartoonFigure
 
     /// <summary>A mistake in a file, before it is known which one.</summary>
     private sealed class ArtFileException(string message) : Exception(message);
+}
+
+/// <summary>What is drawn alone, because it moves together, such as a hand.</summary>
+/// <param name="Parts">Its shapes. Those that the figure has on both sides are here twice, unless the whole piece is.</param>
+/// <param name="Hangs">Where it hangs on the standing figure, and how that joint or bone is turned.</param>
+/// <param name="Entry">What the file says.</param>
+/// <param name="OpenPlaces">Where its edge has no line.</param>
+internal sealed record CartoonPiece(
+    IReadOnlyList<SolidCartoonPart> Parts, PlaceInSpace Hangs, CartoonPieceEntry Entry, IReadOnlyList<Sphere> OpenPlaces)
+{
+    public Sphere Bounds { get; } = Parts.Select(part => part.Shape.Bounds).Aggregate((all, next) => all.Hold(next));
 }
 
 /// <summary>One part of a figure.</summary>

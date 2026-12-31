@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 1
+      "const": 2
     },
     "pixelsPerUnit": {
       "description": "How many pixels of the picture are as long as 1 in this file.",
@@ -42,7 +42,7 @@
           "maximum": 20
         },
         "inside": {
-          "description": "How many pixels wide the lines between the parts are.",
+          "description": "How many pixels wide the lines between the parts and at the edge of each picture are.",
           "type": "number",
           "minimum": 0,
           "maximum": 20
@@ -63,7 +63,7 @@
       "additionalProperties": false
     },
     "light": {
-      "description": "The light that decides which tone of a color shows. It stays in front of the figure, whatever side is drawn.",
+      "description": "The light that decides which tone of a color shows. It stays in front of what is drawn, from whatever side.",
       "type": "object",
       "properties": {
         "from": {
@@ -93,32 +93,255 @@
       ],
       "additionalProperties": false
     },
-    "sides": {
-      "description": "The sides to draw. The game shows a side that is missing here with the mirrored picture of the opposite one. 0 degrees is the front, 90 is a figure that looks to the right, and 180 is its back.",
-      "type": "array",
-      "items": {
+    "height": {
+      "description": "How high the standing figure is, from the ground to its top. The game makes this as high as its own files say.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10000
+    },
+    "build": {
+      "description": "The joints of the figure, and which picture hangs on which of them. The game gets the same.",
+      "type": "object",
+      "properties": {
+        "joints": {
+          "description": "The joints. One that hangs on another comes after it.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "Where it is while the figure stands: forward, up and to its right.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "on": {
+                "description": "The joint that carries it along. Left out, it stays on the ground, such as a foot.",
+                "type": "string"
+              },
+              "group": {
+                "description": "A name for joints that belong together, such as legs. While a figure runs, a blow can leave them out.",
+                "type": "string"
+              },
+              "holds": {
+                "description": "Something else that it can hold on to, such as a second hand on a shovel. The movements say when.",
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "description": "The joint.",
+                    "type": "string"
+                  },
+                  "at": {
+                    "description": "The place on it, while the figure stands.",
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "required": [
+                  "on",
+                  "at"
+                ],
+                "additionalProperties": false
+              },
+              "swings": {
+                "description": "Makes it swing after the figure by itself, such as a ponytail or a ring of keys.",
+                "type": "object",
+                "properties": {
+                  "end": {
+                    "description": "Where its loose end is while the figure stands.",
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "swingsPerSecond": {
+                    "description": "How often it would swing back and forth in one second.",
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 30
+                  },
+                  "calm": {
+                    "description": "How quickly it calms down. 0 never does, and 1 comes back without swinging.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "mostDegrees": {
+                    "description": "How far it turns at most, in degrees.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 170
+                  }
+                },
+                "required": [
+                  "end",
+                  "swingsPerSecond",
+                  "calm",
+                  "mostDegrees"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "at"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "limbs": {
+          "description": "Arms and legs with two bones. Movements move their ends, and the joint in the middle follows.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "description": "The joint that carries the upper end, such as the hips.",
+                "type": "string"
+              },
+              "points": {
+                "description": "The places while the figure stands: the upper end, the knee or elbow, and the lower end.",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "to": {
+                "description": "The joint at the lower end, such as a foot. The bones become a little longer when it is too far away.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "on",
+              "points",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "parts": {
+          "description": "The parts that are drawn. Of two that are equally near to the viewer, the later one covers the earlier one.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "picture": {
+                "description": "The name of its picture.",
+                "type": "string"
+              },
+              "on": {
+                "description": "The joint on which it hangs. Give either this or a limb.",
+                "type": "string"
+              },
+              "limb": {
+                "description": "The limb whose bone it follows.",
+                "type": "string"
+              },
+              "bone": {
+                "description": "Which bone of the limb it is.",
+                "enum": [
+                  "upper",
+                  "lower"
+                ]
+              },
+              "turned": {
+                "description": "How it is turned on the joint, in degrees: its front up, its right side up, and around itself to the right. It is for something that is drawn by itself and upright, such as a tool, with the joint at 0, 0, 0.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "isMirrored": {
+                "description": "True for the mirrored picture, such as a left arm with the picture of the right one.",
+                "type": "boolean"
+              },
+              "onlyWith": {
+                "description": "Draws it only while this is chosen, such as one of two tools.",
+                "type": "string"
+              },
+              "nearer": {
+                "description": "How much nearer to the viewer it counts than it is, so that it covers what it touches. Below 0, it counts as farther away.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "picture"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "joints",
+        "parts"
+      ],
+      "additionalProperties": false
+    },
+    "pictures": {
+      "description": "The pictures of which the build speaks. Each is drawn alone and from several sides.",
+      "type": "object",
+      "additionalProperties": {
         "type": "object",
         "properties": {
-          "name": {
-            "description": "The name, which the game uses too.",
-            "type": "string"
+          "parts": {
+            "description": "The names of its shapes. One that the figure has on both sides is there twice, but only once in a picture that the build also uses mirrored.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
-          "degrees": {
-            "description": "How far the figure is turned to the right side of the picture.",
-            "type": "number",
-            "minimum": 0,
-            "maximum": 180
+          "around": {
+            "description": "From where it is drawn, in degrees around it: 0 is the front, 90 its right side, and 180 its back. The game mirrors the pictures for the other side.",
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          },
+          "above": {
+            "description": "How far from above it is drawn, in degrees. Each goes with each of the directions around it.",
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          "isUneven": {
+            "description": "True when its right side looks different from its left one, so that the game must not mirror it.",
+            "type": "boolean"
+          },
+          "isLitFromFront": {
+            "description": "True for something that turns a lot, such as an arm. The light then comes from the viewer, and not from above.",
+            "type": "boolean"
+          },
+          "openAt": {
+            "description": "Balls at whose places the picture has no line at its edge, because another picture goes on there, such as at an elbow: forward, up, to the right, and from the middle to the edge.",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
           }
         },
         "required": [
-          "name",
-          "degrees"
+          "parts",
+          "around",
+          "above"
         ],
         "additionalProperties": false
       }
     },
     "parts": {
-      "description": "The parts. Where two of them meet, there is a line.",
+      "description": "The shapes of which the pictures are made. Where two of them meet, there is a line.",
       "type": "object",
       "additionalProperties": {
         "type": "object",
@@ -368,7 +591,9 @@
     "degreesFromAbove",
     "lines",
     "light",
-    "sides",
+    "height",
+    "build",
+    "pictures",
     "parts"
   ],
   "additionalProperties": false

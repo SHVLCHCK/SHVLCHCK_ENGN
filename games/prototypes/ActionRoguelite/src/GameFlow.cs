@@ -73,10 +73,11 @@ internal sealed class GameFlow
 
     /// <summary>Plays one step. It steps either the menu or the room, so that one button press never does both.</summary>
     /// <param name="direction">Where the player steers. Each part is from -1 to 1, and Y points away from the viewer.</param>
-    /// <param name="isStriking">Whether the player wants to strike sparks.</param>
+    /// <param name="isSwinging">Whether the player wants to swing the tool.</param>
+    /// <param name="isChangingTool">Whether the player wants the next tool.</param>
     /// <param name="input">What the player does in the menus.</param>
     /// <returns>True when time went by in the room.</returns>
-    public bool Step(Vector2 direction, bool isStriking, in MenuInput input)
+    public bool Step(Vector2 direction, bool isSwinging, bool isChangingTool, in MenuInput input)
     {
         AreLicensesRequested = false;
 
@@ -92,7 +93,7 @@ internal sealed class GameFlow
             return false;
         }
 
-        Visit.Step(direction, isStriking);
+        Visit.Step(direction, isSwinging, isChangingTool);
         return true;
     }
 

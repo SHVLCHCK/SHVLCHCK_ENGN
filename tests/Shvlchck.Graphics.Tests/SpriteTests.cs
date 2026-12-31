@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
 using System.Runtime.CompilerServices;
@@ -94,12 +94,60 @@ public sealed class SpriteTests
     }
 
     [Fact]
+    public void AWholeThingHasOnlyZerosForItsFigure()
+    {
+        PartOfFigure part = SpriteInstance.Create(new Sprite(FakeGraphics.CreateSheet())).Part;
+
+        Assert.Equal(default, part);
+        Assert.False(part.IsPart);
+        Assert.Equal(1f, part.Stretch);
+    }
+
+    [Fact]
+    public void APartKnowsWhereItsFigureStands()
+    {
+        Sprite arm = new(FakeGraphics.CreateSheet())
+        {
+            Position = new Vector3(3f, 2f, 5f),
+            PartOf = new SpriteFigure(new Vector3(2.5f, 0f, 5.25f), Width: 3f) { Stretch = 1.5f },
+        };
+
+        PartOfFigure part = SpriteInstance.Create(arm).Part;
+
+        Assert.True(part.IsPart);
+        Assert.Equal((-0.5f, 0.25f, 1.5f, 1.5f), ((float)part.ToFigureX, (float)part.ToFigureZ, (float)part.HalfWidth, part.Stretch));
+    }
+
+    [Theory]
+    [InlineData(float.NaN, 1f, 1f)]
+    [InlineData(0f, 0f, 1f)]
+    [InlineData(0f, 1f, 0f)]
+    [InlineData(0f, 1f, float.PositiveInfinity)]
+    public void AFigureNeedsPossibleNumbers(float x, float width, float stretch)
+    {
+        Sprite arm = new(FakeGraphics.CreateSheet()) { PartOf = new SpriteFigure(new Vector3(x, 0f, 0f), width) { Stretch = stretch } };
+
+        Assert.ThrowsAny<ArgumentException>(() => SpriteInstance.Create(arm));
+    }
+
+    [Fact]
+    public void ASpriteOnTheScreenCannotBeAPartOfAFigure()
+    {
+        Sprite arm = new(FakeGraphics.CreateSheet()) { PartOf = new SpriteFigure(Vector3.Zero, Width: 1f) };
+        Frame frame = FakeGraphics.CreateFrame();
+
+        Assert.Contains("PartOf", Assert.Throws<ArgumentException>(() => frame.DrawOnScreen(arm)).Message);
+        Assert.Contains("PartOf", Assert.Throws<ArgumentException>(() => frame.DrawOnScreen(arm, new ScreenArea(0f, 0f, 9f, 9f))).Message);
+    }
+
+    [Fact]
     public void TheStructuresForTheShadersHaveNoGaps()
     {
-        Assert.Equal(48, Unsafe.SizeOf<SpriteInstance>());
+        Assert.Equal(56, Unsafe.SizeOf<SpriteInstance>());
         Assert.Equal(36, Unsafe.SizeOf<GpuMeshVertex>());
         Assert.Equal(160, Unsafe.SizeOf<MeshUniforms>());
-        Assert.Equal(160, Unsafe.SizeOf<SceneUniforms>());
+        Assert.Equal(176, Unsafe.SizeOf<SceneUniforms>());
+        Assert.Equal(160, Unsafe.SizeOf<SilhouetteUniforms>());
         Assert.Equal(112, Unsafe.SizeOf<LightUniforms>());
         Assert.Equal(80, Unsafe.SizeOf<EffectsUniforms>());
         Assert.Equal(96, Unsafe.SizeOf<BrightSkyUniforms>());

@@ -10,8 +10,20 @@ namespace Shvlchck.Games.ActionRoguelite.Art;
 /// <summary>Draws all pictures of the game from the text files in its folder <c>art</c>, and saves them in its data folder.</summary>
 internal static class GameArt
 {
+    /// <summary>
+    /// So many bytes may the pictures of one figure need on the graphics card, with their smaller copies. More sides and pictures are quickly added, and
+    /// nobody sees how much memory they need, so the tests check it.
+    /// </summary>
+    public const int MostBytesOfAFigure = 8 * 1024 * 1024;
+
     /// <summary>The figures. Each has a text file in <c>art/figures</c>.</summary>
     public static IReadOnlyList<string> FigureNames { get; } = ["heroine", "clod"];
+
+    /// <summary>
+    /// Figures that the game does not have yet. Their files show that the format is also right for four legs and for a giant with a ring of keys, and
+    /// the tests draw them. Move a name to the others when the game needs it.
+    /// </summary>
+    public static IReadOnlyList<string> PlannedFigureNames { get; } = ["rat", "landlord"];
 
     /// <summary>Draws and saves everything.</summary>
     /// <param name="gameFolder">The folder of the game.</param>
@@ -28,7 +40,7 @@ internal static class GameArt
         {
             CartoonSheet sheet = DrawFigure(textFiles, name);
             sheet.Picture.SavePng(Path.Combine(dataFolder, "figures", $"{name}.png"));
-            File.WriteAllText(Path.Combine(dataFolder, "figures", $"{name}.json"), DescribeFigure(sheet, name));
+            File.WriteAllText(Path.Combine(dataFolder, "figures", $"{name}.json"), DescribeFigure(sheet));
         }
 
         foreach ((string name, Image picture) in DrawSurfaces(textFiles))
@@ -37,13 +49,13 @@ internal static class GameArt
         }
     }
 
-    /// <summary>Draws one figure from all sides.</summary>
+    /// <summary>Draws all pieces of one figure from all sides.</summary>
     /// <param name="textFiles">The folder <c>art</c> of the game.</param>
     /// <param name="name">Its name.</param>
     public static CartoonSheet DrawFigure(GameData textFiles, string name)
     {
         CartoonColorsFile colors = textFiles.Read(CartoonColorsFile.FileName, CartoonColorsFile.Format);
-        return CartoonSheet.Draw(CartoonFigure.Load(textFiles, $"figures/{name}.json", colors));
+        return CartoonSheet.Draw(CartoonFigure.Load(textFiles, $"figures/{name}.json", colors), $"figures/{name}.png");
     }
 
     /// <summary>Draws the ground and the walls of the rooms.</summary>
@@ -67,8 +79,8 @@ internal static class GameArt
     }
 
     /// <summary>Gives the text of the file that belongs to a picture.</summary>
-    public static string DescribeFigure(CartoonSheet sheet, string name)
+    public static string DescribeFigure(CartoonSheet sheet)
     {
-        return sheet.Describe($"figures/{name}.png", "../../schemas/figure-picture.schema.json");
+        return sheet.Describe("../../schemas/jointed-figure.schema.json");
     }
 }

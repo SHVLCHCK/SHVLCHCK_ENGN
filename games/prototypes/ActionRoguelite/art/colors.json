@@ -15,8 +15,9 @@
     "gold": { "dark": "#a8711d", "middle": "#efb53a", "light": "#ffe07d" },
     "metal": { "dark": "#7788a3", "middle": "#b7c6da", "light": "#eef5ff" },
     "wood": { "dark": "#6e4022", "middle": "#a86b38", "light": "#d09552" },
-    "earth": { "dark": "#4d2c1f", "middle": "#7d4c31", "light": "#a56d47" },
+    "fur": { "dark": "#3f3540", "middle": "#655866", "light": "#8d7d8b" },
+    "earth": { "dark": "#7c4629", "middle": "#b1713f", "light": "#d79c5e" },
     "stone": { "dark": "#5b4a45", "middle": "#8b7469", "light": "#b39c8c" },
-    "leaf": { "dark": "#3c6a2a", "middle": "#6aa53c", "light": "#9ccd5a" }
+    "leaf": { "dark": "#4a8230", "middle": "#7fc046", "light": "#b6e66c" }
   }
 }

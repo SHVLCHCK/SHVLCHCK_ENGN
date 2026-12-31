@@ -53,7 +53,8 @@
       { "action": "move-down", "text": "Move down" },
       { "action": "move-left", "text": "Move left" },
       { "action": "move-right", "text": "Move right" },
-      { "action": "strike", "text": "Strike sparks" },
+      { "action": "swing", "text": "Swing" },
+      { "action": "next-tool", "text": "Next tool" },
       { "action": "next-view", "text": "Next view" },
       { "action": "next-light", "text": "Next light" },
       { "action": "pause", "text": "Pause" }

@@ -1,6 +1,6 @@
 # ActionRoguelite
 
-The beginning of a dungeon game. A heroine with a shovel stands in a cellar with four torches, a pit, a pillar and four clods of earth, and you walk her around. There are no fights yet, and nothing to win.
+The beginning of a dungeon game. A heroine with a shovel stands in a cellar with four torches, a pit, a pillar and four clods of earth, and you walk her around and let her swing it. There are no fights yet, and nothing to win.
 
 The room is there to try how it all looks. People and clods are drawn pictures that stand in a 3D world. She can go behind the pillar, and then a line shows where she is.
 
@@ -9,7 +9,8 @@ The room is there to try how it all looks. People and clods are drawn pictures t
 | | Keyboard | Mouse | Gamepad |
 |---|---|---|---|
 | Walk | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
-| Strike sparks with the shovel | Space | | Bottom button |
+| Swing the shovel or the pickaxe | Space | | Bottom button |
+| Change between shovel and pickaxe | Q | | Right face button |
 | Look from another height | V | | Top button |
 | Change the light | L | | Left face button |
 | Pause | Escape or P | | Start button |
@@ -20,7 +21,9 @@ The room is there to try how it all looks. People and clods are drawn pictures t
 | Turn the pages of **How to play** | Left and right arrow keys, or A and D | Click **< Previous** and **Next >** | Left stick or direction buttons |
 | Go on after a pause | Escape, Backspace or P | | Right face button or Start button |
 
-These are the keys and buttons at the start. You can choose others in the settings, except for the menus. The line at the bottom of the picture names the keys that you have now, and says which view and which light you see.
+These are the keys and buttons at the start. You can choose others in the settings, except for the menus. The line at the bottom of the picture names the keys that you have now, and says which view, which light and which tool you have.
+
+She can swing while she runs. When you press again during a swing, the next one follows at once. The pickaxe is slower than the shovel, and so far both hit nothing but the air.
 
 Push the stick a little to walk slowly. The game also pauses when you switch to another window.
 

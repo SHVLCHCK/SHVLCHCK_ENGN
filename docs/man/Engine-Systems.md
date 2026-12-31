@@ -125,7 +125,7 @@ The engine has none of these. A game that needs one stops here. This list has th
 | Upgrades that change numbers while the game runs (planned) | Stronger weapons, power-ups to choose, perks | `Shvlchck.Fights`, in which one weapon can be exchanged for another from the file | A few finished weapons, one after the other |
 | Levels put together by chance (planned) | Random dungeons, procedural levels, roguelikes | `Shvlchck.TileMaps`, `Shvlchck.Travel` | Levels that a person made, one after the other |
 | Rooms in 3D from a map (planned) | Dungeons in 3D, walls and floors from tiles | `MeshData` and `Upright` sprites in `Shvlchck.Graphics`, `Shvlchck.TileMaps` | A map seen from straight above |
-| Figures of parts that move at their joints (planned) | Skeletons, bones, cutout animation | `Shvlchck.Figures` and `Shvlchck.Animation`, which play finished pictures | Figures with a picture for each moment |
+| Figures of parts that move at their joints (planned) | Skeletons, bones, cutout animation | `Shvlchck.Figures` and `Shvlchck.Animation`, which play finished pictures, and `Sprite.PartOf`, which only keeps parts together | Figures with a picture for each moment |
 | Shops and money | Trading, currency, upgrades to buy | `Shvlchck.Menus`, `Shvlchck.Conversations` | Points that only count |
 | Experience, levels of a character and skills | Leveling up, skill trees, attributes | `Shvlchck.SavedGames` | Levels that get harder |
 | Crafting, building and farming | Recipes, base building, growing plants | `Shvlchck.Grids`, `Shvlchck.TileMaps` | Levels that are finished from the start |

@@ -2173,6 +2173,33 @@ frame.Draw(new Sprite(pictures)
 
 In a dark world, give it `IsLit = true`, so that the light, its shadows and [lamps](#lamps-in-a-world-with-depth) change it as they change models.
 
+**A person can be made of several sprites,** such as a body and an arm that turns. Give all of them the same `PartOf`, and they count as one thing:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/PersonOfParts.cs -->
+```csharp
+float stretch = camera.GetUprightStretch(placeOnGround, frame.ScreenSize);
+SpriteFigure person = new(placeOnGround, Width: 1.5f) { Stretch = stretch };
+
+foreach (PersonPart part in parts)
+{
+    frame.Draw(new Sprite(pictures)
+    {
+        Region = part.Picture,
+        Position = placeOnGround + new Vector3(part.Middle.X, part.Middle.Y * stretch, 0f),
+        Size = part.Size,
+        Rotation = part.Turn,
+        Facing = SpriteFacing.Upright,
+        PartOf = person,
+    });
+}
+```
+
+- The parts cover each other in the order in which you draw them, so draw the farthest one first. Two people who stand close never mix their arms and legs.
+- The figure throws one shadow, and no part throws a shadow on another.
+- Leave the stretch out of `Size`. With `Stretch`, an arm that is turned keeps its right shape too.
+- A `Silhouette`, a `Guise` and a `FigureLook` need the same `PartOf` in their sprites. `FigureLook` takes up to 48 sprites for one figure.
+- For an outline around the whole person, draw the outlines of all parts first and the parts after them.
+
 ### Free what is no longer needed
 
 Textures and meshes stay on the graphics card until the game ends. A game with many levels can free those of the last one:

@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "movements",
+  "description": "The movements of a figure with joints, as poses between which it flows.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "movements": {
+      "description": "The movements, by name.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "seconds": {
+            "description": "How many seconds it takes once. Give either this or the length of a round.",
+            "type": "number",
+            "minimum": 0.02,
+            "maximum": 600
+          },
+          "roundLength": {
+            "description": "How far the figure goes in one round, in its own units. The movement is then as fast as the figure, and its feet do not slide.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 100000
+          },
+          "repeats": {
+            "description": "True for a movement that begins again when it ends.",
+            "type": "boolean"
+          },
+          "flowSeconds": {
+            "description": "How many seconds the figure needs to flow into it from whatever it did before.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "leftFollows": {
+            "description": "Joints whose partner on the other side does the same half a round later. Their names begin with 'right-', and those of the partners with 'left-'.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "moments": {
+            "description": "Moments of which the game wants to know, such as when a foot is down: the part of the movement that is over, from 0 to 1.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "poses": {
+            "description": "The poses, in order. Each names only the joints that it cares about.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The moment, as the part of the movement that is over.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "joints": {
+                  "description": "The joints, by name.",
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "move": {
+                        "description": "How far it is from its place while standing: forward, up and to the right, seen from the joint that carries it.",
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "turn": {
+                        "description": "How it is turned, in degrees: its front up, its right side up, and around itself to the right.",
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      },
+                      "hold": {
+                        "description": "How firmly it holds on to what it can hold: 0 is not at all, and 1 is firmly.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "high": {
+                        "description": "How many times as high everything on it is. It gets thinner by itself.",
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 5
+                      },
+                      "bend": {
+                        "description": "For the end of an arm or a leg: how far its elbow or knee goes around, in degrees.",
+                        "type": "number"
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "joints"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "flowSeconds",
+          "poses"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "movements"
+  ],
+  "additionalProperties": false
+}

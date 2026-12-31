@@ -6961,7 +6961,7 @@ She gets a dark outline and two or three tones. SFXEDTR has the same cartoon sty
 - **She can hold anything.** Three tools need three pictures, and not every movement three times.
 - **Movements flow into each other** and can be mixed, such as running with the legs while the arms swing.
 - **The controls never wait for a picture,** because a movement can change at any moment.
-- **Little memory.** The walking and running pictures of Deep Sett's heroine take about 51 MB on the graphics card. As finished pictures two and a half times as tall, they would need about 320 MB from 16 sides, and about 80 even from only 4. In parts, a whole person should need only a small share of that. Step A2 measures it.
+- **Little memory.** The walking and running pictures of Deep Sett's heroine take about 51 MB on the graphics card. As finished pictures two and a half times as tall, they would need about 320 MB from 16 sides, and about 80 even from only 4. In parts, the heroine with two tools and three movements takes 7.3 MB, and more movements add nothing.
 - **A step toward 3D characters.** Joints, key poses and mixing movements are also what a moving 3D character needs, as in XCOM 2. The 3D model itself is still missing then.
 
 **What we have already** is more than the first outline said. The art programs have a **skeleton with depth**: `tools/Shvlchck.PixelArt/Puppets` works out every joint from key poses in text files and shows it from any side. Deep Sett's heroine has movements there for standing, walking, running, turning, swinging, digging, rolling and being hurt. Step A2 takes that idea into the running game. "Well, Spoken" puts large people together from parts while the game runs (`Shvlchck.Figures`), but they only lean, look around and speak.
@@ -6969,7 +6969,7 @@ She gets a dark outline and two or three tones. SFXEDTR has the same cartoon sty
 **What is difficult about it:**
 
 - **Turning.** A flat arm looks wrong when it points at the viewer. So each part is drawn from about five sides, and the other three are mirrored. Some parts, such as arms, also need a few pictures for how far they point toward the viewer.
-- **One person must stay one thing.** Two people who stand close must not mix their arms and legs. Outline, white flash and dissolving already work for a figure of several sprites (`Silhouette`, `FigureLook`, `Guise`). What is missing is the **order of drawing**: each sprite is sorted by its own middle. A `DrawnPicture` for each person is no way out as it is, because it is never see-through.
+- **One person must stay one thing.** Two people who stand close must not mix their arms and legs. Outline, white flash and dissolving already work for a figure of several sprites (`Silhouette`, `FigureLook`, `Guise`). What was missing is the **order of drawing**: each sprite was sorted by its own middle. Since step A2, `Sprite.PartOf` says which figure a sprite belongs to.
 
 **Rooms are cut open.** The walls toward the viewer are only knee-high, so that nobody disappears behind them. Only one room is drawn at a time, which also keeps lamps from shining into the next one.
 
@@ -7059,7 +7059,7 @@ Checked in the code on 2026-12-30, before step A. What step A changed is in brac
 **Still missing:**
 
 - **An upright sprite looks squashed from a slant,** because it only turns around the vertical axis. Making it taller by the same share should cancel this. Its shadow then grows too, which step A checks. (Solved by `Camera.GetUprightStretch`.)
-- **Parts of one person cannot be kept together** in the order of drawing. A small addition to `Shvlchck.Graphics` in step A2.
+- **Parts of one person cannot be kept together** in the order of drawing. A small addition to `Shvlchck.Graphics` in step A2. (Solved by `Sprite.PartOf`.)
 - **Lamps throw no shadows** and shine through walls. Rooms are cut open and only one is drawn, which is enough for this game.
 - **Nothing puts levels together,** and no part of the engine makes 3D shapes from a tile map. (`src/Rooms` of the game makes the shapes now.)
 
@@ -7138,10 +7138,10 @@ What an upgrade, a jar or a charm *does* is C#. The files hold its numbers. The 
 | Risk | What we do about it |
 |---|---|
 | **Flat figures look like cardboard in a 3D room** | Step A is only about that, and csb judges it. The ways out are a softer light and a steeper or flatter camera |
-| **Figures with joints move like paper dolls** | Step A2 is only about that. More sides, or finished pictures from the same poses |
+| **Figures with joints move like paper dolls** | Step A2 was only about that. In the recorded pictures they do not, and csb judges it in a window. The way out is still finished pictures from the same poses |
 | **A crowd is a mess in which one sees nothing** | Few attack at once, warnings lie on the floor above everything else, and clods are dull while attackers stand out. csb plays it in step C with plain rooms |
 | It is slow with many enemies, lamps and effects | The crowd alone is measured before this game, and everything together in C and I. The ways out are fewer in a room (about 80 are enough for the game), fewer lamps, and effects that leave out parts |
-| The large pictures need too much memory or load too long | Parts instead of finished pictures, and only the enemies of the current level are loaded. Step A2 measures it and sets a limit |
+| The large pictures need too much memory or load too long | Parts instead of finished pictures, and only the enemies of the current level are loaded. Step A2 set a limit: 8 MB for each figure and 64 MB for all that are loaded at once |
 | Random dungeons feel random and not designed | People make the rooms, and chance only puts them together |
 | A night cannot be finished | The check goes through 10,000 nights |
 | **The bag interrupts the fun** | It never opens in a fight, picking up needs no button, and one press sends everything over. If 12 squares annoy csb, the number is in a data file |
@@ -11567,22 +11567,100 @@ Tests cover the file checks, blending, the moments, the drawing order, and that 
 Done when she runs, turns, swings and changes her tool on csb's PC. In your report, attach short animated pictures of running, turning and swinging, and of two figures passing each other, and ask csb whether she moves well. Add it to ClaudeOnly/ToTest.md.
 ```
 
+**Result:** done on 2026-12-30 as version 26.12.9.14. In `dotnet run --project games/prototypes/ActionRoguelite/src`, the heroine stands, runs, turns and swings a shovel or a pickaxe. csb has not seen it yet, and whether she moves well is csb's to judge.
+
+#### What step A2 settled
+
+**What was different from the plan**
+
+- **She does not look like a paper doll** in the recorded pictures, so the way out was not needed. The path for finished pictures from step A was removed. If csb finds her stiff in a window, the same program can still draw finished pictures from the same poses.
+- **The four figures were not only written down.** The rat and the Landlord are also drawn, move in the tests and stand in `art/figures`. The game does not load them.
+- **No source code of another project was read** for this step.
+
+**How a figure is made**
+
+- **The joints have depth.** X is forward, Y up and Z to her right. Poses are worked out there and then shown from the camera's side.
+- **Two files.** `figures/heroine.json` has the joints, limbs, parts and pictures ("jointed-figure"), and `figures/heroine-movements.json` the key poses ("movements"). The art program writes the first one and the picture, from `art/figures/heroine.json`. The second is written by hand.
+- **Only the pictures of parts are mirrored,** never the joints. So the shovel stays in her right hand, whichever way she turns.
+- **Each part chooses its own picture** from how it is turned toward the camera. That covers arms that point at the viewer. Heads have seven sides, most other parts five.
+- **A long tool points along one line.** Handle and blade take their turn from the same line, or they come apart.
+- **Each part has a dark shape and an inside.** All dark shapes are drawn first, then the insides from far to near. That gives one line around the figure and none across an elbow. It costs twice the sprites: 36 for the heroine.
+- **Hair, scarf and keys swing by themselves,** by springs. No pose mentions them.
+
+**How it moves**
+
+- **`Play` changes the movement at once.** The old pose fades away over `flowSeconds`, and the controls never wait.
+- **`PlayOver` puts a blow over it.** `UseOverFor("legs", …)` leaves her legs to the running.
+- **Running follows the way and not the time,** 104 units of the figure for one round, so that the feet do not slide.
+- **She turns softly on the picture,** in about a tenth of a second. The rules turn her at once, so a blow goes where the player points.
+- **Moments have names,** `blade-hits` and `right-foot-down`. `HasReached` says so in the step in which they come.
+- **The rules know only the seconds of a swing** (`heroine.json`: 0.36 for the shovel, 0.44 for the pickaxe). The movements are a little longer and flow out while she already walks. A second press during a swing is remembered once.
+
+**In the engine**
+
+- **`Sprite.PartOf` with a `SpriteFigure`** (where it stands, how wide, how much stretched). Sprites of one figure are sorted by that place, keep the order in which they are drawn, and share one shadow. `Silhouette`, `Guise` and `FigureLook` know it.
+- **`Stretch` is applied after a part was turned.** A larger `Size` would make a turned arm crooked.
+- **Behind a wall, a figure is filled with one opaque color.** See-through parts would show where they cover each other.
+- **Other games are the same byte for byte:** Turned Earth, Call a Spade, Marble Run, Deep Sett and Common Ground, four pictures each.
+
+**The limit for memory, which step H has to keep:** 8 MB on the graphics card for the pictures of one figure, with their smaller copies, and 64 MB for all figures that are loaded at once. `GameArt.MostBytesOfAFigure` has the first number, and a test checks it. If a figure gets too large, draw its dark shapes at half size first.
+
+**Measured** on csb's PC, in a release build:
+
+| What | Result |
+|---|---|
+| Memory of the heroine, with two tools and all movements | 7.3 MB (picture of 1024 by 1400) |
+| Memory of clod, rat and Landlord | 0.8, 1.7 and 4.5 MB |
+| Loading the heroine | 27 to 38 milliseconds, and 89 the very first time |
+| 300 heroines, one step | 0.8 milliseconds |
+| 300 heroines, making their 10,800 sprites | 2.6 milliseconds |
+| A whole picture of 2560 by 1440 with reading it back | 25 to 26 milliseconds without them and 31 with them. A window does not read it back, and was not measured |
+
+**For step K:** `src/Figures` and `art/Cartoon` still know nothing about the game. The name `Shvlchck.Figures` is taken by the large people of "Well, Spoken", so the new library needs another one, or the two have to become one.
+
+**What is still weak**
+
+- **Only csb can say whether she moves well.** It was looked at in recorded pictures, and not in a window or with a gamepad.
+- **A part can jump** from one drawn side to the next in a turn, for one picture.
+- **A blade seen from its edge is very thin,** and from behind, her head covers a part of the raised pickaxe.
+- **Shoulders overlap a little** when both arms reach far forward.
+
 ### Step 116: Swing the shovel
 
-This is step C of ActionRoguelite. The step before it writes the full prompt from this outline.
+This is step C of ActionRoguelite.
 
 **Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** fights exist, but digging is new, and joints, lamps and a crowd must be fast together.
 
-- Swing, roll, clods, big clods and rats as entries in the files of `Shvlchck.Fights` and `Shvlchck.Enemies`. Being hit and being beaten.
-- How the fight lies on the ground of the 3D room, so that a warning on the floor shows exactly what will hit.
-- Digging a hole, which holds whoever runs into it. That is a rule of this game, in C#.
-- Blows with freeze, shake, sparks and vibration from SFXEDTR, and everything calm when the switch is on.
-- Soft walls break into solid pieces of earth, and the soil keeps her footprints.
-- **Measure 300 clods in the lit room,** with joints, lamps and effects. Goal: at least 60 pictures a second at 2560 by 1440 on csb's PC, with room to spare. Also say at which number it stops being smooth. The crowd alone is measured before this game.
-- An automatic player with the reactions of a person beats the room.
-- If a file of the engine does not fit, change the engine and Common Ground, its example game, together. Do not build a second way in this game.
-- **csb plays and says whether it feels good.** If it does not, stay here. Nothing after it can repair that.
-- *Look at:* pixelfx (`src/fx/melee`, `src/fx/impacts`), 00GameDevs-VFX-Library (`effects/area`).
+```text
+Do step 116 of the SHVLCHCK game engine, which is step C of ActionRoguelite: a fight in the lit room, with a shovel, a roll, a hole to dig and a crowd of clods. Its version is 26.12.9.15.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Fights.agent.md, .github/agents/SHVLCHCK-Effects.agent.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The rules of ActionRoguelite"), "What step A settled" and "What step A2 settled" with what csb said about them, "Rules for every step", docs/man/AI-Guide.md from "Fights and enemies" on, games/prototypes/ActionRoguelite, games/CommonGround/src/Green with its data, src/Shvlchck.Fights, src/Shvlchck.Enemies and src/Shvlchck.FightViews. .github/development/ is off-limits, except ClaudeOnly. For ideas only, and only by reading: pixelfx (src/fx/melee, src/fx/impacts) and 00GameDevs-VFX-Library (effects/area); the folders are in docs/dev/Reference-Catalog.md. First compare this text with what the engine can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- RoomVisit has the rules so far: a Walker, two tools, and how long a swing lasts. It hits nothing. RoomPicture draws the room and everybody in it.
+- FigureActor moves one figure: Player.Play for standing and running, Player.PlayOver for a blow, UseOverFor("legs", share) so that she can run while she swings, HasReached("blade-hits") and FindJoint for the place of the blade.
+- heroine.json says how long a swing lasts for the rules (0.36 and 0.44 seconds). In heroine-movements.json, the movements last 0.46 and 0.52 seconds, and "blade-hits" comes after 42 and 50 percent of them, which is 0.19 and 0.26 seconds. The rules decide when a blow hits, and the picture follows. Fit the speed of the movement to the times in moves.json, so that the blade is down in the step in which the blow counts.
+- art/figures has a rat with standing, running and biting. The game does not load it yet: add its data to GameArt and look.json. A clod can only stand. It needs movements for hopping, warning, striking and being hit, and a big clod.
+- She has no roll, no movement for being hit or beaten, and none for digging.
+
+Build:
+- Her swing with each tool, her roll, clods, big clods that burst into four small ones, and rats as entries in moves.json, enemies.json and waves.json, in the engine's formats. Touching an enemy never hurts. Every attack has a warning, and only a few attack at once. She can always get out of a crowd, and a roll goes through it. Show her hearts. When she is beaten, the room begins again.
+- The fight on the ground of the 3D room. Shvlchck.Fights has places on a map and knows no drawing, so the rules fit. Shvlchck.FightViews and Shvlchck.MapPictures draw flat on a map that is seen from straight above. Decide whether HitAreaPainting and AttackPicture learn to lie on the ground of a 3D world, or the game gets a view of its own that moves into the engine in step K. A warning on the floor must show exactly what will hit, also at a wall and beside a pillar, and lie above soil and soft spots but below everybody.
+- Digging a hole with a key of its own, without a tool. Whoever runs into it is held for a moment. This is a rule of this game, in C#. The pit of the room stays solid. Say how many holes there can be and when they close.
+- Blows that can be felt: a short freeze, shaking, sparks, flying soil and vibration, from the recipes of SFXEDTR (earth-hit, heavy-hit, small-hit, flying-soil, burst-from-the-ground, warning-circle, warning-slice, warning-strip) through EffectFeel and FigureLook. Everything is calm when the switch for calm effects is on. Whoever is hit flashes and is thrown back.
+- One soft wall that breaks into solid pieces of earth (BrokenMesh), and soil that keeps her footprints (GroundMemory), at the moments when a foot is down.
+- Attackers must stand out in the crowd, and the others must look dull. Clods are lighter than the ground since step A2. See whether that is enough with 80 of them.
+
+If a file or a part of the engine does not fit, change the engine and Common Ground together, and do not build a second way in this game. New systems are built in the game in folders that know nothing about it, and move into the engine in step K.
+
+Measure, in a release build at 2560 by 1440 on csb's PC: 300 clods in the lit room with joints, lamps, warnings and effects. The goal is at least 60 pictures a second with room to spare. Say what a step and a picture cost, without reading the picture back if you can, and at which number it stops being smooth. For comparison: a step of the fight alone with 300 rats took 0.2 milliseconds, and 300 heroines with joints took 0.8 for a step and 2.6 for making their sprites. A clod has far fewer parts than she has. The room itself needs only about 80 enemies. Keep the limit for memory of step A2.
+
+Tests: the files load and their checks find mistakes, a warning covers exactly what hits, nobody is hurt without a full warning, she always gets out of a crowd, a hole holds and lets go, a big clod becomes four, the same number and keys give the same fight, nothing makes garbage, and an automatic player with the reactions of a person beats the room. No heavy balancing: one careful guess for each number, and one quick look. The recorded pictures of the room change: look at each before you save it. Other games stay the same byte for byte wherever the engine changes.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.15.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step C settled" and the full prompt of step 117 (D) into Engine-Design.md, from its outline there.
+
+Done when csb can beat the room, or be beaten in it, with keyboard and gamepad. In your report, attach a short animated picture of the fight, say what you chose and what is still weak, and ask csb whether it is fun. If it is not, the game stays at this step until it is, because nothing after it can repair that. Add it to ClaudeOnly/ToTest.md.
+```
 
 ### Step 117: Shift the tunnels
 
@@ -11664,9 +11742,10 @@ This is step H of ActionRoguelite. The step before it writes the full prompt fro
 **Model:** `claude-opus-5-6` · **Effort:** high · **Why:** pictures are hard to check.
 
 - A picture for each thing in the bag, and the hats on her head.
+- The rat and the Landlord have a first drawing and first movements from step A2, in `art/figures`.
 - All parts and movements of the heroine with each tool, clod and big clod, rat, boar, toad, lantern mole, the villagers, and the Landlord.
 - The rules do not change, and pictures follow the warnings, whatever times the data has.
-- Memory and loading time for a whole night, with a limit that step A2 sets.
+- Memory and loading time for a whole night, within [the limit of step A2](#what-step-a2-settled): 8 MB on the graphics card for each figure, and 64 MB for all that are loaded at once. A test in `GameArtTests` keeps the first one. The second needs a test here.
 - **csb looks at the pictures** before step I.
 - *Look at:* no project fits especially well. Deep Sett and "Well, Spoken" are the examples.
 

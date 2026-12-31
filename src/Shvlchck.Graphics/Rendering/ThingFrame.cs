@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -15,7 +15,13 @@ internal readonly record struct ThingFrame(Vector3 Position, Vector3 Right, Vect
     {
         return guise.IsMesh
             ? OfMesh(guise.Mesh)
-            : OfSprite(guise.Sprite.Center, guise.Sprite.Rotation, guise.Sprite.Facing, camera);
+            : OfSprite(guise.Sprite, camera);
+    }
+
+    /// <summary>A pattern goes on from one part of a figure to the next, so it does not turn with them.</summary>
+    public static ThingFrame OfSprite(in SpriteInstance sprite, in CameraPose camera)
+    {
+        return OfSprite(sprite.Center, sprite.Part.IsPart ? 0f : sprite.Rotation, sprite.Facing, camera);
     }
 
     public static ThingFrame OfSprite(Vector3 position, float rotation, SpriteFacing facing, in CameraPose camera)

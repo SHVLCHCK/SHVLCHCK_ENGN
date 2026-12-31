@@ -10,6 +10,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../../../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <!-- The files of figures and their joints are the same for both. -->
+    <ProjectReference Include="../src/ActionRoguelite.csproj" />
     <InternalsVisibleTo Include="Shvlchck.ActionRoguelite.Tests" />
   </ItemGroup>
 

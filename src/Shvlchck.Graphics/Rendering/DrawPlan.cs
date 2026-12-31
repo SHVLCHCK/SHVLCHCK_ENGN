@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -89,11 +89,11 @@ internal sealed class DrawPlan
                 DrawKind.Bend or DrawKind.Shimmer or DrawKind.SideWater => SortEntry.CreateBendKey(item.Layer),
                 DrawKind.FlatThing => SortEntry.CreateSeeThroughKey(
                     item.Layer, camera.GetDistance(new Vector3(camera.Target.X, camera.Target.Y, list.Flat!.Things[item.Index].Depth))),
-                DrawKind.Guise => CreateGuiseKey(list, list.Guises[item.Index], camera),
-                DrawKind.Silhouette => CreateSilhouetteKey(list, list.Silhouettes[item.Index], camera),
+                DrawKind.Guise => CreateGuiseKey(list, list.Guises[item.Index], item, camera),
+                DrawKind.Silhouette => CreateSilhouetteKey(list, list.Silhouettes[item.Index], item, camera),
                 DrawKind.Painting => CreatePaintingKey(list, list.Paintings[item.Index], item.Layer, camera),
                 DrawKind.Pattern => CreatePatternKey(list, list.Patterns[item.Index], item.Layer, camera),
-                _ => CreateSpriteKey(list, list.Sprites[item.Index], item.Layer, camera),
+                _ => CreateSpriteKey(list, list.Sprites[item.Index], item, camera),
             };
 
             entries.Add(new SortEntry(key, itemIndex));
@@ -117,9 +117,11 @@ internal sealed class DrawPlan
         return CreateSeeThroughKey(list, mesh.Layer, mesh.Position, camera.GetDistance(mesh.Position), camera);
     }
 
-    private static ulong CreateSpriteKey(DrawList list, in SpriteInstance sprite, int layer, in CameraPose camera)
+    /// <summary>All parts of a figure get the same key, from the place where it stands. Things with the same key keep their order.</summary>
+    private static ulong CreateSpriteKey(DrawList list, in SpriteInstance sprite, in DrawItem item, in CameraPose camera)
     {
-        return CreateSeeThroughKey(list, layer, sprite.Center, GetDistance(sprite, camera), camera);
+        Vector3 place = item.FigureNumber > 0 ? list.FigurePlaces[item.FigureNumber - 1] : sprite.Center;
+        return CreateSeeThroughKey(list, item.Layer, place, camera.GetSpriteDistance(place, sprite.Facing), camera);
     }
 
     private static ulong CreatePaintingKey(DrawList list, in PaintingInstance painting, int layer, in CameraPose camera)
@@ -136,7 +138,7 @@ internal sealed class DrawPlan
     }
 
     /// <summary>What shows through walls comes last, because everything else on the layer would cover it.</summary>
-    private static ulong CreateSilhouetteKey(DrawList list, in SilhouetteInstance silhouette, in CameraPose camera)
+    private static ulong CreateSilhouetteKey(DrawList list, in SilhouetteInstance silhouette, in DrawItem item, in CameraPose camera)
     {
         if (silhouette.ShowsOnlyWhatIsHidden)
         {
@@ -145,22 +147,17 @@ internal sealed class DrawPlan
 
         return silhouette.IsMesh
             ? CreateMeshKey(list, silhouette.Mesh, camera)
-            : CreateSpriteKey(list, silhouette.Sprite, silhouette.Layer, camera);
+            : CreateSpriteKey(list, silhouette.Sprite, item, camera);
     }
 
-    private static ulong CreateGuiseKey(DrawList list, in GuiseInstance guise, in CameraPose camera)
+    private static ulong CreateGuiseKey(DrawList list, in GuiseInstance guise, in DrawItem item, in CameraPose camera)
     {
         if (guise.IsSolid)
         {
             return SortEntry.CreateSolidKey(guise.Layer);
         }
 
-        return guise.IsMesh ? CreateMeshKey(list, guise.Mesh, camera) : CreateSpriteKey(list, guise.Sprite, guise.Layer, camera);
-    }
-
-    private static float GetDistance(in SpriteInstance sprite, in CameraPose camera)
-    {
-        return camera.GetSpriteDistance(sprite.Center, sprite.Facing);
+        return guise.IsMesh ? CreateMeshKey(list, guise.Mesh, camera) : CreateSpriteKey(list, guise.Sprite, item, camera);
     }
 
     private void CreateBatches(DrawList list, int? lastLayerWithEffects, GlowSearch glowSearch)

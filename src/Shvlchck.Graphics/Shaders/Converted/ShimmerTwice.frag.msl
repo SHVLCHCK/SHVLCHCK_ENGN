@@ -61,228 +61,231 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Pattern& Patter
         _118 = in.in_var_TEXCOORD0;
     }
     float2 _120 = (_118 - in.in_var_TEXCOORD2.xy) / _100;
-    float3 _137 = float3(((float2(_120.x - 0.5, 0.5 - _120.y) * Pattern.SpriteSize.xy) + Pattern.Start.xy) / float2(Pattern.Shape.w), 0.0);
-    uint2 _150 = uint2(ShapeTexture.get_width(), ShapeTexture.get_height());
-    float2 _156 = float2(0.5) / float2(float(_150.x), float(_150.y));
-    float2 _157 = fwidth(in.in_var_TEXCOORD0);
-    bool _163;
+    float2 _129 = float2(_120.x - 0.5, 0.5 - _120.y) * Pattern.SpriteSize.xy;
+    float _130 = _129.x;
+    float _134 = _129.y;
+    float3 _154 = float3((float2((_130 * Pattern.SpriteSize.z) - (_134 * Pattern.SpriteSize.w), ((_130 * Pattern.SpriteSize.w) + (_134 * Pattern.SpriteSize.z)) * (1.0 + Pattern.Start.w)) + Pattern.Start.xy) / float2(Pattern.Shape.w), 0.0);
+    uint2 _167 = uint2(ShapeTexture.get_width(), ShapeTexture.get_height());
+    float2 _173 = float2(0.5) / float2(float(_167.x), float(_167.y));
+    float2 _174 = fwidth(in.in_var_TEXCOORD0);
+    bool _180;
     if (_104)
     {
-        _163 = Pattern.Look.z > 0.0;
+        _180 = Pattern.Look.z > 0.0;
     }
     else
     {
-        _163 = false;
+        _180 = false;
     }
-    float2 _165 = _157 * (_163 ? 0.0 : 1.0);
-    float2 _166 = precise::min(in.in_var_TEXCOORD2.xy, in.in_var_TEXCOORD2.zw);
-    float2 _168 = precise::max(in.in_var_TEXCOORD2.xy, in.in_var_TEXCOORD2.zw);
-    float4 _176 = ShapeTexture.sample(ShapeSampler, fast::clamp(in.in_var_TEXCOORD0, in.in_var_TEXCOORD2.xy + _156, in.in_var_TEXCOORD2.zw - _156));
-    bool _182 = int(Pattern.Look.x + 0.5) == 2;
-    bool _192;
-    if (_182)
+    float2 _182 = _174 * (_180 ? 0.0 : 1.0);
+    float2 _183 = precise::min(in.in_var_TEXCOORD2.xy, in.in_var_TEXCOORD2.zw);
+    float2 _185 = precise::max(in.in_var_TEXCOORD2.xy, in.in_var_TEXCOORD2.zw);
+    float4 _193 = ShapeTexture.sample(ShapeSampler, fast::clamp(in.in_var_TEXCOORD0, in.in_var_TEXCOORD2.xy + _173, in.in_var_TEXCOORD2.zw - _173));
+    bool _199 = int(Pattern.Look.x + 0.5) == 2;
+    bool _209;
+    if (_199)
     {
-        bool _191;
-        if (all(in.in_var_TEXCOORD0 >= (_166 - _165)))
+        bool _208;
+        if (all(in.in_var_TEXCOORD0 >= (_183 - _182)))
         {
-            _191 = all(in.in_var_TEXCOORD0 <= (_168 + _165));
+            _208 = all(in.in_var_TEXCOORD0 <= (_185 + _182));
         }
         else
         {
-            _191 = false;
+            _208 = false;
         }
-        _192 = _191;
+        _209 = _208;
     }
     else
     {
-        _192 = true;
+        _209 = true;
     }
-    if ((select(float4(0.0), _176 * in.in_var_TEXCOORD1, bool4(_192)).w - 0.5) < 0.0)
+    if ((select(float4(0.0), _193 * in.in_var_TEXCOORD1, bool4(_209)).w - 0.5) < 0.0)
     {
         discard_fragment();
     }
-    float3 _204 = _137 * 2.599999904632568359375;
-    float2 _212 = float2(Pattern.Repeats.z);
-    float _217 = Pattern.Choices.w * 0.5;
-    float2 _233 = (_100 / abs(Pattern.SpriteSize.xy)) * (Pattern.Shape.w * 0.070000000298023223876953125);
-    float2 _235 = float2(_233.x, 0.0);
-    float2 _236 = in.in_var_TEXCOORD0 + _235;
-    uint2 _238 = uint2(ShapeTexture.get_width(), ShapeTexture.get_height());
-    float2 _244 = float2(0.5) / float2(float(_238.x), float(_238.y));
-    float2 _245 = fwidth(in.in_var_TEXCOORD0);
-    bool _249;
+    float3 _221 = _154 * 2.599999904632568359375;
+    float2 _229 = float2(Pattern.Repeats.z);
+    float _234 = Pattern.Choices.w * 0.5;
+    float2 _250 = (_100 / abs(Pattern.SpriteSize.xy)) * (Pattern.Shape.w * 0.070000000298023223876953125);
+    float2 _252 = float2(_250.x, 0.0);
+    float2 _253 = in.in_var_TEXCOORD0 + _252;
+    uint2 _255 = uint2(ShapeTexture.get_width(), ShapeTexture.get_height());
+    float2 _261 = float2(0.5) / float2(float(_255.x), float(_255.y));
+    float2 _262 = fwidth(in.in_var_TEXCOORD0);
+    bool _266;
     if (_104)
     {
-        _249 = Pattern.Look.z > 0.0;
+        _266 = Pattern.Look.z > 0.0;
     }
     else
     {
-        _249 = false;
+        _266 = false;
     }
-    float2 _251 = _245 * (_249 ? 0.0 : 1.0);
-    float4 _260 = ShapeTexture.sample(ShapeSampler, fast::clamp(_236, in.in_var_TEXCOORD2.xy + _244, in.in_var_TEXCOORD2.zw - _244));
-    bool _271;
-    if (_182)
-    {
-        bool _270;
-        if (all(_236 >= (_166 - _251)))
-        {
-            _270 = all(_236 <= (_168 + _251));
-        }
-        else
-        {
-            _270 = false;
-        }
-        _271 = _270;
-    }
-    else
-    {
-        _271 = true;
-    }
-    float4 _273 = select(float4(0.0), _260 * in.in_var_TEXCOORD1, bool4(_271));
-    float _274 = _273.w;
-    float2 _275 = in.in_var_TEXCOORD0 - _235;
-    uint2 _277 = uint2(ShapeTexture.get_width(), ShapeTexture.get_height());
-    float2 _283 = float2(0.5) / float2(float(_277.x), float(_277.y));
-    float2 _284 = fwidth(in.in_var_TEXCOORD0);
+    float2 _268 = _262 * (_266 ? 0.0 : 1.0);
+    float4 _277 = ShapeTexture.sample(ShapeSampler, fast::clamp(_253, in.in_var_TEXCOORD2.xy + _261, in.in_var_TEXCOORD2.zw - _261));
     bool _288;
-    if (_104)
+    if (_199)
     {
-        _288 = Pattern.Look.z > 0.0;
-    }
-    else
-    {
-        _288 = false;
-    }
-    float2 _290 = _284 * (_288 ? 0.0 : 1.0);
-    float4 _299 = ShapeTexture.sample(ShapeSampler, fast::clamp(_275, in.in_var_TEXCOORD2.xy + _283, in.in_var_TEXCOORD2.zw - _283));
-    bool _310;
-    if (_182)
-    {
-        bool _309;
-        if (all(_275 >= (_166 - _290)))
+        bool _287;
+        if (all(_253 >= (_183 - _268)))
         {
-            _309 = all(_275 <= (_168 + _290));
+            _287 = all(_253 <= (_185 + _268));
         }
         else
         {
-            _309 = false;
+            _287 = false;
         }
-        _310 = _309;
+        _288 = _287;
     }
     else
     {
-        _310 = true;
+        _288 = true;
     }
-    float4 _312 = select(float4(0.0), _299 * in.in_var_TEXCOORD1, bool4(_310));
-    float _313 = _312.w;
-    float2 _315 = float2(0.0, _233.y);
-    float2 _316 = in.in_var_TEXCOORD0 + _315;
-    uint2 _318 = uint2(ShapeTexture.get_width(), ShapeTexture.get_height());
-    float2 _324 = float2(0.5) / float2(float(_318.x), float(_318.y));
-    float2 _325 = fwidth(in.in_var_TEXCOORD0);
-    bool _329;
+    float4 _290 = select(float4(0.0), _277 * in.in_var_TEXCOORD1, bool4(_288));
+    float _291 = _290.w;
+    float2 _292 = in.in_var_TEXCOORD0 - _252;
+    uint2 _294 = uint2(ShapeTexture.get_width(), ShapeTexture.get_height());
+    float2 _300 = float2(0.5) / float2(float(_294.x), float(_294.y));
+    float2 _301 = fwidth(in.in_var_TEXCOORD0);
+    bool _305;
     if (_104)
     {
-        _329 = Pattern.Look.z > 0.0;
+        _305 = Pattern.Look.z > 0.0;
     }
     else
     {
-        _329 = false;
+        _305 = false;
     }
-    float2 _331 = _325 * (_329 ? 0.0 : 1.0);
-    float4 _340 = ShapeTexture.sample(ShapeSampler, fast::clamp(_316, in.in_var_TEXCOORD2.xy + _324, in.in_var_TEXCOORD2.zw - _324));
-    bool _351;
-    if (_182)
+    float2 _307 = _301 * (_305 ? 0.0 : 1.0);
+    float4 _316 = ShapeTexture.sample(ShapeSampler, fast::clamp(_292, in.in_var_TEXCOORD2.xy + _300, in.in_var_TEXCOORD2.zw - _300));
+    bool _327;
+    if (_199)
     {
-        bool _350;
-        if (all(_316 >= (_166 - _331)))
+        bool _326;
+        if (all(_292 >= (_183 - _307)))
         {
-            _350 = all(_316 <= (_168 + _331));
+            _326 = all(_292 <= (_185 + _307));
         }
         else
         {
-            _350 = false;
+            _326 = false;
         }
-        _351 = _350;
+        _327 = _326;
     }
     else
     {
-        _351 = true;
+        _327 = true;
     }
-    float4 _353 = select(float4(0.0), _340 * in.in_var_TEXCOORD1, bool4(_351));
-    float _354 = _353.w;
-    float2 _355 = in.in_var_TEXCOORD0 - _315;
-    uint2 _357 = uint2(ShapeTexture.get_width(), ShapeTexture.get_height());
-    float2 _363 = float2(0.5) / float2(float(_357.x), float(_357.y));
-    float2 _364 = fwidth(in.in_var_TEXCOORD0);
+    float4 _329 = select(float4(0.0), _316 * in.in_var_TEXCOORD1, bool4(_327));
+    float _330 = _329.w;
+    float2 _332 = float2(0.0, _250.y);
+    float2 _333 = in.in_var_TEXCOORD0 + _332;
+    uint2 _335 = uint2(ShapeTexture.get_width(), ShapeTexture.get_height());
+    float2 _341 = float2(0.5) / float2(float(_335.x), float(_335.y));
+    float2 _342 = fwidth(in.in_var_TEXCOORD0);
+    bool _346;
+    if (_104)
+    {
+        _346 = Pattern.Look.z > 0.0;
+    }
+    else
+    {
+        _346 = false;
+    }
+    float2 _348 = _342 * (_346 ? 0.0 : 1.0);
+    float4 _357 = ShapeTexture.sample(ShapeSampler, fast::clamp(_333, in.in_var_TEXCOORD2.xy + _341, in.in_var_TEXCOORD2.zw - _341));
     bool _368;
-    if (_104)
+    if (_199)
     {
-        _368 = Pattern.Look.z > 0.0;
-    }
-    else
-    {
-        _368 = false;
-    }
-    float2 _370 = _364 * (_368 ? 0.0 : 1.0);
-    float4 _379 = ShapeTexture.sample(ShapeSampler, fast::clamp(_355, in.in_var_TEXCOORD2.xy + _363, in.in_var_TEXCOORD2.zw - _363));
-    bool _390;
-    if (_182)
-    {
-        bool _389;
-        if (all(_355 >= (_166 - _370)))
+        bool _367;
+        if (all(_333 >= (_183 - _348)))
         {
-            _389 = all(_355 <= (_168 + _370));
+            _367 = all(_333 <= (_185 + _348));
         }
         else
         {
-            _389 = false;
+            _367 = false;
         }
-        _390 = _389;
+        _368 = _367;
     }
     else
     {
-        _390 = true;
+        _368 = true;
     }
-    float4 _392 = select(float4(0.0), _379 * in.in_var_TEXCOORD1, bool4(_390));
-    float _393 = _392.w;
-    float3 _417;
+    float4 _370 = select(float4(0.0), _357 * in.in_var_TEXCOORD1, bool4(_368));
+    float _371 = _370.w;
+    float2 _372 = in.in_var_TEXCOORD0 - _332;
+    uint2 _374 = uint2(ShapeTexture.get_width(), ShapeTexture.get_height());
+    float2 _380 = float2(0.5) / float2(float(_374.x), float(_374.y));
+    float2 _381 = fwidth(in.in_var_TEXCOORD0);
+    bool _385;
+    if (_104)
+    {
+        _385 = Pattern.Look.z > 0.0;
+    }
+    else
+    {
+        _385 = false;
+    }
+    float2 _387 = _381 * (_385 ? 0.0 : 1.0);
+    float4 _396 = ShapeTexture.sample(ShapeSampler, fast::clamp(_372, in.in_var_TEXCOORD2.xy + _380, in.in_var_TEXCOORD2.zw - _380));
+    bool _407;
+    if (_199)
+    {
+        bool _406;
+        if (all(_372 >= (_183 - _387)))
+        {
+            _406 = all(_372 <= (_185 + _387));
+        }
+        else
+        {
+            _406 = false;
+        }
+        _407 = _406;
+    }
+    else
+    {
+        _407 = true;
+    }
+    float4 _409 = select(float4(0.0), _396 * in.in_var_TEXCOORD1, bool4(_407));
+    float _410 = _409.w;
+    float3 _434;
     if (Pattern.Viewer.w > 0.5)
     {
-        _417 = Pattern.Viewer.xyz - in.in_var_TEXCOORD3;
+        _434 = Pattern.Viewer.xyz - in.in_var_TEXCOORD3;
     }
     else
     {
-        _417 = Pattern.Viewer.xyz;
+        _434 = Pattern.Viewer.xyz;
     }
-    float3 _428 = float3(float2(_313 - _274, _354 - _393) + (((((_137 * Pattern.Shape.w) - float3(Pattern.Start.xy, 0.0)) - Pattern.MiddleOfFigure.xyz) / float3(Pattern.Shape.w)).xy * 0.3499999940395355224609375), fast::clamp(fast::clamp(1.0 - ((((_274 + _313) + _354) + _393) * 0.25), 0.0, 1.0) * 1.60000002384185791015625, 0.0, 1.0)) * abs(dot(fast::normalize(in.in_var_TEXCOORD4), fast::normalize(_417)));
-    float2 _434 = ((_428.xy * 0.1599999964237213134765625) + ((float2(Lumps.sample(LumpsSampler, (((_204 + float3(0.0, Pattern.Choices.w * (-0.699999988079071044921875), _82)).xy * 0.16599999368190765380859375) + _212), level(0.0)).x, Lumps.sample(LumpsSampler, (((_204 + float3(7.69999980926513671875, _217, 3.099999904632568359375)).xy * 0.16599999368190765380859375) + _212), level(0.0)).x) - float2(0.5)) * 0.20000000298023223876953125)) * (Pattern.Shape.w * Pattern.Look.z);
-    float2 _442;
+    float3 _445 = float3(float2(_330 - _291, _371 - _410) + (((((_154 * Pattern.Shape.w) - float3(Pattern.Start.xy, 0.0)) - Pattern.MiddleOfFigure.xyz) / float3(Pattern.Shape.w)).xy * 0.3499999940395355224609375), fast::clamp(fast::clamp(1.0 - ((((_291 + _330) + _371) + _410) * 0.25), 0.0, 1.0) * 1.60000002384185791015625, 0.0, 1.0)) * abs(dot(fast::normalize(in.in_var_TEXCOORD4), fast::normalize(_434)));
+    float2 _451 = ((_445.xy * 0.1599999964237213134765625) + ((float2(Lumps.sample(LumpsSampler, (((_221 + float3(0.0, Pattern.Choices.w * (-0.699999988079071044921875), _82)).xy * 0.16599999368190765380859375) + _229), level(0.0)).x, Lumps.sample(LumpsSampler, (((_221 + float3(7.69999980926513671875, _234, 3.099999904632568359375)).xy * 0.16599999368190765380859375) + _229), level(0.0)).x) - float2(0.5)) * 0.20000000298023223876953125)) * (Pattern.Shape.w * Pattern.Look.z);
+    float2 _459;
     if (_104)
     {
-        _442 = rint(_434 / float2(Pattern.Start.z)) * Pattern.Start.z;
+        _459 = rint(_451 / float2(Pattern.Start.z)) * Pattern.Start.z;
     }
     else
     {
-        _442 = _434;
+        _459 = _451;
     }
-    uint2 _444 = uint2(PictureBehind.get_width(), PictureBehind.get_height());
-    float2 _449 = float2(float(_444.x), float(_444.y));
-    float2 _461 = fast::clamp(gl_FragCoord.xy + (float2(-_442.x, _442.y) * Pattern.Extra.z), float2(0.5), _449 - float2(0.5)) / _449;
-    float _474 = smoothstep(0.62000000476837158203125, 0.85000002384185791015625, Lumps.sample(LumpsSampler, ((((_137 * 1.2999999523162841796875) + float3(_217, Pattern.Choices.w * 0.800000011920928955078125, 0.0)).xy * 0.16599999368190765380859375) + _212), level(0.0)).x);
-    float _478 = _428.z;
-    float3 _494;
+    uint2 _461 = uint2(PictureBehind.get_width(), PictureBehind.get_height());
+    float2 _466 = float2(float(_461.x), float(_461.y));
+    float2 _478 = fast::clamp(gl_FragCoord.xy + (float2(-_459.x, _459.y) * Pattern.Extra.z), float2(0.5), _466 - float2(0.5)) / _466;
+    float _491 = smoothstep(0.62000000476837158203125, 0.85000002384185791015625, Lumps.sample(LumpsSampler, ((((_154 * 1.2999999523162841796875) + float3(_234, Pattern.Choices.w * 0.800000011920928955078125, 0.0)).xy * 0.16599999368190765380859375) + _229), level(0.0)).x);
+    float _495 = _445.z;
+    float3 _511;
     if (Pattern.Repeats.w > 0.5)
     {
-        _494 = Pattern.EdgeColor.xyz * (((Pattern.Look.z * 0.2199999988079071044921875) * step(0.5, _478)) * step(0.300000011920928955078125, _474 + 0.3499999940395355224609375));
+        _511 = Pattern.EdgeColor.xyz * (((Pattern.Look.z * 0.2199999988079071044921875) * step(0.5, _495)) * step(0.300000011920928955078125, _491 + 0.3499999940395355224609375));
     }
     else
     {
-        _494 = Pattern.EdgeColor.xyz * ((Pattern.Look.z * _478) * (0.100000001490116119384765625 + (0.3499999940395355224609375 * _474)));
+        _511 = Pattern.EdgeColor.xyz * ((Pattern.Look.z * _495) * (0.100000001490116119384765625 + (0.3499999940395355224609375 * _491)));
     }
-    out.out_var_SV_Target0 = PictureBehind.sample(PictureSampler, _461, level(0.0)) + float4(_494, 0.0);
-    out.out_var_SV_Target1 = SecondPictureBehind.sample(SecondPictureSampler, _461, level(0.0));
+    out.out_var_SV_Target0 = PictureBehind.sample(PictureSampler, _478, level(0.0)) + float4(_511, 0.0);
+    out.out_var_SV_Target1 = SecondPictureBehind.sample(SecondPictureSampler, _478, level(0.0));
     return out;
 }
 

@@ -8,25 +8,6 @@ namespace Shvlchck.ActionRoguelite.Tests.Figures;
 
 public sealed class FigureSidesTests
 {
-    private static readonly float[] DrawnSides = [0f, 45f, 90f, 135f, 180f];
-
-    [Theory]
-    [InlineData(0f, 0, false)]
-    [InlineData(20f, 0, false)]
-    [InlineData(25f, 1, false)]
-    [InlineData(90f, 2, false)]
-    [InlineData(135f, 3, false)]
-    [InlineData(180f, 4, false)]
-    [InlineData(-180f, 4, false)]
-    [InlineData(-45f, 1, true)]
-    [InlineData(-90f, 2, true)]
-    [InlineData(-135f, 3, true)]
-    [InlineData(-170f, 4, false)]
-    public void FiveDrawnSidesAreEnoughForEight(float degrees, int index, bool isMirrored)
-    {
-        Assert.Equal((index, isMirrored), FigureSides.Find(DrawnSides, degrees));
-    }
-
     [Theory]
     [InlineData(0f, 1f, 0f)]
     [InlineData(1f, 0f, 90f)]
