@@ -1,7 +1,6 @@
 // 261231_code
 // 261231_documentation
 using System.Text.Json.Serialization;
-using Shvlchck.Games.ActionRoguelite.Figures.Files;
 using Shvlchck.Games.ActionRoguelite.Files;
 
 namespace Shvlchck.Games.ActionRoguelite;
@@ -13,18 +12,15 @@ namespace Shvlchck.Games.ActionRoguelite;
 [JsonSerializable(typeof(UpgradeLookFile))]
 [JsonSerializable(typeof(VillageFile))]
 [JsonSerializable(typeof(FightLookFile))]
-[JsonSerializable(typeof(FigureFile))]
 [JsonSerializable(typeof(BagLookFile))]
 [JsonSerializable(typeof(HallFile))]
 [JsonSerializable(typeof(HallLookFile))]
 [JsonSerializable(typeof(HeroineFile))]
-[JsonSerializable(typeof(InventoryFile))]
+[JsonSerializable(typeof(CarryingFile))]
 [JsonSerializable(typeof(ItemsFile))]
 [JsonSerializable(typeof(LightsFile))]
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
-[JsonSerializable(typeof(ModelsFile))]
-[JsonSerializable(typeof(MovementsFile))]
 [JsonSerializable(typeof(NightLookFile))]
 [JsonSerializable(typeof(RoomFile))]
 [JsonSerializable(typeof(RoomLookFile))]

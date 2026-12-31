@@ -6,7 +6,7 @@
 
 </div>
 
-A game with a corner for each kind of enemy, move or fight that the engine has. Try one, look at its data, and copy it into a game of your own. So far there are four corners: three fights, and a lane with a story that leads through them.
+A game with a corner for each kind of enemy, move or fight that the engine has. Try one, look at its data, and copy it into a game of your own. So far there are five corners: three fights, a lane with a story that leads through them, and a cellar with a bag and a chest.
 
 ## The green
 
@@ -84,13 +84,26 @@ You stand in the village, seen from above. The baker wants to hold a feast, but 
 
 Q, or **What is to do** in the pause menu, shows what is open and done. The lane keeps your place, your things and what you have won: close the game whenever you like. **Start the story again** in the pause menu begins it anew. A corner that you entered from the lane has **Back to the lane** in its pause menu.
 
+## The cellar
+
+A small cellar in 3D, and your lamp is the only light. **Bring three yellow blocks to the chest in the last room.** The rooms are put together anew each time, and what lies in them too.
+
+1. Walk over something to pick it up. Your bag has four squares, and two blocks fit into one.
+2. Leave through a bright door in the back wall. In some rooms you can choose between two.
+3. Red boots make you faster, and the large lamp lights more. Open the bag and wear them.
+4. In the last room, go to the chest and open the bag. Then you can put things into the chest.
+
+**With the bag open,** everything waits. Pick something up with a click or Enter and lay it down in another square, or drag it with the mouse. The buttons at the bottom show their keys: wear, move over between the bag and the chest, halve and put down. A lamp is always needed, so you can only change it for another one.
+
+The door behind the chest leads into a new cellar. You keep everything, and so does the chest. All pictures and sounds here are placeholders: plain blocks and beeps that a game replaces.
+
 ## Best results
 
 **A round on the green** that you win gets a place among the five fastest, with one list for easy, one for normal and one for hard. Beside each time are the hearts that were left. A crowd has no end, so it has no list.
 
 **The hillside** has a list of its own. The clock starts at the bottom, goes on after you were driven off and begin again at the small flag, and stops at the large one. It begins anew when you start at the bottom again.
 
-The yard has no list, because a battle can be good in several ways, and the lane has none either.
+The yard has no list, because a battle can be good in several ways, and the lane and the cellar have none either.
 
 A second after the end, a page shows your new place. **Best results** on the title screen shows all lists. Go from one to the next with the left and right arrow keys, or click the arrows.
 
@@ -102,7 +115,7 @@ On the green and the hillside, it is calm until somebody is after you. Then drum
 
 In the yard, it is calm in your turn and a fight in theirs.
 
-In the lane, it stays calm.
+In the lane and the cellar, it stays calm.
 
 ## Controls
 
@@ -111,6 +124,12 @@ In the lane, it stays calm.
 | Move | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
 | Talk and open, in the lane | E, X, Enter or Space | | Bottom or left face button |
 | What is to do, in the lane | Q | | Top face button |
+| Open and close the bag, in the cellar | I or Tab | | Back button |
+| Pick up and lay down in the bag, in the cellar | Arrow keys, then Enter or Space | Click or drag | Direction buttons, then the bottom button |
+| Wear, in the cellar | E | Right button | Right shoulder button |
+| Move over between the bag and the chest, in the cellar | F | | Right trigger |
+| Halve, in the cellar | X | | Left face button |
+| Put down, in the cellar | G | | Left shoulder button |
 | Swing, on the green | X or J | | Left face button |
 | Roll, on the green | Space or K | | Bottom or right face button |
 | Jump, on the hillside | Space, W or the up arrow key. Longer for higher | | Bottom face button |
@@ -182,6 +201,7 @@ dotnet run --project games/CommonGround/src -- green
 dotnet run --project games/CommonGround/src -- hillside
 dotnet run --project games/CommonGround/src -- yard
 dotnet run --project games/CommonGround/src -- lane
+dotnet run --project games/CommonGround/src -- cellar
 ```
 
 On the green and the hillside, `--show-boxes` shows what the rules see: everybody's box, what a warning will hit, and what hits right now. [The guide](../../../../docs/man/AI-Guide.md#see-the-boxes-of-a-fight) explains the colors:

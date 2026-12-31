@@ -4,8 +4,8 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Graphics;
+using Shvlchck.MapRooms;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
@@ -151,13 +151,13 @@ internal sealed class VillageMeadow
     /// <summary>A flat rectangle of ground, whose picture repeats.</summary>
     private static MeshData CreateFlat(Vector2 corner, Vector2 size, float height, float tilesPerPicture)
     {
-        SurfaceBuilder builder = new(tilesPerPicture);
+        RoomSurfaceBuilder builder = new(tilesPerPicture);
         ReadOnlySpan<Vector2> places = [corner, corner + new Vector2(size.X, 0f), corner + size, corner + new Vector2(0f, size.Y)];
-        Span<SurfaceCorner> corners = stackalloc SurfaceCorner[places.Length];
+        Span<RoomSurfaceCorner> corners = stackalloc RoomSurfaceCorner[places.Length];
 
         for (int index = 0; index < places.Length; index++)
         {
-            corners[index] = SurfaceCorner.OnGround(RoomShapes.ToWorld(places[index], height), 1f);
+            corners[index] = RoomSurfaceCorner.OnGround(RoomShapes.ToWorld(places[index], height), 1f);
         }
 
         builder.AddFlat(corners);

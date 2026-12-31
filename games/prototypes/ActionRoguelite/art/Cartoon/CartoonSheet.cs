@@ -6,16 +6,15 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Shvlchck.Core;
-using Shvlchck.Games.ActionRoguelite.Figures;
-using Shvlchck.Games.ActionRoguelite.Figures.Files;
 using Shvlchck.Graphics;
+using Shvlchck.JointedFigures;
 
 namespace Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 
 /// <summary>All pieces of a figure from all their sides in one picture, and the file that tells the game where everything is.</summary>
 /// <param name="Picture">The picture.</param>
 /// <param name="Figure">The contents of the file.</param>
-internal sealed record CartoonSheet(Image Picture, FigureFile Figure)
+internal sealed record CartoonSheet(Image Picture, JointedFigureFile Figure)
 {
     /// <summary>The smallest copy on the graphics card mixes this many pixels, so each piece begins at such a place and never mixes with a neighbor.</summary>
     private const int Step = 8;
@@ -63,7 +62,7 @@ internal sealed record CartoonSheet(Image Picture, FigureFile Figure)
 
         return new CartoonSheet(
             sheet,
-            new FigureFile
+            new JointedFigureFile
             {
                 Picture = pictureName,
                 PixelsPerUnit = file.PixelsPerUnit,
@@ -73,13 +72,13 @@ internal sealed record CartoonSheet(Image Picture, FigureFile Figure)
                 Build = file.Build,
                 Pictures = figure.Pieces.ToDictionary(
                     piece => piece.Key,
-                    piece => new PartPicture
+                    piece => new JointedPartPicture
                     {
                         Middle = FindMiddle(piece.Value),
                         IsUneven = piece.Value.Entry.IsUneven,
                         Sides =
                         [
-                            .. drawings.Where(drawing => drawing.Name == piece.Key).Select(drawing => new PartSide
+                            .. drawings.Where(drawing => drawing.Name == piece.Key).Select(drawing => new JointedPartSide
                             {
                                 From = [drawing.Around, drawing.Above],
                                 Inside = areas[same[drawing.Inside]],
@@ -94,7 +93,7 @@ internal sealed record CartoonSheet(Image Picture, FigureFile Figure)
     /// <param name="schema">The path from the file to its schema.</param>
     public string Describe(string schema)
     {
-        JsonObject contents = JsonSerializer.SerializeToNode(Figure, GameJson.Default.FigureFile)!.AsObject();
+        JsonObject contents = JsonSerializer.SerializeToNode(Figure, CartoonJson.Default.JointedFigureFile)!.AsObject();
         contents.Insert(0, "$schema", schema);
         contents.Insert(1, "formatVersion", 1);
         StringBuilder text = new();

@@ -7,13 +7,14 @@ using Shvlchck.Effects;
 using Shvlchck.Enemies;
 using Shvlchck.Engine;
 using Shvlchck.FightViews;
-using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.GroundSigns;
-using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Graphics;
+using Shvlchck.JointedFigures;
+using Shvlchck.MapRooms;
 using Shvlchck.Particles;
 using Shvlchck.SoundMaking;
+using Shvlchck.Traps;
+using Shvlchck.TrapViews;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
@@ -45,7 +46,7 @@ internal sealed class RoomPicture
     private readonly PersonFigure visitor;
     private readonly float secondsOfVisitorsWords;
     private readonly EnemyFigures enemies;
-    private readonly HolesPicture holes;
+    private readonly DugHolesPicture holes;
 
     private readonly AttackSigns signs;
     private readonly Footprints footprints;
@@ -98,7 +99,7 @@ internal sealed class RoomPicture
         mixer = devices.Mixer;
         shelf = new PictureShelf(data, graphics);
         shelf.Prepare(roomLook.Tunnels.Values.SelectMany(tunnel => tunnel.Look.ListPictures()));
-        ModelsFile modelsFile = data.Read(ModelsFile.FileName, ModelsFile.Format);
+        ModelsFile modelsFile = ModelsFile.Load(data, RoomLookFile.ModelsFileName);
         shelf.Prepare(modelsFile.ListPictures());
         models = new ModelShelf(modelsFile, shelf, graphics);
         softWalls = new SoftWallsPicture(mostSoftWalls, fightLook.SoftWalls, shelf, graphics);
@@ -107,14 +108,14 @@ internal sealed class RoomPicture
         waySound = Sound.Load(data, nightLook.Ways.Sound);
         shots = new ShotsPicture(fightLook, supply, bagLook.TilesOnGround, files, shelf, graphics);
         painter = new FigurePainter(graphics);
-        heroine = new HeroineFigure(look, FigureModel.Load(data, look.Heroine.Figure, look.Heroine.Movements, graphics));
+        heroine = new HeroineFigure(look, JointedFigure.Load(data, look.Heroine.Figure, look.Heroine.Movements, graphics));
         visitor = new PersonFigure(
-            nightLook.Visitor, FigureModel.Load(data, nightLook.Visitor.Figure, nightLook.Visitor.Movements, graphics), startsAt: 0f);
+            nightLook.Visitor, JointedFigure.Load(data, nightLook.Visitor.Figure, nightLook.Visitor.Movements, graphics), startsAt: 0f);
         secondsOfVisitorsWords = nightLook.Texts.Seconds;
         enemies = new EnemyFigures(fightLook, files, data, graphics);
-        holes = new HolesPicture(fightLook.Holes, files.Fight.Holes.TilesWide / 2f, data, graphics);
+        holes = new DugHolesPicture(fightLook.Holes, files.Fight.Holes.TilesWide / 2f, data, graphics);
 
-        signs = new AttackSigns(new SignPainter(fightLook.Signs, RoomShapes.ToWorld));
+        signs = new AttackSigns(fightLook.Signs, RoomShapes.ToWorld);
         footprints = new Footprints(fightLook.Effects.Footprints, data);
         hearts = new HeartsPicture(data, HeartsFileName, graphics) { ToWorld = place => RoomShapes.ToWorld(place) };
         effects = new EffectPlayer(graphics, ParticleView.Space, MostThings, MostEffects) { WordFont = words };

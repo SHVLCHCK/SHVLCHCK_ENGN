@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
+    <ProjectReference Include="../Shvlchck.Fights/Shvlchck.Fights.csproj" />
+    <ProjectReference Include="../Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Traps.Tests" />
+  </ItemGroup>
+
+</Project>

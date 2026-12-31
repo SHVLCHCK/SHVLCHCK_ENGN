@@ -24,6 +24,7 @@ Not keen on typing? [The shelf](../../editors/Shelf/docs/man/README.md), started
 | [export](#export) |
 | [decoders](#decoders) |
 | [sounds](#sounds) |
+| [figures](#figures) |
 | [song](#song) |
 | [effects](#effects) |
 | [manual](#manual) |
@@ -61,7 +62,7 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 |---|---|
 | [`setup`](#setup) | Downloads SDL3, which the engine needs |
 | [`new <Name> <folder>`](#new) | Makes a new game that works right away |
-| [`new <Name> <folder> --like <corner>`](#start-from-a-corner-of-common-ground) | Makes a new game with fights, jumping, a battle or a quest |
+| [`new <Name> <folder> --like <corner>`](#start-from-a-corner-of-common-ground) | Makes a new game with fights, jumping, a battle, a quest or a bag |
 | [`check <program>`](#check) | Lists every mistake in a game's data |
 | [`run <program> <options>`](#run) | Plays a game without a window |
 | [`pack <program>`](#pack) | Puts a game's data into one file |
@@ -70,6 +71,7 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 | [`decoders --build`](#decoders) | Builds the same from its source |
 | [`sounds <program>`](#sounds) | Makes simple sounds from descriptions |
 | [`sounds <effect> <wav> <seconds>`](#sounds) | Writes the sound of an effect into a WAV file |
+| [`figures <program>`](#figures) | Draws figures with joints from plain blocks |
 | [`song <file> <wav>`](#song) | Turns a song into a WAV file |
 | [`effects <effect> <program>`](#effects) | Lists the special effects of the library, or copies one into a game |
 | [`manual <folder>`](#manual) | Makes web pages from a manual |
@@ -109,7 +111,7 @@ In both places the new game gets `engine-version.json`, which says which version
 
 ### Start from a corner of Common Ground
 
-[Common Ground](../../games/CommonGround/README.md) is the game that shows how the engine's fights, enemies, battles and quests are used. With `--like <corner>`, the name of one of its corners, the new game starts from there and not from the ball. It works with and without a folder:
+[Common Ground](../../games/CommonGround/README.md) is the game that shows how the engine's fights, enemies, battles, quests and bags are used. With `--like <corner>`, the name of one of its corners, the new game starts from there and not from the ball. It works with and without a folder:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" --like green
@@ -120,7 +122,8 @@ dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" -
 | `green` | A hero seen from above with a swing and a roll, enemies in six waves, a boss, and the best times |
 | `hillside` | A hero seen from the side who runs, jumps and throws, enemies, a small boss, and a best time |
 | `yard` | A battle in turns on tiles against the computer |
-| `lane` | People to talk to, a quest, a chest, a key and a gate, with all four corners, because the quest leads through them |
+| `lane` | People to talk to, a quest, a chest, a key and a gate, with all five corners, because the quest leads through some of them |
+| `cellar` | Rooms in 3D that are put together anew each time, somebody with joints and a lamp, a bag and a chest. Its pictures and sounds are placeholders |
 
 It also has the title screen, the settings, the pause, the manual, the music and the tests of that corner, and nothing of the others. `README.md` beside the code of the corner, such as `src/Green/README.md`, says what is in which file. [The guide](AI-Guide.md#fights-and-enemies) says which corner is closest to which kind of game.
 
@@ -195,7 +198,11 @@ Makes a game that players can start without installing anything, as a zip in the
 dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
 ```
 
-This replaces the game's earlier zip for the same system.
+This replaces the game's earlier zip for the same system. With `--to <folder>`, the zip goes into another folder, such as for a download that is not a part of the repository:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/ActionRoguelite --to artifacts/release
+```
 
 ## decoders
 
@@ -224,6 +231,16 @@ With the file of an effect, it writes the sound that a game would make [while it
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- sounds editors/SFXEDTR/src/data/effects/sounds/heavy-rain.json artifacts/rain.wav 30
 ```
+
+## figures
+
+Draws figures with joints from the blocks that are described in a game's `src/figures` folder. Each file there becomes a picture and a file with the same name in `src/data/figures`, which the game loads. Only files that change are written. Run it again after you change a block. [Somebody with joints](AI-Guide.md#somebody-with-joints) shows what a description looks like.
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- figures games/CommonGround
+```
+
+The figures are plain on purpose, so that a new game can be played before somebody draws for it. A drawing program can write the same two files later, and nothing else changes.
 
 ## song
 

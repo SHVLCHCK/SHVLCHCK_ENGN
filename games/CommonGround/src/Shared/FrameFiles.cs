@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -14,6 +14,7 @@ internal enum MenuAction
     Green,
     Hillside,
     Yard,
+    Cellar,
     Lane,
     Continue,
     Again,

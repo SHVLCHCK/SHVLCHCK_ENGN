@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.External;
 using Shvlchck.Cli.Manuals;
@@ -27,11 +27,12 @@ internal sealed class ExportCommand(
 
     /// <summary>Exports a program. What is made on the way goes to the artifacts folder of the engine, or of a game outside it.</summary>
     /// <param name="programPath">The program's project file, or the folder it is in.</param>
-    public async Task<int> RunAsync(string programPath)
+    /// <param name="zipFolder">The folder for the zip, or null for the release folder of the game.</param>
+    public async Task<int> RunAsync(string programPath, string? zipFolder = null)
     {
         try
         {
-            string exportedPath = await ExportAsync(programPath);
+            string exportedPath = await ExportAsync(programPath, zipFolder);
             output.WriteLine($"Exported {exportedPath} ({MeasureMegabytes(exportedPath):0.0} MB)");
             return ExitCode.Success;
         }
@@ -44,7 +45,7 @@ internal sealed class ExportCommand(
         }
     }
 
-    private async Task<string> ExportAsync(string programPath)
+    private async Task<string> ExportAsync(string programPath, string? zipFolder)
     {
         ExportPlatform platform = findPlatform();
         string projectPath = ExportedProgram.FindProject(programPath);
@@ -72,7 +73,9 @@ internal sealed class ExportCommand(
         await CreateProgramAsync(executablePath, game, exportFolder, platform);
         download.Write(exportFolder, platform);
 
-        return GameRelease.FindFolder(projectPath) is string releaseFolder
+        string? wantedFolder = zipFolder is null ? GameRelease.FindFolder(projectPath) : Path.GetFullPath(zipFolder);
+
+        return wantedFolder is string releaseFolder
             ? await new GameRelease(programs).MoveToZipAsync(exportFolder, releaseFolder, program.Name, platform)
             : exportFolder;
     }

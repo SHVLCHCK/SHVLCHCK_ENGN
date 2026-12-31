@@ -4,7 +4,7 @@ using System.Globalization;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Halls;
-using Shvlchck.Games.ActionRoguelite.Plans;
+using Shvlchck.LevelPlans;
 
 namespace Shvlchck.Games.ActionRoguelite;
 
@@ -18,7 +18,7 @@ internal sealed class NightWords(NightLookFile look, BagLookFile bagLook)
     /// <param name="place">Where she is.</param>
     /// <param name="number">The number of the night.</param>
     /// <param name="tally">What happened in it.</param>
-    public string Fill(string text, PlanPlace place, int number, in NightTally tally)
+    public string Fill(string text, LevelPlanPlace place, int number, in NightTally tally)
     {
         return text
             .Replace("{place}", FindPlace(place), StringComparison.Ordinal)
@@ -33,7 +33,7 @@ internal sealed class NightWords(NightLookFile look, BagLookFile bagLook)
     }
 
     /// <summary>Finds the text for the line at the top. The hall is below all levels, so its numbers would mean nothing.</summary>
-    public string FindPlace(PlanPlace place)
+    public string FindPlace(LevelPlanPlace place)
     {
         return place.Kind == RoomKinds.Hall ? look.Texts.PlaceInHall : look.Texts.Place;
     }

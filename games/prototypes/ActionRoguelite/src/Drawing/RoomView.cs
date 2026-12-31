@@ -2,8 +2,8 @@
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Graphics;
+using Shvlchck.MapRooms;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 

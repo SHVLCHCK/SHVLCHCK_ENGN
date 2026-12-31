@@ -1,5 +1,6 @@
 // 261231_code
 // 261231_documentation
+using Shvlchck.Traps;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Halls;
 

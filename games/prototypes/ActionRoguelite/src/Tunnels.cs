@@ -4,7 +4,7 @@ using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Halls;
-using Shvlchck.Games.ActionRoguelite.Plans;
+using Shvlchck.LevelPlans;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.ActionRoguelite;
@@ -15,7 +15,7 @@ internal sealed class Tunnels
     private const string RoomsFolder = "rooms/";
     private const string Ending = ".json";
 
-    private readonly PlanMaker maker;
+    private readonly LevelPlanMaker maker;
     private readonly Dictionary<string, Room> rooms;
     private readonly Dictionary<string, Room> mirroredRooms;
     private readonly Dictionary<string, WavesFile> waves;
@@ -27,7 +27,7 @@ internal sealed class Tunnels
         this.rooms = rooms.ToDictionary(room => room.Name);
         mirroredRooms = rooms.ToDictionary(room => room.Name, room => room.Mirror());
         PlanRooms = this.rooms.ToDictionary(pair => pair.Key, pair => CreatePlanRoom(pair.Value));
-        maker = new PlanMaker(file.Plan, [.. PlanRooms.Values]);
+        maker = new LevelPlanMaker(file.Plan, [.. PlanRooms.Values]);
     }
 
     /// <summary>What <c>tunnels.json</c> says.</summary>
@@ -36,17 +36,17 @@ internal sealed class Tunnels
     public IReadOnlyCollection<Room> Rooms => rooms.Values;
 
     /// <summary>The rooms as a plan sees them, by their names.</summary>
-    public IReadOnlyDictionary<string, PlanRoom> PlanRooms { get; }
+    public IReadOnlyDictionary<string, LevelPlanRoom> PlanRooms { get; }
 
     /// <summary>Lays out the tunnels of a night.</summary>
     /// <param name="number">Its number, from 1 to <see cref="TunnelsFile.Nights"/>.</param>
-    public Plan MakePlan(int number)
+    public LevelPlan MakePlan(int number)
     {
         return maker.Make(number);
     }
 
     /// <summary>Finds the room of a place, mirrored when the plan says so.</summary>
-    public Room GetRoom(PlanPlace place)
+    public Room GetRoom(LevelPlanPlace place)
     {
         return (place.IsMirrored ? mirroredRooms : rooms)[place.Room];
     }
@@ -94,14 +94,13 @@ internal sealed class Tunnels
             }
         }
 
-        return PlanRulesCheck.FindMistakes(file.Plan, [.. rooms.Select(CreatePlanRoom)]).FirstOrDefault() is string mistake
-            ? throw DataMistake.In(TunnelsFile.FileName, mistake)
-            : new Tunnels(file, rooms, waves);
+        LevelPlanRulesCheck.ThrowIfWrong(data, TunnelsFile.FileName, "plan", file.Plan, [.. rooms.Select(CreatePlanRoom)]);
+        return new Tunnels(file, rooms, waves);
     }
 
-    private static PlanRoom CreatePlanRoom(Room room)
+    private static LevelPlanRoom CreatePlanRoom(Room room)
     {
-        return new PlanRoom(room.Name, room.File.Kind, room.File.Levels, room.Exits.Count);
+        return new LevelPlanRoom(room.Name, room.File.Kind, room.File.Levels, room.Exits.Count);
     }
 
     /// <summary>The sign at the way says what is in the room, so it has to be there.</summary>

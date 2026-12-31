@@ -90,14 +90,14 @@
           "maximum": 80
         },
         "ring": {
-          "description": "The color of the ring that shows how near he has to be.",
+          "description": "The color of the ring that shows how near somebody has to be.",
           "type": "string",
           "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
           "format": "color-hex"
         },
         "ringReady": {
-          "description": "The color of the ring while a blow on the bell would daze him.",
+          "description": "The color of the ring while a blow on the bell would daze somebody.",
           "type": "string",
           "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",

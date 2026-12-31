@@ -6,10 +6,11 @@ using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Bag;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Plans;
 using Shvlchck.Games.ActionRoguelite.Story;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
 using Shvlchck.Games.ActionRoguelite.Village;
+using Shvlchck.InventoryViews;
+using Shvlchck.LevelPlans;
 using Shvlchck.Menus;
 
 namespace Shvlchck.Games.ActionRoguelite;
@@ -342,7 +343,7 @@ internal sealed class GameFlow
 
     /// <summary>Lets the player use the page with the bag for one step. Call it instead of <see cref="Step"/> while the page is open.</summary>
     /// <param name="input">What the player does.</param>
-    public void StepBag(in BagInput input)
+    public void StepBag(in InventoryInput input)
     {
         if (BagPage?.Step(input) == true)
         {
@@ -639,7 +640,7 @@ internal sealed class GameFlow
         (SavedNight night, NightTally tally) = screen == GameScreen.Saved && Run.FindSaved() is SavedNight saved
             ? (saved, saved.Tally)
             : (Run.Night, Run.Tally);
-        PlanPlace place = Run.FindPlace(night);
+        LevelPlanPlace place = Run.FindPlace(night);
         return words.Fill(text, place, night.Number, tally)
             .Replace("{reached}", words.Fill(words.FindPlace(place), place, night.Number, tally), StringComparison.Ordinal)
             .Replace("{missing}", screen is GameScreen.NightOver or GameScreen.NightWon or GameScreen.NightBeaten ? FindMissing() : "", StringComparison.Ordinal)

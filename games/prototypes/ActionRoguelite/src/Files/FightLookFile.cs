@@ -1,7 +1,9 @@
 // 261231_code
 // 261231_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.ActionRoguelite.GroundSigns;
+using Shvlchck.FightViews;
+using Shvlchck.Traps;
+using Shvlchck.TrapViews;
 
 namespace Shvlchck.Games.ActionRoguelite.Files;
 
@@ -20,7 +22,7 @@ internal sealed record FightLookFile
     public required CrowdLook Crowd { get; init; }
 
     [DataValue("The signs on the ground that show what an attack will hit.")]
-    public required SignLook Signs { get; init; }
+    public required AttackSignLook Signs { get; init; }
 
     [DataValue("How her swings look, by the names of their moves.")]
     public required IReadOnlyDictionary<string, SwingLook> Swings { get; init; }
@@ -35,7 +37,7 @@ internal sealed record FightLookFile
     public required FightEffects Effects { get; init; }
 
     [DataValue("The holes that she digs.")]
-    public required HoleLook Holes { get; init; }
+    public required DugHoleLook Holes { get; init; }
 
     [DataValue("The walls that break.")]
     public required SoftWallLook SoftWalls { get; init; }
@@ -161,39 +163,4 @@ internal sealed record FightEffects
 
     [DataValue("The marks of her feet in soft ground.", FileExtension = ".json")]
     public required string Footprints { get; init; }
-}
-
-/// <summary>How the holes look that she digs.</summary>
-internal sealed record HoleLook
-{
-    [DataValue("The picture of the soil around it.", FileExtension = ".png")]
-    public required string Rim { get; init; }
-
-    [DataValue("How wide the soil around it is, in tiles.", Minimum = 0.01, Maximum = 1)]
-    public required float RimWidth { get; init; }
-
-    [DataValue("How high that soil is, in tiles.", Minimum = 0, Maximum = 1)]
-    public required float RimHeight { get; init; }
-
-    [DataValue("The color inside at its edge. It gets darker to the middle.")]
-    public required Color Inside { get; init; }
-
-    [DataValue("How many seconds it takes to open or to close.", Minimum = 0.01, Maximum = 5)]
-    public required float SecondsToOpen { get; init; }
-}
-
-/// <summary>How the walls look that break.</summary>
-internal sealed record SoftWallLook
-{
-    [DataValue("Their picture.", FileExtension = ".png")]
-    public required string Picture { get; init; }
-
-    [DataValue("How high they are, in tiles.", Minimum = 0.05, Maximum = 20)]
-    public required float Height { get; init; }
-
-    [DataValue("The color of the inside of their pieces.")]
-    public required Color Inside { get; init; }
-
-    [DataValue("Into how many pieces each tile breaks.", Minimum = 2, Maximum = 40)]
-    public required int Pieces { get; init; }
 }

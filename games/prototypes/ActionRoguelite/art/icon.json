@@ -1,0 +1,30 @@
+{
+  "$schema": "schemas/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 9.5,
+  "degreesFromAbove": 4,
+  "lines": { "color": "#1a0f14", "outside": 6, "inside": 4.5, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": {
+    "joints": { "ground": { "at": [0, 0, 0] } },
+    "parts": [{ "picture": "icon", "on": "ground" }]
+  },
+  "pictures": {
+    "icon": { "parts": ["frame", "night", "light", "clod-foot", "clod-body", "clod-stones", "clod-eye", "clod-brow", "clod-open-mouth", "clod-teeth", "clod-stem", "clod-leaf"], "around": [0], "above": [4] }
+  },
+  "parts": {
+    "frame": { "color": "wood", "lighter": -0.1, "boxes": [{ "at": [-27.1, 22.6, 0], "size": [2.3, 24.9, 24.9], "roundness": 7.9 }] },
+    "night": { "color": "leather", "lighter": -0.45, "boxes": [{ "at": [-23.7, 22.6, 0], "size": [2.3, 22.1, 22.1], "roundness": 6.8 }] },
+    "light": { "color": "fire", "lighter": -0.25, "balls": [{ "at": [-14, 22, 0], "size": [1, 18.5, 18.5] }] },
+    "clod-foot": { "color": "earth", "lighter": -0.3, "isOnBothSides": true, "balls": [{ "at": [3, 2.4, 6.7], "size": [5.9, 3.2, 4.8] }] },
+    "clod-body": { "color": "earth", "blend": 7.9, "balls": [{ "at": [0, 15.6, 0], "size": [13.7, 13.2, 16.4] }, { "at": [-2.1, 22.6, 6.3], "size": [8.4, 7.3, 8] }, { "at": [1, 10.4, -8], "size": [10, 7.8, 8.8] }, { "at": [2.1, 9.4, 9], "size": [8.4, 7, 7.3] }], "marks": [{ "color": "earth", "tone": "dark", "line": [[8, -10], [10.4, -7.6]], "thickness": 0.6 }, { "color": "earth", "tone": "dark", "line": [[5.6, 7.6], [7.4, 10.4]], "thickness": 0.6 }, { "color": "earth", "tone": "dark", "line": [[19, -3], [15, -6], [13, -4]], "thickness": 0.6, "isOnBack": true }] },
+    "clod-stones": { "color": "stone", "joinedWith": "clod-stones", "balls": [{ "at": [8.8, 25.1, 8.8], "size": [2.5, 2.1, 2.7] }, { "at": [10.3, 7.4, -12], "size": [2.1, 1.9, 2.3] }, { "at": [-13, 13.1, 8.4], "size": [2.1, 2.5, 3.2] }, { "at": [-10.5, 22.6, -6.3], "size": [2.3, 2.1, 2.7] }, { "at": [1, 13.1, 16.4], "size": [2.7, 2.3, 1.7] }, { "at": [-3.2, 15.2, -16.2], "size": [3, 2.5, 1.7] }] },
+    "clod-eye": { "color": "streak", "lighter": 0.5, "isOnBothSides": true, "balls": [{ "at": [11, 17.3, 5.7], "size": [3.2, 4.4, 4.3] }], "marks": [{ "color": "eye", "tone": "dark", "at": [16.4, 4.5], "size": [2.3, 1.9], "isOnBothSides": true }] },
+    "clod-brow": { "color": "eye", "lighter": -0.6, "isOnBothSides": true, "sticks": [{ "points": [[9.9, 23.6, 11], [13, 21.7, 6.5], [14, 19.1, 2.1]], "thickness": [0.6, 1.4, 1.1] }] },
+    "clod-open-mouth": { "color": "mouth", "lighter": -0.4, "balls": [{ "at": [13, 8.6, 0], "size": [2.1, 3.8, 5.7] }] },
+    "clod-teeth": { "color": "stone", "lighter": 0.6, "isOnBothSides": true, "boxes": [{ "at": [14.7, 10.7, 2.3], "size": [0.9, 1.5, 1.4], "roundness": 0.5 }] },
+    "clod-stem": { "color": "leaf", "lighter": -0.3, "sticks": [{ "points": [[-1, 26.7, 0], [0, 33.1, -1], [0.7, 37.3, 0.5]], "thickness": [1.4, 1, 0.9] }] },
+    "clod-leaf": { "color": "leaf", "balls": [{ "at": [0.7, 39.9, -4.8], "size": [2.5, 1.8, 5.7], "turned": [0, -26, 0] }, { "at": [0.7, 38.9, 5], "size": [2.3, 1.6, 4.8], "turned": [0, 22, 0] }] }
+  }
+}

@@ -1,5 +1,6 @@
 // 261231_code
 // 261231_documentation
+using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 using Shvlchck.Games.ActionRoguelite.Art.Textures;
@@ -18,6 +19,14 @@ internal static class GameArt
 
     /// <summary>So many bytes may the figures need together, because the game loads all of them at its start.</summary>
     public const int MostBytesOfAllFigures = 64 * 1024 * 1024;
+
+    /// <summary>The name of the icon in the data folder. The export command puts it into the program.</summary>
+    public const string IconName = "icon.png";
+
+    /// <summary>The export command needs an icon of this many pixels in each direction.</summary>
+    private const int IconSize = 1024;
+
+    private const int IconTimesLarger = 2;
 
     /// <summary>So many figures are drawn at the same time. More would leave nothing of the computer for others.</summary>
     private const int FiguresAtOnce = 4;
@@ -47,6 +56,8 @@ internal static class GameArt
 
         using GameData textFiles = GameData.OpenFolder(Path.Combine(gameFolder, "art"));
 
+        DrawIcon(textFiles).SavePng(Path.Combine(dataFolder, IconName));
+
         // Drawing a figure from all sides takes seconds, so several are drawn at the same time.
         Parallel.ForEach(FigureNames, new ParallelOptions { MaxDegreeOfParallelism = FiguresAtOnce }, name =>
         {
@@ -65,6 +76,58 @@ internal static class GameArt
         {
             picture.SavePng(Path.Combine(dataFolder, "things", $"{name}.png"));
         }
+    }
+
+    /// <summary>
+    /// Draws the icon of the program: a clod in the light of a lamp. It is drawn half as large and then enlarged, because drawing
+    /// takes four times as long in twice the size, and an icon is nearly always seen small.
+    /// </summary>
+    /// <param name="textFiles">The folder <c>art</c> of the game.</param>
+    public static Image DrawIcon(GameData textFiles)
+    {
+        CartoonColorsFile colors = textFiles.Read(CartoonColorsFile.FileName, CartoonColorsFile.Format);
+        CartoonFigure figure = CartoonFigure.Load(textFiles, "icon.json", colors);
+        Image drawn = DrawThing(figure.File, figure.Pieces.Values.Single());
+        Image icon = new(IconSize, IconSize);
+        float left = (drawn.Width - (IconSize / IconTimesLarger)) / 2f;
+        float top = (drawn.Height - (IconSize / IconTimesLarger)) / 2f;
+
+        for (int y = 0; y < IconSize; y++)
+        {
+            for (int x = 0; x < IconSize; x++)
+            {
+                icon.SetPixel(x, y, MixPixels(drawn, left + ((x + 0.5f) / IconTimesLarger) - 0.5f, top + ((y + 0.5f) / IconTimesLarger) - 0.5f));
+            }
+        }
+
+        return icon;
+    }
+
+    /// <summary>Mixes the four pixels around a place, each as much as it is near and can be seen.</summary>
+    private static Color MixPixels(Image picture, float x, float y)
+    {
+        int left = (int)MathF.Floor(x);
+        int top = (int)MathF.Floor(y);
+        Vector3 colors = Vector3.Zero;
+        float alpha = 0f;
+
+        for (int corner = 0; corner < 4; corner++)
+        {
+            int column = left + (corner % 2);
+            int row = top + (corner / 2);
+
+            if (column < 0 || row < 0 || column >= picture.Width || row >= picture.Height)
+            {
+                continue;
+            }
+
+            Color color = picture.GetPixel(column, row);
+            float share = (1f - MathF.Abs(x - column)) * (1f - MathF.Abs(y - row)) * color.Alpha;
+            colors += new Vector3(color.Red, color.Green, color.Blue) * share;
+            alpha += share;
+        }
+
+        return alpha > 0f ? new Color(colors.X / alpha, colors.Y / alpha, colors.Z / alpha, alpha) : default;
     }
 
     /// <summary>
@@ -123,6 +186,6 @@ internal static class GameArt
     /// <summary>Gives the text of the file that belongs to a picture.</summary>
     public static string DescribeFigure(CartoonSheet sheet)
     {
-        return sheet.Describe("../../schemas/jointed-figure.schema.json");
+        return sheet.Describe("../../../../../../schemas/jointed-figure.schema.json");
     }
 }

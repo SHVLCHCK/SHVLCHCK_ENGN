@@ -119,12 +119,6 @@
             "type": "string",
             "x-dataFile": ".png"
           },
-          "most": {
-            "description": "How often she can choose it in one night. Each time counts more.",
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 20
-          },
           "tools": {
             "description": "The tools for which it is useful, by their names in heroine.json. Leave it out for all.",
             "type": "array",
@@ -139,6 +133,12 @@
               "type": "string"
             }
           },
+          "most": {
+            "description": "How often it can be chosen. Each time counts more.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
           "changes": {
             "description": "What it does to the numbers.",
             "type": "array",
@@ -146,7 +146,7 @@
               "type": "object",
               "properties": {
                 "number": {
-                  "description": "The number that it changes, which is one of the 'numbers' of this file.",
+                  "description": "The name of the number that it changes.",
                   "type": "string"
                 },
                 "add": {

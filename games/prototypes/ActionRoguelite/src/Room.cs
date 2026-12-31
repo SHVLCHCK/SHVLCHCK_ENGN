@@ -1,9 +1,10 @@
 // 261231_code
 // 261231_documentation
+using Shvlchck.Traps;
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Rooms;
+using Shvlchck.MapRooms;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.ActionRoguelite;
@@ -163,15 +164,15 @@ internal sealed class Room
     /// <summary>Makes the same room with left and right on the other side.</summary>
     public Room Mirror()
     {
-        return new Room(Name, File, MapMirror.Mirror(map), !IsMirrored)
+        return new Room(Name, File, map.Mirror(), !IsMirrored)
         {
-            Start = MapMirror.Mirror(Start, map.Columns),
+            Start = map.MirrorPlace(Start),
             Torches =
             [
                 .. Torches.Select(torch => new Torch(
-                    MapMirror.Mirror(torch.Place, map.Columns), torch.AwayFromWall with { X = -torch.AwayFromWall.X })),
+                    map.MirrorPlace(torch.Place), torch.AwayFromWall with { X = -torch.AwayFromWall.X })),
             ],
-            Hearts = [.. Hearts.Select(heart => MapMirror.Mirror(heart, map.Columns))],
+            Hearts = [.. Hearts.Select(heart => map.MirrorPlace(heart))],
         };
     }
 

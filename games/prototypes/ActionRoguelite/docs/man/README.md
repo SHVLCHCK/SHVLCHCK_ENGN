@@ -340,9 +340,11 @@ You can change the pictures, texts and numbers of the game:
 
 ## Start the game
 
-Only an exported game can keep files beside itself. When you run from the source, use **Open the save folder** to find your files.
+The download for 64-bit Windows 10 or newer is on [the Releases page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases), as soon as it is published there. Unpack all of it, and start `ActionRoguelite.exe`. Nothing has to be installed. Windows can show a warning, because the program is not signed: choose **More info** and then **Run anyway**. There is no download for a Mac yet.
 
-There is no download yet. To start it from the source, run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+Only the download can keep files beside itself. When you run from the source, use **Open the save folder** to find your files.
+
+To start it from the source, run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/ActionRoguelite/src

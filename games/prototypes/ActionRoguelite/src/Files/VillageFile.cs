@@ -2,7 +2,7 @@
 // 261231_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
-using Shvlchck.Games.ActionRoguelite.Rooms;
+using Shvlchck.MapRooms;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.ActionRoguelite.Files;

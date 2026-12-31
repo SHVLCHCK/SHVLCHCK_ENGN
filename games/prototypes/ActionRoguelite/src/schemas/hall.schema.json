@@ -61,7 +61,7 @@
       "type": "object",
       "properties": {
         "nearTiles": {
-          "description": "How near he has to be when she strikes it, in tiles from the bell to his middle.",
+          "description": "How near somebody has to be when it is struck, in tiles from the bell to their middle.",
           "type": "number",
           "minimum": 0.5,
           "maximum": 20
@@ -73,13 +73,13 @@
           "maximum": 4
         },
         "secondsBetween": {
-          "description": "How long after it dazed him the bell cannot do it again, in seconds. When he is not near, striking it costs nothing.",
+          "description": "How long after it dazed somebody the bell cannot do it again, in seconds. When nobody is near, striking it costs nothing.",
           "type": "number",
           "minimum": 0,
           "maximum": 120
         },
         "begins": {
-          "description": "The move that he begins then, which has a 'rest' with 'isOpen'.",
+          "description": "The move that begins then for whoever is dazed, such as one with a 'rest' that has 'isOpen'.",
           "type": "string"
         }
       },

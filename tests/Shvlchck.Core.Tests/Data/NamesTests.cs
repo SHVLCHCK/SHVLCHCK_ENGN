@@ -1,4 +1,4 @@
-// 261226_code
+// 261231_code
 // 261226_documentation
 using Shvlchck.Core.Data;
 
@@ -11,6 +11,8 @@ public sealed class NamesTests
     [InlineData("art/red-ball.2x.png")]
     [InlineData("levels/01/map.json")]
     [InlineData("console.txt")]
+    [InlineData("placeholder_lamp.png")]
+    [InlineData("cellar/placeholder_small-lamp.png")]
     public void GoodNamesAreAllowed(string name)
     {
         Assert.Null(DataNames.FindMistake(name));
@@ -20,6 +22,11 @@ public sealed class NamesTests
     [InlineData("Game.json", "Use 'game.json'.")]
     [InlineData("red ball.png", "Use 'red-ball.png'.")]
     [InlineData("red_ball.png", "Use 'red-ball.png'.")]
+    [InlineData("art/Placeholder_Big Lamp.png", "Use 'art/placeholder_big-lamp.png'.")]
+    [InlineData("old_art/ball.png", "Use 'old-art/ball.png'.")]
+    [InlineData("placeholder_red_ball.png", "Use 'placeholder_red-ball.png'.")]
+    [InlineData("placeholder_.png", "Names use only lowercase letters")]
+    [InlineData("placeholder_art/ball.png", "Only the beginning placeholder_ has an underscore")]
     [InlineData("a//b.png", "Names use only lowercase letters")]
     [InlineData("a/./b.png", "Names use only lowercase letters")]
     [InlineData("a.", "Names use only lowercase letters")]

@@ -215,6 +215,18 @@ Three draw what these decide, from the pictures of the game:
 - **Fights,** `Shvlchck.FightViews`: heroes, enemies, attacks with their warnings, hearts and the bar of a boss, with sounds.
 - **Battles in turns,** `Shvlchck.BattleViews`: figures, marks on tiles, and sentences that say what an action will do.
 
+For what somebody carries, wears and chooses:
+
+- **An inventory,** `Shvlchck.Inventory`: bags, chests and things to wear, in squares, with stacks, sorting, and things that lie on the ground. `Shvlchck.InventoryViews` is [a page for it](AI-Guide.md#the-page-with-the-bag), for the mouse, the keyboard and a gamepad.
+- **Numbers,** `Shvlchck.Numbers`: how fast or strong somebody is with all that they wear and chose, and [upgrades to choose from](AI-Guide.md#numbers-that-things-and-upgrades-change).
+
+For a game that is seen from above and shown [in 3D](AI-Guide.md#rooms-in-3d):
+
+- **Rooms,** `Shvlchck.MapRooms`: walls, ground, pillars and pits from a flat map, with things along the walls.
+- **Figures with joints,** `Shvlchck.JointedFigures`: people and animals of a few pictures, which walk, swing and look in every direction. A command makes plain ones from blocks.
+- **Rooms that are different each time,** `Shvlchck.LevelPlans`: which room follows which, and which ways the player can choose. The same number always gives the same plan.
+- **Traps,** `Shvlchck.Traps` and `Shvlchck.TrapViews`: holes that hold enemies, walls that break, a bell that dazes, and walls that close in.
+
 A small one, `Shvlchck.StoryMaps`, finds who can be talked to on a map, and checks that its story can be finished.
 
 [Fights and enemies](AI-Guide.md#fights-and-enemies) shows how, and [Common Ground](../../games/CommonGround/docs/man/README.md) is a game to try and to copy from. [A new game can start from one of its corners](Command-Line.md#start-from-a-corner-of-common-ground), with a hero, enemies and tests that already work.
@@ -324,7 +336,7 @@ A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and
 
 [Move things with a mouse, keys or a gamepad](Dragging.md) explains where to test a drop, how to show a refusal and when to change the game.
 
-`Shvlchck.Dragging` lets the player move things to places that accept them, such as cards on a table or things in the squares of an inventory. The player can drag with the mouse, click the thing and then its place, or use keys or a gamepad. The library knows nothing about your game: it asks what can be picked up, what is below the mouse and what a place accepts, and it says where something was dropped. Only games that name it in their project carry it.
+`Shvlchck.Dragging` lets the player move things to places that accept them, such as cards on a table or pieces on a board. For a bag or a chest, take [the finished page](AI-Guide.md#the-page-with-the-bag). The player can drag with the mouse, click the thing and then its place, or use keys or a gamepad. The library knows nothing about your game: it asks what can be picked up, what is below the mouse and what a place accepts, and it says where something was dropped. Only games that name it in their project carry it.
 
 [Drag things to places](AI-Guide.md#drag-things-to-places) shows a row of five squares, and [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) drags cards into holes on a 3D table.
 
@@ -405,7 +417,7 @@ Everything a person may want to change goes in `data/`: sizes, speeds, timings, 
 
 - Every file starts with `$schema` and `formatVersion`.
 - A misspelled name or a missing value is an error that names the file and the line. Nothing is quietly replaced with a default.
-- File names have only lowercase letters, digits, hyphens and dots.
+- File names have only lowercase letters, digits, hyphens and dots. A file that waits for a better one can begin with `placeholder_`.
 - Settings, high scores and saves go in the player's own folder. Only [a portable game](Exporting.md#a-game-that-can-be-taken-along) keeps them next to itself.
 
 [Data files](AI-Guide.md#data-files) shows how to add a new kind of file, and [Troubleshooting](../TROUBLESHOOTING.md) explains every error code.

@@ -1,5 +1,7 @@
 // 261231_code
 // 261231_documentation
+using Shvlchck.TrapViews;
+using Shvlchck.Traps;
 using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -8,8 +10,8 @@ using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Halls;
-using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Graphics;
+using Shvlchck.MapRooms;
 using Shvlchck.SoundMaking;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
@@ -40,7 +42,7 @@ internal sealed class HallPicture
     private const int MostClodsShown = 12;
 
     private readonly PushingWallsPicture walls;
-    private readonly BellPicture bell;
+    private readonly StruckBellPicture bell;
     private readonly EffectPlayer player;
     private readonly SoundMixer mixer;
     private readonly Effect bellRings;
@@ -81,7 +83,7 @@ internal sealed class HallPicture
         this.acoustics = acoustics;
         rows = (int)hall.Size.Y - 2;
         walls = new PushingWallsPicture(look.Walls, settings.Walls, roomLook, rows, shelf, devices.Graphics);
-        bell = new BellPicture(look.Bell, settings.Bell, shelf, devices.Graphics);
+        bell = new StruckBellPicture(look.Bell, settings.Bell, shelf, devices.Graphics);
         bellRings = Read(look.Effects.Bell);
         wallMoves = Read(look.Effects.WallMoves);
         blocked = Read(look.Effects.Blocked);
@@ -158,7 +160,7 @@ internal sealed class HallPicture
         if (visit.Hall is LandlordFight hall)
         {
             walls.Draw(frame, hall.Walls, blend);
-            bell.Draw(frame, hall.Bell, visit.Feet, view, camera);
+            bell.Draw(frame, hall.Bell, visit.Feet, view.Away, camera);
         }
     }
 

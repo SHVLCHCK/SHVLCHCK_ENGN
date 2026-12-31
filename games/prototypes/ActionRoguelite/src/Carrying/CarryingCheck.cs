@@ -3,9 +3,9 @@
 using Shvlchck.Core;
 using Shvlchck.Finds;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Inventory;
-using Shvlchck.Games.ActionRoguelite.Numbers;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
+using Shvlchck.Inventory;
+using Shvlchck.Numbers;
 
 namespace Shvlchck.Games.ActionRoguelite.Carrying;
 
@@ -14,7 +14,7 @@ internal static class CarryingCheck
 {
     /// <summary>Checks the files.</summary>
     /// <exception cref="ShvlchckException">Thrown for the first mistake.</exception>
-    public static void ThrowIfWrong(FindsRules finds, ItemsFile items, InventoryFile inventory, HeroineFile heroine, UpgradesFile upgrades)
+    public static void ThrowIfWrong(FindsRules finds, ItemsFile items, CarryingFile inventory, HeroineFile heroine, UpgradesFile upgrades)
     {
         if (FindMistakeOfItems(finds, items, inventory, heroine, upgrades) is string mistake)
         {
@@ -23,12 +23,12 @@ internal static class CarryingCheck
 
         if (FindMistakeOfInventory(items, inventory) is string wrong)
         {
-            throw DataMistake.In(InventoryFile.FileName, wrong);
+            throw DataMistake.In(CarryingFile.FileName, wrong);
         }
     }
 
     private static string? FindMistakeOfItems(
-        FindsRules finds, ItemsFile items, InventoryFile inventory, HeroineFile heroine, UpgradesFile upgrades)
+        FindsRules finds, ItemsFile items, CarryingFile inventory, HeroineFile heroine, UpgradesFile upgrades)
     {
         if (finds.Things.Keys.FirstOrDefault(name => !items.Items.ContainsKey(name)) is string missing)
         {
@@ -65,7 +65,7 @@ internal static class CarryingCheck
             : null;
     }
 
-    private static string? FindMistake(string name, ItemEntry item, FindsRules finds, InventoryFile inventory, UpgradesFile upgrades)
+    private static string? FindMistake(string name, ItemEntry item, FindsRules finds, CarryingFile inventory, UpgradesFile upgrades)
     {
         if (!finds.Things.TryGetValue(name, out Shvlchck.Finds.ThingEntry? thing))
         {
@@ -86,7 +86,7 @@ internal static class CarryingCheck
 
         if (!isWorn && (item.Changes is not null || item.Tool is not null || item.Jar is not null))
         {
-            return $"It only does something while she wears it, but no place in {InventoryFile.FileName} accepts the kind '{item.Kind}'.";
+            return $"It only does something while she wears it, but no place in {CarryingFile.FileName} accepts the kind '{item.Kind}'.";
         }
 
         if (isWorn && item is { Changes: null, Tool: null, Jar: null })
@@ -94,29 +94,10 @@ internal static class CarryingCheck
             return "It does nothing. Give it 'changes', or make it a 'tool' or a 'jar'.";
         }
 
-        return FindMistakeOfChanges(name, item.Changes ?? [], upgrades);
+        return UpgradesCheck.FindMistake(upgrades.Numbers, item.Changes ?? []);
     }
 
-    private static string? FindMistakeOfChanges(string name, IReadOnlyList<NumberChange> changes, UpgradesFile upgrades)
-    {
-        if (changes.FirstOrDefault(change => !upgrades.Numbers.ContainsKey(change.Number)) is NumberChange unknown)
-        {
-            return $"There is no number '{unknown.Number}'. The numbers in {UpgradesFile.FileName} are: {string.Join(", ", upgrades.Numbers.Keys)}.";
-        }
-
-        if (changes.Count == 0)
-        {
-            return null;
-        }
-
-        IReadOnlyDictionary<string, NumberResult> numbers = NumberCounter.Count(
-            upgrades.Numbers, [new NumberSource(name, UpgradeMath.WornGroup, 1, changes)]);
-        return changes.FirstOrDefault(change => numbers[change.Number].Value == numbers[change.Number].Start) is NumberChange idle
-            ? $"The change of '{idle.Number}' does nothing. Give it an 'add' other than 0 or a 'times' other than 1, within the limits of the number."
-            : null;
-    }
-
-    private static string? FindMistakeOfInventory(ItemsFile items, InventoryFile inventory)
+    private static string? FindMistakeOfInventory(ItemsFile items, CarryingFile inventory)
     {
         IEnumerable<string> kinds = items.Items.Values.Select(item => item.Kind).Distinct();
 

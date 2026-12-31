@@ -5,9 +5,9 @@ using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
-using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Rooms;
+using Shvlchck.JointedFigures;
+using Shvlchck.MapRooms;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
@@ -40,19 +40,19 @@ internal sealed class EnemyFigure
     private const float FallingSpeed = 12f;
     private const float TintSpeed = 9f;
 
-    private readonly FigureModel model;
+    private readonly JointedFigure model;
     private MovesFile? moves;
-    private readonly FigureActor actor;
+    private readonly JointedActor actor;
     private float depth;
     private float previousDepth;
 
     /// <param name="model">What it looks like.</param>
     /// <param name="entry">How large it is.</param>
-    public EnemyFigure(FigureModel model, FigureEntry entry)
+    public EnemyFigure(JointedFigure model, FigureEntry entry)
     {
         this.model = model;
         Entry = entry;
-        actor = new FigureActor(model, Standing, Vector3.Zero, Vector2.UnitY, entry.Height);
+        actor = new JointedActor(model, Standing, Vector3.Zero, Vector2.UnitY, entry.Height);
     }
 
     public FigureEntry Entry { get; }
@@ -154,9 +154,9 @@ internal sealed class EnemyFigure
         {
             actor.Player.LeadOver(BeingBeaten, fighter.BeatenProgress);
         }
-        else if (fighter.Move is string move && model.Movements.TryGetValue(move, out FigureMovement? movement))
+        else if (fighter.Move is string move && model.Movements.TryGetValue(move, out JointedMovement? movement))
         {
-            actor.Player.LeadOver(move, MoveTiming.Find(movement, moves!.GetMove(move), fighter.PartIndex, fighter.PartProgress));
+            actor.Player.LeadOver(move, movement.FindMoment(moves!.GetMove(move), static part => part.KindName, fighter.PartIndex, fighter.PartProgress));
         }
         else if (fighter.IsDazed)
         {

@@ -1,8 +1,8 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
-using Shvlchck.Games.ActionRoguelite.Figures.Files;
+using Shvlchck.JointedFigures;
 
 namespace Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 
@@ -31,7 +31,7 @@ internal sealed record CartoonFigureFile
     public required float Height { get; init; }
 
     [DataValue("The joints of the figure, and which picture hangs on which of them. The game gets the same.")]
-    public required FigureBuild Build { get; init; }
+    public required JointedBuild Build { get; init; }
 
     [DataValue("The pictures of which the build speaks. Each is drawn alone and from several sides.")]
     public required IReadOnlyDictionary<string, CartoonPieceEntry> Pictures { get; init; }
@@ -246,4 +246,5 @@ internal sealed record CartoonColor
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(CartoonFigureFile))]
 [JsonSerializable(typeof(CartoonColorsFile))]
+[JsonSerializable(typeof(JointedFigureFile))]
 internal sealed partial class CartoonJson : JsonSerializerContext;

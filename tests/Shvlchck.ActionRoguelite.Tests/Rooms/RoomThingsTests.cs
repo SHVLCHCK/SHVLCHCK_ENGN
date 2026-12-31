@@ -1,11 +1,11 @@
 // 261231_code
 // 261231_documentation
-using System.Numerics;
+using Shvlchck.Traps;
 using Shvlchck.ActionRoguelite.Tests.Fights;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Rooms;
+using Shvlchck.MapRooms;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.ActionRoguelite.Tests.Rooms;
@@ -22,9 +22,9 @@ public sealed class RoomThingsTests
         {
             TileMap map = room.CreateMap();
 
-            foreach (PlacedThing placed in RoomThings.Place(room, tunnel))
+            foreach (PlacedWallThing placed in RoomThings.Place(room, tunnel))
             {
-                for (int column = placed.FirstColumn; column < placed.FirstColumn + placed.Thing.CountTiles(); column++)
+                for (int column = placed.FirstColumn; column < placed.FirstColumn + (placed.Thing.TilesWide ?? 1); column++)
                 {
                     count++;
                     string what = $"{placed.Thing.Model} in {room.Name} at {column}, {placed.Row}";
@@ -47,7 +47,7 @@ public sealed class RoomThingsTests
         {
             TileMap map = room.CreateMap();
 
-            foreach (PlacedThing placed in RoomThings.Place(room, tunnel).Where(placed => placed.IsOnWall))
+            foreach (PlacedWallThing placed in RoomThings.Place(room, tunnel).Where(placed => placed.IsOnWall))
             {
                 Assert.True(
                     placed.Row == map.Rows - 1 || map.GetShape(placed.FirstColumn, placed.Row + 1) == TileShape.Solid,
@@ -65,26 +65,6 @@ public sealed class RoomThingsTests
 
         Assert.Equal(RoomThings.Place(room, tunnel), RoomThings.Place(room, tunnel));
         Assert.NotEqual(RoomThings.Place(room, tunnel), RoomThings.Place(room.Mirror(), tunnel));
-    }
-
-    /// <summary>Two tiles are free beside each other, so the wide thing fits there and nowhere else.</summary>
-    [Fact]
-    public void AWideThingNeedsAllItsTiles()
-    {
-        TileShape[,] shapes = new TileShape[7, 3];
-
-        for (int column = 0; column < 7; column++)
-        {
-            shapes[column, 2] = TileShape.Solid;
-        }
-
-        WallThing shelf = new() { Model = "shelf", At = WallThingPlace.BackWall, TilesWide = 2, Share = 1f };
-
-        IReadOnlyList<PlacedThing> placed = WallThings.Place(
-            new TileMap(shapes), new HashSet<(int, int)>(), new HashSet<(int, int)> { (0, 2), (1, 2), (4, 2), (5, 2), (6, 2) }, [shelf], chance: 1);
-
-        PlacedThing only = Assert.Single(placed);
-        Assert.Equal((new Vector2(3f, 2f), false), (only.Place, only.IsOnWall));
     }
 
     private static void ForEachRoomInEachTunnel(Action<Room, TunnelLook> check)

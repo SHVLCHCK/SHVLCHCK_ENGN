@@ -7,8 +7,8 @@ using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Numbers;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
+using Shvlchck.Numbers;
 
 namespace Shvlchck.ActionRoguelite.Tests.Upgrades;
 

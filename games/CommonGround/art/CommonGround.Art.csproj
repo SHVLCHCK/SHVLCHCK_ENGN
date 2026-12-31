@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Draws the pieces of the fences and the gate from the side. The game itself does not need it. docs/dev/DEVELOPMENT.md says how to start it. -->
+  <!-- Draws the pieces of the fences and the gate from the side, and the plain pictures of the cellar. The game itself does not need it. docs/dev/DEVELOPMENT.md says how to start it. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>Shvlchck.Games.CommonGround.Art</RootNamespace>

@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../../schemas/block-figure.schema.json",
+  "formatVersion": 1,
+  "pixelsPerUnit": 4,
+  "height": 20,
+  "degreesFromAbove": 20,
+  "lineColor": "#20242c",
+  "lineWidth": 0.5,
+  "build": {
+    "joints": {
+      "right-foot": { "at": [0, 0, 3] },
+      "left-foot": { "at": [0, 0, -3] },
+      "body": { "at": [0, 3, 0] },
+      "antenna": { "at": [0, 16, 0], "on": "body", "swings": { "end": [0, 20, 0], "swingsPerSecond": 3, "calm": 0.2, "mostDegrees": 50 } }
+    },
+    "parts": [
+      { "picture": "foot", "on": "left-foot", "isMirrored": true },
+      { "picture": "foot", "on": "right-foot" },
+      { "picture": "antenna", "on": "antenna" },
+      { "picture": "body", "on": "body" }
+    ]
+  },
+  "pictures": {
+    "foot": { "blocks": [{ "at": [1, 1.5, 3], "size": [5, 3, 3], "color": "#7a8290" }] },
+    "antenna": { "blocks": [{ "at": [0, 18, 0], "size": [1, 4, 1], "color": "#d8574f" }] },
+    "body": {
+      "blocks": [
+        { "at": [0, 9.5, 0], "size": [8, 13, 10], "color": "#c8d0dc" },
+        { "at": [4.2, 12, 0], "size": [0.4, 3, 6], "color": "#2f8fd0" }
+      ]
+    }
+  }
+}

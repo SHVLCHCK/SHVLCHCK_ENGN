@@ -6,8 +6,8 @@ using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Inventory;
 using Shvlchck.Games.ActionRoguelite.Village;
+using Shvlchck.Inventory;
 
 namespace Shvlchck.ActionRoguelite.Tests.Village;
 

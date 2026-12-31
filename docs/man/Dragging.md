@@ -28,7 +28,7 @@ In [TableLayout](../../games/prototypes/CallASpade/src/Drawing/TableLayout.cs), 
 
 ## Read one step
 
-Keep one `DragAndDrop` as in [InventoryGame.cs](../../tests/Shvlchck.Samples.Tests/Guide/InventoryGame.cs). Its `ClickDistance` of 0.012 allows 12 pixels of travel in a window 1,000 pixels high. Moving farther with the button down makes the thing follow the mouse. A short click leaves it picked up for a second click.
+For a bag or a chest in a game, `Shvlchck.InventoryViews` has [a finished page](AI-Guide.md#the-page-with-the-bag). For everything else, keep one `DragAndDrop` as in [InventoryGame.cs](../../tests/Shvlchck.Samples.Tests/Guide/InventoryGame.cs). Its `ClickDistance` of 0.012 allows 12 pixels of travel in a window 1,000 pixels high. Moving farther with the button down makes the thing follow the mouse. A short click leaves it picked up for a second click.
 
 - Pass `MousePosition`, `HasMouseMoved` and `ScreenSize` in `DragInput`. Use the press and release of the mouse action for `IsGrabPressed` and `IsGrabReleased`. Suppress the press over a menu button.
 - Bind keys and gamepad buttons to the same actions. Set `StepsToNext` to −1, 0 or 1 for previous, neither or next. Set `IsChoosePressed` to pick up or drop and `IsBackPressed` to cancel.

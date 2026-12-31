@@ -3,10 +3,10 @@
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
-using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Graphics;
+using Shvlchck.JointedFigures;
+using Shvlchck.MapRooms;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
@@ -27,17 +27,17 @@ internal sealed class PersonFigure
     private const float SecondWave = 2.3f;
 
     private readonly FigureEntry entry;
-    private readonly FigureActor actor;
+    private readonly JointedActor actor;
     private readonly FigureLook look = new();
     private float secondsOfTalk;
 
     /// <param name="entry">How they look.</param>
     /// <param name="model">Their figure with its movements.</param>
     /// <param name="startsAt">The part of the first movement that is skipped, so that two who stand together do not breathe as one.</param>
-    public PersonFigure(FigureEntry entry, FigureModel model, float startsAt)
+    public PersonFigure(FigureEntry entry, JointedFigure model, float startsAt)
     {
         this.entry = entry;
-        actor = new FigureActor(model, Standing, Vector3.Zero, Vector2.UnitY, entry.Height, startsAt);
+        actor = new JointedActor(model, Standing, Vector3.Zero, Vector2.UnitY, entry.Height, startsAt);
     }
 
     /// <summary>Whether the mouth is open now.</summary>

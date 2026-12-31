@@ -1,8 +1,9 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
 using Shvlchck.Cli.Export;
+using Shvlchck.Cli.Figures;
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
@@ -25,6 +26,7 @@ internal sealed class CommandLine(
     DecodersCommand decoders,
     ShadersCommand shaders,
     SoundsCommand sounds,
+    FiguresCommand figures,
     SongCommand song,
     EffectsCommand effects,
     ManualCommand manual,
@@ -33,6 +35,9 @@ internal sealed class CommandLine(
 {
     /// <summary>Comes before the corner of Common Ground from which a new game starts.</summary>
     private const string LikeOption = "--like";
+
+    /// <summary>Comes before the folder in which an export puts its zip.</summary>
+    private const string ToOption = "--to";
 
     private const string Usage = """
         Usage: dotnet run --project tools/Shvlchck.Cli -- <command>
@@ -49,8 +54,9 @@ internal sealed class CommandLine(
                              outside the engine, the game is there and never changes the engine.
                                --like <corner>        Start from a corner of games/CommonGround, such as --like green:
                                                       green (seen from above, with waves of enemies), hillside (seen
-                                                      from the side, with jumps), yard (a battle in turns) or lane (a
-                                                      story with a quest, which has all four).
+                                                      from the side, with jumps), yard (a battle in turns), cellar (rooms
+                                                      in 3D, a bag and a chest) or lane (a story with a quest, which has
+                                                      all five).
           run <program> <options>
                              Build a game and play it without a window, faster than real time. Prints the game's state,
                              and saves it with the screenshots in artifacts/runs. It needs --steps, --input or both:
@@ -70,6 +76,7 @@ internal sealed class CommandLine(
           export <program>   Make a program that runs on its own, as a zip in its release folder, such as
                              games/prototypes/Breakout/release. Windows programs are exported on Windows, and Mac
                              programs on a Mac.
+                               --to <folder>          Put the zip into this folder instead.
           decoders           Download the video decoders, and check them. Only a game with the engine's intro needs them,
                              and only for --intro, because the export command gets them by itself.
                                --build                Build them from their source instead, which takes a few minutes.
@@ -79,6 +86,8 @@ internal sealed class CommandLine(
                              Write the sound that a game would make while it plays into a WAV file, to listen to it.
                              <effect> is the file of an effect with a "sound", such as rain. Without <seconds>, a sound
                              that goes on has 20.
+          figures <program>  Draw a game's figures with joints from the blocks in its src/figures folder. They become a
+                             picture and a file in src/data/figures. Run it again after changing a block.
           song <file> <wav>  Play a project file of the Soundtrack Editor into a WAV file, to listen to it: the intro, and
                              then the loop twice. Without <wav>, it is saved in artifacts/songs.
           effects            List the special effects of the library in SFXEDTR, each with a sentence that says what it is.
@@ -125,6 +134,9 @@ internal sealed class CommandLine(
             case ["export", string programPath]:
                 return await export.RunAsync(programPath);
 
+            case ["export", string programPath, ToOption, string zipFolder]:
+                return await export.RunAsync(programPath, zipFolder);
+
             case ["decoders"]:
                 return await decoders.RunAsync(AppContext.BaseDirectory, builds: false);
 
@@ -139,6 +151,9 @@ internal sealed class CommandLine(
 
             case ["sounds", string effectPath, string wavPath, string seconds]:
                 return sounds.WriteEffect(effectPath, wavPath, seconds);
+
+            case ["figures", string programPath]:
+                return figures.Run(programPath);
 
             case ["song", string songPath]:
                 return song.Run(AppContext.BaseDirectory, songPath);
@@ -187,9 +202,10 @@ internal sealed class CommandLine(
             ["run", ..] => "The run command takes the program's folder first, and then its options.",
             ["check", ..] => "The check command takes one argument, the program's folder.",
             ["pack", ..] => "The pack command takes one argument, the program's folder.",
-            ["export", ..] => "The export command takes one argument, the program's folder.",
+            ["export", ..] => "The export command takes the program's folder. For a zip somewhere else, add --to and a folder.",
             ["decoders", ..] => $"The decoders command takes no arguments, or {DecodersCommand.BuildOption}.",
             ["sounds", ..] => "The sounds command takes the program's folder, or the file of an effect, the WAV file to save and the seconds.",
+            ["figures", ..] => "The figures command takes one argument, the program's folder.",
             ["song", ..] => "The song command takes the song's project file, and then the WAV file to save if you want to choose it.",
             ["effects", ..] => "The effects command takes nothing, or the name of an effect and the game's folder.",
             ["manual", ..] => "The manual command takes the folder that holds docs/man, and then the .html file to save if you want only one.",

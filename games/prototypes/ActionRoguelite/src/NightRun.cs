@@ -5,12 +5,12 @@ using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Bag;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Inventory;
-using Shvlchck.Games.ActionRoguelite.Numbers;
-using Shvlchck.Games.ActionRoguelite.Plans;
 using Shvlchck.Games.ActionRoguelite.Story;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
 using Shvlchck.Games.ActionRoguelite.Village;
+using Shvlchck.Inventory;
+using Shvlchck.LevelPlans;
+using Shvlchck.Numbers;
 using Shvlchck.SavedGames;
 using Shvlchck.TileMaps;
 using Shvlchck.Travel;
@@ -41,7 +41,7 @@ internal sealed class NightRun : IBagHolder
     private readonly NightSave save;
     private readonly RandomNumbers random;
     private readonly int stepsPerSecond;
-    private readonly UpgradeOffers offers;
+    private readonly HeroineOffers offers;
     private AreaJourney? journey;
     private bool hasOfferedAfterFight;
     private bool hasOfferedInChest;
@@ -58,7 +58,7 @@ internal sealed class NightRun : IBagHolder
         this.save = save;
         this.random = random;
         this.stepsPerSecond = stepsPerSecond;
-        offers = new UpgradeOffers(fight.Upgrades);
+        offers = new HeroineOffers(fight.Upgrades);
 
         // This room is behind the title screen. Nothing is saved before she plays.
         SavedNight shown = FindSaved() ?? SavedNight.Begin(PickNumber());
@@ -69,10 +69,10 @@ internal sealed class NightRun : IBagHolder
     public SavedNight Night { get; private set; }
 
     /// <summary>The rooms of the night and the ways between them.</summary>
-    public Plan Plan { get; private set; }
+    public LevelPlan Plan { get; private set; }
 
     /// <summary>Where she is in the plan.</summary>
-    public PlanPlace Place => Plan.Places[Night.Place];
+    public LevelPlanPlace Place => Plan.Places[Night.Place];
 
     /// <summary>What happens in the room.</summary>
     public RoomVisit Visit { get; private set; }
@@ -207,9 +207,9 @@ internal sealed class NightRun : IBagHolder
     }
 
     /// <summary>Finds what one more of an upgrade would change now.</summary>
-    public IReadOnlyList<UpgradeStep> FindChanges(string upgrade)
+    public IReadOnlyList<NumberStep> FindChanges(string upgrade)
     {
-        return offers.FindChanges(upgrade, Upgrades, Belongings.ListSources());
+        return offers.FindSteps(upgrade, Upgrades, Belongings.ListSources());
     }
 
     /// <summary>Works out all her numbers as they would be if she wore another thing.</summary>
@@ -229,7 +229,7 @@ internal sealed class NightRun : IBagHolder
     public int BaseHearts => fight.Fight.Heroine.Health;
 
     /// <summary>Finds the place of a night in its plan.</summary>
-    public PlanPlace FindPlace(SavedNight night)
+    public LevelPlanPlace FindPlace(SavedNight night)
     {
         return (night.Number == Plan.Number ? Plan : tunnels.MakePlan(night.Number)).Places[night.Place];
     }
@@ -302,9 +302,9 @@ internal sealed class NightRun : IBagHolder
     public void TryRoom(string roomName, bool isMirrored = false, int level = 0, SavedNight? like = null)
     {
         string kind = tunnels.PlanRooms[roomName].Kind;
-        Plan plan = tunnels.MakePlan(1);
-        PlanPlace place = plan.Places.FirstOrDefault(place => place.Level >= level && place.Kind == kind) ?? plan.Places.First(place => place.Level == level);
-        PlanPlace[] places = [.. plan.Places];
+        LevelPlan plan = tunnels.MakePlan(1);
+        LevelPlanPlace place = plan.Places.FirstOrDefault(place => place.Level >= level && place.Kind == kind) ?? plan.Places.First(place => place.Level == level);
+        LevelPlanPlace[] places = [.. plan.Places];
         places[place.Number] = place with { Kind = kind, Room = roomName, IsMirrored = isMirrored };
         journey = null;
         IsOver = false;
@@ -512,9 +512,9 @@ internal sealed class NightRun : IBagHolder
     }
 
     /// <summary>What happens in a room comes from a seed of its own, so a long fight changes no other room, and a saved night goes on with the same one.</summary>
-    private (SavedNight Night, Plan Plan, RoomVisit Visit) Enter(SavedNight night, Plan plan)
+    private (SavedNight Night, LevelPlan Plan, RoomVisit Visit) Enter(SavedNight night, LevelPlan plan)
     {
-        PlanPlace place = plan.Places[night.Place];
+        LevelPlanPlace place = plan.Places[night.Place];
         Room room = tunnels.GetRoom(place);
         Choice = null;
         FoundLost = null;

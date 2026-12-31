@@ -2,8 +2,8 @@
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
-using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Graphics;
+using Shvlchck.JointedFigures;
 
 namespace Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 
@@ -53,7 +53,7 @@ internal sealed class CartoonPainter
         margin = (int)MathF.Ceiling(file.Lines.Outside) + 1;
 
         // The piece hangs still on the standing figure, and the viewer walks around it.
-        ViewDirections own = PartViews.GetDirections(around, above);
+        ViewDirections own = JointedPictures.GetDirections(around, above);
         rightOnPicture = Vector3.Transform(own.Right, piece.Hangs.Turn);
         towardViewer = Vector3.Transform(own.Toward, piece.Hangs.Turn);
         upOnPicture = Vector3.Transform(own.Up, piece.Hangs.Turn);

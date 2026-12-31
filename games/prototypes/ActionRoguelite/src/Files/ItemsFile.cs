@@ -1,7 +1,7 @@
 // 261231_code
 // 261231_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.ActionRoguelite.Numbers;
+using Shvlchck.Numbers;
 
 namespace Shvlchck.Games.ActionRoguelite.Files;
 

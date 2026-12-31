@@ -3,9 +3,9 @@
 using Shvlchck.Games.ActionRoguelite.Bag;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Inventory;
-using Shvlchck.Games.ActionRoguelite.Numbers;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
+using Shvlchck.Inventory;
+using Shvlchck.Numbers;
 
 namespace Shvlchck.Games.ActionRoguelite.Village;
 

@@ -1,5 +1,6 @@
 // 261231_code
 // 261231_documentation
+using Shvlchck.Traps;
 using System.Numerics;
 using Shvlchck.ActionRoguelite.Tests.Fights;
 using Shvlchck.Core;

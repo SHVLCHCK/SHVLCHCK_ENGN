@@ -1,5 +1,6 @@
 // 261231_code
 // 261231_documentation
+using Shvlchck.TrapViews;
 using Shvlchck.Core;
 
 namespace Shvlchck.Games.ActionRoguelite.Files;
@@ -26,53 +27,6 @@ internal sealed record HallLookFile
 
     [DataValue("His name above the bar with his stages.")]
     public required BossTitle Title { get; init; }
-}
-
-/// <summary>How the walls look that push everybody along.</summary>
-internal sealed record PushingWallLook
-{
-    [DataValue("How high they are, in tiles. They have to be lower than the walls of the room, which hide them.", Minimum = 0.1, Maximum = 20)]
-    public required float Height { get; init; }
-
-    [DataValue("The picture of their sides.", FileExtension = ".png")]
-    public required string Sides { get; init; }
-
-    [DataValue("The picture of their upper side.", FileExtension = ".png")]
-    public required string Top { get; init; }
-
-    [DataValue("The color of the arrows on the ground where a wall comes. An attack has another color, because a wall hurts nobody.")]
-    public required Color Arrows { get; init; }
-
-    [DataValue("How far apart the arrows are, in tiles.", Minimum = 0.2, Maximum = 10)]
-    public required float ArrowsApart { get; init; }
-
-    [DataValue("How large an arrow is, in tiles.", Minimum = 0.05, Maximum = 5)]
-    public required float ArrowSize { get; init; }
-}
-
-/// <summary>How a bell looks.</summary>
-internal sealed record StruckBellLook
-{
-    [DataValue("The picture of the bell with its rope.", FileExtension = ".png")]
-    public required string Picture { get; init; }
-
-    [DataValue("How high the picture is, in tiles.", Minimum = 0.1, Maximum = 20)]
-    public required float Height { get; init; }
-
-    [DataValue("How high above the ground it ends, in tiles.", Minimum = 0, Maximum = 10)]
-    public required float TilesUp { get; init; }
-
-    [DataValue("How far it swings to each side when it is struck, in degrees.", Minimum = 0, Maximum = 80)]
-    public required float SwingDegrees { get; init; }
-
-    [DataValue("The color of the ring that shows how near he has to be.")]
-    public required Color Ring { get; init; }
-
-    [DataValue("The color of the ring while a blow on the bell would daze him.")]
-    public required Color RingReady { get; init; }
-
-    [DataValue("How wide the line of the ring is, in tiles.", Minimum = 0.005, Maximum = 1)]
-    public required float RingWidth { get; init; }
 }
 
 /// <summary>The effects of the hall. Each is a file from the library of SFXEDTR, or was made like one.</summary>

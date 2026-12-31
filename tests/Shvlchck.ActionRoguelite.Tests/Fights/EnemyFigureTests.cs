@@ -4,9 +4,8 @@ using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Drawing;
-using Shvlchck.Games.ActionRoguelite.Figures;
-using Shvlchck.Games.ActionRoguelite.Figures.Files;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.JointedFigures;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.ActionRoguelite.Tests.Fights;
@@ -20,8 +19,7 @@ public sealed class EnemyFigureTests
         using GameData data = TestRoom.OpenGame();
         FightFiles files = FightFiles.Load(data);
         FigureEntry entry = data.Read(FightLookFile.FileName, FightLookFile.Format).Enemies["clod"];
-        FigureModel model = new(
-            data.Read(entry.Figure, FigureFile.Format), data.Read(entry.Movements, MovementsFile.Format), entry.Figure, entry.Movements, sheet: null);
+        JointedFigure model = JointedFigure.Load(data, entry.Figure, entry.Movements);
         RoomVisit visit = TestRoom.BeginAlone(change: given => given with
         {
             Fight = given.Fight with { Heroine = given.Fight.Heroine with { Health = 100_000 } },

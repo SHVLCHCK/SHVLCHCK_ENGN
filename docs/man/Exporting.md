@@ -61,7 +61,13 @@ A game with a folder of its own has its zip in `release/` there. Its export neve
 
 A release folder that has no Mac zip yet has a `Where-is-the-MacOS-version.md` instead, which asks visitors to check back later. Delete it when you add the Mac zip.
 
-A new export replaces the zip for its system. Give players only this zip. The zips in `games/` are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
+To keep the zip out of the game's folder, such as for GitHub's Releases page, add `--to` and another folder. Zips there are not a part of the repository:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/ActionRoguelite --to artifacts/release
+```
+
+A new export replaces the zip for its system. Give players only this zip. The zips in `games/` are part of the repository, so that visitors find each game next to its source, and Git keeps every version that is ever committed. Commit a new one only when it is worth its size. Newer games are on the Releases page instead. `artifacts/publish/` has files for finding the cause of a crash, which players do not need.
 
 ## What is in the zip
 

@@ -5,10 +5,10 @@ using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite.Carrying;
-using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Graphics;
+using Shvlchck.JointedFigures;
+using Shvlchck.MapRooms;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
@@ -46,21 +46,21 @@ internal sealed class HeroineFigure
 
     private readonly FigureEntry entry;
     private readonly HiddenLook hidden;
-    private readonly FigureModel model;
-    private readonly FigureActor actor;
+    private readonly JointedFigure model;
+    private readonly JointedActor actor;
     private readonly float secondsOfEating;
     private Vector2? placeAtRope;
     private float climbed;
 
     /// <param name="look">How she looks.</param>
     /// <param name="model">Her figure with its movements.</param>
-    public HeroineFigure(LookFile look, FigureModel model)
+    public HeroineFigure(LookFile look, JointedFigure model)
     {
         entry = look.Heroine;
         hidden = look.Hidden;
         this.model = model;
         secondsOfEating = model.Movements[Eating].Seconds ?? 0f;
-        actor = new FigureActor(model, Standing, Vector3.Zero, Vector2.UnitY, entry.Height);
+        actor = new JointedActor(model, Standing, Vector3.Zero, Vector2.UnitY, entry.Height);
     }
 
     /// <summary>What effects do to her.</summary>
@@ -224,7 +224,8 @@ internal sealed class HeroineFigure
         }
         else if (heroine.Move is string move)
         {
-            actor.Player.LeadOver(move, MoveTiming.Find(model.Movements[move], moves.GetMove(move), heroine.PartIndex, heroine.PartProgress));
+            float moment = model.Movements[move].FindMoment(moves.GetMove(move), static part => part.KindName, heroine.PartIndex, heroine.PartProgress);
+            actor.Player.LeadOver(move, moment);
         }
         else if (heroine.SecondsSinceHit < SecondsOfHit)
         {

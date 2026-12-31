@@ -2,8 +2,8 @@
 // 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
-using Shvlchck.Games.ActionRoguelite.Numbers;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
+using Shvlchck.Numbers;
 
 namespace Shvlchck.Games.ActionRoguelite.Files;
 
@@ -38,6 +38,12 @@ internal sealed record UpgradesFile
 
     [DataValue("The upgrades, by names of your own, such as 'longer-handle'. A saved night remembers these names.")]
     public required IReadOnlyDictionary<string, UpgradeEntry> Upgrades { get; init; }
+
+    /// <summary>Prepares the choice of upgrades. They count on top of what she wears.</summary>
+    public UpgradeOffers CreateOffers()
+    {
+        return UpgradeOffers.Create(Numbers, Upgrades, UpgradeMath.UpgradeGroup);
+    }
 }
 
 /// <summary>A number that upgrades change, and how a card shows it.</summary>
@@ -71,7 +77,7 @@ internal enum NumberKind
 }
 
 /// <summary>One upgrade.</summary>
-internal sealed record UpgradeEntry
+internal sealed record UpgradeEntry : UpgradeSettings
 {
     [DataValue("The name on the card.")]
     public required string Name { get; init; }
@@ -82,15 +88,9 @@ internal sealed record UpgradeEntry
     [DataValue("The picture on the card.", FileExtension = ".png")]
     public required string Picture { get; init; }
 
-    [DataValue("How often she can choose it in one night. Each time counts more.", Minimum = 1, Maximum = 20)]
-    public required int Most { get; init; }
-
     [DataValue("The tools for which it is useful, by their names in heroine.json. Leave it out for all.")]
     public IReadOnlyList<string>? Tools { get; init; }
 
     [DataValue("The jars for which it is useful, by their names in heroine.json. Leave it out for all.")]
     public IReadOnlyList<string>? Jars { get; init; }
-
-    [DataValue("What it does to the numbers.")]
-    public required IReadOnlyList<NumberChange> Changes { get; init; }
 }

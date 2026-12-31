@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
@@ -44,6 +44,8 @@ public sealed class MovesFileTests : IDisposable
             """);
 
         Assert.Equal(8, file.GetMove("all").Count);
+        Assert.Equal(["windUp", "strike", "strike", "strike", "strike", "strike", "dash", "rest"], file.GetMove("all").Select(part => part.KindName));
+        Assert.Equal("push-walls", new OwnPart { Seconds = 1f, Name = "push-walls" }.KindName);
         Assert.Equal(90f, Assert.IsType<SliceArea>(Assert.IsType<StrikePart>(file.Moves["all"][2]).Area).Degrees);
     }
 

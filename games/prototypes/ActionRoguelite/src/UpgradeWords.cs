@@ -2,8 +2,8 @@
 // 261231_documentation
 using System.Globalization;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Numbers;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
+using Shvlchck.Numbers;
 
 namespace Shvlchck.Games.ActionRoguelite;
 
@@ -13,7 +13,7 @@ namespace Shvlchck.Games.ActionRoguelite;
 internal sealed class UpgradeWords(UpgradesFile file, int hearts)
 {
     /// <summary>Writes what one more upgrade changes.</summary>
-    public string WriteSteps(IReadOnlyList<UpgradeStep> steps)
+    public string WriteSteps(IReadOnlyList<NumberStep> steps)
     {
         return string.Join(
             "\n", steps.Select(step => $"{file.Numbers[step.Number].Word} {WriteNumber(step.Number, step.Before)} to {WriteNumber(step.Number, step.After)}"));

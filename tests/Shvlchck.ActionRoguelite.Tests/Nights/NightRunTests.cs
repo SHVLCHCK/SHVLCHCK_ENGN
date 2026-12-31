@@ -9,10 +9,10 @@ using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Inventory;
-using Shvlchck.Games.ActionRoguelite.Plans;
-using Shvlchck.TileMaps;
+using Shvlchck.Inventory;
+using Shvlchck.LevelPlans;
 using Shvlchck.Tests.Shared;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.ActionRoguelite.Tests.Nights;
 
@@ -45,7 +45,7 @@ public sealed class NightRunTests
     {
         NightRun run = TestNight.Create(health: TestNight.ManyHearts);
         run.Begin(3);
-        PlanPlace first = run.Place;
+        LevelPlanPlace first = run.Place;
         run.Step(new RoomWish(default, IsChangingTool: true));
         run.Visit.WaitUntil(() => run.Visit.Heroine.Health < TestNight.ManyHearts, 3600);
         RoomVisit before = run.Visit;

@@ -2,8 +2,8 @@
 // 261231_documentation
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Inventory;
-using Shvlchck.Games.ActionRoguelite.Numbers;
+using Shvlchck.Inventory;
+using Shvlchck.Numbers;
 
 namespace Shvlchck.Games.ActionRoguelite.Bag;
 

@@ -94,18 +94,30 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - [Quests, chests and keys](man/AI-Guide.md#quests-doors-keys-and-chests) have been used in one small place, the lane of [Common Ground](../games/CommonGround/docs/man/README.md#the-lane). What somebody carries is only names and numbers, and no map or arrow shows where to go.
 - The check that a game can be finished believes what it is told about code, such as who can be beaten. It does not look at what a conversation forbids, or at the order in which its parts can begin, so it can miss a mistake there.
 - To finish the quest of the lane, all three other corners have to be won, the green with all of its six waves and the badger.
-- A game made with `--like lane` gets all four corners, because the quest leads through them. No game can start from two corners of your choice.
+- A game made with `--like lane` gets all five corners, because the quest leads through four of them and the menu names all. No game can start from two corners of your choice.
+
+## Rooms in 3D, figures with joints and the inventory
+
+- [These parts](man/AI-Guide.md#rooms-in-3d) have been used in [ActionRoguelite](#actionroguelite) and in the small cellar of [Common Ground](../games/CommonGround/docs/man/README.md#the-cellar), and in no other game.
+- A room has no stairs, slopes or second floor, and its walls do not stop the light of a lamp.
+- A figure with joints is made of flat pictures. It looks right from the side and up to 60 degrees from above. Its feet do not find uneven ground, and a hand does not reach for something by itself.
+- One figure can have up to 8 MB of pictures. The heroine of ActionRoguelite is close to that.
+- Every plan of rooms can be finished, but whether it is fair or fun depends on the rules in the file.
+- The page with a bag does not scroll, and has no shop, no weights and no things that need more than one square.
+- The page on which the player chooses an upgrade is drawn by the game. The engine only says what can be on it.
+- Holes, soft walls, the bell and walls that close in, and warnings on the ground in 3D, are in no corner of Common Ground. [The guide](man/AI-Guide.md#holes-soft-walls-and-other-traps) has a small example of each.
 
 ## ActionRoguelite
 
-[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) has its story, music and sounds, but nobody has judged how they sound.
+[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) is finished. csb played it on 2026-12-31 and had nothing to correct.
+
+- It has not been started on a Mac.
 
 - The villagers have six lines of gossip each, which come around again after six nights.
 - A villager who is talked to more than three times in one evening says the same again.
 - The quiet visitor still says single sentences, without a voice.
 - Sounds made while they play get the echo of the place where she stands, not where they happen.
-- The music was made for the game and has not been heard in it by a person.
-- Nobody has played it in a window or with a gamepad yet. Its numbers are one careful guess. The upgrades and the things to wear are not balanced against each other.
+- Nobody has played it with a gamepad yet. Its numbers are one careful guess. The upgrades and the things to wear are not balanced against each other.
 - The charm that she wears cannot be seen on her. Her boots can, but they are small.
 - A pickaxe seen exactly from its edge is still thin.
 - A part of a figure can jump from one drawn side to the next while somebody turns, for one picture.

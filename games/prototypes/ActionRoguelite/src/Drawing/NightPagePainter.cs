@@ -4,8 +4,9 @@ using System.Globalization;
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Plans;
 using Shvlchck.Graphics;
+using Shvlchck.LevelPlans;
+using Shvlchck.MapRooms;
 using Shvlchck.Menus;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
@@ -40,7 +41,7 @@ internal sealed class NightPagePainter(NightLookFile look, MenuPainter painter, 
         painter.Write(frame, page.Heading, page.Text, middle, page.HeadingTop);
         DrawNumber(frame, night, style, fit);
 
-        if (night.Plan is Plan plan)
+        if (night.Plan is LevelPlan plan)
         {
             DrawMap(frame, fit, plan, night.Current, new MenuBox(page.Map[0], page.Map[1], page.Map[2], page.Map[3]));
         }
@@ -56,38 +57,43 @@ internal sealed class NightPagePainter(NightLookFile look, MenuPainter painter, 
     }
 
     /// <summary>Draws only the map of a plan, such as for comparing several nights.</summary>
-    public void DrawMap(Frame frame, DesignFit fit, Plan plan, SavedNight? night, MenuBox area)
+    public void DrawMap(Frame frame, DesignFit fit, LevelPlan plan, SavedNight? night, MenuBox area)
     {
-        NightMap map = new(plan, area);
+        LevelPlanMap map = new(plan);
 
-        foreach (PlanPlace place in plan.Places)
+        foreach (LevelPlanPlace place in plan.Places)
         {
             foreach (int next in place.LeadsTo)
             {
                 bool isTaken = night is not null && IsTaken(night, place.Number, next);
                 shapes.DrawLine(
                     frame,
-                    fit.ToScreen(map.Find(place)),
-                    fit.ToScreen(map.Find(plan.Places[next])),
+                    fit.ToScreen(Find(place)),
+                    fit.ToScreen(Find(plan.Places[next])),
                     page.LineWidth * fit.Scale * (isTaken ? 2f : 1f),
                     isTaken ? page.TakenLine : page.Line);
             }
         }
 
-        foreach (PlanPlace place in plan.Places)
+        foreach (LevelPlanPlace place in plan.Places)
         {
-            DrawPlace(frame, fit, map.Find(place), place, night);
+            DrawPlace(frame, fit, Find(place), place, night);
         }
 
         // The hall is below all levels, so its number would promise too much.
         foreach (int level in plan.Places.Where(place => place.Kind != RoomKinds.Hall).Select(place => place.Level).Distinct())
         {
             string name = page.Level.Replace("{level}", (level + 1).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
-            painter.Write(frame, name, page.Text, map.FindMiddle(level), area.Top - page.Text.LineHeight);
+            painter.Write(frame, name, page.Text, area.Left + (map.FindMiddle(level) * area.Width), area.Top - page.Text.LineHeight);
+        }
+
+        Vector2 Find(LevelPlanPlace place)
+        {
+            return new Vector2(area.Left, area.Top) + (map.Find(place) * new Vector2(area.Width, area.Height));
         }
     }
 
-    private void DrawPlace(Frame frame, DesignFit fit, Vector2 middle, PlanPlace place, SavedNight? night)
+    private void DrawPlace(Frame frame, DesignFit fit, Vector2 middle, LevelPlanPlace place, SavedNight? night)
     {
         if (night?.Place == place.Number)
         {

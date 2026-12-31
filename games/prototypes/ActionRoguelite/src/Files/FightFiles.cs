@@ -1,10 +1,10 @@
 // 261231_code
 // 261231_documentation
+using Shvlchck.Traps;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite.Carrying;
-using Shvlchck.Games.ActionRoguelite.Digging;
 using Shvlchck.Games.ActionRoguelite.Halls;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
 using Shvlchck.Games.ActionRoguelite.Village;
@@ -23,7 +23,7 @@ internal sealed record FightFile
     public required FighterSettings Heroine { get; init; }
 
     [DataValue("The holes that she digs.")]
-    public required HoleSettings Holes { get; init; }
+    public required DugHoleSettings Holes { get; init; }
 
     [DataValue("Who and what leaves bricks.")]
     public required BrickSettings Bricks { get; init; }
@@ -114,7 +114,7 @@ internal sealed record FightFiles(
 
         CheckBricksAndCalls(fight, moves, enemies);
         CheckThingsOfUpgrades(moves);
-        UpgradesCheck.ThrowIfWrong(upgrades, heroine);
+        HeroineUpgradesCheck.ThrowIfWrong(data, upgrades, heroine);
         CarryingRules carrying = CarryingRules.Load(data, heroine, upgrades);
 
         if (!moves.GetMove(RoomVisit.Dig).Any(part => part is OwnPart { Name: RoomVisit.OpenHole }))

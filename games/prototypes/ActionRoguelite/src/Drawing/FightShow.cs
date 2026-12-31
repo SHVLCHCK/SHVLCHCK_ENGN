@@ -1,15 +1,16 @@
 // 261231_code
 // 261231_documentation
+using Shvlchck.TrapViews;
+using Shvlchck.Traps;
 using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
-using Shvlchck.Games.ActionRoguelite.Digging;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Graphics;
+using Shvlchck.MapRooms;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 

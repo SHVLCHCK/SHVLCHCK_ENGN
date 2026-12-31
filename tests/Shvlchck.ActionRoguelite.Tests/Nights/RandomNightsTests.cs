@@ -6,8 +6,8 @@ using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Numbers;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
+using Shvlchck.Numbers;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.ActionRoguelite.Tests.Nights;

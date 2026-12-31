@@ -1,9 +1,9 @@
 // 261231_code
 // 261231_documentation
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Inventory;
-using Shvlchck.Games.ActionRoguelite.Numbers;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
+using Shvlchck.Inventory;
+using Shvlchck.Numbers;
 
 namespace Shvlchck.Games.ActionRoguelite.Carrying;
 

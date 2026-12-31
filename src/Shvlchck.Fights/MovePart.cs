@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -36,6 +36,13 @@ public abstract record MovePart
             + "move is then left out. Without it, every move waits until this one is over.")]
     public IReadOnlyList<string>? StopsFor { get; init; }
 
+    /// <summary>
+    /// Gets the name of its kind as in the file, such as <c>strike</c>, or the name of an own part. A figure can use it to find the moment of its
+    /// movement in which the part begins.
+    /// </summary>
+    [JsonIgnore]
+    public abstract string KindName { get; }
+
     /// <summary>How much of the walking speed is left. Somebody who dashes or jumps does not walk.</summary>
     internal virtual float SpeedShareLeft => 0f;
 
@@ -60,6 +67,10 @@ public abstract record MovePart
 /// <summary>Getting ready. Nothing hits yet.</summary>
 public sealed record WindUpPart : MovePart
 {
+    /// <inheritdoc/>
+    [JsonIgnore]
+    public override string KindName => "windUp";
+
     /// <summary>Gets how much of the walking speed is left, or null for nothing.</summary>
     [DataValue("How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.", Minimum = 0, Maximum = 1)]
     public float? SpeedShare { get; init; }
@@ -75,6 +86,10 @@ public sealed record WindUpPart : MovePart
 /// </summary>
 public sealed record WarnPart : MovePart
 {
+    /// <inheritdoc/>
+    [JsonIgnore]
+    public override string KindName => "warn";
+
     /// <summary>No tempo makes a warning shorter than this. A person needs a quarter of a second to answer, and then has to get away.</summary>
     internal const float LeastSeconds = 0.4f;
 
@@ -108,6 +123,10 @@ public sealed record WarnPart : MovePart
 /// <summary>An area that hits, for as long as the part lasts. It hits each fighter at most once.</summary>
 public sealed record StrikePart : MovePart
 {
+    /// <inheritdoc/>
+    [JsonIgnore]
+    public override string KindName => "strike";
+
     /// <summary>Gets how much of the walking speed is left, or null for nothing.</summary>
     [DataValue("How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.", Minimum = 0, Maximum = 1)]
     public float? SpeedShare { get; init; }
@@ -193,6 +212,10 @@ public abstract record BodyPart : MovePart
 /// <summary>Going fast in one direction, such as a roll. It can hurt whoever is in the way.</summary>
 public sealed record DashPart : BodyPart
 {
+    /// <inheritdoc/>
+    [JsonIgnore]
+    public override string KindName => "dash";
+
     /// <summary>Gets how far it goes when nothing is in the way.</summary>
     [DataValue("How far it goes when no wall is in the way, in tiles.", Minimum = 0, Maximum = 1000)]
     public required float Tiles { get; init; }
@@ -235,6 +258,10 @@ public sealed record DashPart : BodyPart
 /// </remarks>
 public sealed record JumpPart : BodyPart
 {
+    /// <inheritdoc/>
+    [JsonIgnore]
+    public override string KindName => "jump";
+
     /// <summary>Gets how high the feet get.</summary>
     [DataValue("How high the feet get, in tiles, when no ceiling is in the way. The top is in the middle of the seconds.", Minimum = 0.1, Maximum = 1000)]
     public required float TilesHigh { get; init; }
@@ -265,6 +292,10 @@ public sealed record JumpPart : BodyPart
 /// <summary>Sending off one shot or several at the beginning of the part. They fly on by themselves.</summary>
 public sealed record ShootPart : MovePart
 {
+    /// <inheritdoc/>
+    [JsonIgnore]
+    public override string KindName => "shoot";
+
     internal const int MostShots = 100;
 
     /// <summary>Gets the name of the shot.</summary>
@@ -307,6 +338,10 @@ public sealed record ShootPart : MovePart
 /// <summary>Leaving a cloud where the fighter is at the beginning of the part.</summary>
 public sealed record LeavePart : MovePart
 {
+    /// <inheritdoc/>
+    [JsonIgnore]
+    public override string KindName => "leave";
+
     /// <summary>Gets the name of the cloud.</summary>
     [DataValue("The cloud, which is one of the 'clouds' of this file.")]
     public required string Cloud { get; init; }
@@ -321,6 +356,10 @@ public sealed record LeavePart : MovePart
 /// <summary>Bringing other enemies. The fight only says that the part began, and <c>EnemyGroup</c> brings them.</summary>
 public sealed record CallPart : MovePart
 {
+    /// <inheritdoc/>
+    [JsonIgnore]
+    public override string KindName => "call";
+
     /// <summary>Gets the name of the enemy.</summary>
     [DataValue("The kind of enemy that comes, which is one of those in the file with the enemies, such as enemies.json.")]
     public required string Enemy { get; init; }
@@ -349,6 +388,10 @@ public sealed record CallPart : MovePart
 /// </remarks>
 public sealed record OwnPart : MovePart
 {
+    /// <inheritdoc/>
+    [JsonIgnore]
+    public override string KindName => Name;
+
     /// <summary>Gets what the game calls it.</summary>
     [DataValue("A name of your own, such as 'push-walls'. The code of the game asks for it and does the rest.")]
     public required string Name { get; init; }
@@ -373,6 +416,10 @@ public sealed record OwnPart : MovePart
 /// <summary>Coming to rest after an attack. Whoever rests can be hit, and does not attack.</summary>
 public sealed record RestPart : MovePart
 {
+    /// <inheritdoc/>
+    [JsonIgnore]
+    public override string KindName => "rest";
+
     /// <summary>Gets how much of the walking speed is left, or null for nothing.</summary>
     [DataValue("How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.", Minimum = 0, Maximum = 1)]
     public float? SpeedShare { get; init; }

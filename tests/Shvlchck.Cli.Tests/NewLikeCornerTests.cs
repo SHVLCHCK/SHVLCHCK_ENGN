@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Shvlchck.Cli.Data;
@@ -12,7 +12,7 @@ namespace Shvlchck.Cli.Tests;
 /// <remarks>LikeCornerBuildTests also builds and plays such games.</remarks>
 public sealed partial class NewLikeCornerTests : IDisposable
 {
-    private static readonly string[] AllCorners = ["green", "hillside", "yard", "lane"];
+    private static readonly string[] AllCorners = ["green", "hillside", "yard", "lane", "cellar"];
 
     private readonly TemporaryFolder engine = new();
     private readonly TemporaryFolder folder = new();
@@ -48,6 +48,7 @@ public sealed partial class NewLikeCornerTests : IDisposable
     [InlineData("green")]
     [InlineData("hillside")]
     [InlineData("yard")]
+    [InlineData("cellar")]
     [InlineData("lane")]
     public void TheNewGameHasItsOwnNameEverywhereAndNoMarks(string corner)
     {
@@ -67,6 +68,7 @@ public sealed partial class NewLikeCornerTests : IDisposable
     [InlineData("green")]
     [InlineData("hillside")]
     [InlineData("yard")]
+    [InlineData("cellar")]
     public void NothingOfTheOtherCornersIsLeft(string corner)
     {
         Create(corner);
@@ -81,6 +83,7 @@ public sealed partial class NewLikeCornerTests : IDisposable
     [InlineData("green")]
     [InlineData("hillside")]
     [InlineData("yard")]
+    [InlineData("cellar")]
     [InlineData("lane")]
     public void TheDataHasNoProblemsAndEverySchemaIsUsedAndExists(string corner)
     {
@@ -101,6 +104,7 @@ public sealed partial class NewLikeCornerTests : IDisposable
     [InlineData("green")]
     [InlineData("hillside")]
     [InlineData("yard")]
+    [InlineData("cellar")]
     [InlineData("lane")]
     public void TheNewGameHasThePicturesAndNoPartsForDrawing(string corner)
     {
@@ -109,7 +113,7 @@ public sealed partial class NewLikeCornerTests : IDisposable
         Assert.False(Directory.Exists(Path.Combine(GameFolder, "src", "Shared", "Drawing")));
         Assert.False(Directory.Exists(Path.Combine(GameFolder, "art")));
         Assert.All(FindTexts("tests"), file => Assert.DoesNotContain(".Art.csproj", File.ReadAllText(file), StringComparison.Ordinal));
-        Assert.Equal(corner != "hillside", File.Exists(Path.Combine(GameFolder, "src", "data", "ground", "fences.png")));
+        Assert.Equal(corner is not ("hillside" or "cellar"), File.Exists(Path.Combine(GameFolder, "src", "data", "ground", "fences.png")));
     }
 
     [Fact]
@@ -120,6 +124,23 @@ public sealed partial class NewLikeCornerTests : IDisposable
 
         Create("yard", folder.PathTo("yard"));
         Assert.Equal(["Shared", "Yard"], FindCodeFolders(folder.PathTo("yard", "src")));
+    }
+
+    /// <summary>The keys of the page with the bag are read by the engine, so no code of the game names them.</summary>
+    [Fact]
+    public void AGameLikeTheCellarHasAllKeysOfTheBagAndWhatItsPlaceholdersAreMadeFrom()
+    {
+        Create("cellar");
+        Create("green", folder.PathTo("green"));
+
+        string source = Path.Combine(GameFolder, "src");
+        Assert.All(["bag", "bag-use", "bag-use-at-mouse", "bag-sort"], key => Assert.Contains($"\"{key}\"", File.ReadAllText(Path.Combine(source, "data", "input.json"))));
+        Assert.DoesNotContain("\"bag", File.ReadAllText(folder.PathTo("green", "src", "data", "input.json")));
+        Assert.True(File.Exists(Path.Combine(source, "figures", "cellar", "placeholder_person.json")));
+        Assert.True(File.Exists(Path.Combine(source, "sounds", "cellar", "placeholder_step.json")));
+        Assert.False(File.Exists(folder.PathTo("green", "src", "figures", "cellar", "placeholder_person.json")));
+        Assert.False(File.Exists(folder.PathTo("green", "src", "sounds", "cellar", "placeholder_step.json")));
+        Assert.Contains("placeholder_look.json", File.ReadAllText(Path.Combine(GameFolder, "AGENTS.md")));
     }
 
     [Fact]
@@ -137,6 +158,7 @@ public sealed partial class NewLikeCornerTests : IDisposable
     [InlineData("green")]
     [InlineData("hillside")]
     [InlineData("yard")]
+    [InlineData("cellar")]
     [InlineData("lane")]
     public void TheManualCanBecomeAWebPageAndItsLinksWork(string corner)
     {
@@ -184,7 +206,7 @@ public sealed partial class NewLikeCornerTests : IDisposable
         Assert.Equal(ExitCode.Failed, new NewCommand(output, errors).Run(engine.FullPath, "RobotFarm", GameFolder, "meadow"));
 
         Assert.Contains("'meadow' is not a corner of Common Ground.", errors.ToString());
-        Assert.Contains("green, hillside, lane, yard", errors.ToString());
+        Assert.Contains("cellar, green, hillside, lane, yard", errors.ToString());
         Assert.False(Directory.Exists(GameFolder));
     }
 

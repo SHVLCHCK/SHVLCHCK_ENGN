@@ -1,12 +1,13 @@
 // 261231_code
 // 261231_documentation
-using Shvlchck.ActionRoguelite.Tests.Nights;
 using Shvlchck.ActionRoguelite.Tests.Fights;
+using Shvlchck.ActionRoguelite.Tests.Nights;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Village;
+using Shvlchck.MapRooms;
 
 namespace Shvlchck.ActionRoguelite.Tests.Village;
 
@@ -218,7 +219,7 @@ public sealed class VillageRulesTests
     {
         FightFiles fight = TestVillage.LoadFight();
         using GameData data = TestRoom.OpenGame();
-        ModelsFile models = data.Read(ModelsFile.FileName, ModelsFile.Format);
+        ModelsFile models = ModelsFile.Load(data, RoomLookFile.ModelsFileName);
         string[] names = [.. fight.Village.Buildings.SelectMany(building => building.Levels).Select(level => level.Model)];
 
         Assert.Equal((5, 9), (fight.Village.Buildings.Count, names.Length));

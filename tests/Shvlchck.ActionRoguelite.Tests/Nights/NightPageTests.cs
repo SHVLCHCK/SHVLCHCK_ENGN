@@ -6,8 +6,8 @@ using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Drawing;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Plans;
 using Shvlchck.Graphics;
+using Shvlchck.LevelPlans;
 using Shvlchck.Menus;
 
 namespace Shvlchck.ActionRoguelite.Tests.Nights;
@@ -96,9 +96,9 @@ public sealed class NightPageTests
         using GameData data = TestRoom.OpenGame();
         NightPageLook look = data.Read(NightLookFile.FileName, NightLookFile.Format).Page;
         MenuBox area = new(look.Map[0], look.Map[1], look.Map[2], look.Map[3]);
-        Plan plan = TestRoom.LoadTunnels(data).MakePlan(4711);
-        NightMap map = new(plan, area);
-        Vector2[] spots = [.. plan.Places.Select(map.Find)];
+        LevelPlan plan = TestRoom.LoadTunnels(data).MakePlan(4711);
+        LevelPlanMap map = new(plan);
+        Vector2[] spots = [.. plan.Places.Select(place => new Vector2(area.Left, area.Top) + (map.Find(place) * new Vector2(area.Width, area.Height)))];
 
         for (int first = 0; first < spots.Length; first++)
         {

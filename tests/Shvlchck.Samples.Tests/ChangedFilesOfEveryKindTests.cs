@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using Shvlchck.Audio;
 using Shvlchck.Cars;
@@ -7,6 +7,10 @@ using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Figures;
 using Shvlchck.Graphics;
+using Shvlchck.Inventory;
+using Shvlchck.InventoryViews;
+using Shvlchck.JointedFigures;
+using Shvlchck.MapRooms;
 using Shvlchck.Samples.Tests.Guide;
 using Shvlchck.Scenes;
 using Shvlchck.Tests.Shared;
@@ -21,6 +25,7 @@ namespace Shvlchck.Samples.Tests;
 public sealed class ChangedFilesOfEveryKindTests : IDisposable
 {
     private const string Guide = "tests/Shvlchck.Samples.Tests/Guide/";
+    private const string Cellar = "games/CommonGround/src/data";
     private const string WellSpoken = "games/prototypes/WellSpoken/src/data";
 
     /// <summary>The folder with the data, the file, what is in it, what the player makes of that, and how a game reads it.</summary>
@@ -41,6 +46,21 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
         ["an effect whose sound is missing"] = (
             Guide + "spell-game", "effects/frozen.json", "sounds/ice-grow.wav", "sounds/nowhere.wav",
             data => Effect.Read(data, "effects/frozen.json")),
+        ["a chest that begins with something unknown"] = (
+            Guide + "chest-game", "inventory.json", "\"begins\": { \"cheese\": 7", "\"begins\": { \"bread\": 7",
+            data => InventoryFile.Load(data, "inventory.json")),
+        ["a page without a place for the chest"] = (
+            Guide + "chest-game", "bag-page.json", "\"chest\"", "\"cupboard\"",
+            data => InventoryLookFile.Load(data, "bag-page.json", InventoryFile.Load(data, "inventory.json").CreateGrids().Grids)),
+        ["a figure with a part on a joint that does not exist"] = (
+            Guide + "robot-game", "figures/robot.json", "\"on\": \"antenna\"", "\"on\": \"nothing\"",
+            data => JointedFigure.Load(data, "figures/robot.json", "figures/robot-movements.json")),
+        ["a movement of a joint that does not exist"] = (
+            Guide + "robot-game", "figures/robot-movements.json", "\"right-foot\": { \"move\": [4", "\"nothing\": { \"move\": [4",
+            data => JointedFigure.Load(data, "figures/robot.json", "figures/robot-movements.json")),
+        ["a model of nothing"] = (
+            Cellar, "cellar/placeholder_models.json", "\"shape\": \"box\"", "\"shape\": \"nothing\"",
+            data => ModelsFile.Load(data, "cellar/placeholder_models.json")),
     };
 
     private readonly TemporaryFolder mods = new();
@@ -52,6 +72,8 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
     {
         { WellSpoken, "voices/voices.json" },
         { WellSpoken, "art/badger.png" },
+        { Guide + "chest-game", "inventory.json" },
+        { Cellar, "cellar/placeholder_models.json" },
         { "editors/Shelf/src/data", "fonts/roboto-bold.ttf" },
         { Guide + "spell-game", "sounds/ice-grow.wav" },
     };
@@ -140,6 +162,14 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
 
             case ".ttf":
                 Font.LoadTrueType(data, file, lineHeight: 20, graphics: null);
+                break;
+
+            case ".json" when file.EndsWith("inventory.json", StringComparison.Ordinal):
+                InventoryFile.Load(data, file);
+                break;
+
+            case ".json" when file.EndsWith("models.json", StringComparison.Ordinal):
+                ModelsFile.Load(data, file);
                 break;
 
             default:

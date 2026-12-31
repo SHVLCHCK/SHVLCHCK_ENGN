@@ -30,9 +30,7 @@ public sealed class CarryingFilesTests : IDisposable
     [InlineData("inventory.json", "\"bagSquares\": 12", "\"bagSquares\": 2", "no room in the bag")]
     [InlineData("inventory.json", "\"clover\": 1", "\"shovel\": 1", "'shovel' twice")]
     [InlineData("inventory.json", "\"accepts\": [\"tool\"], \"isNeeded\": true", "\"accepts\": [\"tool\"]", "'tool'")]
-    [InlineData("bag-look.json", "\"isNeeded\":", "\"isWanted\":", "'isNeeded'")]
     [InlineData("bag-look.json", "\"notHungry\":", "\"full\":", "'notHungry'")]
-    [InlineData("bag-look.json", "\"command\": \"halve\"", "\"command\": \"sort\"", "'buttons'")]
     public void AMistakeIsNamed(string fileName, string old, string changed, string named)
     {
         folder.Change(fileName, old, changed);

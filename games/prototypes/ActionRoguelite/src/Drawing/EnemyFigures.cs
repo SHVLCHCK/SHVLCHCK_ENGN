@@ -4,9 +4,9 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
-using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Graphics;
+using Shvlchck.JointedFigures;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
@@ -39,9 +39,9 @@ internal sealed class EnemyFigures
         }
 
         // Two enemies may have the same figure in two sizes, and then share its picture.
-        Dictionary<string, FigureModel> models = look.Enemies.Values
+        Dictionary<string, JointedFigure> models = look.Enemies.Values
             .DistinctBy(entry => entry.Figure)
-            .ToDictionary(entry => entry.Figure, entry => FigureModel.Load(data, entry.Figure, entry.Movements, graphics));
+            .ToDictionary(entry => entry.Figure, entry => JointedFigure.Load(data, entry.Figure, entry.Movements, graphics));
         kinds = look.Enemies.ToDictionary(pair => pair.Key, pair => new Kind(models[pair.Value.Figure], pair.Value, []));
     }
 
@@ -117,5 +117,5 @@ internal sealed class EnemyFigures
     }
 
     /// <summary>A kind of enemy, and its figures that nobody needs now.</summary>
-    private sealed record Kind(FigureModel Model, FigureEntry Entry, Stack<EnemyFigure> Unused);
+    private sealed record Kind(JointedFigure Model, FigureEntry Entry, Stack<EnemyFigure> Unused);
 }

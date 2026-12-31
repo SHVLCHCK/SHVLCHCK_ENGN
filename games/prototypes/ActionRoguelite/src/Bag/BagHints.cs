@@ -4,22 +4,11 @@ using System.Globalization;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Numbers;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
+using Shvlchck.InventoryViews;
+using Shvlchck.Numbers;
 
 namespace Shvlchck.Games.ActionRoguelite.Bag;
-
-/// <summary>One line about what a thing does.</summary>
-/// <param name="Text">The line, which begins with + or - when it is better or worse than what she wears.</param>
-/// <param name="Sign">1 for better, -1 for worse, and 0 for neither.</param>
-internal readonly record struct HintLine(string Text, int Sign);
-
-/// <summary>Everything that the page says about one thing.</summary>
-/// <param name="Name">Its name, with its number when there are more.</param>
-/// <param name="About">The sentence about it.</param>
-/// <param name="Compared">With what the lines compare it, or null.</param>
-/// <param name="Lines">What it does.</param>
-internal sealed record BagHint(string Name, string About, string? Compared, IReadOnlyList<HintLine> Lines);
 
 /// <summary>Works out what a thing would change, compared with what she wears. All numbers count her upgrades too.</summary>
 /// <param name="look">The words.</param>
@@ -33,12 +22,12 @@ internal sealed class BagHints(BagLookFile look)
     /// <param name="thing">Its name in items.json.</param>
     /// <param name="count">How many there are.</param>
     /// <param name="isWorn">Whether it is the one that she wears.</param>
-    public BagHint Tell(IBagHolder run, string thing, int count, bool isWorn)
+    public InventoryHint Tell(IBagHolder run, string thing, int count, bool isWorn)
     {
         CarryingRules rules = run.Belongings.Rules;
         ItemEntry item = rules.Items[thing];
         string? other = isWorn ? null : run.Belongings.FindWornInstead(thing);
-        return new BagHint(
+        return new InventoryHint(
             CarryingWords.Name(rules, thing, count),
             rules.Finds.Things[thing].About,
             !rules.Wearables.Contains(thing) ? null
@@ -46,7 +35,7 @@ internal sealed class BagHints(BagLookFile look)
                 : other is null ? look.Texts.InsteadOfNothing
                 : look.Texts.InsteadOf.Replace("{thing}", rules.Finds.Things[other].Name, StringComparison.Ordinal),
             item.Tool is not null || item.Jar is not null ? TellOfHand(run, item, other is null ? null : rules.Items[other])
-                : thing == CarryingRules.Cake ? [new HintLine(FillCake(run), 0)]
+                : thing == CarryingRules.Cake ? [new InventoryHintLine(FillCake(run), 0)]
                 : TellOfNumbers(run, thing, isWorn));
     }
 
@@ -56,7 +45,7 @@ internal sealed class BagHints(BagLookFile look)
     }
 
     /// <summary>What she wears is compared with nothing in its place, and everything else with what is there.</summary>
-    private static List<HintLine> TellOfNumbers(IBagHolder run, string thing, bool isWorn)
+    private static List<InventoryHintLine> TellOfNumbers(IBagHolder run, string thing, bool isWorn)
     {
         if (!run.Belongings.Rules.Wearables.Contains(thing))
         {
@@ -67,7 +56,7 @@ internal sealed class BagHints(BagLookFile look)
         UpgradeWords words = new(upgrades, run.BaseHearts);
         IReadOnlyDictionary<string, NumberResult> before = isWorn ? run.CountNumbersWithout(thing) : run.CountNumbers();
         IReadOnlyDictionary<string, NumberResult> after = isWorn ? run.CountNumbers() : run.CountNumbers(thing);
-        List<HintLine> lines = [];
+        List<InventoryHintLine> lines = [];
 
         foreach ((string name, ShownNumber number) in upgrades.Numbers)
         {
@@ -76,18 +65,18 @@ internal sealed class BagHints(BagLookFile look)
             if (from != to)
             {
                 int sign = to > from == (number.LessIsBetter != true) ? 1 : -1;
-                lines.Add(new HintLine($"{WriteSign(sign)}{number.LongWord ?? number.Word} {words.WriteNumber(name, from)} to {words.WriteNumber(name, to)}", sign));
+                lines.Add(new InventoryHintLine($"{WriteSign(sign)}{number.LongWord ?? number.Word} {words.WriteNumber(name, from)} to {words.WriteNumber(name, to)}", sign));
             }
         }
 
         return lines;
     }
 
-    private List<HintLine> TellOfHand(IBagHolder run, ItemEntry item, ItemEntry? other)
+    private List<InventoryHintLine> TellOfHand(IBagHolder run, ItemEntry item, ItemEntry? other)
     {
         FightFiles files = run.Files;
         List<HandNumber> others = other is null ? [] : ListNumbers(files, other);
-        List<HintLine> lines = [];
+        List<InventoryHintLine> lines = [];
 
         foreach (HandNumber number in ListNumbers(files, item))
         {
@@ -96,7 +85,7 @@ internal sealed class BagHints(BagLookFile look)
                 ? number.Value > compared.Value == !number.IsLessBetter ? 1 : -1
                 : 0;
             string from = sign == 0 ? "" : $"{Write(there!.Value.Value)} to ";
-            lines.Add(new HintLine($"{WriteSign(sign)}{number.Word} {from}{Write(number.Value)}{number.Unit}", sign));
+            lines.Add(new InventoryHintLine($"{WriteSign(sign)}{number.Word} {from}{Write(number.Value)}{number.Unit}", sign));
         }
 
         return lines;

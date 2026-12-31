@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -57,4 +57,38 @@ public readonly record struct Sprite(SpriteSheet Sheet)
 
     /// <summary>Gets the draw layer. A higher layer always covers a lower one, whatever their positions are.</summary>
     public int Layer { get; init; }
+
+    /// <summary>
+    /// Creates a lit sprite that stands on the ground like something drawn from the side, such as a chest or a tree. It is as high on the picture as it
+    /// was drawn, also when the camera looks down at a slant.
+    /// </summary>
+    /// <remarks>
+    /// Draw a <see cref="SoftSpot"/> at the same place first, so that it does not seem to float. Change more with <c>with</c>, such as its tint. A
+    /// person with a picture for each direction is a <c>PersonLook</c>, and one whose parts move is a <c>JointedFigure</c>.<br/>
+    /// <code>
+    /// spot.Draw(frame, foot, new Vector2(1.2f, 0.6f), darkness: 0.5f, camera.UpOnScreen);
+    /// frame.Draw(Sprite.CreateStanding(chest, foot, height: 1.1f, camera.GetCamera(blend), frame.ScreenSize));
+    /// </code>
+    /// </remarks>
+    /// <param name="sheet">The picture. All of it is drawn, and its lower edge stands on the ground.</param>
+    /// <param name="foot">The point on the ground where it stands.</param>
+    /// <param name="height">How high it is, in units of the world. Its width follows from the picture.</param>
+    /// <param name="camera">The camera of the frame.</param>
+    /// <param name="screen">The size of the picture, such as <see cref="Frame.ScreenSize"/>.</param>
+    /// <returns>The sprite.</returns>
+    /// <exception cref="ArgumentException">Thrown when the screen has no size, or a part of the place is not an ordinary number.</exception>
+    public static Sprite CreateStanding(SpriteSheet sheet, Vector3 foot, float height, Camera camera, ScreenSize screen)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentNullException.ThrowIfNull(camera);
+        float stretched = height * camera.GetUprightStretch(foot, screen);
+
+        return new Sprite(sheet)
+        {
+            Position = foot + (Vector3.UnitY * stretched / 2f),
+            Size = new Vector2(height * sheet.Texture.Width / sheet.Texture.Height, stretched),
+            Facing = SpriteFacing.Upright,
+            IsLit = true,
+        };
+    }
 }

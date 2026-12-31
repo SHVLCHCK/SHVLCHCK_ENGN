@@ -1,13 +1,14 @@
 // 261231_code
 // 261231_documentation
+using Shvlchck.Traps;
 using System.Globalization;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Inventory;
-using Shvlchck.Games.ActionRoguelite.Plans;
 using Shvlchck.Games.ActionRoguelite.Story;
 using Shvlchck.Games.ActionRoguelite.Village;
+using Shvlchck.Inventory;
+using Shvlchck.LevelPlans;
 using Shvlchck.SavedGames;
 
 namespace Shvlchck.Games.ActionRoguelite;
@@ -216,7 +217,7 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
     /// <param name="night">The night.</param>
     /// <param name="place">Where she is in the plan.</param>
     /// <param name="room">The room there.</param>
-    public void Write(SavedNight night, PlanPlace place, Room room)
+    public void Write(SavedNight night, LevelPlanPlace place, Room room)
     {
         // Facts can only be added, so another night begins with nothing. Within a night, there are only more of them.
         if (save.Memory.GetNumber(Night) != night.Number || night.Visited.Count == 1)

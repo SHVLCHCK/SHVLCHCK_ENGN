@@ -3,11 +3,11 @@
 using System.Numerics;
 using Shvlchck.ActionRoguelite.Tests.Fights;
 using Shvlchck.Core;
+using Shvlchck.FightViews;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.GroundSigns;
-using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Graphics;
+using Shvlchck.MapRooms;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.ActionRoguelite.Tests.Rooms;
@@ -47,7 +47,7 @@ public sealed class RoomLookTests : IDisposable
     public void EverythingThatStandsAroundHasAModel()
     {
         using GameData data = TestRoom.OpenGame();
-        ModelsFile models = data.Read(ModelsFile.FileName, ModelsFile.Format);
+        ModelsFile models = ModelsFile.Load(data, RoomLookFile.ModelsFileName);
 
         foreach (TunnelLook tunnel in RoomLookFile.Load(data).Tunnels.Values)
         {
@@ -61,7 +61,7 @@ public sealed class RoomLookTests : IDisposable
     public void TheSignsAreDifferentFromEveryGround()
     {
         using GameData data = TestRoom.OpenGame();
-        SignLook signs = data.Read(FightLookFile.FileName, FightLookFile.Format).Signs;
+        AttackSignLook signs = data.Read(FightLookFile.FileName, FightLookFile.Format).Signs;
         Color arrows = data.Read(HallLookFile.FileName, HallLookFile.Format).Walls.Arrows;
 
         foreach (TunnelLook tunnel in RoomLookFile.Load(data).Tunnels.Values)

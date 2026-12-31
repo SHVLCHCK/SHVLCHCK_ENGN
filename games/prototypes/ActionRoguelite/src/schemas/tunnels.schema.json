@@ -105,7 +105,7 @@
             "type": "object",
             "properties": {
               "rows": {
-                "description": "The rows of places, one after another. She goes to one place of each row.",
+                "description": "The rows of places, one after another. The player goes to one place of each row.",
                 "type": "array",
                 "items": {
                   "type": "object",

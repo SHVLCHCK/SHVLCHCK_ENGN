@@ -11,9 +11,10 @@ using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Bag;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Inventory;
-using Shvlchck.Games.ActionRoguelite.Numbers;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
+using Shvlchck.Inventory;
+using Shvlchck.InventoryViews;
+using Shvlchck.Numbers;
 
 namespace Shvlchck.ActionRoguelite.Tests.Carrying;
 
@@ -197,9 +198,9 @@ public sealed class ItemTests
     public void AHintSaysWhatGetsBetterAndWhatGetsWorse(string thing, string? compared, string lines)
     {
         using GameData data = TestRoom.OpenGame();
-        BagHint hint = new BagHints(BagLookFile.Load(data)).Tell(TestNight.Create(data), thing, 1, isWorn: false);
-        Assert.Equal((compared, lines), (hint.Compared, string.Join('|', hint.Lines.Select(line => line.Text))));
-        Assert.All(hint.Lines, line => Assert.Equal(line.Sign, line.Text[0] switch { '+' => 1, '-' => -1, _ => 0 }));
+        InventoryHint hint = new BagHints(BagLookFile.Load(data)).Tell(TestNight.Create(data), thing, 1, isWorn: false);
+        Assert.Equal((compared, lines), (hint.Compared, string.Join('|', hint.Lines!.Select(line => line.Text))));
+        Assert.All(hint.Lines!, line => Assert.Equal(line.Sign, line.Text[0] switch { '+' => 1, '-' => -1, _ => 0 }));
     }
 
     [Fact]
@@ -211,11 +212,11 @@ public sealed class ItemTests
         grids.Send(grids.Find(Belongings.Bag, "rolling-boots")!.Value, Belongings.Worn);
         BagHints hints = new(BagLookFile.Load(data));
 
-        Assert.Equal(["- Speed 100% to 92%", "+ Roll 100% to 130%"], hints.Tell(run, "rolling-boots", 1, isWorn: true).Lines.Select(line => line.Text));
+        Assert.Equal(["- Speed 100% to 92%", "+ Roll 100% to 130%"], hints.Tell(run, "rolling-boots", 1, isWorn: true).Lines!.Select(line => line.Text));
         grids.Add(Belongings.Bag, new ThingStack("felt-slippers"));
         Assert.Equal(
             ["- Throws back 100% to 70%", "+ Speed 92% to 110%", "- Roll 130% to 100%"],
-            hints.Tell(run, "felt-slippers", 1, isWorn: false).Lines.Select(line => line.Text));
+            hints.Tell(run, "felt-slippers", 1, isWorn: false).Lines!.Select(line => line.Text));
     }
 
     private static IReadOnlyList<NumberSource> ListSources(FightFiles files, string thing)

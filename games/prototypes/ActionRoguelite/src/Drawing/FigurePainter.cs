@@ -4,9 +4,9 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
 using Shvlchck.Effects;
-using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Graphics;
+using Shvlchck.JointedFigures;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
@@ -37,7 +37,7 @@ internal sealed class FigurePainter(GraphicsDevice graphics)
     /// <param name="entry">How it looks.</param>
     /// <param name="feet">Where it stands in the world. When this is below the ground, the ground hides its lower part.</param>
     /// <param name="line">A line around it that glows, or null.</param>
-    public void Draw(in FigureDrawing drawing, FigureActor figure, FigureLook look, FigureEntry entry, Vector3 feet, Silhouette? line = null)
+    public void Draw(in FigureDrawing drawing, JointedActor figure, FigureLook look, FigureEntry entry, Vector3 feet, Silhouette? line = null)
     {
         if (feet.Y > -DeepestWithSpot)
         {

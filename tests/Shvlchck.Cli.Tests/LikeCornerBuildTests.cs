@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using Shvlchck.Cli.New;
 using Shvlchck.Tests.Shared;
@@ -43,6 +43,7 @@ public sealed class LikeCornerBuildTests : IDisposable
         await AssertWorksAsync("green", "test");
         await AssertWorksAsync("hillside", "test");
         await AssertWorksAsync("yard", "test");
+        await AssertWorksAsync("cellar", "test");
 
         // This game is all of Common Ground, whose own tests take long, so only two classes of them run here.
         await AssertWorksAsync(

@@ -1,15 +1,15 @@
 // 261231_code
 // 261231_documentation
-using Shvlchck.Audio;
 using System.Numerics;
+using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Engine;
-using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Games.ActionRoguelite.Village;
 using Shvlchck.Graphics;
+using Shvlchck.JointedFigures;
+using Shvlchck.MapRooms;
 using Shvlchck.Particles;
 using Shvlchck.SoundMaking;
 
@@ -80,18 +80,18 @@ internal sealed class VillagePicture
         camera = new VillageCamera(file, VillageVisit.ToPlace(file.Start));
         light = LightEntry.CreateLight();
         painter = new FigurePainter(graphics);
-        heroine = new HeroineFigure(look, FigureModel.Load(data, look.Heroine.Figure, look.Heroine.Movements, graphics));
+        heroine = new HeroineFigure(look, JointedFigure.Load(data, look.Heroine.Figure, look.Heroine.Movements, graphics));
         villagers =
         [
             .. file.Villagers.Select((villager, number) => (
                 villager.Word,
                 VillageVisit.ToPlace(villager.At),
                 new PersonFigure(
-                    villager.Look, FigureModel.Load(data, villager.Look.Figure, villager.Look.Movements, graphics), number * ShareBetweenTwo % 1f))),
+                    villager.Look, JointedFigure.Load(data, villager.Look.Figure, villager.Look.Movements, graphics), number * ShareBetweenTwo % 1f))),
         ];
         landlordPlace = VillageVisit.ToPlace(story.LandlordStandsAt);
         landlord = new PersonFigure(
-            story.LandlordLook, FigureModel.Load(data, story.LandlordLook.Figure, story.LandlordLook.Movements, graphics), 0f);
+            story.LandlordLook, JointedFigure.Load(data, story.LandlordLook.Figure, story.LandlordLook.Movements, graphics), 0f);
         feet = [default, .. villagers.Select(villager => new GrassPush(RoomShapes.ToWorld(villager.Place), PushedGrass))];
 
         Dictionary<string, ModelMeshes> shapes = file.Scenery.Select(thing => thing.Model).Distinct().ToDictionary(name => name, models.Create);

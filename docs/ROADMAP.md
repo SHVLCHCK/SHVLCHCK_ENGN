@@ -143,10 +143,11 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 122 | [Everybody drawn and moving](../games/prototypes/ActionRoguelite/docs/man/README.md#the-bag-and-what-she-wears) in ActionRoguelite. The heroine wears the hats and boots that she finds, and the villagers look at her and talk |
 | 123 | [Three kinds of tunnel and a finished village](../games/prototypes/ActionRoguelite/docs/man/README.md#the-lights) in ActionRoguelite, each place in its own light, and an effect for everything that happens. The library of SFXEDTR has four more effects from it: honey that splashes, something picked up, light from a chest, and flames on the ground |
 | 124 | [The story](../games/prototypes/ActionRoguelite/docs/man/README.md#the-story) of ActionRoguelite: why she goes down and how it ends, the Landlord's letters, villagers with something new after each night, music, and sounds with the echo of each place. Only the middle view is left |
+| 125 | [The new parts in the engine](man/AI-Guide.md#rooms-in-3d), for any game: rooms in 3D from a map, people with joints, rooms that are different each time, [a bag and a chest](man/AI-Guide.md#things-in-a-bag-and-a-chest), numbers and upgrades, warnings in 3D, and traps. [The cellar](../games/CommonGround/docs/man/README.md#the-cellar) of Common Ground shows them, and a new game can start from it. ActionRoguelite is ready for its release |
 
 All of it was made and tried on Windows.
 
-All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is being made.
+All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is built. A code review comes next, and then its release.
 
 ## The special effects editor
 
@@ -253,8 +254,10 @@ Formerly Not Sett in Stone. A dungeon game in the style of Cult of the Lamb. Its
 | 121 | The Landlord, a boss whose walls move | Built, csb plays it |
 | 122 | The finished pictures of everybody | Built, csb looks at it |
 | 123 | The finished tunnels, the village and all effects | Built, csb looks at it |
-| 124 | The story, menus, sounds and music | Next |
-| 125 | Its new systems move into the engine, and the release | Waiting |
+| 124 | The story, menus, sounds and music | Built, csb played it |
+| 125 | Its new systems move into the engine, and the files of the release | Built, csb looks at the cellar |
+
+csb played the whole game on 2026-12-31 and had nothing to correct. A code review comes next, and then the release. The refactoring and documentation rounds are a part of the foundation round after it.
 
 [The engine design](dev/Engine-Design.md#actionroguelite) has the plan.
 

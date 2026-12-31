@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -82,7 +82,13 @@ internal sealed partial class CornerData(GameFiles all, GameFiles files, Corner 
     /// <summary>Finds the actions in input.json that the new game does not read. The menus need some that no code of the game names.</summary>
     private string[] FindLostControls()
     {
-        return [.. Controls().Matches(all.Texts[Input]).Select(match => match.Value).Where(control => !IsForMenus(control) && !IsRead(files, control))];
+        return [.. Controls().Matches(all.Texts[Input]).Select(match => match.Value).Where(control => !IsForMenus(control) && !IsRead(files, control) && !IsRead(files, GetBeginning(control)))];
+    }
+
+    /// <summary>The engine reads some controls together, such as bag-use and bag-send with bag. They stay when the first one does.</summary>
+    private static string GetBeginning(string control)
+    {
+        return control.Split('-')[0];
     }
 
     private static bool IsForMenus(string control)
@@ -122,9 +128,19 @@ internal sealed partial class CornerData(GameFiles all, GameFiles files, Corner 
         }
 
         files.RemoveWhere(path => path.StartsWith(DataFolder, StringComparison.Ordinal) && !kept.Contains(path));
+        RemoveUnusedSources("src/sounds/", DataFolder + "sounds/", ".wav");
+        RemoveUnusedSources("src/figures/", DataFolder + "figures/", ".json");
         files.RemoveWhere(path => path.StartsWith(SchemasFolder, StringComparison.Ordinal)
             && !files.Texts.Any(file => file.Key.StartsWith(DataFolder, StringComparison.Ordinal)
                 && file.Value.Contains($"/schemas/{Path.GetFileName(path)}\"", StringComparison.Ordinal)));
+    }
+
+    /// <summary>A command made some files from others. The description goes when what was made from it is gone.</summary>
+    private void RemoveUnusedSources(string folder, string madeFolder, string madeExtension)
+    {
+        HashSet<string> made = [.. files.Texts.Keys, .. files.Others];
+        files.RemoveWhere(path => path.StartsWith(folder, StringComparison.Ordinal)
+            && !made.Contains(madeFolder + Path.ChangeExtension(path[folder.Length..], madeExtension)));
     }
 
     /// <summary>Says whether a file names a data file, with its path from the data folder, or with its name alone from the same folder.</summary>

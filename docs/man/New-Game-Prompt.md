@@ -122,7 +122,7 @@ Folder for the game: <a folder outside the engine's folder, new or with this gam
 SETUP:
 1. If the folder for the game has no game in it yet, run this once in the engine's folder. If the game is already there, do not run it:
    dotnet run --project tools/Shvlchck.Cli -- new <GameName> "<folder for the game>"
-   If the game has fights, enemies, jumping, battles in turns or a quest, look at the table under "Fights and enemies" in docs/man/AI-Guide.md in the engine's folder first. It says which corner of Common Ground is closest. Add that at the end, such as: --like green
+   If the game has fights, enemies, jumping, battles in turns, a quest, rooms in 3D or a bag, look at the table under "Fights and enemies" in docs/man/AI-Guide.md in the engine's folder first. It says which corner of Common Ground is closest. Add that at the end, such as: --like green
    If the folder already has the small game with a ball and a corner would be a better start, make a second game with --like in an empty folder beside it, and copy from there what this game needs.
 2. From then on, run all commands in the game's folder.
 3. In src/data/game.json, "title" is the Title above, "publisher" is Made by and "version" is Version. The title screen, in src/data/menus.json, shows the Title, and the Subtitle if there is one. Change what differs.
@@ -134,13 +134,13 @@ SETUP:
 
 ONLY THE ENGINE'S SYSTEMS:
 The game uses only systems that the engine has. Never build a missing one yourself.
-- A system is something that other games could use too, with other names, numbers and pictures. Examples: fighting (health, damage, weapons), enemies that notice, follow or attack, inventories, quests, shops and money, experience and skills, crafting, computer drivers.
+- A system is something that other games could use too, with other names, numbers and pictures. Examples: fighting (health, damage, weapons), enemies that notice, follow or attack, inventories, upgrades, quests, shops and money, experience and skills, crafting, computer drivers.
 - A rule makes this one game itself, and you write it. Examples: how points count, how many lives there are, when somebody wins, when and where the next star falls, a ghost that goes back and forth and costs a life when touched, what one card does.
 - If you are not sure which of the two something is, it is a system.
 - Parts that draw count too, such as a map with fences that join, hearts, the bar of a boss, or a battle that is shown step by step. The engine has these. Only the pictures and the data files are the game's.
 Do this before you write any code:
 1. List every system that the game needs, also those that the description only implies.
-2. Look for each one in docs/man/Engine-Systems.md in the engine's folder. A system that is not on that page, or is only planned there, is missing.
+2. Look for each one in docs/man/Engine-Systems.md in the engine's folder. A system that is not on that page is missing.
 3. If the engine has all of them, show the list and go on.
 4. If one is missing, STOP. Write no code, not even for the other parts. Tell the user which system is missing, suggest a version of the game that works without it, and fill in the request from that page. Then end your turn and wait for the user's answer.
 This also holds when the description asks for the system, when it would be small or only for this game, and when you would give it another name. Do not copy it from the games in the engine's folder: some have older systems of their own that the engine does not have. Only `games/CommonGround` there is made to be copied from, because all of its systems are the engine's.

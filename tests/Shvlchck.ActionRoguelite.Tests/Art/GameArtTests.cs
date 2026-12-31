@@ -4,8 +4,8 @@ using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Art;
 using Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 using Shvlchck.Games.ActionRoguelite.Art.Textures;
-using Shvlchck.Games.ActionRoguelite.Figures.Files;
 using Shvlchck.Graphics;
+using Shvlchck.JointedFigures;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.ActionRoguelite.Tests.Art;
@@ -81,6 +81,13 @@ public sealed class GameArtTests
         {
             AssertIsSaved(picture, $"surfaces/{name}.png");
         }
+    }
+
+    [Fact]
+    public void TheIconMatchesTheTextFile()
+    {
+        using GameData textFiles = OpenTextFiles();
+        AssertIsSaved(GameArt.DrawIcon(textFiles), GameArt.IconName);
     }
 
     [Fact]
@@ -167,7 +174,7 @@ public sealed class GameArtTests
     /// <summary>A shovel that is cut off at the edge looks broken, and a neighbor would shine through in the smaller copies.</summary>
     private static void AssertEveryPieceIsWhole(CartoonSheet sheet)
     {
-        foreach ((string name, PartPicture picture) in sheet.Figure.Pictures)
+        foreach ((string name, JointedPartPicture picture) in sheet.Figure.Pictures)
         {
             foreach (IReadOnlyList<float> area in picture.Sides.SelectMany(side => new[] { side.Inside, side.Line }))
             {

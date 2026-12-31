@@ -1,7 +1,8 @@
 // 261231_code
 // 261231_documentation
+using Shvlchck.Traps;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Rooms;
+using Shvlchck.MapRooms;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.ActionRoguelite;
@@ -12,7 +13,7 @@ internal static class RoomThings
     /// <summary>Places the things of a room. A mirrored room has others, because it should not look like the same room.</summary>
     /// <param name="room">The room.</param>
     /// <param name="look">How its tunnel looks.</param>
-    public static IReadOnlyList<PlacedThing> Place(Room room, TunnelLook look)
+    public static IReadOnlyList<PlacedWallThing> Place(Room room, TunnelLook look)
     {
         // With all ways closed, every exit is a wall, and all of them stay empty.
         TileMap map = room.CreateMapForShapes(ways: 0);

@@ -1,9 +1,10 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using System.Net;
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
 using Shvlchck.Cli.Export;
+using Shvlchck.Cli.Figures;
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
@@ -71,9 +72,9 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("The run command takes the program's folder first", "run", "--steps", "5")]
     [InlineData("The check command takes one argument", "check")]
     [InlineData("The pack command takes one argument", "pack", "games/prototypes/Window", "now")]
-    [InlineData("The export command takes one argument", "export")]
+    [InlineData("The export command takes the program's folder", "export")]
     [InlineData("The shaders command takes no arguments.", "shaders", "Sprite.vert")]
-    [InlineData("The export command takes one argument", "export", "games/prototypes/Window", "now")]
+    [InlineData("The export command takes the program's folder", "export", "games/prototypes/Window", "now")]
     [InlineData("The sounds command takes the program's folder, or the file of an effect", "sounds")]
     [InlineData("The sounds command takes the program's folder, or the file of an effect", "sounds", "a.json", "a.wav", "5", "now")]
     [InlineData("The song command takes the song's project file", "song")]
@@ -156,6 +157,7 @@ public sealed class CommandLineTests : IDisposable
             CreateDecodersCommand(downloads, output, errors),
             CreateShadersCommand(downloads, output, errors),
             new SoundsCommand(output, errors),
+            new FiguresCommand(output, errors),
             new SongCommand(output, errors),
             new EffectsCommand(output, errors),
             new ManualCommand(output, errors),

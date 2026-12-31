@@ -1,7 +1,7 @@
 // 261231_code
 // 261231_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.ActionRoguelite.Rooms;
+using Shvlchck.MapRooms;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.ActionRoguelite.Files;
@@ -36,6 +36,9 @@ internal sealed record RoomFile
 internal sealed record RoomLookFile
 {
     public const string FileName = "room-look.json";
+
+    /// <summary>The file with what stands around in the tunnels and in the village.</summary>
+    public const string ModelsFileName = "models.json";
 
     public static DataFormat<RoomLookFile> Format { get; } = new(
         "room-look", version: 1, "How the rooms of the tunnels look.", GameJson.Default.RoomLookFile);

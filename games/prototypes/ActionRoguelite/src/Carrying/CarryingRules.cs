@@ -3,7 +3,7 @@
 using Shvlchck.Core;
 using Shvlchck.Finds;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Inventory;
+using Shvlchck.Inventory;
 
 namespace Shvlchck.Games.ActionRoguelite.Carrying;
 
@@ -27,7 +27,7 @@ internal sealed class CarryingRules
     private readonly Dictionary<string, ThingRule> thingRules;
     private readonly GridRule[] grids;
 
-    private CarryingRules(FindsRules finds, ItemsFile items, InventoryFile inventory, HeroineFile heroine)
+    private CarryingRules(FindsRules finds, ItemsFile items, CarryingFile inventory, HeroineFile heroine)
     {
         Finds = finds;
         Items = items.Items;
@@ -39,7 +39,7 @@ internal sealed class CarryingRules
         [
             GridRule.CreateOpen(BagName, inventory.BagSquares),
             GridRule.CreateOpen(ChestName, inventory.ChestSquares),
-            new GridRule(WornName, [.. inventory.Worn.Select(place => new SquareRule(place.Accepts, place.IsNeeded == true))]),
+            new GridRule(WornName, [.. inventory.Worn.Select(place => new SquareRule(place.Accepts, place.IsNeeded == true, place.Word))]),
         ];
         Tools = [.. heroine.Tools.Select(tool => items.Items.First(item => item.Value.Tool == tool.Name).Key)];
         Jars = [.. heroine.Jars.Select(jar => items.Items.First(item => item.Value.Jar == jar.Name).Key)];
@@ -52,7 +52,7 @@ internal sealed class CarryingRules
     /// <summary>What each thing is in a bag and what it does.</summary>
     public IReadOnlyDictionary<string, ItemEntry> Items { get; }
 
-    public InventoryFile Inventory { get; }
+    public CarryingFile Inventory { get; }
 
     /// <summary>The things that are tools, in the order of heroine.json.</summary>
     public IReadOnlyList<string> Tools { get; }
@@ -69,7 +69,7 @@ internal sealed class CarryingRules
     {
         FindsRules finds = FindsRules.Load(data, FindsFileName);
         ItemsFile items = data.Read(ItemsFile.FileName, ItemsFile.Format);
-        InventoryFile inventory = data.Read(InventoryFile.FileName, InventoryFile.Format);
+        CarryingFile inventory = data.Read(CarryingFile.FileName, CarryingFile.Format);
         CarryingCheck.ThrowIfWrong(finds, items, inventory, heroine, upgrades);
         return new CarryingRules(finds, items, inventory, heroine);
     }

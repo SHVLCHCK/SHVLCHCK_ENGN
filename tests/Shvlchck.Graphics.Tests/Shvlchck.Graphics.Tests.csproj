@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
     <Compile Include="../Shared/MarkedMaps.cs" Link="MarkedMaps.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <Compile Include="../Shared/SmallFigure.cs" Link="SmallFigure.cs" />
@@ -14,6 +15,8 @@
     <ProjectReference Include="../../src/Shvlchck.BattleViews/Shvlchck.BattleViews.csproj" />
     <ProjectReference Include="../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.MapRooms/Shvlchck.MapRooms.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.TrapViews/Shvlchck.TrapViews.csproj" />
   </ItemGroup>
 
 </Project>

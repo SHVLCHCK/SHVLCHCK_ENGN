@@ -1,10 +1,11 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using Shvlchck.Cli;
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.External;
+using Shvlchck.Cli.Figures;
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
@@ -35,9 +36,10 @@ PackCommand pack = new(Console.Out, Console.Error);
 NewCommand newGame = new(Console.Out, Console.Error);
 RunCommand run = new(programs, Console.Out, Console.Error);
 SoundsCommand sounds = new(Console.Out, Console.Error);
+FiguresCommand figures = new(Console.Out, Console.Error);
 SongCommand song = new(Console.Out, Console.Error);
 EffectsCommand effects = new(Console.Out, Console.Error);
 ManualCommand manual = new(Console.Out, Console.Error);
 CommandLine commandLine = new(
-    setup, newGame, run, check, pack, export, decoders, shaders, sounds, song, effects, manual, Console.Out, Console.Error);
+    setup, newGame, run, check, pack, export, decoders, shaders, sounds, figures, song, effects, manual, Console.Out, Console.Error);
 return await commandLine.RunAsync(args);

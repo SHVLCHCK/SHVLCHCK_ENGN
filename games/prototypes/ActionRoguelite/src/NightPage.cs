@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Plans;
+using Shvlchck.LevelPlans;
 using Shvlchck.Menus;
 
 namespace Shvlchck.Games.ActionRoguelite;
@@ -50,7 +50,7 @@ internal sealed class NightPage
     public int Number => digits.Aggregate(0, (number, digit) => (number * 10) + digit);
 
     /// <summary>The plan of the night, or null when there is no night with this number.</summary>
-    public Plan? Plan { get; private set; }
+    public LevelPlan? Plan { get; private set; }
 
     /// <summary>Gives the box of a digit. Its upper half raises the digit, and its lower half lowers it.</summary>
     public MenuBox GetDigitBox(int digit)

@@ -4,6 +4,7 @@ using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.MapRooms;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.ActionRoguelite.Village;
@@ -36,7 +37,7 @@ internal sealed class VillageRules
     public static VillageRules Load(GameData data, CarryingRules carrying)
     {
         VillageFile file = data.Read(VillageFile.FileName, VillageFile.Format);
-        if (FindMistake(file, data.Read(ModelsFile.FileName, ModelsFile.Format), carrying) is string mistake)
+        if (FindMistake(file, ModelsFile.Load(data, RoomLookFile.ModelsFileName), carrying) is string mistake)
         {
             throw DataMistake.In(VillageFile.FileName, mistake);
         }
@@ -145,7 +146,7 @@ internal sealed class VillageRules
 
         if (models.FirstOrDefault(model => !modelsFile.Models.ContainsKey(model)) is string lost)
         {
-            return $"There is no model '{lost}' in {ModelsFile.FileName}.";
+            return $"There is no model '{lost}' in {RoomLookFile.ModelsFileName}.";
         }
 
         IEnumerable<string> owners = file.Lamps.Select(lamp => lamp.Building).Concat(file.Effects.Select(effect => effect.Building)).OfType<string>();

@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 // Only in Common Ground.
 using Shvlchck.Core;
@@ -29,6 +29,8 @@ public sealed class MistakesInChangedFilesTests : IDisposable
         ("yard", "yard/battle.json", "\"fighter\": \"baker\", \"lastRound\"", "\"fighter\": \"nobody\", \"lastRound\""),
         ("yard", "figures/heroine.json", "\"frame\": { \"width\": 96", "\"frame\": { \"width\": 97"),
         ("lane", "lane/finds.json", "\"needsThing\": \"gate-key\"", "\"needsThing\": \"nothing\""),
+        ("cellar", "cellar/placeholder_cellar.json", "\"wantedThing\": \"yellow-block\"", "\"wantedThing\": \"nothing\""),
+        ("cellar", "cellar/placeholder_things.json", "\"begins\": { \"small-lamp\": 1 }", "\"begins\": { \"candle\": 1 }"),
         ("lane", "lane/conversations/baker.json", "\"goTo\": \"give\"", "\"goTo\": \"nowhere\""),
     ];
 

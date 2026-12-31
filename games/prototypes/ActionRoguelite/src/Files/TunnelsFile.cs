@@ -1,7 +1,7 @@
 // 261231_code
 // 261231_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.ActionRoguelite.Plans;
+using Shvlchck.LevelPlans;
 using Shvlchck.Travel;
 
 namespace Shvlchck.Games.ActionRoguelite.Files;
@@ -25,5 +25,5 @@ internal sealed record TunnelsFile
     public required FadeSettings Fade { get; init; }
 
     [DataValue("Which places a night has, and the ways between them. The kinds are those of the rooms.")]
-    public required PlanRules Plan { get; init; }
+    public required LevelPlanRules Plan { get; init; }
 }

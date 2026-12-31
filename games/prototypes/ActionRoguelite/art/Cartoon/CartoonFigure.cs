@@ -1,9 +1,8 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
-using Shvlchck.Games.ActionRoguelite.Figures;
-using Shvlchck.Games.ActionRoguelite.Figures.Files;
+using Shvlchck.JointedFigures;
 
 namespace Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 
@@ -33,14 +32,11 @@ internal sealed class CartoonFigure
     public static CartoonFigure Load(GameData data, string fileName, CartoonColorsFile colors)
     {
         CartoonFigureFile file = data.Read(fileName, CartoonFigureFile.Format);
-        FigureSkeleton skeleton = new(file.Build, fileName);
-        FigureFrames frames = new(skeleton);
-        skeleton.Solve(new JointPose[skeleton.JointNames.Count], new Vector3[skeleton.SwingCount], frames);
 
         try
         {
             return new CartoonFigure(
-                file, file.Pictures.ToDictionary(pair => pair.Key, pair => CreatePiece(pair.Key, pair.Value, file, colors, skeleton, frames)));
+                file, file.Pictures.ToDictionary(pair => pair.Key, pair => CreatePiece(pair.Key, pair.Value, file, colors, fileName)));
         }
         catch (ArtFileException exception)
         {
@@ -49,15 +45,14 @@ internal sealed class CartoonFigure
     }
 
     private static CartoonPiece CreatePiece(
-        string name, CartoonPieceEntry entry, CartoonFigureFile file, CartoonColorsFile colors, FigureSkeleton skeleton, FigureFrames frames)
+        string name, CartoonPieceEntry entry, CartoonFigureFile file, CartoonColorsFile colors, string fileName)
     {
         if (entry.Parts.Count == 0 || entry.Around.Count == 0 || entry.Above.Count == 0)
         {
             throw new ArtFileException($"The picture '{name}' needs at least one part, and one number each in 'around' and 'above'.");
         }
 
-        FigurePart user = file.Build.Parts.FirstOrDefault(part => part.Picture == name && part.IsMirrored != true)
-            ?? throw new ArtFileException($"No part of the build shows the picture '{name}' without mirroring it.");
+        JointPlace hangs = JointedPictures.FindHangingPlace(file.Build, name, fileName);
         bool isAlsoMirrored = file.Build.Parts.Any(part => part.Picture == name && part.IsMirrored == true);
         List<string> joints = [];
         List<SolidCartoonPart> parts = [];
@@ -73,29 +68,7 @@ internal sealed class CartoonFigure
             }
         }
 
-        return new CartoonPiece(parts, FindPlace(user, skeleton, frames), entry, [.. (entry.OpenAt ?? []).Select(ReadBall)]);
-    }
-
-    /// <summary>Finds from where the shapes of a picture are seen as its own: the joint or the bone on which it hangs.</summary>
-    private static PlaceInSpace FindPlace(FigurePart user, FigureSkeleton skeleton, FigureFrames frames)
-    {
-        if (user.Turned is not null)
-        {
-            return PlaceInSpace.Ground;
-        }
-
-        if (user.On is not null)
-        {
-            return frames.Joints[skeleton.FindJoint(user.On, user.Picture)];
-        }
-
-        if (user.Limb is null || user.Bone is null)
-        {
-            throw new ArtFileException($"The part with the picture '{user.Picture}' needs either 'on' with a joint, or 'limb' and 'bone'.");
-        }
-
-        BoneInSpace bone = frames.Bones[skeleton.FindBone(user.Limb, user.Bone.Value, user.Picture)];
-        return new PlaceInSpace(bone.Start, bone.Turn, 1f);
+        return new CartoonPiece(parts, hangs, entry, [.. (entry.OpenAt ?? []).Select(ReadBall)]);
     }
 
     private static Sphere ReadBall(IReadOnlyList<float> numbers)
@@ -243,7 +216,7 @@ internal sealed class CartoonFigure
 /// <param name="Entry">What the file says.</param>
 /// <param name="OpenPlaces">Where its edge has no line.</param>
 internal sealed record CartoonPiece(
-    IReadOnlyList<SolidCartoonPart> Parts, PlaceInSpace Hangs, CartoonPieceEntry Entry, IReadOnlyList<Sphere> OpenPlaces)
+    IReadOnlyList<SolidCartoonPart> Parts, JointPlace Hangs, CartoonPieceEntry Entry, IReadOnlyList<Sphere> OpenPlaces)
 {
     public Sphere Bounds { get; } = Parts.Select(part => part.Shape.Bounds).Aggregate((all, next) => all.Hold(next));
 }

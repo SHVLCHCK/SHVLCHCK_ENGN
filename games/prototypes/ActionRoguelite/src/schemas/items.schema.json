@@ -48,7 +48,7 @@
               "type": "object",
               "properties": {
                 "number": {
-                  "description": "The number that it changes, which is one of the 'numbers' of this file.",
+                  "description": "The name of the number that it changes.",
                   "type": "string"
                 },
                 "add": {

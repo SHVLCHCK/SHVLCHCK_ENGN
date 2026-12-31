@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/models.schema.json",
+  "$schema": "../../../../../schemas/models.schema.json",
   "formatVersion": 1,
   "lineColor": "#2a1a24",
   "line": 0.022,

@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "jointed-figure",
+  "description": "A figure with joints and the pictures of its parts. A program that draws the pictures writes this file.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "picture": {
+      "description": "The picture that has all parts from all sides.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "pixelsPerUnit": {
+      "description": "How many pixels of the picture are as long as 1 in this file.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 20
+    },
+    "darkShapesSmaller": {
+      "description": "How many times smaller the dark shapes are drawn than the parts. They have one color, so nobody sees it.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "height": {
+      "description": "How high the standing figure is, from the ground to its top.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10000
+    },
+    "degreesFromAbove": {
+      "description": "How far from above the pictures are drawn, in degrees.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "build": {
+      "description": "How the figure is put together.",
+      "type": "object",
+      "properties": {
+        "joints": {
+          "description": "The joints. One that hangs on another comes after it.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "Where it is while the figure stands: forward, up and to its right.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "on": {
+                "description": "The joint that carries it along. Left out, it stays on the ground, such as a foot.",
+                "type": "string"
+              },
+              "group": {
+                "description": "A name for joints that belong together, such as legs. While a figure runs, a blow can leave them out.",
+                "type": "string"
+              },
+              "holds": {
+                "description": "Something else that it can hold on to, such as a second hand on a shovel. The movements say when.",
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "description": "The joint.",
+                    "type": "string"
+                  },
+                  "at": {
+                    "description": "The place on it, while the figure stands.",
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "required": [
+                  "on",
+                  "at"
+                ],
+                "additionalProperties": false
+              },
+              "swings": {
+                "description": "Makes it swing after the figure by itself, such as a ponytail or a ring of keys.",
+                "type": "object",
+                "properties": {
+                  "end": {
+                    "description": "Where its loose end is while the figure stands.",
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "swingsPerSecond": {
+                    "description": "How often it would swing back and forth in one second.",
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 30
+                  },
+                  "calm": {
+                    "description": "How quickly it calms down. 0 never does, and 1 comes back without swinging.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "mostDegrees": {
+                    "description": "How far it turns at most, in degrees.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 170
+                  }
+                },
+                "required": [
+                  "end",
+                  "swingsPerSecond",
+                  "calm",
+                  "mostDegrees"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "at"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "limbs": {
+          "description": "Arms and legs with two bones. Movements move their ends, and the joint in the middle follows.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "description": "The joint that carries the upper end, such as the hips.",
+                "type": "string"
+              },
+              "points": {
+                "description": "The places while the figure stands: the upper end, the knee or elbow, and the lower end.",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "to": {
+                "description": "The joint at the lower end, such as a foot. The bones become a little longer when it is too far away.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "on",
+              "points",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "parts": {
+          "description": "The parts that are drawn. Of two that are equally near to the viewer, the later one covers the earlier one.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "picture": {
+                "description": "The name of its picture.",
+                "type": "string"
+              },
+              "on": {
+                "description": "The joint on which it hangs. Give either this or a limb.",
+                "type": "string"
+              },
+              "limb": {
+                "description": "The limb whose bone it follows.",
+                "type": "string"
+              },
+              "bone": {
+                "description": "Which bone of the limb it is.",
+                "enum": [
+                  "upper",
+                  "lower"
+                ]
+              },
+              "turned": {
+                "description": "How it is turned on the joint, in degrees: its front up, its right side up, and around itself to the right. It is for something that is drawn by itself and upright, such as a tool, with the joint at 0, 0, 0.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "isMirrored": {
+                "description": "True for the mirrored picture, such as a left arm with the picture of the right one.",
+                "type": "boolean"
+              },
+              "onlyWith": {
+                "description": "Draws it only while this is chosen, such as one of two tools.",
+                "type": "string"
+              },
+              "nearer": {
+                "description": "How much nearer to the viewer it counts than it is, so that it covers what it touches. Below 0, it counts as farther away.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "picture"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "joints",
+        "parts"
+      ],
+      "additionalProperties": false
+    },
+    "pictures": {
+      "description": "The pictures of the parts, by name.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "middle": {
+            "description": "Its middle, seen from where it hangs. It decides what covers what.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "isUneven": {
+            "description": "True when its right side looks different from its left one, so that no side can be mirrored.",
+            "type": "boolean"
+          },
+          "sides": {
+            "description": "The sides.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "description": "From where it is seen, in degrees: around it, where 0 is its front and 90 its right side, and how far from above.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "inside": {
+                  "description": "Where it is in the picture, in pixels: left, top, width and height. Then the place on which it hangs, from the left and top of this area.",
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -16384,
+                    "maximum": 16384
+                  }
+                },
+                "line": {
+                  "description": "The same for its dark shape, which makes the line around the whole figure.",
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -16384,
+                    "maximum": 16384
+                  }
+                }
+              },
+              "required": [
+                "from",
+                "inside",
+                "line"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "middle",
+          "sides"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "picture",
+    "pixelsPerUnit",
+    "height",
+    "degreesFromAbove",
+    "build",
+    "pictures"
+  ],
+  "additionalProperties": false
+}

@@ -94,7 +94,7 @@ return GameRunner.Run(args, start => new MyGame(start));
 
 The game gets its data as `start.Data`, together with `start.PlayerFiles` for settings and saves and `start.Random` for random numbers.
 
-File names use only lowercase letters, digits, hyphens and dots, with `/` between folders.
+File names use only lowercase letters, digits, hyphens and dots, with `/` between folders. A file that waits for a better one can begin with `placeholder_`.
 
 ### Add a kind of data file
 
@@ -438,6 +438,28 @@ dotnet test --project tests/Shvlchck.CommonGround.Tests
 ```sh
 dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*NewLikeCornerTests"
 dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*LikeCornerBuildTests"
+```
+
+## Change rooms in 3D, figures with joints and inventories
+
+Eight libraries came from ActionRoguelite. `src/Shvlchck.MapRooms`, `src/Shvlchck.JointedFigures`, `src/Shvlchck.LevelPlans`, `src/Shvlchck.Inventory` and `src/Shvlchck.Numbers` do not know each other. `src/Shvlchck.InventoryViews` draws an inventory, and `src/Shvlchck.TrapViews` the traps of `src/Shvlchck.Traps`. [Rooms in 3D](../man/AI-Guide.md#rooms-in-3d) and [Things in a bag and a chest](../man/AI-Guide.md#things-in-a-bag-and-a-chest) in the guide show how a game uses them, [their rules](../../.github/agents/SHVLCHCK-RoomsAndThings.agent.md) say what a change must keep, and [what step K settled](Engine-Design.md#what-step-k-settled) has the reasons. Their own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.MapRooms.Tests
+dotnet test --project tests/Shvlchck.JointedFigures.Tests
+dotnet test --project tests/Shvlchck.LevelPlans.Tests
+dotnet test --project tests/Shvlchck.Inventory.Tests
+dotnet test --project tests/Shvlchck.InventoryViews.Tests
+dotnet test --project tests/Shvlchck.Numbers.Tests
+dotnet test --project tests/Shvlchck.Traps.Tests
+dotnet test --project tests/Shvlchck.Graphics.Tests -- --filter-class "*TrapViewDrawingTests"
+```
+
+The tests of ActionRoguelite and of the cellar in Common Ground show whether a game still looks and plays the same. The person in the cellar is made from blocks, and its flat pictures, such as the walls and the things in the bag, by the program that also draws the fence:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- figures games/CommonGround
+dotnet run --project games/CommonGround/art -- games/CommonGround
 ```
 
 ## Change the physics

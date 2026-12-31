@@ -1,5 +1,5 @@
 {
-  "$schema": "../../schemas/movements.schema.json",
+  "$schema": "../../../../../../schemas/jointed-movements.schema.json",
   "formatVersion": 1,
   "movements": {
     "stand": {

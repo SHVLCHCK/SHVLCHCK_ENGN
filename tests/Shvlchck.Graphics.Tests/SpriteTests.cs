@@ -1,5 +1,5 @@
-// 261230_code
-// 261226_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using Shvlchck.Core;
@@ -17,6 +17,21 @@ public sealed class SpriteTests
         Assert.Equal(new Vector2(4f, 2f), SpriteInstance.Create(new Sprite(sheet)).Size);
         Assert.Equal(
             new Vector2(1f, 0.5f), SpriteInstance.Create(new Sprite(sheet) { Region = new PixelRegion(0, 0, 50, 25) }).Size);
+    }
+
+    [Fact]
+    public void SomethingThatStandsIsAsHighOnThePictureAsItWasDrawn()
+    {
+        Camera camera = new() { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -MathF.PI / 4f), View = CameraView.Flat };
+        ScreenSize screen = new(800, 600);
+
+        Sprite standing = Sprite.CreateStanding(sheet, new Vector3(1f, 0f, 2f), height: 1.5f, camera, screen);
+
+        float stretched = 1.5f * camera.GetUprightStretch(new Vector3(1f, 0f, 2f), screen);
+        Assert.Equal(new Vector2(3f, stretched), standing.Size);
+        Assert.Equal(new Vector3(1f, stretched / 2f, 2f), standing.Position);
+        Assert.Equal(SpriteFacing.Upright, standing.Facing);
+        Assert.True(standing.IsLit);
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using System.IO.Compression;
 using System.Net;
@@ -84,6 +84,19 @@ public sealed class ExportCommandTests : IDisposable
         Assert.False(Directory.Exists(folder.PathTo("artifacts", "export", "win-x64", "Star")));
         Assert.Equal(["README.txt", "Star.exe"], ListZip(zipPath));
         Assert.Equal("compiled", ReadFromZip(zipPath, "Star.exe"));
+    }
+
+    [Fact]
+    public async Task TheZipGoesWhereItIsWanted()
+    {
+        string gameFolder = AddGame();
+        string wanted = folder.PathTo("artifacts", "for-players");
+        ExportCommand command = CreateCommand(CreatePrograms(), () => ExportPlatform.Windows);
+
+        Assert.Equal(ExitCode.Success, await command.RunAsync(gameFolder, wanted));
+
+        Assert.Equal(["README.txt", "Star.exe"], ListZip(Path.Combine(wanted, "Star.zip")));
+        Assert.False(Directory.Exists(Path.Combine(gameFolder, "release")));
     }
 
     [Fact]

@@ -1,5 +1,6 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
+using Shvlchck.Games.CommonGround.Cellar;
 using Shvlchck.Games.CommonGround.Green;
 using Shvlchck.Games.CommonGround.Hillside;
 using Shvlchck.Games.CommonGround.Lane;
@@ -43,6 +44,15 @@ public sealed class SchemaTests
     {
         SavedSchema.AssertAreCurrent(
             (YardLook.Format.CreateSchema(), "games/CommonGround/src/schemas/yard-look.schema.json"));
+    }
+
+    // Only with the cellar.
+    [Fact]
+    public void TheSchemasOfTheCellarAreCurrent()
+    {
+        SavedSchema.AssertAreCurrent(
+            (CellarFile.Format.CreateSchema(), "games/CommonGround/src/schemas/cellar.schema.json"),
+            (CellarLook.Format.CreateSchema(), "games/CommonGround/src/schemas/cellar-look.schema.json"));
     }
 
     // Only with the lane.

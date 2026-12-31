@@ -10,6 +10,7 @@ using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Drawing;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Graphics;
+using Shvlchck.MapRooms;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.ActionRoguelite.Tests;
@@ -44,7 +45,7 @@ public sealed partial class EffectsTests
         using GameData data = TestRoom.OpenGame();
         string looks = ReadText(data, RoomLookFile.FileName) + ReadText(data, VillageFile.FileName);
 
-        Assert.All(data.Read(ModelsFile.FileName, ModelsFile.Format).Models.Keys, model => Assert.Contains($"\"{model}\"", looks, StringComparison.Ordinal));
+        Assert.All(ModelsFile.Load(data, RoomLookFile.ModelsFileName).Models.Keys, model => Assert.Contains($"\"{model}\"", looks, StringComparison.Ordinal));
     }
 
     [Fact]

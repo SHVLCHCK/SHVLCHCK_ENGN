@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 261231_code
+// 261231_documentation
 using System.Text.RegularExpressions;
 
 namespace Shvlchck.Core.Data;
@@ -7,8 +7,12 @@ namespace Shvlchck.Core.Data;
 /// <summary>The rule for the names of data files. It is strict so that every name works on every system.</summary>
 internal static partial class DataNames
 {
+    /// <summary>The name of a file may begin with this. It marks a plain picture, sound or other file that a game still has to replace with its own.</summary>
+    private const string PlaceholderStart = "placeholder_";
+
     private const string Rule =
-        "Names use only lowercase letters, digits, hyphens and dots, with / between folders, such as art/red-ball.png.";
+        "Names use only lowercase letters, digits, hyphens and dots, with / between folders, such as art/red-ball.png. Only the beginning "
+            + $"{PlaceholderStart} has an underscore, for a file that will be replaced.";
 
     /// <summary>Windows keeps these names for devices, with or without an extension.</summary>
     private static readonly HashSet<string> WindowsDevices =
@@ -45,9 +49,14 @@ internal static partial class DataNames
     /// <summary>Changes what people usually get wrong. The result is only a suggestion, and may still not be allowed.</summary>
     public static string Tidy(string name)
     {
-        return name.ToLowerInvariant().Replace('\\', '/').Replace(' ', '-').Replace('_', '-').TrimStart('/');
+        string tidy = name.ToLowerInvariant().Replace('\\', '/').Replace(' ', '-').TrimStart('/');
+        int start = tidy.LastIndexOf('/') + 1;
+        string folders = tidy[..start].Replace('_', '-');
+        return tidy[start..].StartsWith(PlaceholderStart, StringComparison.Ordinal)
+            ? folders + PlaceholderStart + tidy[(start + PlaceholderStart.Length)..].Replace('_', '-')
+            : folders + tidy[start..].Replace('_', '-');
     }
 
-    [GeneratedRegex(@"\A[a-z0-9]+([.-][a-z0-9]+)*(/[a-z0-9]+([.-][a-z0-9]+)*)*\z")]
+    [GeneratedRegex(@"\A([a-z0-9]+([.-][a-z0-9]+)*/)*(placeholder_)?[a-z0-9]+([.-][a-z0-9]+)*\z")]
     private static partial Regex AllowedName { get; }
 }

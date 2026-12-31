@@ -1,10 +1,9 @@
 // 261231_code
 // 261231_documentation
 using System.Numerics;
-using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Graphics;
+using Shvlchck.MapRooms;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
@@ -45,17 +44,9 @@ internal sealed class ThingsPicture(IReadOnlyDictionary<string, ThingEntry> thin
 
     private void Draw(Frame frame, Thing thing, Texture picture, Vector3 foot, RoomView view, Camera camera)
     {
-        float wide = thing.Entry.Height * picture.Width / picture.Height;
-        float height = thing.Entry.Height * camera.GetUprightStretch(foot, frame.ScreenSize);
         spot.Draw(frame, foot, new Vector2(thing.Entry.SpotSize[0], thing.Entry.SpotSize[1]), SpotDarkness, view.Away);
 
-        frame.Draw(new Sprite(new SpriteSheet(picture, 1f))
-        {
-            Position = foot + (Vector3.UnitY * height / 2f),
-            Size = new Vector2(wide, height),
-            Facing = SpriteFacing.Upright,
-            IsLit = true,
-        });
+        frame.Draw(Sprite.CreateStanding(new SpriteSheet(picture, 1f), foot, thing.Entry.Height, camera, frame.ScreenSize));
     }
 
     private sealed record Thing(string Mark, ThingEntry Entry, Texture Picture, Texture PictureAfter);

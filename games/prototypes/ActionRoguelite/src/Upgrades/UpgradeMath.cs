@@ -3,7 +3,7 @@
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Numbers;
+using Shvlchck.Numbers;
 
 namespace Shvlchck.Games.ActionRoguelite.Upgrades;
 
@@ -34,9 +34,7 @@ internal static class UpgradeMath
     public static IReadOnlyDictionary<string, NumberResult> CountNumbers(
         UpgradesFile file, IReadOnlyDictionary<string, int> upgrades, IReadOnlyList<NumberSource>? worn = null)
     {
-        return NumberCounter.Count(
-            file.Numbers,
-            [.. worn ?? [], .. upgrades.Select(upgrade => new NumberSource(upgrade.Key, UpgradeGroup, upgrade.Value, file.Upgrades[upgrade.Key].Changes))]);
+        return file.CreateOffers().CountNumbers(upgrades, worn);
     }
 
     /// <summary>Gives the files as they are with some upgrades and worn things. The files that were read stay as they are.</summary>

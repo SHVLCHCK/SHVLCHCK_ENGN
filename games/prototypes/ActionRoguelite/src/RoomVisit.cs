@@ -1,15 +1,15 @@
 // 261231_code
 // 261231_documentation
+using Shvlchck.Traps;
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite.Carrying;
-using Shvlchck.Games.ActionRoguelite.Digging;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Halls;
-using Shvlchck.Games.ActionRoguelite.Inventory;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
+using Shvlchck.Inventory;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -104,7 +104,7 @@ internal sealed class RoomVisit
         this.stepsPerSecond = stepsPerSecond;
         Room = room;
         Belongings = beginning.Belongings ?? new Belongings(files.Carrying);
-        Ground = new GroundThings(Belongings, files.Carrying.Inventory.PicksUpWithinTiles);
+        Ground = new GroundThings(Belongings.Grids, Belongings.Bag, files.Carrying.Inventory.PicksUpWithinTiles);
         JarsLeft = Belongings.HasJar ? files.Extras.Jars : 0;
         hadJar = Belongings.HasJar;
         secondsPerStep = 1f / stepsPerSecond;

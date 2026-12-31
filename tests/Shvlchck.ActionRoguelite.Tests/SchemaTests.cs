@@ -2,8 +2,8 @@
 // 261231_documentation
 using Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 using Shvlchck.Games.ActionRoguelite.Art.Textures;
-using Shvlchck.Games.ActionRoguelite.Figures.Files;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.JointedFigures;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.ActionRoguelite.Tests;
@@ -27,14 +27,11 @@ public sealed class SchemaTests
             (HallFile.Format.CreateSchema(), $"{Game}/hall.schema.json"),
             (HallLookFile.Format.CreateSchema(), $"{Game}/hall-look.schema.json"),
             (HeroineFile.Format.CreateSchema(), $"{Game}/heroine.schema.json"),
-            (InventoryFile.Format.CreateSchema(), $"{Game}/inventory.schema.json"),
+            (CarryingFile.Format.CreateSchema(), $"{Game}/inventory.schema.json"),
             (ItemsFile.Format.CreateSchema(), $"{Game}/items.schema.json"),
-            (FigureFile.Format.CreateSchema(), $"{Game}/jointed-figure.schema.json"),
             (LightsFile.Format.CreateSchema(), $"{Game}/lights.schema.json"),
             (LookFile.Format.CreateSchema(), $"{Game}/look.schema.json"),
             (MenusFile.Format.CreateSchema(), $"{Game}/menus.schema.json"),
-            (ModelsFile.Format.CreateSchema(), $"{Game}/models.schema.json"),
-            (MovementsFile.Format.CreateSchema(), $"{Game}/movements.schema.json"),
             (NightLookFile.Format.CreateSchema(), $"{Game}/night-look.schema.json"),
             (RoomFile.Format.CreateSchema(), $"{Game}/room.schema.json"),
             (RoomLookFile.Format.CreateSchema(), $"{Game}/room-look.schema.json"),

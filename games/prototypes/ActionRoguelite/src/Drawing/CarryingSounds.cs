@@ -2,9 +2,9 @@
 // 261231_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
-using Shvlchck.Games.ActionRoguelite.Bag;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.InventoryViews;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
@@ -22,13 +22,13 @@ internal sealed class CarryingSounds(BagSounds look, GameData data, SoundMixer m
     private readonly Sound eat = Sound.Load(data, look.Eat);
 
     /// <summary>Plays what the page has just done.</summary>
-    public void Play(BagDeed deed)
+    public void Play(InventoryDeed deed)
     {
         Play(deed switch
         {
-            BagDeed.Moved => move,
-            BagDeed.Refused => refuse,
-            BagDeed.Ate => eat,
+            InventoryDeed.Moved => move,
+            InventoryDeed.Refused => refuse,
+            InventoryDeed.Used => eat,
             _ => null,
         });
     }

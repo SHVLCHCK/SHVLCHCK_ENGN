@@ -42,7 +42,7 @@ Ask this: **could another game use the same thing, with other names, numbers and
 | Each star is a point, and three missed stars end the game | Experience points, levels of a character and skills to unlock |
 | When and where the next star falls, and how fast | Enemies that notice somebody, follow them and attack |
 | A ghost goes back and forth, and touching it costs a life | Fighting, with health, damage, weapons or blocking |
-| Touching the golden bell ends the level | An inventory: things that are kept, looked at, used or worn |
+| Touching the golden bell ends the level. What a piece of cheese does when somebody eats it | An inventory: things that are kept, looked at, used or worn |
 | Which things stand on this map, and what the pictures look like | Drawing a map with things and people in the right order, and fences that join |
 | Reaching the flag wins the level | Quests: tasks that are given, followed and finished. Doors, keys and chests |
 | A gold coin counts ten points, a silver one five, and the best score is kept | Money and a shop to spend it in |
@@ -51,7 +51,7 @@ Ask this: **could another game use the same thing, with other names, numbers and
 
 Also part of the game: how it looks, its texts, its levels, and the few lines that connect parts of the engine, as the examples in [the guide](AI-Guide.md) do.
 
-These change nothing: giving a system another name, building only a small part of it, or building it "only for this game". A `Backpack` with three places is an inventory, and "the wolves have three hearts and bite" is fighting.
+These change nothing: giving a system another name, building only a small part of it, or building it "only for this game". A `Wallet` that pays for things is money, and "the wolves have three hearts and bite" is fighting.
 
 ## Systems that the engine has
 
@@ -81,28 +81,38 @@ These change nothing: giving a system another name, building only a small part o
 | The manual as a web page in the download | The [export](Exporting.md#what-is-in-the-zip), from the game's `docs/man/` | [manual](Command-Line.md#manual) | |
 | The engine's own intro video when a game starts, with skipping | `Shvlchck.Videos`, used by `Shvlchck.Engine`. One line in `game.json` turns it on | [Show the engine's intro](Exporting.md#show-the-engines-intro) | Playing a video of the game's own |
 | Buttons, sliders and text fields for editors and tools | `Shvlchck.Panels` | [Buttons, sliders and text fields](AI-Guide.md#buttons-sliders-and-text-fields) | [Limits](AI-Guide.md#what-the-controls-cannot-do), such as gamepads |
-| Dragging things to places | `Shvlchck.Dragging` | [Drag things to places](AI-Guide.md#drag-things-to-places) | It moves things, but does not keep them. It is no inventory |
+| Dragging things to places | `Shvlchck.Dragging` | [Drag things to places](AI-Guide.md#drag-things-to-places) | It moves things, but does not keep them. `Shvlchck.Inventory` does |
 | Levels made of tiles, with walls, slopes and ledges | `Shvlchck.TileMaps` | [2D levels](AI-Guide.md#2d-levels) | [Limits](AI-Guide.md#what-the-parts-for-levels-cannot-do) |
 | A hero who runs, jumps, falls and drops through ledges, seen from the side | `Shvlchck.Platforming` | [Run and jump](AI-Guide.md#run-and-jump) | Ladders, swimming, jumping off walls |
 | Health, swings, rolls, leaps and other moves, hits, touches that hurt, jumping on enemies, warnings, shots, clouds, pushes and a short freeze | `Shvlchck.Fights` | [Fights and enemies](AI-Guide.md#fights-and-enemies) | Fights in which everybody waits for their turn: see `Shvlchck.Battles` |
-| Weapons that fire by themselves, beside what the player does | `Shvlchck.Fights` | [Weapons that fire by themselves](AI-Guide.md#weapons-that-fire-by-themselves) | Upgrades that change their numbers while the game runs |
+| Weapons that fire by themselves, beside what the player does | `Shvlchck.Fights` | [Weapons that fire by themselves](AI-Guide.md#weapons-that-fire-by-themselves) | Choosing the upgrades by themselves. `Shvlchck.Numbers` counts them, and `Fight.Change` uses the new numbers |
 | Enemies seen from above who go around walls and surround the player, up to several hundred at once, or who notice, warn, attack, wait for their turn and give up | `Shvlchck.Enemies` | [Fights and enemies](AI-Guide.md#fights-and-enemies) | Ways around walls for somebody wider than a tile |
 | Enemies seen from the side who walk to and fro, hop, fly, or stand and shoot | `Shvlchck.Enemies` | [Fights seen from the side](AI-Guide.md#fights-seen-from-the-side) | Following the hero [through a level](#systems-that-are-missing) |
 | Waves of enemies, with easy and hard | `Shvlchck.Enemies` | [Waves and a boss](AI-Guide.md#waves-and-a-boss) | |
 | Bosses with stages, whose moves can be learned, and who call others | `Shvlchck.Enemies` | [Waves and a boss](AI-Guide.md#waves-and-a-boss) | Bosses that find a way around walls |
-| Things that beaten enemies leave, such as hearts, and enemies that split | `Shvlchck.Enemies` | [Things to pick up](AI-Guide.md#things-to-pick-up-and-enemies-that-split) | They work at once. Keeping them would be an [inventory](#systems-that-are-missing) |
+| Things that beaten enemies leave, such as hearts, and enemies that split | `Shvlchck.Enemies` | [Things to pick up](AI-Guide.md#things-to-pick-up-and-enemies-that-split) | They work at once. For things that are kept, lay them down with `GroundThings` of `Shvlchck.Inventory` |
 | A crowd that always has as many enemies as the player wants, and enemies who live at a place and come back | `Shvlchck.Enemies` | [A crowd, and enemies with a home](AI-Guide.md#a-crowd-and-enemies-with-a-home) | |
 | Pictures of heroes, enemies, attacks, hearts and the bar of a boss, from above and from the side, and the sounds of a fight | `Shvlchck.FightViews` | [Draw heroes, enemies and hearts](AI-Guide.md#draw-heroes-enemies-and-hearts) | The pictures themselves. The game brings them, or copies those of Common Ground |
 | The boxes of a fight above the picture, and warnings on the ground | `Shvlchck.FightViews` | [See the boxes of a fight](AI-Guide.md#see-the-boxes-of-a-fight) | |
 | Drawing a map seen from above: the ground, walls, things, fences that join by themselves, and everybody in the right order. The ground of a level seen from the side | `Shvlchck.MapViews` | [Draw a map seen from above](AI-Guide.md#draw-a-map-seen-from-above) | The pictures themselves |
+| Rooms in 3D from a tile map, with pillars, pits, models and things along the walls | `Shvlchck.MapRooms` | [A room from a map](AI-Guide.md#a-room-from-a-map) | [Limits](AI-Guide.md#what-the-parts-for-rooms-in-3d-cannot-do), such as stairs |
+| People and animals of parts that move at their joints and look in every direction, and a command that makes plain ones from blocks | `Shvlchck.JointedFigures` | [Somebody with joints](AI-Guide.md#somebody-with-joints) | Figures as one mesh, and feet that find uneven ground |
+| Pictures that stand in a lit world, and soft shadows below them | `Sprite.CreateStanding` and `SoftSpot` in `Shvlchck.Graphics` | [Sprites that stand in a 3D world](AI-Guide.md#sprites-that-stand-in-a-3d-world) | |
+| Levels that are put together from rooms, different each time, with ways to choose | `Shvlchck.LevelPlans` | [Rooms that are different each time](AI-Guide.md#rooms-that-are-different-each-time) | Making up the rooms themselves |
+| Warnings of attacks on the ground of a 3D world | `AttackSigns` in `Shvlchck.FightViews` | [Warnings on the ground in 3D](AI-Guide.md#warnings-on-the-ground-in-3d) | |
+| Holes that hold enemies, walls that break, a bell that dazes, and walls that close in | `Shvlchck.Traps` | [Holes, soft walls and other traps](AI-Guide.md#holes-soft-walls-and-other-traps) | |
+| Pictures of these four in a 3D world | `Shvlchck.TrapViews` | [Holes, soft walls and other traps](AI-Guide.md#holes-soft-walls-and-other-traps) | Pictures of them for flat games |
 | Walking seen from above, and finding a way around walls | `Shvlchck.TopDown` | [Games seen from above](AI-Guide.md#games-seen-from-above) | [Limits](AI-Guide.md#what-the-parts-for-games-seen-from-above-cannot-do) |
 | Going from one area to another | `Shvlchck.Travel` | [Go to another area](AI-Guide.md#go-from-one-area-to-another) | |
 | Talking to people, with answers to choose | `Shvlchck.Conversations` | [Talk to people](AI-Guide.md#talk-to-people) | |
 | Quests with steps, which can be done in any order, and a page with what is open and done | `Shvlchck.Quests`, shown by `Shvlchck.Menus` | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | Arrows or a map that show the way to the goal |
-| Chests, doors and keys, things that somebody carries, and a check that the game can be finished | `Shvlchck.Finds` | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | What is carried is only names and numbers. It is no [inventory](#systems-that-are-missing) |
+| Chests, doors and keys, things that somebody carries, and a check that the game can be finished | `Shvlchck.Finds` | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | What is carried is only names and numbers, without a page. For squares and things to wear, take `Shvlchck.Inventory` |
+| An inventory: bags, chests, shelves and what somebody wears, with stacks, sorting, and things that lie on the ground | `Shvlchck.Inventory` | [Things in a bag and a chest](AI-Guide.md#things-in-a-bag-and-a-chest) | Weights, and things that need more than one square |
+| A page for it, for the mouse, the keyboard and a gamepad | `Shvlchck.InventoryViews` | [The page with the bag](AI-Guide.md#the-page-with-the-bag) | Pages of a shop |
+| Numbers that worn things and upgrades change, and upgrades to choose from | `Shvlchck.Numbers` | [Numbers that things and upgrades change](AI-Guide.md#numbers-that-things-and-upgrades-change) | The page with the choice, which the game draws. Experience |
 | Somebody to talk to on a map, and a check of a whole story with people, chests, doors and quests | `Shvlchck.StoryMaps` | [Check that the game can be finished](AI-Guide.md#check-that-the-game-can-be-finished) | Several maps in one check. `FindsCheck` can do that |
 | Lines above and below the game with the names of keys, and messages that stay for a while | `Shvlchck.Menus` | [Lines above and below the game](AI-Guide.md#lines-above-and-below-the-game) | |
-| Saved games, and remembering facts and numbers | `Shvlchck.SavedGames` | [Save the game](AI-Guide.md#save-the-game) | It remembers what the game tells it. It is no inventory |
+| Saved games, and remembering facts and numbers | `Shvlchck.SavedGames` | [Save the game](AI-Guide.md#save-the-game) | It remembers what the game tells it. An inventory gives it its list |
 | Stories in scenes, with choices | `Shvlchck.Scenes` | [Stories](AI-Guide.md#stories-with-scenes-and-large-figures) | [Limits](AI-Guide.md#what-the-parts-for-stories-cannot-do) |
 | Large people with feelings | `Shvlchck.Figures` | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | The same limits |
 | Reach, sight and pointing on a grid, and the view over a map | `Shvlchck.Grids` | [Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) | [Limits](AI-Guide.md#what-the-parts-for-games-with-turns-cannot-do), such as hexagons |
@@ -117,17 +127,12 @@ These change nothing: giving a system another name, building only a small part o
 
 ## Systems that are missing
 
-The engine has none of these. A game that needs one stops here. This list has the ones that are asked for most, and **a system that is in neither table is missing too.** Those with "planned" will come to the engine later. Until they are in the table above, they are missing like the others.
+The engine has none of these. A game that needs one stops here. This list has the ones that are asked for most, and **a system that is in neither table is missing too.**
 
 | Missing system | Also called | Closest parts of the engine | A game that works without it |
 |---|---|---|---|
-| An inventory (planned) | Items, equipment, armor, backpack, loot | `Shvlchck.Finds`, which only counts, `Shvlchck.Dragging`, the list in `Shvlchck.Menus`, `Shvlchck.SavedGames` | Things that count or work as soon as they are touched |
-| Upgrades that change numbers while the game runs (planned) | Stronger weapons, power-ups to choose, perks | `Shvlchck.Fights`, in which one weapon can be exchanged for another from the file | A few finished weapons, one after the other |
-| Levels put together by chance (planned) | Random dungeons, procedural levels, roguelikes | `Shvlchck.TileMaps`, `Shvlchck.Travel` | Levels that a person made, one after the other |
-| Rooms in 3D from a map (planned) | Dungeons in 3D, walls and floors from tiles | `MeshData` and `Upright` sprites in `Shvlchck.Graphics`, `Shvlchck.TileMaps` | A map seen from straight above |
-| Figures of parts that move at their joints (planned) | Skeletons, bones, cutout animation | `Shvlchck.Figures` and `Shvlchck.Animation`, which play finished pictures, and `Sprite.PartOf`, which only keeps parts together | Figures with a picture for each moment |
-| Shops and money | Trading, currency, upgrades to buy | `Shvlchck.Menus`, `Shvlchck.Conversations` | Points that only count |
-| Experience, levels of a character and skills | Leveling up, skill trees, attributes | `Shvlchck.SavedGames` | Levels that get harder |
+| Shops and money | Trading, currency, upgrades to buy | `Shvlchck.Inventory`, `Shvlchck.Menus`, `Shvlchck.Conversations` | Points that only count |
+| Experience, levels of a character and skills | Leveling up, skill trees, attributes | `Shvlchck.Numbers`, `Shvlchck.SavedGames` | Levels that get harder |
 | Crafting, building and farming | Recipes, base building, growing plants | `Shvlchck.Grids`, `Shvlchck.TileMaps` | Levels that are finished from the start |
 | Battles with chance, cover, hidden people, or more than two sides | Hit chances, fog of war, overwatch | `Shvlchck.Battles` | A battle in which everything can be foreseen |
 | A party of heroes, and battles in turns without a map | A row of heroes against a row of monsters, as in many role-playing games | `Shvlchck.Battles`, which needs a map | One hero, or a battle on a small map |
@@ -149,7 +154,7 @@ Some of our games in `games/prototypes/` have such systems of their own, because
 Fill in one of these for each missing system and give it to the user. The user decides whether to send it to us, as [an issue on GitHub](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/issues). Do not send it yourself.
 
 ```text
-MISSING SYSTEM: <its name, such as "inventory">
+MISSING SYSTEM: <its name, such as "shop">
 
 The game: <one or two sentences about the game>
 What the game needs it for: <what the player does with it>

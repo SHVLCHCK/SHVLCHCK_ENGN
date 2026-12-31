@@ -13,7 +13,7 @@ This folder is a game made with SHVLCHCK, a C# game engine. The engine is in ano
 
 The game uses only systems that the engine has. Never build a missing one yourself.
 
-- A system is something that other games could use too, with other names, numbers and pictures. Examples: fighting (health, damage, weapons), enemies that notice, follow or attack, inventories, quests, shops and money, experience and skills, crafting, computer drivers.
+- A system is something that other games could use too, with other names, numbers and pictures. Examples: fighting (health, damage, weapons), enemies that notice, follow or attack, inventories, upgrades, quests, shops and money, experience and skills, crafting, computer drivers.
 - A rule makes this one game itself, and you write it. Examples: how points count, how many lives there are, when somebody wins, when and where the next star falls, a ghost that goes back and forth and costs a life when touched, what one card does.
 - If you are not sure which of the two something is, it is a system.
 - Parts that draw count too, such as a map with fences that join, hearts, the bar of a boss, or a battle that is shown step by step. The engine has these. Only the pictures and the data files are the game's.
@@ -21,7 +21,7 @@ The game uses only systems that the engine has. Never build a missing one yourse
 Do this before you write any code:
 
 1. List every system that the game needs, also those that the description only implies.
-2. Look for each one in docs/man/Engine-Systems.md in the engine's folder. A system that is not on that page, or is only planned there, is missing.
+2. Look for each one in docs/man/Engine-Systems.md in the engine's folder. A system that is not on that page is missing.
 3. If the engine has all of them, show the list and go on.
 4. If one is missing, STOP. Write no code, not even for the other parts. Tell the user which system is missing, suggest a version of the game that works without it, and fill in the request from that page. Then end your turn and wait for the user's answer.
 
@@ -47,6 +47,7 @@ dotnet test
 dotnet run --project engine -- check .
 dotnet run --project engine -- run . --steps 120 --screenshots end
 dotnet run --project engine -- sounds .
+dotnet run --project engine -- figures .
 dotnet run --project engine -- manual . artifacts/manual.html
 dotnet run --project engine -- export .
 ```
@@ -57,7 +58,7 @@ The first one opens a window for a person, and does not end by itself. If the bu
 
 | Path | What it is |
 |---|---|
-| `src/` | The game: its code, its `data/`, its `schemas/` and its `sounds/` |
+| `src/` | The game: its code, its `data/`, its `schemas/`, its `sounds/`, and `figures/` when it has figures with joints |
 | `tests/` | The game's tests |
 | `docs/man/README.md` | Explains the game and its controls to players |
 | `release/` | The game for players, after the first export |

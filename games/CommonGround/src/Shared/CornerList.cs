@@ -1,5 +1,6 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
+using Shvlchck.Games.CommonGround.Cellar;
 using Shvlchck.Games.CommonGround.Green;
 using Shvlchck.Games.CommonGround.Hillside;
 using Shvlchck.Games.CommonGround.Lane;
@@ -21,6 +22,7 @@ internal static class CornerList
         new("hillside", MenuAction.Hillside, tools => new HillsideCorner(tools)),
         new("yard", MenuAction.Yard, tools => new YardCorner(tools)),
         new("lane", MenuAction.Lane, tools => new LaneCorner(tools)),
+        new("cellar", MenuAction.Cellar, tools => new CellarCorner(tools)),
     ];
 
     /// <summary>Finds the corner with a name, or gives null.</summary>

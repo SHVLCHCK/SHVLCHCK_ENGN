@@ -6774,7 +6774,7 @@ csb agreed to this on 2026-12-28. **Whenever a system moves into the engine, Com
 
 - **A corner is written fresh and kept short.** It is not a piece cut out of the game that proved the system.
 - **A system that fits into an existing corner** goes there, if the corner stays easy to read. Otherwise it gets a new one.
-- **Examples for later:** a cart track with Roadworks 2, a card table at the inn with a second card game, and a cellar with the dungeon game. These are ideas and not steps.
+- **Examples for later:** a cart track with Roadworks 2, and a card table at the inn with a second card game. These are ideas and not steps. The cellar of the dungeon game came with [step 125](#what-step-k-settled).
 
 #### How the corners stay separate
 
@@ -6786,7 +6786,7 @@ csb agreed to this on 2026-12-28. **Whenever a system moves into the engine, Com
 | **The frame knows the corners from a list,** one line for each | A new corner changes no old one |
 | **A corner tells the frame only facts and results,** such as "the round is won" | So the quest in the lane can lead through all of them, although they do not know each other |
 | **Each corner can be started alone,** without the title and the lane | For testing, for pictures, and for `new --like` |
-| **700 lines of C# at most for each corner.** Step 110 looked at the number again and kept it: the four have between 643 and 683, with their drawing | What does not fit is either too much for an example, or belongs into the engine |
+| **700 lines of C# at most for each corner.** Step 110 looked at the number again and kept it. The five have between 291 and 699, with their drawing | What does not fit is either too much for an example, or belongs into the engine |
 | **The same thing is done in the same way everywhere,** with the same names and folders | Whoever knows one corner finds the way in all |
 
 When two corners need the same code, that is a sign: it belongs into the engine or the frame, and is not copied. Since [step 112b](#what-step-112b-settled), whatever another game could use belongs into the engine, also when only one corner needs it.
@@ -6990,7 +6990,7 @@ She gets a dark outline and two or three tones. SFXEDTR has the same cartoon sty
 
 Crowds, fighting basics and attack patterns were planned as parts of this game. Steps 103 to 111 built them before it, as csb decided on 2026-12-28. This game is the first to use them in 3D.
 
-**One thing does not fit yet.** Since step 112b the engine also draws fights: `Shvlchck.FightViews` and `Shvlchck.MapPictures` show warnings, shots, heroes and enemies. They draw flat sprites on a map that is seen from straight above. In a 3D room, a warning has to lie on the ground and a figure has to stand up. Step C gave the game [views of its own](#what-step-c-settled) that move into the engine in step K. Fights themselves have places on a map and know nothing about drawing, so they fit without a change.
+**One thing does not fit yet.** Since step 112b the engine also draws fights: `Shvlchck.FightViews` and `Shvlchck.MapViews` show warnings, shots, heroes and enemies. They draw flat sprites on a map that is seen from straight above. In a 3D room, a warning has to lie on the ground and a figure has to stand up. Step C gave the game [views of its own](#what-step-c-settled) that move into the engine in step K. Fights themselves have places on a map and know nothing about drawing, so they fit without a change.
 
 | From [Enemies and fights](#enemies-and-fights) | What this game uses it for |
 |---|---|
@@ -11651,7 +11651,7 @@ What the steps before left for you:
 
 Build:
 - Her swing with each tool, her roll, clods, big clods that burst into four small ones, and rats as entries in moves.json, enemies.json and waves.json, in the engine's formats. Touching an enemy never hurts. Every attack has a warning, and only a few attack at once. She can always get out of a crowd, and a roll goes through it. Show her hearts. When she is beaten, the room begins again.
-- The fight on the ground of the 3D room. Shvlchck.Fights has places on a map and knows no drawing, so the rules fit. Shvlchck.FightViews and Shvlchck.MapPictures draw flat on a map that is seen from straight above. Decide whether HitAreaPainting and AttackPicture learn to lie on the ground of a 3D world, or the game gets a view of its own that moves into the engine in step K. A warning on the floor must show exactly what will hit, also at a wall and beside a pillar, and lie above soil and soft spots but below everybody.
+- The fight on the ground of the 3D room. Shvlchck.Fights has places on a map and knows no drawing, so the rules fit. Shvlchck.FightViews and Shvlchck.MapViews draw flat on a map that is seen from straight above. Decide whether HitAreaPainting and AttackPicture learn to lie on the ground of a 3D world, or the game gets a view of its own that moves into the engine in step K. A warning on the floor must show exactly what will hit, also at a wall and beside a pillar, and lie above soil and soft spots but below everybody.
 - Digging a hole with a key of its own, without a tool. Whoever runs into it is held for a moment. This is a rule of this game, in C#. The pit of the room stays solid. Say how many holes there can be and when they close.
 - Blows that can be felt: a short freeze, shaking, sparks, flying soil and vibration, from the recipes of SFXEDTR (earth-hit, heavy-hit, small-hit, flying-soil, burst-from-the-ground, warning-circle, warning-slice, warning-strip) through EffectFeel and FigureLook. Everything is calm when the switch for calm effects is on. Whoever is hit flashes and is thrown back.
 - One soft wall that breaks into solid pieces of earth (BrokenMesh), and soil that keeps her footprints (GroundMemory), at the moments when a foot is down.
@@ -12479,6 +12479,71 @@ Done when a new game can take each part without copying from ActionRoguelite, th
 Afterward comes only one code review by ChatGPT with Claude's fixes, then the release and csb's push. There is no refactoring round and no documentation round for this game; the foundation round after it does both, as csb decided on 2026-12-31.
 
 **By agreeing to this plan, csb agrees that later games will use these parts.** That is the condition for moving them.
+
+#### What step K settled
+
+**Result:** a new game can take each part of ActionRoguelite from the engine, and Common Ground shows them in a lit cellar. The game uses the same parts and plays as before. The files of its release are ready, and csb publishes them.
+
+**The libraries.** The first seven were decided on 2026-12-31, before any code moved. The first five do not know each other, so a game can take one alone.
+
+| Library | What a game takes it for | Public names to read first | Needs |
+|---|---|---|---|
+| `Shvlchck.Numbers` | Numbers that upgrades and things change, always in the same order, with the reasons. Choosing upgrades to offer | `NumberSettings`, `NumberChange`, `NumberSource`, `NumberCounter`, `UpgradeOffers` | Core |
+| `Shvlchck.LevelPlans` | A plan of rooms from rules and a number, and a check that every plan can be finished | `LevelPlanRules`, `LevelPlanRoom`, `LevelPlanMaker`, `LevelPlan`, `LevelPlanCheck` | Core |
+| `Shvlchck.Inventory` | Bags, chests and places to wear things: what is where, and what is allowed. Things on the ground | `InventoryFile`, `ThingGrids`, `GridRule`, `ThingRule`, `ThingStack`, `MoveAnswer`, `GroundThings` | Core |
+| `Shvlchck.JointedFigures` | Large flat figures of parts, moved at their joints while the game runs, in a lit 3D world | `JointedFigureFile`, `JointedMovementsFile`, `JointedFigure`, `JointedActor`, `JointedPlayer` | Core, Graphics |
+| `Shvlchck.MapRooms` | Rooms in 3D from a tile map: ground, walls, corners, patches and holes. Things along the walls. Models from simple shapes | `RoomShapes`, `RoomLook`, `RoomMeshes`, `WallThings`, `ModelsFile`, `ModelShelf` | Core, Graphics, TileMaps |
+| `Shvlchck.InventoryViews` | A page with the squares of several grids, for the mouse, keys and a gamepad, and its picture | `InventoryPage`, `IInventoryGame`, `InventoryLookFile`, `InventoryPainter` | Core, Dragging, Graphics, Inventory, Menus |
+| `Shvlchck.Traps` | Holes that hold enemies, walls that break, walls that push, and a bell to strike | `DugHoles`, `SoftWalls`, `PushingWalls`, `StruckBell` | Core, Enemies, Fights, TileMaps |
+| `Shvlchck.TrapViews` | Pictures of these four in a 3D room | `DugHolesPicture`, `SoftWallsPicture`, `PushingWallsPicture`, `StruckBellPicture` | Core, Effects, Graphics, MapRooms, TileMaps, Traps |
+
+`TrapViews` was added while the traps moved. Without it, `Traps` would have needed the graphics, or every game would have drawn them itself.
+
+**What went into libraries that exist**
+
+| Part | Now in | Why there |
+|---|---|---|
+| `SoftSpot`, the soft shadow below a figure, and `Sprite.CreateStanding`, an upright lit picture with the right height | `Shvlchck.Graphics` | They need nothing else, so figures of one picture stand in the light without joints |
+| `AttackSigns` and `AttackSignLook`, the warnings and blows on the ground of a 3D room | `Shvlchck.FightViews` | They are the second view of the same attacks, beside `AttackPicture` |
+| `MovePart.KindName` and `JointedMovement.FindMoment`, which moment of a movement belongs to which part of a move | `Shvlchck.Fights` and `Shvlchck.JointedFigures` | The figures know no fights, and the fights know no figures |
+| `TileMap.Mirror` and `MirrorPlace`, `TileMap.FindMarks` and `TileMark.Middle` | `Shvlchck.TileMaps` | A room is mirrored without the plan. 19 places in our games looked for marks by hand |
+| The command `figures` | `tools/Shvlchck.Cli` | A game without drawn people gets some from blocks, with the same two files as a drawn one |
+| Names of data files that begin with `placeholder_` | `Shvlchck.Core` | csb decided on them, and an underscore was not allowed before |
+
+**What stayed in the game, because it makes this one game itself**
+
+| Part | Why |
+|---|---|
+| `Belongings` and the files beside it, `BagPage`, `BagHints` | What each thing of this game does, and what is written about it |
+| `UpgradeMath`, `HeroineOffers` | Which numbers the heroine and her tools have |
+| `LandlordFight` and `HallPicture` | The order of one boss. The walls and the bell are the engine's |
+| `RoomThings`, `TunnelMeshes`, `RoomView` | Which ways, signs and lights the tunnels have |
+| The village, the story, footprints and the echo of each place | They are the game |
+| `art/Cartoon`, the program that paints the figures from balls and sticks | It is the look of this game. The engine reads its two files and does not care who made them |
+
+**Later**
+
+- **`EnemyFigures`**, which chooses the movement of an enemy from what it does in a fight, is general in half of its code. A second game with joints and fights will show which half.
+- **The page with three cards** for an upgrade. `Shvlchck.Numbers` gives what is on them, and the game draws them. It becomes a part of the engine when a second game wants one.
+- **Traps and `AttackSigns` have no corner in Common Ground.** The cellar has no fight, because it is at its limit of 700 lines. They have tested examples in the guide.
+
+**Decisions**
+
+- **Why the names begin so.** `Shvlchck.Figures` already has `FigureFile`, `FigurePart` and `FigureMovement` for the people of "Well, Spoken", and there are plans for roads, grass and turns. So the new ones begin with `Jointed` and `LevelPlan`.
+- **One corner is enough** for figures, rooms that change and the bag. It stands in the title menu after the lane.
+- **The corner's own files begin with `placeholder_`,** also its sounds and effects. Texts of menus and controls are in the shared files of Common Ground, which keep their names.
+- **All lights and the key L stay,** as csb decided on 2026-12-31. csb had nothing to correct in the game.
+- **A game takes the traps and not only the holes,** because all four end in the same few things: a move that begins, a body that is pushed, or a tile that changes.
+- **Downloads are on GitHub's Releases page.** `export` has `--to <folder>` for that, so no zip lies in the repository. The older downloads stay where they are.
+- **The first release of a game is 1.0.0.** Everything before was 0.1.0.
+
+**What is still weak**
+
+- **Each new part was used by one game** and one small corner. The names can still turn out to be too narrow. The second dungeon or the second inventory will show it.
+- **The heroine's pictures need 7.97 of the 8 MB** that one figure may have.
+- **A jointed figure looks right up to 60 degrees from above,** and its feet do not find uneven ground.
+- **The page with the bag** has one arrangement for wide and one for narrow windows, and no scrolling. A chest with more squares than fit needs smaller squares.
+- **The Mac version has not been built.** It needs csb's Mac.
 
 ***
 

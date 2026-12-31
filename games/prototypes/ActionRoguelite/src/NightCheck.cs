@@ -1,8 +1,9 @@
 // 261231_code
 // 261231_documentation
+using Shvlchck.Traps;
 using System.Numerics;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Plans;
+using Shvlchck.LevelPlans;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -29,14 +30,14 @@ internal sealed class NightCheck(Tunnels tunnels, FightFiles fight)
     /// <param name="number">The number of the night.</param>
     public IEnumerable<string> FindMistakes(int number)
     {
-        Plan plan = tunnels.MakePlan(number);
+        LevelPlan plan = tunnels.MakePlan(number);
 
-        foreach (PlanMistake mistake in PlanCheck.FindMistakes(plan, tunnels.File.Plan, tunnels.PlanRooms))
+        foreach (LevelPlanMistake mistake in LevelPlanCheck.FindMistakes(plan, tunnels.File.Plan, tunnels.PlanRooms))
         {
             yield return Describe(plan, mistake.Place, mistake.Message);
         }
 
-        foreach (PlanPlace place in plan.Places)
+        foreach (LevelPlanPlace place in plan.Places)
         {
             UsedRooms.Add(place.Room);
 
@@ -47,7 +48,7 @@ internal sealed class NightCheck(Tunnels tunnels, FightFiles fight)
         }
     }
 
-    private string[] FindMistakesOfRoom(PlanPlace place)
+    private string[] FindMistakesOfRoom(LevelPlanPlace place)
     {
         (string, bool, int) key = (place.Room, place.IsMirrored, place.LeadsTo.Count);
 
@@ -183,7 +184,7 @@ internal sealed class NightCheck(Tunnels tunnels, FightFiles fight)
                select new Vector2(column + 0.5f, row + 0.5f);
     }
 
-    private static string Describe(Plan plan, PlanPlace? place, string message)
+    private static string Describe(LevelPlan plan, LevelPlanPlace? place, string message)
     {
         return place is null
             ? $"Night {plan.Number}: {message}"

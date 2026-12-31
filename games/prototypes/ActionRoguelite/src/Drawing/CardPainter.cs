@@ -6,6 +6,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
 using Shvlchck.Graphics;
+using Shvlchck.MapRooms;
 using Shvlchck.Menus;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;

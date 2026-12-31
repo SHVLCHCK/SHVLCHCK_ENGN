@@ -7,10 +7,9 @@ using Shvlchck.Enemies;
 using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Drawing;
-using Shvlchck.Games.ActionRoguelite.Figures;
-using Shvlchck.Games.ActionRoguelite.Figures.Files;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Inventory;
+using Shvlchck.Inventory;
+using Shvlchck.JointedFigures;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.ActionRoguelite.Tests.Figures;
@@ -207,9 +206,8 @@ public sealed class PeopleInTheGameTests
         return new PersonFigure(entry, Load(data, entry), startsAt: 0f);
     }
 
-    private static FigureModel Load(GameData data, FigureEntry entry)
+    private static JointedFigure Load(GameData data, FigureEntry entry)
     {
-        return new FigureModel(
-            data.Read(entry.Figure, FigureFile.Format), data.Read(entry.Movements, MovementsFile.Format), entry.Figure, entry.Movements, sheet: null);
+        return JointedFigure.Load(data, entry.Figure, entry.Movements);
     }
 }

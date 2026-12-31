@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using System.Text.RegularExpressions;
 
@@ -37,7 +37,7 @@ internal sealed partial class CornerTemplate : IGameTemplate
 
     public string FolderBesideNewGames => "games/CommonGround";
 
-    public string HelpFile => $"src/data/{corner.Name}/look.json";
+    public string HelpFile => new[] { "look.json", "placeholder_look.json" }.Select(file => $"src/data/{corner.Name}/{file}").First(all.Texts.ContainsKey);
 
     public string? Origin => corner.NeedsAllCorners
         ? $"It began as a copy of Common Ground with all of its corners, because the quest of the {corner.Name} leads through them."

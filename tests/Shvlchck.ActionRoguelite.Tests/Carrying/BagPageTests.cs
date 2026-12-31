@@ -10,7 +10,8 @@ using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Bag;
 using Shvlchck.Games.ActionRoguelite.Carrying;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Inventory;
+using Shvlchck.Inventory;
+using Shvlchck.InventoryViews;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.ActionRoguelite.Tests.Carrying;
@@ -44,7 +45,7 @@ public sealed class BagPageTests
         SquarePlace hat = new(Belongings.Bag, FindInBag(grids, "candle-helmet"));
         Choose(game, hat);
         game.Play("press menu-select");
-        Assert.Equal(hat, game.Game.Flow.BagPage!.Carried);
+        Assert.Equal(hat, game.Game.Flow.BagPage!.Page.Carried);
         CarryTo(game, new SquarePlace(Belongings.Chest, 9));
         game.Play("press menu-select");
         Assert.Equal("candle-helmet", grids[new(Belongings.Chest, 9)].Thing);
@@ -87,7 +88,7 @@ public sealed class BagPageTests
         string[] used =
         [
             .. new[] { "menu-left", "menu-right", "menu-up", "menu-down", "menu-select", "menu-back" }
-                .Concat(BagInput.Commands.Select(command => command.Action)),
+                .Concat(InventoryInput.Commands.Select(command => command.Action)),
         ];
 
         Assert.All(used, action => Assert.Contains(actions[action], control => control.StartsWith("key", StringComparison.Ordinal)));
@@ -109,7 +110,7 @@ public sealed class BagPageTests
         SquarePlace onFeet = new(Belongings.Worn, 3);
 
         // Dragging with the button down.
-        game.Play($"{MoveTo(size, boots)}\nhold menu-click for 3 steps\nwait 1 step");
+        game.Play($"{MoveTo(game, size, boots)}\nhold menu-click for 3 steps\nwait 1 step");
         game.Play($"press menu-back");
         Assert.Equal(GameScreen.Bag, game.Game.Flow.Screen);
         Drag(game, size, boots, onFeet);
@@ -120,22 +121,22 @@ public sealed class BagPageTests
         Click(game, size, new SquarePlace(Belongings.Chest, 39));
         Assert.Equal("rolling-boots", grids[new(Belongings.Chest, 39)].Thing);
         Click(game, size, new SquarePlace(Belongings.Chest, 39));
-        Press(game, size, BagCommand.Send);
+        Press(game, size, InventoryCommand.Send);
         Assert.Equal(1, grids.Count(Belongings.Bag, "rolling-boots"));
 
         Click(game, size, new SquarePlace(Belongings.Bag, FindInBag(grids, "honey-cake")));
-        Press(game, size, BagCommand.Halve);
+        Press(game, size, InventoryCommand.Halve);
         Assert.Equal(2, grids.List().Count(placed => placed.Stack.Thing == "honey-cake"));
-        Press(game, size, BagCommand.Sort);
+        Press(game, size, InventoryCommand.Sort);
         Assert.Single(grids.List(), placed => placed.Stack.Thing == "honey-cake");
 
         Click(game, size, new SquarePlace(Belongings.Bag, FindInBag(grids, "clover")));
-        Press(game, size, BagCommand.Use);
+        Press(game, size, InventoryCommand.Use);
         Assert.Equal("clover", grids[new(Belongings.Worn, 4)].Thing);
-        game.Play($"{MoveTo(size, new SquarePlace(Belongings.Worn, 4))}\npress bag-use-at-mouse");
+        game.Play($"{MoveTo(game, size, new SquarePlace(Belongings.Worn, 4))}\npress bag-use-at-mouse");
         Assert.True(grids[new(Belongings.Worn, 4)].IsEmpty);
 
-        Press(game, size, BagCommand.Close);
+        Press(game, size, InventoryCommand.Close);
         Assert.Equal(GameScreen.Village, game.Game.Flow.Screen);
     }
 
@@ -146,13 +147,13 @@ public sealed class BagPageTests
         ThingGrids grids = GetGrids(game);
 
         Click(game, Wide, new SquarePlace(Belongings.Bag, FindInBag(grids, "clover")));
-        Press(game, Wide, BagCommand.PutDown);
+        Press(game, Wide, InventoryCommand.PutDown);
         Assert.Single(game.Game.Flow.Visit.Ground.All, thing => thing.Stack.Thing == "clover");
-        Press(game, Wide, BagCommand.Close);
+        Press(game, Wide, InventoryCommand.Close);
         Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
     }
 
-    /// <summary>Every square can be reached with four keys, in both layouts, and nothing is outside of the window or on top of something else.</summary>
+    /// <summary>Every square can be reached with four keys, in both layouts. That none lies outside or on top of another one is checked when the file is read.</summary>
     [Theory]
     [InlineData(1280, 720)]
     [InlineData(480, 800)]
@@ -162,17 +163,8 @@ public sealed class BagPageTests
     {
         ScreenSize size = new(width, height);
         using HeadlessGame<ActionRogueliteGame> game = OpenInVillage(size);
-        BagPage page = game.Game.Flow.BagPage!;
-        BagLayout layout = BagLayout.Choose(LoadLook(), size);
+        InventoryPage page = game.Game.Flow.BagPage!.Page;
         Assert.Equal(12 + 40 + 5, page.Places.Count);
-        Menus.MenuBox[] boxes = [.. page.Places.Select(layout.GetSquare), .. Enumerable.Range(0, 6).Select(layout.GetButton)];
-
-        foreach (Menus.MenuBox box in boxes)
-        {
-            Assert.True(box.Left >= 0f && box.Top >= 0f && box.Right <= layout.Look.Width && box.Bottom <= layout.Look.Height, $"{box} is outside.");
-            Assert.Single(boxes, other => box.Left < other.Right && other.Left < box.Right && box.Top < other.Bottom && other.Top < box.Bottom);
-        }
-
         Assert.All(page.Places, place => Assert.Equal(place, page.FindPlace(page.GetMiddle(place, size), size)));
         Choose(game, new SquarePlace(Belongings.Chest, 39));
         Choose(game, new SquarePlace(Belongings.Worn, 0));
@@ -183,8 +175,8 @@ public sealed class BagPageTests
     public void TheChestIsShutAwayFromRestingPlaces()
     {
         using HeadlessGame<ActionRogueliteGame> game = Open(Wide, "treasure-corner", isWon: true);
-        BagPage page = game.Game.Flow.BagPage!;
-        Assert.Equal((false, 17), (page.IsChestOpen, page.Places.Count));
+        InventoryPage page = game.Game.Flow.BagPage!.Page;
+        Assert.Equal((false, 17), (page.IsOpen(Belongings.Chest), page.Places.Count));
 
         Choose(game, new SquarePlace(Belongings.Bag, 0));
         game.Play("press bag-send");
@@ -206,7 +198,7 @@ public sealed class BagPageTests
     public void ARefusedMoveSaysWhy()
     {
         using HeadlessGame<ActionRogueliteGame> game = Open(Wide);
-        BagPage page = game.Game.Flow.BagPage!;
+        InventoryPage page = game.Game.Flow.BagPage!.Page;
         SquarePlace helmet = new(Belongings.Bag, FindInBag(game.Game.Flow.Run.Belongings.Grids, "candle-helmet"));
 
         Drag(game, Wide, helmet, new SquarePlace(Belongings.Worn, 3));
@@ -247,7 +239,7 @@ public sealed class BagPageTests
         SquarePlace cakes = new(Belongings.Bag, FindInBag(run.Belongings.Grids, "honey-cake"));
         Choose(game, cakes);
         game.Play("press bag-use");
-        Assert.Equal((2, "She has all her hearts. The honey cake can wait."), (run.Belongings.Cakes, game.Game.Flow.BagPage!.Message));
+        Assert.Equal((2, "She has all her hearts. The honey cake can wait."), (run.Belongings.Cakes, game.Game.Flow.BagPage!.Page.Message));
 
         run.TryRoom(RestingPlace, like: SavedNight.Begin(1) with { Health = 1 });
         game.Play("press menu-back\npress bag");
@@ -299,8 +291,8 @@ public sealed class BagPageTests
     public void AnOpenPageMakesNoGarbageInItsSteps()
     {
         using HeadlessGame<ActionRogueliteGame> game = Open(Wide);
-        BagPage page = game.Game.Flow.BagPage!;
-        BagInput rest = new(new Dragging.DragInput { ScreenSize = Wide, MousePosition = new Vector2(300f, 130f) });
+        InventoryPage page = game.Game.Flow.BagPage!.Page;
+        InventoryInput rest = new(new Dragging.DragInput { ScreenSize = Wide, MousePosition = new Vector2(300f, 130f) });
         GarbageCheck.AssertMakesNone(() =>
         {
             for (int step = 0; step < 100; step++)
@@ -361,7 +353,7 @@ public sealed class BagPageTests
         grids.Add(Belongings.Bag, new ThingStack(CarryingRules.Brick, grids.CountRoom(Belongings.Bag, new ThingStack(CarryingRules.Brick))));
         Choose(game, new SquarePlace(Belongings.Chest, 0));
         game.Play("press bag-send");
-        Assert.Equal(LoadLook().GetText(MoveAnswer.NoRoom), game.Game.Flow.BagPage!.Message);
+        Assert.Equal(LoadLook().GetText(MoveAnswer.NoRoom), game.Game.Flow.BagPage!.Page.Message);
     }
 
     private void CarryBoots(HeadlessGame<ActionRogueliteGame> game)
@@ -441,18 +433,18 @@ public sealed class BagPageTests
     private void Choose(HeadlessGame<ActionRogueliteGame> game, SquarePlace goal)
     {
         // After the mouse, the first key only shows where the keys are.
-        Walk(game, goal, () => game.Game.Flow.BagPage!.Chosen);
+        Walk(game, goal, () => game.Game.Flow.BagPage!.Page.Chosen);
     }
 
     private void CarryTo(HeadlessGame<ActionRogueliteGame> game, SquarePlace goal)
     {
-        Walk(game, goal, () => game.Game.Flow.BagPage!.Goal);
+        Walk(game, goal, () => game.Game.Flow.BagPage!.Page.Goal);
     }
 
     /// <summary>Looks for the way by trying all keys from each square, because that is what decides whether a square can be reached at all.</summary>
     private void Walk(HeadlessGame<ActionRogueliteGame> game, SquarePlace goal, Func<SquarePlace?> getNow)
     {
-        BagPage page = game.Game.Flow.BagPage!;
+        InventoryPage page = game.Game.Flow.BagPage!.Page;
         HashSet<(SquarePlace?, string)> tried = [];
 
         for (int press = 0; press < 200 && getNow() != goal; press++)
@@ -471,10 +463,9 @@ public sealed class BagPageTests
         Assert.Equal(goal, getNow());
     }
 
-    private static string MoveTo(ScreenSize size, SquarePlace place)
+    private static string MoveTo(HeadlessGame<ActionRogueliteGame> game, ScreenSize size, SquarePlace place)
     {
-        BagLayout layout = BagLayout.Choose(LoadLook(), size);
-        return MoveTo(layout.Fit.ToScreen(layout.GetSquare(place).Center));
+        return MoveTo(game.Game.Flow.BagPage!.Page.GetMiddle(place, size));
     }
 
     private static string MoveTo(Vector2 place)
@@ -484,26 +475,23 @@ public sealed class BagPageTests
 
     private static void Click(HeadlessGame<ActionRogueliteGame> game, ScreenSize size, SquarePlace place)
     {
-        game.Play($"{MoveTo(size, place)}\npress menu-click\nwait 2 steps");
+        game.Play($"{MoveTo(game, size, place)}\npress menu-click\nwait 2 steps");
     }
 
-    private static void Press(HeadlessGame<ActionRogueliteGame> game, ScreenSize size, BagCommand command)
+    private static void Press(HeadlessGame<ActionRogueliteGame> game, ScreenSize size, InventoryCommand command)
     {
-        BagLookFile look = LoadLook();
-        BagLayout layout = BagLayout.Choose(look, size);
-        int button = look.Buttons.Select((entry, number) => (entry, number)).First(entry => entry.entry.Command == command).number;
-        game.Play($"{MoveTo(layout.Fit.ToScreen(layout.GetButton(button).Center))}\npress menu-click\nwait 2 steps");
+        game.Play($"{MoveTo(game.Game.Flow.BagPage!.Page.GetMiddle(command, size))}\npress menu-click\nwait 2 steps");
     }
 
     private static void Drag(HeadlessGame<ActionRogueliteGame> game, ScreenSize size, SquarePlace from, SquarePlace to)
     {
-        game.Play($"{MoveTo(size, from)}\nwait 1 step\nhold menu-click for 1 step\n{MoveTo(size, to)}\nhold menu-click for 3 steps\nwait 1 step");
+        game.Play($"{MoveTo(game, size, from)}\nwait 1 step\nhold menu-click for 1 step\n{MoveTo(game, size, to)}\nhold menu-click for 3 steps\nwait 1 step");
     }
 
-    private static BagLookFile LoadLook()
+    private static InventoryLookFile LoadLook()
     {
         using GameData data = TestRoom.OpenGame();
-        return BagLookFile.Load(data);
+        return InventoryLookFile.Load(data, BagLookFile.PageFileName, FightFiles.Load(data).Carrying.CreateGrids().Grids);
     }
 
     private HeadlessGame<ActionRogueliteGame> Open(ScreenSize screenSize, string room = RestingPlace, bool isWon = false)

@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inventory-look",
+  "description": "How a page with grids of things looks, such as a bag and a chest, and what it says.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "layouts": {
+      "description": "Where everything is on the page. The page takes the one that fits best into the window, so there can be one for wide and one for narrow windows.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "description": "The width of the design.",
+            "type": "number",
+            "minimum": 100,
+            "maximum": 4000
+          },
+          "height": {
+            "description": "The height of the design.",
+            "type": "number",
+            "minimum": 100,
+            "maximum": 4000
+          },
+          "squareSize": {
+            "description": "How large a square is.",
+            "type": "number",
+            "minimum": 10,
+            "maximum": 400
+          },
+          "gap": {
+            "description": "How far apart squares and buttons are.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "grids": {
+            "description": "Where the squares of each grid are, by its name, such as 'bag'. A grid that is not here does not show.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "left": {
+                  "description": "The left edge of the first square.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 4000
+                },
+                "top": {
+                  "description": "The upper edge of the first square.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 4000
+                },
+                "columns": {
+                  "description": "How many squares are beside each other. With one, the words of the places are to the left of them, and otherwise above.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 40
+                },
+                "gap": {
+                  "description": "The space between two squares, or left out for the usual one.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 400
+                },
+                "heading": {
+                  "description": "The word above it. It can be empty.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "left",
+                "top",
+                "columns",
+                "heading"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hint": {
+            "description": "The box with everything about the chosen thing: left, top, width, height.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "notes": {
+            "description": "The left end and the top of what the game writes there, such as how many coins somebody has. Leave it out for nothing.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "message": {
+            "description": "The middle and the top of the line that says what just happened.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "buttons": {
+            "description": "The left upper corner of the first button.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "buttonSize": {
+            "description": "The width and the height of a button.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "buttonColumns": {
+            "description": "How many buttons are beside each other.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "squareSize",
+          "gap",
+          "grids",
+          "hint",
+          "message",
+          "buttons",
+          "buttonSize",
+          "buttonColumns"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "buttons": {
+      "description": "The buttons, in the order in which they are on the page. Somebody with only a mouse can do no more than these.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "description": "What it does.",
+            "enum": [
+              "use",
+              "send",
+              "halve",
+              "sort",
+              "putDown",
+              "close"
+            ]
+          },
+          "text": {
+            "description": "What is written on it. {bag-use} and other actions of input.json become the key or button for them.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "command",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "colors": {
+      "description": "The colors of the page, and how large its texts are.",
+      "type": "object",
+      "properties": {
+        "shade": {
+          "description": "What covers the game behind the page.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "panel": {
+          "description": "Behind the squares, the hint and the buttons.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "edge": {
+          "description": "The edges of the panels and squares.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "square": {
+          "description": "A square.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "chosen": {
+          "description": "The frame around the chosen square.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "accepted": {
+          "description": "The frame around a square that accepts what is carried, below the mouse or the keys.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "closed": {
+          "description": "What covers squares that do not accept what is carried, and grids that are not open.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "better": {
+          "description": "The text of a line that gets better. Begin such a line with +, so that nobody needs the color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "worse": {
+          "description": "The text of a line that gets worse, and the frame around a square that does not accept what is carried.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "heading": {
+          "description": "Headings and the name of a thing.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "text": {
+          "description": "All other texts.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "small": {
+          "description": "The words beside places for certain things, the counts in the squares, the lines of a hint, and the buttons.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "shade",
+        "panel",
+        "edge",
+        "square",
+        "chosen",
+        "accepted",
+        "closed",
+        "better",
+        "worse",
+        "heading",
+        "text",
+        "small"
+      ],
+      "additionalProperties": false
+    },
+    "nothing": {
+      "description": "The hint while nothing is chosen.",
+      "type": "string"
+    },
+    "help": {
+      "description": "How to carry things, below the squares while nothing has happened yet. {menu-select} and other actions of input.json become their keys.",
+      "type": "string"
+    },
+    "closed": {
+      "description": "What is written over a grid while it is not open, by its name, such as 'chest'. Leave it out when all grids are always open.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "answers": {
+      "description": "What the page says when a move is not possible: nothingThere, samePlace, notAccepted, cannotChangePlaces, squareIsFull, noRoom, isNeeded, tooFew, cannotBeSorted and notAllowed.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "clickDistance": {
+      "description": "How far the mouse can move with the button down and still only click, as a share of the height of the picture.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.2
+    }
+  },
+  "required": [
+    "formatVersion",
+    "layouts",
+    "buttons",
+    "colors",
+    "nothing",
+    "help",
+    "answers",
+    "clickDistance"
+  ],
+  "additionalProperties": false
+}

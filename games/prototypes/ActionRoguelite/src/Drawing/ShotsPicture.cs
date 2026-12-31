@@ -5,10 +5,10 @@ using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.Games.ActionRoguelite.Carrying;
-using Shvlchck.Games.ActionRoguelite.Figures;
 using Shvlchck.Games.ActionRoguelite.Files;
-using Shvlchck.Games.ActionRoguelite.Rooms;
 using Shvlchck.Graphics;
+using Shvlchck.Inventory;
+using Shvlchck.MapRooms;
 
 namespace Shvlchck.Games.ActionRoguelite.Drawing;
 
@@ -127,9 +127,7 @@ internal sealed class ShotsPicture
 
     private static void DrawUpright(in FigureDrawing drawing, SpriteSheet sheet, Vector3 foot, float tiles)
     {
-        Vector2 size = GetSize(sheet, tiles);
-        size.Y *= drawing.Camera.GetUprightStretch(foot, drawing.Frame.ScreenSize);
-        drawing.Frame.Draw(new Sprite(sheet) { Position = foot + (Vector3.UnitY * size.Y / 2f), Size = size, Facing = SpriteFacing.Upright, IsLit = true });
+        drawing.Frame.Draw(Sprite.CreateStanding(sheet, foot, GetSize(sheet, tiles).Y, drawing.Camera, drawing.Frame.ScreenSize));
     }
 
     /// <summary>The longer side of a picture is so many tiles long.</summary>

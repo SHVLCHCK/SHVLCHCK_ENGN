@@ -1,4 +1,4 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using System.Reflection;
 using Shvlchck.Animation;
@@ -19,10 +19,16 @@ using Shvlchck.Finds;
 using Shvlchck.Floating;
 using Shvlchck.Graphics;
 using Shvlchck.Grids;
+using Shvlchck.Inventory;
+using Shvlchck.InventoryViews;
+using Shvlchck.JointedFigures;
+using Shvlchck.LevelPlans;
 using Shvlchck.Manuals;
+using Shvlchck.MapRooms;
 using Shvlchck.MapViews;
 using Shvlchck.Menus;
 using Shvlchck.Music;
+using Shvlchck.Numbers;
 using Shvlchck.Panels;
 using Shvlchck.Particles;
 using Shvlchck.Physics;
@@ -36,6 +42,8 @@ using Shvlchck.SoundMaking;
 using Shvlchck.StoryMaps;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
+using Shvlchck.Traps;
+using Shvlchck.TrapViews;
 using Shvlchck.Travel;
 using Shvlchck.TurnPlanning;
 using Shvlchck.Voices;
@@ -89,6 +97,14 @@ public sealed class PublicApiTests
     private static readonly Assembly PlatformingLibrary = typeof(PlatformerCharacter).Assembly;
     private static readonly Assembly FindsLibrary = typeof(CarriedThings).Assembly;
     private static readonly Assembly QuestsLibrary = typeof(QuestLog).Assembly;
+    private static readonly Assembly NumbersLibrary = typeof(NumberCounter).Assembly;
+    private static readonly Assembly LevelPlansLibrary = typeof(LevelPlan).Assembly;
+    private static readonly Assembly InventoryLibrary = typeof(ThingGrids).Assembly;
+    private static readonly Assembly InventoryViewsLibrary = typeof(InventoryPage).Assembly;
+    private static readonly Assembly JointedFiguresLibrary = typeof(JointedFigure).Assembly;
+    private static readonly Assembly MapRoomsLibrary = typeof(RoomShapes).Assembly;
+    private static readonly Assembly TrapsLibrary = typeof(DugHoles).Assembly;
+    private static readonly Assembly TrapViewsLibrary = typeof(DugHolesPicture).Assembly;
 
     [Fact]
     public void PlatformLibraryShowsNothingToGames()
@@ -112,6 +128,7 @@ public sealed class PublicApiTests
             CarsLibrary, ChaseCamerasLibrary, FloatingLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
             FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, MapViewsLibrary, BattleViewsLibrary, StoryMapsLibrary, PlatformingLibrary, RecordsLibrary, FindsLibrary, QuestsLibrary,
+            NumbersLibrary, LevelPlansLibrary, InventoryLibrary, InventoryViewsLibrary, JointedFiguresLibrary, MapRoomsLibrary, TrapsLibrary, TrapViewsLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -183,6 +200,14 @@ public sealed class PublicApiTests
         // Chests, doors and quests draw nothing: the page with the quests in the menus takes plain lines.
         Assert.Equal(["Shvlchck.Core", "Shvlchck.SavedGames", "Shvlchck.TileMaps"], GetEngineReferences(FindsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.SavedGames"], GetEngineReferences(QuestsLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(NumbersLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(LevelPlansLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(InventoryLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Dragging", "Shvlchck.Graphics", "Shvlchck.Inventory", "Shvlchck.Menus"], GetEngineReferences(InventoryViewsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(JointedFiguresLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.TileMaps"], GetEngineReferences(MapRoomsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Enemies", "Shvlchck.Fights", "Shvlchck.TileMaps"], GetEngineReferences(TrapsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Effects", "Shvlchck.Graphics", "Shvlchck.MapRooms", "Shvlchck.TileMaps", "Shvlchck.Traps"], GetEngineReferences(TrapViewsLibrary));
 
         // Scenes work without voices, music and figures, and figures work without scenes.
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(FiguresLibrary));

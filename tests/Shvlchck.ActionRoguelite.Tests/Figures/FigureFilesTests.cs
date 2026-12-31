@@ -9,9 +9,8 @@ using Shvlchck.Games.ActionRoguelite;
 using Shvlchck.Games.ActionRoguelite.Art;
 using Shvlchck.Games.ActionRoguelite.Art.Cartoon;
 using Shvlchck.Games.ActionRoguelite.Drawing;
-using Shvlchck.Games.ActionRoguelite.Figures;
-using Shvlchck.Games.ActionRoguelite.Figures.Files;
 using Shvlchck.Games.ActionRoguelite.Files;
+using Shvlchck.JointedFigures;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.ActionRoguelite.Tests.Figures;
@@ -33,17 +32,17 @@ public sealed class FigureFilesTests
     public void TheHeroineHasEveryMovementThatTheGamePlays()
     {
         using GameData data = OpenGame();
-        FigureModel heroine = LoadHeroine(data);
+        JointedFigure heroine = LoadHeroine(data);
 
         foreach (ToolEntry tool in data.Read(HeroineFile.FileName, HeroineFile.Format).Tools)
         {
             Assert.Contains(heroine.Movements[tool.Swing].Moments, moment => moment.Name == "strike");
-            Assert.Contains(data.Read("figures/heroine.json", FigureFile.Format).Build.Parts, part => part.OnlyWith == tool.Name);
+            Assert.Contains(data.Read("figures/heroine.json", JointedFigureFile.Format).Build.Parts, part => part.OnlyWith == tool.Name);
         }
 
         Assert.Superset(new HashSet<string> { RoomVisit.Roll, RoomVisit.Dig, "hit", "beaten", "eat", "climb-rope" }, heroine.Movements.Keys.ToHashSet());
 
-        Assert.Contains("legs", heroine.Skeleton.Groups);
+        Assert.Contains("legs", heroine.Groups);
         Assert.NotNull(heroine.Movements["run"].RoundLength);
         Assert.NotNull(heroine.Movements["stand"].Seconds);
     }
@@ -53,7 +52,7 @@ public sealed class FigureFilesTests
     public void EveryHatAndAllBootsAreOnTheHeroine()
     {
         using GameData data = OpenGame();
-        IReadOnlyList<FigurePart> parts = data.Read("figures/heroine.json", FigureFile.Format).Build.Parts;
+        IReadOnlyList<JointedPart> parts = data.Read("figures/heroine.json", JointedFigureFile.Format).Build.Parts;
         IReadOnlyDictionary<string, ItemEntry> items = data.Read(ItemsFile.FileName, ItemsFile.Format).Items;
 
         Assert.All(items.Where(item => item.Value.Kind == "hat"), hat => Assert.Contains(parts, part => part.OnlyWith == hat.Key && part.On == "head"));
@@ -81,10 +80,10 @@ public sealed class FigureFilesTests
 
         foreach (FigureEntry person in people)
         {
-            FigureModel model = Load(data, person.Figure, person.Movements);
+            JointedFigure model = Load(data, person.Figure, person.Movements);
             Assert.True(model.Movements["stand"].Repeats);
             Assert.True(model.Movements["talk"].Repeats);
-            Assert.Contains(data.Read(person.Figure, FigureFile.Format).Build.Parts, part => part.OnlyWith == "open-mouth");
+            Assert.Contains(data.Read(person.Figure, JointedFigureFile.Format).Build.Parts, part => part.OnlyWith == "open-mouth");
         }
     }
 
@@ -94,25 +93,23 @@ public sealed class FigureFilesTests
     public void BothHandsHoldTheToolDuringASwing(string swing)
     {
         using GameData data = OpenGame();
-        FigureModel heroine = LoadHeroine(data);
-        int tool = heroine.Skeleton.FindJoint("tool", "test");
-        int hand = heroine.Skeleton.FindJoint("left-hand", "test");
+        JointedFigure heroine = LoadHeroine(data);
 
-        ForEveryMoment(heroine, swing, frames =>
+        for (int step = 0; step <= 40; step++)
         {
-            float alongTool = Vector3.Transform(frames.Joints[hand].Place - frames.Joints[tool].Place, Quaternion.Conjugate(frames.Joints[tool].Turn)).Y;
-            float away = Vector3.Distance(frames.Joints[hand].Place, frames.Joints[tool].Find(new Vector3(0f, alongTool, 0f)));
+            JointPlace tool = heroine.FindJoint(swing, step / 40f, "tool");
+            Vector3 hand = Vector3.Transform(heroine.FindJoint(swing, step / 40f, "left-hand").Place - tool.Place, Quaternion.Conjugate(tool.Turn));
+            float away = new Vector2(hand.X, hand.Z).Length();
             Assert.True(away < 4f, $"The left hand is {away} away from the handle.");
-        });
+        }
     }
 
     [Fact]
     public void AFootThatIsDownDoesNotSlide()
     {
         using GameData data = OpenGame();
-        FigureModel heroine = LoadHeroine(data);
-        FigureMovement run = heroine.Movements["run"];
-        int foot = heroine.Skeleton.FindJoint("right-foot", "test");
+        JointedFigure heroine = LoadHeroine(data);
+        JointedMovement run = heroine.Movements["run"];
 
         // While the foot is down, it goes back as far as she goes forward.
         float slides = MathF.Abs(GetForward(0.02f) - GetForward(0.16f) - (0.14f * run.RoundLength!.Value));
@@ -121,9 +118,7 @@ public sealed class FigureFilesTests
 
         float GetForward(float moment)
         {
-            JointPose[] pose = new JointPose[heroine.Skeleton.JointNames.Count];
-            run.Apply(moment, pose);
-            return pose[foot].Move.X;
+            return heroine.FindJoint("run", moment, "right-foot").Place.X;
         }
     }
 
@@ -143,7 +138,7 @@ public sealed class FigureFilesTests
         foreach ((string name, EnemySettings enemy) in files.Enemies.Enemies)
         {
             FigureEntry entry = look.Enemies[name];
-            FigureModel model = Load(data, entry.Figure, entry.Movements);
+            JointedFigure model = Load(data, entry.Figure, entry.Movements);
             Assert.Superset(new HashSet<string> { "stand", "run", "hit", "beaten" }, model.Movements.Keys.ToHashSet());
 
             IEnumerable<string> ofStages = (enemy.Stages ?? []).SelectMany(stage => stage.Moves.Append(stage.BeginsWith!));
@@ -154,20 +149,20 @@ public sealed class FigureFilesTests
             }
         }
 
-        void AssertFits(FigureModel model, string move)
+        void AssertFits(JointedFigure model, string move)
         {
             IReadOnlyList<MovePart> parts = files.Moves.GetMove(move);
             float last = 0f;
 
             for (int index = 0; index < parts.Count; index++)
             {
-                float begins = MoveTiming.Find(model.Movements[move], parts, index, 0f);
-                float ends = MoveTiming.Find(model.Movements[move], parts, index, 1f);
+                float begins = model.Movements[move].FindMoment(parts, part => part.KindName, index, 0f);
+                float ends = model.Movements[move].FindMoment(parts, part => part.KindName, index, 1f);
                 Assert.True(begins >= last && ends > begins, $"Part {index} of '{move}' goes from {begins} to {ends}.");
                 last = begins;
             }
 
-            Assert.Equal(1f, MoveTiming.Find(model.Movements[move], parts, parts.Count - 1, 1f), 0.001f);
+            Assert.Equal(1f, model.Movements[move].FindMoment(parts, part => part.KindName, parts.Count - 1, 1f), 0.001f);
         }
     }
 
@@ -191,63 +186,34 @@ public sealed class FigureFilesTests
         using GameData art = GameData.OpenFolder(ArtFolder);
         using GameData game = OpenGame();
         CartoonFigureFile figure = art.Read($"figures/{name}.json", CartoonFigureFile.Format);
-        FigureSkeleton skeleton = new(figure.Build, name);
-        MovementsFile movements = game.Read($"figures/{moves}-movements.json", MovementsFile.Format);
-        FigureFile file = new()
+        JointedMovementsFile movements = game.Read($"figures/{moves}-movements.json", JointedMovementsFile.Format);
+        JointedFigureFile file = new()
         {
             Picture = "none.png",
             PixelsPerUnit = 1f,
             Height = figure.Height,
             DegreesFromAbove = figure.DegreesFromAbove,
             Build = figure.Build with { Parts = [] },
-            Pictures = new Dictionary<string, PartPicture>(),
+            Pictures = new Dictionary<string, JointedPartPicture>(),
         };
-        FigureModel model = new(file, movements, name, name, sheet: null);
+        JointedFigure model = new(file, movements);
 
         foreach (string movement in model.Movements.Keys)
         {
-            ForEveryMoment(model, movement, frames =>
-            {
-                Assert.All(frames.Joints, joint => AssertIsNear(joint.Place));
-                Assert.All(frames.Bones, bone => AssertIsNear(bone.End));
-                Assert.True(LongestStretch(skeleton, frames) < LongestBone, $"A limb becomes {LongestStretch(skeleton, frames)} times as long in '{movement}'.");
-            });
-        }
-
-        void AssertIsNear(Vector3 place)
-        {
-            Assert.True(place.Length() < FarthestPlace * figure.Height, $"Something is at {place}.");
+            JointedMovementCheck found = model.CheckMovement(movement);
+            Assert.True(found.FarthestPlace < FarthestPlace, $"Something is {found.FarthestPlace} times the height away in '{movement}'.");
+            Assert.True(found.LongestBone < LongestBone, $"A limb becomes {found.LongestBone} times as long in '{movement}'.");
         }
     }
 
-    private static float LongestStretch(FigureSkeleton skeleton, FigureFrames frames)
-    {
-        return Enumerable.Range(0, frames.Bones.Length)
-            .Select(bone => Vector3.Distance(frames.Bones[bone].Start, frames.Bones[bone].End) / skeleton.GetBoneLength(bone))
-            .DefaultIfEmpty(1f).Max();
-    }
-
-    private static void ForEveryMoment(FigureModel model, string movement, Action<FigureFrames> check)
-    {
-        FigureFrames frames = new(model.Skeleton);
-
-        for (int step = 0; step <= 40; step++)
-        {
-            JointPose[] pose = new JointPose[model.Skeleton.JointNames.Count];
-            model.Movements[movement].Apply(step / 40f, pose);
-            model.Skeleton.Solve(pose, new Vector3[model.Skeleton.SwingCount], frames);
-            check(frames);
-        }
-    }
-
-    private static FigureModel LoadHeroine(GameData data)
+    private static JointedFigure LoadHeroine(GameData data)
     {
         return Load(data, "figures/heroine.json", "figures/heroine-movements.json");
     }
 
-    private static FigureModel Load(GameData data, string figure, string movements)
+    private static JointedFigure Load(GameData data, string figure, string movements)
     {
-        return new FigureModel(data.Read(figure, FigureFile.Format), data.Read(movements, MovementsFile.Format), figure, movements, sheet: null);
+        return JointedFigure.Load(data, figure, movements);
     }
 
     private static GameData OpenGame()

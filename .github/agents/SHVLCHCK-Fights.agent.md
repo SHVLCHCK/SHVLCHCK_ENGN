@@ -21,7 +21,7 @@ The reasons are in what the steps settled: [crowds](../../docs/dev/Engine-Design
 
 ## Boundaries
 
-- **`Fights` knows only `Core`.** It does not know how somebody walks, so it works from above and from the side. `Enemies` moves them, and `FightViews` draws, with `MapViews` for maps and figures, and plays the sounds of a fight. `PublicApiTests` checks what may depend on what.
+- **`Fights` knows only `Core`.** It does not know how somebody walks, so it works from above and from the side. `Enemies` moves them, and `FightViews` draws, with `MapViews` for maps and figures, and plays the sounds of a fight. `AttackSigns` there is the second view of the same attacks, on the ground of a 3D world. Holes, soft walls, moving walls and the bell are in `Traps`, which the [Rooms and Things agent](SHVLCHCK-RoomsAndThings.agent.md) owns. `PublicApiTests` checks what may depend on what.
 - **`Finds`, `Quests`, `Records` and `Menus` do not need each other.** What connects them are facts, numbers and lines of text, and the game hands them over.
 - **They know no story and no game.** A thing, a fact, a mood and a mark are only names. What a heart does when it is picked up is a rule of the game.
 - **`Fights`, `Enemies`, `Finds` and `Quests` draw nothing and play no sound.** They say what happened in this step. `FightViews` shows it and lets it be heard, from pictures and sounds that the game names.

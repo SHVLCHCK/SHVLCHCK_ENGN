@@ -1,7 +1,8 @@
-// 261230_code
+// 261231_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.CommonGround.Art;
+using Shvlchck.Graphics;
 
 // The text files are in the folder art of the game, and the picture belongs in its data folder.
 if (args is not [string gameFolder])
@@ -21,6 +22,12 @@ try
     foreach ((string name, string place) in art.DescribePieces())
     {
         Console.WriteLine($"{name}: {place}");
+    }
+
+    foreach ((string name, Image picture) in PlaceholderArt.Draw(gameFolder))
+    {
+        picture.SavePng(Path.Combine(gameFolder, "src", "data", PlaceholderArt.Folder, name));
+        Console.WriteLine($"Saved {PlaceholderArt.Folder}/{name}.");
     }
 
     return 0;
