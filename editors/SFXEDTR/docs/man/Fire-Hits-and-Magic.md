@@ -36,7 +36,7 @@ Most of these effects are shown in the training yard. A figure hits a post with 
 |---|---|---|
 | Swings | Sword, heavy axe, double cut, claws, whip | **Length** and **Width** |
 | Hit sparks | Metal, stone, wood, earth, water | **Freeze**, **Shaking**, and how much flies off |
-| Digging | Soil from a shovel, running mound, burst from the ground | **Amount** or **Clods**, and **Height** or **Force** |
+| Digging | Soil from a shovel, running mound, burst from the ground, clod bursts | **Amount** or **Clods**, and **Height** or **Force** |
 | Hit on a figure | White flash, outline, outline through walls, copies behind a dash | **Strength**, and the color |
 | Heavy hit | Freeze and zoom, ground slam | **Freeze** and **Shaking** |
 | Comic hit | Black and white moment, speed lines | **Time** and **Freeze** |

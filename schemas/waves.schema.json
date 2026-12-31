@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "waves",
+  "description": "Who comes when and from where.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "tilesFromHero": {
+      "description": "How far away from the hero everybody appears at least, in tiles, so that nobody comes out of nowhere right beside her.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "difficulties": {
+      "description": "How easy or hard the waves can be, by names of your own, such as 'easy' and 'hard'. The game chooses one of them. Leave it out when there is only one.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "howMany": {
+            "description": "How many come. 1 is as many as the waves say, and 0.5 is half of them. Somebody who comes alone, such as a boss, always comes alone.",
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 5
+          },
+          "howFast": {
+            "description": "How fast they come. With 2, all times of the waves are half as long.",
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 5
+          },
+          "tempo": {
+            "description": "How fast all enemies are. With 1.25, their warnings, dashes and pauses take 1.25 times less long. No warning gets shorter than 0.4 seconds.",
+            "type": "number",
+            "minimum": 0.25,
+            "maximum": 4
+          }
+        },
+        "required": [
+          "howMany",
+          "howFast",
+          "tempo"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "waves": {
+      "description": "The waves, in the order in which they come.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "begins": {
+            "description": "When it begins.",
+            "x-kind": "kind",
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "afterSeconds"
+                    ]
+                  },
+                  "seconds": {
+                    "description": "How long it takes, in seconds: for 'afterSeconds' since the wave before began, whether it is beaten or not, and for 'whenBeaten' since everybody was beaten.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3600
+                  }
+                },
+                "required": [
+                  "kind",
+                  "seconds"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "whenBeaten"
+                    ]
+                  },
+                  "seconds": {
+                    "description": "How long it takes, in seconds: for 'afterSeconds' since the wave before began, whether it is beaten or not, and for 'whenBeaten' since everybody was beaten.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3600
+                  }
+                },
+                "required": [
+                  "kind",
+                  "seconds"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "comes": {
+            "description": "Who comes. All of them begin at the same time, unless one has 'afterSeconds'.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "enemy": {
+                  "description": "The kind of enemy, which is one of those in the file with the enemies, such as enemies.json.",
+                  "type": "string"
+                },
+                "count": {
+                  "description": "How many come.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "overSeconds": {
+                  "description": "Over how many seconds they come, one after the other at equal times. Leave it out when all come at once.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 600
+                },
+                "afterSeconds": {
+                  "description": "How long after the beginning of the wave the first one comes, in seconds. Leave it out for at once.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 600
+                },
+                "from": {
+                  "description": "Where they come from.",
+                  "x-kind": "kind",
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "description": "The kind. It decides which other values there are.",
+                          "enum": [
+                            "marks"
+                          ]
+                        },
+                        "mark": {
+                          "description": "The name of a mark in the map. When several tiles have it, chance picks one for each enemy. When the hero stands too close to all of them for more than three seconds, they come from anywhere else.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "mark"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "description": "The kind. It decides which other values there are.",
+                          "enum": [
+                            "edges"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "enemy",
+                "count",
+                "from"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "begins",
+          "comes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "tilesFromHero",
+    "waves"
+  ],
+  "additionalProperties": false
+}

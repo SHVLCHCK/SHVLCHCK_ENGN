@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "quests",
+  "description": "The quests of a game, with their steps and sentences.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "quests": {
+      "description": "The quests, in the order in which a list shows them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "A name of your own for the quest, such as 'the-feast'. When it is finished, the fact 'finished-' and this name is set.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "patternErrorMessage": "lowercase letters and digits, with hyphens between words, such as the-feast"
+          },
+          "name": {
+            "description": "The name that the player sees.",
+            "type": "string",
+            "pattern": "\\S",
+            "patternErrorMessage": "text that is not blank"
+          },
+          "beginsWith": {
+            "description": "The facts that all have to be set for the quest to begin. Without them it is open from the start. A finished step begins it too.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "patternErrorMessage": "lowercase letters and digits, with hyphens between words, such as the-feast"
+            }
+          },
+          "steps": {
+            "description": "The steps, in the order in which a player is meant to do them.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "doneWith": {
+                  "description": "The facts that all have to be set for the step to be done.",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "patternErrorMessage": "lowercase letters and digits, with hyphens between words, such as the-feast"
+                  }
+                },
+                "doneWithOneOf": {
+                  "description": "Facts of which one is enough for the step to be done, such as for a choice. Give this or 'doneWith'.",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "patternErrorMessage": "lowercase letters and digits, with hyphens between words, such as the-feast"
+                  }
+                },
+                "says": {
+                  "description": "The sentence that says what to do in this step.",
+                  "type": "string",
+                  "pattern": "\\S",
+                  "patternErrorMessage": "text that is not blank"
+                }
+              },
+              "required": [
+                "says"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "failsWith": {
+            "description": "Facts of which any one makes the quest fail. It needs 'failed'.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "patternErrorMessage": "lowercase letters and digits, with hyphens between words, such as the-feast"
+            }
+          },
+          "failed": {
+            "description": "The sentence for a quest that failed.",
+            "type": "string",
+            "pattern": "\\S",
+            "patternErrorMessage": "text that is not blank"
+          },
+          "finished": {
+            "description": "The sentence for a finished quest.",
+            "type": "string",
+            "pattern": "\\S",
+            "patternErrorMessage": "text that is not blank"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "steps",
+          "finished"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "quests"
+  ],
+  "additionalProperties": false
+}

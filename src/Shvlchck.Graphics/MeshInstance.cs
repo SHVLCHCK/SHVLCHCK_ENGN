@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -63,6 +63,12 @@ public readonly record struct MeshInstance(Mesh Mesh, Texture Texture)
     /// flat in 2D show none.
     /// </remarks>
     public GroundMarks Marks { get; init; }
+
+    /// <summary>
+    /// Gets whether it is drawn before all other see-through things of its layer, for a shadow or a sign that lies on the ground below everybody.
+    /// Those that say so cover each other in the order in which they were drawn. What is solid still hides them.
+    /// </summary>
+    public bool IsBelowOthers { get; init; }
 
     /// <summary>Gets the draw layer. A higher layer always covers a lower one, whatever their positions are.</summary>
     public int Layer { get; init; }

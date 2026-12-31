@@ -1,5 +1,5 @@
-// 261228_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -313,6 +313,44 @@ public sealed class CameraTests
 
         Assert.Contains("cannot be at its target", message, StringComparison.Ordinal);
         Assert.Throws<ArgumentException>(() => camera.LookFrom(new Vector3(float.NaN), Vector3.One));
+    }
+
+    /// <summary>A person who is as wide as high in the world must be so on the picture too, wherever they stand.</summary>
+    [Theory]
+    [InlineData(CameraView.Flat, 0f)]
+    [InlineData(CameraView.Flat, 50f)]
+    [InlineData(CameraView.Perspective, 0f)]
+    [InlineData(CameraView.Perspective, 38f)]
+    [InlineData(CameraView.Perspective, 62f)]
+    public void AStretchedSpriteHasItsRightShapeOnThePicture(CameraView view, float degreesDown)
+    {
+        const float Small = 0.001f;
+        Camera camera = new()
+        {
+            View = view,
+            ViewHeight = 10f,
+            Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -float.DegreesToRadians(degreesDown)),
+        };
+
+        foreach (Vector3 feet in new Vector3[] { new(0f, 0f, 0f), new(4f, 0f, -3f), new(-5f, 0f, 2f) })
+        {
+            float stretch = camera.GetUprightStretch(feet, Screen);
+            Vector2 onPicture = camera.WorldToScreen(feet, Screen)!.Value;
+            Vector2 top = camera.WorldToScreen(feet + new Vector3(0f, Small * stretch, 0f), Screen)!.Value;
+            Vector2 right = camera.WorldToScreen(feet + new Vector3(Small, 0f, 0f), Screen)!.Value;
+
+            Assert.Equal(right.X - onPicture.X, onPicture.Y - top.Y, 0.02f * (right.X - onPicture.X));
+        }
+    }
+
+    [Fact]
+    public void NothingIsStretchedForeverFromStraightAbove()
+    {
+        Camera camera = new() { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -MathF.PI / 2f) };
+
+        Assert.Equal(4f, camera.GetUprightStretch(Vector3.Zero, Screen));
+        Assert.Throws<ArgumentException>(() => camera.GetUprightStretch(new Vector3(float.NaN, 0f, 0f), Screen));
+        Assert.Throws<ArgumentException>(() => camera.GetUprightStretch(Vector3.Zero, default));
     }
 
     private static Camera CreateTiltedCamera(CameraView view)

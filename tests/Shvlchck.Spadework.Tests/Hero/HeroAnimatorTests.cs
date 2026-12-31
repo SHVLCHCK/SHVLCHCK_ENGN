@@ -1,11 +1,11 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Animation;
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Games.Spadework.Hero;
-using Shvlchck.Games.Spadework.Platforming;
-using Shvlchck.Spadework.Tests.Platforming;
+using Shvlchck.Platforming;
+using Shvlchck.Platforming.Tests;
 using Shvlchck.Tests.Shared;
 using Shvlchck.TileMaps;
 
@@ -147,7 +147,7 @@ public sealed class HeroAnimatorTests
     [Fact]
     public void SheGoesDownOnHerKneesOnlyAfterAFastFall()
     {
-        CharacterFeel slowFall = TestFeel.Normal with { Jump = TestFeel.Normal.Jump with { FastestFallTilesPerSecond = 5f } };
+        PlatformerFeel slowFall = TestFeel.Normal with { Jump = TestFeel.Normal.Jump with { FastestFallTilesPerSecond = 5f } };
 
         Assert.Equal(0, FindFirstLandingFrame(new Actor(Field, 5f, 1f)));
         Assert.Equal(
@@ -326,7 +326,7 @@ public sealed class HeroAnimatorTests
     {
         private bool wasJumpHeld;
 
-        public Actor(TileMap map, float x, float y, CharacterFeel? feel = null)
+        public Actor(TileMap map, float x, float y, PlatformerFeel? feel = null)
         {
             Character = new PlatformerCharacter(map, feel ?? TestFeel.Normal, new(x, y), TestFeel.StepsPerSecond);
             Hero = new HeroAnimator(File.Sheet, File.Rules, Character, TestFeel.StepsPerSecond);
@@ -344,7 +344,7 @@ public sealed class HeroAnimatorTests
 
             for (int step = 0; step < steps; step++)
             {
-                Character.Step(new CharacterInput(direction, IsJumpPressed: jump && !wasJumpHeld, IsJumpHeld: jump, Down: 0f));
+                Character.Step(new PlatformerInput(direction, IsJumpPressed: jump && !wasJumpHeld, IsJumpHeld: jump, Down: 0f));
                 wasJumpHeld = jump;
                 Hero.Step(Character, direction);
 

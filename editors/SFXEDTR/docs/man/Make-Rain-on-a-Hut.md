@@ -4,8 +4,9 @@ You take the sound of a heavy rain and change it, so that it falls on the wooden
 
 ## Step 1: Find it
 
-1. On the page **Library**, click into the search and type `downpour roar`.
-2. Click the card **Rain that is heard**.
+1. Go to the page **Sounds**.
+2. Click into the search and type `downpour roar`.
+3. Click the card **Rain that is heard**.
 
 ![One card is left: 1 the search, 2 the card](Make-Rain-on-a-Hut-1.png)
 

@@ -40,6 +40,10 @@ See [A gamepad does not work](TROUBLESHOOTING.md#a-gamepad-does-not-work).
 
 On Windows, in `%APPDATA%`, in folders named after the publisher and the game, such as `%APPDATA%\Shovelchick\breakout`. On a Mac the same folders are under `~/Library/Application Support`. In a new game, choose **Settings** and then **Open the save folder**. A [portable game](man/Exporting.md#a-game-that-can-be-taken-along) keeps saves in `data/save` and settings in `data/config` beside the program. Back up the files before starting over.
 
+## Can players change a game?
+
+Yes, in a game made with the `new` command since 26.12.9.10, once it is exported. Pictures, sounds, texts, levels and numbers can be changed with files in a folder `mods` beside the game, or in `data/game` of a portable one. [Files that players can change](man/Exporting.md#files-that-players-can-change) explains it. The finished games in this repository do not have it.
+
 ## How do I make a game?
 
 Follow [your first game](man/README.md#your-first-game) in the manual. If an AI model writes the game, give it [this prompt](man/New-Game-Prompt.md). The game can be in any folder, and the engine stays as it is.

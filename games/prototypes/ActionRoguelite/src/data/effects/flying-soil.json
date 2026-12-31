@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Soil from a shovel",
+  "about": "A load of soil flies off a shovel in an arc and falls apart.",
+  "theme": "hits",
+  "group": "Digging",
+  "tags": ["dig", "shovel", "dirt", "earth", "throw"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "weapon",
+  "weapon": "shovel",
+  "colors": { "earth": "#7a5535", "dark": "#46301e", "dust": "#a5845e" },
+  "controls": [
+    { "name": "Amount", "about": "How much soil flies.", "most": 4, "changes": ["clods.count", "crumbs.count"] },
+    { "name": "Force", "about": "How far it flies.", "most": 2, "changes": ["clods.forwardSpeed", "clods.upwardSpeed", "crumbs.forwardSpeed", "crumbs.upwardSpeed"] },
+    { "name": "Dust", "about": "How much dust hangs in the air.", "most": 4, "changes": ["dust.count"] }
+  ],
+  "styles": {
+    "cartoon": { "dust.opacity": "lateFade" }
+  },
+  "parts": [
+    {
+      "id": "clods", "kind": "pieces", "form": "stone", "color": "earth", "otherColor": "dark", "count": [14, 18],
+      "life": [0.9, 1.4], "size": ["hold", 0.06, 0.16], "spread": 0.1, "forwardSpeed": [1.4, 2.9], "sidewaysSpeed": [0, 0.4],
+      "upwardSpeed": [2.6, 4], "gravity": 10, "groundBelow": 0.4, "bounce": 0.15, "turnDegrees": [-400, 400]
+    },
+    {
+      "id": "crumbs", "kind": "particles", "picture": "square", "color": "earth", "otherColor": "dark", "count": [34, 44],
+      "life": [0.6, 1.2], "size": ["hold", 0.03, 0.06], "spread": 0.12, "forwardSpeed": [0.9, 3.1], "sidewaysSpeed": [0, 0.5],
+      "upwardSpeed": [2, 4.2], "gravity": 10, "groundBelow": 0.4
+    },
+    {
+      "id": "dust", "kind": "puffs", "color": "dust", "count": [5, 7], "life": [0.4, 0.9], "size": ["swell", 0.3, 0.55],
+      "opacity": ["fade", 0.45], "spread": 0.1, "forwardSpeed": [0.6, 2], "upwardSpeed": [0.6, 1.8], "slowing": 2.5
+    },
+    { "id": "sound", "kind": "sound", "file": "effects/sounds/earth-dig.json", "volume": 0.8, "pitch": [0.93, 1.07] }
+  ]
+}

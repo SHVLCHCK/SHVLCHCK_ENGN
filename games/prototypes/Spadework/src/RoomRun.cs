@@ -1,9 +1,9 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Games.Spadework.Creatures;
-using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.Rules;
+using Shvlchck.Platforming;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spadework;
@@ -119,7 +119,7 @@ internal sealed class RoomRun
         }
     }
 
-    private CharacterInput ChooseMovement(HeroInput input)
+    private PlatformerInput ChooseMovement(HeroInput input)
     {
         return IsFinished || Health.IsWithoutControl ? default : Digger.Step(Character, input);
     }

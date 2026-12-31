@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../schemas/battle.schema.json",
+  "formatVersion": 1,
+  "aim": { "kind": "holdOut", "lastRound": 6 },
+  "legend": {
+    ".": {},
+    "#": { "isClosed": true, "stopsThrows": true },
+    "~": { "steps": 2 },
+    "x": { "mark": "forest" },
+    "G": { "fighter": "guard" },
+    "A": { "fighter": "archer" },
+    "w": { "fighter": "wolf", "side": "enemies" }
+  },
+  "rows": [
+    "####......xx",
+    "#..#..~~..w.",
+    "#A..G.~~....",
+    "#..#......w.",
+    "####........"
+  ],
+  "arrivals": [
+    { "round": 3, "mark": "forest", "fighter": "wolf", "levels": ["normal", "hard"] }
+  ]
+}

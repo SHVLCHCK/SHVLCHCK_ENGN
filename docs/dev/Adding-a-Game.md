@@ -54,7 +54,7 @@ Turned Earth was planned as steps 54 to 63. It began as [a small battle](Engine-
 
 ## Finishing
 
-The game is listed in [the list of games](../../games/README.md) with its manual, and later with a download. Parts that another game would use move into the engine, and the game switches to them. [The Prototypes agent](../../.github/agents/SHVLCHCK-Prototypes.agent.md) says when a part is ready to move.
+The game is listed in [the list of games](../../games/README.md) with its manual, and later with a download. Parts that another game would use move into the engine, and the game switches to them. In the same step, [Common Ground](../../games/CommonGround/README.md) gets a small corner that shows the new system. It is the one game that others copy from, so it has to know everything that the engine can do. [The Prototypes agent](../../.github/agents/SHVLCHCK-Prototypes.agent.md) says when a part is ready to move.
 
 ## Review, documentation and push
 

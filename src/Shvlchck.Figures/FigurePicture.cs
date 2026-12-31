@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -48,8 +48,11 @@ public sealed class FigurePicture : IDisposable
     /// <exception cref="ShvlchckException">Thrown when a file is missing or damaged, or when a part is not on the picture.</exception>
     public static FigurePicture Load(GameData data, string fileName, GraphicsDevice graphics)
     {
-        FigureFile file = FigureFile.Load(data, fileName);
-        return new FigurePicture(file, Image.Load(data, file.Picture), graphics, fileName);
+        return data.ReadChecked(() =>
+        {
+            FigureFile file = FigureFile.Load(data, fileName);
+            return new FigurePicture(file, Image.Load(data, file.Picture), graphics, fileName);
+        });
     }
 
     /// <summary>Frees the picture on the graphics card.</summary>

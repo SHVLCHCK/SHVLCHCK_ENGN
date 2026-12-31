@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Globalization;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
@@ -9,20 +9,38 @@ namespace Shvlchck.Engine;
 /// <summary>How a game was started.</summary>
 internal abstract record GameArguments
 {
+    /// <summary>Shows the boxes of the rules above the picture. It goes together with every other way to start a game.</summary>
+    public const string ShowBoxesOption = "--show-boxes";
+
+    /// <summary>Shows the engine's intro first, as the exported game does. It goes only with playing.</summary>
+    public const string IntroOption = "--intro";
+
     private const string Usage = """
         Start a game without options to play it. These are the options:
           --record <file>    Play, and save what you do to a .json file.
           --play <file>      Show what a recording or a script does.
+          --show-boxes       Show the boxes of the rules above the picture, in games that have such a view.
+          --intro            Show the engine's intro first, as the exported game does. Only for playing.
         To run a game without a window, use the run command of the engine, such as:
           dotnet run --project tools/Shvlchck.Cli -- run <program>
         """;
 
+    /// <summary>Whether to show the boxes of the rules, for whoever makes the game.</summary>
+    public bool ShowsBoxes { get; private init; }
+
     /// <exception cref="WrongArgumentsException">The options make no sense. The message says why.</exception>
     public static GameArguments Parse(string[] arguments)
+    {
+        string[] others = [.. arguments.Where(argument => argument != ShowBoxesOption)];
+        return ParseWay(others) with { ShowsBoxes = others.Length < arguments.Length };
+    }
+
+    private static GameArguments ParseWay(string[] arguments)
     {
         return arguments switch
         {
             [] => new PlayArguments(),
+            [IntroOption] => new PlayArguments { ShowsIntro = true },
             ["--record", string path] => new RecordArguments(path),
             ["--play", string path] => new PlayBackArguments(path),
             [HeadlessArguments.Option, .. string[] options] => HeadlessArguments.ParseOptions(options),
@@ -33,7 +51,11 @@ internal abstract record GameArguments
 }
 
 /// <summary>Someone wants to play.</summary>
-internal sealed record PlayArguments : GameArguments;
+internal sealed record PlayArguments : GameArguments
+{
+    /// <summary>Whether the engine's intro comes first, which it otherwise does only in an exported game.</summary>
+    public bool ShowsIntro { get; init; }
+}
 
 /// <summary>Someone wants to play and record it.</summary>
 internal sealed record RecordArguments(string RecordingPath) : GameArguments;
@@ -111,9 +133,10 @@ internal sealed record HeadlessArguments : GameArguments
 
             if (!OptionNames.Contains(name))
             {
-                string advice = CloseName.Find(name, OptionNames) is string closeName
+                string[] known = [.. OptionNames, ShowBoxesOption];
+                string advice = CloseName.Find(name, known) is string closeName
                     ? $"Did you mean {closeName}?"
-                    : $"The options are {string.Join(", ", OptionNames)}.";
+                    : $"The options are {string.Join(", ", known)}.";
                 throw new WrongArgumentsException($"There is no option '{name}'. {advice}");
             }
 

@@ -1,8 +1,8 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Games.Spadework.Creatures;
-using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.Rules;
+using Shvlchck.Platforming;
 
 namespace Shvlchck.Games.Spadework;
 
@@ -10,4 +10,4 @@ namespace Shvlchck.Games.Spadework;
 /// <param name="Feel">How the hero moves.</param>
 /// <param name="Play">Digging, being hurt and touching things.</param>
 /// <param name="Creatures">How the creatures move.</param>
-internal sealed record RoomRules(CharacterFeel Feel, PlayRules Play, CreatureRules Creatures);
+internal sealed record RoomRules(PlatformerFeel Feel, PlayRules Play, CreatureRules Creatures);

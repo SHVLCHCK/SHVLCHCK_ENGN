@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Text;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -50,8 +50,7 @@ public sealed class Font : IDisposable
     public static Font Load(GameData data, string name, GraphicsDevice? graphics)
     {
         ArgumentNullException.ThrowIfNull(data);
-        FontFile file = data.Read(name, FontFile.Format);
-        Image picture = Image.FromPng(data.ReadBytes(file.Picture), file.Picture);
+        (FontFile file, Image picture) = data.ReadChecked(() => ReadFiles(data, name));
         SpriteSheet? sheet = graphics is null ? null : new SpriteSheet(graphics.CreateTexture(picture), pixelsPerUnit: 1f);
         return Create(name, file, picture.Width, picture.Height, sheet);
     }
@@ -79,7 +78,7 @@ public sealed class Font : IDisposable
         ArgumentOutOfRangeException.ThrowIfLessThan(lineHeight, 4);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(lineHeight, 400);
 
-        PaintedFont painted = TrueTypePainter.PaintFile(data.ReadBytes(name), name, lineHeight);
+        PaintedFont painted = data.ReadChecked(() => TrueTypePainter.PaintFile(data.ReadBytes(name), name, lineHeight));
         SpriteSheet? sheet = graphics is null ? null : new SpriteSheet(graphics.CreateTexture(painted.Picture), pixelsPerUnit: 1f);
         return new Font(name, lineHeight, painted.Characters, sheet, painted.Missing);
     }
@@ -126,6 +125,15 @@ public sealed class Font : IDisposable
         }
 
         return true;
+    }
+
+    /// <summary>Reads the two files of a font, and finds mistakes before anything is on the graphics card.</summary>
+    private static (FontFile File, Image Picture) ReadFiles(GameData data, string name)
+    {
+        FontFile file = data.Read(name, FontFile.Format);
+        Image picture = Image.FromPng(data.ReadBytes(file.Picture), file.Picture);
+        Create(name, file, picture.Width, picture.Height, sheet: null);
+        return (file, picture);
     }
 
     /// <summary>Makes a font from the contents of its files.</summary>

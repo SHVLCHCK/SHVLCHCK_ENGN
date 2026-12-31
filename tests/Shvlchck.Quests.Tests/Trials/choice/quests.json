@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../schemas/quests.schema.json",
+  "formatVersion": 1,
+  "quests": [
+    {
+      "id": "to-the-mill",
+      "name": "To the mill",
+      "beginsWith": ["asked-by-the-miller"],
+      "steps": [
+        { "doneWithOneOf": ["mended-the-bridge", "found-the-ford"], "says": "Get over the river. Mend the bridge, or look for the ford." },
+        { "doneWith": ["reached-the-mill"], "says": "Walk to the mill." }
+      ],
+      "failsWith": ["flour-spoiled"],
+      "failed": "The flour got wet, and the miller has nothing to grind.",
+      "finished": "The flour is at the mill."
+    }
+  ]
+}

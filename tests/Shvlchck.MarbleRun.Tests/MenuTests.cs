@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Globalization;
 using System.Numerics;
@@ -9,6 +9,7 @@ using Shvlchck.Games.MarbleRun;
 using Shvlchck.Games.MarbleRun.Files;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using ScreenText = Shvlchck.Games.MarbleRun.ScreenText;
 
 namespace Shvlchck.MarbleRun.Tests;
 

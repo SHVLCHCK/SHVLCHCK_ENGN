@@ -1,0 +1,19 @@
+{
+  "formatVersion": 1,
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "S": { "shape": "empty", "mark": "start" },
+      "K": { "shape": "solid", "mark": "key-chest" },
+      "D": { "shape": "solid", "mark": "cellar-door" },
+      "L": { "shape": "solid", "mark": "lamp-chest" }
+    },
+    "rows": [
+      "########",
+      "#K..#.L#",
+      "#.S.D..#",
+      "########"
+    ]
+  }
+}

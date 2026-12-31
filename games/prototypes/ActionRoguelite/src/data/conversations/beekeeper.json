@@ -1,0 +1,428 @@
+{
+  "$schema": "../../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    {
+      "needs": [
+        "beehives-large"
+      ],
+      "unless": [
+        "said-beekeeper-large-1"
+      ],
+      "goTo": "large-1"
+    },
+    {
+      "needs": [
+        "beehives-built"
+      ],
+      "unless": [
+        "beehives-large",
+        "said-beekeeper-built-1"
+      ],
+      "goTo": "built-1"
+    },
+    {
+      "needs": [
+        "beehives-home"
+      ],
+      "unless": [
+        "beehives-built",
+        "said-beekeeper-home-1"
+      ],
+      "goTo": "home-1"
+    },
+    {
+      "unless": [
+        "beehives-home",
+        "said-beekeeper-missing-1"
+      ],
+      "goTo": "missing-1"
+    },
+    {
+      "needs": [
+        "found-lost"
+      ],
+      "unless": [
+        "tonight-beekeeper-outcome"
+      ],
+      "goTo": "lost"
+    },
+    {
+      "needs": [
+        "after-won"
+      ],
+      "unless": [
+        "tonight-beekeeper-outcome"
+      ],
+      "goTo": "won"
+    },
+    {
+      "needs": [
+        "after-beaten"
+      ],
+      "unless": [
+        "tonight-beekeeper-outcome"
+      ],
+      "goTo": "beaten"
+    },
+    {
+      "needs": [
+        "after-rope"
+      ],
+      "unless": [
+        "tonight-beekeeper-outcome"
+      ],
+      "goTo": "rope"
+    },
+    {
+      "needs": [
+        "many-bricks"
+      ],
+      "unless": [
+        "tonight-beekeeper-outcome"
+      ],
+      "goTo": "bricks"
+    },
+    {
+      "needs": [
+        "gossip-1"
+      ],
+      "unless": [
+        "tonight-beekeeper-gossip"
+      ],
+      "goTo": "gossip-1"
+    },
+    {
+      "needs": [
+        "gossip-2"
+      ],
+      "unless": [
+        "tonight-beekeeper-gossip"
+      ],
+      "goTo": "gossip-2"
+    },
+    {
+      "needs": [
+        "gossip-3"
+      ],
+      "unless": [
+        "tonight-beekeeper-gossip"
+      ],
+      "goTo": "gossip-3"
+    },
+    {
+      "needs": [
+        "gossip-4"
+      ],
+      "unless": [
+        "tonight-beekeeper-gossip"
+      ],
+      "goTo": "gossip-4"
+    },
+    {
+      "needs": [
+        "gossip-5"
+      ],
+      "unless": [
+        "tonight-beekeeper-gossip"
+      ],
+      "goTo": "gossip-5"
+    },
+    {
+      "needs": [
+        "gossip-6"
+      ],
+      "unless": [
+        "tonight-beekeeper-gossip"
+      ],
+      "goTo": "gossip-6"
+    },
+    {
+      "needs": [
+        "beehives-large"
+      ],
+      "unless": [
+        "said-beekeeper-large-2"
+      ],
+      "goTo": "large-2"
+    },
+    {
+      "needs": [
+        "beehives-built"
+      ],
+      "unless": [
+        "beehives-large",
+        "said-beekeeper-built-2"
+      ],
+      "goTo": "built-2"
+    },
+    {
+      "needs": [
+        "beehives-home"
+      ],
+      "unless": [
+        "beehives-built",
+        "said-beekeeper-home-2"
+      ],
+      "goTo": "home-2"
+    },
+    {
+      "unless": [
+        "beehives-home",
+        "said-beekeeper-missing-2"
+      ],
+      "goTo": "missing-2"
+    },
+    {
+      "needs": [
+        "beehives-large"
+      ],
+      "goTo": "large-1"
+    },
+    {
+      "needs": [
+        "beehives-built"
+      ],
+      "goTo": "built-1"
+    },
+    {
+      "needs": [
+        "beehives-home"
+      ],
+      "goTo": "home-1"
+    },
+    {
+      "goTo": "missing-1"
+    }
+  ],
+  "parts": {
+    "large-1": {
+      "sets": [
+        "said-beekeeper-large-1"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "This one is thunder. I would rather not say how it got in there."
+        }
+      ],
+      "goTo": "end"
+    },
+    "built-1": {
+      "sets": [
+        "said-beekeeper-built-1"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "Throw a jar of bees when the crowd is thick. They are very enthusiastic."
+        }
+      ],
+      "goTo": "end"
+    },
+    "home-1": {
+      "sets": [
+        "said-beekeeper-home-1"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "The hives! Build them a garden and they will fill jars for you."
+        }
+      ],
+      "goTo": "end"
+    },
+    "missing-1": {
+      "sets": [
+        "said-beekeeper-missing-1"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "The hives sank. The bees are furious and they blame me."
+        }
+      ],
+      "goTo": "end"
+    },
+    "lost": {
+      "sets": [
+        "tonight-beekeeper-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "You brought something home. The bees did a little dance about it."
+        }
+      ],
+      "goTo": "end"
+    },
+    "won": {
+      "sets": [
+        "tonight-beekeeper-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "Peace and quiet underground. The bees say they will not believe it until spring."
+        }
+      ],
+      "goTo": "end"
+    },
+    "beaten": {
+      "sets": [
+        "tonight-beekeeper-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "Stung worse than that I have been, by one bee. You will be fine."
+        }
+      ],
+      "goTo": "end"
+    },
+    "rope": {
+      "sets": [
+        "tonight-beekeeper-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "Up you come. The bees waited up. Well, they are always up."
+        }
+      ],
+      "goTo": "end"
+    },
+    "bricks": {
+      "sets": [
+        "tonight-beekeeper-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "Bricks make a good wall against the wind. Just saying."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-1": {
+      "sets": [
+        "tonight-beekeeper-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "A bee got into grandmother's tea. Both are doing well."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-2": {
+      "sets": [
+        "tonight-beekeeper-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "Moles cannot smell honey through clay, I hope."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-3": {
+      "sets": [
+        "tonight-beekeeper-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "The queen has opinions about rent."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-4": {
+      "sets": [
+        "tonight-beekeeper-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "I named a bee after you. She is small and stubborn."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-5": {
+      "sets": [
+        "tonight-beekeeper-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "Smoke calms bees. It has never calmed a landlord."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-6": {
+      "sets": [
+        "tonight-beekeeper-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "It was warm today. The hives were nearly polite."
+        }
+      ],
+      "goTo": "end"
+    },
+    "large-2": {
+      "sets": [
+        "said-beekeeper-large-2"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "The garden hums so loud that the smith complains. Good."
+        }
+      ],
+      "goTo": "end"
+    },
+    "built-2": {
+      "sets": [
+        "said-beekeeper-built-2"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "The honey jar slows them down. So does honey on anything."
+        }
+      ],
+      "goTo": "end"
+    },
+    "home-2": {
+      "sets": [
+        "said-beekeeper-home-2"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "The bees are unpacking. Do not ask them anything yet."
+        }
+      ],
+      "goTo": "end"
+    },
+    "missing-2": {
+      "sets": [
+        "said-beekeeper-missing-2"
+      ],
+      "lines": [
+        {
+          "who": "Beekeeper",
+          "says": "I have been buzzing at flowers myself. It is not working."
+        }
+      ],
+      "goTo": "end"
+    }
+  }
+}

@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
@@ -20,6 +20,9 @@ internal sealed record GameDetails(string Id, string Title, string FileName, str
 
     /// <summary>Whether the game can keep the player's files beside itself.</summary>
     public bool CanBePortable { get; init; }
+
+    /// <summary>Which intro of the engine the game shows when it starts, or null for none.</summary>
+    public EngineIntroLength? EngineIntro { get; init; }
 
     /// <summary>The words of the line that makes the game portable, or null when its page for settings has no such line.</summary>
     public string? PortableLine { get; init; }
@@ -55,6 +58,7 @@ internal sealed record GameDetails(string Id, string Title, string FileName, str
         {
             BringsManual = game.BringsManual ?? true,
             CanBePortable = game.CanBePortable ?? false,
+            EngineIntro = game.EngineIntro,
             PortableLine = FindPortableLine(data),
         };
     }

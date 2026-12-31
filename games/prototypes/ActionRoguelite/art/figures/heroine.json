@@ -1,0 +1,352 @@
+{
+  "$schema": "../schemas/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 2.2,
+  "degreesFromAbove": 14,
+  "lines": { "color": "#1a0f14", "outside": 3.2, "inside": 1.8, "depthForLine": 6 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.86, "darkBelow": 0.42 },
+  "height": 88,
+  "build": {
+    "joints": {
+      "hips": { "at": [0, 26, 0], "group": "legs" },
+      "right-foot": { "at": [-0.4, 8, 6.1], "group": "legs" },
+      "left-foot": { "at": [-0.4, 8, -6.1], "group": "legs" },
+      "chest": { "at": [0, 30, 0], "on": "hips", "group": "upper" },
+      "head": { "at": [0, 53, 0], "on": "chest", "group": "upper" },
+      "ponytail": {
+        "at": [-17.6, 79, -2.4], "on": "head", "group": "upper",
+        "swings": { "end": [-24, 48, -17], "swingsPerSecond": 2.1, "calm": 0.42, "mostDegrees": 75 }
+      },
+      "scarf-end": {
+        "at": [8.2, 48, 3.4], "on": "chest", "group": "upper",
+        "swings": { "end": [9, 36, 5], "swingsPerSecond": 2.8, "calm": 0.4, "mostDegrees": 100 }
+      },
+      "right-hand": { "at": [4.4, 30.6, 13.7], "on": "chest", "group": "upper" },
+      "tool": { "at": [7.2, 27.6, 14.1], "on": "right-hand", "group": "upper" },
+      "blade": { "at": [7.2, 76, 14.1], "on": "tool", "group": "upper" },
+      "left-hand": { "at": [4.4, 30.6, -13.7], "on": "chest", "group": "upper", "holds": { "on": "tool", "at": [4.4, 18, 14.1] } }
+    },
+    "limbs": {
+      "right-leg": { "on": "hips", "points": [[0, 26, 4.9], [1.4, 17, 5.6], [-0.4, 8, 6.1]], "to": "right-foot" },
+      "left-leg": { "on": "hips", "points": [[0, 26, -4.9], [1.4, 17, -5.6], [-0.4, 8, -6.1]], "to": "left-foot" },
+      "right-arm": { "on": "chest", "points": [[0, 45, 8.6], [-1.4, 37.5, 12.8], [4.4, 30.6, 13.7]], "to": "right-hand" },
+      "left-arm": { "on": "chest", "points": [[0, 45, -8.6], [-1.4, 37.5, -12.8], [4.4, 30.6, -13.7]], "to": "left-hand" }
+    },
+    "parts": [
+      { "picture": "thigh", "limb": "left-leg", "bone": "upper", "isMirrored": true, "nearer": -8 },
+      { "picture": "thigh", "limb": "right-leg", "bone": "upper", "nearer": -8 },
+      { "picture": "shin", "limb": "left-leg", "bone": "lower", "isMirrored": true },
+      { "picture": "shin", "limb": "right-leg", "bone": "lower" },
+      { "picture": "boot", "on": "left-foot", "isMirrored": true, "onlyWith": "own-boots" },
+      { "picture": "boot", "on": "right-foot", "onlyWith": "own-boots" },
+      { "picture": "rolling-boot", "on": "left-foot", "isMirrored": true, "onlyWith": "rolling-boots" },
+      { "picture": "rolling-boot", "on": "right-foot", "onlyWith": "rolling-boots" },
+      { "picture": "felt-slipper", "on": "left-foot", "isMirrored": true, "onlyWith": "felt-slippers" },
+      { "picture": "felt-slipper", "on": "right-foot", "onlyWith": "felt-slippers" },
+      { "picture": "hobnailed-boot", "on": "left-foot", "isMirrored": true, "onlyWith": "hobnailed-boots" },
+      { "picture": "hobnailed-boot", "on": "right-foot", "onlyWith": "hobnailed-boots" },
+      { "picture": "badger-boot", "on": "left-foot", "isMirrored": true, "onlyWith": "badger-boots" },
+      { "picture": "badger-boot", "on": "right-foot", "onlyWith": "badger-boots" },
+      { "picture": "body", "on": "chest" },
+      { "picture": "ponytail", "on": "ponytail" },
+      { "picture": "head", "on": "head" },
+      { "picture": "candle-helmet", "on": "head", "nearer": 14, "onlyWith": "candle-helmet" },
+      { "picture": "cooking-pot", "on": "head", "nearer": 14, "onlyWith": "cooking-pot" },
+      { "picture": "veil", "on": "head", "onlyWith": "beekeeper-hat" },
+      { "picture": "beekeeper-hat", "on": "head", "nearer": 14, "onlyWith": "beekeeper-hat" },
+      { "picture": "red-hat", "on": "head", "nearer": 14, "onlyWith": "red-hat" },
+      { "picture": "scarf-end", "on": "scarf-end" },
+      { "picture": "upper-arm", "limb": "left-arm", "bone": "upper", "isMirrored": true, "nearer": 2 },
+      { "picture": "upper-arm", "limb": "right-arm", "bone": "upper", "nearer": 2 },
+      { "picture": "forearm", "limb": "left-arm", "bone": "lower", "isMirrored": true, "nearer": 3 },
+      { "picture": "forearm", "limb": "right-arm", "bone": "lower", "nearer": 3 },
+      { "picture": "shovel-handle", "on": "tool", "turned": [0, 0, 0], "onlyWith": "shovel" },
+      { "picture": "shovel-blade", "on": "tool", "turned": [0, 0, 0], "onlyWith": "shovel" },
+      { "picture": "pickaxe-handle", "on": "tool", "turned": [0, 0, 22], "onlyWith": "pickaxe" },
+      { "picture": "pickaxe-head", "on": "tool", "turned": [0, 0, 22], "onlyWith": "pickaxe" },
+      { "picture": "trowel", "on": "tool", "turned": [0, 0, 0], "onlyWith": "trowels" },
+      { "picture": "trowel", "on": "left-hand", "turned": [-60, 0, 0], "onlyWith": "trowels" },
+      { "picture": "honey-cake", "on": "left-hand", "nearer": 3, "onlyWith": "honey-cake" },
+      { "picture": "jar-of-bees", "on": "left-hand", "nearer": 3, "onlyWith": "throw-bees" },
+      { "picture": "jar-of-honey", "on": "left-hand", "nearer": 3, "onlyWith": "throw-honey" },
+      { "picture": "jar-of-thunder", "on": "left-hand", "nearer": 3, "onlyWith": "throw-thunder" },
+      { "picture": "hand", "on": "left-hand", "isMirrored": true, "nearer": 4 },
+      { "picture": "hand", "on": "right-hand", "nearer": 4 }
+    ]
+  },
+  "pictures": {
+    "thigh": {
+      "parts": ["thigh"], "around": [0, 45, 90, 135, 180], "above": [-70, -35, 0, 35, 70], "isLitFromFront": true,
+      "openAt": [[0, 26, 4.9, 6], [1.4, 17, 5.6, 4.9]]
+    },
+    "shin": {
+      "parts": ["shin"], "around": [0, 45, 90, 135, 180], "above": [-70, -35, 0, 35, 70], "isLitFromFront": true,
+      "openAt": [[1.4, 17, 5.6, 4.9]]
+    },
+    "boot": { "parts": ["boot", "boot-cuff"], "around": [0, 45, 90, 135, 180], "above": [-50, -18, 14, 46, 78] },
+    "rolling-boot": { "parts": ["rolling-boot", "rolling-cuff", "wheel"], "around": [0, 45, 90, 135, 180], "above": [-40, 14, 68] },
+    "felt-slipper": { "parts": ["sock", "slipper", "slipper-trim"], "around": [0, 45, 90, 135, 180], "above": [-40, 14, 68] },
+    "hobnailed-boot": { "parts": ["hobnailed-boot", "nailed-sole", "boot-strap"], "around": [0, 45, 90, 135, 180], "above": [-40, 14, 68] },
+    "badger-boot": { "parts": ["badger-boot", "badger-stripe", "badger-trim"], "around": [0, 45, 90, 135, 180], "above": [-40, 14, 68] },
+    "candle-helmet": { "parts": ["helmet", "helmet-brim", "candle", "flame"], "around": [0, 45, 90, 135, 180], "above": [14] },
+    "cooking-pot": { "parts": ["pot", "pot-rim", "pot-handle"], "around": [0, 45, 90, 135, 180], "above": [14] },
+    "beekeeper-hat": { "parts": ["straw", "straw-brim", "straw-band"], "around": [0, 45, 90, 135, 180], "above": [14] },
+    "veil": { "parts": ["veil"], "around": [0, 45, 90, 135, 180], "above": [14] },
+    "red-hat": { "parts": ["felt-hat", "felt-band", "felt-ball"], "around": [0, 45, 90, 135, 180], "above": [14] },
+    "honey-cake": { "parts": ["cake", "cake-honey"], "around": [0, 90, 180], "above": [0], "isLitFromFront": true },
+    "jar-of-bees": { "parts": ["jar", "jar-lid", "jar-bee"], "around": [0, 90, 180], "above": [0], "isLitFromFront": true },
+    "jar-of-honey": { "parts": ["jar", "jar-lid", "jar-honey"], "around": [0, 90, 180], "above": [0], "isLitFromFront": true },
+    "jar-of-thunder": { "parts": ["jar", "jar-lid", "jar-storm"], "around": [0, 90, 180], "above": [0], "isLitFromFront": true },
+    "body": {
+      "parts": ["hips", "skirt", "jacket", "collar", "belt", "buckle", "scarf"],
+      "around": [0, 45, 90, 135, 180], "above": [-14, 14, 42]
+    },
+    "scarf-end": { "parts": ["scarf-end"], "around": [0, 90, 180], "above": [-40, 0, 40], "isLitFromFront": true },
+    "head": {
+      "parts": ["head", "ear", "hair", "bangs", "streak", "lock", "hair-tie"],
+      "around": [0, 45, 90, 135, 180, -135, -90, -45], "above": [14, 40], "isUneven": true
+    },
+    "ponytail": { "parts": ["ponytail"], "around": [0, 45, 90, 135, 180], "above": [-60, -23, 14, 50], "isLitFromFront": true },
+    "upper-arm": {
+      "parts": ["upper-arm"], "around": [0, 45, 90, 135, 180], "above": [-70, -35, 0, 35, 70], "isLitFromFront": true,
+      "openAt": [[0, 45, 8.6, 3.6], [-1.4, 37.5, 12.8, 4]]
+    },
+    "forearm": {
+      "parts": ["forearm", "cuff"], "around": [0, 45, 90, 135, 180], "above": [-70, -35, 0, 35, 70], "isLitFromFront": true,
+      "openAt": [[-1.4, 37.5, 12.8, 4]]
+    },
+    "hand": { "parts": ["hand"], "around": [0, 90, 180], "above": [-50, 0, 50] },
+    "shovel-handle": { "parts": ["shovel-handle", "shovel-grip"], "around": [0, 45, 90, 135, 180], "above": [-75, -50, -25, 0, 25, 50, 75], "isLitFromFront": true },
+    "shovel-blade": { "parts": ["shovel-socket", "shovel-blade"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [-75, -50, -25, 0, 25, 50, 75], "isLitFromFront": true },
+    "pickaxe-handle": { "parts": ["pickaxe-handle"], "around": [0, 45, 90, 135, 180], "above": [-75, -50, -25, 0, 25, 50, 75], "isLitFromFront": true },
+    "pickaxe-head": { "parts": ["pickaxe-head", "pickaxe-collar"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [-75, -50, -25, 0, 25, 50, 75], "isLitFromFront": true },
+    "trowel": { "parts": ["trowel-handle", "trowel-neck", "trowel-blade"], "around": [0, 30, 60, 90, 120, 150, 180], "above": [-75, -50, -25, 0, 25, 50, 75], "isLitFromFront": true }
+  },
+  "parts": {
+    "boot": {
+      "color": "leather", "blend": 3, "isOnBothSides": true,
+      "balls": [
+        { "at": [2.6, 3.4, 6.6], "size": [6.6, 3.6, 4.5] },
+        { "at": [-1.6, 3.6, 6.4], "size": [4.4, 3.8, 4.2] }
+      ],
+      "sticks": [{ "points": [[-0.6, 4, 6.4], [-0.4, 11, 6]], "thickness": [4, 4.6] }]
+    },
+    "boot-cuff": { "color": "leather", "lighter": 0.35, "isOnBothSides": true, "balls": [{ "at": [-0.4, 11, 6], "size": [5.2, 1.7, 5.2] }] },
+    "rolling-boot": {
+      "color": "scarf", "blend": 3, "isOnBothSides": true,
+      "balls": [{ "at": [2.6, 5.4, 6.6], "size": [6.6, 3.2, 4.5] }, { "at": [-1.6, 5.6, 6.4], "size": [4.4, 3.4, 4.2] }],
+      "sticks": [{ "points": [[-0.6, 5.6, 6.4], [-0.4, 12, 6]], "thickness": [4, 4.6] }]
+    },
+    "rolling-cuff": { "color": "gold", "isOnBothSides": true, "balls": [{ "at": [-0.4, 12, 6], "size": [5.2, 1.5, 5.2] }] },
+    "wheel": { "color": "wood", "lighter": 0.2, "isOnBothSides": true, "joinedWith": "wheels", "sticks": [
+      { "points": [[6, 1.7, 3.6], [6, 1.7, 9.6]], "thickness": [2.4, 2.4] }, { "points": [[-2.6, 1.7, 3.6], [-2.6, 1.7, 9.2]], "thickness": [2.4, 2.4] }
+    ] },
+    "sock": { "color": "streak", "isOnBothSides": true, "sticks": [{ "points": [[-0.6, 5, 6.4], [-0.4, 10.6, 6]], "thickness": [3.8, 4.3] }] },
+    "slipper": {
+      "color": "storm", "blend": 3, "isOnBothSides": true,
+      "balls": [{ "at": [2.6, 3.6, 6.6], "size": [7.6, 3.8, 5] }, { "at": [10.4, 6.6, 6.6], "size": [1.9, 2, 1.9] }],
+      "sticks": [{ "points": [[7, 4, 6.6], [10.4, 6.4, 6.6]], "thickness": [2.8, 1.8] }]
+    },
+    "slipper-trim": { "color": "storm", "lighter": 0.7, "isOnBothSides": true, "balls": [{ "at": [-1, 6.8, 6.4], "size": [5, 1.5, 4.8] }] },
+    "hobnailed-boot": {
+      "color": "leather", "lighter": -0.35, "blend": 3, "isOnBothSides": true,
+      "balls": [{ "at": [2.8, 4.4, 6.6], "size": [7.2, 4, 5] }, { "at": [-1.6, 4.4, 6.4], "size": [4.8, 4, 4.6] }],
+      "sticks": [{ "points": [[-0.6, 5, 6.4], [-0.4, 13, 6]], "thickness": [4.5, 5.2] }]
+    },
+    "nailed-sole": { "color": "metal", "isOnBothSides": true, "balls": [{ "at": [1.6, 1.4, 6.6], "size": [8.4, 1.6, 5.4] }] },
+    "boot-strap": { "color": "metal", "lighter": -0.2, "isOnBothSides": true, "balls": [{ "at": [-0.4, 9.4, 6.2], "size": [5.5, 1.2, 5.5] }] },
+    "badger-boot": {
+      "color": "hair", "blend": 3, "isOnBothSides": true,
+      "balls": [{ "at": [2.8, 3.8, 6.6], "size": [7, 4, 5] }, { "at": [-1.6, 4, 6.4], "size": [4.8, 4, 4.6] }],
+      "sticks": [{ "points": [[-0.6, 4.4, 6.4], [-0.4, 11, 6]], "thickness": [4.4, 5] }]
+    },
+    "badger-stripe": { "color": "streak", "isOnBothSides": true, "sticks": [{ "points": [[3, 7.4, 6.6], [9, 4.6, 6.6]], "thickness": [1.4, 1.5] }] },
+    "badger-trim": { "color": "streak", "lighter": -0.3, "isOnBothSides": true, "blend": 1, "balls": [{ "at": [-0.4, 11.6, 6], "size": [6, 2.6, 6] }] },
+    "helmet": { "color": "gold", "lighter": -0.1, "balls": [{ "at": [0, 81.8, 0], "size": [20, 14.4, 20.6] }] },
+    "helmet-brim": { "color": "gold", "lighter": -0.4, "balls": [{ "at": [1.4, 80.2, 0], "size": [24.4, 2, 23.4] }] },
+    "candle": { "color": "cream", "lighter": 0.2, "sticks": [{ "points": [[18.4, 86.8, 0], [19.4, 96.8, 0]], "thickness": [3.1, 2.8] }] },
+    "flame": { "color": "fire", "lighter": 1.2, "sticks": [{ "points": [[19.6, 101.8, 0], [19.6, 107.2, 0]], "thickness": [2.5, 0.6] }] },
+    "pot": {
+      "color": "storm", "lighter": -0.2, "blend": 5,
+      "balls": [{ "at": [0, 83.8, 0], "size": [20.4, 13, 20.8] }, { "at": [0, 92.8, 0], "size": [16, 5, 16.4] }]
+    },
+    "pot-rim": { "color": "storm", "lighter": 0.2, "balls": [{ "at": [0, 79.8, 0], "size": [22.4, 2.4, 22.6] }] },
+    "pot-handle": { "color": "storm", "lighter": -0.4, "isOnBothSides": true, "sticks": [
+      { "points": [[-4, 84.8, 20], [-4, 85.8, 27], [4, 85.8, 27], [4, 84.8, 20]], "thickness": [1.6, 1.7, 1.7, 1.6] }
+    ] },
+    "straw": { "color": "cream", "balls": [{ "at": [0, 83.8, 0], "size": [19.2, 13, 19.6] }] },
+    "straw-brim": { "color": "cream", "lighter": -0.2, "balls": [{ "at": [1, 80.4, 0], "size": [28.6, 2.2, 28.4] }] },
+    "straw-band": { "color": "honey", "balls": [{ "at": [0, 83.4, 0], "size": [20, 2.4, 20.4] }] },
+    "veil": {
+      "color": "streak", "lighter": -0.1, "balls": [{ "at": [-5, 69.8, 0], "size": [18.6, 17, 22.4] }],
+      "cuts": [{ "at": [24, 67.8, 0], "size": [24, 40, 40] }]
+    },
+    "felt-hat": { "color": "scarf", "blend": 4, "balls": [{ "at": [0, 84.8, 0], "size": [18.6, 12, 19.6] }], "sticks": [{ "points": [[-1, 91.8, 0], [-4, 103.8, 2], [-10, 110.8, 6], [-15, 107.8, 10]], "thickness": [12, 7.6, 4.4, 2] }] },
+    "felt-band": { "color": "streak", "blend": 2, "balls": [{ "at": [0, 82.2, 0], "size": [21.4, 4.4, 22] }] },
+    "felt-ball": { "color": "streak", "balls": [{ "at": [-16, 105.2, 11], "size": [4.6, 4.6, 4.6] }] },
+    "cake": { "color": "wood", "lighter": 0.2, "boxes": [{ "at": [9.4, 33, -14.1], "size": [4.6, 3.2, 5.4], "roundness": 1.6 }] },
+    "cake-honey": { "color": "honey", "blend": 1, "boxes": [{ "at": [9.4, 36.4, -14.1], "size": [4.9, 1.3, 5.7], "roundness": 1.2 }], "balls": [{ "at": [13.4, 34.6, -12], "size": [1.2, 2.2, 1.6] }] },
+    "jar": { "color": "glass", "balls": [{ "at": [8.6, 34.6, -14.1], "size": [5.4, 6.2, 5.4] }] },
+    "jar-lid": { "color": "wood", "balls": [{ "at": [8.6, 41, -14.1], "size": [4, 1.7, 4] }] },
+    "jar-bee": { "color": "honey", "balls": [{ "at": [13, 34.6, -13], "size": [1.6, 2, 2.8] }], "marks": [{ "color": "eye", "tone": "dark", "line": [[31, -13.4], [38, -13.4]], "thickness": 0.6 }] },
+    "jar-honey": { "color": "honey", "balls": [{ "at": [8.6, 33.4, -14.1], "size": [5.8, 4.4, 5.8] }] },
+    "jar-storm": { "color": "storm", "balls": [{ "at": [8.6, 34, -14.1], "size": [5.8, 4.6, 5.8] }], "marks": [{ "color": "gold", "tone": "light", "line": [[38, -13], [34.4, -15], [34, -12.6], [30.4, -14.6]], "thickness": 0.8 }] },
+    "skirt": {
+      "color": "jacket", "lighter": -0.12, "balls": [{ "at": [0, 27.6, 0], "size": [8.2, 4.8, 10.4] }],
+      "marks": [{ "color": "leather", "tone": "dark", "line": [[22, 0], [30, 0]], "thickness": 0.6 }]
+    },
+    "collar": { "color": "jacket", "lighter": 0.3, "isOnBothSides": true, "joinedWith": "collar", "sticks": [{ "points": [[2, 48.6, 8.4], [6.8, 45.6, 5.6], [7.2, 41.6, 3.4]], "thickness": [1.8, 1.9, 0.8] }] },
+    "thigh": {
+      "color": "trousers", "isOnBothSides": true,
+      "sticks": [{ "points": [[0, 26, 4.9], [1.4, 17, 5.6]], "thickness": [5.2, 4.7] }]
+    },
+    "shin": {
+      "color": "trousers", "isOnBothSides": true,
+      "sticks": [{ "points": [[1.4, 17, 5.6], [-0.4, 8, 6.1]], "thickness": [4.7, 4.1] }]
+    },
+    "hips": {
+      "color": "trousers", "joinedWith": "trousers",
+      "balls": [{ "at": [0, 26.5, 0], "size": [6.6, 5, 9] }]
+    },
+    "jacket": {
+      "color": "jacket", "blend": 5,
+      "balls": [
+        { "at": [0, 32, 0], "size": [6.6, 5.2, 8.6] },
+        { "at": [0.4, 41, 0], "size": [7, 8.4, 9.2] }
+      ],
+      "marks": [
+        { "color": "leather", "tone": "dark", "line": [[27, 0], [46, 0]], "thickness": 0.45 }
+      ]
+    },
+    "belt": {
+      "color": "leather",
+      "balls": [{ "at": [0, 29.4, 0], "size": [7.6, 2.3, 9.6] }]
+    },
+    "buckle": {
+      "color": "gold", "lighter": 0.2,
+      "boxes": [{ "at": [7.4, 29.4, 0], "size": [0.9, 2.1, 2.5], "roundness": 0.7 }]
+    },
+    "upper-arm": {
+      "color": "jacket", "isOnBothSides": true,
+      "sticks": [{ "points": [[0, 45, 8.6], [-1.4, 37.5, 12.8]], "thickness": [4.2, 3.8] }]
+    },
+    "forearm": {
+      "color": "jacket", "isOnBothSides": true,
+      "sticks": [{ "points": [[-1.4, 37.5, 12.8], [4.4, 30.6, 13.7]], "thickness": [3.8, 3.5] }]
+    },
+    "cuff": {
+      "color": "jacket", "lighter": -0.35, "isOnBothSides": true,
+      "sticks": [{ "points": [[3.6, 31.6, 13.6], [5.2, 29.6, 13.8]], "thickness": [4, 4] }]
+    },
+    "hand": {
+      "color": "skin", "isOnBothSides": true, "blend": 2,
+      "balls": [
+        { "at": [7.2, 27.4, 14.1], "size": [3.7, 3.7, 3.4] },
+        { "at": [8.6, 29, 12], "size": [1.6, 2, 1.5] }
+      ]
+    },
+    "shovel-handle": {
+      "color": "wood",
+      "sticks": [{ "points": [[0, -19, 0], [0, 30, 0]], "thickness": [1.8, 1.8] }]
+    },
+    "shovel-grip": {
+      "color": "wood", "lighter": -0.2,
+      "sticks": [{ "points": [[0, -20, -3.2], [0, -20, 3.2]], "thickness": [2.1, 2.1] }]
+    },
+    "shovel-socket": {
+      "color": "metal", "lighter": -0.3,
+      "sticks": [{ "points": [[0, 27, 0], [0, 37, 0]], "thickness": [2.4, 2.9] }]
+    },
+    "shovel-blade": {
+      "color": "metal", "blend": 2,
+      "boxes": [{ "at": [0, 45, 0], "size": [2, 8.6, 8], "roundness": 1.6 }],
+      "sticks": [{ "points": [[0, 52, 0], [0, 61, 0]], "thickness": [4, 1] }]
+    },
+    "pickaxe-handle": {
+      "color": "wood",
+      "sticks": [{ "points": [[0, -17, 0], [0, 38, 0]], "thickness": [2.1, 1.8] }]
+    },
+    "pickaxe-collar": {
+      "color": "leather",
+      "boxes": [{ "at": [0, 35.5, 0], "size": [3.2, 3.4, 3], "roundness": 1 }]
+    },
+    "pickaxe-head": {
+      "color": "metal", "blend": 1,
+      "sticks": [{ "points": [[21, 26, 0], [12.5, 33.6, 0], [0, 36.4, 0], [-12.5, 33.6, 0], [-21, 26, 0]], "thickness": [0.7, 2.6, 3.4, 2.6, 0.7] }]
+    },
+    "trowel-handle": { "color": "scarf", "sticks": [{ "points": [[0, -5, 0], [0, 6, 0]], "thickness": [2.4, 2.2] }] },
+    "trowel-neck": { "color": "metal", "lighter": -0.4, "sticks": [{ "points": [[0, 6, 0], [0, 12, 0]], "thickness": [1.1, 1.1] }] },
+    "trowel-blade": {
+      "color": "metal", "blend": 2,
+      "boxes": [{ "at": [0, 16, 0], "size": [1, 4.6, 4.6], "roundness": 0.9 }],
+      "sticks": [{ "points": [[0, 19, 0], [0, 28, 0]], "thickness": [3.6, 0.7] }]
+    },
+    "scarf": {
+      "color": "scarf", "blend": 2,
+      "balls": [
+        { "at": [0.4, 50, 0], "size": [8.6, 3.8, 9.6] },
+        { "at": [7.6, 48.4, 3], "size": [2.6, 2.8, 3] }
+      ]
+    },
+    "scarf-end": {
+      "color": "scarf", "blend": 2,
+      "sticks": [{ "points": [[8.4, 47, 3.4], [9.6, 42, 4.2], [9, 36.6, 5]], "thickness": [2, 2.9, 1.8] }]
+    },
+    "head": {
+      "color": "skin", "blend": 6, "lighter": 0.16,
+      "balls": [
+        { "at": [0, 68, 0], "size": [14.6, 15, 16.4] },
+        { "at": [3, 60.4, 0], "size": [11, 8.6, 12.4] },
+        { "at": [14.8, 62.6, 0], "size": [1.5, 1.4, 1.5] }
+      ],
+      "marks": [
+        { "color": "blush", "tone": "light", "at": [59.6, 9.8], "size": [1.7, 2.9], "isOnBothSides": true },
+        { "color": "eye", "tone": "light", "at": [65.4, 6.9], "size": [5.2, 4], "isOnBothSides": true },
+        { "color": "eye", "tone": "middle", "at": [65, 6.3], "size": [4.3, 2.9], "isOnBothSides": true },
+        { "color": "eye", "tone": "dark", "at": [65.2, 6.2], "size": [3, 1.8], "isOnBothSides": true },
+        { "color": "eye", "tone": "light", "at": [67, 7.2], "size": [1.4, 1.1], "isOnBothSides": true },
+        { "color": "eye", "tone": "dark", "line": [[68, 11.6], [70.4, 9], [70.8, 6], [69.2, 3]], "thickness": 0.95, "isOnBothSides": true },
+        { "color": "hair", "tone": "dark", "line": [[74.8, 11.6], [74.4, 7], [71.8, 2.6]], "thickness": 1.3, "isOnBothSides": true },
+        { "color": "mouth", "tone": "dark", "line": [[57.4, 3], [56.4, 0], [57.8, -3.6]], "thickness": 0.75 }
+      ]
+    },
+    "ear": {
+      "color": "skin", "isOnBothSides": true,
+      "balls": [{ "at": [-1, 65, 16.4], "size": [2.6, 3.8, 2] }]
+    },
+    "hair": {
+      "color": "hair", "blend": 2, "joinedWith": "hair",
+      "balls": [
+        { "at": [-1.6, 71, 0], "size": [16.8, 16, 18] }
+      ],
+      "cuts": [{ "at": [17, 60.5, 0], "size": [16.4, 17.5, 15.2] }]
+    },
+    "bangs": {
+      "color": "hair", "blend": 1.5,
+      "sticks": [
+        { "points": [[9, 84, -3], [14, 80, 4.6], [13, 74.4, 11], [8, 67, 15.6]], "thickness": [3, 4, 3.6, 1.2] },
+        { "points": [[9, 84, -3], [13.4, 79.6, -8.4], [9.6, 73, -14.2], [6, 66, -16]], "thickness": [3, 3.6, 3.2, 1.2] }
+      ]
+    },
+    "streak": {
+      "color": "streak", "blend": 1,
+      "sticks": [
+        { "points": [[9.4, 86.4, -3.6], [16.2, 82.4, 4.6], [15.6, 76, 12], [10, 68.6, 17.4]], "thickness": [1, 2.3, 2.2, 0.5] }
+      ]
+    },
+    "lock": {
+      "color": "hair", "isOnBothSides": true, "blend": 1,
+      "sticks": [{ "points": [[5.4, 70, 16.2], [6, 61, 16.4], [7.4, 53.6, 14.6]], "thickness": [2.6, 2.4, 0.7] }]
+    },
+    "hair-tie": {
+      "color": "scarf",
+      "sticks": [{ "points": [[-15.6, 78, -1.6], [-18.4, 79.4, -2.4]], "thickness": [4, 3.8] }]
+    },
+    "ponytail": {
+      "color": "hair", "blend": 2,
+      "sticks": [
+        { "points": [[-18.6, 79.6, -2.6], [-25, 77, -6.4], [-28, 65, -10.6], [-26, 51, -15], [-21, 38, -20]], "thickness": [3.6, 6.2, 7.2, 5.4, 0.8] }
+      ]
+    }
+  }
+}

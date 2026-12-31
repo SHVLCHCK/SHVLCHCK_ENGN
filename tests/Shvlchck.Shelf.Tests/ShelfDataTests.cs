@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Editors.Shelf;
 using Shvlchck.Graphics;
@@ -20,20 +20,24 @@ public sealed class ShelfDataTests
         }
     }
 
-    /// <summary>When the records in CartridgeFile.cs change, this fails and says how to save the schema again.</summary>
+    /// <summary>When the records of a data file change, this fails and says how to save its schema again.</summary>
     [Fact]
-    public void TheSavedSchemaIsCurrent()
+    public void TheSavedSchemasAreCurrent()
     {
-        SavedSchema.AssertAreCurrent((CartridgeFile.Format.CreateSchema(), "editors/Shelf/src/schemas/cartridges.schema.json"));
+        SavedSchema.AssertAreCurrent(
+            (CartridgeFile.Format.CreateSchema(), "editors/Shelf/src/schemas/cartridges.schema.json"),
+            (CaseFile.Format.CreateSchema(), "editors/Shelf/src/schemas/case.schema.json"));
     }
 
     [Fact]
-    public void TheShelfHasTheEditorAndTheNewGame()
+    public void TheShelfHasTheEditorTheNewGameAndCommonGround()
     {
         IReadOnlyList<Cartridge> cartridges = Cartridges.Cartridges;
 
-        Assert.Equal(["SFXEDTR", "Starter"], cartridges.Select(cartridge => cartridge.Name));
-        Assert.Equal([CartridgeAction.StartProgram, CartridgeAction.NewGame], cartridges.Select(cartridge => cartridge.Does));
+        Assert.Equal(["SFXEDTR", "Starter", "Common Ground"], cartridges.Select(cartridge => cartridge.Name));
+        Assert.Equal(
+            [CartridgeAction.StartProgram, CartridgeAction.NewGame, CartridgeAction.StartProgram],
+            cartridges.Select(cartridge => cartridge.Does));
     }
 
     [Fact]
@@ -58,6 +62,34 @@ public sealed class ShelfDataTests
     }
 
     [Fact]
+    public void EveryPictureOfTheWoodIsCopiedNextToTheProgram()
+    {
+        string copied = Path.Combine(AppContext.BaseDirectory, "wood");
+        string[] names = [.. Directory.GetFiles(copied, "*.png").Select(path => Path.GetFileNameWithoutExtension(path)!)];
+
+        Assert.Equal(WoodPictures.Names.Order(), names.Order());
+    }
+
+    /// <summary>The boards and posts are painted pixel for pixel, so a picture of another height would be cut or repeated.</summary>
+    [Fact]
+    public void TheWoodHasTheSizesOfTheCase()
+    {
+        using GameData data = GameData.OpenFolder(Path.Combine(Repository, "editors/Shelf/src/data"));
+        CaseFile look = data.Read(CaseFile.FileName, CaseFile.Format);
+        float post = look.Frame.UprightWidth;
+
+        Assert.Equal(look.Boards.Height, ReadWood("board-1").Height);
+        Assert.Equal(look.Boards.Height, ReadWood("board-2").Height);
+        Assert.Equal(look.Frame.RailHeight, ReadWood("rail").Height);
+        Assert.Equal(post, ReadWood("upright-left").Width);
+        Assert.Equal(post, ReadWood("upright-right").Width);
+        Assert.All(["end-1", "end-2"], name => AssertSize(post, look.Boards.Height - look.Boards.TopDepth, ReadWood(name)));
+        Assert.All(["end-3", "end-4"], name => AssertSize(post, look.Frame.RailHeight, ReadWood(name)));
+        AssertSize(look.Cartridges.WallShadow.Width, look.Cartridges.WallShadow.Height, ReadWood("cartridge-shadow"));
+        AssertSize(look.Cartridges.FootShadow.Width, look.Cartridges.FootShadow.Height, ReadWood("foot-shadow"));
+    }
+
+    [Fact]
     public void TheEngineFolderIsFoundFromAFolderInIt()
     {
         Assert.Equal(
@@ -74,5 +106,15 @@ public sealed class ShelfDataTests
             Assert.Throws<InvalidOperationException>(() => ShelfServices.FindEngineFolder(folder.FullPath));
 
         Assert.Contains("start/MacOS/Shelf.command", error.Message);
+    }
+
+    private static void AssertSize(float width, float height, Image picture)
+    {
+        Assert.Equal((width, height), (picture.Width, picture.Height));
+    }
+
+    private static Image ReadWood(string name)
+    {
+        return Image.FromPng(File.ReadAllBytes(Path.Combine(Repository, "editors/Shelf/img/wood", $"{name}.png")), name);
     }
 }

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../../schemas/music.schema.json",
+  "formatVersion": 1,
+  "song": "songs/action-roguelite.song",
+  "volume": 0.85,
+  "menuVolume": 0.7,
+  "pauseVolume": 0.5,
+  "fadeInSeconds": 1.5,
+  "moods": [
+    { "name": "landlord", "state": "landlord", "shortestSeconds": 2 },
+    { "name": "fight", "state": "fight", "lastsOnSeconds": 2, "shortestSeconds": 4 },
+    { "name": "village", "state": "village" },
+    { "name": "tunnels", "state": "tunnels" }
+  ],
+  "places": {
+    "menus": { "state": "menus" }
+  },
+  "tunes": [
+    { "name": "won", "tune": "victory" },
+    { "name": "beaten", "tune": "playerDeath" },
+    { "name": "boss", "tune": "bossAppears" },
+    { "name": "lost", "tune": "questComplete" },
+    { "name": "treasure", "tune": "itemGet" },
+    { "name": "upgrade", "tune": "levelUp" },
+    { "name": "level", "tune": "areaEntered" },
+    { "name": "wall", "tune": "discovery" },
+    { "name": "cleared", "tune": "checkpoint" }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/inventory.schema.json",
+  "formatVersion": 1,
+  "bagSquares": 12,
+  "chestSquares": 40,
+  "worn": [
+    { "word": "Tool", "accepts": ["tool"], "isNeeded": true },
+    { "word": "Jar", "accepts": ["jar"] },
+    { "word": "Hat", "accepts": ["hat"] },
+    { "word": "Boots", "accepts": ["boots"] },
+    { "word": "Charm", "accepts": ["charm"] }
+  ],
+  "startsWearing": ["shovel"],
+  "startsWith": {
+    "candle-helmet": 1,
+    "rolling-boots": 1,
+    "clover": 1
+  },
+  "picksUpWithinTiles": 0.9,
+  "cakesAtRest": 1,
+  "cakesInChest": 3
+}

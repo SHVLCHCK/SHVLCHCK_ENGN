@@ -1,4 +1,4 @@
-// 261227_code
+// 261230_code
 // 261227_documentation
 using System.Text.Json.Serialization;
 
@@ -18,7 +18,6 @@ namespace Shvlchck.Games.TurnedEarth.Files;
 [JsonSerializable(typeof(LightingFile))]
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
-[JsonSerializable(typeof(MusicFile))]
 [JsonSerializable(typeof(PiecesFile))]
 [JsonSerializable(typeof(PlanningFile))]
 [JsonSerializable(typeof(PointingFile))]

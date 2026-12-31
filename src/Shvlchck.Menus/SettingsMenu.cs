@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -254,7 +254,7 @@ public sealed class SettingsMenu
 
         if (line?.Setting == SettingsLineKind.SaveFolder && player!.Folder.Length > 0)
         {
-            return (NameFolder(Screen.Texts.SaveFolder!), false);
+            return (NamePlaces(Screen.Texts.SaveFolder!), false);
         }
 
         string? note = IsAboutStopping(line) ? Screen.Texts.Portable!.StopNote : line?.Note;
@@ -599,7 +599,7 @@ public sealed class SettingsMenu
 
         // When something new is in the way, the page says that instead.
         result = change == PortableChange.Done
-            ? (NameFolder(message), false)
+            ? (NamePlaces(message), false)
             : obstacle == PortableObstacle.None ? (Screen.Texts.Portable!.Failed, true) : null;
     }
 
@@ -623,9 +623,11 @@ public sealed class SettingsMenu
         };
     }
 
-    private string NameFolder(string text)
+    private string NamePlaces(string text)
     {
-        return text.Replace("{folder}", player!.Folder, StringComparison.Ordinal);
+        return text
+            .Replace("{folder}", player!.Folder, StringComparison.Ordinal)
+            .Replace("{archive}", Path.GetFileName(player.ArchivePath), StringComparison.Ordinal);
     }
 
     /// <summary>Lets this page grow and shrink at once when the player chooses another text size.</summary>

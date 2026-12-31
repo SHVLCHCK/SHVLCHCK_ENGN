@@ -1,0 +1,980 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "moves",
+  "description": "What everybody can do in a fight.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "moves": {
+      "description": "The moves, by names of your own, such as 'swing'. A name has only lowercase letters, digits and hyphens. Each move is a list of parts that follow each other.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "x-kind": "kind",
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The kind. It decides which other values there are.",
+                  "enum": [
+                    "windUp"
+                  ]
+                },
+                "speedShare": {
+                  "description": "How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "seconds": {
+                  "description": "How long the part lasts, in seconds. It is at least one step of the game.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "stopsFor": {
+                  "description": "The names of the moves that can begin before this part is over, such as a roll that gets the hero out of a swing. The rest of this move is then left out. Without it, every move waits until this one is over.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "seconds"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The kind. It decides which other values there are.",
+                  "enum": [
+                    "warn"
+                  ]
+                },
+                "speedShare": {
+                  "description": "How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "stopsAimingBefore": {
+                  "description": "How long before its end it stops aiming, in seconds. From then on the attack no longer turns, so that a step aside helps. About 0.2 is fair. Leave it out to aim until the end.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "seconds": {
+                  "description": "How long the part lasts, in seconds. It is at least one step of the game.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "stopsFor": {
+                  "description": "The names of the moves that can begin before this part is over, such as a roll that gets the hero out of a swing. The rest of this move is then left out. Without it, every move waits until this one is over.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "seconds"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The kind. It decides which other values there are.",
+                  "enum": [
+                    "strike"
+                  ]
+                },
+                "speedShare": {
+                  "description": "How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "area": {
+                  "description": "The area that hits.",
+                  "x-kind": "shape",
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "shape": {
+                          "description": "The kind. It decides which other values there are.",
+                          "enum": [
+                            "circle"
+                          ]
+                        },
+                        "tiles": {
+                          "description": "How far it reaches from the middle of the attacker, in tiles.",
+                          "type": "number",
+                          "minimum": 0.01,
+                          "maximum": 1000
+                        }
+                      },
+                      "required": [
+                        "shape",
+                        "tiles"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "shape": {
+                          "description": "The kind. It decides which other values there are.",
+                          "enum": [
+                            "slice"
+                          ]
+                        },
+                        "tiles": {
+                          "description": "How far it reaches from the middle of the attacker, in tiles.",
+                          "type": "number",
+                          "minimum": 0.01,
+                          "maximum": 1000
+                        },
+                        "degrees": {
+                          "description": "How far the slice is open. 90 is a quarter of a circle, and 180 is half of it.",
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 360
+                        },
+                        "tilesBehind": {
+                          "description": "How far behind the middle of the attacker the tip of the slice is, in tiles. A little of it hits also those who stand very close beside the attacker. Leave it out for 0.",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000
+                        }
+                      },
+                      "required": [
+                        "shape",
+                        "tiles",
+                        "degrees"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "shape": {
+                          "description": "The kind. It decides which other values there are.",
+                          "enum": [
+                            "strip"
+                          ]
+                        },
+                        "tiles": {
+                          "description": "How far it reaches from the middle of the attacker, in tiles.",
+                          "type": "number",
+                          "minimum": 0.01,
+                          "maximum": 1000
+                        },
+                        "tilesWide": {
+                          "description": "How wide the strip is, in tiles.",
+                          "type": "number",
+                          "minimum": 0.01,
+                          "maximum": 1000
+                        }
+                      },
+                      "required": [
+                        "shape",
+                        "tiles",
+                        "tilesWide"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "shape": {
+                          "description": "The kind. It decides which other values there are.",
+                          "enum": [
+                            "box"
+                          ]
+                        },
+                        "tiles": {
+                          "description": "How far it reaches from the middle of the attacker to the side, in tiles.",
+                          "type": "number",
+                          "minimum": 0.01,
+                          "maximum": 1000
+                        },
+                        "tilesHigh": {
+                          "description": "How high the box is, in tiles.",
+                          "type": "number",
+                          "minimum": 0.01,
+                          "maximum": 1000
+                        },
+                        "tilesUp": {
+                          "description": "How far above the feet of the attacker the box begins, in tiles. Below 0 it reaches under the feet. Leave it out for 0.",
+                          "type": "number",
+                          "minimum": -1000,
+                          "maximum": 1000
+                        }
+                      },
+                      "required": [
+                        "shape",
+                        "tiles",
+                        "tilesHigh"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "shape": {
+                          "description": "The kind. It decides which other values there are.",
+                          "enum": [
+                            "body"
+                          ]
+                        },
+                        "tilesAround": {
+                          "description": "How far it reaches beyond the body on each side, in tiles. Leave it out for 0.",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000
+                        }
+                      },
+                      "required": [
+                        "shape"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "damage": {
+                  "description": "How much health a hit takes. 0 only pushes.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "push": {
+                  "description": "How far a hit pushes somebody. Leave it out for not at all.",
+                  "type": "object",
+                  "properties": {
+                    "tiles": {
+                      "description": "How far it pushes, in tiles, when no wall is in the way.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "seconds": {
+                      "description": "How long the push takes, in seconds. It begins fast and gets slower.",
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 60
+                    },
+                    "tilesHigh": {
+                      "description": "How high the push throws somebody as well, in tiles, in a game that is seen from the side. Leave it out for a third of 'tiles'. Seen from above, it does nothing.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    }
+                  },
+                  "required": [
+                    "tiles",
+                    "seconds"
+                  ],
+                  "additionalProperties": false
+                },
+                "dazedSeconds": {
+                  "description": "How long a hit dazes somebody, in seconds. Leave it out for the 'dazedSeconds' of the one who is hit.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "freezeSeconds": {
+                  "description": "How long the whole fight stands still at the moment of a hit, in seconds, so that the hit is felt. About 0.05 is enough. Leave it out for not at all.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "hitsOwnSide": {
+                  "description": "Whether it also hits those who are on the side of the attacker. Leave it out for no.",
+                  "type": "boolean"
+                },
+                "seconds": {
+                  "description": "How long the part lasts, in seconds. It is at least one step of the game.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "stopsFor": {
+                  "description": "The names of the moves that can begin before this part is over, such as a roll that gets the hero out of a swing. The rest of this move is then left out. Without it, every move waits until this one is over.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "area",
+                "damage",
+                "seconds"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The kind. It decides which other values there are.",
+                  "enum": [
+                    "dash"
+                  ]
+                },
+                "tiles": {
+                  "description": "How far it goes when no wall is in the way, in tiles.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "endSpeedShare": {
+                  "description": "How much of the speed at the beginning is left at the end. It gets slower evenly, and the length of the way stays the same. Leave it out for 1, which is always equally fast.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "safeSeconds": {
+                  "description": "How long nothing can hit, in seconds from the beginning of the part. Leave it out for not at all.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "atWall": {
+                  "description": "The move that follows when it runs into a wall, such as a rest in which it can be hit. The rest of this move is then left out. Leave it out when a wall only holds it up.",
+                  "type": "string"
+                },
+                "damage": {
+                  "description": "How much health it takes from whoever is in the way. Leave it out when it hurts nobody.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "tilesAround": {
+                  "description": "How far beyond the body it hits on each side, in tiles. It needs 'damage'. Leave it out for 0.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "push": {
+                  "description": "How far a hit pushes somebody. It needs 'damage'. Leave it out for not at all.",
+                  "type": "object",
+                  "properties": {
+                    "tiles": {
+                      "description": "How far it pushes, in tiles, when no wall is in the way.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "seconds": {
+                      "description": "How long the push takes, in seconds. It begins fast and gets slower.",
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 60
+                    },
+                    "tilesHigh": {
+                      "description": "How high the push throws somebody as well, in tiles, in a game that is seen from the side. Leave it out for a third of 'tiles'. Seen from above, it does nothing.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    }
+                  },
+                  "required": [
+                    "tiles",
+                    "seconds"
+                  ],
+                  "additionalProperties": false
+                },
+                "dazedSeconds": {
+                  "description": "How long a hit dazes somebody, in seconds. It needs 'damage'. Leave it out for the 'dazedSeconds' of the one who is hit.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "freezeSeconds": {
+                  "description": "How long the whole fight stands still at the moment of a hit, in seconds. It needs 'damage'. Leave it out for not at all.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "hitsOwnSide": {
+                  "description": "Whether it also hits those who are on the side of the attacker. It needs 'damage'. Leave it out for no.",
+                  "type": "boolean"
+                },
+                "seconds": {
+                  "description": "How long the part lasts, in seconds. It is at least one step of the game.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "stopsFor": {
+                  "description": "The names of the moves that can begin before this part is over, such as a roll that gets the hero out of a swing. The rest of this move is then left out. Without it, every move waits until this one is over.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "tiles",
+                "seconds"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The kind. It decides which other values there are.",
+                  "enum": [
+                    "jump"
+                  ]
+                },
+                "tilesHigh": {
+                  "description": "How high the feet get, in tiles, when no ceiling is in the way. The top is in the middle of the seconds.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 1000
+                },
+                "tiles": {
+                  "description": "How far it goes to the side to which the fighter aims, in tiles, until the end of the seconds. With 'landsAtTarget', this is how far it goes at most. Leave it out for straight up, or for any distance with 'landsAtTarget'.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "landsAtTarget": {
+                  "description": "Whether it comes down where the target stood when the fighter stopped aiming, instead of always going equally far. Leave it out for no.",
+                  "type": "boolean"
+                },
+                "damage": {
+                  "description": "How much health it takes from whoever is in the way. Leave it out when it hurts nobody.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "tilesAround": {
+                  "description": "How far beyond the body it hits on each side, in tiles. It needs 'damage'. Leave it out for 0.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "push": {
+                  "description": "How far a hit pushes somebody. It needs 'damage'. Leave it out for not at all.",
+                  "type": "object",
+                  "properties": {
+                    "tiles": {
+                      "description": "How far it pushes, in tiles, when no wall is in the way.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "seconds": {
+                      "description": "How long the push takes, in seconds. It begins fast and gets slower.",
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 60
+                    },
+                    "tilesHigh": {
+                      "description": "How high the push throws somebody as well, in tiles, in a game that is seen from the side. Leave it out for a third of 'tiles'. Seen from above, it does nothing.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    }
+                  },
+                  "required": [
+                    "tiles",
+                    "seconds"
+                  ],
+                  "additionalProperties": false
+                },
+                "dazedSeconds": {
+                  "description": "How long a hit dazes somebody, in seconds. It needs 'damage'. Leave it out for the 'dazedSeconds' of the one who is hit.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "freezeSeconds": {
+                  "description": "How long the whole fight stands still at the moment of a hit, in seconds. It needs 'damage'. Leave it out for not at all.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "hitsOwnSide": {
+                  "description": "Whether it also hits those who are on the side of the attacker. It needs 'damage'. Leave it out for no.",
+                  "type": "boolean"
+                },
+                "seconds": {
+                  "description": "How long the part lasts, in seconds. It is at least one step of the game.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "stopsFor": {
+                  "description": "The names of the moves that can begin before this part is over, such as a roll that gets the hero out of a swing. The rest of this move is then left out. Without it, every move waits until this one is over.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "tilesHigh",
+                "seconds"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The kind. It decides which other values there are.",
+                  "enum": [
+                    "shoot"
+                  ]
+                },
+                "shot": {
+                  "description": "The shot, which is one of the 'shots' of this file.",
+                  "type": "string"
+                },
+                "count": {
+                  "description": "How many shots there are at once. Leave it out for 1.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "degrees": {
+                  "description": "The angle between the first and the last shot, with the aim in its middle. 360 is a ring, in which all are equally far apart. It needs a 'count' above 1.",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 360
+                },
+                "tilesUp": {
+                  "description": "How high above the feet the shots begin, in tiles, in a game that is seen from the side. A tall hero needs it to hit something low. Leave it out for the middle of the body.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "speedShare": {
+                  "description": "How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "seconds": {
+                  "description": "How long the part lasts, in seconds. It is at least one step of the game.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "stopsFor": {
+                  "description": "The names of the moves that can begin before this part is over, such as a roll that gets the hero out of a swing. The rest of this move is then left out. Without it, every move waits until this one is over.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "shot",
+                "seconds"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The kind. It decides which other values there are.",
+                  "enum": [
+                    "leave"
+                  ]
+                },
+                "cloud": {
+                  "description": "The cloud, which is one of the 'clouds' of this file.",
+                  "type": "string"
+                },
+                "speedShare": {
+                  "description": "How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "seconds": {
+                  "description": "How long the part lasts, in seconds. It is at least one step of the game.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "stopsFor": {
+                  "description": "The names of the moves that can begin before this part is over, such as a roll that gets the hero out of a swing. The rest of this move is then left out. Without it, every move waits until this one is over.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "cloud",
+                "seconds"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The kind. It decides which other values there are.",
+                  "enum": [
+                    "call"
+                  ]
+                },
+                "enemy": {
+                  "description": "The kind of enemy that comes, which is one of those in the file with the enemies, such as enemies.json.",
+                  "type": "string"
+                },
+                "count": {
+                  "description": "How many come at once. They appear around the one who calls, where there is room.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "mostAlive": {
+                  "description": "How many of this kind there can be at the same time. When there are that many, nobody comes, so a fight never fills up.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                },
+                "speedShare": {
+                  "description": "How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "seconds": {
+                  "description": "How long the part lasts, in seconds. It is at least one step of the game.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "stopsFor": {
+                  "description": "The names of the moves that can begin before this part is over, such as a roll that gets the hero out of a swing. The rest of this move is then left out. Without it, every move waits until this one is over.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "enemy",
+                "count",
+                "mostAlive",
+                "seconds"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The kind. It decides which other values there are.",
+                  "enum": [
+                    "own"
+                  ]
+                },
+                "name": {
+                  "description": "A name of your own, such as 'push-walls'. The code of the game asks for it and does the rest.",
+                  "type": "string"
+                },
+                "isHidden": {
+                  "description": "Whether the fighter is hidden meanwhile, such as below the ground. Nothing can hit somebody who is hidden, and nobody makes room for them. Leave it out for no.",
+                  "type": "boolean"
+                },
+                "speedShare": {
+                  "description": "How much of the walking speed is left meanwhile. It can be above 1, such as for a badger that follows the hero below the ground. Leave it out to stand still.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "seconds": {
+                  "description": "How long the part lasts, in seconds. It is at least one step of the game.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "stopsFor": {
+                  "description": "The names of the moves that can begin before this part is over, such as a roll that gets the hero out of a swing. The rest of this move is then left out. Without it, every move waits until this one is over.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "name",
+                "seconds"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "description": "The kind. It decides which other values there are.",
+                  "enum": [
+                    "rest"
+                  ]
+                },
+                "speedShare": {
+                  "description": "How much of the walking speed is left meanwhile. 1 is all of it. Leave it out to stand still.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "next": {
+                  "description": "The move that begins when the player asks for the same move again during this rest. So several blows can follow each other. Leave it out when a second press begins the same move again after the rest.",
+                  "type": "string"
+                },
+                "isOpen": {
+                  "description": "Whether blows count meanwhile against somebody with 'onlyHitWhenOpen', such as after running into a wall. Leave it out for no.",
+                  "type": "boolean"
+                },
+                "seconds": {
+                  "description": "How long the part lasts, in seconds. It is at least one step of the game.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "stopsFor": {
+                  "description": "The names of the moves that can begin before this part is over, such as a roll that gets the hero out of a swing. The rest of this move is then left out. Without it, every move waits until this one is over.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "seconds"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      }
+    },
+    "shots": {
+      "description": "The shots that 'shoot' sends off, by names of your own, such as 'spit'. Leave it out when nobody shoots.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "tilesPerSecond": {
+            "description": "How fast it flies, in tiles per second.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 200
+          },
+          "tiles": {
+            "description": "How far it flies when nothing is in the way, in tiles.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 1000
+          },
+          "size": {
+            "description": "How wide it is, in tiles. It is round. A wall stops its middle, so a wide one can get past a corner that its edge touches.",
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 20
+          },
+          "damage": {
+            "description": "How much health a hit takes. 0 only pushes.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "push": {
+            "description": "How far a hit pushes somebody, in the direction in which it flies. Leave it out for not at all.",
+            "type": "object",
+            "properties": {
+              "tiles": {
+                "description": "How far it pushes, in tiles, when no wall is in the way.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "seconds": {
+                "description": "How long the push takes, in seconds. It begins fast and gets slower.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 60
+              },
+              "tilesHigh": {
+                "description": "How high the push throws somebody as well, in tiles, in a game that is seen from the side. Leave it out for a third of 'tiles'. Seen from above, it does nothing.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "tiles",
+              "seconds"
+            ],
+            "additionalProperties": false
+          },
+          "dazedSeconds": {
+            "description": "How long a hit dazes somebody, in seconds. Leave it out for the 'dazedSeconds' of the one who is hit.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "hitsOwnSide": {
+            "description": "Whether it also hits those who are on the side of the one who shot. Leave it out for no.",
+            "type": "boolean"
+          },
+          "canBeSweptAway": {
+            "description": "Whether a 'strike' of the other side sweeps it away, such as a swing of the hero. Leave it out for no.",
+            "type": "boolean"
+          },
+          "turnsDegreesPerSecond": {
+            "description": "How many degrees it turns in one second toward the one who was nearest when it was sent off. About 60 can still be avoided. Leave it out for a shot that flies straight.",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600
+          },
+          "leaves": {
+            "description": "The cloud that it leaves where it hits or ends, which is one of the 'clouds' of this file. Leave it out for none.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tilesPerSecond",
+          "tiles",
+          "size",
+          "damage"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "clouds": {
+      "description": "The clouds that 'leave' leaves, by names of your own, such as 'stink'. Leave it out when there are none.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "tiles": {
+            "description": "How far it reaches from its middle when it has grown, in tiles.",
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 1000
+          },
+          "secondsToGrow": {
+            "description": "How long it grows, in seconds. Until then it hurts nobody, so this is the time to get away.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "seconds": {
+            "description": "How long it hurts after it has grown, in seconds. Then it is gone.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3600
+          },
+          "mostAtOnce": {
+            "description": "How many of this kind there are at most in the whole fight. When one more comes, the oldest goes. So no fight loses all of its ground. Leave it out for 50.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "damage": {
+            "description": "How much health it takes each time. 0 only pushes.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "secondsBetweenHits": {
+            "description": "How long it takes until it hurts the same one again, in seconds. Leave it out for 1.",
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 3600
+          },
+          "push": {
+            "description": "How far a hit pushes somebody out of it. Leave it out for not at all.",
+            "type": "object",
+            "properties": {
+              "tiles": {
+                "description": "How far it pushes, in tiles, when no wall is in the way.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "seconds": {
+                "description": "How long the push takes, in seconds. It begins fast and gets slower.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 60
+              },
+              "tilesHigh": {
+                "description": "How high the push throws somebody as well, in tiles, in a game that is seen from the side. Leave it out for a third of 'tiles'. Seen from above, it does nothing.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "tiles",
+              "seconds"
+            ],
+            "additionalProperties": false
+          },
+          "dazedSeconds": {
+            "description": "How long a hit dazes somebody, in seconds. Leave it out for the 'dazedSeconds' of the one who is hit.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "hitsOwnSide": {
+            "description": "Whether it also hurts those who are on the side of the one who left it. Leave it out for no.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tiles",
+          "secondsToGrow",
+          "seconds",
+          "damage"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "moves"
+  ],
+  "additionalProperties": false
+}

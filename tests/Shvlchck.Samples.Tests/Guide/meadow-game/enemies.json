@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../schemas/enemies.schema.json",
+  "formatVersion": 1,
+  "makesRoom": { "tilesApart": 0.1, "tilesPerSecond": 2.5 },
+  "enemies": {
+    "rat": {
+      "health": 2,
+      "box": { "tilesWide": 0.6, "tilesHigh": 0.4 },
+      "goes": { "kind": "walk", "tilesPerSecond": 3, "varies": 0.1, "secondsToFullSpeed": 0.1 },
+      "whenHit": { "dazedSeconds": 0.4, "stopsMove": true },
+      "beatenSeconds": 0.4
+    },
+    "boar": {
+      "health": 4,
+      "box": { "tilesWide": 0.9, "tilesHigh": 0.6 },
+      "goes": { "kind": "walk", "tilesPerSecond": 2.4, "secondsToFullSpeed": 0.25 },
+      "before": { "kind": "stroll", "tiles": 1, "secondsOfRest": { "least": 1, "most": 3 } },
+      "notices": { "withinTiles": 5, "givesUpBeyondTiles": 9 },
+      "waitsAtTiles": 3.5,
+      "attacks": [{ "move": "charge", "withinTiles": 4.4 }],
+      "secondsBetweenAttacks": { "least": 0.6, "most": 1.6 },
+      "whenHit": { "dazedSeconds": 0.25, "stopsMove": false, "pushShare": 0.4 },
+      "beatenSeconds": 0.4
+    }
+  }
+}

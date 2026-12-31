@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Engine;
@@ -13,18 +13,19 @@ namespace Shvlchck.Editors.SFXEDTR;
 internal enum EditorPage
 {
     Library,
+    Sounds,
     Effect,
     Scenes,
     Controls,
 }
 
-/// <summary>An editor for special effects: a library with cards, a page for changing one effect, and one for trying out every control.</summary>
+/// <summary>An editor for special effects: a library with cards, one for what is only heard, a page for changing one effect, and one for trying out every control.</summary>
 internal sealed class EffectsEditor : Game
 {
     /// <summary>How long after the last change a copy of everything that is not saved is written.</summary>
     private const int SecondsUntilCopy = 2;
 
-    private static readonly string[] PageNames = ["Library", "Effect", "Scenes", "Try the controls"];
+    private static readonly string[] PageNames = ["Library", "Sounds", "Effect", "Scenes", "Try the controls"];
 
     private readonly GameData data;
     private readonly EditorFile file;
@@ -62,7 +63,11 @@ internal sealed class EffectsEditor : Game
 
     public EffectLibrary Library { get; }
 
+    /// <summary>The effects that can be seen, also when they have a sound.</summary>
     public LibraryPage LibraryPage => GetLoaded().LibraryPage;
+
+    /// <summary>The effects that are only heard.</summary>
+    public LibraryPage SoundsPage => GetLoaded().SoundsPage;
 
     public EffectPage EffectPage => GetLoaded().EffectPage;
 
@@ -90,13 +95,14 @@ internal sealed class EffectsEditor : Game
     {
         GraphicsDevice graphics = devices.Graphics;
         Backdrops backdrops = new(backdropsFile, data, graphics, stepsPerSecond);
-        CardPictures pictures = new(graphics, backdrops, file);
+        CardPictures pictures = new(graphics, backdrops, file, new NoiseChoice(Library, backdropsFile.Rooms));
         loaded = new Loaded(
             devices.Window,
             new ToolScreen(style, data, graphics),
             backdrops,
             pictures,
-            new LibraryPage(Library, pictures, file),
+            new LibraryPage(Library, pictures, file, hasSounds: false),
+            new LibraryPage(Library, pictures, file, hasSounds: true),
             new EffectPage(Library, file, backdrops, devices),
             new ScenesPage(Library, file, backdrops, devices, data),
             new Tour(Library, backdrops, devices, chosenControls, data),
@@ -165,7 +171,7 @@ internal sealed class EffectsEditor : Game
         {
             // The manual covers all of them.
         }
-        else if (Page == EditorPage.Library)
+        else if (FindCardsPage(parts) is not null)
         {
             parts.Pictures.Draw(frame.Blend);
         }
@@ -193,6 +199,7 @@ internal sealed class EffectsEditor : Game
         state.Add("isManualOpen", IsManualOpen);
         parts.ManualPanel.ReportState(state.AddGroup("manual"));
         parts.LibraryPage.ReportState(state.AddGroup("library"));
+        parts.SoundsPage.ReportState(state.AddGroup("sounds"));
         parts.EffectPage.ReportState(state.AddGroup("effect"));
         parts.ScenesPage.ReportState(state.AddGroup("scenes"));
         parts.Tour.ReportState(state.AddGroup("tour"));
@@ -204,8 +211,19 @@ internal sealed class EffectsEditor : Game
     {
         Library.Reload();
         parts.EffectPage.TakeOverFiles();
-        parts.LibraryPage.Refresh();
+        parts.RefreshCards();
         parts.ScenesPage.Reload(data);
+    }
+
+    /// <summary>Gives the page with cards that is on the screen, or null when it is another one.</summary>
+    private LibraryPage? FindCardsPage(Loaded parts)
+    {
+        return Page switch
+        {
+            EditorPage.Library => parts.LibraryPage,
+            EditorPage.Sounds => parts.SoundsPage,
+            _ => null,
+        };
     }
 
     private void OpenOrCloseManual(Loaded parts)
@@ -224,6 +242,7 @@ internal sealed class EffectsEditor : Game
         return Page switch
         {
             EditorPage.Library => "Library.md",
+            EditorPage.Sounds => "Sounds.md",
             EditorPage.Effect => parts.EffectPage.ManualPage,
             EditorPage.Scenes => "Scenes.md",
             _ => "Keys.md",
@@ -250,7 +269,8 @@ internal sealed class EffectsEditor : Game
         switch (Page)
         {
             case EditorPage.Library:
-                if (parts.LibraryPage.Show(parts.Screen, parts.EffectPage))
+            case EditorPage.Sounds:
+                if (FindCardsPage(parts)!.Show(parts.Screen, parts.EffectPage))
                 {
                     page = (int)EditorPage.Effect;
                 }
@@ -287,9 +307,9 @@ internal sealed class EffectsEditor : Game
         }
 
         // What is a favorite or saved can have changed on the page of an effect.
-        if (Page != EditorPage.Library)
+        if (FindCardsPage(parts) is null)
         {
-            parts.LibraryPage.Refresh();
+            parts.RefreshCards();
         }
     }
 
@@ -297,12 +317,17 @@ internal sealed class EffectsEditor : Game
     {
         parts.Backdrops.Step();
         parts.Pictures.IsCalm = Library.Memory.IsCalm;
-        parts.Pictures.Step(Page == EditorPage.Library && !IsManualOpen ? parts.LibraryPage.Hovered : null);
         bool isPageCovered = parts.Tour.IsRunning || IsManualOpen;
+        parts.Pictures.Step(isPageCovered ? null : FindCardsPage(parts)?.Hovered);
 
         if (Page == EditorPage.Effect && !isPageCovered)
         {
             parts.EffectPage.Step();
+        }
+        else if (Page == EditorPage.Sounds && Library.Memory.HasSound)
+        {
+            // The same player as on the page of an effect, because the doors of a house are in only one of them.
+            parts.EffectPage.Sounds.Step(parts.Pictures.Playing);
         }
         else
         {
@@ -438,8 +463,17 @@ internal sealed class EffectsEditor : Game
         Backdrops Backdrops,
         CardPictures Pictures,
         LibraryPage LibraryPage,
+        LibraryPage SoundsPage,
         EffectPage EffectPage,
         ScenesPage ScenesPage,
         Tour Tour,
-        ManualPanel ManualPanel);
+        ManualPanel ManualPanel)
+    {
+        /// <summary>Lets both pages with cards find everything again. A changed effect can belong to the other one now.</summary>
+        public void RefreshCards()
+        {
+            LibraryPage.Refresh();
+            SoundsPage.Refresh();
+        }
+    }
 }

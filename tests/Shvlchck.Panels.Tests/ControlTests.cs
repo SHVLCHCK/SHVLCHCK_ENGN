@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Globalization;
 using System.Numerics;
@@ -433,6 +433,78 @@ public sealed class ControlTests
 
         tool.MoveTo(new Vector2(500f, 500f));
         Assert.True(tool.Screen.PaintedCount <= before);
+    }
+
+    [Fact]
+    public void AControlThatCannotBeUsedStillShowsItsHint()
+    {
+        bool isDisabled = false;
+        using TestTool tool = new(
+            screen =>
+            {
+                screen.BeginDisabled(isDisabled);
+                screen.Button("Go");
+                screen.Hint("Why it is pale");
+                screen.EndDisabled();
+            },
+            canDraw: false);
+
+        ScreenArea area = tool.Get("Go").Area;
+        isDisabled = true;
+        tool.MoveTo(area.Center);
+        int before = tool.Screen.PaintedCount;
+        tool.Play("wait 40 steps");
+
+        Assert.True(tool.Screen.PaintedCount > before);
+    }
+
+    [Fact]
+    public void AnInfoButtonIsPressedLikeAnyButton()
+    {
+        int presses = 0;
+        using TestTool tool = new(screen => presses += screen.InfoButton("About") ? 1 : 0);
+
+        tool.Click("About");
+
+        Assert.Equal(1, presses);
+        Assert.Equal(tool.Get("About").Area.Width, tool.Get("About").Area.Height);
+    }
+
+    [Fact]
+    public void AnIndentedControlStandsFurtherRightAndTheNextOneDoesNot()
+    {
+        using TestTool tool = new(
+            screen =>
+            {
+                screen.Button("First");
+                screen.Indent(100f);
+                screen.Button("Second");
+                screen.Button("Third");
+            },
+            canDraw: false);
+
+        float left = tool.Get("First").Area.Left;
+
+        Assert.True(tool.Get("Second").Area.Left > left);
+        Assert.Equal(left, tool.Get("Third").Area.Left);
+    }
+
+    [Fact]
+    public void ANameWidthOfItsOwnCountsForOneControl()
+    {
+        string first = "";
+        string second = "";
+        using TestTool tool = new(
+            screen =>
+            {
+                screen.SetNextNameWidth(60f);
+                screen.TextField("Title", ref first);
+                screen.TextField("Subtitle", ref second);
+            },
+            canDraw: false);
+
+        Assert.True(tool.Get("Title").Area.Left < tool.Get("Subtitle").Area.Left);
+        Assert.Equal(tool.Get("Title").Area.Right, tool.Get("Subtitle").Area.Right);
     }
 
     [Fact]

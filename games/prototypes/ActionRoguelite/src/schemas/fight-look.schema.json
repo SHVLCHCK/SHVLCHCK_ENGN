@@ -1,0 +1,466 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "fight-look",
+  "description": "How the fight looks and feels.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "enemies": {
+      "description": "The figures of the enemies, by their names in fight/enemies.json. Their movements have the names of their moves.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "figure": {
+            "description": "The file with its joints and pictures, which the art program wrote.",
+            "type": "string",
+            "x-dataFile": ".json"
+          },
+          "movements": {
+            "description": "The file with its movements.",
+            "type": "string",
+            "x-dataFile": ".json"
+          },
+          "height": {
+            "description": "How high it is from the ground to the top, in tiles.",
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 20
+          },
+          "spotSize": {
+            "description": "How wide the soft dark spot below it is from left to right, and from front to back, in tiles.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "spotDarkness": {
+            "description": "How dark that spot is, from 0 to 1.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "figure",
+          "movements",
+          "height",
+          "spotSize",
+          "spotDarkness"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "crowd": {
+      "description": "How those who attack stand out from the others.",
+      "type": "object",
+      "properties": {
+        "tint": {
+          "description": "The color by which everybody is multiplied who does not attack.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "attackerLine": {
+          "description": "The color of the line around whoever attacks.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "attackerLineWidth": {
+          "description": "How wide that line is, in tiles.",
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "tint",
+        "attackerLine",
+        "attackerLineWidth"
+      ],
+      "additionalProperties": false
+    },
+    "signs": {
+      "description": "The signs on the ground that show what an attack will hit.",
+      "type": "object",
+      "properties": {
+        "area": {
+          "description": "The color of the whole area. Its alpha is how much of the ground it covers.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "growing": {
+          "description": "The color of the part that grows from the middle. When it fills the area, the attack hits.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "line": {
+          "description": "The color of the line around the area.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "lineWidth": {
+          "description": "How wide that line is, in tiles.",
+          "type": "number",
+          "minimum": 0.005,
+          "maximum": 1
+        },
+        "hits": {
+          "description": "The color of the area in the moment in which it hits.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "area",
+        "growing",
+        "line",
+        "lineWidth",
+        "hits"
+      ],
+      "additionalProperties": false
+    },
+    "swings": {
+      "description": "How her swings look, by the names of their moves.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "band": {
+            "description": "The effect with the band behind the blade.",
+            "type": "string",
+            "x-dataFile": ".json"
+          },
+          "isFlat": {
+            "description": "True when the band lies flat above exactly the ground that the swing hits. Otherwise it follows the blade.",
+            "type": "boolean"
+          },
+          "atBlade": {
+            "description": "An effect at the blade in the moment in which the swing hits.",
+            "type": "string",
+            "x-dataFile": ".json"
+          }
+        },
+        "required": [
+          "band",
+          "isFlat"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "shots": {
+      "description": "Everything that flies, by the names of the shots in fight/moves.json.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "picture": {
+            "description": "Its picture, which flies to the right.",
+            "type": "string",
+            "x-dataFile": ".png"
+          },
+          "pictureTiles": {
+            "description": "How long the longer side of the picture is, in tiles.",
+            "type": "number",
+            "minimum": 0.02,
+            "maximum": 5
+          },
+          "tilesUp": {
+            "description": "How high above the ground it flies, in tiles.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "turns": {
+            "description": "Whether the picture turns to where it flies. Otherwise it only looks to the left or to the right.",
+            "type": "boolean"
+          },
+          "spinsPerSecond": {
+            "description": "How many times it turns over in each second, such as a chair. Leave it out for something that does not.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "isLit": {
+            "description": "Whether light and shadow fall on it. Something that glows says no.",
+            "type": "boolean"
+          },
+          "sound": {
+            "description": "The sound when it is sent off.",
+            "type": "string",
+            "x-dataFile": ".wav"
+          },
+          "hit": {
+            "description": "The effect where it hits somebody, instead of the usual one.",
+            "type": "string",
+            "x-dataFile": ".json"
+          },
+          "ends": {
+            "description": "The effect where it ends, such as a chair that breaks.",
+            "type": "string",
+            "x-dataFile": ".json"
+          }
+        },
+        "required": [
+          "picture",
+          "pictureTiles",
+          "tilesUp",
+          "turns",
+          "isLit"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "clouds": {
+      "description": "Everything that lies on the ground for a while, by the names of the clouds in fight/moves.json.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "description": "The color of the ground, which gets weaker to the edge.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "effect": {
+            "description": "An effect when it is there. It grows with how far the cloud reaches.",
+            "type": "string",
+            "x-dataFile": ".json"
+          },
+          "effectTiles": {
+            "description": "How far that effect reaches as it is in its file, in tiles.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "color",
+          "effect",
+          "effectTiles"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "effects": {
+      "description": "The effects of everything else.",
+      "type": "object",
+      "properties": {
+        "blow": {
+          "description": "Once for each swing that hits somebody, at the first one.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "flash": {
+          "description": "On everybody who is hit.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "damage": {
+          "description": "The number over somebody who has more than one heart.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "crumbs": {
+          "description": "When an enemy of earth is beaten, and when somebody comes out of the ground.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "heroineHit": {
+          "description": "When she is hit.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "slam": {
+          "description": "When an enemy strikes the ground.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "shock": {
+          "description": "When the ground shakes around a place. It grows with how far the blow reaches.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "shockTiles": {
+          "description": "How far that effect reaches as it is in its file, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
+        "dig": {
+          "description": "When she digs a hole.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "heart": {
+          "description": "When she picks up a heart.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "brick": {
+          "description": "When she picks up a brick.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "roll": {
+          "description": "On her, when she rolls.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "falls": {
+          "description": "Where she falls when she has no hearts left.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "wallHit": {
+          "description": "When a soft wall is hit and does not break yet.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "wallBreaks": {
+          "description": "When a soft wall breaks.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "footprints": {
+          "description": "The marks of her feet in soft ground.",
+          "type": "string",
+          "x-dataFile": ".json"
+        }
+      },
+      "required": [
+        "blow",
+        "flash",
+        "damage",
+        "crumbs",
+        "heroineHit",
+        "slam",
+        "shock",
+        "shockTiles",
+        "dig",
+        "heart",
+        "brick",
+        "roll",
+        "falls",
+        "wallHit",
+        "wallBreaks",
+        "footprints"
+      ],
+      "additionalProperties": false
+    },
+    "holes": {
+      "description": "The holes that she digs.",
+      "type": "object",
+      "properties": {
+        "rim": {
+          "description": "The picture of the soil around it.",
+          "type": "string",
+          "x-dataFile": ".png"
+        },
+        "rimWidth": {
+          "description": "How wide the soil around it is, in tiles.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1
+        },
+        "rimHeight": {
+          "description": "How high that soil is, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "inside": {
+          "description": "The color inside at its edge. It gets darker to the middle.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "secondsToOpen": {
+          "description": "How many seconds it takes to open or to close.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "rim",
+        "rimWidth",
+        "rimHeight",
+        "inside",
+        "secondsToOpen"
+      ],
+      "additionalProperties": false
+    },
+    "softWalls": {
+      "description": "The walls that break.",
+      "type": "object",
+      "properties": {
+        "picture": {
+          "description": "Their picture.",
+          "type": "string",
+          "x-dataFile": ".png"
+        },
+        "height": {
+          "description": "How high they are, in tiles.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 20
+        },
+        "inside": {
+          "description": "The color of the inside of their pieces.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "pieces": {
+          "description": "Into how many pieces each tile breaks.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 40
+        }
+      },
+      "required": [
+        "picture",
+        "height",
+        "inside",
+        "pieces"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "enemies",
+    "crowd",
+    "signs",
+    "swings",
+    "shots",
+    "clouds",
+    "effects",
+    "holes",
+    "softWalls"
+  ],
+  "additionalProperties": false
+}

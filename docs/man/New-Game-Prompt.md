@@ -25,6 +25,7 @@ You tell an AI agent what game you want, and it makes it with SHVLCHCK, in a fol
 | [When it is stuck, or says it is done although it is not](#when-it-is-stuck-or-says-it-is-done-although-it-is-not) |
 | [When the engine lacks something](#when-the-engine-lacks-something) |
 | [An example](#an-example) |
+| [Example: a mini golf game](#example-a-mini-golf-game) |
 | [What you get](#what-you-get) |
 | [A manual that is good to read on a screen](#a-manual-that-is-good-to-read-on-a-screen) |
 | [What the AI agent cannot do](#what-the-ai-agent-cannot-do) |
@@ -59,13 +60,13 @@ Choose a version that runs on your computer, such as a desktop app. One that wor
 
 ## From nothing to a game
 
-The [shelf](../../editors/Shelf/docs/man/README.md) is a small program of the engine with cartridges. It makes a game for you, and fills in the prompt. These steps are also shown in it.
+The [shelf](../../editors/Shelf/docs/man/README.md) is a small program of the engine with cartridges. It makes a game for you, and fills in the prompt.
 
 1. Get the engine: on [its page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN), choose **Code** and then **Download ZIP**, and unpack it into a folder of your choice.
 2. Install the .NET 11 SDK, if you do not have it, and double-click **start/Windows/Shelf.cmd** (on a Mac, **start/MacOS/Shelf.command**) in the engine's folder. The shelf opens.
-3. On the shelf, open **Make it with an AI agent** and fill in the form. A title, an author, a version, a filename and a location are enough.
-4. Choose **Copy game generation prompt**. The shelf makes a small game that already works, which takes about a minute, and copies the prompt.
-5. Install an AI agent, and open the folder of your new game in it. The shelf has a button that opens that folder.
+3. On the shelf, choose **Use an AI Agent** and fill in the form. A title, an author, a version, a filename and a location are enough. To try it with a finished idea, press **Example game**. With **Include engine intro**, your finished game shows [the engine's intro video](Exporting.md#show-the-engines-intro) when it starts.
+4. Press **Create**. The shelf makes a small game that already works, which takes about a minute. Then choose **Copy game generation prompt**.
+5. Install an AI agent, and open the folder of your new game in it. The shelf's **Open** button shows that folder.
 6. Paste the prompt into the agent, and let it work. It asks when it may do something.
 7. Play your game: ask the agent to start it.
 8. Say what should be different, one thing at a time, and play again.
@@ -98,7 +99,7 @@ You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon.
 
 ## The prompt
 
-The shelf fills this in for you. By hand, fill in the lines at the top, from **THE GAME** to **Folder for the game**, and leave out the lines that you have nothing for. Leave the rest as it is, because the AI agent takes the name and the folder from there.
+The shelf fills this in for you. By hand, fill in the lines at the top, from **THE GAME** to **Folder for the game**, and leave out the lines that you have nothing for. Leave the rest as it is, because the AI agent takes the name and the folder from there. **Engine intro** is about [a short video of the engine](Exporting.md#show-the-engines-intro) that a finished game can show when it starts.
 
 ```text
 Make a game with the SHVLCHCK game engine.
@@ -113,6 +114,7 @@ Title: <the name that players see>
 Subtitle: <a line under the title, or delete this line>
 Made by: <the name that players see as the maker>
 Version: <the version of the game, such as 1.0.0.0>
+Engine intro: <full, short or none>
 Name: <GameName> (the name of its folder and program: starts with a capital letter, only letters and digits)
 Folder of the engine: <the folder that has the file Shvlchck.slnx>
 Folder for the game: <a folder outside the engine's folder, new or with this game in it>
@@ -120,24 +122,28 @@ Folder for the game: <a folder outside the engine's folder, new or with this gam
 SETUP:
 1. If the folder for the game has no game in it yet, run this once in the engine's folder. If the game is already there, do not run it:
    dotnet run --project tools/Shvlchck.Cli -- new <GameName> "<folder for the game>"
+   If the game has fights, enemies, jumping, battles in turns, a quest, rooms in 3D or a bag, look at the table under "Fights and enemies" in docs/man/AI-Guide.md in the engine's folder first. It says which corner of Common Ground is closest. Add that at the end, such as: --like green
+   If the folder already has the small game with a ball and a corner would be a better start, make a second game with --like in an empty folder beside it, and copy from there what this game needs.
 2. From then on, run all commands in the game's folder.
 3. In src/data/game.json, "title" is the Title above, "publisher" is Made by and "version" is Version. The title screen, in src/data/menus.json, shows the Title, and the Subtitle if there is one. Change what differs.
+   If the Engine intro above is full or short, the same file has the line "engineIntro" with that word, such as "engineIntro": "full". If it is none, the file has no such line. After that, leave it as it is, and build no intro of your own for the engine.
 4. Read the game's AGENTS.md, and all of docs/man/AI-Guide.md and docs/man/Engine-Systems.md in the engine's folder, before writing code. Do not guess names from other engines.
 5. If a build says that SDL3 is missing, run this once: dotnet run --project engine -- setup
 6. The game has a page for settings, src/data/settings-page.json. Keep it, and add a line for everything else that players can set, as "A page for settings" in the AI guide shows. Lines of the engine that the game does not need are left out. Keep "canBePortable" in src/data/game.json too.
-7. The game has a page on which players choose their own keys and buttons. Keep it. When the actions in src/data/input.json change, change "keys" in src/data/menus.json to match, and the help line, "helpText" in src/data/art/look.json. Where a text names a key, ask for it with start.Controls.GetName, as the AI guide shows.
+7. The game has a page on which players choose their own keys and buttons. Keep it. When the actions in src/data/input.json change, change "keys" in src/data/menus.json to match, and the texts that name keys, in the look.json that AGENTS.md names. Where a text names a key, ask for it with start.Controls.GetName, as the AI guide shows.
 
 ONLY THE ENGINE'S SYSTEMS:
 The game uses only systems that the engine has. Never build a missing one yourself.
-- A system is something that other games could use too, with other names, numbers and pictures. Examples: fighting (health, damage, weapons), enemies that notice, follow or attack, inventories, quests, shops and money, experience and skills, crafting, computer drivers.
+- A system is something that other games could use too, with other names, numbers and pictures. Examples: fighting (health, damage, weapons), enemies that notice, follow or attack, inventories, upgrades, quests, shops and money, experience and skills, crafting, computer drivers.
 - A rule makes this one game itself, and you write it. Examples: how points count, how many lives there are, when somebody wins, when and where the next star falls, a ghost that goes back and forth and costs a life when touched, what one card does.
 - If you are not sure which of the two something is, it is a system.
+- Parts that draw count too, such as a map with fences that join, hearts, the bar of a boss, or a battle that is shown step by step. The engine has these. Only the pictures and the data files are the game's.
 Do this before you write any code:
 1. List every system that the game needs, also those that the description only implies.
-2. Look for each one in docs/man/Engine-Systems.md in the engine's folder. A system that is not on that page, or is only planned there, is missing.
+2. Look for each one in docs/man/Engine-Systems.md in the engine's folder. A system that is not on that page is missing.
 3. If the engine has all of them, show the list and go on.
 4. If one is missing, STOP. Write no code, not even for the other parts. Tell the user which system is missing, suggest a version of the game that works without it, and fill in the request from that page. Then end your turn and wait for the user's answer.
-This also holds when the description asks for the system, when it would be small or only for this game, and when you would give it another name. Do not copy it from the games in the engine's folder: some have systems of their own that the engine does not have.
+This also holds when the description asks for the system, when it would be small or only for this game, and when you would give it another name. Do not copy it from the games in the engine's folder: some have older systems of their own that the engine does not have. Only `games/CommonGround` there is made to be copied from, because all of its systems are the engine's.
 It holds for every later wish too, such as "add enemies", and when you notice only halfway that a system is missing.
 When you are done, list every system that is in the game's own code, or say that there is none.
 
@@ -210,7 +216,7 @@ Good requests:
 - "The basket is too slow when I hold the arrow key. Make it about twice as fast."
 - "When a star lands in the basket, make a short, high sound and show a small spark where it was caught."
 - "Add a second kind of star that falls faster and counts three points. It should be gold, and rare."
-- "After the game ends, show my best score of all time under this one, and keep it after I close the game."
+- "After the game ends, show a list of my five best scores with the new one marked, and keep it after I close the game."
 
 Too vague: **"Make it more fun."** The agent cannot play your game, so it has to guess what you mean. Say what felt boring instead, such as "after a minute nothing changes any more, so make the stars fall faster over time."
 
@@ -229,7 +235,7 @@ Before you ask for something big, keep a copy of the game as it is now. Close th
 
 ## When the engine lacks something
 
-The AI agent compares your game with [what the engine has](Engine-Systems.md) before it writes code. If your game needs something that is missing, such as fights or an inventory, it stops and tells you. You can then:
+The AI agent compares your game with [what the engine has](Engine-Systems.md) before it writes code. If your game needs something that is missing, such as a shop or an inventory, it stops and tells you. You can then:
 
 - **Choose the version without it** that the AI agent suggests.
 - **Ask us for it.** The AI agent fills in [a short text](Engine-Systems.md#ask-for-a-missing-system) that you can send us as [an issue on GitHub](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/issues).
@@ -250,9 +256,43 @@ Each star is a point. Three missed stars end the game.
 Title: Star Catch
 Made by: Robin's Games
 Version: 1.0.0.0
+Engine intro: none
 Name: StarCatch
 Folder of the engine: C:\Games\SHVLCHCK_ENGN
 Folder for the game: C:\Games\StarCatch
+```
+
+## Example: a mini golf game
+
+A larger one, with special effects. The shelf has a button that fills it in, **Example game**. Without the shelf, copy these lines over the ones of the same name in [the prompt](#the-prompt), and write the lines that are not here yourself.
+
+```text
+THE GAME: A 3D mini golf game. Putt a ball through six small holes in as few strokes as you can, past walls, sand, water and a windmill.
+
+DESCRIPTION:
+The course: six holes, each on its own green with low wooden walls around it, played one after the other. Each has a par and one new idea: a straight line, a corner to bounce around, a slope, a sand trap, a pond with a narrow bridge, and last a windmill with a doorway. In the doorway a gate slides shut and open in time with the blades. The blades are only drawn and never touch the ball, so only the gate blocks it. The holes are data files, so that I can change them and add more.
+
+A turn: the arrow keys or the left stick of a gamepad aim, and a line shows the direction. Hold Space or the gamepad's A button, and the power goes up and down. Let go to putt. With the mouse, drag back from the ball and let go. The next stroke begins when the ball lies still.
+
+Rules: every putt is a stroke. A ball that rolls over the hole slowly enough drops in, and a fast one jumps over it. Sand stops the ball quickly. A ball in the water or off the course goes back to where it was hit, and costs one more stroke. After ten strokes the hole ends. A score card shows par and strokes for each hole and the total. Keep the five best totals. After the last hole, a page shows the list with the new place marked, and "Best rounds" on the title screen shows it too.
+
+Look and feel: bright, friendly and a bit like a toy. Short green grass, warm wooden walls, a blue pond, a red flag in each hole, a blue sky with a few clouds and a light breeze. The camera looks down at an angle, follows the ball, and Q and E or the right stick turn it. The ball clicks when it is hit and knocks when it touches a wall, harder or softer with its speed.
+
+Special effects, with their sounds:
+- A putt: small-hit.
+- A hard bounce off a wall: splinters. A hit against the sliding gate: metal-hit.
+- Landing in sand: dust-cloud.
+- Falling into water: small-splash.
+- The ball drops in: confetti if the strokes are par or fewer, small-pop if they are more.
+- A hole in one: victory, with its word changed to HOLE IN ONE!
+- One stroke or more under par, but no hole in one: level-up, with its word changed to UNDER PAR.
+- From one hole to the next: closing-circle, around the ball.
+- The end of the course: finale.
+Small things stay small, and the ball and the aim line are always easy to see.
+
+Title: Windmill Greens
+Subtitle: Six holes and one windmill
+Name: WindmillGreens
 ```
 
 ## What you get

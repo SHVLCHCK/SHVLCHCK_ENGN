@@ -1,4 +1,4 @@
-// 261227_code
+// 261230_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -10,7 +10,6 @@ using Shvlchck.Games.Roadworks.Files;
 using Shvlchck.Games.Roadworks.Playback;
 using Shvlchck.Games.Roadworks.Racing;
 using Shvlchck.Games.Roadworks.Tracks;
-using Shvlchck.Music;
 using Shvlchck.Roadworks.Tests.Racing;
 using Shvlchck.Roadworks.Tests.Tracks;
 
@@ -122,9 +121,10 @@ public sealed class GameSoundTests : IDisposable
         }
 
         bool hasWon = race.Game.Flow.Result.Place == 1;
+
         // The song has a short tune for the finish, so the sound for it is left out.
+        Assert.Equal(hasWon ? "win" : "finish", race.Game.Music.RequestedTune);
         race.Play("wait 60 steps");
-        Assert.Equal(hasWon ? SongStinger.Victory : SongStinger.GameOver, race.Game.Music.RequestedStinger);
         Assert.DoesNotContain(race.PlayedSounds, sound => sound.File == Sounds.Events.Win.File || sound.File == Sounds.Events.Finish.File);
         Assert.DoesNotContain(race.PlayedSounds, sound => sound.File == Sounds.Events.Lap.File || sound.File == Sounds.Events.BestLap.File);
         Assert.Contains("\"engineIsPlaying\": true", race.GetState().ToJson(), StringComparison.Ordinal);

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -13,6 +13,7 @@ using Shvlchck.Games.WellSpoken.Saving;
 using Shvlchck.Games.WellSpoken.Showing;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using Shvlchck.Music;
 using Shvlchck.Scenes;
 
 namespace Shvlchck.Games.WellSpoken;
@@ -35,7 +36,6 @@ internal sealed class WellSpokenGame : Game
     private readonly bool isExported;
     private readonly int stepsPerSecond;
     private readonly SafePlayerFiles playerFiles;
-    private readonly RandomNumbers random;
     private readonly Preferences preferences;
     private readonly Chapters chapters;
     private readonly FoundEndings endings;
@@ -70,7 +70,6 @@ internal sealed class WellSpokenGame : Game
         data = start.Data;
         isExported = start.IsExported;
         loadedFiles = GameFiles.Read(data);
-        random = start.Random;
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
 
         // A damaged file or a full disk must not keep the player from playing.
@@ -91,7 +90,7 @@ internal sealed class WellSpokenGame : Game
     }
 
     /// <summary>What goes on in the background, once the game is loaded.</summary>
-    public MusicDirector? Music => devices?.Music;
+    public MusicDirector? Director => devices?.Music;
 
     /// <summary>What draws the words, once the game is loaded.</summary>
     public ReadingPainter? ReadingPainter => devices?.ReadingPainter;
@@ -125,7 +124,7 @@ internal sealed class WellSpokenGame : Game
     {
         GraphicsDevice graphics = gameDevices.Graphics;
         MenuPainter menuPainter = new(files.Menus.Style, Font.Load(data, files.Menus.Style.Font, graphics), graphics);
-        MusicDirector music = new(data, files, gameDevices.Mixer, random);
+        MusicDirector music = new(data, files, gameDevices.Mixer, stepsPerSecond);
         devices = CreateDevices(gameDevices, files, buttons, menuPainter, new PlainShapes(graphics), music);
         ApplyVolumes(devices);
         gameDevices.Window.IsFullScreen = Settings.IsFullScreen;
@@ -169,8 +168,7 @@ internal sealed class WellSpokenGame : Game
             Reader?.Stage ?? TitleStage(),
             Flow.Screen is not (GameScreen.Reading or GameScreen.Said),
             loaded.Speaker.IsSpeaking,
-            Reader is null ? null : loaded.Directions.Stingers,
-            stepsPerSecond);
+            Reader is null ? null : loaded.Directions.Tunes);
     }
 
     protected override void Draw(Frame frame)
@@ -239,8 +237,8 @@ internal sealed class WellSpokenGame : Game
         state.Add("textSpeed", chosen.Speed);
         state.Add("textSize", chosen.Size);
         state.Add("isCalm", chosen.IsCalm);
-        state.Add("song", Music?.State);
-        state.Add("ambient", Music?.Ambient);
+        Director?.Music.ReportState(state.AddGroup("music"));
+        state.Add("ambient", Director?.Ambient);
     }
 
     private void ReportStory(GameState state, SceneReader reader)
@@ -289,18 +287,18 @@ internal sealed class WellSpokenGame : Game
         return People is not null;
     }
 
-    /// <summary>Reads everything again except the menus, the settings and the song. The story goes on at the same line.</summary>
+    /// <summary>Reads everything again except the menus, the settings and the notes of the song. The story goes on at the same line.</summary>
     private void ReadDataAgain(Devices loaded)
     {
         try
         {
             GameFiles newLoadedFiles = GameFiles.Read(data);
             GameFiles newFiles = Restyle(newLoadedFiles);
-            loaded.Music.ThrowIfWrong(newFiles);
+            (GameMusic Music, byte[] Contents) newMusic = loaded.Music.ReadMusic(newFiles);
             ReadingButtonRow newButtons = new(newFiles.Reading);
             StoryProgress? progress = Reader is null ? null : StoryProgress.Continue(newFiles.Story, Reader.Progress.Position);
             Devices newDevices = CreateDevices(loaded.Engine, newFiles, newButtons, loaded.MenuPainter, loaded.Shapes, loaded.Music);
-            newDevices.Music.Use(newFiles);
+            newDevices.Music.Use(newFiles, newMusic);
             newDevices.Speaker.TakeOverEchoes(loaded.Speaker);
             loaded.Speaker.Stop();
             loaded.StagePainter.Dispose();
@@ -408,7 +406,7 @@ internal sealed class WellSpokenGame : Game
     private void Open(Devices loaded, StoryProgress progress, bool isNew)
     {
         // The reader hears the first line at once, and nothing that an earlier story asked for should be heard then.
-        loaded.Directions.Stingers.Clear();
+        loaded.Directions.Tunes.Clear();
         loaded.Directions.BeginStep();
         Reader = new SceneReader(progress, CreateReaderSettings(loaded), isNew);
         show.Jump(Reader.Stage, FindSpeech(loaded, Reader), Reader.Progress.Facts);

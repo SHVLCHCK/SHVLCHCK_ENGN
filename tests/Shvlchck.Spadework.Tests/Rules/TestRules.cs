@@ -1,9 +1,9 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Creatures;
 using Shvlchck.Games.Spadework.Rules;
-using Shvlchck.Spadework.Tests.Platforming;
+using Shvlchck.Platforming.Tests;
 
 namespace Shvlchck.Spadework.Tests.Rules;
 

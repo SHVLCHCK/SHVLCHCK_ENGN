@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <None Include="../../games/prototypes/Starter/src/data/fonts/*" Link="Data/fonts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
     <ProjectReference Include="../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />

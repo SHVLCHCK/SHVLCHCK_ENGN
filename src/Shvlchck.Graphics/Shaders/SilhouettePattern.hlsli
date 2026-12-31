@@ -90,7 +90,13 @@ void PlaceOnShape(SilhouetteCorner input, float reach, inout PatternPlace place)
     }
 
     float2 inPicture = (inTexture - input.TextureArea.xy) / areaSize;
-    float2 onFigure = (float2(inPicture.x - 0.5, 0.5 - inPicture.y) * SpriteSize.xy) + Start.xy;
+    float2 onSprite = float2(inPicture.x - 0.5, 0.5 - inPicture.y) * SpriteSize.xy;
+
+    // Only a part of a figure has an angle here, so that the pattern goes on from one part to the next.
+    float2 turned = float2(
+        (onSprite.x * SpriteSize.z) - (onSprite.y * SpriteSize.w),
+        ((onSprite.x * SpriteSize.w) + (onSprite.y * SpriteSize.z)) * (1.0 + Start.w));
+    float2 onFigure = turned + Start.xy;
     float2 toNextPixel = fwidth(input.TextureCoordinates / areaSize) * abs(SpriteSize.xy);
     place.Pixel = max(Start.z, max(toNextPixel.x, toNextPixel.y)) / reach;
     place.Flat = onFigure / reach;

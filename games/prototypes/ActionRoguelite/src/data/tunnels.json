@@ -1,0 +1,51 @@
+{
+  "$schema": "../schemas/tunnels.schema.json",
+  "formatVersion": 1,
+  "nights": 10000,
+  "fade": { "color": "#0a0608", "secondsToCover": 0.22, "secondsCovered": 0.1, "secondsToUncover": 0.3 },
+  "plan": {
+    "kinds": {
+      "fight": { "mayRepeat": true },
+      "treasure": {},
+      "lost": {},
+      "visitor": {},
+      "rest": {},
+      "hall": {}
+    },
+    "ways": { "least": 2, "most": 3 },
+    "levels": [
+      {
+        "rows": [
+          { "places": 1, "kinds": { "fight": 1 } },
+          { "places": 3, "kinds": { "fight": 3, "treasure": 2, "lost": 1.5, "visitor": 1 } },
+          { "places": 3, "kinds": { "fight": 3, "treasure": 2, "lost": 1.5, "visitor": 1 } },
+          { "places": 3, "kinds": { "fight": 3, "treasure": 2, "lost": 1.5, "visitor": 1 } },
+          { "places": 1, "kinds": { "rest": 1 } }
+        ]
+      },
+      {
+        "rows": [
+          { "places": 1, "kinds": { "fight": 1 } },
+          { "places": 3, "kinds": { "fight": 3, "treasure": 2, "lost": 1.5, "visitor": 1 } },
+          { "places": 3, "kinds": { "fight": 3, "treasure": 2, "lost": 1.5, "visitor": 1 } },
+          { "places": 3, "kinds": { "fight": 3, "treasure": 2, "lost": 1.5, "visitor": 1 } },
+          { "places": 1, "kinds": { "rest": 1 } }
+        ]
+      },
+      {
+        "rows": [
+          { "places": 1, "kinds": { "fight": 1 } },
+          { "places": 3, "kinds": { "fight": 3, "treasure": 2, "lost": 1.5, "visitor": 1 } },
+          { "places": 3, "kinds": { "fight": 3, "treasure": 2, "lost": 1.5, "visitor": 1 } },
+          { "places": 3, "kinds": { "fight": 3, "treasure": 2, "lost": 1.5, "visitor": 1 } },
+          { "places": 1, "kinds": { "rest": 1 } }
+        ]
+      },
+      {
+        "rows": [
+          { "places": 1, "kinds": { "hall": 1 } }
+        ]
+      }
+    ]
+  }
+}

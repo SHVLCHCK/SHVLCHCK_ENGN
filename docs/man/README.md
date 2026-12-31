@@ -128,11 +128,13 @@ Pick the part you want to try. The middle column shows how to build it. The last
 
 | I want to | Start here | Try it in a game |
 |---|---|---|
-| Keep a high score | [What is kept for the player](AI-Guide.md#what-is-kept-for-the-player) | [Fixin'](../../games/prototypes/Breakout/docs/man/README.md#bricks) |
+| Keep a list of the best results | [A list of the best results](AI-Guide.md#a-list-of-the-best-results) | [Common Ground](../../games/CommonGround/docs/man/README.md#best-results) |
+| Let the music follow the game | [Music that follows the game](AI-Guide.md#music-that-follows-the-game) | [Common Ground](../../games/CommonGround/docs/man/README.md#music) |
 | Roll a ball down a slope | [A ball on a floor with a slope](AI-Guide.md#a-ball-on-a-floor-with-a-slope) | [Marble Run](../../games/prototypes/MarbleRun/docs/man/README.md#what-is-on-the-course) |
 | Let a player open a file | [Files dragged onto the window](AI-Guide.md#files-that-the-player-drags-onto-the-window) | [Jukebox](../../games/prototypes/Jukebox/docs/man/README.md#play-your-own-songs) |
 | Make a level out of text | [A level from text](AI-Guide.md#a-level-from-text) | [Spadework](../../games/prototypes/Spadework/docs/man/README.md#change-a-level) |
 | Remember a conversation | [Talk to people](AI-Guide.md#talk-to-people) and [save the game](AI-Guide.md#save-the-game) | [Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md#change-what-somebody-says) |
+| Give quests, keys and chests | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | [Common Ground](../../games/CommonGround/docs/man/README.md#the-lane) |
 | Tell a story with voices | [Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) and [speak with a voice](AI-Guide.md#speak-with-a-voice) | [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md#write-a-scene) |
 | Show people who blink and have feelings | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md#look-at-the-people-and-places) |
 | Let something move softly | [A value that follows a goal](AI-Guide.md#a-value-that-follows-a-goal) | [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md#movement) |
@@ -179,14 +181,15 @@ One camera shows the world flat or in perspective. Sprites and 3D shapes can be 
 
 ### 2D levels
 
-For a game with 2D levels, seen from the side or from above, the engine has four parts. Use any of them on its own:
+For a game with 2D levels, seen from the side or from above, the engine has these parts. Use any of them on its own:
 
 - **Tile maps:** a level is a drawing made of text in a data file. Boxes move through it, stop at walls and walk up slopes, and the game can change a tile while it plays.
+- **Running and jumping,** `Shvlchck.Platforming`: a character seen from the side whose jumps feel good. How high and how fast is in a data file.
 - **Animations:** a picture has all frames of a character, and a file says which ones make up each movement.
 - **A camera** that waits, looks ahead and stays inside the level.
 - **Backgrounds** that repeat and scroll more slowly than the level.
 
-The game decides how things fall and jump. Tile maps and animations are in libraries of their own, `Shvlchck.TileMaps` and `Shvlchck.Animation`, so a game without them does not carry them. [2D levels](AI-Guide.md#2d-levels) builds a small game with all four, and [Spadework](../../games/prototypes/Spadework/docs/man/README.md) is a whole one. [Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md), which is seen from above, has a village, a forest and a burrow with fights, a boss, conversations, items and quests, and can be played from start to end.
+Tile maps, running and jumping, and animations are in libraries of their own, `Shvlchck.TileMaps`, `Shvlchck.Platforming` and `Shvlchck.Animation`, so a game without them does not carry them. [2D levels](AI-Guide.md#2d-levels) builds small games with them, and [Spadework](../../games/prototypes/Spadework/docs/man/README.md) is a whole one. [Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md), which is seen from above, has a village, a forest and a burrow with fights, a boss, conversations, items and quests, and can be played from start to end.
 
 ### Games seen from above
 
@@ -200,6 +203,40 @@ Four more libraries are for games such as Deep Sett, and none of them needs anot
 - **Areas,** `Shvlchck.Travel`: an exit leads to a place in another area, with a short fade. Exits that lead nowhere are found before the game starts.
 - **Saved games,** `Shvlchck.SavedGames`: slots that keep where the player was, and what the game wants to remember.
 - **Conversations,** `Shvlchck.Conversations`: people talk in a box at the lower edge, with choices, and remember what was said. Each conversation is a data file. The words can appear together with [a voice](#voices).
+
+Two more are for fights, seen from above or from the side:
+
+- **Fights,** `Shvlchck.Fights`: health, swings, rolls, leaps, warnings, shots, clouds, pushes and jumping on enemies. Every move is described in a data file, and a hit can stop everybody for a moment. Weapons can also fire by themselves.
+- **Enemies,** `Shvlchck.Enemies`: a crowd of hundreds that goes around walls and surrounds the player, and enemies that notice somebody, warn, attack and give up. Seen from the side, they walk to and fro, hop, fly or stand and shoot. They can come in waves, split, leave hearts, and be bosses with several stages.
+
+Three draw what these decide, from the pictures of the game:
+
+- **Maps,** `Shvlchck.MapViews`: the ground, walls, things and people of a map in the right order, and fences that join by themselves.
+- **Fights,** `Shvlchck.FightViews`: heroes, enemies, attacks with their warnings, hearts and the bar of a boss, with sounds.
+- **Battles in turns,** `Shvlchck.BattleViews`: figures, marks on tiles, and sentences that say what an action will do.
+
+For what somebody carries, wears and chooses:
+
+- **An inventory,** `Shvlchck.Inventory`: bags, chests and things to wear, in squares, with stacks, sorting, and things that lie on the ground. `Shvlchck.InventoryViews` is [a page for it](AI-Guide.md#the-page-with-the-bag), for the mouse, the keyboard and a gamepad.
+- **Numbers,** `Shvlchck.Numbers`: how fast or strong somebody is with all that they wear and chose, and [upgrades to choose from](AI-Guide.md#numbers-that-things-and-upgrades-change).
+
+For a game that is seen from above and shown [in 3D](AI-Guide.md#rooms-in-3d):
+
+- **Rooms,** `Shvlchck.MapRooms`: walls, ground, pillars and pits from a flat map, with things along the walls.
+- **Figures with joints,** `Shvlchck.JointedFigures`: people and animals of a few pictures, which walk, swing and look in every direction. A command makes plain ones from blocks.
+- **Rooms that are different each time,** `Shvlchck.LevelPlans`: which room follows which, and which ways the player can choose. The same number always gives the same plan.
+- **Traps,** `Shvlchck.Traps` and `Shvlchck.TrapViews`: holes that hold enemies, walls that break, a bell that dazes, and walls that close in.
+
+A small one, `Shvlchck.StoryMaps`, finds who can be talked to on a map, and checks that its story can be finished.
+
+[Fights and enemies](AI-Guide.md#fights-and-enemies) shows how, and [Common Ground](../../games/CommonGround/docs/man/README.md) is a game to try and to copy from. [A new game can start from one of its corners](Command-Line.md#start-from-a-corner-of-common-ground), with a hero, enemies and tests that already work.
+
+Two more are for stories, and work with the same facts as conversations and saved games:
+
+- **Finds,** `Shvlchck.Finds`: things that somebody carries, chests, doors and keys, and a check that the game can be finished: no key behind its own door, and no step that can never be done.
+- **Quests,** `Shvlchck.Quests`: quests with steps that may be done in any order, with a page in the menus that shows what is open and done.
+
+[Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) shows how.
 
 Saved games and conversations fit other kinds of games too. [Games seen from above](AI-Guide.md#games-seen-from-above) builds a small village with all four.
 
@@ -285,20 +322,21 @@ Three more libraries are for games such as Roadworks, and none of them needs ano
 
 For hidden cards, give `TurnPlanner.BeginWithGuesses` several possible hands consistent with what the computer knows. It plans its own moves in the first situation and compares the average results of replies across guesses. The guesses share one limit. If a card becomes known mid-turn, plan again. [A computer opponent](AI-Guide.md#a-computer-opponent) shows how to check what the computer can see.
 
-Two libraries are for games in which everybody stands on tiles or takes turns. Neither needs the other:
+Three libraries are for games in which everybody stands on tiles or takes turns. The first two do not need each other, and the third uses both:
 
 - **Grids,** `Shvlchck.Grids`: every tile that somebody can reach when ground takes a different number of steps, what can be seen from a tile, a tile that the player chooses with the mouse, the keys or a gamepad, and a view that moves over a large map.
 - **A computer opponent,** `Shvlchck.TurnPlanning`: it plans whole turns and thinks about the answer of the other side. When something is hidden, such as the cards in a hand, it can try its turn in several guesses. It works for any game with two sides that take turns, also without a grid.
+- **Battles,** `Shvlchck.Battles`: a few people on each side go over tiles, strike, throw, charge, push and help each other, one side after the other. The game says beforehand exactly what an action will do. Fighters, actions and maps are data files, and the computer can play the other side on easy, normal or hard.
 
 A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and says how sure the result is, such as whether the first player has an advantage. No game carries it.
 
-[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all three with small examples. [Turned Earth](../../games/prototypes/TurnedEarth/docs/man/README.md) is a whole strategy game, and the computer in [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) guesses hidden cards.
+[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all of them with small examples. The yard of [Common Ground](../../games/CommonGround/docs/man/README.md#the-yard) is a battle to try and to copy from. [Turned Earth](../../games/prototypes/TurnedEarth/docs/man/README.md) is a whole strategy game, and the computer in [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) guesses hidden cards.
 
 ### Drag and drop
 
 [Move things with a mouse, keys or a gamepad](Dragging.md) explains where to test a drop, how to show a refusal and when to change the game.
 
-`Shvlchck.Dragging` lets the player move things to places that accept them, such as cards on a table or things in the squares of an inventory. The player can drag with the mouse, click the thing and then its place, or use keys or a gamepad. The library knows nothing about your game: it asks what can be picked up, what is below the mouse and what a place accepts, and it says where something was dropped. Only games that name it in their project carry it.
+`Shvlchck.Dragging` lets the player move things to places that accept them, such as cards on a table or pieces on a board. For a bag or a chest, take [the finished page](AI-Guide.md#the-page-with-the-bag). The player can drag with the mouse, click the thing and then its place, or use keys or a gamepad. The library knows nothing about your game: it asks what can be picked up, what is below the mouse and what a place accepts, and it says where something was dropped. Only games that name it in their project carry it.
 
 [Drag things to places](AI-Guide.md#drag-things-to-places) shows a row of five squares, and [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) drags cards into holes on a 3D table.
 
@@ -321,7 +359,9 @@ The engine has menus that work with the keyboard, the mouse and a gamepad. A men
 
 Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, `Shvlchck.Menus`, so a game without them does not carry it. [Menus](AI-Guide.md#menus) shows a whole title screen.
 
-**A page for settings** is ready too. A data file says which lines it has: volumes, silence in the background, how voices speak, full screen, calm effects, the size and speed of texts, keys and buttons, vibration, the folder with the saves, and going back to the original settings. A game can add lines of its own, such as how hard it is. With one line, players make the game portable, so that it keeps its saves beside itself. A game made with the `new` command has this page already, on its title screen and in its pause menu. [A page for settings](AI-Guide.md#a-page-for-settings) shows all of it.
+**A page for settings** is ready too. A data file says which lines it has: volumes, silence in the background, how voices speak, full screen, calm effects, the size and speed of texts, keys and buttons, vibration, the folder with the saves, and going back to the original settings. A game can add lines of its own, such as how hard it is. With one line, players make the game portable, so that it keeps its saves beside itself, together with [all files that players can change](Exporting.md#files-that-players-can-change). A game made with the `new` command has this page already, on its title screen and in its pause menu. [A page for settings](AI-Guide.md#a-page-for-settings) shows all of it.
+
+**A page for the best results** shows lists of scores or times, and after a game the place of the new result. The library `Shvlchck.Records` keeps the lists, with one for each course or level if you like. [A list of the best results](AI-Guide.md#a-list-of-the-best-results) shows both in a small game.
 
 **The manual inside the game** is on a page "How to play", also on the title screen and in the pause menu of a new game. You write `docs/man/README.md` once, and each main heading becomes a page. [The manual inside the game](AI-Guide.md#the-manual-inside-the-game) shows how it works.
 
@@ -340,6 +380,8 @@ A program can also open the windows of the system for choosing files and folders
 ## Sound
 
 Keep the `PlayingSound` returned by `PlayEffect` or `PlayVoice` if you want to stop one sound early. During a fade `IsPlaying` stays true. After the sound ends `SecondsPlayed` is null. [The sound example](AI-Guide.md#stop-a-sound-let-it-echo-or-make-it-in-code) makes an effect with `Sound.FromSamples` and shares a `SoundEcho` between the effect and a voice. Give the voice a `MusicDip` to lower the music while it speaks. The mixer allows eight echoes at once and eight simultaneous voices. A ninth voice replaces the oldest.
+
+**Music can follow the game.** A file says which mood has which state of a song, such as calm, a fight and a boss, how long a mood lasts on, which short tune belongs to what, and which place has which song. The game only says what is true. [Music that follows the game](AI-Guide.md#music-that-follows-the-game) shows it.
 
 Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`. An effect can have a volume, a place from left to right and a pitch, and one piece of music can repeat. When its file has loop points, which many music programs can write, an intro plays only once. One piece can fade into the next. A sound can also go on until the game stops it, and change while it plays, such as an engine that gets faster. An effect can also be stopped early, and any sound can echo, as in a cave. Effects, music and voices each have a volume for the player's settings. On a computer without sound the game goes on in silence.
 
@@ -375,7 +417,7 @@ Everything a person may want to change goes in `data/`: sizes, speeds, timings, 
 
 - Every file starts with `$schema` and `formatVersion`.
 - A misspelled name or a missing value is an error that names the file and the line. Nothing is quietly replaced with a default.
-- File names have only lowercase letters, digits, hyphens and dots.
+- File names have only lowercase letters, digits, hyphens and dots. A file that waits for a better one can begin with `placeholder_`.
 - Settings, high scores and saves go in the player's own folder. Only [a portable game](Exporting.md#a-game-that-can-be-taken-along) keeps them next to itself.
 
 [Data files](AI-Guide.md#data-files) shows how to add a new kind of file, and [Troubleshooting](../TROUBLESHOOTING.md) explains every error code.

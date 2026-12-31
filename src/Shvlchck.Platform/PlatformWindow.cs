@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Platform.Sdl3;
@@ -12,6 +12,9 @@ internal sealed unsafe class PlatformWindow : IDisposable
 {
     private readonly uint id;
 
+    /// <summary>The text in the title bar that the window opened with.</summary>
+    private readonly string firstTitle;
+
     /// <summary>Opens a window in the middle of the main display.</summary>
     /// <param name="title">The text in its title bar.</param>
     /// <param name="width">The width of its drawing area, in units of the window.</param>
@@ -19,6 +22,8 @@ internal sealed unsafe class PlatformWindow : IDisposable
     /// <param name="growsWithDisplay">Whether it opens larger when the system shows everything larger, as far as the display allows.</param>
     public PlatformWindow(string title, int width, int height, bool growsWithDisplay = false)
     {
+        firstTitle = title;
+
         if (growsWithDisplay)
         {
             (width, height) = Grow(width, height);
@@ -61,6 +66,13 @@ internal sealed unsafe class PlatformWindow : IDisposable
                 SdlPlatform.SyncWindow(Handle);
             }
         }
+    }
+
+    /// <summary>Puts a text into the title bar. When the system refuses, the old one stays.</summary>
+    /// <param name="title">The text, or null for the one that the window opened with.</param>
+    public void SetTitle(string? title)
+    {
+        SdlPlatform.SetWindowTitle(Handle, title ?? firstTitle);
     }
 
     /// <summary>Gets or sets what the keyboard is for.</summary>

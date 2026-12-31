@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -58,13 +58,16 @@ public sealed class AnimationSheet
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(neededNames);
-        AnimationSheetEntry entry = data.Read(fileName, Format);
-        Image picture = Image.Load(data, entry.Picture);
+        return data.ReadChecked(() =>
+        {
+            AnimationSheetEntry entry = data.Read(fileName, Format);
+            Image picture = Image.Load(data, entry.Picture);
 
-        string? mistake = FindMissing(entry, neededNames) ?? FindMistake(entry, picture.Width, picture.Height);
-        return mistake is null
-            ? new AnimationSheet(entry, picture)
-            : throw new ShvlchckException(AnimationErrorCodes.WrongAnimations, $"{fileName}: {mistake}");
+            string? mistake = FindMissing(entry, neededNames) ?? FindMistake(entry, picture.Width, picture.Height);
+            return mistake is null
+                ? new AnimationSheet(entry, picture)
+                : throw new ShvlchckException(AnimationErrorCodes.WrongAnimations, $"{fileName}: {mistake}");
+        });
     }
 
     /// <summary>Says whether there is an animation with a name.</summary>

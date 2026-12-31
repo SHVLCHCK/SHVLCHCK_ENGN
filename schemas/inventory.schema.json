@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inventory",
+  "description": "The things of a game, and the grids of squares in which they can be, such as a bag and a chest.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "things": {
+      "description": "Every thing, by a name of your own, such as 'red-hat'. Sorting a grid puts them into the order of this list. Saved games remember the names.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "What players call it, such as 'Red hat'.",
+            "type": "string"
+          },
+          "sentence": {
+            "description": "A sentence about it. Leave it out when the name says it all.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "What it is, such as 'hat' or 'food'. Squares can accept only some kinds.",
+            "type": "string"
+          },
+          "picture": {
+            "description": "Its picture. Leave it out when the game draws things in another way.",
+            "type": "string",
+            "x-dataFile": ".png"
+          },
+          "mostInSquare": {
+            "description": "How many of it fit into one square. Leave it out for one.",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 9999
+          }
+        },
+        "required": [
+          "name",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "grids": {
+      "description": "The grids, such as a bag, a chest and what somebody wears. Code counts them from 0 in this order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Its name, such as 'bag'. Saved games remember it.",
+            "type": "string"
+          },
+          "squares": {
+            "description": "How many squares it has that accept everything. Leave it out for a grid with 'places'.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "places": {
+            "description": "Its squares, each for certain kinds, such as a head and two hands. Leave it out for a grid with 'squares'.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "word": {
+                  "description": "The word beside it, such as 'Head'.",
+                  "type": "string"
+                },
+                "accepts": {
+                  "description": "The kinds of things that fit there. A hand could accept both 'sword' and 'shield'.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "isNeeded": {
+                  "description": "Whether something must always be there, such as a tool. Leave it out for no.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "word",
+                "accepts"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "begins": {
+            "description": "What is in it at the beginning, with how many of each. Leave it out for nothing.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9999
+            }
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "things",
+    "grids"
+  ],
+  "additionalProperties": false
+}

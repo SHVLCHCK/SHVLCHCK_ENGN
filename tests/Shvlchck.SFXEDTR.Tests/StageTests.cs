@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
@@ -79,9 +79,9 @@ public sealed class StageTests
             string name = Path.GetRelativePath(Path.Combine(LibraryFolder, "effects"), path).Replace('\\', '/')[..^".json".Length];
             EffectFile file = Library.Read($"effects/{name}.json", EffectFile.Format);
 
-            // A figure with a post, two figures and a row of bricks have no room there, a shop stays a shop, water needs ground around it, a sky needs a wide view, a material has to be worn, wind and weather need the open, marks need ground that shows them, and what is only heard has a picture of its own.
+            // A figure with a post, two figures and a row of bricks have no room there, a shop stays a shop, water needs ground around it unless it lands on the ground, as honey does, a sky needs a wide view, a material has to be worn, wind and weather need the open, marks need ground that shows them, and what is only heard has a picture of its own.
             bool isInMeadow = file.Wind is not null || file.Grass is not null || file.Weather is not null || file.Spot == EffectSpot.Meadow;
-            bool isFor3D = !isInMeadow && file.Water is null && file.Sky is null && file.Material is null && file.Theme != EffectTheme.Water && file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file) && !BrickScene.IsFor(file) && !ShopScene.IsFor(file) && !file.IsOnlyHeard;
+            bool isFor3D = !isInMeadow && file.Water is null && file.Sky is null && file.Material is null && (file.Theme != EffectTheme.Water || file.Spot == EffectSpot.Ground) && file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file) && !BrickScene.IsFor(file) && !ShopScene.IsFor(file) && !file.IsOnlyHeard;
             IReadOnlyList<BackdropKind> backdrops = FindBackdrops(name);
 
             Assert.Equal(isFor3D || (file.Weather is not null && file.Marks is null && file.Views.Contains(EffectWorld.Space)), backdrops.Contains(BackdropKind.Street));

@@ -1,5 +1,5 @@
-// 261228_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 using System.Net;
 using System.Text.RegularExpressions;
 using Shvlchck.Cli.New;
@@ -22,7 +22,9 @@ public sealed partial class GuideCommandTests
         Assert.Equal(["check", "effects", "export", "new", "run", "setup", "sounds"], commands.Order());
         Assert.All(commands, command => Assert.Matches($@"(?m)^  {command}\b", help));
         Assert.Contains("--steps", options);
-        Assert.All(options, option => Assert.Contains($"{option} <", help));
+
+        // In the help, a value or a wide gap follows an option.
+        Assert.All(options, option => Assert.Matches($@"(?m)^ +{option}( <|  )", help));
     }
 
     /// <summary>GuideTests checks that no game has this name yet.</summary>

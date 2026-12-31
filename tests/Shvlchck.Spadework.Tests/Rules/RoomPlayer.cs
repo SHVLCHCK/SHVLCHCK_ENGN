@@ -1,11 +1,11 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Files;
-using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.Rules;
-using Shvlchck.Spadework.Tests.Platforming;
+using Shvlchck.Platforming;
+using Shvlchck.Platforming.Tests;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Spadework.Tests.Rules;
@@ -47,7 +47,7 @@ internal sealed class RoomPlayer
     {
         for (int step = 0; step < steps; step++)
         {
-            CharacterInput movement = new(direction, IsJumpPressed: jump && !wasJumpHeld, IsJumpHeld: jump, down);
+            PlatformerInput movement = new(direction, IsJumpPressed: jump && !wasJumpHeld, IsJumpHeld: jump, down);
             Room.Step(new HeroInput(movement, IsDigPressed: dig && !wasDigHeld, IsDigHeld: dig));
             (wasJumpHeld, wasDigHeld) = (jump, dig);
             events.AddRange(Room.Events.Current.Select(roomEvent => roomEvent.Kind));

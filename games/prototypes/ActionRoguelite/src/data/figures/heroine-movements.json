@@ -1,0 +1,734 @@
+{
+  "$schema": "../../../../../../schemas/jointed-movements.schema.json",
+  "formatVersion": 1,
+  "movements": {
+    "stand": {
+      "seconds": 2.4,
+      "repeats": true,
+      "flowSeconds": 0.16,
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "hips": { "move": [0, 0, 0], "turn": [0, 0, 0] },
+            "right-foot": { "move": [1, 0, 0.6], "turn": [0, 0, 8] },
+            "left-foot": { "move": [-1, 0, -0.6], "turn": [0, 0, -14] },
+            "chest": { "move": [0, 0, 0], "turn": [0, 0, 0] },
+            "head": { "turn": [0, 0, 0] },
+            "right-hand": { "move": [0, 0, 0], "turn": [30, -18, 0] },
+            "tool": { "turn": [0, 0, 20] },
+            "left-hand": { "move": [-1, -1, 0.6], "turn": [0, 0, 0], "hold": 0 }
+          }
+        },
+        {
+          "at": 0.5,
+          "joints": {
+            "hips": { "move": [0, -0.7, 0] },
+            "chest": { "move": [0, 0.7, 0], "turn": [1.5, 0, 0] },
+            "head": { "turn": [-1.5, 0, 0] },
+            "right-hand": { "move": [0, 0.9, 0.3] },
+            "left-hand": { "move": [-1, -0.1, 0] }
+          }
+        }
+      ]
+    },
+    "run": {
+      "roundLength": 104,
+      "repeats": true,
+      "flowSeconds": 0.1,
+      "leftFollows": ["right-foot"],
+      "moments": { "right-foot-down": 0, "left-foot-down": 0.5 },
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "right-foot": { "move": [14, 0, -2.4], "turn": [10, 0, 0] },
+            "hips": { "move": [2, 0.2, 0] },
+            "chest": { "turn": [-13, 0, -9] },
+            "head": { "turn": [9, 0, 7] },
+            "right-hand": { "move": [-4, 3, 0], "turn": [40, -15, 0] },
+            "tool": { "turn": [0, 0, 20] },
+            "left-hand": { "move": [8, 6, 4], "hold": 0 }
+          }
+        },
+        { "at": 0.09, "joints": { "right-foot": { "move": [4.6, 0, -2.4], "turn": [0, 0, 0] } } },
+        { "at": 0.14, "joints": { "hips": { "move": [2, -2.2, 0] } } },
+        { "at": 0.18, "joints": { "right-foot": { "move": [-4.8, 0, -2.4], "turn": [-6, 0, 0] } } },
+        { "at": 0.27, "joints": { "right-foot": { "move": [-14, 1.4, -2.4], "turn": [-34, 0, 0] } } },
+        { "at": 0.38, "joints": { "hips": { "move": [2, 3, 0] } } },
+        { "at": 0.42, "joints": { "right-foot": { "move": [-18, 9.5, -2], "turn": [-72, 0, 0] } } },
+        {
+          "at": 0.5,
+          "joints": {
+            "hips": { "move": [2, 0.2, 0] },
+            "chest": { "turn": [-13, 0, 9] },
+            "head": { "turn": [9, 0, -7] },
+            "right-hand": { "move": [3, 5, 0], "turn": [34, -15, 0] },
+            "left-hand": { "move": [-12, 3, 1] }
+          }
+        },
+        { "at": 0.64, "joints": { "hips": { "move": [2, -2.2, 0] } } },
+        { "at": 0.66, "joints": { "right-foot": { "move": [0, 11, -2], "turn": [-40, 0, 0] } } },
+        { "at": 0.86, "joints": { "right-foot": { "move": [17, 6, -2.4], "turn": [14, 0, 0] } } },
+        { "at": 0.88, "joints": { "hips": { "move": [2, 3, 0] } } }
+      ]
+    },
+    "shovel-swing": {
+      "seconds": 0.46,
+      "flowSeconds": 0.07,
+      "moments": { "strike": 0.3, "rest": 0.62 },
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "hips": { "move": [-2, -2, 0] },
+            "chest": { "turn": [2, 0, 42] },
+            "head": { "turn": [0, 0, -34] },
+            "right-hand": { "move": [-6, 6, 4], "turn": [-58, 0, 112] },
+            "tool": { "turn": [0, 0, 66] },
+            "left-hand": { "hold": 1 },
+            "right-foot": { "move": [-7, 0, 2], "turn": [0, 0, 30] },
+            "left-foot": { "move": [7, 0, -1], "turn": [0, 0, 0] }
+          }
+        },
+        {
+          "at": 0.2,
+          "joints": {
+            "hips": { "move": [-3, -2.6, 0] },
+            "chest": { "turn": [4, 0, 52] },
+            "head": { "turn": [0, 0, -40] },
+            "right-hand": { "move": [-8, 7, 4], "turn": [-54, 0, 124] }
+          }
+        },
+        {
+          "at": 0.42,
+          "joints": {
+            "hips": { "move": [5, -3, 0] },
+            "chest": { "turn": [-14, 0, -4] },
+            "head": { "turn": [8, 0, 4] },
+            "right-hand": { "move": [12, 2, -8], "turn": [-84, 0, 4] },
+            "tool": { "turn": [0, 0, 66] },
+            "left-hand": { "hold": 1 },
+            "right-foot": { "move": [12, 0, 1], "turn": [0, 0, 0] },
+            "left-foot": { "move": [-9, 0, -1], "turn": [-14, 0, -20] }
+          }
+        },
+        {
+          "at": 0.62,
+          "joints": {
+            "hips": { "move": [6, -3, 0] },
+            "chest": { "turn": [-12, 0, -44] },
+            "head": { "turn": [8, 0, 34] },
+            "right-hand": { "move": [6, 4, -18], "turn": [-80, 0, -78] }
+          }
+        },
+        {
+          "at": 1,
+          "joints": {
+            "hips": { "move": [4, -2, 0] },
+            "chest": { "turn": [-8, 0, -36] },
+            "head": { "turn": [6, 0, 30] },
+            "right-hand": { "move": [4, 4, -16], "turn": [-66, 0, -80] },
+            "tool": { "turn": [0, 0, 66] },
+            "left-hand": { "hold": 1 },
+            "right-foot": { "move": [12, 0, 1] },
+            "left-foot": { "move": [-9, 0, -1] }
+          }
+        }
+      ]
+    },
+    "pickaxe-swing": {
+      "seconds": 0.52,
+      "flowSeconds": 0.09,
+      "moments": { "strike": 0.5, "rest": 0.68 },
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "hips": { "move": [-2, 0, 0] },
+            "chest": { "turn": [10, 0, 14] },
+            "head": { "turn": [-4, 0, -12] },
+            "right-hand": { "move": [0, 30, -4], "turn": [30, 0, 0] },
+            "tool": { "turn": [0, 0, 0] },
+            "left-hand": { "hold": 1 },
+            "right-foot": { "move": [-6, 0, 2], "turn": [0, 0, 20] },
+            "left-foot": { "move": [8, 0, -1], "turn": [0, 0, 0] }
+          }
+        },
+        {
+          "at": 0.26,
+          "joints": {
+            "hips": { "move": [-3, 0.6, 0] },
+            "chest": { "turn": [14, 0, 16] },
+            "head": { "turn": [-6, 0, -14] },
+            "right-hand": { "move": [-4, 34, -4], "turn": [62, 0, 0] }
+          }
+        },
+        {
+          "at": 0.5,
+          "joints": {
+            "hips": { "move": [5, -5, 0] },
+            "chest": { "turn": [-26, 0, -6] },
+            "head": { "turn": [16, 0, 4] },
+            "right-hand": { "move": [14, 0, -9], "turn": [-92, 0, 0] },
+            "right-foot": { "move": [10, 0, 1], "turn": [0, 0, 0] },
+            "left-foot": { "move": [-8, 0, -1], "turn": [-10, 0, -16] }
+          }
+        },
+        {
+          "at": 0.68,
+          "joints": {
+            "hips": { "move": [5, -4.4, 0] },
+            "chest": { "turn": [-24, 0, -6] },
+            "right-hand": { "move": [14, 3, -9], "turn": [-84, 0, 0] }
+          }
+        },
+        {
+          "at": 1,
+          "joints": {
+            "hips": { "move": [4, -4, 0] },
+            "chest": { "turn": [-22, 0, -4] },
+            "head": { "turn": [14, 0, 4] },
+            "right-hand": { "move": [13, 3, -8], "turn": [-86, 0, 0] },
+            "tool": { "turn": [0, 0, 0] },
+            "left-hand": { "hold": 1 },
+            "right-foot": { "move": [10, 0, 1] },
+            "left-foot": { "move": [-8, 0, -1] }
+          }
+        }
+      ]
+    },
+    "roll": {
+      "seconds": 0.46,
+      "flowSeconds": 0.05,
+      "moments": { "rest": 0.8 },
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "hips": { "move": [2, -9, 0], "turn": [0, 0, 0] },
+            "chest": { "move": [0, 0, 0], "turn": [-46, 0, 0] },
+            "head": { "turn": [-24, 0, 0] },
+            "right-hand": { "move": [8, 2, -4], "turn": [20, 0, 0] },
+            "tool": { "turn": [40, 0, 40] },
+            "left-hand": { "move": [8, 2, 4], "hold": 0 },
+            "right-foot": { "move": [-6, 1, 0], "turn": [-20, 0, 0] },
+            "left-foot": { "move": [4, 0, 0], "turn": [0, 0, 0] }
+          }
+        },
+        {
+          "at": 0.1,
+          "joints": {
+            "hips": { "move": [-8.8, 5.7, 0], "turn": [-20, 0, 0] },
+            "chest": { "move": [2, -3, 0], "turn": [-60, 0, 0] },
+            "head": { "turn": [-92, 0, 0] },
+            "right-hand": { "move": [10, 0, -5], "turn": [10, 0, 0] },
+            "tool": { "turn": [56, 0, 30] },
+            "left-hand": { "move": [10, 0, 5], "hold": 0 },
+            "right-foot": { "move": [-1.3, 5.2, -1], "turn": [-20, 0, 0] },
+            "left-foot": { "move": [2.1, 2.9, 1], "turn": [-20, 0, 0] }
+          }
+        },
+        {
+          "at": 0.24,
+          "joints": {
+            "hips": { "move": [6.2, 13.9, 0], "turn": [-95, 0, 0] },
+            "chest": { "move": [2, -3, 0], "turn": [-60, 0, 0] },
+            "head": { "turn": [-92, 0, 0] },
+            "right-hand": { "move": [10, 0, -5], "turn": [10, 0, 0] },
+            "tool": { "turn": [56, 0, 30] },
+            "left-hand": { "move": [10, 0, 5], "hold": 0 },
+            "right-foot": { "move": [-9.5, 20.2, -1], "turn": [-95, 0, 0] },
+            "left-foot": { "move": [-10.8, 16.3, 1], "turn": [-95, 0, 0] }
+          }
+        },
+        {
+          "at": 0.38,
+          "joints": {
+            "hips": { "move": [18, 1.4, 0], "turn": [-170, 0, 0] },
+            "chest": { "move": [2, -3, 0], "turn": [-60, 0, 0] },
+            "head": { "turn": [-92, 0, 0] },
+            "right-hand": { "move": [10, 0, -5], "turn": [10, 0, 0] },
+            "tool": { "turn": [56, 0, 30] },
+            "left-hand": { "move": [10, 0, 5], "hold": 0 },
+            "right-foot": { "move": [3, 32, -1], "turn": [-170, 0, 0] },
+            "left-foot": { "move": [-1.2, 32.3, 1], "turn": [-170, 0, 0] }
+          }
+        },
+        {
+          "at": 0.52,
+          "joints": {
+            "hips": { "move": [9, -13.1, 0], "turn": [-245, 0, 0] },
+            "chest": { "move": [2, -3, 0], "turn": [-60, 0, 0] },
+            "head": { "turn": [-92, 0, 0] },
+            "right-hand": { "move": [10, 0, -5], "turn": [10, 0, 0] },
+            "tool": { "turn": [56, 0, 30] },
+            "left-hand": { "move": [10, 0, 5], "hold": 0 },
+            "right-foot": { "move": [17.5, 23, -1], "turn": [-245, 0, 0] },
+            "left-foot": { "move": [16.7, 27.1, 1], "turn": [-245, 0, 0] }
+          }
+        },
+        {
+          "at": 0.66,
+          "joints": {
+            "hips": { "move": [-7.4, -8.2, 0], "turn": [-320, 0, 0] },
+            "chest": { "move": [2, -3, 0], "turn": [-60, 0, 0] },
+            "head": { "turn": [-92, 0, 0] },
+            "right-hand": { "move": [10, 0, -5], "turn": [10, 0, 0] },
+            "tool": { "turn": [56, 0, 30] },
+            "left-hand": { "move": [10, 0, 5], "hold": 0 },
+            "right-foot": { "move": [12.6, 6.6, -1], "turn": [-320, 0, 0] },
+            "left-foot": { "move": [16.3, 8.4, 1], "turn": [-320, 0, 0] }
+          }
+        },
+        {
+          "at": 0.8,
+          "joints": {
+            "hips": { "move": [0, -10, 0], "turn": [-360, 0, 0] },
+            "chest": { "move": [0, 0, 0], "turn": [-32, 0, 0] },
+            "head": { "turn": [2, 0, 0] },
+            "right-hand": { "move": [4, 4, -2], "turn": [30, 0, 0] },
+            "left-hand": { "move": [2, 4, 2] },
+            "right-foot": { "move": [10, 0, 0], "turn": [-360, 0, 0] },
+            "left-foot": { "move": [-8, 0, 0], "turn": [-370, 0, 0] }
+          }
+        },
+        {
+          "at": 1,
+          "joints": {
+            "hips": { "move": [0, -2, 0], "turn": [-360, 0, 0] },
+            "chest": { "turn": [-8, 0, 0] },
+            "head": { "turn": [4, 0, 0] },
+            "right-hand": { "move": [0, 0, 0], "turn": [34, -10, 0] },
+            "tool": { "turn": [0, 0, 20] },
+            "left-hand": { "move": [0, 0, 0], "hold": 0 },
+            "right-foot": { "move": [6, 0, 0], "turn": [-360, 0, 0] },
+            "left-foot": { "move": [-5, 0, 0], "turn": [-360, 0, 0] }
+          }
+        }
+      ]
+    },
+    "dig": {
+      "seconds": 0.52,
+      "flowSeconds": 0.07,
+      "moments": { "open-hole": 0.58, "rest": 0.74 },
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "hips": { "move": [-2, 0, 0] },
+            "chest": { "turn": [8, 0, 10] },
+            "head": { "turn": [-8, 0, -8] },
+            "right-hand": { "move": [3, 19, -7], "turn": [-150, 0, 0] },
+            "tool": { "turn": [0, 0, 0] },
+            "left-hand": { "hold": 1 },
+            "right-foot": { "move": [-6, 0, 1], "turn": [0, 0, 10] },
+            "left-foot": { "move": [5, 0, -1], "turn": [0, 0, 0] }
+          }
+        },
+        {
+          "at": 0.34,
+          "joints": {
+            "hips": { "move": [6, -6, 0] },
+            "chest": { "turn": [-34, 0, 4] },
+            "head": { "turn": [12, 0, 0] },
+            "right-hand": { "move": [12, 13, -8], "turn": [-128, 0, 0] },
+            "right-foot": { "move": [-6, 0, 1] },
+            "left-foot": { "move": [7, 0, -1] }
+          }
+        },
+        {
+          "at": 0.58,
+          "joints": {
+            "hips": { "move": [2, -10, 0] },
+            "chest": { "turn": [-40, 0, 0] },
+            "right-hand": { "move": [10, 6, -8], "turn": [-104, 0, 0] }
+          }
+        },
+        {
+          "at": 0.74,
+          "joints": {
+            "hips": { "move": [-2, -2, 0] },
+            "chest": { "turn": [6, 0, 34] },
+            "head": { "turn": [0, 0, -24] },
+            "right-hand": { "move": [3, 16, -2], "turn": [-20, 0, 50] }
+          }
+        },
+        {
+          "at": 1,
+          "joints": {
+            "hips": { "move": [-1, 0, 0] },
+            "chest": { "turn": [2, 0, 24] },
+            "head": { "turn": [0, 0, -20] },
+            "right-hand": { "move": [1, 9, -1], "turn": [10, 0, 26] },
+            "tool": { "turn": [0, 0, 10] },
+            "left-hand": { "move": [2, 4, 0], "hold": 0 },
+            "right-foot": { "move": [-4, 0, 1], "turn": [0, 0, 0] },
+            "left-foot": { "move": [6, 0, -1], "turn": [0, 0, 0] }
+          }
+        }
+      ]
+    },
+    "hit": {
+      "seconds": 0.3,
+      "flowSeconds": 0.04,
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "hips": { "move": [-5, -2, 0] },
+            "chest": { "turn": [24, 0, 12] },
+            "head": { "turn": [16, 0, -14] },
+            "right-hand": { "move": [4, 10, 8], "turn": [40, -30, 0] },
+            "left-hand": { "move": [6, 14, -8], "hold": 0 },
+            "right-foot": { "move": [6, 2, 1], "turn": [24, 0, 0] },
+            "left-foot": { "move": [-8, 0, -1], "turn": [0, 0, 0] }
+          }
+        },
+        {
+          "at": 1,
+          "joints": {
+            "hips": { "move": [-1, -1, 0] },
+            "chest": { "turn": [4, 0, 2] },
+            "head": { "turn": [2, 0, 0] },
+            "right-hand": { "move": [0, 2, 0], "turn": [32, -18, 0] },
+            "left-hand": { "move": [0, 2, 0], "hold": 0 },
+            "right-foot": { "move": [2, 0, 0], "turn": [0, 0, 0] },
+            "left-foot": { "move": [-2, 0, 0], "turn": [0, 0, 0] }
+          }
+        }
+      ]
+    },
+    "beaten": {
+      "seconds": 1.8,
+      "flowSeconds": 0.06,
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "hips": { "move": [-6, 0, 0], "turn": [0, 0, 0] },
+            "chest": { "turn": [28, 0, 10] },
+            "head": { "turn": [20, 0, -10] },
+            "right-hand": { "move": [4, 12, 8], "turn": [40, -30, 0] },
+            "left-hand": { "move": [6, 14, -8], "hold": 0 },
+            "right-foot": { "move": [6, 2, 1], "turn": [20, 0, 0] },
+            "left-foot": { "move": [-6, 0, -1], "turn": [0, 0, 0] }
+          }
+        },
+        {
+          "at": 0.18,
+          "joints": {
+            "hips": { "move": [-2, -14, 0] },
+            "chest": { "turn": [-10, 0, 0] },
+            "head": { "turn": [-20, 0, 0] },
+            "right-hand": { "move": [4, 2, 6], "turn": [30, -40, 0] },
+            "left-hand": { "move": [4, 2, -4] },
+            "right-foot": { "move": [-8, 0, 1], "turn": [-40, 0, 0] },
+            "left-foot": { "move": [-8, 0, -1], "turn": [-40, 0, 0] }
+          }
+        },
+        {
+          "at": 0.36,
+          "joints": {
+            "hips": { "move": [-2, -15, 0] },
+            "chest": { "turn": [-34, 0, 0] },
+            "head": { "turn": [-30, 0, 0] },
+            "right-hand": { "move": [6, -2, 4], "turn": [-30, -50, 0] },
+            "left-hand": { "move": [6, -2, -2] }
+          }
+        },
+        {
+          "at": 1,
+          "joints": {
+            "hips": { "move": [-2, -16, 0], "turn": [0, 0, 0] },
+            "chest": { "turn": [-38, 0, 0] },
+            "head": { "turn": [-34, 0, 0] },
+            "right-hand": { "move": [6, -3, 4], "turn": [-34, -50, 0] },
+            "left-hand": { "move": [6, -3, -2], "hold": 0 },
+            "right-foot": { "move": [-8, 0, 1], "turn": [-40, 0, 0] },
+            "left-foot": { "move": [-8, 0, -1], "turn": [-40, 0, 0] }
+          }
+        }
+      ]
+    },
+    "trowels-swing": {
+      "seconds": 0.32,
+      "flowSeconds": 0.04,
+      "moments": { "strike": 0.12, "rest": 0.34, "strike-2": 0.5, "rest-2": 0.72 },
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "hips": { "move": [-1, -2, 0] },
+            "chest": { "turn": [0, 0, 34] },
+            "head": { "turn": [0, 0, -26] },
+            "right-hand": { "move": [-5, 5, 3], "turn": [-60, 0, 60] },
+            "tool": { "turn": [0, 0, 0] },
+            "left-hand": { "move": [8, 5, 4], "turn": [-70, 0, 0], "hold": 0 },
+            "right-foot": { "move": [-6, 0, 1], "turn": [0, 0, 0] },
+            "left-foot": { "move": [6, 0, -1], "turn": [0, 0, 0] }
+          }
+        },
+        {
+          "at": 0.24,
+          "joints": {
+            "hips": { "move": [4, -3, 0] },
+            "chest": { "turn": [-12, 0, -30] },
+            "head": { "turn": [6, 0, 22] },
+            "right-hand": { "move": [16, 4, -8], "turn": [-84, 0, -30] },
+            "left-hand": { "move": [-4, 5, -3], "turn": [-60, 0, -60] },
+            "right-foot": { "move": [9, 0, 1], "turn": [0, 0, 0] },
+            "left-foot": { "move": [-7, 0, -1], "turn": [0, 0, 0] }
+          }
+        },
+        {
+          "at": 0.5,
+          "joints": {
+            "hips": { "move": [4, -3, 0] },
+            "chest": { "turn": [-8, 0, -34] },
+            "right-hand": { "move": [4, 4, -4], "turn": [-70, 0, -50] },
+            "left-hand": { "move": [-5, 6, -3], "turn": [-60, 0, -60] }
+          }
+        },
+        {
+          "at": 0.62,
+          "joints": {
+            "hips": { "move": [6, -3, 0] },
+            "chest": { "turn": [-14, 0, 30] },
+            "head": { "turn": [8, 0, -22] },
+            "right-hand": { "move": [-4, 5, 3], "turn": [-60, 0, 50] },
+            "left-hand": { "move": [16, 4, 8], "turn": [-84, 0, 30] }
+          }
+        },
+        {
+          "at": 1,
+          "joints": {
+            "hips": { "move": [3, -2, 0] },
+            "chest": { "turn": [-6, 0, 14] },
+            "head": { "turn": [4, 0, -10] },
+            "right-hand": { "move": [2, 4, 0], "turn": [-50, 0, 20] },
+            "tool": { "turn": [0, 0, 0] },
+            "left-hand": { "move": [6, 4, 3], "turn": [-50, 0, 0], "hold": 0 },
+            "right-foot": { "move": [6, 0, 1], "turn": [0, 0, 0] },
+            "left-foot": { "move": [-5, 0, -1], "turn": [0, 0, 0] }
+          }
+        }
+      ]
+    },
+    "throw-bees": {
+      "seconds": 0.4,
+      "flowSeconds": 0.05,
+      "moments": { "shoot": 0.38, "rest": 0.62 },
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "hips": { "move": [-2, -1, 0] },
+            "chest": { "turn": [10, 0, -26] },
+            "head": { "turn": [-4, 0, 20] },
+            "left-hand": { "move": [-4, 24, 0], "turn": [0, 0, 0], "hold": 0 },
+            "right-hand": { "move": [2, 3, 2], "turn": [0, 0, 0] },
+            "tool": { "turn": [0, 0, 0] },
+            "right-foot": { "move": [5, 0, 1], "turn": [0, 0, 0] },
+            "left-foot": { "move": [-7, 0, -1], "turn": [0, 0, 0] }
+          }
+        },
+        {
+          "at": 0.3,
+          "joints": { "hips": { "move": [-3, -2, 0] }, "chest": { "turn": [14, 0, -32] }, "left-hand": { "move": [-6, 26, 0] } }
+        },
+        {
+          "at": 0.5,
+          "joints": {
+            "hips": { "move": [5, -3, 0] },
+            "chest": { "turn": [-20, 0, 24] },
+            "head": { "turn": [10, 0, -18] },
+            "left-hand": { "move": [15, 16, 5] }
+          }
+        },
+        {
+          "at": 1,
+          "joints": {
+            "hips": { "move": [2, -1, 0] },
+            "chest": { "turn": [-8, 0, 12] },
+            "head": { "turn": [4, 0, -8] },
+            "left-hand": { "move": [8, 2, 4], "hold": 0 },
+            "right-hand": { "move": [0, 0, 0], "turn": [0, 0, 0] },
+            "tool": { "turn": [0, 0, 0] },
+            "right-foot": { "move": [4, 0, 1], "turn": [0, 0, 0] },
+            "left-foot": { "move": [-4, 0, -1], "turn": [0, 0, 0] }
+          }
+        }
+      ]
+    },
+    "throw-honey": {
+      "seconds": 0.4,
+      "flowSeconds": 0.05,
+      "moments": { "shoot": 0.38, "rest": 0.62 },
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "hips": { "move": [-2, -4, 0] },
+            "chest": { "turn": [-12, 0, -34] },
+            "head": { "turn": [8, 0, 28] },
+            "left-hand": { "move": [-14, 0, -4], "turn": [0, 0, 0], "hold": 0 },
+            "right-hand": { "move": [4, 6, 2], "turn": [0, 0, 0] },
+            "tool": { "turn": [0, 0, 0] },
+            "right-foot": { "move": [9, 0, 1], "turn": [0, 0, 0] },
+            "left-foot": { "move": [-7, 0, -1], "turn": [0, 0, 0] }
+          }
+        },
+        {
+          "at": 0.28,
+          "joints": { "hips": { "move": [-3, -7, 0] }, "chest": { "turn": [-20, 0, -42] }, "left-hand": { "move": [-17, 3, -4] } }
+        },
+        {
+          "at": 0.38,
+          "joints": { "hips": { "move": [2, -6, 0] }, "chest": { "turn": [-12, 0, 0] }, "left-hand": { "move": [8, 1, 2] } }
+        },
+        {
+          "at": 0.55,
+          "joints": {
+            "hips": { "move": [5, -1, 0] },
+            "chest": { "turn": [2, 0, 28] },
+            "head": { "turn": [2, 0, -20] },
+            "left-hand": { "move": [15, 22, 4] }
+          }
+        },
+        {
+          "at": 1,
+          "joints": {
+            "hips": { "move": [2, -1, 0] },
+            "chest": { "turn": [-8, 0, 12] },
+            "head": { "turn": [4, 0, -8] },
+            "left-hand": { "move": [8, 2, 4], "hold": 0 },
+            "right-hand": { "move": [0, 0, 0], "turn": [0, 0, 0] },
+            "tool": { "turn": [0, 0, 0] },
+            "right-foot": { "move": [4, 0, 1], "turn": [0, 0, 0] },
+            "left-foot": { "move": [-4, 0, -1], "turn": [0, 0, 0] }
+          }
+        }
+      ]
+    },
+    "throw-thunder": {
+      "seconds": 0.4,
+      "flowSeconds": 0.05,
+      "moments": { "strike": 0.38, "rest": 0.62 },
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "hips": { "move": [0, 0, 0] },
+            "chest": { "turn": [12, 0, 0] },
+            "head": { "turn": [14, 0, 0] },
+            "left-hand": { "move": [2, 36, 4], "turn": [0, 0, 0], "hold": 0 },
+            "right-hand": { "move": [-2, 10, 6], "turn": [20, 0, 0] },
+            "tool": { "turn": [0, 0, 0] },
+            "right-foot": { "move": [5, 0, 2], "turn": [0, 0, 0] },
+            "left-foot": { "move": [-6, 0, -2], "turn": [0, 0, 0] }
+          }
+        },
+        {
+          "at": 0.26,
+          "joints": { "hips": { "move": [-1, 3, 0] }, "chest": { "turn": [16, 0, 0] }, "head": { "turn": [16, 0, 0] }, "left-hand": { "move": [0, 37, 4] } }
+        },
+        {
+          "at": 0.4,
+          "joints": {
+            "hips": { "move": [4, -9, 0] },
+            "chest": { "turn": [-40, 0, 6] },
+            "head": { "turn": [22, 0, -4] },
+            "left-hand": { "move": [16, 6, 6] },
+            "right-hand": { "move": [-8, 12, 8], "turn": [30, 0, 0] }
+          }
+        },
+        {
+          "at": 0.62,
+          "joints": { "hips": { "move": [4, -8, 0] }, "chest": { "turn": [-36, 0, 6] }, "left-hand": { "move": [15, 5, 6] } }
+        },
+        {
+          "at": 1,
+          "joints": {
+            "hips": { "move": [2, -1, 0] },
+            "chest": { "turn": [-8, 0, 12] },
+            "head": { "turn": [4, 0, -8] },
+            "left-hand": { "move": [8, 2, 4], "hold": 0 },
+            "right-hand": { "move": [0, 0, 0], "turn": [0, 0, 0] },
+            "tool": { "turn": [0, 0, 0] },
+            "right-foot": { "move": [4, 0, 1], "turn": [0, 0, 0] },
+            "left-foot": { "move": [-4, 0, -1], "turn": [0, 0, 0] }
+          }
+        }
+      ]
+    },
+    "eat": {
+      "seconds": 0.9,
+      "flowSeconds": 0.1,
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "hips": { "move": [0, 0, 0] },
+            "chest": { "turn": [2, 0, 6] },
+            "head": { "turn": [-4, 0, 0] },
+            "left-hand": { "move": [8, 18, 6], "turn": [0, 0, 0], "hold": 0 },
+            "right-hand": { "move": [0, 0, 0], "turn": [30, -18, 0] },
+            "tool": { "turn": [0, 0, 20] },
+            "right-foot": { "move": [1, 0, 0.6], "turn": [0, 0, 8] },
+            "left-foot": { "move": [-1, 0, -0.6], "turn": [0, 0, -14] }
+          }
+        },
+        { "at": 0.2, "joints": { "head": { "turn": [-10, 0, 0] }, "left-hand": { "move": [14, 24, 11] } } },
+        { "at": 0.35, "joints": { "head": { "turn": [2, 0, 0] }, "left-hand": { "move": [14, 19, 10] } } },
+        { "at": 0.5, "joints": { "head": { "turn": [-10, 0, 0] }, "left-hand": { "move": [14, 24, 11] } } },
+        { "at": 0.65, "joints": { "head": { "turn": [2, 0, 0] }, "left-hand": { "move": [14, 19, 10] } } },
+        { "at": 0.8, "joints": { "head": { "turn": [-10, 0, 0] }, "left-hand": { "move": [14, 24, 11] } } },
+        {
+          "at": 1,
+          "joints": {
+            "hips": { "move": [0, 0, 0] },
+            "chest": { "turn": [2, 0, 0] },
+            "head": { "turn": [4, 0, 0] },
+            "left-hand": { "move": [6, 10, 4], "hold": 0 },
+            "right-hand": { "move": [0, 0, 0], "turn": [30, -18, 0] },
+            "tool": { "turn": [0, 0, 20] },
+            "right-foot": { "move": [1, 0, 0.6] },
+            "left-foot": { "move": [-1, 0, -0.6] }
+          }
+        }
+      ]
+    },
+    "climb-rope": {
+      "seconds": 0.8,
+      "repeats": true,
+      "flowSeconds": 0.15,
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "hips": { "move": [0, -4, 0], "turn": [0, 0, 0] },
+            "chest": { "move": [0, 0, 0], "turn": [-6, 5, 0] },
+            "head": { "turn": [16, 0, 0] },
+            "right-hand": { "move": [8, 34, -9], "turn": [0, 0, 0] },
+            "tool": { "turn": [0, 0, 0] },
+            "left-hand": { "move": [8, 15, 9], "turn": [0, 0, 0], "hold": 0 },
+            "right-foot": { "move": [8, 4, -4], "turn": [20, 0, 0] },
+            "left-foot": { "move": [8, 12, 4], "turn": [20, 0, 0] }
+          }
+        },
+        {
+          "at": 0.5,
+          "joints": {
+            "hips": { "move": [0, -1, 0] },
+            "chest": { "turn": [-6, -5, 0] },
+            "right-hand": { "move": [8, 15, -9] },
+            "left-hand": { "move": [8, 34, 9] },
+            "right-foot": { "move": [8, 12, -4] },
+            "left-foot": { "move": [8, 4, 4] }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../schemas/moves.schema.json",
+  "formatVersion": 1,
+  "moves": {
+    "swing": [
+      { "kind": "windUp", "seconds": 0.05, "speedShare": 0.35 },
+      {
+        "kind": "strike", "seconds": 0.15, "speedShare": 0.35, "damage": 1, "freezeSeconds": 0.05,
+        "area": { "shape": "slice", "tiles": 1.5, "degrees": 180 },
+        "push": { "tiles": 1.4, "seconds": 0.2 }
+      },
+      { "kind": "rest", "seconds": 0.1, "speedShare": 0.35 }
+    ],
+    "charge": [
+      { "kind": "warn", "seconds": 0.8, "stopsAimingBefore": 0.25 },
+      {
+        "kind": "dash", "seconds": 0.9, "tiles": 6, "damage": 1, "atWall": "stunned",
+        "push": { "tiles": 2, "seconds": 0.25 }
+      },
+      { "kind": "rest", "seconds": 0.7 }
+    ],
+    "stunned": [{ "kind": "rest", "seconds": 1.6 }]
+  }
+}

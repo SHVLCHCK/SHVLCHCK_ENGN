@@ -1,12 +1,10 @@
-// 261226_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett;
-using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Playback;
-using Shvlchck.Music;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.DeepSett.Tests.Playback;
 
@@ -42,8 +40,8 @@ public sealed class MusicTests : IDisposable
 
         Assert.Equal(
             [
-                Forest, "combat", "Failure", "Failure", "Failure", "Failure", "PlayerDeath", "exploration",
-                "combat", "exploration", "combat", "Failure", "exploration",
+                Forest, "combat", "hit", "hit", "hit", "hit", "beaten", "exploration",
+                "combat", "exploration", "combat", "hit", "exploration",
             ],
             requests);
     }
@@ -85,7 +83,7 @@ public sealed class MusicTests : IDisposable
         IReadOnlyList<string> requests = Listen(game, "press menu-select\nhold move-right for 100 steps\nwait 60 steps");
 
         Assert.Equal([Forest, "combat", Burrow], requests);
-        Assert.Equal(MusicMood.Calm, game.Game.Moods.Mood);
+        Assert.Equal("calm", game.Game.Music.Mood);
     }
 
     [Fact]
@@ -97,7 +95,7 @@ public sealed class MusicTests : IDisposable
         folder.DrawFindingArea(inChest: "cake", forDoor: null, buried: null, "#S..C#");
         using HeadlessGame<DeepSettGame> game = StartPlaying();
 
-        Assert.Equal([Forest, "ItemGet"], Listen(game, "hold move-right for 120 steps\nwait 10 steps\npress use\nwait 5 steps"));
+        Assert.Equal([Forest, "item"], Listen(game, "hold move-right for 120 steps\nwait 10 steps\npress use\nwait 5 steps"));
     }
 
     [Fact]
@@ -108,10 +106,10 @@ public sealed class MusicTests : IDisposable
 
         using (HeadlessGame<DeepSettGame> game = StartPlaying())
         {
-            Assert.Equal([Forest, "Checkpoint"], Listen(game, RestAtTheFire));
+            Assert.Equal([Forest, "rest"], Listen(game, RestAtTheFire));
         }
 
-        folder.Change("music.json", "    \"rest\": \"checkpoint\",\n", string.Empty);
+        folder.Change("music.json", ", \"tune\": \"checkpoint\"", string.Empty);
         using HeadlessGame<DeepSettGame> withoutTune = StartPlaying();
         Assert.Equal([Forest], Listen(withoutTune, RestAtTheFire));
     }
@@ -138,7 +136,7 @@ public sealed class MusicTests : IDisposable
         IReadOnlyList<string> requests = Listen(game, "hold move-right for 60 steps\nwait 10 steps\npress use\nwait 30 steps");
 
         Assert.True(game.Game.Inventory!.Has("cake"));
-        Assert.Equal([Forest, "QuestComplete"], requests);
+        Assert.Equal([Forest, "questFinished"], requests);
     }
 
     /// <summary>The rules never depend on the music.</summary>
@@ -148,9 +146,9 @@ public sealed class MusicTests : IDisposable
         folder.DrawArea(FightRows);
         List<(Vector2 Feet, int HitsLeft, int EnemyCount)> withMusic = PlayAndWatch();
         folder.Change("music.json", "\"volume\": 0.8", "\"volume\": 0");
-        folder.Change("music.json", "\"fight\": \"combat\"", "\"fight\": \"exploration\"");
-        folder.Change("music.json", "\"hit\": \"failure\",", string.Empty);
-        folder.Change("music.json", "\"beaten\": \"playerDeath\",", string.Empty);
+        folder.Change("music.json", "\"state\": \"combat\"", "\"state\": \"exploration\"");
+        folder.Change("music.json", ", \"tune\": \"failure\"", string.Empty);
+        folder.Change("music.json", ", \"tune\": \"playerDeath\"", string.Empty);
 
         Assert.Equal(withMusic, PlayAndWatch());
 
@@ -209,28 +207,51 @@ public sealed class MusicTests : IDisposable
     }
 
     [Theory]
-    [InlineData("\"forest\": \"songs/forest.song\",", "", "The place 'forest' has no song")]
-    [InlineData("\"forest\": \"songs/forest.song\",", "\"forest\": \"songs/forest.song\", \"moon\": \"songs/forest.song\",", "There is no place 'moon'")]
-    [InlineData("\"badger\": \"boss\"", "\"badger\": \"bos\"", "has no state 'bos'")]
+    [InlineData("\"forest\": { \"song\": \"songs/forest.song\" },", "", "The game uses the place 'forest'")]
+    [InlineData("\"forest\": {", "\"moon\": { \"song\": \"songs/forest.song\" }, \"forest\": {", "The game has no place 'moon'")]
+    [InlineData("\"state\": \"boss\"", "\"state\": \"bos\"", "has no state 'bos'")]
     public void AMistakeIsFoundWhenTheGameStarts(string right, string wrong, string expected)
     {
         folder.Change("music.json", right, wrong);
 
         ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => HeadlessGame.Start(start => new DeepSettGame(start), data: folder.Data));
 
-        Assert.Contains("music.json", mistake.Message, StringComparison.Ordinal);
+        Assert.Contains("music.json, line ", mistake.Message, StringComparison.Ordinal);
         Assert.Contains(expected, mistake.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>A new moment must be given a tune, or be left out in the file on purpose.</summary>
-    [Fact]
-    public void EveryMomentAndMoodIsDecided()
+    /// <summary>A fight in which she is beaten, a pause, two places, and a rat that she runs away from.</summary>
+    [Theory]
+    [InlineData("fight")]
+    [InlineData("two-places")]
+    [InlineData("running-away")]
+    public void TheMusicChangesInTheSameStepsAsEver(string name)
     {
-        using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
-        MusicFile file = data.Read(MusicFile.FileName, MusicFile.Format);
+        string script;
 
-        Assert.All(Enum.GetValues<MusicMoment>(), moment => Assert.NotNull(MusicPlayer.FindStinger(file.Stingers, moment)));
-        Assert.Equal(["exploration", "combat", "boss"], Enum.GetValues<MusicMood>().Select(mood => MusicPlayer.FindState(file.States, mood)));
+        if (name == "fight")
+        {
+            folder.DrawArea(FightRows);
+            script = File.ReadAllText(Path.Combine(TestData.Recordings, "fight.txt")) + "\npress pause\nwait 100 steps\npress pause\nwait 300 steps";
+        }
+        else if (name == "two-places")
+        {
+            DrawTwoPlaces();
+            script = $"{RunToTheOtherArea}\nhold move-right for 70 steps\nwait 200 steps";
+        }
+        else
+        {
+            folder.Change("walk.json", "\"tilesPerSecond\": 5", "\"tilesPerSecond\": 9");
+            DrawTwoPlaces("...r.......", "SA........E", "...........");
+            script = "hold move-right for 100 steps\nwait 200 steps\nhold move-right for 70 steps\nwait 400 steps";
+        }
+
+        using HeadlessGame<DeepSettGame> game = Start();
+        MusicRecording recording = new(() => (game.Game.Music.Player, game.Game.Music.Volume));
+
+        game.Play("wait 30 steps\npress menu-select\n" + script, () => recording.Listen(game.StepCount));
+
+        recording.AssertIsAsSaved("Shvlchck.DeepSett.Tests", name);
     }
 
     private static IReadOnlyList<string> Listen(HeadlessGame<DeepSettGame> game, string script)

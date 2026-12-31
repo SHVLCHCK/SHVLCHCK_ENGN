@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -66,9 +66,12 @@ public sealed record FigureFile
     public static FigureFile Load(GameData data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
-        FigureFile file = data.Read(fileName, Format);
-        FigureCheck.ThrowIfWrong(fileName, FigureCheck.FindMistakes(file));
-        return file;
+        return data.ReadChecked(() =>
+        {
+            FigureFile file = data.Read(fileName, Format);
+            FigureCheck.ThrowIfWrong(fileName, FigureCheck.FindMistakes(file));
+            return file;
+        });
     }
 
     /// <summary>

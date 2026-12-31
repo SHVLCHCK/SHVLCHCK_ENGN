@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -14,4 +14,7 @@ public sealed record TileMark(string Name, int Column, int Row, FilePlace Place 
 {
     /// <summary>Gets the middle of the tile's lower side in the world, where the feet of a character are that stands in the tile.</summary>
     public Vector2 BottomCenter => new(Column + 0.5f, Row);
+
+    /// <summary>Gets the middle of the tile in the world, where something lies on a map that is seen from above.</summary>
+    public Vector2 Middle => new(Column + 0.5f, Row + 0.5f);
 }

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "room",
+  "description": "One room of the tunnels.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "kind": {
+      "description": "What the sign at the way to this room says: fight, treasure, lost for something that the village has lost, visitor, rest for a resting place, or hall for the hall of the Landlord.",
+      "type": "string"
+    },
+    "levels": {
+      "description": "On which levels it can be, counted from 1. Leave it out for all levels.",
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "waves": {
+      "description": "The files with its waves of enemies: the first one for the first level, the second one for the second level, and so on. The last one also counts for all deeper levels. The kinds fight, treasure and lost need it, and the others must not have it.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "map": {
+      "description": "The room from above. The viewer is below the last row. These marks have a meaning: heroine is where she begins, torch is a torch on the nearest wall, soft-wall is a wall that breaks when she hits it, heart is a heart that lies there, and way is a place in the first row where a way can lead on. A room has one or three of them, each a few tiles wide. Then there is what the kind of the room promises: treasure, lost and visitor, rope for rest, and rope, bell and landlord for hall. All marks in room-look.json work too. The game also uses each room mirrored.",
+      "type": "object",
+      "properties": {
+        "legend": {
+          "description": "What each character of the drawing in 'rows' is. A name here is one character that a US keyboard has, but not a space, a double quote or a backslash.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "description": "The ground of the tile. A ledge holds only what comes from above. A slope is named after the way that it goes up. A steep one is one tile long. A gentle one is two tiles long, so its low half and its high half stand side by side.",
+                "enum": [
+                  "empty",
+                  "solid",
+                  "ledge",
+                  "steepUpRight",
+                  "steepUpLeft",
+                  "gentleUpRightLow",
+                  "gentleUpRightHigh",
+                  "gentleUpLeftLow",
+                  "gentleUpLeftHigh"
+                ]
+              },
+              "mark": {
+                "description": "A name for what is at the tile. The game decides which names it knows and what they mean. Leave it out for a tile that is only ground or empty.",
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "patternErrorMessage": "lowercase letters, digits and single hyphens, such as start"
+              }
+            },
+            "required": [
+              "shape"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rows": {
+          "description": "The map as a drawing made of text, with one text for each row of tiles, from the top to the bottom. Each character is a tile that 'legend' explains. All rows need the same number of characters.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "legend",
+        "rows"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "kind",
+    "map"
+  ],
+  "additionalProperties": false
+}

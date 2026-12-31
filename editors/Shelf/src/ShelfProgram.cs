@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
@@ -17,15 +17,19 @@ internal enum ShelfPage
     Manual,
 }
 
-/// <summary>A shelf of cartridges. A click on one starts an editor or makes a new game.</summary>
+/// <summary>A shelf of cartridges. A click on one starts an editor or a game, or makes a new game.</summary>
 internal sealed partial class ShelfProgram : Game
 {
     private const string CartridgesFolder = "cartridges";
+    private const string WoodFolder = "wood";
     private const float FormWidth = 700f;
+    private const string AgentButton = "Use an AI Agent";
+    private const string DetailsButton = "Copy the details";
 
     private readonly ShelfServices services;
     private readonly PanelStyle style;
     private readonly IReadOnlyList<Cartridge> cartridges;
+    private readonly CaseFile caseLook;
     private readonly GameData data;
     private readonly GameMaker maker;
     private readonly GameManual manual;
@@ -46,9 +50,6 @@ internal sealed partial class ShelfProgram : Game
     /// <summary>The folder of the game that the player started last with "Play it".</summary>
     private string playedFolder = "";
 
-    /// <summary>Whether the game's folder already has a game of the engine.</summary>
-    private bool isExistingGame;
-
     private long stepNumber;
     private int stepsPerSecond = 60;
 
@@ -63,10 +64,12 @@ internal sealed partial class ShelfProgram : Game
         data = start.Data;
         style = data.Read(PanelStyle.FileName, PanelStyle.Format);
         cartridges = data.Read(CartridgeFile.FileName, CartridgeFile.Format).Cartridges;
+        caseLook = data.Read(CaseFile.FileName, CaseFile.Format);
         maker = new GameMaker(services.Programs, services.EngineFolder);
         manual = GameManual.Open(data);
         parentFolder = services.DocumentsFolder;
         UpdateForm();
+        UpdateAgentForm();
     }
 
     public ShelfPage Page { get; private set; }
@@ -82,6 +85,9 @@ internal sealed partial class ShelfProgram : Game
     public ManualPanel Manual => manualPanel ?? throw NotLoaded();
 
     public string Problem => problem;
+
+    /// <summary>Gets the text that the shelf put into the title bar, or null for its own name.</summary>
+    public string? TitleBarText => window?.TitleBarText;
 
     public string Missing => FindMissing();
 
@@ -99,7 +105,9 @@ internal sealed partial class ShelfProgram : Game
         window = devices.Window;
         screen = new ToolScreen(style, data, devices.Graphics);
         manualPanel = new ManualPanel(manual, devices.Graphics);
-        cartridgePage = new CartridgePage([.. cartridges.Select(cartridge => CreateShelfCartridge(cartridge, devices.Graphics))]);
+        WoodPictures wood = new(name => LoadPicture(WoodFolder, $"{name}.png", devices.Graphics));
+        cartridgePage = new CartridgePage(
+            [.. cartridges.Select(cartridge => CreateShelfCartridge(cartridge, devices.Graphics))], caseLook, wood);
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -107,7 +115,6 @@ internal sealed partial class ShelfProgram : Game
         stepNumber = time.StepNumber;
         stepsPerSecond = time.StepsPerSecond;
         StepMaker();
-        StepPrompt();
         player?.Step();
         Cartridges.Step();
         TakeFiles(input);
@@ -119,6 +126,7 @@ internal sealed partial class ShelfProgram : Game
 
         Screen.Begin(time, input);
         ShowPage();
+        window!.TitleBarText = Page == ShelfPage.Agent ? AgentPageTitle : null;
 
         // Asked after all controls, so that a field keeps the key for itself.
         if (Page is not (ShelfPage.Cartridges or ShelfPage.Manual) && Screen.WasKeyPressed(EditingKey.Escape))
@@ -166,13 +174,13 @@ internal sealed partial class ShelfProgram : Game
                         + "Add \"program\".")),
                 services.EngineFolder)
             : null;
-        return new ShelfCartridge(cartridge, LoadPicture(cartridge.Picture, graphics), launcher);
+        return new ShelfCartridge(cartridge, LoadPicture(CartridgesFolder, cartridge.Picture, graphics), launcher);
     }
 
-    /// <summary>The build copies the pictures next to the program. A missing or damaged one gives a plain cartridge.</summary>
-    private static SpriteSheet? LoadPicture(string name, GraphicsDevice graphics)
+    /// <summary>The build copies the pictures next to the program. A plain color stands in for a missing or damaged one.</summary>
+    private SpriteSheet? LoadPicture(string folder, string name, GraphicsDevice graphics)
     {
-        string path = Path.Combine(AppContext.BaseDirectory, CartridgesFolder, name);
+        string path = Path.Combine(services.PicturesFolder, folder, name);
 
         if (!File.Exists(path))
         {
@@ -197,6 +205,7 @@ internal sealed partial class ShelfProgram : Game
         if (wasBusy && !maker.IsBusy)
         {
             UpdateForm();
+            UpdateAgentForm();
         }
     }
 
@@ -242,7 +251,7 @@ internal sealed partial class ShelfProgram : Game
         Manual.Open(Page switch
         {
             ShelfPage.NewGame => "#make-a-new-game",
-            ShelfPage.Agent => "#make-it-with-an-ai-agent",
+            ShelfPage.Agent => "#use-an-ai-agent",
             _ => null,
         });
         Page = ShelfPage.Manual;
@@ -264,49 +273,6 @@ internal sealed partial class ShelfProgram : Game
         {
             Page = pageBeforeManual;
         }
-    }
-
-    private void ShowCartridges()
-    {
-        Screen.BeginArea("shelf", AreaSide.Rest);
-        Screen.Heading("SHVLCHCK");
-        Screen.Note("Pick a cartridge.");
-
-        if (Cartridges.Show(Screen, stepNumber) is ShelfCartridge chosen)
-        {
-            if (chosen.Cartridge.Does == CartridgeAction.NewGame)
-            {
-                Page = ShelfPage.NewGame;
-                UpdateForm();
-            }
-            else
-            {
-                Cartridges.Choose(chosen);
-            }
-        }
-
-        if (Screen.Button("Make it with an AI agent"))
-        {
-            OpenAgentPage();
-        }
-
-        Screen.SameLine();
-
-        if (Screen.Button("Manual"))
-        {
-            OpenOrCloseManual();
-        }
-
-        Screen.Hint("F1 opens it from everywhere.");
-        string status = Cartridges.FindStatus(stepNumber, stepsPerSecond);
-
-        if (status.Length > 0)
-        {
-            Screen.Text(status);
-        }
-
-        ShowDetails(Cartridges.Details);
-        Screen.EndArea();
     }
 
     private void ShowNewGame()
@@ -422,9 +388,9 @@ internal sealed partial class ShelfProgram : Game
         {
             Screen.SameLine();
 
-            if (Screen.Button("Make it with an AI agent"))
+            if (Screen.Button(AgentButton))
             {
-                OpenAgentPage();
+                OpenAgentPageForMadeGame();
             }
         }
 
@@ -447,7 +413,7 @@ internal sealed partial class ShelfProgram : Game
     /// <summary>A button for what went wrong, which is too long to read on the screen.</summary>
     private void ShowDetails(string details)
     {
-        if (details.Length > 0 && Screen.Button("Copy the details"))
+        if (details.Length > 0 && Screen.Button(DetailsButton))
         {
             window!.CopyText(details);
         }
@@ -490,6 +456,11 @@ internal sealed partial class ShelfProgram : Game
             {
                 AddResource(answer.Path);
             }
+            else if (answer.Question == agentFolderQuestion.Name)
+            {
+                agentLocation = answer.Path;
+                ChangeAgentForm();
+            }
             else
             {
                 parentFolder = answer.Path;
@@ -498,7 +469,7 @@ internal sealed partial class ShelfProgram : Game
         }
 
         // Elsewhere nobody would see that a file was taken.
-        if (Page == ShelfPage.Agent && !isPromptWaiting)
+        if (Page == ShelfPage.Agent && !maker.IsBusy)
         {
             foreach (DroppedFile file in input.DroppedFiles)
             {
@@ -513,7 +484,6 @@ internal sealed partial class ShelfProgram : Game
         problem = maker.FindProblem(gameName, parentFolder) ?? "";
         string folder = GameFolder;
         pathLine = folder.Length == 0 ? "" : $"The game's folder: {folder}";
-        isExistingGame = folder.Length > 0 && File.Exists(Path.Combine(folder, "engine-folder.txt"));
     }
 
     private string Dots()

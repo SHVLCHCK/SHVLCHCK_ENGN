@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Step on grass",
+  "about": "Step on grass. It is made while it plays.",
+  "theme": "sounds",
+  "group": "Steps",
+  "tags": [
+    "dungeon"
+  ],
+  "views": [
+    "2d",
+    "3d"
+  ],
+  "style": "realistic",
+  "colors": {},
+  "sound": {
+    "kind": "step",
+    "ground": "grass",
+    "strength": 0.45,
+    "size": 1,
+    "grains": 120,
+    "variety": 0.6
+  }
+}

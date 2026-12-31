@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>What a <see cref="DrawItem"/> or a <see cref="DrawBatch"/> draws.</summary>
@@ -56,4 +56,13 @@ internal enum DrawKind : byte
 /// <param name="Layer">Its draw layer.</param>
 /// <param name="IsLit">Whether it is a sprite or a painting that takes the light of the world. A mesh knows that itself.</param>
 /// <param name="IsOnSurface">Whether it is a painting that lies on what is solid there, or a pattern on a ball. The shader finds out what hides it.</param>
-internal readonly record struct DrawItem(DrawKind Kind, int Index, int Layer, bool IsLit = false, bool IsOnSurface = false);
+internal readonly record struct DrawItem(DrawKind Kind, int Index, int Layer, bool IsLit = false, bool IsOnSurface = false)
+{
+    /// <summary>
+    /// Gets the number of the figure in <see cref="DrawList.FigurePlaces"/> that a sprite is a part of, counted from 1, or 0 when it is a whole thing.
+    /// </summary>
+    public int FigureNumber { get; init; }
+
+    /// <summary>Gets whether it comes before the other see-through things of its layer.</summary>
+    public bool IsBelowOthers { get; init; }
+}

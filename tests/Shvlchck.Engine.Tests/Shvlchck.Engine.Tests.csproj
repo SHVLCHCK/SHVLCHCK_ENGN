@@ -14,6 +14,7 @@
     <ProjectReference Include="../../src/Shvlchck.Dragging/Shvlchck.Dragging.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Manuals/Shvlchck.Manuals.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.MapViews/Shvlchck.MapViews.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
@@ -28,12 +29,30 @@
     <ProjectReference Include="../../src/Shvlchck.Floating/Shvlchck.Floating.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Effects/Shvlchck.Effects.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Battles/Shvlchck.Battles.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.BattleViews/Shvlchck.BattleViews.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Fights/Shvlchck.Fights.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Finds/Shvlchck.Finds.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
     <ProjectReference Include="../../src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.StoryMaps/Shvlchck.StoryMaps.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Platforming/Shvlchck.Platforming.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Quests/Shvlchck.Quests.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Records/Shvlchck.Records.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Figures/Shvlchck.Figures.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
     <ProjectReference Include="../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Numbers/Shvlchck.Numbers.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.LevelPlans/Shvlchck.LevelPlans.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Inventory/Shvlchck.Inventory.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.InventoryViews/Shvlchck.InventoryViews.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.JointedFigures/Shvlchck.JointedFigures.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.MapRooms/Shvlchck.MapRooms.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Traps/Shvlchck.Traps.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.TrapViews/Shvlchck.TrapViews.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
   </ItemGroup>
 

@@ -6,7 +6,7 @@
     <!-- The recorded tour, and copies of the data files that it was made with. -->
     <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
     <!-- The copy has only the files that change a run. These belong to the real game, which cannot start without them. -->
-    <None Include="../../games/prototypes/Spadework/src/data/game.json;../../games/prototypes/Spadework/src/data/input.json;../../games/prototypes/Spadework/src/data/look.json;../../games/prototypes/Spadework/src/data/camera.json;../../games/prototypes/Spadework/src/data/hero.json;../../games/prototypes/Spadework/src/data/rules.json;../../games/prototypes/Spadework/src/data/creatures.json;../../games/prototypes/Spadework/src/data/menus.json;../../games/prototypes/Spadework/src/data/settings.json;../../games/prototypes/Spadework/src/data/effects.json;../../games/prototypes/Spadework/src/data/music.json"
+    <None Include="../../games/prototypes/Spadework/src/data/game.json;../../games/prototypes/Spadework/src/data/input.json;../../games/prototypes/Spadework/src/data/look.json;../../games/prototypes/Spadework/src/data/camera.json;../../games/prototypes/Spadework/src/data/hero.json;../../games/prototypes/Spadework/src/data/rules.json;../../games/prototypes/Spadework/src/data/creatures.json;../../games/prototypes/Spadework/src/data/menus.json;../../games/prototypes/Spadework/src/data/settings.json;../../games/prototypes/Spadework/src/data/effects.json;../../games/prototypes/Spadework/src/data/moods.json;../../games/prototypes/Spadework/src/data/music.json"
           Link="Recordings/data/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/prototypes/Spadework/src/data/sounds/*"
@@ -30,12 +30,20 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The same creatures as a file for the libraries of the engine, which are compared with those of this game. -->
+    <None Include="../Shvlchck.Enemies.Tests/Trials/ready/spadework.enemies.json" Link="Trials/spadework.enemies.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shvlchck.Platforming.Tests/TestFeel.cs" Link="Platforming/TestFeel.cs" />
     <Compile Include="../Shared/GroundCheck.cs" Link="GroundCheck.cs" />
     <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
+    <Compile Include="../Shared/MusicRecording.cs" Link="MusicRecording.cs" />
     <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
     <Compile Include="../Shared/SavedPicture.cs" Link="SavedPicture.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
+    <ProjectReference Include="../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
     <ProjectReference Include="../../games/prototypes/Spadework/art/Spadework.Art.csproj" />
     <ProjectReference Include="../../games/prototypes/Spadework/src/Spadework.csproj" />
   </ItemGroup>

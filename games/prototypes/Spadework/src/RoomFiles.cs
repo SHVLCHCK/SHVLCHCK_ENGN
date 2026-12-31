@@ -1,10 +1,11 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Animation;
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework.Drawing;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Graphics;
+using Shvlchck.Platforming;
 
 namespace Shvlchck.Games.Spadework;
 
@@ -38,7 +39,7 @@ internal sealed record RoomFiles(
     IReadOnlyList<string> LevelFileNames,
     MenusFile Menus,
     SoundsFile Sounds,
-    MusicFile Music,
+    MoodsFile Moods,
     EffectsFile Effects)
 {
     public IReadOnlyList<LevelSummary> GetLevelSummaries()
@@ -54,7 +55,7 @@ internal sealed record RoomFiles(
     {
         LevelListFile levelList = LevelListFile.Read(data);
         CreaturesFile creatures = CreaturesFile.Read(data);
-        RoomRules rules = new(FeelFile.Read(data, stepsPerSecond), RulesFile.Read(data), creatures.Rules);
+        RoomRules rules = new(PlatformerFeel.Load(data, "feel.json", stepsPerSecond), RulesFile.Read(data), creatures.Rules);
         LookFile look = LookFile.Read(data);
         TilePicturesFile tiles = TilePicturesFile.Read(data, look.Tiles);
         CheckDecorations(look, tiles);
@@ -74,7 +75,7 @@ internal sealed record RoomFiles(
             levelFileNames,
             MenusFile.Read(data),
             data.Read(SoundsFile.FileName, SoundsFile.Format),
-            data.Read(MusicFile.FileName, MusicFile.Format),
+            data.Read(MoodsFile.FileName, MoodsFile.Format),
             data.Read(EffectsFile.FileName, EffectsFile.Format));
     }
 

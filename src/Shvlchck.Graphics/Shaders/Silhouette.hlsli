@@ -7,6 +7,7 @@ cbuffer Scene : register(b0, space1)
     float4x4 WorldToClip;
     float4 RightOf[3];
     float4 UpOf[3];
+    float4 RightOfViewer;
 };
 
 cbuffer Placement : register(b1, space1)
@@ -23,6 +24,9 @@ cbuffer Placement : register(b1, space1)
     float Rotation;
     float2 Size;
     float Facing;
+    float ExtraHeight; // The last numbers are for a part of a figure, and 0 for a whole thing.
+    float2 ToFigure;
+    float LastTurn;
     float Unused;
 };
 

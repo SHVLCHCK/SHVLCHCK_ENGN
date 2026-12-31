@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../schemas/finds.schema.json",
+  "formatVersion": 1,
+  "things": {
+    "shovel": { "name": "Shovel", "about": "Sweeps in a half circle. Good when they come from all sides." },
+    "pickaxe": { "name": "Pickaxe", "about": "Slow and narrow, but it hits like a falling rock." },
+    "trowels": { "name": "Two trowels", "about": "Two quick stabs, one after the other. She has to stand close." },
+    "jar-of-bees": { "name": "Jar of bees", "about": "The bees look for somebody to sting by themselves." },
+    "jar-of-honey": { "name": "Jar of honey", "about": "Leaves a puddle in which everybody sticks." },
+    "jar-of-thunder": { "name": "Jar of thunder", "about": "Throws back and dazes everybody around her." },
+    "candle-helmet": { "name": "Helmet with a candle", "about": "Walls of soft earth glow in its light." },
+    "cooking-pot": { "name": "Cooking pot", "about": "A hard head for two more hearts. It is heavy, though." },
+    "beekeeper-hat": { "name": "Hat of a beekeeper", "about": "A bee lives in it and helps, and every jar holds more bees." },
+    "red-hat": { "name": "Red hat", "about": "She is in a hurry: quicker swings, but one heart fewer." },
+    "rolling-boots": { "name": "Rolling boots", "about": "Round soles. A roll goes much farther, but she runs a bit slower." },
+    "felt-slippers": { "name": "Felt slippers", "about": "She runs like a mouse, but has no firm stand for a push." },
+    "hobnailed-boots": { "name": "Hobnailed boots", "about": "Every fifth swing that hits shakes the ground. A roll is shorter." },
+    "badger-boots": { "name": "Badger boots", "about": "She digs twice as fast, and whoever falls in stays longer." },
+    "clover": { "name": "Four-leaf clover", "about": "Bricks turn up more often." },
+    "cracked-bell": { "name": "Cracked bell", "about": "Whoever she beats bursts with a clang and hurts everybody near." },
+    "honey-spoon": { "name": "Honey spoon", "about": "Not a crumb is lost: a honey cake heals more, and honey sticks longer." },
+    "horseshoe": { "name": "Horseshoe magnet", "about": "Bricks and hearts fly to her from twice as far away." },
+    "brick": { "name": "Brick", "about": "The village needs many of them. A bag holds them only in squares of 20.", "canBeSeveral": true },
+    "honey-cake": { "name": "Honey cake", "about": "Eat it at any time, also in a fight, to get hearts back.", "canBeSeveral": true }
+  }
+}

@@ -46,7 +46,20 @@ The game can keep your files beside itself, so that you can play on another comp
 
 - Your files are then in the folder `data` beside the game. To take everything with you, copy the whole folder that has the game.
 - To install a new version, replace only the program and leave `data` where it is.
-- **Stop being portable** is in the same place. It copies your files back to your own folder on this computer. If your own folder has different files, the game asks before replacing them. Keep a copy first if you want both sets. The old `data` folder stays beside the game under a name such as `data-unused`.
+- **Stop being portable** is in the same place. It copies your saves and settings back to your own folder on this computer. If your own folder has different files, the game asks before replacing them. Keep a copy first if you want both sets. The folder `data` is then packed into a file such as `data-2026-12-30.zip` beside the game.
+
+## Change the game
+
+You can change the pictures, sounds, texts and numbers of the game.
+
+1. Choose **Make portable** in the settings. All files of the game are then in the folder `data/game` beside it.
+2. Change a file there. Texts and numbers are in files that end with `.json`, which every text editor opens.
+3. Start the game again.
+
+- You can also make a folder `mods` beside the game and put only the changed files there, with the same names and folders as in `data/game`. This works without making the game portable, and `mods` counts first.
+- When a file has a mistake, the game says which file and line it is, and uses its own file.
+- To have the original again, delete the changed file.
+- A new version of the game keeps the files that you changed, and renews all others.
 
 ## Start the game
 

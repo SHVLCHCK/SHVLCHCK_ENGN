@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../schemas/music.schema.json",
+  "formatVersion": 1,
+  "song": "songs/test1.song",
+  "volume": 0.8,
+  "menuVolume": 0.4,
+  "moods": [
+    { "name": "bearNear", "state": "combat", "lastsOnSeconds": 2, "shortestSeconds": 4 },
+    { "name": "calm", "state": "exploration" }
+  ],
+  "tunes": [
+    { "name": "arrived", "tune": "victory" }
+  ]
+}

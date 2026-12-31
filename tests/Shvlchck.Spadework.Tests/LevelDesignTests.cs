@@ -1,11 +1,11 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Files;
-using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.Rules;
+using Shvlchck.Platforming;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests;
@@ -143,7 +143,7 @@ public sealed class LevelDesignTests
     {
         PlatformerCharacter character = new(map, rules.Feel, from, stepsPerSecond);
         Digger digger = new(map, level.LooseEarth, rules.Play.Digging, rules.Feel.Size, new RoomEvents(), stepsPerSecond);
-        CharacterInput down = new(0f, IsJumpPressed: false, IsJumpHeld: false, Down: 1f);
+        PlatformerInput down = new(0f, IsJumpPressed: false, IsJumpHeld: false, Down: 1f);
 
         for (int step = 0; step < 10 * stepsPerSecond; step++)
         {

@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -14,6 +14,7 @@ internal enum Sign
     ArrowRight,
     Cross,
     Magnifier,
+    Info,
 }
 
 /// <summary>Round corners, circles and signs, painted once for the size in which they are used, so that their edges are sharp.</summary>
@@ -134,6 +135,9 @@ internal sealed class Shapes : IDisposable
                 || IsNearLine(place, new(0.3f, 0f), new(-0.25f, 0.55f), 0.14f),
             Sign.Cross => IsNearLine(place, new(-0.45f, -0.45f), new(0.45f, 0.45f), 0.13f)
                 || IsNearLine(place, new(-0.45f, 0.45f), new(0.45f, -0.45f), 0.13f),
+            Sign.Info => IsBetween(place.Length(), 0.8f, 1f)
+                || Vector2.Distance(place, new(0f, -0.4f)) <= 0.14f
+                || IsNearLine(place, new(0f, -0.08f), new(0f, 0.45f), 0.12f),
             _ => IsBetween((place - new Vector2(-0.2f, -0.2f)).Length(), 0.4f, 0.62f)
                 || IsNearLine(place, new(0.25f, 0.25f), new(0.75f, 0.75f), 0.14f),
         };

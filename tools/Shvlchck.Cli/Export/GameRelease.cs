@@ -1,11 +1,11 @@
-// 261229_code
-// 261229_documentation
+// 261231_code
+// 261231_documentation
 using System.IO.Compression;
 using Shvlchck.Cli.External;
 
 namespace Shvlchck.Cli.Export;
 
-/// <summary>Puts an exported game where visitors of the repository can download it, next to the game's source.</summary>
+/// <summary>Puts an exported game into a zip, next to the game's source or in a folder that somebody chose.</summary>
 internal sealed class GameRelease(IProgramRunner programs)
 {
     private const string FolderName = "release";
@@ -21,7 +21,7 @@ internal sealed class GameRelease(IProgramRunner programs)
 
     /// <summary>Moves the exported game into a zip in the release folder. The zip of an earlier export is replaced.</summary>
     /// <param name="exportFolder">The folder with the .exe or .app and the files that belong to it. It is deleted afterwards.</param>
-    /// <param name="releaseFolder">The result of <see cref="FindFolder"/>.</param>
+    /// <param name="releaseFolder">The result of <see cref="FindFolder"/>, or another folder.</param>
     /// <param name="name">What to call the zip.</param>
     /// <param name="platform">The system that the game was exported for.</param>
     /// <returns>The path of the zip.</returns>

@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using Shvlchck.Core;
 
@@ -60,7 +60,7 @@ public sealed class Sound
     public static Sound Load(GameData data, string name)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return FromWav(data.ReadBytes(name), name);
+        return data.ReadChecked(() => FromWav(data.ReadBytes(name), name));
     }
 
     /// <summary>Makes a sound from samples that the game worked out itself.</summary>

@@ -15,6 +15,7 @@
     <ProjectReference Include="../../../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
     <ProjectReference Include="../../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
     <ProjectReference Include="../../../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
+    <ProjectReference Include="../../../../src/Shvlchck.Records/Shvlchck.Records.csproj" />
     <InternalsVisibleTo Include="Shvlchck.Roadworks.Tests" />
   </ItemGroup>
 

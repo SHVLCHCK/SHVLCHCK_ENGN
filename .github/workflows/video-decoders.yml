@@ -1,0 +1,59 @@
+name: Video decoders
+
+# Builds the libraries that show the engine's intro, for a release of the engine. docs/dev/Video-Decoders.md says what to do with
+# the results. It runs only when their versions or the way they are built change, or when somebody starts it by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [development]
+    paths:
+      - .github/workflows/video-decoders.yml
+      - tools/Shvlchck.Cli/Videos/VideoDecoder*.cs
+
+# This workflow only reads the repository, and uses no secrets. It publishes nothing by itself.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.computer }}
+    timeout-minutes: 45
+    strategy:
+      # One push should show the problems of both systems.
+      fail-fast: false
+      matrix:
+        include:
+          - system: win-x64
+            computer: windows-latest
+          - system: osx-arm64
+            computer: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # The last line that this writes is the checksum for VideoDecoderPackage.cs.
+      - name: Build the decoders
+        run: dotnet run --project tools/Shvlchck.Cli -- decoders --build
+
+      - name: Download SDL3
+        run: dotnet run --project tools/Shvlchck.Cli -- setup
+
+      # Reads both intro videos with the new decoders. Drawing them needs a graphics card, so that part is left out.
+      - name: Try the decoders
+        run: >
+          dotnet run --project tests/Shvlchck.Videos.Tests --
+          -class "Shvlchck.Videos.Tests.VideoStreamTests" -class "Shvlchck.Videos.Tests.DecoderLayoutTests"
+
+      - name: Keep the package
+        uses: actions/upload-artifact@v7
+        with:
+          path: artifacts/native/video-decoders/video-decoders-*-${{ matrix.system }}.zip
+          archive: false
+          if-no-files-found: error

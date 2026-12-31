@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Step on wood",
+  "about": "Step on wood. It is made while it plays.",
+  "theme": "sounds",
+  "group": "Steps",
+  "tags": [
+    "dungeon"
+  ],
+  "views": [
+    "2d",
+    "3d"
+  ],
+  "style": "realistic",
+  "colors": {},
+  "sound": {
+    "kind": "step",
+    "ground": "wood",
+    "strength": 0.4,
+    "size": 1,
+    "variety": 0.6
+  }
+}

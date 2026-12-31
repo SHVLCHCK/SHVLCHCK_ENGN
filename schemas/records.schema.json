@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "records",
+  "description": "The lists of the best results that a game keeps for the player.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "lists": {
+      "description": "The lists. Each one can have parts, such as one for each course. The game names them when it offers a result.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "A name of your own, such as \"scores\". The results of the player are kept under it, so do not change it later.",
+            "type": "string"
+          },
+          "better": {
+            "description": "Which result is better.",
+            "enum": [
+              "more",
+              "less"
+            ]
+          },
+          "kind": {
+            "description": "What a result is.",
+            "enum": [
+              "number",
+              "time"
+            ]
+          },
+          "count": {
+            "description": "How many results are kept in each part of the list. 1 keeps only the best one.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "name",
+          "better",
+          "kind",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "lists"
+  ],
+  "additionalProperties": false
+}

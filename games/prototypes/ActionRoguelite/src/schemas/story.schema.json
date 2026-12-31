@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "story",
+  "description": "The story: the beginning, the end, the letters of the Landlord and what he says.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "beginning": {
+      "description": "The pages of the beginning, which come once for each new game.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "The words. Keep them short, so that they fit into a narrow window with large text.",
+            "type": "string"
+          },
+          "looks": {
+            "description": "Where the camera looks: 'well', 'start', the name of a building, or left out to look at her.",
+            "type": "string"
+          },
+          "who": {
+            "description": "Who is named above the words, or left out for the story itself.",
+            "type": "string"
+          },
+          "showsLandlord": {
+            "description": "Whether the Landlord stands in the village while this page is read.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "ending": {
+      "description": "The pages of the end, which come once after the bell hangs in its tower.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "The words. Keep them short, so that they fit into a narrow window with large text.",
+            "type": "string"
+          },
+          "looks": {
+            "description": "Where the camera looks: 'well', 'start', the name of a building, or left out to look at her.",
+            "type": "string"
+          },
+          "who": {
+            "description": "Who is named above the words, or left out for the story itself.",
+            "type": "string"
+          },
+          "showsLandlord": {
+            "description": "Whether the Landlord stands in the village while this page is read.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "lettersAfterNights": {
+      "description": "His letters after a night, one for each night, in their order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "The words. Keep them short, so that they fit into a narrow window with large text.",
+            "type": "string"
+          },
+          "looks": {
+            "description": "Where the camera looks: 'well', 'start', the name of a building, or left out to look at her.",
+            "type": "string"
+          },
+          "who": {
+            "description": "Who is named above the words, or left out for the story itself.",
+            "type": "string"
+          },
+          "showsLandlord": {
+            "description": "Whether the Landlord stands in the village while this page is read.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "lettersWhileBuilding": {
+      "description": "His letters while the village is built again, one for each building that rises, in their order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "The words. Keep them short, so that they fit into a narrow window with large text.",
+            "type": "string"
+          },
+          "looks": {
+            "description": "Where the camera looks: 'well', 'start', the name of a building, or left out to look at her.",
+            "type": "string"
+          },
+          "who": {
+            "description": "Who is named above the words, or left out for the story itself.",
+            "type": "string"
+          },
+          "showsLandlord": {
+            "description": "Whether the Landlord stands in the village while this page is read.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "hall": {
+      "description": "What he says in his hall. No words are heard, and it never stops the fight.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "His name above the words.",
+          "type": "string"
+        },
+        "begins": {
+          "description": "What he says when the fight begins.",
+          "type": "string"
+        },
+        "stages": {
+          "description": "What he says at the second stage, at the third, and so on.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "beaten": {
+          "description": "What he says when he is beaten.",
+          "type": "string"
+        },
+        "seconds": {
+          "description": "How long the words stay.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "name",
+        "begins",
+        "stages",
+        "beaten",
+        "seconds"
+      ],
+      "additionalProperties": false
+    },
+    "voices": {
+      "description": "The voice in voices.json of everybody who speaks, by the name that the conversations give them.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "landlordLook": {
+      "description": "How the Landlord looks when he comes up into the village.",
+      "type": "object",
+      "properties": {
+        "figure": {
+          "description": "The file with its joints and pictures, which the art program wrote.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "movements": {
+          "description": "The file with its movements.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "height": {
+          "description": "How high it is from the ground to the top, in tiles.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 20
+        },
+        "spotSize": {
+          "description": "How wide the soft dark spot below it is from left to right, and from front to back, in tiles.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "spotDarkness": {
+          "description": "How dark that spot is, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "figure",
+        "movements",
+        "height",
+        "spotSize",
+        "spotDarkness"
+      ],
+      "additionalProperties": false
+    },
+    "landlordStandsAt": {
+      "description": "Where he stands there, in tiles.",
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "texts": {
+      "description": "The small texts of the pages.",
+      "type": "object",
+      "properties": {
+        "hint": {
+          "description": "Below a page. {menu-select} and {pause} are replaced by the names of the keys.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hint"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "beginning",
+    "ending",
+    "lettersAfterNights",
+    "lettersWhileBuilding",
+    "hall",
+    "voices",
+    "landlordLook",
+    "landlordStandsAt",
+    "texts"
+  ],
+  "additionalProperties": false
+}

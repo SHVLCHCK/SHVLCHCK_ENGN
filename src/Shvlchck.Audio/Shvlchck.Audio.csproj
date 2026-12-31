@@ -15,6 +15,9 @@
     <!-- Voices are made while the mixer plays them. -->
     <InternalsVisibleTo Include="Shvlchck.Voices" />
     <InternalsVisibleTo Include="Shvlchck.Voices.Tests" />
+    <!-- The sound of a video goes through the mixer as music does. -->
+    <InternalsVisibleTo Include="Shvlchck.Videos" />
+    <InternalsVisibleTo Include="Shvlchck.Videos.Tests" />
     <!-- Rain, thunder, steps and other effects are made while the mixer plays them. -->
     <InternalsVisibleTo Include="Shvlchck.SoundMaking" />
     <InternalsVisibleTo Include="Shvlchck.SoundMaking.Tests" />

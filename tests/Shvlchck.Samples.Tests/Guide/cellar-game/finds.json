@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../schemas/finds.schema.json",
+  "formatVersion": 1,
+  "things": {
+    "cellar-key": { "name": "Cellar key", "about": "Cold and rusty." },
+    "lamp": { "name": "Lamp", "about": "It still has oil." }
+  },
+  "chests": {
+    "key-chest": { "holds": { "cellar-key": 1 } },
+    "lamp-chest": { "holds": { "lamp": 1 } }
+  },
+  "doors": {
+    "cellar-door": { "needsThing": "cellar-key", "lockedSays": "The door is locked." }
+  }
+}

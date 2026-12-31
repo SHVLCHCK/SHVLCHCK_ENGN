@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Bell rings",
+  "about": "A large bell is struck: a clang, sparks at its side, and a ring of light that runs over the ground.",
+  "theme": "hits",
+  "group": "Heavy hit",
+  "tags": ["bell", "clang", "ring", "daze", "boss"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "hot": "#fff3b8", "ember": "#ffb02e", "ring": "#ffe07d" },
+  "controls": [
+    { "name": "Sparks", "about": "How many sparks fly.", "most": 4, "changes": ["sparks.count"] },
+    { "name": "Ring", "about": "How far the ring of light runs.", "most": 3, "changes": ["ring.size"] }
+  ],
+  "parts": [
+    { "id": "shake", "kind": "feel", "shake": 0.08, "seconds": 0.3 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.5, "vibrateQuick": 0.6, "seconds": 0.25 },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "liesOnGround": true, "color": "ring", "size": ["swell", 3.4],
+      "opacity": ["fade", 0.7], "seconds": 0.45, "ringWidth": 0.1
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "disk", "color": "hot", "endColor": "ember",
+      "count": [12, 16], "life": [0.3, 0.7], "size": ["fade", 0.07, 0.13], "up": 1,
+      "spread": 0.2, "sidewaysSpeed": [0.6, 3.6], "upwardSpeed": [0.5, 3.5], "gravity": 11, "slowing": 0.6, "shine": 1, "halo": 1
+    },
+    { "id": "clang", "kind": "sound", "file": "effects/sounds/metal-hit.json", "volume": 0.9, "pitch": [0.52, 0.56] }
+  ]
+}

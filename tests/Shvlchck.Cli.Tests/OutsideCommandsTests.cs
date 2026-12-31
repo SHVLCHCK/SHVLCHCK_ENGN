@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 using System.Net;
 using System.Text.Json;
 using Shvlchck.Cli.Data;
@@ -82,7 +82,7 @@ public sealed class OutsideCommandsTests : IDisposable
             Path.Combine(libraryFolder, Sdl3StaticBuilder.ReceiptFileName), Sdl3StaticBuilder.DescribeBuild(Sdl3Source.Pinned, platform));
         FolderPicture engineBefore = new(engine.FullPath);
         FakePrograms programs = new((_, arguments) => arguments[0] == "msbuild" ? DescribeProject() : Compile(arguments));
-        ExportCommand export = new(CreateSdl3Builder(programs), programs, () => platform, output, errors);
+        ExportCommand export = new(CreateSdl3Builder(programs), decoderInstaller: null!, programs, () => platform, output, errors);
 
         int exitCode = await export.RunAsync(game.FullPath);
 

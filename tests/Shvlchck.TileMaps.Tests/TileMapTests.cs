@@ -1,5 +1,6 @@
-// 261226_code
-// 261226_documentation
+// 261231_code
+// 261231_documentation
+using System.Numerics;
 using System.Text.Json.Serialization;
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
@@ -9,6 +10,41 @@ namespace Shvlchck.TileMaps.Tests;
 
 public sealed class TileMapTests
 {
+    [Fact]
+    public void AMirroredMapHasItsSlopesAndMarksOnTheOtherSide()
+    {
+        TileShape[,] shapes = new TileShape[3, 2];
+        shapes[0, 0] = TileShape.SteepUpRight;
+        shapes[1, 0] = TileShape.Solid;
+        shapes[2, 1] = TileShape.GentleUpLeftHigh;
+        TileMap map = new(shapes, [new TileMark("door", 0, 1)]) { IsSolidAboveAndBelow = true };
+
+        TileMap mirrored = map.Mirror();
+
+        Assert.Equal(TileShape.SteepUpLeft, mirrored.GetShape(2, 0));
+        Assert.Equal(TileShape.Solid, mirrored.GetShape(1, 0));
+        Assert.Equal(TileShape.GentleUpRightHigh, mirrored.GetShape(0, 1));
+        Assert.Equal((2, 1), (mirrored.Marks[0].Column, mirrored.Marks[0].Row));
+        Assert.True(mirrored.IsSolidAboveAndBelow);
+        Assert.Equal(new Vector2(2.75f, 1f), map.MirrorPlace(new Vector2(0.25f, 1f)));
+    }
+
+    [Fact]
+    public void AMapThatIsMirroredTwiceIsTheSameAgain()
+    {
+        TileShape[] all = Enum.GetValues<TileShape>();
+        TileShape[,] shapes = new TileShape[all.Length, 1];
+
+        for (int column = 0; column < all.Length; column++)
+        {
+            shapes[column, 0] = all[column];
+        }
+
+        TileMap twice = new TileMap(shapes).Mirror().Mirror();
+
+        Assert.Equal(all, Enumerable.Range(0, all.Length).Select(column => twice.GetShape(column, 0)));
+    }
+
     [Fact]
     public void AChangedCopyLeavesTheMapAsItWas()
     {
@@ -79,6 +115,16 @@ public sealed class TileMapTests
 
         string message = Assert.Throws<ArgumentException>(() => new TileMap(new TileShape[2, 2], [new TileMark("start", 2, 0)])).Message;
         Assert.Contains("The mark 'start' is at column 2 and row 0", message);
+    }
+
+    [Fact]
+    public void AllMarksWithANameAreFoundInTheirOrder()
+    {
+        TileMap map = new(new TileShape[4, 1], [new TileMark("rat", 2, 0), new TileMark("door", 1, 0), new TileMark("rat", 0, 0)]);
+
+        Assert.Equal([2, 0], map.FindMarks("rat").Select(mark => mark.Column));
+        Assert.Empty(map.FindMarks("bat"));
+        Assert.Equal(new Vector2(1.5f, 0.5f), map.FindMarks("door").Single().Middle);
     }
 
     [Fact]

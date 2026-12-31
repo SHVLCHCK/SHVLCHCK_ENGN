@@ -72,6 +72,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><a href="#when-it-is-stuck-or-says-it-is-done-although-it-is-not">When it is stuck, or says it is done although it is not</a></td></tr>
 <tr><td><a href="#when-the-engine-lacks-something">When the engine lacks something</a></td></tr>
 <tr><td><a href="#an-example">An example</a></td></tr>
+<tr><td><a href="#example-a-mini-golf-game">Example: a mini golf game</a></td></tr>
 <tr><td><a href="#what-you-get">What you get</a></td></tr>
 <tr><td><a href="#a-manual-that-is-good-to-read-on-a-screen">A manual that is good to read on a screen</a></td></tr>
 <tr><td><a href="#what-the-ai-agent-cannot-do">What the AI agent cannot do</a></td></tr>
@@ -104,17 +105,17 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 </li>
 </ul>
 <h2 id="from-nothing-to-a-game">From nothing to a game</h2>
-<p>The <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/Shelf/docs/man/README.md">shelf</a> is a small program of the engine with cartridges. It makes a game for you, and fills in the prompt. These steps are also shown in it.</p>
+<p>The <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/Shelf/docs/man/README.md">shelf</a> is a small program of the engine with cartridges. It makes a game for you, and fills in the prompt.</p>
 <ol>
 <li>Get the engine: on <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN">its page</a>, choose <strong>Code</strong> and then <strong>Download ZIP</strong>, and unpack it into a folder of your choice.
 </li>
 <li>Install the .NET 11 SDK, if you do not have it, and double-click <strong>start/Windows/Shelf.cmd</strong> (on a Mac, <strong>start/MacOS/Shelf.command</strong>) in the engine's folder. The shelf opens.
 </li>
-<li>On the shelf, open <strong>Make it with an AI agent</strong> and fill in the form. A title, an author, a version, a filename and a location are enough.
+<li>On the shelf, choose <strong>Use an AI Agent</strong> and fill in the form. A title, an author, a version, a filename and a location are enough. To try it with a finished idea, press <strong>Example game</strong>.
 </li>
-<li>Choose <strong>Copy game generation prompt</strong>. The shelf makes a small game that already works, which takes about a minute, and copies the prompt.
+<li>Press <strong>Create</strong>. The shelf makes a small game that already works, which takes about a minute. Then choose <strong>Copy game generation prompt</strong>.
 </li>
-<li>Install an AI agent, and open the folder of your new game in it. The shelf has a button that opens that folder.
+<li>Install an AI agent, and open the folder of your new game in it. The shelf's <strong>Open</strong> button shows that folder.
 </li>
 <li>Paste the prompt into the agent, and let it work. It asks when it may do something.
 </li>
@@ -276,7 +277,7 @@ WHEN YOU ARE DONE:
 </li>
 </ul>
 <h2 id="when-the-engine-lacks-something">When the engine lacks something</h2>
-<p>The AI agent compares your game with <a href="Engine-Systems.html">what the engine has</a> before it writes code. If your game needs something that is missing, such as fights or an inventory, it stops and tells you. You can then:</p>
+<p>The AI agent compares your game with <a href="Engine-Systems.html">what the engine has</a> before it writes code. If your game needs something that is missing, such as quests or an inventory, it stops and tells you. You can then:</p>
 <ul>
 <li><strong>Choose the version without it</strong> that the AI agent suggests.
 </li>
@@ -298,6 +299,34 @@ Version: 1.0.0.0
 Name: StarCatch
 Folder of the engine: C:\Games\SHVLCHCK_ENGN
 Folder for the game: C:\Games\StarCatch</code></pre>
+<h2 id="example-a-mini-golf-game">Example: a mini golf game</h2>
+<p>A larger one, with special effects. The shelf has a button that fills it in, <strong>Example game</strong>. Without the shelf, copy these lines over the ones of the same name in <a href="#the-prompt">the prompt</a>, and write the lines that are not here yourself.</p>
+<pre><code>THE GAME: A 3D mini golf game. Putt a ball through six small holes in as few strokes as you can, past walls, sand, water and a windmill.
+
+DESCRIPTION:
+The course: six holes, each on its own green with low wooden walls around it, played one after the other. Each has a par and one new idea: a straight line, a corner to bounce around, a slope, a sand trap, a pond with a narrow bridge, and last a windmill with a doorway. In the doorway a gate slides shut and open in time with the blades. The blades are only drawn and never touch the ball, so only the gate blocks it. The holes are data files, so that I can change them and add more.
+
+A turn: the arrow keys or the left stick of a gamepad aim, and a line shows the direction. Hold Space or the gamepad's A button, and the power goes up and down. Let go to putt. With the mouse, drag back from the ball and let go. The next stroke begins when the ball lies still.
+
+Rules: every putt is a stroke. A ball that rolls over the hole slowly enough drops in, and a fast one jumps over it. Sand stops the ball quickly. A ball in the water or off the course goes back to where it was hit, and costs one more stroke. After ten strokes the hole ends. A score card shows par and strokes for each hole and the total. Keep the best total.
+
+Look and feel: bright, friendly and a bit like a toy. Short green grass, warm wooden walls, a blue pond, a red flag in each hole, a blue sky with a few clouds and a light breeze. The camera looks down at an angle, follows the ball, and Q and E or the right stick turn it. The ball clicks when it is hit and knocks when it touches a wall, harder or softer with its speed.
+
+Special effects, with their sounds:
+- A putt: small-hit.
+- A hard bounce off a wall: splinters. A hit against the sliding gate: metal-hit.
+- Landing in sand: dust-cloud.
+- Falling into water: small-splash.
+- The ball drops in: confetti if the strokes are par or fewer, small-pop if they are more.
+- A hole in one: victory, with its word changed to HOLE IN ONE!
+- One stroke or more under par, but no hole in one: level-up, with its word changed to UNDER PAR.
+- From one hole to the next: closing-circle, around the ball.
+- The end of the course: finale.
+Small things stay small, and the ball and the aim line are always easy to see.
+
+Title: Windmill Greens
+Subtitle: Six holes and one windmill
+Name: WindmillGreens</code></pre>
 <h2 id="what-you-get">What you get</h2>
 <p>Everything about your game is in its own folder:</p>
 <div class="table"><table>

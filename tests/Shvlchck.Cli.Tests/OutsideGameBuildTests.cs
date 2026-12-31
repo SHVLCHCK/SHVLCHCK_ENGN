@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Diagnostics;
 using Shvlchck.Cli.New;
@@ -23,23 +23,8 @@ public sealed class OutsideGameBuildTests : IDisposable
 
     public OutsideGameBuildTests()
     {
-        RepositoryCopy.Add(
-            engine,
-            "Shvlchck.slnx",
-            ".editorconfig",
-            "Directory.Build.props",
-            "Directory.Packages.props",
-            "LICENSE",
-            "global.json",
-            "build",
-            "schemas",
-            "src",
-            "games/prototypes/Starter",
-            "tests/Directory.Build.props",
-            "tests/Shared",
-            "tests/Shvlchck.Starter.Tests",
-            "tools/Shvlchck.Cli",
-            "artifacts/native/sdl3");
+        RepositoryCopy.AddEngine(engine);
+        RepositoryCopy.Add(engine, "games/prototypes/Starter", "tests/Shvlchck.Starter.Tests");
         Assert.Equal(
             ExitCode.Success, new NewCommand(TextWriter.Null, TextWriter.Null).Run(engine.FullPath, "StarCatch", GameFolder));
     }
@@ -109,30 +94,13 @@ public sealed class OutsideGameBuildTests : IDisposable
         engineBefore.AssertNothingChanged();
     }
 
-    private async Task AssertWorksAsync(string expectedOutput, params string[] arguments)
+    private Task AssertWorksAsync(string expectedOutput, params string[] arguments)
     {
-        (int exitCode, string output) = await RunDotNetAsync(arguments);
-
-        Assert.True(exitCode == 0, $"dotnet {string.Join(' ', arguments)} ended with {exitCode}:\n{output}");
-        Assert.Contains(expectedOutput, output);
+        return RealDotNet.AssertWorksAsync(GameFolder, expectedOutput, arguments);
     }
 
-    private async Task<(int ExitCode, string Output)> RunDotNetAsync(params string[] arguments)
+    private Task<(int ExitCode, string Output)> RunDotNetAsync(params string[] arguments)
     {
-        ProcessStartInfo startInfo = new("dotnet", arguments)
-        {
-            WorkingDirectory = GameFolder,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-
-        // Without these, helpers of the compiler stay behind and keep files open, so that the folders cannot be deleted.
-        startInfo.Environment["MSBUILDDISABLENODEREUSE"] = "1";
-        startInfo.Environment["UseSharedCompilation"] = "false";
-        using Process process = Process.Start(startInfo)!;
-        Task<string> errorOutput = process.StandardError.ReadToEndAsync();
-        string output = await process.StandardOutput.ReadToEndAsync() + await errorOutput;
-        await process.WaitForExitAsync();
-        return (process.ExitCode, output);
+        return RealDotNet.RunAsync(GameFolder, arguments);
     }
 }

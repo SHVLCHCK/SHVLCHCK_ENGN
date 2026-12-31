@@ -30,15 +30,6 @@
     "well": { "size": 3, "strength": 0.4, "seconds": 1.2 },
     "den": { "size": 9, "strength": 0.45, "seconds": 1.8 }
   },
-  "song": "songs/well-spoken.song",
-  "musicVolume": 0.95,
-  "states": {
-    "menus": "menus",
-    "village": "village",
-    "well": "well",
-    "badger": "badger",
-    "jar": "jar"
-  },
   "cues": {
     "jarArrives": "clay",
     "waxLoose": "wax-loose",
@@ -47,8 +38,6 @@
     "menuSelect": "menu-select",
     "badger": "badger"
   },
-  "secondsOfSilenceAfterJar": 1.5,
-  "secondsOfMusicFade": 2,
   "wordsDip": { "volume": 0.4, "secondsDown": 0.25, "secondsHeld": 0.8, "secondsUp": 1.2 },
   "jarDip": { "volume": 0.3, "secondsDown": 0.25, "secondsHeld": 1.2, "secondsUp": 1.5 },
   "murmurDip": { "volume": 0.7, "secondsDown": 0.2, "secondsHeld": 0.6, "secondsUp": 0.8 },

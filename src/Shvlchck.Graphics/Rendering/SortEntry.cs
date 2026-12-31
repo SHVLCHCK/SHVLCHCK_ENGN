@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>The place of one item in the drawing order. A smaller key is drawn earlier.</summary>
@@ -25,6 +25,12 @@ internal readonly record struct SortEntry(ulong Key, int ItemIndex)
     public static ulong CreateSolidKey(int layer)
     {
         return GetLayerBits(layer);
+    }
+
+    /// <summary>What lies on the ground below everybody comes right after the solid things of its layer, in the order in which it was drawn.</summary>
+    public static ulong CreateLowestKey(int layer)
+    {
+        return GetLayerBits(layer) | SeeThroughBit;
     }
 
     /// <summary>See-through things come after the solid ones of their layer, from back to front.</summary>

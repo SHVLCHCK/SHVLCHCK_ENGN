@@ -1,0 +1,440 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "side-ground",
+  "description": "Where the pictures of the ground and the things of a map are that is seen from the side.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "picture": {
+      "description": "The picture with all pieces.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "pixelsPerTile": {
+      "description": "How many pixels a tile is wide and high.",
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 256
+    },
+    "shapes": {
+      "description": "The pieces for each shape of a tile, such as 'solid', 'ledge' or 'steepUpRight'. The map needs one for every shape in it.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "description": "The whole tile.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "How far it is from the left side of the picture.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "y": {
+                "description": "How far it is from the top of the picture.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "width": {
+                "description": "The width of one version.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "description": "The height of one version.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "left": {
+                "description": "How far its left side is to the right of the left side of the tile.",
+                "type": "integer"
+              },
+              "top": {
+                "description": "How far its upper side is above the lower side of the tile.",
+                "type": "integer"
+              },
+              "columns": {
+                "description": "How many versions stand side by side in the picture. Tiles beside each other show one after the other.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "rows": {
+                "description": "How many versions stand above each other in the picture.",
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height",
+              "left",
+              "top",
+              "columns",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          "top": {
+            "description": "The grass on top, where nothing is above it. Leave it out for none.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "How far it is from the left side of the picture.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "y": {
+                "description": "How far it is from the top of the picture.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "width": {
+                "description": "The width of one version.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "description": "The height of one version.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "left": {
+                "description": "How far its left side is to the right of the left side of the tile.",
+                "type": "integer"
+              },
+              "top": {
+                "description": "How far its upper side is above the lower side of the tile.",
+                "type": "integer"
+              },
+              "columns": {
+                "description": "How many versions stand side by side in the picture. Tiles beside each other show one after the other.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "rows": {
+                "description": "How many versions stand above each other in the picture.",
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height",
+              "left",
+              "top",
+              "columns",
+              "rows"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "left": {
+      "description": "The wall at the left side of the ground.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far it is from the left side of the picture.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "description": "How far it is from the top of the picture.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "width": {
+          "description": "The width of one version.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "description": "The height of one version.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "left": {
+          "description": "How far its left side is to the right of the left side of the tile.",
+          "type": "integer"
+        },
+        "top": {
+          "description": "How far its upper side is above the lower side of the tile.",
+          "type": "integer"
+        },
+        "columns": {
+          "description": "How many versions stand side by side in the picture. Tiles beside each other show one after the other.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows": {
+          "description": "How many versions stand above each other in the picture.",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height",
+        "left",
+        "top",
+        "columns",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "right": {
+      "description": "The wall at the right side.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far it is from the left side of the picture.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "description": "How far it is from the top of the picture.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "width": {
+          "description": "The width of one version.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "description": "The height of one version.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "left": {
+          "description": "How far its left side is to the right of the left side of the tile.",
+          "type": "integer"
+        },
+        "top": {
+          "description": "How far its upper side is above the lower side of the tile.",
+          "type": "integer"
+        },
+        "columns": {
+          "description": "How many versions stand side by side in the picture. Tiles beside each other show one after the other.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows": {
+          "description": "How many versions stand above each other in the picture.",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height",
+        "left",
+        "top",
+        "columns",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "topLeftEnd": {
+      "description": "The grass that hangs over the edge at the left side.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far it is from the left side of the picture.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "description": "How far it is from the top of the picture.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "width": {
+          "description": "The width of one version.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "description": "The height of one version.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "left": {
+          "description": "How far its left side is to the right of the left side of the tile.",
+          "type": "integer"
+        },
+        "top": {
+          "description": "How far its upper side is above the lower side of the tile.",
+          "type": "integer"
+        },
+        "columns": {
+          "description": "How many versions stand side by side in the picture. Tiles beside each other show one after the other.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows": {
+          "description": "How many versions stand above each other in the picture.",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height",
+        "left",
+        "top",
+        "columns",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "topRightEnd": {
+      "description": "The grass that hangs over the edge at the right side.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far it is from the left side of the picture.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "description": "How far it is from the top of the picture.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "width": {
+          "description": "The width of one version.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "description": "The height of one version.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "left": {
+          "description": "How far its left side is to the right of the left side of the tile.",
+          "type": "integer"
+        },
+        "top": {
+          "description": "How far its upper side is above the lower side of the tile.",
+          "type": "integer"
+        },
+        "columns": {
+          "description": "How many versions stand side by side in the picture. Tiles beside each other show one after the other.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows": {
+          "description": "How many versions stand above each other in the picture.",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height",
+        "left",
+        "top",
+        "columns",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "things": {
+      "description": "Plants and other things that only look nice, by their marks of the map.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "description": "How far it is from the left side of the picture.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "y": {
+            "description": "How far it is from the top of the picture.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "width": {
+            "description": "The width of one version.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "description": "The height of one version.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "left": {
+            "description": "How far its left side is to the right of the left side of the tile.",
+            "type": "integer"
+          },
+          "top": {
+            "description": "How far its upper side is above the lower side of the tile.",
+            "type": "integer"
+          },
+          "columns": {
+            "description": "How many versions stand side by side in the picture. Tiles beside each other show one after the other.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "rows": {
+            "description": "How many versions stand above each other in the picture.",
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height",
+          "left",
+          "top",
+          "columns",
+          "rows"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "picture",
+    "pixelsPerTile",
+    "shapes",
+    "left",
+    "right",
+    "topLeftEnd",
+    "topRightEnd",
+    "things"
+  ],
+  "additionalProperties": false
+}

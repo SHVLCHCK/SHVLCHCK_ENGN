@@ -1,5 +1,6 @@
-// 261226_code
-// 261228_documentation
+// 261231_code
+// 261231_documentation
+using System.Numerics;
 using Shvlchck.Core;
 
 namespace Shvlchck.TileMaps;
@@ -53,6 +54,15 @@ public sealed class TileMap
     /// </summary>
     public IReadOnlyList<TileMark> Marks { get; }
 
+    /// <summary>Finds every tile that has a name, in the order of <see cref="Marks"/>.</summary>
+    /// <param name="name">The name.</param>
+    /// <returns>The marks, or nothing when no tile has the name.</returns>
+    public IEnumerable<TileMark> FindMarks(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return Marks.Where(mark => mark.Name == name);
+    }
+
     /// <summary>
     /// Gets or sets whether the map is also closed at the top and the bottom. A game that is seen from above needs this. In one that
     /// is seen from the side, things can then neither jump out of the map nor fall into a pit.
@@ -87,6 +97,31 @@ public sealed class TileMap
     public TileMap Copy()
     {
         return new TileMap(shapes, Marks) { IsSolidAboveAndBelow = IsSolidAboveAndBelow };
+    }
+
+    /// <summary>Makes the same map with left and right exchanged, so that one drawing gives two levels. The marks go along.</summary>
+    /// <returns>The mirrored map.</returns>
+    public TileMap Mirror()
+    {
+        TileShape[,] mirrored = new TileShape[Columns, Rows];
+
+        for (int column = 0; column < Columns; column++)
+        {
+            for (int row = 0; row < Rows; row++)
+            {
+                mirrored[Columns - 1 - column, row] = Mirror(shapes[column, row]);
+            }
+        }
+
+        return new TileMap(mirrored, [.. Marks.Select(mark => mark with { Column = Columns - 1 - mark.Column })]) { IsSolidAboveAndBelow = IsSolidAboveAndBelow };
+    }
+
+    /// <summary>Finds where a place of this map is in the mirrored one.</summary>
+    /// <param name="place">The place, in tiles.</param>
+    /// <returns>The place in the map from <see cref="Mirror()"/>.</returns>
+    public Vector2 MirrorPlace(Vector2 place)
+    {
+        return place with { X = Columns - place.X };
     }
 
     /// <summary>Says what the ground of a tile is. The place can be outside the map.</summary>
@@ -135,8 +170,66 @@ public sealed class TileMap
         return column >= 0 && column < Columns && row >= 0 && row < Rows;
     }
 
+    /// <summary>
+    /// Says whether no solid tile is on the straight line between two places, such as for seeing somebody or for hitting them. Slopes and
+    /// ledges are not in the way. Between two solid tiles that touch only with their corners, nothing gets through.
+    /// </summary>
+    /// <param name="from">The one place, in tiles from the lower left corner of the map.</param>
+    /// <param name="to">The other place.</param>
+    /// <returns>Whether the line is free.</returns>
+    public bool IsLineFree(Vector2 from, Vector2 to)
+    {
+        NumberCheck.ThrowIfNotFinite(from, nameof(from));
+        NumberCheck.ThrowIfNotFinite(to, nameof(to));
+        Vector2 way = to - from;
+        int column = (int)MathF.Floor(from.X);
+        int row = (int)MathF.Floor(from.Y);
+        int lastColumn = (int)MathF.Floor(to.X);
+        int lastRow = (int)MathF.Floor(to.Y);
+        int columnStep = way.X > 0f ? 1 : -1;
+        int rowStep = way.Y > 0f ? 1 : -1;
+
+        while (GetShape(column, row) != TileShape.Solid)
+        {
+            if (column == lastColumn && row == lastRow)
+            {
+                return true;
+            }
+
+            // Which edge of the tile comes first on the way? A line that ends in this column or row never reaches that edge.
+            float toColumnEdge = column == lastColumn ? float.PositiveInfinity : (column + (columnStep > 0 ? 1 : 0) - from.X) / way.X;
+            float toRowEdge = row == lastRow ? float.PositiveInfinity : (row + (rowStep > 0 ? 1 : 0) - from.Y) / way.Y;
+
+            if (toColumnEdge == toRowEdge
+                && GetShape(column + columnStep, row) == TileShape.Solid
+                && GetShape(column, row + rowStep) == TileShape.Solid)
+            {
+                return false;
+            }
+
+            column += toColumnEdge <= toRowEdge ? columnStep : 0;
+            row += toRowEdge <= toColumnEdge ? rowStep : 0;
+        }
+
+        return false;
+    }
+
     private string DescribeSize()
     {
         return $"the map has the columns 0 to {Columns - 1} and the rows 0 to {Rows - 1}.";
+    }
+
+    private static TileShape Mirror(TileShape shape)
+    {
+        return shape switch
+        {
+            TileShape.SteepUpRight => TileShape.SteepUpLeft,
+            TileShape.SteepUpLeft => TileShape.SteepUpRight,
+            TileShape.GentleUpRightLow => TileShape.GentleUpLeftLow,
+            TileShape.GentleUpRightHigh => TileShape.GentleUpLeftHigh,
+            TileShape.GentleUpLeftLow => TileShape.GentleUpRightLow,
+            TileShape.GentleUpLeftHigh => TileShape.GentleUpRightHigh,
+            _ => shape,
+        };
     }
 }

@@ -6,7 +6,9 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 
 - Run the commands as this page shows them from the repository folder, the one with `Shvlchck.slnx`. A game in a folder of its own has [other commands](#where-the-game-is).
 - Do not add packages or other libraries, and do not change the engine in `src/` to make a game work.
-- **Use only systems that the engine has.** Before you write code, compare what the game needs with [the list of systems](Engine-Systems.md). If one is missing, such as fighting, enemies or an inventory, stop and tell the user. Never build it in the game, and do not copy it from a game in `games/`.
+- **Use only systems that the engine has.** Before you write code, compare what the game needs with [the list of systems](Engine-Systems.md). If one is missing, such as a shop or experience, stop and tell the user. Never build it in the game, and do not copy it from an older game.
+- **Copy from `games/CommonGround`, and from no other game.** It shows how the systems of the engine are used, and all of its systems are the engine's. A new game can [start from one of its corners](#start-from-a-corner). The games in `games/prototypes` are older, and some have systems of their own.
+- **Whatever another game could use too belongs in the engine,** also a part that draws, such as fences that join or the bar of a boss. Look for it in the list before you write it. What makes your game itself stays in the game: its story, how points count, its levels and its pictures.
 - `AGENTS.md` has the rules for the folder that it is in. That of the repository also counts for the games in it.
 
 **Find your place again**
@@ -16,8 +18,8 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 | Start a project | [Which systems there are](Engine-Systems.md) · [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
 | Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Settings](#a-page-for-settings) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
-| Choose the parts of a game | [2D levels](#2d-levels) · [Games seen from above](#games-seen-from-above) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
-| Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Files beside the game](#files-beside-the-game) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
+| Choose the parts of a game | [2D levels](#2d-levels) · [Run and jump](#run-and-jump) · [Games seen from above](#games-seen-from-above) · [Which parts for which game](#fights-and-enemies) · [Quests and chests](#quests-doors-keys-and-chests) · [A bag](#things-in-a-bag-and-a-chest) · [Upgrades](#numbers-that-things-and-upgrades-change) · [Rooms in 3D](#rooms-in-3d) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
+| Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Files beside the game](#files-beside-the-game) · [Files that players change](#files-that-players-change) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
 | Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
 | Make an editor or a tool | [Buttons, sliders and text fields](#buttons-sliders-and-text-fields) · `editors/SFXEDTR` |
 | Give the game to players | [Export](#export) · [Before you give it to players](Exporting.md#before-you-give-it-to-players) |
@@ -50,6 +52,24 @@ This guide shows the paths and commands of a game in the repository. For a game 
 | A line in `games/README.md` | Nothing |
 
 All other paths, such as `src/Shvlchck.Engine`, `schemas/` and `games/prototypes/Breakout`, are in the engine's folder. Read them there.
+
+### Start from a corner
+
+A new game is a small one with a ball. When yours has fights, jumping, battles, a story or a bag, let it start from the corner of `games/CommonGround` that is closest to it. The end of the command says which one:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" --like green
+```
+
+| `--like` | What the new game has |
+|---|---|
+| `green` | Seen from above: a hero who swings and rolls, rats, boars and toads, six waves, a boss with three stages, and a list of the best times |
+| `hillside` | Seen from the side: a hero who runs, jumps and throws, enemies that walk, hop, fly and spit, a small boss, and a best time |
+| `yard` | A battle in turns on tiles against the computer, on three levels |
+| `lane` | People to talk to, a quest, a chest, a key, a gate and one saved game. It has all five corners, because the quest leads through some of them |
+| `cellar` | Rooms in 3D that are put together anew each time, somebody with joints and a lamp, a bag, a chest and things to wear. All its pictures and sounds are placeholders |
+
+The game has its title screen, settings, pause, manual, music and tests, and nothing of the other corners. The `README.md` beside its code, such as `src/Green/README.md`, says which file to read first. Then change its data in `src/data`, and its rules in the file whose name ends in `Field.cs`.
 
 ## Commands
 
@@ -1549,7 +1569,8 @@ In `games/StarCatch/src`, both begin with `../../../src/`. The parts below are f
 effects = new EffectPlayer(devices.Graphics, ParticleView.Flat);
 heavyHit = Effect.Read(data, "effects/heavy-hit.json");
 effects.Prepare(heavyHit);
-sounds["sounds/heavy-hit.wav"] = Sound.Load(data, "sounds/heavy-hit.wav");
+sounds = new EffectSounds(data, devices.Mixer);
+sounds.Prepare("sounds/heavy-hit.wav");
 ```
 
 Start it at a place, and step everything in `Update`:
@@ -1569,7 +1590,7 @@ flash.Step(time.StepSeconds);
 DoWhatEffectsWishFor();
 ```
 
-An effect never changes the game. It says what it would like, and the game does it or not. [`EffectFeel`](#make-a-hit-feel-strong) does all of it but the sounds. To decide for yourself, read the wishes:
+An effect never changes the game. It says what it would like, and the game does it or not. [`EffectFeel`](#make-a-hit-feel-strong) does all of it but the sounds, and `EffectSounds` in `Shvlchck.SoundMaking` plays those. To decide for yourself, read the wishes:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGame.cs -->
 ```csharp
@@ -1584,13 +1605,13 @@ foreach (EffectWish wish in effects!.Wishes)
         case EffectWishKind.Flash:
             flash.Begin(wish);
             break;
-
-        case EffectWishKind.Sound:
-            mixer!.PlayEffect(sounds[wish.File!], wish.Volume, pan: 0f, wish.Pitch);
-            break;
     }
 }
+
+sounds!.Play(effects.Wishes);
 ```
+
+`EffectSounds` plays WAV files and [sounds that are made while they play](#sounds-that-are-made-while-they-play). Without `Prepare`, a sound is loaded when it is first heard. To let sounds come from [a place](#sounds-that-come-from-a-place-and-rooms), give `Play` a method that finds the place of a wish.
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGame.cs -->
 ```csharp
@@ -1611,6 +1632,9 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 - **[Water](#water-that-mirrors-the-world)** is read with `EffectWater.Read`. It has a `Step` for `Update`, and `Draw` for each area.
 - **[Materials](#metal-glass-wood-and-ground)** are read with `EffectSurface.Read`. Give their `Material` to a mesh. Only lava needs a `Step`.
 - **Bends are drawn with the particles.** In 2D, the `layer` that you give to `Draw` decides what they bend: everything on it and below it.
+- **Some effects write words or numbers,** such as `healing`, `damage` and `victory`. Give the player a font as `WordFont` before you start one, or `Start` stops the game. The `effects` command says so when you copy one.
+- **Words lie over the picture,** on the screen layer with the number that you give to `Draw`. Draw effects on a low layer, or a large word lies over your menus, such as a page with results.
+- **An effect that plays many times a second,** such as a small hit in a crowd, should not shake or vibrate each time. In your copy, set `"isOff": true` on its parts of the kind `feel`.
 - **Connect `IsCalm` to a setting** that players can find.
 - **To change an effect or build one from parts,** use SFXEDTR, or change your copy. `"isOff": true` leaves a part out. `check` finds mistakes. The library never changes your copy.
 - **Some files have a `sound`,** such as rain, the sea and footprints. The effect player does not play it, but a [`SoundMaker`](#sounds-that-are-made-while-they-play) does.
@@ -1619,7 +1643,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 ### What the library has
 
 <!-- effect table: made from the files of the library, see EffectTableTests -->
-The library has 321 effects. 244 of them are seen, and [77 are only heard](#sounds-that-are-made-while-they-play). The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once. The sentence that says what one effect is for is listed by the `effects` command, and [Play an effect from the library](#play-an-effect-from-the-library) shows a tested game that uses one.
+The library has 326 effects. 249 of them are seen, and [77 are only heard](#sounds-that-are-made-while-they-play). The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once. The sentence that says what one effect is for is listed by the `effects` command, and [Play an effect from the library](#play-an-effect-from-the-library) shows a tested game that uses one.
 
 #### Hits
 
@@ -1627,7 +1651,7 @@ The library has 321 effects. 244 of them are seen, and [77 are only heard](#soun
 |---|---|---|---|---|
 | Bullets | Bright trail (`bright-trail`), Ricochet (`ricochet`) | Seeing where a shot goes | 52 particles, 2% | Find what the bullet hits |
 | Comic hit | Black and white moment (`black-and-white-moment`), Speed lines (`speed-lines`) | Drawn-film drama at a hit | No particles | Look right in a calm game. Calm effects leave it out |
-| Digging | Burst from the ground (`burst-from-the-ground`), Soil from a shovel (`flying-soil`), Running mound (`running-mound`) | Something under or out of the ground | 108 particles, 10% | Change the ground of the game |
+| Digging | Burst from the ground (`burst-from-the-ground`), Clod bursts (`clod-burst`), Soil from a shovel (`flying-soil`), Running mound (`running-mound`) | Something under or out of the ground | 108 particles, 10% | Change the ground of the game |
 | Heavy hit | Freeze and zoom (`freeze-and-zoom`), Ground slam (`ground-slam`) | A blow that stops the game for a moment | 40 particles, 34% | Freeze a game that does not leave out its steps |
 | Hit on a figure | Copies behind a dash (`copies-behind-a-dash`), Outline (`outline`), Outline through walls (`outline-through-walls`), White flash (`white-flash`) | A sign on the figure that was hit | No particles | Work without a `FigureLook` |
 | Hit sparks | Earth hit (`earth-hit`), Metal hit (`metal-hit`), Wood hit (`splinters`), Stone hit (`stone-chips`), Water hit (`water-splash`) | What flies off the material that is hit | 43 particles, 5% | Know the material. The game picks the effect |
@@ -1654,7 +1678,7 @@ The library has 321 effects. 244 of them are seen, and [77 are only heard](#soun
 | Bending | Heat haze (`heat-haze`), Shock wave (`shock-wave`) | Heat and the wave of a blast | 14 particles, 36% | Bend what is drawn above its layer |
 | Embers and ash | Falling ash (`falling-ash`), Rising embers (`rising-embers`) | A mood after or near a fire | 176 particles, 2% | Set anything on fire |
 | Explosions | Big blast (`big-blast`), Magic burst (`magic-burst`), Plasma blast (`plasma-blast`), Poison cloud (`poison-cloud`), Small pop (`small-pop`) | Bombs, spells and pops | 141 particles, 319% | Hurt anybody, or break real things |
-| Fire | Burning house (`burning-house`), Torch fire (`burning-torch`), Campfire (`campfire`), Candle (`candle`) | Flames that go on | 222 particles, 122% | Spread. The game starts one effect for each place |
+| Fire | Burning house (`burning-house`), Torch fire (`burning-torch`), Campfire (`campfire`), Candle (`candle`), Flames on the ground (`ground-flames`) | Flames that go on | 222 particles, 122% | Spread. The game starts one effect for each place |
 | Fireworks | Colored ball (`colored-ball`), Crackling stars (`crackling-stars`), Finale (`finale`), Golden willow (`golden-willow`) | Parties and finales | 541 particles, 5% | Light a world by day |
 | Smoke | Chimney smoke (`chimney-smoke`), Dust cloud (`dust-cloud`), Steam (`steam`) | Smoke, steam and dust | 43 particles, 98% | Fill a room, or block sight in the rules |
 
@@ -1680,9 +1704,9 @@ The library has 321 effects. 244 of them are seen, and [77 are only heard](#soun
 |---|---|---|---|---|
 | Celebration | Confetti (`confetti`), Level up (`level-up`), Victory (`victory`) | A win or a new level | 135 particles, 36% | Draw the game's own letters. The words are plain text |
 | Combo and countdown | Combo (`combo`), Countdown (`countdown`) | Counts and starting signals | 14 particles, 13% | Keep the count. The game says the number with `Say` or stops the effect |
-| Picking up | Coin picked up (`coin`), Gem picked up (`gem`), Heart picked up (`heart`) | A reward that flies to its counter | 13 particles, 6% | Count. The game counts and says where the counter is |
+| Picking up | Coin picked up (`coin`), Gem picked up (`gem`), Heart picked up (`heart`), Picked up (`picked-up`) | A reward that flies to its counter | 13 particles, 6% | Count. The game counts and says where the counter is |
 | Shine | Card shine (`card-shine`), Soft pulsing (`soft-pulsing`) | Drawing the eye to a card | 3 particles, 68% | Work in a world with depth |
-| Treasure | Opening chest (`opening-chest`), Treasure light (`treasure-light`) | Something precious and a chest that opens | 48 particles, 38% | Draw the chest. The game draws it and picks the moment |
+| Treasure | Light from a chest (`light-from-a-chest`), Opening chest (`opening-chest`), Treasure light (`treasure-light`) | Something precious and a chest that opens | 48 particles, 38% | Draw the chest. The game draws it and picks the moment |
 
 #### Weather and sky
 
@@ -1705,7 +1729,7 @@ The library has 321 effects. 244 of them are seen, and [77 are only heard](#soun
 | River | Quiet river (`quiet-river`), Rapids (`rapids`), Waterfall (`waterfall`) | Water that flows, and a waterfall | 143 particles, 75% | Know its way. The game brings the line |
 | Sea | Gentle sea (`gentle-sea`), Stormy sea (`stormy-sea`) | Waves up to the horizon | No particles, but every pixel of the water costs | Break on a beach |
 | Seen from the side | Calm pond in 2D (`calm-pond-2d`), Stream in 2D (`stream-2d`), Under water in 2D (`under-water-2d`), Waves with splashes in 2D (`waves-2d`) | A calm pond, a stream, waves with splashes, and a view from under water, for a flat level | No particles. Up to 0.4 milliseconds when water fills the view | Let things float, or know who falls in. The game says it |
-| Splash | Large splash (`large-splash`), Small splash (`small-splash`) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
+| Splash | Honey splash (`honey-splash`), Large splash (`large-splash`), Small splash (`small-splash`) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
 
 #### Nature and ground
 
@@ -1807,7 +1831,7 @@ A strong hit is a small sequence, and not one large effect:
 2. **A freeze** of a few hundredths of a second. The game stands still, and only the effects move.
 3. **Then the shake,** and whoever was hit is thrown back. Both are seen well then, because everything was still before.
 
-The library has all of it, in the groups Swings, Hit sparks, Heavy hit and Numbers and words. `EffectFeel` does for a game what effects wish for: it shakes, zooms, flashes, makes a picture black and white, [vibrates the gamepad](#make-the-gamepad-vibrate), and says when to stand still. Only the sounds are left to the game, as in the example above. The parts below are from a game in which somebody swings an axe at a post.
+The library has all of it, in the groups Swings, Hit sparks, Heavy hit and Numbers and words. `EffectFeel` does for a game what effects wish for: it shakes, zooms, flashes, makes a picture black and white, [vibrates the gamepad](#make-the-gamepad-vibrate), and says when to stand still. Only the sounds are left out: `EffectSounds` plays them, as in the example above. The parts below are from a game in which somebody swings an axe at a post.
 
 **Stand still.** Leave out everything of the game while `IsFrozen` is true, but never the effects:
 
@@ -2131,7 +2155,59 @@ frame.Draw(new Sprite(sprites!)
 
 `Position` is the middle of the sprite, so lift it by half its height to stand it on the ground.
 
+**When the camera looks down, everything upright looks shorter.** That is right for a wall, but a drawn person looks squashed. `GetUprightStretch` says how much taller the sprite has to be at its place:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StandingPicture.cs -->
+```csharp
+float height = size.Y * camera.GetUprightStretch(placeOnGround, frame.ScreenSize);
+frame.Draw(new Sprite(pictures)
+{
+    Position = placeOnGround + new Vector3(0f, height / 2f, 0f),
+    Size = new Vector2(size.X, height),
+    Facing = SpriteFacing.Upright,
+});
+```
+
+- Look down by 60 degrees at most. From straight above, nothing helps, and the answer is never more than 4.
+- Give the camera a narrow `FieldOfView`, such as 28 degrees. The upper end of a taller sprite is nearer to the camera, and a wide view shows it broader.
+- The shadow gets longer by the same share. A light that stands high keeps it short.
+
+**`Sprite.CreateStanding` does all of this in one line,** also the light, for something that lies or stands on the ground of a lit world. `SoftSpot` draws a soft dark spot below it:
+
+<!-- from games/CommonGround/src/Cellar/CellarPicture.cs -->
+```csharp
+spot.Draw(frame, foot, new Vector2(look.ThingTilesHigh, look.ThingTilesHigh / 2f), ShadowDarkness, camera.UpOnScreen);
+frame.Draw(Sprite.CreateStanding(things[thing.Stack.Thing], foot, look.ThingTilesHigh, view, frame.ScreenSize));
+```
+
 In a dark world, give it `IsLit = true`, so that the light, its shadows and [lamps](#lamps-in-a-world-with-depth) change it as they change models.
+
+**A person can be made of several sprites,** such as a body and an arm that turns. For whole people who walk and look in all directions, take [somebody with joints](#somebody-with-joints), which does this for you. Give all of them the same `PartOf`, and they count as one thing:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/PersonOfParts.cs -->
+```csharp
+float stretch = camera.GetUprightStretch(placeOnGround, frame.ScreenSize);
+SpriteFigure person = new(placeOnGround, Width: 1.5f) { Stretch = stretch };
+
+foreach (PersonPart part in parts)
+{
+    frame.Draw(new Sprite(pictures)
+    {
+        Region = part.Picture,
+        Position = placeOnGround + new Vector3(part.Middle.X, part.Middle.Y * stretch, 0f),
+        Size = part.Size,
+        Rotation = part.Turn,
+        Facing = SpriteFacing.Upright,
+        PartOf = person,
+    });
+}
+```
+
+- The parts cover each other in the order in which you draw them, so draw the farthest one first. Two people who stand close never mix their arms and legs.
+- The figure throws one shadow, and no part throws a shadow on another.
+- Leave the stretch out of `Size`. With `Stretch`, an arm that is turned keeps its right shape too.
+- A `Silhouette`, a `Guise` and a `FigureLook` need the same `PartOf` in their sprites. `FigureLook` takes up to 48 sprites for one figure.
+- For an outline around the whole person, draw the outlines of all parts first and the parts after them.
 
 ### Free what is no longer needed
 
@@ -2188,7 +2264,7 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 - Players can [choose their own keys](#let-players-choose-their-keys) on a page for it. A game made with `new` has that page.
 - `input.WheelTurn.Y` says how far the mouse wheel was turned in this step. It is above 0 when it is turned up, away from the player. One notch is 1.
 - For a name that the player types, set `devices.Window.Typing` to `TypingMode.Text` and read `input.Keystrokes`. [Text fields](#buttons-sliders-and-text-fields) do all of that for you.
-- To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
+- To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window. A program with several pages can name the open one in the title bar with `TitleBarText`, where null shows the title of the game again.
 
 ### Make the gamepad vibrate
 
@@ -2292,7 +2368,7 @@ internal sealed class CarryGame : Game
 
 ### Drag things to places
 
-`Shvlchck.Dragging` lets the player move things to places that accept them: cards into holes, things into the squares of an inventory, or pieces on a board. It needs a line in the `.csproj` file of the game:
+`Shvlchck.Dragging` lets the player move things to places that accept them: cards into holes, things into squares, or pieces on a board. For a bag or a chest, take [the finished page](#the-page-with-the-bag). It needs a line in the `.csproj` file of the game:
 
 <!-- from games/prototypes/CallASpade/src/CallASpade.csproj -->
 ```xml
@@ -2428,7 +2504,7 @@ private Vector2 FindItem(int square)
 What it cannot do:
 
 - It carries one thing at a time, and always a whole one. Parts of a stack are up to your game.
-- Keys go through things and places in one row, to the next and to the one before. In a field of squares, up and down do nothing by themselves.
+- With `StepsToNext`, keys go through things and places in one row. For a field of squares, implement `IDragMap` instead of `IDragGame` and set `StepsRight` and `StepsUp`. [Go up, down, left and right](Dragging.md#go-up-down-left-and-right) says how.
 - Things go to places from your list. For putting something down anywhere, see [Carry something with the mouse](#carry-something-with-the-mouse).
 - It draws nothing and plays no sound. A list does not scroll by itself while something is carried.
 
@@ -2660,6 +2736,24 @@ internal sealed class MenuGame : Game
 - To put a number into the text below the heading, give `painter.Draw` a `note`. `painter.Write` draws more texts, such as high scores.
 - To make lines in code, such as one for each level, use `menus.Title with { Items = [...] }`. The `Value` of a line is a second text at its right end.
 - In a script, use `press menu-down` and `press menu-select`.
+
+### Lines above and below the game
+
+`ScreenText` writes help and results at the edge of the picture, on a dark panel and as large as the player set the text. The names of keys come from what the player chose:
+
+<!-- from games/CommonGround/src/Lane/LaneCorner.cs -->
+```csharp
+tools.Help.Draw(frame, tools.Help.NameControls(top), isAtTop: true);
+```
+
+In the text, `{swing}` becomes the key or button of the action `swing`. Font, color and size are in `screen-text.json`. `Notice` keeps a message for a while, such as what was found, and adds a second one to it:
+
+<!-- from games/CommonGround/src/Lane/LaneField.cs -->
+```csharp
+notice = new Notice((int)(look.SecondsOfMessage * stepsPerSecond));
+```
+
+Call its `Step` in `Update`, and draw `Words` while it is not null.
 
 ### Let players choose their keys
 
@@ -3271,6 +3365,7 @@ screen.Hint("How large the title is printed.");
 | Call | What it is |
 |---|---|
 | `Heading`, `Text`, `Note`, `Separator` | Words and a line |
+| `InfoButton` | A small circle with an i, to explain something when it is pressed |
 | `Button`, `ToggleButton`, `CheckBox`, `Tabs` | Things to press |
 | `Slider`, `NumberField` | Numbers. A slider has a field beside it for typing the number |
 | `TextField`, `SearchField` | One line of text |
@@ -3279,7 +3374,8 @@ screen.Hint("How large the title is printed.");
 | `ColorField` | A color, with a square, sliders and a typed value |
 | `Question` | Asks something above everything else. Call it in every step until it gives an answer |
 | `Hint` | Explains the control before it when the mouse rests there |
-| `SameLine`, `SetNextWidth`, `Space`, `BeginNames` | Where the next control goes |
+| `SameLine`, `SetNextWidth`, `Indent`, `Space`, `BeginNames` | Where the next control goes. `MeasureHeading` and `MeasureText` say how wide words are, to put a line into the middle |
+| `SetNextNameWidth` | Gives the name beside the next control a width, so that two fields of one line stand under those of other lines |
 | `LeaveRoomRight` | Keeps room beside the next field for a button, which `SameLine` then puts there |
 | `AlignsNamesRight` | Puts the names of fields against their fields, as in a form |
 | `BeginDisabled` | Everything up to `EndDisabled` is faint and cannot be used |
@@ -3400,11 +3496,12 @@ Nothing is really written then. In a test, `WrittenFiles` of `HeadlessGame` has 
 
 ## 2D levels
 
-Three parts help a game with levels that are larger than the window. Use only what you need:
+Four parts help a game with levels that are larger than the window. Use only what you need:
 
 | Part | What it does | Line for the `.csproj` file |
 |---|---|---|
 | `Shvlchck.TileMaps` | Reads levels made of tiles, and moves boxes through them | The first one below |
+| `Shvlchck.Platforming` | A character that runs and jumps, seen from the side | [Run and jump](#run-and-jump) has it |
 | `Shvlchck.Animation` | Plays animations from a picture with many frames | The second one |
 | `LevelCamera` and `ScrollingBackground` in `Shvlchck.Graphics` | A view that follows a character, and pictures behind the level that scroll more slowly | None, every game has them |
 
@@ -3530,11 +3627,11 @@ return new PixelRegion(x, y, QuarterPixels, QuarterPixels);
 
 - It looks at the tiles anew each time, so ground that changes while the game runs has the right edges at once.
 - A ground goes on below walls and past the edge of the map. `FindCaseOfWall` does the same for the upper side of walls.
-- It draws nothing. `GroundPainter` in `games/prototypes/DeepSett/src/Drawing` and in `games/prototypes/TurnedEarth/src/Drawing` show how to.
+- It draws nothing. `Shvlchck.MapViews` [draws a whole map](#draw-a-map-seen-from-above) with it, from a file. Use `GroundLayout` yourself only for a map that looks different.
 
 ### A character that walks on it
 
-`TileBox` is a box that moves through the map. Say how far it goes in this step, and it stops at walls, walks up and down slopes and stands on ledges. **It has no speed and no gravity.** Those are yours, so that each game can feel its own way:
+`TileBox` is a box that moves through the map. Say how far it goes in this step, and it stops at walls, walks up and down slopes and stands on ledges. **It has no speed and no gravity.** For a hero who runs and jumps, take [the character that has them](#run-and-jump). For something simpler, a few lines are enough:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/LevelGame.cs -->
 ```csharp
@@ -3557,9 +3654,78 @@ if (!isFree)
 - `TryDropThroughLedge` falls through a ledge. `HasGroundAhead` tells an enemy when to turn around. `MoveUp` can slip past a corner that the head only just hits.
 - `MovingLedge` is a platform. Give its boxes the list of them, and in each step move the platforms first, then call `RideMovingLedge` for a box that stands, and `LiftOntoMovingLedge` after the box has moved and did not rise.
 - After `SetShape` a box can be inside new ground. Then `IsFree` is false and it cannot move. Use `TileBox.Fits` before you close a door.
-- `games/prototypes/Spadework/src/Platforming` shows what makes jumps feel good, such as jumping a moment too late. Read it for ideas, and write the few lines that your game needs.
 
 Slopes and ledges are for the view from the side. For a map that is seen from above, there is a [`Walker`](#walk-in-every-direction).
+
+### Run and jump
+
+`Shvlchck.Platforming` has a character that is seen from the side, with speed, gravity and everything that makes jumps feel good. Use it instead of writing your own. It needs the tile maps too:
+
+<!-- from games/prototypes/Spadework/src/Spadework.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Platforming/Shvlchck.Platforming.csproj" />
+```
+
+Its feel is a file of your game. You say how high a jump goes and how long it takes, and gravity follows from that:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ridge-game/feel.json -->
+```json
+{
+  "$schema": "../../../../schemas/platformer.schema.json",
+  "formatVersion": 1,
+  "size": { "tilesWide": 0.6, "tilesHigh": 1.8 },
+  "run": {
+    "tilesPerSecond": 7,
+    "onGround": { "secondsToFullSpeed": 0.12, "secondsToStop": 0.08, "secondsToTurn": 0.06 },
+    "inAir": { "secondsToFullSpeed": 0.18, "secondsToStop": 0.2, "secondsToTurn": 0.1 }
+  },
+  "jump": {
+    "tilesHigh": 3.2,
+    "shortestTilesHigh": 1,
+    "secondsToTop": 0.38,
+    "secondsToFall": 0.32,
+    "fastestFallTilesPerSecond": 20,
+    "downToDrop": 0.6
+  },
+  "helps": {
+    "secondsToJumpAfterEdge": 0.1,
+    "secondsToJumpBeforeLanding": 0.12,
+    "cornerNudgeTiles": 0.2
+  }
+}
+```
+
+Read it once, and make the character from it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
+```csharp
+feel = PlatformerFeel.Load(start.Data, "feel.json", StepsPerSecond);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
+```csharp
+character = new PlatformerCharacter(map, feel, feet, StepsPerSecond);
+```
+
+In each step, give it what the player wants. Call `character.Step(wish)`, and draw it between `PreviousFeet` and `Feet`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
+```csharp
+PlatformerInput wish = new(
+    Direction: input.GetStrength("move-right") - input.GetStrength("move-left"),
+    IsJumpPressed: input.WasPressed("jump"),
+    IsJumpHeld: input.IsDown("jump"),
+    Down: input.GetStrength("move-down"));
+```
+
+- **A jump is higher the longer the button is held,** from `shortestTilesHigh` to `tilesHigh`.
+- **`helps` forgives the player:** a jump a moment after an edge or a moment before landing still counts, and a head that just hits a corner slips past it. 0 turns each of them off.
+- **Down and jump** drop through a ledge.
+- **For animations and sounds** it says `IsOnGround`, `HasJumped`, `HasLanded`, `FacesRight`, `Speed` and `WalkedDistance`.
+- **`Throw`** sends it up, such as from a spring. **`Glide`** moves it for one step in another way, such as for a push or a dash, and walls and the ground still stop it.
+- **It cannot** climb ladders, swim or jump off walls. A game that needs that [stops and asks](Engine-Systems.md#the-rule).
+
+[Fights seen from the side](#fights-seen-from-the-side) adds enemies and throwing. `games/prototypes/Spadework` and `games/CommonGround/src/Hillside` use it with pictures and sounds.
 
 ### An animation
 
@@ -3679,7 +3845,7 @@ background.Draw(frame, view, layer: -1);
 
 ### What the parts for levels cannot do
 
-- Boxes do not notice each other. Compare their places yourself, such as for an enemy that touches the player.
+- Boxes do not notice each other. Compare their places yourself, such as for a coin that the player touches. [Fights](#fights-seen-from-the-side) do it for enemies.
 - There are no walls between two tiles, no ceilings with a slope, and no tiles that turn or have another size.
 - A map has one layer. Draw more of them from maps or marks of your own.
 - All frames of an animation sheet have the same size and are in one picture.
@@ -3687,7 +3853,7 @@ background.Draw(frame, view, layer: -1);
 
 ## Games seen from above
 
-Four parts help a game in which somebody walks around, talks to people and goes from one area to the next, such as a role-playing game. They do not know each other, so use only what you need:
+Six parts help a game in which somebody walks around, talks to people and goes from one area to the next, such as a role-playing game. Use only what you need:
 
 | Part | What it does |
 |---|---|
@@ -3695,6 +3861,10 @@ Four parts help a game in which somebody walks around, talks to people and goes 
 | `Shvlchck.Travel` | Goes from one area to another, while the picture fades out and in |
 | `Shvlchck.Conversations` | Shows what people say, letter by letter, with answers to choose from |
 | `Shvlchck.SavedGames` | Keeps saved games in slots |
+| `Shvlchck.MapViews` | [Draws the map](#draw-a-map-seen-from-above) with fences that join, and everybody on it in the right order |
+| `Shvlchck.StoryMaps` | Finds who can be talked to, and [checks the story of a map](#check-that-the-game-can-be-finished) |
+
+Chests, doors, keys and quests have [a section of their own](#quests-doors-keys-and-chests).
 
 Each needs a line in the `.csproj` file. Besides them, a tile map needs `Shvlchck.TileMaps`, and a menu needs `Shvlchck.Menus`:
 
@@ -3712,6 +3882,64 @@ Each needs a line in the `.csproj` file. Besides them, a tile map needs `Shvlchc
 ```
 
 The next examples are parts of one small game. Its code is in the files that begin with `Village` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `village-game` there. `games/prototypes/DeepSett` is a large one.
+
+### Draw a map seen from above
+
+`Shvlchck.MapViews` draws the ground, walls, things and people of a [tile map](#a-level-from-text). `ground.json` says which part of which picture each thing is. A mark in the map, such as `tree`, is the name of a thing there:
+
+<!-- from games/CommonGround/src/data/ground/ground.json -->
+```json
+"tree": { "part": { "x": 252, "y": 194, "width": 92, "height": 132 }, "below": 8, "isFlat": false },
+```
+
+`isFlat` is for what lies on the ground, so that everybody walks over it. Everything else stands: whoever is farther down on the map is drawn in front of it. `MapOrder` sorts that. The parts below draw the lane of Common Ground:
+
+<!-- from games/CommonGround/src/Lane/LanePicture.cs -->
+```csharp
+ground = new MapGround(tools.Data, GroundFileName, field.Map, tools.Graphics);
+```
+
+<!-- from games/CommonGround/src/Lane/LanePicture.cs -->
+```csharp
+order.Clear();
+ground.Draw(frame, TilesInView.Find(view, frame.ScreenSize), order);
+people.AddTo(order);
+order.AddFigure(people.Count, FindHeroine(blend).Y);
+int number = people.Count + 1;
+```
+
+<!-- from games/CommonGround/src/Lane/LanePicture.cs -->
+```csharp
+order.Sort();
+```
+
+<!-- from games/CommonGround/src/Lane/LanePicture.cs -->
+```csharp
+for (int index = 0; index < order.Count; index++)
+{
+    if (!ground.DrawStanding(frame, order[index]))
+    {
+        DrawFigure(frame, order[index].Number, blend);
+    }
+}
+```
+
+- **Each figure gets a number** that your game chooses, and the height of its feet. `DrawStanding` draws a thing of the map and returns false for a figure, which you then draw.
+- **People who stand and turn to whoever talks to them** are `MapPeople`. Whoever walks is a `MapFigurePicture` with a `MapFigureMotion`, which chooses the animation and the side from which one sees them.
+- **What changes while the game runs,** such as a chest that is opened, is drawn by your game with `DrawThing`, at its place in the order.
+
+**Fences join by themselves.** A fence that goes up and down needs other pictures than one that goes left and right. Write only `fence` in the map. The engine looks at the four neighbors and takes the right piece, also at corners, ends and beside gates:
+
+<!-- from games/CommonGround/src/data/ground/ground.json -->
+```json
+"fences": {
+  "fence": {
+    "joins": ["gate", "lane-gate"],
+```
+
+`joins` names the other marks that a fence connects to, also one for which your game draws the gate itself. `pieces` names a picture for each of the 16 cases, from `alone` and `left` to `up-right-down-left`, always in the order up, right, down, left. A case that is not there is drawn with the plain `fence`. A fence that ends at a wall or at the edge of the map goes on up to it. A gate in a fence that goes up and down has a picture of its own in `fromSide`. Hedges, walls and pipes work the same way.
+
+The pictures of the fence in Common Ground are drawn by a small program, `games/CommonGround/art`. Change its colors in `world/colors.json`, or copy the pictures as they are.
 
 ### Walk in every direction
 
@@ -3992,8 +4220,10 @@ slots.Save(0, memory, place);
 
 - The first slot is 0. `Newest` is the one that was saved last, and `FirstEmpty` one without a file. `GetState` says whether a slot is empty, used or unreadable.
 - `memory.SetNumber("coins", 12)` keeps a number, and `memory.SetTiles(areaFile, "dug", tiles)` keeps the tiles where something was dug. Only what is in the memory is saved.
+- `memory.SetThings("bag", things)` keeps what lies in the squares of a bag or a chest, as a list of `SavedThing` with `Square`, `Thing` and `Count`. `GetThings("bag")` gives it back, or null when the saved game is from before there was a bag. It only remembers. The rules of a bag are [not in the engine yet](Engine-Systems.md#systems-that-are-missing).
 - A damaged file or a full disk never stops the game. `Problem` says what went wrong, and `MenuPainter.DrawProblem` shows it.
 - The next version of your game reads old saved games too, but an area can be gone or have a wall somewhere else. Look whether `Walker.IsFree` is true, and let the player begin at a safe place otherwise.
+- **For a single saved game without slots,** take `SingleSave`. It has the memory and the place, `Save` and `StartAgain`. When something stays for the next try, such as a village, put it into a new `GameMemory` first and give that to `StartAgain`. The file is then replaced once, and never holds a game without it. `Story.cs` in Common Ground uses it.
 - To show the slots in a menu, make its lines in code with `menus.Title with { Items = [...] }`.
 
 ### What the parts for games seen from above cannot do
@@ -4003,19 +4233,1303 @@ slots.Save(0, memory, place);
 - `AreaJourney` and `ExitWatcher` only count and compare. Your game loads the area, puts somebody into it and draws the cover.
 - Conversations have no pictures of faces, which [large figures](#a-person-with-two-feelings) have, no words in another color and no numbers in a text. They speak only when your game [lets a voice speak](#speak-with-a-voice). The box is at the lower edge.
 - A saved game has no picture, no date and no texts of yours. A slot can be saved again, but not emptied.
-- What somebody carries, quests, fights and enemies are not in the engine. A game that needs them [stops and asks](Engine-Systems.md#the-rule).
+- What somebody carries is only [a list of names and numbers](#quests-doors-keys-and-chests), and is no inventory. A game that needs one [stops and asks](Engine-Systems.md#the-rule).
+
+## Quests, doors, keys and chests
+
+Two libraries, and a page in the menus. `Shvlchck.Finds` has things that somebody carries, chests, doors and keys, and it checks that a game can be finished. `Shvlchck.Quests` has quests with steps. Both draw nothing. They work with facts, the same ones as in [conversations](#talk-to-people) and in a [saved game](#save-the-game), so that everything is kept when the facts are kept.
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Finds/Shvlchck.Finds.csproj" />
+```
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Quests/Shvlchck.Quests.csproj" />
+```
+
+The examples come from a cellar with a key in a chest, a door and a lamp behind it. Its code is in `CellarStory.cs` in `tests/Shvlchck.Samples.Tests/Guide`. **`finds.json`** says what there is:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/cellar-game/finds.json -->
+```json
+"things": {
+  "cellar-key": { "name": "Cellar key", "about": "Cold and rusty." },
+  "lamp": { "name": "Lamp", "about": "It still has oil." }
+},
+"chests": {
+  "key-chest": { "holds": { "cellar-key": 1 } },
+  "lamp-chest": { "holds": { "lamp": 1 } }
+},
+"doors": {
+  "cellar-door": { "needsThing": "cellar-key", "lockedSays": "The door is locked." }
+}
+```
+
+- A chest holds things, sets facts, or both, and stays open. A door needs a thing, facts, both or nothing.
+- A key is kept, unless `"usesItUp": true` says that it is used up. A thing that there can be several of, such as a small key, needs `"canBeSeveral": true`.
+- The name of a chest or a door is its **mark on the map**: each tile with that mark is part of it.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/cellar-game/cellar.json -->
+```json
+"rows": [
+  "########",
+  "#K..#.L#",
+  "#.S.D..#",
+  "########"
+]
+```
+
+**`quests.json`** says what there is to do. A step is done when its facts are set. A chest sets `found-<thing>` for what was in it and `opened-<name>` for itself:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/cellar-game/quests.json -->
+```json
+{
+  "id": "lamp",
+  "name": "A light for the night",
+  "steps": [
+    { "doneWith": ["found-cellar-key"], "says": "Look into the chest." },
+    { "doneWith": ["opened-cellar-door"], "says": "Open the door with the key." },
+    { "doneWith": ["found-lamp"], "says": "Fetch the lamp behind the door." }
+  ],
+  "finished": "You have the lamp."
+}
+```
+
+- `beginsWith` says which facts begin a quest. Without it, the quest is open from the start.
+- `doneWithOneOf` finishes a step with any one of several facts, such as two ways to get past a guard. `failsWith` with `failed` ends a quest badly.
+- A step that is done before the player reaches it is skipped, because players do things in another order.
+- When a quest ends, it sets `finished-<id>` or `failed-<id>`, which conversations and doors can need.
+
+In the code, give the rules the saved game's memory, and the map that the player walks on:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CellarStory.cs -->
+```csharp
+Carried = new CarriedThings(finds, memory);
+Places = new ChestsAndDoors(Carried, Map);
+Quests = new QuestLog(quests, memory);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CellarStory.cs -->
+```csharp
+if (Places.FindNear(feet, withinTiles: 0.8f) is not ChestOrDoor near)
+{
+    return null;
+}
+
+Opening opening = Places.Open(near.Name);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CellarStory.cs -->
+```csharp
+_ = Carried.FollowFacts();
+return Quests.Step();
+```
+
+- `ChestsAndDoors` makes chests and closed doors walls of the map, and an opened door empty. When somebody finds a way with a `WayFinder`, call `UpdateAfterMapChange` after a door opens.
+- `opening.Outcome` says whether it opened, was locked or was open already, and `MissingThing` and `MissingFact` say why it is locked. `LockedSays` is the game's sentence for it.
+- `Carried.List()` gives what she carries. It is **no inventory**: there are no squares, no weight and nothing to put on. What a thing does when it is used is the game's own rule, and `Carried.Take` takes it away.
+- `QuestLog.Step` tells what is new, so that the game can show a line or play a tune. `Quests` has every quest with its `Status` and the sentence to show.
+
+People give and take things with facts of a conversation. A part of a conversation sets `baker-gave-a-cake`, and `finds.json` says what that fact gives:
+
+<!-- from games/CommonGround/src/data/lane/finds.json -->
+```json
+"gifts": { "baker-gave-a-cake": "honey-cake" },
+"takes": { "shared-the-cake": "honey-cake" }
+```
+
+`CarriedThings.FollowFacts` gives and takes each only once, also after loading a saved game.
+
+### Check that the game can be finished
+
+`FindsCheck.Walk` walks through the game in thought. It starts with the facts of a new game, and walks, opens, takes and talks until nothing new can be reached. What is left is a mistake with its file, line and column: a key behind its own door, a thing that no chest and nobody gives, a fact that nothing sets, a step or a quest that can never happen, or keys that are used up so that a player who opens the wrong door first is stuck.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CellarStory.cs -->
+```csharp
+FindsWorld world = new([new WalkArea(FileName, map)], new MarkInArea(FileName, "start"))
+{
+    Sources = [.. quests.ListFactRules().Select(rule => new FactSource(rule))],
+    Goals = [.. quests.Quests.Select(quest => QuestRules.GetFinishedFact(quest.Id))],
+};
+FindsCheckResult result = FindsCheck.Walk(finds, world);
+result.ThrowIfWrong();
+quests.ThrowIfWrong(result.Facts);
+```
+
+- Give it the map **before** anything was opened, such as `Map.Copy()` from before `ChestsAndDoors`. For several areas, give each one with its exits.
+- What people say sets facts too: `ConversationFile.ListFactRules` gives them, with the mark where each one stands. `StoryCheck` in `Shvlchck.StoryMaps` puts all of it together for one map with people, chests, doors and quests:
+
+<!-- from games/CommonGround/src/Lane/LaneField.cs -->
+```csharp
+StoryCheck.ThrowIfWrong(
+    new WalkArea(LaneFile.FileName, Map.Copy()),
+    StartMark,
+    finds,
+    quests,
+    people,
+    file.Ways.Select(way => KeyValuePair.Create(way.Key, Story.GetWonFact(way.Value))),
+    findSentenceMistake);
+```
+
+- `StoryPerson` is somebody on the map with a conversation, and `StoryPerson.FindNear` finds who is near enough to talk to.
+- `ThingWords.Write` in `Shvlchck.Finds` writes what somebody got or carries, such as "2 x Honey cake, Garden key".
+- What only your code does, such as a boss that is driven off, is a `FactSource` with the mark where it happens. `Hints` of the result are things that nothing needs.
+- Run it when the game loads, and in a test.
+
+### Show what is to do
+
+`QuestsMenu` in `Shvlchck.Menus` is a page with what is open and what is done, with mouse, keys and gamepad. It takes plain lines, so the menus do not need the quest library. `menus.json` of your game says where its parts are:
+
+<!-- from games/CommonGround/src/data/menus.json -->
+```json
+"quests": {
+  "heading": "What is to do",
+  "headingTop": 90,
+  "listTop": 220,
+  "visibleLines": 7,
+  "rowHeight": 52,
+  "rowWidth": 1100,
+  "buttonTop": 600,
+  "doneColor": "#9fd68a",
+  "texts": { "open": "To do", "done": "Done", "empty": "Nobody has asked for anything yet.", "back": "Back" }
+},
+```
+
+<!-- from games/CommonGround/src/Shared/CommonGroundGame.Story.cs -->
+```csharp
+return new QuestsMenu(menus.Quests, menus.Style, menuFont, quests, Settings.TextSize);
+```
+
+<!-- from games/CommonGround/src/Shared/CommonGroundGame.Story.cs -->
+```csharp
+return QuestsMenu.FindMistake(menus.Quests, menus.Style, menuFont, sentence);
+```
+
+Give `FindMistake` to `quests.ThrowIfWrong`, so that a sentence that does not fit is found when the game loads. [The lane in Common Ground](../../games/CommonGround/src/Lane/README.md) uses all of it: a quest, a chest, a gate and two people who give and take.
+
+## Things in a bag and a chest
+
+`Shvlchck.Inventory` keeps things in grids of squares, such as a bag, a chest, a shelf or what somebody wears. It moves, stacks, halves and sorts them, and never loses one. `Shvlchck.InventoryViews` is a page for it, for the mouse, the keyboard and a gamepad. The first works without the second.
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Inventory/Shvlchck.Inventory.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.InventoryViews/Shvlchck.InventoryViews.csproj" />
+```
+
+This is a bag with cheese and boots, and a chest. The things and the grids are in a file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/chest-game/inventory.json -->
+```json
+"things": {
+  "cheese": { "name": "Cheese", "sentence": "It is old, and very good.", "kind": "food", "picture": "cheese.png", "mostInSquare": 5 },
+  "boots": { "name": "Boots", "sentence": "They keep the rain out.", "kind": "clothes", "picture": "boots.png" }
+},
+"grids": [
+  { "name": "bag", "squares": 4, "begins": { "cheese": 7, "boots": 1 } },
+  { "name": "chest", "squares": 6 }
+]
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ChestGame.cs -->
+```csharp
+things = InventoryFile.Load(data, "inventory.json");
+grids = things.CreateGrids();
+look = InventoryLookFile.Load(data, "bag-page.json", grids.Grids);
+bag = things.GetGridNumber("bag");
+chest = things.GetGridNumber("chest");
+ground = new GroundThings(grids, bag, reach: 0.6f);
+```
+
+- **What is in a square** says `grids[place]`: a `ThingStack` with the name and how many. `Count`, `Find` and `GetSquares` look at a whole grid.
+- **`Add`, `Move`, `Send`, `Halve`, `Sort`, `Take` and `Remove` give a `MoveAnswer`.** Everything but `Done` says why nothing happened, and then nothing has changed. Look at the answer before you take a price: a full bag gives `NoRoom`.
+- **`Send` moves everything or nothing.** Only `Move` fills up a square with the same things and leaves the others where they were.
+- **What somebody wears is a grid with `places` instead of `squares`.** Each place says which kinds it `accepts`, and `isNeeded` keeps the last lamp in the hand, so `Remove` cannot take it either. [The cellar of Common Ground](../../games/CommonGround/src/data/cellar/placeholder_things.json) has one.
+- **What lies on the ground is in `GroundThings`.** Tell its `Step` where the player is. It puts everything within reach into the bag, and `Taken` has what came in this step. What the player put down stays until they went away once, and `WasRefused` says that the bag is full.
+- **Save it** with `List()`, and give that to `Load` later. `Load` gives back what found no place: things that a new version of the game does not know any more, and things from a grid that is gone or smaller when all open grids are full. Decide what happens to them, or they are lost. Nothing is put on by itself, also when the place for it is free.
+- **`Variant`** of a stack is a word of your own, for things of the same kind that are not equal, such as a hat with a feather. They never share a square.
+
+### The page with the bag
+
+The engine moves the things. Only your game knows what they are good for, whether the chest is near, and where something falls. It says so with `IInventoryGame`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ChestGame.cs -->
+```csharp
+/// <summary>Where a thing goes with a single key.</summary>
+public int FindGoal(SquarePlace place)
+{
+    return place.Grid == bag ? chest : bag;
+}
+
+/// <summary>Only the game knows what its things are good for.</summary>
+public InventoryReply Use(SquarePlace place)
+{
+    if (grids[place].Thing != "cheese")
+    {
+        return InventoryReply.Refuse("Nobody can eat this.");
+    }
+
+    grids.Remove(place.Grid, "cheese", count: 1);
+    eatenCheese++;
+    return new InventoryReply(InventoryDeed.Used, "That was good.");
+}
+```
+
+Make a new `InventoryPage` when the player opens the bag. Step it instead of the game, and close it when `Step` says so:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ChestGame.cs -->
+```csharp
+if (page.Step(InventoryInput.Read(input)))
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ChestGame.cs -->
+```csharp
+Font font = Font.Load(data, "fonts/plain.json", devices.Graphics);
+painter = new InventoryPainter(devices.Graphics, look, font, InventoryPainter.LoadPictures(data, devices.Graphics, things));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ChestGame.cs -->
+```csharp
+InventoryHint? hint = page.Told is SquarePlace place ? hints[grids[place].Thing] : null;
+painter!.Draw(frame, page, hint);
+```
+
+- **The controls have fixed names** in `input.json`: `bag`, `bag-use`, `bag-use-at-mouse`, `bag-send`, `bag-halve`, `bag-sort` and `bag-put-down`, and those of the menus. All of them must be there. Copy them from `tests/Shvlchck.Samples.Tests/Guide/chest-game/input.json`.
+- **Where everything is, its colors and its texts** are in a file such as `chest-game/bag-page.json`. With two `layouts`, the page takes the one that fits a wide or a narrow window.
+- **`Deed` says what happened in a step**, for a sound: `Moved`, `Used` or `Refused`.
+- **The box at the bottom** shows an `InventoryHint` for the square in `Told`: a name, a sentence, and lines with a sign for better and worse. Make each only once, not in every frame.
+- To show the player's keys on the buttons, write `{bag-use}` into their texts and give the painter `nameKeys`, such as [`ScreenText.NameControls`](#lines-above-and-below-the-game).
+- It has no shop, no weights, and no things that need more than one square.
+
+### Numbers that things and upgrades change
+
+Boots make somebody faster, and a head lamp lights more. `Shvlchck.Numbers` counts all of that in a fixed order, so that it never matters what was put on first. It also chooses upgrades to offer:
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Numbers/Shvlchck.Numbers.csproj" />
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LampNumbers.cs -->
+```csharp
+private static readonly Dictionary<string, NumberSettings> Numbers = new()
+{
+    ["light"] = new NumberSettings { Start = 4f, Least = 1f, Most = 12f },
+    ["oil"] = new NumberSettings { Start = 60f, Least = 10f, Most = 300f },
+};
+
+private static readonly Dictionary<string, UpgradeSettings> Upgrades = new()
+{
+    ["wider wick"] = new UpgradeSettings { Most = 2, Changes = [new NumberChange { Number = "light", Times = 1.5f }] },
+    ["larger tank"] = new UpgradeSettings { Most = 3, Changes = [new NumberChange { Number = "oil", Add = 30f }] },
+};
+
+public static UpgradeOffers Offers { get; } = UpgradeOffers.Create(Numbers, Upgrades);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LampNumbers.cs -->
+```csharp
+// What is worn has an earlier group than the upgrades, so an upgrade also makes the head lamp better.
+NumberSource headLamp = new("head lamp", Group: 0, Count: 1, [new NumberChange { Number = "light", Add = 2f }]);
+return Offers.CountNumbers(owned, wearsHeadLamp ? [headLamp] : [])["light"];
+```
+
+- Within a group, everything is added first, and then multiplied. `Least` and `Most` come last.
+- **`Reasons` of a result** has each source with the number before and after it, for a page that explains it.
+- **`Offers.Choose(owned, count, seed)`** gives different upgrades that would really change something now. The same seed offers the same. `FindSteps` says what one of them would change, for its card.
+- Without upgrades, `NumberCounter.Count(numbers, sources)` is enough.
+- In a game, these records come from a data file, as in `games/CommonGround/src/Cellar/CellarFiles.cs`. Then `UpgradesCheck.ThrowIfWrong` finds names that are wrong, with their line.
+
+## Fights and enemies
+
+**Find your kind of game first.** Take the parts of its row, and start from its corner. The last column is what the engine does not have. A game that needs that [stops and asks](Engine-Systems.md#the-rule).
+
+`FightViews` and `MapViews` [draw all of them](#draw-heroes-enemies-and-hearts).
+
+| Your game | Parts | `--like` | Not there |
+|---|---|---|---|
+| **Run, jump and shoot,** as in Mega Man | `TileMaps`, `Platforming`, `Fights`, `Enemies` · [Run and jump](#run-and-jump), [Fights seen from the side](#fights-seen-from-the-side), [A boss](#waves-and-a-boss) | `hillside` | Ladders, enemies that follow through a level, new weapons with other numbers |
+| **Run and jump without fights** | `TileMaps`, `Platforming` · [Run and jump](#run-and-jump) | `hillside`, without its enemies | Ladders, swimming, ropes |
+| **Stay alive in a crowd,** as in Vampire Survivors | `TileMaps`, `TopDown`, `Fights`, `Enemies` · [Weapons that fire by themselves](#weapons-that-fire-by-themselves), [Waves](#waves-and-a-boss), [Things to pick up](#things-to-pick-up-and-enemies-that-split) | `green` | Experience and levels |
+| **Rounds against waves and a boss,** seen from above | The same, with [moves of the hero](#describe-moves-and-enemies) | `green` | |
+| **An adventure with fights,** as in Zelda | The same, and `Travel`, `Conversations`, `Finds`, `Quests`, `SavedGames` · [Areas](#go-from-one-area-to-another), [Quests and chests](#quests-doors-keys-and-chests), [A bag](#things-in-a-bag-and-a-chest) | `lane` | Shops |
+| **A dungeon that is different each time,** as in Hades | `TileMaps`, `TopDown`, `Fights`, `Enemies`, `LevelPlans`, `MapRooms`, `JointedFigures`, `Inventory`, `Numbers`, `Traps` · [Rooms in 3D](#rooms-in-3d), [Upgrades](#numbers-that-things-and-upgrades-change) | `cellar` for the rooms and the bag, `green` for the fights | Shops, experience |
+| **Talk and explore, without fights** | `TileMaps`, `TopDown`, `Conversations`, `Finds`, `Quests`, `SavedGames` · [Talk to people](#talk-to-people), [Quests and chests](#quests-doors-keys-and-chests), [A bag](#things-in-a-bag-and-a-chest) | `lane` | Shops |
+| **Battles in turns on a map,** as in Fire Emblem | `Battles`, `BattleViews` · [Battles in turns](#battles-in-turns) | `yard` | Hit chances, cover, levels of a character |
+| **A role-playing game with a party in a row,** as in the first Final Fantasy | | | Battles without a map, a party, experience, shops |
+| **Beat up one after the other in a street,** as in Streets of Rage | | | Walking into the depth of a street seen from the side |
+| **Two players who fight each other** | | | A gamepad for each player |
+
+- **Best results, music and a manual** go with every row: [a list of the best results](#a-list-of-the-best-results), [music that follows the game](#music-that-follows-the-game) and [the manual inside the game](#the-manual-inside-the-game).
+- **When two rows fit,** start from the one with the harder part, and take the other's parts from a second new game that you make beside it.
+- **A game that is in no row** may still work. Look for each of its systems in [the list](Engine-Systems.md#systems-that-the-engine-has).
+
+**How much code is it?** The small games of this guide are whole games with drawing, which the tests build and play. They show what a game needs for itself when the engine does the rest:
+
+| Small game | What is in it | Lines of C# |
+|---|---|---|
+| `MeadowGame.cs`, `MeadowFile.cs` | From above: a swing, and enemies with a mind | 234 |
+| `RoundGame.cs` | From above: a weapon that fires by itself, waves, a boss, things to pick up | 220 |
+| `RidgeGame.cs`, `RidgeFile.cs` | From the side: running, jumping, throwing, and a beetle | 193 |
+| `GateGame.cs` | A battle in turns against the computer | 200 |
+| `ChestGame.cs` | A bag and a chest with a page | 108 |
+| `RobotGame.cs` | A room in 3D, and somebody with joints who walks in it | 112 |
+| `CellarStory.cs` | A chest, a key, a door and a quest, without pictures | 90 |
+| `BearGame.cs` | Music that follows the game, and a list of the best results | 120 |
+
+They are in `tests/Shvlchck.Samples.Tests/Guide`. A corner of Common Ground has about 290 to 700 lines, because it also has pictures, sounds, choices and texts. What draws a map, everybody on it, hearts and the bar of a boss is in the engine. When your own code gets much longer than that, look for a part of the engine that you missed.
+
+### The three parts
+
+These are for every game in which somebody is hit:
+
+| Part | What it does |
+|---|---|
+| `Shvlchck.Fights` | Health, sides, swings, rolls and other moves from a file, areas that hit, warnings, shots, clouds, pushes, a short freeze after a hit, and [weapons that fire by themselves](#weapons-that-fire-by-themselves). It works from above and from the side |
+| `Shvlchck.Enemies` | Enemies from a file. Seen from above, they go around walls and make room for each other. Some always come, up to several hundred at once. Others notice somebody, warn, attack and give up. [Seen from the side](#fights-seen-from-the-side), they walk to and fro, hop, fly or stand and shoot. It also has [waves, bosses with stages](#waves-and-a-boss) and [things to pick up](#things-to-pick-up-and-enemies-that-split) |
+| `Shvlchck.FightViews` | Draws warnings on the ground, and [the boxes of a fight](#see-the-boxes-of-a-fight) while you make the game |
+
+Each needs a line in the `.csproj` file. Enemies also need `Shvlchck.TileMaps` and `Shvlchck.TopDown`:
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
+```
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Fights/Shvlchck.Fights.csproj" />
+```
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
+```
+
+`games/CommonGround/src/Green` has a heroine who swings and rolls among rats, boars and toads that attack, and a badger with three stages, with pictures, hearts and sounds. The next examples are parts of a smaller game with the same rules. Its code is in `MeadowGame.cs` and `MeadowFile.cs` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `meadow-game` there.
+
+### Describe moves and enemies
+
+**A move is a row of parts, one after the other.** Everything that somebody does in a fight is a move, such as a swing or a roll. This is `moves.json`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/meadow-game/moves.json -->
+```json
+{
+  "$schema": "../../../../schemas/moves.schema.json",
+  "formatVersion": 1,
+  "moves": {
+    "swing": [
+      { "kind": "windUp", "seconds": 0.05, "speedShare": 0.35 },
+      {
+        "kind": "strike", "seconds": 0.15, "speedShare": 0.35, "damage": 1, "freezeSeconds": 0.05,
+        "area": { "shape": "slice", "tiles": 1.5, "degrees": 180 },
+        "push": { "tiles": 1.4, "seconds": 0.2 }
+      },
+      { "kind": "rest", "seconds": 0.1, "speedShare": 0.35 }
+    ],
+    "charge": [
+      { "kind": "warn", "seconds": 0.8, "stopsAimingBefore": 0.25 },
+      {
+        "kind": "dash", "seconds": 0.9, "tiles": 6, "damage": 1, "atWall": "stunned",
+        "push": { "tiles": 2, "seconds": 0.25 }
+      },
+      { "kind": "rest", "seconds": 0.7 }
+    ],
+    "stunned": [{ "kind": "rest", "seconds": 1.6 }]
+  }
+}
+```
+
+| `kind` | What happens |
+|---|---|
+| `windUp` | Getting ready. Nothing hits yet |
+| `warn` | The same for an enemy, but the player can see [what it will hit](#show-the-warnings). It turns toward its target until `stopsAimingBefore` seconds before its end. That is the time to step aside |
+| `strike` | The `area` hits everybody of the other side in it, each once. `push` throws them back, and `freezeSeconds` lets everybody stand still for a moment, which makes a hit feel strong |
+| `dash` | Goes `tiles` far in the direction that the fighter aims. With `damage` it hurts whoever is in the way, and during `safeSeconds` nothing can hit the one who dashes, as in a roll. `atWall` names the move that follows when it runs into a wall |
+| `shoot` | Lets a `shot` fly, or several: `count` of them, spread over `degrees`. 360 is a ring |
+| `leave` | Leaves a `cloud` on the ground |
+| `rest` | Standing or walking until the next move can begin. `next` names a move that follows when the player presses again in time, for several blows in a row. `isOpen` makes a moment in which an enemy with `onlyHitWhenOpen` can be hit |
+
+The parts `call` and `own` are [for bosses](#waves-and-a-boss), and `jump` is for a view [from the side](#fights-seen-from-the-side).
+
+- **Areas** are a `circle` around the fighter, a `slice` ahead with `degrees`, a `strip` ahead, a `box` ahead for a view from the side, or the `body`.
+- **`speedShare`** is how fast the fighter can walk during a part. 0 is standing still.
+- **`stopsFor`** lists the moves that can cut a part short, such as `"stopsFor": ["roll"]`.
+
+**Shots and clouds** have lists of their own in `moves.json`. This is a toad that spits, from Common Ground:
+
+<!-- from games/CommonGround/src/data/green/moves.json -->
+```json
+"spit": { "tilesPerSecond": 5.5, "tiles": 8, "size": 0.35, "damage": 1, "push": { "tiles": 0.8, "seconds": 0.15 }, "canBeSweptAway": true }
+```
+
+- **A shot** under `shots` ends at walls, after its `tiles`, or when it hits. With `canBeSweptAway`, a `strike` of the other side removes it. `turnsDegreesPerSecond` lets it follow somebody, and `leaves` names a cloud that it leaves where it ends.
+- **A cloud** under `clouds` grows for `secondsToGrow` and hurts nobody meanwhile. Then it hurts for `seconds`, again and again after `secondsBetweenHits`. When there are more than `mostAtOnce`, the oldest goes away.
+
+`enemies.json` has every kind of enemy:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/meadow-game/enemies.json -->
+```json
+{
+  "$schema": "../../../../schemas/enemies.schema.json",
+  "formatVersion": 1,
+  "makesRoom": { "tilesApart": 0.1, "tilesPerSecond": 2.5 },
+  "enemies": {
+    "rat": {
+      "health": 2,
+      "box": { "tilesWide": 0.6, "tilesHigh": 0.4 },
+      "goes": { "kind": "walk", "tilesPerSecond": 3, "varies": 0.1, "secondsToFullSpeed": 0.1 },
+      "whenHit": { "dazedSeconds": 0.4, "stopsMove": true },
+      "beatenSeconds": 0.4
+    },
+    "boar": {
+      "health": 4,
+      "box": { "tilesWide": 0.9, "tilesHigh": 0.6 },
+      "goes": { "kind": "walk", "tilesPerSecond": 2.4, "secondsToFullSpeed": 0.25 },
+      "before": { "kind": "stroll", "tiles": 1, "secondsOfRest": { "least": 1, "most": 3 } },
+      "notices": { "withinTiles": 5, "givesUpBeyondTiles": 9 },
+      "waitsAtTiles": 3.5,
+      "attacks": [{ "move": "charge", "withinTiles": 4.4 }],
+      "secondsBetweenAttacks": { "least": 0.6, "most": 1.6 },
+      "whenHit": { "dazedSeconds": 0.25, "stopsMove": false, "pushShare": 0.4 },
+      "beatenSeconds": 0.4
+    }
+  }
+}
+```
+
+The rat always comes and does nothing else. The boar has a mind:
+
+| Entry | What it decides |
+|---|---|
+| `before` | What it does at home until it notices somebody: `stroll` or `stand` |
+| `notices` | How far it sees, and never through walls. Beyond `givesUpBeyondTiles` it goes home. Without `notices`, it always follows and never gives up. A hit wakes it from any distance |
+| `waitsAtTiles` | At which distance it waits until it is its turn |
+| `attacks` | Its moves, and from which distance each can begin. Make it a little less than the move reaches |
+| `secondsBetweenAttacks` | How long it waits between two attacks. It is different each time |
+| `mostAttackersAtOnce` | How many of its kind attack at the same time. The same entry of the whole file counts for all kinds together |
+
+Every entry can be left out, so an enemy can also notice somebody without attacking, or attack without ever giving up.
+
+- **`varies`** makes some a little faster than others, so that a crowd does not look like one block.
+- **`makesRoom`** is how far apart they stand, and how fast they make room.
+- **`whenHit`** says how long somebody is `dazedSeconds`, whether a hit `stopsMove`, and optionally how much of a push counts, in `pushShare`, and how long nothing else can hit, in `safeSeconds`. Give a hero `safeSeconds`, because a crowd would hit without a pause otherwise.
+
+The player's fighter has the same numbers, as a `FighterSettings` in a file of your game. `rememberSeconds` is how long a press counts that came a little too early.
+
+### Let them fight
+
+Read the files once:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+moves = MovesFile.Load(start.Data, "moves.json");
+kinds = EnemiesFile.Load(start.Data, "enemies.json", moves);
+```
+
+Then make the fight from them. When the hero was beaten, make it again:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+// The fight asks the map, so that nobody hits through a wall.
+fight = new Fight(StepsPerSecond, map.IsLineFree);
+enemies = new EnemyGroup(fight, kinds, map, random, StepsPerSecond);
+
+Vector2 feet = map.Marks.Single(mark => mark.Name == "hero").BottomCenter;
+Vector2 body = new(file.Walk.Box.TilesWide, file.Walk.Box.TilesHigh);
+walker = new Walker(map, file.Walk, feet, StepsPerSecond);
+hero = fight.Add(FightSide.Players, file.Hero, moves, body, feet, "hero");
+
+// The other marks have the names of the enemies in enemies.json.
+foreach (TileMark mark in map.Marks.Where(mark => mark.Name != "hero"))
+{
+    enemies.Add(mark.Name, mark.BottomCenter);
+}
+```
+
+A hero who comes from another room with fewer hearts gets them with `health`: `fight.Add(..., "hero", health: 3)`.
+
+**The home of an enemy** is where you bring it in.
+
+Every step has the same order: say what everybody wishes, begin the step, move everybody, and end the step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+// Wishes come first. The fight keeps them for a moment, also while everybody stands still after a hit.
+if (way != Vector2.Zero)
+{
+    hero.TurnTo(way);
+}
+
+if (input.WasPressed("swing"))
+{
+    hero.Wish("swing");
+}
+
+if (!fight.BeginStep())
+{
+    return;
+}
+
+if (hero.IsGone)
+{
+    BeginFight();
+    return;
+}
+
+MoveHero(way);
+enemies.Step(hero);
+fight.EndStep();
+CountBeatenRats();
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+private void MoveHero(Vector2 way)
+{
+    if (hero.IsCarried)
+    {
+        // A push or a dash carries the hero. The walker still stops at walls.
+        walker.Glide(hero.Velocity);
+    }
+    else
+    {
+        walker.StepWithoutTurning(way, hero.SpeedShare);
+    }
+
+    hero.MoveTo(walker.Feet);
+}
+```
+
+- **`BeginStep` is false while everybody stands still after a hit.** Leave out the rest of the step then, but go on taking the player's wishes.
+- **`EndStep` finds out who was hit.** `fight.Events` then has what happened in this step: moves and parts that began, hits, and who was beaten. Use it for sounds, effects and points:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+foreach (FightEvent happened in fight.Events)
+{
+    if (happened.Kind == FightEventKind.Beaten && happened.Fighter.Name == "rat")
+    {
+        beatenRats++;
+    }
+}
+```
+
+- **Which enemy** it was says `FightEvent.Fighter.Name`. `Enemy.HasJustNoticed` and `HasJustGivenUp` are true for one step, such as for a sound. `EnemyGroup.IsAnyoneFollowing` says whether anybody is after the hero, such as for the music.
+- **How somebody looks** follows from the fighter: `Move`, `Part`, `PartProgress`, `Aim`, `IsDazed`, `IsSafe` and `BeatenProgress`. Draw them between `PreviousFeet` and `Feet` with `frame.Blend`.
+- **After `Gone`, do not keep a `Fighter`.** The fight uses the object again for the next one. When something of yours belongs to a fighter, remember its `Number`.
+- **Without a map,** leave out `map.IsLineFree` and give `null` to `EnemyGroup`. Everybody goes straight then.
+- **When a wall comes or goes,** call `enemies.UpdateAfterMapChange()`.
+- **To put an enemy somewhere else at once,** such as one that digs itself in and comes up elsewhere, or one that a moving wall pushes, call `enemies.TryMoveTo(enemy, feet)`. It gives false when a wall is there, and the enemy stays. Do it while a part with `isHidden` goes on, or everybody sees the jump.
+- **The fight freezes, and not the effects.** If your game also uses `EffectFeel` for [strong hits](#make-a-hit-feel-strong), set its `CanFreeze` to false, and let it do only the shaking and the vibration.
+- **How many:** 300 rats take about 0.4 milliseconds of a step on a fast computer, and 2,400 about 5. Enemies without a mind do not pay for those who have one.
+
+### Waves and a boss
+
+A round is a row of waves, often with a boss at the end. The next examples are parts of another small game in the same meadow: rats come through the corners, and then an old boar. Its code is in `RoundGame.cs` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `round-game` there. `games/CommonGround/src/Green` is a whole round with pictures, sounds and three difficulties.
+
+This is `waves.json`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/round-game/waves.json -->
+```json
+{
+  "$schema": "../../../../schemas/waves.schema.json",
+  "formatVersion": 1,
+  "tilesFromHero": 5,
+  "difficulties": {
+    "easy": { "howMany": 0.6, "howFast": 0.8, "tempo": 0.85 },
+    "normal": { "howMany": 1, "howFast": 1, "tempo": 1 }
+  },
+  "waves": [
+    {
+      "begins": { "kind": "afterSeconds", "seconds": 1 },
+      "comes": [{ "enemy": "rat", "count": 5, "overSeconds": 4, "from": { "kind": "marks", "mark": "gate" } }]
+    },
+    {
+      "begins": { "kind": "whenBeaten", "seconds": 2 },
+      "comes": [{ "enemy": "old-boar", "count": 1, "from": { "kind": "marks", "mark": "den" } }]
+    }
+  ]
+}
+```
+
+| Entry | What it decides |
+|---|---|
+| `begins` | `afterSeconds` counts from the beginning of the wave before, even when some of it are left. `whenBeaten` waits until nobody is left |
+| `comes` | Who comes, how many, and over how many seconds. `afterSeconds` lets some of them come later |
+| `from` | `marks` are places in the map. `edges` are just outside of what the camera shows |
+| `tilesFromHero` | Nobody appears closer to the hero than this, and never in a wall |
+| `difficulties` | How many come, how fast they come, and how fast everybody moves and attacks. The names are yours. Somebody who comes alone, such as a boss, always comes alone |
+
+Read the file after the enemies, and make the waves together with the fight:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RoundGame.cs -->
+```csharp
+waveFile = WavesFile.Load(start.Data, "waves.json", kinds, map);
+weapons = WeaponsFile.Load(start.Data, "weapons.json", moves);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RoundGame.cs -->
+```csharp
+waves = new EnemyWaves(enemies, waveFile, random, StepsPerSecond, "normal");
+```
+
+In a step, the waves come right before the enemies:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RoundGame.cs -->
+```csharp
+MoveHero(way);
+waves.Step(hero);
+enemies.Step(hero);
+PickUpHearts();
+fight.EndStep();
+```
+
+- **`Number`, `Count` and `RemainingCount`** are for a line such as "Wave 2 of 6". `HasJustBegun` is true for one step, such as for a sound, and `AreOver` when everybody of the last wave is beaten.
+- **With `edges`,** call `waves.SetView` whenever the camera moves.
+- **Every wave ends.** Whoever finds no way to the hero for a while is taken away and comes again somewhere else. Those whom a boss called, and those into which somebody split, belong to the wave too.
+
+**A boss is an enemy with `stages`** instead of `health` and `attacks`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/round-game/enemies.json -->
+```json
+"old-boar": {
+  "box": { "tilesWide": 1.4, "tilesHigh": 0.9 },
+  "goes": { "kind": "walk", "tilesPerSecond": 2, "secondsToFullSpeed": 0.25 },
+  "waitsAtTiles": 4,
+  "onlyHitWhenOpen": true,
+  "whenHit": { "dazedSeconds": 0, "stopsMove": false },
+  "beatenSeconds": 1,
+  "stages": [
+    { "health": 6, "moves": ["charge"], "secondsBetweenMoves": 1.2 },
+    { "health": 8, "beginsWith": "snort", "moves": ["call-rats", "charge", "charge"], "secondsBetweenMoves": 0.8, "tempo": 1.25 }
+  ]
+}
+```
+
+- **`moves`** come one after the other and then from the beginning, so the player can learn them. With `picksByChance`, chance chooses.
+- **`onlyHitWhenOpen`** lets blows bounce off until a `rest` with `isOpen`. Here that is the move `stunned`, which follows when the charge ends at a wall. Every stage needs such a moment, or the file is refused.
+- **`tempo`** makes warnings, dashes and pauses faster. No warning gets shorter than 0.4 seconds, and no open rest gets shorter at all. `enemies.Tempo` does the same for everybody.
+- **`beginsWith`** is a move with which a stage begins, such as a roar.
+- **For a bar of health,** use `Fighter.Stage`, `StageCount`, `Health` and `MostHealth`. The last two are those of the stage.
+- **A box wider than 0.95 tiles** goes straight to the hero and finds no way around walls, so give it open ground.
+
+Two parts of a move are made for bosses. This one calls three rats, but only while there are fewer than six:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/round-game/moves.json -->
+```json
+"call-rats": [
+  { "kind": "warn", "seconds": 0.8 },
+  { "kind": "call", "seconds": 0.4, "enemy": "rat", "count": 3, "mostAlive": 6 },
+  { "kind": "rest", "seconds": 1 }
+]
+```
+
+- **`own`** is for something that only your game knows, such as walls that close in: `{ "kind": "own", "name": "push-walls", "seconds": 2 }`. While `fighter.Part` is an `OwnPart` with that name, your game does it, and `PartProgress` says how much of it is over.
+- **`fighter.Interrupt("stuck")`** begins a move from outside, such as when the badger of Common Ground dashes into a hole. List such moves in `gameBegins` of the enemy.
+
+### Things to pick up, and enemies that split
+
+A beaten enemy can leave something. The file says what lies there and how it flies to the hero, and your game says what it does. These are the entry `things` of `enemies.json`, and one of the rat:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/round-game/enemies.json -->
+```json
+"things": { "heart": { "fliesWithinTiles": 1.5, "tilesPerSecond": 8, "seconds": 15 } },
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/round-game/enemies.json -->
+```json
+"leaves": { "thing": "heart", "chance": 0.2 }
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RoundGame.cs -->
+```csharp
+foreach (DroppedThing thing in enemies.PickedUp)
+{
+    // The engine knows only the name. What a heart does is a rule of the game.
+    if (thing.Name == "heart")
+    {
+        hero.Heal(1);
+    }
+}
+```
+
+- **`enemies.Things`** has everything that lies there, for drawing. `TimeLeft` lets something blink before it goes away.
+- **`enemies.Drop("heart", place)`** puts something there from your code, such as out of a crate.
+- **`"splitsInto": { "enemy": "clod", "count": 3 }`** in the entry of an enemy lets it become three others when it is beaten.
+- **Things cannot be kept.** That would be an inventory, which [is missing](Engine-Systems.md#systems-that-are-missing).
+
+### Weapons that fire by themselves
+
+A weapon runs a move beside whatever the fighter does, again and again. This is `weapons.json`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/round-game/weapons.json -->
+```json
+{
+  "$schema": "../../../../schemas/weapons.schema.json",
+  "formatVersion": 1,
+  "weapons": {
+    "sling": { "move": "fling", "secondsBetweenAttacks": 1.2, "aims": "nearest" }
+  }
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RoundGame.cs -->
+```csharp
+// The sling fires by itself, whatever the hero does meanwhile.
+fight.AddWeapon(hero, weapons, "sling");
+```
+
+- **`aims`** is `nearest`, which waits while nobody is there, `ahead`, or `nowhere` for a circle around the fighter.
+- **One fighter can have several weapons,** and `RemoveWeapon` takes one away. `fight.Weapons` has them all, for drawing.
+- **The move** can have every part except `dash`, `jump`, `call` and `own`.
+- **Its numbers do not change while the game runs.** For a better weapon, put a second one into the file, such as `sling-2`, and exchange them.
+- **Somebody can change in the middle of a fight,** such as a hero who puts on heavy boots: `fight.Change(hero, settings, moves)` gives other settings and other moves. A move that goes on ends as it began. New health is empty until something heals it. A boss with stages cannot change.
+- **A single shot or cloud without a move** is `fight.SendShot(hero, moves, "stone", place, direction)` or `fight.LeaveCloud(hero, moves, "fire", place)`. Both take their settings from the `moves.json` that is given, and work only between `BeginStep` and `EndStep`. Use them for what happens beside a move, such as fire that a roll leaves behind. Nothing warns of them, so do not send them at the player.
+
+### Fights seen from the side
+
+Moves, hits, warnings and `EnemyGroup` work the same way from the side. This is what differs. The examples are parts of a small game with a hero who runs, jumps and throws stones at a beetle. Its code is in `RidgeGame.cs` and `RidgeFile.cs` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `ridge-game` there. `games/CommonGround/src/Hillside` has the same with frogs, bees, toads that spit, pictures and sounds.
+
+**Say that the fight is seen from the side.** Everything else follows from that. An `enemies.json` for the other view is refused:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
+```csharp
+fight = new Fight(StepsPerSecond, map.IsLineFree, isSeenFromTheSide: true);
+enemies = new EnemyGroup(fight, kinds, map, random, StepsPerSecond);
+```
+
+The hero is a [`PlatformerCharacter`](#run-and-jump). **Always say whether they stand on the ground:**
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
+```csharp
+private void MoveHero(PlatformerInput wish)
+{
+    if (hero.IsCarried)
+    {
+        // A push or a dash carries the hero. Walls and the ground still stop them.
+        character.Glide(hero.Velocity);
+    }
+    else
+    {
+        // Without control the hero still falls, and comes to a stop.
+        character.Step(hero.IsDazed || hero.IsBeaten ? default : wish, hero.SpeedShare);
+    }
+
+    hero.MoveTo(character.Feet, character.IsOnGround);
+}
+```
+
+After `EndStep`, let the hero bounce who jumped on somebody:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
+```csharp
+if (hero.BounceTilesHigh > 0f)
+{
+    // The hero jumped on somebody in this step, and goes up again.
+    character.Throw(hero.BounceTilesHigh, character.Speed.X);
+}
+```
+
+An enemy goes in one of four ways. This one walks to and fro:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ridge-game/enemies.json -->
+```json
+"beetle": {
+  "health": 2,
+  "box": { "tilesWide": 0.8, "tilesHigh": 0.6 },
+  "goes": { "kind": "patrol", "tilesPerSecond": 1.5, "secondsToTurn": 0.3 },
+  "touch": { "damage": 1, "push": { "tiles": 1.5, "seconds": 0.3 } },
+  "canBeJumpedOn": true,
+  "whenHit": { "dazedSeconds": 0.3, "stopsMove": true },
+  "beatenSeconds": 0.4
+}
+```
+
+| `goes` | What it does |
+|---|---|
+| `patrol` | Walks to and fro, and turns at walls and edges |
+| `hop` | Sits, crouches and hops, `hopsOneWay` times to each side. It never hops into a wall or a pit |
+| `fly` | Flies around its home in waves. The level must leave room for the whole way |
+| `stand` | Stays where it is. With `notices` and `attacks` it can shoot |
+
+- **`touch`** hurts whoever touches the body. Without it, a touch never hurts. It works from above too.
+- **`canBeJumpedOn`** lets a hero with `jumpsOn` jump on it, such as `"jumpsOn": { "damage": 1, "bounceTilesHigh": 1.4 }`. It counts only while falling and from above.
+- **`notices`, `attacks`, `mostAttackersAtOnce` and giving up** work as from above. Between two attacks an enemy goes on as `goes` says. Nobody follows the hero through the level, so `before`, `waitsAtTiles` and `makesRoom` are mistakes here.
+- **Which picture** fits says `Enemy.Posture`, with `Enemy.FacesRight`.
+
+Two things are new in `moves.json`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ridge-game/moves.json -->
+```json
+"throw": [
+  { "kind": "shoot", "seconds": 0.05, "shot": "stone", "tilesUp": 0.5, "speedShare": 1 },
+  { "kind": "rest", "seconds": 0.2, "speedShare": 1 }
+]
+```
+
+- **`tilesUp`** is how high above the feet a shot begins. Without it, it is the middle of the body, and the shot of a tall hero flies over a low beetle.
+- **The part `jump`** leaves the ground, `tilesHigh` and `tiles` far, such as for the leap of an enemy. With `damage` it hurts whoever is in the way. The next part begins on landing. With `landsAtTarget` instead of `tiles`, it lands where the target stood.
+- **A move goes on in the air and when somebody lands.** Only `jump` ends there. In the air, `speedShare` slows nobody down, so a jump gets as far as without the throw.
+- **A push** goes to the side and throws somebody up as well, a third of its `tiles` or as high as its `tilesHigh` says.
+
+**Spikes, pits and places to begin again.** Something that only hurts, such as spikes or a saw, is an enemy that stands, hurts by `touch` and is never beaten:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ridge-game/enemies.json -->
+```json
+"spikes": {
+  "health": 1000000,
+  "box": { "tilesWide": 0.9, "tilesHigh": 0.5 },
+  "goes": { "kind": "stand" },
+  "touch": { "damage": 1, "push": { "tiles": 0.3, "seconds": 0.15 } },
+  "whenHit": { "dazedSeconds": 0, "stopsMove": false, "pushShare": 0 },
+  "beatenSeconds": 0.4
+}
+```
+
+- **Make a gap with spikes shallow,** so that the hero can jump out again.
+- **A `PlatformerCharacter` cannot be put somewhere else.** To begin again at a place after a fall or a lost fight, make a new one there, and a new fight for it. Where that place is, and when it counts, is a rule of your game.
+- **Only hits take health.** The game cannot take a heart away by its own word, such as for a fall into a pit.
+
+### Draw heroes, enemies and hearts
+
+`Shvlchck.FightViews` draws a fight from the pictures that your game names, and `Shvlchck.MapViews` the ground below it:
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
+```
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.MapViews/Shvlchck.MapViews.csproj" />
+```
+
+These are the fields of the green in Common Ground:
+
+<!-- from games/CommonGround/src/Green/GreenPicture.cs -->
+```csharp
+private readonly MapGround ground;
+private readonly HeroPicture heroine;
+private readonly EnemyPictures enemies;
+private readonly AttackPicture attacks;
+private readonly HeartsPicture hearts;
+private readonly BossBar bossBar;
+```
+
+Each gets its part of a data file, here `look.json`:
+
+<!-- from games/CommonGround/src/Green/GreenPicture.cs -->
+```csharp
+heroine = new HeroPicture(
+    tools.Data, look.Heroine, field.Moves, tools.Graphics, tools.StepsPerSecond, GreenField.Swing, GreenField.Roll);
+enemies = new EnemyPictures(
+    tools.Data, look.Enemies, LookFile.FileName, look.SecondsOfWhite, tools.Graphics, tools.StepsPerSecond);
+standing = new FightPicture(ground, heroine, enemies);
+attacks = new AttackPicture(look.Attacks, LookFile.FileName);
+hearts = new HeartsPicture(tools.Data, HeartsFileName, tools.Graphics);
+bossBar = new BossBar(tools.Data, BossBarFileName, tools.Graphics);
+```
+
+In each step, tell them what happened. In `Draw`, the order of the lines is the order in the picture:
+
+<!-- from games/CommonGround/src/Green/GreenPicture.cs -->
+```csharp
+standing.Draw(frame, view, field.Heroine, field.Enemies.All, blend);
+attacks.Draw(frame, field.Fight, blend);
+hearts.DrawOnGround(frame, field.Enemies.Things, blend);
+```
+
+| Part | What it draws |
+|---|---|
+| `HeroPicture`, `EnemyPictures` | Everybody seen from above: walking, each move, white for a moment after a hit, and fading when beaten |
+| `FightPicture` | The ground, things and everybody, sorted by who stands farther down |
+| `SideHeroPicture`, `SideEnemyPictures` | The same from the side. `SideGround` of `Shvlchck.MapViews` draws the level, and `FarPicture.LoadAll` what is behind it |
+| `AttackPicture` | Warnings, swings, shots and clouds, from both views |
+| `HeartsPicture` | The hearts of the hero, from `hearts.json`, and hearts that lie on the ground. In a 3D world, `ToWorld` says where a place of the map is |
+| `BossBar` | The health of the boss who is after the hero, from `boss-bar.json` |
+| `FightSounds` | The sounds of a fight: swings, warnings, hits, and somebody who was beaten |
+
+`green/look.json` and `hillside/look.json` in Common Ground have a complete example, and [`GreenPicture.cs`](../../games/CommonGround/src/Green/GreenPicture.cs) and [`HillsidePicture.cs`](../../games/CommonGround/src/Hillside/HillsidePicture.cs) the whole code. Every name of an animation that a file asks for and the pictures do not have is a mistake with its file, found when the game loads.
+
+### A crowd, and enemies with a home
+
+Not every fight comes in [waves](#waves-and-a-boss). `EnemyCrowd` keeps as many enemies on the map as the player wants, and `EnemyHomes` lets some live at a place and come back after a while. Both need marks in the map:
+
+<!-- from games/CommonGround/src/data/green/green.json -->
+```json
+"crowd": {
+  "enemy": "rat",
+  "sizes": [5, 10, 20, 50, 100, 200, 300, 500, 800],
+  "arrivesAt": "arrival",
+  "tilesFromHero": 7,
+  "arriveInSecond": 40
+},
+```
+
+<!-- from games/CommonGround/src/data/green/green.json -->
+```json
+"residents": { "kinds": ["boar", "toad"], "secondsUntilNew": 12, "tilesFromHero": 7 },
+```
+
+<!-- from games/CommonGround/src/Green/GreenField.cs -->
+```csharp
+homes.Step(Enemies, Heroine.Feet);
+crowd.Step(Fight, Enemies, Heroine.Feet, WantedCount);
+```
+
+- **`FillAll` and `FillAtOnce`** put everybody on the map when a fight begins.
+- **Nobody appears close to the hero.** `tilesFromHero` says how far away. When no such place is free, nobody comes in that step.
+- **The marks of a home are the names of the enemies** in `kinds`.
+
+### Change a fight while it goes on
+
+A larger game changes more in its fights than numbers in a file. The dungeon game `games/prototypes/ActionRoguelite` needed these, and every game can use them:
+
+| What the game wants | What does it |
+|---|---|
+| A hero with fewer hearts than `health` says, such as one who comes from the room before | `fight.Add(…, health: 3)` |
+| Other numbers for a hero or a weapon in the middle of a game, such as after an upgrade | `fight.Change` |
+| A shot, or a cloud on the ground, that nobody's move describes | `fight.SendShot`, `fight.LeaveCloud` |
+| Somebody moved by the game and not by a move, such as by a wall that pushes | `enemies.TryMoveTo`. It says whether there was room |
+| What a part of a move is, for a tool or a page | `KindName` of a `MovePart`, such as `warn` |
+| Hearts, numbers and bars above somebody in 3D | `ToWorld` of `HeartsPicture`, such as `RoomShapes.ToWorld` |
+| Warnings on the ground in 3D | [`AttackSigns`](#warnings-on-the-ground-in-3d) |
+
+`fight.Change` keeps the health that somebody has, up to the new most. [`Shvlchck.Numbers`](#numbers-that-things-and-upgrades-change) can count the new numbers.
+
+### Show the warnings
+
+**Every attack of an enemy needs a `warn`,** or the player cannot avoid it. The file counts one without it as a mistake, unless the attack says `"comesWithoutWarning": true`. `FindWarnedAreas` gives exactly the areas that will hit, up to the next wall, and `HitAreaPainting` turns them into something to draw:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+private void DrawWarning(Frame frame, Fighter fighter)
+{
+    // The list is empty when the fighter does not warn.
+    fight.FindWarnedAreas(fighter, warnedAreas);
+
+    foreach (HitArea area in warnedAreas)
+    {
+        // The area fills until the attack begins.
+        Color orange = new(1f, 0.35f, 0.1f);
+        frame.Draw(HitAreaPainting.Create(area) with { Color = orange, HotColor = orange, Heat = 1f, Detail = fighter.PartProgress });
+    }
+}
+```
+
+- **Draw them below everybody,** so that they lie on the ground. In a 3D world, lay a `Ribbon`, a `Painting` or a `MeshInstance` a hair above the ground and set `IsBelowOthers = true`. It then covers the ground and is covered by everybody, whatever is nearer to the camera.
+- **A shot that follows somebody** is shown as if it flew straight.
+- **A leap from the side** gives many small pieces of its way and then the place where it lands. The pieces have `IsWayOfJump` and cover each other, so draw a dot for each and only the last area as a whole. `AttackPicture` [does it for you](#draw-heroes-enemies-and-hearts).
+- **What hits right now** says `Fight.FindHitArea`, and `fight.Shots` and `fight.Clouds` have the rest. Draw a shot between `PreviousPlace` and `Place`.
+
+### See the boxes of a fight
+
+While you make a game, look at what the rules see. `FightView` draws it above the picture of any game with a fight, and needs two lines. The first is where the game begins, the second at the end of `Draw`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+boxes = start.ShowsBoxes ? new FightView() : null;
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MeadowGame.cs -->
+```csharp
+boxes?.Draw(frame, fight);
+```
+
+Start the game with `--show-boxes`, or give that to [the run command](Command-Line.md#run) to see it in screenshots:
+
+```sh
+dotnet run --project games/CommonGround/src -- green --show-boxes
+```
+
+| Color | What it is |
+|---|---|
+| Yellow | The player |
+| Purple | An enemy |
+| Light blue | Somebody whom nothing can hit now |
+| Orange | What a warning will hit. It fills until the attack begins |
+| Red | What hits right now, and the body of somebody whose touch hurts |
+| Green | Something to pick up, and from how far away it flies to the player |
+
+Dots above somebody show which stage they are in. For things and waves, add two more lines. The second draws the circle of dots in which nobody appears:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RoundGame.cs -->
+```csharp
+boxes?.Draw(frame, enemies);
+boxes?.Draw(frame, waves, hero);
+```
+
+It uses no key, so it takes none from your player, and a recording plays the same with and without it.
+
+**Without a picture,** `fight.ReportState(state.AddGroup("fight"))` in `ReportState` adds everybody, all shots and all clouds to [the state of the game](Reading-a-Run.md), with what each of them does, and all weapons. `EnemyGroup` and `EnemyWaves` have a `ReportState` too.
+
+## Rooms in 3D
+
+These parts show a game that is [seen from above](#games-seen-from-above) in 3D: walls with a height, somebody with joints, and light. The rules stay flat, on the same maps. `RoomShapes.ToWorld(place)` says where a place of the map is in the world.
+
+| Library | What it does | Where |
+|---|---|---|
+| `Shvlchck.MapRooms` | Walls and ground from a tile map, and things along the walls | [A room from a map](#a-room-from-a-map) |
+| `Shvlchck.JointedFigures` | People and animals that are made of parts with joints | [Somebody with joints](#somebody-with-joints) |
+| `Shvlchck.LevelPlans` | Which room follows which, new each time | [Rooms that are different each time](#rooms-that-are-different-each-time) |
+| `Shvlchck.Traps`, `Shvlchck.TrapViews` | Holes, soft walls, a bell, and walls that close in, and their pictures | [Holes, soft walls and other traps](#holes-soft-walls-and-other-traps) |
+
+Each works without the others. [The cellar of Common Ground](../../games/CommonGround/src/Cellar/README.md) uses the first three together, and [a new game can start from it](#start-from-a-corner).
+
+### A room from a map
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.MapRooms/Shvlchck.MapRooms.csproj" />
+```
+
+Solid tiles become walls. A tile with a mark can be something else, such as a pillar or a pit:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/robot-game/robot.json -->
+```json
+"look": {
+  "wallHeight": 1.5,
+  "frontWallHeight": 0.3,
+  "pictures": { "ground": "room/ground.png", "sides": "room/wall.png", "top": "room/wall-top.png" },
+  "tilesPerPicture": 2,
+  "corners": { "darkness": 0.45, "reach": 0.6, "darknessOutside": 0.8 },
+  "edges": { "width": 0.06, "darknessInside": 0.3 },
+  "kinds": { "pillar": { "height": 1.8 }, "pit": { "hole": { "depth": 2 } } }
+},
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RobotGame.cs -->
+```csharp
+PictureShelf pictures = new(data, devices.Graphics);
+pictures.Prepare(file.Look.ListPictures());
+room = new RoomMeshes(RoomShapes.Build(map, file.Look), pictures, devices.Graphics);
+```
+
+Draw it with a camera that follows, a weak light, and a lamp:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RobotGame.cs -->
+```csharp
+Camera view = camera.GetCamera(frame.Blend);
+Vector3 feet = RoomShapes.ToWorld(Vector2.Lerp(walker.PreviousFeet, walker.Feet, frame.Blend));
+frame.Clear(Color.Black);
+frame.UseCamera(view);
+frame.UseLight(new Light { Direction = new Vector3(0.3f, -1f, -0.4f), Strength = 0.2f, AmbientStrength = 0.3f, HasShadows = false });
+frame.Draw(new Lamp(5f) { Position = feet + (Vector3.UnitY * RobotTilesHigh), Color = new Color(1f, 0.85f, 0.6f), Strength = 1.5f });
+
+room!.Draw(frame);
+shadow!.Draw(frame, feet, size: new Vector2(0.9f, 0.5f), darkness: 0.5f, away: camera.UpOnScreen);
+robot!.Draw(frame, frame.Blend, feet, view);
+```
+
+- **`frontWallHeight`** keeps the walls low that stand between the viewer and the room.
+- **Make the `RoomMeshes` anew when the room changes,** and dispose the old ones. The pictures stay in the `PictureShelf`.
+- **`WallThings.Place`** chooses models for the back wall, the top of walls and pillars, by chance but the same for the same number. `ModelsFile` and `ModelShelf` make such models from boxes and flat pictures in a file. The cellar shows both.
+- **`SoftSpot`** is a soft dark spot below somebody, for a light that throws no shadows. [A standing sprite](#sprites-that-stand-in-a-3d-world) shows what lies on the ground.
+- All walls of a room have the same height, except tiles with a mark, and the ground is level.
+
+### Somebody with joints
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.JointedFigures/Shvlchck.JointedFigures.csproj" />
+```
+
+A figure is a few pictures for each of eight directions, such as a head, a body and two feet, which hang on joints. The engine turns and moves them, so a movement needs no pictures of its own, and changes softly into the next one. **You need no drawings to begin.** The command [`figures`](Command-Line.md#figures) makes a figure from blocks in `src/figures`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/robot-blocks/robot.json -->
+```json
+"build": {
+  "joints": {
+    "right-foot": { "at": [0, 0, 3] },
+    "left-foot": { "at": [0, 0, -3] },
+    "body": { "at": [0, 3, 0] },
+    "antenna": { "at": [0, 16, 0], "on": "body", "swings": { "end": [0, 20, 0], "swingsPerSecond": 3, "calm": 0.2, "mostDegrees": 50 } }
+  },
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/robot-blocks/robot.json -->
+```json
+"pictures": {
+  "foot": { "blocks": [{ "at": [1, 1.5, 3], "size": [5, 3, 3], "color": "#7a8290" }] },
+```
+
+The first number of a place goes forward, the second up, and the third to the right of the figure. A joint `on` another one goes with it, and one that `swings` follows late, such as an antenna or a braid.
+
+The movements are in a file of their own:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/robot-game/figures/robot-movements.json -->
+```json
+"walk": {
+  "roundLength": 16, "repeats": true, "flowSeconds": 0.1,
+  "leftFollows": ["right-foot"],
+  "moments": { "right-foot-down": 0, "left-foot-down": 0.5 },
+  "poses": [
+    { "at": 0, "joints": { "right-foot": { "move": [4, 0, 0] }, "body": { "turn": [0, 6, 0] } } },
+    { "at": 0.45, "joints": { "right-foot": { "move": [-4, 0, 0] } } },
+    { "at": 0.5, "joints": { "body": { "turn": [0, -6, 0] } } },
+    { "at": 0.7, "joints": { "right-foot": { "move": [0, 3, 0] } } }
+  ]
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RobotGame.cs -->
+```csharp
+JointedFigure figure = JointedFigure.Load(data, "figures/robot.json", "figures/robot-movements.json", devices.Graphics);
+robot = new JointedActor(figure, "stand", RoomShapes.ToWorld(walker.Feet), Vector2.UnitY, RobotTilesHigh);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RobotGame.cs -->
+```csharp
+robot.Player.Play(walker.Velocity.Length() > 0.3f ? "walk" : "stand");
+robot.Step(feet, RoomShapes.ToGround(walker.Facing.GetDirection()), time.StepSeconds);
+footsteps += robot.Player.HasReached("right-foot-down") || robot.Player.HasReached("left-foot-down") ? 1 : 0;
+```
+
+- **`roundLength` instead of `seconds`** ties a walk to the way, so that feet never slide.
+- **`leftFollows`** lets the left side do the same half a round later. You write only the right one.
+- **`Play` changes the movement, and `PlayOver` plays another one over it once,** such as picking something up while walking.
+- **`moments`** are for sounds and effects. `HasReached` is true in the one step in which a moment comes.
+- **`Chosen`** has the names of parts that are shown now, such as a hat that is worn.
+- **`FindJoint`** says where a joint is in the world, for a lamp in a hand or a spark at a tip.
+- To change the figure for a drawn one later, a program of your own writes the same two files. The code of the game stays as it is.
+- A figure can have up to 8 MB of pictures, and all figures of a game 64 MB. A mistake says which joint or picture is wrong and where it is.
+- Feet do not find uneven ground, and a hand does not reach for something by itself.
+
+### Rooms that are different each time
+
+`Shvlchck.LevelPlans` decides which rooms come and which ways lead on. It knows nothing about maps or pictures:
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.LevelPlans/Shvlchck.LevelPlans.csproj" />
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CavePlan.cs -->
+```csharp
+private static readonly LevelPlanRules Rules = new()
+{
+    Kinds = new Dictionary<string, LevelPlanKind> { ["bats"] = new() { MayRepeat = true }, ["pond"] = new(), ["treasure"] = new() },
+    Ways = new LevelPlanWays { Least = 1, Most = 2 },
+    Levels =
+    [
+        new LevelPlanLevel
+        {
+            Rows =
+            [
+                new LevelPlanRow { Places = 1, Kinds = new Dictionary<string, float> { ["bats"] = 1f } },
+                new LevelPlanRow { Places = 2, Kinds = new Dictionary<string, float> { ["bats"] = 1f, ["pond"] = 2f } },
+                new LevelPlanRow { Places = 1, Kinds = new Dictionary<string, float> { ["treasure"] = 1f } },
+            ],
+        },
+    ],
+};
+
+// The last number says how many ways can lead out of the room.
+private static readonly LevelPlanRoom[] Rooms =
+[
+    new("low-cave", "bats", Levels: null, ExitCount: 2),
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CavePlan.cs -->
+```csharp
+return new LevelPlanMaker(Rules, Rooms).Make(number);
+```
+
+- **The same number always gives the same plan,** on every computer, as long as the rules and the rooms stay the same. Write it into the saved game and you need nothing else, and tell it to a player who found a mistake. Another number nearly always gives another plan. After 4,194,304 numbers they repeat.
+- **The very first row has one place,** because the plan begins there. A later level can begin with several.
+- **A place has a `Kind`, a `Room` and `LeadsTo`,** the numbers of the places after it. Every way reaches the end.
+- **`IsMirrored`** says that the room is the other way around. `TileMap.Mirror()` does that.
+- **`plan.GetSeed(place)`** is a number for what lies in that room, so that it stays the same when the player comes back.
+- **`LevelPlanRulesCheck.ThrowIfWrong`** finds rules that cannot work before anybody plays, such as too few rooms of a kind, with the line in the file. `LevelPlanCheck` tests a finished plan.
+- `LevelPlanMap` says where each place is on a picture of the plan.
+- It puts whole rooms together that a person made. It does not invent rooms.
+
+### Warnings on the ground in 3D
+
+`AttackSigns` in `Shvlchck.FightViews` shows what [an attack](#show-the-warnings) will hit, as a flat shape on the ground that fills until it happens. It ends at walls. Say once how a place of the fight becomes one in the world:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SignsGame.cs -->
+```csharp
+// Places in the fight are flat. The second part says where such a place is in the world of the game.
+private readonly AttackSigns signs = new(Look, RoomShapes.ToWorld);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SignsGame.cs -->
+```csharp
+enemies.Step(hero);
+fight.EndStep();
+signs.Step(fight, enemies.All, map.IsLineFree);
+```
+
+Call `signs.Draw(frame)` after the room and before everybody. The colors and the width of the line are an `AttackSignLook`, which can be a part of your data file.
+
+### Holes, soft walls and other traps
+
+`Shvlchck.Traps` has four things that help against enemies besides blows. Your fight needs none of them:
+
+| Class | What it does |
+|---|---|
+| `DugHoles` | The hero digs a hole, and an enemy who runs into it is held for a moment |
+| `SoftWalls` | Tiles with a mark break after enough blows, and the way is free |
+| `PushingWalls` | The left and the right wall warn, come in and go back. Whoever is in the way is pushed |
+| `StruckBell` | A blow on the bell dazes somebody who is near, such as a boss |
+
+They need to be told what happens in each step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MineTraps.cs -->
+```csharp
+holes = new DugHoles(hole, map, secondsPerStep);
+softWalls = new SoftWalls(map, mark: "soft", healthOfEach: 3);
+pushingWalls = new PushingWalls(pushing, map, secondsPerStep);
+bell = new StruckBell(map.FindMarks("bell").First().Middle, ringing, secondsPerStep);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MineTraps.cs -->
+```csharp
+/// <summary>Call it after <see cref="Fight.BeginStep"/>.</summary>
+public void Step(ReadOnlySpan<Enemy> enemies)
+{
+    holes.Step(enemies);
+    softWalls.BeginStep();
+    bell.Step();
+    pushingWalls.Step();
+}
+
+/// <summary>A blow of the hero reaches walls and the bell too.</summary>
+public void Strike(in HitArea area, int damage, Fighter? boss)
+{
+    softWalls.Strike(area, damage);
+    bell.Strike(area, boss);
+    HasBellDazed |= bell.HasDazed;
+}
+```
+
+- **Holes and the bell begin a move,** the one in `Begins`, such as a long `rest` with `isOpen`. Only enemies with that move in their `gameBegins` can be caught.
+- **`SoftWalls` changes the map.** Take a new map for each fight, and call `UpdateAfterMapChange` of a `WayFinder`.
+- **After `PushingWalls.Step`, move everybody by `FindPush`,** and then call `Settle`. It lets a wall wait when somebody has no room left.
+- `Shvlchck.TrapViews` draws all four in 3D: `DugHolesPicture`, `SoftWallsPicture`, `PushingWallsPicture` and `StruckBellPicture`.
+
+### What the parts for rooms in 3D cannot do
+
+- Stairs, slopes, bridges, and several floors above each other.
+- Walls that stop the light of a lamp. Rooms that look best have one lamp or a few.
+- Figures as one mesh with a skin. The parts of a jointed figure are flat pictures, so look down by 60 degrees at most.
+- Rooms that are made up by a computer. Each room is drawn by a person as rows of text.
 
 ## Games with turns on a grid
 
-Two parts help a game in which everybody stands on tiles or takes turns, such as a strategy game or a board game. A third one is a tool for you and is not in the game. They do not know each other, so use only what you need:
+Three parts help a game in which everybody stands on tiles or takes turns, such as a strategy game or a board game. A fourth one is a tool for you and is not in the game. Use only what you need:
 
 | Part | What it does |
 |---|---|
 | `Shvlchck.Grids` | Finds every tile within reach and what can be seen, lets the player point at a tile, and moves the view over a map |
 | `Shvlchck.TurnPlanning` | A computer opponent for any game with turns, also one without a grid |
+| `Shvlchck.Battles` | [Battles in turns](#battles-in-turns) between two sides: blows, throws, pushes, conditions and an opponent, from files. It uses the first two |
 | `tools/Shvlchck.Measuring` | Plays a game many times on several cores, and says how sure the result is |
 
-The first two each need a line in the `.csproj` file of the game:
+The first three each need a line in the `.csproj` file of the game:
 
 <!-- from games/prototypes/TurnedEarth/src/TurnedEarth.csproj -->
 ```xml
@@ -4339,12 +5853,214 @@ The report is a table in Markdown. It says for each question what came out, betw
 - The number of cores never changes the result.
 - Change one number of the game at a time, and measure with the same game numbers before and after.
 
+### Battles in turns
+
+`Shvlchck.Battles` has the rules of a battle between two sides on tiles: who can go where, blows, throws, charges, pushes, conditions such as dazed, who comes later, and when it is over. It says beforehand exactly what an action will do, and the computer can play the other side. There is no chance in it, so what was foreseen always happens.
+
+**This, or rules of your own?**
+
+| Take | When |
+|---|---|
+| `Shvlchck.Battles` | A few people on each side go some tiles and do one thing in a turn, as in most tactics games |
+| `Shvlchck.Grids` with rules of your own | A board game, a puzzle, or anything in which the ground changes, pieces are put down, or a turn is something else. The computer opponent above works there too |
+| `Shvlchck.Fights` | Everybody moves at the same time. See [Fights and enemies](#fights-and-enemies) |
+
+Add it to the `.csproj` file of the game:
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Battles/Shvlchck.Battles.csproj" />
+```
+
+The next examples are one small game, in which a guard and an archer hold a gate against wolves. Its code is in `GateGame.cs` in `tests/Shvlchck.Samples.Tests/Guide`. **`fighters.json`** says who there is and what they can do. Several battles can share it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/gate-game/fighters.json -->
+```json
+  "fighters": {
+    "guard": { "health": 6, "steps": 4, "actions": ["spear", "shield"] },
+    "archer": { "health": 4, "steps": 4, "actions": ["bow", "bandage"] },
+    "wolf": { "health": 3, "steps": 5, "actions": ["bite"] }
+  },
+  "actions": {
+    "spear": { "way": "beside", "damage": 2, "pushTiles": 1, "damageWhenPushedAgainst": 1 },
+    "shield": { "way": "self", "condition": "shielded" },
+    "bow": { "way": "throw", "reach": 5, "damage": 1 },
+    "bandage": { "way": "beside", "for": "friends", "heals": 2, "uses": 1 },
+    "bite": { "way": "beside", "damage": 1 }
+  },
+  "conditions": {
+    "shielded": { "turns": 1, "moreDamageTaken": -1 }
+  }
+```
+
+- **`way`** is `beside` for the next tile, `throw` over a clear line, `charge` for a run straight ahead that ends at the target, or `self`.
+- **`for`: `friends`** makes an action for the own side. Without it, it is for the others.
+- A condition lasts for `turns` of whoever has it. It can change the steps and the damage, forbid going, or let somebody miss a turn.
+- With `runSteps`, somebody goes farther when they do nothing else in that turn. With `"size": 2`, somebody stands on two by two tiles.
+
+**`battle.json`** has the map, the aim, and who comes later:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/gate-game/battle.json -->
+```json
+  "aim": { "kind": "holdOut", "lastRound": 6 },
+  "legend": {
+    ".": {},
+    "#": { "isClosed": true, "stopsThrows": true },
+    "~": { "steps": 2 },
+    "x": { "mark": "forest" },
+    "G": { "fighter": "guard" },
+    "A": { "fighter": "archer" },
+    "w": { "fighter": "wolf", "side": "enemies" }
+  },
+  "rows": [
+    "####......xx",
+    "#..#..~~..w.",
+    "#A..G.~~....",
+    "#..#......w.",
+    "####........"
+  ],
+  "arrivals": [
+    { "round": 3, "mark": "forest", "fighter": "wolf", "levels": ["normal", "hard"] }
+  ]
+```
+
+- **`kind`** of the aim is `driveOff`, `holdOut` or `keepSafe`, which also names a `fighter`. Every battle ends after `lastRound` at the latest.
+- Each character of the drawing is a tile, a mark, or a fighter who stands there at the beginning. Without `side`, a fighter is one of the `heroes`.
+- When all marks of an arrival are taken, whoever should come waits for the next round.
+
+The game makes the battle, somebody who chooses for the player, and an opponent:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GateGame.cs -->
+```csharp
+FightersFile fighters = FightersFile.Load(start.Data, "fighters.json");
+BattleFile file = BattleFile.Load(start.Data, "battle.json", fighters);
+battle = new Battle(fighters, file, BattleLevel.Normal);
+chooser = new BattleChooser(battle, Pointing);
+opponent = new BattleOpponent(battle, start.Random);
+```
+
+**Everything that happens is a `BattleCommand`.** The chooser and the opponent only give commands, and your game does them one after the other. So it can show each one before the next happens:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GateGame.cs -->
+```csharp
+// Each command is shown for a moment before the next one happens.
+secondsToWait -= time.StepSeconds;
+
+if (secondsToWait > 0f || battle.End != BattleEnd.None)
+{
+    return;
+}
+
+if (waiting.Count == 0)
+{
+    AddCommands(chooser.IsTurn ? chooser.Step(ReadChoice(input), time.StepSeconds) : Think());
+}
+
+if (waiting.TryDequeue(out BattleCommand command))
+{
+    events = battle.Do(command);
+    secondsToWait = SecondsPerCommand;
+}
+```
+
+`Do` gives a list of what happened, in its order: `Went`, `Acted`, `LostHealth`, `WasPushed`, `WentOut` and others. Start your pictures and sounds from it.
+
+**The player** chooses with the mouse, the keys or a gamepad:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GateGame.cs -->
+```csharp
+private BattleChooserInput ReadChoice(InputState input)
+{
+    return new BattleChooserInput
+    {
+        Pointer = new GridPointerInput
+        {
+            StepsRight = (input.IsDown("move-right") ? 1 : 0) - (input.IsDown("move-left") ? 1 : 0),
+            StepsUp = (input.IsDown("move-up") ? 1 : 0) - (input.IsDown("move-down") ? 1 : 0),
+            MousePlace = input.MousePosition is Vector2 mouse ? FindPlace(mouse, input) : null,
+            IsMouseUsed = input.HasMouseMoved || input.WasPressed("menu-click"),
+        },
+        IsConfirmed = input.WasPressed("choose"),
+        IsCancelled = input.WasPressed("back"),
+        StepsToAction = input.WasPressed("next-action") ? 1 : 0,
+        StepsToFighter = input.WasPressed("next-person") ? 1 : 0,
+        EndsTurn = input.WasPressed("end-turn"),
+    };
+}
+```
+
+After each step, the `BattleChooser` says what to draw: `Fighter` is who is chosen, `Places` where they can go, `Targets` whom they can reach, also after going, and `Way` the tiles in between. **`Forecast` says what the choice would do** before the player confirms it. When nothing can be done, `Refusal` names the reason, such as `TargetIsTooFar`, for a text of your game:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GateGame.cs -->
+```csharp
+// One small box for each point of health. What the choice would take away is dark.
+BattleEffect? effect = chooser.Forecast?.Effects.FirstOrDefault(effect => effect.Fighter == fighter.Number);
+
+for (int point = 0; point < fighter.Health; point++)
+{
+    bool isLost = effect is not null && point >= effect.HealthAfter;
+    DrawBox(frame, middle + new Vector2((point * 0.14f) - 0.35f, 0.42f), new Vector2(0.1f), isLost ? Color.Black : Color.White);
+}
+```
+
+**The computer** thinks a little in each step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/GateGame.cs -->
+```csharp
+private IReadOnlyList<BattleCommand> Think()
+{
+    if (!isThinking)
+    {
+        opponent.Begin();
+        isThinking = true;
+    }
+
+    // It thinks a little in each step, so the picture never stops.
+    opponent.Step();
+    isThinking = !opponent.IsReady;
+    return opponent.IsReady ? opponent.Commands : [];
+}
+```
+
+It plays without any settings. The level that the battle was made with says how far it looks and how careful it is. When it should care about other things, add `opponent` to `fighters.json`.
+
+- **Ask before you do something of your own:** `battle.Check(command)` gives the reason why not, and `battle.Foresee(commands)` the whole result. Both use the same code as `Do`, so they never disagree.
+- **Take back:** `BattleCommand.TakeBack` brings somebody back who went and has done nothing else yet. The chooser does it with `IsCancelled`.
+- **Save:** `battle.Save()` gives a `SavedBattle`, which can be a part of a data file of your game. `Battle.Continue` goes on from there.
+- **Test it without a window:** `ReportState` writes the whole battle into the state of the game. The same files, commands and random numbers always give the same battle.
+- With `driveOff`, a clever opponent may keep the last one away from the heroes until the rounds run out, because then it wins. `holdOut` and `keepSafe` make it come.
+
+#### Show a battle
+
+`BattleTurns` in `Shvlchck.Battles` does what the game above does by hand: it hands the turn to the player or lets the computer think, and waits until the picture has shown everything. `Shvlchck.BattleViews` draws it:
+
+<!-- from games/CommonGround/src/Yard/YardCorner.cs -->
+```csharp
+picture = new BattlePicture(
+    tools.Data, look.Battle, YardLook.FileName, GroundFileName, Field.File, Field.Battle, tools.Graphics, tools.StepsPerSecond);
+```
+
+<!-- from games/CommonGround/src/Yard/YardCorner.cs -->
+```csharp
+picture.Step(Field.Turns.Events, Field.Turns.Way);
+```
+
+| Part | What it does |
+|---|---|
+| `BattlePicture` | Draws the map, everybody on it, and what the choice of the player would do. `FindPlace` says where on the map the mouse is |
+| `BattleShow` | Shows one event after the other, although the rules have decided long before. `IsShowing` is true until then |
+| `BattleWords` | Writes the lines above and below, such as what an action would do. All sentences come from a file |
+| `BattleSounds` | Plays a sound for each action and for what happens |
+
+Figures, colors, times and sentences are in `look.json` of [the yard of Common Ground](../../games/CommonGround/docs/man/README.md#the-yard), which is a battle with all of it. [A new game can start from it](#start-from-a-corner) with `--like yard`.
+
 ### What the parts for games with turns cannot do
 
+- A battle has no chance, no cover, no areas that hit several at once, nobody who is hidden, no more than two sides, and nothing that hurts in every turn. Nobody strikes back in the turn of the other side. Everybody stands on a grid, so a party in a row against a monster is not possible.
 - Tiles are squares. There are no hexagons, no slanting steps and no floors above each other. An area is always as wide as it is high.
 - `GridWays` looks at every tile within reach. For one far goal on a huge map it does more work than needed.
 - Nobody sees farther than 12 tiles, counted like steps, and a tile hides completely or not at all.
-- `MapCamera` does not zoom or turn. Buttons, marks on tiles, and people who move over the map are in your game.
+- `MapCamera` does not zoom or turn. Buttons are in your game.
 - The opponent is for two sides that take whole turns. It thinks one turn and one answer ahead, so it is good at games where position and numbers count, and weak in chess. It has no notion of chance. Of what is hidden it knows only your guesses. It puts its own turn together in the first guess, and it draws no conclusions from what the other side did or did not do.
 - The tool for measuring is only in the engine's repository. A game [in a folder of its own](#where-the-game-is) cannot refer to it.
 
@@ -4506,7 +6222,7 @@ A figure is one picture with all parts, and a `FigureFile` that says what is whe
 - A story is told line by line. There are no lines that several people say at once, no choice with a time limit, and no more than three choices.
 - Facts are set by parts, by a `StoryRule` or before the story begins. Nothing in a scene counts or calculates, and your game cannot set a fact in the middle of a scene.
 - The stage has five spots, and people do not walk between them. They leave and come in again.
-- The reader draws no places and plays no music. Draw the places in your game. For music, see [what a game may do itself](Engine-Systems.md#music-and-scores-until-then).
+- The reader draws no places and plays no music. Draw the places in your game. For music, see [music that follows the game](#music-that-follows-the-game).
 - A figure stands at the lower edge and shows its upper body. It has no legs that walk, no profile and no back, and its arms have only the pictures that you draw. Small people who walk are [animations](#an-animation).
 - Text is in one language, and no word in it can have another color.
 
@@ -4801,6 +6517,7 @@ public static float GetHardestHit(Body sled)
 - Bodies go through balls, through moving surfaces and through areas. They touch only surfaces that never move, and each other.
 - Nothing can be removed from a world. For a new level, make a new `PhysicsWorld`.
 - Platforms go through the ground and through each other, and balls never push them.
+- A moving surface only slides and never turns, so there are no windmill blades, flippers or paddles that turn and hit balls. A `Body` turns, but balls go through it. A gate or a platform that slides in time can often take their place.
 - It is made for some dozens of balls. A big heap of them takes much time and never lies completely still.
 - It cannot tell what is inside a space. It can only look [along a line](#a-body-and-a-look-along-a-line), and that finds only surfaces.
 
@@ -5082,27 +6799,27 @@ frame.UseCamera(world.Camera.GetCamera(frame.Blend));
 
 ## Data files
 
-Each kind of file is a C# record. `DataFormat` reads and checks it, and a mistake in a file names the line and how to fix it. This is a complete kind of file, with a list by name, a choice and a value that can be left out. It only shows the file: [enemies are not in the engine](Engine-Systems.md#systems-that-are-missing).
+Each kind of file is a C# record. `DataFormat` reads and checks it, and a mistake in a file names the line and how to fix it. This is a complete kind of file, with a list by name, a choice and a value that can be left out.
 
-<!-- from tests/Shvlchck.Samples.Tests/Guide/EnemiesFile.cs -->
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BirdsFile.cs -->
 ```csharp
-/// <summary>The contents of <c>enemies.json</c>.</summary>
-internal sealed record EnemiesFile
+/// <summary>The contents of <c>birds.json</c>.</summary>
+internal sealed record BirdsFile
 {
-    public static DataFormat<EnemiesFile> Format { get; } = new(
-        "enemies", version: 1, "The enemies of each kind.", EnemiesJson.Default.EnemiesFile);
+    public static DataFormat<BirdsFile> Format { get; } = new(
+        "birds", version: 1, "The birds of each kind.", BirdsJson.Default.BirdsFile);
 
-    [DataValue("The enemies by name.")]
-    public required IReadOnlyDictionary<string, Enemy> Enemies { get; init; }
+    [DataValue("The birds by name.")]
+    public required IReadOnlyDictionary<string, Bird> Birds { get; init; }
 }
 
-internal sealed record Enemy
+internal sealed record Bird
 {
-    [DataValue("How many hits it takes.", Minimum = 1, Maximum = 100)]
-    public required int Health { get; init; }
+    [DataValue("How many notes its song has.", Minimum = 1, Maximum = 100)]
+    public required int Notes { get; init; }
 
     [DataValue("How it moves.")]
-    public required EnemyMovement Movement { get; init; }
+    public required BirdMovement Movement { get; init; }
 
     [DataValue("The color.")]
     public required Color Color { get; init; }
@@ -5112,40 +6829,40 @@ internal sealed record Enemy
     public int? Points { get; init; }
 }
 
-[JsonConverter(typeof(DataEnumConverter<EnemyMovement>))]
-internal enum EnemyMovement
+[JsonConverter(typeof(DataEnumConverter<BirdMovement>))]
+internal enum BirdMovement
 {
     Walks,
     FliesInCircles,
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-[JsonSerializable(typeof(EnemiesFile))]
-internal sealed partial class EnemiesJson : JsonSerializerContext;
+[JsonSerializable(typeof(BirdsFile))]
+internal sealed partial class BirdsJson : JsonSerializerContext;
 ```
 
-<!-- from tests/Shvlchck.Samples.Tests/Guide/enemies.json -->
+<!-- from tests/Shvlchck.Samples.Tests/Guide/birds.json -->
 ```json
 {
-  "$schema": "../schemas/enemies.schema.json",
+  "$schema": "../schemas/birds.schema.json",
   "formatVersion": 1,
-  "enemies": {
-    "slime": { "health": 1, "movement": "walks", "color": "#4caf50" },
-    "bat": { "health": 2, "movement": "fliesInCircles", "color": "#7e57c2cc", "points": 50 }
+  "birds": {
+    "duck": { "notes": 1, "movement": "walks", "color": "#4caf50" },
+    "swallow": { "notes": 6, "movement": "fliesInCircles", "color": "#7e57c2cc", "points": 50 }
   }
 }
 ```
 
-Read it in the constructor with `start.Data.Read("enemies.json", EnemiesFile.Format)`. To add a kind of file to a new game:
+Read it in the constructor with `start.Data.Read("birds.json", BirdsFile.Format)`. To add a kind of file to a new game:
 
 1. Add the record to `DataFiles.cs`, and a `[JsonSerializable]` line for it to the JSON class at the end of that file.
 2. Add a line to `SavedSchema.AssertAreCurrent` in the test `TheSavedSchemasAreCurrent`.
 3. Run the test. It fails, and its message has one command for each schema that is not saved yet. Run them all, then the test again. Do the same after every change to a record.
 4. Write the file in `data/`, and run **check**.
 
-Names of data files have only lowercase letters, digits, hyphens and dots, such as `levels/first-level.json`. For a value that names another file, add `FileExtension = ".png"` to its `[DataValue]`, and **check** also looks whether that file exists. Properties can be `string`, `bool`, `int`, `float`, `double`, `Color`, an enum, another record, a list, or a dictionary with `string` keys. A place in the world is two `float` properties, because `Vector2` is not in the list.
+Names of data files have only lowercase letters, digits, hyphens and dots, such as `levels/first-level.json`. Something that is only there until a better one is made can begin with `placeholder_`, such as `placeholder_wall.png`. For a value that names another file, add `FileExtension = ".png"` to its `[DataValue]`, and **check** also looks whether that file exists. Properties can be `string`, `bool`, `int`, `float`, `double`, `Color`, an enum, another record, a list, or a dictionary with `string` keys. A place in the world is two `float` properties, because `Vector2` is not in the list.
 
-The engine has two records for parts of your own files. Use them as the type of a property, as `EnemiesFile` uses `Enemy`:
+The engine has two records for parts of your own files. Use them as the type of a property, as `BirdsFile` uses `Bird`:
 
 | Record | In the file | In the code |
 |---|---|---|
@@ -5154,7 +6871,7 @@ The engine has two records for parts of your own files. Use them as the type of 
 
 ## What is kept for the player
 
-`start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. `SafePlayerFiles` makes sure that a damaged file or a full disk never stops the game. A file that cannot be read, or does not exist yet, is `null`. A new game keeps the settings this way, through `SettingsKeeper`. For the saves of a role-playing game, see [Save the game](#save-the-game). This keeps a best score:
+`start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. `SafePlayerFiles` makes sure that a damaged file or a full disk never stops the game. A file that cannot be read, or does not exist yet, is `null`. A new game keeps the settings this way, through `SettingsKeeper`. For the saves of a role-playing game, see [Save the game](#save-the-game). For a list of results with places, see [below](#a-list-of-the-best-results). This keeps a single best score:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/BestScore.cs -->
 ```csharp
@@ -5184,6 +6901,87 @@ public void Offer(int points)
 
 `Write` returns whether it worked, and `Problem` says what went wrong last, so that the game can tell the player. `MenuPainter.DrawProblem` shows it on a menu.
 
+### A list of the best results
+
+For more than one number, such as the five best times of each course, use the library `Shvlchck.Records`. It keeps the lists, sorts them and says which place a result has. `data/records.json` describes them:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/bear-game/records.json -->
+```json
+{
+  "$schema": "../../../../schemas/records.schema.json",
+  "formatVersion": 1,
+  "lists": [
+    { "name": "walks", "better": "less", "kind": "time", "count": 5 }
+  ]
+}
+```
+
+`better` is `more` for points and `less` for times or strokes, `kind` is `number` or `time` in seconds, and `count` is how many are kept. Do not change the `name` later, because the results of players are kept under it. Load the lists in the constructor, with the names that your code uses (a missing one is the error `SHV23001`):
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BearGame.cs -->
+```csharp
+records = GameRecords.Load(data, "records.json", new SafePlayerFiles(start.PlayerFiles), ["walks"]);
+```
+
+After a game, offer the result, and show the page for it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BearGame.cs -->
+```csharp
+private ResultsMenu KeepResult(double seconds)
+{
+    int? place = records.Offer("walks", seconds);
+    ResultLine[] lines = [.. records.GetResults("walks").Select(result => new ResultLine(records.Format("walks", result.Value)))];
+    ResultsList list = new("Past the bear", lines);
+    return ResultsMenu.AfterGame(screen, style, list, records.Format("walks", seconds), place);
+}
+```
+
+- `Offer` saves at once. It gives the place, where 0 is the best, or `null` when the result is not good enough. When two are equal, the older one stays ahead.
+- A list can have parts, such as one for each course: `records.Offer("times", seconds, part: "forest")`. A part needs no line in the file.
+- A result can have a few numbers with it: `details: new Dictionary<string, double> { ["level"] = 3 }`. `GetDetail("level")` reads them again.
+- They are in `results.json` with the player's files, also in [a portable game](#files-beside-the-game). A damaged file never stops the game, and is copied before a new one is written.
+- A game that kept its results in a file of its own before gives them to `AddOlder`, as Marble Run does in `src/BestTimes.cs`.
+
+**The page** is a `ResultsMenu` of `Shvlchck.Menus`. It only shows lines of text, so it works with any list. `ResultsMenu.AfterGame` shows one list with the new result marked. `new ResultsMenu(screen, style, lists)` shows several, and the player goes through them with left and right, for a line "Best results" on the title screen. Give it the input in each step, and leave it when it says so:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BearGame.cs -->
+```csharp
+else if (page.Step(input).IsLeaving)
+{
+    (page, walker, steps) = (null, Start, 0);
+}
+```
+
+Where everything stands and what it says is a `ResultsScreen` in a data file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/bear-game/results-page.json -->
+```json
+  "page": {
+    "heading": "Best walks",
+    "headingTop": 30,
+    "nameTop": 160,
+    "listTop": 230,
+    "visibleLines": 5,
+    "rowHeight": 52,
+    "rowWidth": 820,
+    "placeWidth": 90,
+    "messageTop": 506,
+    "buttonTop": 590,
+    "newColor": "#ffd257",
+    "texts": {
+      "place": "{place}.",
+      "empty": "Nobody has walked yet.",
+      "back": "Back",
+      "goOn": "Walk again",
+      "newBest": "{value} is the best time so far!",
+      "newPlace": "{value} is number {place} in the list.",
+      "noPlace": "{value} was not fast enough for the list this time."
+    }
+  }
+```
+
+Players cannot type a name, and there are no lists on the internet.
+
 ### Files beside the game
 
 A portable game keeps the player's files beside itself, so that somebody can take all of it with them, such as on a USB stick. Your game says that it can be portable with a line in `game.json`, which a new game already has. Without it, nothing changes:
@@ -5202,10 +7000,44 @@ The engine does the rest when an exported game starts, and the line `portable` o
 
 - A game is portable when the folder `data` is beside it. On a Mac, that is beside the `.app`.
 - Only an exported game can be portable. While you make a game, it always uses the player's own folder.
-- Files are copied and never moved or deleted. When both places have files, those beside the game count, and nothing is replaced without a question.
+- The player's files are copied to the other place and never moved. When both places have files, those beside the game count, and nothing is replaced without a question.
+- When the game stops being portable, the folder `data` is packed into a zip beside the game, which is compared with the folder before the folder is deleted.
 - `PlayerFiles.InFolders(ownFolder, programFolder)` makes both places for a test. Never let a test use the folder of a real player.
 
 [What players see](Exporting.md#a-game-that-can-be-taken-along) is on the page about exporting.
+
+### Files that players change
+
+In an exported game, players can change every file in `data/`: pictures, sounds, songs, fonts, texts, levels, scenes and numbers. A game that can be portable has this without any code. The engine looks for each file in `mods/` beside the game first, then in `data/game/` of a portable game, and then inside the program. [Files that players can change](Exporting.md#files-that-players-can-change) says what players see.
+
+**A mistake in a changed file never stops the game.** `GameData.Read` and everything that the engine loads by the name of a file, such as `Image.Load`, `Sound.Load`, `Song.Load` and `EnemiesFile.Load`, use the game's own file then, and the engine shows a message with the file and the line. It does the same for `game.json`, `input.json` and the menus.
+
+**Your part is a mistake that only your code finds,** such as a map without the mark where the hero begins, and files that are read in the middle of the game. `TileMap.Load` belongs there too, because its map is a part of a file that was read before. Put the code that reads and checks them into `ReadChecked`. When a changed file has a mistake, it runs again with the original:
+
+<!-- from games/CommonGround/src/Shared/CommonGroundGame.cs -->
+```csharp
+            Corner = data.ReadChecked(() => Flow.Corner!.Create(tools));
+```
+
+- The code inside must only read and make new things, because it can run several times. It must not count, play a sound or change the game.
+- Without it, the engine still does not stop. It begins the whole game again without the changed file, and the player is back on the title screen.
+- Mistakes in the game's own files are errors as always.
+
+A test puts changed files into a folder of its own and calls `UseChangedFiles`. A game made with `--like` has such a test already. It breaks every file and goes everywhere:
+
+<!-- from tests/Shvlchck.CommonGround.Tests/ModsFolder.cs -->
+```csharp
+        GameData data = GameData.OpenFolder(DataFolder);
+        data.UseChangedFiles(folder.FullPath);
+        return data;
+```
+
+`data.ChangeProblems` then has the texts that a player would see.
+
+- **Read files only through `start.Data`.** Then players can change them. What is a number in the C# code cannot be changed.
+- **A list of files is asked for with `data.FileNames`.** It has the files that a player added too, such as another level.
+- The files are looked for once, at the start. A game that runs from its source ignores `mods/`, because there you change `data/` itself.
+- Best results are the same with and without changed files.
 
 ## Random numbers
 
@@ -5323,6 +7155,67 @@ player.PlayStinger(SongStinger.ItemGet, start.Random);
 | `GoTo(SongSection.Intro)` | Starts the song again, also after its end | Next bar, or at once after the end |
 
 A new call takes the place of one of the same kind that still waits. `State` and `Stinger` are what is heard now, and `NextState`, `NextSection` and `NextStinger` are what waits. Each of them can be `null`. In a data file, `SongStinger` and `SongSection` are names such as `"levelUp"`. A state that the song does not have is the error `SHV7003`.
+
+To change the song with what happens in the game, do not write a class that decides it. [The next part](#music-that-follows-the-game) has one.
+
+### Music that follows the game
+
+A game rarely calls `SetState` itself. With `GameMusic`, also in `Shvlchck.Music`, a file says what is heard when, and the game only says what is true. It never names a state of the song. This is the whole file of a walk past a bear:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/bear-game/music.json -->
+```json
+{
+  "$schema": "../../../../schemas/music.schema.json",
+  "formatVersion": 1,
+  "song": "songs/test1.song",
+  "volume": 0.8,
+  "menuVolume": 0.4,
+  "moods": [
+    { "name": "bearNear", "state": "combat", "lastsOnSeconds": 2, "shortestSeconds": 4 },
+    { "name": "calm", "state": "exploration" }
+  ],
+  "tunes": [
+    { "name": "arrived", "tune": "victory" }
+  ]
+}
+```
+
+**Moods** have the most important first, and the last one is what is heard when nothing else is true. The most important one that is true wins. `lastsOnSeconds` keeps a mood after it stopped being true, `shortestSeconds` is how long it stays at least, and `beginsAfterSeconds` lets it wait before it begins. So the music never gets nervous when an enemy comes and goes. **Tunes** are short, and also have the most important first: of two in one step, only that one is heard.
+
+Load it in `Load`, with the names that your code uses. A name that the file does not have, and a state that the song does not have, are found right there with their line and column (`SHV7007`):
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BearGame.cs -->
+```csharp
+GameMusicNames names = new() { Moods = ["bearNear"], Tunes = ["arrived"] };
+music = GameMusic.Load(data, "music.json", devices.Mixer, stepsPerSecond: 60, names);
+```
+
+Say in each step what is true, and call `Step` once, also in menus:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BearGame.cs -->
+```csharp
+music!.SetMood("bearNear", MathF.Abs(walker - BearPlace) < 2f);
+music.Step(screen: page is null ? MusicScreen.Playing : MusicScreen.Menu);
+```
+
+Ask for a tune when something happens:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BearGame.cs -->
+```csharp
+music!.Play("arrived");
+```
+
+| You want | Do this |
+|---|---|
+| A song for each place | Add `"places": { "forest": { "song": "songs/forest.song" } }`, and call `Step("forest")`. `fadeSeconds` says how long one song fades into the other. A song that is left goes back to its calm mood, so it never comes back in the middle of an old fight |
+| Another sound of the same song in one place | Give the place a `state` for everything, such as for the menus, or `states` for single moods |
+| Quieter music in menus and in a pause | `menuVolume` and `pauseVolume`, with `Step(screen: MusicScreen.Pause)` |
+| The moods to stand still in a pause | `Step(isGoingOn: false)` |
+| A sound in place of a tune for players without music | `Play` returns `false` when no tune is heard |
+| The song to end after a race, and begin with the next one | `End()` or `End(waitsForTune: true)`, and `BeginAgain()` |
+| A calm beginning after the player starts again | `CalmDown()` |
+
+Its random numbers are its own, so a game plays the same with and without music. In tests, look at `Mood`, `Place` and `RequestedTune`, and put `music.ReportState(state.AddGroup("music"))` into the state report. [Common Ground](../../games/CommonGround/docs/man/README.md) has one song for all its corners, in `src/Shared/CornerMusic.cs`.
 
 ### Stop a sound, let it echo, or make it in code
 
@@ -5626,6 +7519,8 @@ protected override void ReportState(GameState state)
 
 The file gets its name, publisher, version and icon from `game.json`. A new game has no icon. Make a PNG of 1024 by 1024 pixels and add `"icon": "art/icon.png"`.
 
+With `"engineIntro": "full"` or `"engineIntro": "short"` in `game.json`, the exported game shows [the engine's intro video](Exporting.md#show-the-engines-intro) before its title screen. The engine does all of it, also skipping it. Add or change the line only when you were asked to, and do not draw an intro of the engine yourself. It never plays in tests, in the **run** command or in recordings. Your own code can start as if it did not exist.
+
 An exported game must let the player read the licenses of the software inside it. A new game does this with the line "Licenses" on its title screen, and a key works too. Keep `devices.Window` in `Load`, and call `ShowLicenses` in `Update`:
 
 <!-- from games/prototypes/Starter/src/StarterGame.cs -->
@@ -5687,6 +7582,7 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | Moving or counting in `Draw` | `Draw` only shows. Do it in `Update` |
 | `SoundMaker` stops the game with an error that names `Start` or `Play` | Rain, wind, water, waves, drops and fire go on: call `Start` once, and keep what it returns. Everything else plays once, with `Play` |
 | Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`, or in `Update` when a new level starts. Free the old ones with `Dispose` |
+| `error CS9258` or `CS1061` about `field` | In a property, `field` is a word of C#. Where you have a variable with this name, write `this.field` there, or give it another name |
 | `ObjectDisposedException` when drawing | A texture or mesh was used after `Dispose`. Forget it when you free it, and never free anything in `Draw` |
 | A lamp stops the game with an error | Call `UseEffects` in every picture with lamps when the camera is flat, and `UseLight` when it shows depth. A lamp with a `Direction` needs a camera that shows depth |
 | Water stops the game with an error | Its camera is flat. Water needs `CameraView.Perspective` |
@@ -5724,7 +7620,7 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 
 ## What the engine does not have
 
-[What the engine has](Engine-Systems.md) lists all systems, and those that are missing, such as fighting, enemies, inventories, quests, shops, battles and races. When a game needs one of them, stop and tell the user. Do not write a small version in your game.
+[What the engine has](Engine-Systems.md) lists all systems, and those that are missing, such as shops, experience and races. When a game needs one of them, stop and tell the user. Do not write a small version in your game.
 
 These do not exist either, so do not look for them. Choose something else or leave it out, and say so in your report:
 
@@ -5734,15 +7630,16 @@ These do not exist either, so do not look for them. Choose something else or lea
 - Vehicles that are not [cars](#cars-and-roads).
 - Cloth that wraps around things, ground that really gets lower under a foot, waves that break on a beach, clouds that one can fly through, and a day longer in summer than in winter. There are [skies with a time of day](#sun-moon-clouds-and-the-time-of-day), [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, things that mirror each other while they move, model files such as glTF, and shaders made by a game.
-- MP3 and OGG files, recorded or human voices, sounds that come from a place in the world, and choosing which sound belongs to what happens.
+- MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.
 - Hiding the mouse pointer, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
 
 ## Larger examples
 
-These games show how the parts of the engine work together. Some also have systems of their own, such as the fights and the inventory of `games/prototypes/DeepSett`, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game.
+These games show how the parts of the engine work together. **Copy only from `games/CommonGround`.** The others are finished games to play and to look at. Some have systems of their own, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game. The fights of `DeepSett`, `Spadework` and `TurnedEarth`, and the quests and the inventory of `DeepSett`, are older than those of the engine and were left as they are.
 
+- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [enemies that attack, waves and a boss](#fights-and-enemies), [a hillside seen from the side](#fights-seen-from-the-side), [a battle in turns](#battles-in-turns), [a lane with a quest](#quests-doors-keys-and-chests) that leads through these three, and [a cellar in 3D](#rooms-in-3d) with [a bag](#things-in-a-bag-and-a-chest). Its music follows all corners, and its best results have a page. Each corner is a folder of its own, such as `src/Green` with `src/data/green`, and [a new game can start from it](#start-from-a-corner).
 - `games/prototypes/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/prototypes/MixedScene` mixes sprites with a 3D model.
 - `games/prototypes/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.
@@ -5752,7 +7649,7 @@ These games show how the parts of the engine work together. Some also have syste
 - `games/prototypes/WellSpoken` is a complete visual novel with a whole story and three endings. `Shvlchck.Scenes` and `Shvlchck.Figures` [were made for it](#stories-with-scenes-and-large-figures). `src/data/story` has the scenes, and `src/Telling/StoryRules.cs` has the two rules that decide the ending. `src/Files/WellSpokenDirection.cs` adds directions of its own, and `src/Playback/SceneDirections.cs` gives them sounds and lets the player open a jar. `src/Reading/JarOpening.cs` does that with the mouse or with one button. `src/data/places.json` makes 35 places out of four painted ones, with a light, things, lamps and weather, `src/Showing/PlaceShow.cs` goes softly from one to the next, and `src/Drawing/PlacePainter.cs` draws the layers. Its people are large pixel art with many parts, which `art` draws, and `src/Showing/StageShow.cs` puts them on the stage together with the jars. `src/Files/GameFilesCheck.cs` finds mistakes between files when the game starts. `tests/Shvlchck.WellSpoken.Tests/StoryWaysTests.cs` counts the words, minutes and choices of each ending. `src/GameFlow.cs` has its menus, with settings of its own behind the lines, three saved stories and chapters that can be begun again. `src/Playback/MusicDirector.cs` gives the song a state from the place and who is there and keeps a quiet sound going per place, and `LineSpeaker.cs` gives every voice a `MusicDip` that fits who speaks.
 - `games/prototypes/Voices` is a small program that lets twelve [voices](#speak-with-a-voice) speak. `src/ListeningDesk.cs` starts lines with a feeling and an echo, and `src/DeskPainter.cs` draws a face whose mouth follows the voice.
 - `games/prototypes/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
-- `games/prototypes/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
+- `games/prototypes/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Platforming`, which [was made for it](#run-and-jump), `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and `MusicFollower` there says which moods of `src/data/music.json` are true. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
 - `games/prototypes/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

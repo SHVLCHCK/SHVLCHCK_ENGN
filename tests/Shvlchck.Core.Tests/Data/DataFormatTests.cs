@@ -1,5 +1,5 @@
-// 261229_code
-// 261226_documentation
+// 261231_code
+// 261231_documentation
 using System.Numerics;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -113,6 +113,44 @@ public sealed partial class DataFormatTests
 
         Assert.Equal(expected is null, problem is null);
         Assert.Contains(expected ?? "", problem?.Message ?? "");
+    }
+
+    /// <summary>Players keep saved games for years, so a new version has to read the older ones too.</summary>
+    [Theory]
+    [InlineData(1, "from 2 to 4")]
+    [InlineData(2, null)]
+    [InlineData(4, null)]
+    [InlineData(5, "from 2 to 4")]
+    public void AFormatCanReadOlderVersions(int version, string? expected)
+    {
+        DataFormat<Brick> format = CreateGrowing(brick => brick.Hits > 1 ? 4 : 2);
+        byte[] contents = Encoding.UTF8.GetBytes($$"""{ "formatVersion": {{version}}, "color": "red", "hits": 1 }""");
+
+        if (expected is null)
+        {
+            Assert.Equal("red", format.Read(contents, "a.json", OtherFiles, "SHV3001").Color);
+        }
+        else
+        {
+            Assert.Contains(expected, Assert.Throws<ShvlchckException>(() => format.Read(contents, "a.json", OtherFiles, "SHV3001")).Message);
+        }
+    }
+
+    [Fact]
+    public void WhatHasNothingNewIsWrittenInTheOlderVersion()
+    {
+        DataFormat<Brick> format = CreateGrowing(brick => brick.Hits > 1 ? 4 : 2);
+
+        Assert.Contains("\"formatVersion\": 2", Encoding.UTF8.GetString(format.Write(new Brick { Color = "red", Hits = 1 })));
+        Assert.Contains("\"formatVersion\": 4", Encoding.UTF8.GetString(format.Write(new Brick { Color = "red", Hits = 3 })));
+        AssertSurvivesSchema(format);
+        Assert.Throws<InvalidOperationException>(() => CreateGrowing(_ => 1).Write(new Brick { Color = "red", Hits = 1 }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new DataFormat<Brick>("a", 2, "A.", LevelJson.Default.Brick) { OldestVersion = 3 });
+    }
+
+    private static DataFormat<Brick> CreateGrowing(Func<Brick, int> chooseVersion)
+    {
+        return new DataFormat<Brick>("brick", 4, "A brick.", LevelJson.Default.Brick) { OldestVersion = 2, ChooseVersion = chooseVersion };
     }
 
     [Fact]

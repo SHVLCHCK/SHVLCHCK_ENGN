@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Effects;
 
 namespace Shvlchck.Editors.SFXEDTR;
@@ -7,6 +7,9 @@ namespace Shvlchck.Editors.SFXEDTR;
 /// <summary>What somebody looks for in the library.</summary>
 internal sealed record LibraryFilter
 {
+    /// <summary>Whether only effects are found that are only heard. Without it, only those are found that can be seen.</summary>
+    public bool OnlyHeard { get; init; }
+
     public string Words { get; init; } = "";
 
     public EffectTheme? Theme { get; init; }
@@ -37,7 +40,8 @@ internal sealed record LibraryFilter
 
     private bool Fits(ShelfEffect effect, EffectLibrary library)
     {
-        return (Theme is null || effect.File.Theme == Theme)
+        return effect.File.IsOnlyHeard == OnlyHeard
+            && (Theme is null || effect.File.Theme == Theme)
             && (World is not EffectWorld world || effect.File.Views.Contains(world))
             && (Style is null || effect.File.Style == Style)
             && (!OnlyOwn || library.Memory.Own.Contains(effect.Name))

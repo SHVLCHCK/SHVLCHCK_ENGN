@@ -1,0 +1,733 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "case",
+  "description": "The sizes and colors of the wooden case that the cartridges stand in.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "frame": {
+      "description": "The sides and the top of the case.",
+      "type": "object",
+      "properties": {
+        "side": {
+          "description": "The space between the case and each side of the window.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "top": {
+          "description": "Where the case begins, from the top of the page.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "bottom": {
+          "description": "The space between the back wall and the bottom of the page.",
+          "type": "number",
+          "minimum": 2,
+          "maximum": 500
+        },
+        "uprightWidth": {
+          "description": "The width of the posts at both sides.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "railHeight": {
+          "description": "The height of the board across the top.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "side",
+        "top",
+        "bottom",
+        "uprightWidth",
+        "railHeight"
+      ],
+      "additionalProperties": false
+    },
+    "boards": {
+      "description": "The boards. Their tops count from the top of the page.",
+      "type": "object",
+      "properties": {
+        "first": {
+          "description": "Where the first board begins.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "distance": {
+          "description": "How far the next board is below it.",
+          "type": "number",
+          "minimum": 50,
+          "maximum": 2000
+        },
+        "least": {
+          "description": "How many boards there are at least.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "topDepth": {
+          "description": "How much of the height is the top of the board, seen a little from above.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "height": {
+          "description": "The height of a board with its front.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "spaceBelow": {
+          "description": "How much of the back wall can be seen below the last board, at least.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "endShadeHeight": {
+          "description": "The height of the shade on the posts below each board.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "endLineWidth": {
+          "description": "The width of the dark line where a board meets a post.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "first",
+        "distance",
+        "least",
+        "topDepth",
+        "height",
+        "spaceBelow",
+        "endShadeHeight",
+        "endLineWidth"
+      ],
+      "additionalProperties": false
+    },
+    "shades": {
+      "description": "The shade that the case throws on its own back wall.",
+      "type": "object",
+      "properties": {
+        "curve": {
+          "description": "How quickly a shade gets weaker. 1 is steady, and more is quicker at first.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "underRail": {
+          "description": "Below the board across the top.",
+          "type": "object",
+          "properties": {
+            "length": {
+              "description": "How far it reaches.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "color": {
+              "description": "Its color where it is strongest.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "length",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "besideUpright": {
+          "description": "Beside the left post.",
+          "type": "object",
+          "properties": {
+            "length": {
+              "description": "How far it reaches.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "color": {
+              "description": "Its color where it is strongest.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "length",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "underBoard": {
+          "description": "Below each board.",
+          "type": "object",
+          "properties": {
+            "length": {
+              "description": "How far it reaches.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "color": {
+              "description": "Its color where it is strongest.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "length",
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "curve",
+        "underRail",
+        "besideUpright",
+        "underBoard"
+      ],
+      "additionalProperties": false
+    },
+    "cartridges": {
+      "description": "The cartridges. Places count from the middle of the cartridge and from the top of its board.",
+      "type": "object",
+      "properties": {
+        "first": {
+          "description": "Where the middle of the first cartridge is, from the left side of the window.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "distance": {
+          "description": "How far the next cartridge is beside it.",
+          "type": "number",
+          "minimum": 50,
+          "maximum": 2000
+        },
+        "roomRight": {
+          "description": "The room that a cartridge needs to the right of its middle. One without it goes to the next board.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "raise": {
+          "description": "How far a cartridge is raised while the mouse or the keyboard is on it.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "press": {
+          "description": "The place that can be clicked, with room for the raised cartridge and the name.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "Its left side.",
+              "type": "number",
+              "minimum": -2000,
+              "maximum": 2000
+            },
+            "y": {
+              "description": "Its top. Less than 0 is above the top of the board.",
+              "type": "number",
+              "minimum": -2000,
+              "maximum": 2000
+            },
+            "width": {
+              "description": "Its width.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            "height": {
+              "description": "Its height.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "picture": {
+          "description": "The picture.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "Its left side.",
+              "type": "number",
+              "minimum": -2000,
+              "maximum": 2000
+            },
+            "y": {
+              "description": "Its top. Less than 0 is above the top of the board.",
+              "type": "number",
+              "minimum": -2000,
+              "maximum": 2000
+            },
+            "width": {
+              "description": "Its width.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            "height": {
+              "description": "Its height.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "plain": {
+          "description": "The box that stands there when the picture is missing.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "Its left side.",
+              "type": "number",
+              "minimum": -2000,
+              "maximum": 2000
+            },
+            "y": {
+              "description": "Its top. Less than 0 is above the top of the board.",
+              "type": "number",
+              "minimum": -2000,
+              "maximum": 2000
+            },
+            "width": {
+              "description": "Its width.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            "height": {
+              "description": "Its height.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "wallShadow": {
+          "description": "The shadow on the back wall.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "Its left side.",
+              "type": "number",
+              "minimum": -2000,
+              "maximum": 2000
+            },
+            "y": {
+              "description": "Its top. Less than 0 is above the top of the board.",
+              "type": "number",
+              "minimum": -2000,
+              "maximum": 2000
+            },
+            "width": {
+              "description": "Its width.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            "height": {
+              "description": "Its height.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "raisedShadowShift": {
+          "description": "How far the shadow moves right and down when the cartridge is raised.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "footShadow": {
+          "description": "The shadow on the board.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "Its left side.",
+              "type": "number",
+              "minimum": -2000,
+              "maximum": 2000
+            },
+            "y": {
+              "description": "Its top. Less than 0 is above the top of the board.",
+              "type": "number",
+              "minimum": -2000,
+              "maximum": 2000
+            },
+            "width": {
+              "description": "Its width.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            "height": {
+              "description": "Its height.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "raisedFootStrength": {
+          "description": "How much of the shadow on the board stays when the cartridge is raised, from 0 to 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "label": {
+          "description": "The paper with the name, on the front of the board.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "Its left side.",
+              "type": "number",
+              "minimum": -2000,
+              "maximum": 2000
+            },
+            "y": {
+              "description": "Its top. Less than 0 is above the top of the board.",
+              "type": "number",
+              "minimum": -2000,
+              "maximum": 2000
+            },
+            "width": {
+              "description": "Its width.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            "height": {
+              "description": "Its height.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "labelShadow": {
+          "description": "The shadow of the paper.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "y": {
+              "description": "How far it is below.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "first",
+        "distance",
+        "roomRight",
+        "raise",
+        "press",
+        "picture",
+        "plain",
+        "wallShadow",
+        "raisedShadowShift",
+        "footShadow",
+        "raisedFootStrength",
+        "label",
+        "labelShadow"
+      ],
+      "additionalProperties": false
+    },
+    "sentence": {
+      "description": "The box with the sentence about a cartridge. Its place counts as for cartridges.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "Its left side.",
+          "type": "number",
+          "minimum": -2000,
+          "maximum": 2000
+        },
+        "y": {
+          "description": "Its top.",
+          "type": "number",
+          "minimum": -2000,
+          "maximum": 2000
+        },
+        "yBelowButton": {
+          "description": "Its top when a button is below the cartridge.",
+          "type": "number",
+          "minimum": -2000,
+          "maximum": 2000
+        },
+        "width": {
+          "description": "Its width.",
+          "type": "number",
+          "minimum": 20,
+          "maximum": 2000
+        },
+        "padding": {
+          "description": "The space between its sides and the text.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "lineHeight": {
+          "description": "The height of a line.",
+          "type": "number",
+          "minimum": 8,
+          "maximum": 100
+        },
+        "shadow": {
+          "description": "Its shadow.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "y": {
+              "description": "How far it is below.",
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "yBelowButton",
+        "width",
+        "padding",
+        "lineHeight",
+        "shadow"
+      ],
+      "additionalProperties": false
+    },
+    "button": {
+      "description": "The button below the cartridge for a new game.",
+      "type": "object",
+      "properties": {
+        "y": {
+          "description": "Its top, from the top of the board.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        }
+      },
+      "required": [
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "message": {
+      "description": "The box that says what the shelf does, below the last cartridges.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "Its left side, from the left side of the window.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "y": {
+          "description": "Its top, from the top of the board.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "padding": {
+          "description": "The space between its sides and what is in it.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "padding"
+      ],
+      "additionalProperties": false
+    },
+    "colors": {
+      "description": "The colors.",
+      "type": "object",
+      "properties": {
+        "wood": {
+          "description": "Boards and posts whose picture is missing.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "wall": {
+          "description": "The back wall when its picture is missing.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "boardEndShade": {
+          "description": "The shade on the posts below each board.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "boardEndLine": {
+          "description": "The line where a board meets a post.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "label": {
+          "description": "The paper with the name.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "labelText": {
+          "description": "The name on the paper.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "plainCartridge": {
+          "description": "A cartridge whose picture is missing.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "wood",
+        "wall",
+        "boardEndShade",
+        "boardEndLine",
+        "label",
+        "labelText",
+        "plainCartridge"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "frame",
+    "boards",
+    "shades",
+    "cartridges",
+    "sentence",
+    "button",
+    "message",
+    "colors"
+  ],
+  "additionalProperties": false
+}

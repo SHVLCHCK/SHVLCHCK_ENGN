@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/NumberCheck.cs" Link="NumberCheck.cs" />
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <!-- A crowd notes at each fighter who goes first, because it asks for that very often. -->
+    <InternalsVisibleTo Include="Shvlchck.Enemies" />
+    <InternalsVisibleTo Include="Shvlchck.Enemies.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Fights.Tests" />
+  </ItemGroup>
+
+</Project>

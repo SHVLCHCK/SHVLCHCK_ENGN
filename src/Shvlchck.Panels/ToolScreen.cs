@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -75,6 +75,7 @@ public sealed partial class ToolScreen : IDisposable
     private int disabledDepth;
     private float? nextWidth;
     private float nextRoomRight;
+    private float? nextNameWidth;
     private Touch last;
 
     /// <summary>Creates a screen without controls.</summary>
@@ -173,6 +174,7 @@ public sealed partial class ToolScreen : IDisposable
         usedIds.Clear();
         nextWidth = null;
         nextRoomRight = 0f;
+        nextNameWidth = null;
         last = default;
         painter.Begin(Look, screenArea);
         layer = 0;
@@ -373,7 +375,8 @@ public sealed partial class ToolScreen : IDisposable
             isHeld && isMouseDown,
             isHeld && !isMouseDown && isUnderMouse,
             wasDoubleClicked,
-            isUsable && focusId == id);
+            isUsable && focusId == id,
+            disabledDepth > 0 && layer == topLayer && heldId == 0 && visible.Contains(mouse));
         return last;
     }
 

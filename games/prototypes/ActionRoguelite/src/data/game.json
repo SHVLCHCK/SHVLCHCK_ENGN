@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../../schemas/game.schema.json",
+  "formatVersion": 1,
+  "id": "action-roguelite",
+  "title": "ActionRoguelite",
+  "publisher": "Shovelchick",
+  "version": "1.0.0",
+  "icon": "icon.png",
+  "window": { "width": 1280, "height": 720 },
+  "stepsPerSecond": 60,
+  "canBePortable": true,
+  "showsManual": true
+}

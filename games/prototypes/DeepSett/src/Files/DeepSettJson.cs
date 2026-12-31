@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Games.DeepSett.Fighting;
@@ -24,7 +24,6 @@ namespace Shvlchck.Games.DeepSett.Files;
 [JsonSerializable(typeof(LevelCameraSettings))]
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
-[JsonSerializable(typeof(MusicFile))]
 [JsonSerializable(typeof(QuestsFile))]
 [JsonSerializable(typeof(TalkFile))]
 [JsonSerializable(typeof(ThingsFile))]

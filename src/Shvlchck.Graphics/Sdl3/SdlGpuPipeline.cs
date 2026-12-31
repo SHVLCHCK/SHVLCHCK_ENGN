@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Sdl3;
@@ -34,6 +34,9 @@ internal enum SdlGpuVertexElementFormat
 
     /// <summary>Four bytes that the shader sees as numbers from 0 to 1.</summary>
     NormalizedByte4 = 20,
+
+    /// <summary>Four numbers of half the usual size. The shader sees usual ones.</summary>
+    Half4 = 30,
 }
 
 /// <summary>SDL_GPUVertexInputRate.</summary>

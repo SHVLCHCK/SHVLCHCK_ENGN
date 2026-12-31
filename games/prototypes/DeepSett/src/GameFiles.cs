@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
@@ -19,7 +19,6 @@ internal sealed record GameFiles(
     LookFile Look,
     MenusFile Menus,
     SoundsFile Sounds,
-    MusicFile Music,
     EffectsFile Effects,
     TravelFile Travel,
     TalkFile Talk,
@@ -79,7 +78,6 @@ internal sealed record GameFiles(
             look,
             data.Read(MenusFile.FileName, MenusFile.Format),
             data.Read(SoundsFile.FileName, SoundsFile.Format),
-            MusicFile.Read(data, pictures.Grounds.Places.Keys),
             data.Read(EffectsFile.FileName, EffectsFile.Format),
             travel,
             talk,

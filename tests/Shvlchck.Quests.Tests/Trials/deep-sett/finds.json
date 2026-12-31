@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../schemas/finds.schema.json",
+  "formatVersion": 1,
+  "things": {
+    "gate-key": { "name": "Gate key", "about": "A heavy iron key from the smith. It fits the gate to the forest." },
+    "root-key": { "name": "Old key", "about": "Cold, and crusted with earth. It was buried among the roots." },
+    "deep-key": { "name": "Bone key", "about": "Small and yellow. It looks older than the village." },
+    "honey-cake": { "name": "Honey cake", "about": "Sweet and soft.", "canBeSeveral": true },
+    "golden-comb": { "name": "Golden comb", "about": "Grandmother's mother wore it." },
+    "amber-comb": { "name": "Amber comb", "about": "Warm as a hive." }
+  },
+  "chests": {
+    "village-chest": { "holds": { "honey-cake": 1 } },
+    "garden-cake": { "holds": { "honey-cake": 1 } },
+    "meadow-cake": { "holds": { "honey-cake": 1 } },
+    "path-chest": { "holds": { "honey-cake": 1 } },
+    "path-cake": { "holds": { "honey-cake": 1 } },
+    "hollow-chest": { "holds": { "honey-cake": 1 } },
+    "hollow-hoard": { "holds": { "golden-comb": 1 } },
+    "grove-chest": { "holds": { "honey-cake": 1 } },
+    "root-hoard": { "holds": { "root-key": 1 } },
+    "deep-chest": { "holds": { "deep-key": 1 } },
+    "deep-hoard": { "holds": { "amber-comb": 1 } },
+    "last-chest": { "holds": { "honey-cake": 1 } }
+  },
+  "doors": {
+    "forest-gate": { "needsThing": "gate-key", "lockedSays": "The gate is locked." },
+    "stone-gate": { "needsThing": "root-key", "lockedSays": "The gate is locked." },
+    "root-door": { "needsThing": "deep-key", "lockedSays": "The roots hold the door shut." }
+  },
+  "gifts": {
+    "smith-gave-the-key": "gate-key",
+    "baker-gave-a-cake": "honey-cake"
+  }
+}

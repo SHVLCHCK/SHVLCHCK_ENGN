@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261227_documentation
 using Shvlchck.Games.TurnedEarth.Balance.Files;
 using Shvlchck.Games.TurnedEarth.Files;
@@ -25,7 +25,6 @@ public sealed class SchemaTests
             (LightingFile.Format.CreateSchema(), "games/prototypes/TurnedEarth/src/schemas/lighting.schema.json"),
             (LookFile.Format.CreateSchema(), "games/prototypes/TurnedEarth/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/prototypes/TurnedEarth/src/schemas/menus.schema.json"),
-            (MusicFile.Format.CreateSchema(), "games/prototypes/TurnedEarth/src/schemas/music.schema.json"),
             (PiecesFile.Format.CreateSchema(), "games/prototypes/TurnedEarth/src/schemas/pieces.schema.json"),
             (PlanningFile.Format.CreateSchema(), "games/prototypes/TurnedEarth/src/schemas/planning.schema.json"),
             (PointingFile.Format.CreateSchema(), "games/prototypes/TurnedEarth/src/schemas/pointing.schema.json"),

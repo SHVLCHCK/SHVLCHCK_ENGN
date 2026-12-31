@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Export;
 using Shvlchck.Tests.Shared;
@@ -61,6 +61,23 @@ public sealed class PlayerNotesTests : IDisposable
         Assert.Contains(
             "- Make an empty folder with the name data beside Star Again.exe",
             PlayerNotes.Create(portable, ExportPlatform.Windows, hasManual: false));
+    }
+
+    /// <summary>Only a game that can be portable looks for changed files, so the others must not promise it.</summary>
+    [Fact]
+    public void APlayerLearnsHowToChangeAGameThatAllowsIt()
+    {
+        GameDetails portable = Game with { CanBePortable = true, PortableLine = "Take along" };
+
+        string text = PlayerNotes.Create(portable, ExportPlatform.Windows, hasManual: false);
+        Assert.Contains("CHANGE THE GAME", text);
+        Assert.Contains("All its files are then in data/game beside Star Again.exe.", text);
+        Assert.Contains("with the name mods beside Star Again.exe", text);
+        Assert.Contains("is packed into a zip beside Star Again.exe.", text.ReplaceLineEndings(" ").Replace("   ", " ").Replace("  ", " "));
+        AssertThatLinesAreShort(text);
+
+        Assert.DoesNotContain("CHANGE THE GAME", PlayerNotes.Create(Game, ExportPlatform.Windows, hasManual: false));
+        Assert.DoesNotContain("choose the same line again", PlayerNotes.Create(portable with { PortableLine = null }, ExportPlatform.Windows, hasManual: false));
     }
 
     [Fact]

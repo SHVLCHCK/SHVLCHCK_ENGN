@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Platform.Sdl3;
 
@@ -11,6 +11,13 @@ internal sealed unsafe class Gamepad : IDisposable
     private readonly ControlStrengths strengths = new();
     private readonly SteeringStick leftStick = new();
     private readonly SteeringStick rightStick = new();
+
+    /// <summary>The sticks and triggers that do nothing until they are let go. The numbers are those of <see cref="SdlGamepadAxis"/>.</summary>
+    private readonly bool[] ignoredAxes = new bool[(int)SdlGamepadAxis.RightTrigger + 1];
+
+    /// <summary>Where each stick and trigger was last, by the same numbers.</summary>
+    private readonly short[] axisValues = new short[(int)SdlGamepadAxis.RightTrigger + 1];
+
     private SdlGamepad* handle;
 
     /// <summary>Starts to listen to a gamepad.</summary>
@@ -70,6 +77,26 @@ internal sealed unsafe class Gamepad : IDisposable
         rightStick.EndStep();
     }
 
+    /// <summary>
+    /// Lets nothing that is held now do anything until it is let go. A button that is let go and pressed again counts as always, and a stick
+    /// or trigger once it was back in its place.
+    /// </summary>
+    public void IgnoreWhatIsHeld()
+    {
+        strengths.Forget();
+        leftStick.MoveSideways(0f);
+        leftStick.MoveUpOrDown(0f);
+        rightStick.MoveSideways(0f);
+        rightStick.MoveUpOrDown(0f);
+
+        for (int axis = 0; axis < ignoredAxes.Length; axis++)
+        {
+            ignoredAxes[axis] = IsHeld(axisValues[axis]);
+        }
+
+        EndStep();
+    }
+
     /// <summary>Runs the motors for a short while. A gamepad without motors does nothing.</summary>
     /// <param name="slow">How strongly the slow motor runs, from 0 to 1.</param>
     /// <param name="quick">The same for the quick motor.</param>
@@ -94,6 +121,11 @@ internal sealed unsafe class Gamepad : IDisposable
 
     public void SetAxis(SdlGamepadAxis axis, short value)
     {
+        if (IsIgnored(axis, value))
+        {
+            return;
+        }
+
         switch (axis)
         {
             case SdlGamepadAxis.LeftX:
@@ -130,6 +162,26 @@ internal sealed unsafe class Gamepad : IDisposable
 
         SdlPlatform.CloseGamepad(handle);
         handle = null;
+    }
+
+    /// <summary>Looks whether a stick or trigger is still held since <see cref="IgnoreWhatIsHeld"/>. The first time that it is not, this ends.</summary>
+    private bool IsIgnored(SdlGamepadAxis axis, short value)
+    {
+        int index = (int)axis;
+
+        if (index >= ignoredAxes.Length)
+        {
+            return false;
+        }
+
+        axisValues[index] = value;
+        ignoredAxes[index] &= IsHeld(value);
+        return ignoredAxes[index];
+    }
+
+    private static bool IsHeld(short value)
+    {
+        return ToStrength(Math.Abs((int)value)) > 0f;
     }
 
     private void SetStick(InputControl negative, InputControl positive, short value)

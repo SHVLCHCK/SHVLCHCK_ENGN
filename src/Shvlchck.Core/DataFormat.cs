@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261231_code
+// 261231_documentation
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
@@ -18,6 +18,7 @@ public sealed class DataFormat<T>
 {
     private readonly JsonTypeInfo<T> typeInfo;
     private readonly Lazy<DataFileShape> shape;
+    private readonly int version;
 
     /// <summary>Describes a kind of file.</summary>
     /// <param name="name">A short name in lowercase, such as "level". The schema's file name starts with it.</param>
@@ -37,15 +38,40 @@ public sealed class DataFormat<T>
         ArgumentNullException.ThrowIfNull(typeInfo);
 
         this.typeInfo = typeInfo;
+        this.version = version;
         shape = new Lazy<DataFileShape>(() => new DataFileShape(name, version, description, DataShapeBuilder.Build(typeInfo, Origin))
         {
             Origin = Origin,
+            OldestVersion = OldestVersion ?? version,
         });
         SchemaFileName = name + DataFileShape.SchemaFileExtension;
     }
 
     /// <summary>Gets the name of the schema's file, such as <c>level.schema.json</c>.</summary>
     public string SchemaFileName { get; }
+
+    /// <summary>
+    /// Gets the oldest formatVersion that can still be read, or null when only the newest can. It is for files that players keep for years, such
+    /// as saved games. Everything that is new since then must be a value that can be null, because it is null after reading an old file.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when it is below 1 or above the version of the format.</exception>
+    public int? OldestVersion
+    {
+        get;
+
+        init
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(value ?? 1, 1, nameof(OldestVersion));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(value ?? 1, version, nameof(OldestVersion));
+            field = value;
+        }
+    }
+
+    /// <summary>
+    /// Gets what says with which formatVersion some contents are written, or null for always the newest. Contents without anything new can keep
+    /// the older one, so that an older program still reads them.
+    /// </summary>
+    public Func<T, int>? ChooseVersion { get; init; }
 
     /// <summary>Gets which program makes the files. Files of other programs are only read, so they have no schema.</summary>
     internal DataFileOrigin Origin { get; init; } = DataFileOrigin.Engine;
@@ -80,13 +106,21 @@ public sealed class DataFormat<T>
     /// <summary>Writes the contents of a file, with its formatVersion.</summary>
     internal byte[] Write(T value)
     {
+        int chosenVersion = ChooseVersion?.Invoke(value) ?? version;
+
+        if (chosenVersion > version || chosenVersion < Shape.OldestVersion)
+        {
+            throw new InvalidOperationException(
+                $"{nameof(ChooseVersion)} gave {chosenVersion}, but this format could not read it again. It must be {Shape.AcceptedVersions}.");
+        }
+
         JsonObject values = JsonSerializer.SerializeToNode(value, typeInfo)!.AsObject();
         using MemoryStream stream = new();
 
         using (Utf8JsonWriter writer = new(stream, ReadableJson.WriterOptions))
         {
             writer.WriteStartObject();
-            writer.WriteNumber(DataFileShape.VersionProperty, Shape.Version);
+            writer.WriteNumber(DataFileShape.VersionProperty, chosenVersion);
             WriteValues(writer, values);
             writer.WriteEndObject();
         }

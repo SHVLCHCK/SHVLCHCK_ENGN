@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schemas/room.schema.json",
+  "formatVersion": 1,
+  "kind": "fight",
+  "waves": ["fight/waves/level-1-clods.json", "fight/waves/level-2-clods.json", "fight/waves/level-3-clods.json"],
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "H": { "shape": "empty", "mark": "heroine" },
+      "t": { "shape": "empty", "mark": "torch" },
+      "s": { "shape": "empty", "mark": "soft" },
+      "=": { "shape": "solid", "mark": "way" }
+    },
+    "rows": [
+      "##==####==####==##",
+      "#.....t....t.....#",
+      "#................#",
+      "#................#",
+      "#t..............t#",
+      "#.........########",
+      "#..ss.....########",
+      "#..sss....########",
+      "#...H.....########",
+      "#.........########",
+      "##################"
+    ]
+  }
+}

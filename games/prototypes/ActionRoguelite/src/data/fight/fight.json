@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/fight.schema.json",
+  "formatVersion": 1,
+  "heroine": {
+    "health": 5,
+    "whenHit": { "dazedSeconds": 0.22, "stopsMove": true, "safeSeconds": 1 },
+    "beatenSeconds": 1.8,
+    "rememberSeconds": 0.2
+  },
+  "holes": { "begins": "in-hole", "tilesInFront": 0.95, "tilesWide": 0.95, "mostAtOnce": 3, "mostHeld": 3, "seconds": 12 },
+  "bricks": {
+    "enemyChances": { "clod": 0.15, "rat": 0.25, "toad": 0.5, "big-clod": 0.7, "boar": 0.8, "lantern-mole": 1 },
+    "wallChance": 0.6,
+    "digChance": 0.2,
+    "mostFromDigging": 2
+  },
+  "mostCalls": { "lantern-mole": 5 },
+  "softWallHealth": 3,
+  "secondsUntilWaysClose": 0.5,
+  "secondsUntilWaysOpen": 0.7,
+  "reachesTiles": 1.5
+}

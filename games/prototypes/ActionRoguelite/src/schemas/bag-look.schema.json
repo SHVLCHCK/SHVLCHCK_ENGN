@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bag-look",
+  "description": "What the game says about things, and their sounds.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "texts": {
+      "description": "The texts of the page.",
+      "type": "object",
+      "properties": {
+        "notHere": {
+          "description": "What the page says when she wants to lay something down where there is no ground for it.",
+          "type": "string"
+        },
+        "notes": {
+          "description": "Her hearts and bricks. {hearts}, {most}, {bricks} and {kept} become numbers.",
+          "type": "string"
+        },
+        "insteadOf": {
+          "description": "Before the changes, when she wears something else in that place. {thing} is that.",
+          "type": "string"
+        },
+        "insteadOfNothing": {
+          "description": "Before the changes, when she wears nothing in that place.",
+          "type": "string"
+        },
+        "isWorn": {
+          "description": "Before the changes, when she wears the thing.",
+          "type": "string"
+        },
+        "putDown": {
+          "description": "After putting something on the ground.",
+          "type": "string"
+        },
+        "noUse": {
+          "description": "When somebody wants to use what can only be kept.",
+          "type": "string"
+        },
+        "cake": {
+          "description": "What a honey cake does. {hearts} becomes how many.",
+          "type": "string"
+        },
+        "noRoom": {
+          "description": "Above a thing on the ground for which the bag has no room.",
+          "type": "string"
+        },
+        "damage": {
+          "description": "A number of a tool or a jar: the damage of one hit.",
+          "type": "string"
+        },
+        "hits": {
+          "description": "How often one swing hits.",
+          "type": "string"
+        },
+        "reach": {
+          "description": "How far it reaches.",
+          "type": "string"
+        },
+        "width": {
+          "description": "How wide a swing is.",
+          "type": "string"
+        },
+        "time": {
+          "description": "How long a swing takes.",
+          "type": "string"
+        },
+        "count": {
+          "description": "How many things fly out of a jar.",
+          "type": "string"
+        },
+        "stays": {
+          "description": "How long what a jar leaves stays.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "notHere",
+        "notes",
+        "insteadOf",
+        "insteadOfNothing",
+        "isWorn",
+        "putDown",
+        "noUse",
+        "cake",
+        "noRoom",
+        "damage",
+        "hits",
+        "reach",
+        "width",
+        "time",
+        "count",
+        "stays"
+      ],
+      "additionalProperties": false
+    },
+    "news": {
+      "description": "What the game says while playing: took, bagIsFull, ate, noCake, notHungry, noOtherTool, noOtherJar and fightGoesOn. {thing} becomes what it is about, {cakes} how many honey cakes are left, and {bag} the key for the bag.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "newsSeconds": {
+      "description": "How long one of these texts stays, in seconds.",
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 20
+    },
+    "tilesOnGround": {
+      "description": "How high things are that lie on the ground, in tiles.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 5
+    },
+    "sounds": {
+      "description": "The sounds.",
+      "type": "object",
+      "properties": {
+        "move": {
+          "description": "Something goes into another square.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "refuse": {
+          "description": "Something is not possible, such as when the bag is full.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "take": {
+          "description": "She picks something up.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        },
+        "eat": {
+          "description": "She eats a honey cake.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        }
+      },
+      "required": [
+        "move",
+        "refuse",
+        "take",
+        "eat"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "texts",
+    "news",
+    "newsSeconds",
+    "tilesOnGround",
+    "sounds"
+  ],
+  "additionalProperties": false
+}

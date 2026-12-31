@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Honey splash",
+  "about": "Something thick and sticky bursts on the ground: large drops fly low and slow, and a ring of it spreads.",
+  "theme": "water",
+  "group": "Splash",
+  "tags": ["honey", "slime", "syrup", "drops", "sticky", "jar"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "colors": { "honey": "#f0a020", "light": "#ffd878", "deep": "#a85c10" },
+  "controls": [
+    { "name": "Drops", "about": "How many drops fly.", "most": 3, "changes": ["drops.count", "small.count"] },
+    { "name": "Height", "about": "How high the drops fly.", "changes": ["drops.upwardSpeed", "small.upwardSpeed"] },
+    { "name": "Width", "about": "How far it goes to the sides.", "changes": ["drops.sidewaysSpeed", "small.sidewaysSpeed", "spread.size"] }
+  ],
+  "styles": { "cartoon": { "drops.size": ["shrink", 0.14, 0.28], "small.size": ["shrink", 0.07, 0.12] } },
+  "parts": [
+    {
+      "id": "spread", "kind": "shape", "form": "ring", "liesOnGround": true, "up": 0.03, "color": "honey", "hotColor": "light",
+      "size": ["swell", 2.6], "opacity": ["fade", 0.9], "ringWidth": 0.35, "seconds": 0.4
+    },
+    {
+      "id": "drops", "kind": "particles", "picture": "disk", "color": "honey", "otherColor": "light", "endColor": "deep",
+      "count": [12, 16], "life": [0.5, 0.9], "size": ["shrink", 0.09, 0.2], "spread": 0.2, "sidewaysSpeed": [0.8, 2.6],
+      "upwardSpeed": [1.6, 3.4], "gravity": 10, "groundBelow": 0.02, "bounce": 0, "isLit": true
+    },
+    {
+      "id": "small", "kind": "particles", "picture": "disk", "color": "light", "endColor": "honey", "count": [14, 20],
+      "life": [0.35, 0.7], "size": ["shrink", 0.04, 0.08], "spread": 0.25, "sidewaysSpeed": [0.6, 3], "upwardSpeed": [1.2, 3.8],
+      "gravity": 10, "groundBelow": 0.02, "isLit": true
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/plop.wav", "volume": [0.6, 0.75], "pitch": [0.7, 0.85] }
+  ]
+}

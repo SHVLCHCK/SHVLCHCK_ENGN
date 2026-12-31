@@ -1,0 +1,428 @@
+{
+  "$schema": "../../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    {
+      "needs": [
+        "bench-large"
+      ],
+      "unless": [
+        "said-grandmother-large-1"
+      ],
+      "goTo": "large-1"
+    },
+    {
+      "needs": [
+        "bench-built"
+      ],
+      "unless": [
+        "bench-large",
+        "said-grandmother-built-1"
+      ],
+      "goTo": "built-1"
+    },
+    {
+      "needs": [
+        "bench-home"
+      ],
+      "unless": [
+        "bench-built",
+        "said-grandmother-home-1"
+      ],
+      "goTo": "home-1"
+    },
+    {
+      "unless": [
+        "bench-home",
+        "said-grandmother-missing-1"
+      ],
+      "goTo": "missing-1"
+    },
+    {
+      "needs": [
+        "found-lost"
+      ],
+      "unless": [
+        "tonight-grandmother-outcome"
+      ],
+      "goTo": "lost"
+    },
+    {
+      "needs": [
+        "after-won"
+      ],
+      "unless": [
+        "tonight-grandmother-outcome"
+      ],
+      "goTo": "won"
+    },
+    {
+      "needs": [
+        "after-beaten"
+      ],
+      "unless": [
+        "tonight-grandmother-outcome"
+      ],
+      "goTo": "beaten"
+    },
+    {
+      "needs": [
+        "after-rope"
+      ],
+      "unless": [
+        "tonight-grandmother-outcome"
+      ],
+      "goTo": "rope"
+    },
+    {
+      "needs": [
+        "many-bricks"
+      ],
+      "unless": [
+        "tonight-grandmother-outcome"
+      ],
+      "goTo": "bricks"
+    },
+    {
+      "needs": [
+        "gossip-1"
+      ],
+      "unless": [
+        "tonight-grandmother-gossip"
+      ],
+      "goTo": "gossip-1"
+    },
+    {
+      "needs": [
+        "gossip-2"
+      ],
+      "unless": [
+        "tonight-grandmother-gossip"
+      ],
+      "goTo": "gossip-2"
+    },
+    {
+      "needs": [
+        "gossip-3"
+      ],
+      "unless": [
+        "tonight-grandmother-gossip"
+      ],
+      "goTo": "gossip-3"
+    },
+    {
+      "needs": [
+        "gossip-4"
+      ],
+      "unless": [
+        "tonight-grandmother-gossip"
+      ],
+      "goTo": "gossip-4"
+    },
+    {
+      "needs": [
+        "gossip-5"
+      ],
+      "unless": [
+        "tonight-grandmother-gossip"
+      ],
+      "goTo": "gossip-5"
+    },
+    {
+      "needs": [
+        "gossip-6"
+      ],
+      "unless": [
+        "tonight-grandmother-gossip"
+      ],
+      "goTo": "gossip-6"
+    },
+    {
+      "needs": [
+        "bench-large"
+      ],
+      "unless": [
+        "said-grandmother-large-2"
+      ],
+      "goTo": "large-2"
+    },
+    {
+      "needs": [
+        "bench-built"
+      ],
+      "unless": [
+        "bench-large",
+        "said-grandmother-built-2"
+      ],
+      "goTo": "built-2"
+    },
+    {
+      "needs": [
+        "bench-home"
+      ],
+      "unless": [
+        "bench-built",
+        "said-grandmother-home-2"
+      ],
+      "goTo": "home-2"
+    },
+    {
+      "unless": [
+        "bench-home",
+        "said-grandmother-missing-2"
+      ],
+      "goTo": "missing-2"
+    },
+    {
+      "needs": [
+        "bench-large"
+      ],
+      "goTo": "large-1"
+    },
+    {
+      "needs": [
+        "bench-built"
+      ],
+      "goTo": "built-1"
+    },
+    {
+      "needs": [
+        "bench-home"
+      ],
+      "goTo": "home-1"
+    },
+    {
+      "goTo": "missing-1"
+    }
+  ],
+  "parts": {
+    "large-1": {
+      "sets": [
+        "said-grandmother-large-1"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "I sewed you a larger bag. Try not to fill it with rocks."
+        }
+      ],
+      "goTo": "end"
+    },
+    "built-1": {
+      "sets": [
+        "said-grandmother-built-1"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "If you do not like what you are offered below, say so once. I always did."
+        }
+      ],
+      "goTo": "end"
+    },
+    "home-1": {
+      "sets": [
+        "said-grandmother-home-1"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "My bench! Put it under a tree and I will think about what else you need."
+        }
+      ],
+      "goTo": "end"
+    },
+    "missing-1": {
+      "sets": [
+        "said-grandmother-missing-1"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "Somebody took my bench. I have been standing all week, and standing is for the young."
+        }
+      ],
+      "goTo": "end"
+    },
+    "lost": {
+      "sets": [
+        "tonight-grandmother-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "There it is. I knew that sound of wood on rope."
+        }
+      ],
+      "goTo": "end"
+    },
+    "won": {
+      "sets": [
+        "tonight-grandmother-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "You beat the old mole. Now be kind to him. He is lonely down there."
+        }
+      ],
+      "goTo": "end"
+    },
+    "beaten": {
+      "sets": [
+        "tonight-grandmother-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "Half your bricks gone, and all your head. I count that as a good night."
+        }
+      ],
+      "goTo": "end"
+    },
+    "rope": {
+      "sets": [
+        "tonight-grandmother-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "Home before breakfast. That is how I raised nobody, but I approve."
+        }
+      ],
+      "goTo": "end"
+    },
+    "bricks": {
+      "sets": [
+        "tonight-grandmother-outcome"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "Bricks in a bag do nobody good. Spend them."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-1": {
+      "sets": [
+        "tonight-grandmother-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "At my age a tunnel is just a corridor with worms."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-2": {
+      "sets": [
+        "tonight-grandmother-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "The baker burnt a loaf. Do not mention it."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-3": {
+      "sets": [
+        "tonight-grandmother-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "A landlord never mends a roof. That is why they all end up under one."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-4": {
+      "sets": [
+        "tonight-grandmother-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "I knitted something. It may be a hat."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-5": {
+      "sets": [
+        "tonight-grandmother-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "Moles are short-sighted. So are some mayors."
+        }
+      ],
+      "goTo": "end"
+    },
+    "gossip-6": {
+      "sets": [
+        "tonight-grandmother-gossip"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "Sit a moment. There, you feel better already."
+        }
+      ],
+      "goTo": "end"
+    },
+    "large-2": {
+      "sets": [
+        "said-grandmother-large-2"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "Sixteen pockets. I counted. Do not ask about the seventeenth."
+        }
+      ],
+      "goTo": "end"
+    },
+    "built-2": {
+      "sets": [
+        "said-grandmother-built-2"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "From here I can see the well. I see who comes up."
+        }
+      ],
+      "goTo": "end"
+    },
+    "home-2": {
+      "sets": [
+        "said-grandmother-home-2"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "It is damp. I will not sit on a damp bench. I will sit on it anyway."
+        }
+      ],
+      "goTo": "end"
+    },
+    "missing-2": {
+      "sets": [
+        "said-grandmother-missing-2"
+      ],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "I sat on a bucket. A bucket is not a bench."
+        }
+      ],
+      "goTo": "end"
+    }
+  }
+}

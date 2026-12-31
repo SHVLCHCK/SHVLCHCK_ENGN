@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../schemas/waves.schema.json",
+  "formatVersion": 1,
+  "tilesFromHero": 5,
+  "difficulties": {
+    "easy": { "howMany": 0.6, "howFast": 0.8, "tempo": 0.85 },
+    "normal": { "howMany": 1, "howFast": 1, "tempo": 1 }
+  },
+  "waves": [
+    {
+      "begins": { "kind": "afterSeconds", "seconds": 1 },
+      "comes": [{ "enemy": "rat", "count": 5, "overSeconds": 4, "from": { "kind": "marks", "mark": "gate" } }]
+    },
+    {
+      "begins": { "kind": "whenBeaten", "seconds": 2 },
+      "comes": [{ "enemy": "old-boar", "count": 1, "from": { "kind": "marks", "mark": "den" } }]
+    }
+  ]
+}

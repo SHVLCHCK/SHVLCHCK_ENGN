@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
@@ -18,9 +18,12 @@ internal static class EffectReader
     {
         ArgumentNullException.ThrowIfNull(data);
 
-        // This finds mistakes in the values, and sounds that are missing.
-        EffectFile file = data.Read(name, EffectFile.Format);
-        return Read(data.ReadBytes(name), data.Describe(name), style ?? file.Style);
+        return data.ReadChecked(() =>
+        {
+            // This finds mistakes in the values, and sounds that are missing.
+            EffectFile file = data.Read(name, EffectFile.Format);
+            return Read(data.ReadBytes(name), data.Describe(name), style ?? file.Style);
+        });
     }
 
     /// <summary>Reads the contents of a file that fits its schema.</summary>

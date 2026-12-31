@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -72,7 +72,7 @@ public sealed class SoundTests : IDisposable
         SoundPlayer player = new(data, mixer, TestFiles.Field);
         MenusFile menus = data.Read(MenusFile.FileName, MenusFile.Format);
         PlayerSettings settings = new() { MusicVolume = 50, EffectsVolume = 0, IsFullScreen = false };
-        PlayerRecords records = new(new SafePlayerFiles(PlayerFiles.InMemory()), settings, mostScores: 1);
+        PlayerRecords records = new(data, new SafePlayerFiles(PlayerFiles.InMemory()), settings);
 
         player.Play(new GameFlow(new MatchMaker(data), menus, records));
 

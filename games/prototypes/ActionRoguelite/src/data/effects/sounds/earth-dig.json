@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "A shovel digs",
+  "about": "A shovel digs. It is made while it plays.",
+  "theme": "sounds",
+  "group": "Hits that are heard",
+  "tags": [
+    "dungeon"
+  ],
+  "views": [
+    "2d",
+    "3d"
+  ],
+  "style": "realistic",
+  "colors": {},
+  "sound": {
+    "kind": "step",
+    "ground": "gravel",
+    "strength": 0.9,
+    "size": 1.4,
+    "grains": 200,
+    "variety": 0.6
+  }
+}

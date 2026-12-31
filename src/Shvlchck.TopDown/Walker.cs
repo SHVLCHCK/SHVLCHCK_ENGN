@@ -1,5 +1,5 @@
-// 261226_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.TileMaps;
 
@@ -10,7 +10,7 @@ namespace Shvlchck.TopDown;
 /// Call one of the methods that go for a step once in each step: <see cref="Step"/> for a player, <see cref="StepTo"/> for somebody who
 /// goes to a place by themselves, <see cref="StepWithoutTurning"/> for somebody who is busy, or <see cref="Glide"/> for a jump or a push.
 /// The walls are solid tiles, and all other tiles have to be empty: slopes and ledges are for games that are seen from the side.<br/>
-/// A walker belongs to one map. To put somebody somewhere else, create another one there.<br/>
+/// A walker belongs to one map. To put somebody somewhere else on it, call <see cref="PlaceAt"/>.<br/>
 /// It only knows where somebody is and draws nothing. Everybody walks through everybody else, unless the game calls
 /// <see cref="MoveAside"/>. The same steps have the same result on every computer.
 /// </remarks>
@@ -146,6 +146,20 @@ public sealed class Walker
         Vector2 direction = velocity / speed;
         Go(velocity * stepSeconds, helpsAroundCorners ? direction : Vector2.Zero);
         return GetPart(Feet - PreviousFeet, direction);
+    }
+
+    /// <summary>
+    /// Puts the walker somewhere else on the map, where it stands still and looks to the same side. So one walker can be used again for
+    /// somebody else, such as in a crowd.
+    /// </summary>
+    /// <param name="feet">The middle of the lower side of the box, in tiles. Look at <see cref="IsFree"/> afterward when there may be no room.</param>
+    public void PlaceAt(Vector2 feet)
+    {
+        NumberCheck.ThrowIfNotFinite(feet, nameof(feet));
+        box.PlaceAt(feet);
+        PreviousFeet = Feet;
+        Velocity = Vector2.Zero;
+        WantedVelocity = Vector2.Zero;
     }
 
     /// <summary>

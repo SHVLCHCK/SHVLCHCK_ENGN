@@ -1,5 +1,6 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
+using Shvlchck.Cli.Videos;
 using Shvlchck.Platform.Sdl3;
 
 namespace Shvlchck.Cli.Export;
@@ -24,19 +25,33 @@ internal static class LicenseText
     /// <param name="sdl3Folder">The folder with the static SDL3 library and its license.</param>
     /// <param name="dotNetFolder">The folder of the .NET package that the game is compiled with.</param>
     /// <param name="dataFolder">The game's data, which can have licenses of its own, such as <c>fonts/roboto-license.txt</c>.</param>
-    public static string Create(string title, string repositoryFolder, string sdl3Folder, string dotNetFolder, string dataFolder)
+    /// <param name="decoderFolder">The folder with the video decoders, or null for a game without the engine's intro.</param>
+    public static string Create(
+        string title, string repositoryFolder, string sdl3Folder, string dotNetFolder, string dataFolder, string? decoderFolder = null)
     {
         string[] parts =
         [
             $"{title} contains the software below. Each part keeps its own license.\n",
             Describe($"The {EngineName} engine", Path.Combine(repositoryFolder, EngineLicenseFileName)),
             Describe($"SDL {SdlVersion.Text}", Path.Combine(sdl3Folder, Sdl3StaticBuilder.LicenseFileName)),
+            .. DescribeDecoders(decoderFolder),
             Describe(".NET", Path.Combine(dotNetFolder, DotNetLicenseFileName)),
             Describe("Software inside .NET", Path.Combine(dotNetFolder, DotNetNoticesFileName)),
             .. DescribeData(dataFolder),
         ];
 
         return string.Join('\n', parts);
+    }
+
+    private static IEnumerable<string> DescribeDecoders(string? decoderFolder)
+    {
+        return decoderFolder is null
+            ? []
+            :
+            [
+                Describe("dav1d", Path.Combine(decoderFolder, VideoDecoderPackage.Dav1dLicenseFileName)),
+                Describe("Opus", Path.Combine(decoderFolder, VideoDecoderPackage.OpusLicenseFileName)),
+            ];
     }
 
     /// <summary>Everything in the data that has a license of its own beside it.</summary>

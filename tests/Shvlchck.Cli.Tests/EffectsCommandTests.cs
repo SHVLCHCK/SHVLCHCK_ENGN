@@ -1,5 +1,5 @@
-// 261229_code
-// 261228_documentation
+// 261231_code
+// 261231_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
 using Shvlchck.Effects;
@@ -44,6 +44,19 @@ public sealed class EffectsCommandTests : IDisposable
         DataFolderReport report = DataFolderChecker.Check(Path.Combine(game, "src/data"));
         Assert.Empty(report.Problems);
         Assert.Equal(3, report.FileCount);
+    }
+
+    [Theory]
+    [InlineData("healing", true)]
+    [InlineData("torch", false)]
+
+    // Footprints have no parts, only marks.
+    [InlineData("footprints-in-sand", false)]
+    public void ACopyOfAnEffectWithWordsSaysThatItNeedsAFont(string name, bool hasWords)
+    {
+        Assert.Equal(ExitCode.Success, Copy(name, games.AddGame("First")));
+
+        Assert.Equal(hasWords, output.ToString().Contains("WordFont", StringComparison.Ordinal));
     }
 
     [Fact]

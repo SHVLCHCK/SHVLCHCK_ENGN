@@ -9,7 +9,12 @@ cbuffer Scene : register(b0, space1)
     // Which way the right side and the top of a sprite point, for each SpriteFacing.
     float4 RightOf[3];
     float4 UpOf[3];
+
+    // Which way the right side of the player's picture points on the ground.
+    float4 RightOfViewer;
 };
+
+#include "PartOfFigure.hlsli"
 
 struct SpriteInput
 {
@@ -20,8 +25,9 @@ struct SpriteInput
     float4 TextureArea : TEXCOORD3;
     float4 Tint : TEXCOORD4;
     uint Facing : TEXCOORD5;
+    float4 Part : TEXCOORD6; // From PartOfFigure.cs, in the same order.
 #ifdef HAS_GLOW
-    float2 Glow : TEXCOORD6; // From Glow.cs, in the same order.
+    float2 Glow : TEXCOORD7; // From Glow.cs, in the same order.
 #endif
     uint CornerNumber : SV_VertexID;
 };
@@ -60,15 +66,7 @@ SpriteCorner main(SpriteInput input)
     // The four corners in the order of a triangle strip: bottom left, bottom right, top left, top right.
     float2 corner = float2(input.CornerNumber & 1, input.CornerNumber >> 1);
     float2 offset = (corner - 0.5) * input.Size;
-
-    float sine;
-    float cosine;
-    sincos(input.Rotation, sine, cosine);
-    float2 turned = float2(
-        (offset.x * cosine) - (offset.y * sine),
-        (offset.x * sine) + (offset.y * cosine));
-
-    float3 position = input.Center + (RightOf[input.Facing].xyz * turned.x) + (UpOf[input.Facing].xyz * turned.y);
+    float3 position = PlaceOnFigure(input.Center, TurnOnSprite(offset, input.Rotation), input.Facing, input.Part.xy, input.Part.w);
 
     SpriteCorner output;
     output.Position = mul(WorldToClip, float4(position, 1.0));
@@ -84,7 +82,7 @@ SpriteCorner main(SpriteInput input)
     output.Glow = input.Glow;
 #endif
 #ifdef HAS_LIGHT
-    output.NormalAndHalfWidth = float4(FindNormal(input.Facing), abs(input.Size.x) * 0.5);
+    output.NormalAndHalfWidth = float4(FindNormal(input.Facing), input.Part.z > 0.0 ? input.Part.z : abs(input.Size.x) * 0.5);
 #endif
     return output;
 }

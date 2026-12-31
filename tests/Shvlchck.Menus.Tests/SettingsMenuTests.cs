@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -283,7 +283,9 @@ public sealed class SettingsMenuTests : IDisposable
         Press("menu-select");
 
         Assert.False(player.IsPortable);
-        Assert.Equal(($"Stopped: {OwnFolder}", false), menu.FindMessage());
+        Assert.Equal(($"Stopped: {OwnFolder}, {Path.GetFileName(player.ArchivePath)}", false), menu.FindMessage());
+        Assert.True(File.Exists(player.ArchivePath));
+        Assert.False(Directory.Exists(DataFolder));
         Assert.Equal(30, OpenSettings(PlayerFiles.InFolder(OwnFolder)).Current.MusicVolume);
         Assert.Contains("Make portable", ShownTexts());
     }

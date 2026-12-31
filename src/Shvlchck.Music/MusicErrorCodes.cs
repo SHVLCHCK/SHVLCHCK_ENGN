@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 namespace Shvlchck.Music;
 
@@ -11,4 +11,5 @@ internal static class MusicErrorCodes
     public const string NotASong = "SHV7004";
     public const string OlderSong = "SHV7005";
     public const string NewerSong = "SHV7006";
+    public const string WrongGameMusic = "SHV7007";
 }

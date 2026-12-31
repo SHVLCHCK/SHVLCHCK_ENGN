@@ -124,7 +124,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td>Large people with feelings</td><td><code>Shvlchck.Figures</code></td><td><a href="AI-Guide.html#a-person-with-two-feelings">A person with two feelings</a></td><td>The same limits</td></tr>
 <tr><td>Reach, sight and pointing on a grid, and the view over a map</td><td><code>Shvlchck.Grids</code></td><td><a href="AI-Guide.html#games-with-turns-on-a-grid">Games with turns on a grid</a></td><td><a href="AI-Guide.html#what-the-parts-for-games-with-turns-cannot-do">Limits</a>, such as hexagons</td></tr>
 <tr><td>A computer opponent for games with turns</td><td><code>Shvlchck.TurnPlanning</code></td><td><a href="AI-Guide.html#a-computer-opponent">A computer opponent</a></td><td>More than two sides, and good chess</td></tr>
-<tr><td>Balls and turning bodies on 3D ground</td><td><code>Shvlchck.Physics</code></td><td><a href="AI-Guide.html#physics">Physics</a></td><td><a href="AI-Guide.html#what-the-physics-cannot-do">Limits</a>, such as 2D physics</td></tr>
+<tr><td>Balls and turning bodies on 3D ground</td><td><code>Shvlchck.Physics</code></td><td><a href="AI-Guide.html#physics">Physics</a></td><td><a href="AI-Guide.html#what-the-physics-cannot-do">Limits</a>, such as 2D physics and surfaces that turn</td></tr>
 <tr><td>Cars</td><td><code>Shvlchck.Cars</code></td><td><a href="AI-Guide.html#a-car">A car</a></td><td><a href="AI-Guide.html#what-the-parts-for-cars-and-roads-cannot-do">Limits</a></td></tr>
 <tr><td>A camera behind a car or something else that turns</td><td><code>Shvlchck.ChaseCameras</code></td><td><a href="AI-Guide.html#a-camera-behind-the-car">A camera behind the car</a></td><td></td></tr>
 <tr><td>Things that float on water: crates, logs, boats and balls</td><td><code>Shvlchck.Floating</code></td><td><a href="AI-Guide.html#waves-rivers-and-things-that-float">Waves, rivers and things that float</a></td><td>Boats that steer or fill with water, and people that swim</td></tr>
@@ -146,6 +146,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td>Battles on a map</td><td>Units, armies, tactics</td><td><code>Shvlchck.Grids</code>, <code>Shvlchck.TurnPlanning</code></td><td>A board game with rules of its own</td></tr>
 <tr><td>Races against computer drivers</td><td>Opponents, places, overtaking</td><td><code>Shvlchck.Cars</code>, <code>Shvlchck.Roads</code></td><td>Driving alone against the clock</td></tr>
 <tr><td>2D physics</td><td>Falling and stacked boxes, ropes, ragdolls</td><td><code>Shvlchck.TileMaps</code>, <code>Shvlchck.Physics</code> for balls in 3D</td><td>Boxes that stop at walls, or balls in 3D</td></tr>
+<tr><td>Turning things that balls hit</td><td>Windmill blades, pinball flippers, rotating paddles</td><td><code>MovingSurface</code> in <code>Shvlchck.Physics</code>, which only slides</td><td>A gate or a platform that slides in time. Blades that are only drawn</td></tr>
 <tr><td>Finding a way in a level seen from the side</td><td>Platformer AI</td><td><code>Shvlchck.TileMaps</code></td><td>Things that turn around at an edge</td></tr>
 <tr><td>Several players</td><td>Networks, online play, split screen, two gamepads</td><td><code>Shvlchck.Platform</code></td><td>Players who take turns</td></tr>
 </table></div>

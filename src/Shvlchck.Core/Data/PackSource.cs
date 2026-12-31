@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
@@ -49,6 +49,12 @@ internal sealed class PackSource : IDataSource
         return SHA256.HashData(contents).AsSpan().SequenceEqual(entry.Checksum)
             ? contents
             : throw CreateDamageError($"The contents of '{name}' in it have changed.");
+    }
+
+    /// <summary>The index has it already, so the file itself is not read.</summary>
+    public byte[] GetChecksum(string name)
+    {
+        return entries[name].Checksum;
     }
 
     public string Describe(string name)

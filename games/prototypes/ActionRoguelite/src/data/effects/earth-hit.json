@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Earth hit",
+  "about": "Clods and dark dust burst out of earth.",
+  "theme": "hits",
+  "group": "Hit sparks",
+  "tags": ["dirt", "soil", "mud", "clod", "ground", "dig"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "hit",
+  "colors": { "earth": "#7a5535", "dark": "#46301e", "dust": "#a5845e" },
+  "controls": [
+    { "name": "Clods", "about": "How many clods fly.", "most": 4, "changes": ["clods.count"] },
+    { "name": "Dust", "about": "How much dust there is.", "most": 4, "changes": ["dust.count"] },
+    { "name": "Freeze", "about": "For how long the game stands still.", "most": 3, "changes": ["hold.freeze"] },
+    { "name": "Shaking", "about": "How far the view shakes after that.", "most": 4, "changes": ["shake.shake"] }
+  ],
+  "styles": {
+    "cartoon": { "dust.opacity": "lateFade" }
+  },
+  "parts": [
+    { "id": "hold", "kind": "feel", "freeze": 0.045, "seconds": 0.045 },
+    { "id": "shake", "kind": "feel", "start": 0.045, "shake": 0.05, "seconds": 0.18 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.55, "seconds": 0.14 },
+    {
+      "id": "clods", "kind": "pieces", "form": "stone", "color": "earth", "otherColor": "dark", "count": [15, 20],
+      "life": [0.7, 1.3], "size": ["hold", 0.07, 0.2], "forwardSpeed": [0.4, 2.4], "sidewaysSpeed": [0.2, 1.12],
+      "upwardSpeed": [0.8, 3.2], "gravity": 13, "groundBelow": 0.8, "bounce": 0.3, "turnDegrees": [-600, 600]
+    },
+    {
+      "id": "dust", "kind": "puffs", "color": "dust", "count": [7, 9], "life": [0.3, 0.7], "size": ["swell", 0.4, 0.7],
+      "opacity": ["fade", 0.65], "forwardSpeed": [0.2, 1.4], "outwardSpeed": [0.3, 1.3], "slowing": 4, "rising": [0, 0.3]
+    },
+    {
+      "id": "crumbs", "kind": "particles", "picture": "square", "color": "earth", "otherColor": "dark", "count": [14, 20],
+      "life": [0.4, 0.9], "size": ["hold", 0.03, 0.06], "forwardSpeed": [0.3, 2], "outwardSpeed": [0.5, 2.2], "gravity": 10,
+      "groundBelow": 0.8
+    },
+    { "id": "sound", "kind": "sound", "file": "effects/sounds/earth-hit.json", "volume": 0.8, "pitch": [0.93, 1.07] }
+  ]
+}

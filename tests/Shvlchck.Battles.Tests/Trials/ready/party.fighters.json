@@ -1,0 +1,25 @@
+{
+  "formatVersion": 1,
+  "fighters": {
+    "warrior": { "health": 90, "steps": 0, "actions": ["sword", "defend"] },
+    "white-mage": { "health": 55, "steps": 0, "actions": ["staff", "cure", "defend"] },
+    "black-mage": { "health": 50, "steps": 0, "actions": ["fire", "sleep", "defend"] },
+    "thief": { "health": 65, "steps": 0, "actions": ["knife", "defend"] },
+    "land-turtle": { "health": 400, "steps": 0, "size": 2, "actions": ["bite", "shell"] }
+  },
+  "actions": {
+    "sword": { "way": "beside", "damage": 24 },
+    "staff": { "way": "beside", "damage": 8 },
+    "knife": { "way": "beside", "damage": 16 },
+    "fire": { "way": "throw", "reach": 6, "damage": 30, "uses": 6 },
+    "sleep": { "way": "throw", "reach": 6, "condition": "asleep", "uses": 3 },
+    "cure": { "way": "throw", "for": "friends", "reach": 6, "heals": 35, "uses": 6 },
+    "defend": { "way": "self", "condition": "defending" },
+    "bite": { "way": "throw", "reach": 6, "damage": 22 },
+    "shell": { "way": "self", "condition": "defending" }
+  },
+  "conditions": {
+    "asleep": { "turns": 2, "missesTurn": true },
+    "defending": { "turns": 1, "moreDamageTaken": -10 }
+  }
+}

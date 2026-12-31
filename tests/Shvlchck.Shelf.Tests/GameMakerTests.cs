@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Diagnostics;
 using Shvlchck.Editors.Shelf;
@@ -40,6 +40,24 @@ public sealed class GameMakerTests : IDisposable
     public void AFolderThatCannotBeUsedSaysWhy(string parent, string reason)
     {
         Assert.Contains(reason, Maker.FindProblem("StarCatch", parent));
+    }
+
+    [Theory]
+    [InlineData("", "Choose the folder")]
+    [InlineData("Games", "Write the whole path")]
+    public void ALocationThatCannotBeUsedSaysWhy(string location, string reason)
+    {
+        Assert.Contains(reason, Maker.FindLocationProblem(location));
+    }
+
+    [Fact]
+    public void ALocationIsJudgedWithoutAName()
+    {
+        File.WriteAllText(folder.PathTo("Games"), "a file");
+
+        Assert.Null(Maker.FindLocationProblem(folder.PathTo("NotThereYet")));
+        Assert.Contains("is a file", Maker.FindLocationProblem(folder.PathTo("Games")));
+        Assert.Contains("engine's folder", Maker.FindLocationProblem(Repository));
     }
 
     [Fact]

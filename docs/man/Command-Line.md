@@ -22,7 +22,9 @@ Not keen on typing? [The shelf](../../editors/Shelf/docs/man/README.md), started
 | [run](#run) |
 | [pack](#pack) |
 | [export](#export) |
+| [decoders](#decoders) |
 | [sounds](#sounds) |
+| [figures](#figures) |
 | [song](#song) |
 | [effects](#effects) |
 | [manual](#manual) |
@@ -60,12 +62,16 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 |---|---|
 | [`setup`](#setup) | Downloads SDL3, which the engine needs |
 | [`new <Name> <folder>`](#new) | Makes a new game that works right away |
+| [`new <Name> <folder> --like <corner>`](#start-from-a-corner-of-common-ground) | Makes a new game with fights, jumping, a battle, a quest or a bag |
 | [`check <program>`](#check) | Lists every mistake in a game's data |
 | [`run <program> <options>`](#run) | Plays a game without a window |
 | [`pack <program>`](#pack) | Puts a game's data into one file |
 | [`export <program>`](#export) | Makes the zip that you give to players |
+| [`decoders`](#decoders) | Downloads what plays the engine's intro |
+| [`decoders --build`](#decoders) | Builds the same from its source |
 | [`sounds <program>`](#sounds) | Makes simple sounds from descriptions |
 | [`sounds <effect> <wav> <seconds>`](#sounds) | Writes the sound of an effect into a WAV file |
+| [`figures <program>`](#figures) | Draws figures with joints from plain blocks |
 | [`song <file> <wav>`](#song) | Turns a song into a WAV file |
 | [`effects <effect> <program>`](#effects) | Lists the special effects of the library, or copies one into a game |
 | [`manual <folder>`](#manual) | Makes web pages from a manual |
@@ -102,6 +108,24 @@ dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 The name starts with a capital letter and has only the letters A to Z and digits. A name that C# or the engine already uses, such as `Camera`, is refused.
 
 In both places the new game gets `engine-version.json`, which says which version of the engine it was started with. Nothing reads it while the game runs. It helps later, when the engine has moved on and something behaves differently.
+
+### Start from a corner of Common Ground
+
+[Common Ground](../../games/CommonGround/README.md) is the game that shows how the engine's fights, enemies, battles, quests and bags are used. With `--like <corner>`, the name of one of its corners, the new game starts from there and not from the ball. It works with and without a folder:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" --like green
+```
+
+| Corner | The new game has |
+|---|---|
+| `green` | A hero seen from above with a swing and a roll, enemies in six waves, a boss, and the best times |
+| `hillside` | A hero seen from the side who runs, jumps and throws, enemies, a small boss, and a best time |
+| `yard` | A battle in turns on tiles against the computer |
+| `lane` | People to talk to, a quest, a chest, a key and a gate, with all five corners, because the quest leads through some of them |
+| `cellar` | Rooms in 3D that are put together anew each time, somebody with joints and a lamp, a bag and a chest. Its pictures and sounds are placeholders |
+
+It also has the title screen, the settings, the pause, the manual, the music and the tests of that corner, and nothing of the others. `README.md` beside the code of the corner, such as `src/Green/README.md`, says what is in which file. [The guide](AI-Guide.md#fights-and-enemies) says which corner is closest to which kind of game.
 
 ## check
 
@@ -149,6 +173,7 @@ Give `--steps`, `--input` or both.
 | `--screenshots <steps>` | After which steps to save a picture, such as `0,60,end` |
 | `--size <size>` | The size of the pictures, such as `640x360` |
 | `--display-scale <number>` | How large the system shows everything, in percent, such as `150`. It matters for programs whose texts and window grow with it, such as an editor |
+| `--show-boxes` | Shows the boxes of the rules in the pictures, such as who hits what in a fight. The game needs [such a view](AI-Guide.md#see-the-boxes-of-a-fight) |
 | `--output <folder>` | Where to save. Files there with the same names are replaced |
 
 Without `--output`, the results are in `artifacts/runs/<Name>/`, which is emptied first. A script is a text file that says which actions to press and for how long. [The guide](AI-Guide.md#play-without-a-window) shows how to write one.
@@ -173,7 +198,25 @@ Makes a game that players can start without installing anything, as a zip in the
 dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
 ```
 
-This replaces the game's earlier zip for the same system.
+This replaces the game's earlier zip for the same system. With `--to <folder>`, the zip goes into another folder, such as for a download that is not a part of the repository:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/ActionRoguelite --to artifacts/release
+```
+
+## decoders
+
+Downloads the two libraries that play [the engine's intro](Exporting.md#show-the-engines-intro), and checks that the download is the expected one. You need it only to see the intro with `--intro`, because `export` does the same by itself when a game has the intro. When the libraries are already there, it says so and downloads nothing.
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- decoders
+```
+
+With `--build`, it builds them from their source instead, which takes a few minutes. It needs what an export needs, and on a Mac also Python 3.10 or newer. All other tools are downloaded into `artifacts/`, and nothing is installed. [Video decoders](../dev/Video-Decoders.md) has the details.
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- decoders --build
+```
 
 ## sounds
 
@@ -188,6 +231,16 @@ With the file of an effect, it writes the sound that a game would make [while it
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- sounds editors/SFXEDTR/src/data/effects/sounds/heavy-rain.json artifacts/rain.wav 30
 ```
+
+## figures
+
+Draws figures with joints from the blocks that are described in a game's `src/figures` folder. Each file there becomes a picture and a file with the same name in `src/data/figures`, which the game loads. Only files that change are written. Run it again after you change a block. [Somebody with joints](AI-Guide.md#somebody-with-joints) shows what a description looks like.
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- figures games/CommonGround
+```
+
+The figures are plain on purpose, so that a new game can be played before somebody draws for it. A drawing program can write the same two files later, and nothing else changes.
 
 ## song
 
@@ -262,7 +315,7 @@ dotnet run --project tools/Shvlchck.Cli -- help
 
 ## Options of a game
 
-A game has two options of its own. They are not commands of the tool: you give them to the game, and it opens a window. `--record` saves what you do while you play, and `--play` shows it again. Exported games ignore both.
+A game has options of its own. They are not commands of the tool: you give them to the game, and it opens a window. `--record` saves what you do while you play, and `--play` shows it again. `--intro` shows [the engine's intro](Exporting.md#show-the-engines-intro) first, if the game has it. Exported games ignore all of them.
 
 ```sh
 dotnet run --project games/prototypes/Breakout/src -- --record artifacts/my-game.json
@@ -271,6 +324,12 @@ dotnet run --project games/prototypes/Breakout/src -- --record artifacts/my-game
 ```sh
 dotnet run --project games/prototypes/Breakout/src -- --play artifacts/my-game.json
 ```
+
+```sh
+dotnet run --project src -- --intro
+```
+
+The last one is for a game in a folder of its own, because no game in the engine's folder has the intro.
 
 ***
 

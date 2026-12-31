@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 77 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 built. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Since step 56 [the computer leads the raiders](#what-step-56-settled), since step 57 [a program measures the battles](#what-step-57-settled), since step 58 [the giant honey badger](#what-step-58-settled) can be fought, and since step 59 there are [three battles](#what-step-59-settled) to win. Step 60b gave the engine [light and glow for 2D](#what-step-60b-settled), and step 60c [particles and a view that shakes](#what-step-60c-settled). Since step 61 it has [a story, menus and sounds](#what-step-61-settled), and since step 62 [music](#what-step-62-settled). Its grid and its computer opponent are [now in the engine](#what-step-63-settled), and it is exported too. The eighth game is [Call a Spade](#the-card-game), a card game on a 3D table that steps 64 to 70 built. It has a [computer opponent that guesses hidden cards](#what-step-65-settled), [an evening of five guests](#what-step-66-settled) in [pixel art](#what-step-68-settled), and [a story with sounds and music](#what-step-69-settled). Its drag and drop and its soft movements are [now in the engine](#what-step-70-settled), and it is exported too. The ninth game is ["Well, Spoken"](#the-visual-novel), a visual novel with voices that steps 71 to 77 built, and it is exported too. Next comes [SFXEDTR](#sfxedtr), an editor for special effects, and after it a game named [FixinRunPong](#after-sfxedtr).
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 77 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 built. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Since step 56 [the computer leads the raiders](#what-step-56-settled), since step 57 [a program measures the battles](#what-step-57-settled), since step 58 [the giant honey badger](#what-step-58-settled) can be fought, and since step 59 there are [three battles](#what-step-59-settled) to win. Step 60b gave the engine [light and glow for 2D](#what-step-60b-settled), and step 60c [particles and a view that shakes](#what-step-60c-settled). Since step 61 it has [a story, menus and sounds](#what-step-61-settled), and since step 62 [music](#what-step-62-settled). Its grid and its computer opponent are [now in the engine](#what-step-63-settled), and it is exported too. The eighth game is [Call a Spade](#the-card-game), a card game on a 3D table that steps 64 to 70 built. It has a [computer opponent that guesses hidden cards](#what-step-65-settled), [an evening of five guests](#what-step-66-settled) in [pixel art](#what-step-68-settled), and [a story with sounds and music](#what-step-69-settled). Its drag and drop and its soft movements are [now in the engine](#what-step-70-settled), and it is exported too. The ninth game is ["Well, Spoken"](#the-visual-novel), a visual novel with voices that steps 71 to 77 built, and it is exported too. [SFXEDTR](#sfxedtr), an editor for special effects, was built in steps 78 to 100, and steps 101 and 102 gave new games a page for settings, portable mode and their manual. Now steps 103 to 111 give the engine [enemies and fights](#enemies-and-fights). Since step 103, [a crowd of 300](#what-step-103-settled) can be fought in the example game Common Ground.
 
 On 2026-12-28 our games, now called prototypes, moved from `games/<Name>` to `games/prototypes/<Name>`. Text here that was written before then names the old folders. The steps that are still to come name the new ones.
 
@@ -28,6 +28,8 @@ On 2026-12-28 our games, now called prototypes, moved from `games/<Name>` to `ga
 | [The card game](#the-card-game) |
 | [The visual novel](#the-visual-novel) |
 | [SFXEDTR](#sfxedtr) |
+| [Enemies and fights](#enemies-and-fights) |
+| [ActionRoguelite](#actionroguelite) |
 | [Risks](#risks) |
 | [Open questions](#open-questions) |
 | [How the steps work](#how-the-steps-work) |
@@ -90,7 +92,9 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | A small turn-based strategy game, Turned Earth, comes after Roadworks | Decided on 2026-12-26 | csb agreed to [its plan](#the-strategy-game), with the giant honey badger as the enemy and without any chance. Card, board and strategy games can use its computer opponent later. On 2026-12-27 csb said to start |
 | A visual novel, "Well, Spoken", comes after the card game | Decided on 2026-12-27 | csb agreed to [its plan](#the-visual-novel). Its voices come from csb's own voice editor, and its large, moving people and its scenes can serve later games |
 | SFXEDTR, an editor for special effects, comes after the visual novel | Decided on 2026-12-28 | csb agreed to [its plan](#sfxedtr), which replaces "Demo Scenes" of the day before. Each new effect goes into the engine, and later games copy its recipes. We make all sounds ourselves, and no recording is used without asking csb |
-| FixinRunPong comes after SFXEDTR | Decided on 2026-12-28 | Fixin', Marble Run and Paddle Duel in one game, with a big makeover. csb wants the whole editor finished first. It has no plan yet |
+| FixinRunPong is skipped for now | Decided on 2026-12-28, changed on 2026-12-30 | Fixin', Marble Run and Paddle Duel in one game, with a big makeover. It was to come after SFXEDTR. Now enemies and fights come first, then ActionRoguelite. It has no plan yet, and is [looked at again later](../ROADMAP.md#to-revisit) |
+| ActionRoguelite, a dungeon game with flat figures in a 3D world, comes after enemies and fights | Decided on 2026-12-30 | csb agreed to [its plan](#actionroguelite). It brings figures with joints, rooms from a text map, levels that change, numbers for upgrades and an inventory |
+| Enemies and fights get no review, refactoring or documentation round of their own | Decided on 2026-12-30 | csb wants one release for them and ActionRoguelite. All rounds wait until [the last step](#the-steps-of-actionroguelite) of that game |
 | Editors live in this repository, in `editors/` | Decided on 2026-12-28 | csb wants SFXEDTR here, and the Soundtrack Editor too when it is made again. The folder was suggested by Claude |
 | Games can also be made outside the engine's folder | Done, step 38b | Other people and other AI models can then use the engine without changing it |
 | Steps start from Sonnet at low effort, and use Opus and higher effort wherever there is a reason | Decided on 2026-12-26 | [How the steps work](#how-the-steps-work) has csb's rules |
@@ -130,6 +134,7 @@ src/
   Shvlchck.TurnPlanning/  a computer opponent for games with turns, only for games that ask for it
   Shvlchck.Dragging/    moving things to places with the mouse, clicks, keys and a gamepad, only for games that ask for it
   Shvlchck.Panels/      buttons, sliders, text fields and undo, only for editors and other tools
+  Shvlchck.Videos/      reading and decoding the two videos of the engine's intro. Games cannot use it
   Shvlchck.Engine/      the game loop, and the one library a game starts from
   Shared/               code that several libraries compile into themselves, such as the check for impossible numbers
 tools/
@@ -420,7 +425,7 @@ A screen with 60 pictures a second leaves 16.7 milliseconds. Drawing makes no ga
 
 ### Data outside the engine
 
-Each game has a `data/` folder next to its project. During development the game reads it directly, so changing a file and restarting is enough. An exported game reads the same files from a pack inside the program. The starting file is `data/game.json`:
+Each game has a `data/` folder next to its project. During development the game reads it directly, so changing a file and restarting is enough. An exported game reads the same files from a pack inside the program, and in new games [players can change them](#step-112-let-players-change-a-games-files). The starting file is `data/game.json`:
 
 ```json
 {
@@ -436,7 +441,7 @@ Each game has a `data/` folder next to its project. During development the game 
 ```
 
 - **Everything a person might tune.** Sizes, positions, speeds, timings, colors and counts are in data files, also for things that are only drawn. A number stays in the code only when it is part of how the code works. csb decided this after playing Breakout.
-- **Strict.** An unknown name, a missing value or a wrong type is an error that gives the file, the line, what was expected and how to fix it. Nothing is silently replaced with a default. A value can be left out only when its C# type can be null.
+- **Strict.** An unknown name, a missing value or a wrong type is an error that gives the file, the line, what was expected and how to fix it. Nothing is silently replaced with a default. Only for a file that a player changed is the game's own used instead, with a message. A value can be left out only when its C# type can be null.
 - **Described.** Each kind of file has a JSON schema generated from the C# type that reads it, so the description cannot drift from the code. Editors and AI models can both use it.
 - **Versioned.** Each file has a `formatVersion`, so a later engine can recognize an older file.
 - **Checked.** `check` reads all of a game's data and lists every problem at once, without starting the game.
@@ -445,7 +450,7 @@ Each game has a `data/` folder next to its project. During development the game 
 
 JSON is read with .NET's source-generated reader, because exported games cannot use the reflection-based one.
 
-Player settings, high scores and saves go in the player's own folder: `%APPDATA%` on Windows and `~/Library/Application Support` on macOS, in folders named after the publisher and the game's `id`. They go next to the game only in a portable game, as [step 101](#what-step-101-settled) says.
+Player settings, high scores and saves go in the player's own folder: `%APPDATA%` on Windows and `~/Library/Application Support` on macOS, in folders named after the publisher and the game's `id`. They go next to the game only in a portable game, as [step 101](#what-step-101-settled) says. The files of such a game are there too, as [step 112](#what-step-112-settled) says.
 
 Step 4 built this. What it settled:
 
@@ -469,7 +474,8 @@ Exporting turns a game into its own program with its own name, icon and version.
 3. The game is compiled to native code with .NET's Native AOT, with SDL3 built in as a static library.
 4. The pack is embedded in the program during the build. On Windows the result is one `.exe`, and on macOS the program is inside the `.app`, which players see as one item.
 5. The manual becomes `docs/manual.html`, and `README.txt` is written for players, as [step 101](#what-step-101-settled) says. The program needs neither.
-6. Everything is moved into `games/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. A game outside the repository gets a `release/` in its own folder.
+6. A game with `"engineIntro"` in its `game.json` also gets the video and the libraries that play it, as [step 113](#what-step-113-settled) says. No other game has any of it.
+7. Everything is moved into `games/<Name>/release/`, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. A game outside the repository gets a `release/` in its own folder.
 
 The Windows version is built on Windows and the Mac version on a Mac, because Native AOT does not build one from the other. The development commands are left out of exported games.
 
@@ -1141,7 +1147,7 @@ Step 25 made Spadework with the `new` command on 2026-12-25, took the star-catch
 
 - **`feel.json` has every value of moving,** and the picture is made from the same heights as the ground, so what the player sees is what holds the box.
 - **F5 reads the data again** and starts the room anew. With a mistake, the message is on the screen and the game goes on with the old values. An exported game does not have the key. The engine had no way to tell a game that it was exported, so `GameStart.IsExported` is new, and `HeadlessGame.Start` can set it for a test.
-- **The folders `TileMaps` and `Platforming` know nothing about the game,** because they were meant for the engine. In step 33 `TileMaps` moved there, and `Platforming` stayed. A test looks for names of the rest of the game in them. `JsonPlaceFinder`, which finds the line and column of a mistake, went to `Shvlchck.Core`.
+- **The folders `TileMaps` and `Platforming` know nothing about the game,** because they were meant for the engine. In step 33 `TileMaps` moved there, and in step 105 `Platforming` followed. Until then, a test looked for names of the rest of the game in them. `JsonPlaceFinder`, which finds the line and column of a mistake, went to `Shvlchck.Core`.
 
 **How it was tested:** a box walks over every three pieces of ground in a row, in both directions and in three widths, and is compared with the line of the ground at every subpixel. More than 300,000 steps of random buttons in the test room and in 160 random maps never leave the character in the ground, according to a separate calculation. A recorded tour of 15 seconds uses every kind of tile and every help. The rules were then broken on purpose in 12 ways, and the tests noticed all that made a difference. One that they missed led to a stricter check, and one that changed nothing led to a simpler rule.
 
@@ -1396,7 +1402,7 @@ Step 33 moved the reusable parts of Spadework into the engine on 2026-12-26, and
 - **Wrong numbers are refused where they come in,** such as a distance below 0 for `MoveUp`, with what to use instead.
 - **Subpixels stay inside.** The public types speak only of tiles, and `TileBox.SmallestMove` says how small a move can be.
 
-**What stayed in the game:** the puppet program, creatures, digging, collecting, level rules, how tiles look (`TileEdges`), and running and jumping (`src/Platforming`). The part that steps through all animations for a person who judges them (`AnimationViewer`) stayed too, until [step 36](#what-step-36-settled) needed it for a second game. Running and jumping knows nothing about the game either, but one platformer is not enough to know which of its many values another one needs.
+**What stayed in the game:** the puppet program, creatures, digging, collecting, level rules, how tiles look (`TileEdges`), and running and jumping (`src/Platforming`), which moved to the engine in step 105. The part that steps through all animations for a person who judges them (`AnimationViewer`) stayed too, until [step 36](#what-step-36-settled) needed it for a second game. Running and jumping knows nothing about the game either, but one platformer is not enough to know which of its many values another one needs.
 
 **What these parts cannot do**
 
@@ -4939,9 +4945,9 @@ About every six months, between two games. csb says when. It differs from the li
 
 | Project | License | Version looked at |
 |---|---|---|
-| OpenVFX | zlib | `bc5d49dd28274b4f76c3dd2f3ecc6f4097054d91`, 2026-12-28 |
-| TsubuNova | MIT, sound recordings CC0 | `52c2360857e164c4d931556f3a893ff9c561864d`, 2026-12-26 |
-| 00GameDevs-VFX-Library | MIT, without its website and brand | `c3aaa68745cd712c7aee22b79733e6100cc2407a`, 2026-12-26 |
+| OpenVFX | zlib | `a6a6db3ef80d02131abac3bd280ff78f017f58d3`, 2026-12-31. Only the list of changes since `bc5d49dd`, 2026-12-28 |
+| TsubuNova | MIT, sound recordings CC0 | `734af236eab2a00272dfeb6c2b29a7c9bfcf2cb8`, 2026-12-30. Only the list of changes since `52c23608`, 2026-12-26 |
+| 00GameDevs-VFX-Library | MIT, without its website and brand | `43f679ec2d98a37c4ede64426d8ac6e55c3757fb`, 2026-12-29. Only the list of changes since `c3aaa687`, 2026-12-26 |
 | pixelfx | MIT, one font not covered | `5294518ce7c72e48b6100a744596e0acf57f2826`, 2026-11-12 |
 | nixie-fx | MIT | `1a62276c42abe2f5a523b95e8a442d5bf99b6ab6`, 2026-12-24 |
 | IG-VFX-Unity-Mobile-Toolkit | MIT | `6e9e80ae08f94c77943420d48fc50e863ffce8c4`, 2025-09-09 |
@@ -6377,9 +6383,9 @@ Step 98 gives SFXEDTR a timeline and curves that one draws, on 2026-12-29, as ve
 
 ### After SFXEDTR
 
-csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
+After the editor come [enemies and fights](#enemies-and-fights) in steps 103 to 111, and [files that players can change](#step-112-let-players-change-a-games-files) in step 112. Step 112b moved everything that another game could use from Common Ground into the engine, and [step 113](#step-113-show-the-intro) shows the engine's intro when a game starts. **FixinRunPong**, which csb had planned to come first, is skipped for now. It would put Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover, while the three originals stay as they are.
 
-After it comes **ActionRoguelite**, formerly Not Sett in Stone, a dungeon game in the style of Cult of the Lamb: 2D figures in a 3D world, dungeons that change, and a village that grows. [The roadmap](../ROADMAP.md#after-that-the-next-games) lists the ten games after it, with the rules for their order and names, which csb agreed to on 2026-12-29.
+Then comes [**ActionRoguelite**](#actionroguelite), formerly Not Sett in Stone, a dungeon game in the style of Cult of the Lamb: 2D figures in a 3D world, dungeons that change, and a village that grows. [The roadmap](../ROADMAP.md#after-that-the-next-games) lists the ten games after it, with the rules for their order and names, which csb agreed to on 2026-12-29.
 
 FixinRunPong is a good test of the four rules, because it can take a lot from the library:
 
@@ -6393,6 +6399,798 @@ FixinRunPong is a good test of the four rules, because it can take a lot from th
 | Polished metal, glass and wood for the marbles and courses | 90 |
 
 These are suggestions for that plan, and nothing here is built only for one game. CarRacing2 could use wet roads, rain, sunsets and sounds that pass by, from rounds 3 to 5.
+
+***
+
+## Enemies and fights
+
+A game made with SHVLCHCK may only use systems that the engine has. That is csb's rule. Until 26.12.9.0 the engine had no enemies, no fights and no health, so almost every action or role-playing game broke the rule. Steps 103 to 111 change that. Step 112 then lets players change the files of a game.
+
+The plan is from 2026-12-28, and csb said yes to all of it. On 2026-12-30 it was compared with the engine of 26.12.9.0 and corrected here, before and while step 103 was built. What step 103 settled is [with the step](#what-step-103-settled).
+
+**What the comparison changed**
+
+| The plan of 2026-12-28 | Today |
+|---|---|
+| The short freeze is in the fights and in the effects. One has to decide | The fight decides, because a freeze changes the game. `EffectFeel` of step 84 can freeze too, so a game with fights sets its `CanFreeze` to false and leaves shaking and vibration to it |
+| Warning areas of step 84 are the shapes of attacks | They exist with angles in degrees. A slice of an attack has degrees too, and not "half" |
+| How somebody looks who is beaten is up to the game | Step 86 can break and dissolve pictures, so a game only starts such an effect when it hears of `Beaten` |
+| The sound of a place waits for step 97 | It is built. Every fighter has a place, so the sound of a hit can come from there |
+| A page for settings and a manual in the game are not mentioned | Every new game has them since steps 101 and 102, so Common Ground has them too |
+| A closing round comes after the last step, then FixinRunPong | No closing round. The nine steps are released together with ActionRoguelite, and reviews and refactoring wait until then. FixinRunPong is skipped for now. Step 112 comes after step 111, then ActionRoguelite |
+| csb looks after every step before the next one begins | csb said on 2026-12-30: "You can do all nine steps and commit like you have been doing the past few nights, and I can test in the morning." |
+
+### The plan in short
+
+- **The engine gets eight new libraries:** fights, a view of them, enemies, running and jumping, battles in turns, quests, finds (doors, keys and chests), and records. Music that follows the game goes into the music library that exists. A game takes only what it needs.
+- **A game describes its enemies and attacks in JSON files.** An AI model can make a new enemy without any code. C# is only needed for what is special about a game.
+- **The same fights work from above and from the side,** for one clever enemy and for a crowd of 300.
+- **Nine steps,** 103 to 111. The riskiest came first: one system that is fast enough for a crowd and still good enough for a duel.
+- **The finished games play exactly as before.** Their fights stay their own code. Only small things move over, where a test can prove that nothing changes.
+- **A small example game, Common Ground,** grows with each step, and is what others copy from.
+- **The dungeon game gets shorter,** because its crowd, its blows and its boss file are then there already.
+
+What becomes possible, seen from csb's goal:
+
+| Kind of game | After this plan | Still missing for it |
+|---|---|---|
+| **Mega Man** | Running, jumping, shooting, enemies that patrol, hop and fly, bosses with patterns | Ladders |
+| **Vampire Survivors** | Crowds, attacks that fire by themselves, waves, things to pick up, high scores | Upgrades that change numbers. They come with the dungeon game |
+| **Streets of Rage** | Blows that follow each other, few attackers at once, waves, bosses | Ground with depth and jumping at the same time, throwing somebody, two players with a gamepad each (pinned) |
+| **A small role-playing game like Deep Sett** | Fights, conversations, quests, doors, keys and chests, areas, saved games, music | Things to wear, which come with the dungeon game, and shops (pinned) |
+| **Final Fantasy III** | All of the line above, and fights in turns on a grid | A party of heroes that fights in rows, and levels of experience (both pinned) |
+| **Cult of the Lamb** | The fights | The rest of the dungeon game |
+| **XCOM 2** | Battles on a grid with a computer opponent | Cover, chance, 3D models and moving 3D characters |
+
+### Fights in our finished games
+
+Three games have fights of their own. All were read for this plan: Deep Sett (`src/Fighting`, 3,500 lines), Spadework (`src/Creatures` and `src/Rules`) and Turned Earth (`src/Rules`, 4,200 lines).
+
+| | Deep Sett | Spadework | Turned Earth |
+|---|---|---|---|
+| View | From above, in real time | From the side, in real time | From above, in turns |
+| Health | 5 hits, enemies 2 to 4 | 3 hits, enemies 1 | 2 to 6 hearts |
+| Her attack | Swing with wind-up, hit and rest | Jumping on them | Beside, thrown, or a charge |
+| Their attack | A warning, then a leap, a charge or spit | Touching them hurts | Beside, thrown, or a charge |
+| Being hit | Pushed back, dazed, safe for a moment | Thrown back, safe for a moment | Pushed one tile, dazed or held for a turn |
+| How enemies think | Stroll, notice, follow, wait, strike, give up | Patrol, hop, or fly to and fro | A planner compares whole turns |
+| Several at once | At most two attack, and they make room | They ignore each other | The whole side plans together |
+| Boss | Three stages, a list of attacks that repeats, open only when stuck | None | Three stages, announces a round ahead, open only when stuck |
+
+**What they have in common:** health, sides, an attack that takes time and has a reach, a push, a moment of being dazed, a moment of being safe, a list of what happened for pictures and sounds, and a boss as stages with a repeating list of attacks.
+
+**What differs:** the view, how somebody gets around, whether a touch hurts, and whether time or turns decide.
+
+**What we learned and keep:**
+
+- Every attack has a warning, and shortly before the end it stops aiming. So it can always be avoided.
+- One attack hits the same person only once.
+- Only a few attack at the same time, whatever their number.
+- Enemies make room for the hero and never hold her in a corner.
+- A press that comes a little too early still counts.
+- In turns, the game can say beforehand exactly what a blow will do.
+
+**A gap that showed up on the way:** the engine has no character that jumps. The guide points to Spadework's own code for it. With the new rule, nobody could make a good platformer. So running and jumping belong into this plan. Step 105 has built it.
+
+### The new libraries
+
+| Library | What it does | Needs |
+|---|---|---|
+| **`Shvlchck.Fights`** | Health, sides, moves, areas that hit, pushes, shots, clouds, what happened | `Core` |
+| **`Shvlchck.Enemies`** | Getting around, noticing, following, striking, giving up, crowds, bosses, waves, things to pick up | `Core`, `Fights`, `TileMaps`, `TopDown` |
+| **`Shvlchck.FightViews`** | Warnings on the ground, and the boxes of a fight above any game. Since [step 112b](#what-step-112b-settled) also everybody, hearts, the bar of a boss and sounds | `Core`, `Fights`, `Enemies`, `Graphics`, and since step 112b `Audio`, `MapViews` and `TileMaps` |
+| **`Shvlchck.Platforming`** | Running and jumping, seen from the side. It is Spadework's own character | `Core`, `TileMaps` |
+| **`Shvlchck.Battles`** | [Fights in turns](#fights-in-turns) on a grid | `Core`, `Grids`, `TurnPlanning` |
+| **`Shvlchck.Quests`** | [What to do next](#quests-doors-keys-and-chests) | `Core`, `SavedGames` |
+| **`Shvlchck.Finds`** | [Doors, keys and chests](#quests-doors-keys-and-chests), and what she carries | `Core`, `SavedGames`, `TileMaps` |
+| **`Shvlchck.Records`** | [High scores and best times](#high-scores-and-best-times). Built in step 108 | `Core` |
+| `Shvlchck.Music`, which exists | [Music that follows the game](#music-that-follows-the-game). Built in step 108, as `GameMusic` | As before |
+
+The names are proposals. Each step reads its names again as somebody who knows only the guide.
+
+#### The most important idea: a move
+
+**A move is something that takes a moment: a swing, a roll, a leap, a shot or a stomp.** It is a row of parts, one after the other:
+
+| Part | What happens |
+|---|---|
+| `windUp` | She gets ready. Nothing hits yet |
+| `warn` | The same for an enemy, but everybody can see it. It aims until shortly before the end |
+| `strike` | An area hits: a circle, a slice, a strip, a box ahead, or the whole body |
+| `dash` | Goes fast in one direction. It can hurt whoever is in the way, or be safe, as in a roll |
+| `shoot` | Lets one or several shots fly, straight ahead, as a fan or in a ring |
+| `leave` | Leaves something on the ground that hurts for a while, such as a stink cloud |
+| `call` | Calls other enemies |
+| `rest` | Stands still. A boss can be open meanwhile, so that blows count |
+| `jump` | Leaves the ground, seen from the side, and ends on landing. It can land where the target stood. The trial in step 103 showed that it was missing |
+| `own` | The game does something of its own here, such as pushing the walls |
+
+The hero, the smallest rat and the last boss all use the same moves. So there is one thing to learn and not three. A `rest` can also name the next move, so that a second press gives a second blow. Every part says how fast its owner can walk meanwhile, and which other moves may cut it short, as a roll does with a swing.
+
+All of them are built.
+
+#### What each part of the system does
+
+| Asked for | In the engine | Stays in the game |
+|---|---|---|
+| **Health and hits** | Whole numbers, sides, safe for a moment, healing, one hit per attack | What happens when the hero is beaten |
+| **Attacks with reach and timing** | Moves, areas, shots, remembered presses | What an attack looks and sounds like |
+| **Hurt and knocked back** | Push, daze, whether a hit stops the attack, how heavy somebody is, a short freeze | Special traps, such as a dug hole |
+| **Notice, follow, strike, give up** | All of it, with sight and ways around walls. From the side: patrol, hop, fly to and fro | Enemies with a mind that no file can describe |
+| **Groups** | Making room, how many may attack at once, a crowd of 300, everybody within an area | |
+| **Bosses** | Stages, a list of moves that repeats, open moments, how fast each stage is | Its story, and `own` parts |
+| **Turns** | Order, actions, conditions, foreseeing, a computer opponent | Special rules, such as digging or grain |
+
+**How it looks is never decided here.** Every fighter says which move it does, which part of it and how much of that is over. The game picks a picture for that, and the effects come from SFXEDTR. The areas have the same shapes as the warning areas of the effects, so the red circle on the ground always shows exactly what will hit.
+
+**For AI models,** three things matter that a person would hardly ask for:
+
+- All fighters appear in the state report of a run without a window.
+- A development view draws every box, reach and warning, so that a screenshot shows them.
+- Reading one of these files finds its mistakes, and `check` therefore too: a move that nobody has, an attack without a warning, an enemy that can never be hit, a boss stage without an open moment.
+
+#### What it does not do
+
+- No cover, no chance to miss, no critical hits.
+- No jumping over a blow in a view from above.
+- Bosses wider than a tile find no way around walls, as in Deep Sett. They need open ground.
+- Nobody finds a way through a level that is seen from the side.
+- No enemies in the 3D physics of Marble Run. A 3D room with flat ground works.
+
+### What a game writes in files, and what in C#
+
+The rule from the design stays: **what can be tuned or added is in files, and what is a rule of only this game is C#.**
+
+| File | What is in it |
+|---|---|
+| `moves.json` | Every move, and every kind of shot |
+| `enemies.json` | Every enemy and boss: health, how it gets around, what it notices, its moves |
+| `waves.json` | Who comes when and from where |
+| `battle.json` | For fights in turns: fighters, actions, conditions, order |
+| `quests.json` | What to do next |
+| `finds.json` | Things to find, and which doors they open |
+| `music.json` | Which song belongs where, and which state of it fits to what |
+| `records.json` | Which lists of best results there are, and how long they are |
+
+The engine has the schemas, so an editor and `check` find mistakes with file, line and column. What only the game knows, such as pictures, sounds and points, is in files of the game, under the same names.
+
+**The heroine and a rat.** The heroine is as the green has her. The rat is as the file of Deep Sett's enemies has it:
+
+```json
+{
+  "$schema": "../../../../../schemas/moves.schema.json",
+  "formatVersion": 1,
+  "moves": {
+    "swing": [
+      { "kind": "windUp", "seconds": 0.05, "speedShare": 0.35, "stopsFor": ["roll"] },
+      {
+        "kind": "strike", "seconds": 0.17, "speedShare": 0.35, "damage": 1, "freezeSeconds": 0.05, "stopsFor": ["roll"],
+        "area": { "shape": "slice", "tiles": 1.5, "degrees": 180, "tilesBehind": 0.15 },
+        "push": { "tiles": 1.4, "seconds": 0.2 }
+      },
+      { "kind": "rest", "seconds": 0.1, "speedShare": 0.35, "stopsFor": ["roll"] }
+    ],
+    "roll": [
+      { "kind": "dash", "seconds": 0.38, "tiles": 2.8, "endSpeedShare": 0.6, "safeSeconds": 0.3 },
+      { "kind": "rest", "seconds": 0.12, "speedShare": 1, "stopsFor": ["swing"] }
+    ]
+  }
+}
+```
+
+```json
+"rat": {
+  "health": 2,
+  "box": { "tilesWide": 0.6, "tilesHigh": 0.4 },
+  "goes": { "kind": "walk", "tilesPerSecond": 3.6, "secondsToFullSpeed": 0.12 },
+  "before": { "kind": "stroll", "tiles": 1.5, "secondsOfRest": { "least": 0.6, "most": 2.5 } },
+  "notices": { "withinTiles": 6, "givesUpBeyondTiles": 12 },
+  "waitsAtTiles": 2.6,
+  "attacks": [{ "move": "leap", "withinTiles": 2.1 }],
+  "secondsBetweenAttacks": { "least": 0.2, "most": 0.9 },
+  "whenHit": { "dazedSeconds": 0.4, "stopsMove": true },
+  "beatenSeconds": 0.4
+}
+```
+
+More enemies and weapons are written down in [`tests/Shvlchck.Enemies.Tests/Trials`](../../tests/Shvlchck.Enemies.Tests/Trials/README.md), also those that wait for later steps.
+
+**Other enemies, in words:**
+
+| Enemy | What its entry says |
+|---|---|
+| A clod in a crowd | No `notices` and no `before`: it always comes |
+| Weapons that fire by themselves, as in Vampire Survivors | A list of their own beside the moves of the fighter, because a fighter does one move at a time |
+| An enemy that must not be touched, as in Mega Man | `"touch": { "damage": 1 }`. Without it, a touch never hurts |
+| A big clod | `"splitsInto": { "enemy": "clod", "count": 4 }` |
+| One that leaves something | `"leaves": { "thing": "heart", "chance": 0.1 }` |
+| A beetle, a frog, a bee from the side | `"goes": { "kind": "patrol" }`, `"hop"` or `"fly"` |
+
+**A boss** is an enemy with stages. `tempo` makes warnings and dashes of a stage faster, and never shorter than a limit. Easy, normal and hard can use the same number:
+
+```json
+"stages": [
+  { "health": 30, "moves": ["stomp", "stomp", "throw"], "secondsBetween": 1.8, "tempo": 1 },
+  { "health": 30, "beginsWith": "roar", "moves": ["throw", "call-clods", "stomp"], "secondsBetween": 1.4, "tempo": 1.2 }
+]
+```
+
+**What the C# of a game does:**
+
+- makes the fight from the files, gives it the player's input in each step, and asks what happened
+- draws everybody and starts sounds and effects
+- says what winning and losing mean, and how points count
+- may begin a move itself. Deep Sett's hole would be such a rule: "when the boss dashes over a hole, begin `stuck`"
+- may change a move, such as a longer reach after an upgrade. The changed move is handed over, and the file stays as it is
+
+The goal is that the fighting of a small game needs about 150 lines of C#. Step 110 counted them: the examples of the guide, which are whole small games without pictures, need between 90 and 234. The rules of the green, `GreenField.cs`, have 203 lines without the drawing.
+
+### Fights in turns
+
+**Built in step 107.** [What step 107 settled](#what-step-107-settled) has the reasons, and [the guide](../man/AI-Guide.md#battles-in-turns) says how to use it.
+
+**What comes now is a battle on a grid,** with several people on each side, as in Turned Earth. A small field with one against one works too.
+
+| Part | Plan |
+|---|---|
+| **Order** | One side after the other. Within a side, the player chooses the order |
+| **Actions** | From a file: beside, thrown, or a charge. They take or give health, push by some tiles, have a reach, and can be limited to a few uses |
+| **Conditions** | Dazed, held, stronger, slower: a name, a number of turns, and what changes |
+| **On the grid** | Steps, reach, clear lines, and somebody large. From `Shvlchck.Grids`, which exists |
+| **Aim of a battle** | Drive all off, hold out until a round, or keep somebody safe |
+| **Who comes later** | Raiders who arrive in a certain round |
+| **Foreseeing** | The game can ask what an action would do, and why one is not allowed. This is the best part of Turned Earth, and good for AI models too |
+| **Opponent** | The `TurnPlanner` that exists, connected already |
+
+**What stays in Turned Earth:** earth, ditches and heaps, hidden areas, grain, and the badger that announces its deeds.
+
+**What it does not do at first:** chance, cover, hidden people, more than two sides, and equipment. Without chance, an action does exactly what was foreseen. The planner has no notion of chance today, so that would be work of its own.
+
+**A party of heroes in rows, as in Final Fantasy III, is pinned.** None of our games has one, so a game has to show first how it should work. The file format leaves room for it: step 107 writes down one such fight on paper, so that the format does not stand in the way later.
+
+### Music, records, quests, and what is pinned
+
+The question was which other systems small games miss just as often. csb has decided it: the first three below come now, and seven others wait. One more comes along by itself: **waves, and things that enemies leave behind,** in step 106. Without them there is no Vampire Survivors, and they are small once enemies exist.
+
+#### Music that follows the game
+
+**Today:** the engine plays songs with states and short tunes. What the game asks for and when is written anew in six games, about 1,300 lines together: Deep Sett, Spadework, Roadworks, Turned Earth, Call a Spade and "Well, Spoken".
+
+| Part | In the engine |
+|---|---|
+| **Moods** | A list in `music.json` with the most important first, such as `boss`, `fight`, `calm`, each with a state of the song. The game says which ones are true right now, and the most important one is heard |
+| **No nervous changes** | A mood can last on for some seconds, have a shortest time, or begin a little later. The games needed all three |
+| **Short tunes** | A name such as `itemFound`, with one of the song's tunes. When two happen at once, the more important one is heard |
+| **Places** | Each place can have its own song. Songs fade into each other, and a song never comes back in the middle of an old fight |
+| **Volume** | For playing, for menus and for a pause |
+| **Beginning and end** | A song can come to its end, and begin again |
+| **The check** | Names that a song does not have are found at the start and not in the last fight |
+
+It never changes the game, and the state report says what was asked for. Enemies and bosses already know whether somebody is after the hero, so "fight" and "boss" need one line each. The sound of a place, such as wind or a well, stays in "Well, Spoken" for now. Since step 97 the engine can play sounds from a place, and a game that wants more uses that.
+
+#### High scores and best times
+
+**Today:** Fixin' has a list of scores. Marble Run and Roadworks have a best time for each course.
+
+**In the engine:** lists with names of the game's own, such as one for each course or level of difficulty. A list says whether more or less is better and how many results it keeps. The game offers a result and hears whether it is a new best and which place it has. Who was first stays ahead when two are equal. A ready page shows a list in the style of the menus. A damaged file never stops a game, as today.
+
+No online lists. Typing a name comes only if a game wants it.
+
+#### Quests, doors, keys and chests
+
+**Today:** only in Deep Sett. It has exactly one main and one side quest, and its items are tied to its own fights.
+
+| Part | In the engine |
+|---|---|
+| **Quests** | Any number, each with steps, the facts that finish them, and a sentence that says what to do next. Conversations and saved games already use the same facts |
+| **Quest page** | What is open and what is done, in the style of the menus |
+| **Things to find** | A name, a text, and whether there can be several. A game can say what one does, such as giving health back |
+| **Chests** | Hold things, or set a fact. They stay open in the saved game |
+| **Doors** | Need a thing or a fact, or are simply closed. A key is kept or used up |
+| **Things that people give or take** | Through a fact in a conversation, as in Deep Sett |
+| **The check** | A key behind its own door, a thing that nobody can find, a fact that nothing ever sets, a quest step that can never be done, and a sentence that does not fit |
+
+**What she carries is only a list of names and numbers here.** That is enough for keys and honey cakes, and saved games can keep it today. The true inventory with squares and things to wear comes with the dungeon game and uses the same things. Digging something up stays in Deep Sett.
+
+#### Pinned by csb
+
+These are not built in this plan, and nobody has to ask about them again.
+
+| System | Waits for |
+|---|---|
+| Races and computer drivers | Roadworks 2 |
+| Card hands and piles | A second card game |
+| Painted places | A second story game |
+| Shops | The inventory |
+| Levels and experience | A game that needs them |
+| A party of heroes | A game that needs it, such as one like Final Fantasy III |
+| Two players with a gamepad each | A game that needs it, such as one like Streets of Rage |
+
+**Planned already, with the dungeon game:** upgrades that change numbers, and the inventory.
+
+**Seen, but small or without a game:** checkpoints and lives, ladders, water and ropes, making things from others, farming. The list of what the engine lacks names them, so that an AI model says so and does not build them.
+
+### What the finished games keep
+
+They have to play exactly as before. For the **fights,** two ways lead there:
+
+| | They keep their own code | They move to the new system |
+|---|---|---|
+| **Play the same** | Certain | Only if every digit of their recorded runs stays the same |
+| **What it costs** | Nothing | Deep Sett: 3,500 lines, and 27 more files that use them. Turned Earth: 4,200 lines and its opponent |
+| **For the engine** | It can be made as good as we know how today | It would have to copy every small habit of an old game, down to the order in which random numbers are drawn |
+| **Drawback** | Two kinds of fighting code in the repository | A lot of work that no player notices |
+
+**Decided by csb on 2026-12-28: fights stay, small things move.**
+
+| What | Finished games | Why |
+|---|---|---|
+| **Fights and enemies** | Keep their own | See above |
+| **Quests, doors, keys and chests** | Deep Sett keeps its own | They are woven into its fights and its saved games |
+| **Running and jumping** | Spadework uses the engine's | The code moves as it is, and its recorded tour shows whether a single digit changes |
+| **High scores and best times** | Fixin', Marble Run and Roadworks use the engine's | Small. The results that players already have must stay |
+| **Music** | All six use the engine's, one after the other | It cannot change a game. A test compares which state and tune are asked for in which moment. If a game does not fit, it keeps its own and the thread says so |
+
+Three things make up for the two kinds of fighting code:
+
+1. **Their enemies are rebuilt as files in the tests:** rat, boar, toad, the badger, beetle, frog and bee, and the raiders of Turned Earth. They only have to behave alike, not equal in every digit. If one cannot be written down, the format is not good enough yet.
+2. **A note in the three games** says that these folders are older than the engine's fights and must not be copied into new games. Otherwise somebody who copies Deep Sett gets a second fighting system with it.
+3. **New games start from the example** and not from Deep Sett.
+
+Our own rule says that the original game switches when something moves into the engine. csb's yes is the exception to it, for fights and for Deep Sett's quests and chests.
+
+### The example: Common Ground
+
+A small game whose only purpose is to show the systems. **It becomes the one game that others copy from,** and it [grows with the engine](#how-it-grows). The name is a known saying, and a common is also the green in the middle of a village. **The story in one line:** the village trains for bad times, and the honey badger helps. So nobody is really hurt.
+
+| Place | What it shows | Pictures copied from |
+|---|---|---|
+| **The green** | From above: swing, roll, up to 800 rats, boars and toads. Later waves, the badger as a boss, and a list of high scores | Deep Sett |
+| **The hillside** | From the side: jumping, throwing clods of earth, beetles, frogs, bees, and a small boss with a pattern. A best time | Spadework |
+| **The yard** | In turns: three villagers keep the baker safe against rats, boars and a toad, with the computer as opponent | Turned Earth |
+| **The lane** | Connects the three: somebody to talk to, one quest, a chest, a key and a gate | Deep Sett |
+
+- **Until step 109,** the places are chosen from the title. Then the lane connects them.
+- **Hardly any new art,** and no new song. The pictures are finished, and copies of them change nothing in the old games. The music is a copy of one of our songs that has a calm state, a fight and a boss.
+- **Every place is a corner of its own.** How they stay separate is [below](#how-the-corners-stay-separate).
+- **The code stays small and plain,** because AI models will read it as the pattern.
+- **The guide's examples** are smaller still, and the tests build them: a hero and one enemy, a crowd, a jumping character that shoots, a boss, a battle in turns, and a chest with a key.
+- **`new` can start from it.** With `--like green`, a new game is a copy of that corner instead of Starter.
+
+A search on 2026-12-28 found a page on itch.io with the title "Common Ground". It was not opened, and this was no trademark search. For an example inside the repository that should not matter. csb said yes to the name.
+
+#### How it grows
+
+csb agreed to this on 2026-12-28. **Whenever a system moves into the engine, Common Ground gets a small new corner that shows it.** New games are still made, and the order is always the same:
+
+1. **A game proves the system.** Only a real game shows whether it is good.
+2. **The system moves into the engine,** as the last step of that game.
+3. **Its corner is added in that same last step.** Without it, the step is not done.
+
+| | What it is for |
+|---|---|
+| **Common Ground** | To copy from. Always up to date with the engine |
+| **The finished games** | To play, and to test. They stay as they are, so when one of them looks or plays differently, something broke |
+
+- **A corner is written fresh and kept short.** It is not a piece cut out of the game that proved the system.
+- **A system that fits into an existing corner** goes there, if the corner stays easy to read. Otherwise it gets a new one.
+- **Examples for later:** a cart track with Roadworks 2, and a card table at the inn with a second card game. These are ideas and not steps. The cellar of the dungeon game came with [step 125](#what-step-k-settled).
+
+#### How the corners stay separate
+
+| Rule | Why |
+|---|---|
+| **One folder for each corner,** with its code, its data files and a few lines that say what it shows and which files to copy | An AI model reads one folder and not the whole game |
+| **No corner uses another one.** A test checks it | A corner can be copied, changed or removed, and the rest still works |
+| **They share only a small frame:** the start, the title, settings, the way from one corner to the next, and the saved game | What every game needs is there once |
+| **The frame knows the corners from a list,** one line for each | A new corner changes no old one |
+| **A corner tells the frame only facts and results,** such as "the round is won" | So the quest in the lane can lead through all of them, although they do not know each other |
+| **Each corner can be started alone,** without the title and the lane | For testing, for pictures, and for `new --like` |
+| **700 lines of C# at most for each corner.** Step 110 looked at the number again and kept it. The five have between 291 and 699, with their drawing | What does not fit is either too much for an example, or belongs into the engine |
+| **The same thing is done in the same way everywhere,** with the same names and folders | Whoever knows one corner finds the way in all |
+
+When two corners need the same code, that is a sign: it belongs into the engine or the frame, and is not copied. Since [step 112b](#what-step-112b-settled), whatever another game could use belongs into the engine, also when only one corner needs it.
+
+### What the dungeon game needs from this
+
+[ActionRoguelite](#actionroguelite) is the dungeon game. Its plan already counts on these parts: an attack that also hurts its own side, because the boar runs into clods. Splitting into small ones, for the big clod. Calling as long as somebody is there, for the lantern mole. Beginning a move from outside, for the hole and the bell. A roll that goes through a crowd, and a rule that no enemy hurts by touching.
+
+### Risks of enemies and fights
+
+| Risk | What we do about it |
+|---|---|
+| **One system for a crowd and for a duel becomes slow or complicated** | Step 103 was only about that. The way out, a simple kind of enemy for crowds, was not needed |
+| **The format fits our games and nothing else** | Step 103 wrote down enemies of four well-known kinds of games before anything was fixed. Step 105 tries the second view, and step 111 other people's ideas |
+| It becomes a toolbox that nobody understands | One idea, the move, for everybody. Few kinds of parts. The guide starts with a table and not with the theory |
+| Common Ground becomes large and hard to read | Corners that do not know each other, a limit for each, and a test that watches over it |
+| **The plan becomes too big** | What is pinned stays out. Steps 107, 108 and 109 do not depend on each other, so each can be moved without changing the rest |
+| An old game loses the best results of its players | Step 108 tested with files from before the change, and never writes the old files |
+| An AI model still builds a system of its own | Step 111 looks for exactly that. No program can prevent it for certain |
+| The short freeze is in the fights and also in the effects of step 84 | The fight decides, and the game turns the freeze of the effects off |
+| A finished game changes by accident | Every recording and picture is compared after each step |
+
+### What csb decided about it
+
+| | Question | Decision |
+|---|---|---|
+| 1 | Do the finished games keep their own fighting code? | **Yes.** Only running and jumping, records and music move over, where a test proves that nothing changes |
+| 2 | Do fights in turns on a grid come now? | **Yes,** as step 107 |
+| 3 | Is Common Ground the right example, name included? | **Yes** |
+| 4 | Does it grow with every new system, as the one game to copy from? | **Yes.** The finished games stay for testing |
+| 5 | When is it released? | Together with ActionRoguelite, without a closing round of its own |
+
+csb supplies a cartridge for Common Ground, 346 by 461 pixels, before step 110.
+
+***
+
+## ActionRoguelite
+
+A small action game with flat figures in a real 3D world: a dungeon that changes every night, crowds of enemies, upgrades, a true inventory, and a village that grows. It is in `games/prototypes/ActionRoguelite`.
+
+The plan was written on 2026-12-28 under the name Not Sett in Stone. On 2026-12-30 it was compared with the engine of 26.12.9.12 and corrected here, before and while step A was built. csb said yes to it, and to building all steps, on 2026-12-30. What csb asked for and what Claude proposed is [at the end of the chapter](#what-csb-decided-about-actionroguelite).
+
+### The dungeon game in short
+
+**What makes it fun:** every night you go down with a shovel and one heart too few, and every night the tunnels are different. Small lumps of earth come at you in crowds and burst when you hit them. After each fight you choose one of three upgrades, and they pile up until one swing clears half a room. Then you decide: go home with what you carry, or one level deeper?
+
+**The story.** It is the summer after "Well, Spoken". Under the village are old badger tunnels, and somebody new has moved in: **the Landlord**, an enormous old mole with a heavy ring of keys. He says that everything below the ground belongs to him, and that nobody has ever paid any rent. So he collects it. Every night he digs the tunnels anew, and every night something of the village sinks into the ground: the oven, the anvil, the beehives, the bench, and at last the bell. The heroine is the only one who can dig after it.
+
+**The tone** is warm and a little absurd, as in the other games. The Landlord writes reminders. The lumps of earth fall apart and nobody is killed. When he is beaten, the village hands *him* a bill.
+
+| Part | Plan |
+|---|---|
+| One night (a run) | 12 to 15 minutes: three levels with four rooms each, a resting place after each level, then the Landlord |
+| The whole game | About an hour and a half, which is six to eight nights. This is a guess, not a promise |
+| Afterward | The tunnels stay open for whoever wants another night |
+| Players | One |
+| Controls | Gamepad or keyboard and mouse. Keys can be changed, and the gamepad vibrates. The engine has both now |
+| Kept for the player | The village, the night in progress from the last room on, and settings |
+
+#### One night
+
+1. **In the village** she takes what she wants from the storage chest, puts it on, and climbs down the well.
+2. **A room.** The ways out close, the fight begins, the ways open again.
+3. **An upgrade:** one of three. Now is also the time to look into the [bag](#the-bag-the-chest-and-what-she-wears).
+4. **Which way?** Two or three ways lead on. A sign at each shows what is behind it: a fight, a treasure, something the village has lost, or a quiet visitor. What is behind a soft wall is shown by nobody.
+5. **A resting place** after each level, with a rope. Up the rope, she keeps everything. Deeper, the finds get better.
+6. **The Landlord** waits below the third level.
+
+#### The village above the tunnels
+
+A small place in 3D that she walks through. At the start there are holes where things used to stand. **Three things are brought home:** bricks, things to wear and use, and the five lost things.
+
+| Lost thing | What comes back | What it gives her below |
+|---|---|---|
+| The oven | The bakery | One honey cake for each night, later two |
+| The anvil | The smithy | The pickaxe, later the trowels |
+| The beehives | The garden with the bees | Jars to throw |
+| Grandmother's bench | Her corner under the tree | She may swap the three upgrades for three others, once a night. Later, grandmother sews her a larger bag |
+| The bell | The bell tower | The end of the story |
+
+Each of the first four can be built a second time larger, with bricks. So there are nine moments in which the village visibly grows. She always has a real chance at the Landlord, also without any of it.
+
+#### What she fights
+
+| Who | What it does | Where it comes from |
+|---|---|---|
+| Clod | A lump of earth with two eyes. Weak and slow, but there are many | New |
+| Big clod | Bursts into four small ones | New |
+| Rat | Leaps, dangerous from behind | The rules of Deep Sett |
+| Boar | Charges, runs into walls, and into clods | The rules of Deep Sett |
+| Toad | Keeps away and spits | The rules of Deep Sett |
+| Lantern mole | The Landlord's helper. As long as its lantern shines, new clods come out of the ground | New |
+
+**The Landlord** is the only boss. He pushes the walls of his hall to and fro, digs himself in and comes up elsewhere, throws furniture of the village, and calls clods. The stolen bell hangs in the middle of the hall. His coat stops every blow, but when she strikes the bell while he is near, the noise dazes him, and then every blow counts. So this fight is won by luring him, and not by digging, as the badger's is. He has three stages, each with a list of attacks that repeats, so that a player can learn them.
+
+#### Tools, jars and upgrades
+
+| | Plan |
+|---|---|
+| Tools | The shovel (wide swing), the pickaxe (slow and heavy) and two trowels (fast and short) |
+| Digging | Belongs to her and needs no tool. Soft walls hide rooms, soft ground hides things, and a hole holds whoever runs into it for a moment |
+| Jars | Bees that follow enemies, honey that slows them, and thunder that throws them back. She wears one kind at a time, and it refills with each cleared room |
+| Upgrades | About 18, each with a picture, a sentence and an effect that one can see |
+
+Upgrades, as examples: a longer handle, sparks that jump to the next enemy, a roll that leaves fire, every fifth blow shakes the ground, bees in every hit, a second breakfast (one heart more), a magnet for bricks.
+
+#### The bag, the chest and what she wears
+
+csb asked for a true inventory system on 2026-12-28, as a part of the engine for later games.
+
+**How it fits with the upgrades:**
+
+| | Upgrades | Things |
+|---|---|---|
+| Come from | Every cleared room, one of three | Chests, hidden rooms and the village |
+| Last | For this night only | For good |
+| Decide | How the night goes | How she begins it |
+
+Both change the same numbers, such as reach or speed. What she wears counts first, then the upgrades. Both count at once.
+
+| Part | Plan |
+|---|---|
+| **The bag** | 12 squares, later 16. Bricks lie in it too, up to 20 in a square. So when it is full, she has to choose: more bricks, or the boots she just found? |
+| **What she wears** | Five places: tool, jar, hat, boots and a lucky charm. The tool and the hat can be seen on her, which the [joints](#how-actionroguelite-looks) make easy |
+| **The storage chest** | 40 squares, beside the well from the first night on. Until step F, it opens at the resting places |
+| **Things** | About 20: three tools, three jars, four hats, four boots, four charms, bricks and honey cakes. Each thing to wear exists only once, so there are never three of the same hat |
+| **Moving them** | With the mouse, with keys or with a gamepad. Change places, put stacks together, take half a stack, send to the other side with one press, and sort |
+| **Hints** | Name, a sentence and the values. Beside it is what she wears now, and what would become better or worse, with signs and numbers and not only with colors |
+
+- **It never stops a fight.** Picking up happens by itself while she walks. The bag opens only when a room is quiet, and in the village. One button eats a honey cake at any time.
+- **When there is no room,** a thing stays on the ground, and a word above it says why. Nothing disappears by itself.
+- **The five lost things are too large for a bag.** She ties one to her back, and it needs no square.
+- **Things differ in what they do, and not only in a higher number.** Examples: a helmet with a candle that shows soft walls, boots that roll farther but run slower, a charm that lets one more clod burst.
+
+**Not in this game:** two players, experience points, shops, weight, things that wear out, making things from others, values that chance decides, fishing or farming, running a village as a business, followers, heights and jumping, several bosses, daily challenges, online tables, and spoken words. The villagers murmur, as before.
+
+#### The name of ActionRoguelite
+
+**ActionRoguelite.** The prototypes get names that say what they do (csb, 2026-12-29). The story and the Landlord stay.
+
+### The rules of ActionRoguelite
+
+1. **She walks freely in every direction,** swings, rolls and digs. A roll gives a short moment in which nothing hurts.
+2. **Touching an enemy never hurts, only its attack does,** and every attack has a warning. This is from Deep Sett and stays true for a crowd. In the engine's files it means that no enemy has a `touch` that hurts.
+3. **Only a few attack at the same time,** whatever their number. The others crowd around, push each other and get in the way. A number in a data file says how many.
+4. **A blow hits everybody in its reach,** and each one only once. Whoever is hit is thrown back, and pushes those behind.
+5. **She can always get out.** A crowd slows her down but cannot hold her, and a roll goes through it.
+6. **After each fight she chooses one of three upgrades.** The same one can come twice and then counts more, up to a limit.
+7. **The rope at each resting place** brings her home with everything.
+8. **When she is beaten,** she wakes up beside the well. Half of the bricks in her bag are gone. Everything else stays hers: other things in the bag, what she wears, what is in the chest, and lost things. There is no other punishment.
+9. **Each night has a number.** The same number gives the same tunnels and the same choices. That helps when testing, and csb can say "look at night 4711".
+10. **Easy, normal and hard** change how many come and how many may attack at once. They never change a rule.
+
+The numbers get one careful guess and one quick look, and csb changes what bothers them. There is no heavy balancing, as rule 8 of the "Rules for every step" says.
+
+### How ActionRoguelite looks
+
+**A real 3D world with flat figures in it.** The camera looks down by about 50 degrees and follows her. Floors, walls and houses are 3D shapes made by code, as in Roadworks. She, the villagers and the animals are drawn pictures that stand upright in it.
+
+**The style: large, clean figures with joints.** csb asked for "whatever style will expand the engine the most". Three ways were compared:
+
+| Way | What the engine gains | Verdict |
+|---|---|---|
+| **Large cartoon figures, moved by the engine at their joints** | A whole new ability: people made of parts, such as head, body, arms and legs, who are moved while the game runs | **Chosen.** It adds the most |
+| Large cartoon figures as finished pictures, one for every moment | Little. It is what Deep Sett does, only larger | The way out if joints look stiff |
+| The pixel art of Deep Sett in a 3D world | A way to keep pixels calm at a slant. Useful, but only for this one look | Not now |
+
+She gets a dark outline and two or three tones. SFXEDTR has the same cartoon style for its effects made of parts.
+
+**What joints make possible that finished pictures do not:**
+
+- **She can hold anything.** Three tools need three pictures, and not every movement three times.
+- **Movements flow into each other** and can be mixed, such as running with the legs while the arms swing.
+- **The controls never wait for a picture,** because a movement can change at any moment.
+- **Little memory.** The walking and running pictures of Deep Sett's heroine take about 51 MB on the graphics card. As finished pictures two and a half times as tall, they would need about 320 MB from 16 sides, and about 80 even from only 4. In parts, the heroine with two tools and three movements takes 7.3 MB, and more movements add nothing.
+- **A step toward 3D characters.** Joints, key poses and mixing movements are also what a moving 3D character needs, as in XCOM 2. The 3D model itself is still missing then.
+
+**What we have already** is more than the first outline said. The art programs have a **skeleton with depth**: `tools/Shvlchck.PixelArt/Puppets` works out every joint from key poses in text files and shows it from any side. Deep Sett's heroine has movements there for standing, walking, running, turning, swinging, digging, rolling and being hurt. Step A2 takes that idea into the running game. "Well, Spoken" puts large people together from parts while the game runs (`Shvlchck.Figures`), but they only lean, look around and speak.
+
+**What is difficult about it:**
+
+- **Turning.** A flat arm looks wrong when it points at the viewer. So each part is drawn from about five sides, and the other three are mirrored. Some parts, such as arms, also need a few pictures for how far they point toward the viewer.
+- **One person must stay one thing.** Two people who stand close must not mix their arms and legs. Outline, white flash and dissolving already work for a figure of several sprites (`Silhouette`, `FigureLook`, `Guise`). What was missing is the **order of drawing**: each sprite was sorted by its own middle. Since step A2, `Sprite.PartOf` says which figure a sprite belongs to.
+
+**Rooms are cut open.** The walls toward the viewer are only knee-high, so that nobody disappears behind them. Only one room is drawn at a time, which also keeps lamps from shining into the next one.
+
+### What the engine gains from ActionRoguelite
+
+#### New parts, and what they do for csb's goal
+
+| New part | What it can do afterward | Which games on csb's list need it | Built in |
+|---|---|---|---|
+| **Figures that stand in a lit 3D world** | Large 2D people who take the light of lamps, stand right in front of or behind things, look right at a slant, and can be seen behind a wall | Cult of the Lamb. Also a Final Fantasy III in the modern 2D/3D look | A |
+| **Figures with joints** | People and animals made of parts, moved while the game runs, from key poses in a file. They hold any tool, and movements flow into each other | Cult of the Lamb, Streets of Rage, Mega Man in a modern look. Joints and poses also prepare the moving 3D characters of XCOM 2 and Armello | A2 |
+| **Rooms from a text map** | Floors, walls, corners and holes in 3D from the same kind of map that 2D games have | Cult of the Lamb, XCOM 2 and Armello for their boards, any 3D dungeon | A |
+| **Levels that change** | A plan of rooms from rules and a number, put together from rooms that a person made, and a check that every one can be finished | Cult of the Lamb, Vampire Survivors for its maps, XCOM 2 for its missions | D |
+| **Numbers that upgrades change** | "Reach 1.5, plus a tenth, twice", always in the same order, with a list of what caused it | Final Fantasy III and XCOM 2 for equipment and skills, Vampire Survivors, Armello | E |
+| **A true inventory** | Squares, stacks, things to wear that change numbers, several bags and chests, and hints that compare. See [below](#the-inventory-as-a-part-of-the-engine) | Final Fantasy III and XCOM 2 for equipment, Cult of the Lamb, Armello, and every RPG | E2 |
+
+#### What the engine has by then
+
+Crowds, fighting basics and attack patterns were planned as parts of this game. Steps 103 to 111 built them before it, as csb decided on 2026-12-28. This game is the first to use them in 3D.
+
+**One thing does not fit yet.** Since step 112b the engine also draws fights: `Shvlchck.FightViews` and `Shvlchck.MapViews` show warnings, shots, heroes and enemies. They draw flat sprites on a map that is seen from straight above. In a 3D room, a warning has to lie on the ground and a figure has to stand up. Step C gave the game [views of its own](#what-step-c-settled) that move into the engine in step K. Fights themselves have places on a map and know nothing about drawing, so they fit without a change.
+
+| From [Enemies and fights](#enemies-and-fights) | What this game uses it for |
+|---|---|
+| `Shvlchck.Fights` | Her swing, roll and hearts, warnings, pushes, jars, and blows that hit a whole crowd |
+| `Shvlchck.Enemies` | 300 clods, the other enemies, waves, bricks that fly to her, and the Landlord's stages and attacks |
+| `Shvlchck.Finds` and `Shvlchck.Quests` | Things in chests and from villagers. The [bag](#the-bag-the-chest-and-what-she-wears) holds the same things |
+| `Shvlchck.Records` | A list of the best nights, if csb wants one |
+| `Shvlchck.Music` with moods | Music for the village, the tunnels, a fight and the Landlord |
+
+**What this game does not bring:** two players on one screen (Streets of Rage), a party with menu fights (Final Fantasy III), 3D models from files, 3D characters that walk, and cover (XCOM 2, Armello). These stay with [later games](../ROADMAP.md#after-that-the-next-games).
+
+#### The inventory as a part of the engine
+
+**What the game uses, and what stays general:**
+
+| Ability | In this game | For other games |
+|---|---|---|
+| Squares and stacks | Bag, chest | Any number of them, of any size. Each says what it accepts |
+| Moving, changing places, putting together, halving, sorting, sending over | All of it | The same, also between the bags of two people |
+| Things to wear | Five places for one person | Places are named in a file, so a sword and a shield work too, and so does one set for each member of a party |
+| Values that count | Reach, speed, hearts and others | Uses the numbers of step E, which know nothing about this game |
+| Hints that compare | One worn thing | The same |
+| A shop | No | Moving under a condition, such as "costs 5 bricks", is prepared. A shop itself is built when a game needs one |
+| Things with values of their own, such as a sword found with +3 | No | [Step E2](#what-step-e2-settled) wrote down how one looks in the files, and saved games have the place for it already |
+| Things that fill several squares | No | Not planned |
+
+**Three layers that do not need each other:** the rules (what is where, and what is allowed), the page that shows them, and the values. A game can take the rules and draw its own page.
+
+**What we build on:**
+
+| Part | Fits? |
+|---|---|
+| `Shvlchck.Dragging` | **Yes.** It already has the mouse, clicks, keys and gamepad, and was tried with five squares. Since step E2, keys also go up, down, left and right, and from one grid to another |
+| `Shvlchck.Menus` | **Yes,** for the style and for fitting into every window. It has lists only, so the grid is new |
+| `Shvlchck.Panels` | **No.** It is for tools, and a gamepad does not reach it |
+| `Shvlchck.Finds` | **Yes,** as the list of all things, with name and text, and as the way in which chests and people give them. It counts things and knows no squares. A game without a bag keeps that simple list |
+| `Shvlchck.SavedGames` | **Yes,** since step E2. The second version of its format keeps what lies in each square, and every older saved game still loads |
+
+#### What ActionRoguelite uses as it is
+
+| What | From |
+|---|---|
+| `Walker` and `WayFinder` in `Shvlchck.TopDown` | Deep Sett. One count of the way already leads any number of walkers, which is just what a crowd needs |
+| `TileMap` | Spadework. A room is a map, seen from above |
+| `Shvlchck.Effects` and the recipes of SFXEDTR | SFXEDTR |
+| Lamps in 3D, bright light, background blur | Steps 80 and 81 |
+| `FollowCamera` | Marble Run |
+| Conversations, travel, menus, scrolling lists | Deep Sett |
+| Drag and drop, with an addition for grids | Call a Spade |
+| `SmoothedValue` and `SmoothedPose`, for upgrade cards and for houses that rise | Call a Spade |
+| Songs with states, voices that murmur | The jukebox, "Well, Spoken" |
+| Recordings, playing without a window, state reports | Step 7 |
+| The art programs in `tools/Shvlchck.PixelArt`, the shapes of Roadworks | Turned Earth, Roadworks |
+
+#### What was missing before step A
+
+Checked in the code on 2026-12-30, before step A. What step A changed is in brackets.
+
+**Now there, and so no longer part of this game:**
+
+- Upright sprites take the light, its shadows and up to 32 lamps (`IsLit`, `Facing = Upright`).
+- A figure shows through walls, as an edge or filled (`Silhouette`).
+- Flash, outline and copies behind a dash for a figure of several sprites (`FigureLook`).
+- Earth hits, the group "Digging", leaving out unimportant parts of effects, and earth that breaks into solid pieces.
+
+**Still missing:**
+
+- **An upright sprite looks squashed from a slant,** because it only turns around the vertical axis. Making it taller by the same share should cancel this. Its shadow then grows too, which step A checks. (Solved by `Camera.GetUprightStretch`.)
+- **Parts of one person cannot be kept together** in the order of drawing. A small addition to `Shvlchck.Graphics` in step A2. (Solved by `Sprite.PartOf`.)
+- **Lamps throw no shadows** and shine through walls. Rooms are cut open and only one is drawn, which is enough for this game.
+- **Nothing puts levels together,** and no part of the engine makes 3D shapes from a tile map. (`src/Rooms` of the game makes the shapes now.)
+
+New systems are built in the game first, in folders that know nothing about it, and move into the engine in step K. That is the repository's rule for a game that grows the engine. Two exceptions have to be in the engine at once: the height of upright sprites, and the drawing order of step A2.
+
+**Finished games stay as they are.**
+
+### Effects of ActionRoguelite from SFXEDTR
+
+**Everything the first outline asked for is there.** The four additions that csb said yes to are built: earth as a material, the group "Digging", leaving out unimportant parts, and the outline through walls.
+
+| What happens in the game | What it uses |
+|---|---|
+| Swings, strong hits, numbers, warnings on the floor | The hit effects, `EffectFeel` and `FigureLook` |
+| Jars, sparks that jump, a roll that leaves fire | Magic, fire and lightning recipes |
+| A clod bursts, soil flies, something comes out of the ground | `earth-hit` and "Digging" |
+| Soft walls crumble into real pieces | `BrokenMesh` with earth |
+| Footprints and trodden soil in the tunnels | Ground that remembers |
+| Wet stone, wood, metal | Materials |
+| Tunnels that echo, steps and hits that never sound the same | Rooms for sounds and `Shvlchck.SoundMaking` |
+| The village: grass, wind, evening sky | Wind and grass, time of day and moods |
+| Chests, cards, a house that rises, confetti, scene changes | Rewards and changes |
+| Settings, keys, "How to play" inside the game | The engine's pages |
+
+Which event has which effect is under [What step I settled](#what-step-i-settled).
+
+A new effect still follows csb's four rules: it goes into the engine and into SFXEDTR, and the game takes it from there.
+
+### The data files of ActionRoguelite
+
+| File | What it says |
+|---|---|
+| `rooms/*.json` | Each room as a text map, with its kind, its ways out, soft walls and things, and which waves come in it on each level |
+| `tunnels.json` | How many rooms a level has, which kinds, how often, how many ways lead on, and how long the fade lasts |
+| `night-look.json` | Doors, signs and things, the page with the map, and what is written on the screen in the tunnels |
+| `figures/*.json`, `movements/*.json` | The parts and joints of everybody, and the key poses of each movement |
+| `heroine.json`, `tools.json`, `jars.json` | Speed, what each tool and jar is, and which move belongs to it. All of it is in `heroine.json` so far |
+| `fight/upgrades.json`, `upgrade-look.json` | The upgrades with their sentences and numbers, the limit of each number, and how the cards look |
+| `fight/fight.json`, `fight-look.json` | Her hearts, holes and soft walls, and how enemies, warnings, blows and holes look |
+| `fight/moves.json` | Every swing, roll, throw and attack, with reach, times and strength. The engine's format |
+| `finds.json` | Every thing with name and sentence. The engine's format |
+| `items.json` | What the bag needs to know about each: picture, kind, how many fit into a square, and which numbers it changes |
+| `inventory.json` | How large the bag and the chest are, the five places to wear things, and what she has at the beginning |
+| `bag-look.json` | How the page with the bag looks in a wide and a narrow window, and its texts |
+| `fight/enemies.json` | Each enemy with its moves, how many attack at once, and the Landlord with his stages. The engine's format |
+| `fight/waves/*.json` | Who comes, on easy, normal and hard. The engine's format, with one list of waves for each file. A room names its files, one for each level |
+| `hall.json` | What only the Landlord's hall has: how its walls move, and how near he must be to the bell |
+| `village.json` | The five lost things, what each costs and gives |
+| `room-look.json`, `views.json`, `lights.json` | How each kind of tunnel looks, what stands around in it and which level has it, how the camera looks into a room, and the light of each place |
+| `models.json` | Everything that is put together from simple shapes: houses, trees, lamps, shelves |
+| `effects/`, `look.json` | Recipes from SFXEDTR, and how figures, hints and outlines look |
+| `conversations/`, `menus.json`, `sounds/` | As in Deep Sett |
+| `music.json` | Moods, places and short tunes. The engine's format |
+
+What an upgrade, a jar or a charm *does* is C#. The files hold its numbers. The checks find a room without a way out, a door that leads nowhere, an enemy in a wall, an upgrade or a thing that changes nothing, a thing that nobody can find, a chest that is too small for everything there is, and a building that costs more bricks than can be found.
+
+### The steps of ActionRoguelite
+
+**The order:** first the things that could fail, which are the look and the joints. After step C it can be played with plain rooms. There is no step B, because the crowd is built with the fights.
+
+| Step | Version | What csb sees at the end |
+|---|---|---|
+| [114, A: Stand in the light](#step-114-stand-in-the-light) | 26.12.9.13 | The heroine, large, in one lit 3D room |
+| [115, A2: Give her joints](#step-115-give-her-joints) | 26.12.9.14 | She stands, runs and swings there, and changes her tool |
+| [116, C: Swing the shovel](#step-116-swing-the-shovel) | 26.12.9.15 | A fight in one room with 300 clods. csb says whether it is fun |
+| [117, D: Shift the tunnels](#step-117-shift-the-tunnels) | 26.12.9.16 | A new dungeon each night |
+| [118, E: Choose an upgrade](#step-118-choose-an-upgrade) | 26.12.9.17 | A whole night: upgrades, tools, jars, bricks, the rope |
+| [119, E2: Fill the bag](#step-119-fill-the-bag) | 26.12.9.18 | Bag, chest and things to wear |
+| [120, F: Build the village](#step-120-build-the-village) | 26.12.9.19 | The way down and back, with plain houses |
+| [121, G: Meet the Landlord](#step-121-meet-the-landlord) | 26.12.9.20 | The boss, in plain shapes |
+| [122, H: Draw everybody](#step-122-draw-everybody) | 26.12.9.21 | Everybody, finished |
+| [123, I: Draw below and above](#step-123-draw-below-and-above) | 26.12.9.22 | Tunnels, village, all effects |
+| [124, J: Tell the story](#step-124-tell-the-story) | 26.12.9.23 | A complete game with menus, sounds and music |
+| [125, K: Move shared parts into the engine and release](#step-125-move-shared-parts-into-the-engine-and-release) | 26.12.9.24 | A download, and parts for any game |
+
+**No review comes before these steps.** csb decided on 2026-12-30 that enemies and fights are released together with this game. Reviews, refactoring and documentation rounds for both wait until step K is done. This is an exception to [the rules for new games](../../.github/agents/SHVLCHCK-NewGame.agent.md#before-a-new-game-starts), which start from a reviewed engine. Do not ask for those rounds before.
+
+**The steps run one after the other.** csb said on 2026-12-30 to build all of them and looks afterward. Whatever csb finds is corrected then. A look that is wrong in step A or movement that is wrong in A2 would change the pictures of step H, but not the rules of any step.
+
+### Risks of ActionRoguelite
+
+| Risk | What we do about it |
+|---|---|
+| **Flat figures look like cardboard in a 3D room** | Step A is only about that, and csb judges it. The ways out are a softer light and a steeper or flatter camera |
+| **Figures with joints move like paper dolls** | Step A2 was only about that. In the recorded pictures they do not, and csb judges it in a window. The way out is still finished pictures from the same poses |
+| **A crowd is a mess in which one sees nothing** | Few attack at once, warnings lie on the floor above everything else, and clods are dull while attackers stand out. csb plays it in step C with plain rooms |
+| It is slow with many enemies, lamps and effects | The crowd alone is measured before this game, and everything together in C and I. The ways out are fewer in a room (about 80 are enough for the game), fewer lamps, and effects that leave out parts |
+| The large pictures need too much memory or load too long | Parts instead of finished pictures, and only the enemies of the current level are loaded. Step A2 set a limit: 8 MB for each figure and 64 MB for all that are loaded at once |
+| Random dungeons feel random and not designed | People make the rooms, and chance only puts them together |
+| A night cannot be finished | The check goes through 10,000 nights |
+| **The bag interrupts the fun** | It never opens in a fight, picking up needs no button, and one press sends everything over. If 12 squares annoy csb, the number is in a data file |
+| A thing gets lost or doubled | A move happens completely or not at all, and random moves test it |
+| Things to wear make her too strong, together with upgrades | Every number has a limit, and things change how she plays more than how strong she is |
+| Upgrades together break something | Every number has a limit in the data, and the automatic player tries random ones |
+| It feels too close to Cult of the Lamb | No cult, no followers, no sacrifice, no cards of fate. It is our village, our heroine and our digging. Nothing of that game is looked at for art, texts or numbers |
+| It grows too large | One boss, six enemies, five buildings, 24 rooms, 20 things. The first things to go are half of the hats, boots and charms, the trowels, the second size of the buildings and the quiet visitors |
+| The engine's fights do not fit in 3D, or not this game | The Landlord was written down on paper before their format was fixed. What still does not fit shows in step C and is changed in the engine |
+| The fight steps turn out differently from their plan | Step A compares this plan with the engine first, and the prompt of C is written after that |
+| Steps run faster than csb can look | csb wants all of them built and looks afterward. The report of A, A2 and C shows pictures, and what csb finds there is corrected before step H draws everybody |
+
+### What csb decided about ActionRoguelite
+
+On 2026-12-28:
+
+| | Question | Decision |
+|---|---|---|
+| 1 | The name | Not Sett in Stone, renamed on 2026-12-29 (question 7) |
+| 2 | The style of the figures | "Whatever style will expand the engine the most." Claude chose [large cartoon figures with joints](#how-actionroguelite-looks) for that reason |
+| 3 | The enemy | **The Landlord,** with crowds of living clods |
+| 4 | The [four additions](#effects-of-actionroguelite-from-sfxedtr) to steps 82, 84 and 86 of SFXEDTR | **Yes** |
+| 5 | An inventory | **"Let's add a true inventory system."** How it works is [Claude's proposal](#the-bag-the-chest-and-what-she-wears) |
+| 6 | Enemies and fights in the engine before this game | **Yes.** Crowds, fighting basics and attack patterns come from there, and finished games keep their own fights |
+| 7 | The new name (2026-12-29) | **ActionRoguelite,** so that the name says what the prototype does |
+| 8 | FixinRunPong (2026-12-30) | **Skipped.** This game is next, and may start before the double usage |
+| 9 | Reviews of the fight steps (2026-12-30) | **One release for the fights and this game.** All reviews and refactoring wait until then |
+| 10 | Who writes the song (2026-12-30) | **Claude** |
+
+Nothing is open now.
+
+### The song of ActionRoguelite
+
+One project of the Soundtrack Editor, written by Claude in a thread of its own, as csb decided on 2026-12-30, and needed for step J. A bouncy, slightly sneaky tune at about 100 beats a minute, warm rather than dark: plucked bass and marimba-like notes for digging, and a low, pompous brass theme with jingling keys for the Landlord. It opens with the heroine's leap, as the other songs do.
+
+| State | When | How it sounds |
+|---|---|---|
+| `village` | Above ground | Light and warm, the full tune |
+| `tunnels` | A quiet room | Sparse, plucked, with much space |
+| `fight` | Clods are up | The same with drums and a driving bass |
+| `landlord` | The boss | A stiff march in minor, keys as percussion |
+
+Short tunes: room cleared, upgrade, treasure, a lost thing comes home, beaten, won.
 
 ***
 
@@ -6424,7 +7222,7 @@ These are suggestions for that plan, and nothing here is built only for one game
 4. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
 5. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
 6. **How does Paddle Duel play and sound?** Only csb can tell.
-7. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. It is not in the steps yet, and a game could turn it on later.
+7. **Should players be able to change a game's data?** The data is packed inside an exported game, so this would need a folder of replacement files in the player's own folder. csb decided on 2026-12-30: yes, in every new game. The files are beside the game and not in the player's own folder, and [step 112](#what-step-112-settled) built it in 26.12.9.10.
 
 Answered on 2026-12-24: csb has an Apple Silicon Mac and will test on it later. Until then nothing has been checked on a real Mac, and macOS is not supported. csb also said that the light of step 15 looks right, and that Marble Run is a fine name.
 
@@ -6456,7 +7254,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 4. Study the projects in `docs/dev/Reference-Catalog.md` for ideas, but write our own code. Record each inspiration in `docs/dev/Inspiration.md`.
 5. Check your work: follow the "Code rules" in `AGENTS.md`, including tests for all the code you add or change. Build without warnings, run the tests that [Which tests to run](../../AGENTS.md#which-tests-to-run) asks for, then run the program. Test without a window where possible. csb uses the PC during tests, so tell them first when a check needs the screen, mouse or keyboard. If something could not be checked, say so. A sound, or how a game feels, needs csb.
 6. Re-read the current file in `docs/dev/makingof/` just before adding your work to it.
-7. Update this document: set the step's status, and correct any part of the design that turned out differently. When the step changes what `README.md`, `docs/man/README.md`, `docs/ROADMAP.md` or `docs/KNOWN-ISSUES.md` say, bring them up to date too. If a later step or its prompt has to change, change it here and include the new text in your final report, because the project's memory holds a copy of the steps.
+7. Update this document: set the step's status, and correct any part of the design that turned out differently. When the step changes what `README.md`, `docs/man/README.md`, `docs/ROADMAP.md` or `docs/KNOWN-ISSUES.md` say, bring them up to date too. If a later step or its prompt has to change, change it here and include the new text in your final report, because the project's memory holds a copy of the steps. When the step gives the engine something new, see whether an example on [the page about AI agents](../man/New-Game-Prompt.md#example-a-mini-golf-game), such as the mini golf game, can use it, and update the example.
 8. Test thoroughly whatever concerns the engine as a whole, or other games and kinds of games. A single game gets tests for its rules, such as that nobody knows what is hidden, that every game ends and that the same number gives the same game, and one quick look at whether it can be played. Do not balance it with large simulations, and do not try numbers until a target is met. csb decided this on 2026-12-27, because these games are a way to bring features into the engine. Heavy balancing is for a game that is meant for the public, and csb says when that is so.
 9. Finish with a short report in plain words: what works now, the exact command to see it, what csb should look at, and anything csb must decide.
 
@@ -6575,6 +7373,30 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [100. Write the manual](#step-100-write-the-manual) | Done, csb reads it | A very detailed manual with pictures and animations of every page and control | Opus 5.6 | medium | |
 | [101. Settings and portable games](#step-101-settings-and-portable-games) | Done, csb tries it | One settings page for new games, portable mode, and a manual in the download | Opus 5.6 | high | |
 | [102. The manual inside the game](#step-102-the-manual-inside-the-game) | Done, csb tries it | "How to play" in new games, and the manual inside SFXEDTR and the shelf | Opus 5.6 | high | |
+| [103. Raise the crowd](#step-103-raise-the-crowd) | Done, csb tries it | The heroine on the green of Common Ground, swinging at 300 rats | Opus 5.6 | high | recastnavigation, Nez |
+| [104. Give them minds](#step-104-give-them-minds) | Done, csb tries it | Rats, boars and toads that notice, warn, strike and give up | Opus 5.6 | medium | Nez, pixelfx |
+| [105. Jump and shoot](#step-105-jump-and-shoot) | Done | A hillside seen from the side: jump, throw, and three kinds of enemy | Opus 5.6 | medium | |
+| [106. Call the waves and the boss](#step-106-call-the-waves-and-the-boss) | Done, csb tries it | A complete round on the green, with waves, things to pick up and the badger | Opus 5.6 | medium | 00GameDevs-VFX-Library |
+| [107. Take turns](#step-107-take-turns) | Done, csb tries it | A battle on a grid against the computer | Opus 5.6 | medium | boardgame.io |
+| [108. Follow the game](#step-108-follow-the-game) | Done, csb tries it | Music that changes with the fight, and lists of the best results | Opus 5.6 | medium | |
+| [109. Open the chest](#step-109-open-the-chest) | Done, csb tries it | A lane with a quest, a chest, a key and a gate | Sonnet 5.6 | high | YarnSpinner |
+| [110. Write down enemies and fights](#step-110-write-down-enemies-and-fights) | Done, csb tries it | The guide, and new games that start from Common Ground | Opus 5.6 | medium | |
+| [111. Let a new AI try](#step-111-let-a-new-ai-try) | Done, csb tries it | Three small games that an AI made from the prompt alone | Sonnet 5.6 | medium | |
+| [112. Let players change a game's files](#step-112-let-players-change-a-games-files) | Done, csb tries it | A game whose files players can change, and a way back | Opus 5.6 | high | |
+| [112b. Move the systems of Common Ground into the engine](#step-112b-move-the-systems-of-common-ground-into-the-engine) | Done, csb tries it | Common Ground as before, with fences that fit together, and new games with less code of their own | Opus 5.6 | high | |
+| [113. Show the intro](#step-113-show-the-intro) | Done, csb tries it | A new game starts with the engine's intro, full or short, and any key skips it | Opus 5.6 | high | |
+| [114. Stand in the light](#step-114-stand-in-the-light) | Done, csb looks at it | The heroine, large, in one lit 3D room | Opus 5.6 | high | godot, WickedEngine, three.js |
+| [115. Give her joints](#step-115-give-her-joints) | Done, csb looks at it | She stands, runs and swings there, and changes her tool | Opus 5.6 | high | godot, three.js, Aether.Extras |
+| [116. Swing the shovel](#step-116-swing-the-shovel) | Done, csb plays it | A fight in one room with 300 clods. csb says whether it is fun | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library |
+| [117. Shift the tunnels](#step-117-shift-the-tunnels) | Next | A new dungeon each night | Opus 5.6 | high | ldtk, Nez |
+| [118. Choose an upgrade](#step-118-choose-an-upgrade) | Waiting | A whole night: upgrades, tools, jars, bricks, the rope | Opus 5.6 | medium |  |
+| [119. Fill the bag](#step-119-fill-the-bag) | Built, csb plays it | Bag, chest and things to wear | Opus 5.6 | medium | godot, Gum, MLEM |
+| [120. Build the village](#step-120-build-the-village) | Built, csb plays it | The way down and back, with plain houses | Sonnet 5.6 | medium |  |
+| [121. Meet the Landlord](#step-121-meet-the-landlord) | Built, csb plays it | The boss, in plain shapes | Opus 5.6 | medium | 00GameDevs-VFX-Library |
+| [122. Draw everybody](#step-122-draw-everybody) | Built, csb looks at it | Everybody, finished | Opus 5.6 | high |  |
+| [123. Draw below and above](#step-123-draw-below-and-above) | Built, csb looks at it | Tunnels, village, all effects | Opus 5.6 | medium | three.js |
+| [124. Tell the story](#step-124-tell-the-story) | Built, csb looks and listens | A complete game with menus, sounds and music | Sonnet 5.6 | medium |  |
+| [125. Move shared parts into the engine and release](#step-125-move-shared-parts-into-the-engine-and-release) | Waiting | A download, and parts for any game | Opus 5.6 | high |  |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -9438,7 +10260,7 @@ Done when an exported Starter runs from an empty folder on Windows, becomes port
 - **`"canBePortable": true` in `game.json` allows it.** Without the line, a folder `data/` beside a game means nothing, so every finished game goes on as before. A test makes sure that none of them has the line or the new page, and that each still writes only the settings that it always had.
 - **`data/game.txt` says whose folder it is.** Two games in one folder would otherwise overwrite each other's settings.
 - **Copying is done beside the goal.** Everything is written into a new folder, `data.copying` or the same with a number, read back and compared, and only then does the folder get its name. A copy that fails changes nothing.
-- **Nothing of the player is deleted without a yes.** "Stop being portable" copies the files back, asks before it replaces others, and renames `data` to `data-unused`. The files that it replaces are kept in a folder until all of them are in place, so a failure brings them back. A computer that is turned off in that moment can leave some of them in that folder, `<game>.before`, and the game is then still portable.
+- **Nothing of the player is deleted without a yes.** "Stop being portable" copies the files back, asks before it replaces others, and renames `data` to `data-unused`. Since [step 112](#what-step-112-settled) it packs `data` into an archive instead. The files that it replaces are kept in a folder until all of them are in place, so a failure brings them back. A computer that is turned off in that moment can leave some of them in that folder, `<game>.before`, and the game is then still portable.
 - **A game inside a zip or in the folder for temporary files cannot become portable,** because its saves would be gone soon.
 - **On a Mac,** macOS still starts a freshly downloaded app from a hidden folder. There is no supported way to ask for that, so the game looks for the name of that folder in its own path. If Apple renames it, the game says that nothing can be written there, which is true as well.
 
@@ -9561,6 +10383,2170 @@ Done when an exported Starter shows its manual with a gamepad alone, from the ti
 
 ***
 
+### Enemies and fights: steps 103 to 111
+
+[Enemies and fights](#enemies-and-fights) has the plan. csb said on 2026-12-30 that all nine steps can be done one after the other, each with its commit, and that csb tests in the morning. They are released together with ActionRoguelite, without a closing round of their own. Steps 103 to 109 have their full prompts here. The others have an outline, and the step before writes the full prompt, because it knows what the engine can do by then.
+
+**For every one of them:** the rules for every step count. Engine parts are tested thoroughly, and Common Ground gets only a quick look, without balancing. No other game changes except as [what the finished games keep](#what-the-finished-games-keep) says. Each step writes its part of the guide, brings [Engine-Systems.md](../man/Engine-Systems.md) up to date, and moves its files from `Trials/waiting/` to `Trials/ready/`. Values of a game are in its JSON files and not in its code. Reference projects are for ideas only, never for code.
+
+### Step 103: Raise the crowd
+
+**Model:** `claude-opus-5-6`, because every later step and game stands on this format · **Effort:** high, because one system has to be fast for a crowd and good for a duel
+
+```text
+Do step 103 of the SHVLCHCK game engine: fights and a crowd.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-SeenFromAbove.agent.md, .github/agents/SHVLCHCK-TileMaps.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Enemies and fights" and "Rules for every step". First compare the plan with what the engine can do now, and correct it where the two differ.
+
+1. Before the format is fixed, write down as files: the enemies of Deep Sett, Spadework and Turned Earth, the giant honey badger, a boss as in Mega Man, weapons as in Vampire Survivors, three blows that follow each other as in Streets of Rage, and the last boss of the dungeon game. Change the format where one does not fit. For Streets of Rage, also write down what depth and jumping at the same time would add.
+
+2. Shvlchck.Fights, which needs only Core: fighters with health and sides, moves from windUp, strike, dash and rest, areas, pushes, being dazed and safe, presses that are remembered for a moment, the short freeze, and a list of what happened. Everybody within an area is found quickly.
+
+3. The beginning of Shvlchck.Enemies: many simple enemies who want to reach one goal. They make room for each other, stand around it, go around walls and do not get stuck in doors. Without a map they go straight.
+
+4. Common Ground in games/CommonGround, with a small frame and its first corner, the green: the heroine with swing and roll, and 300 rats. The rules under "How the corners stay separate" count from here on, with their test.
+
+The same number and keys give the same fight in every digit, and a step makes no garbage. The goal is 300 enemies at 60 pictures a second at 2560 by 1440 on csb's PC, with room to spare. Say at which number it stops being smooth.
+
+If one system cannot do both, a crowd gets a simple kind of enemy of its own that shares only health, areas and pushes with the others.
+
+Look at, for ideas only: recastnavigation (DetourCrowd/), Nez (Nez.Portable/Physics/).
+
+Not in this step: enemies that attack, notice or give up, shots, clouds, waves, bosses and the view from the side.
+
+Done when csb can swing at 300 rats on the green.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.1. 300 rats surround the heroine, and a swing throws those in front of her back. csb has not tried it yet.
+
+#### What step 103 settled
+
+**Fights**
+
+- **One system does both.** The way out was not needed. A rat of a crowd and the heroine are both a `Fighter`, with the same moves and the same rules.
+- **A step has two halves.** `BeginStep` begins and moves on what everybody does, the game moves everybody, and `EndStep` finds out who was hit. So the fight never needs to know how somebody walks, and it works from above and from the side.
+- **The fight owns the short freeze.** `BeginStep` says no while it lasts, and the game skips the step. What the player presses meanwhile is remembered.
+- **Whoever is carried goes where the fight says.** During a dash or a push, `IsCarried` is true and `Velocity` says how fast. The game hands that to its walker, so nobody is pushed into a wall.
+- **Each part lists what may cut it short.** The plan had no word for a roll that gets her out of a swing. `stopsFor` is in the file, so it can be tuned.
+- **A blow needs a free line.** `TileMap.IsLineFree` is new, so nobody hits through a wall.
+- **Degrees and not "half"** for a slice, as the effects have it. `tilesBehind` makes a slice begin a little behind her, as the swing of Deep Sett does.
+
+**The crowd**
+
+- **It needs no way for each enemy.** All follow one field of distances to the goal, which `WayFinder` makes once for each tile the goal enters.
+- **They stand around the goal and not in a line behind each other.** The first version made a queue on the side from which they came. Now whoever is farther away than a full circle of the crowd would reach goes sideways around it.
+- **They stand still when they are close enough.** Without that, a crowd trembles.
+- **Speeds vary by 12 percent** in the file of the green, so that the rats do not look like one block.
+- **Through a door of one tile go 4 to 5 rats in a second.** All 300 got through, and none stayed behind.
+
+**What it costs** on csb's PC (GeForce RTX 4070, optimized build, without a window, while csb's other programs were running). A step at 60 a second has 16.7 milliseconds for both:
+
+| Rats | One step, usually | One step, the slowest of 100 | One picture at 2560 by 1440, usually | One picture, the slowest of 100 |
+|---|---|---|---|---|
+| 100 | 0.13 ms | 0.43 ms | 0.45 ms | 0.87 ms |
+| 300 | 0.39 ms | 0.73 ms | 0.77 ms | 1.4 ms |
+| 500 | 0.70 ms | 1.1 ms | 0.83 ms | 1.6 ms |
+| 800 | 1.1 ms | 1.5 ms | About 1 ms | 1.9 ms |
+
+The step alone was also measured with larger crowds on an open field: 2,400 took 4.6 milliseconds, 5,000 took 9.8 with 14.8 at worst, and 10,000 took 19.7. So it stops being smooth soon after 5,000. In the first pictures after the start, a few took 15 to 60 milliseconds. It was not tried on a weak computer or on a Mac.
+
+**Common Ground**
+
+- **The frame is `src/Shared`,** with the title, the pause, the settings, the manual, and the drawing of ground and figures that several corners need. A corner is a folder with its code and a folder in `data/`, and one line in `CornerList.cs`.
+- **The start takes the name of a corner,** as in `-- green`.
+- **The limit for a corner is 700 lines and not 500.** The green has 658, 203 of them for the drawing. Step 110 looks at the number again.
+
+**What is still weak**
+
+- **The rats cannot attack.** They stand around her and look at her, which looks odd until step 104.
+- **The rats at the back shuffle a little** while the circle fills up.
+- **Only one goal.** A crowd follows one fighter. Two players would need more.
+
+**For later steps, from the trial of the format:** a dash needs `atWall` for the boar (step 104), a part `jump` (step 105), and weapons that fire beside what the fighter does (step 106).
+
+### Step 104: Give them minds
+
+**Model:** `claude-opus-5-6`, because later games keep the format · **Effort:** medium, because the rules are known from Deep Sett, and random fights can test them
+
+```text
+Do step 104 of the SHVLCHCK game engine: enemies that notice, warn, strike and give up.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-SeenFromAbove.agent.md, docs/man/AI-Guide.md, tests/Shvlchck.Enemies.Tests/Trials/README.md and docs/dev/Engine-Design.md, above all "Enemies and fights", "What step 103 settled" and "Rules for every step". Read src/Shvlchck.Fights, src/Shvlchck.Enemies and games/CommonGround/src/Green, and Deep Sett's src/Fighting for its rules. First compare this text with what the engine can do now, and correct it where the two differ.
+
+1. New parts of a move, in Shvlchck.Fights.
+- warn: as windUp, but everybody can see it. It aims until stopsAimingBefore seconds before its end. The game can ask which area or which way the move will hit, so that a warning on the ground always shows exactly that.
+- shoot: one shot or several, straight ahead, as a fan or in a ring. Shots are described in moves.json under "shots". They fly, end at walls, can follow somebody, and can be swept away by a swing when the file says so.
+- leave: a cloud, described under "clouds", that grows, hurts for a while and goes away. Say how many there can be at once.
+- atWall on a dash names the move that follows when it runs into a wall, as the boar needs it. isOpen on a rest and onlyHitWhenOpen on an enemy make a moment in which blows count.
+- Shots and clouds are lists of the fight. They hit through the same rules as a strike: one hit for each attack, sides, safe, pushes, and a free line.
+
+2. Minds, in Shvlchck.Enemies, with the names of Trials/waiting/deep-sett.enemies.json.
+- before: stroll around home, or stand. notices: within some tiles and with a free line. Then follow, wait at waitsAtTiles, attack when an attack fits the distance, rest, and give up beyond givesUpBeyondTiles and go home.
+- mostAttackersAtOnce for a group. The others wait at their distance, make room, and never hold the hero in a corner.
+- An enemy without these entries goes on as in step 103, and a crowd of 300 costs no more than today. Measure it before and after.
+- A game can ask whether anybody is after the hero, because step 108 needs it for the music.
+
+3. Mistakes in files. Everything that cannot work is found when the file is read, with file, line and column: a move that nobody has, an attack without a warning unless the file says that this is meant, an attack that begins farther away than it reaches, a shot or cloud that is not described, an enemy that can never be hit, and givesUpBeyondTiles below withinTiles.
+
+4. To see what happens. All fighters, shots and clouds appear in the state report of a run without a window. A view for development draws boxes, reach and warnings above any game that has a fight. Choose how it is turned on, and say why.
+
+5. Common Ground: the green gets rats, boars and toads that attack, a heart display, and a way to begin again after she is driven off. The number of rats can still be changed. Copy the pictures from Deep Sett. The warnings on the ground come from the effects that exist. Nobody is really hurt: the village only trains.
+
+Tests:
+- Rat, boar and toad as files, moved to Trials/ready/ and compared with those of Deep Sett: what helps against them there helps here too. They behave alike and need not be equal in every digit.
+- Thousands of seconds of random fights: nobody is ever in a wall, nothing hurts without its full warning, no attack hits twice, everybody who gives up gets home, and nobody stands still forever.
+- An automatic player with the reactions of a person, about a quarter of a second, can win against each kind. Do not balance beyond that.
+- The same number and keys give the same fight in every digit, and a step makes no garbage.
+
+Write it down: the guide with a compiled example of one enemy with a mind, Engine-Systems.md, TROUBLESHOOTING.md, the manual of Common Ground, and the making-of file of the version. Then write the full prompt of step 105 from its outline.
+
+Look at, for ideas only: Nez (Nez.Portable/AI/), pixelfx (src/fx/projectiles).
+
+Not in this step: the view from the side, waves, bosses with stages, and things that are left behind.
+
+Done when csb can be driven off by rats, boars and toads on the green, and can avoid each of their attacks.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.2. Rats, boars and toads attack on the green, each after a warning on the ground, and can drive the heroine off.
+
+#### What step 104 settled
+
+**Fights**
+
+- **A warning is worked out and not described.** `Fight.FindWarnedAreas` looks at the parts that follow the warning, and uses the numbers that decide who is hit. So nobody has to keep a warning and an attack equal.
+- **Shots and clouds hit through the same rules as a strike:** sides, safe, pushes, a free line, and one hit for each shot. A cloud hurts again after a while. The object of a fighter who is gone is not used again as long as something of theirs flies.
+- **`Fighter.Name` is new,** for reports and events.
+
+**Minds**
+
+- **An entry that is left out is a behavior that is not there.** There is no kind "with a mind" in the file.
+- **Whoever waits stands on a larger circle,** at `waitsAtTiles`, and steps back when somebody comes much closer. So nobody is held in a corner.
+- **A turn is taken when the warning begins** and given back when the move ends. `mostAttackersAtOnce` counts for a kind and for the whole file.
+- **Going home uses a way finder for each enemy that is on its way,** made when it gives up and used again by the next one.
+- **`EnemyGroup.IsAnyoneAfterGoal`** is there for the music of step 108.
+
+**The view of the boxes**
+
+- **It is turned on with `--show-boxes` at the start.** A key would take one from the player, and a setting could be left on in a finished game. The run command knows the option too, so an AI model sees the boxes in screenshots. A recording plays the same with and without it.
+- **A game needs two lines for it,** because the engine itself does not know fights.
+
+**Common Ground**
+
+- **Warnings use the pattern of the warning areas in the effects, but no effect.** An effect can only be made larger as a whole, and a strip that ends at a wall needs its own length.
+- **It starts with 10 rats.** They come from everywhere. Boars and toads have homes, and a new one comes 12 seconds after one was driven off.
+
+**Nez and pixelfx were not opened.** The fights of Deep Sett had answered every question already, so nothing was added to the list of inspirations.
+
+**What it costs,** measured as in step 103, before and after in turns, with rats without minds:
+
+| Rats | One step before | One step now |
+|---|---|---|
+| 300 | 0.35 ms | 0.35 ms |
+| 800 | 1.22 ms | 1.22 ms |
+
+All places were the same in every digit.
+
+**What is still weak**
+
+- **A dash along a wall** can slide a little beside the area that was shown.
+- **A shot that follows somebody** is shown as if it flew straight.
+- **In a large crowd,** those in front partly cover the warnings on the ground.
+- **The leap and the charge have no sound of their own** when they begin. Only the warning has one.
+- **Only csb can say whether it is fun,** and whether the warnings are long enough. Heavy balancing was not done, as agreed.
+
+### Step 105: Jump and shoot
+
+**Model:** `claude-opus-5-6` · **Effort:** medium, because the second view shows whether step 103 was right, while jumping exists already and a recorded run proves that it stays the same
+
+```text
+Do step 105 of the SHVLCHCK game engine: running, jumping and shooting seen from the side, and enemies for it.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-TileMaps.agent.md, .github/agents/SHVLCHCK-NewGame.agent.md, docs/man/AI-Guide.md, tests/Shvlchck.Enemies.Tests/Trials/README.md and docs/dev/Engine-Design.md, above all "Enemies and fights", "What step 103 settled", "What step 104 settled" and "Rules for every step". Read src/Shvlchck.Fights, src/Shvlchck.Enemies, src/Shvlchck.FightViews, games/CommonGround/src, and of Spadework src/Platforming, src/Creatures and src/Rules. First compare this text with what the engine can do now, and correct it where the two differ.
+
+1. Shvlchck.Platforming, which needs only Core and TileMaps: the character of Spadework (src/Platforming), moved and not written anew, with names for somebody who knows only the guide. Its feel can be read from a data file, with a schema. Spadework uses it from there.
+- Keep a copy of artifacts/recorded-runs/Spadework.txt before the change. Afterward it has to be the same in every digit.
+- Somebody else can carry the character, as Walker.Glide does it from above: a push or a dash of a fight moves it, walls and ground still stop it, and it falls again afterward.
+
+2. Moves for somebody who jumps, in Shvlchck.Fights, which still knows no gravity and no map.
+- The part jump: it leaves the ground with a height and a distance in tiles, and the next part begins on landing or after its seconds. The fight says what is wished, and whoever moves the fighter does it, as with a dash.
+- Striking and shooting while in the air, and shooting while running. Say how a move goes on when somebody lands in the middle of it.
+- A push from the side throws somebody a little up as well. Seen from above, nothing changes.
+- Jumping on an enemy, with canBeJumpedOn: it counts only while falling and from above, and the one who jumped bounces.
+
+3. Enemies from the side, in Shvlchck.Enemies, with the names of Trials/waiting/spadework.enemies.json.
+- "goes" with kind patrol (turns at walls and at edges), hop, and fly (to and fro in waves). Standing and shooting needs only what step 104 built: notices, attacks, warn and shoot.
+- touch, which hurts whoever is touched. Without it, a touch never hurts.
+- How a group learns that it is seen from the side is your choice. Say why. A file that mixes walk with patrol, or that names something that only the other view has, is a mistake with line and column.
+- Nobody looks for a way through a level from the side, and nobody makes room. Notices, giving up, mostAttackersAtOnce and the state report work as from above.
+
+4. The view of the boxes and the warnings of Shvlchck.FightViews work from the side too, for a leap, a shot and a touch.
+
+5. Common Ground gets its second corner, the hillside, after the rules under "How the corners stay separate": running, jumping, throwing clods of earth, beetles, frogs, bees, one enemy that stands and shoots, hearts, and a way to begin again. The small boss and the best time come with steps 106 and 108. Copy the pictures from Spadework. Use FightSounds, HeartsPicture and AttackPicture of src/Shared, and move something from the green to src/Shared only when both corners need it.
+
+Tests:
+- The recorded tour of Spadework is the same in every digit, and all tests of Spadework pass. Spadework keeps its own creatures.
+- Beetle, frog and bee move to Trials/ready/ and are compared with those of Spadework: how far they go, where they turn, how high they hop, and what helps against them.
+- Hundreds of seconds of random play on the hillside: nobody is ever in a wall or falls out of the level, nothing but a touch hurts without its full warning, and no attack hits twice.
+- An automatic player that reacts after a quarter of a second gets past each kind. Do not balance beyond that.
+- The crowd of step 103 costs no more than today, the fights from above are the same in every digit, the same number and keys give the same fight, and a step makes no garbage.
+
+Write it down: the guide with a compiled example of a hero who runs, jumps and shoots at one enemy, and a link to it where the guide points to Spadework's own code today, Engine-Systems.md, with running and jumping moved to the systems that exist, TROUBLESHOOTING.md, the manual of Common Ground, and the making-of file of the version. Then write the full prompt of step 106 from its outline.
+
+Look at: Spadework. Godot and Nez only if a question comes up, and for ideas only.
+
+Not in this step: ladders, moving platforms for fighters, waves, bosses with stages, weapons that fire by themselves, and things that are left behind.
+
+Done when csb can run, jump and throw their way across the hillside, and Spadework plays exactly as before.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.3. On the hillside, the heroine runs, jumps and throws clods of earth among beetles, frogs, bees and toads. Spadework plays as before, and its recorded tour is the same in every digit.
+
+#### What step 105 settled
+
+**Running and jumping**
+
+- **`PlatformerCharacter` is Spadework's character under a new name.** `PlatformerFeel` is its file, and mistakes that no schema can find have the code `SHV21001`.
+- **`Glide` moves it for one step in another way,** as `Walker.Glide` does from above. Afterward it falls again.
+
+**Fights from the side**
+
+- **The fight is told once, with `isSeenFromTheSide`,** and `EnemyGroup` asks the fight. Pushes, touches and jumps on enemies need to know it anyway, and a second switch could disagree. A file for the other view is refused. Which view a file is for follows from `goes`.
+- **A `jump` ends on landing or after its seconds, whichever comes first.** Every other part goes on when somebody lands.
+- **In the air, `speedShare` slows nobody down.** Otherwise a throw would end a jump in the gap.
+- **A push throws somebody up by a third of its way,** or by `tilesHigh`.
+- **Jumping on somebody counts while falling and from above,** with 0.35 tiles to spare. Whoever was jumped on does not hurt by touching until the two are apart. The fight says how high to bounce, and the game does it.
+- **After a touch that hurt, the same body hurts nobody for half a second.** Otherwise somebody without `safeSeconds` would be hurt in every step.
+- **`shoot` has `tilesUp`,** which was not in the plan. The shot of a tall hero flew over low enemies.
+
+**Enemies**
+
+- **`patrol`, `hop` and `fly` need no mind.** With one, they attack between two hops or on their way, and go on.
+- **Nobody follows,** so `before`, `waitsAtTiles` and `makesRoom` are mistakes in a file for the side. `makesRoom` can be left out now.
+- **`Shvlchck.Enemies` does not need `Shvlchck.Platforming`.** Its enemies move a `TileBox` and need no helps for a player.
+
+**Common Ground**
+
+- **The hillside has 569 lines.** Drawing a level and figures from the side is in `src/Shared/Drawing`, because it knows nothing of the corner.
+- **The toad of the green stands and spits,** because Spadework has nobody who shoots.
+
+**Godot and Nez were not opened.** No question came up, so nothing was added to the list of inspirations.
+
+**What it costs:** a step with 300 rats takes 0.20 milliseconds, and took 0.21 before on the same day. All places from above are the same in every digit.
+
+**What is still weak**
+
+- **Throwing always shows the pose of somebody who stands,** also while she runs or jumps. Spadework has no picture for it.
+- **The warning of a leap** is a row of overlapping strips, which looks dense. No enemy of ours leaps yet. The small boss of step 106 will show whether it is good enough.
+- **Only csb can say** whether it feels good and whether it is too hard or too easy.
+
+### Step 106: Call the waves and the boss
+
+**Model:** `claude-opus-5-6` · **Effort:** medium, because later games keep the file for bosses, while two finished bosses show what it needs
+
+```text
+Do step 106 of the SHVLCHCK game engine: waves, bosses with stages, things that are left behind, and weapons that fire by themselves.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-NewGame.agent.md, docs/man/AI-Guide.md, tests/Shvlchck.Enemies.Tests/Trials/README.md and docs/dev/Engine-Design.md, above all "Enemies and fights", "What step 103 settled", "What step 104 settled", "What step 105 settled" and "Rules for every step". Read src/Shvlchck.Fights, src/Shvlchck.Enemies, src/Shvlchck.FightViews and games/CommonGround/src, and the badger of Deep Sett in src/Fighting with its tests. First compare this text with what the engine can do now, and correct it where the two differ.
+
+This step is large. Do the parts in this order, and let everything run after each one. If it gets too big, stop after a part and say what is left, instead of finishing all of them halfway.
+
+1. Bosses, in Shvlchck.Enemies, with the names of Trials/waiting/badger and robot-boss.
+- stages, each with health, moves that repeat in their order, secondsBetween, beginsWith and tempo. A stage can also choose its moves by chance, when the file says so.
+- tempo makes warnings, dashes and pauses faster, and never makes a warning shorter than a limit. Easy, normal and hard use the same number, from outside.
+- The part call brings other enemies, with a limit for how many are there at once. The part own does something that only the game knows: the fight says that it began and how much of it is over.
+- A game can begin a move of somebody from outside, such as "stuck" when the badger dashes over a hole.
+- It works from above and from the side. The file of robot-boss was written before step 105, so bring it up to what a jump is now. When a jump has to land where the hero stands, add that and nothing more.
+- Mistakes with line and column: a stage without moves, a move that nobody has, a boss with onlyHitWhenOpen and a stage in which it is never open, unless the file says that the game opens it.
+
+2. Waves, in waves.json with a schema.
+- After a time, or when the last wave is beaten. Which enemies, how many, over how many seconds, and from which marks or edges of the view. Nobody appears in a wall or right beside the hero.
+- The game can ask which wave it is, how many are left and whether all are over. Every wave has to come to an end.
+- Easy, normal and hard change how many come and how fast, with numbers in the file.
+
+3. Left behind.
+- splitsInto: a beaten enemy becomes several others.
+- leaves: a thing with a chance, such as a heart. Things lie there, fly to the hero when she is near, and can go away after a time. The engine knows only the name of a thing. What it does is a rule of the game.
+- Not in this step: things that are kept. They come with step 109.
+
+4. Weapons that fire by themselves, with the names of Trials/waiting/survivor.weapons: each runs a move beside what the fighter does, after its own time, and aims at the nearest, where the fighter looks, or nowhere. One fighter can have several.
+
+5. The state report and the view of the boxes show stages, waves, things and weapons too.
+
+6. Common Ground.
+- The green becomes a whole round: waves, hearts to pick up, and the badger at the end. Its hole is the only rule of the badger in C#. The number of rats can still be chosen for trying a crowd.
+- The hillside gets a small boss before the flag, seen from the side, with a pattern that can be learned. Use pictures that exist. Its best time comes with step 108.
+- Each corner stays below 700 lines. When the green does not, say what belongs into the engine or into src/Shared, and do not raise the limit.
+- Look at how the warning of a leap looks from the side. In step 105 it was a dense row of strips.
+
+Tests:
+- The badger as a file moves to Trials/ready/ and is compared with the one of Deep Sett: its moves in each stage, its times, and what helps against it. Robot-boss and survivor.weapons move there too.
+- For both bosses, random play first: nobody in a wall, nothing hurts without its full warning, no attack hits twice, and no stage hangs. Then a player who reacts after a quarter of a second and knows what helps can win every stage on easy, normal and hard. Do not balance beyond that.
+- Every wave ends, also when enemies stand behind walls, and also with the largest numbers that the file allows.
+- Fights without any of this are the same in every digit and cost no more: measure 300 rats before and after. A crowd in which everybody leaves something makes no garbage in a step.
+- The same number and keys give the same round.
+
+Write it down: the guide with a compiled example of a boss with two stages and one of a wave, Engine-Systems.md, with waves, bosses and weapons moved to the systems that exist, TROUBLESHOOTING.md, the manual of Common Ground, and the making-of file of the version. Then write the full prompt of step 107 from its outline.
+
+Look at: 00GameDevs-VFX-Library (effects/area), for warnings that are easy to read, and for ideas only.
+
+Not in this step: battles in turns, music, lists of scores, upgrades that change numbers, an inventory, and bosses that find a way around walls.
+
+Done when csb can play a round on the green up to the badger and drive it off, and beat the small boss of the hillside.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.4. A round on the green has six waves and ends with the badger, and a boar with two stages guards the flag of the hillside. An automatic player that reacts after a quarter of a second wins both on easy, normal and hard.
+
+#### What step 106 settled
+
+**Bosses**
+
+- **Every fighter can have several stages of health,** and the boss of a file is only an enemy that uses them. A blow never takes health from two stages.
+- **No warning gets shorter than 0.4 seconds** through a tempo, and an open rest never gets shorter. A faster boss would be harder in two ways at once otherwise.
+- **`secondsBetween` does not follow the tempo of its stage,** because each stage has its own.
+- **A stage without an open moment is a mistake** for a boss with `onlyHitWhenOpen`. Moves in `gameBegins` count, because the game opens it with `Interrupt`.
+- **A boss that is wider than a tile goes straight to the hero,** as Deep Sett's badger does. Ways around walls are for bodies of up to 0.95 tiles.
+- **`landsAtTarget`** is the only thing that a `jump` learned.
+
+**Waves**
+
+- **Whoever has no way to the hero for a while is taken away and comes again somewhere else.** So every wave ends, also with enemies behind walls.
+- **Whoever was called or came out of somebody else belongs to the wave** of the one who brought them.
+- **Somebody who comes alone always comes alone,** whatever the difficulty says. Otherwise there would be two badgers, or none.
+- **When the hero stands beside all marks,** they come from anywhere else after three seconds.
+
+**Things and weapons**
+
+- **The engine knows only the name of a thing.** `PickedUp` has it for one step, and the game says what it does.
+- **`Fighter.Heal`** was not in the plan. Without it, a heart could not give anything back.
+- **A weapon runs any move without `dash`, `jump`, `call` and `own`,** because these need the body of its owner.
+
+**Common Ground**
+
+- **The green got too long,** with 815 lines. The crowd, the walk of the heroine and her picture know nothing of the green, so they are in `src/Shared` now. The green has 646 lines, and the hillside 631.
+- **A round can be easy, normal or hard,** and a crowd of 5 to 800 can still be chosen in its place.
+- **The hillside has a resting place before the boar.** Whoever is driven off by the boar begins there again. The flag does not count while the boar is there.
+- **The hillside has no choice of difficulty.** The test uses the tempo of the group for easy and hard.
+
+**The warning of a leap** was a dense row of twelve strips. The areas now end with the place where it lands, and the pieces of the way say that they are only that, with `IsWayOfJump`. Common Ground draws them as a row of dots.
+
+**From 00GameDevs-VFX-Library,** only the names of the files in `effects/area` were seen. The idea of an area that fills was taken in an earlier step, and nothing was added.
+
+**What it costs:** a step with 300 rats takes 0.23 milliseconds, as it did just before the change on the same day. All places are the same in every digit.
+
+**What is still weak**
+
+- **The badger covers its own warnings and clouds** when it stands on them, because they lie on the ground.
+- **The boar comes from a picture that was made for the view from above.** It fits, but it leaps in the pose of its charge.
+- **The help at the bottom says how to beat a boss** from the first moment. Finding it out alone could be more fun.
+- **Only csb can say** whether the round has the right length. The automatic player needs three to five minutes.
+
+### Step 107: Take turns
+
+**Model:** `claude-opus-5-6` · **Effort:** medium, because later games keep the format, while Turned Earth shows what works, and the grid and the opponent exist
+
+```text
+Do step 107 of the SHVLCHCK game engine: battles in turns on a grid.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-Turns.agent.md, .github/agents/SHVLCHCK-NewGame.agent.md, docs/man/AI-Guide.md, tests/Shvlchck.Enemies.Tests/Trials/README.md and docs/dev/Engine-Design.md, above all "Fights in turns", "How the corners stay separate", "What step 106 settled" and "Rules for every step". Read src/Shvlchck.Grids, src/Shvlchck.TurnPlanning, games/CommonGround/src, and of Turned Earth src/Rules and src/Opponent with their tests. First compare this text with what the engine can do now, and correct it where the two differ.
+
+This step is large. Do the parts in this order, and let everything run after each one. If it gets too big, stop after a part and say what is left, instead of finishing all of them halfway.
+
+1. Try the format on paper before you write code, as step 103 did. Write these down as files in tests/Shvlchck.Battles.Tests/Trials, beginning with Trials/waiting/raiders.battle.json of the enemies, which moves there:
+- The mill battle of Turned Earth without its earth and grain. It has to work in this step.
+- A small fight as in XCOM 2 without cover and without chance. It has to work too.
+- A party of four in a row against one boss, as in Final Fantasy III. It only has to show whether the format leaves room for a battle without a grid.
+Say in the README beside them what did not fit and what you changed because of it.
+
+2. Shvlchck.Battles, a new library that needs Core, Grids and TurnPlanning. It draws nothing, and does not know Shvlchck.Fights.
+- fighters.json and battle.json with a schema each: fighters with health, steps, size and actions, and one battle with its map. Actions go beside, are thrown, or are a charge. They take or give health, push by some tiles, have a reach, can bring a condition, and can be limited to a few uses.
+- Conditions such as dazed, held, stronger and slower: a name, a number of turns, and what changes.
+- One side after the other. Within a side, the player chooses the order.
+- The aim of a battle: drive all off, hold out until a round, or keep somebody safe. Whoever comes later arrives in a certain round, from marks of the map.
+- Somebody large stands on two by two tiles, as the badger of Turned Earth does.
+- Mistakes with line and column, with an error code of its own.
+
+3. Foreseeing.
+- The game can ask what an action would do, to whom, and why one is not allowed. The answer names a reason and is not only "no".
+- Checking, foreseeing and doing use the same code, so that they never disagree.
+- What happened comes as a list of events in their order, for the pictures and the sounds. The state report shows the whole battle.
+- A battle can be written down and continued from there, because saved games come with a later game.
+
+4. The computer opponent, with the TurnPlanner that exists. A game says only what is good for a side, as numbers in a file, and gets a usual set without saying anything. Easy, normal and hard differ in how far it looks and in how careful it is.
+
+5. Choosing an action and a target with mouse, keys and gamepad, with GridPointer. What the choice would do is shown before it is confirmed.
+
+6. Common Ground gets its third corner, "The yard", after the rules under "How the corners stay separate": three villagers against rats, boars and a toad, with the aim to keep somebody safe, on easy, normal and hard. Use pictures that exist: the heroine, the enemies of the green, and people of Turned Earth. BossBar, HeartsPicture and FightSounds are in src/Shared. The corner stays below 700 lines.
+
+Tests:
+- Thousands of random battles: checking, foreseeing and doing agree in every action, nobody stands in a wall or on somebody else, health never leaves its limits, and every battle ends.
+- The same number and choices give the same battle, in every digit.
+- The mill battle as a file is compared with the one of Turned Earth, where both have the same rule: who reaches whom, what a blow takes, and how far a push goes. Turned Earth itself does not change.
+- The computer against itself: hard wins more often than easy. A simple player who knows the aim can win the yard on each difficulty. Do not balance beyond that.
+- How long the longest thinking of the opponent takes on the yard, and that the game goes on meanwhile.
+
+Write it down: the guide with a compiled example of a small battle, and when to use this and when to write rules of one's own on Shvlchck.Grids, Engine-Systems.md, with battles on a map moved to the systems that exist, TROUBLESHOOTING.md, the manual of Common Ground, .github/agents/SHVLCHCK-Turns.agent.md, and the making-of file of the version. Then write the full prompt of step 108 from its outline.
+
+Look at: boardgame.io (src/core/), for how it keeps rules, turns and phases apart, and for ideas only.
+
+Not in this step: chance, cover, hidden people, more than two sides, equipment, experience, battles without a grid, and changes to Turned Earth.
+
+Done when csb can win and lose a battle in the yard with mouse, keys or gamepad, and see before each action what it will do.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.5. In the yard of Common Ground, three villagers keep the baker safe against rats, boars and a toad, with mouse, keys or gamepad, and the picture and a text say what each action will do before it is done.
+
+#### What step 107 settled
+
+**The library**
+
+- **It needs `Shvlchck.TurnPlanning` too,** because the opponent is in it. The text of the step said only `Core` and `Grids`.
+- **There are two files.** `fighters.json` says who there is and what they can do, and `battle.json` is one battle. The same rats can come to many battles, and a battle without a grid would need only another second file.
+- **Foreseeing does the commands on a copy.** So there is no second calculation that could say something else. An answer has every event, the health before and after, and a name for each "no".
+- **Going and acting are two commands,** and the choice of a target far away foresees both together.
+- **A turn of a condition counts only for whoever could still do something in it.** Otherwise a shield would be over before the others had their turn.
+- **A turn ends by itself** when nobody can do anything more.
+- **Whoever finds no room to arrive waits** and comes in a later round.
+- **Every aim has a last round,** so every battle ends.
+- **The opponent goes on trying when all is lost.** At first it did nothing then, because every turn was equally bad.
+- **The first click after the keys only points.** The player has not seen yet what it would do there.
+
+**Common Ground**
+
+- **Showing a battle is not in the engine.** `BattleShow` lets things happen one after the other in the picture, and `BattleWords` makes the texts. Both are in `src/Shared`, because the yard had 1,093 lines with them. It has 635 now. When a second game needs them, they can become a library.
+- **The computer thinks while the last action is still seen,** so nobody notices a pause.
+
+**What was measured**
+
+| What | Result |
+|---|---|
+| 3,000 random battles | Checking, foreseeing and doing agreed each time, and every battle ended |
+| The mill beside Turned Earth, 60 battles | The same places, blows, results and ends, where both have the same rule |
+| Hard against easy, normal against easy, hard against normal | 46 to 6, 49 to 8, and 37 to 16 of 60 each. The others had no winner |
+| A simple player in the yard, 20 battles for each level | Won 20 on easy, 16 on normal and 3 on hard |
+| The longest thinking in the yard, on hard | 70 steps, a little more than a second, while the game goes on. The longest step took 22 milliseconds in a test without optimization of the game, and most take far less |
+
+**From boardgame.io,** the idea came that the player's side runs a move with the same rules beforehand. It is in the list of inspirations.
+
+**What is still weak**
+
+- **With the aim `driveOff`, the computer may keep its last one away** until the rounds run out, because then it wins. The yard has another aim.
+- **Hard may be too hard.** The simple player never thinks about the answer of the others, so a person should do better. Only csb can say.
+- **A real gamepad and a real mouse were not tried,** only their input in tests.
+- **People are taller than a tile,** so somebody can cover the tile behind them.
+
+### Step 108: Follow the game
+
+**Model:** `claude-opus-5-6` · **Effort:** medium, because one file format has to replace the music code of six games without a change that anybody hears
+
+```text
+Do step 108 of the SHVLCHCK game engine: music that follows the game, and lists of the best results.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-NewGame.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Music that follows the game", "High scores and best times", "What the finished games keep", "How the corners stay separate", "What step 107 settled" and "Rules for every step". Read src/Shvlchck.Music, src/Shvlchck.Menus, games/CommonGround/src, the folder src/Playback and the file src/data/music.json of Deep Sett, Spadework, Roadworks, Turned Earth and Call a Spade, src/Playback/MusicDirector.cs of "Well, Spoken", and what Fixin' (games/prototypes/Breakout), Marble Run and Roadworks do with results. First compare this text with what the engine can do now, and correct it where the two differ.
+
+This step is large. Do the parts in this order, and let everything run after each one. If it gets too big, stop after a part and say what is left, instead of finishing all of them halfway. When the music alone fills the step, the lists of results become a step of their own (Sonnet 5.6, medium). Write its prompt then.
+
+1. Write down what the games do today, before you change anything.
+- For each of the six games, a test plays a fixed row of moments and writes down in which step the game asks for which song, state, short tune, volume, beginning and end. Keep these lists in the tests of each game. The recorded runs in artifacts/recorded-runs help for Deep Sett, Spadework and Roadworks.
+- Make a table of what each game needs, and put it under "What step 108 settled". Seen so far: Deep Sett has a song for each place, leaves a song in its calm state, and plays the most important of several tunes. Turned Earth waits a little before the music of the raiders and lets it last for a shortest time, and its song ends after a battle. Roadworks begins its song again, lets it end, and has to know whether a tune was heard, because a sound says it otherwise. Call a Spade plays the tune for the end over the calm music, and its outro only after the closing scene. "Well, Spoken" is quiet for a while after a tune, and quieter while somebody speaks.
+
+2. Music that follows the game, in Shvlchck.Music.
+- music.json with a schema: moods with the most important first, each with a state of the song, and with how long it lasts on, its shortest time, and how much later it begins. Short tunes by names of the game's own, with the most important first. Songs for places. Volumes for playing, for menus and for a pause.
+- In each step, the game says which moods are true, where it is, and what happened. It never says a state of a song.
+- A song that is left goes back to its calm mood, so that it never comes back in the middle of an old fight. A song can end and begin again. The game can ask whether a tune was heard.
+- Its random numbers are its own, so a game plays the same with and without music. It makes no garbage in a step.
+- Names that a song does not have are found at the start, with line and column and an error code. The state report says what was asked for.
+
+3. Switch one game after the other, and compare its list from part 1 after each one: the same request in the same step. Begin with Spadework, the simplest. Then Deep Sett, Turned Earth, Roadworks, Call a Spade and "Well, Spoken". Remove the old code of a game only when its list is the same. When a game does not fit without a special case in the engine, it keeps its own code, and you say so. The quiet sounds of places in "Well, Spoken" stay there.
+
+4. Lists of results, in Shvlchck.Records, a new library that needs only Core.
+- A game describes its lists in records.json: a name of its own, whether more or less is better, whether it is a number or a time, and how many results it keeps. A list can have one part for each course or level.
+- The game offers a result, also with a few numbers that belong to it, such as the level that was reached. It hears whether it is a new best and which place it has. Whoever was first stays ahead when two are equal.
+- The results are kept with SafePlayerFiles, also in a portable game. A damaged file never stops a game, and is not overwritten without a copy, as today.
+- Results of a list that the game no longer has stay in the file.
+
+5. Fixin', Marble Run and Roadworks use it. The results that players already have must stay: read high-scores.json of Fixin' and best-times.json of the two others in the form they have now, and never write over them before the new file is safe. Roadworks has laps, and races with a number of laps.
+
+6. Two pages in the style of the menus, in Shvlchck.Menus: a list of results, and the same list after a game with the new place marked. Mouse, keys and gamepad work on both. Shvlchck.Menus must not need Shvlchck.Records if a plain list of lines is enough.
+
+7. Common Ground.
+- One song for all corners: a copy of one of ours that has a calm state, a fight and a boss. On the green, the music is calm, then a fight while somebody is after the heroine, then the boss. The hillside does the same with its boar. In the yard, it is calm in the turn of the player and a fight in that of the others, if that sounds good. Otherwise it stays calm.
+- A finished round on the green gives a place in a list, one for each level of difficulty. The hillside has a best time, which begins anew with the hillside and not at the resting place. The yard has no list. The title gets a line for the results.
+- Each corner stays below 700 lines, and tells the frame only its result.
+
+Tests:
+- The lists of all six games from part 1 are the same after the change.
+- Moods that change in every step never make the music nervous: the shortest times are kept. Of two tunes in one step, the more important one is heard.
+- Files of results from before the change, one real one for each of the three games, also a damaged, an empty and a missing one.
+- Equal results, a full list, a list that got shorter, and a result that is not good enough.
+- The recorded runs of the games are the same in every digit.
+
+Because finished games change in this step, run all tests once at the end.
+
+Write it down: the guide with a compiled example of music with two moods and of a list, Engine-Systems.md, where both move to the systems that exist and "Music and scores until then" goes away, TROUBLESHOOTING.md, the manual of Common Ground, those of the three games if a page looks different, and the making-of file of the version. Then write the full prompt of step 109 from its outline.
+
+Look at: our own six games. No other project is needed.
+
+Not in this step: new songs, online lists, typing a name, wind and wells of places, and a new look of any finished game.
+
+Done when csb can hear the music change on the green from calm to a fight to the badger, see a place in the list after a round, and still find the old best results in Fixin', Marble Run and Roadworks.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.6. The music of Common Ground goes from calm to a fight to the badger, a round on the green gets a place in a list, and Fixin', Marble Run and Roadworks still have their old best results. csb has not tried it yet.
+
+#### What step 108 settled
+
+**What the music of each game needs**
+
+Written down before anything changed, as 15 lists of requests with their steps. After the change, all 15 are the same.
+
+| Game | Moods, the most important first | Songs and places | Times | Beginning and end | Short tunes |
+|---|---|---|---|---|---|
+| **Spadework** | Level finished, nearly beaten, enemy near, calm | One song | Enemy near lasts 3 seconds on | Ends at the door, begins again with the next level | 5, played by importance |
+| **Deep Sett** | Badger, fight, calm | A song for each of 3 places, which fade in 2 seconds. A song that is left becomes calm | Badger and fight last 3 seconds on | | 7, by importance |
+| **Turned Earth** | Raiders, planning | One song. Its own state in menus, and other states against the badger | Raiders begin after 0.5 seconds and stay at least 5.2 | Ends after a battle once the tune is over, begins again with the next one | 5. A sound takes their place without music |
+| **Roadworks** | Last lap, race | One song. Its own state in menus | | Begins again with each drive, ends after the finish | 3. A sound takes their place without music |
+| **Call a Spade** | Last cards, usual | One song. Its own state in menus, and other states against the badger | | Ends after the closing scene only | 7. A sound says who won without music |
+| **"Well, Spoken"** | Open jar, usual | One song. Its own state in menus, at the well and with the badger | Open jar lasts 1.5 seconds on | Ends with the story | 5, one after the other |
+
+**Music**
+
+- **A place can change the state of a mood,** or have one state for everything. Without that, Turned Earth, Call a Spade and "Well, Spoken" would have needed moods such as "raiders and badger".
+- **Moods that are true stay true** until the game says something else. Several parts of a game can each say theirs.
+- **A pause stops the times of the moods,** so a fight does not end while the game stands still.
+- **`Play` says whether a tune will be heard.** That is all that the three games with sounds in its place needed.
+- **What stays in the games** is what only they know: how near an enemy counts, that the guest is the badger, and in "Well, Spoken" the quiet sounds of places and how much quieter the song gets for a voice. No game needed a special case in the engine.
+- **The eight games have about 2,100 lines fewer** together, with their old schemas and with what is new in them.
+
+**Results**
+
+- **They are in one file, `results.json`,** for all lists of a game.
+- **The old files are only read,** and never written or deleted. They count when there is no `results.json` yet.
+- **The page takes lines of text,** so `Shvlchck.Menus` does not need `Shvlchck.Records`. One class is both pages: with several lists, or with one and a marked place.
+- **The three finished games keep their own look,** so they do not use the page.
+
+**Common Ground**
+
+- **The frame has the song and the lists.** A corner says `SetMood`, and has a `Result` that is null until something ended well. The green has 673 lines, the hillside 658 and the yard 643.
+- **The green is measured by its time,** and shows the hearts that were left beside it. A crowd has no result.
+- **The clock of the hillside goes on after being driven off,** so beginning again at the resting place costs time.
+- **The song is the forest of Deep Sett,** because it has all states and is the liveliest of our songs with a boss.
+- **The yard changes with the turn.** A fight stays at least 5 seconds, so short turns do not make it nervous.
+- **The page opens one second after the end.** That is not longer than the time in which no corner can begin again, so a swing never skips it.
+
+**What is still weak**
+
+- **Nobody has listened to it.** Tests know what was asked for and when, and not whether it sounds good.
+- **A player who presses the button for a swing at the moment the page opens** can close it at once, when the same key also chooses in menus.
+- **A fight lasts on for 5 seconds in the music.** When the next wave takes longer than that, it still gets calm between two waves.
+
+### Step 109: Open the chest
+
+**Model:** `claude-sonnet-5-6`, because it is known from Deep Sett · **Effort:** high, because the check has to think across maps, conversations and saved games, and later games keep the format
+
+```text
+Do step 109 of the SHVLCHCK game engine: quests, doors, keys and chests.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-SeenFromAbove.agent.md, .github/agents/SHVLCHCK-NewGame.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Quests, doors, keys and chests", "What the finished games keep", "How the corners stay separate", "What step 108 settled" and "Rules for every step". Read src/Shvlchck.SavedGames, src/Shvlchck.Conversations, src/Shvlchck.Travel, src/Shvlchck.TileMaps, games/CommonGround/src, and of Deep Sett the folder src/Items with its tests, and quests.json, items.json, finding.json and the conversations in src/data. First compare this text with what the engine can do now, and correct it where the two differ.
+
+This step is large. Do the parts in this order, and let everything run after each one. If it gets too big, stop after a part and say what is left, instead of finishing all of them halfway. When the libraries and their check fill the step, the lane becomes a step of its own (Sonnet 5.6, medium). Write its prompt then.
+
+1. Try the formats on paper before you write code. Write these down as files in tests/Shvlchck.Quests.Tests/Trials, with a README that says what did not fit and what you changed because of it:
+- Deep Sett's main quest with ten steps, its side quest, its three keys, its doors, its chests and what people give. They have to work in this step.
+- A quest with a choice, where one of two facts finishes a step, and one that fails.
+- A dungeon with small keys that fit any door and are used up, and a large key that is kept.
+
+2. Shvlchck.Finds, which needs Core, SavedGames and TileMaps, and draws nothing.
+- Things: a name, a text, and whether there can be several. A game says what one does when it is used. The engine only counts.
+- What she carries is a list of names and numbers in the saved game. It is no inventory with squares, and says so in the guide.
+- Chests hold things, set a fact, or both, and stay open. Doors need a thing or a fact, or are simply closed. A key is kept or used up. Both belong to marks of a map.
+- The game asks what is near enough to open, and hears what happened: opened, locked and what is missing, already empty. A closed door is a wall for whoever walks and for whoever finds a way.
+- Things that people give or take come through a fact of a conversation, once and never twice, also after loading.
+
+3. Shvlchck.Quests, which needs Core and SavedGames.
+- Any number of quests, each with a name, the facts that begin it, steps with the facts that finish them, a sentence for each step, and one for the end.
+- A step can be finished before it was reached, because players do things in another order. Then it is skipped.
+- In each step the game hears what is new, so that it can show a line, play a sound or a tune. The state report shows every quest.
+- A page in the style of the menus with what is open and what is done, with mouse, keys and gamepad. It takes plain lines of text, as ResultsMenu does, so that Shvlchck.Menus does not need Shvlchck.Quests.
+
+4. The check walks through the game in thought. It begins with the facts and places of a new game, and opens, takes, talks and goes on until nothing new can be reached. What is left over is a mistake, with file, line and column and an error code of its own:
+- a key behind its own door, and two doors whose keys are behind each other,
+- a thing that no chest and nobody gives, and one that nothing needs is only a hint,
+- a fact that nothing ever sets, a step that can never be done, and a quest that never begins,
+- keys that are used up and can run out, so that a player is stuck when they open the wrong door first.
+What only the code of a game does, such as a boss that is driven off, is named by the game in a list of facts. Decide where the check runs: in a test that every new game has, and in the check command if that is possible without the code of the game.
+
+5. Common Ground gets its fourth corner, "The lane", after the rules under "How the corners stay separate". It is seen from above, with somebody to talk to, one quest that leads through the green, the hillside and the yard, a chest, a key and a gate.
+- The frame turns what the corners already say into facts. A corner still knows nothing about the lane. ICorner.Result is for lists of the best results, so the yard needs another way to say that it was won: one more fact, and no list.
+- One saved game, which keeps the facts, what she carries and where she stands. Going into a corner and coming back works from the lane, and each corner can still be started alone and from the title.
+- The music has a mood for it already: calm. Use pictures that exist, from Deep Sett, Turned Earth and the green. The corner stays below 700 lines.
+
+Tests:
+- The files of Deep Sett: the check finds them complete. With each single key, chest or gift taken out, it finds the mistake and names the place.
+- A small game made by chance, a thousand times: when the check says that it can be finished, an automatic player who opens whatever is open finishes it, and when not, that player gets stuck.
+- Every quest, chest, door and thing is the same after saving and loading in any moment. A saved game from before a new quest was added still loads.
+- Nothing is given twice: talk, save, load and talk again.
+- An automatic player finishes the quest of the lane with the keys of the real game.
+- Deep Sett does not change. Nothing that the finished games use may change, so test only what this step can affect. If it touches SavedGames, Conversations or Travel, also run the tests of Deep Sett, "Well, Spoken" and Turned Earth.
+
+Write it down: the guide with a compiled example of a quest, a chest, a key and a door, Engine-Systems.md, where quests, doors, keys and chests move to the systems that exist and the inventory stays missing, TROUBLESHOOTING.md, the manual of Common Ground and a README for the corner, and the making-of file of the version. See whether the mini golf example can use something. Then write the full prompt of step 110 from its outline.
+
+Look at: Deep Sett. YarnSpinner only for how it names such things, and for ideas only.
+
+Not in this step: an inventory with squares, things to wear, shops, digging, changes to Deep Sett, a map with arrows to the goal, and a new format of saved games.
+
+Done when csb can take the quest in the lane, win something in all three places, open the chest and the gate, save in between, and see on a page what is open and what is done.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.7. The libraries, their check, the page and the lane fit into one step. csb has not tried it yet.
+
+#### What step 109 settled
+
+**The trials** in `tests/Shvlchck.Quests.Tests/Trials` changed the format in four places: a step can be finished by one of several facts (`doneWithOneOf`), a quest can fail (`failsWith` and `failed`), a chest can need facts before it opens, and something that is buried is a chest like any other. What only code does, such as driving off a boss, is a fact with the place where it happens.
+
+**Finds and quests**
+
+- **Everything is a fact or a number of the saved game,** so no new format of saved games was needed. A thing is `carries-<name>`, and an opened chest sets `opened-<name>`, a found thing `found-<name>`, a quest `finished-<id>` or `failed-<id>`.
+- **A chest or a door is a mark of the map.** Closed doors and all chests are walls in the map itself, so walking and finding a way need nothing new. After a door opens, the game calls `WayFinder.UpdateAfterMapChange`.
+- **Gifts and takes are in `finds.json`,** as a fact that gives or takes a thing, so conversations did not change their format. `ConversationFile.ListFactRules` says which facts a conversation can set.
+- **The quest page is in `Shvlchck.Menus`** and takes plain lines, so the menus do not need the quests.
+
+**The check**
+
+- **It walks in two ways.** First as if every thing were kept, which finds what can never be reached. Only when keys are used up or things taken does it try all orders of opening, and reports the first one in which a player gets stuck. It gives up after 5,000 states.
+- **It runs when the game loads and in a test,** and not in the `check` command, which does not run the code of a game.
+- **A thousand games made by chance** agree with a player who opens whatever is open. They found one mistake of the check while it was built: a door that needs more keys than there are.
+- **Deep Sett's quests, keys, doors and chests** pass it, with each single key, chest or gift taken out reported with its place.
+
+**The lane**
+
+- **The frame makes the facts.** A corner only says `IsWon`, which the yard answers from who won the battle. The frame remembers `won-<corner>` and, three seconds later, takes the player back to the lane.
+- **One saved game** keeps the facts, what she carries and where she stands. Gifts, chests, doors, the end of a conversation, stopping to walk and leaving by a way save it.
+- **What another story would need too went into `Shared`:** the saved game, the check of a story, people who stand and talk, the words of what happened and the sounds. The lane itself has 684 lines of its 700.
+
+**What is still weak**
+
+- **The check believes the game.** It does not look at what a conversation forbids, or at which of its beginnings comes first, so a story can still hang there.
+- **To see the end of the quest, somebody has to win all three corners,** the green with six waves and the badger. The automatic player wins only the yard with the keys of the game, and the other two by saying so.
+- **A trimmed export of a game with quests has not been tried.** Step 110 tries the export of Common Ground.
+
+### Step 110: Write down enemies and fights
+
+**Model:** `claude-opus-5-6`, because names that stay get their last look, while most of it was written in the steps before · **Effort:** medium
+
+```text
+Do step 110 of the SHVLCHCK game engine: write down enemies and fights, and make Common Ground the game that new games copy from.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-NewGame.agent.md, docs/man/AI-Guide.md, docs/man/Engine-Systems.md, docs/man/New-Game-Prompt.md and docs/dev/Engine-Design.md, above all "Enemies and fights", "How the corners stay separate", "What step 109 settled" and "Rules for every step". Read games/CommonGround, and the public types of the libraries of steps 103 to 109. First compare this text with what the engine can do now, and correct it where the two differ. No new system is built in this step.
+
+1. The guide. A chapter "Fights and enemies" that begins with a table of which kind of game needs which parts. Short chapters for music that follows the game, lists of results, and quests and finds, or check that what is there is enough and in one place. Every example is built and played by a test.
+
+2. A specialist file in .github/agents for these libraries, or an addition to the one for games seen from above where that is smaller, and its line in AGENTS.md.
+
+3. Go through every public name of the new libraries once more, because later games keep them. Change what is unclear now, with every place that uses it. Count how many lines of C# a small game needs with one of each, and look again at the limit of 700 lines for a corner. Say what you found.
+
+4. Common Ground is the one game to copy from. The guide, the prompt for new games, AGENTS.md and the rules for new games say so, and say that a system's corner belongs to the step that moves it into the engine.
+
+5. `new` gets a choice such as `--like green`, which makes a game that starts from one corner instead of from Starter, with tests that the new game builds, runs and passes its own tests, also in a folder of its own.
+
+6. Engine-Systems.md: everything of steps 103 to 109 exists, and what csb has pinned is named as missing. A note in Deep Sett, Spadework and Turned Earth that their fighting code is older than the engine's and must not be copied into new games.
+
+7. Common Ground gets its cartridge, which csb has approved and gives you as a file of 346 by 461 pixels, its icon, its README and its place in the list of games and on the shelf. Try the export for Windows and start what comes out, with the lane and its saved game. The release waits for ActionRoguelite: do not merge or tag anything.
+
+Test what this step can affect. If a public name changes in a library that a finished game uses, run all tests once at the end.
+
+Not in this step: new systems, balancing, and the trial by another AI model, which is step 111.
+
+Done when csb finds the cartridge of Common Ground on the shelf, `new --like green` makes a game that runs, and the guide answers which parts a given kind of game needs. Write the full prompt of step 111 from its outline.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.8. csb has not tried it yet.
+
+#### What step 110 settled
+
+**Names.** Older parts of this document keep the names that were right when they were written.
+
+| Before | Now | Why |
+|---|---|---|
+| `LeftThing`, `EnemyGroup.Leave` | `DroppedThing`, `Drop` | "Left" reads like a direction or like what remains |
+| `EnemyWaves.LeftCount` | `RemainingCount` | The same |
+| `IsAnyoneAfterGoal` | `IsAnyoneFollowing` | "After" reads like a time or a place |
+| `SecondsBetween`, a type | `SecondsRange` | It is a shortest and a longest time |
+| `secondsBetween` of a boss and of a weapon | `secondsBetweenMoves`, `secondsBetweenAttacks` | It did not say between what |
+| `WeaponAim.WhereSheLooks` | `Ahead` | Not every hero is a she |
+
+No finished game used them. Those of finds, quests, battles, results, running and jumping, and music stayed.
+
+**How much code a game needs**
+
+- **The guide's examples** need 234 lines for a crowd seen from above, 220 for a round of waves with a boss, 193 for a level seen from the side, 200 for a battle in turns, 90 for a chest with a key and 120 for a duel with a boss. The goal was about 150. Those above it have several systems at once.
+- **The limit of 700 for a corner stays.** The four have between 643 and 683 lines with their drawing. 500 would only move code out of sight, and none needed more than 700.
+
+**`new --like`**
+
+- **It copies the real files** and keeps no second version of a corner, so a copy cannot be out of date.
+- **Whatever nobody uses any more is left out by itself:** other corners, their data, pictures, sounds, songs, schemas, texts and libraries. Only where one file belongs to several corners does a mark in a comment say so. There are three kinds of marks.
+- **A game like the lane gets all four corners,** because its quest leads through them. The others get only their own.
+- **The new game has its own manual, menus and tests,** and its tests pass before anything is changed.
+- **One test builds, plays and tests a game from each corner,** in a folder of its own. It takes about five minutes, so the four share the engine that was built for the first.
+
+**Documents**
+
+- **A specialist file of its own,** `SHVLCHCK-Fights.agent.md`. The one for games seen from above would have become twice as long, and half of this is not seen from above.
+- **Quests, music and lists of results** already had chapters that were enough. The table at the start of "Fights and enemies" leads to them.
+
+**The export**
+
+- **For Windows it is a download of 19.3 MB.** It starts, and the lane remembers where the heroine stood after it was closed and started again. The rest of the quest was only played in the tests, which do not use the exported program.
+
+**What is still weak**
+
+- **No other AI model has read any of it.** That is step 111.
+- **Two corners of one's choice** cannot be combined. Somebody who wants the green and the yard starts from one and copies the other by hand.
+- **The marks are easy to forget** when somebody adds a paragraph to a shared file. `NewLikeCornerTests` and `LikeCornerBuildTests` find what does not build or is not used, but not a sentence that makes no sense in the copy.
+- **On a Mac, nothing of this was tried.**
+
+### Step 111: Let a new AI try
+
+**Model:** `claude-sonnet-5-6`, because it should be no stronger than what other people use · **Effort:** medium, for the three games and for the step itself
+
+```text
+Do step 111 of the SHVLCHCK game engine: find out whether an AI model that knows nothing about the engine can make games with its fights and enemies.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-AIFirst.agent.md, .github/agents/SHVLCHCK-Fights.agent.md, docs/man/New-Game-Prompt.md, docs/man/AI-Guide.md from "Fights and enemies" on, docs/man/Engine-Systems.md, and in docs/dev/Engine-Design.md "Enemies and fights", "What step 110 settled" and "Rules for every step". First compare this text with what the engine can do now, and correct it where the two differ. No new system is built in this step.
+
+1. Three games, each made by a thread of its own with Claude Sonnet 5.6 at medium effort. None of them knows about the others, about this step or about being a test. Each gets only the filled-in prompt from New-Game-Prompt.md, as a stranger would paste it, and a new, empty folder outside the repository. Do not help them, and do not name a library, a corner or --like yourself. The prompt has to do that.
+   - A small platformer: somebody runs, jumps and shoots through one level with three kinds of enemy and a boss at its end.
+   - A survival game seen from above: a crowd that grows for five minutes, a weapon that fires by itself, things to pick up, and a list of the best results.
+   - A small role-playing game: a village with two people to talk to, one quest, a locked door with its key, a saved game, and one battle in turns.
+   If you cannot start such threads yourself, ask the coordinator for them, with the three finished prompts. Subagents are not the same, because they are told about this step.
+
+2. Read what each of them did, and not only what it says about itself. For each game, write down:
+   - Does it build, do its tests pass, does the check command find nothing, and can it be played from start to end? Try it with key scripts and look at pictures.
+   - Which systems of the engine does it use, and did it build one of its own that the engine has? Quote the place.
+   - Did it start from a corner of Common Ground? Did it copy from another game, although it should not?
+   - What did it look for and not find? Which mistakes did it make twice, and which error message did not help? Where did it ask or stop, and was that right?
+   - Did it change anything in the engine's folder? It must not.
+   - How many lines of C# did it need, and how long did it take?
+
+3. Correct small gaps right away: a missing sentence or example in the guide, a wrong or unclear error message, a wrong link, a missing check in the check command. Every changed example and message has its test. Whatever needs a new public name, a new format or more than about an hour goes on a list with a verdict for each point: do it now, do it in the step of a later game, or leave it, and why. Put the list into "What step 111 settled".
+
+4. When a gap was corrected, let a fresh thread try only that part again, so that we know that the new words help.
+
+5. Write for csb how to give the same prompt to ChatGPT, in a few lines: which prompt to copy, what to upload or connect, and which questions from point 2 to look at afterward. That is the real test, because ChatGPT is where this began. Do not wait for it.
+
+6. The three games are not kept, unless csb likes one. Leave them in their folders, tell csb where they are and how to start each, and delete nothing. They do not go into games/, and nothing in the repository links to them.
+
+Test what this step can affect, and nothing else.
+
+Not in this step: new systems, balancing, improving the three games, a review or refactoring of the engine, and any release. The release waits for ActionRoguelite.
+
+Done when csb can start the three games, knows for each whether it built something of its own that the engine has, and the small gaps are closed. Write the full prompt of step 112 from its outline.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.9. csb has not tried it yet.
+
+#### What step 111 settled
+
+**The test.** Three new threads made the games, one after the other, with Claude Sonnet 5.6 at medium effort. Each got the filled-in prompt word for word, with one line before it that said that the message at the top of its thread was only an anchor. They worked from the engine's folder, so they could see its `AGENTS.md` and could read the project's memory. That makes the test easier than a stranger's. A first thread for the platformer read this step, built nothing and was replaced.
+
+**The three games** are in `D:\SHVLCHCKGames`, outside the repository. Start each in its folder with `dotnet run --project src`.
+
+| | Lantern Leap, a platformer | Bog Night, survival | The Miller's Key, role-playing |
+|---|---|---|---|
+| Builds, tests, `check` | Yes, 36 pass, clean | Yes, 18 pass, clean | Yes, 9 pass, clean |
+| Played to the end | A test player beats the boss when it starts in the arena. No run from the start with its five hearts was seen | Its test player, which only walks away, won 2 of 8 nights, as it reported | A test plays the whole story with the keys of the game, closed in between |
+| Started from | `--like hillside` | `--like green` | `--like lane`, with two corners removed by hand |
+| A system of its own | None | None | None |
+| Copied from another game | No | No | No |
+| Changed the engine | No | No | No |
+| C# lines in `src`, of which in the corners it made | 3,345, 1,325 | 3,280, 761 | 4,154, 1,470 |
+| Time | 17 minutes | 31 minutes | 18 minutes |
+
+All three listed the systems first, found them all and asked nothing, which was right. All wrote their own class that plays the effects and their sounds. That is glue between a game and `EffectPlayer`, not a system, but three times the same.
+
+**What they looked for and did not find, and what went wrong**
+
+- **Lantern Leap** looked for a way to hurt the hero from the game and to put them somewhere else, for spikes and pits. It made spikes from an enemy that "nobody can hit", and the check then asked for an open rest, so it invented an empty move for it.
+- **Bog Night** crashed after 87 seconds because an effect with words was played without a font, which `check` cannot see. It turned off the shaking of small hits, which buzzed all the time. The large word of `victory` lay over its results page. Its tests failed with a bare error of .NET when the data was copied twice into one folder.
+- **The Miller's Key** named a variable `field`, as Common Ground does, and used it in a property, where C# means something else.
+- **Mistakes that came twice:** only the empty move's error, in several test runs before the workaround. The other error messages were understood the first time.
+
+**Closed now:** the guide says how to make spikes and begin again, that effects with words need a font and lie over what is below their layer, what to do with shaking in a crowd, and what error `field` gives. The example `ridge-game` has spikes, with a test. The check says what to do for something that only hurts. The `effects` command says when a copy needs a font. The tests of new games can copy their data twice. The page of the command line shows `--like <corner>`, whose test had failed since 26.12.9.8.
+
+**The list**
+
+| What is missing | Verdict | Why |
+|---|---|---|
+| Something that only hurts, as its own field of an enemy, instead of a very high health | Do it in the step of a later game with a level seen from the side | A new format. Today's way works |
+| Taking health by the game's word, for a pit or lava | The same step | A new public name |
+| Putting a `PlatformerCharacter` somewhere else, for places to begin again | The same step | A new public name |
+| Playing the sounds that effects wish for, without a class of its own in each game | Do it in the step of a later game | A new public name, and all three wrote it |
+| `--like` with two corners, such as `lane,yard` | Do it when a second game needs it | A new choice of the command. One game needed it, and removing by hand worked |
+| A ring-shaped blow in the effects library | Do it in a step of the effects | New content, not a gap of these libraries |
+
+**A second try of a corrected part** was not made. A new thread would have to be started by csb's coordinator. The corrections are single sentences and messages, which the tests check for what can be checked.
+
+**The real test, with ChatGPT.** Copy the lines of one of the three games above the prompt, from [the page about AI agents](../man/New-Game-Prompt.md#the-prompt). Connect ChatGPT's coding agent to a copy of the engine's folder and give it a new, empty folder for the game. Afterward ask: Does it build, do its tests pass, does `check` find nothing, and can you play it to the end? Which systems does it use, and did it build one that the engine has? Did it start from a corner or copy from another game? Did it change the engine? Where did it stop or ask?
+
+**What is still weak**
+
+- **No other AI model has tried it.** That is csb's try with ChatGPT.
+- **The threads had more than a stranger:** the engine's `AGENTS.md` and the project's memory.
+- **Sounds, gamepads and how the games feel** were not checked by anybody.
+
+### Step 112: Let players change a game's files
+
+**Model:** `claude-opus-5-6`, because it touches the reading of all data, the export and portable mode at once, and every new game gets it · **Effort:** high, because a mistake in changing back could lose a player's files
+
+```text
+Do step 112 of the SHVLCHCK game engine: let players change a game's files.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-Export.agent.md, docs/man/AI-Guide.md, docs/man/Exporting.md, docs/man/Engine-Systems.md and docs/dev/Engine-Design.md, above all "Step 112", "What step 101 settled" and "Rules for every step". First compare this text with what the engine can do now, and correct it where the two differ. .github/development/ is off-limits, except ClaudeOnly/.
+
+csb decided all of this on 2026-12-30. It is about one step. Every new game has it without turning anything on, and the finished games stay as they are, which a test says. ActionRoguelite follows after it. "Step 112" in the design has the rules in full.
+
+Before you write code, find out and write down: how changed pictures, sounds and songs are read, what a new file does that the game does not know, what happens when the folder cannot be written to, and whether step 101 already uses the folder names mods/ and data/game/.
+
+Work in this order.
+1. Reading: mods/ counts first, then data/game/, then what is inside the game. A game that is not portable uses the values that it had when it was exported, unless mods/ has files.
+2. Mistakes: a mistake in a changed file never stops the game. A clear message names the file and the line, and the game uses its original instead.
+3. Portable games put everything that can be changed into data/game/, the story included, beside data/save and data/config. Only the C# code and the shaders stay inside.
+4. Updates: the game remembers which files the player really changed. It keeps those and renews the rest.
+5. Stopping portable mode, in this order: copy the saves and settings to their normal place, pack data/ into an archive beside the game, such as data-2026-12-30.zip, check that it is complete, and only then delete data/. If anything fails before that, data/ stays.
+
+Best results are the same with and without changed files. There are no C# mods.
+
+Tests: each order of the three places, a mistake in every kind of file, an update with and without changed files, and stopping while the disk is full, a file is open or the archive is damaged. Nothing may touch the real folder of a player.
+
+Write it down: the guide, Exporting.md, Engine-Systems.md, the manual page for players, the agent files and the making-of file of the version. Answer open question 7.
+
+Not in this step: a mod manager, C# mods, other languages, and changes to finished games. The release waits for ActionRoguelite: do not merge or tag anything.
+
+Done when a new game is exported, a changed file in mods/ is seen in it, a broken one gives a message and the original, and a portable game can stop being portable with its saves kept and an archive beside it. Say what csb should try.
+```
+
+The rules in full, as csb gave them:
+
+**A game that is not portable** uses the values that it had when it was exported, so by itself nothing can be changed. When there is a folder `mods/`, the files in it count instead of the game's own.
+
+**A portable game** puts everything that can be changed into `data/game/`, the story included, beside `data/save` and `data/config`. Only the C# code and the shaders stay inside.
+
+**What counts first:** `mods/`, then `data/game/`, then what is inside the game.
+
+**When a game stops being portable,** in this order:
+
+1. The saves and settings are copied to their normal place.
+2. `data/` is packed into an archive beside the game, such as `data-2026-12-30.zip`, and the archive is checked to be complete.
+3. Only then is `data/` deleted, and the game uses its own files again. If anything goes wrong before that, `data/` stays.
+
+**When a game is updated,** it remembers which files the player really changed. It keeps those and renews the rest.
+
+- **A mistake in a changed file never stops the game.** A clear message names the file and the line, and the game uses its original instead.
+- **Best results are the same** with and without changed files. There are no separate lists.
+- **No C# mods.**
+- To find out first: how changed pictures, sounds and songs are read, what a new file does that the game does not know, what happens when the folder cannot be written to, and whether step 101 already uses these names for its folders.
+- Tests: each order of the three places, a mistake in every kind of file, an update with and without changed files, and changing back while the disk is full, a file is open or the archive is damaged.
+- It answers [open question 7](#open-questions).
+
+**Result:** done on 2026-12-30 as version 26.12.9.10. A new game was exported on Windows. A changed file in `mods/` was seen in it, broken files gave a message with the line and the original, an update kept the changed files and renewed the others, and the game stopped being portable with its saves in the player's own folder and an archive beside it. csb has not tried it yet.
+
+#### What step 112 settled
+
+**What had to be found out first**
+
+- **Pictures, sounds, songs, fonts and maps** are all read through `GameData`, like the JSON files. So the three places are looked at in one class, `ChangedFiles` in `Shvlchck.Core`, and no library knows about them.
+- **A new file that the game does not know** joins the list of names. It is used when a changed file names it, or when the game asks for all files of a folder. Otherwise nothing happens. A name that differs from one of the game's only in capital letters or spaces gives a message, and other odd names, such as `README.md`, are left alone.
+- **A folder that cannot be written to:** a portable game says so and uses the player's own folder and its own files that time. `mods/` is only read, so it works there, and also in the system's folder for temporary files.
+- **Step 101 used** `data/save`, `data/config`, `data/game.txt` and `data-unused`. `mods/` and `data/game/` were free. `data-unused` is gone, because the archive replaces it.
+
+**Reading**
+
+- **`"canBePortable": true` allows both folders.** Every new game has the line since 26.12.8.31. No finished game has it, and a test puts both folders beside each of them and sees that nothing is read or written. A second line in `game.json` would only have been one more thing to forget.
+- **The files are looked for once, at the start.** Players start the game again to see a change.
+- **Everything in the pack is written to `data/game/`,** also the manual. That is how players find out what there is. For Common Ground's green these are 58 files with 6 MB, which took less than 0.3 seconds on csb's PC.
+- **A changed `game.json` must keep `id` and `publisher`,** because the player's folder has their names.
+
+**Mistakes**
+
+- **One file:** `GameData.Read` and the engine's `Load` methods read again from the next place. A broken file in `mods/` gives the one in `data/game/`, if that is good.
+- **`GameData.ReadChecked` is new and public.** A game puts code into it that reads several files and then finds mistakes. Common Ground does it where it makes a corner.
+- **All others:** when an error ends the game while changed files are used, the engine begins the game again without the file that the error names, or without all changed files that were read when it names none. An error without changed files is shown as always.
+- **The message** comes once for each problem, in the system's own message box, and names the file as the player knows it, such as `mods/green/enemies.json, line 9`.
+
+**Portable games**
+
+- **`data/game-files.txt` has the checksum of every file that the game wrote.** At each start, a file that still has it is the game's and is renewed. One with another checksum is the player's and stays. A deleted one is written again. A file that the new version no longer has goes, unless the player changed it. If the list is damaged, files count as the player's, so nothing of theirs is ever lost.
+- **Stopping:** saves and settings are copied, the archive is written under another name, read back and compared byte for byte with the folder, and only then gets its name. `data` is renamed before it is deleted and compared once more, so a file that another program has open stops everything while all of it is still there. The archive also has files that the game does not know. csb agreed that these must not be lost.
+- **A second archive on the same day** gets `-2` after its name.
+
+**For games and tests:** `GameData.UseChangedFiles` lets a test use a folder as `mods/`, and `GameData.ChangeProblems` has the texts that a player would see. A game made from a corner of Common Ground gets a test that breaks every file and goes everywhere.
+
+**What is still weak**
+
+- **Values that are allowed and make no sense** are used, such as a number that makes the game endless or so slow that it seems to hang.
+- **When files only do not fit together,** the engine may put aside all changed files that were read and not only the wrong one, and the game begins again.
+- **After stopping,** changed files that were already loaded count until the game is closed.
+- **Two games in one folder** share `mods/`. `data` notices the other game, but `mods/` does not.
+- **Nothing was tried on a Mac.** The lines of the settings page were pressed only in tests. In the exported game, a few lines of code in a trial copy did the same.
+- **Results are the same with changed files,** as csb wants it, so a best score says nothing about fairness.
+
+### Step 112b: Move the systems of Common Ground into the engine
+
+**Model:** `claude-opus-5-6`, because it makes public names that others will rely on and touches many parts at once · **Effort:** high for the libraries, because games that others make will build on them
+
+csb's rule of 2026-12-30: "I think the any system that a game uses should be in the engine, and Common Ground builds on that as an example of the system." Common Ground's rules came from the engine, but what drew them was in the game, so every new game got a copy of it.
+
+1. Go through the code of Common Ground, and say for each part whether another game could use it.
+2. Move those parts into the libraries of the engine, with names that last, tests, and examples in the guide. Values that change the game stay in data files.
+3. Common Ground and `new --like` use the engine's parts, and look and play as before.
+4. Write the rule into `AGENTS.md`, the guide, the prompt and the rules for new games.
+5. Draw the missing pieces of the fence, and let the engine choose the right one. csb had seen in The Miller's Key that a fence going up and down was made of pieces that go left and right.
+
+**Result:** done on 2026-12-30 as version 26.12.9.11. Of 40 pictures of the five ways to play Common Ground, all were the same as before, with the old fence. With the new pieces, only the fence and its gate differ. csb has not tried it yet.
+
+#### What step 112b settled
+
+**What moved**
+
+| Part of Common Ground | Now in |
+|---|---|
+| Drawing the ground, walls and things, their order, figures and people, the ground from the side and what is far away | `Shvlchck.MapViews`, new |
+| Showing a battle in turns: figures, marks on tiles, sentences, sounds | `Shvlchck.BattleViews`, new |
+| Who has the turn in a battle, and when the computer thinks | `BattleTurns` in `Shvlchck.Battles` |
+| Pictures of heroes, enemies and attacks, hearts, the bar of a boss, the sounds of a fight | `Shvlchck.FightViews` |
+| A crowd that stays as large as wanted, and enemies with a home | `EnemyCrowd` and `EnemyHomes` in `Shvlchck.Enemies` |
+| Which boss is after the hero | `EnemyGroup.FollowingBoss` |
+| Lines above and below the game, and messages that stay for a while | `ScreenText` and `Notice` in `Shvlchck.Menus` |
+| "2 x Honey cake" | `ThingWords` in `Shvlchck.Finds` |
+| One saved game without slots | `SingleSave` in `Shvlchck.SavedGames` |
+| Who can be talked to, and the check of a story on a map | `Shvlchck.StoryMaps`, new |
+
+New beside them is `EffectSounds` in `Shvlchck.SoundMaking`, because three examples of the guide played the sounds of effects by hand. Shaking and flashes were in the engine already.
+
+**What stayed, because it makes this one game itself**
+
+| Part | Why |
+|---|---|
+| The rules of each corner, such as holes that a badger runs into | They are the game |
+| `HeroineWalk` | A few lines that connect keys, walking and a fight |
+| `CornerMusic` and `StorySounds` | Which moods and sounds this game has |
+| The list of corners, their tools and what a corner is | Another game has no corners |
+| Which corners were won | Facts of this story |
+| `EnemyHints` | Which hint belongs to which enemy |
+| `DataMistake` | The game's own error code |
+
+**Later:** the way through title, pause, settings and results (`GameFlow`, `CommonGroundGame`, `ResultsBook`). Starter has almost the same, so both should change together, in a step of its own.
+
+**Decisions**
+
+- **The finished prototypes stay as they are,** also their drawing.
+- **The pictures stay in the game.** A library of pictures comes with [PCTREDTR](../ROADMAP.md#pctredtr).
+- **The formats of the files that every game may use** are in `schemas/`: `map-ground`, `side-ground`, `hearts`, `boss-bar` and `screen-text`. The look of a fight or a battle is a part of the game's own `look.json`.
+- **A fence is one mark in the map.** `ground.json` names a picture for each of the 16 ways in which neighbors can be there. A gate in a fence that goes up and down has a picture of its own, `fromSide`.
+- **The new pieces are drawn by `games/CommonGround/art`** with the engine's own tool, in the colors of the old sheet. New games get the pictures and not the program.
+- **Other things in the sheet that can stand in a row,** such as trees, bushes, barrels and crates, look right beside each other in every direction. Only the fence had the problem.
+- **Common Ground's own code in `Shared`** went from 4,326 to 1,418 lines, and the yard from about 650 to 291.
+
+**What is still weak**
+
+- **Deep Sett, Turned Earth and games that were made from Common Ground before,** such as The Miller's Key, keep the old fence.
+- **`HeroPicture` knows two moves,** a swing and a roll, as the heroine has them. A hero with more needs the next step of this part.
+- **`StoryCheck` checks one map.** For several, a game uses `FindsCheck` itself.
+- **The new parts were used by one game only.** ActionRoguelite will show whether the names and files fit others.
+
+### Step 113: Show the intro
+
+**Model:** `claude-opus-5-6`, because it adds two native libraries for two systems and a setting that later games keep · **Effort:** high, because it touches the export, sound, graphics and input, and a mistake could keep a game from starting
+
+```text
+Do step 113 of the SHVLCHCK game engine: games can show the engine's intro video when they start.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, docs/man/AI-Guide.md, docs/man/Exporting.md, docs/dev/Engine-Design.md (above all "Exporting a game", "Sound and text" and "Rules for every step") and the plan in the project files, intro/Intro-Plan.md. Add this step to Engine-Design.md. First compare this text with the engine as it is now, and correct it where the two differ.
+
+The videos are media/EngineIntroVideo/SHVLCHCK_ENGN-Intro-Full.mp4 (15 s) and SHVLCHCK_ENGN-Intro-Short.mp4 (4 s): AV1 1920x1080 at 60, Opus stereo at 48 kHz, BT.709. Do not change them. If they are missing or named differently, say so and stop.
+
+1. Decoders: dav1d (8-bit only) and libopus, built from pinned source with checked hashes, static for exports and shared for development. A script builds them for Windows and macOS, and a GitHub workflow runs it. People who make games must not need Meson or NASM: the engine downloads the built libraries from a release of the engine with a checked hash, as with SDL3. csb publishes that release; ask before you need it, and use your own local build until then. Look up the current versions first.
+
+2. A reader of our own for what these .mp4 files use, and a player: decoding on its own thread, sound through the mixer, the picture kept to the sound, a shader from YUV to color, black bars in other window shapes.
+
+3. game.json: optional "engineIntro", "full" or "short". Without it, nothing changes: no library is linked, nothing is embedded, and the player code is trimmed away. With it, the export embeds that one video and adds both licenses (also in docs/NOTICES.md). Games outside the engine's folder work the same way.
+
+4. When it plays: in exported games, at every start, after the window opens and before the game loads. Never in tests, recordings, playback or runs without a window. In development only with --intro.
+
+5. Any key, mouse button or gamepad button skips it. That press and anything still held never reach the game until let go. Closing the window closes the game.
+
+6. Volume is main volume times music volume, "silent in the background" counts, and full screen is set before the first picture, all from the player's settings, or the game's own for a new player. The video plays in full whatever isCalm says.
+
+7. It never keeps a game from starting: any error skips it with one line on the console; no first picture within 2 s skips it; a slow computer drops pictures; more than 2 s behind, or longer than its length plus 3 s, ends it. Note in the player's files that it started, and remove the note when it ends or the window closes. If the note is still there at the next start, leave the intro out until the game's version changes.
+
+8. The shelf: show the checkboxes "Include engine intro" and "Use short intro" on the page "Make it with an AI agent" (now called "Create a new game"), which are hidden today. The first writes "engineIntro": "full", with the second "short", and unchecked removes it. The second shows only when the first is checked. The prompt for the AI agent says whether the game has the intro, and tells the agent to leave the line as it is. Do not change anything else on the page.
+
+Tests: the reader and both decoders on the real files (number of pictures and samples, one known picture), damaged, cut-off and missing files, each way the intro ends, the held button after a skip, the note after a crash, the game.json values, and an export with and without the intro, comparing the sizes. Then check in an exported game that it plays smoothly and that sound and picture stay together. csb judges how it looks and sounds, so tell them first that a window will open.
+
+Write it down: the guide, Exporting.md, TROUBLESHOOTING.md, the making-of file of the version, ToTest.md, and the real added size in Engine-Design.md. The Mac side is built but not tried, unless a Mac is at hand; say so.
+
+Done when a new game made with the checkbox starts with the intro, a key skips it without choosing anything on the title screen, and a game without it has the same size as before.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.12, on Windows. An exported new game shows the full or the short intro before its title screen, a key skips it without choosing anything there, and it stays out after a crash. csb has not seen or heard it in a game yet. For a Mac, everything is written, and nothing was built or tried. The package with the libraries waits for csb, who publishes it as [Video decoders](Video-Decoders.md) says.
+
+#### What step 113 settled
+
+**What was different from the plan**
+
+- **The names of the files were right by now,** so nothing had to be renamed.
+- **The page of the shelf** is called **Create a new game**. Its two checkboxes were there, hidden.
+- **The decoders are smaller than guessed:** 1.4 MB with the code that plays the video, and not 2 MB.
+
+**The real sizes,** of a new game on Windows. The same game was exported with 26.12.9.11 and with this version:
+
+| Game | Program | Added | Zip | Added |
+|---|---|---|---|---|
+| With 26.12.9.11 | 16,464,896 bytes | | 7,912,840 bytes | |
+| Without the intro | 16,526,336 bytes | 61,440 bytes | 7,929,249 bytes | 16,409 bytes |
+| With the short intro | 20,480,512 bytes | 4.0 MB | 11,099,481 bytes | 3.2 MB |
+| With the full intro | 22,476,800 bytes | 6.0 MB | 13,084,937 bytes | 5.2 MB |
+
+**Without the intro, a game is not exactly as large as before,** as the prompt wanted, but 0.4 % larger. A list of everything in both programs says why: about 53,000 bytes are what .NET adds to read one more named value from `game.json`, and the rest is mostly the code that ignores held buttons. There is no video, no library and no code of the player in it.
+
+**The libraries**
+
+- **dav1d 1.6.0 and Opus 1.6.1,** built from pinned source by `decoders --build`. Meson, Ninja, NASM and Python are downloaded into `artifacts/`, so nothing is installed.
+- **`decoders` downloads the finished package,** and `export` does so by itself for a game with the intro. `setup` does not, because most games never need it.
+- **The package has the number 1 and a release of its own,** `video-decoders-1`, so that a new version of the engine does not need a new package.
+
+**Reading and showing**
+
+- **`Shvlchck.Videos` is a library without public types,** like `Shvlchck.Platform`. Games cannot play videos of their own. That would need seeking, other formats and a public name for everything, and no game has asked for it.
+- **The sound leads.** A picture is shown when the sound reaches it. Without speakers, or when they stop, the clock of the computer counts.
+- **Measured in a window on csb's PC:** all 240 and all 900 pictures were shown, the full intro also in full screen. Picture and sound were never more than 17 ms apart. With all 16 processor threads busy with something else, all pictures were still shown, and the difference was at most 32 ms.
+- **The first picture** came about 10 ms after the speakers were open. In the exported game, the note was there less than a second after the program started.
+
+**Skipping**
+
+- **Pressing counts, holding does not.** Keys, mouse buttons, buttons and triggers of a gamepad skip. Sticks, the mouse, its wheel and the volume keys of a keyboard do not, because people touch them without meaning anything.
+- **A press before the first picture skips nothing,** so that the Enter that started the game does not skip its intro.
+- **What is held is ignored until it is let go,** in `InputDevices`, so every game gets this without code.
+
+**When something is wrong**
+
+- **The note is `engine-intro-running.txt`** in the player's files, with the version of the game. If it cannot be written, there is no intro, because a crash could then repeat at every start.
+- **A minimized window pauses the intro,** and the pause does not count for the 3 seconds.
+- **When the game begins again** because of a broken changed file, the intro does not play a second time.
+
+**In development,** `--intro` writes no note. It goes with playing only, not with recordings or runs without a window. A game without the line gets a message that says what to write.
+
+**What is still weak**
+
+- **Nobody has judged the intro in a game yet,** neither the picture nor the sound.
+- **Skipping was tried with key presses that a program put into SDL's own list.** Windows did not let a program bring the game to the front, so a real keyboard and a gamepad are for csb to try.
+- **`--intro` itself was not started,** because a game in development reads the player's own folder, which was off-limits. Its parts are tested, and the measurements above used the same parts and the same files.
+- **On a Mac nothing was tried.** GitHub builds the Mac package first.
+- **A weak PC was not at hand.**
+- **A game that is closed by force during the intro** leaves it out until its next version, also when the intro was not to blame.
+
+### Step 114: Stand in the light
+
+This is step A of [ActionRoguelite](#actionroguelite).
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** a wrong look only "seems odd", and everything after this step depends on it. The review of the reference library is part of it.
+
+```text
+Do step A of ActionRoguelite, the next game of the SHVLCHCK game engine: one lit 3D room with a large 2D heroine in it.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. The plan of the game is attached (dungeon-game/ActionRoguelite-Plan.md). Before you start, read AGENTS.md, .github/agents/SHVLCHCK-NewGame.agent.md and SHVLCHCK-Prototypes.agent.md, docs/man/AI-Guide.md (above all drawing, "Light and shadows", "Lamps in a world with depth" and "Sprites that stand in a 3D world") and docs/dev/Engine-Design.md, above all "Rules for every step". .github/development/ is off-limits, except ClaudeOnly.
+
+First:
+1. Put the plan into Engine-Design.md, with a version number for each step, and bring docs/ROADMAP.md up to date. Compare the plan with the engine as it is after the fight steps, and correct it.
+2. csb decided that the fight steps get no review, refactoring or documentation round now: they are released with this game. Write that into Engine-Design.md, and do not ask for those rounds first. Do the other preparations of the new-game rules: look through the reference library again and bring docs/dev/Reference-Catalog.md up to date. For this step, look at godot (how pictures stand in 3D), WickedEngine (shaders) and three.js (examples). Only read them.
+
+Then start games/prototypes/ActionRoguelite from the Starter game, with the usual folders, a short manual, a README with a plain placeholder cartridge, and its line in games/README.md.
+
+Build:
+- One room from a text map: floor, walls, low front walls toward the viewer, a pillar, soft ground and a hole. Code that knows nothing about this game makes the 3D shapes from the map, so that it can move into the engine later.
+- The heroine, the same person as in Deep Sett, drawn anew at two and a half times the height: large, clean cartoon with a dark outline and two or three tones. Five sides, three of them mirrored for eight. Make her with an art program from text files, and start from the puppet in games/prototypes/DeepSett/art. No movement yet.
+- She can be moved around with keys and gamepad, sliding, so that one can put her in front of and behind things.
+- She stands upright (SpriteFacing.Upright), is lit (IsLit), takes the light of torches and throws a shadow. She does not look squashed from the slant; correct that and check what it does to her shadow. She is drawn in the right order against walls, sparks and a second figure. Behind the pillar or a wall, a Silhouette shows her.
+- Camera angle, field of view, light, outline and sizes are in data files.
+
+Tests cover the map and its shapes, and recorded pictures. No other game changes. Measure loading time and picture memory.
+
+Commit as "Rules for every step" says. Never push. Done when the room runs on csb's PC. In your report, attach pictures side by side: three camera angles and two kinds of light, and one of her behind the pillar. Say which you recommend, and ask csb whether the look is right. Everything after this step depends on the answer. Add what csb should check to ClaudeOnly/ToTest.md.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.13. `dotnet run --project games/prototypes/ActionRoguelite/src` shows the heroine in a lit room with four torches, and she goes behind a pillar, around a hole and between four clods. csb has not seen it yet, and the look is csb's to judge.
+
+#### What step A settled
+
+**What was different from the plan**
+
+- **The cartridge was finished before the step,** and csb likes the mock-ups that it follows. So there is no placeholder.
+- **Two kinds of figure, not one.** A clod stands in the room as the second figure, because the order of drawing needs somebody to be compared with.
+- **The heroine does not come from the puppet of Deep Sett.** Its proportions, colors and shovel were the pattern, but its parts are drawn as pixels. Hers are new.
+
+**The view**
+
+- **The camera looks down by 50 degrees,** with an angle of view of 28 degrees from 20 tiles away. `views.json` has 38 and 62 degrees too, and the key V compares them. At 38 the ground gets narrow and people cover each other. At 62 the walls and the faces of tall things disappear.
+- **It follows her only 1.4 tiles to the sides and 0.6 to the front and back** in this room, so that the dark around it stays out of the picture.
+- **She is about 105 pixels high in a window of 720 lines,** and 1.5 tiles in the world.
+
+**The light**
+
+- **Two kinds, in `lights.json`:** torches, which is recommended, and moonlight. The key L compares them. One weak light from the front left throws the shadows, because lamps throw none. It stands 62 degrees high, so that the shadows stay short.
+- **A soft dark spot lies below everybody** (`SoftSpot`), so that nobody floats where only lamps shine.
+- **Corners are darkened in the shapes of the room,** in the colors of their corners. That costs nothing while playing.
+
+**People who are not squashed**
+
+- **`Camera.GetUprightStretch` is in the engine,** because every game with upright sprites at a slant needs it. It says how much taller a sprite has to be at its place. In the middle of the picture this is 1.56 at 50 degrees, 1.27 at 38 and 2.13 at 62.
+- **The shadow grows by the same share.** At 50 degrees it still looks right with this light. At 62 it looks a little long, which is one more reason for 50.
+- **The toes are drawn below the place where somebody stands,** and the ground cut them off. `FigurePicture` therefore moves the sprite toward the camera until its lower edge is out of the ground. On the picture, nothing moves.
+- **Upper ends are a little broader.** A stretched sprite reaches toward the camera, so with this camera her head is drawn about 10 percent larger than her boots. That is hard to see here. A camera with a wide angle of view would show it.
+- **When she presses herself against the back of the pillar,** a bit more of her head shows above it than is right. That comes from this small way.
+
+**The order of drawing** needed nothing new. The room is solid, and sprites and sparks are sorted by their places. Sparks fly in front of her and behind her in the same moment. The soft spots have their middle far behind the room, so that they are drawn before everybody.
+
+**The figures**
+
+- **`art/Cartoon` draws a figure from balls, sticks and boxes with depth,** which flow into each other. For each side it finds what is in front, gives it three tones and draws the lines. The text file has 22 parts for her. A change of a number changes all five sides.
+- **Five sides, mirrored for eight.** Mirrored, she holds the shovel in the other hand. Nobody notices while she stands, but a swing would change hands in the middle of a turn. Step A2 has to decide.
+- **They have no movement,** and glide.
+
+**The room**
+
+- **`src/Rooms` makes the shapes** from a `TileMap` and a `RoomLook`: ground, walls, low walls toward the viewer, pillars, round holes with a rim, holes with corners, and patches with an uneven edge. It knows nothing about this game.
+- **Front walls are found and not marked:** the solid tiles at the lower end of a column, as long as something open is behind them.
+- **A round hole needs tiles that form a rectangle,** and the error says so.
+- **Who comes near a hole stops,** because its tiles are solid. Falling in or holding somebody is for step C.
+- **All tiles of a kind are one patch,** also when they lie apart.
+
+**In folders that know nothing about the game, for step K:** `src/Rooms`, `src/Figures`, `art/Cartoon` and `art/Textures`. `RoomPicture`, `RoomMeshes` and `RoomView` connect them.
+
+**Measured** on csb's PC, in a release build:
+
+| What | Result |
+|---|---|
+| Loading everything with the graphics card, without a window | 0.5 seconds. The game's own files without the card take 25 milliseconds |
+| The shapes of the room | 7 milliseconds, and about 7,000 triangles |
+| One picture of 1920 by 1080, with reading it back | 15 to 17 milliseconds. A window does not read it back, and was not measured |
+| One step of the game | 0.016 milliseconds |
+| Memory of the heroine from five sides, with the smaller copies | 1.05 MB |
+| Memory of all pictures of the figures and surfaces | 3.4 MB |
+| Drawing all pictures anew with the art program | 4.5 seconds |
+
+**What is still weak**
+
+- **Only csb can say whether the look is right.** The torches make everything orange, and the clods have nearly the color of the ground. For a crowd, they may have to stand out more.
+- **The front wall is the plainest part of the picture,** because one sees only its upper side.
+- **It was looked at in recorded pictures only,** and not in a window or with a gamepad.
+
+### Step 115: Give her joints
+
+This is step A2 of ActionRoguelite.
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it is new, later games keep the format, and stiff movement is hard to check.
+
+```text
+Do step 115 of the SHVLCHCK game engine, which is step A2 of ActionRoguelite: figures that are moved at their joints while the game runs. Its version is 26.12.9.14.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md, "What step A settled" with what csb said about it, "Rules for every step", games/prototypes/ActionRoguelite (src/Figures, src/Drawing and art/Cartoon with art/figures/heroine.json), tools/Shvlchck.PixelArt/Puppets (the skeleton with depth and the key poses), games/prototypes/DeepSett/art/hero (puppet.json and motions), src/Shvlchck.Figures, src/Shvlchck.Animation and src/Shvlchck.Graphics/Rendering/DrawPlan.cs. .github/development/ is off-limits, except ClaudeOnly. For ideas only, and only by reading: godot (joints in 2D), three.js (src/animation, mixing movements) and Aether.Extras (Animation); the folders are in docs/dev/Reference-Catalog.md. Never spine-runtimes: its license is restricted.
+
+What step A left for you:
+- art/Cartoon draws a figure from balls, sticks and boxes with depth. heroine.json has 22 parts at fixed places. Let the same program draw each part alone, with its outline and tones, so that the parts and today's finished picture come from one file. The parts have to be grouped to limbs: thigh and shin, upper arm and forearm, hand, boot, body, head with hair, and what she holds.
+- FigurePicture makes one upright sprite: GetUprightStretch keeps it from looking squashed, and FindWayOutOfGround keeps her toes out of the ground. Both must count for the whole figure and not for each part.
+- FigureSides chooses one of five sides and mirrors three. Mirrored, the shovel changes hands. Decide what a figure with joints does: the joints can be mirrored back, so that only the pictures of the parts are mirrored and the shovel stays in her right hand.
+- Two lines are drawn per figure when it is behind something (HiddenEdge, then HiddenInside), and SoftSpot lies below it.
+
+Build, in the game, in folders that know nothing about this game:
+- A file for a figure (parts, joints, which picture from which side) and one for its movements (key poses). The joints have depth, as in the art program: work them out in 3D, then show them from the camera's side, and lay the part pictures from joint to joint. Before you fix the format, write four figures down as files: a person, a rat on four legs, a clod without limbs and the Landlord, a giant mole with a ring of keys.
+- Playing a movement, flowing into the next, mixing legs of one with arms of another, and named moments such as "the foot is down" and "the blade hits", as in Shvlchck.Animation.
+- The heroine in parts, about five sides and a few pictures for an arm or leg that points at the viewer: standing, running and one swing, with shovel and pickaxe. A movement can change at any moment, and the controls never wait for a picture. Until fights come in step C, one key swings and one changes the tool. Space struck sparks in step A, so it can swing now and strike them at "the blade hits".
+
+In the engine: parts of one figure must keep their order and be sorted as one, so that two people who stand close do not mix their arms and legs. Today each sprite is sorted by its own middle. Add the smallest way to say that sprites belong together and where the figure stands. Without it, every picture stays the same byte for byte. Check that outline, outline through walls, flash (FigureLook) and dissolving (Guise) work around the whole figure.
+
+Measure memory, loading time and 300 figures at once at 2560 by 1440, and set a limit for memory that step H has to keep. For comparison: today the heroine takes 1.05 MB from five sides without any movement.
+
+If she looks like a paper doll and more sides do not help, say so plainly, and show the way out: finished pictures from 4 or 8 sides, made by the same program from the same poses. The later steps stay the same either way.
+
+Tests cover the file checks, blending, the moments, the drawing order, and that no other game changes. The recorded pictures of step A change with her new pictures: look at each before you save it. Commit as "Rules for every step" says. Never push. At the end, write "What step A2 settled" and the full prompt of step 116 (C) into Engine-Design.md, from its outline there.
+
+Done when she runs, turns, swings and changes her tool on csb's PC. In your report, attach short animated pictures of running, turning and swinging, and of two figures passing each other, and ask csb whether she moves well. Add it to ClaudeOnly/ToTest.md.
+```
+
+**Result:** done on 2026-12-30 as version 26.12.9.14. In `dotnet run --project games/prototypes/ActionRoguelite/src`, the heroine stands, runs, turns and swings a shovel or a pickaxe. csb has not seen it yet, and whether she moves well is csb's to judge.
+
+#### What step A2 settled
+
+**What was different from the plan**
+
+- **She does not look like a paper doll** in the recorded pictures, so the way out was not needed. The path for finished pictures from step A was removed. If csb finds her stiff in a window, the same program can still draw finished pictures from the same poses.
+- **The four figures were not only written down.** The rat and the Landlord are also drawn, move in the tests and stand in `art/figures`. The game does not load them.
+- **No source code of another project was read** for this step.
+
+**How a figure is made**
+
+- **The joints have depth.** X is forward, Y up and Z to her right. Poses are worked out there and then shown from the camera's side.
+- **Two files.** `figures/heroine.json` has the joints, limbs, parts and pictures ("jointed-figure"), and `figures/heroine-movements.json` the key poses ("movements"). The art program writes the first one and the picture, from `art/figures/heroine.json`. The second is written by hand.
+- **Only the pictures of parts are mirrored,** never the joints. So the shovel stays in her right hand, whichever way she turns.
+- **Each part chooses its own picture** from how it is turned toward the camera. That covers arms that point at the viewer. Heads have seven sides, most other parts five.
+- **A long tool points along one line.** Handle and blade take their turn from the same line, or they come apart.
+- **Each part has a dark shape and an inside.** All dark shapes are drawn first, then the insides from far to near. That gives one line around the figure and none across an elbow. It costs twice the sprites: 36 for the heroine.
+- **Hair, scarf and keys swing by themselves,** by springs. No pose mentions them.
+
+**How it moves**
+
+- **`Play` changes the movement at once.** The old pose fades away over `flowSeconds`, and the controls never wait.
+- **`PlayOver` puts a blow over it.** `UseOverFor("legs", …)` leaves her legs to the running.
+- **Running follows the way and not the time,** 104 units of the figure for one round, so that the feet do not slide.
+- **She turns softly on the picture,** in about a tenth of a second. The rules turn her at once, so a blow goes where the player points.
+- **Moments have names,** `blade-hits` and `right-foot-down`. `HasReached` says so in the step in which they come.
+- **The rules know only the seconds of a swing** (`heroine.json`: 0.36 for the shovel, 0.44 for the pickaxe). The movements are a little longer and flow out while she already walks. A second press during a swing is remembered once.
+
+**In the engine**
+
+- **`Sprite.PartOf` with a `SpriteFigure`** (where it stands, how wide, how much stretched). Sprites of one figure are sorted by that place, keep the order in which they are drawn, and share one shadow. `Silhouette`, `Guise` and `FigureLook` know it.
+- **`Stretch` is applied after a part was turned.** A larger `Size` would make a turned arm crooked.
+- **Behind a wall, a figure is filled with one opaque color.** See-through parts would show where they cover each other.
+- **Other games are the same byte for byte:** Turned Earth, Call a Spade, Marble Run, Deep Sett and Common Ground, four pictures each.
+
+**The limit for memory, which step H has to keep:** 8 MB on the graphics card for the pictures of one figure, with their smaller copies, and 64 MB for all figures that are loaded at once. `GameArt.MostBytesOfAFigure` has the first number, and a test checks it. If a figure gets too large, draw its dark shapes at half size first.
+
+**Measured** on csb's PC, in a release build:
+
+| What | Result |
+|---|---|
+| Memory of the heroine, with two tools and all movements | 7.3 MB (picture of 1024 by 1400) |
+| Memory of clod, rat and Landlord | 0.8, 1.7 and 4.5 MB |
+| Loading the heroine | 27 to 38 milliseconds, and 89 the very first time |
+| 300 heroines, one step | 0.8 milliseconds |
+| 300 heroines, making their 10,800 sprites | 2.6 milliseconds |
+| A whole picture of 2560 by 1440 with reading it back | 25 to 26 milliseconds without them and 31 with them. A window does not read it back, and was not measured |
+
+**For step K:** `src/Figures` and `art/Cartoon` still know nothing about the game. The name `Shvlchck.Figures` is taken by the large people of "Well, Spoken", so the new library needs another one, or the two have to become one.
+
+**What is still weak**
+
+- **Only csb can say whether she moves well.** It was looked at in recorded pictures, and not in a window or with a gamepad.
+- **A part can jump** from one drawn side to the next in a turn, for one picture.
+- **A blade seen from its edge is very thin,** and from behind, her head covers a part of the raised pickaxe.
+- **Shoulders overlap a little** when both arms reach far forward.
+
+### Step 116: Swing the shovel
+
+This is step C of ActionRoguelite.
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** fights exist, but digging is new, and joints, lamps and a crowd must be fast together.
+
+```text
+Do step 116 of the SHVLCHCK game engine, which is step C of ActionRoguelite: a fight in the lit room, with a shovel, a roll, a hole to dig and a crowd of clods. Its version is 26.12.9.15.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Fights.agent.md, .github/agents/SHVLCHCK-Effects.agent.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The rules of ActionRoguelite"), "What step A settled" and "What step A2 settled" with what csb said about them, "Rules for every step", docs/man/AI-Guide.md from "Fights and enemies" on, games/prototypes/ActionRoguelite, games/CommonGround/src/Green with its data, src/Shvlchck.Fights, src/Shvlchck.Enemies and src/Shvlchck.FightViews. .github/development/ is off-limits, except ClaudeOnly. For ideas only, and only by reading: pixelfx (src/fx/melee, src/fx/impacts) and 00GameDevs-VFX-Library (effects/area); the folders are in docs/dev/Reference-Catalog.md. First compare this text with what the engine can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- RoomVisit has the rules so far: a Walker, two tools, and how long a swing lasts. It hits nothing. RoomPicture draws the room and everybody in it.
+- FigureActor moves one figure: Player.Play for standing and running, Player.PlayOver for a blow, UseOverFor("legs", share) so that she can run while she swings, HasReached("blade-hits") and FindJoint for the place of the blade.
+- heroine.json says how long a swing lasts for the rules (0.36 and 0.44 seconds). In heroine-movements.json, the movements last 0.46 and 0.52 seconds, and "blade-hits" comes after 42 and 50 percent of them, which is 0.19 and 0.26 seconds. The rules decide when a blow hits, and the picture follows. Fit the speed of the movement to the times in moves.json, so that the blade is down in the step in which the blow counts.
+- art/figures has a rat with standing, running and biting. The game does not load it yet: add its data to GameArt and look.json. A clod can only stand. It needs movements for hopping, warning, striking and being hit, and a big clod.
+- She has no roll, no movement for being hit or beaten, and none for digging.
+
+Build:
+- Her swing with each tool, her roll, clods, big clods that burst into four small ones, and rats as entries in moves.json, enemies.json and waves.json, in the engine's formats. Touching an enemy never hurts. Every attack has a warning, and only a few attack at once. She can always get out of a crowd, and a roll goes through it. Show her hearts. When she is beaten, the room begins again.
+- The fight on the ground of the 3D room. Shvlchck.Fights has places on a map and knows no drawing, so the rules fit. Shvlchck.FightViews and Shvlchck.MapViews draw flat on a map that is seen from straight above. Decide whether HitAreaPainting and AttackPicture learn to lie on the ground of a 3D world, or the game gets a view of its own that moves into the engine in step K. A warning on the floor must show exactly what will hit, also at a wall and beside a pillar, and lie above soil and soft spots but below everybody.
+- Digging a hole with a key of its own, without a tool. Whoever runs into it is held for a moment. This is a rule of this game, in C#. The pit of the room stays solid. Say how many holes there can be and when they close.
+- Blows that can be felt: a short freeze, shaking, sparks, flying soil and vibration, from the recipes of SFXEDTR (earth-hit, heavy-hit, small-hit, flying-soil, burst-from-the-ground, warning-circle, warning-slice, warning-strip) through EffectFeel and FigureLook. Everything is calm when the switch for calm effects is on. Whoever is hit flashes and is thrown back.
+- One soft wall that breaks into solid pieces of earth (BrokenMesh), and soil that keeps her footprints (GroundMemory), at the moments when a foot is down.
+- Attackers must stand out in the crowd, and the others must look dull. Clods are lighter than the ground since step A2. See whether that is enough with 80 of them.
+
+If a file or a part of the engine does not fit, change the engine and Common Ground together, and do not build a second way in this game. New systems are built in the game in folders that know nothing about it, and move into the engine in step K.
+
+Measure, in a release build at 2560 by 1440 on csb's PC: 300 clods in the lit room with joints, lamps, warnings and effects. The goal is at least 60 pictures a second with room to spare. Say what a step and a picture cost, without reading the picture back if you can, and at which number it stops being smooth. For comparison: a step of the fight alone with 300 rats took 0.2 milliseconds, and 300 heroines with joints took 0.8 for a step and 2.6 for making their sprites. A clod has far fewer parts than she has. The room itself needs only about 80 enemies. Keep the limit for memory of step A2.
+
+Tests: the files load and their checks find mistakes, a warning covers exactly what hits, nobody is hurt without a full warning, she always gets out of a crowd, a hole holds and lets go, a big clod becomes four, the same number and keys give the same fight, nothing makes garbage, and an automatic player with the reactions of a person beats the room. No heavy balancing: one careful guess for each number, and one quick look. The recorded pictures of the room change: look at each before you save it. Other games stay the same byte for byte wherever the engine changes.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.15.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step C settled" and the full prompt of step 117 (D) into Engine-Design.md, from its outline there.
+
+Done when csb can beat the room, or be beaten in it, with keyboard and gamepad. In your report, attach a short animated picture of the fight, say what you chose and what is still weak, and ask csb whether it is fun. If it is not, the game stays at this step until it is, because nothing after it can repair that. Add it to ClaudeOnly/ToTest.md.
+```
+
+**Result:** done on 2026-12-31 as version 26.12.9.15. In `dotnet run --project games/prototypes/ActionRoguelite/src`, she fights four waves with 78 enemies in the lit room, with a shovel, a pickaxe, a roll and holes. An automatic player wins, and also loses when it does nothing. csb has not played it yet, and whether it is fun is csb's to judge.
+
+#### What step C settled
+
+**What was different from the plan**
+
+- **The engine's fights fit as they are.** Only the drawing needed something: `IsBelowOthers` on `Ribbon`, `Painting` and `MeshInstance`, and `HeartsPicture.ToWorld`. Common Ground did not have to change.
+- **No source code of another project was read.** The recipes of SFXEDTR were enough.
+- **One recipe was missing** and is in the library now: `clod-burst`. The `effects` command crashed at recipes that have only marks, and no longer does.
+- **Two settings came along,** "Calm effects" and "Vibration", because blows shake now.
+
+**The rules**
+
+- **`RoomVisit` is one fight in one room.** It has the map, the `Fight`, her `Fighter`, `EnemyGroup`, `EnemyWaves`, `DugHoles` and `SoftWalls`, and one number for chance. It draws nothing. A new visit begins when she is beaten, or with a swing after the room is won.
+- **Everything is a move in `fight/moves.json`,** also digging and climbing out of the ground. Digging has a part of kind "own" with the name `open-hole`, at which the game opens the hole.
+- **Holes:** three at once, up to three enemies in each. One closes after 12 seconds, or when the first one gets out. A fourth closes the oldest. She walks over them. Whoever is in one plays `in-hole` for about two seconds, in which every blow finds them.
+- **At most four attack at once:** three clods, two rats and one big clod at the most.
+- **Everybody climbs out of the ground** in half a second and cannot attack meanwhile.
+- **The soft wall** needs three blows of the shovel or one of the pickaxe. Then `TileMap.SetShape` opens it and the enemies find the new way.
+- **`FightFiles.Load` checks the files together:** a missing move, a tool without a swing, an enemy that cannot climb out or be held.
+
+**How it is drawn**
+
+- **The game has its own signs,** in `src/GroundSigns`. The engine's `HitAreaPainting` is flat and seen from straight above. `SignOutline` asks the fight itself how far each line is free, so a sign ends where the blow ends, at a wall or beside the pillar.
+- **The rules lead and the pictures follow.** `MoveTiming` stretches each movement, so that its moment `strike` falls into the step in which the blow counts. So the times in `moves.json` can change without touching a movement.
+- **Attackers have an orange line,** and the crowd is tinted a little darker. Lighter clods alone were not enough with 80 of them.
+- **`FightShow` turns events of the fight into effects,** and with the switch for calm effects it leaves out most shaking and flashing.
+- **Movements stay within the length of the limbs.** A test finds a pose that would tear an arm.
+
+**Measured** on csb's PC, in a release build at 2560 by 1440, with joints, lamps, warnings and effects. The last column has reading the picture back in it, which a window does not do. That is most of its 26 to 32 milliseconds without enemies.
+
+| Enemies | Rules | Figures and effects | Preparing the picture | Whole picture, read back |
+|---|---|---|---|---|
+| 0 | 0.04 ms | 0.1 ms | 0.2 ms | 26 to 32 ms |
+| 80 | 0.2 ms | 0.2 ms | 0.3 ms | 28 ms |
+| 300 | 0.6 ms | 0.4 ms | 0.8 ms | 32 ms |
+| 600 | 1.4 ms | 0.7 ms | 1.6 ms | 36 ms |
+| 1,000 | 3.1 ms | 1.1 ms | 2.5 ms | 42 ms |
+| 2,000 | 9.2 ms | 2.0 ms | 5.1 ms | 64 ms |
+
+So 300 enemies add about 5 milliseconds to a picture and 1,000 about 15, and a picture may take 16.7. The goal is met, and it stops being smooth at about 1,000.
+
+**For step K:** `src/Digging` and `src/GroundSigns` know nothing about the game, like `src/Figures` and `src/Rooms`. The signs should become a second view of `AttackPicture`.
+
+**What is still weak**
+
+- **Nobody has played it.** The automatic player beat all four fights that were tried in about 45 seconds each. For a person it may be too easy or too hard.
+- **The big clod is only a larger clod.** Step H draws it.
+- **She walks over holes as if they were covered.**
+- **No sound for the enemies** and no music. Both come in step J.
+
+### Step 117: Shift the tunnels
+
+This is step D of ActionRoguelite.
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** later games keep the format, mistakes may show in one night of a thousand.
+
+```text
+Do step 117 of the SHVLCHCK game engine, which is step D of ActionRoguelite: tunnels that are different every night, from a number. Its version is 26.12.9.16.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "One night", "The rules of ActionRoguelite" and "The data files of ActionRoguelite"), "What step A settled", "What step A2 settled" and "What step C settled" with what csb said about them, "Rules for every step", in docs/man/AI-Guide.md the parts about tile maps, saved games, going between areas, quests with their check, and waves, games/prototypes/ActionRoguelite, src/Shvlchck.Travel, src/Shvlchck.SavedGames and src/Shvlchck.Quests. .github/development/ is off-limits, except ClaudeOnly. For ideas only, and only by reading: ldtk (docs/JSON_DOC.md, how it describes rooms) and Nez (Nez.Portable/AI/); the folders are in docs/dev/Reference-Catalog.md. First compare this text with what the engine can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- Room loads one text map (data/rooms/first.json) with torches, a pillar, a pit, soft ground, a soft wall and hearts behind it. It has one start and no ways out. RoomShapes and RoomMeshes make the 3D shapes from any such map.
+- RoomVisit is one fight in one room, from a room, the files of the fight and random numbers. When she is beaten, GameFlow begins a new visit. RoomPicture is made for one room.
+- FightFiles.Load reads fight/waves.json, which has one list of waves for the only room, and checks it against the room.
+- Nothing is saved yet except settings.
+- AutomaticPlayer in the tests plays a room with the reactions of a person.
+
+Build:
+- A plan of one night from a number and tunnels.json: three levels with four rooms each, a resting place after each level, and an empty hall for the Landlord below. Two or three ways lead on from a room, each with a sign: a fight, a treasure, something the village has lost, or a quiet visitor. The same number gives the same night, on every computer. The numbers of the plan and those of the fights must not disturb each other, so that a longer fight never changes the next room.
+- The part that makes the plan and checks it knows nothing about this game: it gets rules, kinds of rooms and a number. It is built in a folder of its own in the game and moves into the engine in step K.
+- About 24 rooms as text maps, with ways out as marks. Each can also be used mirrored, with its torches, ways and soft walls. Make them different to fight in: a narrow one, one with pits, one with pillars, a wide one. Each fight room names its waves in waves.json. If the engine's format has only one list of waves for each file, change the engine and Common Ground together, or give each kind of room a file.
+- Going from room to room with a short fade. The ways close when a fight begins and open when it is won, and both can be seen. Her hearts stay as they are from room to room. Only one room is drawn and loaded at a time, and going through a door must not stutter.
+- Resting places with a rope and a little healing. Up the rope ends the night. Upgrades, bricks and the village come later, so say plainly on the screen what is still missing.
+- Soft walls with something behind them, in some rooms. No sign says so.
+- Saving at each room: the number, the place in the plan, hearts, tool, and what was opened. A saved night goes on at the beginning of the room. When she is beaten, a new night begins with a new number.
+- A page that shows the plan of a night as a small map, for making and testing, and a way to type a number, so that csb can say "look at night 4711". Show the number in the pause menu too.
+- The views and lights of step A stay switchable.
+
+The check, without a window and in about a minute: it goes through 10,000 nights. Each can be finished, no room comes twice in a row, every room of the files is used, every way leads somewhere, every promise on a sign is kept, and no enemy, heart or start is in a wall, a pit or a soft wall, also mirrored. It checks correctness and not balance. When it finds a mistake, it names the night, the room and the file.
+
+Tests: the files load and their checks find mistakes, the same number gives the same night (compare a few with saved plans), a mirrored room is right, the ways close and open, saving and loading give the same night, a saved night of an older room file does not crash, and nothing makes garbage while playing. The automatic player goes through a few whole nights. The recorded pictures change: look at each before you save it. Other games stay the same byte for byte wherever the engine changes. No heavy balancing: one careful guess for each number, and one quick look.
+
+Measure in a release build at 2560 by 1440 on csb's PC: making the plan of a night, and loading a room with its shapes and enemies. Keep the limit for memory of step A2, and free what the last room had.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.16.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step D settled" and the full prompt of step 118 (E) into Engine-Design.md, from its outline there.
+
+Done when csb can go down three levels with keyboard and gamepad, choose ways, stop in the middle and go on later, and every night with another number is another one. In your report, show the plans of three nights as a picture, say what you chose and what is still weak. Add it to ClaudeOnly/ToTest.md.
+```
+
+**Result:** done on 2026-12-31 as version 26.12.9.16. In `dotnet run --project games/prototypes/ActionRoguelite/src`, she goes down three levels with four rooms each, chooses her way by the signs, rests, and climbs up a rope. The night is saved at each room, and each of 10,000 numbers gives another one. An automatic player finishes them. csb has not played it yet.
+
+#### What step D settled
+
+**What was different from the plan**
+
+- **The engine's format for waves did not change.** A file has one list of waves, so each kind of crowd has a file of its own in `fight/waves`, and a room names one for each level.
+- **`Shvlchck.Travel` only gives the fade and `Shvlchck.SavedGames` the file.** Ways between fixed areas do not fit tunnels that change, so the plan is a part of its own.
+- **`Shvlchck.Quests` was not used.** Its check asks whether a story can be finished, and here the plan itself has to be checked.
+- **One addition to the engine:** `Fight.Add` takes `health`, for a hero who comes from another room.
+- **No source code of another project was read.**
+
+**The plan of a night**
+
+- **`src/Plans` knows nothing about this game.** `PlanRules` has kinds, levels with rows, and how many ways lead on. `PlanMaker` makes a `Plan` from the rules, the rooms and a number. `PlanRulesCheck` finds mistakes in the rules before a plan is made, and `PlanCheck` looks at a finished plan without trusting the maker. Step K moves them into the engine.
+- **A level is a row with one place, three rows with three, and a resting place.** Every place leads to two or three places of the next row, or to the only one there is.
+- **Numbers do not disturb each other.** The plan has a seed from the number of the night, and each place has its own. So a longer fight never changes the next room.
+- **Rooms are sorted by name first,** so that the order in a folder makes no difference. Three plans are saved in the tests. A new room or another weight changes all nights, and then these are saved again.
+- **Kinds:** a fight comes most often, then a treasure, something lost, and a visitor. Only fights may come twice in a row.
+
+**Rooms**
+
+- **25 rooms:** 14 fights, among them the room of the earlier steps, three with a treasure, three with something lost, two with a visitor, two resting places, and the hall.
+- **`Room.Mirror()`** gives the same room with left and right changed, with its torches, ways, hearts and soft walls. `MapMirror` knows nothing about this game.
+- **Three exits at the back.** With two ways the outer ones are used, and with one the middle one. An exit without a way stays a wall.
+- **`Tunnels.Load` checks rooms and rules together** and names the file. `NightCheck` goes through the nights and looks whether she can walk to every way, thing and heart.
+
+**The rules**
+
+- **`NightRun` is one night.** It has the plan, the place, the visit and the save. `RoomVisit` is still one stay in one room, and `RoomWays` opens and closes its ways.
+- **Saved is what is needed to begin the room again:** number, place, hearts, tool, visited places, what was found, and counts for the page at the end. What does not fit anymore becomes the nearest that does, so an old saved night never crashes.
+- **When she is beaten,** a new night with a new number begins at once.
+- **The upgrade is missing where it will be:** the words on the screen say so after each fight and in a chest.
+
+**How it is drawn**
+
+- **`RoomScene` is what belongs to one room,** and it is freed when she leaves. Pictures are shared by all rooms (`PictureShelf`), and so are the pieces of the soft walls. Breaking one wall into pieces takes about 30 milliseconds, so they are made at the start.
+- **The new shapes are made in one step while the picture is dark.**
+- **`NightMap` draws a plan** for the title screen and for the pause.
+
+**Measured** on csb's PC, in a release build at 2560 by 1440:
+
+| What | Time or size |
+|---|---|
+| The plan of a night | 0.13 ms |
+| Rules of a room with its enemies | 0.13 ms, at most 2.3 |
+| Shapes of a room on the graphics card | 14 ms, at most 35 |
+| Start of the game, with all pictures | 1.6 s |
+| Memory after 25 rooms and after 200 | The same: 21 MB in the program, 176 MB on the graphics card for the whole program at this size |
+| Check of 10,000 nights | About 3 s |
+
+**What is still weak**
+
+- **It may be too easy and too short.** The automatic player finished 40 of 40 nights with five hearts, in about four minutes each. A person needs longer, and nobody has tried it.
+- **Rooms of the same kind come again soon.** There are only two visitors and two resting places.
+- **In deep rooms the signs are at the upper edge** while she stands at the front, and the hearts cover a part of the left one.
+- **Many ways cross each other on the map.**
+- **The same waves in every fight of a kind.** Upgrades and three more enemies come in step E.
+
+### Step 118: Choose an upgrade
+
+This is step E of ActionRoguelite.
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** later games keep how upgrades change numbers.
+
+```text
+Do step 118 of the SHVLCHCK game engine, which is step E of ActionRoguelite: upgrades, jars, bricks and three more enemies. Its version is 26.12.9.17.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "One night", "Tools, jars and upgrades", "The bag, the chest and what she wears" and "The rules of ActionRoguelite"), "What step C settled" and "What step D settled" with what csb said about them, "Rules for every step", in docs/man/AI-Guide.md the parts about fights, moves, shots, clouds and things that enemies leave behind, games/prototypes/ActionRoguelite, src/Shvlchck.Fights and src/Shvlchck.Enemies. .github/development/ is off-limits, except ClaudeOnly. Look at godot and Nez only if a question comes up, and only by reading; the folders are in docs/dev/Reference-Catalog.md. First compare this text with what the engine can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- NightRun has the plan, the place, the visit and the save of one night. RoomVisit is one stay in one room and gets the FightFiles. Every fighter takes its moves from fight/moves.json when it is added to the fight.
+- SavedNight keeps whole numbers and facts: night, place, hearts, tool, visited places, what was found, and counts. An old saved night must still go on after this step.
+- After a won fight, the ways open and a sentence says that an upgrade is missing. A chest gives a heart and says the same. The rope ends the night with a page that counts what she did.
+- Her tools are in heroine.json: the shovel and the pickaxe. Each has a swing in moves.json.
+- Each place of a night has a seed of its own (Plan.GetSeed). What is offered must come from such a seed too, so that the same number gives the same choices and a longer fight changes nothing.
+- NightPlayer in the tests plays whole nights, and finished 40 of 40 with five hearts in about four minutes each.
+
+Build:
+- Numbers that upgrades change, such as reach, speed, strength and hearts: a fixed order of adding and multiplying, a limit for each, and a list of reasons for every result. This part knows nothing about this game, is built in a folder of its own and moves into the engine in step K. It must also fit things to wear, which come in step E2 and count before the upgrades.
+- They give the fight a changed move, such as a longer swing. The files stay as they are. The warning, the picture and the blow must still be the same size.
+- About 18 upgrades in upgrades.json, with name, sentence, picture, how often each can come, and its numbers. What one does beyond numbers is C#. The check finds an upgrade that changes nothing.
+- After each won fight and in each chest, she chooses one of three on cards, with keys, mouse and gamepad. None may be useless for the tool and jar she has, and none is offered twice at once. The same one can come again and then counts more, up to its limit. The pause menu lists what she has.
+- The two trowels as a third tool: fast and short.
+- Three jars, one worn at a time, refilled with each won room: bees that follow enemies, honey that slows them, and thunder that throws them back. Use the shots and clouds of the engine.
+- Bricks that enemies, soft walls and soft ground leave behind and that fly to her. Show how many she has. Up the rope she keeps all of them, and being beaten costs half. The village comes in step F, so only count them for now, and say so on the screen.
+- Boar, toad and lantern mole as entries in enemies.json, with a first drawing in art/figures. Step H finishes them. As long as the lantern shines, new clods come out of the ground, but never without end.
+- Put the three new enemies into the waves of levels 2 and 3. If the waves of a room feel alike, give the rooms more files.
+- Saving all of this with the night.
+
+Tests: the files load and their checks find mistakes, every number has its reasons and stays within its limit, the order of upgrades makes no difference, each upgrade does what its sentence says, an offer never holds something useless, the same number gives the same offers, saving and loading keep everything, a saved night of 26.12.9.16 goes on, warnings still cover exactly what hits, and nothing makes garbage while playing. The automatic player finishes a few dozen nights with random upgrades, tools and jars: every night ends, nobody gets stuck, and no number runs away. The 10,000 nights stay right. Look at each recorded picture before you save it. Other games stay the same byte for byte wherever the engine changes. No heavy balancing: one careful guess for each number, and one quick look. If all nights are still won easily, let more enemies come.
+
+Measure the heaviest fight with all upgrades in a release build at 2560 by 1440, and compare it with "What step C settled". Keep the limit for memory of step A2.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.17.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step E settled" and the full prompt of step 119 (E2) into Engine-Design.md, from its outline there.
+
+Done when csb can play a whole night in which upgrades change how she fights, with keyboard and gamepad. In your report, show the cards and the new enemies as pictures, say what you chose and what is still weak. Add it to ClaudeOnly/ToTest.md.
+```
+
+**Result:** done on 2026-12-31 as version 26.12.9.17. In `dotnet run --project games/prototypes/ActionRoguelite/src`, she chooses one of three upgrades after each won fight and in each chest, out of 20. She has a third tool, three jars and bricks, and meets boars, toads and lantern moles. csb has not played it yet.
+
+#### What step E settled
+
+**What was different from the plan**
+
+- **20 upgrades instead of about 18.** 15 of them only change numbers. The other five do something of their own: sparks, fire behind a roll, shaken ground, bees from the apron, and the scarf.
+- **An addition to the engine:** `Fight.SendShot` and `Fight.LeaveCloud` send a shot or leave a cloud without a move. Sparks, bees from the apron and fire need them.
+- **Jars are moves.** Their bees are shots that follow, honey is a shot that leaves a cloud, and thunder is a strike in a circle. Honey slows by a short daze every half second and does no damage.
+- **No source code of another project was read.**
+
+**Numbers that change**
+
+- **`src/Numbers` knows nothing about this game.** A `NumberSource` has a name, a group, how often it counts, and its changes. `NumberCounter` counts group after group. In each group it adds first and multiplies then, sorted by name, so the order in which she got something makes no difference.
+- **The limit comes at the end,** and each result lists its reasons, with the limit as the last one.
+- **Group 0 is for things that she wears, and group 1 for upgrades.** So step E2 only adds sources.
+- **`UpgradeMath` makes a new `FightFiles`** with changed moves. The warning, the picture and the blow all read the same move, so they always fit.
+- **A move cannot change during a fight,** so an upgrade changes her moves from the next room on. A new heart counts at once. The card page says so.
+
+**What is offered**
+
+- **`UpgradeOffers` chooses from a seed of the place,** and a chest has another one than the fight. It leaves out what does not fit her tool and jar, what is at its limit, and what would change nothing. With fewer than three left, fewer cards come.
+- **The check when the game starts** finds an upgrade that changes nothing, also when only its third one does nothing.
+
+**Tools, jars and bricks**
+
+- **Two jars for each room,** shared by all three kinds, and full again after a won fight.
+- **Tools and jars can still be changed at any time,** for trying. Step F lets her choose them in the village.
+- **View and light moved to pressing the sticks** on a gamepad, because the jars need the buttons.
+- **Bricks at home are saved apart from the night.** Up the rope she keeps all, and beaten half. Beginning a new night over a saved one counts as beaten.
+
+**The three new enemies**
+
+- **The boar** warns for 0.8 seconds, runs six tiles, hits other enemies too, and is stunned at a wall.
+- **The toad** keeps away and spits. **The lantern mole** calls two clods at a time, five times at most and never above 12 in the room. Then its lantern goes out.
+- **They are in the waves of levels 2 and 3,** and six rooms have waves of their own. All other waves got 1.3, 1.6 and 1.8 times as many enemies on the three levels.
+
+**Measured** on csb's PC, in a release build at 2560 by 1440, with all upgrades, four clods to one of each other kind. She fights on meanwhile, so fewer are left at the end. The last column has reading the picture back in it, as in step C:
+
+| Enemies at the start | Left | Rules, middle | Rules, worst | Whole picture |
+|---|---|---|---|---|
+| 0 | 0 | 0.01 ms | 0.1 ms | 24 ms |
+| 80 | 34 | 0.1 ms | 0.5 ms | 26 ms |
+| 300 | 165 | 0.4 ms | 0.6 ms | 28 ms |
+| 600 | 405 | 1.3 ms | 3.2 ms | 32 ms |
+| 1,000 | 728 | 2.8 ms | 4.2 ms | 37 ms |
+
+- **That is about what step C measured,** although the enemies differ now. Upgrades beat enemies faster, which saves more time than sparks and fire cost.
+- **The run without upgrades came first in the same program** and was slower, up to 2.3 ms for the rules with 300 enemies, because .NET was still getting ready. So the two runs cannot be compared with each other.
+- **Memory on the graphics card:** 5.8 MB for the heroine with three tools, and at most 1.6 MB for each other figure. All figures and things together take 15 MB. The limits are 8 and 64.
+
+**How hard it is:** the automatic player won 56 of 60 nights with random upgrades, and 50 of 60 after more enemies came. A night takes it four to six minutes, with 10 to 16 upgrades and 78 to 105 bricks.
+
+**What is still weak**
+
+- **The upgrades are not balanced against each other,** and nobody has tried them.
+- **A night with many hearts is easy.** Three breakfasts and tea forgive much.
+- **Bees and jars are single pictures** without movement of their own. The three new enemies are first drawings.
+- **The help line has eleven keys** and is nearly as wide as the picture. Step F can take out what is only there for trying.
+- **The page waits for a choice.** Nobody can go on without one, or take bricks instead.
+
+### Step 119: Fill the bag
+
+This is step E2 of ActionRoguelite.
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** later games keep the format and saved games.
+
+```text
+Do step 119 of the SHVLCHCK game engine, which is step E2 of ActionRoguelite: a bag, a storage chest and things to wear. Its version is 26.12.9.18.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The bag, the chest and what she wears", "The data files of ActionRoguelite" and "The rules of ActionRoguelite"), "What step D settled" and "What step E settled" with what csb said about them, "Rules for every step", in docs/man/AI-Guide.md the parts about things, chests, drag and drop, menus and saved games, games/prototypes/ActionRoguelite, src/Shvlchck.Finds, src/Shvlchck.Dragging and src/Shvlchck.SavedGames. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Look at godot (scene/gui/, for grids and hints), Gum and MLEM (moving through a grid with a gamepad) for ideas, and only by reading; the folders are in docs/dev/Reference-Catalog.md. OpenDiablo2 and DGEngine are not needed, because of their licenses. First compare this text with what the engine can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- src/Numbers in the game counts numbers from sources, group after group. Group 0 is free for things that she wears, and group 1 has the upgrades. UpgradeMath makes the changed FightFiles from them, at the beginning of each room.
+- fight/upgrades.json has the numbers with their limits, and the words with which a card shows a change. The hint beside the bag can use the same.
+- The tools and jars are in heroine.json, and SavedNight keeps which ones she has. Q and R change them at any time, only for trying.
+- NightRun counts the bricks of a night, and the bricks at home are saved apart from it. Being beaten costs half.
+- CarriedThings in Shvlchck.Finds counts things as facts in GameMemory, without places and without a limit. ActionRoguelite does not use it yet.
+- DragAndDrop in Shvlchck.Dragging knows sources and targets from an IDragGame. Call a Spade, Well, Spoken and Common Ground use it.
+- A chest gives an upgrade. CardPage and CardPainter show how a page over the game works with keys, mouse and gamepad.
+
+Build, in this order:
+1. The rules without any picture, in a folder of its own that knows nothing about this game: grids of squares, stacks with a limit for each thing, what each square accepts, moving, changing places, putting together, halving, sorting, and sending to the other side. A move happens completely or not at all, and says why when it does not.
+2. About 20 things that Shvlchck.Finds knows, so that a chest or a villager can give any of them: three tools, three jars, four hats, four boots, four charms, bricks and honey cakes. Each thing to wear exists once. They differ in what they do, and not only in a higher number. Decide whether items.json stays a file of its own.
+3. Five places to wear things: tool, jar, hat, boots and charm. Their values count in group 0, before the upgrades. The check finds a thing that changes nothing.
+4. Up, down, left and right in a grid and from one grid to the next, as an addition to Shvlchck.Dragging. Other games that use it stay the same byte for byte.
+5. The page with the bag of 12 squares, the storage chest of 40 and what she wears, with plain pictures. It works completely with the mouse alone, with keys alone and with a gamepad alone, also in a narrow window. The hint has name, sentence and values, and compares with what she wears, with signs and numbers and not only with colors. Until the village comes, the chest opens at a resting place, and the page says so.
+6. Picking up while she walks, and a full bag: the thing stays on the ground, and a word says why. The bag opens only when a room is quiet. One button eats a honey cake at any time. Bricks lie in the bag, up to 20 in a square.
+7. The second version of the saved game. A saved night of 26.12.9.17 goes on, with its bricks, tool and jar in the bag. Saved games of Deep Sett still load, and Deep Sett itself does not change.
+8. Write down, without building it, how these would look in the same files: a party of four with a sword and a shield each, a shop, and a sword that was found with +3. Change the format where they do not fit.
+
+Tests: 100,000 random moves after which nothing is lost or doubled, nothing lies where it is not allowed, and saving and loading give the same bag. Each move that is refused changes nothing. Every thing does what its sentence says, and its numbers have their reasons. The page with each kind of control alone. The files load and their checks find mistakes. The automatic player finishes a few dozen nights and wears what it finds. The 10,000 nights stay right. Nothing makes garbage while playing. Look at each recorded picture before you save it.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.18.md, the guide where the engine changed, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step E2 settled" and the full prompt of step 120 (F) into Engine-Design.md, from its outline there.
+
+Done when csb can fill, sort and empty the bag with the mouse and with a gamepad, and what she wears changes how she fights. In your report, show the page as pictures, say what you chose and what is still weak, and ask csb what feels slow. Add it to ClaudeOnly/ToTest.md.
+```
+
+#### What step E2 settled
+
+**What was different from the plan**
+
+- **What she wears counts at once,** and so do upgrades now. Step E had them count from the next room on. For the bag that would be hard to understand, so the engine got `Fight.Change`, which gives somebody other settings and moves in the middle of a fight. A move that goes on ends as it began.
+- **`Shvlchck.Core` can read older versions of a file.** `DataFormat` has `OldestVersion` and `ChooseVersion` for that. The saved game is the first to use them.
+- **Of the reference projects, only one part of MLEM was read:** how a gamepad finds the next element. godot and Gum were not needed.
+
+**The rules of squares**
+
+- **`src/Inventory` knows nothing about this game.** A `ThingGrids` has any number of named grids. A `GridRule` says what each square accepts and whether it may be empty, and a `ThingRule` says of which kind a thing is and how many fit into a square.
+- **Every move first checks and then changes,** and gives a `MoveAnswer`, such as `SquareIsFull` or `IsNeeded`. The page shows the text for it, and shows it already while the thing is carried.
+- **`src/Carrying` connects it with the game:** which grid is the bag, which tool goes with which thing, things on the ground, and the check of the files.
+
+**The things**
+
+- **`items.json` stays a file of its own.** `finds.json` has the engine's format and says what a thing is called. What only a bag needs is in `items.json`: kind, picture, how many fit into a square, and which numbers it changes.
+- **20 things.** Five numbers are new: time to dig, chance of bricks, the burst of the cracked bell, hearts of a cake, and whether soft walls glow. The bell never starts a chain.
+- **She begins with** all three tools and jars, the helmet, the rolling boots, the clover and two cakes. So the page can be tried at once. The other nine are in treasure chests, one in each, until she has all.
+- **A thing to wear that is left behind** can come out of a chest again. Bricks and cakes that are left behind are gone.
+- **New hearts from a thing are empty,** or taking a hat off and on would heal. Those of an upgrade are full, as before.
+
+**The page**
+
+- **Two layouts are in `bag-look.json`,** a wide and a narrow one. The page takes the one that can be drawn larger.
+- **Every command has a button, a key and a button of the gamepad.** A test plays each kind of control alone, and another one checks that no key does two things.
+- **The bag, Q and R agree.** Q and R put on the next tool or jar out of the bag.
+- **The hint reads tools and jars out of `moves.json`,** so it cannot say anything else than the fight does.
+
+**Saved games**
+
+- **Version 2 of the saved game** has `things`: for each named bag or chest, the square, the name, how many, and a `variant`. A game without things still writes version 1, byte for byte. So Deep Sett did not change.
+- **A night saved by 26.12.9.17 goes on.** Its tool and jar are worn, and its bricks are in the bag. What does not fit goes into the chest.
+
+**Measured** on csb's PC:
+
+- **60 nights each way, played by the automatic player with her usual hearts:** it won 60 of 60 when it wore what it found, and 59 of 60 when it only kept it. In step E it won 50 of 60. Most of the difference comes from the honey cakes, which it eats at the right moment. A person will not play that well, so the numbers stay until csb has played.
+- **A won night** takes about five minutes and brings home about 121 bricks. When it wore nothing new, it was 70, because the things then lie in the bag and take the squares of the bricks. The bag was full at some time in 40 and 57 of the 60 nights.
+- **The page costs almost nothing.** Drawing a picture and reading it back at 2560 by 1440 takes 30.0 ms with the page and 28.8 without. A step of the page takes about a thousandth of a millisecond, and makes no garbage.
+
+**How the same files would hold other games**
+
+| Game | How it would look | Fits? |
+|---|---|---|
+| **A party of four,** each with a sword and a shield | One grid of things to wear for each member, such as `first-worn`. Its squares accept `weapon` and `shield`. The hint compares with the member who is chosen | The rules and the saved game fit. `inventory.json` has only one list `worn`, so in step K it becomes several named ones |
+| **A shop** | Its shelves are one more grid. Buying is a move out of it under a condition: enough coins, which are a thing that lies in the bag or a number | The rules need one addition, a question that the game answers before a move, beside `CheckMove`. A price is one more value of a thing. Nothing saved changes |
+| **A sword found with +3** | `items.json` gets `variants`, such as `plus-3` with changes of its own, which count after those of the sword. The saved game says `"thing": "sword", "variant": "plus-3"` | The saved game and the stacks have the variant already, and two different ones never share a square. Only the list of variants is missing |
+
+**The format was changed for this once:** `variant` came into the saved game now, so that it does not need a third version later.
+
+**What is still weak**
+
+- **Hats, boots and charms cannot be seen on her.** Step H draws the hats.
+- **Bricks fill the bag.** The automatic player, which never uses the chest, ended most nights with every free square full of them. That is meant as a choice, but it can annoy. The number of squares is in `inventory.json`.
+- **The nights are easier than in step E,** as measured above. The numbers of the cakes are in `inventory.json`.
+- **The things are not balanced.** The helmet does the least, because walls of soft earth are lighter than others anyway.
+- **The sounds are borrowed** from swings, earth and throwing.
+- **The help line in the tunnels is as long as the picture allows.** Step F can take out what is only there for trying.
+- **Nobody has tried the page in a window or with a real gamepad.**
+
+### Step 120: Build the village
+
+This is step F of ActionRoguelite.
+
+**Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** uses talking, saving and menus that exist.
+
+```text
+Do step 120 of the SHVLCHCK game engine, which is step F of ActionRoguelite: a small village above the tunnels that grows with what she brings home. Its version is 26.12.9.19.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The dungeon game in short", "The village above the tunnels", "The bag, the chest and what she wears" and "The rules of ActionRoguelite"), "What step D settled", "What step E settled" and "What step E2 settled" with what csb said about them, "Rules for every step", in docs/man/AI-Guide.md the parts about talking to people, quests, saved games, soft movements and sprites in a 3D world, and games/prototypes/ActionRoguelite. .github/development/ is off-limits, also for searches over the whole repository. Deep Sett and Turned Earth are the examples for a village and for people who talk. No other project has to be read. First compare this text with what the engine and the game can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- A room is a text map in data/rooms with a kind, and src/Rooms makes its floor, walls and corners in 3D. The village is one more map, or a file of its own if that gets simpler. Night plans must never choose it: the saved plans of the 10,000 nights stay as they are.
+- NightRun knows how a night ends: up the rope, at the hall, or beaten. It counts the bricks at home, and NightTally counts lost things that she found in this night. Which of the five it was is not known yet.
+- Belongings has the bag, the storage chest and what she wears. The chest opens where NightRun.IsChestHere is true, which is at resting places. BagPage lists the squares of the chest only there.
+- She begins with all three tools and jars, only for trying. inventory.json says so. The village gives the pickaxe, the trowels and the jars later, and Q and R only change to what is in the bag.
+- Bricks lie in the bag, up to 20 in a square. Up the rope they are counted at home and leave the bag, and beaten half of them do.
+- CardPage and BagPage show how a page over the game works with keys, mouse and gamepad.
+- Saved games keep facts, whole numbers and what lies in squares. That is enough for the village.
+
+Build, in this order:
+1. village.json: the five lost things in the order of the story, what each costs in bricks the first and the second time, and what each gives. The bell has no second time, so there are nine moments in which something grows. A check when the game starts finds a building that gives nothing, and a gift that does not exist.
+2. The rules without any picture: what was found, what stands, what can be paid, and what counts from the next night on. The oven gives one honey cake for each night, later two. The anvil gives the pickaxe, later the trowels. The beehives give the jars. The bench lets her swap the three upgrades for three others once a night, and later the bag has 16 squares. The bell ends the story, which step J tells.
+3. Which lost thing lies in a room with that sign: the next one that is still missing. It needs no square of the bag, and it comes home up the rope or from the hall. When she is beaten, the plan says that lost things stay hers.
+4. The village as a small 3D place with plain shapes: the well, five empty places, a few houses, and evening light. She walks through it as through a room. The well begins a night, with a new number or a chosen one.
+5. Building: stand at an empty place, see the price and what it gives, pay, and watch it rise. Holding or pressing one button is enough, with keys, mouse and gamepad.
+6. The storage chest beside the well, open at any time. Decide whether it stays open at resting places too, and say why. Change the sentences that say "until the village stands".
+7. Four or five villagers with a few sentences each, who say something else after something was built. Use Shvlchck.Conversations. Quests come only if they make the way clearer, and then with Shvlchck.Quests.
+8. Saving the village and the night in progress. A saved game of 26.12.9.18 goes on: its bricks at home count, and nothing that she has is taken away, also not the tools and jars that a new game gives only later.
+9. The whole way: title, village, well, night, and back into the village, also after she was beaten, when she wakes up beside the well.
+
+The check: with the bricks and lost things that one can find, everything can be built in a fair number of nights. Measure it with the automatic player. In step E2, a night that it won brought home about 120 bricks, and most nights ended with a full bag. If the bag is too small for it, change numbers in the data files and say which. The same player won 60 of 60 nights, mostly because of the honey cakes. When the oven gives the cakes, she no longer needs any at the beginning, so measure again and choose the numbers of the cakes and the enemies so that it wins about 50 of 60, as after step E.
+
+Tests: every building in every order that is allowed, paying exactly once, and never without enough bricks. What each building gives counts in the next night. The village with each kind of control alone. Files load and their checks find mistakes. An older saved game goes on. The automatic player plays from an empty village until all nine moments have come, with a new night after each. The 10,000 nights stay right. Nothing makes garbage while walking. Look at each recorded picture before you save it, and show the village at the beginning, half built and finished.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.19.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step F settled" and the full prompt of step 121 (G) into Engine-Design.md, from its outline there.
+
+Done when csb can go down the well, come back, build something and feel what it gives in the next night. In your report, show the village as pictures, say how many nights everything takes, what you chose and what is still weak, and ask csb whether the village makes them want one more night.
+```
+
+#### What step F settled
+
+**What was different from the plan**
+
+- **The village is a file of its own, `village.json`,** and not one more room. It has a small map of letters for what is solid, the places, houses, lamps, villagers and texts. Night plans cannot choose it, so the 10,000 saved plans are the same.
+- **The chest stands only in the village.** It no longer opens at resting places, so that the choice between bricks and things stays.
+- **The village is reached only without a saved night.** A saved night can be given up to go there.
+- **A new game starts with the shovel, the helmet, the boots and the clover,** and no cakes and no jar. A saved game of 26.12.9.18 keeps everything.
+- **No quests.** The empty places, the sentences of the villagers and the prompts show the way.
+
+**The rules**
+
+- **`src/Village`** has the rules (`VillageRules`), what stands (`VillageState`), what is hers up there (`VillageStay`) and the walking (`VillageVisit`). Only the last one knows about places and steps, and none draws.
+- **A building has levels,** each with a price, a sentence, a model and what it gives: cakes, things, swaps or squares of the bag. The check finds a level that gives nothing, a gift that does not exist and two buildings with one name.
+- **Lost things are saved as facts** (`x-home`, `-built`, `-large`), which conversations can ask for, so the villagers needed no code of their own.
+- **One `NightSave` is shared** by the night and the village. Two of them over the same files wrote over each other, and a test found it.
+
+**Numbers**
+
+| Building | Price | Second price |
+|---|---|---|
+| Bakery, a honey cake a night, later two | 40 | 100 |
+| Smithy, pickaxe, later trowels | 60 | 120 |
+| Garden, bees and honey, later thunder | 60 | 120 |
+| Grandmother's corner, three other upgrades once a night, later 16 squares | 60 | 140 |
+| Bell tower | 150 | |
+
+**Measured** with the automatic player:
+
+- **60 nights in an empty village:** it won 51. With the numbers of step E2 it won 59, even without cakes. So enemies now wait 0.6 times as long between attacks, one more of each kind attacks at the same time, 6 at most, and she is safe for 1 second after a hit instead of 1.2.
+- **In a finished village** it won 60 of 60, so the end is easy.
+- **From an empty village to all nine moments** took 7, 7, 8 and 9 nights, with about 120 bricks a night. This player moves things into the chest between nights. A player that never does fills the bag with things and brings no bricks home, and one run then took 70 nights.
+
+**What is still weak**
+
+- **The bag and the chest.** Things pile up in the bag until she puts them into the chest by hand. It may want a button that stores everything, or things that go there by themselves when she comes home.
+- **The end gets easy,** and the Landlord of step G must be measured with a finished village as well as an empty one.
+- **Walking with the mouse goes straight** to the click and stops at a corner.
+- **The villagers are single pictures** that stand still. Step H draws them.
+- **The village is plain shapes,** and there is no sound of its own yet. Steps I and J.
+- **Nobody has tried it in a window or with a real gamepad.**
+
+### Step 121: Meet the Landlord
+
+This is step G of ActionRoguelite.
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** stages exist, but moving walls are hard to check.
+
+```text
+Do step 121 of the SHVLCHCK game engine, which is step G of ActionRoguelite: the Landlord, a boss whose walls move. Its version is 26.12.9.20.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The dungeon game in short", "The rules of ActionRoguelite" and "The data files of ActionRoguelite"), "What step C settled" to "What step F settled" with what csb said about them, "Rules for every step", in docs/man/AI-Guide.md the parts about fights, enemies, stages, bosses and warnings, games/prototypes/ActionRoguelite, src/Shvlchck.Fights and src/Shvlchck.Enemies. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Look at 00GameDevs-VFX-Library (effects/area) for warnings that are easy to read, only by reading; the folder is in docs/dev/Reference-Catalog.md. First compare this text with what the engine and the game can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- The hall is an empty room of the night plan. Climbing the rope in it ends the night.
+- The engine has stages for bosses. The Landlord was drawn and moved in step A2, in art/figures, and the game does not load it.
+- The bell of the village is the last lost thing. It hangs in the hall in the story, and here she can only have it at home when it was built.
+- The automatic player in tests/Shvlchck.ActionRoguelite.Tests/Nights plays whole nights, and tests/Shvlchck.ActionRoguelite.Tests/Village builds the village. The automatic player wins 51 of 60 nights without the village and all of them with it.
+
+Build, in this order:
+1. The Landlord as an entry in enemies.json: three stages, each with a list of attacks that repeats, so that a player can learn them. He throws furniture of the village and calls clods.
+2. What only he has, in C#: walls that move to and fro, digging in and coming up elsewhere, and the bell that dazes him when she strikes it while he is near. Then every blow counts. hall.json says how the walls move and how near he must be.
+3. The walls push the clods along. Nobody ends up inside one, and nobody is left without a way.
+4. Every attack shows a full warning on the ground before it can hurt.
+5. What happens after he falls: she climbs up and the night is won. The end of the story is step J.
+6. Saved nights of 26.12.9.19 go on.
+
+The check: first random play, then a player that knows how, as for the badger. Every stage can be won, with an empty village and with a finished one, and nothing hurts without a full warning. Measure how often it wins in both, and say which numbers you chose so that it is neither sure nor hopeless.
+
+Tests: each stage and attack, the bell, the moving walls with random positions so that nobody ends up inside one or without a way, warnings before hits, saving and going on, the check of the files, and the automatic player through all three stages. The 10,000 nights stay right. Nothing makes garbage while fighting. Look at each recorded picture before you save it, and show him in each stage.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.20.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step G settled" and the full prompt of step 122 (H) into Engine-Design.md, from its outline there.
+
+Done when csb can reach the hall, fight him with keys or a gamepad and win or lose. In your report, show him as pictures, say what you chose and what is still weak, and ask csb whether he is fair. Add it to ClaudeOnly/ToTest.md.
+```
+
+**Result:** done on 2026-12-31 as version 26.12.9.20. In `dotnet run --project games/prototypes/ActionRoguelite/src`, the Landlord waits in the hall below the third level, with three stages, walls that move and a bell. Whoever beats him climbs up and wins the night. csb has not played it yet, and whether he is fair is csb's to judge.
+
+#### What step G settled
+
+**What was different from the plan**
+
+- **He is already drawn and moves,** with one movement for each attack. His movements are in `src/data/figures` like all others, and `GameArt.PlannedFigureNames` is gone.
+- **The fight needed one new thing in the engine:** `EnemyGroup.TryMoveTo`, which puts an enemy somewhere else when there is room. Stages, open rests, hidden moves, shots, calls and the bar of a boss were there.
+- **The bell hangs in the hall in every night,** also when the bell tower stands in the village.
+- **One room can be tried at once,** with `ACTIONROGUELITE_ROOM` set to the name of a room file. Nothing is saved then.
+
+**The rules**
+
+- **`src/Halls`** has the walls (`PushingWalls`), the bell (`StruckBell`) and what connects them with him (`LandlordFight`). The first two know nothing about the game, and step K can move them.
+- **A wall closes a column of the map only when it covers all of it.** Before that it pushes everybody with `FindPush`. If somebody has no room, both walls wait. So nobody is ever inside one.
+- **One column stays free** between a wall and a pillar. The check of the files finds a hall where that is not so.
+- **Walls push and never hurt.** Their sign is yellow, and orange stays the color of an attack.
+- **He is only hit while a rest is open** (`onlyHitWhenOpen`). The bell begins the move `bell-dazed`, which is such a rest.
+- **He begins dazed,** so that a player learns at once what an open Landlord looks like.
+- **When he falls,** clods fall apart, walls go back, 12 bricks lie there, and the rope counts.
+
+**Numbers**
+
+| | Stage 1 | Stage 2 | Stage 3 |
+|---|---|---|---|
+| Health | 26 | 32 | 38 |
+| Tempo | 1.15 | 1.35 | 1.5 |
+| Seconds between attacks | 0.7 | 0.45 | 0.3 |
+| Attacks | Chairs, pounce, clods, chairs, one wall, pounce | Digs, stools, clods, one wall, two pounces, digs, stools | Both walls, everything, digs, clods, two pounces, stools, digs |
+
+- **Bell:** he must be within 1.7 tiles, is dazed for 3 seconds, and it needs 9 seconds after that.
+- **Walls:** 0.9 seconds of warning, 5 of 21 tiles, 2.4 tiles a second, 3 seconds there, and back with 1.6.
+
+**Measured** in 60 whole nights each, with an automatic player that hesitates in the hall like a person:
+
+| | Empty village | Finished village |
+|---|---|---|
+| Came to the hall | 50 | 58 |
+| Beat him | 40 (80 %) | 52 (90 %) |
+| Seconds of the fight, on average | 61 | 52 |
+| Longest fight | 107 | 119 |
+
+It mostly loses in the third stage. With the first numbers, it won every time and was never hit. A test plays 30 nights of each and fails when he gets sure or hopeless.
+
+**What is still weak**
+
+- **Nobody has fought him in a window or with a real gamepad,** and only csb can say whether he is fair.
+- **He and the bell cover each other** when he stands right behind it, which is where a player wants him.
+- **His sounds and those of the walls** were made for something else. Step J.
+- **The hall is plain.** Step I gives it door plates and furniture.
+- **After him comes only a page.** The bill of the village and the end of the story are step J.
+
+### Step 122: Draw everybody
+
+This is step H of ActionRoguelite.
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** pictures are hard to check.
+
+```text
+Do step 122 of the SHVLCHCK game engine, which is step H of ActionRoguelite: the finished pictures and movements of everybody. Its version is 26.12.9.21.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The dungeon game in short" and "The rules of ActionRoguelite"), "What step A2 settled" to "What step G settled" with what csb said about them, "Rules for every step", games/prototypes/ActionRoguelite with its folder art, and tests/Shvlchck.ActionRoguelite.Tests/Art, Figures and Halls. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. No other project fits especially well. Deep Sett and "Well, Spoken" are our own examples for how people and animals look and move. First compare this text with what the engine and the game can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- Figures are made of parts at joints. art/figures/<name>.json says how the parts look, and the art program (dotnet run --project games/prototypes/ActionRoguelite/art -- games/prototypes/ActionRoguelite) writes src/data/figures/<name>.json and .png from it. src/data/figures/<name>-movements.json is written by hand.
+- Seven figures are there: heroine, clod, rat, boar, toad, lantern mole and Landlord. The big clod is the small one, drawn larger. Boar, toad and lantern mole are a first drawing. The Landlord has one movement for each attack.
+- The four villagers and the quiet visitor are single pictures in src/data/things, and stand still.
+- Each thing in the bag has a picture of its own, item-*.png in src/data/things. What she wears cannot be seen on her, apart from the tool.
+- A part can have "onlyWith", as the chair in the Landlord's hand has. That is one way to put hats on her head.
+- A movement names moments, and FigureFilesTests checks that each move of the fight has a movement that fits its parts.
+
+Build, in this order:
+1. Look at everybody in recorded pictures, from all sides and in each movement, and write down what is weak. Correct the worst first.
+2. The heroine: all parts and movements with each of the three tools, and how she digs, rolls, throws, eats, is hit, is beaten and climbs the rope. The four hats show on her head, and boots too if it can be seen at her size.
+3. Clod and big clod, so that the big one is a figure of its own, then rat, boar, toad and lantern mole.
+4. The Landlord: his attacks, how he digs, how he is dazed and beaten.
+5. The villagers and the visitor as figures that breathe, look at her and talk.
+6. The pictures of the things in the bag, wherever two are hard to tell apart.
+
+The rules do not change. The pictures follow the warnings, whatever times the data has, and a sign on the ground is never covered by a figure in a way that hides it.
+
+Memory and loading time for a whole night stay within the limit of step A2: 8 MB on the graphics card for each figure, and 64 MB for all that are loaded at once. GameArtTests keeps the first one. Add a test for the second, and measure how long the game takes to load. If a figure gets too large, draw its dark shapes at half size first.
+
+Tests: each figure has every movement that the game asks for, with moments that fit, each hat shows only while she wears it, memory of each and of all, the art program writes the same files again, and nothing makes garbage while everybody moves. Look at each recorded picture before you save it.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.21.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step H settled" and the full prompt of step 123 (I) into Engine-Design.md, from its outline there.
+
+Done when everybody has finished pictures and movements in the game. csb looks at the pictures before step I: attach one picture with everybody side by side, and short animated pictures of the heroine with each tool, of each enemy and of the Landlord. Say what you chose and what is still weak, and ask csb whether they belong together and who is still wrong. Add it to ClaudeOnly/ToTest.md.
+```
+
+#### What step H settled
+
+**What was different from the plan**
+
+- **A figure could show only one chosen thing.** `FigureActor.Chosen` is a set of names now, so that a hat, boots and a tool show together.
+- **The rules do not know that somebody climbs.** The night ends at once. `RoomPicture.StepClimbing` only moves the picture, behind the page that ends the night.
+- **In the bag, only the helmet and the cooking pot looked alike.** The helmet is brass now.
+
+**How it works**
+
+- **13 figures:** heroine, clod, big clod, rat, boar, toad, lantern mole, Landlord, visitor, baker, smith, beekeeper and grandmother. `GameArt.FigureNames` lists them.
+- **What she wears** has the same name in `items.json` and in `onlyWith` of her parts. `HeroineFigure` asks `Belongings.Hat` and `Belongings.Boots` in every step. A test fails when a new hat or new boots have no part.
+- **The jar that she throws** is in her left hand until it flies. Its part has the name of the move.
+- **`PersonFigure`** is whoever stands and talks: breathes, turns to her within 3.2 tiles, and opens and shuts the part `open-mouth`. It uses `villager-movements.json`.
+- **Mouths of enemies:** `calm` and `angry`, for whoever has them.
+- **Dark shapes** are saved at half size, and the file says so with `darkShapesSmaller`.
+
+**Measured** on csb's PC:
+
+| What | Result |
+|---|---|
+| Memory of the heroine, with everything that she can hold and wear | 7.97 MB of 8 |
+| The Landlord | 4.5 MB |
+| Each other figure | 0.8 to 1.7 MB |
+| All 13 together | 25 MB of 64 |
+| The game to its first picture, release build | 1.0 to 1.2 seconds, and 2.6 to 5 the first time |
+| Drawing everything again with the art program | About 75 seconds |
+
+**The heroine is full.** Whoever wants to give her another hat or tool has to save memory somewhere else first, such as with fewer sides for a part that hardly turns.
+
+**What is still weak**
+
+- **Only csb can say whether they belong together,** and who is still wrong. They were looked at in recorded pictures, not in a window.
+- **She is hard to see while she climbs,** because the page that ends the night is dark.
+- **A part can jump** from one drawn side to the next in a turn, for one picture.
+- **All villagers move alike.** Step J can give each one a gesture when they have more to say.
+- **Bees, jars in the air, chairs and stools** are single pictures.
+
+### Step 123: Draw below and above
+
+This is step I of ActionRoguelite.
+
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** shapes, lamps and recipes exist.
+
+```text
+Do step 123 of the SHVLCHCK game engine, which is step I of ActionRoguelite: the finished tunnels, the village and all effects. Its version is 26.12.9.22.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The dungeon game in short", "The village above the tunnels", "How ActionRoguelite looks", "Effects of ActionRoguelite from SFXEDTR" and "The rules of ActionRoguelite"), "What step A settled" to "What step H settled" with what csb said about them, "Rules for every step", games/prototypes/ActionRoguelite with its folder art, and tests/Shvlchck.ActionRoguelite.Tests/Rooms, Halls and Village. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. For ideas only, and only by reading: three.js (examples/), for simple shapes that look good. Its folder is in docs/dev/Reference-Catalog.md. First compare this text with what the engine and the game can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- A room is a text map in src/data/rooms. RoomShapes and RoomMeshes make its walls, pillars, holes and patches of soft earth from it, and src/data/room-look.json says how all rooms look: heights, pictures, torches and dust. There is one look for all of them.
+- The pictures of walls and grounds are in src/data/surfaces, drawn by the art program from art. lights.json has two lights, torches and moonlight, and the player can change between them and between three views to compare.
+- A night has three levels and the Landlord's hall. The hall has pillars, two walls that move and the bell, and is plain otherwise.
+- The village is one map in village.json, built from plain shapes by VillagePicture and PlainShapes: five places, five buildings with two sizes in the rules, houses, trees, the well and the chest. A building rises when it is paid for.
+- Everybody is drawn and moves since step H. All figures need 25 MB of 64 on the graphics card. The heroine is at her limit of 8 MB.
+- src/data/effects has 19 recipes from SFXEDTR. Several are used for something that they were not made for.
+- The sign of an attack is orange and the sign of a wall is yellow. Nothing else on the ground may look like them.
+
+Build, in this order:
+1. Three kinds of tunnel, one for each level: badger tunnels with roots, a cellar full of sunken village things, and the Landlord's tidy corridors with door plates. Each has its own walls, ground, pillars, lamps, dust and things that stand around. Which look belongs to which level is in the data. Things that stand around never block a way, hide a sign or look like something to pick up.
+2. The Landlord's hall in the look of his corridors, with door plates and the furniture that he throws.
+3. The village with its houses and its two sizes of each building, so that one sees from the well what was built and what is missing. Grass and wind, trees, lamps in the windows, and the evening sky.
+4. Lamps and moods: each level, the hall, the resting place and the village have a light of their own. Choose the best view and light, say why, and leave the other ones in the game until csb has chosen.
+5. All effects from the table in "Effects of ActionRoguelite from SFXEDTR". Go through every event of the game, list which effect it has and which one it should have, and fill the gaps. Take effects from the library by rule 4. A new recipe goes back into the library by rule 2.
+6. Look at recorded pictures of each kind of room, the hall and the village, each with a fight or people in it, and correct the worst first.
+
+The rules do not change. The heroine, every enemy and every sign have to be seen at once in each kind of tunnel, also in a crowd. "Calm effects" in the settings also counts for everything new.
+
+Measure the heaviest fight (300 enemies, all jars, sparks and fire) at 1280 by 720, 1920 by 1080 and 2560 by 1440 in a release build: the time of a step, of making the picture on the processor, and of the graphics card if it can be had. It has to stay below 16 milliseconds for each picture at 1920 by 1080. Measure the memory of all pictures and the time until the first picture again. In step H, that was 1.0 to 1.2 seconds, and 2.6 to 5 the first time.
+
+Tests: every level has a look and every look exists, what stands around blocks no way and covers no mark of a room, every building has a shape for each of its sizes, every effect that the game names exists and is used, the signs are different enough from every ground, the art program writes the same files again, and nothing makes garbage. Look at each recorded picture before you save it.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.22.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step I settled" and the full prompt of step 124 (J) into Engine-Design.md, from its outline there.
+
+Done when a whole night and the village look finished. Attach one picture of each kind of tunnel, of the hall and of the village before and after everything is built, and a short animated picture of a large fight. Say what you chose and what is still weak, and ask csb which view and which light should stay. Add it to ClaudeOnly/ToTest.md.
+```
+
+#### What step I settled
+
+**What was different from the plan**
+
+- **The village had one shape for both sizes of a building.** Each of the nine moments of building has a model of its own now.
+- **The table of effects was mostly met by step G already.** What was missing were the quiet moments: something waits, is found, is eaten, is chosen, or the last heart is left.
+- **Four effects that the game needed were not in the library.** For one of them, the flames of the hot heels, the game had a drawn picture. They are in SFXEDTR now: `honey-splash`, `picked-up`, `light-from-a-chest` and `ground-flames`.
+- **Nothing in `src` of the engine changed.**
+
+**How it works**
+
+- **`room-look.json`** has four tunnels: `badger-tunnels`, `sunken-cellar`, `landlords-corridors` and `landlords-hall`. Its list `levels` gives each level a tunnel and a light, and `rooms` does it for the resting place and the hall. `RoomLookFile.FindTunnel` and `FindLight` ask it.
+- **`models.json`** has 50 models from four shapes: box, roof, round and ball. `ModelBuilder` joins the pieces that look alike and puts a dark line around them, and `ModelShelf` keeps them on the graphics card.
+- **`RoomThings` and `WallThings`** choose what stands around: on walls behind which nobody can stand, in front of the back wall, and on pillars. Ways, torches, holes, soft walls and promised things stay free. The same room always gets the same things.
+- **`VisitShow`** shows what happens in a room outside of the fight.
+- **`VillageMeadow`** draws the grass, which bends around people, and `VillageCamera` follows her. `village.json` has three lights with their skies.
+- **The key for the light** goes through the light of the place, torches and moonlight. In the village it goes through evening, blue hour and golden afternoon.
+- **`ACTIONROGUELITE_ROOM`** also takes a level, such as `wide-hall@2`.
+
+**Which event has which effect**
+
+| Event | Effect |
+|---|---|
+| She swings, and hits | The band of the tool with `metal-sparks`, `earth-hit`, a white flash and the number |
+| She is hit, falls | `heavy-hit`, `dust-cloud` |
+| She rolls, digs | `copies-behind-a-dash`, `flying-soil` |
+| The last heart is left | `danger-at-the-edges`, at half strength |
+| Somebody is beaten, climbs out or falls into a hole | `clod-burst` |
+| Somebody comes out of the ground | `burst-from-the-ground` |
+| The ground shakes, prickles, thunder | `ground-slam` |
+| Honey lands, hot heels | `honey-splash`, `ground-flames` |
+| A heart, a cake, a brick | `healing` with "+1" or "+2", `picked-up` with "+1" |
+| A soft wall is hit, breaks | `earth-hit`, `crumbling-earth` |
+| A chest or lost thing waits, is found | `treasure-light`, `light-from-a-chest` |
+| An upgrade is chosen | `level-up` with its name |
+| The Landlord: bell, dazed, digs, blocked, next stage, beaten | `bell-rings`, `stunned`, `running-mound`, `blocked-blow`, `shock-wave`, `confetti` |
+| A chair or stool breaks | `splinters` |
+| A building rises | `dust-cloud` and `confetti` |
+| The village, always | `chimney-smoke`, `fireflies`, `falling-leaves`, `meadow` and a light breeze |
+
+**What was chosen until csb decides**
+
+- **View: Middle (50 degrees).** The low one shows less of the ground between people, and signs on it look narrower. The high one shows less of the walls and doors. The differences are small.
+- **Light: each place its own.** One sees at once how deep she is, and every sign was looked at in it. Torches and moonlight are the same on every level, and moonlight takes the color out of the soft earth.
+- **The village: evening.** Windows and lamps glow, and people are still easy to see. The blue hour is prettier for the lamps but darker, and in the afternoon the lamps hardly count.
+
+**Measured** on csb's PC while it was in use, in a release build, with 300 enemies, every upgrade, jars, sparks and fire, in milliseconds:
+
+| Picture | Rules | Figures and effects | Making the picture | Graphics card, estimated |
+|---|---|---|---|---|
+| 1280 by 720 | 1.0 | 1.1 | 1.3 | 2 |
+| 1920 by 1080 | 0.6 | 0.6 | 1.3 | 4 to 5 |
+| 2560 by 1440 | 0.6 | 0.6 | 1.3 | 11 |
+
+- **The graphics card is an estimate:** the whole time with reading the picture back, less the same with an empty picture. At 1920 by 1080, about 7 of the 16 milliseconds are used.
+- **Memory of all pictures:** 40 MB. Figures are 25, things 8 and surfaces 7.
+- **Until the first picture:** 1.5 to 1.8 seconds, and 3.4 the first time. That is about half a second more than in step H.
+
+**What is still weak**
+
+- **Clods are brown on the brown ground of the first level.** Their line and shadow set them apart. A lighter ground would be the next thing to try.
+- **The smoke of the chimneys** looks like a row of pink beads.
+- **The copies behind a roll** are plain blue shapes, and easy to miss.
+- **A honey puddle and a lamp** have nearly the same color.
+- **Confetti under the ground** is a matter of taste.
+- **Everything was looked at in recorded pictures,** not in a window.
+
+### Step 124: Tell the story
+
+This is step J of ActionRoguelite.
+
+**Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** follows earlier games.
+
+```text
+Do step 124 of the SHVLCHCK game engine, which is step J of ActionRoguelite: the story, the missing pages, sounds and music. Its version is 26.12.9.23.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-SeenFromAbove.agent.md for conversations, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "The dungeon game in short", "The village above the tunnels", "The rules of ActionRoguelite" and "The song of ActionRoguelite"), "What step A settled" to "What step I settled" with what csb said about them, "Rules for every step", in docs/man/AI-Guide.md the parts about conversations, "Music that follows the game", "Sounds that are made while they play" and "Sounds that come from a place, and rooms", games/prototypes/ActionRoguelite, and its tests. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. No other project is needed: Shvlchck.Conversations does what YarnSpinner would. First compare this text with what the engine and the game can do now, and correct it where the two differ.
+
+What the steps before left for you:
+- The title screen, pause, settings, keys and buttons, "How to play", the licenses, the map of a night and the page after a night are there. Look at each one, and finish what is plain or missing.
+- The four villagers have conversations in src/data/conversations, with one short part for each state of their building: missing, home, built and large. The quiet visitor has single sentences in night-look.json.
+- PersonFigure opens and shuts the mouth of whoever talks. All villagers share two movements.
+- The bell tower ends the story by its rules, but nothing is said or shown.
+- Every event has an effect since step I, and the table there lists them. src/data/sounds has 23 sounds. Several were made for something else, such as the rumble of the walls, picking up, moving and eating.
+- The heroine's figure is at her limit of 8 MB. Give her no new parts.
+- The looks and lights of all places are data. csb may have chosen a view and a light by now. If so, take the others out, with the keys, the lines in the manual and the tests that belong to them.
+
+Build, in this order:
+1. The beginning: why the village is full of holes, who the Landlord is, and why she goes down. Short, with pictures from the game itself, and any key skips it. It comes once for each new game.
+2. What the villagers say: more for each state, something new after each night, and something about what she found or how the night ended. Nobody says the same twice in a row while there is something new.
+3. The Landlord's reminders: he writes about the rent, politely and more and more offended, after nights and while buildings rise. He also speaks at the beginning of his fight, at each new stage and when he is beaten.
+4. The end, when the bell hangs in its tower. After it, one can go on playing.
+5. A page after each night with what was found, how far she came and what is still missing at home.
+6. Sounds that are made while they play for steps, hits and earth, so that none sounds the same twice, and an echo in the tunnels that is different in each kind of tunnel and in the hall. Replace the sounds that were made for something else. The villagers and the Landlord murmur, and no words are spoken.
+7. Music: music.json with the states village, tunnels, fight and landlord, and short tunes for a cleared room, an upgrade, a treasure, a lost thing that comes home, being beaten and winning. The engine changes between them. The song is written in a thread of its own. If it is not there yet, build and test everything with a song that the repository has, say so in the report, and leave one place to change.
+
+The story has to be true after all three endings of "Well, Spoken". In one of them the badger has left for good. So here the badger is simply not at home, and nobody says why. Read how "Well, Spoken" ends before you write a line about him. The tone is that of the other games: warm, dry and short. No cult, no followers, no sacrifice.
+
+The rules do not change, and no text ever stops a fight. Every text is in a data file. "Calm effects" also counts for everything new. All texts fit in a narrow and a wide window, and with large text.
+
+Tests: every conversation can be read to its end in every state of the village, every state has something new to say, each reminder comes at its time and only once, the beginning comes once and can be skipped, the end comes after the bell tower and the game goes on, a saved game from before this step still opens, every sound and every state of the music that the game names exists and is used, and nothing makes garbage while it plays. Look at each recorded picture before you save it. You cannot hear the sounds, so measure their loudness and length, and say that csb has to listen.
+
+Raise the version, and update the manual and README of the game, docs/dev/makingof/R26.12.09.23.md, the changelog, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push. At the end, write "What step J settled" and the full prompt of step 125 (K) into Engine-Design.md, from its outline there.
+
+Done when a new player understands from the game alone why she goes down, how it ends and what is still missing. Attach pictures of the beginning, a talk, a reminder, the page after a night and the end. Say which sounds and texts csb should hear and read first, and what is still weak. Add it to ClaudeOnly/ToTest.md.
+```
+
+#### What step J settled
+
+**What was different from the plan**
+
+- **The song was ready.** It is `songs/action-roguelite.song`, and `music.json` is the one place that names it.
+- **The middle view stays,** because csb chose it on 2026-12-31. The two others, their key and their lines are gone. The light is not chosen yet, so all lights and the key L stay.
+- **Steps, hits, earth and the walls are made while they play,** and the six sound files that nothing names any more are gone.
+- **The page after being beaten is new.** Before, she woke in the village at once.
+- **Nothing in `src` of the engine changed.** Conversations, music, voices, made sounds and rooms already did all of it.
+
+**How it works**
+
+- **`story.json`** has the pages of the beginning and the end, the letters after a night and while buildings rise, what the Landlord says in his hall, the voice of everybody and how the Landlord looks in the village.
+- **`Storyteller`** gives the pages that are due when she comes into the village or a building has risen. The beginning comes first and only in a new village, then the end, then a building letter, then a night letter. Each comes once.
+- **`StoryFacts`** tells the conversations how the last night ended (`after-rope`, `after-beaten`, `after-won`), and which of six gossip lines it is. Facts beginning with `said-` stay, and those with `tonight-` count until the next night is over.
+- **`LandlordSpeech`** watches the fight and never stops it.
+- **`Acoustics`** gives each kind of tunnel its echo from `room-look.json`, with its own sound of a step.
+- **`GameAudio`** tells the music the states `village`, `tunnels`, `fight` and `landlord` and asks for the short tunes, and lets whoever speaks murmur.
+
+**What was chosen until csb says otherwise**
+
+- **A page turns** with Enter, Space, a click, or the keys for swinging, rolling, digging, throwing, eating and the bag. Escape or Start skips all pages.
+- **Sounds get the echo of the place where she stands.** The effects do not say where each sound is.
+- **The voices** are babble voices made from one voice of the game Voices, with another pitch and speed for each person.
+
+**What is still weak**
+
+- **Nobody has heard any of it in the game.** Loudness and length of the sounds were measured, between 0.06 and 0.63 seconds with peaks from -12 to -1 dB.
+- **The village has few gossip lines,** six each, which come around again.
+- **The quiet visitor** still speaks single sentences without a voice.
+- **The Landlord in the village** is his figure standing still.
+
+### Step 125: Move shared parts into the engine and release
+
+This is step K of ActionRoguelite. **It begins only when csb says so,** after csb has played the whole game.
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** public names that stay, and new libraries in the engine.
+
+```text
+Do step 125 of the SHVLCHCK game engine, which is step K of ActionRoguelite: move its shared parts into the engine, show them in Common Ground and prepare the release. Its version is 26.12.9.24.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-Fights.agent.md, .github/agents/SHVLCHCK-Export.agent.md, the chapter "ActionRoguelite" in docs/dev/Engine-Design.md (above all "What the engine gains from ActionRoguelite", "How the corners stay separate", "The inventory as a part of the engine" and "The song of ActionRoguelite"), "What step A settled" to "What step J settled" with what csb said about them, "Rules for every step", docs/man/AI-Guide.md, docs/man/Engine-Systems.md, games/prototypes/ActionRoguelite and games/CommonGround. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. For ideas only, and only by reading, look at the projects in docs/dev/Reference-Catalog.md that fit what you move. First compare this text with what the engine and the game can do now, and correct it where the two differ.
+
+Before you start, ask csb which of the findings from playing the game should be fixed, and whether a light was chosen. If csb chose a light, take the others out with the key, the lines in the manual and the tests.
+
+Build, in this order:
+1. Decide which libraries the new parts become. Lit figures, joints, changing levels, numbers and the inventory can each be used without the others. Write the decision and the public names into Engine-Design.md before you move code.
+2. Move each system from the game into the engine, one at a time, and switch the game to it before you move the next. The game plays the same after each one. Each part gets XML documentation, tests of its own, clear mistakes that name the file and the line, and a small tested example in the guide. The inventory example is a bag and a chest. Crowds, fights and attack patterns are in the engine already.
+3. Put into the guide what had to change in the engine's fights because of this game, and into Engine-Systems.md which parts a game now takes.
+4. A new corner in Common Ground: a small lit cellar in 3D with a figure with joints, rooms that change, and the bag. If that is too much for one corner, it becomes two. Its pictures, sounds, effects and data are plain blocks and lines, and every name of them begins with placeholder_. It copies nothing from ActionRoguelite. It follows "How the corners stay separate", with its test, and new <Name> <folder> --like gets the new corner.
+5. Prepare the release of ActionRoguelite: its icon, manual, README, export for Windows and the Mac, the list of games, the roadmap and known issues. Downloads go on the Releases page of GitHub from now on, not into the repository, and the README files link there. Prepare the files and the text of the release, and csb publishes them. Do not publish anything yourself. ActionRoguelite is the first game that is released this way.
+
+The rules of the game do not change. Public names are chosen for any game, not after this one: no heroine, clod or Landlord in the engine.
+
+Tests: the tests of the game pass before and after each move, each new library has tests of its own without the game, the example of each part runs, the new corner keeps its rules and can be started and copied, and nothing makes garbage that made none before. Before the commit run all tests.
+
+Raise the version, and update the manuals and READMEs, docs/dev/makingof/R26.12.09.24.md, the changelog, release notes, known issues, roadmap and inspirations. Commit as "Rules for every step" says. Never push.
+
+After this step comes only one code review by ChatGPT with Claude's fixes, and then the release. There is no refactoring round and no documentation round for this game; the foundation round after it does both. Say this in the report, with what the review should look at first.
+
+Done when a new game can take each part without copying from ActionRoguelite, the game plays as before, and the files of the release are ready. Say which names csb should read first, and what is still weak. Add it to ClaudeOnly/ToTest.md.
+```
+
+- The parts of [chapter 4](#what-the-engine-gains-from-actionroguelite) that another game would use, with a small tested example of each in the guide. Crowds, fights and attack patterns are in the engine already.
+- The new systems move from the game into the engine here, and the game switches to them.
+- A new corner in Common Ground, the game that others copy from: a small lit cellar in 3D with a figure with joints, rooms that change, and the bag. If that is too much for one corner, it becomes two. Its rules are under [How the corners stay separate](#how-the-corners-stay-separate).
+- Which libraries they become is decided here. Lit figures, joints, changing levels, numbers and the inventory should be usable without each other. The inventory gets a small example in the guide: a bag and a chest.
+- What had to change in the engine's fights because of this game is in the guide.
+- Icon, manual, README, export, the list of games, roadmap and known issues.
+
+Afterward comes only one code review by ChatGPT with Claude's fixes, then the release and csb's push. There is no refactoring round and no documentation round for this game; the foundation round after it does both, as csb decided on 2026-12-31.
+
+**By agreeing to this plan, csb agrees that later games will use these parts.** That is the condition for moving them.
+
+#### What step K settled
+
+**Result:** a new game can take each part of ActionRoguelite from the engine, and Common Ground shows them in a lit cellar. The game uses the same parts and plays as before. The files of its release are ready, and csb publishes them.
+
+**The libraries.** The first seven were decided on 2026-12-31, before any code moved. The first five do not know each other, so a game can take one alone.
+
+| Library | What a game takes it for | Public names to read first | Needs |
+|---|---|---|---|
+| `Shvlchck.Numbers` | Numbers that upgrades and things change, always in the same order, with the reasons. Choosing upgrades to offer | `NumberSettings`, `NumberChange`, `NumberSource`, `NumberCounter`, `UpgradeOffers` | Core |
+| `Shvlchck.LevelPlans` | A plan of rooms from rules and a number, and a check that every plan can be finished | `LevelPlanRules`, `LevelPlanRoom`, `LevelPlanMaker`, `LevelPlan`, `LevelPlanCheck` | Core |
+| `Shvlchck.Inventory` | Bags, chests and places to wear things: what is where, and what is allowed. Things on the ground | `InventoryFile`, `ThingGrids`, `GridRule`, `ThingRule`, `ThingStack`, `MoveAnswer`, `GroundThings` | Core |
+| `Shvlchck.JointedFigures` | Large flat figures of parts, moved at their joints while the game runs, in a lit 3D world | `JointedFigureFile`, `JointedMovementsFile`, `JointedFigure`, `JointedActor`, `JointedPlayer` | Core, Graphics |
+| `Shvlchck.MapRooms` | Rooms in 3D from a tile map: ground, walls, corners, patches and holes. Things along the walls. Models from simple shapes | `RoomShapes`, `RoomLook`, `RoomMeshes`, `WallThings`, `ModelsFile`, `ModelShelf` | Core, Graphics, TileMaps |
+| `Shvlchck.InventoryViews` | A page with the squares of several grids, for the mouse, keys and a gamepad, and its picture | `InventoryPage`, `IInventoryGame`, `InventoryLookFile`, `InventoryPainter` | Core, Dragging, Graphics, Inventory, Menus |
+| `Shvlchck.Traps` | Holes that hold enemies, walls that break, walls that push, and a bell to strike | `DugHoles`, `SoftWalls`, `PushingWalls`, `StruckBell` | Core, Enemies, Fights, TileMaps |
+| `Shvlchck.TrapViews` | Pictures of these four in a 3D room | `DugHolesPicture`, `SoftWallsPicture`, `PushingWallsPicture`, `StruckBellPicture` | Core, Effects, Graphics, MapRooms, TileMaps, Traps |
+
+`TrapViews` was added while the traps moved. Without it, `Traps` would have needed the graphics, or every game would have drawn them itself.
+
+**What went into libraries that exist**
+
+| Part | Now in | Why there |
+|---|---|---|
+| `SoftSpot`, the soft shadow below a figure, and `Sprite.CreateStanding`, an upright lit picture with the right height | `Shvlchck.Graphics` | They need nothing else, so figures of one picture stand in the light without joints |
+| `AttackSigns` and `AttackSignLook`, the warnings and blows on the ground of a 3D room | `Shvlchck.FightViews` | They are the second view of the same attacks, beside `AttackPicture` |
+| `MovePart.KindName` and `JointedMovement.FindMoment`, which moment of a movement belongs to which part of a move | `Shvlchck.Fights` and `Shvlchck.JointedFigures` | The figures know no fights, and the fights know no figures |
+| `TileMap.Mirror` and `MirrorPlace`, `TileMap.FindMarks` and `TileMark.Middle` | `Shvlchck.TileMaps` | A room is mirrored without the plan. 19 places in our games looked for marks by hand |
+| The command `figures` | `tools/Shvlchck.Cli` | A game without drawn people gets some from blocks, with the same two files as a drawn one |
+| Names of data files that begin with `placeholder_` | `Shvlchck.Core` | csb decided on them, and an underscore was not allowed before |
+
+**What stayed in the game, because it makes this one game itself**
+
+| Part | Why |
+|---|---|
+| `Belongings` and the files beside it, `BagPage`, `BagHints` | What each thing of this game does, and what is written about it |
+| `UpgradeMath`, `HeroineOffers` | Which numbers the heroine and her tools have |
+| `LandlordFight` and `HallPicture` | The order of one boss. The walls and the bell are the engine's |
+| `RoomThings`, `TunnelMeshes`, `RoomView` | Which ways, signs and lights the tunnels have |
+| The village, the story, footprints and the echo of each place | They are the game |
+| `art/Cartoon`, the program that paints the figures from balls and sticks | It is the look of this game. The engine reads its two files and does not care who made them |
+
+**Later**
+
+- **`EnemyFigures`**, which chooses the movement of an enemy from what it does in a fight, is general in half of its code. A second game with joints and fights will show which half.
+- **The page with three cards** for an upgrade. `Shvlchck.Numbers` gives what is on them, and the game draws them. It becomes a part of the engine when a second game wants one.
+- **Traps and `AttackSigns` have no corner in Common Ground.** The cellar has no fight, because it is at its limit of 700 lines. They have tested examples in the guide.
+
+**Decisions**
+
+- **Why the names begin so.** `Shvlchck.Figures` already has `FigureFile`, `FigurePart` and `FigureMovement` for the people of "Well, Spoken", and there are plans for roads, grass and turns. So the new ones begin with `Jointed` and `LevelPlan`.
+- **One corner is enough** for figures, rooms that change and the bag. It stands in the title menu after the lane.
+- **The corner's own files begin with `placeholder_`,** also its sounds and effects. Texts of menus and controls are in the shared files of Common Ground, which keep their names.
+- **All lights and the key L stay,** as csb decided on 2026-12-31. csb had nothing to correct in the game.
+- **A game takes the traps and not only the holes,** because all four end in the same few things: a move that begins, a body that is pushed, or a tile that changes.
+- **Downloads are on GitHub's Releases page.** `export` has `--to <folder>` for that, so no zip lies in the repository. The older downloads stay where they are.
+- **The first release of a game is 1.0.0.** Everything before was 0.1.0.
+
+**What is still weak**
+
+- **Each new part was used by one game** and one small corner. The names can still turn out to be too narrow. The second dungeon or the second inventory will show it.
+- **The heroine's pictures need 7.97 of the 8 MB** that one figure may have.
+- **A jointed figure looks right up to 60 degrees from above,** and its feet do not find uneven ground.
+- **The page with the bag** has one arrangement for wide and one for narrow windows, and no scrolling. A chest with more squares than fit needs smaller squares.
+- **The Mac version has not been built.** It needs csb's Mac.
+
+***
+
 ## Sources
 
 Checked on 2026-12-23, and the SDL releases again on 2026-12-24:
@@ -9578,6 +12564,7 @@ Checked on 2026-12-23, and the SDL releases again on 2026-12-24:
 - Source of .NET 11: [Vector3](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Vector3.cs) and [Quaternion](https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Quaternion.cs), and its [compiler for each processor](https://github.com/dotnet/runtime/tree/v11.0.0/src/coreclr/jit)
 - [Box3D](https://github.com/erincatto/box3d) and [Jolt Physics](https://github.com/jrouwe/JoltPhysics), read from the copies in the reference folder
 - For the platformer: [Celeste & TowerFall Physics](https://maddymakesgames.com/articles/celeste_and_towerfall_physics), read on 2026-12-25, and [The guide to implementing 2D platformers](https://www.gamedev.net/tutorials/programming/general-and-gameplay-programming/the-guide-to-implementing-2d-platformers-r2936/), which could not be opened from here
+- For the intro: [dav1d](https://code.videolan.org/videolan/dav1d), [Opus](https://opus-codec.org), [Meson](https://mesonbuild.com), [Ninja](https://github.com/ninja-build/ninja/releases) and [NASM](https://www.nasm.us), whose versions were looked up on 2026-12-30
 - [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross)
 - [FNA's advice on Native AOT](https://fna-xna.github.io/docs/appendix/Appendix-E:-NativeAOT-on-PC)
 - [Choosing a Claude model](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model) and [effort levels](https://platform.claude.com/docs/en/build-with-claude/effort)

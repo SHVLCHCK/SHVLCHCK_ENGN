@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
 
@@ -114,12 +114,36 @@ public sealed class PlayerFilesOpenerTests : IDisposable
 
         Assert.False(Open().IsPortable);
         Assert.Contains("nothing can be written into it", Assert.Single(notices));
+        Assert.Contains("none of the changes in data/game", notices[0]);
         Assert.Empty(questions);
     }
 
-    private PlayerFiles Open()
+    /// <summary>The folder mods is only read, so it counts where nothing can be written.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ChangedFilesCountFromTheFirstOneOn(bool isReadOnly)
     {
-        return new PlayerFilesOpener(ShowNotice, Ask).Open(PlayerFiles.InFoldersBeforeStart(OwnFolder, ProgramFolder), "Star");
+        using TestGameData game = new();
+        Directory.CreateDirectory(Path.Combine(ProgramFolder, "mods"));
+        File.WriteAllText(Path.Combine(ProgramFolder, "mods", "input.json"), """{ "formatVersion": 1, "actions": { "fly": ["keyF"] } }""");
+        Directory.CreateDirectory(DataFolder);
+        answer = false;
+
+        if (isReadOnly)
+        {
+            File.WriteAllText(Path.Combine(DataFolder, "config"), "");
+        }
+
+        Open(game.Data);
+
+        Assert.Equal(["fly"], game.Data.ReadInputFile()!.Actions.Keys);
+        Assert.Equal(!isReadOnly, File.Exists(Path.Combine(DataFolder, "game", "input.json")));
+    }
+
+    private PlayerFiles Open(GameData? data = null)
+    {
+        return new PlayerFilesOpener(ShowNotice, Ask).Open(PlayerFiles.InFoldersBeforeStart(OwnFolder, ProgramFolder, data), "Star");
 
         bool ShowNotice(string title, string message)
         {

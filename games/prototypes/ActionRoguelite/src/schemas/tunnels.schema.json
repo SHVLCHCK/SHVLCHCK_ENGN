@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tunnels",
+  "description": "How the tunnels are laid out each night.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "nights": {
+      "description": "How many nights there are. Each has a number from 1 to this one, and the same number always gives the same night. The check of the tests goes through all of them.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99999
+    },
+    "fade": {
+      "description": "How the picture disappears and comes back between two rooms.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color that covers the picture.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "secondsToCover": {
+          "description": "How long it takes to cover the picture, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "secondsCovered": {
+          "description": "How long the picture stays covered, in seconds. The next area is made ready meanwhile.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "secondsToUncover": {
+          "description": "How long it takes until the next area shows, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "color",
+        "secondsToCover",
+        "secondsCovered",
+        "secondsToUncover"
+      ],
+      "additionalProperties": false
+    },
+    "plan": {
+      "description": "Which places a night has, and the ways between them. The kinds are those of the rooms.",
+      "type": "object",
+      "properties": {
+        "kinds": {
+          "description": "What kinds of places there are. The names are your own, such as fight or treasure, and each room says of which kind it is.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "mayRepeat": {
+                "description": "True when it can be next to itself, and several times in a row of places. Without it, there is at most one in a row, and none in the row after it.",
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "ways": {
+          "description": "How many ways lead on from a place, as long as there are so many places to go to.",
+          "type": "object",
+          "properties": {
+            "least": {
+              "description": "At least so many.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9
+            },
+            "most": {
+              "description": "At most so many. A room needs as many exits.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9
+            }
+          },
+          "required": [
+            "least",
+            "most"
+          ],
+          "additionalProperties": false
+        },
+        "levels": {
+          "description": "The levels, from the first to the last. Every way leads to the next row, and from the last row of a level to the next level. The first row of the first level has one place, because the plan begins there.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rows": {
+                "description": "The rows of places, one after another. The player goes to one place of each row.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "places": {
+                      "description": "How many places there are.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9
+                    },
+                    "kinds": {
+                      "description": "Which kinds they can have, and how often. A kind with 2 comes twice as often as one with 1, and one with 0 never comes.",
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "required": [
+                    "places",
+                    "kinds"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "kinds",
+        "ways",
+        "levels"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "nights",
+    "fade",
+    "plan"
+  ],
+  "additionalProperties": false
+}

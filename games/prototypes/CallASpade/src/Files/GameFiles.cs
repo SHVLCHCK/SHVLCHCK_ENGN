@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Games.CallASpade.Rules;
@@ -17,7 +17,6 @@ namespace Shvlchck.Games.CallASpade.Files;
 /// <param name="Conversations">The conversations that <paramref name="Story"/> names, by their file.</param>
 /// <param name="Lines">What the guests say during a game.</param>
 /// <param name="Sounds">The sounds.</param>
-/// <param name="Music">The music.</param>
 internal sealed record GameFiles(
     IReadOnlyList<DuelSetup> Setups,
     IReadOnlyList<Guest> Guests,
@@ -35,8 +34,7 @@ internal sealed record GameFiles(
     StoryFile Story,
     IReadOnlyDictionary<string, ConversationFile> Conversations,
     LinesFile Lines,
-    SoundsFile Sounds,
-    MusicFile Music)
+    SoundsFile Sounds)
 {
     /// <summary>Gives what a duel is played with.</summary>
     /// <param name="cards">The place of the guest whose cards are in the deck.</param>
@@ -102,8 +100,6 @@ internal sealed record GameFiles(
         ThrowIfWrong(LinesFile.FileName, lines.FindMistakes(names));
         SoundsFile sounds = data.Read(SoundsFile.FileName, SoundsFile.Format);
         ThrowIfWrong(SoundsFile.FileName, sounds.FindMistakes());
-        MusicFile music = data.Read(MusicFile.FileName, MusicFile.Format);
-        ThrowIfWrong(MusicFile.FileName, names.Contains(music.SlyGuest) ? [] : [$"'slyGuest' is '{music.SlyGuest}', who is no guest."]);
 
         return new GameFiles(
             setups,
@@ -122,7 +118,6 @@ internal sealed record GameFiles(
             story,
             ConversationFile.LoadAll(data, story.ListConversations(), story.Box, ["won", "lost"]),
             lines,
-            sounds,
-            music);
+            sounds);
     }
 }

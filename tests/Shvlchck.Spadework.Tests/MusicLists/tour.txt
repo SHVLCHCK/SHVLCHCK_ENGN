@@ -1,0 +1,2 @@
+4: songs/spadework.song, exploration, tune none, Intro, volume 0.8
+259: songs/spadework.song, exploration, tune none, A, volume 0.8

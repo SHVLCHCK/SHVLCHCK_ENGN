@@ -1,5 +1,5 @@
-// 261227_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -40,6 +40,17 @@ public sealed record ConversationFile
 
     internal static DataFormat<ConversationFile> Format { get; } = new(
         "conversation", version: 1, "What somebody says, and what the player can answer.", ConversationsJson.Default.ConversationFile);
+
+    /// <summary>
+    /// Gives which facts this conversation can set, and what has to be set before, so that a check of what a player can reach knows it.
+    /// It looks at every way through the conversation and at the facts that the ways need. It does not look at <c>unless</c> and at the
+    /// order of the beginnings, so it can say that something is reachable when one of these closes it.
+    /// </summary>
+    /// <returns>The ways in which facts are set. A part that several ways lead to can be in the list several times.</returns>
+    public IReadOnlyList<FactRule> ListFactRules()
+    {
+        return ConversationFactRules.List(this);
+    }
 
     /// <summary>
     /// Reads all conversations of a game and checks them together, because one can ask for a fact that another one sets. It finds ways that

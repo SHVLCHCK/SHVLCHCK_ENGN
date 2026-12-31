@@ -1,0 +1,50 @@
+{
+  "$schema": "../schemas/items.schema.json",
+  "formatVersion": 1,
+  "items": {
+    "shovel": { "kind": "tool", "picture": "things/item-shovel.png", "tool": "shovel" },
+    "pickaxe": { "kind": "tool", "picture": "things/item-pickaxe.png", "tool": "pickaxe" },
+    "trowels": { "kind": "tool", "picture": "things/item-trowels.png", "tool": "trowels" },
+    "jar-of-bees": { "kind": "jar", "picture": "things/jar-of-bees.png", "jar": "bees" },
+    "jar-of-honey": { "kind": "jar", "picture": "things/jar-of-honey.png", "jar": "honey" },
+    "jar-of-thunder": { "kind": "jar", "picture": "things/jar-of-thunder.png", "jar": "thunder" },
+    "candle-helmet": { "kind": "hat", "picture": "things/item-candle-helmet.png", "changes": [ { "number": "sees-walls", "add": 1 } ] },
+    "cooking-pot": {
+      "kind": "hat", "picture": "things/item-cooking-pot.png",
+      "changes": [ { "number": "more-hearts", "add": 2 }, { "number": "speed", "times": 0.92 } ]
+    },
+    "beekeeper-hat": {
+      "kind": "hat", "picture": "things/item-beekeeper-hat.png",
+      "changes": [ { "number": "apron-bees", "add": 1 }, { "number": "jar-bees", "add": 2 } ]
+    },
+    "red-hat": {
+      "kind": "hat", "picture": "things/item-red-hat.png",
+      "changes": [ { "number": "swing-time", "times": 0.82 }, { "number": "more-hearts", "add": -1 } ]
+    },
+    "rolling-boots": {
+      "kind": "boots", "picture": "things/item-rolling-boots.png",
+      "changes": [ { "number": "roll", "times": 1.3 }, { "number": "speed", "times": 0.92 } ]
+    },
+    "felt-slippers": {
+      "kind": "boots", "picture": "things/item-felt-slippers.png",
+      "changes": [ { "number": "speed", "times": 1.1 }, { "number": "push", "times": 0.7 } ]
+    },
+    "hobnailed-boots": {
+      "kind": "boots", "picture": "things/item-hobnailed-boots.png",
+      "changes": [ { "number": "shake", "add": 1.2 }, { "number": "roll", "times": 0.85 } ]
+    },
+    "badger-boots": {
+      "kind": "boots", "picture": "things/item-badger-boots.png",
+      "changes": [ { "number": "dig-time", "times": 0.5 }, { "number": "hole-time", "times": 1.3 } ]
+    },
+    "clover": { "kind": "charm", "picture": "things/item-clover.png", "changes": [ { "number": "bricks", "times": 1.5 } ] },
+    "cracked-bell": { "kind": "charm", "picture": "things/item-cracked-bell.png", "changes": [ { "number": "burst", "add": 1.3 } ] },
+    "honey-spoon": {
+      "kind": "charm", "picture": "things/item-honey-spoon.png",
+      "changes": [ { "number": "cake-hearts", "add": 1 }, { "number": "honey-time", "times": 1.4 } ]
+    },
+    "horseshoe": { "kind": "charm", "picture": "things/item-horseshoe.png", "changes": [ { "number": "pull", "times": 2 } ] },
+    "honey-cake": { "kind": "food", "picture": "things/item-honey-cake.png", "mostInSquare": 5 },
+    "brick": { "kind": "brick", "picture": "things/brick.png", "mostInSquare": 20 }
+  }
+}

@@ -1,10 +1,10 @@
 // 261226_code
-// 261226_documentation
+// 261230_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Games.MarbleRun.Files;
 
-/// <summary>The contents of <c>best-times.json</c>, which is kept for the player.</summary>
+/// <summary>The contents of <c>best-times.json</c>, in which the game kept its times before the engine did. It is only read.</summary>
 internal sealed record BestTimesFile
 {
     public const string FileName = "best-times.json";

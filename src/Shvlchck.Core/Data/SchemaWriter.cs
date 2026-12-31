@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261231_code
+// 261231_documentation
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -217,7 +217,7 @@ internal static class SchemaWriter
 
         if (file is not null)
         {
-            WriteSharedProperties(writer, file.Version);
+            WriteSharedProperties(writer, file);
         }
 
         foreach (DataProperty property in group.Properties)
@@ -234,7 +234,7 @@ internal static class SchemaWriter
         writer.WriteBoolean("additionalProperties", false);
     }
 
-    private static void WriteSharedProperties(Utf8JsonWriter writer, int version)
+    private static void WriteSharedProperties(Utf8JsonWriter writer, DataFileShape file)
     {
         writer.WriteStartObject(DataFileShape.SchemaProperty);
         writer.WriteString("description", "The path from this file to its schema. The check command and code editors use it.");
@@ -243,7 +243,18 @@ internal static class SchemaWriter
 
         writer.WriteStartObject(DataFileShape.VersionProperty);
         writer.WriteString("description", "The version of this file format. It changes only when older files stop working.");
-        writer.WriteNumber("const", version);
+
+        if (file.OldestVersion == file.Version)
+        {
+            writer.WriteNumber("const", file.Version);
+        }
+        else
+        {
+            writer.WriteString("type", "integer");
+            writer.WriteNumber("minimum", file.OldestVersion);
+            writer.WriteNumber("maximum", file.Version);
+        }
+
         writer.WriteEndObject();
     }
 

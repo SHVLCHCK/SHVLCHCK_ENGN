@@ -20,6 +20,43 @@
     <NativeLibrary Include="$(Sdl3StaticLibrary)" />
   </ItemGroup>
 
+  <!--
+    The engine's intro, for a game that has "engineIntro" in its game.json. The export command gives the path of the video and the
+    folder of the decoders only then, so all other games are the same as if there were no intro.
+  -->
+  <PropertyGroup Condition="'$(ShvlchckExport)' == 'true'">
+    <HasEngineIntro>false</HasEngineIntro>
+    <HasEngineIntro Condition="'$(ShvlchckIntroVideo)' != ''">true</HasEngineIntro>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(HasEngineIntro)' == 'true'">
+    <DirectPInvoke Include="dav1d;opus" />
+    <NativeLibrary Include="$(ShvlchckVideoDecodersFolder)/libdav1d.a" />
+    <NativeLibrary Condition="$(RuntimeIdentifier.StartsWith('win'))" Include="$(ShvlchckVideoDecodersFolder)/opus.lib" />
+    <NativeLibrary Condition="$(RuntimeIdentifier.StartsWith('osx'))" Include="$(ShvlchckVideoDecodersFolder)/libopus.a" />
+    <!-- IntroSource in src/Shvlchck.Engine finds it by this name. -->
+    <EmbeddedResource Include="$(ShvlchckIntroVideo)" LogicalName="engine-intro.mp4" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(ShvlchckExport)' == 'true'">
+    <!-- Leaves out the player of the intro, or keeps it. See EngineIntroSwitch in src/Shvlchck.Engine. -->
+    <RuntimeHostConfigurationOption Include="Shvlchck.EngineIntro" Value="$(HasEngineIntro)" Trim="true" />
+  </ItemGroup>
+
+  <!-- While a game is being made, its option intro shows the video from the engine's folder. The decoders command gets the decoders. -->
+  <PropertyGroup Condition="'$(ShvlchckExport)' != 'true'">
+    <VideoDecodersPlatform>win-x64</VideoDecodersPlatform>
+    <VideoDecodersPlatform Condition="$([MSBuild]::IsOSPlatform('OSX'))">osx-arm64</VideoDecodersPlatform>
+    <VideoDecodersFolder>$(RepositoryRoot)artifacts/native/video-decoders/$(VideoDecodersPlatform)</VideoDecodersFolder>
+    <VideoDecodersFolderOfGame>$(OutsideGameFolder)artifacts/native/video-decoders/$(VideoDecodersPlatform)</VideoDecodersFolderOfGame>
+    <VideoDecodersFolder Condition="'$(OutsideGameFolder)' != '' and Exists('$(VideoDecodersFolderOfGame)/installed.txt')">$(VideoDecodersFolderOfGame)</VideoDecodersFolder>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(ShvlchckExport)' != 'true'">
+    <AssemblyMetadata Include="EngineIntroFolder" Value="$(RepositoryRoot)media/EngineIntroVideo" />
+    <AssemblyMetadata Include="VideoDecodersFolder" Value="$(VideoDecodersFolder)" />
+  </ItemGroup>
+
   <!-- A program finds its data through one of these. See GameData.Open in src/Shvlchck.Core. -->
   <ItemGroup Condition="'$(ShvlchckExport)' != 'true'">
     <!-- While a game is being made, it reads its data folder directly. -->

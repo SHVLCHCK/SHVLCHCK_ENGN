@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -20,7 +20,7 @@ internal readonly struct PieceMovement
         figure = ThingFrame.OfSprite(piece.Center, rotation: 0f, sprite.Facing, camera);
         pieceCenter = piece.Pattern.GetCenter(piece.Index);
 
-        ThingFrame thing = ThingFrame.OfSprite(sprite.Center, sprite.Rotation, sprite.Facing, camera);
+        ThingFrame thing = ThingFrame.OfSprite(sprite, camera);
         Vector3 middle = thing.FindPlace(piece.Center);
         MiddleSeenFromSprite = new Vector2(middle.X, middle.Y);
 
@@ -37,7 +37,9 @@ internal readonly struct PieceMovement
     /// <summary>Whether the piece certainly has nothing of the sprite.</summary>
     public bool HasNothing { get; }
 
-    /// <summary>Gives the sprite where the piece has moved it.</summary>
+    /// <summary>
+    /// Gives the sprite where the piece has moved it. A part of a figure is turned only by the shader, because it is stretched before it breaks.
+    /// </summary>
     public SpriteInstance Move(in SpriteInstance sprite)
     {
         SpriteInstance moved = sprite;
@@ -48,11 +50,17 @@ internal readonly struct PieceMovement
             Vector3 middleOfPiece = piece.Center + (figure.Right * pieceCenter.X) + (figure.Up * pieceCenter.Y);
             Quaternion turn = Quaternion.CreateFromAxisAngle(figure.Front, piece.Rotation);
             moved.Center = middleOfPiece + (Vector3.Transform(sprite.Center - middleOfPiece, turn) * piece.Size);
-            moved.Rotation += piece.Rotation;
+            moved.Rotation += sprite.Part.IsPart ? 0f : piece.Rotation;
             moved.Size *= piece.Size;
         }
 
         moved.Center += piece.Offset;
         return moved;
+    }
+
+    /// <summary>Gives the figure where the piece has moved it, for the order in which things are drawn.</summary>
+    public SpriteFigure? Move(SpriteFigure? partOf)
+    {
+        return partOf is SpriteFigure whole ? whole with { StandsAt = whole.StandsAt + piece.Offset } : null;
     }
 }

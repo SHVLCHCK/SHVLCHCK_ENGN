@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -28,7 +28,7 @@ internal static class RibbonBuilder
     /// <param name="list">Where the pieces go.</param>
     public static void Add(in Ribbon ribbon, ReadOnlySpan<RibbonPoint> points, in CameraPose camera, DrawList list)
     {
-        PieceMaker pieces = new(CreateLook(ribbon), ribbon.Layer, list);
+        PieceMaker pieces = new(CreateLook(ribbon), ribbon, list);
         Add(points, camera, ref pieces);
     }
 
@@ -86,7 +86,7 @@ internal static class RibbonBuilder
     {
         PaintingInstance look = CreateLook(ribbon);
         look.BottomLeft.W = PaintingInstance.BladePattern;
-        PieceMaker pieces = new(look, ribbon.Layer, list);
+        PieceMaker pieces = new(look, ribbon, list);
         float pixelSize = camera.Eye is null ? ribbon.Look.PixelSize : 0f;
 
         for (int index = 0; index + 1 < edges.Length; index++)
@@ -296,7 +296,7 @@ internal static class RibbonBuilder
     }
 
     /// <summary>Puts pieces of one band into the list.</summary>
-    private readonly struct PieceMaker(PaintingInstance look, int layer, DrawList list) : IBandPieces, IBandSquares
+    private readonly struct PieceMaker(PaintingInstance look, Ribbon ribbon, DrawList list) : IBandPieces, IBandSquares
     {
         public void Add(in BandCorners start, in BandCorners end, Color startColor, Color endColor)
         {
@@ -307,7 +307,7 @@ internal static class RibbonBuilder
             piece.TopRight = new Vector4(end.Left, 0f);
             piece.Color = PackedColor.From(startColor);
             piece.GlowColor = PackedColor.From(endColor);
-            list.Add(piece, layer, isLit: false);
+            list.Add(piece, ribbon.Layer, isLit: false, isBelowOthers: ribbon.IsBelowOthers);
         }
 
         public void AddSquare(Vector3 middle, float halfSize, Vector2 place, Color color)
@@ -324,7 +324,7 @@ internal static class RibbonBuilder
             square.Shine.Z = 1f;
             square.Color = PackedColor.From(color);
             square.GlowColor = square.Color;
-            list.Add(square, layer, isLit: false);
+            list.Add(square, ribbon.Layer, isLit: false, isBelowOthers: ribbon.IsBelowOthers);
         }
     }
 }

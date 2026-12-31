@@ -1,12 +1,12 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Files;
-using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Graphics;
+using Shvlchck.Platforming;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests;

@@ -1,7 +1,6 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using Shvlchck.Core;
-using Shvlchck.Music;
 using Shvlchck.Scenes;
 
 namespace Shvlchck.Games.WellSpoken.Files;
@@ -23,8 +22,8 @@ internal sealed record WellSpokenDirection : StageDirection
     [DataValue("The open jar that is closed again, by the name in cast.json.")]
     public string? Seal { get; init; }
 
-    [DataValue("A short tune of the song, such as when the water comes back.")]
-    public SongStinger? PlayStinger { get; init; }
+    [DataValue("A short tune of the song, such as when the water comes back, by its name in music.json.")]
+    public string? PlayStinger { get; init; }
 
     /// <summary>Says whether a jar is open. It breaks when it goes away.</summary>
     public static bool IsOpen(Stage stage, string jar)

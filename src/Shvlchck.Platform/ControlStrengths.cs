@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Platform;
@@ -48,6 +48,13 @@ internal sealed class ControlStrengths
     public void ReleaseAll()
     {
         Array.Clear(current);
+    }
+
+    /// <summary>Lets go of everything, and forgets the taps too, as if nothing had been pressed.</summary>
+    public void Forget()
+    {
+        Array.Clear(current);
+        Array.Clear(raised);
     }
 
     /// <summary>Forgets the taps that the step has seen.</summary>

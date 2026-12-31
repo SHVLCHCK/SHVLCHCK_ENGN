@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../schemas/quests.schema.json",
+  "formatVersion": 1,
+  "quests": [
+    {
+      "id": "lamp",
+      "name": "A light for the night",
+      "steps": [
+        { "doneWith": ["found-cellar-key"], "says": "Look into the chest." },
+        { "doneWith": ["opened-cellar-door"], "says": "Open the door with the key." },
+        { "doneWith": ["found-lamp"], "says": "Fetch the lamp behind the door." }
+      ],
+      "finished": "You have the lamp."
+    }
+  ]
+}

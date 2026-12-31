@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Diagnostics;
 using System.Globalization;
@@ -37,7 +37,7 @@ internal sealed class HeadlessRun(HeadlessArguments arguments, GameData data, Te
         {
             Save(arguments.OutputFolder, folder => Directory.CreateDirectory(folder));
             using HeadlessGame<TGame> game = HeadlessGame.Start(
-                createGame, seed, arguments.HasScreenshots, FindScreenSize(settings), data);
+                createGame, seed, arguments.HasScreenshots, FindScreenSize(settings), data, showsBoxes: arguments.ShowsBoxes);
             return Play(game, input, seed, steps, guard);
         }
         catch (ShvlchckException exception)

@@ -1,5 +1,5 @@
 // 261228_code
-// 261228_documentation
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Figures;
 using Shvlchck.Games.WellSpoken.Telling;
@@ -20,7 +20,7 @@ namespace Shvlchck.Games.WellSpoken.Files;
 /// <param name="Jars">How jars are opened, shine and break.</param>
 /// <param name="Stage">Where people stand, and in which light.</param>
 /// <param name="Reading">How the text looks, and how fast the story goes on.</param>
-/// <param name="Sounds">The sounds, the echoes and the song.</param>
+/// <param name="Sounds">The sounds and the echoes.</param>
 /// <param name="Menus">The menus.</param>
 /// <param name="Bank">The voices.</param>
 /// <param name="Feelings">How feelings change the voices.</param>

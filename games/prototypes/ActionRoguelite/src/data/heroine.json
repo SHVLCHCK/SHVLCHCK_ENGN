@@ -1,0 +1,24 @@
+{
+  "$schema": "../schemas/heroine.schema.json",
+  "formatVersion": 1,
+  "walk": {
+    "box": { "tilesWide": 0.6, "tilesHigh": 0.36 },
+    "tilesPerSecond": 4.6,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.08,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.3, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+  "tools": [
+    { "name": "shovel", "swing": "shovel-swing" },
+    { "name": "pickaxe", "swing": "pickaxe-swing" },
+    { "name": "trowels", "swing": "trowels-swing" }
+  ],
+  "jars": [
+    { "name": "bees", "move": "throw-bees", "picture": "things/jar-of-bees.png" },
+    { "name": "honey", "move": "throw-honey", "picture": "things/jar-of-honey.png" },
+    { "name": "thunder", "move": "throw-thunder", "picture": "things/jar-of-thunder.png" }
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hall-look",
+  "description": "How the hall of the Landlord looks and sounds.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "walls": {
+      "description": "The walls that come out of the sides.",
+      "type": "object",
+      "properties": {
+        "height": {
+          "description": "How high they are, in tiles. They have to be lower than the walls of the room, which hide them.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
+        "sides": {
+          "description": "The picture of their sides.",
+          "type": "string",
+          "x-dataFile": ".png"
+        },
+        "top": {
+          "description": "The picture of their upper side.",
+          "type": "string",
+          "x-dataFile": ".png"
+        },
+        "arrows": {
+          "description": "The color of the arrows on the ground where a wall comes. An attack has another color, because a wall hurts nobody.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "arrowsApart": {
+          "description": "How far apart the arrows are, in tiles.",
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 10
+        },
+        "arrowSize": {
+          "description": "How large an arrow is, in tiles.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "height",
+        "sides",
+        "top",
+        "arrows",
+        "arrowsApart",
+        "arrowSize"
+      ],
+      "additionalProperties": false
+    },
+    "bell": {
+      "description": "The bell and the ring on the ground around it.",
+      "type": "object",
+      "properties": {
+        "picture": {
+          "description": "The picture of the bell with its rope.",
+          "type": "string",
+          "x-dataFile": ".png"
+        },
+        "height": {
+          "description": "How high the picture is, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
+        "tilesUp": {
+          "description": "How high above the ground it ends, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "swingDegrees": {
+          "description": "How far it swings to each side when it is struck, in degrees.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 80
+        },
+        "ring": {
+          "description": "The color of the ring that shows how near somebody has to be.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "ringReady": {
+          "description": "The color of the ring while a blow on the bell would daze somebody.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "ringWidth": {
+          "description": "How wide the line of the ring is, in tiles.",
+          "type": "number",
+          "minimum": 0.005,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "picture",
+        "height",
+        "tilesUp",
+        "swingDegrees",
+        "ring",
+        "ringReady",
+        "ringWidth"
+      ],
+      "additionalProperties": false
+    },
+    "effects": {
+      "description": "The effects of what only this fight has.",
+      "type": "object",
+      "properties": {
+        "bell": {
+          "description": "When the bell is struck.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "wallMoves": {
+          "description": "At the foot of a wall that begins to move or stops.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "blocked": {
+          "description": "When a blow does nothing to him.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "digs": {
+          "description": "Above him while he digs. It goes with him.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "dazed": {
+          "description": "On him while the bell dazes him.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "nextStage": {
+          "description": "When he gets angrier.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "won": {
+          "description": "Where he stood when he is beaten.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "clodFalls": {
+          "description": "Where each of his clods falls apart when he is beaten.",
+          "type": "string",
+          "x-dataFile": ".json"
+        }
+      },
+      "required": [
+        "bell",
+        "wallMoves",
+        "blocked",
+        "digs",
+        "dazed",
+        "nextStage",
+        "won",
+        "clodFalls"
+      ],
+      "additionalProperties": false
+    },
+    "sounds": {
+      "description": "The sounds of what only this fight has.",
+      "type": "object",
+      "properties": {
+        "wallComes": {
+          "description": "When a wall begins to tremble.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "wallStops": {
+          "description": "When a wall stops.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "won": {
+          "description": "When he is beaten.",
+          "type": "string",
+          "x-dataFile": ".wav"
+        }
+      },
+      "required": [
+        "wallComes",
+        "wallStops",
+        "won"
+      ],
+      "additionalProperties": false
+    },
+    "title": {
+      "description": "His name above the bar with his stages.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "The name.",
+          "type": "string"
+        },
+        "top": {
+          "description": "Where it begins, as a part of the height of the picture from the upper edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "lineHeight": {
+          "description": "How high a line is, as a part of the height of the picture.",
+          "type": "number",
+          "minimum": 0.005,
+          "maximum": 0.5
+        },
+        "color": {
+          "description": "Its color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "text",
+        "top",
+        "lineHeight",
+        "color"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "walls",
+    "bell",
+    "effects",
+    "sounds",
+    "title"
+  ],
+  "additionalProperties": false
+}

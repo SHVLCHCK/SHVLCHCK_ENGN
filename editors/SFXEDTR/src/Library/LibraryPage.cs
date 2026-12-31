@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -9,8 +9,12 @@ using Shvlchck.Panels;
 
 namespace Shvlchck.Editors.SFXEDTR;
 
-/// <summary>The library: themes and filters on the left, and cards with pictures beside them.</summary>
-internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, EditorFile file)
+/// <summary>One half of the library, with filters on the left and cards with pictures beside them: what can be seen, or what is only heard.</summary>
+/// <param name="library">All effects.</param>
+/// <param name="pictures">The pictures on the cards.</param>
+/// <param name="file">The sizes of the page.</param>
+/// <param name="hasSounds">Whether it has the effects that are only heard. An effect says itself what it is, so no list has to be kept.</param>
+internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, EditorFile file, bool hasSounds)
 {
     /// <summary>The height of the two lines below a picture, in units.</summary>
     private const float CardTextHeight = 56f;
@@ -18,6 +22,9 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
     private const float CardPadding = 8f;
     private const float ThemeLineHeight = 26f;
     private const float FavoriteMarkSize = 10f;
+
+    /// <summary>"Everything" and one theme. Then there is nothing to choose.</summary>
+    private const int NamesWithOneTheme = 2;
 
     private static readonly string[] WorldNames = ["2D and 3D", "2D", "3D"];
     private static readonly string[] StyleNames =
@@ -36,9 +43,10 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
     private string countText = "";
     private string problemText = "";
     private bool isFound;
-    private readonly NewEffectForm form = new(library);
+    private readonly NewEffectForm form = new(library, hasSounds);
     private bool isMaking;
-    private IReadOnlyList<ShelfEffect> unsaved = [];
+    private IReadOnlyList<ShelfEffect> allUnsaved = [];
+    private ShelfEffect[] unsaved = [];
     private string[] unsavedNames = [];
 
     public LibraryFilter Filter { get; private set; } = new();
@@ -70,7 +78,7 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
         if (isMaking)
         {
             Hovered = null;
-            screen.BeginArea("new effect", AreaSide.Rest);
+            screen.BeginArea(hasSounds ? "new sound" : "new effect", AreaSide.Rest);
             NewEffect? made = form.Show(screen, page.IsBegun, out bool wasCancelled);
             screen.EndArea();
             isMaking = made is null && !wasCancelled;
@@ -96,9 +104,9 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
 
     private ShelfEffect? ShowFoundCards(ToolScreen screen)
     {
-        screen.BeginArea("cards", AreaSide.Rest);
+        screen.BeginArea(hasSounds ? "sound cards" : "cards", AreaSide.Rest);
 
-        if (screen.SearchField("search", ref words, "Search, such as boom or night"))
+        if (screen.SearchField("search", ref words, hasSounds ? "Search, such as rain or metal" : "Search, such as boom or night"))
         {
             FindCards();
         }
@@ -127,13 +135,14 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
     /// <summary>Lists what is not saved, because an effect without a file has no card yet.</summary>
     private ShelfEffect? ShowUnsaved(ToolScreen screen, IReadOnlyList<ShelfEffect> found)
     {
-        if (!ReferenceEquals(found, unsaved))
+        if (!ReferenceEquals(found, allUnsaved))
         {
-            unsaved = found;
-            unsavedNames = [.. found.Select(effect => $"{effect.File.Name}##{effect.Name}")];
+            allUnsaved = found;
+            unsaved = [.. found.Where(effect => effect.File.IsOnlyHeard == hasSounds)];
+            unsavedNames = [.. unsaved.Select(effect => $"{effect.File.Name}##{effect.Name}")];
         }
 
-        if (unsaved.Count == 0)
+        if (unsaved.Length == 0)
         {
             return null;
         }
@@ -141,7 +150,7 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
         ShelfEffect? opened = null;
         screen.Heading("Not saved yet");
 
-        for (int index = 0; index < unsaved.Count; index++)
+        for (int index = 0; index < unsaved.Length; index++)
         {
             opened = screen.Button(unsavedNames[index]) ? unsaved[index] : opened;
         }
@@ -153,17 +162,29 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
     /// <returns>An effect that somebody wants to go on with, or null.</returns>
     private ShelfEffect? ShowFilters(ToolScreen screen, IReadOnlyList<ShelfEffect> unsaved)
     {
-        screen.BeginArea("library", AreaSide.Left, file.LibraryWidth, file.LeastAreaWidth);
-        screen.ToggleButton("New effect", ref isMaking);
-        screen.Hint("Begins an effect of your own, with nothing, with a part that is ready, or with a copy.");
+        screen.BeginArea(hasSounds ? "sounds" : "library", AreaSide.Left, file.LibraryWidth, file.LeastAreaWidth);
+        ShowNewButton(screen);
         ShelfEffect? opened = ShowUnsaved(screen, unsaved);
-        screen.Heading("Themes");
-        bool isChanged = screen.List("themes", themeNames, ref theme, (themeNames.Length * ThemeLineHeight) + CardPadding);
+        bool isChanged = false;
+
+        if (!hasSounds || themeNames.Length > NamesWithOneTheme)
+        {
+            screen.Heading("Themes");
+            isChanged = screen.List("themes", themeNames, ref theme, (themeNames.Length * ThemeLineHeight) + CardPadding);
+        }
+
+        if (hasSounds)
+        {
+            ShowSoundSwitch(screen);
+        }
+
         screen.Heading("Show only");
-        isChanged |= screen.Choice("For", WorldNames, ref world);
-        screen.Hint("Where an effect works: in flat games, or in games with depth.");
-        isChanged |= screen.Choice("Style", StyleNames, ref style);
-        screen.Hint("The art style that an effect was made for. All of them can be drawn in the other two as well.");
+
+        if (!hasSounds)
+        {
+            isChanged |= ShowLookFilters(screen);
+        }
+
         isChanged |= screen.Choice("Used by", gameNames, ref game);
         screen.Hint("What a game has a copy of.");
         isChanged |= screen.CheckBox("My own", ref onlyOwn);
@@ -185,6 +206,43 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
         }
 
         return opened;
+    }
+
+    private void ShowNewButton(ToolScreen screen)
+    {
+        if (hasSounds)
+        {
+            screen.ToggleButton("New sound", ref isMaking);
+            screen.Hint("Begins a sound of your own with a copy of another one.");
+        }
+        else
+        {
+            screen.ToggleButton("New effect", ref isMaking);
+            screen.Hint("Begins an effect of your own, with nothing, with a part that is ready, or with a copy.");
+        }
+    }
+
+    /// <summary>Describes the filters that say nothing about a sound, because it works everywhere and has no look.</summary>
+    private bool ShowLookFilters(ToolScreen screen)
+    {
+        bool isChanged = screen.Choice("For", WorldNames, ref world);
+        screen.Hint("Where an effect works: in flat games, or in games with depth.");
+        isChanged |= screen.Choice("Style", StyleNames, ref style);
+        screen.Hint("The art style that an effect was made for. All of them can be drawn in the other two as well.");
+        return isChanged;
+    }
+
+    /// <summary>Describes the same switch that is below an effect, for somebody who wants to look around in silence.</summary>
+    private void ShowSoundSwitch(ToolScreen screen)
+    {
+        bool isOn = library.Memory.HasSound;
+
+        if (screen.CheckBox("Sound", ref isOn))
+        {
+            library.Remember(library.Memory with { HasSound = isOn });
+        }
+
+        screen.Hint("Lets a card be heard while the mouse rests on it.");
     }
 
     private ShelfEffect? ShowCards(ToolScreen screen)
@@ -258,7 +316,7 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
         string? chosenGame = gameNames.ElementAtOrDefault(game);
 
         // A theme without effects would only be a dead end.
-        themes = [null, .. library.Effects.Select(effect => (EffectTheme?)effect.File.Theme).Distinct().Order()];
+        themes = [null, .. library.Effects.Where(effect => effect.File.IsOnlyHeard == hasSounds).Select(effect => (EffectTheme?)effect.File.Theme).Distinct().Order()];
         themeNames = [.. themes.Select(found => found is EffectTheme name ? EffectNames.Describe(name) : "Everything")];
         gameNames = ["Any game, or none", .. library.Games.Select(found => found.Title)];
         theme = Math.Max(0, Array.IndexOf(themes, chosenTheme));
@@ -270,6 +328,7 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
     {
         Filter = new LibraryFilter
         {
+            OnlyHeard = hasSounds,
             Words = words,
             Theme = themes[theme],
             World = world == 0 ? null : (EffectWorld)(world - 1),
@@ -279,10 +338,33 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
             Game = game == 0 ? null : library.Games[game - 1],
         };
         Cards = Filter.FindCards(library);
-        int versions = Cards.Sum(card => card.Versions.Count);
-        countText = Cards.Count == 0
-            ? "Nothing fits. Take away a word or a filter."
-            : $"{Cards.Count} {(Cards.Count == 1 ? "effect" : "effects")} with {versions} {(versions == 1 ? "version" : "versions")}. Click one to open it.";
+        countText = Cards.Count == 0 ? DescribeNothing() : DescribeCount();
         isFound = true;
+    }
+
+    private string DescribeCount()
+    {
+        int versions = Cards.Sum(card => card.Versions.Count);
+        string kind = (hasSounds, Cards.Count) switch
+        {
+            (true, 1) => "sound",
+            (true, _) => "sounds",
+            (false, 1) => "effect",
+            _ => "effects",
+        };
+        string whatToDo = hasSounds ? "Rest the mouse on one to hear it, and click it to open it." : "Click one to open it.";
+        return $"{Cards.Count} {kind} with {versions} {(versions == 1 ? "version" : "versions")}. {whatToDo}";
+    }
+
+    /// <summary>Says that nothing fits, and also when the words fit something on the other page.</summary>
+    private string DescribeNothing()
+    {
+        bool isOnOtherPage = new LibraryFilter { OnlyHeard = !hasSounds, Words = words }.FindCards(library).Count > 0;
+        return (isOnOtherPage, hasSounds) switch
+        {
+            (false, _) => "Nothing fits. Take away a word or a filter.",
+            (true, false) => "Nothing fits here, but something on the page Sounds does.",
+            _ => "Nothing fits here, but something on the page Library does.",
+        };
     }
 }

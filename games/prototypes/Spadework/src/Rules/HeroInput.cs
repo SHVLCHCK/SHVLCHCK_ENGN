@@ -1,6 +1,6 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
-using Shvlchck.Games.Spadework.Platforming;
+using Shvlchck.Platforming;
 
 namespace Shvlchck.Games.Spadework.Rules;
 
@@ -8,4 +8,4 @@ namespace Shvlchck.Games.Spadework.Rules;
 /// <param name="Movement">How she should move.</param>
 /// <param name="IsDigPressed">Whether the button for digging went down in this step.</param>
 /// <param name="IsDigHeld">Whether the button for digging is down. She then goes on as long as there is something to dig.</param>
-internal readonly record struct HeroInput(CharacterInput Movement, bool IsDigPressed = false, bool IsDigHeld = false);
+internal readonly record struct HeroInput(PlatformerInput Movement, bool IsDigPressed = false, bool IsDigHeld = false);

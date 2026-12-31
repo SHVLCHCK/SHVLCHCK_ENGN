@@ -1,8 +1,7 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Reading;
-using Shvlchck.Music;
 using Shvlchck.Scenes;
 
 namespace Shvlchck.Games.WellSpoken.Playback;
@@ -14,7 +13,7 @@ internal sealed class SceneDirections(GameFiles files, LineSpeaker speaker, int 
     private bool hasStepped;
 
     /// <summary>The tunes that scenes asked for, which the music has not played yet.</summary>
-    public Queue<SongStinger> Stingers { get; } = new();
+    public Queue<string> Tunes { get; } = new();
 
     /// <summary>Call this before each step of the reader.</summary>
     public void BeginStep()
@@ -29,9 +28,9 @@ internal sealed class SceneDirections(GameFiles files, LineSpeaker speaker, int 
             speaker.PlaySound(sound, stage.Place);
         }
 
-        if (direction is WellSpokenDirection { PlayStinger: SongStinger stinger })
+        if (direction is WellSpokenDirection { PlayStinger: string tune })
         {
-            Stingers.Enqueue(stinger);
+            Tunes.Enqueue(tune);
         }
 
         if (direction.Enter is string enters)

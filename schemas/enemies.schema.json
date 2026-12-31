@@ -1,0 +1,672 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "enemies",
+  "description": "Every kind of enemy in the game.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "makesRoom": {
+      "description": "How the enemies make room for each other and for whomever they follow. Those who go with 'walk' need it. Leave it out in a game that is seen from the side, where nobody makes room.",
+      "type": "object",
+      "properties": {
+        "tilesApart": {
+          "description": "How much room they like to have between their bodies, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "tilesPerSecond": {
+          "description": "How fast they step aside at most, in tiles per second. More keeps a crowd looser, and less looks calmer.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "tilesApart",
+        "tilesPerSecond"
+      ],
+      "additionalProperties": false
+    },
+    "mostAttackersAtOnce": {
+      "description": "How many can attack at the same time. The others wait for their turn, so nobody is hit from all sides at once. 2 or 3 is fair for one hero. Leave it out for all.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "enemies": {
+      "description": "The kinds of enemies, by names of your own, such as 'rat'. A name has only lowercase letters, digits and hyphens.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "health": {
+            "description": "How much health it has. A boss has 'stages' with health of their own instead.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "box": {
+            "description": "The box around its feet. Walls stop it, attacks hit it, and others make room for it. To find a way around walls, it can be at most 0.95 tiles wide and high. A larger one goes straight to the hero, so it needs open ground. The picture can be larger.",
+            "type": "object",
+            "properties": {
+              "tilesWide": {
+                "description": "How wide it is, in tiles.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 20
+              },
+              "tilesHigh": {
+                "description": "How far it goes from the lower to the upper side on the picture, in tiles.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 20
+              }
+            },
+            "required": [
+              "tilesWide",
+              "tilesHigh"
+            ],
+            "additionalProperties": false
+          },
+          "goes": {
+            "description": "How it gets around. 'walk' is for a game that is seen from above, 'patrol', 'hop' and 'fly' are for one that is seen from the side, and 'stand' works in both. All enemies of a file are for the same view.",
+            "x-kind": "kind",
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "walk"
+                    ]
+                  },
+                  "tilesPerSecond": {
+                    "description": "The speed, in tiles per second.",
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 100
+                  },
+                  "varies": {
+                    "description": "By how much the speed differs from one to the next. With 0.1, each has between 90% and 110% of it, so a crowd does not march in step. Leave it out for 0.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 0.9
+                  },
+                  "secondsToFullSpeed": {
+                    "description": "How long it takes to get from standing to the full speed, in seconds. Stopping takes as long.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 5
+                  }
+                },
+                "required": [
+                  "kind",
+                  "tilesPerSecond",
+                  "secondsToFullSpeed"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "stand"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "patrol"
+                    ]
+                  },
+                  "tilesPerSecond": {
+                    "description": "The speed, in tiles per second.",
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 100
+                  },
+                  "secondsToTurn": {
+                    "description": "How long it stands while it turns around at a wall or an edge, in seconds.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "kind",
+                  "tilesPerSecond",
+                  "secondsToTurn"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "hop"
+                    ]
+                  },
+                  "secondsSitting": {
+                    "description": "How long it sits between two hops, in seconds.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 60
+                  },
+                  "secondsCrouching": {
+                    "description": "How long it crouches before a hop, in seconds. It shows that the hop is coming.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 60
+                  },
+                  "tilesHigh": {
+                    "description": "How high it hops, in tiles.",
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 50
+                  },
+                  "tilesFar": {
+                    "description": "How far it hops on level ground, in tiles. Without room on either side it hops on the spot.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 50
+                  },
+                  "hopsOneWay": {
+                    "description": "How often it hops before it turns around. Without room for the next hop it turns earlier.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  "secondsToTurn": {
+                    "description": "How long it takes to turn around, in seconds.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "kind",
+                  "secondsSitting",
+                  "secondsCrouching",
+                  "tilesHigh",
+                  "tilesFar",
+                  "hopsOneWay",
+                  "secondsToTurn"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "fly"
+                    ]
+                  },
+                  "tilesToEachSide": {
+                    "description": "How far it flies from its home to each side, in tiles.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "secondsForRound": {
+                    "description": "How long it takes to fly to both sides and back to its home, in seconds.",
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 600
+                  },
+                  "tilesUpAndDown": {
+                    "description": "How far its waves go up and down, in tiles.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 50
+                  },
+                  "wavesInRound": {
+                    "description": "How many waves it makes on the way to both sides and back.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "secondsToTurn": {
+                    "description": "How long it takes to turn around, in seconds. It is only for the picture, and does not change the way.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "kind",
+                  "tilesToEachSide",
+                  "secondsForRound",
+                  "tilesUpAndDown",
+                  "wavesInRound",
+                  "secondsToTurn"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "before": {
+            "description": "What it does at its home before it notices anybody. It needs 'notices'. Leave it out to stand there.",
+            "x-kind": "kind",
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "stroll"
+                    ]
+                  },
+                  "tiles": {
+                    "description": "How far from its home it strolls to each side, in tiles.",
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 1000
+                  },
+                  "secondsOfRest": {
+                    "description": "How long it stands still between two ways, in seconds. Each time it is different.",
+                    "type": "object",
+                    "properties": {
+                      "least": {
+                        "description": "The shortest time, in seconds.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3600
+                      },
+                      "most": {
+                        "description": "The longest time, in seconds. It must not be less than 'least'.",
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 3600
+                      }
+                    },
+                    "required": [
+                      "least",
+                      "most"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "speedShare": {
+                    "description": "How much of its speed it uses meanwhile. Leave it out for 0.4, which looks calm.",
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "tiles",
+                  "secondsOfRest"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. It decides which other values there are.",
+                    "enum": [
+                      "stand"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "notices": {
+            "description": "When it notices somebody and when it gives up. Leave it out for one that follows from the beginning and never gives up.",
+            "type": "object",
+            "properties": {
+              "withinTiles": {
+                "description": "How far it can see, in tiles. No wall can be in the way. A hit wakes it from any distance.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 1000
+              },
+              "givesUpBeyondTiles": {
+                "description": "From which distance on it gives up and goes home, in tiles. It must not be less than 'withinTiles'. About twice as much feels fair. Leave it out when it never gives up.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "withinTiles"
+            ],
+            "additionalProperties": false
+          },
+          "waitsAtTiles": {
+            "description": "At which distance it waits until it can attack, in tiles. It steps back when somebody comes much closer. Leave it out for one that goes on until it stands beside the hero.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "attacks": {
+            "description": "Its attacks. When several fit the distance, one of them is picked by chance. Leave it out for one that does not attack.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "move": {
+                  "description": "The move, which is one of those in the file with the moves, such as moves.json.",
+                  "type": "string"
+                },
+                "withinTiles": {
+                  "description": "From which distance on it can begin, in tiles from middle to middle. Make it a little less than the attack reaches, because nobody stands still.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 1000
+                },
+                "comesWithoutWarning": {
+                  "description": "Whether it is meant that the attack comes without a 'warn' before it. Nobody can avoid such an attack, so without this entry it counts as a mistake.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "move",
+                "withinTiles"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "stages": {
+            "description": "The stages of a boss, instead of 'health' and 'attacks'. In each of them it does its moves one after the other, from any distance, and waits for no other enemy. Leave it out for all others.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "health": {
+                  "description": "How much health it has in this stage. When it is used up, the next stage begins with its own. A blow never takes health from two stages.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000
+                },
+                "beginsWith": {
+                  "description": "A move with which the stage begins, such as a roar. It cuts short whatever goes on. Leave it out when the stage begins without one.",
+                  "type": "string"
+                },
+                "moves": {
+                  "description": "The moves, one after the other, and then from the beginning again, so that the player can learn them. The same move can be in it several times.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "picksByChance": {
+                  "description": "Whether chance picks one of the 'moves' each time instead. One that is in the list twice comes twice as often. Leave it out for no.",
+                  "type": "boolean"
+                },
+                "secondsBetweenMoves": {
+                  "description": "How long it waits between two moves, in seconds. 'tempo' does not change it, because each stage has its own.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3600
+                },
+                "tempo": {
+                  "description": "How fast it is in this stage. With 1.25, warnings, dashes and pauses in its moves take 1.25 times less long. No warning gets shorter than 0.4 seconds, and an open rest never gets shorter. Leave it out for 1.",
+                  "type": "number",
+                  "minimum": 0.25,
+                  "maximum": 4
+                }
+              },
+              "required": [
+                "health",
+                "moves",
+                "secondsBetweenMoves"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "gameBegins": {
+            "description": "Moves that the code of the game begins by itself, with 'Interrupt', such as 'stuck' when the badger dashes over a hole. A move with an open rest in it counts for 'onlyHitWhenOpen'. Leave it out when there are none.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "splitsInto": {
+            "description": "Others that it becomes after it was beaten, such as a big clod that falls apart. Leave it out when it becomes nothing.",
+            "type": "object",
+            "properties": {
+              "enemy": {
+                "description": "The kind of enemy that it becomes, which is another one of this file. Its box must not be larger.",
+                "type": "string"
+              },
+              "count": {
+                "description": "How many of them.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "enemy",
+              "count"
+            ],
+            "additionalProperties": false
+          },
+          "leaves": {
+            "description": "A thing that it leaves after it was beaten, for the hero to pick up. Leave it out when it leaves nothing.",
+            "type": "object",
+            "properties": {
+              "thing": {
+                "description": "The thing, which is one of the 'things' of this file, such as a heart.",
+                "type": "string"
+              },
+              "chance": {
+                "description": "How likely it is. 1 is always, and 0.1 is once in ten times.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "thing",
+              "chance"
+            ],
+            "additionalProperties": false
+          },
+          "secondsBetweenAttacks": {
+            "description": "How long it waits after an attack until it wants to attack again, in seconds. After noticing somebody, it waits 'least'. Leave it out for not at all.",
+            "type": "object",
+            "properties": {
+              "least": {
+                "description": "The shortest time, in seconds.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "most": {
+                "description": "The longest time, in seconds. It must not be less than 'least'.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "additionalProperties": false
+          },
+          "mostAttackersAtOnce": {
+            "description": "How many of its kind can attack at the same time. The same entry of the whole file counts too. Leave it out for all.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "onlyHitWhenOpen": {
+            "description": "Whether blows count only during a 'rest' with 'isOpen' in one of its moves. At all other times they bounce off. Leave it out when blows always count.",
+            "type": "boolean"
+          },
+          "touch": {
+            "description": "What it does to whoever touches its body, without a warning. Leave it out when touching it hurts nobody.",
+            "type": "object",
+            "properties": {
+              "damage": {
+                "description": "How much health it takes. 0 only pushes.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "push": {
+                "description": "How far it pushes somebody away. Leave it out for not at all.",
+                "type": "object",
+                "properties": {
+                  "tiles": {
+                    "description": "How far it pushes, in tiles, when no wall is in the way.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "seconds": {
+                    "description": "How long the push takes, in seconds. It begins fast and gets slower.",
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 60
+                  },
+                  "tilesHigh": {
+                    "description": "How high the push throws somebody as well, in tiles, in a game that is seen from the side. Leave it out for a third of 'tiles'. Seen from above, it does nothing.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  }
+                },
+                "required": [
+                  "tiles",
+                  "seconds"
+                ],
+                "additionalProperties": false
+              },
+              "dazedSeconds": {
+                "description": "How long it dazes somebody, in seconds. Leave it out for the 'dazedSeconds' of the one who is hit.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 60
+              }
+            },
+            "required": [
+              "damage"
+            ],
+            "additionalProperties": false
+          },
+          "canBeJumpedOn": {
+            "description": "Whether the hero can jump on top of it, in a game that is seen from the side. Leave it out for no.",
+            "type": "boolean"
+          },
+          "whenHit": {
+            "description": "What a hit does to it, apart from taking health.",
+            "type": "object",
+            "properties": {
+              "dazedSeconds": {
+                "description": "How long somebody can do nothing after a hit, in seconds.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 60
+              },
+              "stopsMove": {
+                "description": "Whether a hit stops the move of this fighter. If not, a hit during a move only takes health: no push and no daze.",
+                "type": "boolean"
+              },
+              "pushShare": {
+                "description": "How much of a push counts. 1 is all of it, and somebody heavy has less. Leave it out for 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "safeSeconds": {
+                "description": "How long nothing can hit again after a hit, in seconds. It counts from the hit, so it must be longer than 'dazedSeconds' to help. Leave it out for not at all.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 60
+              }
+            },
+            "required": [
+              "dazedSeconds",
+              "stopsMove"
+            ],
+            "additionalProperties": false
+          },
+          "beatenSeconds": {
+            "description": "How long it can still be seen after it was beaten, in seconds, such as for falling over. Nothing can hit it anymore.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "box",
+          "goes",
+          "whenHit",
+          "beatenSeconds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "things": {
+      "description": "The things that enemies leave with 'leaves', by names of your own, such as 'heart'. They lie there until the hero comes near. What they do is a rule of the game. Leave it out when there are none.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "fliesWithinTiles": {
+            "description": "From how far away it flies to the hero, in tiles. With 0, the hero has to walk over it.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "tilesPerSecond": {
+            "description": "How fast it flies to the hero, in tiles per second. Make it faster than the hero.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 1000
+          },
+          "seconds": {
+            "description": "How long it lies there until it is gone, in seconds. One that flies already stays. Leave it out when it never goes away.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 3600
+          }
+        },
+        "required": [
+          "fliesWithinTiles",
+          "tilesPerSecond"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "enemies"
+  ],
+  "additionalProperties": false
+}

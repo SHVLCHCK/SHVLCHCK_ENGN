@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Sdl3;
@@ -8,6 +8,10 @@ namespace Shvlchck.Graphics.Sdl3;
 internal enum SdlGpuTextureFormat
 {
     Invalid = 0,
+
+    /// <summary>One number of 8 bits, such as the brightness in a video.</summary>
+    Red8 = 2,
+
     Rgba8 = 4,
 
     /// <summary>Two numbers of 16 bits each, such as a slope.</summary>

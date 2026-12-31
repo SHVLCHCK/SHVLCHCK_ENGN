@@ -1,9 +1,10 @@
-// 261229_code
-// 261226_documentation
+// 261231_code
+// 261230_documentation
 using System.Net;
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
 using Shvlchck.Cli.Export;
+using Shvlchck.Cli.Figures;
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
@@ -11,6 +12,7 @@ using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
 using Shvlchck.Cli.Songs;
 using Shvlchck.Cli.Sounds;
+using Shvlchck.Cli.Videos;
 
 namespace Shvlchck.Cli.Tests;
 
@@ -42,6 +44,7 @@ public sealed class CommandLineTests : IDisposable
         Assert.Contains("check", output.ToString());
         Assert.Contains("pack", output.ToString());
         Assert.Contains("export", output.ToString());
+        Assert.Contains("decoders", output.ToString());
         Assert.Contains("shaders", output.ToString());
         Assert.Contains("sounds <program>", output.ToString());
         Assert.Contains("song <file>", output.ToString());
@@ -63,13 +66,15 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("The setup command takes no arguments.", "setup", "now")]
     [InlineData("The new command takes the game's name", "new")]
     [InlineData("The new command takes the game's name", "new", "Space", "Rocks", "Here")]
+    [InlineData("With --like and the name of a corner", "new", "SpaceRocks", "--like")]
+    [InlineData("With --like and the name of a corner", "new", "SpaceRocks", "C:/Games/Rocks", "--like")]
     [InlineData("The run command takes the program's folder first", "run")]
     [InlineData("The run command takes the program's folder first", "run", "--steps", "5")]
     [InlineData("The check command takes one argument", "check")]
     [InlineData("The pack command takes one argument", "pack", "games/prototypes/Window", "now")]
-    [InlineData("The export command takes one argument", "export")]
+    [InlineData("The export command takes the program's folder", "export")]
     [InlineData("The shaders command takes no arguments.", "shaders", "Sprite.vert")]
-    [InlineData("The export command takes one argument", "export", "games/prototypes/Window", "now")]
+    [InlineData("The export command takes the program's folder", "export", "games/prototypes/Window", "now")]
     [InlineData("The sounds command takes the program's folder, or the file of an effect", "sounds")]
     [InlineData("The sounds command takes the program's folder, or the file of an effect", "sounds", "a.json", "a.wav", "5", "now")]
     [InlineData("The song command takes the song's project file", "song")]
@@ -149,8 +154,10 @@ public sealed class CommandLineTests : IDisposable
             new CheckCommand(output, errors),
             new PackCommand(output, errors),
             CreateExportCommand(downloads, output, errors),
+            CreateDecodersCommand(downloads, output, errors),
             CreateShadersCommand(downloads, output, errors),
             new SoundsCommand(output, errors),
+            new FiguresCommand(output, errors),
             new SongCommand(output, errors),
             new EffectsCommand(output, errors),
             new ManualCommand(output, errors),
@@ -163,7 +170,20 @@ public sealed class CommandLineTests : IDisposable
         FakePrograms programs = new((_, _) => "");
         Sdl3StaticBuilder sdl3Builder = new(
             new VerifiedDownloader(new HttpClient(downloads)), new CMakeFinder(programs, null), programs, output);
-        return new ExportCommand(sdl3Builder, programs, () => ExportPlatform.Windows, output, errors);
+        return new ExportCommand(
+            sdl3Builder, new VideoDecoderInstaller(new VerifiedDownloader(new HttpClient(downloads)), output), programs, () => ExportPlatform.Windows, output, errors);
+    }
+
+    private static DecodersCommand CreateDecodersCommand(FakeDownloads downloads, TextWriter output, TextWriter errors)
+    {
+        FakePrograms programs = new((_, _) => "");
+        VerifiedDownloader downloader = new(new HttpClient(downloads));
+        return new DecodersCommand(
+            new VideoDecoderInstaller(downloader, output),
+            new VideoDecoderBuilder(downloader, new CMakeFinder(programs, null), programs, output),
+            () => ExportPlatform.Windows,
+            output,
+            errors);
     }
 
     private static ShadersCommand CreateShadersCommand(FakeDownloads downloads, TextWriter output, TextWriter errors)

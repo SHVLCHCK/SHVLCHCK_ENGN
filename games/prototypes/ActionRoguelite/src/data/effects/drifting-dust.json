@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Drifting dust",
+  "about": "Specks that float slowly through the light of a quiet room.",
+  "theme": "natureAndGround",
+  "group": "Dust and sparks",
+  "tags": ["air", "motes", "attic", "sunbeam", "calm"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "dust": "#fff1d0" },
+  "controls": [
+    { "name": "Amount", "about": "How many specks there are.", "most": 4, "changes": ["dust.perSecond"] },
+    { "name": "Wind", "about": "How fast the air takes them along.", "most": 6, "changes": ["dust.wind"] }
+  ],
+  "styles": {
+    "cartoon": { "dust.size": [0.1, 0.18] },
+    "pixelArt": { "dust.size": [0.06, 0.13] }
+  },
+  "parts": [
+    {
+      "id": "dust", "kind": "particles", "picture": "glow", "color": "dust",
+      "perSecond": 14, "life": [5, 9], "size": [0.06, 0.16], "opacity": ["comeAndGo", 0.25, 0.75],
+      "spread": 7, "spreadUp": [-3, 3], "sidewaysSpeed": [0.02, 0.16], "rising": [-0.08, 0.1], "wind": [0.08, 0.3], "bendDegrees": [-25, 25], "shine": 0.4
+    }
+  ]
+}

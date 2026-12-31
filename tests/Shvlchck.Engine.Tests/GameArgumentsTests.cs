@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Engine.Tests;
@@ -13,6 +13,14 @@ public sealed class GameArgumentsTests
         Assert.Equal(new RecordArguments("a.json"), GameArguments.Parse(["--record", "a.json"]));
         Assert.Equal(new PlayBackArguments("a.txt"), GameArguments.Parse(["--play", "a.txt"]));
         Assert.IsType<HeadlessArguments>(GameArguments.Parse(["--headless", "--steps", "1", "--output", "results"]));
+    }
+
+    [Fact]
+    public void TheIntroIsShownOnlyWhenItIsAskedFor()
+    {
+        Assert.False(Assert.IsType<PlayArguments>(GameArguments.Parse([])).ShowsIntro);
+        Assert.True(Assert.IsType<PlayArguments>(GameArguments.Parse(["--intro"])).ShowsIntro);
+        Assert.True(Assert.IsType<PlayArguments>(GameArguments.Parse(["--show-boxes", "--intro"])).ShowsIntro);
     }
 
     [Fact]
@@ -33,7 +41,24 @@ public sealed class GameArgumentsTests
     }
 
     [Theory]
+    [InlineData("--show-boxes", typeof(PlayArguments))]
+    [InlineData("--show-boxes --record a.json", typeof(RecordArguments))]
+    [InlineData("--play a.json --show-boxes", typeof(PlayBackArguments))]
+    [InlineData("--headless --steps 1 --show-boxes --output r", typeof(HeadlessArguments))]
+    public void TheBoxesCanBeShownInEachWayToStart(string commandLine, Type expected)
+    {
+        string[] options = commandLine.Split(' ');
+        GameArguments arguments = GameArguments.Parse(options);
+
+        Assert.Equal((expected, true), (arguments.GetType(), arguments.ShowsBoxes));
+        Assert.False(GameArguments.Parse([.. options.Where(option => option != "--show-boxes")]).ShowsBoxes);
+    }
+
+    [Theory]
+    [InlineData("--headless --steps 1 --show-box --output r", "Did you mean --show-boxes?")]
     [InlineData("--record", "--record needs the path of a file.")]
+    [InlineData("--record a.json --intro", "The game does not understand '--record a.json --intro'.")]
+    [InlineData("--headless --steps 1 --intro --output r", "There is no option '--intro'.")]
     [InlineData("--headles --steps 1", "The game does not understand '--headles --steps 1'.")]
     [InlineData("--headless --output r", "Say how long to run")]
     [InlineData("--headless --steps 1", "--output is missing.")]

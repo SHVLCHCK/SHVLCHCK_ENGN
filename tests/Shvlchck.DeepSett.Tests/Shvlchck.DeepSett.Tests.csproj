@@ -28,13 +28,22 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The same enemies as files for the libraries of the engine, which are compared with those of this game. -->
+    <None Include="../Shvlchck.Enemies.Tests/Trials/ready/deep-sett.*.json;../Shvlchck.Enemies.Tests/Trials/ready/heroine.moves.json"
+          Link="Trials/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Include="../Shared/GroundCheck.cs" Link="GroundCheck.cs" />
     <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <Compile Include="../Shared/MusicRecording.cs" Link="MusicRecording.cs" />
     <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
     <Compile Include="../Shared/TemporaryFolderOfPlayer.cs" Link="TemporaryFolderOfPlayer.cs" />
     <Compile Include="../Shared/TestWalk.cs" Link="TestWalk.cs" />
     <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
+    <ProjectReference Include="../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
     <ProjectReference Include="../../games/prototypes/DeepSett/art/DeepSett.Art.csproj" />
     <ProjectReference Include="../../games/prototypes/DeepSett/src/DeepSett.csproj" />
   </ItemGroup>

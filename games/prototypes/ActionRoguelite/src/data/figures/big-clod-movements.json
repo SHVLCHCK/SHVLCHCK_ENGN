@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../../../../schemas/jointed-movements.schema.json",
+  "formatVersion": 1,
+  "movements": {
+    "stand": {
+      "seconds": 2.4, "repeats": true, "flowSeconds": 0.2,
+      "poses": [
+        { "at": 0, "joints": { "body": { "high": 1 }, "right-hand": { "move": [0, 0, 0] }, "left-hand": { "move": [0, 0, 0] } } },
+        { "at": 0.5, "joints": { "body": { "high": 1.05 }, "right-hand": { "move": [1, -1.4, 1.4] }, "left-hand": { "move": [1, -1.4, -1.4] } } }
+      ]
+    },
+    "run": {
+      "roundLength": 56, "repeats": true, "flowSeconds": 0.14,
+      "leftFollows": ["right-foot", "right-hand"],
+      "moments": { "right-foot-down": 0, "left-foot-down": 0.5 },
+      "poses": [
+        { "at": 0, "joints": { "right-foot": { "move": [12, 0, 0], "turn": [0, 0, 0] }, "right-hand": { "move": [-12, 4, 0] }, "body": { "move": [0, 0, 0], "turn": [-8, 9, 5], "high": 0.95 } } },
+        { "at": 0.22, "joints": { "body": { "move": [0, 4, 0], "high": 1.03 } } },
+        { "at": 0.45, "joints": { "right-foot": { "move": [-12, 0, 0], "turn": [-16, 0, 0] } } },
+        { "at": 0.5, "joints": { "right-hand": { "move": [14, 6, 0] }, "body": { "move": [0, 0, 0], "turn": [-8, -9, -5], "high": 0.95 } } },
+        { "at": 0.72, "joints": { "right-foot": { "move": [2, 8, 0], "turn": [-10, 0, 0] }, "body": { "move": [0, 4, 0], "high": 1.03 } } }
+      ]
+    },
+    "slam": {
+      "seconds": 2, "flowSeconds": 0.1,
+      "moments": { "strike": 0.48, "rest": 0.56 },
+      "poses": [
+        { "at": 0, "joints": {
+          "body": { "move": [0, 0, 0], "turn": [0, 0, 0], "high": 1 }, "right-hand": { "move": [0, 0, 0], "turn": [0, 0, 0] }, "left-hand": { "move": [0, 0, 0], "turn": [0, 0, 0] },
+          "right-foot": { "move": [0, 0, 0], "turn": [0, 0, 0] }, "left-foot": { "move": [0, 0, 0], "turn": [0, 0, 0] } } },
+        { "at": 0.1, "joints": { "body": { "turn": [-8, 0, 0], "high": 0.82 }, "right-hand": { "move": [6, -6, -4] }, "left-hand": { "move": [6, -6, 4] } } },
+        { "at": 0.26, "joints": { "body": { "turn": [12, 3, 0], "high": 1.08 }, "right-hand": { "move": [-4, 48, -14] }, "left-hand": { "move": [-4, 48, 14] } } },
+        { "at": 0.34, "joints": { "body": { "turn": [14, -3, 0], "high": 1.1 }, "right-hand": { "move": [-6, 52, -16] }, "left-hand": { "move": [-6, 52, 16] } } },
+        { "at": 0.42, "joints": {
+          "body": { "move": [0, 14, 0], "turn": [16, 0, 0], "high": 1.14 }, "right-hand": { "move": [-8, 54, -18] }, "left-hand": { "move": [-8, 54, 18] },
+          "right-foot": { "move": [0, 11, 0], "turn": [-20, 0, 0] }, "left-foot": { "move": [0, 11, 0], "turn": [-20, 0, 0] } } },
+        { "at": 0.48, "joints": {
+          "body": { "move": [0, 0, 0], "turn": [-20, 0, 0], "high": 0.76 }, "right-hand": { "move": [16, -4, -14] }, "left-hand": { "move": [16, -4, 14] },
+          "right-foot": { "move": [0, 0, 2], "turn": [0, 0, 0] }, "left-foot": { "move": [0, 0, -2], "turn": [0, 0, 0] } } },
+        { "at": 0.58, "joints": { "body": { "turn": [-16, 0, 0], "high": 0.86 } } },
+        { "at": 0.68, "joints": { "body": { "turn": [-17, 0, 0], "high": 0.82 }, "right-hand": { "move": [15, -4, -12] }, "left-hand": { "move": [15, -4, 12] } } },
+        { "at": 1, "joints": {
+          "body": { "move": [0, 0, 0], "turn": [0, 0, 0], "high": 1 }, "right-hand": { "move": [0, 0, 0] }, "left-hand": { "move": [0, 0, 0] },
+          "right-foot": { "move": [0, 0, 0] }, "left-foot": { "move": [0, 0, 0] } } }
+      ]
+    },
+    "hit": {
+      "seconds": 0.4, "flowSeconds": 0.04,
+      "poses": [
+        { "at": 0, "joints": { "body": { "move": [-4, 0, 0], "turn": [18, 0, 0], "high": 0.92 }, "right-hand": { "move": [4, 16, 6] }, "left-hand": { "move": [4, 16, -6] }, "right-foot": { "move": [4, 2, 0], "turn": [20, 0, 0] } } },
+        { "at": 1, "joints": { "body": { "move": [0, 0, 0], "turn": [4, 0, 0], "high": 1.02 }, "right-hand": { "move": [0, 2, 0] }, "left-hand": { "move": [0, 2, 0] }, "right-foot": { "move": [0, 0, 0], "turn": [0, 0, 0] } } }
+      ]
+    },
+    "beaten": {
+      "seconds": 0.22, "flowSeconds": 0.03,
+      "poses": [
+        { "at": 0, "joints": { "body": { "move": [0, 3, 0], "turn": [20, 0, 0], "high": 1.08 }, "right-hand": { "move": [4, 26, 8] }, "left-hand": { "move": [4, 26, -8] } } },
+        { "at": 0.4, "joints": { "body": { "move": [0, 4, 0], "turn": [30, 0, 0], "high": 0.84 }, "right-hand": { "move": [0, 20, 12] }, "left-hand": { "move": [0, 20, -12] } } },
+        { "at": 1, "joints": { "body": { "move": [0, 0, 0], "turn": [36, 0, 0], "high": 0.4 }, "right-hand": { "move": [0, -10, 10] }, "left-hand": { "move": [0, -10, -10] } } }
+      ]
+    },
+    "climb-out": {
+      "seconds": 0.55, "flowSeconds": 0,
+      "poses": [
+        { "at": 0, "joints": { "body": { "turn": [0, -8, 0], "high": 1.15 }, "right-hand": { "move": [6, 46, -10] }, "left-hand": { "move": [6, 46, 10] } } },
+        { "at": 0.35, "joints": { "body": { "turn": [0, 8, 0], "high": 1.12 }, "right-hand": { "move": [6, 46, -10] }, "left-hand": { "move": [6, 46, 10] } } },
+        { "at": 0.8, "joints": { "body": { "turn": [-8, 0, 0], "high": 0.86 }, "right-hand": { "move": [10, -4, 0] }, "left-hand": { "move": [10, -4, 0] } } },
+        { "at": 1, "joints": { "body": { "turn": [0, 0, 0], "high": 1 }, "right-hand": { "move": [0, 0, 0] }, "left-hand": { "move": [0, 0, 0] } } }
+      ]
+    },
+    "in-hole": {
+      "seconds": 2.15, "flowSeconds": 0.08,
+      "moments": { "windUp": 0.84 },
+      "poses": [
+        { "at": 0, "joints": { "body": { "move": [0, 0, 0], "turn": [0, 0, 0], "high": 0.86 }, "right-hand": { "move": [6, 34, 0] }, "left-hand": { "move": [6, 34, 0] } } },
+        { "at": 0.14, "joints": { "body": { "turn": [0, 9, 0], "high": 1.04 }, "right-hand": { "move": [6, 46, 0] }, "left-hand": { "move": [6, 28, 0] } } },
+        { "at": 0.32, "joints": { "body": { "turn": [0, -9, 0], "high": 0.98 }, "right-hand": { "move": [6, 28, 0] }, "left-hand": { "move": [6, 46, 0] } } },
+        { "at": 0.5, "joints": { "body": { "turn": [0, 9, 0], "high": 1.04 }, "right-hand": { "move": [6, 46, 0] }, "left-hand": { "move": [6, 28, 0] } } },
+        { "at": 0.68, "joints": { "body": { "turn": [0, -9, 0], "high": 0.98 }, "right-hand": { "move": [6, 28, 0] }, "left-hand": { "move": [6, 46, 0] } } },
+        { "at": 0.84, "joints": { "body": { "move": [0, 0, 0], "turn": [0, 0, 0], "high": 0.8 }, "right-hand": { "move": [8, 26, 0] }, "left-hand": { "move": [8, 26, 0] } } },
+        { "at": 0.92, "joints": { "body": { "move": [0, 16, 0], "high": 1.1 }, "right-hand": { "move": [0, 40, 6] }, "left-hand": { "move": [0, 40, -6] } } },
+        { "at": 1, "joints": { "body": { "move": [0, 0, 0], "high": 0.92 }, "right-hand": { "move": [0, 0, 0] }, "left-hand": { "move": [0, 0, 0] } } }
+      ]
+    }
+  }
+}

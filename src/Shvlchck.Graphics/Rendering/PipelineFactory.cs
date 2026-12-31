@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Graphics.Sdl3;
@@ -22,6 +22,7 @@ internal static unsafe class PipelineFactory
         Attribute<SpriteInstance>(3, nameof(SpriteInstance.TextureArea), SdlGpuVertexElementFormat.Float4),
         Attribute<SpriteInstance>(4, nameof(SpriteInstance.Tint), SdlGpuVertexElementFormat.NormalizedByte4),
         Attribute<SpriteInstance>(5, nameof(SpriteInstance.Facing), SdlGpuVertexElementFormat.UnsignedInteger1),
+        Attribute<SpriteInstance>(6, nameof(SpriteInstance.Part), SdlGpuVertexElementFormat.Half4),
     ];
 
     private static readonly SdlGpuVertexAttribute[] MeshAttributes =

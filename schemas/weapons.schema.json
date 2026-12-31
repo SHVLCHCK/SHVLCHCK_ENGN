@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "weapons",
+  "description": "Weapons that fire by themselves.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "weapons": {
+      "description": "The weapons, by names of your own, such as 'whip'. A name has only lowercase letters, digits and hyphens. Whoever has several fires all of them, each after its own time.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "move": {
+            "description": "The move that it runs, which is one of those in the file with the moves, such as moves.json. It can have every part except 'dash', 'jump', 'call' and 'own'.",
+            "type": "string"
+          },
+          "secondsBetweenAttacks": {
+            "description": "How long it takes from the beginning of one attack to the beginning of the next, in seconds. A move that takes longer ends first.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3600
+          },
+          "aims": {
+            "description": "Where it aims: 'nearest' is the nearest one of another side, and the weapon waits while there is none. 'ahead' is where the fighter aims. 'nowhere' is for a weapon that reaches equally far on all sides.",
+            "enum": [
+              "nearest",
+              "ahead",
+              "nowhere"
+            ]
+          }
+        },
+        "required": [
+          "move",
+          "secondsBetweenAttacks",
+          "aims"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "weapons"
+  ],
+  "additionalProperties": false
+}

@@ -1,5 +1,5 @@
-// 261228_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Export;
 using Shvlchck.Core;
@@ -58,7 +58,7 @@ public sealed class BreakoutExportTests : IDisposable
         File.WriteAllText(levelPath, File.ReadAllText(levelPath).Replace("\"ballSpeed\"", "\"balSpeed\""));
         FakePrograms programs = new((_, _) => throw new InvalidOperationException("Nothing may be compiled."));
         StringWriter errors = new();
-        ExportCommand export = new(sdl3Builder: null!, programs, () => ExportPlatform.Windows, TextWriter.Null, errors);
+        ExportCommand export = new(sdl3Builder: null!, decoderInstaller: null!, programs, () => ExportPlatform.Windows, TextWriter.Null, errors);
 
         int exitCode = await export.RunAsync(folder.PathTo("games", "prototypes", "Breakout"));
 

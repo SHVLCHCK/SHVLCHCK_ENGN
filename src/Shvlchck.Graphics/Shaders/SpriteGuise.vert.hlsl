@@ -1,6 +1,7 @@
 // Places one corner of a sprite in a guise. A broken signal needs room beside the sprite, because its rows slip out of it.
 
 #include "Silhouette.hlsli"
+#include "PartOfFigure.hlsli"
 
 struct GuiseCorner
 {
@@ -19,13 +20,16 @@ GuiseCorner main(uint cornerNumber : SV_VertexID)
     float2 size = float2(abs(Size.x) < 0.000001 ? 0.000001 : Size.x, abs(Size.y) < 0.000001 ? 0.000001 : Size.y);
     float2 corner = ((float2(cornerNumber & 1, cornerNumber >> 1) - 0.5) * (1.0 + (2.0 * Width / abs(size)))) + 0.5;
     float2 offset = (corner - 0.5) * Size;
+    float2 turned = TurnOnSprite(offset, Rotation);
 
-    float sine;
-    float cosine;
-    sincos(Rotation, sine, cosine);
-    float2 turned = float2((offset.x * cosine) - (offset.y * sine), (offset.x * sine) + (offset.y * cosine));
+    if (LastTurn != 0.0)
+    {
+        // A piece of a figure is stretched before it turns.
+        turned = TurnOnSprite(float2(turned.x, turned.y * (1.0 + ExtraHeight)), LastTurn) / float2(1.0, 1.0 + ExtraHeight);
+    }
+
     uint facing = uint(Facing);
-    float3 position = Center + (RightOf[facing].xyz * turned.x) + (UpOf[facing].xyz * turned.y);
+    float3 position = PlaceOnFigure(Center, turned, facing, ToFigure, ExtraHeight);
 
     GuiseCorner output;
     output.Position = mul(WorldToClip, float4(position, 1.0));

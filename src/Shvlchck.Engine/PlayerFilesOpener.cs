@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Core.Portable;
 
@@ -16,8 +16,15 @@ internal sealed class PlayerFilesOpener(
 {
     /// <param name="files">The files, which are in the player's own folder until now.</param>
     /// <param name="title">The name of the game that the player knows.</param>
-    /// <returns>The same files, in the folder that the game uses from now on.</returns>
+    /// <returns>The same files, in the folder that the game uses from now on. Files of the game that the player changed count too.</returns>
     public PlayerFiles Open(PlayerFiles files, string title)
+    {
+        FindFolder(files, title);
+        files.UseChangedGameFiles();
+        return files;
+    }
+
+    private void FindFolder(PlayerFiles files, string title)
     {
         switch (files.LookBesideGame())
         {
@@ -25,7 +32,7 @@ internal sealed class PlayerFilesOpener(
                 showNotice(
                     title,
                     $"There is a folder named data beside {title}, but nothing can be written into it. {title} uses the saved games and "
-                        + $"settings in your own folder instead.\n\nTo keep them beside the game, move {title} and its data folder to a "
+                        + $"settings in your own folder instead, and none of the changes in data/game.\n\nTo use that folder, move {title} and its data folder to a "
                         + "place where you can save files.");
                 break;
 
@@ -38,8 +45,6 @@ internal sealed class PlayerFilesOpener(
             default:
                 break;
         }
-
-        return files;
     }
 
     private void OfferToCopy(PlayerFiles files, string title)

@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using Shvlchck.Cli.Setup;
 using Shvlchck.Core;
@@ -74,8 +74,19 @@ internal sealed class EffectsCommand(TextWriter output, TextWriter errors)
                         + "docs/man/AI-Guide.md shows.");
             }
 
+            if (HasWords(effect))
+            {
+                output.WriteLine(
+                    "The effect writes words or numbers. Give the EffectPlayer a font as WordFont before you start it, or Start stops the game.");
+            }
+
             return ExitCode.Success;
         });
+    }
+
+    private static bool HasWords(ShelfEffect effect)
+    {
+        return effect.File.Parts?.Any(part => part is WordPart && part.IsOff != true) == true;
     }
 
     private int Run(string startingFolder, Func<EffectShelf, GameData, int> use)

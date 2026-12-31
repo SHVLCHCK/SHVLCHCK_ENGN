@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 namespace Shvlchck.Core.Data;
 
 /// <summary>The names of all the files in a game's data. Upper and lower case must match on every system.</summary>
@@ -18,6 +18,15 @@ internal sealed class DataFileIndex(IEnumerable<string> names)
         }
 
         return names.Contains(name) ? null : new MissingFile(DataErrorCodes.FileNotFound, DescribeMissing(name));
+    }
+
+    /// <exception cref="ShvlchckException">Thrown when there is no file with exactly this name.</exception>
+    public void ThrowIfMissing(string name)
+    {
+        if (FindMistake(name) is MissingFile missing)
+        {
+            throw new ShvlchckException(missing.Code, missing.Message);
+        }
     }
 
     private string DescribeMissing(string name)

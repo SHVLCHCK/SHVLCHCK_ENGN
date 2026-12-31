@@ -37,6 +37,7 @@ Each of these has tests.
 - **What can no longer be picked up is let go,** also in the middle of a drag.
 - **A place is asked with `CanDrop` before something is dropped,** also when the keys chose it, and again in every step, because the game can change meanwhile.
 - **A step makes no garbage.** That is why things and places are structs.
+- **`IDragMap` is an addition.** A game with `IDragGame` and `StepsToNext` stays as it was. The keys can stand on an empty place, and while something is carried they leave out places that refuse it.
 - **A new goal never makes a jerk.** The speed is kept, and a turn goes the shorter way.
 - **The length of a movement does not depend on the steps per second.**
 - **What makes no sense is refused where it comes in,** such as a mouse without the size of the picture, or a time below 0.

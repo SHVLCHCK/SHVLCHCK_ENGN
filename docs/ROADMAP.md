@@ -122,10 +122,32 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 100 | [A detailed manual of SFXEDTR](../editors/SFXEDTR/docs/man/README.md) with pictures, animations and four walkthroughs, for somebody who has never seen an editor |
 | 101 | [A page for settings](man/AI-Guide.md#a-page-for-settings) in new games, [games that can be taken along](man/Exporting.md#a-game-that-can-be-taken-along) with their saves, and [manuals as web pages](man/Command-Line.md#manual) in every download |
 | 102 | [The manual inside the game](man/AI-Guide.md#the-manual-inside-the-game), as "How to play" in new games, and with F1 in SFXEDTR and the shelf |
+| 103 | [Fights and a crowd](man/AI-Guide.md#fights-and-enemies) for any game: health, swings, rolls and pushes from files, and hundreds of enemies that surround the player. The first corner of [Common Ground](../games/CommonGround/docs/man/README.md), the example game, shows it |
+| 104 | [Enemies that notice, warn, attack and give up](man/AI-Guide.md#fights-and-enemies), with shots and clouds, and [a view of the boxes of a fight](man/AI-Guide.md#see-the-boxes-of-a-fight). Rats, boars and toads attack on the green |
+| 105 | [Running and jumping](man/AI-Guide.md#run-and-jump) for any game, and [fights seen from the side](man/AI-Guide.md#fights-seen-from-the-side) with throwing, jumping on enemies, and enemies that walk to and fro, hop, fly or shoot. The hillside is the second corner of Common Ground |
+| 106 | [Waves, and bosses with stages](man/AI-Guide.md#waves-and-a-boss), [things to pick up](man/AI-Guide.md#things-to-pick-up-and-enemies-that-split), and [weapons that fire by themselves](man/AI-Guide.md#weapons-that-fire-by-themselves). In Common Ground, the green is a whole round with a badger at its end, and a boar guards the flag of the hillside |
+| 107 | [Battles in turns](man/AI-Guide.md#battles-in-turns) on a map, with a preview of every action and a computer opponent. The yard is the third corner of Common Ground |
+| 108 | [Music that follows the game](man/AI-Guide.md#music-that-follows-the-game) and [lists of the best results](man/AI-Guide.md#a-list-of-the-best-results) for any game, with a page for them. Common Ground has both, and eight finished games use them |
+| 109 | [Quests, doors, keys and chests](man/AI-Guide.md#quests-doors-keys-and-chests), and a check that a game can be finished. The lane of Common Ground leads through the other three corners |
+| 110 | [Which kind of game needs which parts](man/AI-Guide.md#fights-and-enemies), [new games that start from a corner of Common Ground](man/Command-Line.md#start-from-a-corner-of-common-ground), and its cartridge on the shelf |
+| 112b | Everything in Common Ground that another game could use is in the engine now: [maps with fences that join](man/AI-Guide.md#draw-a-map-seen-from-above), [heroes, enemies and hearts](man/AI-Guide.md#draw-heroes-enemies-and-hearts), and [battles in turns that show themselves](man/AI-Guide.md#show-a-battle) |
+| 113 | [The engine's intro video](man/Exporting.md#show-the-engines-intro) at the start of a game, full or short, when the game asks for it. Any key skips it |
+| 114 | [Pictures of people that stand upright](man/AI-Guide.md#sprites-that-stand-in-a-3d-world) in a 3D world and are not squashed when the camera looks down. The first step of [ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) shows it: a lit room and a heroine to walk around with |
+| 115 | [People made of several sprites](man/AI-Guide.md#sprites-that-stand-in-a-3d-world) that count as one thing. In ActionRoguelite, the heroine runs, turns and swings at her joints, with a shovel or a pickaxe |
+| 116 | [Signs on the ground of a 3D world](man/AI-Guide.md#show-the-warnings) that lie below everybody. In ActionRoguelite, she fights clods and rats in the lit room, rolls through them and digs holes that hold them |
+| 117 | [Tunnels that are different every night](../games/prototypes/ActionRoguelite/docs/man/README.md#a-night-in-the-tunnels) in ActionRoguelite, with 25 rooms, ways to choose, resting places, and saving at each room. A check goes through all 10,000 nights |
+| 118 | [Upgrades after each fight](../games/prototypes/ActionRoguelite/docs/man/README.md#upgrades) in ActionRoguelite, 20 of them on cards, with a third tool, three jars, bricks, and a boar, a toad and a lantern mole |
+| 119 | [A bag, a storage chest and things to wear](../games/prototypes/ActionRoguelite/docs/man/README.md#the-bag-and-what-she-wears) in ActionRoguelite. For any game, keys and gamepads now go [up, down, left and right through a field of squares](man/AI-Guide.md#drag-things-to-places), and [saved games](man/AI-Guide.md#save-the-game) keep what lies in each square |
+| 120 | [A village that grows](../games/prototypes/ActionRoguelite/docs/man/README.md#the-village) in ActionRoguelite, from the bricks and the lost things that the heroine brings home |
+| 121 | [The Landlord](../games/prototypes/ActionRoguelite/docs/man/README.md#the-landlord) in ActionRoguelite, a boss with three stages whose walls move and whom only a bell dazes. Any game can now [put an enemy somewhere else](man/AI-Guide.md#fights-and-enemies) during a fight |
+| 122 | [Everybody drawn and moving](../games/prototypes/ActionRoguelite/docs/man/README.md#the-bag-and-what-she-wears) in ActionRoguelite. The heroine wears the hats and boots that she finds, and the villagers look at her and talk |
+| 123 | [Three kinds of tunnel and a finished village](../games/prototypes/ActionRoguelite/docs/man/README.md#the-lights) in ActionRoguelite, each place in its own light, and an effect for everything that happens. The library of SFXEDTR has four more effects from it: honey that splashes, something picked up, light from a chest, and flames on the ground |
+| 124 | [The story](../games/prototypes/ActionRoguelite/docs/man/README.md#the-story) of ActionRoguelite: why she goes down and how it ends, the Landlord's letters, villagers with something new after each night, music, and sounds with the echo of each place. Only the middle view is left |
+| 125 | [The new parts in the engine](man/AI-Guide.md#rooms-in-3d), for any game: rooms in 3D from a map, people with joints, rooms that are different each time, [a bag and a chest](man/AI-Guide.md#things-in-a-bag-and-a-chest), numbers and upgrades, warnings in 3D, and traps. [The cellar](../games/CommonGround/docs/man/README.md#the-cellar) of Common Ground shows them, and a new game can start from it. ActionRoguelite is ready for its release |
 
 All of it was made and tried on Windows.
 
-All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. Next are [enemies and fights, and games whose files players can change](#after-that-the-next-games), and then [eleven games](#after-that-the-next-games), beginning with ActionRoguelite.
+All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is built, and its code review is done. Its release comes next.
 
 ## The special effects editor
 
@@ -171,8 +193,26 @@ An effect is something the engine can do, such as rain. A recipe is a file with 
 
 After the release of 26.12.9.0, two things come first:
 
-1. **Enemies and fights in the engine,** in nine steps, that any game can use. A small example game, Common Ground, grows along with them.
-2. **Players can change a game's files.** In a game that is not portable, the values it was exported with count, unless the player adds files to a folder `mods/`. A portable game puts everything that can be changed into `data/game/`, the story too, beside its saves and settings. The C# code and the shaders stay inside. An update keeps the files that the player really changed and renews the rest, and `mods/` counts before `data/`. When the game stops being portable, the saves and settings go back to their usual place, `data/` is packed into an archive beside the game, and only then deleted. Best scores are the same with and without changed files.
+1. **Enemies and fights in the engine,** in [nine steps](#enemies-and-fights), that any game can use. A small example game, Common Ground, grows along with them. All nine steps are built.
+2. **Players can change a game's files,** in step 112, which is built. In a game that is not portable, the values it was exported with count, unless the player adds files to a folder `mods/`. A portable game puts everything that can be changed into `data/game/`, the story too, beside its saves and settings. The C# code and the shaders stay inside. An update keeps the files that the player really changed and renews the rest, and `mods/` counts before `data/`. When the game stops being portable, the saves and settings go back to their usual place, `data/` is packed into an archive beside the game, and only then deleted. Best scores are the same with and without changed files.
+
+### Enemies and fights
+
+| Step | What it gives | State |
+|---|---|---|
+| 103 | Health, moves, pushes, and a crowd of 300 | Built |
+| 104 | Enemies that notice, warn, strike and give up, with shots and clouds | Built |
+| 105 | Running, jumping and shooting seen from the side, and enemies for it | Built |
+| 106 | Waves, bosses with stages, and things to pick up | Built |
+| 107 | Battles in turns on a grid | Built |
+| 108 | Music that follows the game, high scores and best times | Built |
+| 109 | Quests, doors, keys and chests | Built |
+| 110 | The guide, and new games that start from Common Ground | Built |
+| 111 | A trial: another AI model makes three small games with all of it | Built |
+
+These steps are released together with ActionRoguelite. Until then they get no review, refactoring or documentation round of their own, as csb decided on 2026-12-30. [The engine design](dev/Engine-Design.md#enemies-and-fights) has the plan.
+
+### The games
 
 After that come these games, with the [rebuild of the Soundtrack Editor](#to-revisit) beside the first:
 
@@ -202,6 +242,31 @@ Only the first three are firm. The list is looked at again after each game. Thes
 
 Formerly Not Sett in Stone. A dungeon game in the style of Cult of the Lamb. Its figures are 2D and stand in a 3D world. The dungeons are different each time, and between them a village grows. It uses much of what SFXEDTR brings, such as hits, magic, lamps in 3D and digging.
 
+| Step | What it gives | State |
+|---|---|---|
+| 114 | One room in 3D, with light and shadows, and a heroine who is as tall as in a cartoon | Built, csb looks at it |
+| 115 | People made of parts that move at their joints | Built, csb looks at it |
+| 116 | A fight in the room with many clods, and digging | Built, csb plays it |
+| 117 | Tunnels that are different every night | Built, csb plays it |
+| 118 | Upgrades, three tools, jars and more enemies | Built, csb plays it |
+| 119 | A bag, a chest and things to wear | Built, csb plays it |
+| 120 | The village that grows | Built, csb plays it |
+| 121 | The Landlord, a boss whose walls move | Built, csb plays it |
+| 122 | The finished pictures of everybody | Built, csb looks at it |
+| 123 | The finished tunnels, the village and all effects | Built, csb looks at it |
+| 124 | The story, menus, sounds and music | Built, csb played it |
+| 125 | Its new systems move into the engine, and the files of the release | Built, csb looks at the cellar |
+
+csb played the whole game on 2026-12-31 and had nothing to correct. The code review found nine things, and all of them are fixed. The release comes next, with version 27.1.0.0 of the engine. The refactoring and documentation rounds are a part of the foundation round after it.
+
+[The engine design](dev/Engine-Design.md#actionroguelite) has the plan.
+
+### PCTREDTR
+
+After ActionRoguelite comes a project of its own: the Picture Editor, or PCTREDTR for short, an editor beside SFXEDTR. It is a library of pictures, sorted by kind and style. One can change their colors and size, try pieces on a small map, and copy them into a game. So an AI does not have to draw everything itself, and new games do not all look like Common Ground.
+
+It starts with the pictures that we already have. 2D comes first, which includes flat pictures in a 3D world. A page for looking at 3D models may follow after CarRacing2.
+
 ### CarRacing2
 
 It builds on Roadworks, which may be called CarRacing one day. Its cars look realistic. They are made up and not real brands, and use the materials and reflections from SFXEDTR. For them the engine learns to load 3D models, which it cannot do today, and later 3D games use that too.
@@ -218,10 +283,10 @@ The goal is an engine that can make games as simple as Mega Man, Final Fantasy I
 
 - **FixinRunPong.** New versions of Fixin' (formerly Breakout), Marble Run and Paddle Duel in one game, with a big makeover and many effects of SFXEDTR, such as fireworks when all blocks are broken. It has no plan yet.
 - **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
+- **Turning obstacles for balls.** A surface that balls hit can slide but cannot turn, so there are no windmill blades, flippers or paddles. It would be a medium job in `Shvlchck.Physics`. The mini golf [example](man/New-Game-Prompt.md#example-a-mini-golf-game) uses a sliding gate in place of blades that hit.
 - **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine now has most of what such a program uses, such as typed text, scrolling, buttons, tabs and windows for files. [What is still missing](dev/Engine-Design.md#what-step-78-settled) is tables, text with several lines and drawing lines. SoundFonts wait for this rebuild, so that songs in a sampled style sound as intended. [NAudio](https://github.com/naudio/NAudio) (MIT) has a sampler to learn from.
 - **Realistic engine sounds.** [firing-order](https://github.com/Meenic/firing-order) (MIT) makes the sound of an engine while it runs, from the order in which its cylinders fire, its exhaust pipe and where the listener is. CarRacing2 can use it, perhaps with split screen. We would take the ideas, not the code.
 - **The voice synthesis editor.** Build it with SHVLCHCK too, next to SFXEDTR. The engine already [speaks with its voices](man/AI-Guide.md#speak-with-a-voice).
-- **A video intro.**
 - **Names of the older prototypes.** Their folders and projects could get names that say what they are. The titles inside the games can stay, and so can MarbleRun.
 
   | Game | New name |

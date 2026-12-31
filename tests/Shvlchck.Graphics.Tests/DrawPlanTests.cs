@@ -1,5 +1,5 @@
-// 261229_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Graphics.Rendering;
 
@@ -59,6 +59,21 @@ public sealed class DrawPlanTests
         Build();
 
         Assert.Equal([1, 2, 0], plan.SpriteOrder.ToArray());
+    }
+
+    /// <summary>A sign on the ground may reach farther to the viewer than the feet of somebody who stands on it.</summary>
+    [Fact]
+    public void WhatIsBelowOthersIsDrawnBeforeThemInTheOrderOfDrawing()
+    {
+        DrawSprite(sheet, z: -3f);
+        frame.Draw(new Painting(PaintingPattern.Circle, Vector2.One) { Position = new Vector3(0f, 0f, 2f), IsBelowOthers = true });
+        frame.Draw(new Ribbon { IsBelowOthers = true }, [new RibbonEdge(Vector3.Zero, Vector3.UnitX, default), new RibbonEdge(Vector3.UnitY, Vector3.One, default)]);
+        frame.Draw(new Painting(PaintingPattern.Circle, Vector2.One) { Position = new Vector3(0f, 0f, 1f) });
+
+        Build();
+
+        Assert.Equal([DrawKind.Painting, DrawKind.Sprite, DrawKind.Painting], plan.Batches.ToArray().Select(batch => batch.Kind));
+        Assert.Equal([0, 1, 2], plan.PaintingOrder.ToArray());
     }
 
     [Fact]
@@ -285,6 +300,56 @@ public sealed class DrawPlanTests
 
         plan.Build(frame.DrawList, frame.CameraPose, int.MaxValue, GlowSearch.SpritesAndMeshes);
         Assert.Equal(new DrawPart(1, 1), plan.PartWithGlow);
+    }
+
+    /// <summary>Two people who stand close together must not mix their arms and legs, however far those reach to the front or the back.</summary>
+    [Fact]
+    public void ThePartsOfAFigureStayTogether()
+    {
+        SpriteFigure near = new(new Vector3(0f, 0f, 0.1f), Width: 1f);
+        SpriteFigure far = new(Vector3.Zero, Width: 1f);
+        DrawPart(near, z: -0.5f);
+        DrawPart(near, z: 0.5f);
+        DrawPart(near, z: 0f);
+        DrawPart(far, z: 0.7f);
+        DrawPart(far, z: -0.7f);
+
+        Build();
+
+        Assert.Equal([3, 4, 0, 1, 2], plan.SpriteOrder.ToArray());
+        Assert.Equal(2, frame.DrawList.FigurePlaces.Length);
+    }
+
+    [Fact]
+    public void ShapesAndGuisesOfPartsStayWithTheirFigure()
+    {
+        SpriteFigure near = new(new Vector3(0f, 0f, 0.1f), Width: 1f);
+        Sprite partBehind = new(sheet) { Position = new Vector3(0f, 0f, -5f), PartOf = near };
+        frame.Draw(new Silhouette(Core.Color.White), partBehind);
+        frame.Draw(new Guise(GuiseForm.Hologram), partBehind);
+        DrawSprite(sheet, z: 0f);
+
+        Build();
+
+        Assert.Equal([DrawKind.Sprite, DrawKind.Silhouette, DrawKind.Guise], GetKinds());
+    }
+
+    [Fact]
+    public void AFrameWithoutFiguresRemembersNoPlaces()
+    {
+        DrawSprite(sheet);
+        Assert.True(frame.DrawList.FigurePlaces.IsEmpty);
+
+        DrawPart(new SpriteFigure(Vector3.One, Width: 1f), z: 0f);
+        Assert.Equal([0, 1], frame.DrawList.Items.ToArray().Select(item => item.FigureNumber));
+
+        frame.DrawList.Clear();
+        Assert.True(frame.DrawList.FigurePlaces.IsEmpty);
+    }
+
+    private void DrawPart(SpriteFigure figure, float z)
+    {
+        frame.Draw(new Sprite(sheet) { Position = new Vector3(0f, 0f, z), PartOf = figure });
     }
 
     private static Bend CreateBend(int layer)

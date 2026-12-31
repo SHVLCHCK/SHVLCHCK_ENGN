@@ -1,30 +1,49 @@
-// 261229_code
-// 261226_documentation
+// 261231_code
+// 261230_documentation
 using System.Reflection;
 using Shvlchck.Animation;
 using Shvlchck.Audio;
+using Shvlchck.Battles;
+using Shvlchck.BattleViews;
 using Shvlchck.Cars;
 using Shvlchck.ChaseCameras;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Dragging;
 using Shvlchck.Effects;
+using Shvlchck.Enemies;
+using Shvlchck.Fights;
+using Shvlchck.FightViews;
 using Shvlchck.Figures;
+using Shvlchck.Finds;
 using Shvlchck.Floating;
 using Shvlchck.Graphics;
 using Shvlchck.Grids;
+using Shvlchck.Inventory;
+using Shvlchck.InventoryViews;
+using Shvlchck.JointedFigures;
+using Shvlchck.LevelPlans;
 using Shvlchck.Manuals;
+using Shvlchck.MapRooms;
+using Shvlchck.MapViews;
 using Shvlchck.Menus;
 using Shvlchck.Music;
+using Shvlchck.Numbers;
 using Shvlchck.Panels;
 using Shvlchck.Particles;
 using Shvlchck.Physics;
+using Shvlchck.Platforming;
+using Shvlchck.Quests;
+using Shvlchck.Records;
 using Shvlchck.Roads;
 using Shvlchck.SavedGames;
 using Shvlchck.Scenes;
 using Shvlchck.SoundMaking;
+using Shvlchck.StoryMaps;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
+using Shvlchck.Traps;
+using Shvlchck.TrapViews;
 using Shvlchck.Travel;
 using Shvlchck.TurnPlanning;
 using Shvlchck.Voices;
@@ -39,6 +58,7 @@ public sealed class PublicApiTests
 
     private static readonly Assembly CoreLibrary = typeof(Color).Assembly;
     private static readonly Assembly PlatformLibrary = Assembly.Load("Shvlchck.Platform");
+    private static readonly Assembly VideosLibrary = Assembly.Load("Shvlchck.Videos");
     private static readonly Assembly AudioLibrary = typeof(SoundMixer).Assembly;
     private static readonly Assembly GraphicsLibrary = typeof(Frame).Assembly;
     private static readonly Assembly EngineLibrary = typeof(Game).Assembly;
@@ -66,11 +86,36 @@ public sealed class PublicApiTests
     private static readonly Assembly ScenesLibrary = typeof(SceneReader).Assembly;
     private static readonly Assembly VoicesLibrary = typeof(VoiceBank).Assembly;
     private static readonly Assembly SoundMakingLibrary = typeof(SoundMaker).Assembly;
+    private static readonly Assembly FightsLibrary = typeof(Fight).Assembly;
+    private static readonly Assembly EnemiesLibrary = typeof(EnemyGroup).Assembly;
+    private static readonly Assembly BattlesLibrary = typeof(Battle).Assembly;
+    private static readonly Assembly RecordsLibrary = typeof(GameRecords).Assembly;
+    private static readonly Assembly FightViewsLibrary = typeof(FightView).Assembly;
+    private static readonly Assembly MapViewsLibrary = typeof(MapGround).Assembly;
+    private static readonly Assembly BattleViewsLibrary = typeof(BattlePicture).Assembly;
+    private static readonly Assembly StoryMapsLibrary = typeof(StoryPerson).Assembly;
+    private static readonly Assembly PlatformingLibrary = typeof(PlatformerCharacter).Assembly;
+    private static readonly Assembly FindsLibrary = typeof(CarriedThings).Assembly;
+    private static readonly Assembly QuestsLibrary = typeof(QuestLog).Assembly;
+    private static readonly Assembly NumbersLibrary = typeof(NumberCounter).Assembly;
+    private static readonly Assembly LevelPlansLibrary = typeof(LevelPlan).Assembly;
+    private static readonly Assembly InventoryLibrary = typeof(ThingGrids).Assembly;
+    private static readonly Assembly InventoryViewsLibrary = typeof(InventoryPage).Assembly;
+    private static readonly Assembly JointedFiguresLibrary = typeof(JointedFigure).Assembly;
+    private static readonly Assembly MapRoomsLibrary = typeof(RoomShapes).Assembly;
+    private static readonly Assembly TrapsLibrary = typeof(DugHoles).Assembly;
+    private static readonly Assembly TrapViewsLibrary = typeof(DugHolesPicture).Assembly;
 
     [Fact]
     public void PlatformLibraryShowsNothingToGames()
     {
         Assert.Empty(PlatformLibrary.GetExportedTypes());
+    }
+
+    [Fact]
+    public void VideosLibraryShowsNothingToGames()
+    {
+        Assert.Empty(VideosLibrary.GetExportedTypes());
     }
 
     [Fact]
@@ -82,6 +127,8 @@ public sealed class PublicApiTests
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
             CarsLibrary, ChaseCamerasLibrary, FloatingLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
+            FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, MapViewsLibrary, BattleViewsLibrary, StoryMapsLibrary, PlatformingLibrary, RecordsLibrary, FindsLibrary, QuestsLibrary,
+            NumbersLibrary, LevelPlansLibrary, InventoryLibrary, InventoryViewsLibrary, JointedFiguresLibrary, MapRoomsLibrary, TrapsLibrary, TrapViewsLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -101,7 +148,7 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(PlatformLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Platform"], GetEngineReferences(GraphicsLibrary));
         Assert.Equal(
-            ["Shvlchck.Audio", "Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Platform"],
+            ["Shvlchck.Audio", "Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Platform", "Shvlchck.Videos"],
             GetEngineReferences(EngineLibrary));
 
         // Only games know these, so a game carries only the ones that it uses.
@@ -119,6 +166,9 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Physics"], GetEngineReferences(ChaseCamerasLibrary));
         Assert.Equal(["Shvlchck.Graphics", "Shvlchck.Physics"], GetEngineReferences(FloatingLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RoadsLibrary));
+
+        // The page with results in the menus takes plain lines, so neither needs the other.
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RecordsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(ParticlesLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Manuals"], GetEngineReferences(PanelsLibrary));
 
@@ -129,6 +179,35 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(TurnPlanningLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(DraggingLibrary));
         Assert.Equal(["Shvlchck.Audio", "Shvlchck.Core"], GetEngineReferences(VoicesLibrary));
+
+        // Fights work in any view, with enemies that a game moves in its own way.
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(FightsLibrary));
+        Assert.Equal(
+            ["Shvlchck.Core", "Shvlchck.Fights", "Shvlchck.TileMaps", "Shvlchck.TopDown"], GetEngineReferences(EnemiesLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Grids", "Shvlchck.TurnPlanning"], GetEngineReferences(BattlesLibrary));
+        Assert.Equal(
+            ["Shvlchck.Animation", "Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.TileMaps"], GetEngineReferences(MapViewsLibrary));
+        Assert.Equal(
+            ["Shvlchck.Audio", "Shvlchck.Core", "Shvlchck.Enemies", "Shvlchck.Fights", "Shvlchck.Graphics", "Shvlchck.MapViews", "Shvlchck.TileMaps"],
+            GetEngineReferences(FightViewsLibrary));
+        Assert.Equal(
+            ["Shvlchck.Audio", "Shvlchck.Battles", "Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Grids", "Shvlchck.MapViews", "Shvlchck.TileMaps"],
+            GetEngineReferences(BattleViewsLibrary));
+        Assert.Equal(
+            ["Shvlchck.Conversations", "Shvlchck.Core", "Shvlchck.Finds", "Shvlchck.Quests", "Shvlchck.TileMaps"], GetEngineReferences(StoryMapsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.TileMaps"], GetEngineReferences(PlatformingLibrary));
+
+        // Chests, doors and quests draw nothing: the page with the quests in the menus takes plain lines.
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.SavedGames", "Shvlchck.TileMaps"], GetEngineReferences(FindsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.SavedGames"], GetEngineReferences(QuestsLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(NumbersLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(LevelPlansLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(InventoryLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Dragging", "Shvlchck.Graphics", "Shvlchck.Inventory", "Shvlchck.Menus"], GetEngineReferences(InventoryViewsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(JointedFiguresLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.TileMaps"], GetEngineReferences(MapRoomsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Enemies", "Shvlchck.Fights", "Shvlchck.TileMaps"], GetEngineReferences(TrapsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Effects", "Shvlchck.Graphics", "Shvlchck.MapRooms", "Shvlchck.TileMaps", "Shvlchck.Traps"], GetEngineReferences(TrapViewsLibrary));
 
         // Scenes work without voices, music and figures, and figures work without scenes.
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(FiguresLibrary));

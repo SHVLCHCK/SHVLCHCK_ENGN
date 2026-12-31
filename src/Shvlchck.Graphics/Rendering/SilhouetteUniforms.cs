@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -27,6 +27,15 @@ internal struct SilhouetteUniforms
     public float Rotation;
     public Vector2 Size;
     public float Facing;
+
+    /// <summary>How much higher a part of a figure becomes after it was turned, as a part of its height.</summary>
+    public float ExtraHeight;
+
+    /// <summary>How far it is from the sprite to where its figure stands, along the X and Z of the world.</summary>
+    public Vector2 ToFigure;
+
+    /// <summary>How far a part of a figure is turned after that, in radians, when it flies away as a piece.</summary>
+    public float LastTurn;
 
     /// <summary>The graphics card wants each group of four numbers to be complete.</summary>
     public float Unused;
@@ -82,6 +91,7 @@ internal struct SilhouetteUniforms
         };
 
         uniforms.Place(guise.Sprite, guise.Texture, camera);
+        uniforms.LastTurn = guise.Piece is BrokenPiece piece && guise.Sprite.Part.IsPart ? piece.Rotation : 0f;
         return uniforms;
     }
 
@@ -93,5 +103,7 @@ internal struct SilhouetteUniforms
         Rotation = placed.Rotation;
         Size = placed.Size;
         Facing = (float)placed.Facing;
+        ExtraHeight = (float)placed.Part.ExtraHeight;
+        ToFigure = new Vector2((float)placed.Part.ToFigureX, (float)placed.Part.ToFigureZ);
     }
 }

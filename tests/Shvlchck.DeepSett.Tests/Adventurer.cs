@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.DeepSett.Tests.Fighting;
@@ -7,6 +7,7 @@ using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
+using Shvlchck.Tests.Shared;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 using Shvlchck.Travel;
@@ -36,6 +37,7 @@ internal sealed class Adventurer : IDisposable
     {
         game = HeadlessGame.Start(
             start => new DeepSettGame(start), playerFiles: playerFiles ?? PlayerFiles.InMemory(), isExported: isExported);
+        MusicSteps = new MusicRecording(() => (Game.Music.Player, Game.Music.Volume));
         Files = GameFiles.Read(data, stepsPerSecond: 60);
         areas = AreasFile.Read(data).Areas.ToDictionary(fileName => fileName, fileName => data.Read(fileName, AreaFile.Format));
         Play("press menu-select");
@@ -47,6 +49,9 @@ internal sealed class Adventurer : IDisposable
 
     /// <summary>Gets what the songs were asked for since the beginning.</summary>
     public MusicListener Music { get; } = new();
+
+    /// <summary>Gets in which steps the music changed since the beginning.</summary>
+    public MusicRecording MusicSteps { get; }
 
     public double MinutesPlayed => game.StepCount / 60.0 / 60.0;
 
@@ -382,7 +387,11 @@ internal sealed class Adventurer : IDisposable
 
     private void Play(string script)
     {
-        game.Play(script, afterStep: () => Music.Listen(Game));
+        game.Play(script, afterStep: () =>
+        {
+            Music.Listen(Game);
+            MusicSteps.Listen(game.StepCount);
+        });
     }
 
     private bool IsTalking()

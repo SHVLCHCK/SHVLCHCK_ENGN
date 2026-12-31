@@ -1,0 +1,28 @@
+1: songs/forest.song, exploration, tune none, Intro, volume 0.5
+31: songs/forest.song, exploration, tune none, Intro, volume 0.8
+32: songs/forest.song, exploration -> combat, tune none, Intro, volume 0.8
+93: songs/forest.song, exploration -> combat, tune none -> Failure, Intro, volume 0.8
+105: songs/forest.song, exploration -> combat, tune Failure, Intro, volume 0.8
+140: songs/forest.song, combat, tune Failure, Intro, volume 0.8
+176: songs/forest.song, combat, tune Failure -> Failure, Intro, volume 0.8
+209: songs/forest.song, combat, tune Failure, Intro, volume 0.8
+262: songs/forest.song, combat, tune Failure -> Failure, Intro, volume 0.8
+278: songs/forest.song, combat, tune Failure, A, volume 0.8
+364: songs/forest.song, combat, tune Failure -> Failure, A, volume 0.8
+382: songs/forest.song, combat, tune Failure, A, volume 0.8
+452: songs/forest.song, combat, tune Failure -> PlayerDeath, A, volume 0.8
+486: songs/forest.song, combat, tune PlayerDeath, A, volume 0.8
+577: songs/forest.song, combat -> exploration, tune PlayerDeath, A, volume 0.8
+578: songs/forest.song, combat, tune PlayerDeath, A, volume 0.8
+763: songs/forest.song, combat, tune none, A, volume 0.8
+1386: songs/forest.song, combat, tune none, B, volume 0.8
+1488: songs/forest.song, combat -> exploration, tune none, B, volume 0.8
+1525: songs/forest.song, exploration, tune none, B, volume 0.8
+1686: songs/forest.song, exploration -> combat, tune none, B, volume 0.8
+1776: songs/forest.song, exploration -> combat, tune none -> Failure, B, volume 0.8
+1801: songs/forest.song, combat, tune Failure, B, volume 0.8
+1940: songs/forest.song, combat, tune none, B, volume 0.8
+2027: songs/forest.song, combat, tune none, B, volume 0.5
+2129: songs/forest.song, combat, tune none, B, volume 0.8
+2226: songs/forest.song, combat -> exploration, tune none, B, volume 0.8
+2355: songs/forest.song, exploration, tune none, B, volume 0.8

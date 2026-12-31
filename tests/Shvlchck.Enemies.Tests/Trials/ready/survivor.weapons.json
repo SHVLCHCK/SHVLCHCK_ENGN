@@ -1,0 +1,8 @@
+{
+  "formatVersion": 1,
+  "weapons": {
+    "whip": { "move": "whip", "secondsBetweenAttacks": 1.3, "aims": "ahead" },
+    "garlic": { "move": "garlic", "secondsBetweenAttacks": 0.8, "aims": "nowhere" },
+    "wand": { "move": "bolt", "secondsBetweenAttacks": 1.1, "aims": "nearest" }
+  }
+}

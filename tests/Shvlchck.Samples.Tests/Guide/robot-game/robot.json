@@ -1,0 +1,41 @@
+{
+  "formatVersion": 1,
+  "camera": { "degreesDown": 50, "degreesAround": 0, "distance": 22, "degreesOfView": 25, "secondsBehind": 0.2, "secondsBehindInHeight": 0.2 },
+  "walk": {
+    "box": { "tilesWide": 0.6, "tilesHigh": 0.4 },
+    "tilesPerSecond": 3,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.07,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+  "look": {
+    "wallHeight": 1.5,
+    "frontWallHeight": 0.3,
+    "pictures": { "ground": "room/ground.png", "sides": "room/wall.png", "top": "room/wall-top.png" },
+    "tilesPerPicture": 2,
+    "corners": { "darkness": 0.45, "reach": 0.6, "darknessOutside": 0.8 },
+    "edges": { "width": 0.06, "darknessInside": 0.3 },
+    "kinds": { "pillar": { "height": 1.8 }, "pit": { "hole": { "depth": 2 } } }
+  },
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "solid", "mark": "pillar" },
+      "o": { "shape": "solid", "mark": "pit" },
+      "@": { "shape": "empty", "mark": "robot" }
+    },
+    "rows": [
+      "############",
+      "#..........#",
+      "#..P....oo.#",
+      "#.......oo.#",
+      "#..@.......#",
+      "#..........#",
+      "############"
+    ]
+  }
+}

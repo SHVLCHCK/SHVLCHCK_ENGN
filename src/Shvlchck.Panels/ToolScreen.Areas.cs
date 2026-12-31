@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -134,6 +134,24 @@ public sealed partial class ToolScreen
     public void SameLine()
     {
         Current.StayInLine();
+    }
+
+    /// <summary>Lets the next control stand further to the right, such as to put a line into the middle.</summary>
+    /// <param name="width">How far, in units. Zero or less changes nothing.</param>
+    public void Indent(float width)
+    {
+        Current.Indent(MathF.Max(0f, Look.ToPixels(width)));
+    }
+
+    /// <summary>
+    /// Gives the name beside the next control a width of its own, in units, so that several controls of one line can have names that line up
+    /// with those of other lines.
+    /// </summary>
+    /// <param name="width">The width of the name with the gap after it.</param>
+    public void SetNextNameWidth(float width)
+    {
+        NumberCheck.ThrowIfNotAboveZero(width, nameof(width));
+        nextNameWidth = Look.ToPixels(width);
     }
 
     /// <summary>Gives the next control a width of its own, in units. Without it, fields and sliders take the whole line.</summary>

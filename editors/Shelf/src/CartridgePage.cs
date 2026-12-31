@@ -1,7 +1,6 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
-using Shvlchck.Core;
 using Shvlchck.Graphics;
 using Shvlchck.Panels;
 
@@ -13,26 +12,20 @@ namespace Shvlchck.Editors.Shelf;
 /// <param name="Launcher">Starts the program, or null for a new game.</param>
 internal sealed record ShelfCartridge(Cartridge Cartridge, SpriteSheet? Picture, ProgramLauncher? Launcher);
 
-/// <summary>The first page: the cartridges side by side.</summary>
+/// <summary>The first page: the cartridges in a wooden case.</summary>
 /// <param name="cartridges">The cartridges, from left to right.</param>
-internal sealed class CartridgePage(IReadOnlyList<ShelfCartridge> cartridges)
+/// <param name="look">The sizes and colors of the case.</param>
+/// <param name="wood">The pictures of the case.</param>
+internal sealed class CartridgePage(IReadOnlyList<ShelfCartridge> cartridges, CaseFile look, WoodPictures wood)
 {
-    private const float CardWidth = 232f;
-    private const float Padding = 8f;
-
-    /// <summary>Every cartridge picture is this wide and high.</summary>
-    private const float PictureWidth = 346f;
-
-    private const float PictureHeight = 461f;
-    private const float PictureRoom = (CardWidth - (2f * Padding)) * PictureHeight / PictureWidth;
-
-    private const float NameRoom = 28f;
-    private const float SentenceRoom = 60f;
-    private const float CardHeight = PictureRoom + NameRoom + SentenceRoom + (2f * Padding);
-
-    private static readonly Color PlainColor = new(0.23f, 0.23f, 0.27f);
+    private readonly CasePainter painter = new(look, wood);
+    private readonly StandingCartridge[] standing =
+        [.. cartridges.Select(cartridge => new StandingCartridge(new SentenceLines(cartridge.Cartridge.Sentence)))];
 
     public IReadOnlyList<ShelfCartridge> Cartridges => cartridges;
+
+    /// <summary>Gets where everything was in the last step.</summary>
+    public CaseLayout Layout { get; private set; }
 
     /// <summary>Gets the cartridge that was chosen last and has something to report, or null.</summary>
     public ShelfCartridge? Active { get; private set; }
@@ -79,24 +72,70 @@ internal sealed class CartridgePage(IReadOnlyList<ShelfCartridge> cartridges)
         Describe(cartridge.Cartridge.Name, launcher);
     }
 
-    /// <returns>The cartridge that was chosen in this step, or null.</returns>
-    public ShelfCartridge? Show(ToolScreen screen, long stepNumber)
+    /// <summary>Says whether a cartridge is raised, because the mouse or the keyboard is on it.</summary>
+    public bool IsRaised(int cartridge)
     {
-        ShelfCartridge? chosen = null;
-        float free = screen.GetFreeWidth();
-        float spacing = screen.Style.Sizes.Spacing;
-        int columns = Math.Max(1, (int)((free + spacing) / (CardWidth + spacing)));
+        return standing[cartridge].IsRaised;
+    }
 
+    /// <summary>Finds where the cartridge for a new game is, or gives -1 when there is none.</summary>
+    public int FindNewGame()
+    {
         for (int index = 0; index < cartridges.Count; index++)
         {
-            if (index % columns != 0)
+            if (cartridges[index].Cartridge.Does == CartridgeAction.NewGame)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>Paints the case. The cartridges come after it, one row after the other.</summary>
+    /// <param name="screen">The screen.</param>
+    /// <param name="view">What can be seen of the page, in pixels.</param>
+    /// <param name="pageTop">Where the page begins, in pixels. That is above the view when it is scrolled.</param>
+    public void ShowCase(ToolScreen screen, ScreenArea view, float pageTop)
+    {
+        Layout = new CaseLayout(look, view.Width / screen.Scale, view.Height / screen.Scale, cartridges.Count);
+        painter.Begin(screen, new Vector2(view.Left, pageTop));
+        painter.PaintWall(Layout);
+
+        // Whether a cartridge is raised is known from the step before. Nobody can see the difference.
+        for (int index = 0; index < cartridges.Count; index++)
+        {
+            painter.PaintWallShadow(Layout.FindMiddle(index), Layout.FindBoardOf(index), standing[index].IsRaised);
+        }
+
+        painter.PaintFrame(Layout);
+    }
+
+    /// <summary>Shows the cartridges of one board, at the place where the next control goes.</summary>
+    /// <returns>The cartridge that was chosen in this step, or null.</returns>
+    public ShelfCartridge? ShowRow(ToolScreen screen, int row)
+    {
+        ShelfCartridge? chosen = null;
+        CasePart press = look.Cartridges.Press;
+        int first = row * Layout.Columns;
+        int end = Math.Min(cartridges.Count, first + Layout.Columns);
+
+        for (int index = first; index < end; index++)
+        {
+            if (index == first)
+            {
+                screen.Indent(Layout.FindMiddle(index) + press.X - screen.Style.Sizes.AreaPadding);
+            }
+            else
             {
                 screen.SameLine();
+                screen.Indent(look.Cartridges.Distance - press.Width - screen.Style.Sizes.Spacing);
             }
 
             ShelfCartridge cartridge = cartridges[index];
-            OwnControl control = screen.AddOwnControl(cartridge.Cartridge.Name, CardWidth, CardHeight);
-            Paint(screen, cartridge, control);
+            OwnControl control = screen.AddOwnControl(cartridge.Cartridge.Name, press.Width, press.Height);
+            standing[index].Update(control);
+            painter.PaintCartridge(cartridge, Layout.FindMiddle(index), Layout.FindBoardOf(index), standing[index].IsRaised);
 
             if (control.WasClicked)
             {
@@ -105,6 +144,33 @@ internal sealed class CartridgePage(IReadOnlyList<ShelfCartridge> cartridges)
         }
 
         return chosen;
+    }
+
+    /// <summary>Paints the sentences of the raised cartridges, over everything else.</summary>
+    public void ShowSentences(ToolScreen screen)
+    {
+        int newGame = FindNewGame();
+        float room = look.Sentence.Width - (2f * look.Sentence.Padding);
+
+        for (int index = 0; index < cartridges.Count; index++)
+        {
+            if (standing[index].IsRaised)
+            {
+                painter.PaintSentence(
+                    standing[index].Sentence.Find(screen, room),
+                    Layout.FindMiddle(index),
+                    Layout.FindBoardOf(index),
+                    isBelowButton: index == newGame);
+            }
+        }
+    }
+
+    /// <summary>Paints the box behind a message.</summary>
+    /// <returns>Where it is, in pixels.</returns>
+    public ScreenArea PaintMessageBox(float left, float top, float width, float height)
+    {
+        painter.PaintDarkBox(left, top, width, height);
+        return painter.FindArea(left, top, width, height);
     }
 
     /// <summary>What the line below the cartridges says.</summary>
@@ -132,45 +198,20 @@ internal sealed class CartridgePage(IReadOnlyList<ShelfCartridge> cartridges)
         };
     }
 
-    private static void Paint(ToolScreen screen, ShelfCartridge cartridge, OwnControl control)
+    /// <summary>What changes about a cartridge while it stands on its board.</summary>
+    private sealed class StandingCartridge(SentenceLines sentence)
     {
-        PanelColors colors = screen.Style.Colors;
-        Color background = control.IsHeld ? colors.Pressed : control.IsHovered ? colors.Hovered : colors.Background;
-        screen.PaintBox(control.Area, background, hasRoundCorners: true);
-        ScreenArea inner = control.Area.Shrink(Padding * screen.Scale);
+        private bool wasPressedWithMouse;
 
-        if (inner.IsEmpty)
+        public SentenceLines Sentence => sentence;
+
+        public bool IsRaised { get; private set; }
+
+        public void Update(in OwnControl control)
         {
-            return;
+            // A click also gives the keyboard to the cartridge, but then it must not stay raised after the mouse left.
+            wasPressedWithMouse = control.IsHeld || (wasPressedWithMouse && control.HasFocus);
+            IsRaised = control.IsHovered || (control.HasFocus && !wasPressedWithMouse);
         }
-
-        Vector2 size = new(inner.Width, inner.Width * PictureHeight / PictureWidth);
-        Vector2 corner = new(inner.Left, inner.Top);
-
-        if (cartridge.Picture is SpriteSheet picture)
-        {
-            screen.PaintSprite(new Sprite(picture) { Position = new Vector3(corner + (size / 2f), 0f), Size = size });
-        }
-        else
-        {
-            PaintPlain(screen, cartridge.Cartridge.Name, corner, size);
-        }
-
-        Vector2 textPlace = corner + new Vector2(0f, size.Y + (Padding * screen.Scale));
-        screen.PaintText(cartridge.Cartridge.Name, textPlace);
-        screen.PaintText(
-            cartridge.Cartridge.Sentence, textPlace + new Vector2(0f, NameRoom * screen.Scale), colors.FaintText, inner.Width);
-    }
-
-    /// <summary>A cartridge without a picture, with its name on the label.</summary>
-    private static void PaintPlain(ToolScreen screen, string name, Vector2 corner, Vector2 size)
-    {
-        float margin = size.X * 0.08f;
-        screen.PaintBox(
-            new ScreenArea(corner.X + margin, corner.Y + margin, size.X - (2f * margin), size.Y - (2f * margin)),
-            PlainColor,
-            hasRoundCorners: true);
-        Vector2 nameSize = screen.MeasureText(name);
-        screen.PaintText(name, new Vector2(corner.X + ((size.X - nameSize.X) / 2f), corner.Y + (size.Y / 3f)));
     }
 }

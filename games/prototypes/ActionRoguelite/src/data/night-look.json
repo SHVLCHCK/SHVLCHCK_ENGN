@@ -1,0 +1,91 @@
+{
+  "$schema": "../schemas/night-look.schema.json",
+  "formatVersion": 1,
+  "signs": {
+    "fight": { "picture": "things/sign-fight.png", "name": "A fight" },
+    "treasure": { "picture": "things/sign-treasure.png", "name": "A treasure" },
+    "lost": { "picture": "things/sign-lost.png", "name": "Something lost" },
+    "visitor": { "picture": "things/sign-visitor.png", "name": "A quiet visitor" },
+    "rest": { "picture": "things/sign-rest.png", "name": "A resting place" },
+    "hall": { "picture": "things/sign-hall.png", "name": "The Landlord" }
+  },
+  "things": {
+    "treasure": { "picture": "things/chest.png", "pictureAfter": "things/chest-open.png", "height": 0.95, "spotSize": [1.3, 0.75] },
+    "lost": { "picture": "things/bundle.png", "isTaken": true, "height": 0.8, "spotSize": [0.9, 0.5] },
+    "rope": { "picture": "things/rope.png", "height": 4.6, "spotSize": [0.7, 0.45] }
+  },
+  "visitor": { "figure": "figures/visitor.json", "movements": "figures/villager-movements.json", "height": 1.25, "spotSize": [1.05, 0.6], "spotDarkness": 0.55 },
+  "ways": {
+    "wood": "#8a5a34",
+    "bars": "#6b4327",
+    "height": 1.45,
+    "woodThickness": 0.2,
+    "barThickness": 0.13,
+    "barsApart": 0.32,
+    "secondsToMove": 0.22,
+    "signAbove": 0.16,
+    "signHeight": 0.85,
+    "closedSign": "#6a6068",
+    "light": "#8fb4ff",
+    "lightStrength": 1.6,
+    "nameWithinTiles": 2.4,
+    "sound": "sounds/earth-thud.wav"
+  },
+  "texts": {
+    "place": "Level {level}    Room {room}",
+    "placeInHall": "Below all levels",
+    "newNight": "Night {night}. The Landlord has shifted the tunnels.",
+    "goesOn": "Night {night} goes on.",
+    "waysOpen": "The ways are open.",
+    "atRope": "{swing}: climb up to the village. This ends the night.",
+    "resting": "A resting place. Climb the rope, or go on through the way at the back.\nOpen the bag with {bag}.",
+    "inHall": "The hall of the Landlord. His coat is thicker than any shovel.\nBut a mole has good ears, and there hangs a bell.",
+    "atBell": "He is near the bell. {swing}: strike it!",
+    "dazed": "He is dazed. Now every blow counts!",
+    "hallWon": "The Landlord is beaten, and his keys are silent. The rope leads up.",
+    "treasure": "The chest is empty now. Something from it lies on the ground.",
+    "lost": "Found something for the village! Nobody there can take it back yet.",
+    "visitor": [
+      "\"The walls move when he turns his keys. I only dig where I always dug.\"",
+      "\"Soft earth is a lighter brown. Hit it, and see what he forgot.\"",
+      "\"They owe him rent up there. For what, I ask you? For the holes?\"",
+      "\"The big clods are full of small ones. Leave yourself some room.\"",
+      "\"I saw a hen walk past. Nobody asked it for rent.\""
+    ],
+    "seconds": 5,
+    "lineHeight": 0.042,
+    "color": "#fff0c8",
+    "placeColor": "#e6d8c8",
+    "behind": "#10080ac0"
+  },
+  "effects": {
+    "waits": "effects/treasure-light.json",
+    "found": "effects/light-from-a-chest.json",
+    "ate": "effects/healing.json",
+    "upgraded": "effects/level-up.json",
+    "lastHeart": "effects/danger-at-the-edges.json",
+    "lastHeartShare": 0.5
+  },
+  "page": {
+    "heading": "Night",
+    "headingTop": 14,
+    "digits": { "lineHeight": 84, "color": "#c9d1e6" },
+    "digitsTop": 56,
+    "digitWidth": 58,
+    "map": [70, 190, 1140, 310],
+    "signSize": 52,
+    "lineWidth": 4,
+    "line": "#8a7a7ac0",
+    "takenLine": "#ffd257",
+    "text": { "lineHeight": 28, "color": "#c9d1e6" },
+    "level": "Level {level}",
+    "legendTop": 530,
+    "help": "Up and down change a digit, left and right go to the next one. You can also type the number.",
+    "wrongNumber": "There are only the nights 1 to {nights}.",
+    "helpInPause": "She is in the room with the star.",
+    "helpTop": 586,
+    "buttons": ["Play this night", "Back"],
+    "buttonsTop": 636,
+    "buttonSize": [300, 52]
+  }
+}

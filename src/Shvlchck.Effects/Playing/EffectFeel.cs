@@ -11,7 +11,7 @@ namespace Shvlchck.Effects;
 /// Call <see cref="Step"/> in each step, right after <see cref="EffectPlayer.Step"/>. While <see cref="IsFrozen"/> is true, the game leaves out
 /// everything of its own in that step, but not the effects. Then call <see cref="Show"/> in each picture.<br/>
 /// A freeze is counted in steps of the game and not in real time, and calm effects do not change it. So a recorded game with freezes plays the
-/// same again. Sounds are left to the game.
+/// same again. Sounds are left to <c>EffectSounds</c> in <c>Shvlchck.SoundMaking</c>.
 /// </remarks>
 public sealed class EffectFeel
 {

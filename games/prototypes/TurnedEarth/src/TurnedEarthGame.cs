@@ -1,4 +1,4 @@
-// 261227_code
+// 261230_code
 // 261227_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -40,7 +40,7 @@ internal sealed partial class TurnedEarthGame : Game
     private float moundSeconds;
     private GameDevices? devices;
     private Painters? painters;
-    private MusicPlayer? music;
+    private MusicFollower? music;
 
     /// <summary>Begins at the title, with the story and everything that is saved.</summary>
     /// <param name="start">What the engine gives every game.</param>
@@ -114,7 +114,7 @@ internal sealed partial class TurnedEarthGame : Game
     public Notice? Notice { get; private set; }
 
     /// <summary>What plays the song. It exists only after loading.</summary>
-    internal MusicPlayer Music => music ?? throw new InvalidOperationException("The engine plays only after loading.");
+    internal MusicFollower Music => music ?? throw new InvalidOperationException("The engine plays only after loading.");
 
     private PlayerSettings Settings => Flow.Settings.Current;
 
@@ -122,7 +122,7 @@ internal sealed partial class TurnedEarthGame : Game
     {
         devices = gameDevices;
         painters = CreatePainters(files);
-        music = CreateMusic(files);
+        music = CreateMusic();
         gameDevices.Window.IsFullScreen = Settings.IsFullScreen;
     }
 
@@ -157,7 +157,7 @@ internal sealed partial class TurnedEarthGame : Game
         ApplyBattleRequests();
         Desk.Level = Flow.Level;
         SaveStory();
-        Music.Step(Flow.Screen, Desk, isPlayed, time.StepSeconds);
+        Music.Step(Flow.Screen, Desk, isPlayed);
         StepRuleSentences(time.StepSeconds);
         ApplyVolumes(GetDevices());
 
@@ -216,7 +216,7 @@ internal sealed partial class TurnedEarthGame : Game
         state.Add("isShaking", Effects.IsShaking);
         state.Add("playerFileProblem", playerFiles.Problem);
         ReportStory(state);
-        music?.ReportState(state.AddGroup("music"));
+        music?.Music.ReportState(state.AddGroup("music"));
         Settings.ReportState(state.AddGroup("settings"));
     }
 
@@ -476,7 +476,7 @@ internal sealed partial class TurnedEarthGame : Game
         {
             GameFiles newFiles = ReadFiles(battleName, builtLevel);
             Painters newPainters = CreatePainters(newFiles);
-            MusicPlayer newMusic = CreateMusic(newFiles);
+            MusicFollower newMusic = CreateMusic();
             Flow.UseMenus(newFiles.Menus);
             bool goesOn = newFiles.Battle.CanTakeOver(files.Battle);
             GetPainters().Dispose();
@@ -518,9 +518,9 @@ internal sealed partial class TurnedEarthGame : Game
             new SoundPlayer(data, newFiles.Sounds, GetDevices().Mixer));
     }
 
-    private MusicPlayer CreateMusic(GameFiles newFiles)
+    private MusicFollower CreateMusic()
     {
-        return new MusicPlayer(data, newFiles.Music, GetDevices().Mixer);
+        return new MusicFollower(data, GetDevices().Mixer, stepsPerSecond);
     }
 
     private GameDevices GetDevices()

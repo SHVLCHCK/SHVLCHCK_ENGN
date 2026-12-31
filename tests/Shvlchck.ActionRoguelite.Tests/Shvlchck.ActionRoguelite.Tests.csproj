@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- Pictures of the room that a person has checked. -->
+    <None Include="Pictures/*.png" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Plans of nights, which must never change by themselves. -->
+    <None Include="Nights/SavedPlans/*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
+    <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
+    <Compile Include="../Shared/SavedPicture.cs" Link="SavedPicture.cs" />
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <ProjectReference Include="../../games/prototypes/ActionRoguelite/art/ActionRoguelite.Art.csproj" />
+    <ProjectReference Include="../../games/prototypes/ActionRoguelite/src/ActionRoguelite.csproj" />
+  </ItemGroup>
+
+</Project>

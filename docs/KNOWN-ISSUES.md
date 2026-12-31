@@ -87,15 +87,98 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Games seen from above
 
 - [The parts for games seen from above](man/AI-Guide.md#games-seen-from-above) have been used in one game, [Deep Sett](../games/prototypes/DeepSett/docs/man/README.md).
-- People who walk do not notice each other. There is no jumping over a gap, and no floor above another one.
+- People who walk with `Shvlchck.TopDown` alone do not notice each other. There is no jumping over a gap, and no floor above another one.
 - Finding a way knows only walls and one goal. It works for boxes that are smaller than a tile.
 - A conversation has no faces or colors within a text, and cannot show a number such as a price. It has at most three choices.
 - A saved game holds facts, whole numbers and tiles, but no texts. A slot can be saved again, but not emptied.
+- [Quests, chests and keys](man/AI-Guide.md#quests-doors-keys-and-chests) have been used in one small place, the lane of [Common Ground](../games/CommonGround/docs/man/README.md#the-lane). What somebody carries is only names and numbers, and no map or arrow shows where to go.
+- The check that a game can be finished believes what it is told about code, such as who can be beaten. It does not look at what a conversation forbids, or at the order in which its parts can begin, so it can miss a mistake there.
+- To finish the quest of the lane, all three other corners have to be won, the green with all of its six waves and the badger.
+- A game made with `--like lane` gets all five corners, because the quest leads through four of them and the menu names all. No game can start from two corners of your choice.
+
+## Rooms in 3D, figures with joints and the inventory
+
+- [These parts](man/AI-Guide.md#rooms-in-3d) have been used in [ActionRoguelite](#actionroguelite) and in the small cellar of [Common Ground](../games/CommonGround/docs/man/README.md#the-cellar), and in no other game.
+- A room has no stairs, slopes or second floor, and its walls do not stop the light of a lamp.
+- A figure with joints is made of flat pictures. It looks right from the side and up to 60 degrees from above. Its feet do not find uneven ground, and a hand does not reach for something by itself.
+- One figure can have up to 8 MB of pictures. The heroine of ActionRoguelite is close to that.
+- Every plan of rooms can be finished, but whether it is fair or fun depends on the rules in the file.
+- The page with a bag does not scroll, and has no shop, no weights and no things that need more than one square.
+- The page on which the player chooses an upgrade is drawn by the game. The engine only says what can be on it.
+- Holes, soft walls, the bell and walls that close in, and warnings on the ground in 3D, are in no corner of Common Ground. [The guide](man/AI-Guide.md#holes-soft-walls-and-other-traps) has a small example of each.
+
+## ActionRoguelite
+
+[ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) is finished. csb played it on 2026-12-31 and had nothing to correct.
+
+- It has not been started on a Mac.
+
+- The villagers have six lines of gossip each, which come around again after six nights.
+- A villager who is talked to more than three times in one evening says the same again.
+- The quiet visitor still says single sentences, without a voice.
+- Sounds made while they play get the echo of the place where she stands, not where they happen.
+- Nobody has played it with a gamepad yet. Its numbers are one careful guess. The upgrades and the things to wear are not balanced against each other.
+- The charm that she wears cannot be seen on her. Her boots can, but they are small.
+- A pickaxe seen exactly from its edge is still thin.
+- A part of a figure can jump from one drawn side to the next while somebody turns, for one picture.
+- She climbs the rope behind the page that ends the night, which is dark, so she is hard to see there.
+- In one long night, bricks can fill the bag. More of them then stay on the ground until she makes room, and are gone when she leaves the room.
+- The storage chest stands only in the village. Things that she finds stay in her bag until she puts them there, and a bag full of things brings no bricks home.
+- An automatic player that hesitates like a person beats the Landlord in 8 of 10 tries with an empty village, and in 9 of 10 with a finished one. Whether he is fair for a person is not known.
+- The Landlord always repeats his attacks in the same order, and nothing on the screen says which one comes next before its sign shows.
+- When the Landlord stands behind the bell or close to her, they cover each other for a moment. The bell gets fainter only when she is behind it.
+- Clods are brown on the brown ground of the first level. Their line and their shadow set them apart.
+- The smoke of the chimneys looks like a row of pink beads.
+- The shapes that stay behind a roll are plain and blue, and easy to miss in a fight.
+- A honey puddle and the glow of a lamp have nearly the same color.
+- When a night is won, confetti falls although the hall is deep under the ground.
+- The game takes about half a second longer to its first picture than before the finished tunnels and the village.
+- The walls of the hall have no sound of their own yet. Their rumble was made for something else.
+- The villagers and the quiet visitor breathe, look at her and talk, but never leave their places. All five share the same two movements.
+- Walking with the mouse goes straight towards the click and does not go around things.
+- The horseshoe changes how far hearts and bricks fly to her only from the next room on.
+- Picking up, moving and eating have sounds that were made for something else.
+- After quitting in the middle of a room, everything is as it was when she came in, also the bag.
+- On the cards and in the list of what she has, only names, sentences and numbers tell upgrades apart that do similar things. No picture shows the change itself.
+- The bees, the jars in the air, and the chairs and stools that he throws are single pictures.
+- In deep rooms, the signs above the ways are at the upper edge of the picture while she stands at the front, and the hearts cover a part of the left one.
+- Things that stand around are only at the walls, on them and on pillars. The ground of every room is empty.
+- On the map of a night, many ways cross each other.
+- A saved night goes on with the rooms that the game has now. After a room was added or changed, the rest of the night can be different.
+- A clod that stands behind her or behind the pillar can warn without being seen well. The sign on the ground shows below them.
+- She walks over the holes that she digs as if they were covered.
+- An enemy that is pushed over a hole does not fall in. It has to walk there.
+- With 1,000 enemies in the room, the picture is just about smooth on a fast graphics card, and with 2,000 it is not. The game needs about 80.
+- For a moment in some turns, a part of her jumps from one drawn side to the next. Her head has seven sides, and most other parts have five.
+- When she looks away from you, her head covers a part of the raised pickaxe.
+- Where she shows behind the pillar, she is one flat color, and her arms cannot be told from her body.
+- Pressed against the back of the pillar, a little too much of her head shows above it.
+- The lamps throw no shadows. The shadows come from one weak light above.
+- Nobody has tried it with a gamepad.
+
+## Fights and enemies
+
+- The part that draws a hero seen from above knows two moves, a swing and a roll.
+- A boss that is wider than a tile finds no way around walls. It goes straight to the hero.
+- Things that enemies leave cannot be kept, and the numbers of a weapon cannot change while the game runs.
+- On the green of Common Ground, the badger covers its own warning when it stands on it.
+- Seen from the side, nobody follows the hero through a level, and nobody makes room for others.
+- A hero who jumps cannot climb ladders, swim or jump off walls, and fighters cannot ride on moving platforms.
+- In the pictures of Common Ground, she throws as if she stood still, also while she runs or jumps.
+- An enemy that dashes along a wall can slide a little beside the area that its warning showed.
+- The warning of a shot that follows somebody shows it as if it flew straight.
+- In a large crowd, those in front partly cover the warnings on the ground.
+- A crowd follows one goal, and finds its way only in a view from above.
+- In a crowd, those at the back shuffle a little until all have found a place.
+- Through a door that is one tile wide go 4 to 5 enemies in a second.
+- The speed of large crowds was measured on one fast computer only.
 
 ## Sound
 
 - Only uncompressed WAV files work, not MP3 or OGG.
 - Music fades into other music, but it cannot fade into silence.
+- [Music that follows the game](man/AI-Guide.md#music-that-follows-the-game) changes with the next bar, so up to about two seconds after what caused it. A short tune begins with the next beat.
+- [Lists of results](man/AI-Guide.md#a-list-of-the-best-results) have no names that players type, and no dates.
 - An echo is a simple one, made for jars, rooms and caves. Only eight different places can echo at the same time.
 - Music and loops follow only the first loop in a WAV file. A loop that is also played backward is an error.
 - A change of a song waits for the next beat or bar, as in the Soundtrack Editor. A game cannot make it happen at once or wait for a phrase of four bars. The editor's own buttons for sections wait for such a phrase.
@@ -194,6 +277,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Nobody can see farther than 12 tiles.
 - The view over a map cannot zoom or turn.
 - The computer opponent is for two sides. It thinks one turn and one answer ahead, so it would be weak in chess. A game can let it try several guesses of what is hidden, but it plans its own turn as if the first guess were true, and draws no conclusions from what the other side did. It cannot count on chance.
+- [Battles in turns](man/AI-Guide.md#battles-in-turns) have no chance, no cover, nobody who is hidden, no areas that hit several at once and no more than two sides, and they need a map.
+- When the aim of a battle is to drive everybody off, the computer may keep its last one out of reach until the rounds run out.
+- Nobody has listened to the music of Common Ground yet. It is the song of the forest in Deep Sett. Whether a fight in the turn of the others sounds good in the yard, a person has to judge.
+- In the yard of Common Ground, the pictures of the figures can cover the tile behind them, because people are taller than a tile.
 - The tool that measures games cannot be used by a game with [a folder of its own](man/README.md#where-a-game-can-be).
 
 ## Call a Spade
@@ -327,11 +414,18 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Programs are not signed. Windows can warn players, and Smart App Control can block a game. [Exporting a game](man/Exporting.md#what-players-see-on-windows) explains it.
 - The export does not notice a game that never lets the player read the licenses of the software inside it. Every game has to [offer that itself](man/Exporting.md#licenses).
 - [Portable games](man/Exporting.md#a-game-that-can-be-taken-along) were tried only on Windows. On a Mac, nobody has checked where the folder `data` lands, or what happens in a freshly downloaded app.
-- A portable game on a slow stick can take a moment to become portable, because everything is copied and read back first.
+- A portable game on a slow stick can take a moment to become portable, because everything is copied and read back first, and all files of the game are written beside it.
+- [Files that players change](man/Exporting.md#files-that-players-can-change) are checked for mistakes, but not for sense. A number that is allowed and makes the game impossible to win, or so slow that it seems to hang, is used.
+- When changed files only do not fit together, such as a map without the place where the hero begins, the game can begin again without all changed files that it had read, and not only without the wrong one.
+- A changed picture of the manual is only looked at when its page is shown. If it is broken, the game begins again in the middle of playing.
+- After **Stop being portable**, changed files that were already loaded count until the game is closed.
 - Older downloads can contain just the program, with no manual as a web page and no page for settings. Those of the finished games are like this.
 - The manual in a new download is as large as its pictures. That of SFXEDTR has about 15 MB of them, and 6 MB more are inside the program for F1.
 - The manual inside a program shows only the first picture of an animation, and it cannot be searched. The web page in the download plays them.
 - The page **How to play** and F1 in the editors were not tried on a Mac yet.
+- [The engine's intro](man/Exporting.md#show-the-engines-intro) was tried only on Windows. For a Mac, the libraries that play it are not built yet.
+- The libraries for the intro are not published yet. Until then, `decoders --build` has to build them once.
+- When a game with the intro is closed by force while it plays, the intro stays away until the game's next version, although nothing was wrong with it.
 - An exported program holds the paths of the folders it was built in.
 - Each exported zip that is committed makes the repository larger for good.
 

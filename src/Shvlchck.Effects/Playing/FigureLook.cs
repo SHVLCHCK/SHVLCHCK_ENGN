@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -18,7 +18,7 @@ namespace Shvlchck.Effects;
 public sealed class FigureLook
 {
     /// <summary>A figure can have so many sprites or meshes for its copies. The rest gets none.</summary>
-    private const int MostPieces = 24;
+    private const int MostPieces = 48;
 
     /// <summary>How dark the inside is where a figure shows through a wall.</summary>
     private const float ShadeThroughWalls = 0.35f;
@@ -45,6 +45,9 @@ public sealed class FigureLook
     private FigurePieces? broken;
     private FigurePose pose;
     private bool hasPose;
+
+    /// <summary>The middle of a jointed figure, which stays the same while its arms and legs move. Null for other figures.</summary>
+    private Vector3? steadyCenter;
     private MeshInstance[] lastMeshes = [];
 
     /// <summary>
@@ -164,25 +167,14 @@ public sealed class FigureLook
             }
         }
 
-        DrawInGuise(frame, pieces);
-        Vector3? middle = FindMiddle(pieces, static sprite => sprite.Position);
-
-        for (int index = 0; index < tintCount; index++)
+        if (!pieces.IsEmpty && pieces[0].PartOf is not null)
         {
-            Silhouette tint = CreateTint(index, middle);
-
-            foreach (ref readonly Sprite piece in pieces)
-            {
-                frame.Draw(tint, piece);
-            }
+            DrawPartByPart(frame, pieces);
         }
-
-        if (flash.Alpha > 0f)
+        else
         {
-            foreach (ref readonly Sprite piece in pieces)
-            {
-                frame.Draw(new Silhouette(flash), piece);
-            }
+            DrawInGuise(frame, pieces);
+            DrawColors(frame, pieces, FindMiddle(pieces, static sprite => sprite.Position));
         }
 
         if (IsSeenThroughWalls(frame))
@@ -418,6 +410,42 @@ public sealed class FigureLook
         tints[weakest] = tint.Color.Alpha > tints[weakest].Color.Alpha ? tint : tints[weakest];
     }
 
+    /// <summary>
+    /// The arms and legs of a jointed figure cover each other. Each gets its colors before the next one covers it, because two flashes on top of each
+    /// other would be brighter than one.
+    /// </summary>
+    private void DrawPartByPart(Frame frame, ReadOnlySpan<Sprite> pieces)
+    {
+        for (int index = 0; index < pieces.Length; index++)
+        {
+            ReadOnlySpan<Sprite> piece = pieces.Slice(index, 1);
+            DrawInGuise(frame, piece);
+            DrawColors(frame, piece, steadyCenter);
+        }
+    }
+
+    /// <summary>Draws the tints and the flash over sprites.</summary>
+    private void DrawColors(Frame frame, ReadOnlySpan<Sprite> pieces, Vector3? middle)
+    {
+        for (int index = 0; index < tintCount; index++)
+        {
+            Silhouette tint = CreateTint(index, middle);
+
+            foreach (ref readonly Sprite piece in pieces)
+            {
+                frame.Draw(tint, piece);
+            }
+        }
+
+        if (flash.Alpha > 0f)
+        {
+            foreach (ref readonly Sprite piece in pieces)
+            {
+                frame.Draw(new Silhouette(flash), piece);
+            }
+        }
+    }
+
     /// <summary>Whether only a part of the figure is seen, so that nothing else may be painted where the rest would be.</summary>
     private bool HidesParts => hasGuise && guise.Form is not (GuiseForm.Hologram or GuiseForm.BrokenSignal);
 
@@ -430,7 +458,7 @@ public sealed class FigureLook
         }
 
         Lamp? lamp = guise.Lamp is Lamp shining ? shining with { Position = Vector3.Lerp(lampBefore, shining.Position, blend) } : null;
-        return guise with { Lamp = lamp, Center = pose.Center, Reach = Height / 2f };
+        return guise with { Lamp = lamp, Center = steadyCenter ?? pose.Center, Reach = Height / 2f };
     }
 
     private void DrawInGuise(Frame frame, ReadOnlySpan<Sprite> pieces)
@@ -512,6 +540,7 @@ public sealed class FigureLook
 
         Vector3 size = most - least;
         hasPose = size.X > 0f && size.Y > 0f;
+        steadyCenter = pieces[0].PartOf is SpriteFigure whole ? whole.StandsAt + (Vector3.UnitY * (Height * whole.Stretch / 2f)) : null;
         pose = new FigurePose((least + most) / 2f, new Vector2(size.X, size.Y), MeshCount: 0);
     }
 
@@ -532,7 +561,8 @@ public sealed class FigureLook
 
         float sine = MathF.Abs(MathF.Sin(sprite.Rotation));
         float cosine = MathF.Abs(MathF.Cos(sprite.Rotation));
-        return new Vector3((size.X * cosine) + (size.Y * sine), (size.X * sine) + (size.Y * cosine), 0f) / 2f;
+        float stretch = sprite.PartOf?.Stretch ?? 1f;
+        return new Vector3((size.X * cosine) + (size.Y * sine), ((size.X * sine) + (size.Y * cosine)) * stretch, 0f) / 2f;
     }
 
     private void Measure(ReadOnlySpan<MeshInstance> pieces)
@@ -545,6 +575,7 @@ public sealed class FigureLook
         lastMeshes = lastMeshes.Length < pieces.Length ? new MeshInstance[pieces.Length] : lastMeshes;
         pieces.CopyTo(lastMeshes);
         hasPose = true;
+        steadyCenter = null;
         pose = new FigurePose(FindMiddle(pieces, static mesh => mesh.Position) ?? pieces[0].Position, new Vector2(Height), pieces.Length);
     }
 

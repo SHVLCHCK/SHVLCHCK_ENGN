@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -87,6 +87,8 @@ public sealed partial class ToolScreen
         float width = TakeWidth();
         float roomRight = nextRoomRight;
         nextRoomRight = 0f;
+        float? givenNameWidth = nextNameWidth;
+        nextNameWidth = null;
         float lineWidth = Math.Max(0f, width - roomRight);
 
         if (shown.Length == 0)
@@ -103,7 +105,7 @@ public sealed partial class ToolScreen
         }
 
         ScreenArea line = Current.Place(lineWidth, height);
-        float nameWidth = MathF.Round(width * Look.NamePart);
+        float nameWidth = givenNameWidth ?? MathF.Round(width * Look.NamePart);
         ScreenArea nameArea = line with { Width = Math.Max(0f, nameWidth - Look.Spacing), Height = Math.Min(height, Look.ControlHeight) };
         AddTextInside(
             shown, nameArea, Style.Colors.Text, alignment: AlignsNamesRight ? TextAlignment.Right : TextAlignment.Left);

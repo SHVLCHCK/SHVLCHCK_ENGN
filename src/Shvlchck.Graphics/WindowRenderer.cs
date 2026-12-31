@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
 using Shvlchck.Graphics.Sdl3;
@@ -14,6 +14,7 @@ internal sealed unsafe class WindowRenderer : IDisposable
     private readonly GraphicsDevice device;
     private readonly PlatformWindow window;
     private readonly SceneRenderer scene;
+    private readonly SdlGpuTextureFormat format;
     private bool isDisposed;
 
     public WindowRenderer(GraphicsDevice device, PlatformWindow window, EdgeSmoothing smoothing)
@@ -26,7 +27,7 @@ internal sealed unsafe class WindowRenderer : IDisposable
             throw SdlGpuError.Create("Could not connect the window to the graphics card.");
         }
 
-        SdlGpuTextureFormat format = SdlGpu.GetSwapchainTextureFormat(device.Handle, window.Handle);
+        format = SdlGpu.GetSwapchainTextureFormat(device.Handle, window.Handle);
         scene = new SceneRenderer(device, format, smoothing.ChooseSampleCount(device, format));
     }
 
@@ -35,25 +36,36 @@ internal sealed unsafe class WindowRenderer : IDisposable
     public void Present(Frame frame)
     {
         SdlGpuCommandBuffer* commandBuffer = device.StartCommands();
-
-        if (!SdlGpu.WaitAndAcquireSwapchainTexture(
-            commandBuffer, window.Handle, out SdlGpuTexture* texture, out uint width, out uint height))
-        {
-            // Read SDL's error before cleaning up, because cleaning up can replace it.
-            Exception error = SdlGpuError.Create("Could not get the window's next picture.");
-            SdlGpu.CancelCommandBuffer(commandBuffer);
-            throw error;
-        }
+        SdlGpuTexture* texture = WaitForDisplay(commandBuffer, out ScreenSize size);
 
         if (texture != null)
         {
-            DrawScene(commandBuffer, texture, new ScreenSize((int)width, (int)height), frame);
+            DrawScene(commandBuffer, texture, size, frame);
         }
 
-        if (!SdlGpu.SubmitCommandBuffer(commandBuffer))
-        {
-            throw SdlGpuError.Create("Could not show a frame.");
-        }
+        Submit(commandBuffer);
+    }
+
+    /// <summary>Creates what <see cref="Present(VideoPainter, in VideoPlanes)"/> needs for one video.</summary>
+    public VideoPainter CreateVideoPainter(ScreenSize videoSize)
+    {
+        return new VideoPainter(device, videoSize, format);
+    }
+
+    /// <summary>Shows the next picture of a video, waiting for the display when it is not ready for another picture.</summary>
+    /// <param name="painter">What <see cref="CreateVideoPainter"/> gave for this video.</param>
+    /// <param name="picture">The picture.</param>
+    public void Present(VideoPainter painter, in VideoPlanes picture)
+    {
+        SdlGpuCommandBuffer* commandBuffer = device.StartCommands();
+        painter.Upload(commandBuffer, picture);
+        PresentLastPicture(commandBuffer, painter);
+    }
+
+    /// <summary>Shows the last picture of a video once more, or black when there is none.</summary>
+    public void Present(VideoPainter painter)
+    {
+        PresentLastPicture(device.StartCommands(), painter);
     }
 
     public void Dispose()
@@ -66,6 +78,42 @@ internal sealed unsafe class WindowRenderer : IDisposable
         isDisposed = true;
         scene.Dispose();
         SdlGpu.ReleaseWindow(device.Handle, window.Handle);
+    }
+
+    /// <summary>Gives the next picture of the window, or null when the window has no visible area.</summary>
+    private SdlGpuTexture* WaitForDisplay(SdlGpuCommandBuffer* commandBuffer, out ScreenSize size)
+    {
+        if (!SdlGpu.WaitAndAcquireSwapchainTexture(
+            commandBuffer, window.Handle, out SdlGpuTexture* texture, out uint width, out uint height))
+        {
+            // Read SDL's error before cleaning up, because cleaning up can replace it.
+            Exception error = SdlGpuError.Create("Could not get the window's next picture.");
+            SdlGpu.CancelCommandBuffer(commandBuffer);
+            throw error;
+        }
+
+        size = new ScreenSize((int)width, (int)height);
+        return texture;
+    }
+
+    private void PresentLastPicture(SdlGpuCommandBuffer* commandBuffer, VideoPainter painter)
+    {
+        SdlGpuTexture* texture = WaitForDisplay(commandBuffer, out ScreenSize size);
+
+        if (texture != null)
+        {
+            painter.Draw(commandBuffer, texture, size);
+        }
+
+        Submit(commandBuffer);
+    }
+
+    private static void Submit(SdlGpuCommandBuffer* commandBuffer)
+    {
+        if (!SdlGpu.SubmitCommandBuffer(commandBuffer))
+        {
+            throw SdlGpuError.Create("Could not show a frame.");
+        }
     }
 
     private void DrawScene(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* texture, ScreenSize size, Frame frame)

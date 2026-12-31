@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Globalization;
 using System.Numerics;
 using Shvlchck.Core;
@@ -99,7 +99,8 @@ internal sealed class Studio : IDisposable
     public void GoTo(EditorPage page)
     {
         Hand.Click("pages");
-        Hand.Play("press key left\npress key left\npress key left\n" + string.Concat(Enumerable.Repeat("press key right\n", (int)page)) + "wait 2 steps");
+        string toTheFirst = string.Concat(Enumerable.Repeat("press key left\n", Enum.GetValues<EditorPage>().Length));
+        Hand.Play(toTheFirst + string.Concat(Enumerable.Repeat("press key right\n", (int)page)) + "wait 2 steps");
         PutMouseAway();
     }
 

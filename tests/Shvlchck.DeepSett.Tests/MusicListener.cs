@@ -1,7 +1,6 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Games.DeepSett;
-using Shvlchck.Music;
 
 namespace Shvlchck.DeepSett.Tests;
 
@@ -27,7 +26,7 @@ internal sealed class MusicListener
     /// <summary>Looks at what the last step asked for. Call it after every step.</summary>
     public void Listen(DeepSettGame game)
     {
-        string song = game.Music.SongFile!;
+        string song = game.Music.Player!.Name;
 
         if (songs.Count == 0 || songs[^1] != song)
         {
@@ -41,9 +40,9 @@ internal sealed class MusicListener
             requests.Add(state);
         }
 
-        if (game.Music.RequestedStinger is SongStinger stinger)
+        if (game.Music.RequestedTune is string tune)
         {
-            requests.Add(stinger.ToString());
+            requests.Add(tune);
         }
     }
 }

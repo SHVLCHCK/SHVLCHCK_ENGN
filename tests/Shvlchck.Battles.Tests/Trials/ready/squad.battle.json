@@ -1,0 +1,32 @@
+{
+  "formatVersion": 1,
+  "aim": { "kind": "driveOff", "lastRound": 12 },
+  "legend": {
+    ".": {},
+    "#": { "isClosed": true, "stopsThrows": true },
+    "o": { "isClosed": true },
+    "~": { "steps": 2 },
+    "x": { "mark": "landing-place" },
+    "R": { "fighter": "ranger" },
+    "M": { "fighter": "marksman" },
+    "S": { "fighter": "specialist" },
+    "t": { "fighter": "trooper", "side": "enemies" },
+    "p": { "fighter": "psychic", "side": "enemies" }
+  },
+  "rows": [
+    "################",
+    "#.......#..xx..#",
+    "#R..oo..#..xx..#",
+    "#.......o......#",
+    "#M..~~.....oo.p#",
+    "#...~~..o......#",
+    "#S......#.....t#",
+    "#...oo..#..o...#",
+    "#.............t#",
+    "################"
+  ],
+  "arrivals": [
+    { "round": 3, "mark": "landing-place", "fighter": "mech", "levels": ["hard"] },
+    { "round": 3, "mark": "landing-place", "fighter": "trooper" }
+  ]
+}

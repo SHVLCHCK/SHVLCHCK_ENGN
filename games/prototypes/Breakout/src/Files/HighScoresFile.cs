@@ -1,10 +1,10 @@
 // 261226_code
-// 261226_documentation
+// 261230_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Games.Breakout.Files;
 
-/// <summary>The contents of the player's <c>high-scores.json</c>.</summary>
+/// <summary>The contents of <c>high-scores.json</c>, in which the game kept its scores before the engine did. It is only read.</summary>
 internal sealed record HighScoresFile
 {
     public const string FileName = "high-scores.json";

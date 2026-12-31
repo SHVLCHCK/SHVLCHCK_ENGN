@@ -20,7 +20,6 @@
     "off": "Off"
   },
   "highScores": {
-    "count": 5,
     "heading": "High scores",
     "empty": "None yet. Play a game!",
     "place": "{place}.",

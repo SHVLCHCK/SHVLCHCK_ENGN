@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 namespace Shvlchck.Core;
 
 /// <summary>The contents of <c>game.json</c>, the file that every game's data folder starts with.</summary>
@@ -49,7 +49,8 @@ public sealed record GameFile
     /// <summary>Gets whether players can keep their saves beside the game, or null when the file does not say so. They cannot then.</summary>
     [DataValue(
         "Whether the exported game can be portable: when a folder named data is beside it, it keeps saved games and settings there "
-            + "instead of in the player's own folder. false if it is left out.")]
+            + "instead of in the player's own folder. Players can then also change its files, in data/game or in a folder named mods "
+            + "beside it. false if it is left out.")]
     public bool? CanBePortable { get; init; }
 
     /// <summary>Gets whether the download has the manual, or null when the file does not say so. It has the manual then.</summary>
@@ -62,6 +63,12 @@ public sealed record GameFile
         "Whether the game shows its manual on a page of its own, for which the export command puts docs/man into the program. false if it is "
             + "left out.")]
     public bool? ShowsManual { get; init; }
+
+    /// <summary>Gets which video of the engine the exported game shows when it starts, or null for none.</summary>
+    [DataValue(
+        "Shows the engine's intro video when the exported game starts: full has 15 seconds and short has 4. Any key or button skips it. "
+            + "Without it, the game starts at once.")]
+    public EngineIntroLength? EngineIntro { get; init; }
 
     /// <summary>Gets the size of the window when the game starts.</summary>
     [DataValue("The size of the window's drawing area when the game starts. The player can resize it.")]

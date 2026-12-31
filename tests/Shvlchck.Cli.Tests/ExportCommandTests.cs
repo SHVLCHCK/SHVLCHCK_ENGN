@@ -1,11 +1,12 @@
-// 261229_code
-// 261228_documentation
+// 261231_code
+// 261230_documentation
 using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.External;
 using Shvlchck.Cli.Setup;
+using Shvlchck.Cli.Videos;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Cli.Tests;
@@ -83,6 +84,19 @@ public sealed class ExportCommandTests : IDisposable
         Assert.False(Directory.Exists(folder.PathTo("artifacts", "export", "win-x64", "Star")));
         Assert.Equal(["README.txt", "Star.exe"], ListZip(zipPath));
         Assert.Equal("compiled", ReadFromZip(zipPath, "Star.exe"));
+    }
+
+    [Fact]
+    public async Task TheZipGoesWhereItIsWanted()
+    {
+        string gameFolder = AddGame();
+        string wanted = folder.PathTo("artifacts", "for-players");
+        ExportCommand command = CreateCommand(CreatePrograms(), () => ExportPlatform.Windows);
+
+        Assert.Equal(ExitCode.Success, await command.RunAsync(gameFolder, wanted));
+
+        Assert.Equal(["README.txt", "Star.exe"], ListZip(Path.Combine(wanted, "Star.zip")));
+        Assert.False(Directory.Exists(Path.Combine(gameFolder, "release")));
     }
 
     [Fact]
@@ -289,6 +303,58 @@ public sealed class ExportCommandTests : IDisposable
         Assert.Contains("The license of the font", licenses);
     }
 
+    [Theory]
+    [InlineData("full", "SHVLCHCK_ENGN-Intro-Full.mp4")]
+    [InlineData("short", "SHVLCHCK_ENGN-Intro-Short.mp4")]
+    public async Task TheIntroComesWithItsDecodersAndTheirLicenses(string intro, string fileName)
+    {
+        string decoderFolder = AddIntro(intro, fileName);
+        FakePrograms programs = CreatePrograms();
+
+        await ExportAsync(ExportPlatform.Windows, programs: programs);
+
+        Assert.Equal("", errors.ToString());
+        string publish = Assert.Single(programs.Commands, command => command.Contains(" publish "));
+        Assert.Contains(
+            BuildProperty.Set("ShvlchckIntroVideo", folder.PathTo("media", "EngineIntroVideo", fileName)) + " ", publish);
+        Assert.Contains(BuildProperty.Set("ShvlchckVideoDecodersFolder", decoderFolder) + " ", publish);
+        string licenses = File.ReadAllText(Path.ChangeExtension(game.PackPath, ".licenses.txt"));
+        Assert.Contains("\ndav1d\n", licenses);
+        Assert.Contains("\nOpus\n", licenses);
+        Assert.Contains($"content of {VideoDecoderPackage.OpusLicenseFileName}", licenses);
+    }
+
+    [Fact]
+    public async Task WithoutTheIntroNothingAboutItIsGivenToTheCompiler()
+    {
+        FakePrograms programs = CreatePrograms();
+
+        await ExportAsync(ExportPlatform.Windows, programs: programs);
+
+        string publish = Assert.Single(programs.Commands, command => command.Contains(" publish "));
+        Assert.Contains("-p:ShvlchckIntroVideo= -p:ShvlchckVideoDecodersFolder= ", publish);
+        Assert.DoesNotContain("dav1d", File.ReadAllText(Path.ChangeExtension(game.PackPath, ".licenses.txt")));
+        Assert.Empty(downloads.RequestedUrls);
+    }
+
+    [Fact]
+    public async Task AnIntroWithoutItsVideoStopsTheExport()
+    {
+        AddIntro("full", "another.mp4");
+
+        Assert.Equal(ExitCode.Failed, await ExportAsync(ExportPlatform.Windows));
+        Assert.Contains("SHVLCHCK_ENGN-Intro-Full.mp4", errors.ToString());
+    }
+
+    [Fact]
+    public async Task DecodersThatCannotBeHadStopTheExportWithAdvice()
+    {
+        game.WriteData("game.json", PretendGame.GoodGameFile.Replace("\"title\"", "\"engineIntro\": \"full\", \"title\""));
+
+        Assert.Equal(ExitCode.Failed, await ExportAsync(ExportPlatform.Windows));
+        Assert.Contains("decoders --build", errors.ToString());
+    }
+
     [Fact]
     public async Task AGameIsNotExportedWithoutALicenseItNeeds()
     {
@@ -363,6 +429,16 @@ public sealed class ExportCommandTests : IDisposable
             .RunAsync(programPath ?? folder.PathTo("programs", "Star"));
     }
 
+    /// <summary>Lets the game show the intro, with a pretend video and pretend decoders in the engine's folder.</summary>
+    /// <returns>The folder of the decoders.</returns>
+    private string AddIntro(string intro, string videoFileName)
+    {
+        game.WriteData("game.json", PretendGame.GoodGameFile.Replace("\"title\"", $"\"engineIntro\": \"{intro}\", \"title\""));
+        Directory.CreateDirectory(folder.PathTo("media", "EngineIntroVideo"));
+        File.WriteAllText(folder.PathTo("media", "EngineIntroVideo", videoFileName), "video");
+        return PretendDecoders.Install(folder.FullPath, VideoDecoderPackage.Windows);
+    }
+
     /// <summary>Adds a game with its source in games/Star/src, and returns games/Star.</summary>
     private string AddGame()
     {
@@ -393,7 +469,7 @@ public sealed class ExportCommandTests : IDisposable
     {
         VerifiedDownloader downloader = new(new HttpClient(downloads));
         Sdl3StaticBuilder sdl3Builder = new(downloader, new CMakeFinder(programs, null), programs, output);
-        return new ExportCommand(sdl3Builder, programs, findPlatform, output, errors);
+        return new ExportCommand(sdl3Builder, new VideoDecoderInstaller(downloader, output), programs, findPlatform, output, errors);
     }
 
     private FakePrograms CreatePrograms()

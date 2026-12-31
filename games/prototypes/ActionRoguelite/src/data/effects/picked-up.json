@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Picked up",
+  "about": "A small glint and a word that rises, for anything that is found often and has to stay quiet.",
+  "theme": "rewardsAndSigns",
+  "group": "Picking up",
+  "tags": ["pick up", "find", "brick", "stone", "loot", "number"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "pickup",
+  "colors": { "word": "#ffe6d0", "edge": "#4a2016", "glint": "#ffb48a" },
+  "controls": [
+    { "name": "Word", "about": "How large the word is.", "changes": ["word.size"] },
+    { "name": "Glints", "about": "How many glints there are.", "most": 3, "changes": ["glints.count"] }
+  ],
+  "parts": [
+    {
+      "id": "word", "kind": "word", "text": "+1", "up": 0.3, "color": "word", "edgeColor": "edge", "size": ["pop", 0.38],
+      "seconds": 0.7, "upwardSpeed": 1.1
+    },
+    {
+      "id": "glints", "kind": "particles", "picture": "star", "color": "word", "endColor": "glint", "count": 6, "life": [0.3, 0.55],
+      "size": ["pulse", 0.08, 0.16], "spread": 0.25, "outwardSpeed": [0.6, 1.6], "slowing": 3, "shine": 1.6, "halo": 0.3
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/pick-up.wav", "volume": 0.4, "pitch": [0.85, 1] }
+  ]
+}

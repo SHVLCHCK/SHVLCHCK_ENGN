@@ -1,4 +1,4 @@
-// 261227_code
+// 261230_code
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
@@ -74,7 +74,7 @@ public sealed class VoiceBank
                     + "the game uses it.");
         }
 
-        VoiceBank bank = Read(data.ReadBytes(name), name, data.Describe(name));
+        VoiceBank bank = data.ReadChecked(() => Read(data.ReadBytes(name), name, data.Describe(name)));
 
         foreach (string pronunciationName in pronunciationNames)
         {
@@ -174,9 +174,12 @@ public sealed class VoiceBank
 
     private static IReadOnlyDictionary<string, string> ReadWords(GameData data, string name)
     {
-        IReadOnlyDictionary<string, string> words = data.Read(name, PronunciationsFile.Format).Pronunciations;
-        VoicesFileReader.ThrowIfAny([.. VoicesFileReader.FindMistakesInWords(words, data.ReadBytes(name), data.Describe(name))]);
-        return words;
+        return data.ReadChecked(() =>
+        {
+            IReadOnlyDictionary<string, string> words = data.Read(name, PronunciationsFile.Format).Pronunciations;
+            VoicesFileReader.ThrowIfAny([.. VoicesFileReader.FindMistakesInWords(words, data.ReadBytes(name), data.Describe(name))]);
+            return words;
+        });
     }
 
     private LoadedVoice Find(string voice)

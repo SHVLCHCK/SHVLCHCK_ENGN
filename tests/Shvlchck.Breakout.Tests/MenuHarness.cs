@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -21,7 +21,7 @@ internal sealed class MenuHarness : IDisposable
     {
         Menus = data.Read(MenusFile.FileName, MenusFile.Format);
         NewPlayerSettings = data.Read(PlayerSettings.FileName, PlayerSettings.Format);
-        PlayerRecords records = new(new SafePlayerFiles(PlayerFiles.InFolder(playerFolder), Warnings), NewPlayerSettings, Menus.HighScores.Count);
+        PlayerRecords records = new(data, new SafePlayerFiles(PlayerFiles.InFolder(playerFolder), Warnings), NewPlayerSettings);
         Flow = new GameFlow(new MatchMaker(data), Menus, records);
     }
 

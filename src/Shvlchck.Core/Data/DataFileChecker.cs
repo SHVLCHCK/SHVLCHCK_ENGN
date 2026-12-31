@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261231_code
+// 261231_documentation
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -112,7 +112,8 @@ internal sealed class DataFileChecker
                 continue;
             }
 
-            if (reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out int version) && version == file.Version)
+            if (reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out int version)
+                && version >= file.OldestVersion && version <= file.Version)
             {
                 return true;
             }
@@ -132,7 +133,7 @@ internal sealed class DataFileChecker
                 ? file.Origin.AdviceForNewer
                 : file.Origin.AdviceForOlder
             : $"Write {file.Version}.";
-        return $"'{file.Origin.VersionProperty}' is {Describe(ref reader)}. It must be {file.Version}. {advice}";
+        return $"'{file.Origin.VersionProperty}' is {Describe(ref reader)}. It must be {file.AcceptedVersions}. {advice}";
     }
 
     private void CheckValue(ref Utf8JsonReader reader, ReadOnlySpan<byte> json, DataShape shape, string path)
@@ -246,8 +247,8 @@ internal sealed class DataFileChecker
 
     private static DataProperty CreateVersionProperty(DataFileShape file)
     {
-        NumberShape onlyVersion = new(IsWhole: true, file.Version, file.Version);
-        return new DataProperty(file.Origin.VersionProperty, "", onlyVersion, IsRequired: true);
+        NumberShape accepted = new(IsWhole: true, file.OldestVersion, file.Version);
+        return new DataProperty(file.Origin.VersionProperty, "", accepted, IsRequired: true);
     }
 
     /// <summary>Reports names that do not exist, and takes the names that were probably meant off the absent ones.</summary>
@@ -286,7 +287,7 @@ internal sealed class DataFileChecker
 
         foreach (DataProperty property in absentProperties.Where(property => property.IsRequired))
         {
-            string expected = property.Name == file.Origin.VersionProperty ? $"{file.Version}" : property.Shape.Expected;
+            string expected = property.Name == file.Origin.VersionProperty ? file.AcceptedVersions : property.Shape.Expected;
             AddProblem(json, start, $"'{Join(path, property.Name)}' is missing. It must be {expected}. {advice}");
         }
     }

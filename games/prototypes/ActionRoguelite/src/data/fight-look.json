@@ -1,0 +1,55 @@
+{
+  "$schema": "../schemas/fight-look.schema.json",
+  "formatVersion": 1,
+  "enemies": {
+    "clod": { "figure": "figures/clod.json", "movements": "figures/clod-movements.json", "height": 0.72, "spotSize": [0.75, 0.45], "spotDarkness": 0.55 },
+    "big-clod": { "figure": "figures/big-clod.json", "movements": "figures/big-clod-movements.json", "height": 1.35, "spotSize": [1.4, 0.85], "spotDarkness": 0.6 },
+    "rat": { "figure": "figures/rat.json", "movements": "figures/rat-movements.json", "height": 0.55, "spotSize": [1, 0.55], "spotDarkness": 0.55 },
+    "boar": { "figure": "figures/boar.json", "movements": "figures/boar-movements.json", "height": 0.95, "spotSize": [1.5, 0.8], "spotDarkness": 0.55 },
+    "toad": { "figure": "figures/toad.json", "movements": "figures/toad-movements.json", "height": 0.62, "spotSize": [0.95, 0.6], "spotDarkness": 0.55 },
+    "lantern-mole": { "figure": "figures/lantern-mole.json", "movements": "figures/lantern-mole-movements.json", "height": 1.1, "spotSize": [0.95, 0.55], "spotDarkness": 0.55 },
+    "landlord": { "figure": "figures/landlord.json", "movements": "figures/landlord-movements.json", "height": 2.3, "spotSize": [2, 1.1], "spotDarkness": 0.6 }
+  },
+  "crowd": { "tint": "#c2b6b4", "attackerLine": "#ff8a2a", "attackerLineWidth": 0.05 },
+  "signs": { "area": "#ff5a1a55", "growing": "#ff7a1a88", "line": "#fff0c8e6", "lineWidth": 0.045, "hits": "#fff0c8cc" },
+  "swings": {
+    "shovel-swing": { "band": "effects/sword.json", "isFlat": true },
+    "trowels-swing": { "band": "effects/sword.json", "isFlat": true },
+    "pickaxe-swing": { "band": "effects/heavy-axe.json", "isFlat": false, "atBlade": "effects/metal-sparks.json" }
+  },
+  "shots": {
+    "bee": { "picture": "things/bee.png", "pictureTiles": 0.42, "tilesUp": 0.7, "turns": false, "isLit": true, "sound": "sounds/bees.wav" },
+    "chair": { "picture": "things/chair.png", "pictureTiles": 0.85, "tilesUp": 0.55, "turns": false, "spinsPerSecond": 1.6, "isLit": true, "sound": "sounds/throw.wav", "ends": "effects/splinters.json" },
+    "stool": { "picture": "things/stool.png", "pictureTiles": 0.62, "tilesUp": 0.5, "turns": false, "spinsPerSecond": 2, "isLit": true, "sound": "sounds/throw.wav", "ends": "effects/splinters.json" },
+    "honey-jar": { "picture": "things/jar-of-honey.png", "pictureTiles": 0.5, "tilesUp": 0.7, "turns": false, "isLit": true, "sound": "sounds/throw.wav" },
+    "spark": { "picture": "things/spark.png", "pictureTiles": 0.75, "tilesUp": 0.5, "turns": true, "isLit": false, "hit": "effects/metal-sparks.json" },
+    "spit": { "picture": "things/spit.png", "pictureTiles": 0.5, "tilesUp": 0.45, "turns": true, "isLit": false, "sound": "sounds/spit.wav" }
+  },
+  "clouds": {
+    "honey": { "color": "#f0a020d8", "effect": "effects/honey-splash.json", "effectTiles": 1.3 },
+    "hot-earth": { "color": "#a01c10c0", "effect": "effects/ground-flames.json", "effectTiles": 0.4 },
+    "shaken-ground": { "color": "#fff0c860", "effect": "effects/ground-slam.json", "effectTiles": 2.6 },
+    "prickles": { "color": "#ffd0a060", "effect": "effects/ground-slam.json", "effectTiles": 2.6 },
+    "burst": { "color": "#ffc93f70", "effect": "effects/ground-slam.json", "effectTiles": 2.6 }
+  },
+  "effects": {
+    "blow": "effects/earth-hit.json",
+    "flash": "effects/white-flash.json",
+    "damage": "effects/damage.json",
+    "crumbs": "effects/clod-burst.json",
+    "heroineHit": "effects/heavy-hit.json",
+    "slam": "effects/burst-from-the-ground.json",
+    "shock": "effects/ground-slam.json",
+    "shockTiles": 2.6,
+    "dig": "effects/flying-soil.json",
+    "heart": "effects/healing.json",
+    "brick": "effects/picked-up.json",
+    "roll": "effects/copies-behind-a-dash.json",
+    "falls": "effects/dust-cloud.json",
+    "wallHit": "effects/earth-hit.json",
+    "wallBreaks": "effects/crumbling-earth.json",
+    "footprints": "effects/footprints-in-sand.json"
+  },
+  "holes": { "rim": "surfaces/rim.png", "rimWidth": 0.2, "rimHeight": 0.09, "inside": "#4a3024", "secondsToOpen": 0.14 },
+  "softWalls": { "picture": "surfaces/soft.png", "height": 1.5, "inside": "#8a5a38", "pieces": 24 }
+}

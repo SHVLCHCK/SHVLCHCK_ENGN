@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261230_code
+// 261230_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
@@ -57,9 +57,17 @@ internal sealed unsafe class ImageRenderer : IDisposable
             throw;
         }
 
-        AddDownload(commandBuffer);
-        SubmitAndWait(commandBuffer);
-        return ReadImage();
+        return Finish(commandBuffer);
+    }
+
+    /// <summary>Draws one picture of a video as a window of this size would show it.</summary>
+    public Image Draw(in VideoPlanes picture)
+    {
+        using VideoPainter painter = new(device, picture.Size, SdlGpuTextureFormat.Rgba8);
+        SdlGpuCommandBuffer* commandBuffer = device.StartCommands();
+        painter.Upload(commandBuffer, picture);
+        painter.Draw(commandBuffer, target, size);
+        return Finish(commandBuffer);
     }
 
     public void Dispose()
@@ -73,6 +81,13 @@ internal sealed unsafe class ImageRenderer : IDisposable
         scene.Dispose();
         SdlGpu.ReleaseTransferBuffer(device.Handle, transferBuffer);
         SdlGpu.ReleaseTexture(device.Handle, target);
+    }
+
+    private Image Finish(SdlGpuCommandBuffer* commandBuffer)
+    {
+        AddDownload(commandBuffer);
+        SubmitAndWait(commandBuffer);
+        return ReadImage();
     }
 
     private void AddDownload(SdlGpuCommandBuffer* commandBuffer)

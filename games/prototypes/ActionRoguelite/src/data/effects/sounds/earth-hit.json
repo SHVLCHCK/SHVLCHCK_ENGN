@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "A blow into earth",
+  "about": "A blow into earth. It is made while it plays.",
+  "theme": "sounds",
+  "group": "Hits that are heard",
+  "tags": [
+    "dungeon"
+  ],
+  "views": [
+    "2d",
+    "3d"
+  ],
+  "style": "realistic",
+  "colors": {},
+  "sound": {
+    "kind": "hit",
+    "ground": "gravel",
+    "strength": 0.6,
+    "size": 1.1,
+    "grains": 90,
+    "variety": 0.6
+  }
+}

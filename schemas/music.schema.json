@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "music",
+  "description": "The music of the game, and how it follows what happens.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "song": {
+      "description": "The song of every place that has none of its own, a project file of the Soundtrack Editor. Leave it out when every place has one.",
+      "type": "string",
+      "x-dataFile": ".song"
+    },
+    "volume": {
+      "description": "How loud the music is while the game goes on, from 0 for silent to 1 for as loud as in the song. The player's setting comes on top.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "menuVolume": {
+      "description": "How loud the music is on the title and in menus. Leave it out for as loud as while playing.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "pauseVolume": {
+      "description": "How loud the music is while the game is paused. Leave it out for as loud as in menus.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "fadeInSeconds": {
+      "description": "How long the first song takes to get loud when the game starts, in seconds. Leave it out to begin at once.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "fadeSeconds": {
+      "description": "How long one song fades into the song of another place, in seconds. Leave it out to change at once.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "moods": {
+      "description": "What the music can fit to, with the most important first. When several are true, the first of them is heard. The last one is heard when no other is true, so it is the calm one.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "A name of your own, such as 'fight'. The game says with it whether this is true now.",
+            "type": "string"
+          },
+          "state": {
+            "description": "The state of the song, with its name in the Soundtrack Editor, such as 'combat'.",
+            "type": "string"
+          },
+          "lastsOnSeconds": {
+            "description": "How long it is still heard after it is over, in seconds, unless another mood begins. This keeps the music from changing back and forth when an enemy comes and goes. Leave it out to change at once.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600
+          },
+          "shortestSeconds": {
+            "description": "How long it is heard at least, in seconds. Only a more important mood can end it sooner. Leave it out for no shortest time.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600
+          },
+          "beginsAfterSeconds": {
+            "description": "How long it has to be true before it is heard, in seconds. What is over sooner is never heard. Leave it out to begin at once.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600
+          }
+        },
+        "required": [
+          "name",
+          "state"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "places": {
+      "description": "The places of the game, by names of your own, such as 'forest'. A place can have a song of its own, or other states of the same song. Begin with the place where the game starts. Leave it out when the music is the same everywhere.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "song": {
+            "description": "The song of this place. Leave it out for the song of the game. Places with the same song play on without a break.",
+            "type": "string",
+            "x-dataFile": ".song"
+          },
+          "state": {
+            "description": "The one state that is heard here, whatever the mood is. Leave it out when the music follows the moods.",
+            "type": "string"
+          },
+          "states": {
+            "description": "Other states for some moods, by the names of the moods. Leave it out when each mood has its usual state.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "tunes": {
+      "description": "The short tunes that play over the song, with the most important first. When several belong to the same moment, only the first of them is heard.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "A name of your own, such as 'questFinished'. The game asks for the tune with it.",
+            "type": "string"
+          },
+          "tune": {
+            "description": "The short tune of the song. Leave it out for no tune, for example when a sound says it better.",
+            "enum": [
+              "victory",
+              "levelUp",
+              "gameOver",
+              "itemGet",
+              "questComplete",
+              "danger",
+              "bossAppears",
+              "discovery",
+              "checkpoint",
+              "playerDeath",
+              "lowTime",
+              "puzzleSolved",
+              "areaEntered",
+              "failure",
+              "reinforcements"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "volume",
+    "moods"
+  ],
+  "additionalProperties": false
+}

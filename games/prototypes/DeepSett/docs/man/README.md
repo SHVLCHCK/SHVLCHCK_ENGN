@@ -198,12 +198,13 @@ A new state begins with the next bar. When a fight is over, the music waits thre
 
 | Value | Now | What changes |
 |---|---|---|
-| `songs` | | Which song each place has |
+| `places` | | Which song each place has |
 | `fadeSeconds` | 2 | How long one song fades into another. 0 is at once |
 | `volume` | 0.8 | How loud the music is while she plays. If it covers the sounds, try 0.6 |
 | `menuVolume` | 0.5 | How loud it is behind the title, the pause and the inventory |
-| `secondsBeforeCalm` | 3 | How long nobody must be after her before the music gets calm again |
-| `states` | | Which state of the songs means calm, a fight and the badger. Every song must have all three |
+| `lastsOnSeconds` | 3 | How long nobody must be after her before the music gets calm again |
+| `moods` | | Which state of the songs means calm, a fight and the badger, with the most important first. Every song must have all three |
+| `tunes` | | Which short tune plays for what, with the most important first |
 | `stingers` | | Which short tune plays for what. Take a line out for no tune |
 
 **To change a song,** use the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR). Open a copy of a file in [`songs`](../../src/data/songs) whose name ends in `.SHVLCHCK_SNDTRK_project`, save it, and copy it back over the old one. To only listen to a song, make a WAV file of it:

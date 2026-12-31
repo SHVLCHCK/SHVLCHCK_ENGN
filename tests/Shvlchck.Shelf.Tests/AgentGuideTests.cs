@@ -1,6 +1,7 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Text.RegularExpressions;
+using Shvlchck.Core;
 using Shvlchck.Editors.Shelf;
 using Shvlchck.Tests.Shared;
 
@@ -23,7 +24,7 @@ public sealed partial class AgentGuideTests
     [Theory]
     [InlineData("## What an AI agent is")]
     [InlineData("## Programs that can do it")]
-    [InlineData(AgentGuide.StepsHeading)]
+    [InlineData("## From nothing to a game")]
     [InlineData("## Without the shelf")]
     [InlineData(AgentGuide.PromptHeading)]
     [InlineData("## What it asks for on the way")]
@@ -36,17 +37,6 @@ public sealed partial class AgentGuideTests
     }
 
     [Fact]
-    public void TheStepsAreReadWithoutTheMarksOfTheDocument()
-    {
-        AgentGuide guide = AgentGuide.Read(Document);
-
-        Assert.InRange(guide.Steps.Count, 6, 10);
-        Assert.All(guide.Steps, step => Assert.DoesNotMatch(@"\*\*|`|\]\(", step));
-        Assert.Contains(guide.Steps, step => step.Contains("Copy game generation prompt", StringComparison.Ordinal));
-        Assert.Contains(guide.Steps, step => step.Contains("start/Windows/Shelf.cmd", StringComparison.Ordinal));
-    }
-
-    [Fact]
     public void TheCopiedPromptHasNoBlanksLeft()
     {
         AgentGuide guide = AgentGuide.Read(Document);
@@ -56,7 +46,7 @@ public sealed partial class AgentGuideTests
 
         // The one blank that stays is filled in by the agent itself, once for each effect that it copies.
         Assert.Equal(["<effect>"], Blanks().Matches(prompt).Select(blank => blank.Value));
-        Assert.Contains("THE GAME: " + AgentGuide.NotDescribed + "\n\nTitle: Star Catch\nMade by: Zoë\nVersion: 1.0.0.0\n", prompt);
+        Assert.Contains("THE GAME: " + AgentGuide.NotDescribed + "\n\nTitle: Star Catch\nMade by: Zoë\nVersion: 1.0.0.0\nEngine intro: none\n", prompt);
         Assert.Contains("Name: StarCatch\n", prompt);
         Assert.Contains("Folder of the engine: C:\\SHVLCHCK\n", prompt);
         Assert.Contains("Folder for the game: D:\\my games\\StarCatch\n", prompt);
@@ -105,6 +95,17 @@ public sealed partial class AgentGuideTests
             prompt);
     }
 
+    [Theory]
+    [InlineData(EngineIntroLength.Full, "full")]
+    [InlineData(EngineIntroLength.Short, "short")]
+    public void ThePromptSaysWhichIntroTheGameHas(EngineIntroLength intro, string expected)
+    {
+        string prompt = AgentGuide.Read(Document).Fill(Values with { EngineIntro = intro });
+
+        Assert.Contains($"\nEngine intro: {expected}\n", prompt);
+        Assert.Contains("\"engineIntro\"", prompt);
+    }
+
     [Fact]
     public void ADescriptionWithoutASummaryIsPointedTo()
     {
@@ -126,10 +127,57 @@ public sealed partial class AgentGuideTests
     }
 
     [Theory]
-    [InlineData("# Nothing", "numbered list")]
-    [InlineData("## From nothing to a game\n1. Do it.\n", "block of text")]
+    [InlineData("# Nothing", "block of text")]
+    [InlineData("## The prompt\nNo block.\n", "## The prompt")]
     public void ADocumentWithoutAPartSaysWhich(string document, string part)
     {
+        InvalidDataException error = Assert.Throws<InvalidDataException>(() => AgentGuide.Read(document));
+
+        Assert.Contains(part, error.Message);
+    }
+
+    [Fact]
+    public void TheMiniGolfExampleIsReadFromThePage()
+    {
+        PromptExample example = Assert.Single(AgentGuide.Read(Document).Examples);
+
+        Assert.Equal("a mini golf game", example.Label);
+        Assert.Equal("Windmill Greens", example.Title);
+        Assert.Equal("WindmillGreens", example.Name);
+        Assert.StartsWith("The course:", example.Description);
+        Assert.EndsWith("easy to see.", example.Description);
+        Assert.InRange(example.Summary.Length, 1, 200);
+    }
+
+    /// <summary>The effects that the example names are files of the library.</summary>
+    [Theory]
+    [InlineData("small-hit")]
+    [InlineData("splinters")]
+    [InlineData("metal-hit")]
+    [InlineData("dust-cloud")]
+    [InlineData("small-splash")]
+    [InlineData("confetti")]
+    [InlineData("small-pop")]
+    [InlineData("victory")]
+    [InlineData("level-up")]
+    [InlineData("closing-circle")]
+    [InlineData("finale")]
+    public void TheExampleNamesOnlyEffectsOfTheLibrary(string effect)
+    {
+        string library = Path.Combine(SavedSchema.FindRepository(), "editors", "SFXEDTR", "src", "data", "effects");
+
+        Assert.Contains(effect, Assert.Single(AgentGuide.Read(Document).Examples).Description);
+        Assert.Single(Directory.GetFiles(library, effect + ".json", SearchOption.AllDirectories));
+    }
+
+    [Theory]
+    [InlineData("```text\nTitle: A\n```", "DESCRIPTION:")]
+    [InlineData("```text\nDESCRIPTION:\nx\nTitle: A\n```", "Subtitle:")]
+    [InlineData("", "block of text")]
+    public void AnExampleWithoutAPartSaysWhich(string block, string part)
+    {
+        string document = $"## From nothing to a game\n1. Do it.\n## The prompt\n```text\nMake.\n```\n## Example: a test\n{block}\n";
+
         InvalidDataException error = Assert.Throws<InvalidDataException>(() => AgentGuide.Read(document));
 
         Assert.Contains(part, error.Message);

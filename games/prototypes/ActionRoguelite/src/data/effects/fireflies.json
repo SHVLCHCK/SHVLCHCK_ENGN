@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Fireflies",
+  "about": "Green lights that wander over a meadow at night, on and off.",
+  "theme": "natureAndGround",
+  "group": "Dust and sparks",
+  "tags": ["bugs", "insects", "summer", "night", "meadow", "glow"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#d9ff7a", "tail": "#8fd850" },
+  "controls": [
+    { "name": "Amount", "about": "How many there are.", "most": 4, "changes": ["flies.perSecond"] },
+    { "name": "Wandering", "about": "How far they turn on their way.", "changes": ["flies.bendDegrees"] }
+  ],
+  "styles": {
+    "pixelArt": { "flies.size": ["pulse", 0.13, 0.2] }
+  },
+  "parts": [
+    {
+      "id": "flies", "kind": "particles", "picture": "glow", "color": "light", "otherColor": "tail",
+      "perSecond": 5, "life": [3, 6], "size": ["pulse", 0.16, 0.28], "opacity": "pulse",
+      "spread": 6, "spreadUp": [-1.6, 1.6], "sidewaysSpeed": [0.3, 0.8], "rising": [-0.12, 0.2], "bendDegrees": [-110, 110], "shine": 1, "halo": 1
+    }
+  ]
+}

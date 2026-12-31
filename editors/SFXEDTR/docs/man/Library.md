@@ -1,6 +1,6 @@
 # The library
 
-This page shows how to find an effect. The page **Library** has a card for each group of effects.
+This page shows how to find an effect. The page **Library** has a card for each group of effects that you can see, also when they have a sound. What is only heard is on the page **Sounds** beside it, and [works in the same way](Sounds.md#find-a-sound).
 
 ![The library with five numbered places](Library.png)
 
@@ -16,7 +16,7 @@ Click into the field at the top and type a word, such as `boom`, `rocket` or `ni
 
 ![Somebody types a word, and only the cards that fit are left](Library-Search.gif)
 
-When nothing is found, the editor says "Nothing fits. Take away a word or a filter."
+When nothing is found, the editor says "Nothing fits. Take away a word or a filter." When your words fit something on the page **Sounds**, it says that instead.
 
 ## Themes
 
@@ -35,7 +35,6 @@ A theme has all effects of one sort. **Everything** shows all of them again.
 | **Weather and sky** | Skies, wind, rain, snow, fog | [Sky, weather and ground](Sky-and-Weather.md) |
 | **Nature and ground** | Grass, footprints, slime | [Sky, weather and ground](Sky-and-Weather.md#wind-and-grass) |
 | **Materials** | Metal, glass, wood, stone | [Materials](Materials.md) |
-| **Sounds** | Everything that is only heard | [Sounds](Sounds.md) |
 
 ## Show only what you need
 

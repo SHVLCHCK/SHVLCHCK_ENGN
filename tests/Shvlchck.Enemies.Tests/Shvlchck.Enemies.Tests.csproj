@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <None Include="Trials/**/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/prototypes/DeepSett/src/data/badger.json" Link="DeepSett/badger.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/BossWatcher.cs" Link="BossWatcher.cs" />
+    <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shared/GroundCheck.cs" Link="GroundCheck.cs" />
+    <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
+    <Compile Include="../Shared/MarkedMaps.cs" Link="MarkedMaps.cs" />
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <Compile Include="../Shared/TestWalk.cs" Link="TestWalk.cs" />
+    <Compile Include="../Shvlchck.Platforming.Tests/TestFeel.cs" Link="TestFeel.cs" />
+    <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
+    <ProjectReference Include="../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Platforming/Shvlchck.Platforming.csproj" />
+  </ItemGroup>
+
+</Project>

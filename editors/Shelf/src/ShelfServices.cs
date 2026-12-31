@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
@@ -33,6 +33,9 @@ internal interface IProgramStarter
 /// <param name="DocumentsFolder">Where a new game goes unless the player chooses another folder.</param>
 internal sealed record ShelfServices(IProgramStarter Programs, Func<string, bool> Open, string EngineFolder, string DocumentsFolder)
 {
+    /// <summary>Gets the folder with the pictures of the cartridges and the wood, which is that of the program.</summary>
+    public string PicturesFolder { get; init; } = AppContext.BaseDirectory;
+
     private const string SolutionName = "Shvlchck.slnx";
 
     public static ShelfServices ForThisComputer()

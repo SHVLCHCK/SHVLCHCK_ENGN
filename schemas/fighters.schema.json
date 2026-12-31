@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "fighters",
+  "description": "Everybody who can fight in the battles of the game.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "fighters": {
+      "description": "The kinds of fighters, by names of your own, such as 'rat'. A name has only lowercase letters, digits and hyphens.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "health": {
+            "description": "How much they can take. Whoever has none left is out. Small numbers such as 3 to 8 are easy to count for the player.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "steps": {
+            "description": "How many steps they can go in a turn before they do something. 0 always stays where it is.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "runSteps": {
+            "description": "How many steps they can go when they do nothing else in that turn. Leave it out when running is not faster.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "size": {
+            "description": "How many tiles they are wide and high. 2 stands on two by two tiles. Leave it out for one tile.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "actions": {
+            "description": "What they can do, with names from 'actions'. Whoever has nothing here can only go.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "importancePercent": {
+            "description": "How important they are to the computer, on both sides, in percent. 200 is worth two of the others. Leave it out for 100.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "health",
+          "steps",
+          "actions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "actions": {
+      "description": "What fighters can do, by names of your own, such as 'bite'. Several kinds of fighters can share an action.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "way": {
+            "description": "How it gets to its target. 'beside' needs a target on the next tile, 'throw' a free line to it, and 'charge' runs straight at it. 'self' is for whoever does it.",
+            "enum": [
+              "beside",
+              "throw",
+              "charge",
+              "self"
+            ]
+          },
+          "for": {
+            "description": "Who it is for. Leave it out for the other side. With 'self' it is always left out.",
+            "enum": [
+              "others",
+              "friends"
+            ]
+          },
+          "reach": {
+            "description": "How many tiles a throw or a charge reaches, counted like steps. 1 is the next tile. Only for 'throw' and 'charge', which need it.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "damage": {
+            "description": "How much health it takes.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "moreDamageTogether": {
+            "description": "How much more health it takes when another one of the same kind and side is beside the target too. More than one more makes no difference.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "heals": {
+            "description": "How much health it gives, but never more than the target had at the beginning.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "pushTiles": {
+            "description": "How many tiles it pushes the target straight away. A wall or somebody in the way ends it sooner. A throw that comes slanting does not push.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "damageWhenPushedAgainst": {
+            "description": "How much more health it takes when the target is pushed against a wall or somebody. Only with 'pushTiles'.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "condition": {
+            "description": "The condition that the target gets, with a name from 'conditions'.",
+            "type": "string"
+          },
+          "conditionAtWall": {
+            "description": "What happens to whoever charges when a wall is in the way, with a name from 'conditions'. Without it, a charge that would end at a wall is not allowed. Only for 'charge'.",
+            "type": "string"
+          },
+          "uses": {
+            "description": "How often each fighter can do it in one battle. Leave it out for always.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          }
+        },
+        "required": [
+          "way"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "conditions": {
+      "description": "What can last for some turns, by names of your own, such as 'dazed'. Leave it out when there is nothing like that.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "turns": {
+            "description": "For how many turns of the fighter it lasts. 1 is the turn that comes next.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "missesTurn": {
+            "description": "Put true when the fighter can do nothing at all.",
+            "type": "boolean"
+          },
+          "cannotGo": {
+            "description": "Put true when the fighter cannot go, but can still do something from where they are. A charge is going too.",
+            "type": "boolean"
+          },
+          "moreSteps": {
+            "description": "How many more steps the fighter has. A number below 0 makes them slower.",
+            "type": "integer",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "moreDamage": {
+            "description": "How much more health the fighter takes with an action that has 'damage'. A number below 0 makes them weaker.",
+            "type": "integer",
+            "minimum": -9999,
+            "maximum": 9999
+          },
+          "moreDamageTaken": {
+            "description": "How much more health the fighter loses by an action that has 'damage'. A number below 0 protects them.",
+            "type": "integer",
+            "minimum": -9999,
+            "maximum": 9999
+          }
+        },
+        "required": [
+          "turns"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "opponent": {
+      "description": "How the computer plays. Leave it out for the usual way, which is good enough to begin with.",
+      "type": "object",
+      "properties": {
+        "worth": {
+          "description": "What is good for a side. Leave it out for the usual numbers.",
+          "type": "object",
+          "properties": {
+            "fighter": {
+              "description": "What a fighter who is not out is worth, whatever their health.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "health": {
+              "description": "What all the health of a fighter is worth together. Half of the health is worth half of it.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "turn": {
+              "description": "What a turn is worth in which a fighter can do something. Conditions count as much of it as they take away.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "step": {
+              "description": "What a step toward a target is worth. More of it makes a side attack.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "friendNear": {
+              "description": "What it is worth when a friend is at most two steps away.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "theirsPercent": {
+              "description": "How much a loss of the others counts compared with one of its own, in percent. With more than 100 it likes to exchange blows.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "protectedPercent": {
+              "description": "How much the fighter counts who has to be kept safe, for both sides, in percent of the others.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "fighter",
+            "health",
+            "turn",
+            "step",
+            "friendNear",
+            "theirsPercent",
+            "protectedPercent"
+          ],
+          "additionalProperties": false
+        },
+        "easy": {
+          "description": "How it thinks on the easy level. Leave it out for the usual way.",
+          "type": "object",
+          "properties": {
+            "planning": {
+              "description": "How much it compares. More makes it stronger, and it thinks longer.",
+              "type": "object",
+              "properties": {
+                "plansKept": {
+                  "description": "How many beginnings of a turn are kept after each move.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "plansAnswered": {
+                  "description": "For how many whole turns the best answer of the other side is imagined. 0 does not think about an answer.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "answersKept": {
+                  "description": "How many beginnings of an answer are kept after each move. Without answers it does not matter.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "mostSituations": {
+                  "description": "How many situations are looked at in one turn at the most, which is how long it thinks.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000000
+                },
+                "almostEqual": {
+                  "description": "How far the score of a plan may be below the best one, so that chance can still choose it. 0 always takes the best one.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                }
+              },
+              "required": [
+                "plansKept",
+                "plansAnswered",
+                "answersKept",
+                "mostSituations",
+                "almostEqual"
+              ],
+              "additionalProperties": false
+            },
+            "cautionPercent": {
+              "description": "How much it cares about what the others could do to its own fighters next, in percent. 0 runs into everything. With 100, a loss that could come is as bad as one that is there, and then it often waits.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "planning",
+            "cautionPercent"
+          ],
+          "additionalProperties": false
+        },
+        "normal": {
+          "description": "How it thinks on the normal level. Leave it out for the usual way.",
+          "type": "object",
+          "properties": {
+            "planning": {
+              "description": "How much it compares. More makes it stronger, and it thinks longer.",
+              "type": "object",
+              "properties": {
+                "plansKept": {
+                  "description": "How many beginnings of a turn are kept after each move.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "plansAnswered": {
+                  "description": "For how many whole turns the best answer of the other side is imagined. 0 does not think about an answer.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "answersKept": {
+                  "description": "How many beginnings of an answer are kept after each move. Without answers it does not matter.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "mostSituations": {
+                  "description": "How many situations are looked at in one turn at the most, which is how long it thinks.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000000
+                },
+                "almostEqual": {
+                  "description": "How far the score of a plan may be below the best one, so that chance can still choose it. 0 always takes the best one.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                }
+              },
+              "required": [
+                "plansKept",
+                "plansAnswered",
+                "answersKept",
+                "mostSituations",
+                "almostEqual"
+              ],
+              "additionalProperties": false
+            },
+            "cautionPercent": {
+              "description": "How much it cares about what the others could do to its own fighters next, in percent. 0 runs into everything. With 100, a loss that could come is as bad as one that is there, and then it often waits.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "planning",
+            "cautionPercent"
+          ],
+          "additionalProperties": false
+        },
+        "hard": {
+          "description": "How it thinks on the hard level. Leave it out for the usual way.",
+          "type": "object",
+          "properties": {
+            "planning": {
+              "description": "How much it compares. More makes it stronger, and it thinks longer.",
+              "type": "object",
+              "properties": {
+                "plansKept": {
+                  "description": "How many beginnings of a turn are kept after each move.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "plansAnswered": {
+                  "description": "For how many whole turns the best answer of the other side is imagined. 0 does not think about an answer.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "answersKept": {
+                  "description": "How many beginnings of an answer are kept after each move. Without answers it does not matter.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "mostSituations": {
+                  "description": "How many situations are looked at in one turn at the most, which is how long it thinks.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000000
+                },
+                "almostEqual": {
+                  "description": "How far the score of a plan may be below the best one, so that chance can still choose it. 0 always takes the best one.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                }
+              },
+              "required": [
+                "plansKept",
+                "plansAnswered",
+                "answersKept",
+                "mostSituations",
+                "almostEqual"
+              ],
+              "additionalProperties": false
+            },
+            "cautionPercent": {
+              "description": "How much it cares about what the others could do to its own fighters next, in percent. 0 runs into everything. With 100, a loss that could come is as bad as one that is there, and then it often waits.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "planning",
+            "cautionPercent"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "fighters",
+    "actions"
+  ],
+  "additionalProperties": false
+}

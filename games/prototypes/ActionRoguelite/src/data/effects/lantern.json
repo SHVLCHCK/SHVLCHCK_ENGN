@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Lantern",
+  "about": "A warm lantern that flickers a little, with specks of dust in its light.",
+  "theme": "lightAndMoods",
+  "group": "Lamps and glow",
+  "tags": ["lamp", "light", "candle", "night", "warm"],
+  "views": ["2d"],
+  "style": "realistic",
+  "colors": { "light": "#ffbc5c", "dust": "#ffe2ae" },
+  "controls": [
+    { "name": "Flicker", "about": "From a steady light to a restless one.", "changes": ["light.flicker"] },
+    { "name": "Reach", "about": "How far the light goes.", "changes": ["light.reach"] },
+    { "name": "Dust", "about": "How many specks float in the light.", "changes": ["dust.perSecond"] }
+  ],
+  "parts": [
+    { "id": "light", "kind": "lamp", "color": "light", "strength": 0.9, "reach": 4.5, "heightForWidth": 0.75, "spot": 0.7, "halo": 1, "flicker": 0.25, "changesPerSecond": 3 },
+    {
+      "id": "dust", "kind": "particles", "picture": "glow", "color": "dust",
+      "perSecond": 5, "life": [2.5, 5], "size": [0.05, 0.1], "opacity": ["comeAndGo", 0.6],
+      "spread": 1.6, "spreadUp": [-0.8, 1], "sidewaysSpeed": [0.03, 0.15], "rising": [0.02, 0.12], "bendDegrees": [-60, 60], "shine": 0.8
+    }
+  ]
+}

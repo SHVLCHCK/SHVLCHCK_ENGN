@@ -2,7 +2,24 @@
 
 This page is about effects that one only hears, and about the rooms and filters that change how others sound. [Make rain on a hut](Make-Rain-on-a-Hut.md) shows how to make a sound of your own, step by step.
 
-The theme **Sounds** has 77 effects that are only heard. Nine of them are [rooms and filters](#rooms-and-a-yard), which change how others sound. No recording is used: the editor makes them while they play, so rain never begins again and no two steps are the same.
+The page **Sounds** has 77 effects that are only heard. Nine of them are [rooms and filters](#rooms-and-a-yard), which change how others sound. No recording is used: the editor makes them while they play, so rain never begins again and no two steps are the same.
+
+## Find a sound
+
+![The page Sounds with four numbered places](Sounds-Page.png)
+
+1. The search. Type a word, such as `rain` or `metal`.
+2. A card. Rest the mouse on it, and you hear it. Click it to open it.
+3. **New sound** begins a sound of your own.
+4. **Sound** makes the cards silent. It is the same switch as below an effect.
+
+Everything else works as in [the library](Library.md): **Used by**, **My own** and **Favorites** show only what you need, and a card can have several versions.
+
+What you see and hear, such as a downpour, is in the library. The editor finds the page itself: an effect is here when there is nothing to see in it.
+
+**New sound** asks for a **Name** and for the sound that yours begins with. Choose it in the list, and press **Make it**. Then change it as you like. [Saving](Saving.md) shows how to keep it.
+
+## See what you hear
 
 ![A sound as a picture of its tones: time goes to the right, and high tones are at the top](Sound.png)
 

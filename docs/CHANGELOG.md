@@ -8,9 +8,57 @@
 
 </div>
 
-A version such as 26.12.7.9 is the year, the month, a number for each game or editor and a number for each step, not [Semantic Versioning](https://semver.org). Each section below is one release on `main`, and the [release notes](rn/rn26.12.md) say more.
+A version such as 26.12.7.9 is the year, the month, a number for each game or editor and a number for each step, not [Semantic Versioning](https://semver.org). Each section below is one release on `main`, and the [release notes](rn/README.md) say more.
 
 ## [Unreleased]
+
+Versions 26.12.9.1 to 26.12.9.25.
+
+### Added
+
+- Fights for any game, with health, swings, rolls, pushes and a short freeze, all described in data files.
+- Crowds of several hundred enemies that go around walls, make room for each other and surround the player.
+- Enemies that notice somebody, warn, attack, wait for their turn and give up, with shots and clouds.
+- Running and jumping for any game seen from the side, with a file that says how it feels.
+- Fights seen from the side, with throwing in the air, touches that hurt, jumping on enemies, and enemies that walk to and fro, hop, fly or stand and shoot.
+- Waves of enemies, bosses with several stages, and enemies that split or leave hearts to pick up.
+- Weapons that fire by themselves, beside what the player does.
+- Battles in turns on a map, for any game: steps, blows, throws, charges, pushes and conditions from data files, a preview of what each action will do, and a computer opponent on easy, normal and hard.
+- Quests, chests, doors and keys for any game, in data files, with a page of what is open and done, and a check that walks through the game and finds a key behind its own door or a step that can never be done.
+- Music that follows the game, for any game: moods and short tunes in a file, a song for each place, and quieter music in menus and pauses.
+- Lists of the best scores and times, for any game, with a page that shows them and the place of a new result.
+- `--show-boxes`, which draws the boxes, warnings and hits of a fight above the picture of a game.
+- Common Ground, an example game to try and to copy from. On the green, a round of six waves ends with a giant badger. On the hillside, a heroine runs, jumps and throws clods of earth, and a boar guards the flag. In the yard, three villagers keep the baker safe in a battle in turns. In the lane, a quest leads through all three to a chest, a gate and a feast. Its music follows the fights, and it keeps the best times of the green and the hillside.
+- [The shelf](../editors/Shelf/docs/man/README.md) is a wooden case now, whose cartridges rise when you point at them, and Starter has a new cartridge.
+- New games that start from a corner of Common Ground, with `new` and `--like green`, `hillside`, `yard`, `lane` or `cellar`.
+- Parts that draw a map, a fight and a battle in turns for any game: ground, things, people, heroes, enemies, attacks, hearts, the bar of a boss, and sentences and sounds. Until now they were in Common Ground.
+- Fences on a map that join by themselves at corners, ends and gates.
+- Sounds that effects ask for are played by the engine.
+- [The engine's intro video](man/Exporting.md#show-the-engines-intro) for games that want it, with 15 or 4 seconds. The shelf has checkboxes for it, any key skips it, and `--intro` shows it while a game is made.
+- The `decoders` command, which downloads or builds what plays the intro.
+- A table in the guide that says which parts a kind of game needs.
+- A cartridge for Common Ground on the shelf.
+- Upright pictures in a 3D world that keep their right shape when the camera looks down.
+- People made of several sprites, such as a body with arms that turn, count as one thing in a 3D world. Their parts never mix with those of somebody beside them, and they have one shadow and one outline.
+- Keys and gamepads that go up, down, left and right through squares when things are moved, and from one field of squares into the next.
+- Saved games that keep what lies in each square of a bag or a chest. Older saved games still load.
+- Somebody in a fight who gets other moves and another number of hearts in the middle of it, such as by putting on a hat.
+- [ActionRoguelite](../games/prototypes/ActionRoguelite/README.md), a dungeon game: a heroine fights clods, rats, boars, toads and lantern moles with a shovel, a pickaxe, two trowels, a roll, jars and holes that she digs. After each fight she chooses one of three upgrades, out of 20. A bag, a storage chest and 20 things hold what she finds, and what she wears changes how she fights. In her village, the bricks and the lost things that she brings home become a bakery, a smithy, a garden with beehives, grandmother's corner and a bell tower, and each gives her something for the next night. Below everything waits the Landlord, who throws chairs, digs himself in and pushes the walls of his hall, and only the bell in the middle dazes him. Hats and boots show on her, and the villagers breathe, look at her and talk. The three levels look different: badger tunnels, a cellar with sunken village things, and the Landlord's corridors with door plates, each in a light of its own. In the evening village, every building has two sizes, windows glow and grass moves in the wind. The tunnels are different every night. Each night has a number, and you can stop and go on later. It has a story with a beginning and an end, letters from the Landlord, villagers with something new to say, music, and sounds with the echo of each place.
+- An inventory for any game: bags, chests, shelves and things to wear in squares, things that lie on the ground, and a page for the mouse, the keyboard and a gamepad.
+- Numbers that things and upgrades change, always in the same order and with their reasons, and upgrades to choose from.
+- Rooms in 3D from a flat map, with pillars, pits, models from simple shapes, and things along the walls.
+- People and animals that move at their joints in a 3D world, and the command `figures`, which makes plain ones from blocks.
+- Plans of rooms that are different each time and can always be finished, with ways to choose.
+- Holes that hold enemies, walls that break, a bell that dazes, and walls that close in, with their pictures.
+- Warnings of attacks on the ground of a 3D world, with one part that draws them.
+- A lit cellar in Common Ground, and new games that start from it with `--like cellar`.
+- `export` with `--to`, which puts the zip into a folder of your choice.
+- Names of data files that begin with `placeholder_`, for pictures and sounds that wait for better ones.
+- A fighter can come into a fight with fewer hearts than usual, such as from the room before.
+- A game can send a single shot or leave a cloud anywhere in a fight, without a move.
+- Signs on the ground of a 3D world that everybody stands on, wherever the camera is.
+- An effect for SFXEDTR, a clod that bursts.
+- A page [Sounds](../editors/SFXEDTR/docs/man/Sounds.md#find-a-sound) in SFXEDTR for the effects that are only heard. A card there is heard while the mouse rests on it.
 
 ## [26.12.9.0] - 2026-12-30
 

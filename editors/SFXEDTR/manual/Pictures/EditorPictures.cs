@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Effects;
@@ -20,6 +20,7 @@ internal static class EditorPictures
         ManualPicture.Moving("First-Slider", RecordFirstSlider),
         ManualPicture.Still("Library", TakeLibrary),
         ManualPicture.Moving("Library-Search", RecordSearch),
+        ManualPicture.Still("Sounds-Page", TakeSoundsPage),
         ManualPicture.Still("Versions", TakeVersions),
         ManualPicture.Still("Below-the-View", TakeBelowView),
         ManualPicture.Moving("Slow-Motion", RecordSlowMotion),
@@ -61,7 +62,7 @@ internal static class EditorPictures
         studio.PutMouseAway();
         studio.PlayAgain(26);
         return studio.Look()
-            .Mark(new ScreenArea(15f, 8f, 349f, 30f))
+            .Mark(new ScreenArea(15f, 8f, 425f, 30f))
             .Mark(ScreenArea.FromSides(12f, 60f, 238f, 404f))
             .Mark(Sheet.Widen(studio.View, -6f))
             .Mark(play)
@@ -109,7 +110,7 @@ internal static class EditorPictures
         return studio.Look()
             .Mark(search)
             .Mark(themes)
-            .Mark(ScreenArea.FromSides(12f, 500f, 232f, 716f))
+            .Mark(ScreenArea.FromSides(12f, 474f, 232f, 716f))
             .Mark(card)
             .Mark(newEffect)
             .Cut(BelowTabs);
@@ -129,6 +130,23 @@ internal static class EditorPictures
 
             studio.Wait(110);
         }, share: 0.5f);
+    }
+
+    private static Pixels TakeSoundsPage(Studio studio)
+    {
+        studio.GoTo(EditorPage.Sounds);
+        studio.LetCardsAppear();
+        ScreenArea card = studio.Find("Rain that is heard");
+        ScreenArea search = studio.Find("search");
+        ScreenArea newSound = studio.Find("New sound");
+        ScreenArea sound = studio.Find("Sound");
+        studio.PutMouseAway();
+        return studio.Look()
+            .Mark(search)
+            .Mark(card)
+            .Mark(newSound)
+            .Mark(sound)
+            .Cut(Studio.Window);
     }
 
     private static Pixels TakeVersions(Studio studio)

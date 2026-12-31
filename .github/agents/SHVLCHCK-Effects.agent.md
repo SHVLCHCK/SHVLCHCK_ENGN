@@ -6,7 +6,7 @@ description: Guides changes to special effects: the file of an effect, the libra
   SHVLCHCK Effects Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261229
+  Last updated: 261230
 -->
 
 # SHVLCHCK Effects Agent
@@ -24,7 +24,7 @@ The parts of the plan about what [step 79](../../docs/dev/Engine-Design.md#what-
 Each of these has tests.
 
 - **Old files stay good.** Games have copies that nobody updates. A new kind of part, a new family and new values are optional additions. Never change what an existing value means.
-- **An effect never changes the game.** It wishes for a shake, a flash, a freeze or a sound, and the game does it. `EffectFeel` does it for a game that wants that. `Shvlchck.Effects` does not need the sound library, which `PublicApiTests` checks.
+- **An effect never changes the game.** It wishes for a shake, a flash, a freeze or a sound, and the game does it. `EffectFeel` does it for a game that wants that, and `EffectSounds` in `Shvlchck.SoundMaking` plays the sounds. `Shvlchck.Effects` does not need the sound library, which `PublicApiTests` checks.
 - **The same number for chance gives the same effect,** and each part has random numbers of its own.
 - **There is a fixed number of particles and effects at once, and playing makes no garbage.** When there is no room, the least important goes first. Something important never waits for smoke.
 - **Nothing flashes more than three times in one second,** also when several effects play. `FlashGuard` counts a second as a little longer, because flashes 0.05 seconds apart look like one. A picture in black and white counts as a flash. Calm effects shake and flash less, do not flicker or zoom, and are never black and white. They do not change a freeze, because a recording would then play differently.
@@ -106,6 +106,10 @@ Each of these has tests.
 - A scene in `editors/SFXEDTR/src/data/scenes` uses recipes of the library only. An effect that sets up the whole place, such as weather or water, is its first one.
 - The table of all effects in docs/man/AI-Guide.md is made from the files by `EffectTableTests`. After a recipe is added, renamed or moved, run that test and copy the file that it names. A new group gets its purpose, cost and limit in `tests/Shvlchck.SFXEDTR.Tests/EffectTable.cs`.
 - No two effects have the same name.
+
+## The library and the page Sounds
+
+- What is only heard is on the page **Sounds**, and everything else in the library. `EffectFile.IsOnlyHeard` decides, never the theme or the name of a card. Both pages are the same `LibraryPage`.
 
 ## The manual of SFXEDTR
 

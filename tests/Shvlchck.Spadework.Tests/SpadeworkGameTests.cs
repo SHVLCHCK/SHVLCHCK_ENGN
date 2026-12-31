@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -461,7 +461,6 @@ public sealed class SpadeworkGameTests : IDisposable
     {
         SavedSchema.AssertAreCurrent(
             (CameraFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/camera.schema.json"),
-            (FeelFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/feel.schema.json"),
             (CreaturesFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/creatures.schema.json"),
             (HeroFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/hero.schema.json"),
             (LevelFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/level.schema.json"),
@@ -469,7 +468,7 @@ public sealed class SpadeworkGameTests : IDisposable
             (EffectsFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/effects.schema.json"),
             (LookFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/menus.schema.json"),
-            (MusicFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/music.schema.json"),
+            (MoodsFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/moods.schema.json"),
             (SoundsFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/sounds.schema.json"),
             (RulesFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/rules.schema.json"),
             (TilePicturesFile.Format.CreateSchema(), "games/prototypes/Spadework/src/schemas/tiles.schema.json"));

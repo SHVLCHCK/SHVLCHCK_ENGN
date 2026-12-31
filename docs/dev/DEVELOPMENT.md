@@ -94,7 +94,7 @@ return GameRunner.Run(args, start => new MyGame(start));
 
 The game gets its data as `start.Data`, together with `start.PlayerFiles` for settings and saves and `start.Random` for random numbers.
 
-File names use only lowercase letters, digits, hyphens and dots, with `/` between folders.
+File names use only lowercase letters, digits, hyphens and dots, with `/` between folders. A file that waits for a better one can begin with `placeholder_`.
 
 ### Add a kind of data file
 
@@ -127,7 +127,7 @@ protected override void Update(StepTime time, InputState input)
 
 `start.PlayerFiles` reads and writes settings and saves in the player's own folder, with the same kind of record and `DataFormat`. These files have no `$schema`. Recordings, runs without a window and tests get `PlayerFiles.InMemory()` instead, which starts empty and keeps nothing.
 
-Fixin' keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows, and Marble Run its settings and best times in `marble-run` next to it. Delete a file there to start fresh.
+Fixin' keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows, and Marble Run its settings and best times in `marble-run` next to it. Delete a file there to start fresh. The results are in `results.json`. When it is missing, Fixin', Marble Run and Roadworks read the file from before version 26.12.9.6, `high-scores.json` or `best-times.json`, so delete that one too.
 
 ## Sound and text
 
@@ -301,6 +301,21 @@ dotnet test --project tests/Shvlchck.Music.Tests
 
 When the editor's sound or file format changes on purpose, make those files again with a copy of its repository. `tools/Shvlchck.SongReferences/Program.cs` has the command.
 
+## Change how music follows the game
+
+`GameMusic` in `src/Shvlchck.Music` decides which state and tune a song is asked for. Seven games use it. Six of them have lists of what their music did before it existed, in the folder `MusicLists` of their tests: 15 fixed rows of moments with every request, its step and its volume. A change to the engine must not change a line in them. When you change the music of one game on purpose, its test fails and leaves the new list in `artifacts/music-lists/`. Look at what changed, and copy it to the test when it is right.
+
+```sh
+dotnet test --project tests/Shvlchck.Music.Tests
+dotnet test --project tests/Shvlchck.Spadework.Tests
+```
+
+[What step 108 settled](Engine-Design.md#what-step-108-settled) has a table of what each game needs.
+
+## Change the lists of results
+
+`src/Shvlchck.Records` keeps the results of players in `results.json`. Its format must stay readable, because players have it. `tests/Shvlchck.Records.Tests` checks equal, damaged and missing results, and the tests of Fixin', Marble Run and Roadworks read files from before the change. The page that shows them is `ResultsMenu` in `src/Shvlchck.Menus`, and knows only lines of text.
+
 ## Change how voices sound
 
 `src/Shvlchck.Voices` must give the same samples as the voice editor, so the same rule holds for it. [What step 71 settled](Engine-Design.md#what-step-71-settled) has the reasons, and [its rules](../../.github/agents/SHVLCHCK-Voices.agent.md) say what a change must keep. Its tests compare 160 lines with checksums that the editor's own code made:
@@ -386,7 +401,66 @@ dotnet test --project tests/Shvlchck.SavedGames.Tests
 dotnet test --project tests/Shvlchck.Conversations.Tests
 ```
 
+Chests, doors and quests are in `src/Shvlchck.Finds` and `src/Shvlchck.Quests`. Both work with the facts of a `GameMemory` and draw nothing. The check is `FindsCheck`, and `tests/Shvlchck.Quests.Tests/Trials` has the files that the formats were tried on, with what did not fit. A change there runs:
+
+```sh
+dotnet test --project tests/Shvlchck.Finds.Tests
+dotnet test --project tests/Shvlchck.Quests.Tests
+dotnet test --project tests/Shvlchck.CommonGround.Tests
+```
+
 `DeepSett.txt` and `DeepSett-fight.txt` in `artifacts/recorded-runs` show whether a change alters how somebody walks. Compare them from before and after, as for the tile maps.
+
+Drawing a map, with fences, things and people, is in `src/Shvlchck.MapViews`, and a story on a map in `src/Shvlchck.StoryMaps`. The fence of Common Ground is drawn by a program from `games/CommonGround/art/world`, and a test compares it:
+
+```sh
+dotnet run --project games/CommonGround/art -- games/CommonGround
+dotnet test --project tests/Shvlchck.MapViews.Tests
+dotnet test --project tests/Shvlchck.StoryMaps.Tests
+dotnet test --project tests/Shvlchck.Graphics.Tests -- --filter-class "*MapGroundDrawingTests"
+```
+
+## Change fights and enemies
+
+`src/Shvlchck.Fights` knows only `Core`, so it works from above and from the side. `src/Shvlchck.Enemies` moves a crowd with tile maps and `Shvlchck.TopDown`. `src/Shvlchck.FightViews` draws a fight, and `src/Shvlchck.BattleViews` a battle in turns, both with `src/Shvlchck.MapViews`. Their tests are `FightSignsDrawingTests` in `tests/Shvlchck.Graphics.Tests` and `tests/Shvlchck.BattleViews.Tests`. [Enemies and fights](Engine-Design.md#enemies-and-fights) has the plan, and [what step 103 settled](Engine-Design.md#what-step-103-settled), [step 104](Engine-Design.md#what-step-104-settled), [step 105](Engine-Design.md#what-step-105-settled) and [step 106](Engine-Design.md#what-step-106-settled) the reasons. `src/Shvlchck.Platforming` runs and jumps, and the fights do not know it. `src/Shvlchck.FightViews` draws both, so the rules need no graphics. Their tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.Fights.Tests
+dotnet test --project tests/Shvlchck.Platforming.Tests
+dotnet test --project tests/Shvlchck.Enemies.Tests
+dotnet test --project tests/Shvlchck.CommonGround.Tests
+```
+
+[The trials](../../tests/Shvlchck.Enemies.Tests/Trials/README.md) are enemies and weapons of many kinds of games as files. Look at them before you change a format. `RandomFightTests` play an hour of random fights, and `SameEnemiesTests` in `tests/Shvlchck.DeepSett.Tests` compare rat, boar and toad with those of Deep Sett. `SameCreaturesTests` in `tests/Shvlchck.Spadework.Tests` do the same with beetle, frog and bee. `Spadework.txt` in `artifacts/recorded-runs` shows whether a change alters how somebody runs and jumps: compare it from before and after. Start a game with `--show-boxes` to [see the boxes](../man/AI-Guide.md#see-the-boxes-of-a-fight). A corner of `games/CommonGround` has a folder of its own in `src` and in `src/data` and one line in `src/Shared/CornerList.cs`, and uses no other corner. `CornerRulesTests` checks it. [The Fights agent](../../.github/agents/SHVLCHCK-Fights.agent.md#rules-for-common-ground) has the rules.
+
+`new --like green` makes a game from the real files of a corner, so a change to Common Ground changes such games too. `tools/Shvlchck.Cli/New/Corners` leaves out the other corners and whatever nobody uses any more. Paragraphs that belong to some corners only have a mark above them, such as `// Only with the lane.`. After a change to `games/CommonGround`, run these too. The second one builds and plays a game from each corner and takes a few minutes:
+
+```sh
+dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*NewLikeCornerTests"
+dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*LikeCornerBuildTests"
+```
+
+## Change rooms in 3D, figures with joints and inventories
+
+Eight libraries came from ActionRoguelite. `src/Shvlchck.MapRooms`, `src/Shvlchck.JointedFigures`, `src/Shvlchck.LevelPlans`, `src/Shvlchck.Inventory` and `src/Shvlchck.Numbers` do not know each other. `src/Shvlchck.InventoryViews` draws an inventory, and `src/Shvlchck.TrapViews` the traps of `src/Shvlchck.Traps`. [Rooms in 3D](../man/AI-Guide.md#rooms-in-3d) and [Things in a bag and a chest](../man/AI-Guide.md#things-in-a-bag-and-a-chest) in the guide show how a game uses them, [their rules](../../.github/agents/SHVLCHCK-RoomsAndThings.agent.md) say what a change must keep, and [what step K settled](Engine-Design.md#what-step-k-settled) has the reasons. Their own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.MapRooms.Tests
+dotnet test --project tests/Shvlchck.JointedFigures.Tests
+dotnet test --project tests/Shvlchck.LevelPlans.Tests
+dotnet test --project tests/Shvlchck.Inventory.Tests
+dotnet test --project tests/Shvlchck.InventoryViews.Tests
+dotnet test --project tests/Shvlchck.Numbers.Tests
+dotnet test --project tests/Shvlchck.Traps.Tests
+dotnet test --project tests/Shvlchck.Graphics.Tests -- --filter-class "*TrapViewDrawingTests"
+```
+
+The tests of ActionRoguelite and of the cellar in Common Ground show whether a game still looks and plays the same. The person in the cellar is made from blocks, and its flat pictures, such as the walls and the things in the bag, by the program that also draws the fence:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- figures games/CommonGround
+dotnet run --project games/CommonGround/art -- games/CommonGround
+```
 
 ## Change the physics
 
@@ -412,13 +486,16 @@ dotnet test --project tests/Shvlchck.Roads.Tests
 
 ## Change the parts for games with turns
 
-Ways, sight, pointing and the view on a grid (`src/Shvlchck.Grids`) and the computer opponent (`src/Shvlchck.TurnPlanning`) are two libraries that do not know each other. Only games that name them in their project carry them. The tool that measures games (`tools/Shvlchck.Measuring`) is only for programs beside a game. [Games with turns on a grid](../man/AI-Guide.md#games-with-turns-on-a-grid) in the guide shows how to use them, and [their rules](../../.github/agents/SHVLCHCK-Turns.agent.md) say what a change must keep. Their own tests need no game:
+Ways, sight, pointing and the view on a grid (`src/Shvlchck.Grids`) and the computer opponent (`src/Shvlchck.TurnPlanning`) are two libraries that do not know each other. Battles in turns (`src/Shvlchck.Battles`) use both. Only games that name them in their project carry them. The tool that measures games (`tools/Shvlchck.Measuring`) is only for programs beside a game. [Games with turns on a grid](../man/AI-Guide.md#games-with-turns-on-a-grid) in the guide shows how to use them, and [their rules](../../.github/agents/SHVLCHCK-Turns.agent.md) say what a change must keep. Their own tests need no game:
 
 ```sh
 dotnet test --project tests/Shvlchck.Grids.Tests
 dotnet test --project tests/Shvlchck.TurnPlanning.Tests
+dotnet test --project tests/Shvlchck.Battles.Tests
 dotnet test --project tests/Shvlchck.Measuring.Tests
 ```
+
+For battles, `RandomBattleTests` play thousands of random ones, `OpponentTests` let the computer play against itself, and `EngineBattleTests` in `tests/Shvlchck.TurnedEarth.Tests` compare the rules with those of Turned Earth. [The trials](../../tests/Shvlchck.Battles.Tests/Trials/README.md) are battles of several kinds of games as files. Look at them before you change the format. [What step 107 settled](Engine-Design.md#what-step-107-settled) has the reasons.
 
 The battles of Turned Earth show whether a change alters how the opponent plays. Run this before and after the change with two different folders, and compare `battles.csv` in them. When every line is the same, the computer plays the same:
 
@@ -454,6 +531,14 @@ The look is compared with saved pictures at 100, 150 and 200 percent. When you c
 ## Change the shelf
 
 The shelf in `editors/Shelf` is started with `start/Windows/Shelf.cmd` on Windows and `start/MacOS/Shelf.command` on a Mac (the folder `start` has one such file for each program, see [its README](../../start/README.md)), or with `dotnet run --project editors/Shelf/src`. Its tests are in `tests/Shvlchck.Shelf.Tests`, and one of them makes a real game, so they take about a minute. It reads [New-Game-Prompt.md](../man/New-Game-Prompt.md) while it runs: keep the headings "From nothing to a game" and "The prompt", and write each step on one line.
+
+The sizes and colors of the wooden case are in `src/data/case.json`, in pixels of a screen at 100 percent, and its pictures are in `img/wood`. `art/wood.py` made them from random numbers, so that they can be made again. It needs Python with NumPy and Pillow, which nothing else here does:
+
+```sh
+python editors/Shelf/art/wood.py editors/Shelf/img/wood
+```
+
+A test compares the sizes of the pictures with `case.json`. One pixel of a picture is one unit, so the wood is a little soft on a screen that is set to more than 100 percent.
 
 ## Change scenes and large figures
 
@@ -574,6 +659,16 @@ The data is checked first, and a problem stops the export. The first export down
 The zips are committed, so that visitors can download the games. Git keeps every version, so commit a new one only when it is worth its size.
 
 The files in `artifacts/publish/` are for finding the cause of a crash. Players do not need them.
+
+## Change the engine's intro
+
+`src/Shvlchck.Videos` reads the two videos in `media/EngineIntroVideo` and decodes them with dav1d and Opus. `Mp4` reads the file, `Decoders` calls the libraries, and `VideoStream` decodes on a thread of its own. The library is only for the engine: it has no public types, and reads only what these two files use. `src/Shvlchck.Engine/Intro` decides when the intro plays and when it ends, and `VideoPainter` in `src/Shvlchck.Graphics` draws the pictures.
+
+```sh
+dotnet test --project tests/Shvlchck.Videos.Tests
+```
+
+These tests and `--intro` need the libraries once, from `decoders` or `decoders --build`. Without them, the tests that decode are skipped. [Video decoders](Video-Decoders.md) says how the libraries are built and published. A game without `engineIntro` has none of this in it: the switch `Shvlchck.EngineIntro` removes the code while exporting, and `build/Shvlchck.Game.targets` adds the libraries and the video only when the switch is on.
 
 ## A game outside the repository
 

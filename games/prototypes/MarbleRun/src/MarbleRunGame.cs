@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -56,7 +56,7 @@ internal sealed class MarbleRunGame : Game
         effects = new CourseEffects(effectsFile);
         CourseSeries series = new(LoadCourses(), data.Read(FeelFile.FileName, FeelFile.Format), rules);
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
-        Flow = new GameFlow(series, menus, rules, settings, new BestTimes(playerFiles));
+        Flow = new GameFlow(series, menus, rules, settings, new BestTimes(data, playerFiles));
         Camera = new FollowCamera(data.Read(CameraFile.FileName, CameraFile.Format), Run.Marble.Position);
     }
 

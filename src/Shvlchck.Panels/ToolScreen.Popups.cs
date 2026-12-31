@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -121,13 +121,14 @@ public sealed partial class ToolScreen
     }
 
     /// <summary>Shows a hint beside the mouse when it rests on the last control, or below the control when the keyboard is on it.</summary>
+    /// <remarks>A control that cannot be used shows its hint too, so that it can say what has to happen first.</remarks>
     /// <param name="text">What the control does. A long text goes on in the next line.</param>
     public void Hint(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
         bool isForKeyboard = last.HasFocus && isFocusShown;
 
-        if (last.Id == 0 || last.IsHeld || !(last.IsHovered || isForKeyboard))
+        if (last.Id == 0 || last.IsHeld || !(last.IsHovered || last.IsDisabledUnderMouse || isForKeyboard))
         {
             return;
         }
@@ -140,7 +141,7 @@ public sealed partial class ToolScreen
 
         hint = text;
         hintControl = last.Area;
-        isHintForKeyboard = !last.IsHovered;
+        isHintForKeyboard = !last.IsHovered && !last.IsDisabledUnderMouse;
     }
 
     private bool IsOpen(uint id)

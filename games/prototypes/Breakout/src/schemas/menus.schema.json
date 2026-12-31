@@ -229,12 +229,6 @@
       "description": "The list of the best games.",
       "type": "object",
       "properties": {
-        "count": {
-          "description": "How many games are kept.",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100
-        },
         "heading": {
           "description": "The heading of the list.",
           "type": "string"
@@ -326,7 +320,6 @@
         }
       },
       "required": [
-        "count",
         "heading",
         "empty",
         "place",

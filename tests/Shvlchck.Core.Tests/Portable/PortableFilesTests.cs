@@ -301,7 +301,8 @@ public sealed class PortableFilesTests : IDisposable
         Assert.False(files.IsPortable);
         Assert.Equal(2, Read(files, SaveName));
         Assert.Equal(OwnFolder, files.Folder);
-        Assert.Equal([DataFolder + "-unused"], Directory.GetFileSystemEntries(ProgramFolder));
+        Assert.Equal([files.ArchivePath!], Directory.GetFileSystemEntries(ProgramFolder));
+        Assert.Matches(@"data-\d{4}-\d\d-\d\d\.zip$", files.ArchivePath);
         Assert.False(Directory.Exists(OwnFolder + ".copying"));
         Assert.False(Open().IsPortable);
     }

@@ -1,9 +1,9 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Games.Spadework;
-using Shvlchck.Games.Spadework.Platforming;
 using Shvlchck.Games.Spadework.Rules;
+using Shvlchck.Platforming;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Spadework.Tests;
@@ -186,7 +186,7 @@ internal sealed class LevelReach
         {
             bool isDirectionHeld = step >= move.DirectionStart && step < move.DirectionStart + move.DirectionSteps;
             bool isJumpHeld = step >= move.JumpStart && step < move.JumpStart + move.JumpSteps;
-            character.Step(new CharacterInput(
+            character.Step(new PlatformerInput(
                 isDirectionHeld ? move.Direction : 0f,
                 IsJumpPressed: move.JumpSteps > 0 && step == move.JumpStart,
                 IsJumpHeld: isJumpHeld,
@@ -319,11 +319,11 @@ internal sealed class LevelReach
         if (direction != 0f)
         {
             // The smallest push turns her.
-            character.Step(new CharacterInput(direction * 0.01f, IsJumpPressed: false, IsJumpHeld: false, Down: 0f));
+            character.Step(new PlatformerInput(direction * 0.01f, IsJumpPressed: false, IsJumpHeld: false, Down: 0f));
         }
 
         Digger digger = new(Map, level.LooseEarth, rules.Play.Digging, rules.Feel.Size, new RoomEvents(), stepsPerSecond);
-        CharacterInput standing = new(0f, IsJumpPressed: false, IsJumpHeld: false, down);
+        PlatformerInput standing = new(0f, IsJumpPressed: false, IsJumpHeld: false, down);
         digger.Step(character, new HeroInput(standing, IsDigPressed: true, IsDigHeld: false));
 
         for (int step = 0; step < StepsForASwing && digger.DugCount == 0; step++)

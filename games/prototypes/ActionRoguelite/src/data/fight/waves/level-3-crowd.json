@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../../../../schemas/waves.schema.json",
+  "formatVersion": 1,
+  "tilesFromHero": 4,
+  "waves": [
+    {
+      "begins": { "kind": "afterSeconds", "seconds": 1.5 },
+      "comes": [{ "enemy": "clod", "count": 14, "overSeconds": 3, "from": { "kind": "edges" } }]
+    },
+    {
+      "begins": { "kind": "whenBeaten", "seconds": 1 },
+      "comes": [
+        { "enemy": "clod", "count": 18, "overSeconds": 4, "from": { "kind": "edges" } },
+        { "enemy": "rat", "count": 4, "afterSeconds": 3, "overSeconds": 2, "from": { "kind": "edges" } }
+      ]
+    },
+    {
+      "begins": { "kind": "whenBeaten", "seconds": 1 },
+      "comes": [
+        { "enemy": "big-clod", "count": 2, "from": { "kind": "edges" } },
+        { "enemy": "clod", "count": 22, "afterSeconds": 1, "overSeconds": 5, "from": { "kind": "edges" } },
+        { "enemy": "toad", "count": 4, "afterSeconds": 4, "overSeconds": 3, "from": { "kind": "edges" } }
+      ]
+    },
+    {
+      "begins": { "kind": "whenBeaten", "seconds": 1.5 },
+      "comes": [
+        { "enemy": "clod", "count": 40, "overSeconds": 6, "from": { "kind": "edges" } },
+        { "enemy": "rat", "count": 7, "afterSeconds": 3, "overSeconds": 5, "from": { "kind": "edges" } },
+        { "enemy": "big-clod", "count": 5, "afterSeconds": 5, "overSeconds": 9, "from": { "kind": "edges" } },
+        { "enemy": "lantern-mole", "count": 1, "afterSeconds": 2, "from": { "kind": "edges" } },
+        { "enemy": "boar", "count": 2, "afterSeconds": 9, "from": { "kind": "edges" } }
+      ]
+    }
+  ]
+}

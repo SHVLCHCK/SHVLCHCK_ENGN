@@ -7,6 +7,8 @@
   <ItemGroup>
     <!-- Shared as source, because the setup command must build before SDL3 is installed. -->
     <Compile Include="../../src/Shvlchck.Platform/Sdl3/SdlVersion.cs" Link="Setup/SdlVersion.cs" />
+    <!-- Which files the engine's intro has. -->
+    <Compile Include="../../src/Shvlchck.Engine/Intro/IntroVideoFile.cs" Link="Export/IntroVideoFile.cs" />
     <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
   </ItemGroup>
 
@@ -36,11 +38,24 @@
     <Compile Include="../../src/Shvlchck.Menus/MenusJson.cs" Link="Data/Settings/MenusJson.cs" />
     <Compile Include="../../src/Shvlchck.Menus/PlayerSettings.cs" Link="Data/Settings/PlayerSettings.cs" />
     <Compile Include="../../src/Shvlchck.Menus/Reading*.cs" LinkBase="Data/Settings" />
+    <Compile Include="../../src/Shvlchck.Menus/ScreenTextFile.cs" Link="Data/Settings/ScreenTextFile.cs" />
     <Compile Include="../../src/Shvlchck.Menus/SettingsScreen*.cs" LinkBase="Data/Settings" />
     <Compile Include="../../src/Shvlchck.Menus/SettingsValues.cs" Link="Data/Settings/SettingsValues.cs" />
     <Compile Include="../../src/Shvlchck.Menus/VoicesSetting.cs" Link="Data/Settings/VoicesSetting.cs" />
     <!-- The sounds command writes a sound of an effect as a game would make it. -->
     <Compile Include="../../src/Shvlchck.SoundMaking/Making/*.cs" LinkBase="Sounds/Making" />
+    <!-- The figures command writes the file of a figure with the engine's own code. The JointedFigures library needs Graphics. -->
+    <Compile Include="../../src/Shvlchck.JointedFigures/FigureSkeleton.cs" Link="Figures/Joints/FigureSkeleton.cs" />
+    <Compile Include="../../src/Shvlchck.JointedFigures/FigureSource.cs" Link="Figures/Joints/FigureSource.cs" />
+    <Compile Include="../../src/Shvlchck.JointedFigures/FigureSpace.cs" Link="Figures/Joints/FigureSpace.cs" />
+    <Compile Include="../../src/Shvlchck.JointedFigures/JointPlace.cs" Link="Figures/Joints/JointPlace.cs" />
+    <Compile Include="../../src/Shvlchck.JointedFigures/JointPose.cs" Link="Figures/Joints/JointPose.cs" />
+    <Compile Include="../../src/Shvlchck.JointedFigures/JointedFigureFile.cs" Link="Figures/Joints/JointedFigureFile.cs" />
+    <Compile Include="../../src/Shvlchck.JointedFigures/JointedFiguresErrorCodes.cs" Link="Figures/Joints/JointedFiguresErrorCodes.cs" />
+    <Compile Include="../../src/Shvlchck.JointedFigures/JointedFiguresJson.cs" Link="Figures/Joints/JointedFiguresJson.cs" />
+    <Compile Include="../../src/Shvlchck.JointedFigures/JointedMovementsFile.cs" Link="Figures/Joints/JointedMovementsFile.cs" />
+    <Compile Include="../../src/Shvlchck.JointedFigures/JointedPictures.cs" Link="Figures/Joints/JointedPictures.cs" />
+    <Compile Include="../../src/Shvlchck.JointedFigures/PartViews.cs" Link="Figures/Joints/PartViews.cs" />
     <EmbeddedResource Include="../../src/Shvlchck.Effects/Values/*.json" LogicalName="Effects/%(Filename)%(Extension)" />
   </ItemGroup>
 
