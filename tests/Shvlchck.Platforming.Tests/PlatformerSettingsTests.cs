@@ -56,6 +56,17 @@ public sealed class PlatformerSettingsTests : IDisposable
         Assert.StartsWith("SHV21001: feel.json: 'shortestTilesHigh' is 4, which is more than 'tilesHigh'", message);
     }
 
+    [Theory]
+    [InlineData("\"tilesWide\": 0.6", "\"tilesWide\": 1.2")]
+    [InlineData("\"tilesHigh\": 1.8", "\"tilesHigh\": 11")]
+    public void ABoxThatIsTooLargeSaysWhatIsPossible(string size, string largerSize)
+    {
+        string message = Assert.Throws<ShvlchckException>(() => Load(Contents.Replace(size, largerSize))).Message;
+
+        Assert.StartsWith("SHV21001: feel.json: The 'box' is ", message);
+        Assert.Contains("at most 1 tile wide and 10 tiles high. Make it smaller.", message);
+    }
+
     [Fact]
     public void AnOlderFileSaysWhichNameChanged()
     {

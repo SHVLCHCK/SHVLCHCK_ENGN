@@ -132,7 +132,7 @@ public sealed class JumpHelpTests
     public void ThereIsNoSlipWithoutRoom()
     {
         TileMap map = MapDrawing.Read("....", "....", "#...", "#.#.", "#.#.", "#.#.", "####");
-        PlatformerSettings feel = TestFeel.Normal with { Box = new CharacterSize { TilesWide = 0.9f, TilesHigh = 1f } };
+        PlatformerSettings feel = TestFeel.Normal with { Box = new BoxSize { TilesWide = 0.9f, TilesHigh = 1f } };
         TestRunner runner = new(map, feel, 1.5f, 1f);
 
         runner.Hold(1, jump: true).HoldUntil(() => runner.IsOnGround, jump: true);

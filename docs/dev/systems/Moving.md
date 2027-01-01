@@ -22,8 +22,8 @@ The ground that all of them stand on is `TileMap` on the page [Levels](Levels.md
 
 ## Public names
 
-- **TopDown:** `Walker`, `WalkSettings`, `CornerHelp`, `BoxSize`, `Facing`, `FacingExtensions`, `WayFinder`
-- **Platforming:** `PlatformerCharacter`, `PlatformerInput`, `PlatformerSettings`, `RunSettings`, `SpeedChange`, `JumpSettings`, `JumpHelps`, `CharacterSize`
+- **TopDown:** `Walker`, `WalkSettings`, `CornerHelp`, `Facing`, `FacingExtensions`, `WayFinder`
+- **Platforming:** `PlatformerCharacter`, `PlatformerInput`, `PlatformerSettings`, `RunSettings`, `SpeedChange`, `JumpSettings`, `JumpHelps`
 - **Travel:** `AreaExit`, `AreaLinks`, `AreaJourney`, `ExitWatcher`, `ExitCheck`, `FadeSettings`
 
 Errors: `SHV10001` for an exit that leads nowhere, `SHV21001` for a feel that cannot work.

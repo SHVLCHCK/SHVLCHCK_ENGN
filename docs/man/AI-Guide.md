@@ -3035,7 +3035,7 @@ A new game has a page for settings: `data/settings-page.json` says what is on it
 | `mainVolume` | The volume of everything | `Mixer.MainVolume = current.MainLoudness` |
 | `effectsVolume`, `musicVolume`, `voicesVolume` | The volumes of effects, music and voices | `Mixer.EffectsVolume = current.EffectsLoudness`, and the same for the others |
 | `silentInBackground` | Whether nothing is heard while the player uses another program | `Window.IsSilentInBackground = current.IsSilentInBackground == true` |
-| `voices` | Whether people say words, murmur or are silent. It has `choices` | `speech.Mode = (VoiceMode)current.VoicesOrFirst`. See [voices](#speak-with-a-voice) |
+| `voices` | Whether people say words, murmur or are silent. It has `choices` | `speech.Mode = current.VoicesOrFirst`. See [voices](#speak-with-a-voice) |
 | `fullScreen` | Whether the game covers the screen | `Window.IsFullScreen = current.IsFullScreen`, only when it changes |
 | `calm` | Whether nothing shakes, flashes or flickers | Ask `current.IsCalm == true` wherever something does |
 | `textSize` | How large texts are. It has `choices` | `menus.Style.WithTextSize(current.TextSize)` for each new menu, and `current.TextScale` times the line height of other texts |

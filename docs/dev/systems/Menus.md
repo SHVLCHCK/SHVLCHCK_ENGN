@@ -24,7 +24,7 @@ This system has the pages around a game: the title, the pause, settings, choosin
 | Group | Names |
 |---|---|
 | A menu | `Menu`, `MenuInput`, `MenuResponse`, `MenuItem`, `MenuScreen`, `MenuStyle`, `MenuPainter`, `DesignFit` |
-| Settings | `PlayerSettings`, `SettingsKeeper`, `SettingsMenu`, `SettingsScreen`, `VoicesSetting`, `ReadingSize`, `ReadingSpeed` |
+| Settings | `PlayerSettings`, `SettingsKeeper`, `SettingsMenu`, `SettingsScreen`, `ReadingSize`, `ReadingSpeed` |
 | Keys | `ControlsMenu`, `ControlsScreen`, `ControlsKeeper`, and in Core `ChosenControls` and `InputControl` |
 | Pages | `ManualMenu`, `ManualScreen`, `QuestsMenu`, `QuestsScreen`, `ResultsMenu`, `ResultsScreen`, `ScrollingList`, `ScrollingListPainter` |
 | Words over a game | `ScreenText`, `ScreenTextFile`, `Notice` |

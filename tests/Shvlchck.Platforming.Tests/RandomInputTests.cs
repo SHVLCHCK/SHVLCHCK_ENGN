@@ -54,7 +54,7 @@ public sealed class RandomInputTests
             TileMap map = CreateRandomMap(random);
             PlatformerSettings feel = CreateFastFeel(random.Next(3, 60)) with
             {
-                Box = new CharacterSize { TilesWide = width, TilesHigh = height },
+                Box = new BoxSize { TilesWide = width, TilesHigh = height },
             };
 
             if (FindRoom(map, feel.Box, random) is Vector2 start)
@@ -126,7 +126,7 @@ public sealed class RandomInputTests
         return new TileMap(tiles, []);
     }
 
-    private static Vector2? FindRoom(TileMap map, CharacterSize size, Random random)
+    private static Vector2? FindRoom(TileMap map, BoxSize size, Random random)
     {
         for (int attempt = 0; attempt < 50; attempt++)
         {

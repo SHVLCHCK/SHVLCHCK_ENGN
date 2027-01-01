@@ -1,9 +1,8 @@
-// 261227_code
-// 261227_documentation
+// 270101_code
+// 270101_documentation
 using System.Text.Json.Serialization;
-using Shvlchck.Core;
 
-namespace Shvlchck.Voices;
+namespace Shvlchck.Core;
 
 /// <summary>What the player hears when somebody speaks.</summary>
 [JsonConverter(typeof(DataEnumConverter<VoiceMode>))]

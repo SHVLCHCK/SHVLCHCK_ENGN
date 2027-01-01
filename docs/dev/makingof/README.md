@@ -231,3 +231,4 @@ The documents get smaller, and Common Ground is built again with all of the engi
 - [27.1.0.12](R27.01.00.12.md): step 137 (F12), the ten finished games and five test programs leave for the archive, and recorded runs of Common Ground take over from theirs.
 - [27.1.0.13](R27.01.00.13.md): step 138 (F18a), a command that copies a picture of the library into a game, and maps that show houses, grounds and fences by their names.
 - [27.1.0.14](R27.01.00.14.md): step 139 (F13), one word for one thing in the whole engine, and the first step of the Soundtrack Editor, which composes songs.
+- [27.1.0.15](R27.01.00.15.md): step 140 (F14), parts that did the same twice become one, and games no longer copy what the engine has.

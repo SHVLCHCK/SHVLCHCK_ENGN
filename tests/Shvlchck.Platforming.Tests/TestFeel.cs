@@ -1,6 +1,8 @@
 // 270101_code
 // 261230_documentation
 
+using Shvlchck.TileMaps;
+
 namespace Shvlchck.Platforming.Tests;
 
 /// <summary>Numbers for tests, so that tuning the real ones does not break them.</summary>
@@ -13,7 +15,7 @@ internal static class TestFeel
 
     public static PlatformerSettings Normal { get; } = new()
     {
-        Box = new CharacterSize { TilesWide = 0.625f, TilesHigh = 1.875f },
+        Box = new BoxSize { TilesWide = 0.625f, TilesHigh = 1.875f },
         Run = new RunSettings
         {
             TilesPerSecond = 6f,

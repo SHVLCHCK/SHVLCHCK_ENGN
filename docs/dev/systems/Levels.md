@@ -24,7 +24,7 @@ Levels are maps drawn with letters in a JSON file. One set of libraries reads th
 
 ## Public names
 
-- **TileMaps:** `TileMap`, `TileMapEntry`, `TileEntry`, `TileShape`, `TileShapeExtensions`, `TileMark`, `MarkedTiles`, `TileBox`, `MovingLedge`, `TileRange`, `GroundLayout`, `IGroundTiles`, `TileQuarter`, `QuarterCase`
+- **TileMaps:** `TileMap`, `TileMapEntry`, `TileEntry`, `TileShape`, `TileShapeExtensions`, `TileMark`, `MarkedTiles`, `TileBox`, `BoxSize`, `MovingLedge`, `TileRange`, `GroundLayout`, `IGroundTiles`, `TileQuarter`, `QuarterCase`
 - **MapViews, from above:** `MapGround`, `MapGroundFile`, `MapFence`, `MapThing`, `MapPiece`, `MapPeople`, `MapPerson`, `MapFigurePicture`, `MapFigureLook`, `MapFigureMotion`, `MapFigureAnimations`, `MapLayers`, `MapOrder`, `Standing`, `StandingKind`, `PatternPlace`, `TilesInView`
 - **MapViews, from the side:** `SideGround`, `SideGroundFile`, `SidePart`, `SideMapPiece`, `SideShape`, `SideFigureMotion`, `SideFigureLook`, `SideFigurePicture`, `SidePose`, `FarPicture`
 - **StoryMaps:** `StoryCheck`, `StoryPerson`

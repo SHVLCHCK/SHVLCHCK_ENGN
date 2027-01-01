@@ -1,10 +1,10 @@
-// 261226_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 
-namespace Shvlchck.TopDown;
+namespace Shvlchck.TileMaps;
 
-/// <summary>The size of the box around somebody's feet, for data files.</summary>
+/// <summary>The size of the box that somebody has on a map, for data files. The picture can be larger.</summary>
 public sealed record BoxSize
 {
     /// <summary>Gets how wide it is, in tiles.</summary>

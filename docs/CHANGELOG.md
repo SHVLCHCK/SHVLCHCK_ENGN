@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.0.0 to 27.1.0.14.
+Versions after 27.1.0.0 to 27.1.0.15.
 
 ### Added
 
@@ -75,6 +75,8 @@ For a game of your own, replace each name on the left with the one on the right.
 | `GetMiddle` of `InventoryPage`, `ShownThing` and `IDragMap`, `LevelPlanMap.FindMiddle` | `GetCenter`, `FindCenter` |
 | `Chance` of `Painting`, `PatternPainting`, `Guise`, `FogBank`, `ChangeLook`, `PictureLooks`, `SilhouettePattern`, `GrassPlan`, `SkyShootingStars` and `Weather` | `Seed` |
 | `Image.MaximumSize` | `Image.LargestSize` |
+| `CharacterSize` in `Shvlchck.Platforming`, `BoxSize` in `Shvlchck.TopDown` | `BoxSize` in `Shvlchck.TileMaps` |
+| `VoicesSetting` in `Shvlchck.Menus`, `VoiceMode` in `Shvlchck.Voices` | `VoiceMode` in `Shvlchck.Core` |
 | `size` in a file for running and jumping | `box`, with `"formatVersion": 2` |
 | `sentence` in a file with the things of an inventory | `about`, with `"formatVersion": 2` |
 

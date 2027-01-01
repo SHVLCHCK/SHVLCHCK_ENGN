@@ -1,6 +1,7 @@
 // 270101_code
-// 261230_documentation
+// 270101_documentation
 using Shvlchck.Core;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.Platforming;
 
@@ -11,9 +12,16 @@ namespace Shvlchck.Platforming;
 /// </remarks>
 public sealed record PlatformerSettings
 {
+    /// <summary>A wider box would hang over the slopes on which it stands.</summary>
+    private const float WidestBox = 1f;
+
+    private const float HighestBox = 10f;
+
     /// <summary>Gets the size of the box that touches the ground and the walls.</summary>
-    [DataValue("The size of the box that touches the ground and the walls. The picture of the character can be larger.")]
-    public required CharacterSize Box { get; init; }
+    [DataValue(
+        "The size of the box that touches the ground and the walls, at most 1 tile wide and 10 tiles high. A height of a little less than a "
+            + "whole number lets the character through a gap of that many tiles. The picture of the character can be larger.")]
+    public required BoxSize Box { get; init; }
 
     /// <summary>Gets how the character runs.</summary>
     [DataValue("How the character runs.")]
@@ -61,23 +69,16 @@ public sealed record PlatformerSettings
     /// <returns>What is wrong and how to correct it, or null.</returns>
     internal string? FindMistake(int stepsPerSecond)
     {
-        return JumpCurve.FindMistake(Jump, 1f / stepsPerSecond);
+        return FindMistakeInBox() ?? JumpCurve.FindMistake(Jump, 1f / stepsPerSecond);
     }
-}
 
-/// <summary>The size of a character's box, for data files.</summary>
-public sealed record CharacterSize
-{
-    /// <summary>Gets the width.</summary>
-    [DataValue("The width in tiles.", Minimum = 0.1, Maximum = 1)]
-    public required float TilesWide { get; init; }
-
-    /// <summary>Gets the height.</summary>
-    [DataValue(
-        "The height in tiles. A little less than a whole number lets the character through a gap of that many tiles.",
-        Minimum = 0.1,
-        Maximum = 10)]
-    public required float TilesHigh { get; init; }
+    private string? FindMistakeInBox()
+    {
+        return Box.TilesWide > WidestBox || Box.TilesHigh > HighestBox
+            ? $"The 'box' is {Box.TilesWide} x {Box.TilesHigh} tiles, but somebody who runs and jumps can be at most {WidestBox} tile wide and "
+                + $"{HighestBox} tiles high. Make it smaller. The picture can still be larger."
+            : null;
+    }
 }
 
 /// <summary>How a character speeds up and slows down, for data files.</summary>

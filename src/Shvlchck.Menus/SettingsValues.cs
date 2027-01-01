@@ -1,6 +1,7 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Text.Json;
+using Shvlchck.Core;
 
 namespace Shvlchck.Menus;
 
@@ -81,7 +82,7 @@ internal static class SettingsValues
             {
                 Choices = new Dictionary<string, string>(settings.Choices ?? new Dictionary<string, string>()) { [name] = choice },
             },
-            { Setting: SettingsLineKind.Voices } => settings with { Voices = Find<VoicesSetting>(choice) },
+            { Setting: SettingsLineKind.Voices } => settings with { Voices = Find<VoiceMode>(choice) },
             { Setting: SettingsLineKind.TextSize } => settings with { TextSize = Find<ReadingSize>(choice) },
             { Setting: SettingsLineKind.TextSpeed } => settings with { TextSpeed = Find<ReadingSpeed>(choice) },
             _ => settings,
@@ -93,7 +94,7 @@ internal static class SettingsValues
     {
         return setting switch
         {
-            SettingsLineKind.Voices => GetNames<VoicesSetting>(),
+            SettingsLineKind.Voices => GetNames<VoiceMode>(),
             SettingsLineKind.TextSize => GetNames<ReadingSize>(),
             SettingsLineKind.TextSpeed => GetNames<ReadingSpeed>(),
             _ => [],

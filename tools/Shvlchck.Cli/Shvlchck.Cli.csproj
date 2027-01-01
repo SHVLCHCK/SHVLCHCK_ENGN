@@ -46,7 +46,6 @@
     <Compile Include="../../src/Shvlchck.Menus/ScreenTextFile.cs" Link="Data/Settings/ScreenTextFile.cs" />
     <Compile Include="../../src/Shvlchck.Menus/SettingsScreen*.cs" LinkBase="Data/Settings" />
     <Compile Include="../../src/Shvlchck.Menus/SettingsValues.cs" Link="Data/Settings/SettingsValues.cs" />
-    <Compile Include="../../src/Shvlchck.Menus/VoicesSetting.cs" Link="Data/Settings/VoicesSetting.cs" />
     <!-- The sounds command writes a sound of an effect as a game would make it. -->
     <Compile Include="../../src/Shvlchck.SoundMaking/Making/*.cs" LinkBase="Sounds/Making" />
     <!-- The figures command writes the file of a figure with the engine's own code. The JointedFigures library needs Graphics. -->

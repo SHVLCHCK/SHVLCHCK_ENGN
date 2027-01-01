@@ -14,20 +14,20 @@
       "$comment": "Since version 2, 'size' is called 'box'. Change the name, and then write 2 here."
     },
     "box": {
-      "description": "The size of the box that touches the ground and the walls. The picture of the character can be larger.",
+      "description": "The size of the box that touches the ground and the walls, at most 1 tile wide and 10 tiles high. A height of a little less than a whole number lets the character through a gap of that many tiles. The picture of the character can be larger.",
       "type": "object",
       "properties": {
         "tilesWide": {
-          "description": "The width in tiles.",
+          "description": "How wide it is, in tiles.",
           "type": "number",
           "minimum": 0.1,
-          "maximum": 1
+          "maximum": 20
         },
         "tilesHigh": {
-          "description": "The height in tiles. A little less than a whole number lets the character through a gap of that many tiles.",
+          "description": "How far it goes from the lower to the upper side on the picture, in tiles.",
           "type": "number",
           "minimum": 0.1,
-          "maximum": 10
+          "maximum": 20
         }
       },
       "required": [
