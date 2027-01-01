@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon berry bush",
+  "about": "A round light green bush with blue berries.",
+  "kind": "plant",
+  "themes": ["meadow", "village", "forest"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 170, "height": 145 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

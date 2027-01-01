@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "leaves": { "dark": "#2b6340", "middle": "#3f8f4a", "light": "#74bd55" },
+    "poppies": { "dark": "#9c2430", "middle": "#dd3f3c", "light": "#ff8a6a" },
+    "daisies": { "dark": "#b9c2dc", "middle": "#f4f3fb", "light": "#ffffff" },
+    "bluebells": { "dark": "#4653a8", "middle": "#6f83dd", "light": "#a9bcf7" },
+    "pollen": { "dark": "#c98a1e", "middle": "#f6c643", "light": "#ffe98f" }
+  }
+}

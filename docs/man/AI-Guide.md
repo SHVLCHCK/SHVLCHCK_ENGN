@@ -2168,7 +2168,7 @@ For levels that are larger than the window, see [2D levels](#2d-levels).
 
 ### Pictures from the library
 
-[161 pictures](Pictures.md) of houses, people, plants, things and grounds are ready for any game. [The command `pictures`](Command-Line.md#pictures) lists them, and copies one into `data/pictures` of your game:
+[187 pictures](Pictures.md) of houses, fences, people, plants, things and grounds are ready for any game. [The command `pictures`](Command-Line.md#pictures) lists them, and copies one into `data/pictures` of your game:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- pictures wooden-fence games/StarCatch
@@ -2226,7 +2226,7 @@ Each name in `pieces` is a mark in the legend of [the map](#a-level-from-text):
 - **A fence joins by itself** when it has `joins`. The list names the other marks that it connects to, such as a gate, and can be empty. `fromSide` is the gate in a fence that goes up and down.
 - **Something larger than a tile,** such as a house of 5 x 3 tiles, has its mark on the lower left one. The others are solid, with any mark that `ground.json` does not have. Without a mark they would be walls.
 - **`piece`** chooses one of several pieces, such as `shut` or `open`. The command lists them after copying. Draw what changes while the game runs with `DrawThing`.
-- **All pictures of a map have the same `pixelsPerTile`.** In the library it is 32. Things that your game draws itself go into [`things`](#draw-a-map-seen-from-above), beside `pieces`.
+- **All pictures of a map have the same `pixelsPerTile`.** In the library it is 32 for pixel art, and 96 for [cartoons](#cartoons-on-a-map). Things that your game draws itself go into [`things`](#draw-a-map-seen-from-above), beside `pieces`.
 
 Load and draw it like any [map seen from above](#draw-a-map-seen-from-above). The child comes from the library too, and `people` in the data names its file:
 
@@ -2292,6 +2292,16 @@ frame.Draw(Sprite.CreateStanding(chest!.Sheet, chestPlace, height: 1f, view, fra
 - **The copy belongs to your game.** You can change it, and the library stays as it is. Copying the picture again never replaces a changed file, unless `--replace` is at the end.
 - **Pictures in two styles do not fit into one game.** Take either pixel art or cartoons.
 - Water from the library does not move yet. `MapGround` shows its first picture.
+
+#### Cartoons on a map
+
+They need two values at the top of `ground.json`: `"pixelsPerTile": 96, "isSmooth": true`. Everything else stays the same.
+
+- **Use only pictures whose card says "cartoon, from above",** and `cartoon-village-ground` as `groundPieces`. Pixel art has other tiles, so it cannot be on the same map.
+- **`isSmooth` is for all pictures of the map.** Leave it out for pixel art, which would become blurred.
+- **A gateway** is the piece `gate-open` or `gate-shut` of `cartoon-high-wall`, like the gate of a fence.
+- **The library has no cartoon people for a map yet.** Those of pixel art have the right size, but another style.
+- **A ground of your own that is smooth** needs some pixels between patterns that are beside each other, or their edges mix. `gap` in its file says how many. The pictures of the library have it already.
 
 ### A picture instead of a block
 

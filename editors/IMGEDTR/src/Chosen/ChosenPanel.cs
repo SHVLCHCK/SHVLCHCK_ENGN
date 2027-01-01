@@ -221,7 +221,7 @@ internal sealed class ChosenPanel(
 
         if (file.Pieces.Count > 1 && chosen.Part is null)
         {
-            return $"All pieces are in one file of {size}. A tile of a map has {pixelsPerTile}.";
+            return $"All pieces are in one file. The largest one has {size}, and a tile of a map has {pixelsPerTile}.";
         }
 
         PicturePiece piece = chosen.Part is string role ? file.Pieces[role] : file.Pieces.Values.First();

@@ -1,0 +1,506 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "map-ground",
+  "description": "The cartoon ground of a map that is seen from above, for the art program. A tile has 96 pixels.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "ground": {
+      "description": "The usual ground. Its pattern repeats after eight tiles.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The name of its color in colors.json. Its three tones are the patches.",
+          "type": "string"
+        },
+        "seed": {
+          "description": "Any number. Another one gives other patches.",
+          "type": "integer"
+        },
+        "patchesInATile": {
+          "description": "How many patches are beside each other in a tile.",
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 8
+        },
+        "shares": {
+          "description": "How much is dark and how much is light, from 0 to 1. The rest has the middle tone.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "stamps": {
+          "description": "Small things on it. Left out, there are none.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "description": "What it is: 'tuft' of grass, 'flower', 'pebble' or 'wave'.",
+                "enum": [
+                  "tuft",
+                  "flower",
+                  "pebble",
+                  "wave"
+                ]
+              },
+              "color": {
+                "description": "The name of its color in colors.json.",
+                "type": "string"
+              },
+              "heartColor": {
+                "description": "The color in the middle of a flower. Left out, it is the same.",
+                "type": "string"
+              },
+              "count": {
+                "description": "How many are in a square of four tiles by four.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 400
+              },
+              "size": {
+                "description": "How large the largest is, from its middle to its side.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 40
+              }
+            },
+            "required": [
+              "shape",
+              "color",
+              "count",
+              "size"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "edge": {
+          "description": "How it ends where another ground begins. Left out, it never ends.",
+          "type": "object",
+          "properties": {
+            "lineColor": {
+              "description": "The name of the color of its line in colors.json. The line has the dark tone.",
+              "type": "string"
+            },
+            "lineWidth": {
+              "description": "How wide the line is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "inset": {
+              "description": "How far it begins inside of its tiles.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30
+            },
+            "unevenness": {
+              "description": "How far it goes in and out.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "roundness": {
+              "description": "How round its corners are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 48
+            },
+            "rim": {
+              "description": "How wide a stripe beside the line has another tone.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30
+            },
+            "rimTone": {
+              "description": "The tone of that stripe.",
+              "enum": [
+                "dark",
+                "middle",
+                "light"
+              ]
+            },
+            "bankColor": {
+              "description": "The name of the color of a bank, which can be seen at the far side of water. Left out, there is none.",
+              "type": "string"
+            },
+            "bankHeight": {
+              "description": "How high that bank looks.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 48
+            }
+          },
+          "required": [
+            "lineColor",
+            "lineWidth",
+            "inset",
+            "unevenness",
+            "roundness",
+            "rim",
+            "rimTone"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "color",
+        "seed",
+        "patchesInATile",
+        "shares"
+      ],
+      "additionalProperties": false
+    },
+    "marks": {
+      "description": "What lies on it, by the marks of the map, such as 'path'. Each needs an edge. Their patterns repeat after four tiles.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "description": "The name of its color in colors.json. Its three tones are the patches.",
+            "type": "string"
+          },
+          "seed": {
+            "description": "Any number. Another one gives other patches.",
+            "type": "integer"
+          },
+          "patchesInATile": {
+            "description": "How many patches are beside each other in a tile.",
+            "type": "number",
+            "minimum": 0.25,
+            "maximum": 8
+          },
+          "shares": {
+            "description": "How much is dark and how much is light, from 0 to 1. The rest has the middle tone.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "stamps": {
+            "description": "Small things on it. Left out, there are none.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "shape": {
+                  "description": "What it is: 'tuft' of grass, 'flower', 'pebble' or 'wave'.",
+                  "enum": [
+                    "tuft",
+                    "flower",
+                    "pebble",
+                    "wave"
+                  ]
+                },
+                "color": {
+                  "description": "The name of its color in colors.json.",
+                  "type": "string"
+                },
+                "heartColor": {
+                  "description": "The color in the middle of a flower. Left out, it is the same.",
+                  "type": "string"
+                },
+                "count": {
+                  "description": "How many are in a square of four tiles by four.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 400
+                },
+                "size": {
+                  "description": "How large the largest is, from its middle to its side.",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 40
+                }
+              },
+              "required": [
+                "shape",
+                "color",
+                "count",
+                "size"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "edge": {
+            "description": "How it ends where another ground begins. Left out, it never ends.",
+            "type": "object",
+            "properties": {
+              "lineColor": {
+                "description": "The name of the color of its line in colors.json. The line has the dark tone.",
+                "type": "string"
+              },
+              "lineWidth": {
+                "description": "How wide the line is.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "inset": {
+                "description": "How far it begins inside of its tiles.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 30
+              },
+              "unevenness": {
+                "description": "How far it goes in and out.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "roundness": {
+                "description": "How round its corners are.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 48
+              },
+              "rim": {
+                "description": "How wide a stripe beside the line has another tone.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 30
+              },
+              "rimTone": {
+                "description": "The tone of that stripe.",
+                "enum": [
+                  "dark",
+                  "middle",
+                  "light"
+                ]
+              },
+              "bankColor": {
+                "description": "The name of the color of a bank, which can be seen at the far side of water. Left out, there is none.",
+                "type": "string"
+              },
+              "bankHeight": {
+                "description": "How high that bank looks.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 48
+              }
+            },
+            "required": [
+              "lineColor",
+              "lineWidth",
+              "inset",
+              "unevenness",
+              "roundness",
+              "rim",
+              "rimTone"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "color",
+          "seed",
+          "patchesInATile",
+          "shares"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wallTop": {
+      "description": "The upper side of the walls. It needs an edge.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The name of its color in colors.json. Its three tones are the patches.",
+          "type": "string"
+        },
+        "seed": {
+          "description": "Any number. Another one gives other patches.",
+          "type": "integer"
+        },
+        "patchesInATile": {
+          "description": "How many patches are beside each other in a tile.",
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 8
+        },
+        "shares": {
+          "description": "How much is dark and how much is light, from 0 to 1. The rest has the middle tone.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "stamps": {
+          "description": "Small things on it. Left out, there are none.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "description": "What it is: 'tuft' of grass, 'flower', 'pebble' or 'wave'.",
+                "enum": [
+                  "tuft",
+                  "flower",
+                  "pebble",
+                  "wave"
+                ]
+              },
+              "color": {
+                "description": "The name of its color in colors.json.",
+                "type": "string"
+              },
+              "heartColor": {
+                "description": "The color in the middle of a flower. Left out, it is the same.",
+                "type": "string"
+              },
+              "count": {
+                "description": "How many are in a square of four tiles by four.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 400
+              },
+              "size": {
+                "description": "How large the largest is, from its middle to its side.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 40
+              }
+            },
+            "required": [
+              "shape",
+              "color",
+              "count",
+              "size"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "edge": {
+          "description": "How it ends where another ground begins. Left out, it never ends.",
+          "type": "object",
+          "properties": {
+            "lineColor": {
+              "description": "The name of the color of its line in colors.json. The line has the dark tone.",
+              "type": "string"
+            },
+            "lineWidth": {
+              "description": "How wide the line is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "inset": {
+              "description": "How far it begins inside of its tiles.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30
+            },
+            "unevenness": {
+              "description": "How far it goes in and out.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "roundness": {
+              "description": "How round its corners are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 48
+            },
+            "rim": {
+              "description": "How wide a stripe beside the line has another tone.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30
+            },
+            "rimTone": {
+              "description": "The tone of that stripe.",
+              "enum": [
+                "dark",
+                "middle",
+                "light"
+              ]
+            },
+            "bankColor": {
+              "description": "The name of the color of a bank, which can be seen at the far side of water. Left out, there is none.",
+              "type": "string"
+            },
+            "bankHeight": {
+              "description": "How high that bank looks.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 48
+            }
+          },
+          "required": [
+            "lineColor",
+            "lineWidth",
+            "inset",
+            "unevenness",
+            "roundness",
+            "rim",
+            "rimTone"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "color",
+        "seed",
+        "patchesInATile",
+        "shares"
+      ],
+      "additionalProperties": false
+    },
+    "wallFront": {
+      "description": "The front of the walls, which is one tile high.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The name of the color of the stones in colors.json.",
+          "type": "string"
+        },
+        "lineColor": {
+          "description": "The name of the color between them, which has the dark tone.",
+          "type": "string"
+        },
+        "seed": {
+          "description": "Any number. Another one gives other stones.",
+          "type": "integer"
+        },
+        "rows": {
+          "description": "How many rows of stones it has.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "stonesInARow": {
+          "description": "How many stones are in four tiles of a row.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 32
+        }
+      },
+      "required": [
+        "color",
+        "lineColor",
+        "seed",
+        "rows",
+        "stonesInARow"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "ground",
+    "marks",
+    "wallTop",
+    "wallFront"
+  ],
+  "additionalProperties": false
+}

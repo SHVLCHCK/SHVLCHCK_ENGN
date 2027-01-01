@@ -22,6 +22,7 @@ public sealed class ImageEditorTests
     {
         using TestEditor editor = new();
         editor.Choose(editor.Editor.Library.FindByName("red-house")!);
+        editor.FinishReading();
         Use(editor, "Copy the command", withMouse);
 
         Assert.Equal("dotnet run --project tools/Shvlchck.Cli -- pictures red-house games/MyGame", editor.CopiedText);

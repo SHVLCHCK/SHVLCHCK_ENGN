@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon street lamp",
+  "about": "An iron street lamp with a burning light behind its glass.",
+  "kind": "thing",
+  "themes": ["village"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 242, "height": 273 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

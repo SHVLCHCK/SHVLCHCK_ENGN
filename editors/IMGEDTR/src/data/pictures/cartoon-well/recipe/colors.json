@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "stone": { "dark": "#6a6676", "middle": "#958fa0", "light": "#bfb9c6" },
+    "water": { "dark": "#23557f", "middle": "#3a86b4", "light": "#8fd0e6" },
+    "wood": { "dark": "#53301f", "middle": "#7d4c2c", "light": "#a86f40" },
+    "roof": { "dark": "#8a2f2a", "middle": "#c04a38", "light": "#dd6c4c" },
+    "rope": { "dark": "#a8702b", "middle": "#dba648", "light": "#f5d27c" },
+    "metal": { "dark": "#2b2d3d", "middle": "#4a4e63", "light": "#8d93a5" }
+  }
+}

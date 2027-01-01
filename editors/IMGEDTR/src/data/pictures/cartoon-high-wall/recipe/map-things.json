@@ -1,0 +1,211 @@
+{
+  "$schema": "../../../../schemas/cartoon/map-things.schema.json",
+  "formatVersion": 1,
+  "row": {
+    "middle": ["core", "middle-stone-a", "middle-stone-b", "middle-stone-c", "middle-stone-d", "middle-stone-e", "middle-cap", "middle-tooth"],
+    "right": ["core-right", "right-stone-a", "right-stone-b", "right-stone-c", "right-stone-d", "right-stone-e", "right-cap", "right-tooth"],
+    "left": ["core-left", "left-stone-a", "left-stone-b"],
+    "up": [
+      "core-up", "up-stone-a", "up-stone-b", "up-stone-c", "up-stone-d", "up-stone-e", "up-stone-f", "up-stone-g", "up-stone-h", "up-stone-i",
+      "up-stone-j", "up-cap", "far-cap", "up-tooth"
+    ],
+    "down": [
+      "core-down", "down-stone-a", "down-stone-b", "down-stone-c", "down-stone-d", "down-stone-e", "down-stone-f", "down-stone-g", "down-cap",
+      "down-tooth"
+    ],
+    "halfWidth": 9.6,
+    "height": 59,
+    "gates": {
+      "gate-shut": {
+        "parts": [
+          "gate-stubs", "gate-arch", "gate-crown", "gate-sign", "post-first-stone-a", "post-first-stone-b", "post-first-stone-c",
+          "post-first-stone-d", "post-first-stone-e", "post-second-stone-a", "post-second-stone-b", "post-second-stone-c", "post-second-stone-d",
+          "post-second-stone-e", "gate-dark", "doors", "doors-right", "door-bands", "door-rings"
+        ]
+      },
+      "gate-open": {
+        "parts": [
+          "gate-stubs", "gate-arch", "gate-crown", "gate-sign", "post-first-stone-a", "post-first-stone-b", "post-first-stone-c",
+          "post-first-stone-d", "post-first-stone-e", "post-second-stone-a", "post-second-stone-b", "post-second-stone-c", "post-second-stone-d",
+          "post-second-stone-e", "open-doors"
+        ]
+      },
+      "gate-side-shut": {
+        "parts": [
+          "side-arch", "side-teeth", "side-post-first-stone-a", "side-post-first-stone-b", "side-post-first-stone-c", "side-post-first-stone-d",
+          "side-post-first-stone-e", "side-post-second-stone-a", "side-post-second-stone-b", "side-post-second-stone-c",
+          "side-post-second-stone-d", "side-post-second-stone-e", "side-doors"
+        ],
+        "isFromSide": true
+      },
+      "gate-side-open": {
+        "parts": [
+          "side-arch", "side-teeth", "side-post-first-stone-a", "side-post-first-stone-b", "side-post-first-stone-c", "side-post-first-stone-d",
+          "side-post-first-stone-e", "side-post-second-stone-a", "side-post-second-stone-b", "side-post-second-stone-c",
+          "side-post-second-stone-d", "side-post-second-stone-e", "side-open-door"
+        ],
+        "isFromSide": true
+      }
+    }
+  },
+  "parts": {
+    "core": { "color": "stone", "lighter": -0.6, "joinedWith": "core", "boxes": [{ "at": [0, 23.8, 0], "size": [7.2, 23.8, 7.2], "roundness": 1 }] },
+    "core-right": {
+      "color": "stone",
+      "lighter": -0.6,
+      "joinedWith": "core",
+      "boxes": [{ "at": [0, 23.8, 8], "size": [7.2, 23.8, 8], "roundness": 0 }]
+    },
+    "core-up": {
+      "color": "stone",
+      "lighter": -0.6,
+      "joinedWith": "core",
+      "boxes": [{ "at": [-13, 23.8, 0], "size": [13, 23.8, 7.2], "roundness": 0 }]
+    },
+    "middle-stone-a": { "color": "stone", "lighter": -0.18, "boxes": [{ "at": [0, 5, 0], "size": [8.4, 5.1, 8.4], "roundness": 1.7 }] },
+    "middle-stone-b": { "color": "stone", "lighter": 0.16, "boxes": [{ "at": [0, 14.7, 0], "size": [8.4, 4.8, 8.4], "roundness": 1.7 }] },
+    "middle-stone-c": { "color": "stone", "lighter": -0.08, "boxes": [{ "at": [0, 24.1, 0], "size": [8.4, 4.8, 8.4], "roundness": 1.7 }] },
+    "middle-stone-d": { "color": "stone", "lighter": 0.05, "boxes": [{ "at": [0, 33.5, 0], "size": [8.4, 4.8, 8.4], "roundness": 1.7 }] },
+    "middle-stone-e": { "color": "stone", "lighter": -0.14, "boxes": [{ "at": [0, 42.9, 0], "size": [8.4, 4.8, 8.4], "roundness": 1.7 }] },
+    "right-stone-a": { "color": "stone", "lighter": 0.2, "boxes": [{ "at": [0, 5, 15], "size": [8.25, 5.1, 6.6], "roundness": 1.7 }] },
+    "right-stone-b": { "color": "stone", "lighter": 0, "boxes": [{ "at": [0, 14.7, 11.7], "size": [8.25, 4.8, 3.3], "roundness": 1.7 }] },
+    "right-stone-c": { "color": "stone", "lighter": 0.1, "boxes": [{ "at": [0, 24.1, 15], "size": [8.25, 4.8, 6.6], "roundness": 1.7 }] },
+    "right-stone-d": { "color": "stone", "lighter": -0.18, "boxes": [{ "at": [0, 33.5, 11.7], "size": [8.25, 4.8, 3.3], "roundness": 1.7 }] },
+    "right-stone-e": { "color": "stone", "lighter": 0.16, "boxes": [{ "at": [0, 42.9, 15], "size": [8.25, 4.8, 6.6], "roundness": 1.7 }] },
+    "left-stone-a": { "color": "stone", "lighter": -0.08, "boxes": [{ "at": [0, 14.7, -11.7], "size": [8.25, 4.8, 3.3], "roundness": 1.7 }] },
+    "left-stone-b": { "color": "stone", "lighter": 0.05, "boxes": [{ "at": [0, 33.5, -11.7], "size": [8.25, 4.8, 3.3], "roundness": 1.7 }] },
+    "up-stone-a": { "color": "stone", "lighter": -0.14, "boxes": [{ "at": [-13.88, 5, 0], "size": [5.48, 5.1, 8.25], "roundness": 1.7 }] },
+    "up-stone-b": { "color": "stone", "lighter": 0.2, "boxes": [{ "at": [-25, 5, 0], "size": [5.64, 5.1, 8.25], "roundness": 1.7 }] },
+    "up-stone-c": { "color": "stone", "lighter": 0, "boxes": [{ "at": [-12.55, 14.7, 0], "size": [4.15, 4.8, 8.25], "roundness": 1.7 }] },
+    "up-stone-d": { "color": "stone", "lighter": 0.1, "boxes": [{ "at": [-20.85, 14.7, 0], "size": [4.15, 4.8, 8.25], "roundness": 1.7 }] },
+    "up-stone-e": { "color": "stone", "lighter": -0.18, "boxes": [{ "at": [-13.88, 24.1, 0], "size": [5.48, 4.8, 8.25], "roundness": 1.7 }] },
+    "up-stone-f": { "color": "stone", "lighter": 0.16, "boxes": [{ "at": [-25, 24.1, 0], "size": [5.64, 4.8, 8.25], "roundness": 1.7 }] },
+    "up-stone-g": { "color": "stone", "lighter": -0.08, "boxes": [{ "at": [-12.55, 33.5, 0], "size": [4.15, 4.8, 8.25], "roundness": 1.7 }] },
+    "up-stone-h": { "color": "stone", "lighter": 0.05, "boxes": [{ "at": [-20.85, 33.5, 0], "size": [4.15, 4.8, 8.25], "roundness": 1.7 }] },
+    "up-stone-i": { "color": "stone", "lighter": -0.14, "boxes": [{ "at": [-13.88, 42.9, 0], "size": [5.48, 4.8, 8.25], "roundness": 1.7 }] },
+    "up-stone-j": { "color": "stone", "lighter": 0.2, "boxes": [{ "at": [-25, 42.9, 0], "size": [5.64, 4.8, 8.25], "roundness": 1.7 }] },
+    "down-stone-a": { "color": "stone", "lighter": -0.08, "boxes": [{ "at": [13.88, 5, 0], "size": [5.48, 5.1, 8.25], "roundness": 1.7 }] },
+    "down-stone-b": { "color": "stone", "lighter": 0.05, "boxes": [{ "at": [12.55, 14.7, 0], "size": [4.15, 4.8, 8.25], "roundness": 1.7 }] },
+    "down-stone-c": { "color": "stone", "lighter": -0.14, "boxes": [{ "at": [20.85, 14.7, 0], "size": [4.15, 4.8, 8.25], "roundness": 1.7 }] },
+    "down-stone-d": { "color": "stone", "lighter": 0.2, "boxes": [{ "at": [13.88, 24.1, 0], "size": [5.48, 4.8, 8.25], "roundness": 1.7 }] },
+    "down-stone-e": { "color": "stone", "lighter": 0, "boxes": [{ "at": [12.55, 33.5, 0], "size": [4.15, 4.8, 8.25], "roundness": 1.7 }] },
+    "down-stone-f": { "color": "stone", "lighter": 0.1, "boxes": [{ "at": [20.85, 33.5, 0], "size": [4.15, 4.8, 8.25], "roundness": 1.7 }] },
+    "down-stone-g": { "color": "stone", "lighter": -0.18, "boxes": [{ "at": [13.88, 42.9, 0], "size": [5.48, 4.8, 8.25], "roundness": 1.7 }] },
+    "core-left": {
+      "color": "stone",
+      "lighter": -0.6,
+      "joinedWith": "core",
+      "boxes": [{ "at": [0, 23.8, -8], "size": [7.2, 23.8, 8], "roundness": 0 }]
+    },
+    "core-down": {
+      "color": "stone",
+      "lighter": -0.6,
+      "joinedWith": "core",
+      "boxes": [{ "at": [13, 23.8, 0], "size": [13, 23.8, 7.2], "roundness": 0 }]
+    },
+    "middle-cap": { "color": "caps", "lighter": -0.2, "boxes": [{ "at": [0, 49.2, 0], "size": [9.6, 1.9, 9.6], "roundness": 1.3 }] },
+    "right-cap": { "color": "caps", "lighter": -0.2, "boxes": [{ "at": [0, 49.2, 15], "size": [9.5, 1.8, 5.6], "roundness": 1.3 }] },
+    "up-cap": { "color": "caps", "lighter": -0.24, "boxes": [{ "at": [-14, 49.2, 0], "size": [4.6, 1.8, 9.5], "roundness": 1.3 }] },
+    "far-cap": { "color": "caps", "lighter": -0.2, "boxes": [{ "at": [-25, 49.2, 0], "size": [6.6, 1.8, 9.5], "roundness": 1.3 }] },
+    "down-cap": { "color": "caps", "lighter": -0.24, "boxes": [{ "at": [14, 49.2, 0], "size": [4.6, 1.8, 9.5], "roundness": 1.3 }] },
+    "middle-tooth": { "color": "stone", "lighter": -0.08, "boxes": [{ "at": [0, 54.6, 0], "size": [8.2, 4.4, 5], "roundness": 1.2 }] },
+    "right-tooth": { "color": "stone", "lighter": -0.08, "boxes": [{ "at": [0, 54.6, 15], "size": [8, 4.4, 4.6], "roundness": 1.2 }] },
+    "up-tooth": { "color": "stone", "lighter": -0.08, "boxes": [{ "at": [-16.7, 54.6, 0], "size": [4.6, 4.4, 8], "roundness": 1.2 }] },
+    "down-tooth": { "color": "stone", "lighter": -0.08, "boxes": [{ "at": [16.7, 54.6, 0], "size": [4.6, 4.4, 8], "roundness": 1.2 }] },
+    "post-first-stone-a": { "color": "caps", "lighter": -0.1, "boxes": [{ "at": [0, 4.8, -11.4], "size": [9.4, 4.9, 2.8], "roundness": 1.2 }] },
+    "post-first-stone-b": { "color": "caps", "lighter": 0.1, "boxes": [{ "at": [0, 14.4, -11.4], "size": [9.4, 4.9, 2.8], "roundness": 1.2 }] },
+    "post-first-stone-c": { "color": "caps", "lighter": -0.2, "boxes": [{ "at": [0, 24, -11.4], "size": [9.4, 4.9, 2.8], "roundness": 1.2 }] },
+    "post-first-stone-d": { "color": "caps", "lighter": 0.05, "boxes": [{ "at": [0, 33.6, -11.4], "size": [9.4, 4.9, 2.8], "roundness": 1.2 }] },
+    "post-first-stone-e": { "color": "caps", "lighter": -0.12, "boxes": [{ "at": [0, 43.2, -11.4], "size": [9.4, 4.9, 2.8], "roundness": 1.2 }] },
+    "post-second-stone-a": { "color": "caps", "lighter": -0.1, "boxes": [{ "at": [0, 4.8, 11.4], "size": [9.4, 4.9, 2.8], "roundness": 1.2 }] },
+    "post-second-stone-b": { "color": "caps", "lighter": 0.1, "boxes": [{ "at": [0, 14.4, 11.4], "size": [9.4, 4.9, 2.8], "roundness": 1.2 }] },
+    "post-second-stone-c": { "color": "caps", "lighter": -0.2, "boxes": [{ "at": [0, 24, 11.4], "size": [9.4, 4.9, 2.8], "roundness": 1.2 }] },
+    "post-second-stone-d": { "color": "caps", "lighter": 0.05, "boxes": [{ "at": [0, 33.6, 11.4], "size": [9.4, 4.9, 2.8], "roundness": 1.2 }] },
+    "post-second-stone-e": { "color": "caps", "lighter": -0.12, "boxes": [{ "at": [0, 43.2, 11.4], "size": [9.4, 4.9, 2.8], "roundness": 1.2 }] },
+    "gate-arch": { "color": "caps", "lighter": -0.05, "boxes": [{ "at": [0, 52, 0], "size": [9.8, 5.2, 14.3], "roundness": 1.4 }] },
+    "gate-crown": {
+      "color": "caps",
+      "lighter": 0.05,
+      "plates": [
+        { "seen": "fromTheFront", "corners": [[-9, 55.6], [-6, 61.6], [0, 64.6], [6, 61.6], [9, 55.6]], "from": -7, "to": 8, "roundness": 1 }
+      ]
+    },
+    "gate-sign": { "color": "metal", "drums": [{ "at": [9, 52.8, 0], "height": 2.2, "below": 3.6, "roundness": 0.8, "turned": [-90, 0, 0] }] },
+    "gate-stubs": {
+      "color": "stone",
+      "lighter": -0.2,
+      "boxes": [
+        { "at": [0, 23.8, -14], "size": [8, 23.8, 1.6], "roundness": 0.3 },
+        { "at": [0, 23.8, 14], "size": [8, 23.8, 1.6], "roundness": 0.3 }
+      ]
+    },
+    "gate-dark": { "color": "inside", "boxes": [{ "at": [-4, 23.8, 0], "size": [3, 23.8, 10], "roundness": 0 }] },
+    "doors": {
+      "color": "doors",
+      "boxes": [{ "at": [3, 23.2, -6.6], "size": [1.6, 23.2, 1.5], "roundness": 0.6 }],
+      "copies": { "rows": [{ "count": 3, "step": [0, 0, 3.1] }], "haveLines": true, "unevenLight": 0.12 }
+    },
+    "doors-right": {
+      "color": "doors",
+      "boxes": [{ "at": [3, 23.2, 0.6], "size": [1.6, 23.2, 1.5], "roundness": 0.6 }],
+      "copies": { "rows": [{ "count": 3, "step": [0, 0, 3.1] }], "haveLines": true, "unevenLight": 0.12 }
+    },
+    "door-bands": {
+      "color": "metal",
+      "boxes": [{ "at": [5, 10, 0], "size": [0.9, 1.3, 8.2], "roundness": 0.5 }, { "at": [5, 36, 0], "size": [0.9, 1.3, 8.2], "roundness": 0.5 }]
+    },
+    "door-rings": { "color": "metal", "balls": [{ "at": [5.6, 23, -2], "size": [1.3, 1.3, 1.3] }, { "at": [5.6, 23, 2], "size": [1.3, 1.3, 1.3] }] },
+    "open-doors": {
+      "color": "doors",
+      "boxes": [{ "at": [9.6, 23, -9.4], "size": [2, 23, 1.4], "roundness": 0.6 }, { "at": [9.6, 23, 9.4], "size": [2, 23, 1.4], "roundness": 0.6 }],
+      "copies": { "rows": [{ "count": 2, "step": [4.2, 0, 0] }], "haveLines": true }
+    },
+    "side-post-first-stone-a": { "color": "caps", "lighter": -0.1, "boxes": [{ "at": [-17.5, 4.8, 0], "size": [5.6, 4.9, 9.6], "roundness": 1.3 }] },
+    "side-post-first-stone-b": { "color": "caps", "lighter": 0.1, "boxes": [{ "at": [-17.5, 14.4, 0], "size": [5.6, 4.9, 9.6], "roundness": 1.3 }] },
+    "side-post-first-stone-c": { "color": "caps", "lighter": -0.2, "boxes": [{ "at": [-17.5, 24, 0], "size": [5.6, 4.9, 9.6], "roundness": 1.3 }] },
+    "side-post-first-stone-d": {
+      "color": "caps",
+      "lighter": 0.05,
+      "boxes": [{ "at": [-17.5, 33.6, 0], "size": [5.6, 4.9, 9.6], "roundness": 1.3 }]
+    },
+    "side-post-first-stone-e": {
+      "color": "caps",
+      "lighter": -0.12,
+      "boxes": [{ "at": [-17.5, 43.2, 0], "size": [5.6, 4.9, 9.6], "roundness": 1.3 }]
+    },
+    "side-post-second-stone-a": { "color": "caps", "lighter": -0.1, "boxes": [{ "at": [17.5, 4.8, 0], "size": [5.6, 4.9, 9.6], "roundness": 1.3 }] },
+    "side-post-second-stone-b": { "color": "caps", "lighter": 0.1, "boxes": [{ "at": [17.5, 14.4, 0], "size": [5.6, 4.9, 9.6], "roundness": 1.3 }] },
+    "side-post-second-stone-c": { "color": "caps", "lighter": -0.2, "boxes": [{ "at": [17.5, 24, 0], "size": [5.6, 4.9, 9.6], "roundness": 1.3 }] },
+    "side-post-second-stone-d": {
+      "color": "caps",
+      "lighter": 0.05,
+      "boxes": [{ "at": [17.5, 33.6, 0], "size": [5.6, 4.9, 9.6], "roundness": 1.3 }]
+    },
+    "side-post-second-stone-e": {
+      "color": "caps",
+      "lighter": -0.12,
+      "boxes": [{ "at": [17.5, 43.2, 0], "size": [5.6, 4.9, 9.6], "roundness": 1.3 }]
+    },
+    "side-arch": { "color": "caps", "lighter": -0.3, "boxes": [{ "at": [0, 52, 0], "size": [22.6, 5.2, 9.8], "roundness": 1.6 }] },
+    "side-teeth": {
+      "color": "caps",
+      "lighter": -0.18,
+      "boxes": [
+        { "at": [-15, 59.1, 0], "size": [5, 3.6, 8.4], "roundness": 1.2 },
+        { "at": [0, 59.1, 0], "size": [5, 3.6, 8.4], "roundness": 1.2 },
+        { "at": [15, 59.1, 0], "size": [5, 3.6, 8.4], "roundness": 1.2 }
+      ],
+      "copies": { "rows": [{ "count": 1 }], "haveLines": true }
+    },
+    "side-doors": {
+      "color": "doors",
+      "boxes": [{ "at": [-9.5, 23.2, 7], "size": [2.2, 23.2, 1.4], "roundness": 0.6 }],
+      "copies": { "rows": [{ "count": 5, "step": [4.7, 0, 0] }], "haveLines": true }
+    },
+    "side-open-door": {
+      "color": "doors",
+      "boxes": [{ "at": [-10.6, 23, 11.2], "size": [1.4, 23, 1.6], "roundness": 0.6 }],
+      "copies": { "rows": [{ "count": 2, "step": [0, 0, 3.3] }], "haveLines": true }
+    }
+  }
+}

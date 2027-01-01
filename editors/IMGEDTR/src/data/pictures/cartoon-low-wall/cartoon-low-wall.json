@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/cartoon-low-wall/cartoon-low-wall.png",
+  "pixelsPerTile": 96,
+  "pieces": {
+    "alone": { "x": 8, "y": 8, "width": 80, "height": 104, "below": 0 },
+    "up": { "x": 104, "y": 8, "width": 80, "height": 108, "below": 0 },
+    "right": { "x": 200, "y": 8, "width": 96, "height": 104, "below": 0 },
+    "up-right": { "x": 312, "y": 8, "width": 96, "height": 108, "below": 0 },
+    "down": { "x": 424, "y": 8, "width": 80, "height": 109, "below": 5 },
+    "up-down": { "x": 520, "y": 8, "width": 80, "height": 113, "below": 5 },
+    "right-down": { "x": 616, "y": 8, "width": 96, "height": 109, "below": 5 },
+    "up-right-down": { "x": 728, "y": 8, "width": 96, "height": 113, "below": 5 },
+    "left": { "x": 840, "y": 8, "width": 96, "height": 104, "below": 0 },
+    "up-left": { "x": 8, "y": 137, "width": 96, "height": 108, "below": 0 },
+    "right-left": { "x": 120, "y": 137, "width": 96, "height": 104, "below": 0 },
+    "up-right-left": { "x": 232, "y": 137, "width": 96, "height": 108, "below": 0 },
+    "down-left": { "x": 344, "y": 137, "width": 96, "height": 109, "below": 5 },
+    "up-down-left": { "x": 456, "y": 137, "width": 96, "height": 113, "below": 5 },
+    "right-down-left": { "x": 568, "y": 137, "width": 96, "height": 109, "below": 5 },
+    "up-right-down-left": { "x": 680, "y": 137, "width": 96, "height": 113, "below": 5 }
+  }
+}

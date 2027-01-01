@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon high wall",
+  "about": "A high wall of sandstone with battlements, a piece for every way it can go on, and a gateway with two doors that open.",
+  "kind": "fence",
+  "themes": ["village", "fight"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 214, "height": 229 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../../schemas/cartoon/map-things.schema.json",
+  "formatVersion": 1,
+  "things": {
+    "whole": {
+      "parts": ["inside", "walls", "posts", "door-frame", "door", "door-brace", "latch", "roof", "roof-rail", "roof-patch", "logs", "log-ends"],
+      "tilesWide": 3
+    }
+  },
+  "parts": {
+    "inside": {
+      "color": "walls",
+      "lighter": -0.6,
+      "plates": [{ "seen": "fromTheSide", "corners": [[-20, 0], [19, 0], [19, 38], [-20, 50]], "from": -42, "to": 14, "roundness": 0.6 }]
+    },
+    "walls": {
+      "color": "walls",
+      "boxes": [{ "at": [20, 20, -38], "size": [1.6, 20, 3.9], "roundness": 0.8 }],
+      "copies": { "rows": [{ "count": 7, "step": [0, 0, 8] }], "haveLines": true, "unevenLight": 0.2, "unevenPlace": [0.3, 0.5, 0] }
+    },
+    "posts": {
+      "color": "wood",
+      "boxes": [{ "at": [21, 20, -42], "size": [2.6, 20, 2.6], "roundness": 1 }, { "at": [21, 20, 14], "size": [2.6, 20, 2.6], "roundness": 1 }]
+    },
+    "door-frame": { "color": "wood", "boxes": [{ "at": [21.6, 17, -18], "size": [1.8, 17.6, 13], "roundness": 0.8 }] },
+    "door": {
+      "color": "door",
+      "boxes": [{ "at": [23, 15.5, -25.3], "size": [1.4, 15, 3.6], "roundness": 0.7 }],
+      "copies": { "rows": [{ "count": 3, "step": [0, 0, 7.3] }], "haveLines": true, "unevenLight": 0.15 }
+    },
+    "door-brace": {
+      "color": "wood",
+      "boxes": [{ "at": [25, 5, -18], "size": [1, 1.9, 10.6], "roundness": 0.7 }, { "at": [25, 26, -18], "size": [1, 1.9, 10.6], "roundness": 0.7 }],
+      "sticks": [{ "points": [[25, 6, -26], [25, 25, -10]], "thickness": [1.5, 1.5] }]
+    },
+    "latch": { "color": "iron", "boxes": [{ "at": [25.4, 15.5, -9], "size": [1, 1.4, 3.4], "roundness": 0.8 }] },
+    "roof": {
+      "color": "roof",
+      "lighter": -0.34,
+      "boxes": [{ "at": [2, 49.5, -43], "size": [27, 1.5, 4.3], "roundness": 0.9, "turned": [-17, 0, 0] }],
+      "copies": { "rows": [{ "count": 8, "step": [0, 0, 8.3] }], "haveLines": true, "unevenLight": 0.22, "unevenPlace": [1.4, 0.5, 0] }
+    },
+    "roof-rail": {
+      "color": "wood",
+      "boxes": [
+        { "at": [-14, 56.5, -14], "size": [2.6, 1.6, 33], "roundness": 0.9, "turned": [-17, 0, 0] },
+        { "at": [18, 46.6, -14], "size": [2.6, 1.6, 33], "roundness": 0.9, "turned": [-17, 0, 0] }
+      ]
+    },
+    "roof-patch": {
+      "color": "walls",
+      "lighter": -0.25,
+      "boxes": [{ "at": [5, 51.6, -1], "size": [8, 1.2, 7], "roundness": 0.8, "turned": [-17, 0, 14] }]
+    },
+    "logs": {
+      "color": "wood",
+      "drums": [{ "at": [-16, 4.6, 21.6], "height": 33, "below": 4.5, "roundness": 1, "turned": [-90, 0, 0] }],
+      "copies": {
+        "rows": [{ "count": 3, "step": [0, 0, 8.6] }, { "count": 3, "step": [0, 8.2, 0], "everySecond": [1.4, 0, 0] }],
+        "haveLines": true,
+        "unevenLight": 0.2,
+        "unevenPlace": [0.8, 0.2, 0.2]
+      }
+    },
+    "log-ends": {
+      "color": "door",
+      "drums": [{ "at": [16.4, 4.6, 21.6], "height": 1.6, "below": 3.4, "roundness": 0.5, "turned": [-90, 0, 0] }],
+      "copies": {
+        "rows": [{ "count": 3, "step": [0, 0, 8.6] }, { "count": 3, "step": [0, 8.2, 0], "everySecond": [1.4, 0, 0] }],
+        "unevenLight": 0.2,
+        "haveLines": true
+      }
+    }
+  }
+}

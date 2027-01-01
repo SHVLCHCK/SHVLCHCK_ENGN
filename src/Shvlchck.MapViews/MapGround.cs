@@ -15,6 +15,9 @@ namespace Shvlchck.MapViews;
 /// </remarks>
 public sealed class MapGround : IDisposable
 {
+    /// <summary>Smooth pictures have two smaller copies, so that they do not flicker where a tile is small. More would mix pieces that are beside each other.</summary>
+    private const int SmallerCopies = 2;
+
     private readonly string fileName;
     private readonly MapGroundParts parts;
     private readonly TileMap map;
@@ -154,7 +157,11 @@ public sealed class MapGround : IDisposable
 
     private SpriteSheet CreateSheet(GameData data, string picture, GraphicsDevice graphics)
     {
-        return new SpriteSheet(graphics.CreateTexture(Image.Load(data, picture), TextureFilter.Pixelated), parts.PixelsPerTile);
+        Image image = Image.Load(data, picture);
+        Texture texture = parts.IsSmooth
+            ? graphics.CreateTexture(image, TextureFilter.Smooth, SmallerCopies)
+            : graphics.CreateTexture(image, TextureFilter.Pixelated);
+        return new SpriteSheet(texture, parts.PixelsPerTile);
     }
 
     private void DrawTile(Frame frame, int column, int row, MapOrder order)
@@ -257,7 +264,7 @@ public sealed class MapGround : IDisposable
     private PixelRegion FindTile(PatternPlace place, int pattern, int column, int row, int tilesOfPattern)
     {
         int size = parts.PixelsPerTile;
-        int x = place.X + (pattern * tilesOfPattern * size) + (column % tilesOfPattern * size);
+        int x = place.X + (pattern * ((tilesOfPattern * size) + (place.Gap ?? 0))) + (column % tilesOfPattern * size);
         int y = place.Y + ((tilesOfPattern - 1 - (row % tilesOfPattern)) * size);
         return new PixelRegion(x, y, size, size);
     }

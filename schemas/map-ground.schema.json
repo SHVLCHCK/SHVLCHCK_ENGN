@@ -66,6 +66,10 @@
       "minimum": 2,
       "maximum": 256
     },
+    "isSmooth": {
+      "description": "True for cartoons, which are drawn smooth. Left out, every pixel stays a sharp square, as pixel art needs it.",
+      "type": "boolean"
+    },
     "groundTiles": {
       "description": "After how many tiles the pattern of the usual ground repeats.",
       "type": "integer",
@@ -91,6 +95,11 @@
           "description": "The pixels from the upper edge.",
           "type": "integer",
           "minimum": 0
+        },
+        "gap": {
+          "description": "The pixels between two patterns that are beside each other. Left out, there are none.",
+          "type": "integer",
+          "minimum": 0
         }
       },
       "required": [
@@ -110,6 +119,11 @@
         },
         "y": {
           "description": "The pixels from the upper edge.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "gap": {
+          "description": "The pixels between two patterns that are beside each other. Left out, there are none.",
           "type": "integer",
           "minimum": 0
         }
@@ -133,6 +147,11 @@
           "description": "The pixels from the upper edge.",
           "type": "integer",
           "minimum": 0
+        },
+        "gap": {
+          "description": "The pixels between two patterns that are beside each other. Left out, there are none.",
+          "type": "integer",
+          "minimum": 0
         }
       },
       "required": [
@@ -154,6 +173,11 @@
           },
           "y": {
             "description": "The pixels from the upper edge.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "gap": {
+            "description": "The pixels between two patterns that are beside each other. Left out, there are none.",
             "type": "integer",
             "minimum": 0
           }

@@ -59,6 +59,11 @@
             "type": "integer",
             "minimum": 1
           },
+          "gap": {
+            "description": "How many pixels are between two versions that stand side by side. Pictures that are drawn smooth need it, or a little of one shows in the other. Left out, there are none.",
+            "type": "integer",
+            "minimum": 0
+          },
           "left": {
             "description": "Seen from the side: how far its left side is to the right of the left side of its tile.",
             "type": "integer"

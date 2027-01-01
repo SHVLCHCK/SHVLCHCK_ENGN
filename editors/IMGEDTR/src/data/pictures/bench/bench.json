@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/bench/bench.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "whole": { "x": 0, "y": 0, "width": 68, "height": 42, "below": 5, "tilesWide": 2, "tilesDeep": 1, "isFlat": false }
+  }
+}

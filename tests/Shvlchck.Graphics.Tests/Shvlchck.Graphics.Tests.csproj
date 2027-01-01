@@ -6,10 +6,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Pictures that a person has checked, which the drawn ones are compared with. -->
+    <None Include="Pictures/*.png" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
     <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
     <Compile Include="../Shared/MarkedMaps.cs" Link="MarkedMaps.cs" />
     <Compile Include="../Shared/RoadPlans.cs" Link="RoadPlans.cs" />
+    <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
+    <Compile Include="../Shared/SavedPicture.cs" Link="SavedPicture.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <Compile Include="../Shared/SmallFigure.cs" Link="SmallFigure.cs" />
     <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />

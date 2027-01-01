@@ -1,5 +1,5 @@
 // 270101_code
-// 261230_documentation
+// 270101_documentation
 using System.Numerics;
 
 namespace Shvlchck.CartoonArt;
@@ -91,15 +91,16 @@ internal sealed class RoundBox(Vector3 center, Vector3 size, float roundness, Qu
 }
 
 /// <summary>Shapes that flow into each other where they touch, without what is cut out of them.</summary>
-internal sealed class BlendedShape(IReadOnlyList<IRoundShape> shapes, IReadOnlyList<IRoundShape> cuts, float blend) : IRoundShape
+internal sealed class BlendedShape(IRoundShape[] shapes, IRoundShape[] cuts, float blend) : IRoundShape
 {
+    // Plain arrays, because this is asked many millions of times for one picture.
     public Sphere Bounds { get; } = FindBounds(shapes, blend);
 
     public float GetDistance(Vector3 point)
     {
         float distance = shapes[0].GetDistance(point);
 
-        for (int index = 1; index < shapes.Count; index++)
+        for (int index = 1; index < shapes.Length; index++)
         {
             distance = Blend(distance, shapes[index].GetDistance(point));
         }

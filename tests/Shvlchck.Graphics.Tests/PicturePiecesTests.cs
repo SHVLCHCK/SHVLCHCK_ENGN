@@ -51,6 +51,16 @@ public sealed class PicturePiecesTests(GraphicsCard graphicsCard) : DrawingTest(
     }
 
     [Fact]
+    public void TheGapBetweenVersionsIsLeftOut()
+    {
+        using PicturePieces chest = Load(""" "open": { "x": 1, "y": 0, "width": 4, "height": 8, "columns": 2, "gap": 7 } """);
+
+        Assert.Equal(new PixelRegion(12, 0, 4, 8), chest.GetRegion("open", column: 1));
+        Assert.Contains("reaches outside", Assert.Throws<ShvlchckException>(
+            () => Load(""" "open": { "x": 2, "y": 0, "width": 4, "height": 8, "columns": 2, "gap": 7 } """)).Message);
+    }
+
+    [Fact]
     public void AnUnknownPieceOrNoneLeadsToThoseThereAre()
     {
         using PicturePieces chest = Load(Pieces);

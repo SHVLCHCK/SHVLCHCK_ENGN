@@ -41,7 +41,7 @@ internal static class FromTheSide
             .ToDictionary(piece => piece.Role, piece => Describe(piece.Piece));
         PictureSize size = new() { Width = TilesArtFile.PatternSize, Height = TilesArtFile.PatternSize };
         return DrawnPicture.Create(
-            sheet.Picture, paths.WritePieces(pieces, TileSize), size, PieceShow.Show(sheet.Picture, pieces, PictureKind.Ground, PictureView.FromTheSide));
+            sheet.Picture, paths.WritePieces(pieces, TileSize), size, PieceShow.Show(sheet.Picture, pieces, PictureKind.Ground, PictureView.FromTheSide, TileSize));
     }
 
     public static DrawnPicture DrawFigure(GameData recipe, RecipePaths paths, string? shows)

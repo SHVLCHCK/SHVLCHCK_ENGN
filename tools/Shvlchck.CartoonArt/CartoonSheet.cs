@@ -103,8 +103,8 @@ internal sealed record CartoonSheet(Image Picture, JointedFigureFile Figure)
 
     private static Drawing Draw(CartoonFigureFile file, string name, CartoonPiece piece, float around, float above)
     {
-        (CartoonPicture inside, CartoonPicture line) = new CartoonPainter(file, piece, around, above).Draw();
-        return new Drawing(name, around, above, inside, line.Shrink(DarkShapesSmaller));
+        CartoonDrawing drawing = piece.Draw(file, around, above);
+        return new Drawing(name, around, above, drawing.Inside, drawing.Line.Shrink(DarkShapesSmaller));
     }
 
     /// <summary>Finds the middle of a piece as the game needs it, seen from the joint or bone on which it hangs.</summary>

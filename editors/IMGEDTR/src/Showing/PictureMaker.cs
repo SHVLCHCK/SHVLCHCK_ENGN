@@ -21,6 +21,9 @@ internal sealed class PictureMaker(EditorFile file, int stepsPerSecond)
 
     private const int ChosenFigureWidth = 900;
 
+    /// <summary>The tiles of pieces that do not say it.</summary>
+    private const int UsualPixelsPerTile = 32;
+
     /// <summary>Gives the names of everything that can be chosen in a picture: its movements or its pieces. A picture of one piece has none.</summary>
     public static IReadOnlyList<string> FindParts(PictureContents contents)
     {
@@ -80,7 +83,7 @@ internal sealed class PictureMaker(EditorFile file, int stepsPerSecond)
 
         return contents.Animations.Count > 0
             ? MovementFrames.Cut(FindSheet(contents, part), part!, part!, isTrimmed: false).Strip
-            : CutPiece(contents, part);
+            : Images.Trim(CutPiece(contents, part));
     }
 
     /// <summary>Prepares somebody who only stands beside another picture.</summary>
@@ -108,7 +111,8 @@ internal sealed class PictureMaker(EditorFile file, int stepsPerSecond)
             return graphics => new MovingPicture(graphics, frames, isPixelArt, stepsPerSecond);
         }
 
-        Image image = CutPiece(contents, part);
+        // The empty space beside a house with a long shadow would move it out of the middle.
+        Image image = Images.Trim(CutPiece(contents, part));
         return graphics => new StillPicture(graphics, image, isPixelArt, contents.Pieces?.PixelsPerTile);
     }
 
@@ -123,7 +127,7 @@ internal sealed class PictureMaker(EditorFile file, int stepsPerSecond)
 
         if (role is null)
         {
-            return PieceShow.Show(sheet, file.Pieces, contents.Picture.Card.Kind, contents.Picture.Card.View);
+            return PieceShow.Show(sheet, file.Pieces, contents.Picture.Card.Kind, contents.Picture.Card.View, file.PixelsPerTile ?? UsualPixelsPerTile);
         }
 
         PicturePiece piece = file.Pieces[role];

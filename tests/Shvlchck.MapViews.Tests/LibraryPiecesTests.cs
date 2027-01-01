@@ -34,6 +34,19 @@ public sealed class LibraryPiecesTests : IDisposable
         Assert.Equal(new PatternPlace { X = 0, Y = 1684 }, parts.WallFront);
         Assert.Equal(["path", "soft-ground", "water"], parts.LaidGrounds.Keys.Order());
         Assert.Empty(parts.Things);
+        Assert.False(parts.IsSmooth);
+    }
+
+    /// <summary>A cartoon ground has larger tiles, and keeps its patterns apart, because smooth drawing mixes pixels that are beside each other.</summary>
+    [Fact]
+    public void ACartoonGroundIsSmoothAndKeepsItsPatternsApart()
+    {
+        MapGroundParts parts = ReadFromAbove("\"isSmooth\": true, \"groundPieces\": \"pictures/cartoon-village-ground/cartoon-village-ground.json\"", pixelsPerTile: 96);
+
+        Assert.True(parts.IsSmooth);
+        Assert.Equal((8, 4), (parts.GroundTiles, parts.PatternTiles));
+        Assert.Equal(["path", "soft-ground", "water"], parts.LaidGrounds.Keys.Order());
+        Assert.All(parts.LaidGrounds.Values.Append(parts.WallTop).Append(parts.WallFront), place => Assert.Equal(16, place.Gap));
     }
 
     [Fact]
@@ -138,7 +151,7 @@ public sealed class LibraryPiecesTests : IDisposable
     private GameData CreateData(string values, string pieces, int pixelsPerTile)
     {
         string[] pictures =
-            ["village-ground", "red-house", "wooden-fence", "well", "chest", "cartoon-chest", "side-ground", "side-tree", "side-vine"];
+            ["village-ground", "red-house", "wooden-fence", "well", "chest", "cartoon-chest", "side-ground", "side-tree", "side-vine", "cartoon-village-ground"];
 
         foreach (string picture in pictures)
         {

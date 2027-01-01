@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon well",
+  "about": "A round stone well with water in it, a bucket on a rope, a crank and a small roof of red boards.",
+  "kind": "thing",
+  "themes": ["village", "farm"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 348, "height": 242 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

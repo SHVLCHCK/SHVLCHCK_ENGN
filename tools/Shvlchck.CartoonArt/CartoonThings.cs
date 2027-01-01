@@ -30,7 +30,7 @@ internal static class CartoonThings
 
     private static Image Draw(CartoonFigureFile file, CartoonPiece piece)
     {
-        (CartoonPicture inside, CartoonPicture line) = new CartoonPainter(file, piece, piece.Entry.Around[0], piece.Entry.Above[0]).Draw();
-        return line.Cover(inside).Image;
+        CartoonDrawing drawing = piece.Draw(file, piece.Entry.Around[0], piece.Entry.Above[0]);
+        return drawing.Line.Cover(drawing.Inside).Image;
     }
 }

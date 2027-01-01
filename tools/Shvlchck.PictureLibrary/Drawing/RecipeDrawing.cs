@@ -53,6 +53,8 @@ internal static class RecipeDrawing
             PictureRecipe.CartoonFigure => Cartoons.DrawFigure(recipe, paths, picture.Card.ShowsWith ?? []),
             PictureRecipe.CartoonThings => Cartoons.DrawThings(recipe, paths),
             PictureRecipe.CartoonSurface => Cartoons.DrawSurface(recipe),
+            PictureRecipe.CartoonMapThings => CartoonsFromAbove.DrawThings(recipe, paths),
+            PictureRecipe.CartoonMapGround => CartoonsFromAbove.DrawGround(recipe, paths),
             _ => throw new InvalidOperationException($"Nothing draws the recipe {picture.Card.Recipe}."),
         };
     }

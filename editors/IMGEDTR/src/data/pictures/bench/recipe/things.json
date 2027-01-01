@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 4,
+  "things": {
+    "whole": {
+      "width": 68,
+      "height": 42,
+      "below": 5,
+      "tilesWide": 2,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [3, 7, 29, 4],
+      "layers": [
+        { "material": "iron", "shape": "area", "points": [[-26, 4], [-23, 4], [-23, 30], [-26, 30]] },
+        { "material": "iron", "shape": "area", "points": [[23, 4], [26, 4], [26, 30], [23, 30]] },
+        {
+          "material": "wood",
+          "shape": "area",
+          "points": [[-28, 25], [28, 25], [28, 30], [-28, 30]],
+          "pattern": { "kind": "planks", "width": 28, "height": 64, "unevenness": 0 }
+        },
+        {
+          "material": "wood",
+          "shape": "area",
+          "points": [[-28, 19], [28, 19], [28, 24], [-28, 24]],
+          "pattern": { "kind": "planks", "width": 28, "height": 64, "unevenness": 0 }
+        },
+        { "material": "wood", "shape": "area", "points": [[-28, 29], [28, 29], [28, 30], [-28, 30]], "tone": "light" },
+        { "material": "wood", "shape": "area", "points": [[-28, 23], [28, 23], [28, 24], [-28, 24]], "tone": "light" },
+        { "material": "wood", "shape": "area", "points": [[-28, 10], [28, 10], [28, 18], [-28, 18]], "tone": "light" },
+        { "material": "wood", "shape": "area", "points": [[-28, 13], [28, 13], [28, 14], [-28, 14]], "tone": "middle" },
+        { "material": "wood", "shape": "area", "points": [[-28, 8], [28, 8], [28, 10], [-28, 10]], "tone": "dark" },
+        { "material": "iron", "shape": "area", "points": [[-29, 16], [-25, 16], [-25, 18], [-29, 18]], "tone": "light" },
+        { "material": "iron", "shape": "area", "points": [[25, 16], [29, 16], [29, 18], [25, 18]], "tone": "light" }
+      ]
+    }
+  }
+}

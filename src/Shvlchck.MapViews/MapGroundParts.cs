@@ -16,6 +16,8 @@ internal sealed record MapGroundParts
 
     public required int PixelsPerTile { get; init; }
 
+    public required bool IsSmooth { get; init; }
+
     public required int GroundTiles { get; init; }
 
     public required int PatternTiles { get; init; }
@@ -58,11 +60,12 @@ internal sealed record MapGroundParts
         }
 
         return file.GroundPieces is string groundPieces
-            ? CreateFromPieces(pieceFiles.Read(groundPieces), groundPieces, things, fences)
+            ? CreateFromPieces(pieceFiles.Read(groundPieces), groundPieces, things, fences) with { IsSmooth = file.IsSmooth ?? false }
             : new MapGroundParts
             {
                 Picture = file.GroundPicture!,
                 PixelsPerTile = file.PixelsPerTile,
+                IsSmooth = file.IsSmooth ?? false,
                 GroundTiles = file.GroundTiles!.Value,
                 PatternTiles = file.PatternTiles!.Value,
                 Ground = file.Ground!,
@@ -101,6 +104,7 @@ internal sealed record MapGroundParts
         {
             Picture = file.Picture,
             PixelsPerTile = pixelsPerTile,
+            IsSmooth = false,
             GroundTiles = ground.Width / pixelsPerTile,
             PatternTiles = wallTop.Width / pixelsPerTile,
             Ground = GetPlace(ground),
@@ -114,7 +118,7 @@ internal sealed record MapGroundParts
 
     private static PatternPlace GetPlace(PicturePiece piece)
     {
-        return new PatternPlace { X = piece.X, Y = piece.Y };
+        return new PatternPlace { X = piece.X, Y = piece.Y, Gap = piece.Gap };
     }
 
     private static void AddPiece(

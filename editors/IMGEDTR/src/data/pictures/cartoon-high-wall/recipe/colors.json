@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "stone": { "dark": "#83694f", "middle": "#b3946f", "light": "#d8bd92" },
+    "caps": { "dark": "#927658", "middle": "#c4a67e", "light": "#ead2a6" },
+    "metal": { "dark": "#2b2d3d", "middle": "#4a4e63", "light": "#8d93a5" },
+    "doors": { "dark": "#53301f", "middle": "#7d4c2c", "light": "#a86f40" },
+    "inside": { "dark": "#1b1420", "middle": "#2a1f2b", "light": "#3b2c38" }
+  }
+}

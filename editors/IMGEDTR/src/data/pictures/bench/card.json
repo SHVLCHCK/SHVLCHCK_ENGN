@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Bench",
+  "about": "A wooden bench with a back and iron legs, seen from the front.",
+  "kind": "thing",
+  "themes": ["village", "meadow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 68, "height": 42 },
+  "game": "IMGEDTR",
+  "recipe": "things"
+}

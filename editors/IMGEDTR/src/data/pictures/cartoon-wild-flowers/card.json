@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon wild flowers",
+  "about": "Nine wild flowers with long stems: red poppies, white daisies and bluebells.",
+  "kind": "plant",
+  "themes": ["meadow", "village", "farm"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 152, "height": 124 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

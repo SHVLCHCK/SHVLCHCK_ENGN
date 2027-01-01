@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "iron": { "dark": "#2b2d3d", "middle": "#4a4e63", "light": "#8d93a5" },
+    "light": { "dark": "#f0a63a", "middle": "#ffd766", "light": "#fff6c4" },
+    "flame": { "dark": "#f08a24", "middle": "#fff0a8", "light": "#ffffff" }
+  }
+}

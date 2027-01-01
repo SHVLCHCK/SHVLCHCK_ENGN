@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/cartoon-village-ground/cartoon-village-ground.png",
+  "pixelsPerTile": 96,
+  "pieces": {
+    "ground": { "x": 8, "y": 8, "width": 768, "height": 768 },
+    "path": { "x": 8, "y": 792, "width": 384, "height": 384, "columns": 5, "rows": 1, "gap": 16 },
+    "soft-ground": { "x": 8, "y": 1192, "width": 384, "height": 384, "columns": 5, "rows": 1, "gap": 16 },
+    "water": { "x": 8, "y": 1592, "width": 384, "height": 384, "columns": 5, "rows": 1, "gap": 16 },
+    "wall-top": { "x": 8, "y": 1992, "width": 384, "height": 384, "columns": 5, "rows": 1, "gap": 16 },
+    "wall-front": { "x": 8, "y": 2392, "width": 384, "height": 96, "columns": 2, "rows": 1, "gap": 16 }
+  }
+}

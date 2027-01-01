@@ -119,6 +119,9 @@ public sealed class PicturesCommandTests : IDisposable
     [InlineData("wooden-fence", "\"pieces\": { \"fence\": { \"file\": \"pictures/wooden-fence/wooden-fence.json\", \"joins\": [] } }", "Pictures from the library", "MapViews")]
     [InlineData("red-house", "It covers 5 x 3 tiles.", "Pictures from the library", "MapViews")]
     [InlineData("village-ground", "Its other grounds are marks of the map: path, soft-ground, water.", "Pictures from the library", "MapViews")]
+    [InlineData("cartoon-cottage", "The same file needs \"pixelsPerTile\": 96, \"isSmooth\": true", "Pictures from the library", "MapViews")]
+    [InlineData("cartoon-hedge", "\"joins\": []", "Pictures from the library", "MapViews")]
+    [InlineData("cartoon-village-ground", "\"pixelsPerTile\": 96, \"isSmooth\": true, \"groundPieces\"", "Pictures from the library", "MapViews")]
     [InlineData("chest", "\"piece\": \"shut\"", "Pictures from the library", "MapViews")]
     [InlineData("side-tree", "For a map with SideGround", "Pictures from the library", "MapViews")]
     [InlineData("far-hills", "FarPicture", "Pictures from the library", "MapViews")]
@@ -179,7 +182,7 @@ public sealed class PicturesCommandTests : IDisposable
     {
         string game = games.AddGame("First");
         Assert.Equal(ExitCode.Failed, Copy("house", game));
-        Assert.Contains("There is no picture 'house'. Did you mean blue-house, red-house?", errors.ToString());
+        Assert.Contains("There is no picture 'house'. Did you mean blue-house, ", errors.ToString());
 
         Assert.Equal(ExitCode.Failed, Copy("well", games.Folder));
         Assert.Contains("There is no game in", errors.ToString());

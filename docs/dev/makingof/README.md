@@ -237,3 +237,4 @@ The documents get smaller, and Common Ground is built again with all of the engi
 - [27.1.0.18](R27.01.00.18.md): step 143 (F17), IMGEDTR opens and shows every picture of the library, with kinds, filters, a search and a tab for the Reserved ones.
 - [27.1.0.19](R27.01.00.19.md): step 144 (F18b), a button in IMGEDTR copies a picture into a game, and another puts it in the place of a stand-in.
 - [27.1.0.20](R27.01.00.20.md): step 145 (F19), IMGEDTR changes the colors of a picture and saves it as a new one.
+- [27.1.0.21](R27.01.00.21.md): step 146 (F19b), 26 pictures for a village seen from above, and the first cartoons for a flat map.

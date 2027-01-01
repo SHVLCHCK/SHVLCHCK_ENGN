@@ -21,6 +21,15 @@ internal static class Images
     /// <summary>A sheet with several pieces gets about this wide.</summary>
     private const int SheetWidth = 512;
 
+    /// <summary>The same for pictures that are drawn smooth, which are larger.</summary>
+    private const int SmoothSheetWidth = 1024;
+
+    /// <summary>So many pixels around a piece look like its edge in a sheet that is drawn smooth. Smaller copies of it mix what is beside each other.</summary>
+    private const int SmoothEdge = 8;
+
+    /// <summary>The pixels between two pictures in such a sheet.</summary>
+    public const int SmoothGap = 2 * SmoothEdge;
+
     /// <summary>Cuts a part out of a picture.</summary>
     public static Image Cut(Image image, ImageArea area)
     {
@@ -57,7 +66,7 @@ internal static class Images
         return right < 0 ? image : Cut(image, new ImageArea(left, top, right - left + 1, bottom - top + 1));
     }
 
-    /// <summary>Lays a picture over another one. What is empty in it stays as it was.</summary>
+    /// <summary>Lays a picture over another one. What is empty in it stays as it was, and what is partly see-through is mixed.</summary>
     /// <param name="below">The picture that changes.</param>
     /// <param name="above">The picture that covers it.</param>
     /// <param name="left">How far from its left side.</param>
@@ -70,7 +79,7 @@ internal static class Images
             {
                 if (above.GetPixel(x, y) is { Alpha: > 0f } color)
                 {
-                    below.SetPixel(left + x, top + y, color);
+                    below.SetPixel(left + x, top + y, Lay(below.GetPixel(left + x, top + y), color));
                 }
             }
         }
@@ -80,6 +89,57 @@ internal static class Images
     /// <returns>The sheet, and where each picture is in it.</returns>
     public static (Image Sheet, IReadOnlyList<ImageArea> Areas) Lay(IReadOnlyList<Image> pictures, int width = SheetWidth)
     {
+        return Lay(pictures, width, Gap);
+    }
+
+    /// <summary>Lays pictures beside each other that a game draws smooth, such as cartoons, with enough space around each of them.</summary>
+    /// <param name="pictures">The pictures.</param>
+    /// <param name="joinOthers">
+    /// Whether they join others at their edges, as fences and grounds do. Their edge then goes on a little in the space around them, so that no seam shows.
+    /// </param>
+    /// <returns>The sheet, and where each picture is in it.</returns>
+    public static (Image Sheet, IReadOnlyList<ImageArea> Areas) LaySmooth(IReadOnlyList<Image> pictures, bool joinOthers)
+    {
+        (Image laid, IReadOnlyList<ImageArea> places) = Lay(pictures, SmoothSheetWidth, SmoothGap);
+        Image sheet = new(laid.Width + (2 * SmoothEdge), laid.Height + (2 * SmoothEdge));
+        Copy(laid, sheet, SmoothEdge, SmoothEdge);
+        ImageArea[] areas = [.. places.Select(place => place with { X = place.X + SmoothEdge, Y = place.Y + SmoothEdge })];
+
+        if (joinOthers)
+        {
+            foreach (ImageArea area in areas)
+            {
+                RepeatEdge(sheet, area);
+            }
+        }
+
+        return (sheet, areas);
+    }
+
+    /// <summary>Makes room between patterns that are beside each other in a picture that is drawn smooth.</summary>
+    /// <param name="image">The patterns. All are equally wide.</param>
+    /// <param name="columns">How many there are.</param>
+    public static Image SetApart(Image image, int columns)
+    {
+        int width = image.Width / columns;
+        Image apart = new(image.Width + ((columns - 1) * SmoothGap), image.Height);
+        ImageArea[] areas = [.. Enumerable.Range(0, columns).Select(column => new ImageArea(column * (width + SmoothGap), 0, width, image.Height))];
+
+        foreach ((ImageArea area, int column) in areas.Select((area, column) => (area, column)))
+        {
+            Copy(Cut(image, new ImageArea(column * width, 0, width, image.Height)), apart, area.X, area.Y);
+        }
+
+        foreach (ImageArea area in areas)
+        {
+            RepeatEdge(apart, area);
+        }
+
+        return apart;
+    }
+
+    private static (Image Sheet, IReadOnlyList<ImageArea> Areas) Lay(IReadOnlyList<Image> pictures, int width, int gap)
+    {
         List<ImageArea> areas = [];
         (int nextX, int rowTop, int rowBottom) = (0, 0, 0);
 
@@ -87,11 +147,11 @@ internal static class Images
         {
             if (nextX > 0 && nextX + picture.Width > width)
             {
-                (nextX, rowTop) = (0, rowBottom + Gap);
+                (nextX, rowTop) = (0, rowBottom + gap);
             }
 
             areas.Add(new ImageArea(nextX, rowTop, picture.Width, picture.Height));
-            nextX += picture.Width + Gap;
+            nextX += picture.Width + gap;
             rowBottom = Math.Max(rowBottom, rowTop + picture.Height);
         }
 
@@ -136,6 +196,30 @@ internal static class Images
         }
 
         return smaller;
+    }
+
+    private static void RepeatEdge(Image sheet, ImageArea area)
+    {
+        (int right, int bottom) = (area.X + area.Width - 1, area.Y + area.Height - 1);
+
+        for (int y = Math.Max(area.Y - SmoothEdge, 0); y < Math.Min(bottom + 1 + SmoothEdge, sheet.Height); y++)
+        {
+            for (int x = Math.Max(area.X - SmoothEdge, 0); x < Math.Min(right + 1 + SmoothEdge, sheet.Width); x++)
+            {
+                sheet.SetPixel(x, y, sheet.GetPixel(Math.Clamp(x, area.X, right), Math.Clamp(y, area.Y, bottom)));
+            }
+        }
+    }
+
+    /// <summary>Gives the color of a pixel that covers another one.</summary>
+    private static Color Lay(Color below, Color above)
+    {
+        float alpha = above.Alpha + (below.Alpha * (1f - above.Alpha));
+        float share = above.Alpha / alpha;
+        return share >= 1f
+            ? above
+            : new Color(
+                float.Lerp(below.Red, above.Red, share), float.Lerp(below.Green, above.Green, share), float.Lerp(below.Blue, above.Blue, share), alpha);
     }
 
     private static void Copy(Image from, Image to, int left, int top)

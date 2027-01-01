@@ -7,8 +7,8 @@ namespace Shvlchck.PictureLibrary.Drawing;
 /// <summary>Shows all pieces of a picture at once, where there is room for only one image.</summary>
 internal static class PieceShow
 {
-    /// <summary>So much of each ground is shown.</summary>
-    private const int ShownGround = 64;
+    /// <summary>So much of each ground is shown, in tiles.</summary>
+    private const int ShownTiles = 2;
 
     private const int GroundsBesideEachOther = 3;
     private const int GapBetweenGrounds = 4;
@@ -19,24 +19,25 @@ internal static class PieceShow
     /// <param name="pieces">Where they are in it.</param>
     /// <param name="kind">What it is.</param>
     /// <param name="view">From where it is seen.</param>
-    public static Image Show(Image sheet, IReadOnlyDictionary<string, PicturePiece> pieces, PictureKind kind, PictureView view)
+    /// <param name="pixelsPerTile">How large a tile is.</param>
+    public static Image Show(Image sheet, IReadOnlyDictionary<string, PicturePiece> pieces, PictureKind kind, PictureView view, int pixelsPerTile)
     {
         return (kind, view) switch
         {
-            (PictureKind.Ground, PictureView.FromAbove) => ShowGrounds(sheet, pieces.Values),
+            (PictureKind.Ground, PictureView.FromAbove) => ShowGrounds(sheet, pieces.Values, ShownTiles * pixelsPerTile),
             (PictureKind.Ground, PictureView.FromTheSide) => ShowBlocks(sheet, pieces),
-            _ => FenceYard.CanShow(pieces) ? FenceYard.Show(sheet, pieces) : sheet,
+            _ => FenceYard.CanShow(pieces) ? FenceYard.Show(sheet, pieces, pixelsPerTile) : sheet,
         };
     }
 
-    private static Image ShowGrounds(Image sheet, IEnumerable<PicturePiece> pieces)
+    private static Image ShowGrounds(Image sheet, IEnumerable<PicturePiece> pieces, int size)
     {
         Image[] shown =
         [
             .. pieces.Select(piece => Images.Cut(
-                sheet, new ImageArea(piece.X, piece.Y, Math.Min(ShownGround, piece.Width), Math.Min(ShownGround, piece.Height)))),
+                sheet, new ImageArea(piece.X, piece.Y, Math.Min(size, piece.Width), Math.Min(size, piece.Height)))),
         ];
-        return Images.Lay(shown, width: GroundsBesideEachOther * (ShownGround + GapBetweenGrounds)).Sheet;
+        return Images.Lay(shown, width: GroundsBesideEachOther * (size + GapBetweenGrounds)).Sheet;
     }
 
     /// <summary>A role begins with the material, so a ground of several materials gets a block of each.</summary>

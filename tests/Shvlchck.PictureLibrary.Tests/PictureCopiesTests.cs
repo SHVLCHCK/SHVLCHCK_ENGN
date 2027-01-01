@@ -129,7 +129,7 @@ public sealed class PictureCopiesTests : IDisposable
     public void AWrongNameLeadsToTheNearestOnes()
     {
         Assert.Equal("wooden-fence", RealLibrary.Shelf.FindByName("Wooden fence")?.Name);
-        Assert.Equal(["blue-house", "red-house"], RealLibrary.Shelf.FindSimilarNames("house").Order());
+        Assert.Equal(["blue-house", "cartoon-round-house", "cartoon-tall-house", "red-house", "tall-house"], RealLibrary.Shelf.FindSimilarNames("house").Order());
         Assert.Equal("barrel", RealLibrary.Shelf.FindSimilarNames("barel")[0]);
         Assert.DoesNotContain("honey-badger", RealLibrary.Shelf.FindSimilarNames("honey-bager"));
         Assert.Empty(RealLibrary.Shelf.FindSimilarNames("spaceship"));

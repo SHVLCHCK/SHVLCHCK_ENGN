@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon market stall",
+  "about": "A market stall with a red and white striped cloth above trays of apples, cabbages and oranges.",
+  "kind": "thing",
+  "themes": ["village"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 474, "height": 276 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

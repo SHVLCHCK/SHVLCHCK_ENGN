@@ -41,10 +41,13 @@ internal sealed record PictureAdvice(IReadOnlyList<string> Lines, string Section
             return new([$"{path} has these pieces: {ListPieces(file)}. PicturePieces draws each by its name."], LibrarySection, Library: null);
         }
 
+        // Cartoons are drawn smooth, and their tiles are larger than those of pixel art.
+        string size = $"\"pixelsPerTile\": {file.PixelsPerTile}{(picture.Card.Style == PictureStyle.Cartoon ? ", \"isSmooth\": true" : string.Empty)}";
+
         if (picture.Card.Kind == PictureKind.Ground)
         {
             return new(
-                [$"For a map with {mapClass}, name it in the map's ground.json:", $"  \"pixelsPerTile\": {file.PixelsPerTile}, \"groundPieces\": \"{path}\"", .. DescribeMarks(file, isFromSide)],
+                [$"For a map with {mapClass}, name it in the map's ground.json:", $"  {size}, \"groundPieces\": \"{path}\"", .. DescribeMarks(file, isFromSide)],
                 LibrarySection,
                 Maps);
         }
@@ -58,6 +61,11 @@ internal sealed record PictureAdvice(IReadOnlyList<string> Lines, string Section
             $"For a map with {mapClass}, give it a mark in the map's ground.json, such as '{mark}':",
             $"  \"pieces\": {{ \"{mark}\": {{ \"file\": \"{path}\"{rest} }} }}",
         ];
+
+        if (picture.Card.Style == PictureStyle.Cartoon)
+        {
+            lines.Add($"The same file needs {size}, as for all cartoons from above. Use a cartoon ground with it, because pixel art has other tiles.");
+        }
 
         if (file.Pieces.Count > 1)
         {

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon cottage",
+  "about": "A wide cottage with a red tiled roof, a stone chimney, a green door, and a window with shutters and a flower box.",
+  "kind": "house",
+  "themes": ["village", "farm"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 742, "height": 486 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

@@ -53,6 +53,26 @@ public sealed class PictureTests
         }
     }
 
+    /// <summary>A texture goes on at its other side. Without empty pixels around it, the top of a wall would show faintly below the wall.</summary>
+    [Theory]
+    [InlineData("cartoon-high-wall")]
+    [InlineData("red-house")]
+    public void AStillPictureHasEmptyPixelsAroundIt(string name)
+    {
+        using TestEditor editor = new();
+        editor.FinishReading();
+        editor.Choose(editor.Page.Found.Single(picture => picture.Name == name));
+        editor.FinishReading();
+
+        ShownPicture shown = editor.Editor.Chosen.Shown!;
+        Sprite sprite = shown.GetSprite(scale: 0.3f);
+
+        PixelRegion region = Assert.NotNull(sprite.Region);
+        Assert.Equal(shown.Size, new Vector2(region.Width, region.Height));
+        Assert.Equal((8, 8), (region.X, region.Y));
+        Assert.Equal((region.Width + 16, region.Height + 16), (sprite.Sheet.Texture.Width, sprite.Sheet.Texture.Height));
+    }
+
     [Theory]
     [InlineData("baker", "walk-down")]
     [InlineData("side-frog", null)]

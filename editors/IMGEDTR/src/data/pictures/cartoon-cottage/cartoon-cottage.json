@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/cartoon-cottage/cartoon-cottage.png",
+  "pixelsPerTile": 96,
+  "pieces": {
+    "whole": { "x": 8, "y": 8, "width": 742, "height": 486, "below": 33, "tilesWide": 5, "tilesDeep": 2 }
+  }
+}

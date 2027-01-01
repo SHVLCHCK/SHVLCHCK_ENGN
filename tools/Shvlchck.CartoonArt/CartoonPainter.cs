@@ -1,5 +1,5 @@
 // 270101_code
-// 261231_documentation
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -8,9 +8,8 @@ using Shvlchck.JointedFigures;
 namespace Shvlchck.CartoonArt;
 
 /// <summary>
-/// Draws a <see cref="CartoonPiece"/> from one side: flat tones, with thin dark lines at its edge and between its parts. A second picture is its dark shape,
-/// which is a little larger. Those of all pieces together make the line around the whole figure. It follows the line of sight of each point to the first
-/// shape that it meets.
+/// Draws shapes from one side: flat tones, with thin dark lines at their edge and between them. A second picture is their dark shape, which is a little
+/// larger. Those of all pieces of a figure together make the line around it. It follows the line of sight of each point to the first shape that it meets.
 /// </summary>
 internal sealed class CartoonPainter
 {
@@ -29,94 +28,143 @@ internal sealed class CartoonPainter
     /// <summary>How far apart the places are that show which way a surface faces.</summary>
     private const float NormalStep = 0.05f;
 
-    /// <summary>The light for something that turns a lot: a little from above, and most of it from the viewer.</summary>
-    private static readonly Vector2 LightFromFront = new(0.3f, 1f);
+    /// <summary>So many points beside each other look only for the parts that are near all of them, in each direction. Most parts are far away.</summary>
+    private const int PointsPerBlock = 16;
 
-    private readonly CartoonFigureFile file;
-    private readonly CartoonPiece piece;
+    /// <summary>A shadow begins so far above the ground, or the ground itself would throw it.</summary>
+    private const float ShadowStart = 0.1f;
+
+    private readonly CartoonLook look;
+    private readonly CartoonSight sight;
+    private readonly IReadOnlyList<SolidCartoonPart> parts;
+    private readonly SolidCartoonPart[] allParts;
+    private readonly IReadOnlyList<Sphere> openPlaces;
+    private readonly Sphere bounds;
     private readonly float pointsPerUnit;
-    private readonly Vector3 towardViewer;
-    private readonly Vector3 upOnPicture;
-    private readonly Vector3 rightOnPicture;
-    private readonly Vector3 towardLight;
     private readonly int margin;
 
-    /// <param name="file">The figure, for its lines and light.</param>
-    /// <param name="piece">What is drawn.</param>
-    /// <param name="around">From where it is seen, in degrees around it. 0 is its front.</param>
-    /// <param name="above">How far from above, in degrees.</param>
-    public CartoonPainter(CartoonFigureFile file, CartoonPiece piece, float around, float above)
+    /// <param name="look">Its size, lines and tones.</param>
+    /// <param name="sight">From where it is seen, and from where the light comes.</param>
+    /// <param name="parts">The shapes.</param>
+    /// <param name="openPlaces">Where the edge has no line.</param>
+    public CartoonPainter(CartoonLook look, CartoonSight sight, IReadOnlyList<SolidCartoonPart> parts, IReadOnlyList<Sphere>? openPlaces = null)
     {
-        this.file = file;
-        this.piece = piece;
-        pointsPerUnit = file.PixelsPerUnit * PointsPerPixel;
-        margin = (int)MathF.Ceiling(file.Lines.Outside) + 1;
-
-        // The piece hangs still on the standing figure, and the viewer walks around it.
-        ViewDirections own = JointedPictures.GetDirections(around, above);
-        rightOnPicture = Vector3.Transform(own.Right, piece.Hangs.Turn);
-        towardViewer = Vector3.Transform(own.Toward, piece.Hangs.Turn);
-        upOnPicture = Vector3.Transform(own.Up, piece.Hangs.Turn);
-        Vector2 light = piece.Entry.IsLitFromFront == true ? LightFromFront : new Vector2(file.Light.From[0], file.Light.From[1]);
-        towardLight = Vector3.Normalize((upOnPicture * light.X) + (towardViewer * light.Y));
+        this.look = look;
+        this.sight = sight;
+        this.parts = parts;
+        allParts = [.. parts];
+        this.openPlaces = openPlaces ?? [];
+        bounds = parts.Select(part => part.Shape.Bounds).Aggregate((all, next) => all.Hold(next));
+        pointsPerUnit = look.PixelsPerUnit * PointsPerPixel;
+        margin = (int)MathF.Ceiling(look.Lines.Outside) + 1;
     }
 
-    /// <summary>Draws the piece and its dark shape, each just as large as it needs to be.</summary>
-    public (CartoonPicture Inside, CartoonPicture Line) Draw()
+    /// <summary>Draws the shapes, their dark shape and, when they stand on the ground, their shadow. Each picture is just as large as it needs to be.</summary>
+    public CartoonDrawing Draw()
     {
         // All of it is in this circle, seen from any side.
-        Sphere bounds = piece.Bounds;
-        float radius = bounds.Radius + (margin / file.PixelsPerUnit);
+        float radius = bounds.Radius + (margin / look.PixelsPerUnit);
         Vector2 middle = FindOnPicture(bounds.Center);
-        int size = (int)MathF.Ceiling(2f * radius * file.PixelsPerUnit);
+        int size = (int)MathF.Ceiling(2f * radius * look.PixelsPerUnit);
 
         // The place on which it hangs lies on a corner between pixels, so that mirrored pictures fit exactly.
-        int hangsX = (int)MathF.Round((radius - middle.X) * file.PixelsPerUnit);
-        int hangsY = (int)MathF.Round((radius + middle.Y) * file.PixelsPerUnit);
-        Vector2 hangs = new Vector2(hangsX, hangsY) * PointsPerPixel;
+        CartoonDrawing drawing = Draw(new PixelWindow(
+            -(int)MathF.Round((radius - middle.X) * look.PixelsPerUnit), -(int)MathF.Round((radius + middle.Y) * look.PixelsPerUnit), size, size));
+        return new CartoonDrawing(drawing.Inside.Crop(), drawing.Line.Crop(), drawing.Shadow);
+    }
 
-        SeenPoint[,] points = Look(size * PointsPerPixel, hangs);
+    /// <summary>Draws what can be seen in a part of the picture.</summary>
+    /// <param name="window">That part. The lines at its own edge are not complete, so it has to be a little larger than what is needed.</param>
+    public CartoonDrawing Draw(PixelWindow window)
+    {
+        Vector2 hangs = new Vector2(-window.Left, -window.Top) * PointsPerPixel;
+        SeenPoint[,] points = Look(window.Width * PointsPerPixel, window.Height * PointsPerPixel, hangs);
         (bool[,] isEdgeOutside, bool[,] isEdgeInside) = FindEdges(points);
-        return (
-            new CartoonPicture(Shrink(DrawInside(points, isEdgeOutside, isEdgeInside, hangs), size), hangsX, hangsY).Crop(),
-            new CartoonPicture(Shrink(DrawDarkShape(points, isEdgeOutside), size), hangsX, hangsY).Crop());
+        return new CartoonDrawing(
+            CreatePicture(DrawInside(points, isEdgeOutside, isEdgeInside, hangs), window),
+            CreatePicture(DrawDarkShape(points, isEdgeOutside), window),
+            sight.Ground is null ? null : CreatePicture(DrawShadow(points, sight.Ground), window));
+    }
+
+    private CartoonPicture CreatePicture(Color[,] colors, PixelWindow window)
+    {
+        return new CartoonPicture(Shrink(colors, window.Width, window.Height), -window.Left, -window.Top);
     }
 
     /// <summary>Gives a place on the picture, seen from where the piece hangs.</summary>
     private Vector2 FindOnPicture(Vector3 place)
     {
-        Vector3 fromHere = place - piece.Hangs.Place;
-        return new Vector2(Vector3.Dot(fromHere, rightOnPicture), Vector3.Dot(fromHere, upOnPicture));
+        Vector3 fromHere = place - sight.From;
+        return new Vector2(Vector3.Dot(fromHere, sight.Directions.Right), Vector3.Dot(fromHere, sight.Directions.Up));
     }
 
-    private SeenPoint[,] Look(int size, Vector2 hangs)
+    private SeenPoint[,] Look(int width, int height, Vector2 hangs)
     {
-        SeenPoint[,] points = new SeenPoint[size, size];
-
-        Parallel.For(0, size, y =>
-        {
-            for (int x = 0; x < size; x++)
-            {
-                Vector2 place = new Vector2(x + 0.5f - hangs.X, hangs.Y - y - 0.5f) / pointsPerUnit;
-                points[x, y] = LookAlong(piece.Hangs.Place + (rightOnPicture * place.X) + (upOnPicture * place.Y));
-            }
-        });
-
+        SeenPoint[,] points = new SeenPoint[width, height];
+        int blocksWide = (width + PointsPerBlock - 1) / PointsPerBlock;
+        int blocksHigh = (height + PointsPerBlock - 1) / PointsPerBlock;
+        Parallel.For(0, blocksWide * blocksHigh, block => LookAtBlock(points, block % blocksWide * PointsPerBlock, block / blocksWide * PointsPerBlock, hangs));
         return points;
     }
 
-    private SeenPoint LookAlong(Vector3 throughPlace)
+    private void LookAtBlock(SeenPoint[,] points, int left, int top, Vector2 hangs)
     {
-        // Begins just before the ball around the piece, and ends behind it.
-        Sphere bounds = piece.Bounds;
+        Vector3 middle = FindPlace(left + (PointsPerBlock / 2), top + (PointsPerBlock / 2), hangs);
+        Vector3 corner = FindPlace(left, top, hangs);
+        Vector3 otherCorner = FindPlace(left + PointsPerBlock, top, hangs);
+        SolidCartoonPart[] seen = FindNear(middle, sight.Directions.Toward, Vector3.Distance(middle, corner));
+        SolidCartoonPart[] shading = [];
+
+        if (sight.Ground is not null)
+        {
+            Vector3 ground = FindOnGround(middle);
+            float reach = MathF.Max(Vector3.Distance(ground, FindOnGround(corner)), Vector3.Distance(ground, FindOnGround(otherCorner)));
+            shading = FindNear(ground, Vector3.Normalize(sight.Ground.TowardSun), reach);
+        }
+
+        for (int y = top; y < Math.Min(top + PointsPerBlock, points.GetLength(1)); y++)
+        {
+            for (int x = left; x < Math.Min(left + PointsPerBlock, points.GetLength(0)); x++)
+            {
+                Vector3 throughPlace = FindPlace(x + 0.5f, y + 0.5f, hangs);
+                points[x, y] = LookAlong(throughPlace, seen) with { IsInShadow = sight.Ground is not null && IsInShadow(throughPlace, sight.Ground, shading) };
+            }
+        }
+    }
+
+    /// <summary>Gives a place in space that is seen at a point.</summary>
+    private Vector3 FindPlace(float x, float y, Vector2 hangs)
+    {
+        Vector2 place = new Vector2(x - hangs.X, hangs.Y - y) / pointsPerUnit;
+        return sight.From + (sight.Directions.Right * place.X) + (sight.Directions.Up * place.Y);
+    }
+
+    /// <summary>
+    /// Finds the parts that a line can meet, or one beside it. Without ground it gives all of them: figures have few parts, and a line of sight
+    /// that skips some takes other steps, which would change a pixel here and there in every picture that games already have.
+    /// </summary>
+    /// <param name="place">A place on the line.</param>
+    /// <param name="direction">Where it goes. Its length is 1.</param>
+    /// <param name="reach">How far the others are from it at most.</param>
+    private SolidCartoonPart[] FindNear(Vector3 place, Vector3 direction, float reach)
+    {
+        return sight.Ground is null
+            ? allParts
+            : [.. parts.Where(part => Vector3.Cross(part.Shape.Bounds.Center - place, direction).Length() <= part.Shape.Bounds.Radius + reach + NearEnough)];
+    }
+
+    private SeenPoint LookAlong(Vector3 throughPlace, SolidCartoonPart[] near)
+    {
+        // Begins just before the ball around the piece, and ends behind it or on the ground.
+        Vector3 towardViewer = sight.Directions.Toward;
         float middle = Vector3.Dot(bounds.Center - throughPlace, towardViewer);
         float height = middle + bounds.Radius;
-        float end = middle - bounds.Radius;
+        float end = MathF.Max(middle - bounds.Radius, sight.Ground is null ? float.MinValue : FindGround(throughPlace));
 
-        for (int step = 0; step < MostStepsOfASight && height > end; step++)
+        for (int step = 0; step < MostStepsOfASight && height > end && near.Length > 0; step++)
         {
             Vector3 place = throughPlace + (towardViewer * height);
-            (float distance, SolidCartoonPart? part) = FindNearest(place);
+            (float distance, SolidCartoonPart? part) = FindNearest(place, near);
 
             if (part is not null && distance < NearEnough)
             {
@@ -129,14 +177,48 @@ internal sealed class CartoonPainter
         return SeenPoint.Nothing;
     }
 
-    private (float Distance, SolidCartoonPart? Part) FindNearest(Vector3 place)
+    /// <summary>Gives how near the ground is to the viewer on a line of sight.</summary>
+    private float FindGround(Vector3 throughPlace)
+    {
+        return -throughPlace.Y / sight.Directions.Toward.Y;
+    }
+
+    private Vector3 FindOnGround(Vector3 throughPlace)
+    {
+        return throughPlace + (sight.Directions.Toward * FindGround(throughPlace));
+    }
+
+    /// <summary>Says whether something is between the sun and the ground on a line of sight, also where something hides that ground.</summary>
+    private bool IsInShadow(Vector3 throughPlace, CartoonGround ground, SolidCartoonPart[] near)
+    {
+        Vector3 place = FindOnGround(throughPlace);
+        Vector3 towardSun = Vector3.Normalize(ground.TowardSun);
+        float middle = Vector3.Dot(bounds.Center - place, towardSun);
+        float way = MathF.Max(middle - bounds.Radius, ShadowStart);
+
+        for (int step = 0; step < MostStepsOfASight && way < middle + bounds.Radius && near.Length > 0; step++)
+        {
+            float distance = FindNearest(place + (towardSun * way), near).Distance;
+
+            if (distance < NearEnough)
+            {
+                return true;
+            }
+
+            way += MathF.Max(distance * CarefulShare, NearEnough / 2f);
+        }
+
+        return false;
+    }
+
+    private static (float Distance, SolidCartoonPart? Part) FindNearest(Vector3 place, SolidCartoonPart[] near)
     {
         float nearest = float.MaxValue;
         SolidCartoonPart? nearestPart = null;
 
-        foreach (SolidCartoonPart part in piece.Parts)
+        foreach (SolidCartoonPart part in near)
         {
-            // Most parts are far away, and their bounds say that much faster.
+            // Many parts are far away, and their bounds say that much faster.
             float atLeast = part.Shape.Bounds.GetDistance(place);
 
             if (atLeast >= nearest)
@@ -159,10 +241,9 @@ internal sealed class CartoonPainter
     private SeenPoint SeePart(SolidCartoonPart part, Vector3 place, float height)
     {
         Vector3 normal = FindNormal(part.Shape, place);
-        CartoonLight light = file.Light;
-        float brightness = Vector3.Dot(normal, towardLight) + part.Lighter;
-        CartoonTone tone = brightness >= light.LightFrom ? CartoonTone.Light
-            : brightness < light.DarkBelow ? CartoonTone.Dark
+        float brightness = Vector3.Dot(normal, sight.TowardLight) + part.Lighter;
+        CartoonTone tone = brightness >= look.LightFrom ? CartoonTone.Light
+            : brightness < look.DarkBelow ? CartoonTone.Dark
             : CartoonTone.Middle;
 
         return new SeenPoint(part.FindMark(place, normal) ?? part.Color.Get(tone), part.Joint, height);
@@ -179,13 +260,13 @@ internal sealed class CartoonPainter
 
     private (bool[,] Outside, bool[,] Inside) FindEdges(SeenPoint[,] points)
     {
-        int size = points.GetLength(0);
-        bool[,] isEdgeOutside = new bool[size, size];
-        bool[,] isEdgeInside = new bool[size, size];
+        (int width, int height) = (points.GetLength(0), points.GetLength(1));
+        bool[,] isEdgeOutside = new bool[width, height];
+        bool[,] isEdgeInside = new bool[width, height];
 
-        for (int y = 1; y < size - 1; y++)
+        for (int y = 1; y < height - 1; y++)
         {
-            for (int x = 1; x < size - 1; x++)
+            for (int x = 1; x < width - 1; x++)
             {
                 MarkEdge(points, x, y, x + 1, y, isEdgeOutside, isEdgeInside);
                 MarkEdge(points, x, y, x, y + 1, isEdgeOutside, isEdgeInside);
@@ -198,7 +279,7 @@ internal sealed class CartoonPainter
     /// <summary>The line at the edge shows where the piece lies in front of another one.</summary>
     private Color[,] DrawInside(SeenPoint[,] points, bool[,] isEdgeOutside, bool[,] isEdgeInside, Vector2 hangs)
     {
-        float width = file.Lines.Inside * PointsPerPixel;
+        float width = look.Lines.Inside * PointsPerPixel;
         bool[,] isLineAtEdge = Widen(RemoveOpenPlaces(isEdgeOutside, hangs), width * EdgeShare);
         bool[,] isLineInside = Widen(isEdgeInside, width / 2f);
         return Paint(points, (x, y) => points[x, y].IsSeen && (isLineAtEdge[x, y] || isLineInside[x, y]), hasColors: true);
@@ -207,21 +288,36 @@ internal sealed class CartoonPainter
     /// <summary>The line around the figure lies outside of it, so that it never makes thin parts thinner.</summary>
     private Color[,] DrawDarkShape(SeenPoint[,] points, bool[,] isEdgeOutside)
     {
-        bool[,] isLine = Widen(isEdgeOutside, file.Lines.Outside * PointsPerPixel);
+        bool[,] isLine = Widen(isEdgeOutside, look.Lines.Outside * PointsPerPixel);
         return Paint(points, (x, y) => points[x, y].IsSeen || isLine[x, y], hasColors: false);
+    }
+
+    private Color[,] DrawShadow(SeenPoint[,] points, CartoonGround ground)
+    {
+        Color nothing = ground.Shadow with { Alpha = 0f };
+        Color[,] colors = new Color[points.GetLength(0), points.GetLength(1)];
+
+        for (int y = 0; y < colors.GetLength(1); y++)
+        {
+            for (int x = 0; x < colors.GetLength(0); x++)
+            {
+                colors[x, y] = points[x, y].IsInShadow ? ground.Shadow : nothing;
+            }
+        }
+
+        return colors;
     }
 
     private Color[,] Paint(SeenPoint[,] points, Func<int, int, bool> isLine, bool hasColors)
     {
-        int size = points.GetLength(0);
-        Color[,] colors = new Color[size, size];
-        Color nothing = file.Lines.Color with { Alpha = 0f };
+        Color[,] colors = new Color[points.GetLength(0), points.GetLength(1)];
+        Color nothing = look.Lines.Color with { Alpha = 0f };
 
-        for (int y = 0; y < size; y++)
+        for (int y = 0; y < colors.GetLength(1); y++)
         {
-            for (int x = 0; x < size; x++)
+            for (int x = 0; x < colors.GetLength(0); x++)
             {
-                colors[x, y] = isLine(x, y) ? file.Lines.Color : hasColors && points[x, y].IsSeen ? points[x, y].Color : nothing;
+                colors[x, y] = isLine(x, y) ? look.Lines.Color : hasColors && points[x, y].IsSeen ? points[x, y].Color : nothing;
             }
         }
 
@@ -231,13 +327,17 @@ internal sealed class CartoonPainter
     /// <summary>Where another piece goes on, such as at an elbow, a line would cut the arm in two.</summary>
     private bool[,] RemoveOpenPlaces(bool[,] isEdge, Vector2 hangs)
     {
-        int size = isEdge.GetLength(0);
-        bool[,] left = (bool[,])isEdge.Clone();
-        (Vector2 Place, float Radius)[] open = [.. piece.OpenPlaces.Select(ball => (FindOnPicture(ball.Center), ball.Radius))];
-
-        for (int y = 0; y < size; y++)
+        if (openPlaces.Count == 0)
         {
-            for (int x = 0; x < size; x++)
+            return isEdge;
+        }
+
+        bool[,] left = (bool[,])isEdge.Clone();
+        (Vector2 Place, float Radius)[] open = [.. openPlaces.Select(ball => (FindOnPicture(ball.Center), ball.Radius))];
+
+        for (int y = 0; y < isEdge.GetLength(1); y++)
+        {
+            for (int x = 0; x < isEdge.GetLength(0); x++)
             {
                 Vector2 place = new Vector2(x + 0.5f - hangs.X, hangs.Y - y - 0.5f) / pointsPerUnit;
                 left[x, y] &= !open.Any(ball => Vector2.Distance(place, ball.Place) < ball.Radius);
@@ -257,7 +357,7 @@ internal sealed class CartoonPainter
             isEdgeOutside[point.IsSeen ? x : otherX, point.IsSeen ? y : otherY] = true;
         }
         else if (point.IsSeen
-            && (point.Joint != other.Joint || MathF.Abs(point.Height - other.Height) > file.Lines.DepthForLine))
+            && (point.Joint != other.Joint || MathF.Abs(point.Height - other.Height) > look.Lines.DepthForLine))
         {
             isEdgeInside[x, y] = true;
         }
@@ -266,8 +366,8 @@ internal sealed class CartoonPainter
     /// <summary>Marks everything that is at most that far from a marked point.</summary>
     private static bool[,] Widen(bool[,] isMarked, float distance)
     {
-        int size = isMarked.GetLength(0);
-        bool[,] isWide = new bool[size, size];
+        (int width, int height) = (isMarked.GetLength(0), isMarked.GetLength(1));
+        bool[,] isWide = new bool[width, height];
 
         if (distance <= 0f)
         {
@@ -276,9 +376,9 @@ internal sealed class CartoonPainter
 
         int reach = (int)MathF.Ceiling(distance);
 
-        for (int y = 0; y < size; y++)
+        for (int y = 0; y < height; y++)
         {
-            for (int x = 0; x < size; x++)
+            for (int x = 0; x < width; x++)
             {
                 if (isMarked[x, y])
                 {
@@ -292,11 +392,11 @@ internal sealed class CartoonPainter
 
     private static void MarkCircle(bool[,] isWide, int middleX, int middleY, int reach, float distance)
     {
-        int last = isWide.GetLength(0) - 1;
+        (int lastX, int lastY) = (isWide.GetLength(0) - 1, isWide.GetLength(1) - 1);
 
-        for (int y = Math.Max(middleY - reach, 0); y <= Math.Min(middleY + reach, last); y++)
+        for (int y = Math.Max(middleY - reach, 0); y <= Math.Min(middleY + reach, lastY); y++)
         {
-            for (int x = Math.Max(middleX - reach, 0); x <= Math.Min(middleX + reach, last); x++)
+            for (int x = Math.Max(middleX - reach, 0); x <= Math.Min(middleX + reach, lastX); x++)
             {
                 float acrossSquared = ((x - middleX) * (x - middleX)) + ((y - middleY) * (y - middleY));
                 isWide[x, y] |= acrossSquared <= distance * distance;
@@ -304,13 +404,13 @@ internal sealed class CartoonPainter
         }
     }
 
-    private Image Shrink(Color[,] colors, int size)
+    private static Image Shrink(Color[,] colors, int width, int height)
     {
-        Image image = new(size, size);
+        Image image = new(width, height);
 
-        for (int y = 0; y < size; y++)
+        for (int y = 0; y < height; y++)
         {
-            for (int x = 0; x < size; x++)
+            for (int x = 0; x < width; x++)
             {
                 image.SetPixel(x, y, FindAverage(colors, x * PointsPerPixel, y * PointsPerPixel));
             }
@@ -320,7 +420,7 @@ internal sealed class CartoonPainter
     }
 
     /// <summary>See-through points add no color, or edges would get the color of nothing.</summary>
-    private Color FindAverage(Color[,] colors, int left, int top)
+    private static Color FindAverage(Color[,] colors, int left, int top)
     {
         Vector4 sum = Vector4.Zero;
 
@@ -335,20 +435,74 @@ internal sealed class CartoonPainter
 
         return sum.W > 0f
             ? new Color(sum.X / sum.W, sum.Y / sum.W, sum.Z / sum.W, sum.W / (PointsPerPixel * PointsPerPixel))
-            : file.Lines.Color with { Alpha = 0f };
+            : colors[left, top];
     }
 
     /// <summary>What a line of sight meets.</summary>
     /// <param name="Color">The color there.</param>
     /// <param name="Joint">Which parts it belongs to. Below 0, there is nothing.</param>
     /// <param name="Height">How near it is to the viewer.</param>
-    private readonly record struct SeenPoint(Color Color, int Joint, float Height)
+    /// <param name="IsInShadow">Whether the sun does not come to the ground there.</param>
+    private readonly record struct SeenPoint(Color Color, int Joint, float Height, bool IsInShadow = false)
     {
         public static SeenPoint Nothing => new(default, -1, 0f);
 
         public bool IsSeen => Joint >= 0;
     }
 }
+
+/// <summary>How everything in a picture looks.</summary>
+/// <param name="PixelsPerUnit">How many pixels are as long as 1 in the file.</param>
+/// <param name="Lines">The dark lines.</param>
+/// <param name="LightFrom">A surface that gets at least this much light shows the light tone.</param>
+/// <param name="DarkBelow">A surface that gets less than this shows the dark tone.</param>
+internal sealed record CartoonLook(float PixelsPerUnit, CartoonLines Lines, float LightFrom, float DarkBelow)
+{
+    /// <summary>Reads how a figure looks.</summary>
+    public static CartoonLook From(CartoonFigureFile file)
+    {
+        return new CartoonLook(file.PixelsPerUnit, file.Lines, file.Light.LightFrom, file.Light.DarkBelow);
+    }
+}
+
+/// <summary>From where something is seen.</summary>
+/// <param name="From">The place that the picture is drawn around.</param>
+/// <param name="Directions">The ways to the viewer, and to the right and up on the picture.</param>
+/// <param name="TowardLight">The way to the light that decides which tone shows, with a length of 1.</param>
+/// <param name="Ground">The ground at height 0, which hides what is below it, or null without one.</param>
+internal sealed record CartoonSight(Vector3 From, ViewDirections Directions, Vector3 TowardLight, CartoonGround? Ground = null)
+{
+    /// <summary>The light for something that turns a lot: a little from above, and most of it from the viewer.</summary>
+    private static readonly Vector2 LightFromFront = new(0.3f, 1f);
+
+    /// <summary>Finds out how the viewer sees a piece of a figure. The piece hangs still on the standing figure, and the viewer walks around it.</summary>
+    /// <param name="file">The figure, for its light.</param>
+    /// <param name="piece">The piece.</param>
+    /// <param name="around">From where it is seen, in degrees around it. 0 is its front.</param>
+    /// <param name="above">How far from above, in degrees.</param>
+    public static CartoonSight Find(CartoonFigureFile file, CartoonPiece piece, float around, float above)
+    {
+        ViewDirections own = JointedPictures.GetDirections(around, above);
+        ViewDirections turned = new(
+            Vector3.Transform(own.Toward, piece.Hangs.Turn), Vector3.Transform(own.Right, piece.Hangs.Turn), Vector3.Transform(own.Up, piece.Hangs.Turn));
+        Vector2 light = piece.Entry.IsLitFromFront == true ? LightFromFront : new Vector2(file.Light.From[0], file.Light.From[1]);
+        return new CartoonSight(piece.Hangs.Place, turned, Vector3.Normalize((turned.Up * light.X) + (turned.Toward * light.Y)));
+    }
+}
+
+/// <summary>The ground below things, on which their shadows fall.</summary>
+/// <param name="TowardSun">The way to the sun. It can be another one than the way to the light, because shadows look best beside a thing and not behind it.</param>
+/// <param name="Shadow">The color of a shadow. It is a little see-through.</param>
+internal sealed record CartoonGround(Vector3 TowardSun, Color Shadow);
+
+/// <summary>A part of a picture, in pixels from the place on which the drawn piece hangs. X counts to the right and Y down.</summary>
+internal readonly record struct PixelWindow(int Left, int Top, int Width, int Height);
+
+/// <summary>What the painter makes. All three hang on the same place.</summary>
+/// <param name="Inside">The shapes with the lines between them.</param>
+/// <param name="Line">Their dark shape, which is a little larger.</param>
+/// <param name="Shadow">Their shadow on the ground, or null without ground.</param>
+internal sealed record CartoonDrawing(CartoonPicture Inside, CartoonPicture Line, CartoonPicture? Shadow);
 
 /// <summary>A drawn piece and the place in its picture on which it hangs.</summary>
 /// <param name="Image">The picture.</param>
@@ -430,6 +584,24 @@ internal sealed record CartoonPicture(Image Image, int HangsX, int HangsY)
         }
 
         return sum / (size * size);
+    }
+
+    /// <summary>Gives a picture of the same size in which only some of the pixels are left.</summary>
+    /// <param name="isKept">Says whether a pixel stays, by its place from where the piece hangs. X counts to the right and Y down.</param>
+    public CartoonPicture Keep(Func<int, int, bool> isKept)
+    {
+        Image kept = new(Image.Width, Image.Height);
+
+        for (int y = 0; y < kept.Height; y++)
+        {
+            for (int x = 0; x < kept.Width; x++)
+            {
+                Color color = Image.GetPixel(x, y);
+                kept.SetPixel(x, y, isKept(x - HangsX, y - HangsY) ? color : color with { Alpha = 0f });
+            }
+        }
+
+        return this with { Image = kept };
     }
 
     /// <summary>Cuts off the empty edges.</summary>

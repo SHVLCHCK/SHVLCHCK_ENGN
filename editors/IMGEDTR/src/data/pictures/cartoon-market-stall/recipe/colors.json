@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "wood": { "dark": "#53301f", "middle": "#7d4c2c", "light": "#a86f40" },
+    "boards": { "dark": "#8a5a30", "middle": "#c08a4c", "light": "#e6b873" },
+    "apples": { "dark": "#9c2430", "middle": "#dd3f3c", "light": "#ff8a6a" },
+    "stripes": { "dark": "#a3262f", "middle": "#d8403f", "light": "#f0705c" },
+    "cloth": { "dark": "#b9c2dc", "middle": "#f4f3fb", "light": "#ffffff" },
+    "cabbages": { "dark": "#4b8a3e", "middle": "#86bf56", "light": "#c4e38a" },
+    "oranges": { "dark": "#c8661c", "middle": "#f59a34", "light": "#ffcb74" }
+  }
+}

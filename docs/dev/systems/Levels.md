@@ -61,6 +61,7 @@ Errors: `SHV8001` for a map, with its line and column.
 **Rooms in 3D**
 
 - **Front walls are found, not written into the map:** the solid tiles at the lower end of a column, with something open behind them.
+- **A map is drawn sharp or smooth as a whole.** `isSmooth` in its file is for cartoons, which have smaller copies for small windows. Left out, every pixel stays sharp. `gap` keeps the patterns of a smooth ground apart, because smooth drawing mixes what is side by side.
 - **Traps do not need graphics,** so their rules can be tested without a picture. That is why `TrapViews` is a library of its own.
 - **A wall that pushes closes a column only when it is fully covered.** It waits when somebody has no room, and never hurts.
 

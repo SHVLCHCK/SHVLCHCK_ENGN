@@ -8,7 +8,7 @@
 
 </div>
 
-This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far:** the library, the command that copies a picture, and the editor, which shows every picture, copies it into a game, and since 27.1.0.20 changes its colors. [Its manual](../../editors/IMGEDTR/docs/man/README.md) says what it can do. The rest is still a plan. In it, "I" is Claude and "you" is csb.
+This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far:** the library, the command that copies a picture, and the editor, which shows every picture, copies it into a game, and since 27.1.0.20 changes its colors. 27.1.0.21 added 26 pictures for a village. [Its manual](../../editors/IMGEDTR/docs/man/README.md) says what it can do. The rest is still a plan. In it, "I" is Claude and "you" is csb.
 
 | CONTENTS |
 |---|
@@ -30,7 +30,7 @@ This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far
 ## In short
 
 - A library of pictures that any game can copy, and an editor to look through it, change colors and copy.
-- The first version starts with **161 pictures we already have**. [This page](../man/Pictures.md) shows them all.
+- The library began with **161 pictures we already had** and has 187 now. [This page](../man/Pictures.md) shows them all.
 - **Steps 1 to 4 are done** since 2027-01-01. [The editors](systems/Editors.md) has what was decided in it.
 - **7 steps, about 11 hours** (9 to 13).
 - Later you can ask for a whole theme overnight, such as "add city pictures".
@@ -67,7 +67,7 @@ These pictures are mock-ups from before anything was built. The library looks a 
 
 ## The pictures we already have
 
-Counted by name, each once, even where several games have a copy.
+Counted by name, each once, even where several games have a copy. This was the beginning. Step F19b added 6 in pixel art and 20 cartoons: 6 houses, 6 fences and walls, 4 plants, 9 things and a ground.
 
 | Kind | Pixel art | Cartoon |
 |---|---|---|
@@ -103,7 +103,7 @@ Each picture has several tags:
 
 A **set** is one card with several pieces, and each piece has a role: across, up and down, corner, end, gate shut, gate open. [`Shvlchck.MapViews`](systems/Levels.md) has the part that looks at a tile's neighbors and picks the piece. IMGEDTR uses that same part, so the small map shows what the game will show.
 
-The wooden fence is the one full set to start with. The stone wall in the mock-up is not a picture we have yet.
+The wooden fence was the one full set to start with. Since 27.1.0.21 there are seven: a wooden fence, a hedge and a low wall in both styles, and a high wall with gateways as a cartoon.
 
 ## How an AI making a game finds and copies pictures
 
@@ -131,7 +131,7 @@ You can do this once steps 1 to 3 are built. Sorting inside the editor comes wit
 3. **In the morning** you get one sheet showing all of them, and they are on the **New** tab, tagged "city".
 4. **You sort them:** Keep, Redo (with a few words, such as "roof too bright") or Remove. Before step 6 you can just tell me by number. Nothing you remove affects a game that already copied it.
 
-My guess is 2 to 3 hours of building for about 25 still pictures. We haven't measured this yet.
+The village of step F19b was the first theme: 26 still pictures. Most of its time went into teaching the program to draw cartoons for a flat map, which the next theme does not need again.
 
 ## The three styles
 
@@ -139,8 +139,8 @@ Unlike an effect in SFXEDTR, a picture has to be drawn again for each style. One
 
 | Style | At the start | Later |
 |---|---|---|
-| Pixel art | 89 pictures | Grows with each game |
-| Cartoon | 72 pictures: 64 from ActionRoguelite and 8 from Marble Run | **Comes first when more is drawn:** a village set seen from above (houses, trees, fences, walls, a well, a chest), about 2 hours more |
+| Pixel art | 89 pictures | 95 now. Grows with each game |
+| Cartoon | 72 pictures: 64 from ActionRoguelite and 8 from Marble Run | 92 now, with a village seen from above. **Comes first when more is drawn** |
 | Realistic | None | Last. Wood, stone and ground should work when drawn by code; people and animals probably won't, so bring your own |
 
 ## Steps

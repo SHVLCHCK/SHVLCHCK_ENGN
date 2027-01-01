@@ -61,7 +61,7 @@ public sealed class PicturePieces : IDisposable
         ArgumentOutOfRangeException.ThrowIfNegative(row);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, piece.Columns ?? 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, piece.Rows ?? 1);
-        return new PixelRegion(piece.X + (column * piece.Width), piece.Y + (row * piece.Height), piece.Width, piece.Height);
+        return new PixelRegion(piece.X + (column * (piece.Width + (piece.Gap ?? 0))), piece.Y + (row * piece.Height), piece.Width, piece.Height);
     }
 
     /// <summary>Frees the picture on the graphics card.</summary>
@@ -78,7 +78,8 @@ public sealed class PicturePieces : IDisposable
 
         foreach ((string role, PicturePiece piece) in file.Pieces)
         {
-            PixelRegion all = new(piece.X, piece.Y, piece.Width * (piece.Columns ?? 1), piece.Height * (piece.Rows ?? 1));
+            int gaps = (piece.Gap ?? 0) * ((piece.Columns ?? 1) - 1);
+            PixelRegion all = new(piece.X, piece.Y, (piece.Width * (piece.Columns ?? 1)) + gaps, piece.Height * (piece.Rows ?? 1));
 
             if (!all.IsInside(picture.Width, picture.Height))
             {

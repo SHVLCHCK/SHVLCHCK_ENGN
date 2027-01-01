@@ -2,7 +2,7 @@
 
 # IMGEDTR
 
-IMGEDTR is the Image Editor. It shows every picture of our library, which any game can copy: people, animals, houses, plants, a fence, things and ground. It can copy them into games, and save a picture in other colors as a new one. Sets and your own pictures come later, as [the plan](../../../../docs/dev/IMGEDTR-Plan.md) says.
+IMGEDTR is the Image Editor. It shows every picture of our library, which any game can copy: people, animals, houses, plants, fences and walls, things and ground. It can copy them into games, and save a picture in other colors as a new one. Sets and your own pictures come later, as [the plan](../../../../docs/dev/IMGEDTR-Plan.md) says.
 
 ## Start it
 

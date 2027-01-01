@@ -112,6 +112,8 @@
         "cartoonFigure",
         "cartoonThings",
         "cartoonSurface",
+        "cartoonMapThings",
+        "cartoonMapGround",
         "code"
       ]
     },

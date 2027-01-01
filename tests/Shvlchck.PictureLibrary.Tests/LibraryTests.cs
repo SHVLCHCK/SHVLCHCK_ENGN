@@ -6,6 +6,7 @@ using Shvlchck.PictureLibrary.Pages;
 using Shvlchck.PixelArt.Files;
 using Shvlchck.PixelArt.Side.Files;
 using Shvlchck.CartoonArt;
+using Shvlchck.CartoonArt.Maps;
 using Shvlchck.CartoonArt.Textures;
 using Shvlchck.Tests.Shared;
 
@@ -25,7 +26,7 @@ public sealed class LibraryTests
     public void EveryPictureHasACardAndEveryCardAPicture()
     {
         Assert.Empty(RealLibrary.Shelf.DescribeProblems());
-        Assert.True(RealLibrary.Shelf.Pictures.Count >= 161, "A picture is gone from the library.");
+        Assert.True(RealLibrary.Shelf.Pictures.Count >= 187, "A picture is gone from the library.");
     }
 
     [Fact]
@@ -63,7 +64,7 @@ public sealed class LibraryTests
             Assert.All(file.Pieces, piece =>
             {
                 Assert.Matches("^[a-zA-Z]+(-[a-zA-Z]+)*$", piece.Key);
-                Assert.InRange(piece.Value.X + (piece.Value.Width * (piece.Value.Columns ?? 1)), 1, sheet.Width);
+                Assert.InRange(piece.Value.X + (piece.Value.Width * (piece.Value.Columns ?? 1)) + ((piece.Value.Gap ?? 0) * ((piece.Value.Columns ?? 1) - 1)), 1, sheet.Width);
                 Assert.InRange(piece.Value.Y + (piece.Value.Height * (piece.Value.Rows ?? 1)), 1, sheet.Height);
             });
         }
@@ -71,14 +72,23 @@ public sealed class LibraryTests
         Assert.True(files > 0);
     }
 
-    [Fact]
-    public void TheWoodenFenceHasAPieceForEveryWayAndAGate()
+    [Theory]
+    [InlineData("wooden-fence", true)]
+    [InlineData("low-wall", false)]
+    [InlineData("hedge", false)]
+    [InlineData("cartoon-wooden-fence", true)]
+    [InlineData("cartoon-high-wall", true)]
+    [InlineData("cartoon-low-wall", false)]
+    [InlineData("cartoon-hedge", false)]
+    public void AFenceHasAPieceForEveryWayAndSomeHaveAGate(string name, bool hasGate)
     {
+        string[] gates = ["gate-shut", "gate-open", "gate-side-shut", "gate-side-open"];
         IEnumerable<string> roles = Enumerable.Range(1, (1 << Ways.Length) - 1)
             .Select(sides => string.Join('-', Ways.Where((_, index) => (sides & (1 << index)) != 0)))
-            .Concat(["alone", "gate-shut", "gate-open", "gate-side-shut", "gate-side-open"]);
+            .Append("alone")
+            .Concat(hasGate ? gates : []);
 
-        PicturePiecesFile fence = ReadPieces(RealLibrary.Shelf.Pictures.Single(picture => picture.Name == "wooden-fence"));
+        PicturePiecesFile fence = ReadPieces(RealLibrary.Shelf.Pictures.Single(picture => picture.Name == name));
 
         Assert.Equal(roles.Order(StringComparer.Ordinal), fence.Pieces.Keys.Order(StringComparer.Ordinal));
     }
@@ -117,12 +127,15 @@ public sealed class LibraryTests
             (WorldColorsFile.Format.CreateSchema(), $"{Schemas}/from-the-side/world-colors.schema.json"),
             (CartoonColorsFile.Format.CreateSchema(), $"{Schemas}/cartoon/colors.schema.json"),
             (CartoonFigureFile.Format.CreateSchema(), $"{Schemas}/cartoon/figure.schema.json"),
+            (CartoonMapGroundFile.Format.CreateSchema(), $"{Schemas}/cartoon/map-ground.schema.json"),
+            (CartoonMapThingsFile.Format.CreateSchema(), $"{Schemas}/cartoon/map-things.schema.json"),
             (SurfacesFile.Format.CreateSchema(), $"{Schemas}/cartoon/surfaces.schema.json"));
     }
 
     private static bool HasPieces(LibraryPicture picture)
     {
         return picture.Card.Recipe is PictureRecipe.Things or PictureRecipe.Grounds or PictureRecipe.SideThings or PictureRecipe.SideGround
+            or PictureRecipe.CartoonMapThings or PictureRecipe.CartoonMapGround
             || picture.Name is "cartoon-chest" or "cartoon-round-signs";
     }
 

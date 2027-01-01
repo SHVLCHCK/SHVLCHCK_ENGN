@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Street lamp",
+  "about": "An iron street lamp with a yellow light.",
+  "kind": "thing",
+  "themes": ["village"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 40, "height": 86 },
+  "game": "IMGEDTR",
+  "recipe": "things"
+}

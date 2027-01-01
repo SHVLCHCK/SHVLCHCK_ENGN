@@ -29,6 +29,8 @@ Each of these has tests, but for the last three.
 - **Reserved pictures are only for our stories.** They are in no usual list. Only the user decides that a picture is Reserved, or no longer.
 - **A picture in other colors is a new picture** with `recoloredFrom` on its card, and Reserved exactly when the first one is. The folder `Coloring` of `Shvlchck.PictureLibrary` reads and changes the colors of every kind of recipe. A new kind of recipe needs its colors there, and a new material a plain name in `ColorNames`.
 - **Each piece of a set has a role,** in small words with `-` between them. A fence needs all sixteen ways it can go on, in the order up, right, down, left.
+- **Cartoons for a map have one scale and one view,** which are in [The editors](../../docs/dev/systems/Editors.md). Each one is in the village of `CartoonVillageTests`. Look at it there beside the others, and not only alone.
+- **Smooth pictures need room in their sheet.** Use `Images.LaySmooth` for cartoons, and let the edges go on only for pieces that join. Without it, faint lines show where a map is drawn small.
 - **The page is made by the program.** Never write in `docs/man/Pictures.md`.
 - **Words for filters** are in `PictureWords`. A new kind or theme also goes into the help and the manual of the command.
 - **The engine reads the pieces.** `PicturePiecesFile` is in `Shvlchck.Graphics` and its schema in `schemas/`, so the library and the games use the same format. A new role for a ground or a fence needs `Shvlchck.MapViews` to know it.
@@ -66,6 +68,7 @@ dotnet test -c Release --project tests/Shvlchck.PictureLibrary.Tests
 dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*Pictures*"
 dotnet test --project tests/Shvlchck.MapViews.Tests
 dotnet test --project tests/Shvlchck.IMGEDTR.Tests
+dotnet test --project tests/Shvlchck.Graphics.Tests -- --filter-class "*CartoonVillageTests"
 ```
 
 Then look at the whole page in a browser.

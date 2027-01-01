@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon bench",
+  "about": "A park bench with wooden boards and iron legs, seen from the front.",
+  "kind": "thing",
+  "themes": ["village", "meadow"],
+  "style": "cartoon",
+  "view": "fromAbove",
+  "size": { "width": 238, "height": 140 },
+  "game": "IMGEDTR",
+  "recipe": "cartoonMapThings"
+}

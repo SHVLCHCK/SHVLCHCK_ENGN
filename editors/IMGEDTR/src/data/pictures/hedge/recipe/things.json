@@ -1,0 +1,580 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 11,
+  "things": {
+    "alone": {
+      "width": 32,
+      "height": 44,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [-4, 8, 12, 5],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-10, 8], [10, 8], [10, 36], [-10, 36]], "tone": "dark" },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [-7, 13, 5],
+            [0, 13, 5],
+            [7, 13, 5],
+            [-7, 18, 5],
+            [0, 18, 5],
+            [7, 18, 5],
+            [-7, 33, 6],
+            [0, 33, 6],
+            [7, 33, 6],
+            [-7, 25, 6],
+            [0, 25, 6],
+            [7, 25, 6]
+          ]
+        },
+        { "material": "blossom", "shape": "balls", "points": [[5, 33, 1.2, 1.2], [-2, 18, 1.2, 1.2]], "tone": "light" }
+      ]
+    },
+    "up": {
+      "width": 32,
+      "height": 51,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [3, 16, 10, 16],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-8, 35], [8, 35], [8, 48], [-8, 48]] },
+        { "material": "leaf", "shape": "area", "points": [[-8, 8], [8, 8], [8, 36], [-8, 36]], "tone": "dark" },
+        { "material": "leaf", "shape": "leaves", "points": [[0, 13, 5], [0, 18, 5], [0, 33, 6], [0, 25, 6], [-3, 43, 6], [4, 39, 6]] },
+        { "material": "blossom", "shape": "balls", "points": [[5, 33, 1.2, 1.2], [-2, 18, 1.2, 1.2]], "tone": "light" }
+      ]
+    },
+    "right": {
+      "width": 32,
+      "height": 44,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [6, 8, 12, 5],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-8, 8], [16, 8], [16, 39], [-8, 36]], "tone": "dark" },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [0, 13, 5],
+            [7, 13, 5],
+            [14, 13, 5],
+            [0, 18, 5],
+            [7, 18, 5],
+            [14, 18, 5],
+            [0, 33, 6],
+            [7, 33, 6],
+            [14, 33, 6],
+            [0, 25, 6],
+            [7, 25, 6],
+            [14, 25, 6]
+          ]
+        },
+        { "material": "blossom", "shape": "balls", "points": [[5, 33, 1.2, 1.2], [12, 24, 1.2, 1.2], [-2, 18, 1.2, 1.2]], "tone": "light" }
+      ]
+    },
+    "up-right": {
+      "width": 32,
+      "height": 51,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [6, 8, 12, 5],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-8, 35], [8, 35], [8, 48], [-8, 48]] },
+        { "material": "leaf", "shape": "area", "points": [[-8, 8], [16, 8], [16, 39], [-8, 36]], "tone": "dark" },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [0, 13, 5],
+            [7, 13, 5],
+            [14, 13, 5],
+            [0, 18, 5],
+            [7, 18, 5],
+            [14, 18, 5],
+            [0, 33, 6],
+            [7, 33, 6],
+            [14, 33, 6],
+            [0, 25, 6],
+            [7, 25, 6],
+            [14, 25, 6],
+            [-3, 43, 6],
+            [4, 39, 6]
+          ]
+        },
+        { "material": "blossom", "shape": "balls", "points": [[5, 33, 1.2, 1.2], [12, 24, 1.2, 1.2], [-2, 18, 1.2, 1.2]], "tone": "light" }
+      ]
+    },
+    "down": {
+      "width": 32,
+      "height": 44,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [3, 16, 10, 16],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-8, 8], [8, 8], [8, 36], [-8, 36]], "tone": "dark" },
+        { "material": "leaf", "shape": "area", "points": [[-8, 6], [8, 6], [8, 24], [-8, 24]] },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [[0, 13, 5], [0, 18, 5], [0, 33, 6], [0, 25, 6], [-3, 19, 6], [4, 14, 6], [-3, 11, 5], [4, 9, 4]]
+        },
+        { "material": "blossom", "shape": "balls", "points": [[5, 33, 1.2, 1.2], [-2, 18, 1.2, 1.2]], "tone": "light" }
+      ]
+    },
+    "up-down": {
+      "width": 32,
+      "height": 51,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [3, 16, 10, 16],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-8, 35], [8, 35], [8, 48], [-8, 48]] },
+        { "material": "leaf", "shape": "area", "points": [[-8, 8], [8, 8], [8, 36], [-8, 36]], "tone": "dark" },
+        { "material": "leaf", "shape": "area", "points": [[-8, 6], [8, 6], [8, 24], [-8, 24]] },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [[0, 13, 5], [0, 18, 5], [0, 33, 6], [0, 25, 6], [-3, 43, 6], [4, 39, 6], [-3, 19, 6], [4, 14, 6], [-3, 11, 5], [4, 9, 4]]
+        },
+        { "material": "blossom", "shape": "balls", "points": [[5, 33, 1.2, 1.2], [-2, 18, 1.2, 1.2]], "tone": "light" }
+      ]
+    },
+    "right-down": {
+      "width": 32,
+      "height": 44,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [6, 8, 12, 5],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-8, 8], [16, 8], [16, 39], [-8, 36]], "tone": "dark" },
+        { "material": "leaf", "shape": "area", "points": [[-8, 6], [8, 6], [8, 24], [-8, 24]] },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [0, 13, 5],
+            [7, 13, 5],
+            [14, 13, 5],
+            [0, 18, 5],
+            [7, 18, 5],
+            [14, 18, 5],
+            [0, 33, 6],
+            [7, 33, 6],
+            [14, 33, 6],
+            [0, 25, 6],
+            [7, 25, 6],
+            [14, 25, 6],
+            [-3, 19, 6],
+            [4, 14, 6],
+            [-3, 11, 5],
+            [4, 9, 4]
+          ]
+        },
+        { "material": "blossom", "shape": "balls", "points": [[5, 33, 1.2, 1.2], [12, 24, 1.2, 1.2], [-2, 18, 1.2, 1.2]], "tone": "light" }
+      ]
+    },
+    "up-right-down": {
+      "width": 32,
+      "height": 51,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [6, 8, 12, 5],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-8, 35], [8, 35], [8, 48], [-8, 48]] },
+        { "material": "leaf", "shape": "area", "points": [[-8, 8], [16, 8], [16, 39], [-8, 36]], "tone": "dark" },
+        { "material": "leaf", "shape": "area", "points": [[-8, 6], [8, 6], [8, 24], [-8, 24]] },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [0, 13, 5],
+            [7, 13, 5],
+            [14, 13, 5],
+            [0, 18, 5],
+            [7, 18, 5],
+            [14, 18, 5],
+            [0, 33, 6],
+            [7, 33, 6],
+            [14, 33, 6],
+            [0, 25, 6],
+            [7, 25, 6],
+            [14, 25, 6],
+            [-3, 43, 6],
+            [4, 39, 6],
+            [-3, 19, 6],
+            [4, 14, 6],
+            [-3, 11, 5],
+            [4, 9, 4]
+          ]
+        },
+        { "material": "blossom", "shape": "balls", "points": [[5, 33, 1.2, 1.2], [12, 24, 1.2, 1.2], [-2, 18, 1.2, 1.2]], "tone": "light" }
+      ]
+    },
+    "left": {
+      "width": 32,
+      "height": 44,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [-4, 8, 12, 5],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-16, 8], [8, 8], [8, 36], [-16, 39]], "tone": "dark" },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [-14, 13, 5],
+            [-7, 13, 5],
+            [0, 13, 5],
+            [-14, 18, 5],
+            [-7, 18, 5],
+            [0, 18, 5],
+            [-14, 33, 6],
+            [-7, 33, 6],
+            [0, 33, 6],
+            [-14, 25, 6],
+            [-7, 25, 6],
+            [0, 25, 6]
+          ]
+        },
+        { "material": "blossom", "shape": "balls", "points": [[-9, 27, 1.2, 1.2], [5, 33, 1.2, 1.2], [-2, 18, 1.2, 1.2]], "tone": "light" }
+      ]
+    },
+    "up-left": {
+      "width": 32,
+      "height": 51,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [-4, 8, 12, 5],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-8, 35], [8, 35], [8, 48], [-8, 48]] },
+        { "material": "leaf", "shape": "area", "points": [[-16, 8], [8, 8], [8, 36], [-16, 39]], "tone": "dark" },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [-14, 13, 5],
+            [-7, 13, 5],
+            [0, 13, 5],
+            [-14, 18, 5],
+            [-7, 18, 5],
+            [0, 18, 5],
+            [-14, 33, 6],
+            [-7, 33, 6],
+            [0, 33, 6],
+            [-14, 25, 6],
+            [-7, 25, 6],
+            [0, 25, 6],
+            [-3, 43, 6],
+            [4, 39, 6]
+          ]
+        },
+        { "material": "blossom", "shape": "balls", "points": [[-9, 27, 1.2, 1.2], [5, 33, 1.2, 1.2], [-2, 18, 1.2, 1.2]], "tone": "light" }
+      ]
+    },
+    "right-left": {
+      "width": 32,
+      "height": 44,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [0, 8, 40, 5],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-16, 8], [16, 8], [16, 39], [-16, 39]], "tone": "dark" },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [-14, 13, 5],
+            [-7, 13, 5],
+            [0, 13, 5],
+            [7, 13, 5],
+            [14, 13, 5],
+            [-14, 18, 5],
+            [-7, 18, 5],
+            [0, 18, 5],
+            [7, 18, 5],
+            [14, 18, 5],
+            [-14, 33, 6],
+            [-7, 33, 6],
+            [0, 33, 6],
+            [7, 33, 6],
+            [14, 33, 6],
+            [-14, 25, 6],
+            [-7, 25, 6],
+            [0, 25, 6],
+            [7, 25, 6],
+            [14, 25, 6]
+          ]
+        },
+        {
+          "material": "blossom",
+          "shape": "balls",
+          "points": [[-9, 27, 1.2, 1.2], [5, 33, 1.2, 1.2], [12, 24, 1.2, 1.2], [-2, 18, 1.2, 1.2]],
+          "tone": "light"
+        }
+      ]
+    },
+    "up-right-left": {
+      "width": 32,
+      "height": 51,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [0, 8, 40, 5],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-8, 35], [8, 35], [8, 48], [-8, 48]] },
+        { "material": "leaf", "shape": "area", "points": [[-16, 8], [16, 8], [16, 39], [-16, 39]], "tone": "dark" },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [-14, 13, 5],
+            [-7, 13, 5],
+            [0, 13, 5],
+            [7, 13, 5],
+            [14, 13, 5],
+            [-14, 18, 5],
+            [-7, 18, 5],
+            [0, 18, 5],
+            [7, 18, 5],
+            [14, 18, 5],
+            [-14, 33, 6],
+            [-7, 33, 6],
+            [0, 33, 6],
+            [7, 33, 6],
+            [14, 33, 6],
+            [-14, 25, 6],
+            [-7, 25, 6],
+            [0, 25, 6],
+            [7, 25, 6],
+            [14, 25, 6],
+            [-3, 43, 6],
+            [4, 39, 6]
+          ]
+        },
+        {
+          "material": "blossom",
+          "shape": "balls",
+          "points": [[-9, 27, 1.2, 1.2], [5, 33, 1.2, 1.2], [12, 24, 1.2, 1.2], [-2, 18, 1.2, 1.2]],
+          "tone": "light"
+        }
+      ]
+    },
+    "down-left": {
+      "width": 32,
+      "height": 44,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [-4, 8, 12, 5],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-16, 8], [8, 8], [8, 36], [-16, 39]], "tone": "dark" },
+        { "material": "leaf", "shape": "area", "points": [[-8, 6], [8, 6], [8, 24], [-8, 24]] },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [-14, 13, 5],
+            [-7, 13, 5],
+            [0, 13, 5],
+            [-14, 18, 5],
+            [-7, 18, 5],
+            [0, 18, 5],
+            [-14, 33, 6],
+            [-7, 33, 6],
+            [0, 33, 6],
+            [-14, 25, 6],
+            [-7, 25, 6],
+            [0, 25, 6],
+            [-3, 19, 6],
+            [4, 14, 6],
+            [-3, 11, 5],
+            [4, 9, 4]
+          ]
+        },
+        { "material": "blossom", "shape": "balls", "points": [[-9, 27, 1.2, 1.2], [5, 33, 1.2, 1.2], [-2, 18, 1.2, 1.2]], "tone": "light" }
+      ]
+    },
+    "up-down-left": {
+      "width": 32,
+      "height": 51,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [-4, 8, 12, 5],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-8, 35], [8, 35], [8, 48], [-8, 48]] },
+        { "material": "leaf", "shape": "area", "points": [[-16, 8], [8, 8], [8, 36], [-16, 39]], "tone": "dark" },
+        { "material": "leaf", "shape": "area", "points": [[-8, 6], [8, 6], [8, 24], [-8, 24]] },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [-14, 13, 5],
+            [-7, 13, 5],
+            [0, 13, 5],
+            [-14, 18, 5],
+            [-7, 18, 5],
+            [0, 18, 5],
+            [-14, 33, 6],
+            [-7, 33, 6],
+            [0, 33, 6],
+            [-14, 25, 6],
+            [-7, 25, 6],
+            [0, 25, 6],
+            [-3, 43, 6],
+            [4, 39, 6],
+            [-3, 19, 6],
+            [4, 14, 6],
+            [-3, 11, 5],
+            [4, 9, 4]
+          ]
+        },
+        { "material": "blossom", "shape": "balls", "points": [[-9, 27, 1.2, 1.2], [5, 33, 1.2, 1.2], [-2, 18, 1.2, 1.2]], "tone": "light" }
+      ]
+    },
+    "right-down-left": {
+      "width": 32,
+      "height": 44,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [0, 8, 40, 5],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-16, 8], [16, 8], [16, 39], [-16, 39]], "tone": "dark" },
+        { "material": "leaf", "shape": "area", "points": [[-8, 6], [8, 6], [8, 24], [-8, 24]] },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [-14, 13, 5],
+            [-7, 13, 5],
+            [0, 13, 5],
+            [7, 13, 5],
+            [14, 13, 5],
+            [-14, 18, 5],
+            [-7, 18, 5],
+            [0, 18, 5],
+            [7, 18, 5],
+            [14, 18, 5],
+            [-14, 33, 6],
+            [-7, 33, 6],
+            [0, 33, 6],
+            [7, 33, 6],
+            [14, 33, 6],
+            [-14, 25, 6],
+            [-7, 25, 6],
+            [0, 25, 6],
+            [7, 25, 6],
+            [14, 25, 6],
+            [-3, 19, 6],
+            [4, 14, 6],
+            [-3, 11, 5],
+            [4, 9, 4]
+          ]
+        },
+        {
+          "material": "blossom",
+          "shape": "balls",
+          "points": [[-9, 27, 1.2, 1.2], [5, 33, 1.2, 1.2], [12, 24, 1.2, 1.2], [-2, 18, 1.2, 1.2]],
+          "tone": "light"
+        }
+      ]
+    },
+    "up-right-down-left": {
+      "width": 32,
+      "height": 51,
+      "below": 3,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [0, 8, 40, 5],
+      "layers": [
+        { "material": "leaf", "shape": "area", "points": [[-8, 35], [8, 35], [8, 48], [-8, 48]] },
+        { "material": "leaf", "shape": "area", "points": [[-16, 8], [16, 8], [16, 39], [-16, 39]], "tone": "dark" },
+        { "material": "leaf", "shape": "area", "points": [[-8, 6], [8, 6], [8, 24], [-8, 24]] },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [-14, 13, 5],
+            [-7, 13, 5],
+            [0, 13, 5],
+            [7, 13, 5],
+            [14, 13, 5],
+            [-14, 18, 5],
+            [-7, 18, 5],
+            [0, 18, 5],
+            [7, 18, 5],
+            [14, 18, 5],
+            [-14, 33, 6],
+            [-7, 33, 6],
+            [0, 33, 6],
+            [7, 33, 6],
+            [14, 33, 6],
+            [-14, 25, 6],
+            [-7, 25, 6],
+            [0, 25, 6],
+            [7, 25, 6],
+            [14, 25, 6],
+            [-3, 43, 6],
+            [4, 39, 6],
+            [-3, 19, 6],
+            [4, 14, 6],
+            [-3, 11, 5],
+            [4, 9, 4]
+          ]
+        },
+        {
+          "material": "blossom",
+          "shape": "balls",
+          "points": [[-9, 27, 1.2, 1.2], [5, 33, 1.2, 1.2], [12, 24, 1.2, 1.2], [-2, 18, 1.2, 1.2]],
+          "tone": "light"
+        }
+      ]
+    }
+  }
+}

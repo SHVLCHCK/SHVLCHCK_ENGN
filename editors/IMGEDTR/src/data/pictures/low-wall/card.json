@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Low wall",
+  "about": "A low wall of grey stones with flat ones on top, and a piece for every way it can go on.",
+  "kind": "fence",
+  "themes": ["village", "farm", "meadow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 32, "height": 47 },
+  "game": "IMGEDTR",
+  "recipe": "things"
+}

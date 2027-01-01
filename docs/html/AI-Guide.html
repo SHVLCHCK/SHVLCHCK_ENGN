@@ -1783,7 +1783,7 @@ private readonly Camera camera = new() { ViewHeight = 11.25f, MinimumViewWidth =
 </ul>
 <p>For levels that are larger than the window, see <a href="#2d-levels">2D levels</a>.</p>
 <h3 id="pictures-from-the-library">Pictures from the library</h3>
-<p><a href="Pictures.html">161 pictures</a> of houses, people, plants, things and grounds are ready for any game. <a href="Command-Line.html#pictures">The command <code>pictures</code></a> lists them, and copies one into <code>data/pictures</code> of your game:</p>
+<p><a href="Pictures.html">187 pictures</a> of houses, fences, people, plants, things and grounds are ready for any game. <a href="Command-Line.html#pictures">The command <code>pictures</code></a> lists them, and copies one into <code>data/pictures</code> of your game:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- pictures wooden-fence games/StarCatch</code></pre>
 <p>Then it says what the game has now and how to show it. That depends on what is beside the picture:</p>
 <div class="table"><table>
@@ -1827,7 +1827,7 @@ private readonly Camera camera = new() { ViewHeight = 11.25f, MinimumViewWidth =
 </li>
 <li><strong><code>piece</code></strong> chooses one of several pieces, such as <code>shut</code> or <code>open</code>. The command lists them after copying. Draw what changes while the game runs with <code>DrawThing</code>.
 </li>
-<li><strong>All pictures of a map have the same <code>pixelsPerTile</code>.</strong> In the library it is 32. Things that your game draws itself go into <a href="#draw-a-map-seen-from-above"><code>things</code></a>, beside <code>pieces</code>.
+<li><strong>All pictures of a map have the same <code>pixelsPerTile</code>.</strong> In the library it is 32 for pixel art, and 96 for <a href="#cartoons-on-a-map">cartoons</a>. Things that your game draws itself go into <a href="#draw-a-map-seen-from-above"><code>things</code></a>, beside <code>pieces</code>.
 </li>
 </ul>
 <p>Load and draw it like any <a href="#draw-a-map-seen-from-above">map seen from above</a>. The child comes from the library too, and <code>people</code> in the data names its file:</p>
@@ -1866,6 +1866,20 @@ for (int index = 0; index &lt; order.Count; index++)
 <li><strong>Pictures in two styles do not fit into one game.</strong> Take either pixel art or cartoons.
 </li>
 <li>Water from the library does not move yet. <code>MapGround</code> shows its first picture.
+</li>
+</ul>
+<h4 id="cartoons-on-a-map">Cartoons on a map</h4>
+<p>They need two values at the top of <code>ground.json</code>: <code>&quot;pixelsPerTile&quot;: 96, &quot;isSmooth&quot;: true</code>. Everything else stays the same.</p>
+<ul>
+<li><strong>Use only pictures whose card says &quot;cartoon, from above&quot;,</strong> and <code>cartoon-village-ground</code> as <code>groundPieces</code>. Pixel art has other tiles, so it cannot be on the same map.
+</li>
+<li><strong><code>isSmooth</code> is for all pictures of the map.</strong> Leave it out for pixel art, which would become blurred.
+</li>
+<li><strong>A gateway</strong> is the piece <code>gate-open</code> or <code>gate-shut</code> of <code>cartoon-high-wall</code>, like the gate of a fence.
+</li>
+<li><strong>People of pixel art fit in size.</strong> The library has no cartoon people for a map yet.
+</li>
+<li><strong>A ground of your own that is smooth</strong> needs some pixels between patterns that are beside each other, or their edges mix. <code>gap</code> in its file says how many. The pictures of the library have it already.
 </li>
 </ul>
 <h3 id="a-picture-instead-of-a-block">A picture instead of a block</h3>

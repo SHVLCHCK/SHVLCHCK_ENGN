@@ -1,0 +1,593 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "map-things",
+  "description": "Cartoon things for a map that is seen from above, for the art program. A tile is 30 wide and 50 deep, and somebody is about 55 high.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "things": {
+      "description": "The things, by their roles. A single one is 'whole'. Left out, there are only the pieces of 'row'.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "The names of its shapes.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tilesWide": {
+            "description": "How many tiles of ground it covers from the left to the right. Left out, it is 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          },
+          "tilesDeep": {
+            "description": "How many tiles of ground it covers from the front to the back. Left out, it is 1.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32
+          },
+          "isFlat": {
+            "description": "True when it lies flat on the ground, so that nobody is behind it. Left out, it stands.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "parts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "row": {
+      "description": "Something that goes on over the tiles, such as a fence. It gets a piece for each of the sixteen ways. Left out, there is none.",
+      "type": "object",
+      "properties": {
+        "middle": {
+          "description": "The names of the shapes in the middle of each tile, such as a post.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "right": {
+          "description": "The shapes from the middle to the right side of the tile.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "left": {
+          "description": "The shapes from the middle to the left side. Left out, they are those of 'right' in a mirror.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "up": {
+          "description": "The shapes from the middle to the far side of the tile, which is up on the map.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "down": {
+          "description": "The shapes from the middle to the near side. Left out, they are those of 'up' in a mirror.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "halfWidth": {
+          "description": "From its middle to its side where it goes up and down. Nothing of it may be wider there.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 15
+        },
+        "height": {
+          "description": "How high the shapes are that go to the right and the left. Only those in the middle may be higher.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "gates": {
+          "description": "Its gates, by their roles, such as 'gate-shut' and 'gate-side-shut'. Left out, there are none.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "parts": {
+                "description": "The names of its shapes, with what goes on from it to the sides of the tile.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "isFromSide": {
+                "description": "True for a gate in a fence that goes up and down. Left out, the fence goes to the right and the left.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "parts"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "middle",
+        "right",
+        "up",
+        "halfWidth",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "parts": {
+      "description": "The shapes, by their names.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "description": "The name of the color in colors.json.",
+            "type": "string"
+          },
+          "lighter": {
+            "description": "How much lighter than usual it is, or darker below 0.",
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2
+          },
+          "blend": {
+            "description": "How far shapes that touch flow into each other.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "isOnBothSides": {
+            "description": "True for a part that the figure has on both sides, such as an arm. The file describes the one on its right.",
+            "type": "boolean"
+          },
+          "joinedWith": {
+            "description": "Parts with the same name here have no line between them. Left out, each part has its own.",
+            "type": "string"
+          },
+          "balls": {
+            "description": "Round shapes.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "Its middle: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "size": {
+                  "description": "From its middle to its edge: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "turned": {
+                  "description": "How it is turned, in degrees: its front up, its right side up, and around itself to the right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "size"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "cuts": {
+            "description": "Round shapes that are cut out of the others, such as the hair in front of the face.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "Its middle: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "size": {
+                  "description": "From its middle to its edge: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "turned": {
+                  "description": "How it is turned, in degrees: its front up, its right side up, and around itself to the right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "size"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sticks": {
+            "description": "Round sticks with corners, such as arms and strands of hair.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "points": {
+                  "description": "Its corners: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "thickness": {
+                  "description": "From its middle to its edge at each corner.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "points",
+                "thickness"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "boxes": {
+            "description": "Boxes with round edges.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "Its middle: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "size": {
+                  "description": "From its middle to its sides: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "roundness": {
+                  "description": "How round its edges are.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "turned": {
+                  "description": "How it is turned, in degrees: its front up, its right side up, and around itself to the right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "size",
+                "roundness"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "plates": {
+            "description": "Flat pieces with any corners, such as the gable of a house.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seen": {
+                  "description": "From where its corners are seen: 'fromTheFront', 'fromTheSide' or 'fromAbove'.",
+                  "enum": [
+                    "fromTheFront",
+                    "fromTheSide",
+                    "fromAbove"
+                  ]
+                },
+                "corners": {
+                  "description": "Its corners in the order around it, with two numbers each: to the right and up from the front, forward and up from the side, and to the right and forward from above.",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "from": {
+                  "description": "Where its thickness begins, in the direction in which it is seen: forward, to the right, or up.",
+                  "type": "number"
+                },
+                "to": {
+                  "description": "Where its thickness ends. It is more than 'from'.",
+                  "type": "number"
+                },
+                "roundness": {
+                  "description": "How round its edges are. Left out, they are sharp.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "seen",
+                "corners",
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "drums": {
+            "description": "Round shapes with a flat lower and upper end, such as a barrel.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The middle of its lower end: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "height": {
+                  "description": "How high it is.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 1000
+                },
+                "below": {
+                  "description": "From its middle to its edge at the lower end.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "above": {
+                  "description": "The same at the upper end. Left out, it is as wide as below.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "roundness": {
+                  "description": "How round its edges are.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "turned": {
+                  "description": "How it is turned around the middle of its lower end, in degrees: its front up, its right side up, and around itself to the right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "height",
+                "below",
+                "roundness"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "copies": {
+            "description": "How the whole part is repeated, such as one tile of a roof. Left out, it is there once.",
+            "type": "object",
+            "properties": {
+              "rows": {
+                "description": "The rows of copies. The second one repeats the first row, and so on, so two of them make a field.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "description": "How many there are, with the first one.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "step": {
+                      "description": "The way from each to the next: forward, up and to the figure's right. Left out, they are in one place.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "everySecond": {
+                      "description": "How far every second one is moved besides, such as in a wall of bricks. Left out, none is.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "turn": {
+                      "description": "How far each is turned further around the upright line through the middle of the file, in degrees. Left out, none is.",
+                      "type": "number",
+                      "minimum": -360,
+                      "maximum": 360
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "haveLines": {
+                "description": "True when each copy has a dark line around it, such as the stones of a wall. Left out, they look like one piece.",
+                "type": "boolean"
+              },
+              "unevenLight": {
+                "description": "How much lighter or darker a copy can be by chance. Left out, all are the same.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "unevenPlace": {
+                "description": "How far a copy can be away from its place by chance: forward, up and to the right. Left out, all are in their places.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          "within": {
+            "description": "Only what is inside this box is there, such as the tiles up to the edge of a roof. Left out, nothing is cut off.",
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "Its middle: forward, up and to the figure's right.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "size": {
+                "description": "From its middle to its sides: forward, up and to the figure's right.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "roundness": {
+                "description": "How round its edges are.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "turned": {
+                "description": "How it is turned, in degrees: its front up, its right side up, and around itself to the right.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "at",
+              "size",
+              "roundness"
+            ],
+            "additionalProperties": false
+          },
+          "marks": {
+            "description": "Flat colors on its surface, such as eyes. Later ones cover earlier ones.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "color": {
+                  "description": "The name of the color in colors.json.",
+                  "type": "string"
+                },
+                "tone": {
+                  "description": "Which tone of the color it has everywhere.",
+                  "enum": [
+                    "dark",
+                    "middle",
+                    "light"
+                  ]
+                },
+                "at": {
+                  "description": "Its middle: up, and to the figure's right. For a round mark.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "size": {
+                  "description": "From its middle to its edge: up, and to the side. For a round mark.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "line": {
+                  "description": "The corners of a line: up, and to the figure's right each. For a mark that is a line.",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "thickness": {
+                  "description": "How wide the line is from its middle to its edge.",
+                  "type": "number",
+                  "minimum": 0.05,
+                  "maximum": 50
+                },
+                "isOnBothSides": {
+                  "description": "True for a mark that is on both sides, such as an eye. The file describes the one on the figure's right.",
+                  "type": "boolean"
+                },
+                "isOnBack": {
+                  "description": "True for a mark on the back.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "color",
+                "tone"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "parts"
+  ],
+  "additionalProperties": false
+}

@@ -44,6 +44,10 @@ public sealed record MapGroundFile
     [DataValue("How many pixels of the pictures a tile is wide and high.", Minimum = 2, Maximum = 256)]
     public required int PixelsPerTile { get; init; }
 
+    /// <summary>Gets whether the pictures are drawn smooth, as cartoons need it. Left out, every pixel stays sharp, as pixel art needs it.</summary>
+    [DataValue("True for cartoons, which are drawn smooth. Left out, every pixel stays a sharp square, as pixel art needs it.")]
+    public bool? IsSmooth { get; init; }
+
     /// <summary>Gets after how many tiles the pattern of the usual ground repeats.</summary>
     [DataValue("After how many tiles the pattern of the usual ground repeats.", Minimum = 1, Maximum = 64)]
     public int? GroundTiles { get; init; }
@@ -123,6 +127,10 @@ public sealed record PatternPlace
     /// <summary>Gets the pixels from the upper edge.</summary>
     [DataValue("The pixels from the upper edge.", Minimum = 0)]
     public required int Y { get; init; }
+
+    /// <summary>Gets the pixels between two patterns that are beside each other.</summary>
+    [DataValue("The pixels between two patterns that are beside each other. Left out, there are none.", Minimum = 0)]
+    public int? Gap { get; init; }
 }
 
 /// <summary>A thing that stands or lies on the ground, for data files.</summary>

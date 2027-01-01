@@ -11,10 +11,8 @@ internal static class FenceYard
     private const char Gate = 'G';
     private const string AloneRole = "alone";
     private const string GateRole = "gate-shut";
-    private const int TileSize = 32;
-
-    /// <summary>The room around the yard, for what is higher or wider than a tile.</summary>
-    private const int Margin = 40;
+    /// <summary>The room around the yard, in tiles, for what is higher or wider than a tile.</summary>
+    private const float Room = 1.25f;
 
     private static readonly string[] Yard =
     [
@@ -26,16 +24,21 @@ internal static class FenceYard
 
     private static readonly (string Name, int X, int Y)[] Ways = [("up", 0, -1), ("right", 1, 0), ("down", 0, 1), ("left", -1, 0)];
 
-    /// <summary>Says whether a picture has the pieces of a fence with a gate.</summary>
+    /// <summary>Says whether a picture has the pieces of a fence. One without a gate shows a fence in its place.</summary>
     public static bool CanShow(IReadOnlyDictionary<string, PicturePiece> pieces)
     {
-        return pieces.ContainsKey(AloneRole) && pieces.ContainsKey(GateRole);
+        return pieces.ContainsKey(AloneRole);
     }
 
     /// <summary>Draws the yard, from the back to the front.</summary>
-    public static Image Show(Image sheet, IReadOnlyDictionary<string, PicturePiece> pieces)
+    /// <param name="sheet">The picture with all pieces.</param>
+    /// <param name="pieces">Where they are in it.</param>
+    /// <param name="pixelsPerTile">How large a tile is.</param>
+    public static Image Show(Image sheet, IReadOnlyDictionary<string, PicturePiece> pieces, int pixelsPerTile)
     {
-        Image image = new((Yard[0].Length * TileSize) + (2 * Margin), (Yard.Length * TileSize) + (2 * Margin));
+        int margin = (int)(pixelsPerTile * Room);
+        int above = Math.Max(margin, pieces.Values.Max(piece => piece.Height) - pixelsPerTile);
+        Image image = new((Yard[0].Length * pixelsPerTile) + (2 * margin), (Yard.Length * pixelsPerTile) + margin + above);
 
         for (int y = 0; y < Yard.Length; y++)
         {
@@ -46,9 +49,9 @@ internal static class FenceYard
                     continue;
                 }
 
-                PicturePiece piece = pieces[Yard[y][x] == Gate ? GateRole : FindRole(x, y)];
-                int left = Margin + (x * TileSize) + ((TileSize - piece.Width) / 2);
-                int top = Margin + ((y + 1) * TileSize) + (piece.Below ?? 0) - piece.Height;
+                PicturePiece piece = pieces[Yard[y][x] == Gate && pieces.ContainsKey(GateRole) ? GateRole : FindRole(x, y)];
+                int left = margin + (x * pixelsPerTile) + ((pixelsPerTile - piece.Width) / 2);
+                int top = above + ((y + 1) * pixelsPerTile) + (piece.Below ?? 0) - piece.Height;
                 Images.Cover(image, Images.Cut(sheet, new ImageArea(piece.X, piece.Y, piece.Width, piece.Height)), left, top);
             }
         }

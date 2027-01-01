@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "roof": { "dark": "#5b5a4a", "middle": "#85836a", "light": "#b0ab86" },
+    "walls": { "dark": "#8a5a30", "middle": "#c08a4c", "light": "#e6b873" },
+    "wood": { "dark": "#53301f", "middle": "#7d4c2c", "light": "#a86f40" },
+    "door": { "dark": "#a8713c", "middle": "#d9a662", "light": "#f5cf8f" },
+    "iron": { "dark": "#2b2d3d", "middle": "#4a4e63", "light": "#8d93a5" }
+  }
+}

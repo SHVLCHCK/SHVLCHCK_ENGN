@@ -1,5 +1,5 @@
 // 270101_code
-// 261231_documentation
+// 270101_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 using Shvlchck.JointedFigures;
@@ -126,6 +126,18 @@ internal sealed record CartoonPart
     [DataValue("Boxes with round edges.")]
     public IReadOnlyList<CartoonBox>? Boxes { get; init; }
 
+    [DataValue("Flat pieces with any corners, such as the gable of a house.")]
+    public IReadOnlyList<CartoonPlate>? Plates { get; init; }
+
+    [DataValue("Round shapes with a flat lower and upper end, such as a barrel.")]
+    public IReadOnlyList<CartoonDrum>? Drums { get; init; }
+
+    [DataValue("How the whole part is repeated, such as one tile of a roof. Left out, it is there once.")]
+    public CartoonCopies? Copies { get; init; }
+
+    [DataValue("Only what is inside this box is there, such as the tiles up to the edge of a roof. Left out, nothing is cut off.")]
+    public CartoonBox? Within { get; init; }
+
     [DataValue("Flat colors on its surface, such as eyes. Later ones cover earlier ones.")]
     public IReadOnlyList<CartoonMark>? Marks { get; init; }
 }
@@ -167,6 +179,90 @@ internal sealed record CartoonBox
 
     [DataValue("How it is turned, in degrees: its front up, its right side up, and around itself to the right.")]
     public IReadOnlyList<float>? Turned { get; init; }
+}
+
+/// <summary>A flat piece with any corners and one thickness.</summary>
+internal sealed record CartoonPlate
+{
+    [DataValue("From where its corners are seen: 'fromTheFront', 'fromTheSide' or 'fromAbove'.")]
+    public required CartoonPlateSide Seen { get; init; }
+
+    [DataValue(
+        "Its corners in the order around it, with two numbers each: to the right and up from the front, forward and up from the side, and to the right and "
+            + "forward from above.")]
+    public required IReadOnlyList<IReadOnlyList<float>> Corners { get; init; }
+
+    [DataValue("Where its thickness begins, in the direction in which it is seen: forward, to the right, or up.")]
+    public required float From { get; init; }
+
+    [DataValue("Where its thickness ends. It is more than 'from'.")]
+    public required float To { get; init; }
+
+    [DataValue("How round its edges are. Left out, they are sharp.", Minimum = 0, Maximum = 100)]
+    public float? Roundness { get; init; }
+}
+
+/// <summary>From where the corners of a flat piece are seen.</summary>
+[JsonConverter(typeof(DataEnumConverter<CartoonPlateSide>))]
+internal enum CartoonPlateSide
+{
+    FromTheFront,
+    FromTheSide,
+    FromAbove,
+}
+
+/// <summary>A round shape with a flat lower and upper end.</summary>
+internal sealed record CartoonDrum
+{
+    [DataValue("The middle of its lower end: forward, up and to the figure's right.")]
+    public required IReadOnlyList<float> At { get; init; }
+
+    [DataValue("How high it is.", Minimum = 0.1, Maximum = 1000)]
+    public required float Height { get; init; }
+
+    [DataValue("From its middle to its edge at the lower end.", Minimum = 0, Maximum = 1000)]
+    public required float Below { get; init; }
+
+    [DataValue("The same at the upper end. Left out, it is as wide as below.", Minimum = 0, Maximum = 1000)]
+    public float? Above { get; init; }
+
+    [DataValue("How round its edges are.", Minimum = 0, Maximum = 100)]
+    public required float Roundness { get; init; }
+
+    [DataValue("How it is turned around the middle of its lower end, in degrees: its front up, its right side up, and around itself to the right.")]
+    public IReadOnlyList<float>? Turned { get; init; }
+}
+
+/// <summary>How a part is repeated.</summary>
+internal sealed record CartoonCopies
+{
+    [DataValue("The rows of copies. The second one repeats the first row, and so on, so two of them make a field.")]
+    public required IReadOnlyList<CartoonCopyRow> Rows { get; init; }
+
+    [DataValue("True when each copy has a dark line around it, such as the stones of a wall. Left out, they look like one piece.")]
+    public bool? HaveLines { get; init; }
+
+    [DataValue("How much lighter or darker a copy can be by chance. Left out, all are the same.", Minimum = 0, Maximum = 2)]
+    public float? UnevenLight { get; init; }
+
+    [DataValue("How far a copy can be away from its place by chance: forward, up and to the right. Left out, all are in their places.")]
+    public IReadOnlyList<float>? UnevenPlace { get; init; }
+}
+
+/// <summary>One row of copies.</summary>
+internal sealed record CartoonCopyRow
+{
+    [DataValue("How many there are, with the first one.", Minimum = 1, Maximum = 1000)]
+    public required int Count { get; init; }
+
+    [DataValue("The way from each to the next: forward, up and to the figure's right. Left out, they are in one place.")]
+    public IReadOnlyList<float>? Step { get; init; }
+
+    [DataValue("How far every second one is moved besides, such as in a wall of bricks. Left out, none is.")]
+    public IReadOnlyList<float>? EverySecond { get; init; }
+
+    [DataValue("How far each is turned further around the upright line through the middle of the file, in degrees. Left out, none is.", Minimum = -360, Maximum = 360)]
+    public float? Turn { get; init; }
 }
 
 /// <summary>A flat color on a surface. It is laid on from the front, or from the back, as if with a stencil.</summary>

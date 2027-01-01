@@ -28,7 +28,7 @@ internal static class FromAbove
         Image[] pictures = [.. file.Things.Values.Select(art => Paint(ThingPicture.Draw(art, shading, file.Seed), colors))];
         (Image sheet, IReadOnlyList<ImageArea> areas) = Images.Lay(pictures);
         Dictionary<string, PicturePiece> pieces = file.Things.Zip(areas).ToDictionary(pair => pair.First.Key, pair => Describe(pair.First.Value, pair.Second));
-        return DrawnPicture.Create(sheet, paths.WritePieces(pieces, PixelsPerTile), PieceSizes.FindLargest(pieces.Values), PieceShow.Show(sheet, pieces, PictureKind.Thing, PictureView.FromAbove));
+        return DrawnPicture.Create(sheet, paths.WritePieces(pieces, PixelsPerTile), PieceSizes.FindLargest(pieces.Values), PieceShow.Show(sheet, pieces, PictureKind.Thing, PictureView.FromAbove, PixelsPerTile));
     }
 
     public static DrawnPicture DrawGrounds(GameData recipe, RecipePaths paths)
@@ -52,7 +52,7 @@ internal static class FromAbove
 
         PictureSize size = new() { Width = GroundsFile.GroundSize, Height = GroundsFile.GroundSize };
         return DrawnPicture.Create(
-            sheet.Picture, paths.WritePieces(pieces, PixelsPerTile), size, PieceShow.Show(sheet.Picture, pieces, PictureKind.Ground, PictureView.FromAbove));
+            sheet.Picture, paths.WritePieces(pieces, PixelsPerTile), size, PieceShow.Show(sheet.Picture, pieces, PictureKind.Ground, PictureView.FromAbove, PixelsPerTile));
     }
 
     public static DrawnPicture DrawFigure(GameData recipe, RecipePaths paths, string? shows)

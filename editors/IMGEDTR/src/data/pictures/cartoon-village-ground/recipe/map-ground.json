@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../schemas/cartoon/map-ground.schema.json",
+  "formatVersion": 1,
+  "ground": {
+    "color": "grass",
+    "seed": 41,
+    "patchesInATile": 0.75,
+    "shares": [0.33, 0.32],
+    "stamps": [
+      { "shape": "tuft", "color": "tufts", "count": 22, "size": 9 },
+      { "shape": "flower", "color": "daisies", "heartColor": "hearts", "count": 5, "size": 6.5 }
+    ]
+  },
+  "marks": {
+    "path": {
+      "color": "path",
+      "seed": 12,
+      "patchesInATile": 1.5,
+      "shares": [0.36, 0.36],
+      "stamps": [{ "shape": "pebble", "color": "pebbles", "count": 20, "size": 8 }],
+      "edge": { "lineColor": "path-edge", "lineWidth": 3, "inset": 6, "unevenness": 3, "roundness": 36, "rim": 6, "rimTone": "dark" }
+    },
+    "soft-ground": {
+      "color": "earth",
+      "seed": 23,
+      "patchesInATile": 2,
+      "shares": [0.4, 0.36],
+      "stamps": [{ "shape": "pebble", "color": "earth-edge", "count": 14, "size": 5 }],
+      "edge": { "lineColor": "earth-edge", "lineWidth": 3, "inset": 5, "unevenness": 2.5, "roundness": 28, "rim": 6, "rimTone": "light" }
+    },
+    "water": {
+      "color": "water",
+      "seed": 34,
+      "patchesInATile": 0.75,
+      "shares": [0.4, 0],
+      "stamps": [{ "shape": "wave", "color": "water", "count": 16, "size": 17 }],
+      "edge": {
+        "lineColor": "water-edge",
+        "lineWidth": 3,
+        "inset": 6,
+        "unevenness": 3.5,
+        "roundness": 38,
+        "rim": 5,
+        "rimTone": "light",
+        "bankColor": "bank",
+        "bankHeight": 17
+      }
+    }
+  },
+  "wallTop": {
+    "color": "wall-top",
+    "seed": 55,
+    "patchesInATile": 1,
+    "shares": [0.4, 0.36],
+    "stamps": [{ "shape": "tuft", "color": "tufts", "count": 18, "size": 9 }],
+    "edge": { "lineColor": "wall-edge", "lineWidth": 3, "inset": 0, "unevenness": 0, "roundness": 9, "rim": 6, "rimTone": "light" }
+  },
+  "wallFront": { "color": "rock", "lineColor": "wall-edge", "seed": 9, "rows": 3, "stonesInARow": 9 }
+}

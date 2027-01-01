@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../schemas/cartoon/map-things.schema.json",
+  "formatVersion": 1,
+  "things": { "whole": { "parts": ["trunk", "branches-a", "tips-a", "branches-b", "tips-b", "branches-c", "tips-c", "branches-d", "tips-d"] } },
+  "parts": {
+    "trunk": { "color": "trunk", "sticks": [{ "points": [[0, 0, 0], [0, 24, 0]], "thickness": [6.4, 5] }] },
+    "branches-a": {
+      "color": "needles",
+      "lighter": -0.14,
+      "blend": 1.2,
+      "drums": [{ "at": [0, 12, 0], "height": 33, "below": 27, "above": 11, "roundness": 1 }]
+    },
+    "tips-a": {
+      "color": "needles",
+      "joinedWith": "branches-a",
+      "lighter": -0.2,
+      "sticks": [{ "points": [[17.4, 23.22, 0], [30, 13.2, 0]], "thickness": [4.21, 6.11] }],
+      "copies": { "rows": [{ "count": 15, "turn": 24 }], "unevenLight": 0.12, "unevenPlace": [0.4, 0.8, 0.3] }
+    },
+    "branches-b": {
+      "color": "needles",
+      "lighter": -0.11,
+      "blend": 1.2,
+      "drums": [{ "at": [0, 30, 0], "height": 28, "below": 22.5, "above": 9, "roundness": 1 }]
+    },
+    "tips-b": {
+      "color": "needles",
+      "joinedWith": "branches-b",
+      "lighter": -0.17,
+      "sticks": [{ "points": [[14.5, 39.52, 0], [25, 31.2, 0]], "thickness": [4.05, 5.87] }],
+      "copies": { "rows": [{ "count": 13, "turn": 27.69 }], "unevenLight": 0.12, "unevenPlace": [0.4, 0.8, 0.3] }
+    },
+    "branches-c": {
+      "color": "needles",
+      "lighter": -0.08,
+      "blend": 1.2,
+      "drums": [{ "at": [0, 48, 0], "height": 24, "below": 17.55, "above": 6.5, "roundness": 1 }]
+    },
+    "tips-c": {
+      "color": "needles",
+      "joinedWith": "branches-c",
+      "lighter": -0.14,
+      "sticks": [{ "points": [[11.31, 56.16, 0], [19.5, 49.2, 0]], "thickness": [3.73, 5.41] }],
+      "copies": { "rows": [{ "count": 11, "turn": 32.73 }], "unevenLight": 0.12, "unevenPlace": [0.4, 0.8, 0.3] }
+    },
+    "branches-d": {
+      "color": "needles",
+      "lighter": -0.05,
+      "blend": 1.2,
+      "drums": [{ "at": [0, 65, 0], "height": 24, "below": 12.6, "above": 1.2, "roundness": 1 }]
+    },
+    "tips-d": {
+      "color": "needles",
+      "joinedWith": "branches-d",
+      "lighter": -0.11,
+      "sticks": [{ "points": [[8.12, 73.16, 0], [14, 66.2, 0]], "thickness": [3.27, 4.75] }],
+      "copies": { "rows": [{ "count": 9, "turn": 40 }], "unevenLight": 0.12, "unevenPlace": [0.4, 0.8, 0.3] }
+    }
+  }
+}

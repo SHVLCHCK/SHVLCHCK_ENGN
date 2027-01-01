@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "needles": { "dark": "#1f5148", "middle": "#2c7359", "light": "#57a070" },
+    "trunk": { "dark": "#53301f", "middle": "#7d4c2c", "light": "#a86f40" }
+  }
+}

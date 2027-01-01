@@ -42,6 +42,57 @@ public sealed class ImagesTests
         Assert.Equal(hidden, Images.Lay([picture, Fill(2, 1)]).Sheet.GetPixel(1, 0));
     }
 
+    /// <summary>A smaller copy of a sheet mixes what is beside each other, so around each picture there has to be more of its own edge.</summary>
+    [Fact]
+    public void TheEdgeOfASmoothPictureThatJoinsOthersGoesOnAroundIt()
+    {
+        Color green = new(0f, 1f, 0f, 1f);
+        Image other = new(20, 20);
+
+        for (int index = 0; index < 400; index++)
+        {
+            other.SetPixel(index % 20, index / 20, green);
+        }
+
+        (Image sheet, IReadOnlyList<ImageArea> areas) = Images.LaySmooth([Fill(30, 20), other], joinOthers: true);
+
+        Assert.Equal([new ImageArea(8, 8, 30, 20), new ImageArea(54, 8, 20, 20)], areas);
+        Assert.Equal((82, 36), (sheet.Width, sheet.Height));
+        Assert.Equal([Red, Red, green, green], new[] { (0, 0), (45, 35), (46, 0), (81, 35) }.Select(place => sheet.GetPixel(place.Item1, place.Item2)));
+        Assert.Equal(0f, Images.LaySmooth([Fill(30, 20)], joinOthers: false).Sheet.GetPixel(0, 0).Alpha);
+    }
+
+    [Fact]
+    public void PatternsThatAreSetApartHaveTheirOwnEdgeBetweenThem()
+    {
+        Color green = new(0f, 1f, 0f, 1f);
+        Image patterns = Fill(20, 1);
+
+        for (int x = 10; x < 20; x++)
+        {
+            patterns.SetPixel(x, 0, green);
+        }
+
+        Image apart = Images.SetApart(patterns, columns: 2);
+
+        Assert.Equal(36, apart.Width);
+        Assert.Equal([Red, Red, green, green], new[] { 0, 17, 18, 35 }.Select(x => apart.GetPixel(x, 0)));
+    }
+
+    [Fact]
+    public void APictureThatIsPartlySeeThroughIsMixedWithWhatItCovers()
+    {
+        Image below = Fill(1, 1);
+        Image shadow = new(1, 1);
+        shadow.SetPixel(0, 0, new Color(0f, 0f, 0f, 0.5f));
+
+        Images.Cover(below, shadow, 0, 0);
+
+        Color mixed = below.GetPixel(0, 0);
+        Assert.Equal(1f, mixed.Alpha, tolerance: 0.01f);
+        Assert.Equal(0.5f, mixed.Red, tolerance: 0.01f);
+    }
+
     [Fact]
     public void TrimmingTakesAwayWhatIsEmpty()
     {

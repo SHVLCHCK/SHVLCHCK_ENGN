@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "straw": { "dark": "#a8702b", "middle": "#dba648", "light": "#f5d27c" },
+    "walls": { "dark": "#b9774e", "middle": "#e3a878", "light": "#f6caa0" },
+    "wood": { "dark": "#53301f", "middle": "#7d4c2c", "light": "#a86f40" },
+    "paint": { "dark": "#3c5a86", "middle": "#547fb0", "light": "#86acd0" },
+    "stone": { "dark": "#6a6676", "middle": "#958fa0", "light": "#bfb9c6" },
+    "glass": { "dark": "#3d6c93", "middle": "#6fb0d2", "light": "#d6f2fa" },
+    "iron": { "dark": "#2b2d3d", "middle": "#4a4e63", "light": "#8d93a5" },
+    "knobs": { "dark": "#a8711d", "middle": "#efb53a", "light": "#ffe07d" },
+    "leaves": { "dark": "#2b6340", "middle": "#3f8f4a", "light": "#74bd55" },
+    "rope": { "dark": "#7c2530", "middle": "#b53a3d", "light": "#dd6355" }
+  }
+}

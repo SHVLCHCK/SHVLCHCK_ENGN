@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../schemas/cartoon/map-things.schema.json",
+  "formatVersion": 1,
+  "things": {
+    "whole": {
+      "parts": [
+        "ring", "stones", "top-stones", "water", "posts", "axle", "rope", "crank", "bucket", "bucket-band", "roof", "roof-boards", "roof-ridge"
+      ],
+      "tilesWide": 2
+    }
+  },
+  "parts": {
+    "ring": { "color": "stone", "lighter": -0.5, "drums": [{ "at": [0, 0, 0], "height": 18, "below": 19, "roundness": 1 }] },
+    "stones": {
+      "color": "stone",
+      "boxes": [{ "at": [18.4, 3.6, 0], "size": [2.6, 3.7, 4.6], "roundness": 1.6 }],
+      "copies": {
+        "rows": [{ "count": 13, "turn": 27.7 }, { "count": 3, "step": [0, 6.2, 0], "turn": 13.8 }],
+        "haveLines": true,
+        "unevenLight": 0.22,
+        "unevenPlace": [0.2, 0.2, 0.2]
+      }
+    },
+    "top-stones": {
+      "color": "stone",
+      "lighter": -0.12,
+      "boxes": [{ "at": [17.6, 20, 0], "size": [4, 2, 5.4], "roundness": 1.5 }],
+      "copies": { "rows": [{ "count": 11, "turn": 32.73 }], "haveLines": true, "unevenLight": 0.12 }
+    },
+    "water": { "color": "water", "lighter": -0.3, "drums": [{ "at": [0, 18.4, 0], "height": 0.8, "below": 14, "roundness": 0.2 }] },
+    "posts": {
+      "color": "wood",
+      "boxes": [{ "at": [0, 34, -18.4], "size": [2.4, 16, 2.2], "roundness": 1 }, { "at": [0, 34, 18.4], "size": [2.4, 16, 2.2], "roundness": 1 }]
+    },
+    "axle": { "color": "wood", "lighter": 0.1, "sticks": [{ "points": [[0, 40, -20], [0, 40, 23]], "thickness": [2, 2] }] },
+    "rope": {
+      "color": "rope",
+      "drums": [{ "at": [0, 40, -4], "height": 8, "below": 3.2, "roundness": 1, "turned": [0, -90, 0] }],
+      "sticks": [{ "points": [[1.6, 40, 0], [1.6, 30, 0]], "thickness": [0.8, 0.8] }]
+    },
+    "crank": { "color": "metal", "sticks": [{ "points": [[0, 40, 23.4], [6, 34, 23.4], [6, 34, 27]], "thickness": [1.2, 1.2, 1.2] }] },
+    "bucket": { "color": "wood", "lighter": 0.18, "drums": [{ "at": [1.6, 20.6, 0], "height": 8.4, "below": 4, "above": 5, "roundness": 0.6 }] },
+    "bucket-band": { "color": "metal", "drums": [{ "at": [1.6, 24, 0], "height": 1.8, "below": 5, "above": 5.2, "roundness": 0.4 }] },
+    "roof": {
+      "color": "roof",
+      "lighter": -0.5,
+      "plates": [{ "seen": "fromTheSide", "corners": [[-20, 47], [20, 47], [0, 65]], "from": -25, "to": 25, "roundness": 0.5 }]
+    },
+    "roof-boards": {
+      "color": "roof",
+      "lighter": -0.32,
+      "boxes": [{ "at": [10.4, 57.4, -22.2], "size": [14, 1.5, 3.9], "roundness": 1, "turned": [-42, 0, 0] }],
+      "copies": { "rows": [{ "count": 7, "step": [0, 0, 7.4] }], "haveLines": true, "unevenLight": 0.2, "unevenPlace": [0.6, 0, 0] }
+    },
+    "roof-ridge": { "color": "wood", "sticks": [{ "points": [[0, 67.4, -26], [0, 67.4, 26]], "thickness": [2.6, 2.6] }] }
+  }
+}

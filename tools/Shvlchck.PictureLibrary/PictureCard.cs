@@ -209,6 +209,12 @@ public enum PictureRecipe
     /// <summary>A cartoon ground or wall: <c>surfaces.json</c>.</summary>
     CartoonSurface,
 
+    /// <summary>Cartoon things for a map seen from above: <c>colors.json</c> and <c>map-things.json</c>.</summary>
+    CartoonMapThings,
+
+    /// <summary>A cartoon place seen from above: <c>colors.json</c> and <c>map-ground.json</c>.</summary>
+    CartoonMapGround,
+
     /// <summary>A method of a program. Its colors cannot be changed in a file.</summary>
     Code,
 }

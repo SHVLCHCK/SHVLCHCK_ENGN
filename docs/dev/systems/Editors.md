@@ -64,6 +64,8 @@ None. Editors are programs, and games never use their code.
 - **A recipe is a file of the same kind as in the `art` folders of the games,** with only what one picture needs. Changing its colors changes no other picture.
 - **The drawing code is in three tools:** `PixelArt`, `CartoonArt` and `PictureLibrary`. The games draw with the first two as well.
 - **A set is a picture whose pieces have roles.** The roles of the fence are the ways it can go on, as `Shvlchck.MapViews` names them.
+- **All cartoons from above have one scale and one view.** A tile has 96 pixels. One looks down by about 37 degrees, so a wall shows 4/5 of its height. The light comes from the upper left, and shadows fall to the right and a little down. The line is 3 pixels thick around a thing and 2 inside. A person is a little less than two tiles high.
+- **Smooth pictures have room around their pieces:** 8 pixels at the edge of the sheet and 16 between pieces. For fences and grounds, the outer pixels go on into that room, so that no seam shows.
 - **Reserved pictures are our main characters.** No list shows them unless somebody asks.
 - **[The page with every picture](../../man/Pictures.md) is made from the cards,** and a test says when it is old.
 - **`pictures <picture> <program>` copies,** like `effects`. `PictureCopies` finds what is beside a picture by its schema and changes only `$schema`, because all other paths already start at the data folder. `PictureAdvice` has the lines that say how to show it.
@@ -85,7 +87,7 @@ None. Editors are programs, and games never use their code.
 - IMGEDTR shows a new color at once, but draws the exact picture slowly when it has many movements: the boar takes about 6 seconds, and the cartoon heroine 18. Until then, a few cartoon walls and grounds look a little different. Colors that were not saved are gone when it closes.
 - A name of a color comes from the recipe, so a few are general, such as Cloth 1 and Cloth 2.
 - A curve has at most 24 points.
-- Few houses, one fence and no realistic pictures are in the library.
+- The library has no realistic pictures, and no cartoon people or animals for a map seen from above. So a cartoon village has nobody in it yet.
 - Drawing the whole library takes about a minute and a half, so name the pictures that changed.
 
 ## Read next

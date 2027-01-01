@@ -48,8 +48,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [143. Open IMGEDTR](#what-step-143-settled) | Done | All images, to look through | Opus 5.6 | medium |
 | [144. Copy with a button](#what-step-144-settled) | Done | A click puts an image into a game | Sonnet 5.6 | medium |
 | [145. Change colors](#what-step-145-settled) | Done | A red house turns blue | Opus 5.6 | high |
-| [146. Fill the gaps of the library](#the-next-step) | Next | Cartoon houses, fences and walls | Opus 5.6 | high |
-| [147. Make sets and draw the map](#part-5-image-editor-and-release) | Waiting | A fenced yard with a gate | Opus 5.6 | medium |
+| [146. Fill the gaps of the library](#what-step-146-settled) | Done | Cartoon houses, fences and walls | Opus 5.6 | high |
+| [147. Make sets and draw the map](#the-next-step) | Next | A fenced yard with a gate | Opus 5.6 | medium |
 | [148. Add images of your own](#part-5-image-editor-and-release) | Waiting | Your own image in the library | Sonnet 5.6 | medium |
 | [149. Finish IMGEDTR](#part-5-image-editor-and-release) | Waiting | IMGEDTR stands on the shelf | Opus 5.6 | medium |
 | [150. Let fresh AIs make three games](#part-5-image-editor-and-release) | Waiting | Three small games that do not look alike | Opus 5.6 | medium |
@@ -63,48 +63,46 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 146: Fill the gaps of the library
+### Step 147: Sets and the map
 
-Step F19b of [the foundation round](#part-5-image-editor-and-release). Its version is 27.1.0.21.
+Step F20 of [the foundation round](#part-5-image-editor-and-release). Its version is 27.1.0.22.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** our drawing tools have never made a cartoon for a flat map, so the view, the scale and the way pieces join are new, and every later theme will follow them. Whether a house looks right has to be judged from a picture, again and again, and a seam between two pieces of a fence passes most tests.
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** drawing with the mouse on a map and wings that beat in a cartoon are both new, and both have to be judged from pictures, which is too much for Sonnet. Medium is enough, because the pieces, the part that chooses them and the look of the page are there already.
 
 ```text
-Do step 146 of the SHVLCHCK game engine, which is step F19b of the foundation round: draw about 25 pictures that our library lacks, as one theme: houses, fences and walls for a village seen from above. Cartoons come first, then pixel art. Its version is 27.1.0.21.
+Do step 147 of the SHVLCHCK game engine, which is step F20 of the foundation round: IMGEDTR gets a small map on which csb can draw with a set, such as a fenced yard with a gate, and the cartoon bee gets beating wings. Its version is 27.1.0.22.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 145 settled" and "What step 138 settled". Then read docs/dev/systems/Editors.md and Levels.md, .github/agents/SHVLCHCK-Pictures.agent.md and SHVLCHCK-SeenFromAbove.agent.md, "The library of pictures" in docs/dev/DEVELOPMENT.md, docs/dev/IMGEDTR-Plan.md ("A whole theme overnight" and "The three styles") with the third mock-up in docs/dev/imgedtr, and the code named below. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep" and name the folders, and never name .github as a whole.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 146 settled" and "What step 145 settled". Then read docs/dev/systems/Editors.md and Levels.md, .github/agents/SHVLCHCK-Pictures.agent.md and SHVLCHCK-Panels.agent.md, "How pieces that belong together work" in docs/dev/IMGEDTR-Plan.md with the third mock-up in docs/dev/imgedtr, "Pictures from the library" in docs/man/AI-Guide.md, and the code named below. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep" and name the folders, and never name .github as a whole.
 
 WHAT IS THERE
-- The library in editors/IMGEDTR/src/data/pictures has 161 pictures. Houses: red-house and blue-house, both pixel art. Fences: wooden-fence, pixel art, with 16 pieces and gates. No cartoon is seen from above: 38 are from the side, and 34 are for worlds in 3D.
-- tools/Shvlchck.CartoonArt draws cartoons. CartoonThings draws things of boxes, balls and sticks with an outline, from a height that the recipe chooses ("degreesFromAbove", "around", "above"). Textures/ draws grounds that repeat. The recipes of cartoon-chest, cartoon-boards, cartoon-roof-tiles, cartoon-plaster and cartoon-stone-wall show how.
-- tools/Shvlchck.PixelArt draws pixel art. The recipes of red-house and wooden-fence show how.
-- src/Shvlchck.MapViews draws a map from above and picks the piece of a fence or a ground by its neighbors. Its MapGround loads every picture with TextureFilter.Pixelated, which is right for pixel art and makes a cartoon rough when it is made smaller.
-- tools/Shvlchck.PictureLibrary reads a recipe by its kind (PictureRecipe), and its folder Coloring finds the colors of every kind. ColorNames has the plain names of materials.
-- IMGEDTR shows a new picture by itself. "Change colors" saves one in other colors, which is a fast way to a second house.
+- The library in editors/IMGEDTR/src/data/pictures has 187 pictures. Seven are sets with the sixteen ways to go on: wooden-fence, hedge and low-wall in pixel art, and cartoon-wooden-fence, cartoon-hedge, cartoon-low-wall and cartoon-high-wall. wooden-fence, cartoon-wooden-fence and cartoon-high-wall also have gate-shut, gate-open, gate-side-shut and gate-side-open.
+- Grounds seen from above: village-ground, forest-ground, orchard-ground, mill-ground, burrow-ground and tunnel-ground in pixel art with 32 pixels for a tile, and cartoon-village-ground with 96. Their other grounds are marks such as path, soft-ground and water.
+- src/Shvlchck.MapViews: MapGround draws a map, and MapFences picks the piece of a fence by its neighbors. "isSmooth" in ground.json is for cartoons. tests/Shvlchck.Graphics.Tests/CartoonVillageTests.cs makes a ground.json and a map from signs and draws them.
+- editors/IMGEDTR/src/Chosen shows the chosen picture and its pieces, and Coloring is a page of its own that opens from there and goes back. A new page can follow it. PictureMaker shows a set as a small yard (FenceYard in tools/Shvlchck.PictureLibrary/Drawing).
+- cartoon-bee is one picture without movements, seen from the side, from a recipe of things (cartoonThings). It is from ActionRoguelite, which has its own copy. cartoon-rat and cartoon-toad show how a cartoon with joints and movements.json is made, and side-bee how wings beat in pixel art.
 
-csb uses the PC at the same time. Never use the system's mouse or keyboard, and take no picture of the screen. Look at pictures that the programs draw without a window. Close only what you started.
+csb lets you test in real windows. Use the way of tools/Shvlchck.Walk (RunWatched and PretendPlayer), which leaves the real mouse, keyboard and clipboard alone. A program of your own for that needs the assembly name Shvlchck.Walk and stays out of the repository. Close only what you started, and build with "-c Release", because csb may have IMGEDTR open.
 
 BUILD THIS
-1. First the list: about 25 pictures with name, style, size in tiles and pieces. Write it into the making-of file before drawing. A suggestion: as cartoons, three houses that differ in shape and not only in color, a shed, a wooden fence with gates, a hedge, a low stone wall, a high wall with a gateway, a well, a tree, a pine, a bush, flowers, a lamp, a signpost, a bench, a barrel and a crate, a market stall, and a ground with grass, path and water. As pixel art, a low stone wall, a hedge, a house of another shape, a shed, a lamp and a bench. Leave out what the library has in the same style and view.
-2. One scale and one view for all cartoons from above: how many pixels a tile has, how steeply one looks down, how thick the line is, and from where the light comes. Draw one house, one fence and one tree, put them on a map together and look at them before you draw the rest. Write the decision into Editors.md.
-3. Fences, hedges and walls are sets with the sixteen ways to go on, in the order up, right, down, left, and with gates where they fit. No seam may show between two pieces, and outlines go on over the border.
-4. A game can show cartoons on a flat map. MapViews needs a way to draw such pictures smooth, chosen in the data and off for what exists, so that no game changes. Pixel art stays as crisp as before.
-5. A cartoon village on a flat map, drawn without a window, with every new cartoon in it. It is also a test with a saved picture. Do not build a place in Common Ground for it, unless it is only a few lines of data.
-6. Each picture has a card, a recipe, a sentence that says what can be seen, and its colors can be changed in IMGEDTR with plain names. Look at every picture large before you write its sentence.
-7. "pictures" lists them, copies them into a game and says how to show them, and the game's "check" finds nothing wrong.
-8. No people and no animals. The heroine, the honey badger and the Landlord stay Reserved, and no new picture is Reserved. The New tab and sorting are step F21, and the map in the editor is step F20. Show no buttons for them.
+1. "Try it on a map" below a chosen set, and below a chosen ground seen from above. It opens a page with a small map that fills the middle, on a ground that fits the style of the set. No button for pictures to which it does not apply.
+2. Draw with the left mouse button, also while dragging, and take away with the right one. The right piece appears at once, and the neighbors change with it. It is the same code of MapViews that a game uses, and not a second way to choose pieces. If MapViews can only read a whole map from files, give it a small way to change one tile, with its own tests, and do not copy its rules into the editor.
+3. Choose what to draw: the set, its gate when it has one, and the other grounds of the ground below. A gate turns by itself in a fence that goes up and down. Another ground of the same style can be chosen.
+4. Undo, redo, "Clear", and a yard with a gate to begin with, so that the page is never empty. A person stands there to show the size. The keyboard can do everything too, as in the other pages.
+5. Nothing of it is saved into the library or a game. The map stays when somebody goes back to the library, until the editor closes.
+6. The wings of the cartoon bee beat. Its body and its look stay the same, and it hovers softly. Draw one picture of it with its wings up, one with them down, and look at them large before you draw the rest. It moves on its card while the mouse rests on it, like other animals, and its sentence and size on the card fit. ActionRoguelite does not change. Write down how a game shows it, if that is different from now, and correct what docs/man/AI-Guide.md says about it.
+7. Your own images and the New tab are step F21. Show no buttons for them.
 
-Look at your pictures critically: would csb want them in a game beside cartoon-baker and red-house? Draw again what looks like a box with a lid.
+Look at the page critically beside the mock-up: does it look like IMGEDTR, and would csb see at once what to do? Cartoons must be smooth and pixel art sharp, at every size of the page.
 
-Tests: every new recipe draws its saved picture again. Each set has all sixteen pieces, and neighbors fit at their borders. The colors of every new picture can be changed. Each can be copied into a game where "check" finds nothing wrong. The smooth way in MapViews has its own test, and the saved pictures of existing games stay the same. Run the tests of PictureLibrary, MapViews, IMGEDTR, Cli for pictures, Graphics if it changes, and Spaces. A full run is not needed.
+Tests: each of the seven sets can be drawn, and every one of the sixteen ways shows the piece that MapFences picks for a game. Drawing, taking away, undo, redo and the gate, with the mouse and with the keyboard. Reserved pictures stay in their tab. A saved picture of the page in both sizes of ImageEditorTests. The new recipe of the bee draws its saved picture again, its colors can be changed, and it can be copied into a game where "check" finds nothing wrong. Run the tests of IMGEDTR, PictureLibrary, MapViews, Cli for pictures, Graphics for maps if MapViews changes, and Spaces. A full run is not needed.
 
-If this is too much for one step, finish the cartoons, and say what is left.
+If this is too much for one step, finish the map, and say what is left.
 
-Done when csb can see a cartoon village on a flat map, and find each of its pictures in IMGEDTR.
+Done when csb can draw a fenced yard with a gate in IMGEDTR, and see the cartoon bee fly.
 
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, the number of pictures wherever a document names it, docs/dev/systems/Editors.md and Levels.md, docs/dev/IMGEDTR-Plan.md, docs/man/AI-Guide.md if a game does something new to show a cartoon, and SHVLCHCK-Pictures.agent.md. Make the page with all pictures with the art program. In docs/dev/Plan.md set the status of the step, write "What step 146 settled", and write the full prompt of step 147 (F20, sets and the map), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. There is no version on main after this step. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, the manual of IMGEDTR with a picture if the others have one, docs/dev/systems/Editors.md and Levels.md, docs/dev/IMGEDTR-Plan.md, and SHVLCHCK-Pictures.agent.md. Make the page with all pictures with the art program. In docs/dev/Plan.md set the status of the step, write "What step 147 settled", and write the full prompt of step 148 (F21, your own images), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. There is no version on main after this step. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
 
-Report in a few plain lines: what is new, the exact command that opens IMGEDTR in the Command Prompt, and what csb should judge. Attach the picture of the village, one sheet with all new pictures and their names, and a copy of the new Plan.md.
+Report in a few plain lines: what is new, the exact command that opens IMGEDTR in the Command Prompt, and what csb should judge. Attach a picture of the map page, one of the bee with its wings up and down, and a copy of the new Plan.md.
 ```
 
 ***
@@ -220,6 +218,18 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 146 settled
+
+Step F19b drew a village for the library on 2027-01-01, as version 27.1.0.21. [The making-of file](makingof/R27.01.00.21.md) has the list of pictures and what was tried, and [The editors](systems/Editors.md) the decisions that hold.
+
+- **26 new pictures, 187 together.** 20 are cartoons, the first ones for a flat map: four houses, a fence with gates, a hedge, two walls, four plants, seven things and a ground. Six are pixel art.
+- **All cartoons from above have one scale, one view and one light.** No recipe can choose another.
+- **A game shows them with `"pixelsPerTile": 96, "isSmooth": true`** in `ground.json`. Maps without `isSmooth` look exactly as before.
+- **Seven sets have all sixteen pieces,** and tests compare the edges of all that can be neighbors.
+- **The village is a test** with a saved picture, and a new cartoon for a map has to be in it.
+- **For step F20:** drawing on a map in the editor can use the same `MapGround`. Cartoons and pixel art cannot be on one map.
+- **Still weak:** csb has not judged the look. There are no cartoon people or animals for a flat map, so the village has nobody in it. The water has one picture and does not move. Only the wooden fences and the high wall have gates.
 
 ### What step 145 settled
 
@@ -680,8 +690,8 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 | **F17. IMGEDTR opens** | [What step 143 settled](#what-step-143-settled). Done in 27.1.0.18. The library with cards, tags, search and the Reserved tab | Look through all images. **You judge the look** | Opus 5.6, medium | 1.5 |
 | **F18b. Copy into a game, the button** | [What step 144 settled](#what-step-144-settled). Done in 27.1.0.19. The editor does what the command of F18a does, and can also swap a placeholder, with the code of the command `swap` | A click puts an image into a game | Sonnet 5.6, medium | 0.5 |
 | **F19. Change colors** | [What step 145 settled](#what-step-145-settled). Done in 27.1.0.20. Recolor an image and save it as a new one | Make a red house blue | Opus 5.6, high | 2 |
-| **F19b. Fill the gaps of the library** | [The next step](#the-next-step). About 25 pictures that are missing, drawn as one theme: houses, fences and walls. **Cartoons seen from above first,** then pixel art | A cartoon village on a flat map | Opus 5.6, high | 1.75 |
-| **F20. Sets and the map** | Pieces that belong together, such as fences. The cartoon bee also gets beating wings, because it is one picture without movements (csb, 2027-01-01) | Draw a fenced yard with a gate, and see the cartoon bee fly | Opus 5.6, medium | 1.5 |
+| **F19b. Fill the gaps of the library** | [What step 146 settled](#what-step-146-settled). Done in 27.1.0.21. 26 pictures that were missing, drawn as one theme: houses, fences and walls. **Cartoons seen from above first,** then pixel art | A cartoon village on a flat map | Opus 5.6, high | 1.75 |
+| **F20. Sets and the map** | [The next step](#the-next-step). Pieces that belong together, such as fences. The cartoon bee also gets beating wings, because it is one picture without movements (csb, 2027-01-01) | Draw a fenced yard with a gate, and see the cartoon bee fly | Opus 5.6, medium | 1.5 |
 | **F21. Your own images** | Drop in a file. The New tab with Keep, Redo and Remove | Add an image of your own | Sonnet 5.6, medium | 1.25 |
 | **F22. Finish IMGEDTR** | Manual, cartridge, the export for Windows, website. The download is published with F24's release | It stands on the shelf | Opus 5.6, medium | 1.5 |
 | **F23. The large trial** | Fresh AIs make three different games in the new way. Then the old copying (`--like`) is removed | Three small games that don't look alike | Opus 5.6, medium | 1.5 |

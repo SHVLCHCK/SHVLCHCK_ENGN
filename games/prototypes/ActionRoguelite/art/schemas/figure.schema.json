@@ -513,6 +513,213 @@
               "additionalProperties": false
             }
           },
+          "plates": {
+            "description": "Flat pieces with any corners, such as the gable of a house.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seen": {
+                  "description": "From where its corners are seen: 'fromTheFront', 'fromTheSide' or 'fromAbove'.",
+                  "enum": [
+                    "fromTheFront",
+                    "fromTheSide",
+                    "fromAbove"
+                  ]
+                },
+                "corners": {
+                  "description": "Its corners in the order around it, with two numbers each: to the right and up from the front, forward and up from the side, and to the right and forward from above.",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "from": {
+                  "description": "Where its thickness begins, in the direction in which it is seen: forward, to the right, or up.",
+                  "type": "number"
+                },
+                "to": {
+                  "description": "Where its thickness ends. It is more than 'from'.",
+                  "type": "number"
+                },
+                "roundness": {
+                  "description": "How round its edges are. Left out, they are sharp.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "seen",
+                "corners",
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "drums": {
+            "description": "Round shapes with a flat lower and upper end, such as a barrel.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "description": "The middle of its lower end: forward, up and to the figure's right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "height": {
+                  "description": "How high it is.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 1000
+                },
+                "below": {
+                  "description": "From its middle to its edge at the lower end.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "above": {
+                  "description": "The same at the upper end. Left out, it is as wide as below.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "roundness": {
+                  "description": "How round its edges are.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "turned": {
+                  "description": "How it is turned around the middle of its lower end, in degrees: its front up, its right side up, and around itself to the right.",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              },
+              "required": [
+                "at",
+                "height",
+                "below",
+                "roundness"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "copies": {
+            "description": "How the whole part is repeated, such as one tile of a roof. Left out, it is there once.",
+            "type": "object",
+            "properties": {
+              "rows": {
+                "description": "The rows of copies. The second one repeats the first row, and so on, so two of them make a field.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "description": "How many there are, with the first one.",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000
+                    },
+                    "step": {
+                      "description": "The way from each to the next: forward, up and to the figure's right. Left out, they are in one place.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "everySecond": {
+                      "description": "How far every second one is moved besides, such as in a wall of bricks. Left out, none is.",
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "turn": {
+                      "description": "How far each is turned further around the upright line through the middle of the file, in degrees. Left out, none is.",
+                      "type": "number",
+                      "minimum": -360,
+                      "maximum": 360
+                    }
+                  },
+                  "required": [
+                    "count"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "haveLines": {
+                "description": "True when each copy has a dark line around it, such as the stones of a wall. Left out, they look like one piece.",
+                "type": "boolean"
+              },
+              "unevenLight": {
+                "description": "How much lighter or darker a copy can be by chance. Left out, all are the same.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "unevenPlace": {
+                "description": "How far a copy can be away from its place by chance: forward, up and to the right. Left out, all are in their places.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          "within": {
+            "description": "Only what is inside this box is there, such as the tiles up to the edge of a roof. Left out, nothing is cut off.",
+            "type": "object",
+            "properties": {
+              "at": {
+                "description": "Its middle: forward, up and to the figure's right.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "size": {
+                "description": "From its middle to its sides: forward, up and to the figure's right.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "roundness": {
+                "description": "How round its edges are.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "turned": {
+                "description": "How it is turned, in degrees: its front up, its right side up, and around itself to the right.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "at",
+              "size",
+              "roundness"
+            ],
+            "additionalProperties": false
+          },
           "marks": {
             "description": "Flat colors on its surface, such as eyes. Later ones cover earlier ones.",
             "type": "array",

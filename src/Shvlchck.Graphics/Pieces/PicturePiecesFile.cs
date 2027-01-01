@@ -86,6 +86,7 @@ public sealed record PicturePiecesFile
             ("height", piece.Height),
             ("columns", piece.Columns),
             ("rows", piece.Rows),
+            ("gap", piece.Gap),
             ("left", piece.Left),
             ("top", piece.Top),
             ("below", piece.Below),
@@ -127,6 +128,12 @@ public sealed record PicturePiece
     /// <summary>Gets how many versions stand above each other.</summary>
     [DataValue("How many versions stand above each other. In a ground from above they are the pictures of its movement. Left out, there is one.", Minimum = 1)]
     public int? Rows { get; init; }
+
+    /// <summary>Gets how many pixels are between two versions that stand side by side.</summary>
+    [DataValue(
+        "How many pixels are between two versions that stand side by side. Pictures that are drawn smooth need it, or a little of one shows in the other. Left out, there are none.",
+        Minimum = 0)]
+    public int? Gap { get; init; }
 
     /// <summary>Gets how far its left side is from the left side of its tile, seen from the side.</summary>
     [DataValue("Seen from the side: how far its left side is to the right of the left side of its tile.")]

@@ -11,8 +11,6 @@ internal sealed class CartoonFigure
 {
     public const string ErrorCode = "CARTOON1";
 
-    private const int NumbersOfAPlace = 3;
-
     private CartoonFigure(CartoonFigureFile file, IReadOnlyDictionary<string, CartoonPiece> pieces)
     {
         File = file;
@@ -46,7 +44,7 @@ internal sealed class CartoonFigure
             return new CartoonFigure(
                 file, file.Pictures.ToDictionary(pair => pair.Key, pair => CreatePiece(pair.Key, pair.Value, file, colors, fileName)));
         }
-        catch (ArtFileException exception)
+        catch (CartoonFileException exception)
         {
             throw new ShvlchckException(ErrorCode, $"{fileName}: {exception.Message}");
         }
@@ -57,22 +55,22 @@ internal sealed class CartoonFigure
     {
         if (entry.Parts.Count == 0 || entry.Around.Count == 0 || entry.Above.Count == 0)
         {
-            throw new ArtFileException($"The picture '{name}' needs at least one part, and one number each in 'around' and 'above'.");
+            throw new CartoonFileException($"The picture '{name}' needs at least one part, and one number each in 'around' and 'above'.");
         }
 
         JointPlace hangs = JointedPictures.FindHangingPlace(file.Build, name, fileName);
         bool isAlsoMirrored = file.Build.Parts.Any(part => part.Picture == name && part.IsMirrored == true);
-        List<string> joints = [];
+        CartoonPartBuilder builder = new(colors, staysWhole: true);
         List<SolidCartoonPart> parts = [];
 
         foreach (string partName in entry.Parts)
         {
-            CartoonPart part = file.Parts.GetValueOrDefault(partName) ?? throw new ArtFileException($"The picture '{name}' needs the part '{partName}', which is missing.");
-            parts.Add(CreatePart(partName, part, colors, joints, isOnLeft: false));
+            CartoonPart part = file.Parts.GetValueOrDefault(partName) ?? throw new CartoonFileException($"The picture '{name}' needs the part '{partName}', which is missing.");
+            parts.AddRange(builder.Create(partName, part));
 
             if (part.IsOnBothSides == true && !isAlsoMirrored)
             {
-                parts.Add(CreatePart(partName, part, colors, joints, isOnLeft: true));
+                parts.AddRange(builder.Create(partName, part, isOnLeft: true));
             }
         }
 
@@ -83,139 +81,8 @@ internal sealed class CartoonFigure
     {
         return numbers.Count == 4
             ? new Sphere(new Vector3(numbers[0], numbers[1], numbers[2]), numbers[3])
-            : throw new ArtFileException("A ball in 'openAt' needs four numbers.");
+            : throw new CartoonFileException("A ball in 'openAt' needs four numbers.");
     }
-
-    private static SolidCartoonPart CreatePart(string name, CartoonPart part, CartoonColorsFile colors, List<string> joints, bool isOnLeft)
-    {
-        List<IRoundShape> shapes =
-        [
-            .. (part.Balls ?? []).Select(ball => CreateBall(ball, isOnLeft)),
-            .. (part.Sticks ?? []).SelectMany(stick => CreateStick(stick, isOnLeft)),
-            .. (part.Boxes ?? []).Select(box => CreateBox(box, isOnLeft)),
-        ];
-
-        if (shapes.Count == 0)
-        {
-            throw new ArtFileException($"The part '{name}' has no balls, sticks or boxes.");
-        }
-
-        IRoundShape[] cuts = [.. (part.Cuts ?? []).Select(ball => CreateBall(ball, isOnLeft))];
-
-        return new SolidCartoonPart(
-            new BlendedShape(shapes, cuts, part.Blend ?? 0f),
-            FindColor(colors, part.Color),
-            part.Lighter ?? 0f,
-            FindJoint(joints, part.JoinedWith ?? (isOnLeft ? $"{name}, left" : name)),
-            [.. (part.Marks ?? []).SelectMany(mark => CreateMarks(mark, colors, isOnLeft))]);
-    }
-
-    private static int FindJoint(List<string> joints, string name)
-    {
-        if (!joints.Contains(name))
-        {
-            joints.Add(name);
-        }
-
-        return joints.IndexOf(name);
-    }
-
-    private static CartoonColor FindColor(CartoonColorsFile colors, string name)
-    {
-        return colors.Colors.TryGetValue(name, out CartoonColor? color)
-            ? color
-            : throw new ArtFileException($"There is no color '{name}' in {CartoonColorsFile.FileName}.");
-    }
-
-    private static StretchedBall CreateBall(CartoonBall ball, bool isOnLeft)
-    {
-        return new StretchedBall(ReadPlace(ball.At, isOnLeft), ReadPlace(ball.Size, isOnLeft: false), ReadTurn(ball.Turned, isOnLeft));
-    }
-
-    private static RoundBox CreateBox(CartoonBox box, bool isOnLeft)
-    {
-        return new RoundBox(
-            ReadPlace(box.At, isOnLeft), ReadPlace(box.Size, isOnLeft: false), box.Roundness, ReadTurn(box.Turned, isOnLeft));
-    }
-
-    private static IEnumerable<IRoundShape> CreateStick(CartoonStick stick, bool isOnLeft)
-    {
-        if (stick.Points.Count < 2 || stick.Thickness.Count != stick.Points.Count)
-        {
-            throw new ArtFileException("A stick needs at least two points, and a thickness for each of them.");
-        }
-
-        for (int index = 1; index < stick.Points.Count; index++)
-        {
-            yield return new RoundPiece(
-                ReadPlace(stick.Points[index - 1], isOnLeft),
-                ReadPlace(stick.Points[index], isOnLeft),
-                stick.Thickness[index - 1],
-                stick.Thickness[index]);
-        }
-    }
-
-    private static IEnumerable<SolidCartoonMark> CreateMarks(CartoonMark mark, CartoonColorsFile colors, bool isOnLeft)
-    {
-        Color color = FindColor(colors, mark.Color).Get(mark.Tone);
-        yield return new SolidCartoonMark(CreateStencil(mark, isOnLeft), color, mark.IsOnBack == true);
-
-        if (mark.IsOnBothSides == true)
-        {
-            yield return new SolidCartoonMark(CreateStencil(mark, !isOnLeft), color, mark.IsOnBack == true);
-        }
-    }
-
-    /// <summary>A mark is a flat shape. It is cut out of space along the way that the figure looks.</summary>
-    private static IRoundShape CreateStencil(CartoonMark mark, bool isOnLeft)
-    {
-        if (mark is { At: [float up, float right], Size: [float height, float width], Line: null })
-        {
-            Vector3 place = ReadPlace([0f, up, right], isOnLeft);
-            return new StretchedBall(place, new Vector3(1f, height, width), Quaternion.Identity);
-        }
-
-        if (mark is { Line.Count: >= 2, Thickness: float thickness, At: null })
-        {
-            CartoonStick stick = new()
-            {
-                Points = [.. mark.Line.Select(corner => (IReadOnlyList<float>)[0f, .. corner])],
-                Thickness = [.. mark.Line.Select(_ => thickness)],
-            };
-            return new BlendedShape([.. CreateStick(stick, isOnLeft)], [], blend: 0f);
-        }
-
-        throw new ArtFileException("A mark needs either 'at' and 'size' with two numbers each, or 'line' and 'thickness'.");
-    }
-
-    private static Vector3 ReadPlace(IReadOnlyList<float> numbers, bool isOnLeft)
-    {
-        if (numbers.Count != NumbersOfAPlace)
-        {
-            throw new ArtFileException($"A place needs three numbers, but one has {numbers.Count}.");
-        }
-
-        return new Vector3(numbers[0], numbers[1], isOnLeft ? -numbers[2] : numbers[2]);
-    }
-
-    private static Quaternion ReadTurn(IReadOnlyList<float>? degrees, bool isOnLeft)
-    {
-        if (degrees is null)
-        {
-            return Quaternion.Identity;
-        }
-
-        Vector3 turn = ReadPlace(degrees, isOnLeft: false);
-
-        // In a mirror, only the turn that lifts the front stays the same.
-        float mirrored = isOnLeft ? -1f : 1f;
-        return Quaternion.CreateFromAxisAngle(Vector3.UnitY, float.DegreesToRadians(-turn.Z * mirrored))
-            * Quaternion.CreateFromAxisAngle(Vector3.UnitZ, float.DegreesToRadians(turn.X))
-            * Quaternion.CreateFromAxisAngle(Vector3.UnitX, float.DegreesToRadians(-turn.Y * mirrored));
-    }
-
-    /// <summary>A mistake in a file, before it is known which one.</summary>
-    private sealed class ArtFileException(string message) : Exception(message);
 }
 
 /// <summary>What is drawn alone, because it moves together, such as a hand.</summary>
@@ -227,6 +94,15 @@ internal sealed record CartoonPiece(
     IReadOnlyList<SolidCartoonPart> Parts, JointPlace Hangs, CartoonPieceEntry Entry, IReadOnlyList<Sphere> OpenPlaces)
 {
     public Sphere Bounds { get; } = Parts.Select(part => part.Shape.Bounds).Aggregate((all, next) => all.Hold(next));
+
+    /// <summary>Draws it from one side.</summary>
+    /// <param name="file">The figure, for its lines and light.</param>
+    /// <param name="around">From where it is seen, in degrees around it. 0 is its front.</param>
+    /// <param name="above">How far from above, in degrees.</param>
+    public CartoonDrawing Draw(CartoonFigureFile file, float around, float above)
+    {
+        return new CartoonPainter(CartoonLook.From(file), CartoonSight.Find(file, this, around, above), Parts, OpenPlaces).Draw();
+    }
 }
 
 /// <summary>One part of a figure.</summary>
@@ -238,11 +114,34 @@ internal sealed record CartoonPiece(
 internal sealed record SolidCartoonPart(
     IRoundShape Shape, CartoonColor Color, float Lighter, int Joint, IReadOnlyList<SolidCartoonMark> Marks)
 {
+    /// <summary>Gets the way back to where the file describes a part that was moved, or null for one that is there.</summary>
+    private Matrix4x4? Back { get; init; }
+
+    /// <summary>Gives the same part at another place, with everything on its surface.</summary>
+    /// <param name="move">Where it goes. It can be turned and mirrored, but must keep its size.</param>
+    public SolidCartoonPart Move(Matrix4x4 move)
+    {
+        return Matrix4x4.Invert(move, out Matrix4x4 back)
+            ? this with { Shape = new MovedShape(Shape, move), Back = Back is Matrix4x4 earlier ? back * earlier : back }
+            : throw new ArgumentException("The part would be flat.", nameof(move));
+    }
+
     /// <summary>Gives the color of a mark at a place of the surface, or null where there is none.</summary>
     /// <param name="place">The place.</param>
     /// <param name="normal">Which way the surface faces there.</param>
     public Color? FindMark(Vector3 place, Vector3 normal)
     {
+        if (Marks.Count == 0)
+        {
+            return null;
+        }
+
+        if (Back is Matrix4x4 back)
+        {
+            place = Vector3.Transform(place, back);
+            normal = Vector3.TransformNormal(normal, back);
+        }
+
         Vector3 onStencil = place with { X = 0f };
 
         for (int index = Marks.Count - 1; index >= 0; index--)
