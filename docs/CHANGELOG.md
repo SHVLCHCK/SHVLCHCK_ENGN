@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.0.0 to 27.1.0.15.
+Versions after 27.1.0.0 to 27.1.0.16.
 
 ### Added
 
@@ -33,6 +33,7 @@ Versions after 27.1.0.0 to 27.1.0.15.
 - [`compose`](man/Command-Line.md#compose), a command that composes a song from a seed and saves it as a project of the Soundtrack Editor.
 - A clock with laps and checkpoints for any game, also for a ball on a course or somebody who runs.
 - [`MenuFlow` and `PlayerPages`](man/AI-Guide.md#from-one-menu-to-the-next) lead from one menu to the next and make the pages for settings, keys and the manual, so that a game no longer needs its own code for it.
+- [A walk that plays like a person](dev/DEVELOPMENT.md#walk-through-the-games-like-a-person), for work on the engine: it opens Common Ground and Starter in a real window, presses the buttons of every space, and makes a page with a picture of each.
 - `DataMistake` creates the error for a mistake in a data file that only a game can find.
 - `GraphicsDevice.White`, one white pixel for plain squares, boxes and lines in any color, so that no game has to make its own.
 - `MovesFile.GetSeconds` says how long a move of a fight takes.

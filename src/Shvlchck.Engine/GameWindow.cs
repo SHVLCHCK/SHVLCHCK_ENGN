@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Platform;
 
@@ -15,6 +15,9 @@ public sealed class GameWindow
     /// <summary>The window for everything that a person has to do or gets, or null when nobody is there.</summary>
     private readonly PlatformWindow? player;
 
+    /// <summary>The window for the keyboard, or null when nobody types.</summary>
+    private readonly PlatformWindow? typist;
+
     private readonly List<FileQuestion> fileQuestions = [];
     private readonly List<string> unopenedFolders = [];
     private readonly List<string> unopenedWebPages = [];
@@ -25,11 +28,16 @@ public sealed class GameWindow
     /// Whether a recording plays in the window. The program then opens no windows for files and copies nothing, because the player who
     /// did that is not there.
     /// </param>
-    internal GameWindow(PlatformWindow? window, LicenseNotices? licenses, bool isPlayingRecording = false)
+    /// <param name="isWatched">
+    /// Whether a test plays in the window as a person would. It can type, but the rest is the same as for a recording, because somebody else
+    /// uses the computer.
+    /// </param>
+    internal GameWindow(PlatformWindow? window, LicenseNotices? licenses, bool isPlayingRecording = false, bool isWatched = false)
     {
         this.window = window;
         this.licenses = licenses;
-        player = isPlayingRecording ? null : window;
+        player = isPlayingRecording || isWatched ? null : window;
+        typist = isPlayingRecording ? null : window;
     }
 
     /// <summary>Gets or sets whether the game covers the whole screen.</summary>
@@ -156,7 +164,7 @@ public sealed class GameWindow
         set
         {
             field = value;
-            player?.Typing = value;
+            typist?.Typing = value;
         }
     }
 

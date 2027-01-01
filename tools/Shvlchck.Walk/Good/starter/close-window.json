@@ -1,0 +1,16 @@
+[
+  {
+    "action": "close the window",
+    "control": "",
+    "state": {
+      "screen": "title",
+      "selectedMenuItem": "play",
+      "note": "Move around until the time is up",
+      "secondsLeft": "20",
+      "position.x": "0",
+      "position.y": "0",
+      "bumps": "0",
+      "playerFileProblem": "none"
+    }
+  }
+]

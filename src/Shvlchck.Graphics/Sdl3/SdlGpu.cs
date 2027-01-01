@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Platform.Sdl3;
 
@@ -181,6 +181,10 @@ internal static unsafe partial class SdlGpu
         uint height,
         uint depth,
         [MarshalAs(UnmanagedType.U1)] bool cycle);
+
+    /// <summary>Copies a part of a texture to another one, which can be the picture of a window. Only allowed between passes.</summary>
+    [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_BlitGPUTexture")]
+    public static partial void BlitTexture(SdlGpuCommandBuffer* commandBuffer, in SdlGpuBlitInfo info);
 
     /// <summary>Fills all smaller copies of a texture from its largest one. Only allowed between passes.</summary>
     [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_GenerateMipmapsForGPUTexture")]

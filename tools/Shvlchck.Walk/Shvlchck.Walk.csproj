@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Plays Common Ground and Starter in their real windows, as a person would, and writes a page with a picture of every space.
+       docs/dev/DEVELOPMENT.md says how to start it. No game uses it, so no exported game has it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../games/Spaces/src/Spaces.csproj" />
+    <ProjectReference Include="../../games/Starter/src/Starter.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Walk.Tests" />
+  </ItemGroup>
+
+</Project>

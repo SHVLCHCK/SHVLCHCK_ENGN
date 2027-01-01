@@ -1,0 +1,104 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "story/talking",
+      "selectedPlace": "story/talking",
+      "selectedState": "built",
+      "topText": "Noted: -",
+      "player.x": "7.5",
+      "player.y": "5",
+      "facts": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Up arrow",
+    "state": {
+      "screen": "playing",
+      "space": "story/talking",
+      "selectedPlace": "story/talking",
+      "selectedState": "built",
+      "topText": "Noted: -",
+      "player.x": "7.5",
+      "player.y": "6.49",
+      "facts": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left arrow",
+    "state": {
+      "screen": "playing",
+      "space": "story/talking",
+      "selectedPlace": "story/talking",
+      "selectedState": "built",
+      "topText": "Noted: -",
+      "player.x": "6.01",
+      "player.y": "6.59",
+      "facts": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Down arrow",
+    "state": {
+      "screen": "playing",
+      "space": "story/talking",
+      "selectedPlace": "story/talking",
+      "selectedState": "built",
+      "topText": "Noted: -",
+      "player.x": "5.91",
+      "player.y": "5.1",
+      "facts": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Right arrow",
+    "state": {
+      "screen": "playing",
+      "space": "story/talking",
+      "selectedPlace": "story/talking",
+      "selectedState": "built",
+      "topText": "Noted: -",
+      "player.x": "7.4",
+      "player.y": "5",
+      "facts": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "story/talking",
+      "selectedPlace": "story/talking",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Noted: -",
+      "player.x": "7.5",
+      "player.y": "5",
+      "facts": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "story/talking",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

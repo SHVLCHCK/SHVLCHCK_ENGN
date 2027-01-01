@@ -65,6 +65,7 @@
     <Project Path="tools/Shvlchck.Measuring/Shvlchck.Measuring.csproj" />
     <Project Path="tools/Shvlchck.PictureLibrary/Shvlchck.PictureLibrary.csproj" />
     <Project Path="tools/Shvlchck.PixelArt/Shvlchck.PixelArt.csproj" />
+    <Project Path="tools/Shvlchck.Walk/Shvlchck.Walk.csproj" />
   </Folder>
   <Folder Name="/games/">
     <Project Path="games/CommonGround/art/CommonGround.Art.csproj" />
@@ -149,5 +150,6 @@
     <Project Path="tests/Shvlchck.Shelf.Tests/Shvlchck.Shelf.Tests.csproj" />
     <Project Path="tests/Shvlchck.ActionRoguelite.Tests/Shvlchck.ActionRoguelite.Tests.csproj" />
     <Project Path="tests/Shvlchck.Spaces.Tests/Shvlchck.Spaces.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Walk.Tests/Shvlchck.Walk.Tests.csproj" />
   </Folder>
 </Solution>

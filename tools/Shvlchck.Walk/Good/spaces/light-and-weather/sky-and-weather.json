@@ -1,0 +1,174 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/sky-and-weather",
+      "selectedPlace": "light-and-weather/sky-and-weather",
+      "selectedState": "built",
+      "topText": "09:09, clear",
+      "player.x": "16.5",
+      "player.y": "6",
+      "hours": "9.16",
+      "weather": "clear",
+      "weatherShare": "0",
+      "wetness": "0",
+      "snowCover": "0",
+      "footprints": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Up arrow",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/sky-and-weather",
+      "selectedPlace": "light-and-weather/sky-and-weather",
+      "selectedState": "built",
+      "topText": "09:15, clear",
+      "player.x": "16.5",
+      "player.y": "7.49",
+      "hours": "9.25",
+      "weather": "clear",
+      "weatherShare": "0",
+      "wetness": "0",
+      "snowCover": "0",
+      "footprints": "2",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left arrow",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/sky-and-weather",
+      "selectedPlace": "light-and-weather/sky-and-weather",
+      "selectedState": "built",
+      "topText": "09:24, clear",
+      "player.x": "15.01",
+      "player.y": "7.59",
+      "hours": "9.41",
+      "weather": "clear",
+      "weatherShare": "0",
+      "wetness": "0",
+      "snowCover": "0",
+      "footprints": "5",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Down arrow",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/sky-and-weather",
+      "selectedPlace": "light-and-weather/sky-and-weather",
+      "selectedState": "built",
+      "topText": "09:34, clear",
+      "player.x": "14.91",
+      "player.y": "6.1",
+      "hours": "9.57",
+      "weather": "clear",
+      "weatherShare": "0",
+      "wetness": "0",
+      "snowCover": "0",
+      "footprints": "8",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Right arrow",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/sky-and-weather",
+      "selectedPlace": "light-and-weather/sky-and-weather",
+      "selectedState": "built",
+      "topText": "09:43, clear",
+      "player.x": "16.4",
+      "player.y": "6",
+      "hours": "9.73",
+      "weather": "clear",
+      "weatherShare": "0",
+      "wetness": "0",
+      "snowCover": "0",
+      "footprints": "10",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "change",
+    "control": "C",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/sky-and-weather",
+      "selectedPlace": "light-and-weather/sky-and-weather",
+      "selectedState": "built",
+      "topText": "09:49, rain",
+      "player.x": "16.5",
+      "player.y": "6",
+      "hours": "9.83",
+      "weather": "rain",
+      "weatherShare": "0.04",
+      "wetness": "0",
+      "snowCover": "0",
+      "footprints": "10",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/sky-and-weather",
+      "selectedPlace": "light-and-weather/sky-and-weather",
+      "selectedState": "built",
+      "topText": "10:03, rain",
+      "player.x": "16.5",
+      "player.y": "6",
+      "hours": "10.06",
+      "weather": "rain",
+      "weatherShare": "0.16",
+      "wetness": "0.02",
+      "snowCover": "0",
+      "footprints": "10",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "light-and-weather/sky-and-weather",
+      "selectedPlace": "light-and-weather/sky-and-weather",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "10:15, rain",
+      "player.x": "16.5",
+      "player.y": "6",
+      "hours": "10.26",
+      "weather": "rain",
+      "weatherShare": "0.41",
+      "wetness": "0.05",
+      "snowCover": "0",
+      "footprints": "10",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "light-and-weather/sky-and-weather",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

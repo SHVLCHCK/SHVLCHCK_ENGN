@@ -1,0 +1,121 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "levels/levels-that-change",
+      "selectedPlace": "levels/levels-that-change",
+      "selectedState": "built",
+      "topText": "Plan 566562, room: start-room. Visited: 1",
+      "player.x": "8.5",
+      "player.y": "1",
+      "plan": "566562",
+      "place": "0",
+      "room": "start-room",
+      "isMirrored": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "levels/levels-that-change",
+      "selectedPlace": "levels/levels-that-change",
+      "selectedState": "built",
+      "topText": "Plan 745782, room: start-room. Visited: 1",
+      "player.x": "9.5",
+      "player.y": "1",
+      "plan": "745782",
+      "place": "0",
+      "room": "start-room",
+      "isMirrored": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Up arrow",
+    "state": {
+      "screen": "playing",
+      "space": "levels/levels-that-change",
+      "selectedPlace": "levels/levels-that-change",
+      "selectedState": "built",
+      "topText": "Plan 745782, room: start-room. Visited: 1",
+      "player.x": "9.5",
+      "player.y": "2.49",
+      "plan": "745782",
+      "place": "0",
+      "room": "start-room",
+      "isMirrored": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left arrow",
+    "state": {
+      "screen": "playing",
+      "space": "levels/levels-that-change",
+      "selectedPlace": "levels/levels-that-change",
+      "selectedState": "built",
+      "topText": "Plan 745782, room: start-room. Visited: 1",
+      "player.x": "8.01",
+      "player.y": "2.59",
+      "plan": "745782",
+      "place": "0",
+      "room": "start-room",
+      "isMirrored": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Down arrow",
+    "state": {
+      "screen": "playing",
+      "space": "levels/levels-that-change",
+      "selectedPlace": "levels/levels-that-change",
+      "selectedState": "built",
+      "topText": "Plan 745782, room: start-room. Visited: 1",
+      "player.x": "7.91",
+      "player.y": "1.1",
+      "plan": "745782",
+      "place": "0",
+      "room": "start-room",
+      "isMirrored": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Right arrow",
+    "state": {
+      "screen": "playing",
+      "space": "levels/levels-that-change",
+      "selectedPlace": "levels/levels-that-change",
+      "selectedState": "built",
+      "topText": "Plan 745782, room: start-room. Visited: 1",
+      "player.x": "9.4",
+      "player.y": "1",
+      "plan": "745782",
+      "place": "0",
+      "room": "start-room",
+      "isMirrored": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "levels/levels-that-change",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

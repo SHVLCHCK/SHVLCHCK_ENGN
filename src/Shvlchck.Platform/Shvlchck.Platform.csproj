@@ -13,6 +13,9 @@
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Platform.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Videos.Tests" />
+    <!-- A test that plays like a person, in tools/Shvlchck.Walk. -->
+    <InternalsVisibleTo Include="Shvlchck.Walk" />
+    <InternalsVisibleTo Include="Shvlchck.Walk.Tests" />
   </ItemGroup>
 
   <!--

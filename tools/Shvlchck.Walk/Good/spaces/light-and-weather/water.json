@@ -1,0 +1,158 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/water",
+      "selectedPlace": "light-and-weather/water",
+      "selectedState": "built",
+      "topText": "Mountain lake: everything that touches the water makes rings. The river carries the brown block.",
+      "swimmer.x": "-4",
+      "swimmer.y": "0",
+      "water": "Mountain lake",
+      "drift.x": "6.5",
+      "drift.y": "1.36",
+      "drift.z": "-9.43",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Up arrow",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/water",
+      "selectedPlace": "light-and-weather/water",
+      "selectedState": "built",
+      "topText": "Mountain lake: everything that touches the water makes rings. The river carries the brown block.",
+      "swimmer.x": "-4",
+      "swimmer.y": "-0.83",
+      "water": "Mountain lake",
+      "drift.x": "6.5",
+      "drift.y": "1.36",
+      "drift.z": "-9.1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left arrow",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/water",
+      "selectedPlace": "light-and-weather/water",
+      "selectedState": "built",
+      "topText": "Mountain lake: everything that touches the water makes rings. The river carries the brown block.",
+      "swimmer.x": "-4.83",
+      "swimmer.y": "-0.83",
+      "water": "Mountain lake",
+      "drift.x": "6.5",
+      "drift.y": "1.36",
+      "drift.z": "-8.54",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Down arrow",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/water",
+      "selectedPlace": "light-and-weather/water",
+      "selectedState": "built",
+      "topText": "Mountain lake: everything that touches the water makes rings. The river carries the brown block.",
+      "swimmer.x": "-4.83",
+      "swimmer.y": "-0",
+      "water": "Mountain lake",
+      "drift.x": "6.5",
+      "drift.y": "1.36",
+      "drift.z": "-7.97",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Right arrow",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/water",
+      "selectedPlace": "light-and-weather/water",
+      "selectedState": "built",
+      "topText": "Mountain lake: everything that touches the water makes rings. The river carries the brown block.",
+      "swimmer.x": "-4",
+      "swimmer.y": "-0",
+      "water": "Mountain lake",
+      "drift.x": "6.5",
+      "drift.y": "1.36",
+      "drift.z": "-7.4",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/water",
+      "selectedPlace": "light-and-weather/water",
+      "selectedState": "built",
+      "topText": "Mountain lake: everything that touches the water makes rings. The river carries the brown block.",
+      "swimmer.x": "-4",
+      "swimmer.y": "-0",
+      "water": "Mountain lake",
+      "drift.x": "6.5",
+      "drift.y": "1.36",
+      "drift.z": "-7.05",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "change",
+    "control": "C",
+    "state": {
+      "screen": "playing",
+      "space": "light-and-weather/water",
+      "selectedPlace": "light-and-weather/water",
+      "selectedState": "built",
+      "topText": "Swimming pool: everything that touches the water makes rings. The river carries the brown block.",
+      "swimmer.x": "-4",
+      "swimmer.y": "-0",
+      "water": "Swimming pool",
+      "drift.x": "6.5",
+      "drift.y": "1.36",
+      "drift.z": "-6.71",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "light-and-weather/water",
+      "selectedPlace": "light-and-weather/water",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Swimming pool: everything that touches the water makes rings. The river carries the brown block.",
+      "swimmer.x": "-4",
+      "swimmer.y": "-0",
+      "water": "Swimming pool",
+      "drift.x": "6.5",
+      "drift.y": "1.36",
+      "drift.z": "-5.99",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "light-and-weather/water",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

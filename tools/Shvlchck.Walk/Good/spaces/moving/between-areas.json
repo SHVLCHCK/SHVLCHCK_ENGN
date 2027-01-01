@@ -1,0 +1,110 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "moving/between-areas",
+      "selectedPlace": "moving/between-areas",
+      "selectedState": "built",
+      "topText": "You are in the first area. Walk onto a colored tile to go to another area.",
+      "area": "moving/between-areas/placeholder_first-area.json",
+      "player.x": "5.5",
+      "player.y": "5",
+      "isOnTheWay": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Up arrow",
+    "state": {
+      "screen": "playing",
+      "space": "moving/between-areas",
+      "selectedPlace": "moving/between-areas",
+      "selectedState": "built",
+      "topText": "You are in the first area. Walk onto a colored tile to go to another area.",
+      "area": "moving/between-areas/placeholder_first-area.json",
+      "player.x": "5.5",
+      "player.y": "6.2",
+      "isOnTheWay": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left arrow",
+    "state": {
+      "screen": "playing",
+      "space": "moving/between-areas",
+      "selectedPlace": "moving/between-areas",
+      "selectedState": "built",
+      "topText": "You are in the first area. Walk onto a colored tile to go to another area.",
+      "area": "moving/between-areas/placeholder_first-area.json",
+      "player.x": "4.01",
+      "player.y": "6.2",
+      "isOnTheWay": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Down arrow",
+    "state": {
+      "screen": "playing",
+      "space": "moving/between-areas",
+      "selectedPlace": "moving/between-areas",
+      "selectedState": "built",
+      "topText": "You are in the first area. Walk onto a colored tile to go to another area.",
+      "area": "moving/between-areas/placeholder_first-area.json",
+      "player.x": "3.91",
+      "player.y": "4.71",
+      "isOnTheWay": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Right arrow",
+    "state": {
+      "screen": "playing",
+      "space": "moving/between-areas",
+      "selectedPlace": "moving/between-areas",
+      "selectedState": "built",
+      "topText": "You are in the first area. Walk onto a colored tile to go to another area.",
+      "area": "moving/between-areas/placeholder_first-area.json",
+      "player.x": "5.4",
+      "player.y": "4.61",
+      "isOnTheWay": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "moving/between-areas",
+      "selectedPlace": "moving/between-areas",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "You are in the first area. Walk onto a colored tile to go to another area.",
+      "area": "moving/between-areas/placeholder_first-area.json",
+      "player.x": "5.5",
+      "player.y": "4.61",
+      "isOnTheWay": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "moving/between-areas",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

@@ -32,6 +32,9 @@
     <InternalsVisibleTo Include="Shvlchck.SoundMaking.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Voices.Tests" />
     <InternalsVisibleTo Include="SFXEDTR.Manual" />
+    <!-- A test that plays like a person begins each place with the same random numbers. -->
+    <InternalsVisibleTo Include="Shvlchck.Walk" />
+    <InternalsVisibleTo Include="Shvlchck.Walk.Tests" />
   </ItemGroup>
 
 </Project>

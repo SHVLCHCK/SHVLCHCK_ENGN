@@ -43,8 +43,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [138. Copy an image into a game](#what-step-138-settled) | Done | A command puts a house, a villager and a fence into a game | Opus 5.6 | high |
 | [139. Use the same names everywhere](#what-step-139-settled) | Done | Games play as before | Opus 5.6 | high |
 | [140. Keep one of each](#what-step-140-settled) | Done | Games play as before | Opus 5.6 | high |
-| [141. Test like a person plays](#the-next-step) | Next | A page with pictures of every space | Opus 5.6 | medium |
-| [142. Start a new game the new way](#part-4-make-it-good) | Waiting | A game with two spaces and real pictures | Opus 5.6 | high |
+| [141. Test like a person plays](#what-step-141-settled) | Done | A page with pictures of every space | Opus 5.6 | medium |
+| [142. Start a new game the new way](#the-next-step) | Next | A game with two spaces and real pictures | Opus 5.6 | high |
 | [143. Open IMGEDTR](#part-5-image-editor-and-release) | Waiting | All images, to look through | Opus 5.6 | medium |
 | [144. Copy with a button](#part-5-image-editor-and-release) | Waiting | A click puts an image into a game | Sonnet 5.6 | medium |
 | [145. Change colors](#part-5-image-editor-and-release) | Waiting | A red house turns blue | Opus 5.6 | high |
@@ -63,47 +63,53 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 141: Test like a person plays
+### Step 142: Start a new game the new way
 
-Step F15 of [the foundation round](#part-4-make-it-good). Its version is 27.1.0.16.
+Step F16 of [the foundation round](#part-4-make-it-good). Its version is 27.1.0.17.
 
-**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** it is new in the engine and goes down to the window, the keyboard and the gamepad, where a mistake can take the PC away from csb or make a test that fails now and then. That speaks for Opus. Medium is enough, because nothing that games use changes, and every result can be seen in a picture.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the commands and the folders they make are what every later game stands on, and changing them afterward touches all of those games. Copying the code of a space into another game so that it builds is new and hard to get right for 39 places. The trial of F4 also showed that a good-looking command is not enough: fresh AIs have to find it easier than writing their own. That speaks for high.
 
 ```text
-Do step 141 of the SHVLCHCK game engine, which is step F15 of the foundation round: a test that plays like a person. It opens the real window, presses real buttons, goes into every space of Common Ground and takes a picture. Its version is 27.1.0.16.
+Do step 142 of the SHVLCHCK game engine, which is step F16 of the foundation round: start a new game the new way. A game begins nearly empty, takes the spaces that it needs from Common Ground, and swaps the placeholders for real pictures. Its version is 27.1.0.17.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 140 settled", and F15 with "F15: how" in chapter 3 of "The foundation round". Then read docs/dev/systems/Engine-Base.md and Menus.md, docs/dev/DEVELOPMENT.md about the recorded runs of Common Ground, .github/agents/SHVLCHCK-Development.agent.md and .github/agents/Dotnet-CSharp-TestsAndDebugging.agent.md, and the code in src/Shvlchck.Platform (PlatformWindow, InputDevices, Gamepad), src/Shvlchck.Engine (GameRunner, WindowedGame, LiveInput, HeadlessRun) and games/Spaces/src/Map. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep", because the build outputs make other searches slow.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 141 settled", "What step 129 settled", and F16 with "F16: the commands" in chapter 3 of "The foundation round". Then read docs/dev/Taking-a-Space.md, "What F16 should know" in docs/dev/makingof/R27.01.00.13.md, games/Spaces/docs/man/README.md, docs/man/Command-Line.md, docs/dev/systems/Editors.md and Menus.md, .github/agents/SHVLCHCK-NewGame.agent.md and SHVLCHCK-AIFirst.agent.md, and the code in tools/Shvlchck.Cli/New, tools/Shvlchck.Cli/Pictures, tools/Shvlchck.PictureLibrary, games/Starter and games/Spaces/src/Shared. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep", because the build outputs make other searches slow.
 
 WHAT IS MISSING TODAY
-HeadlessGame plays a game without a window. Its keys begin behind the keyboard, so nobody tests the window, the way from a key or a gamepad into the game, the real loop with its clock, or the picture that arrives in the window. That is what this step is for. What HeadlessGame tests already is not tested again.
+- "new" copies Starter with its round of a ball, and about ten files have to be deleted before something else can be built.
+- To take a space, somebody has to read a table in Taking-a-Space.md and copy folders, data, schemas, sounds, keys and libraries by hand. In the trial of F4, no AI did that.
+- A game made from a space looks plain. In the trial, the games from a corner of the old Common Ground looked better, because a corner brings pictures, music and best times.
 
-CSB USES THE PC AT THE SAME TIME. These rules come before everything else:
-- Never move the mouse, press a key of the system or take a picture of the screen. All input goes as SDL events into our own window only, and the gamepad is a virtual one of SDL. Pictures are of our own window only, read back from the graphics card.
-- The window does not take the focus from another program, and no sound is heard.
-- It never runs with the usual tests. It runs when somebody starts it by name, before a release or when csb says that the PC is free. While you build it, open one window for a short time and close it again, and close nothing that you did not start.
+csb uses the PC at the same time. Never use the system's mouse or keyboard, and take no picture of the screen. Look at games with "run" and with tools/Shvlchck.Walk, which stays behind the other windows. Close only what you started. Make trial games in a temporary folder, never in D:\SHVLCHCKGames, where csb's own games are.
 
-PART 1: THE WAY INTO THE WINDOW
-1. Find out first, with a small trial, what SDL allows, and write it into docs/dev/makingof/R27.01.00.16.md: whether events that we push reach InputDevices as real ones do, whether the virtual gamepad is in the SDL that we ship, whether a window without the focus still draws and takes input, and how a picture of the window is read back. If one of these does not work, say what you do instead before you build more.
-2. Build the person: presses and lets go of keys, mouse buttons and gamepad buttons, moves the pointer inside the window, and waits until something is on the screen and not for a fixed time. It belongs to development only, so an exported game must not have it. DevelopmentOptions shows how that is done. The bindings of SDL stay in Shvlchck.Platform. No new packages.
-3. Every press takes the way of a real one: event, InputDevices, LiveInput, the game. Do not call the game from the side.
+PART 1: DECIDE FIRST
+1. Before you write code, make a list in docs/dev/makingof/R27.01.00.17.md: for each built place of Common Ground, which files, data, schemas, sounds, actions and libraries it needs, and which files of src/Shared. Get it from the code with a small program and not by eye. That program becomes the part of "add" that knows what to copy, so that no list has to be kept by hand.
+2. Decide where BlockPainter, FightPainter, RoomPainter, WorldPainter and the rest of src/Shared belong. AGENTS.md says "Systems belong in the engine". A painter of placeholders that every game would copy is probably a system. Write down the decision and the reason before you move anything. Pictures of Common Ground must stay the same.
 
-PART 2: THE WALK
-4. Start games/Spaces in its window with a fixed seed and its own folder for saved games, so that nothing of csb's is read or changed. Walk from the map into every space that is built, press each button that the space explains, take a picture, and go back with the button for it. Spaces that are added later must be found by themselves, from SpaceList. Do a part of the walk with the keyboard, a part with the mouse and a part with the gamepad.
-5. Then the same once for Starter: its menu, the settings, the keys, the manual, one round, and the window closed.
-6. Compare each picture with the last good one. Pictures differ a little between graphics cards, so look at how the tests in tests/Shvlchck.Graphics.Tests compare. What moves by chance or by the real clock may not make the test fail: choose the moment, or compare a part. Save the good pictures small. If all of them together need more than about 5 MB in the repository, compare with what the headless run gives instead, and say so.
-7. A space that fails does not stop the walk. At the end the message names every space, what was pressed, and both pictures.
+PART 2: THE COMMANDS
+3. "new MyGame <folder>" makes a nearly empty game: a window, a title screen, the settings with the keys, the manual, one empty screen to play on, and tests. Starter stays as it is, as an example and for the export. The lines that open a web page, close the window and set the volumes, which every game still has, are written into it.
+4. "add fights/from-above" copies that place into the game of the current folder: code with the right namespace, data, schemas, sounds, actions for the keys, libraries, and its tests where they fit. The game builds and its tests pass right afterward, without a change by hand, and the place can be opened in it. A second "add" works in the same game, also when both need the same shared files or use the same key. Like the command for pictures, it copies everything or nothing, replaces nothing without --replace, and says what to do next. Without a name, it lists the places with a sentence each.
+5. "placeholders" lists what is still a stand-in, with the file and the line that uses it. "swap placeholder_Arrow magic-arrow" puts a picture of the library, or a file of the game, in the place of a stand-in, and changes the name everywhere. When a block is drawn by code and not from a picture, the message names the place in the code and the part of the guide that shows how to draw the picture there. The names of the commands are suggestions.
+6. "new" also offers what makes a game look finished: music, best times and a few pictures of the library. Ask nothing when nobody asked for it: options such as --with music,best-times, and a short line at the end that names them.
+7. "export" gives a warning when placeholders are left, and still exports.
 
-PART 3: THE PAGE
-8. The walk writes a page into artifacts/, with the picture of each space, its name, its system, and a mark when it differs from the last good one. It opens in a browser without the internet.
-9. One command starts it. Put it where somebody finds it: docs/man/Command-Line.md or docs/dev/DEVELOPMENT.md, and the checks before a release.
+PART 3: TRY IT
+8. Make a game with two places that do not belong together, such as fights/from-above and quests-and-things/quests-keys-and-chests. Turn the blue block into a real picture. Look at pictures of it, play it with a script, and export it once.
+9. Let the tests add every built place to an empty game. Building 39 games is slow, so put many places into one game where they fit, and say how long it takes. A place that is added to SpaceList later must be tested by itself.
+10. The large trial with fresh AIs is step F23, not this one. "--like" and the old Common Ground stay until then.
 
-Tests: the parts that need no window get usual tests, such as the order of the walk, the comparison and the page. Show that the walk can fail: break one button, one picture and one space on purpose, see that the message names them, and put them back. Run the walk three times one after the other. It must give the same result each time and take less than five minutes. Then run the tests of Platform, Engine, Spaces and Starter, and the export of Starter, which must not contain the person.
+PART 4: SAY IT EVERYWHERE
+11. AGENTS.md, docs/man/New-Game-Prompt.md, docs/man/Engine-Systems.md, docs/man/AI-Guide.md, docs/man/Command-Line.md, .github/agents/SHVLCHCK-NewGame.agent.md, SHVLCHCK-Fights.agent.md and the text of the shelf's form for AI agents lead to the new way. What is still true in Taking-a-Space.md moves into the guide, and the page goes away. Commands for csb have to work in the Command Prompt.
 
-Done when one command walks through every built space and Starter in the real window, csb can work meanwhile, a broken button is found, and the page shows every space.
+Tests: each command with a good case, a wrong name, something already there, and a folder that is no game. Nothing may be half done after an error. Then run tools/Shvlchck.Walk: Common Ground and Starter must look and play as before.
+This step ends with a FULL test run, as the plan says. It took about 20 minutes in December. Run it in the background, a few projects at a time. A few tests of memory and the graphics card can fail in a full run and pass alone, so run those again alone and say so.
 
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, and docs/dev/systems/Engine-Base.md. In docs/dev/Plan.md set the status of the step, write "What step 141 settled", and write the full prompt of step 142 (F16), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+If this is too much for one step, finish parts 1 and 2 up to "add" so that they run, and say what is left.
 
-Report in a few plain lines: what the walk found, what it cannot find, how long it takes, and what csb should look at. Attach the page with the pictures.
+Done when one command makes a nearly empty game, "add" puts any built place into it so that it builds and its tests pass, "swap" turns a stand-in into a real picture, and "placeholders" says what is left.
+
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, and the pages of the systems that changed. In docs/dev/Plan.md set the status of the step, write "What step 142 settled", and write the full prompt of step 143 (F17), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. There is no version on main after this step. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+
+Report in a few plain lines: what works now, the exact commands to make a game with two places, what is still a stand-in in it, and what csb should look at. Attach a picture of the trial game and a copy of the new Plan.md.
 ```
 
 ***
@@ -219,6 +225,18 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 141 settled
+
+Step F15 built a walk that plays like a person on 2027-01-01, as version 27.1.0.16. [The making-of file](makingof/R27.01.00.16.md) has what SDL allows, and what the walk can and cannot find.
+
+- **One command, `dotnet run --project tools/Shvlchck.Walk`,** opens Common Ground and Starter in a real window, goes into every space, presses its buttons and compares everything with the last good walk. It takes about four minutes. [Development](DEVELOPMENT.md#walk-through-the-games-like-a-person) explains it.
+- **csb can go on working.** The window stays behind the others and has no sound, and the PC's own mouse and keyboard are never used.
+- **It finds a broken button, a changed picture and a space that stops.** With one press left out at a time, it noticed 169 of 179. The others do nothing at that moment.
+- **New spaces are found by themselves.** When a space changes on purpose, look at the page and save the new picture with `--accept`.
+- **It runs before every release** and after a change to the window, the input or the game loop, and never with the usual tests.
+- **Nothing was broken** in Common Ground or Starter.
+- **Still weak:** it hears nothing, drags nothing, opens no bag, and was tried with one graphics card only.
 
 ### What step 140 settled
 
@@ -588,8 +606,8 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 |---|---|---|---|---|
 | **F13. The same names everywhere** | [What step 139 settled](#what-step-139-settled). Done in 27.1.0.14 | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
 | **F14. One of each** | [What step 140 settled](#what-step-140-settled). Done in 27.1.0.15 | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
-| **F15. A test that plays like a person** | [The next step](#the-next-step). It opens the real window, presses real buttons and takes a picture | A page with pictures of every space | Opus 5.6, medium | 1.25 |
-| **F16. Starting a new game** | A game starts nearly empty, takes the spaces it needs, and swaps placeholders. It is also offered music, best times and a few pictures. [The trial's text](Taking-a-Space.md) says what it starts from | Make a game with two spaces and turn the blue block into a real picture | Opus 5.6, high | 1.5 |
+| **F15. A test that plays like a person** | [What step 141 settled](#what-step-141-settled). Done in 27.1.0.16 | A page with pictures of every space | Opus 5.6, medium | 1.25 |
+| **F16. Starting a new game** | [The next step](#the-next-step). A game starts nearly empty, takes the spaces it needs, and swaps placeholders. It is also offered music, best times and a few pictures. [The trial's text](Taking-a-Space.md) says what it starts from | Make a game with two spaces and turn the blue block into a real picture | Opus 5.6, high | 1.5 |
 
 **F15: how**
 

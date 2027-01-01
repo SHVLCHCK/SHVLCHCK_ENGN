@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
 using Shvlchck.Graphics.Sdl3;
@@ -44,6 +44,31 @@ internal sealed unsafe class WindowRenderer : IDisposable
         }
 
         Submit(commandBuffer);
+    }
+
+    /// <summary>Draws the frame, shows it in the window and gives back the same picture. This is slow, and only for tests.</summary>
+    /// <remarks>
+    /// Nobody can read the picture of a window itself. So this draws on another one with the same pixels, and copies that into the window.
+    /// </remarks>
+    /// <exception cref="ShvlchckException">Thrown when the window has no visible area, or the graphics card fails.</exception>
+    public Image PresentAndRead(Frame frame)
+    {
+        SdlGpuCommandBuffer* commandBuffer = device.StartCommands();
+        SdlGpuTexture* texture = WaitForDisplay(commandBuffer, out ScreenSize size);
+
+        if (texture == null)
+        {
+            Submit(commandBuffer);
+            throw new ShvlchckException(GraphicsErrorCodes.DrawingFailed, "The window has no visible area, so there is no picture of it.");
+        }
+
+        using ReadablePicture picture = new(device, size, format, SdlGpuTextureUsages.Sampler);
+        DrawScene(commandBuffer, picture.Texture, size, frame);
+        SdlGpuBlitInfo copy = SdlGpuBlitInfo.ForWhole(picture.Texture, texture, size);
+        SdlGpu.BlitTexture(commandBuffer, in copy);
+        Image image = WindowPixels.ToImage(picture.SubmitAndRead(commandBuffer), size, format);
+        picture.EndReading();
+        return image;
     }
 
     /// <summary>Creates what <see cref="Present(VideoPainter, in VideoPlanes)"/> needs for one video.</summary>

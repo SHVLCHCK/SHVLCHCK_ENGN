@@ -1,0 +1,13 @@
+[
+  {
+    "action": "look at the map",
+    "control": "",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "middle",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

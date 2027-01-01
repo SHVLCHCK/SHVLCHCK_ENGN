@@ -1,0 +1,89 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "moving/run-and-jump",
+      "selectedPlace": "moving/run-and-jump",
+      "selectedState": "built",
+      "topText": "Run over the slopes, and jump onto the thin ledges from below.",
+      "player.x": "4.5",
+      "player.y": "2",
+      "isOnGround": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "A",
+    "state": {
+      "screen": "playing",
+      "space": "moving/run-and-jump",
+      "selectedPlace": "moving/run-and-jump",
+      "selectedState": "built",
+      "topText": "Run over the slopes, and jump onto the thin ledges from below.",
+      "player.x": "2.48",
+      "player.y": "2",
+      "isOnGround": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "D",
+    "state": {
+      "screen": "playing",
+      "space": "moving/run-and-jump",
+      "selectedPlace": "moving/run-and-jump",
+      "selectedState": "built",
+      "topText": "Run over the slopes, and jump onto the thin ledges from below.",
+      "player.x": "4.32",
+      "player.y": "2",
+      "isOnGround": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "jump",
+    "control": "Space",
+    "state": {
+      "screen": "playing",
+      "space": "moving/run-and-jump",
+      "selectedPlace": "moving/run-and-jump",
+      "selectedState": "built",
+      "topText": "Run over the slopes, and jump onto the thin ledges from below.",
+      "player.x": "4.5",
+      "player.y": "3.67",
+      "isOnGround": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "moving/run-and-jump",
+      "selectedPlace": "moving/run-and-jump",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Run over the slopes, and jump onto the thin ledges from below.",
+      "player.x": "4.5",
+      "player.y": "2",
+      "isOnGround": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "moving/run-and-jump",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

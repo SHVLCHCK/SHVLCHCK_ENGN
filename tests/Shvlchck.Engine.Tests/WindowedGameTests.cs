@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -44,6 +44,29 @@ public sealed class WindowedGameTests : IDisposable
     {
         window.Dispose();
         platform.Dispose();
+    }
+
+    [Theory]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, true)]
+    public void OnlySomebodyWhoIsThereCanType(bool isPlayingRecording, bool isWatched, bool canType)
+    {
+        GameWindow typing = new(window, licenses: null, isPlayingRecording, isWatched) { Typing = TypingMode.Text };
+
+        Assert.Equal(canType ? TypingMode.Text : TypingMode.Off, window.Typing);
+        typing.Typing = TypingMode.Off;
+    }
+
+    /// <summary>A test that plays in the window must not open programs on the computer of whoever uses it.</summary>
+    [Fact]
+    public void AWatchedGameOpensNothing()
+    {
+        GameWindow watched = new(window, licenses: null, isWatched: true);
+
+        Assert.True(watched.ShowWebPage("https://example.com"));
+
+        Assert.Equal(["https://example.com"], watched.UnopenedWebPages);
     }
 
     [Fact]

@@ -240,6 +240,30 @@ A game decides what it reports in `ReportState`. `ReportState` in `games/Starter
 
 The list `sounds` in `state.json` says which effects and music started, in which step, and how loud, and when a sound that goes on stopped. In a test, `PlayedSounds` of `HeadlessGame` has the same list. Nothing is collected while a person plays.
 
+## Walk through the games like a person
+
+Runs without a window do not test the window, the way from a key into the game, or the picture that arrives on the screen. This program does. It opens Common Ground and Starter in a real window, goes into every space, presses the buttons that the space explains with the keyboard, the mouse or a gamepad, and compares everything with the last good walk:
+
+```sh
+dotnet run --project tools/Shvlchck.Walk
+```
+
+It takes about four minutes. You can go on working, because the window stays behind the others, makes no sound, and never uses your mouse or keyboard. Do not close or minimize it. At the end, it names every place that is different, what was pressed there, and both pictures. `artifacts/walk/walk.html` shows a picture of every space and marks those that are different.
+
+For only some places, name them, or the beginning of their names:
+
+```sh
+dotnet run --project tools/Shvlchck.Walk -- spaces/fights starter/settings
+```
+
+When a space should look or play differently now, look at the new pictures on the page, and then save them as the good ones. They are in `tools/Shvlchck.Walk/Good`:
+
+```sh
+dotnet run --project tools/Shvlchck.Walk -- spaces/fights --accept
+```
+
+A new space is found by itself. It only needs its good picture, saved in the same way. **Run the whole walk before every release,** and after a change to the window, the input or the game loop. It never runs with `dotnet test`. It hears no sounds, drags nothing, and cannot say whether something looks good.
+
 ## Record a game and play it back
 
 Every game can write down what the player does and play it back in the window. The recording ends when the window closes:

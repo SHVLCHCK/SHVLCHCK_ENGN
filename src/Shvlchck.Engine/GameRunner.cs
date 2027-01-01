@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Reflection;
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -148,6 +148,29 @@ public static class GameRunner
                 new LiveInput(window, start.Controls, settings.ArtPixelsPerUnit, gameWindow), recorder)));
     }
 
+    /// <summary>Runs a game in its window for a test that plays there as a person would, with the real loop, its clock and the real input.</summary>
+    /// <remarks>
+    /// Nothing is heard, and the game opens no other programs and copies nothing. Only the program <c>tools/Shvlchck.Walk</c> and tests call
+    /// this, so an exported game does not have it.
+    /// </remarks>
+    /// <param name="data">The game's data.</param>
+    /// <param name="files">Where the files of the player are. Never give it those of a real player.</param>
+    /// <param name="random">The random numbers, which the test can start again.</param>
+    /// <param name="createGame">Creates the game.</param>
+    /// <param name="watch">Gets the game when it is loaded, and gives what the loop controls in place of it.</param>
+    internal static void RunWatched(
+        GameData data, PlayerFiles files, RandomNumbers random, Func<GameStart, Game> createGame, Func<OpenedGame, IGameLoopHost> watch)
+    {
+        GameSettings settings = GameSettings.From(data);
+        GameStart start = new(data, files, random, isExported: false);
+        RunInWindow(
+            createGame(start),
+            data,
+            settings,
+            (window, gameWindow) => new LiveInput(window, start.Controls, settings.ArtPixelsPerUnit, gameWindow),
+            watch: (game, window, host) => watch(new OpenedGame(game, window, host, start.Controls)));
+    }
+
     private static void RunInWindow(
         Game game,
         GameData data,
@@ -155,8 +178,12 @@ public static class GameRunner
         Func<PlatformWindow, GameWindow, IStepInput> createInput,
         bool isPlayingRecording = false,
         Action? tellProblems = null,
-        EngineIntro? intro = null)
+        EngineIntro? intro = null,
+        Func<Game, PlatformWindow, WindowedGame, IGameLoopHost>? watch = null)
     {
+        // An exported game leaves out everything that depends on this.
+        bool isWatched = DevelopmentOptions.AreIncluded && watch is not null;
+
         // These close in the opposite order, which SDL needs: the devices, then the window, then SDL itself.
         using PlatformSession platform = new();
         using PlatformWindow window = new(settings.Title, settings.WindowWidth, settings.WindowHeight, settings.WindowGrowsWithDisplay);
@@ -174,10 +201,11 @@ public static class GameRunner
         }
 
         SoundMixer mixer = new();
-        using SoundDevice? soundDevice = Speakers.TryOpen(mixer, Console.Error);
+        using SoundDevice? soundDevice = isWatched ? null : Speakers.TryOpen(mixer, Console.Error);
         SilentSpeakers? silentSpeakers = soundDevice is null ? new SilentSpeakers(mixer, settings.StepsPerSecond) : null;
 
-        GameWindow gameWindow = new(window, LicenseNotices.For(game.GetType().Assembly, data.ReadGameFile().Id), isPlayingRecording);
+        LicenseNotices? licenses = isWatched ? null : LicenseNotices.For(game.GetType().Assembly, data.ReadGameFile().Id);
+        GameWindow gameWindow = new(window, licenses, isPlayingRecording, isWatched);
         GamepadVibration vibration = new();
         game.Load(new GameDevices(graphics, mixer, gameWindow, vibration));
 
@@ -199,7 +227,11 @@ public static class GameRunner
 
         try
         {
-            new GameLoop(windowedGame, TimeProvider.System, settings.StepsPerSecond).Run();
+            IGameLoopHost host = DevelopmentOptions.AreIncluded && watch is not null ? watch(game, window, windowedGame) : windowedGame;
+
+            // A watcher lets go of the window before it closes.
+            using IDisposable? watcher = isWatched ? host as IDisposable : null;
+            new GameLoop(host, TimeProvider.System, settings.StepsPerSecond).Run();
         }
         finally
         {

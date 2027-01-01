@@ -1,0 +1,75 @@
+[
+  {
+    "action": "open the keys",
+    "control": "",
+    "state": {
+      "screen": "settings",
+      "selectedMenuItem": "move-up",
+      "isResetSelected": "false",
+      "isListening": "false",
+      "controls.move-up": "keyUp, keyW, gamepadUp, gamepadLeftStickUp",
+      "controls.move-down": "keyDown, keyS, gamepadDown, gamepadLeftStickDown",
+      "controls.move-left": "keyLeft, keyA, gamepadLeft, gamepadLeftStickLeft",
+      "controls.move-right": "keyRight, keyD, gamepadRight, gamepadLeftStickRight",
+      "controls.pause": "keyEscape, keyP, gamepadStart",
+      "note": "nothing",
+      "secondsLeft": "20",
+      "position.x": "0",
+      "position.y": "0",
+      "bumps": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "menu-select",
+    "control": "A button",
+    "state": {
+      "screen": "settings",
+      "selectedMenuItem": "move-up",
+      "isResetSelected": "false",
+      "isListening": "true",
+      "controls.move-up": "keyUp, keyW, gamepadUp, gamepadLeftStickUp",
+      "controls.move-down": "keyDown, keyS, gamepadDown, gamepadLeftStickDown",
+      "controls.move-left": "keyLeft, keyA, gamepadLeft, gamepadLeftStickLeft",
+      "controls.move-right": "keyRight, keyD, gamepadRight, gamepadLeftStickRight",
+      "controls.pause": "keyEscape, keyP, gamepadStart",
+      "note": "nothing",
+      "secondsLeft": "20",
+      "position.x": "0",
+      "position.y": "0",
+      "bumps": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "menu-back",
+    "control": "B button",
+    "state": {
+      "screen": "settings",
+      "selectedMenuItem": "keys",
+      "question": "nothing",
+      "message": "Choose which key or button does what.",
+      "isPortable": "false",
+      "note": "nothing",
+      "secondsLeft": "20",
+      "position.x": "0",
+      "position.y": "0",
+      "bumps": "0",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "menu-back",
+    "control": "B button",
+    "state": {
+      "screen": "title",
+      "selectedMenuItem": "settings",
+      "note": "Move around until the time is up",
+      "secondsLeft": "20",
+      "position.x": "0",
+      "position.y": "0",
+      "bumps": "0",
+      "playerFileProblem": "none"
+    }
+  }
+]

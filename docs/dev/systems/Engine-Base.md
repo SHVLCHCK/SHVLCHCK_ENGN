@@ -93,10 +93,18 @@ The base is what every game stands on: the window, the loop, input, data files, 
 - **Runs and tests start like a new player** and never touch real files.
 - **The examples in the guide are parts of files that the tests build.**
 
+**A walk like a person**
+
+- **`tools/Shvlchck.Walk` tests what runs without a window cannot:** the window, the way from a key or a gamepad into the game, the real loop, and the picture that arrives. It plays every space of Common Ground and Starter. [Development](../DEVELOPMENT.md#walk-through-the-games-like-a-person) has the command.
+- **The person pushes events of SDL into one window of ours,** and its gamepad is a virtual one. It never touches the mouse, the keyboard or the focus of the PC, and makes no sound.
+- **`PretendPlayer`, `PretendGamepad` and `OpenedGame` are not public,** and no game refers to the walk, so an exported game has nothing of it.
+- **A watched window is drawn onto a picture first,** because SDL gives the picture of a window only for writing.
+
 **One version number** for everything, `ShvlchckEngineVersion` in `Directory.Build.props`.
 
 ## What is still weak
 
+- The walk hears nothing, drags nothing, opens no bag, and was only tried with one graphics card.
 - Player files cannot be listed or deleted, and a very large file cannot be read in parts.
 - The mouse pointer cannot be hidden or held.
 - Two gamepads for two players are missing.
@@ -108,7 +116,7 @@ The base is what every game stands on: the window, the loop, input, data files, 
 - [The main ideas](../../man/AI-Guide.md#the-main-ideas), [Input](../../man/AI-Guide.md#input), [Data files](../../man/AI-Guide.md#data-files) and [What is kept for the player](../../man/AI-Guide.md#what-is-kept-for-the-player) in the guide, and [Reading a run](../../man/Reading-a-Run.md)
 - [The rules for the engine's code](../../../.github/agents/SHVLCHCK-Development.agent.md), [for data](../../../.github/agents/SHVLCHCK-GameData.agent.md) and [for AI first](../../../.github/agents/SHVLCHCK-AIFirst.agent.md), and [Development](../DEVELOPMENT.md)
 
-**History:** steps 1, 4, 5, 7, 9, 38b, 78, 84b, 87b, 101, 112, in [the old design document](../Engine-Design.md#the-history-of-the-steps).
+**History:** steps 1, 4, 5, 7, 9, 38b, 78, 84b, 87b, 101, 112, in [the old design document](../Engine-Design.md#the-history-of-the-steps), and step 141.
 
 ***
 

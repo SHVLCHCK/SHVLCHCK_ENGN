@@ -1,0 +1,125 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "sound/voices",
+      "selectedPlace": "sound/voices",
+      "selectedState": "built",
+      "topText": "Blue, no feeling. Voices: words and murmurs.\n",
+      "chosen": "0",
+      "feeling": "no feeling",
+      "mode": "wordsAndMurmurs",
+      "words": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "E",
+    "state": {
+      "screen": "playing",
+      "space": "sound/voices",
+      "selectedPlace": "sound/voices",
+      "selectedState": "built",
+      "topText": "Blue, no feeling. Voices: words and murmurs.\nHello!",
+      "chosen": "0",
+      "feeling": "no feeling",
+      "mode": "wordsAndMurmurs",
+      "words": "Hello!",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "A",
+    "state": {
+      "screen": "playing",
+      "space": "sound/voices",
+      "selectedPlace": "sound/voices",
+      "selectedState": "built",
+      "topText": "Blue, no feeling. Voices: words and murmurs.\nHello! I am",
+      "chosen": "0",
+      "feeling": "no feeling",
+      "mode": "wordsAndMurmurs",
+      "words": "Hello! I am",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "D",
+    "state": {
+      "screen": "playing",
+      "space": "sound/voices",
+      "selectedPlace": "sound/voices",
+      "selectedState": "built",
+      "topText": "Green, no feeling. Voices: words and murmurs.\n",
+      "chosen": "1",
+      "feeling": "no feeling",
+      "mode": "wordsAndMurmurs",
+      "words": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "W",
+    "state": {
+      "screen": "playing",
+      "space": "sound/voices",
+      "selectedPlace": "sound/voices",
+      "selectedState": "built",
+      "topText": "Green, happy. Voices: words and murmurs.\n",
+      "chosen": "1",
+      "feeling": "happy",
+      "mode": "wordsAndMurmurs",
+      "words": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "S",
+    "state": {
+      "screen": "playing",
+      "space": "sound/voices",
+      "selectedPlace": "sound/voices",
+      "selectedState": "built",
+      "topText": "Green, no feeling. Voices: words and murmurs.\n",
+      "chosen": "1",
+      "feeling": "no feeling",
+      "mode": "wordsAndMurmurs",
+      "words": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "change",
+    "control": "C",
+    "state": {
+      "screen": "playing",
+      "space": "sound/voices",
+      "selectedPlace": "sound/voices",
+      "selectedState": "built",
+      "topText": "Green, no feeling. Voices: only murmurs.\n",
+      "chosen": "1",
+      "feeling": "no feeling",
+      "mode": "onlyMurmurs",
+      "words": "",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "sound/voices",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

@@ -1,0 +1,138 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/bag-and-things-to-wear",
+      "selectedPlace": "quests-and-things/bag-and-things-to-wear",
+      "selectedState": "built",
+      "topText": "Take what lies there, open the bag and put it on. Your speed: 4",
+      "player.x": "12.5",
+      "player.y": "5",
+      "speed": "4",
+      "lying": "yellow-block, red-boots, yellow-block, blue-hat, yellow-block, yellow-block",
+      "isBagOpen": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Left stick up",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/bag-and-things-to-wear",
+      "selectedPlace": "quests-and-things/bag-and-things-to-wear",
+      "selectedState": "built",
+      "topText": "Take what lies there, open the bag and put it on. Your speed: 4",
+      "player.x": "12.5",
+      "player.y": "6.19",
+      "speed": "4",
+      "lying": "yellow-block, red-boots, yellow-block, blue-hat, yellow-block, yellow-block",
+      "isBagOpen": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left stick left",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/bag-and-things-to-wear",
+      "selectedPlace": "quests-and-things/bag-and-things-to-wear",
+      "selectedState": "built",
+      "topText": "Take what lies there, open the bag and put it on. Your speed: 4",
+      "player.x": "11.31",
+      "player.y": "6.27",
+      "speed": "4",
+      "lying": "yellow-block, red-boots, yellow-block, blue-hat, yellow-block, yellow-block",
+      "isBagOpen": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Left stick down",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/bag-and-things-to-wear",
+      "selectedPlace": "quests-and-things/bag-and-things-to-wear",
+      "selectedState": "built",
+      "topText": "Take what lies there, open the bag and put it on. Your speed: 4",
+      "player.x": "11.23",
+      "player.y": "5.08",
+      "speed": "4",
+      "lying": "yellow-block, red-boots, yellow-block, blue-hat, yellow-block, yellow-block",
+      "isBagOpen": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Left stick right",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/bag-and-things-to-wear",
+      "selectedPlace": "quests-and-things/bag-and-things-to-wear",
+      "selectedState": "built",
+      "topText": "Take what lies there, open the bag and put it on. Your speed: 4",
+      "player.x": "12.42",
+      "player.y": "5",
+      "speed": "4",
+      "lying": "yellow-block, red-boots, yellow-block, blue-hat, yellow-block, yellow-block",
+      "isBagOpen": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "bag",
+    "control": "Y button",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/bag-and-things-to-wear",
+      "selectedPlace": "quests-and-things/bag-and-things-to-wear",
+      "selectedState": "built",
+      "topText": "",
+      "player.x": "12.5",
+      "player.y": "5",
+      "speed": "4",
+      "lying": "yellow-block, red-boots, yellow-block, blue-hat, yellow-block, yellow-block",
+      "isBagOpen": "true",
+      "bag.bagOpenGrids": "worn, bag",
+      "bag.bagChosen": "none",
+      "bag.bagCarried": "none",
+      "bag.bagGoal": "none",
+      "bag.bagMessage": "nothing",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "Start button",
+    "state": {
+      "screen": "paused",
+      "space": "quests-and-things/bag-and-things-to-wear",
+      "selectedPlace": "quests-and-things/bag-and-things-to-wear",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Take what lies there, open the bag and put it on. Your speed: 4",
+      "player.x": "12.5",
+      "player.y": "5",
+      "speed": "4",
+      "lying": "yellow-block, red-boots, yellow-block, blue-hat, yellow-block, yellow-block",
+      "isBagOpen": "false",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Back button",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "quests-and-things/bag-and-things-to-wear",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

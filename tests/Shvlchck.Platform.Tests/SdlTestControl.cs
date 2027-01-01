@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 270101_code
+// 270101_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Platform.Sdl3;
 
@@ -16,9 +16,6 @@ internal static unsafe partial class SdlTestControl
 
     /// <summary>A sound device that takes sound at the usual speed, but plays it nowhere.</summary>
     public const string FakeSpeakers = "dummy";
-
-    /// <summary>A maker and a model that no real gamepad has, in the way that SDL writes them.</summary>
-    private const string NoRealGamepad = "0xfffe/0xfffe";
 
     /// <summary>The display driver for real windows on Windows.</summary>
     public const string WindowsDisplay = "windows";
@@ -64,7 +61,7 @@ internal static unsafe partial class SdlTestControl
     public static void SendWindowEvent(SdlEventType type, uint windowId)
     {
         SdlEvent sdlEvent = new() { Type = type, WindowId = windowId };
-        Assert.True(PushEvent(&sdlEvent));
+        Assert.True(SdlPretend.PushEvent(&sdlEvent));
     }
 
     public static void SendKey(SdlScancode scancode, uint windowId, bool isDown)
@@ -75,7 +72,7 @@ internal static unsafe partial class SdlTestControl
             WindowId = windowId,
             Scancode = scancode,
         };
-        Assert.True(PushEvent(&sdlEvent));
+        Assert.True(SdlPretend.PushEvent(&sdlEvent));
     }
 
     /// <summary>Presses a key with the letter that it has on the player's keyboard.</summary>
@@ -90,7 +87,7 @@ internal static unsafe partial class SdlTestControl
             KeyModifiers = modifiers,
             KeyRepeat = isRepeat ? (byte)1 : (byte)0,
         };
-        Assert.True(PushEvent(&sdlEvent));
+        Assert.True(SdlPretend.PushEvent(&sdlEvent));
     }
 
     /// <summary>Types text. The window has to handle the event before this gives the text back to the system.</summary>
@@ -101,7 +98,7 @@ internal static unsafe partial class SdlTestControl
         try
         {
             SdlEvent sdlEvent = new() { Type = SdlEventType.TextInput, WindowId = windowId, Text = utf8 };
-            Assert.True(PushEvent(&sdlEvent));
+            Assert.True(SdlPretend.PushEvent(&sdlEvent));
             handleEvents();
         }
         finally
@@ -113,7 +110,7 @@ internal static unsafe partial class SdlTestControl
     public static void TurnWheel(float x, float y, uint windowId)
     {
         SdlEvent sdlEvent = new() { Type = SdlEventType.MouseWheel, WindowId = windowId, WheelX = x, WheelY = y };
-        Assert.True(PushEvent(&sdlEvent));
+        Assert.True(SdlPretend.PushEvent(&sdlEvent));
     }
 
     public static void SendMouseButton(SdlMouseButton button, uint windowId, bool isDown)
@@ -124,13 +121,13 @@ internal static unsafe partial class SdlTestControl
             WindowId = windowId,
             MouseButton = button,
         };
-        Assert.True(PushEvent(&sdlEvent));
+        Assert.True(SdlPretend.PushEvent(&sdlEvent));
     }
 
     public static void SendMouseMove(float x, float y, uint windowId)
     {
         SdlEvent sdlEvent = new() { Type = SdlEventType.MouseMotion, WindowId = windowId, MouseX = x, MouseY = y };
-        Assert.True(PushEvent(&sdlEvent));
+        Assert.True(SdlPretend.PushEvent(&sdlEvent));
     }
 
     /// <summary>Drags a file onto a window. The window has to handle the event before this gives the path back to the system.</summary>
@@ -144,7 +141,7 @@ internal static unsafe partial class SdlTestControl
         try
         {
             SdlEvent sdlEvent = new() { Type = SdlEventType.DropFile, WindowId = windowId, DropData = text };
-            Assert.True(PushEvent(&sdlEvent));
+            Assert.True(SdlPretend.PushEvent(&sdlEvent));
             handleEvents();
         }
         finally
@@ -161,10 +158,10 @@ internal static unsafe partial class SdlTestControl
     public static void UseOnlyPretendGamepads()
     {
         // SDL never ignores the pretend ones, so nothing else is left.
-        Assert.True(SdlPlatform.SetHint("SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT", NoRealGamepad));
+        Assert.True(SdlPlatform.SetHint(SdlPretend.OnlyGamepadsHint, SdlPretend.NoRealGamepad));
 
         // The fake display never gives a window the focus.
-        Assert.True(SdlPlatform.SetHint("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1"));
+        Assert.True(SdlPlatform.SetHint(SdlPretend.GamepadsInBackgroundHint, "1"));
     }
 
     /// <summary>Reads a setting of SDL, or null when nobody set it.</summary>
@@ -175,8 +172,4 @@ internal static unsafe partial class SdlTestControl
 
     [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_GetHint", StringMarshalling = StringMarshalling.Utf8)]
     private static partial nint GetHint(string name);
-
-    [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_PushEvent")]
-    [return: MarshalAs(UnmanagedType.U1)]
-    private static partial bool PushEvent(SdlEvent* sdlEvent);
 }

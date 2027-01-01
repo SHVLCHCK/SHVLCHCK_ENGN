@@ -8,6 +8,9 @@
     <!-- Only the engine's intro uses it. An export without the intro leaves it out again. -->
     <ProjectReference Include="../Shvlchck.Videos/Shvlchck.Videos.csproj" />
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+    <!-- A test that plays like a person, in tools/Shvlchck.Walk. -->
+    <InternalsVisibleTo Include="Shvlchck.Walk" />
+    <InternalsVisibleTo Include="Shvlchck.Walk.Tests" />
   </ItemGroup>
 
 </Project>

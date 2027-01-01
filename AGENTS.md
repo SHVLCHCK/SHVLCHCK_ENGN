@@ -194,7 +194,7 @@ This replaces any wider wording about "the tests" elsewhere. In a version number
 
 - **While working, and before committing or handing over a change,** run the tests of what was built or changed, and of what uses it. Say which ran. Do not run all tests for a small change.
 - **Before a new `x.x.x.1` version is committed,** run all tests if that version changed something that the games use, such as drawing, sound or saving. A version that only touches an editor, the shelf or documents runs its own tests.
-- **Before every `x.x.1.x` version,** which goes to main, always run all tests.
+- **Before every `x.x.1.x` version,** which goes to main, always run all tests, and then [the walk through the games](docs/dev/DEVELOPMENT.md#walk-through-the-games-like-a-person).
 
 ## Completion report
 

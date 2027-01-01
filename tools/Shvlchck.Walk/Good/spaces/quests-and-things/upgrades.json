@@ -1,0 +1,128 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/upgrades",
+      "selectedPlace": "quests-and-things/upgrades",
+      "selectedState": "built",
+      "topText": "Blocks until the next upgrade: 3\nYou have: -",
+      "player.x": "11.5",
+      "player.y": "5",
+      "collected": "0",
+      "offered": "",
+      "reach": "0.7",
+      "speed": "4",
+      "worth": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Up arrow",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/upgrades",
+      "selectedPlace": "quests-and-things/upgrades",
+      "selectedState": "built",
+      "topText": "Blocks until the next upgrade: 3\nYou have: -",
+      "player.x": "11.5",
+      "player.y": "6.19",
+      "collected": "0",
+      "offered": "",
+      "reach": "0.7",
+      "speed": "4",
+      "worth": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left arrow",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/upgrades",
+      "selectedPlace": "quests-and-things/upgrades",
+      "selectedState": "built",
+      "topText": "Blocks until the next upgrade: 3\nYou have: -",
+      "player.x": "10.31",
+      "player.y": "6.27",
+      "collected": "0",
+      "offered": "",
+      "reach": "0.7",
+      "speed": "4",
+      "worth": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Down arrow",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/upgrades",
+      "selectedPlace": "quests-and-things/upgrades",
+      "selectedState": "built",
+      "topText": "Blocks until the next upgrade: 3\nYou have: -",
+      "player.x": "10.23",
+      "player.y": "5.08",
+      "collected": "0",
+      "offered": "",
+      "reach": "0.7",
+      "speed": "4",
+      "worth": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Right arrow",
+    "state": {
+      "screen": "playing",
+      "space": "quests-and-things/upgrades",
+      "selectedPlace": "quests-and-things/upgrades",
+      "selectedState": "built",
+      "topText": "Blocks until the next upgrade: 3\nYou have: -",
+      "player.x": "11.42",
+      "player.y": "5",
+      "collected": "0",
+      "offered": "",
+      "reach": "0.7",
+      "speed": "4",
+      "worth": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "P",
+    "state": {
+      "screen": "paused",
+      "space": "quests-and-things/upgrades",
+      "selectedPlace": "quests-and-things/upgrades",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "Blocks until the next upgrade: 3\nYou have: -",
+      "player.x": "11.5",
+      "player.y": "5",
+      "collected": "0",
+      "offered": "",
+      "reach": "0.7",
+      "speed": "4",
+      "worth": "1",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Escape",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "quests-and-things/upgrades",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]

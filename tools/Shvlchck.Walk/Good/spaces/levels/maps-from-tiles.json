@@ -1,0 +1,126 @@
+[
+  {
+    "action": "go in",
+    "control": "",
+    "state": {
+      "screen": "playing",
+      "space": "levels/maps-from-tiles",
+      "selectedPlace": "levels/maps-from-tiles",
+      "selectedState": "built",
+      "topText": "This map is a text. Ground and walls fit to what is beside them.",
+      "player.x": "11.5",
+      "player.y": "4",
+      "goal": "11, 3",
+      "canBuild": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "use",
+    "control": "A button",
+    "state": {
+      "screen": "playing",
+      "space": "levels/maps-from-tiles",
+      "selectedPlace": "levels/maps-from-tiles",
+      "selectedState": "built",
+      "topText": "This map is a text. Ground and walls fit to what is beside them.",
+      "player.x": "11.5",
+      "player.y": "4",
+      "goal": "11, 3",
+      "canBuild": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-up",
+    "control": "Left stick up",
+    "state": {
+      "screen": "playing",
+      "space": "levels/maps-from-tiles",
+      "selectedPlace": "levels/maps-from-tiles",
+      "selectedState": "built",
+      "topText": "This map is a text. Ground and walls fit to what is beside them.",
+      "player.x": "11.5",
+      "player.y": "5.49",
+      "goal": "11, 7",
+      "canBuild": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-left",
+    "control": "Left stick left",
+    "state": {
+      "screen": "playing",
+      "space": "levels/maps-from-tiles",
+      "selectedPlace": "levels/maps-from-tiles",
+      "selectedState": "built",
+      "topText": "This map is a text. Ground and walls fit to what is beside them.",
+      "player.x": "10.4",
+      "player.y": "5.59",
+      "goal": "9, 5",
+      "canBuild": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-down",
+    "control": "Left stick down",
+    "state": {
+      "screen": "playing",
+      "space": "levels/maps-from-tiles",
+      "selectedPlace": "levels/maps-from-tiles",
+      "selectedState": "built",
+      "topText": "This map is a text. Ground and walls fit to what is beside them.",
+      "player.x": "10.4",
+      "player.y": "4.1",
+      "goal": "10, 3",
+      "canBuild": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "move-right",
+    "control": "Left stick right",
+    "state": {
+      "screen": "playing",
+      "space": "levels/maps-from-tiles",
+      "selectedPlace": "levels/maps-from-tiles",
+      "selectedState": "built",
+      "topText": "This map is a text. Ground and walls fit to what is beside them.",
+      "player.x": "11.89",
+      "player.y": "4",
+      "goal": "13, 4",
+      "canBuild": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "pause",
+    "control": "Start button",
+    "state": {
+      "screen": "paused",
+      "space": "levels/maps-from-tiles",
+      "selectedPlace": "levels/maps-from-tiles",
+      "selectedState": "built",
+      "selectedMenuItem": "continue",
+      "topText": "This map is a text. Ground and walls fit to what is beside them.",
+      "player.x": "11.99",
+      "player.y": "4",
+      "goal": "13, 4",
+      "canBuild": "true",
+      "playerFileProblem": "none"
+    }
+  },
+  {
+    "action": "back-to-map",
+    "control": "Back button",
+    "state": {
+      "screen": "map",
+      "space": "nothing",
+      "selectedPlace": "levels/maps-from-tiles",
+      "selectedState": "built",
+      "playerFileProblem": "none"
+    }
+  }
+]
