@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -44,15 +44,12 @@ internal enum MenuAction
 }
 
 /// <summary>The contents of <c>menus.json</c>: the texts, places, sizes and colors of all menus.</summary>
-internal sealed record MenusFile
+internal sealed record MenusFile : GameMenus
 {
     public const string FileName = "menus.json";
 
     public static DataFormat<MenusFile> Format { get; } = new(
         "menus", version: 1, "The menus of the game.", GameJson.Default.MenusFile);
-
-    [DataValue("The sizes and colors that all menus share.")]
-    public required MenuStyle Style { get; init; }
 
     [DataValue("The first screen.")]
     public required MenuScreen<MenuAction> Title { get; init; }
@@ -79,10 +76,4 @@ internal sealed record MenusFile
 
     [DataValue("The pause menu in the village.")]
     public required MenuScreen<MenuAction> VillagePaused { get; init; }
-
-    [DataValue("The page on which players choose their keys and buttons. It opens on the page for settings.")]
-    public required ControlsScreen Keys { get; init; }
-
-    [DataValue("What the menus say when the player's settings are damaged or cannot be saved.")]
-    public required PlayerFileTexts PlayerFiles { get; init; }
 }

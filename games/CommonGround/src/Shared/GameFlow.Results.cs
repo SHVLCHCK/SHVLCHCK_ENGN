@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 // Only with the green or the hillside.
 using Shvlchck.Core;
@@ -26,8 +26,7 @@ internal sealed partial class GameFlow
     /// <summary>Shows the new place in a list over the corner, which goes on after it.</summary>
     public void ShowResult(ResultsMenu page)
     {
-        beforePage = (GameScreen.Playing, 0);
-        Open(GameScreen.Results);
+        OpenPage(GameScreen.Results);
         ResultsPage = page;
     }
 
@@ -45,7 +44,7 @@ internal sealed partial class GameFlow
         if (response.IsLeaving)
         {
             ResultsPage = null;
-            GoBackToMenu();
+            GoBack();
         }
     }
 }

@@ -23,6 +23,7 @@ This system has the pages around a game: the title, the pause, settings, choosin
 
 | Group | Names |
 |---|---|
+| From one menu to the next | `MenuFlow`, `PlayerPages`, `GameMenus` |
 | A menu | `Menu`, `MenuInput`, `MenuResponse`, `MenuItem`, `MenuScreen`, `MenuStyle`, `MenuPainter`, `DesignFit` |
 | Settings | `PlayerSettings`, `SettingsKeeper`, `SettingsMenu`, `SettingsScreen`, `ReadingSize`, `ReadingSpeed` |
 | Keys | `ControlsMenu`, `ControlsScreen`, `ControlsKeeper`, and in Core `ChosenControls` and `InputControl` |
@@ -41,7 +42,8 @@ Each page of `Shvlchck.Menus` also has types that end in `Response`, `Texts` or 
 - **They are a library of their own,** because a small game can do without. It knows neither the window nor the sound, so the game applies settings to them itself.
 - **`Menu` draws nothing.** It says which line is chosen, so tests need no graphics card.
 - **A line has an action or a setting.** Actions are an enum of the game, so `check` finds a misspelled one.
-- **Which page comes next stays in the game.**
+- **Which page comes next stays in the game.** `MenuFlow` makes the menu of each screen, remembers the line that opened a page, and checks all menus at the start. A game inherits from it, and its own code says what a line does and which screen follows.
+- **`PlayerPages` has what every game did alike:** the settings, the keys, the manual and the safe files of the player. What they change in the window and the mixer stays in the game, because this library knows neither.
 - **The settings page is made from `settings-page.json`.** New values in `PlayerSettings` are always optional, so old files still load.
 - **Own keys are saved as differences only.** A new key takes the place of all keys of that device for the action. The menu's keys are fixed, Escape cannot be chosen, and the page stops waiting after 8 seconds.
 - **The manual in a game** is read by the same reader as the web pages, as [Exporting](Exporting.md) says.
@@ -69,7 +71,7 @@ Each page of `Shvlchck.Menus` also has types that end in `Response`, `Texts` or 
 - A saved slot cannot be emptied. Results have no typed names and are not online.
 - A menu has no columns. Pages cannot be searched. Everything is in one language.
 - Choosing keys was never tried with a real gamepad. A second key cannot be added.
-- Starter, both Common Grounds and ActionRoguelite each have a copy of `GameFlow` and `MenusFile`. Step F14 moves what they share into the engine.
+- Every game still has the same few lines that give the settings to the window and the mixer, and that open the licenses and the folder of the player. No library knows the menus and the window.
 - **Panels:** no gamepad, no menu on a right click, the mouse pointer stays an arrow, and no Chinese, Japanese or Korean letters.
 - **Panels, for the Soundtrack Editor:** tables, a progress bar, radio buttons, lines and circles for its notes, windows of its own, and colors for a single control.
 

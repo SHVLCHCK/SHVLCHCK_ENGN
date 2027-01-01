@@ -12,219 +12,6 @@
       "description": "The version of this file format. It changes only when older files stop working.",
       "const": 1
     },
-    "style": {
-      "description": "The sizes and colors that all menus share.",
-      "type": "object",
-      "properties": {
-        "font": {
-          "description": "The font of the menus.",
-          "type": "string",
-          "x-dataFile": ".json"
-        },
-        "designWidth": {
-          "description": "The width of the picture that all places and sizes in the menus are for. On other screens the menus grow or shrink.",
-          "type": "number",
-          "minimum": 100,
-          "maximum": 10000
-        },
-        "designHeight": {
-          "description": "The height of that picture. Places are counted from its top.",
-          "type": "number",
-          "minimum": 100,
-          "maximum": 10000
-        },
-        "shade": {
-          "description": "What covers the game behind a menu.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "heading": {
-          "description": "The heading of a menu.",
-          "type": "object",
-          "properties": {
-            "lineHeight": {
-              "description": "The distance from one line to the next. The letters are a bit smaller.",
-              "type": "number",
-              "minimum": 0.1,
-              "maximum": 1000
-            },
-            "color": {
-              "description": "The color.",
-              "type": "string",
-              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-              "format": "color-hex"
-            }
-          },
-          "required": [
-            "lineHeight",
-            "color"
-          ],
-          "additionalProperties": false
-        },
-        "note": {
-          "description": "The text below a heading.",
-          "type": "object",
-          "properties": {
-            "lineHeight": {
-              "description": "The distance from one line to the next. The letters are a bit smaller.",
-              "type": "number",
-              "minimum": 0.1,
-              "maximum": 1000
-            },
-            "color": {
-              "description": "The color.",
-              "type": "string",
-              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-              "format": "color-hex"
-            }
-          },
-          "required": [
-            "lineHeight",
-            "color"
-          ],
-          "additionalProperties": false
-        },
-        "item": {
-          "description": "The lines that can be chosen.",
-          "type": "object",
-          "properties": {
-            "lineHeight": {
-              "description": "The distance from one line to the next. The letters are a bit smaller.",
-              "type": "number",
-              "minimum": 0.1,
-              "maximum": 1000
-            },
-            "color": {
-              "description": "The color.",
-              "type": "string",
-              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-              "format": "color-hex"
-            }
-          },
-          "required": [
-            "lineHeight",
-            "color"
-          ],
-          "additionalProperties": false
-        },
-        "selectedColor": {
-          "description": "The color of the text of the selected line.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "selectedRowColor": {
-          "description": "The color behind the selected line.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "rowWidth": {
-          "description": "The width of a line. The mouse can click anywhere in it.",
-          "type": "number",
-          "minimum": 10,
-          "maximum": 10000
-        },
-        "rowHeight": {
-          "description": "The height of a line.",
-          "type": "number",
-          "minimum": 1,
-          "maximum": 1000
-        },
-        "rowMargin": {
-          "description": "The space between the ends of a line and its texts, when it shows a setting or a value.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1000
-        },
-        "slider": {
-          "description": "The bar that shows a volume. The mouse can drag it.",
-          "type": "object",
-          "properties": {
-            "width": {
-              "description": "The width at full volume.",
-              "type": "number",
-              "minimum": 1,
-              "maximum": 10000
-            },
-            "height": {
-              "description": "The height.",
-              "type": "number",
-              "minimum": 1,
-              "maximum": 1000
-            },
-            "rightSpace": {
-              "description": "The space between the bar and the right end of the line, where the number is.",
-              "type": "number",
-              "minimum": 0,
-              "maximum": 10000
-            },
-            "emptyColor": {
-              "description": "The color of the part that is still free.",
-              "type": "string",
-              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-              "format": "color-hex"
-            },
-            "fullColor": {
-              "description": "The color of the part that shows the volume.",
-              "type": "string",
-              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-              "format": "color-hex"
-            }
-          },
-          "required": [
-            "width",
-            "height",
-            "rightSpace",
-            "emptyColor",
-            "fullColor"
-          ],
-          "additionalProperties": false
-        },
-        "volumeStep": {
-          "description": "How much a key changes a volume, which goes from 0 to 100.",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100
-        },
-        "on": {
-          "description": "The text for a setting that is on.",
-          "type": "string"
-        },
-        "off": {
-          "description": "The text for a setting that is off.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "font",
-        "designWidth",
-        "designHeight",
-        "shade",
-        "heading",
-        "note",
-        "item",
-        "selectedColor",
-        "selectedRowColor",
-        "rowWidth",
-        "rowHeight",
-        "rowMargin",
-        "slider",
-        "volumeStep",
-        "on",
-        "off"
-      ],
-      "additionalProperties": false
-    },
     "title": {
       "description": "The first screen, with a line for each corner.",
       "type": "object",
@@ -687,6 +474,396 @@
       ],
       "additionalProperties": false
     },
+    "results": {
+      "description": "The page with the best results. It opens from the title screen, and after a round.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The heading.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "The top of the heading.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "nameTop": {
+          "description": "The top of the line with the name of the list. When there are several lists, it has an arrow at each end.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "listTop": {
+          "description": "The top of the first result.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "visibleLines": {
+          "description": "How many results show at once. A longer list scrolls. With larger text, fewer show.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "rowHeight": {
+          "description": "The distance from one line to the next, and the height of the button.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "rowWidth": {
+          "description": "The width of a line.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "placeWidth": {
+          "description": "The width of the place at the left of a line.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "messageTop": {
+          "description": "The top of what the page says after a game.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "buttonTop": {
+          "description": "The top of the button at the bottom.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "newColor": {
+          "description": "The color of the result of the game that was just played.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "texts": {
+          "description": "What the page says.",
+          "type": "object",
+          "properties": {
+            "place": {
+              "description": "The place of a result, where {place} is the number.",
+              "type": "string"
+            },
+            "empty": {
+              "description": "What a list says as long as it is empty.",
+              "type": "string"
+            },
+            "back": {
+              "description": "The button that leaves the page with all lists.",
+              "type": "string"
+            },
+            "goOn": {
+              "description": "The button that goes on after a game.",
+              "type": "string"
+            },
+            "newBest": {
+              "description": "What the page says after a game that is the best one so far.",
+              "type": "string"
+            },
+            "newPlace": {
+              "description": "What the page says after a game that came into the list, where {place} is its place.",
+              "type": "string"
+            },
+            "noPlace": {
+              "description": "What the page says after a game that was not good enough for the list. {value} is its result.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "place",
+            "empty",
+            "back",
+            "goOn",
+            "newBest",
+            "newPlace",
+            "noPlace"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "nameTop",
+        "listTop",
+        "visibleLines",
+        "rowHeight",
+        "rowWidth",
+        "placeWidth",
+        "messageTop",
+        "buttonTop",
+        "newColor",
+        "texts"
+      ],
+      "additionalProperties": false
+    },
+    "resultLists": {
+      "description": "The lists on the page with the best results, in their order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "description": "The name of the list in records.json.",
+            "type": "string"
+          },
+          "part": {
+            "description": "The part of the list, such as a difficulty. Leave it out for a list without parts.",
+            "type": "string"
+          },
+          "name": {
+            "description": "What the page calls it.",
+            "type": "string"
+          },
+          "text": {
+            "description": "What stands beside each result. A number that belongs to it has its name in braces, such as {hearts}.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "list",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "background": {
+      "description": "The color behind the menus on the title screen and on the pages.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "moveSound": {
+      "description": "The sound when another line is selected.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "selectSound": {
+      "description": "The sound when a line is chosen.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "style": {
+      "description": "The sizes and colors that all menus share.",
+      "type": "object",
+      "properties": {
+        "font": {
+          "description": "The font of the menus.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "designWidth": {
+          "description": "The width of the picture that all places and sizes in the menus are for. On other screens the menus grow or shrink.",
+          "type": "number",
+          "minimum": 100,
+          "maximum": 10000
+        },
+        "designHeight": {
+          "description": "The height of that picture. Places are counted from its top.",
+          "type": "number",
+          "minimum": 100,
+          "maximum": 10000
+        },
+        "shade": {
+          "description": "What covers the game behind a menu.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "heading": {
+          "description": "The heading of a menu.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "note": {
+          "description": "The text below a heading.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "item": {
+          "description": "The lines that can be chosen.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        },
+        "selectedColor": {
+          "description": "The color of the text of the selected line.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "selectedRowColor": {
+          "description": "The color behind the selected line.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "rowWidth": {
+          "description": "The width of a line. The mouse can click anywhere in it.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 10000
+        },
+        "rowHeight": {
+          "description": "The height of a line.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "rowMargin": {
+          "description": "The space between the ends of a line and its texts, when it shows a setting or a value.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "slider": {
+          "description": "The bar that shows a volume. The mouse can drag it.",
+          "type": "object",
+          "properties": {
+            "width": {
+              "description": "The width at full volume.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "height": {
+              "description": "The height.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "rightSpace": {
+              "description": "The space between the bar and the right end of the line, where the number is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "emptyColor": {
+              "description": "The color of the part that is still free.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "fullColor": {
+              "description": "The color of the part that shows the volume.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "width",
+            "height",
+            "rightSpace",
+            "emptyColor",
+            "fullColor"
+          ],
+          "additionalProperties": false
+        },
+        "volumeStep": {
+          "description": "How much a key changes a volume, which goes from 0 to 100.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "on": {
+          "description": "The text for a setting that is on.",
+          "type": "string"
+        },
+        "off": {
+          "description": "The text for a setting that is off.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "font",
+        "designWidth",
+        "designHeight",
+        "shade",
+        "heading",
+        "note",
+        "item",
+        "selectedColor",
+        "selectedRowColor",
+        "rowWidth",
+        "rowHeight",
+        "rowMargin",
+        "slider",
+        "volumeStep",
+        "on",
+        "off"
+      ],
+      "additionalProperties": false
+    },
     "keys": {
       "description": "The page on which players choose their keys and buttons. It opens on the page for settings.",
       "type": "object",
@@ -848,166 +1025,6 @@
       ],
       "additionalProperties": false
     },
-    "results": {
-      "description": "The page with the best results. It opens from the title screen, and after a round.",
-      "type": "object",
-      "properties": {
-        "heading": {
-          "description": "The heading.",
-          "type": "string"
-        },
-        "headingTop": {
-          "description": "The top of the heading.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        },
-        "nameTop": {
-          "description": "The top of the line with the name of the list. When there are several lists, it has an arrow at each end.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        },
-        "listTop": {
-          "description": "The top of the first result.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        },
-        "visibleLines": {
-          "description": "How many results show at once. A longer list scrolls. With larger text, fewer show.",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100
-        },
-        "rowHeight": {
-          "description": "The distance from one line to the next, and the height of the button.",
-          "type": "number",
-          "minimum": 1,
-          "maximum": 1000
-        },
-        "rowWidth": {
-          "description": "The width of a line.",
-          "type": "number",
-          "minimum": 1,
-          "maximum": 10000
-        },
-        "placeWidth": {
-          "description": "The width of the place at the left of a line.",
-          "type": "number",
-          "minimum": 1,
-          "maximum": 10000
-        },
-        "messageTop": {
-          "description": "The top of what the page says after a game.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        },
-        "buttonTop": {
-          "description": "The top of the button at the bottom.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        },
-        "newColor": {
-          "description": "The color of the result of the game that was just played.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "texts": {
-          "description": "What the page says.",
-          "type": "object",
-          "properties": {
-            "place": {
-              "description": "The place of a result, where {place} is the number.",
-              "type": "string"
-            },
-            "empty": {
-              "description": "What a list says as long as it is empty.",
-              "type": "string"
-            },
-            "back": {
-              "description": "The button that leaves the page with all lists.",
-              "type": "string"
-            },
-            "goOn": {
-              "description": "The button that goes on after a game.",
-              "type": "string"
-            },
-            "newBest": {
-              "description": "What the page says after a game that is the best one so far.",
-              "type": "string"
-            },
-            "newPlace": {
-              "description": "What the page says after a game that came into the list, where {place} is its place.",
-              "type": "string"
-            },
-            "noPlace": {
-              "description": "What the page says after a game that was not good enough for the list. {value} is its result.",
-              "type": "string"
-            }
-          },
-          "required": [
-            "place",
-            "empty",
-            "back",
-            "goOn",
-            "newBest",
-            "newPlace",
-            "noPlace"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "required": [
-        "heading",
-        "headingTop",
-        "nameTop",
-        "listTop",
-        "visibleLines",
-        "rowHeight",
-        "rowWidth",
-        "placeWidth",
-        "messageTop",
-        "buttonTop",
-        "newColor",
-        "texts"
-      ],
-      "additionalProperties": false
-    },
-    "resultLists": {
-      "description": "The lists on the page with the best results, in their order.",
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "list": {
-            "description": "The name of the list in records.json.",
-            "type": "string"
-          },
-          "part": {
-            "description": "The part of the list, such as a difficulty. Leave it out for a list without parts.",
-            "type": "string"
-          },
-          "name": {
-            "description": "What the page calls it.",
-            "type": "string"
-          },
-          "text": {
-            "description": "What stands beside each result. A number that belongs to it has its name in braces, such as {hearts}.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "list",
-          "name"
-        ],
-        "additionalProperties": false
-      }
-    },
     "playerFiles": {
       "description": "What the menus say when the player's settings are damaged or cannot be saved.",
       "type": "object",
@@ -1058,40 +1075,23 @@
         "style"
       ],
       "additionalProperties": false
-    },
-    "background": {
-      "description": "The color behind the menus on the title screen and on the pages.",
-      "type": "string",
-      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-      "format": "color-hex"
-    },
-    "moveSound": {
-      "description": "The sound when another line is selected.",
-      "type": "string",
-      "x-dataFile": ".wav"
-    },
-    "selectSound": {
-      "description": "The sound when a line is chosen.",
-      "type": "string",
-      "x-dataFile": ".wav"
     }
   },
   "required": [
     "formatVersion",
-    "style",
     "title",
     "paused",
     "pausedInLane",
     "pausedFromLane",
     "quests",
-    "keys",
     "results",
     "resultLists",
-    "playerFiles",
     "background",
     "moveSound",
-    "selectSound"
+    "selectSound",
+    "style",
+    "keys",
+    "playerFiles"
   ],
   "additionalProperties": false
 }

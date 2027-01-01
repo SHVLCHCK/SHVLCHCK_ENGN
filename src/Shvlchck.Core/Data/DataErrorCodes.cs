@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 namespace Shvlchck.Core.Data;
 
@@ -18,4 +18,6 @@ internal static class DataErrorCodes
     public const string PlayerFileFailed = "SHV3006";
 
     public const string FileNotWritten = "SHV3007";
+
+    public const string MistakeBetweenFiles = "SHV3008";
 }

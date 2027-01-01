@@ -32,6 +32,8 @@ Versions after 27.1.0.0 to 27.1.0.15.
 - [Maps show pictures of the library](man/AI-Guide.md#pictures-from-the-library) by the name of their file, seen from above and from the side: grounds, houses, plants, and a fence that joins by itself. `PicturePieces` gives the pieces to any other game.
 - [`compose`](man/Command-Line.md#compose), a command that composes a song from a seed and saves it as a project of the Soundtrack Editor.
 - A clock with laps and checkpoints for any game, also for a ball on a course or somebody who runs.
+- [`MenuFlow` and `PlayerPages`](man/AI-Guide.md#from-one-menu-to-the-next) lead from one menu to the next and make the pages for settings, keys and the manual, so that a game no longer needs its own code for it.
+- `DataMistake` creates the error for a mistake in a data file that only a game can find.
 - [The plan](dev/Plan.md) of what comes next, and [the plan of IMGEDTR](dev/IMGEDTR-Plan.md), the Image Editor.
 
 ### Changed
@@ -77,6 +79,7 @@ For a game of your own, replace each name on the left with the one on the right.
 | `Image.MaximumSize` | `Image.LargestSize` |
 | `CharacterSize` in `Shvlchck.Platforming`, `BoxSize` in `Shvlchck.TopDown` | `BoxSize` in `Shvlchck.TileMaps` |
 | `VoicesSetting` in `Shvlchck.Menus`, `VoiceMode` in `Shvlchck.Voices` | `VoiceMode` in `Shvlchck.Core` |
+| `DataMistake` and the code `COMMONGROUND1` in Common Ground | `DataMistake` in `Shvlchck.Core`, with the code `SHV3008` |
 | `size` in a file for running and jumping | `box`, with `"formatVersion": 2` |
 | `sentence` in a file with the things of an inventory | `about`, with `"formatVersion": 2` |
 

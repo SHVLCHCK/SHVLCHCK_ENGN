@@ -6,7 +6,6 @@ using Shvlchck.Engine;
 using Shvlchck.Games.Spaces.Map;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
-using Shvlchck.Manuals;
 using Shvlchck.Menus;
 
 namespace Shvlchck.Games.Spaces;
@@ -20,12 +19,9 @@ internal sealed class SpacesGame : Game
     private readonly MenusFile menus;
     private readonly MapLook mapLook;
     private readonly PlayerFiles playerFiles;
-    private readonly SafePlayerFiles safeFiles;
+    private readonly PlayerPages pages;
     private readonly RandomNumbers random;
     private readonly ChosenControls controls;
-    private readonly ControlsKeeper keys;
-    private readonly GameManual manual;
-    private readonly ManualScreen manualScreen;
     private readonly int stepsPerSecond;
     private readonly bool showsBoxes;
     private Devices? devices;
@@ -43,21 +39,12 @@ internal sealed class SpacesGame : Game
         mapLook = data.Read(MapLook.FileName, MapLook.Format);
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
 
-        // A damaged file or a full disk must not keep the player from playing.
         playerFiles = start.PlayerFiles;
-        safeFiles = new SafePlayerFiles(playerFiles);
-        SettingsScreen page = data.Read(SettingsScreen.FileName, SettingsScreen.Format);
-        SettingsKeeper settings = new(safeFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format), page);
-
-        // The keys that the player chose count from the first step on.
         controls = start.Controls;
-        keys = new ControlsKeeper(safeFiles, controls, menus.Keys);
-        manual = GameManual.Open(data);
-        manualScreen = data.Read(ManualScreen.FileName, ManualScreen.Format);
+        pages = PlayerPages.Load(data, menus, playerFiles, controls);
 
         MapMenu map = new(new SpaceMap(SpaceList.All, mapLook, failing ?? new HashSet<string>()), mapLook);
-        Flow = new GameFlow(
-            menus, map, settings, () => new SettingsMenu(settings, page, menus.Style, playerFiles, keys), firstSpace);
+        Flow = new GameFlow(menus, map, pages, firstSpace);
     }
 
     /// <summary>The screens that lead through the game.</summary>
@@ -74,16 +61,13 @@ internal sealed class SpacesGame : Game
     protected override void Load(GameDevices gameDevices)
     {
         GraphicsDevice graphics = gameDevices.Graphics;
-        ManualMenu manualPage = new(
-            manual, manualScreen, menus.Style, Font.Load(data, manualScreen.Font, graphics), graphics, Flow.Settings, keys);
-
         ScreenText words = new(data, ScreenTextFileName, controls, menus.Keys, Flow.Settings, graphics);
         devices = new Devices(
             gameDevices.Window,
             gameDevices.Mixer,
             new MapPainter(data, mapLook, graphics),
             new MenuPainter(menus.Style, Font.Load(data, menus.Style.Font, graphics), graphics),
-            manualPage,
+            pages.LoadManualMenu(graphics),
             words,
             new SpaceTools(
                 data,
@@ -98,7 +82,7 @@ internal sealed class SpacesGame : Game
                 stepsPerSecond,
                 showsBoxes,
                 words.NameControls,
-                keys),
+                pages.Keys),
             Sound.Load(data, menus.MoveSound),
             Sound.Load(data, menus.SelectSound));
         devices.Window.IsFullScreen = Settings.IsFullScreen;
@@ -151,7 +135,7 @@ internal sealed class SpacesGame : Game
         else if (Flow.SettingsPage is SettingsMenu settingsPage)
         {
             loaded.MenuPainter.Draw(frame, settingsPage);
-            loaded.MenuPainter.DrawProblem(frame, safeFiles.Problem, menus.PlayerFiles);
+            loaded.MenuPainter.DrawProblem(frame, pages.Files.Problem, menus.PlayerFiles);
         }
         else
         {
@@ -178,7 +162,7 @@ internal sealed class SpacesGame : Game
             Space.ReportState(state);
         }
 
-        state.Add("playerFileProblem", safeFiles.Problem);
+        state.Add("playerFileProblem", pages.Files.Problem);
         Settings.ReportState(state.AddGroup("settings"));
     }
 
@@ -199,7 +183,7 @@ internal sealed class SpacesGame : Game
         if (Flow.Menu is Menu<MenuAction> menu)
         {
             loaded.MenuPainter.Draw(frame, menu);
-            loaded.MenuPainter.DrawProblem(frame, safeFiles.Problem, menus.PlayerFiles);
+            loaded.MenuPainter.DrawProblem(frame, pages.Files.Problem, menus.PlayerFiles);
         }
         else if (Space is not null)
         {

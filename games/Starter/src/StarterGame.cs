@@ -1,12 +1,11 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Globalization;
 using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
-using Shvlchck.Manuals;
 using Shvlchck.Menus;
 
 namespace Shvlchck.Games.Starter;
@@ -18,12 +17,9 @@ internal sealed class StarterGame : Game
     private readonly RulesFile rules;
     private readonly LookFile look;
     private readonly MenusFile menus;
-    private readonly SafePlayerFiles playerFiles;
+    private readonly PlayerPages pages;
     private readonly Camera camera;
     private readonly ChosenControls controls;
-    private readonly ControlsKeeper keys;
-    private readonly GameManual manual;
-    private readonly ManualScreen manualScreen;
     private Devices? devices;
 
     public StarterGame(GameStart start)
@@ -33,18 +29,9 @@ internal sealed class StarterGame : Game
         look = data.Read(LookFile.FileName, LookFile.Format);
         menus = data.Read(MenusFile.FileName, MenusFile.Format);
 
-        // A damaged file or a full disk must not keep the player from playing.
-        playerFiles = new SafePlayerFiles(start.PlayerFiles);
-        SettingsScreen page = data.Read(SettingsScreen.FileName, SettingsScreen.Format);
-        SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format), page);
-
-        // The keys that the player chose count from the first step on.
         controls = start.Controls;
-        keys = new ControlsKeeper(playerFiles, controls, menus.Keys);
-        manual = GameManual.Open(data);
-        manualScreen = data.Read(ManualScreen.FileName, ManualScreen.Format);
-        Flow = new GameFlow(
-            menus, rules, settings, () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys));
+        pages = PlayerPages.Load(data, menus, start.PlayerFiles, controls);
+        Flow = new GameFlow(menus, rules, pages);
 
         // The whole field stays visible in a window of any shape.
         camera = new Camera { MinimumViewWidth = rules.FieldWidth };
@@ -70,8 +57,7 @@ internal sealed class StarterGame : Game
             new SpriteSheet(picture, pixelsPerUnit: 1f),
             Font.Load(data, look.Font, graphics),
             new MenuPainter(menus.Style, menuFont, graphics),
-            new ManualMenu(
-                manual, manualScreen, menus.Style, Font.Load(data, manualScreen.Font, graphics), graphics, Flow.Settings, keys),
+            pages.LoadManualMenu(graphics),
             Sound.Load(data, look.BumpSound));
         devices.Window.IsFullScreen = Settings.IsFullScreen;
     }
@@ -175,12 +161,12 @@ internal sealed class StarterGame : Game
         else if (Flow.SettingsPage is SettingsMenu settingsPage)
         {
             loaded.MenuPainter.Draw(frame, settingsPage);
-            loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
+            loaded.MenuPainter.DrawProblem(frame, pages.Files.Problem, menus.PlayerFiles);
         }
         else if (Flow.Menu is Menu<MenuAction> menu)
         {
             loaded.MenuPainter.Draw(frame, menu, Flow.GetNote());
-            loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
+            loaded.MenuPainter.DrawProblem(frame, pages.Files.Problem, menus.PlayerFiles);
         }
         else
         {
@@ -221,7 +207,7 @@ internal sealed class StarterGame : Game
         state.Add("secondsLeft", Flow.Match.SecondsLeft);
         state.Add("position", Flow.Match.Position);
         state.Add("bumps", Flow.Match.Bumps);
-        state.Add("playerFileProblem", playerFiles.Problem);
+        state.Add("playerFileProblem", pages.Files.Problem);
         Settings.ReportState(state.AddGroup("settings"));
     }
 

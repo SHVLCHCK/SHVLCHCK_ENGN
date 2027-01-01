@@ -1,10 +1,9 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
-using Shvlchck.Manuals;
 using Shvlchck.Menus;
 using Shvlchck.Music;
 
@@ -17,12 +16,9 @@ internal sealed partial class CommonGroundGame : Game
 
     private readonly GameData data;
     private readonly MenusFile menus;
-    private readonly SafePlayerFiles playerFiles;
+    private readonly PlayerPages pages;
     private readonly RandomNumbers random;
     private readonly ChosenControls controls;
-    private readonly ControlsKeeper keys;
-    private readonly GameManual manual;
-    private readonly ManualScreen manualScreen;
     private readonly int stepsPerSecond;
     private readonly bool showsBoxes;
     private Devices? devices;
@@ -45,21 +41,12 @@ internal sealed partial class CommonGroundGame : Game
         menus = data.Read(MenusFile.FileName, MenusFile.Format);
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
 
-        // A damaged file or a full disk must not keep the player from playing.
-        playerFiles = new SafePlayerFiles(start.PlayerFiles);
-        SettingsScreen page = data.Read(SettingsScreen.FileName, SettingsScreen.Format);
-        SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format), page);
-
-        // The keys that the player chose count from the first step on.
         controls = start.Controls;
-        keys = new ControlsKeeper(playerFiles, controls, menus.Keys);
-        manual = GameManual.Open(data);
-        manualScreen = data.Read(ManualScreen.FileName, ManualScreen.Format);
-        Flow = new GameFlow(
-            menus, settings, () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys), firstCorner);
+        pages = PlayerPages.Load(data, menus, start.PlayerFiles, controls);
+        Flow = new GameFlow(menus, pages, firstCorner);
 
         // Only with the green or the hillside.
-        results = new ResultsBook(data, playerFiles, menus, settings, stepsPerSecond);
+        results = new ResultsBook(data, pages.Files, menus, pages.Settings, stepsPerSecond);
         Flow.AddResults(results.CreatePage);
 
         // Only with the lane. The font only measures the words on the page with the quests.
@@ -83,8 +70,6 @@ internal sealed partial class CommonGroundGame : Game
     {
         GraphicsDevice graphics = gameDevices.Graphics;
         MenuPainter menuPainter = new(menus.Style, Font.Load(data, menus.Style.Font, graphics), graphics);
-        ManualMenu manualPage = new(
-            manual, manualScreen, menus.Style, Font.Load(data, manualScreen.Font, graphics), graphics, Flow.Settings, keys);
 
         devices = new Devices(
             gameDevices.Window,
@@ -92,7 +77,7 @@ internal sealed partial class CommonGroundGame : Game
             CornerMusic.Load(data, gameDevices.Mixer, stepsPerSecond),
             graphics,
             menuPainter,
-            manualPage,
+            pages.LoadManualMenu(graphics),
             new ScreenText(data, ScreenTextFileName, controls, menus.Keys, Flow.Settings, graphics),
             Sound.Load(data, menus.MoveSound),
             Sound.Load(data, menus.SelectSound));
@@ -218,12 +203,12 @@ internal sealed partial class CommonGroundGame : Game
     private PlayerFileProblem FindProblem()
     {
         // Only with the lane.
-        if (playerFiles.Problem == PlayerFileProblem.None)
+        if (pages.Files.Problem == PlayerFileProblem.None)
         {
             return story.Problem;
         }
 
-        return playerFiles.Problem;
+        return pages.Files.Problem;
     }
 
     private void StepManual(Devices loaded, StepTime time, InputState input)

@@ -28,7 +28,7 @@ The base is what every game stands on: the window, the loop, input, data files, 
 | Time and chance | `StepTime`, `RandomNumbers` |
 | Input | `InputState`, `InputFile`, `InputRecording`, `InputControl`, `ControlDevice`, `ChosenControls`, `GamepadVibration`, `DroppedFile` |
 | Typing and files | `TypingMode`, `Keystroke`, `KeystrokeKind`, `EditingKey`, `FileQuestion`, `FileQuestionKind`, `FileAnswer` |
-| Data | `GameData`, `GameFile`, `DataFormat`, `DataValueAttribute`, `Color`, `Amount`, `FactRule`, `JsonPlaceFinder`, `PixelArtSettings`, `WindowSize`, `ScreenSize`, `EngineIntroLength`, `VoiceMode` |
+| Data | `GameData`, `GameFile`, `DataFormat`, `DataValueAttribute`, `Color`, `Amount`, `FactRule`, `JsonPlaceFinder`, `PixelArtSettings`, `WindowSize`, `ScreenSize`, `EngineIntroLength`, `VoiceMode`, `DataMistake` |
 | The player's files | `PlayerFiles`, `SafePlayerFiles`, `FilePlace`, `PlayerFileProblem`, `PortableChange`, `PortableObstacle` |
 | Errors and version | `ShvlchckException`, `EngineInfo` |
 

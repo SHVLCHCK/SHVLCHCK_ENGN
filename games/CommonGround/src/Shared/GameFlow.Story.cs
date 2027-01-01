@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 // Only with the lane.
 using Shvlchck.Core;
@@ -26,8 +26,8 @@ internal sealed partial class GameFlow
     public void AddStory(Func<QuestsMenu> createPage)
     {
         _ = createPage();
-        _ = CreateMenu(menus.PausedInLane);
-        _ = CreateMenu(menus.PausedFromLane);
+        CheckMenu(menus.PausedInLane);
+        CheckMenu(menus.PausedFromLane);
         createQuestsPage = createPage;
     }
 
@@ -47,8 +47,7 @@ internal sealed partial class GameFlow
     /// <summary>Shows the page with the quests over the corner, which goes on after it.</summary>
     public void ShowQuests()
     {
-        beforePage = (GameScreen.Playing, 0);
-        Open(GameScreen.Quests);
+        OpenPage(GameScreen.Quests);
         QuestsPage = createQuestsPage!();
     }
 
@@ -79,7 +78,7 @@ internal sealed partial class GameFlow
         if (response.IsLeaving)
         {
             QuestsPage = null;
-            GoBackToMenu();
+            GoBack();
         }
     }
 }

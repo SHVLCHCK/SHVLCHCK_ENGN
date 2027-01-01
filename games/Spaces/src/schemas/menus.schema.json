@@ -12,6 +12,182 @@
       "description": "The version of this file format. It changes only when older files stop working.",
       "const": 1
     },
+    "main": {
+      "description": "The menu that opens in the middle of the map.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "map",
+                  "continue",
+                  "again",
+                  "manual",
+                  "settings",
+                  "licenses",
+                  "quit"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen",
+                  "voicesVolume",
+                  "vibrationStrength"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "paused": {
+      "description": "The pause menu in a space.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "map",
+                  "continue",
+                  "again",
+                  "manual",
+                  "settings",
+                  "licenses",
+                  "quit"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen",
+                  "voicesVolume",
+                  "vibrationStrength"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "moveSound": {
+      "description": "The sound when another line of a menu or another place on the map is selected.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "selectSound": {
+      "description": "The sound when something is chosen.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
     "style": {
       "description": "The sizes and colors that all menus share.",
       "type": "object",
@@ -222,172 +398,6 @@
         "volumeStep",
         "on",
         "off"
-      ],
-      "additionalProperties": false
-    },
-    "main": {
-      "description": "The menu that opens in the middle of the map.",
-      "type": "object",
-      "properties": {
-        "heading": {
-          "description": "The large text.",
-          "type": "string"
-        },
-        "headingTop": {
-          "description": "Where the top of the heading is.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        },
-        "note": {
-          "description": "The text below the heading. Without it there is none.",
-          "type": "string"
-        },
-        "noteTop": {
-          "description": "Where the top of the text below the heading is.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        },
-        "items": {
-          "description": "The lines that can be chosen, from top to bottom.",
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "text": {
-                "description": "The text.",
-                "type": "string"
-              },
-              "action": {
-                "description": "What it does when it is chosen. A line has either this or 'setting'.",
-                "enum": [
-                  "map",
-                  "continue",
-                  "again",
-                  "manual",
-                  "settings",
-                  "licenses",
-                  "quit"
-                ]
-              },
-              "setting": {
-                "description": "The setting that it shows and changes. A line has either this or 'action'.",
-                "enum": [
-                  "musicVolume",
-                  "effectsVolume",
-                  "fullScreen",
-                  "voicesVolume",
-                  "vibrationStrength"
-                ]
-              },
-              "value": {
-                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "text"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "itemsTop": {
-          "description": "Where the top of the first line is.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        }
-      },
-      "required": [
-        "heading",
-        "headingTop",
-        "noteTop",
-        "items",
-        "itemsTop"
-      ],
-      "additionalProperties": false
-    },
-    "paused": {
-      "description": "The pause menu in a space.",
-      "type": "object",
-      "properties": {
-        "heading": {
-          "description": "The large text.",
-          "type": "string"
-        },
-        "headingTop": {
-          "description": "Where the top of the heading is.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        },
-        "note": {
-          "description": "The text below the heading. Without it there is none.",
-          "type": "string"
-        },
-        "noteTop": {
-          "description": "Where the top of the text below the heading is.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        },
-        "items": {
-          "description": "The lines that can be chosen, from top to bottom.",
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "text": {
-                "description": "The text.",
-                "type": "string"
-              },
-              "action": {
-                "description": "What it does when it is chosen. A line has either this or 'setting'.",
-                "enum": [
-                  "map",
-                  "continue",
-                  "again",
-                  "manual",
-                  "settings",
-                  "licenses",
-                  "quit"
-                ]
-              },
-              "setting": {
-                "description": "The setting that it shows and changes. A line has either this or 'action'.",
-                "enum": [
-                  "musicVolume",
-                  "effectsVolume",
-                  "fullScreen",
-                  "voicesVolume",
-                  "vibrationStrength"
-                ]
-              },
-              "value": {
-                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "text"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "itemsTop": {
-          "description": "Where the top of the first line is.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        }
-      },
-      "required": [
-        "heading",
-        "headingTop",
-        "noteTop",
-        "items",
-        "itemsTop"
       ],
       "additionalProperties": false
     },
@@ -602,27 +612,17 @@
         "style"
       ],
       "additionalProperties": false
-    },
-    "moveSound": {
-      "description": "The sound when another line of a menu or another place on the map is selected.",
-      "type": "string",
-      "x-dataFile": ".wav"
-    },
-    "selectSound": {
-      "description": "The sound when something is chosen.",
-      "type": "string",
-      "x-dataFile": ".wav"
     }
   },
   "required": [
     "formatVersion",
-    "style",
     "main",
     "paused",
-    "keys",
-    "playerFiles",
     "moveSound",
-    "selectSound"
+    "selectSound",
+    "style",
+    "keys",
+    "playerFiles"
   ],
   "additionalProperties": false
 }

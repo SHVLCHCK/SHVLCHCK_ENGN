@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261230_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -34,15 +34,12 @@ internal enum MenuAction
 }
 
 /// <summary>The contents of <c>menus.json</c>: the texts, places, sizes and colors of all menus.</summary>
-internal sealed record MenusFile
+internal sealed record MenusFile : GameMenus
 {
     public const string FileName = "menus.json";
 
     public static DataFormat<MenusFile> Format { get; } = new(
         "menus", version: 1, "The menus of the game.", FrameJson.Default.MenusFile);
-
-    [DataValue("The sizes and colors that all menus share.")]
-    public required MenuStyle Style { get; init; }
 
     [DataValue("The first screen, with a line for each corner.")]
     public required MenuScreen<MenuAction> Title { get; init; }
@@ -62,9 +59,6 @@ internal sealed record MenusFile
     [DataValue("The page with what is open and what is done. It opens from the pause menu of the lane, and with its key.")]
     public required QuestsScreen Quests { get; init; }
 
-    [DataValue("The page on which players choose their keys and buttons. It opens on the page for settings.")]
-    public required ControlsScreen Keys { get; init; }
-
     // Only with the green or the hillside.
     [DataValue("The page with the best results. It opens from the title screen, and after a round.")]
     public required ResultsScreen Results { get; init; }
@@ -72,9 +66,6 @@ internal sealed record MenusFile
     // Only with the green or the hillside.
     [DataValue("The lists on the page with the best results, in their order.")]
     public required IReadOnlyList<ShownResults> ResultLists { get; init; }
-
-    [DataValue("What the menus say when the player's settings are damaged or cannot be saved.")]
-    public required PlayerFileTexts PlayerFiles { get; init; }
 
     [DataValue("The color behind the menus on the title screen and on the pages.")]
     public required Color Background { get; init; }

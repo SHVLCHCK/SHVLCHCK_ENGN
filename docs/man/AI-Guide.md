@@ -2864,6 +2864,39 @@ internal sealed class MenuGame : Game
 - To make lines in code, such as one for each level, use `menus.Title with { Items = [...] }`. The `Value` of a line is a second text at its right end.
 - In a script, use `press menu-down` and `press menu-select`.
 
+### From one menu to the next
+
+Most games have several menus, and pages that open from them. `MenuFlow` leads through them: it makes the menu of each screen, remembers which line opened a page, and finds a mistake in any menu at the start. A new game already inherits from it, in `GameFlow.cs`. Your enum says which screens there are, and `FindMenu` which menu each one has:
+
+<!-- from games/Starter/src/GameFlow.cs -->
+```csharp
+    protected override MenuScreen<MenuAction>? FindMenu(GameScreen screen)
+    {
+        return screen switch
+        {
+            GameScreen.Title => menus.Title,
+            GameScreen.Paused => menus.Paused,
+            GameScreen.Result => menus.Result,
+            _ => null,
+        };
+    }
+```
+
+- Call `Begin` with the first screen at the end of your constructor.
+- `StepMenu` gives the action of the chosen line, and your code does it. `Open` shows another screen.
+- `OpenPage` opens a page over a menu or the game, and `GoBack` returns to the same line. `OpenSettings` and `OpenManual` do this for the two pages that the engine knows.
+- `MenuSounds`, `RequestedFolder`, `AreLicensesRequested` and `IsQuitRequested` say what your game does after the step. Call `ForgetRequests` at its beginning.
+
+`PlayerPages` reads the settings, the keys that the player chose, and the manual, and makes their pages:
+
+<!-- from games/Starter/src/StarterGame.cs -->
+```csharp
+        pages = PlayerPages.Load(data, menus, start.PlayerFiles, controls);
+        Flow = new GameFlow(menus, rules, pages);
+```
+
+Its `Files` are for everything else that your game keeps, and `LoadManualMenu` makes the page with [the manual](#the-manual-inside-the-game). Your file with the menus inherits from `GameMenus`, which has the parts that these pages need.
+
 ### Lines above and below the game
 
 `ScreenText` writes help and results at the edge of the picture, on a dark panel and as large as the player set the text. The names of keys come from what the player chose:
@@ -7680,6 +7713,7 @@ In an exported game, players can change every file in `data/`: pictures, sounds,
             Corner = data.ReadChecked(() => Flow.Corner!.Create(tools));
 ```
 
+- `throw DataMistake.In("levels.json", "There is no 'start' on the map. Add one.")` names the file and what to do. Its code is `SHV3008`.
 - The code inside must only read and make new things, because it can run several times. It must not count, play a sound or change the game.
 - Without it, the engine still does not stop. It begins the whole game again without the changed file, and the player is back on the title screen.
 - Mistakes in the game's own files are errors as always.
@@ -8168,7 +8202,7 @@ protected override void ReportState(GameState state)
     state.Add("secondsLeft", Flow.Match.SecondsLeft);
     state.Add("position", Flow.Match.Position);
     state.Add("bumps", Flow.Match.Bumps);
-    state.Add("playerFileProblem", playerFiles.Problem);
+    state.Add("playerFileProblem", pages.Files.Problem);
     Settings.ReportState(state.AddGroup("settings"));
 }
 ```

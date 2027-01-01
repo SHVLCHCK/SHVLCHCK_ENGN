@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Traps;
 using System.Numerics;
 using Shvlchck.Audio;
@@ -15,7 +15,6 @@ using Shvlchck.Games.ActionRoguelite.Story;
 using Shvlchck.Games.ActionRoguelite.Village;
 using Shvlchck.Graphics;
 using Shvlchck.InventoryViews;
-using Shvlchck.Manuals;
 using Shvlchck.MapRooms;
 using Shvlchck.Menus;
 
@@ -39,11 +38,8 @@ internal sealed class ActionRogueliteGame : Game
     private readonly LandlordSpeech landlordSpeech;
     private readonly RoomView view;
     private readonly MenusFile menus;
-    private readonly SafePlayerFiles playerFiles;
+    private readonly PlayerPages pages;
     private readonly ChosenControls controls;
-    private readonly ControlsKeeper keys;
-    private readonly GameManual manual;
-    private readonly ManualScreen manualScreen;
     private const float CardVolume = 0.5f;
 
     private readonly FightLookFile fightLook;
@@ -76,24 +72,15 @@ internal sealed class ActionRogueliteGame : Game
         int stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         menus = data.Read(MenusFile.FileName, MenusFile.Format);
 
-        // A damaged file or a full disk must not keep the player from playing.
-        playerFiles = new SafePlayerFiles(start.PlayerFiles);
-        SettingsScreen page = data.Read(SettingsScreen.FileName, SettingsScreen.Format);
-        SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format), page);
-
-        // The keys that the player chose count from the first step on.
         controls = start.Controls;
-        keys = new ControlsKeeper(playerFiles, controls, menus.Keys);
-        manual = GameManual.Open(data);
-        manualScreen = data.Read(ManualScreen.FileName, ManualScreen.Format);
+        pages = PlayerPages.Load(data, menus, start.PlayerFiles, controls);
         NightRun run = new(tunnels, fight, new NightSave(triedRoom is null ? start.PlayerFiles : PlayerFiles.InMemory()), start.Random, stepsPerSecond);
         Flow = new GameFlow(
             menus,
             run,
             new NightWords(nightLook, bagLook),
             (night, isInPause) => new NightPage(tunnels, menus.Style, nightLook.Page, night.Night.Number, isInPause ? night.Night : null),
-            settings,
-            () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys),
+            pages,
             choice => new CardPage(choice, menus.Style, upgradeLook.Cards, stepsPerSecond),
             holder => new BagPage(holder, bagPageLook, bagLook),
             wokeUp => new VillageVisit(
@@ -152,8 +139,7 @@ internal sealed class ActionRogueliteGame : Game
             new CarryingSounds(bagLook.Sounds, data, gameDevices.Mixer),
             Sound.Load(data, upgradeLook.Cards.SelectSound),
             Sound.Load(data, upgradeLook.Cards.ChooseSound),
-            new ManualMenu(
-                manual, manualScreen, menus.Style, Font.Load(data, manualScreen.Font, graphics), graphics, Flow.Settings, keys),
+            pages.LoadManualMenu(graphics),
             villagePicture,
             new VillagePainter(village.Texts, nightLook, font, shapes),
             talkFont,
@@ -453,7 +439,7 @@ internal sealed class ActionRogueliteGame : Game
         else if (Flow.SettingsPage is SettingsMenu settingsPage)
         {
             loaded.MenuPainter.Draw(frame, settingsPage);
-            loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
+            loaded.MenuPainter.DrawProblem(frame, pages.Files.Problem, menus.PlayerFiles);
         }
         else if (Flow.NightPage is NightPage nightPage)
         {
@@ -471,7 +457,7 @@ internal sealed class ActionRogueliteGame : Game
         else if (Flow.Menu is Menu<MenuAction> menu)
         {
             loaded.MenuPainter.Draw(frame, menu, menu.Screen.Note);
-            loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
+            loaded.MenuPainter.DrawProblem(frame, pages.Files.Problem, menus.PlayerFiles);
         }
         else if (Flow.Village is not null && Flow.Reading is StoryReading reading)
         {
@@ -608,7 +594,7 @@ internal sealed class ActionRogueliteGame : Game
         Flow.Visit.Fight.ReportState(state.AddGroup("fight"));
         Flow.Visit.Enemies.ReportState(state.AddGroup("enemies"));
         state.Add("light", view.LightEntry.Name);
-        state.Add("playerFileProblem", playerFiles.Problem);
+        state.Add("playerFileProblem", pages.Files.Problem);
         Settings.ReportState(state.AddGroup("settings"));
     }
 
