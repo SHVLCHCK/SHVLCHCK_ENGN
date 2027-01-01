@@ -50,7 +50,7 @@ Each page has the same parts: what the system does, its libraries, its public na
 | [Fights](systems/Fights.md) | Heroes, enemies, waves and bosses, and battles in turns |
 | [The crowd](systems/The-Crowd.md) | Everything at once: what was measured, and what gets slow first |
 | [Quests and things](systems/Quests-and-Things.md) | Quests, chests, doors and keys, a bag, numbers and upgrades |
-| [Story](systems/Story.md) | Conversations, and stories in scenes |
+| [Story](systems/Story.md) | Conversations, stories in scenes, painted places, and first-time tips |
 | [Cards](systems/Cards.md) | Decks, hands and piles, what each side may see, moving cards, dragging, and soft movements |
 | [Racing](systems/Racing.md) | Cars, the camera behind them, roads and what stands beside them, races, and a clock with checkpoints |
 | [Physics](systems/Physics.md) | Balls, bodies, platforms, and things that float |
@@ -59,7 +59,7 @@ Each page has the same parts: what the system does, its libraries, its public na
 | [Effects](systems/Effects.md) | Fire, blasts, spells, hits, rewards and particles |
 | [Figures](systems/Figures.md) | Small moving pictures, large people, and figures with joints |
 | [Sound](systems/Sound.md) | Sounds, music, voices, and rooms that echo |
-| [The computer's turn](systems/Computer-Turn.md) | A grid, what can be seen, and a computer opponent |
+| [The computer's turn](systems/Computer-Turn.md) | A grid, what can be seen, what each side has seen, and a computer opponent |
 | [Menus](systems/Menus.md) | Menus, settings, keys, saved games, results, and buttons for editors |
 
 What belongs to all of them, or to none:

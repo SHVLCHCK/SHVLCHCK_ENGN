@@ -74,8 +74,8 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td>Start a project</td><td><a href="Engine-Systems.html">Which systems there are</a> · <a href="#where-the-game-is">Where the game is</a> · <a href="#commands">Commands</a> · <a href="#the-files-of-a-game">The files of a game</a></td></tr>
 <tr><td>Make one change and check it</td><td><a href="#work-in-small-steps">Work in small steps</a> · <a href="#play-without-a-window">Play without a window</a> · <a href="Reading-a-Run.html">Read the results</a> · <a href="#test">Test</a></td></tr>
 <tr><td>Put something on screen</td><td><a href="#draw">Draw</a> · <a href="#a-value-that-follows-a-goal">Soft movement</a> · <a href="#input">Input</a> · <a href="#drag-things-to-places">Drag and drop</a> · <a href="#menus">Menus</a> · <a href="#a-page-for-settings">Settings</a> · <a href="#buttons-sliders-and-text-fields">Buttons and text fields</a> · <a href="#sound">Sound</a></td></tr>
-<tr><td>Choose the parts of a game</td><td><a href="#2d-levels">2D levels</a> · <a href="#run-and-jump">Run and jump</a> · <a href="#games-seen-from-above">Games seen from above</a> · <a href="#fights-and-enemies">Which parts for which game</a> · <a href="#quests-doors-keys-and-chests">Quests and chests</a> · <a href="#things-in-a-bag-and-a-chest">A bag</a> · <a href="#numbers-that-things-and-upgrades-change">Upgrades</a> · <a href="#rooms-in-3d">Rooms in 3D</a> · <a href="#card-games">Cards</a> · <a href="#games-with-turns-on-a-grid">Turns</a> · <a href="#physics">Physics</a> · <a href="#cars-and-roads">Cars and roads</a></td></tr>
-<tr><td>Keep a game repeatable</td><td><a href="#data-files">Data files</a> · <a href="#what-is-kept-for-the-player">Player files</a> · <a href="#files-beside-the-game">Files beside the game</a> · <a href="#files-that-players-change">Files that players change</a> · <a href="#random-numbers">Random numbers</a> · <a href="#report-the-state">Report the state</a></td></tr>
+<tr><td>Choose the parts of a game</td><td><a href="#2d-levels">2D levels</a> · <a href="#run-and-jump">Run and jump</a> · <a href="#games-seen-from-above">Games seen from above</a> · <a href="#fights-and-enemies">Which parts for which game</a> · <a href="#quests-doors-keys-and-chests">Quests and chests</a> · <a href="#things-in-a-bag-and-a-chest">A bag</a> · <a href="#numbers-that-things-and-upgrades-change">Upgrades</a> · <a href="#rooms-in-3d">Rooms in 3D</a> · <a href="#stories-with-scenes-and-large-figures">Stories</a> · <a href="#painted-places">Painted places</a> · <a href="#card-games">Cards</a> · <a href="#games-with-turns-on-a-grid">Turns</a> · <a href="#physics">Physics</a> · <a href="#cars-and-roads">Cars and roads</a></td></tr>
+<tr><td>Keep a game repeatable</td><td><a href="#data-files">Data files</a> · <a href="#what-is-kept-for-the-player">Player files</a> · <a href="#tips-for-the-first-time">Tips</a> · <a href="#files-beside-the-game">Files beside the game</a> · <a href="#files-that-players-change">Files that players change</a> · <a href="#random-numbers">Random numbers</a> · <a href="#report-the-state">Report the state</a></td></tr>
 <tr><td>Find a problem</td><td><a href="#common-mistakes">Common mistakes</a> · <a href="#what-the-engine-does-not-have">Limits</a> · <a href="#larger-examples">Larger examples</a></td></tr>
 <tr><td>Make an editor or a tool</td><td><a href="#buttons-sliders-and-text-fields">Buttons, sliders and text fields</a> · <code>editors/SFXEDTR</code></td></tr>
 <tr><td>Give the game to players</td><td><a href="#export">Export</a> · <a href="Exporting.html#before-you-give-it-to-players">Before you give it to players</a></td></tr>
@@ -4674,7 +4674,7 @@ cards.Step(view);</code></pre>
     ways.CopyWay(tile, way);
 }</code></pre>
 <ul>
-<li><code>Reached</code> has all tiles within reach, <code>GetSteps</code> says what the way to one of them costs, and <code>CopyWay</code> gives the tiles of that way without the first one.
+<li><code>Reached</code> has all tiles within reach, <code>GetSteps</code> says what the way to one of them costs, and <code>CopyWay</code> gives the tiles of that way, from the start to the goal. <code>FindFirstStep</code> says where to go first to the nearest tile that somebody wants, such as a treasure.
 </li>
 <li>Ways go left, right, up and down, and never slanting.
 </li>
@@ -4712,6 +4712,45 @@ GridSight.MarkSeen(new StepsCover(map), new GridArea(walker, 1), file.Sight, map
 <li><code>GridLine.IsClear</code> says whether a straight line between two tiles is free, such as for a throw.
 </li>
 </ul>
+<h3 id="remember-what-each-side-has-seen">Remember what each side has seen</h3>
+<p>In many games nobody sees the whole map. A <code>SideView</code> is the game as one side knows it: for each tile whether the side sees it now, has seen it before or never, what the tile was like then, and whom it knows about. The picture and the computer player get only this, so they cannot give a secret away.</p>
+<p>Your game answers a few questions with a struct, and it may tell the whole truth:</p>
+<pre><code>public char GetTile(GridPlace tile)
+{
+    return map[tile];
+}
+
+public SightPiece GetPiece(int piece)
+{
+    return new SightPiece(people[piece].Side, new GridArea(people[piece].Place, 1), sight);
+}
+
+public StepsPiece Describe(int piece, int side)
+{
+    return new StepsPiece(people[piece].Side == side ? people[piece].Coins : null);
+}</code></pre>
+<p><code>Describe</code> says what a side may know about somebody whom it sees. Here, only their own side knows how many coins they carry. Make a view for each side, and let it look after every change, also after each step of somebody who walks:</p>
+<pre><code>foreach (SideView&lt;char, StepsPiece&gt; view in Views)
+{
+    view.Look(new StepsWorld(map, People, sight));
+}</code></pre>
+<ul>
+<li><code>GetTile</code> has the <code>Sight</code>, which is <code>Hidden</code>, <code>Remembered</code> or <code>Seen</code>, and the <code>Tile</code>. A remembered tile stays as it was when it was last seen, so a door can be open there in the meantime. A hidden tile always has the default value.
+</li>
+<li><code>Pieces</code>, <code>FindPieceAt</code> and <code>FindPiece</code> have only those whom the side knows about now: its own people, and others whom it sees.
+</li>
+<li><strong>Draw, count, report and plan only from the view.</strong> A sound or a pause can give a secret away too: play none for something that the player does not see.
+</li>
+<li><code>Look</code> returns true when a new tile came into sight. A game can stop somebody there who walks into the unknown.
+</li>
+<li>For <a href="#a-computer-opponent">the planner</a>, a view is copied with <code>CopyFrom</code> and compared with <code>IsSameAs</code>. Neither makes garbage.
+</li>
+<li><code>Remember</code> gives back what a saved game knows, or what somebody finds on a map. <code>SeesEverything</code> turns hiding off.
+</li>
+<li>To test your game, change only something hidden and check that <code>IsSameAs</code> is still true.
+</li>
+</ul>
+<p><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/src/TheComputersTurn/README.md">Common Ground</a> has a board game in which both sides look for blocks, and a key shows what the computer knows.</p>
 <h3 id="point-at-a-tile-and-move-the-view">Point at a tile, and move the view</h3>
 <p>A <code>GridPointer</code> is the tile that the player chooses with the mouse, the keys or a gamepad. A <code>MapCamera</code> is the view of a map that is larger than the window. Their settings can be parts of a data file:</p>
 <pre><code>  &quot;pointing&quot;: { &quot;secondsBeforeRepeat&quot;: 0.3, &quot;secondsBetweenRepeats&quot;: 0.1 },</code></pre>
@@ -5082,6 +5121,8 @@ for (int point = 0; point &lt; fighter.Health; point++)
 </li>
 <li>Nobody sees farther than 12 tiles, counted like steps, and a tile hides completely or not at all.
 </li>
+<li>A <code>SideView</code> remembers tiles, but not where somebody was seen last. It knows no lamps, no noises and no smell. <code>Shvlchck.Battles</code> does not use it, so nobody is hidden in its battles.
+</li>
 <li><code>MapCamera</code> does not zoom or turn. Buttons are in your game.
 </li>
 <li>The opponent is for two sides that take whole turns. It thinks one turn and one answer ahead, so it is good at games where position and numbers count, and weak in chess. It has no notion of chance. Of what is hidden it knows only your guesses. It puts its own turn together in the first guess, and it draws no conclusions from what the other side did or did not do.
@@ -5205,6 +5246,65 @@ pictures![figure.Name].DrawOnScreen(frame, figure.Movement!, foot, scale, frame.
 <li>In a test, <code>figure.FindMistakes(image.Width, image.Height)</code> has to be empty.
 </li>
 </ul>
+<h3 id="painted-places">Painted places</h3>
+<p>A <strong>painted place</strong> is one picture that fills the window, or a few that lie one behind the other. A light falls on it, things stand in it, and something flies through the air. Several places can share a picture, such as a hill by day and the same hill at night. It is a library of its own, <code>Shvlchck.PaintedPlaces</code>, and it needs no story. The examples are from <code>HillGame.cs</code> with its folder <code>hill-game</code>, in <code>tests/Shvlchck.Samples.Tests/Guide</code>.</p>
+<pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.PaintedPlaces/Shvlchck.PaintedPlaces.csproj&quot; /&gt;</code></pre>
+<p>One data file has all places, with the schema <code>schemas/painted-places.schema.json</code>. A picture has layers from the back to the front, and the far ones move less. These are two places with one picture:</p>
+<pre><code>&quot;places&quot;: {
+  &quot;hill-by-day&quot;: { &quot;picture&quot;: &quot;hill&quot;, &quot;light&quot;: &quot;day&quot;, &quot;things&quot;: [{ &quot;thing&quot;: &quot;door&quot; }] },
+  &quot;hill-at-night&quot;: {
+    &quot;picture&quot;: &quot;hill&quot;,
+    &quot;light&quot;: &quot;night&quot;,
+    &quot;things&quot;: [
+      { &quot;thing&quot;: &quot;moon&quot;, &quot;shine&quot;: 1, &quot;halo&quot;: 0.5 },
+      { &quot;thing&quot;: &quot;door&quot; },
+      { &quot;thing&quot;: &quot;window&quot;, &quot;shine&quot;: 1, &quot;halo&quot;: 0.6, &quot;lamp&quot;: { &quot;color&quot;: &quot;#ffc860&quot;, &quot;reach&quot;: 90, &quot;strength&quot;: 0.7 } }
+    ],
+    &quot;air&quot;: [&quot;fireflies&quot;]
+  }
+}</code></pre>
+<ul>
+<li><strong>Everything is counted in the pixels of the pictures,</strong> from the middle of the lower edge of the view. <code>x</code> is negative on the left.
+</li>
+<li><strong>A light</strong> has the color that falls on everything, and can change colors, <code>colorfulness</code> and dark corners. Leave out what stays as it was painted.
+</li>
+<li><strong>A thing</strong> belongs to a picture and to one of its layers. A place says which of them it shows, and can put a thing somewhere else with <code>x</code> and <code>y</code>. <code>shine</code> keeps it bright in the dark, <code>halo</code> glows around it, and <code>lamp</code> lights what is near.
+</li>
+<li><strong>Air</strong> is particles between the layers, such as rain, pollen or fireflies.
+</li>
+<li>With <code>instead</code>, a place shows as another one once a fact is true, such as a hill where the fire burns. <code>PaintedPlaceSet.FindShown</code> answers which one.
+</li>
+</ul>
+<p>Load the places, and say where the player is:</p>
+<pre><code>places = PaintedPlaceSet.Load(start.Data, &quot;places.json&quot;);
+show = new PlaceShow(places, stepsPerSecond);
+show.GoTo(&quot;hill-by-day&quot;);</code></pre>
+<p>Call <code>Step</code> once in each step. <code>aside</code> lets the view go a little to the left or right, here toward the player:</p>
+<pre><code>show.Step(aside: place / MostAside);</code></pre>
+<p><code>GoTo</code> goes softly to the next place. Between two places with one picture, the light changes and things come and go. Before another picture it gets dark first. Then ask what is beside the player or below the mouse:</p>
+<pre><code>string? near = show.FindThingNear(place, reach: 20f);
+string? used = input.WasPressed(&quot;menu-click&quot;) ? show.FindThing(input.MousePosition, input.ScreenSize)
+    : input.WasPressed(&quot;menu-select&quot;) ? near
+    : null;</code></pre>
+<p>A <code>PlacePainter</code> draws it. Make it in <code>Load</code>, and draw your people after it. <code>FindFeet</code> says where they stand, so that they move with the picture, and the light of the place falls on them too:</p>
+<pre><code>painter!.Draw(frame, show, frame.Blend);
+
+// The same light falls on whoever is drawn now.
+Vector2 feet = show.FindFeet(float.Lerp(placeBefore, place, frame.Blend), frame.Blend);</code></pre>
+<ul>
+<li><code>PlacePainter.PeopleLayer</code> is the layer for people. A layer of the picture with <code>&quot;isInFront&quot;: true</code>, such as bushes, is in front of them.
+</li>
+<li><code>GoTo(name, isAtOnce: true)</code> is for loading a saved game.
+</li>
+<li><code>IsDimmed</code> makes the place darker, such as behind a menu or a large text. <code>IsCalm</code> is for players who want less movement.
+</li>
+<li><code>Shake</code> and <code>AddBurst</code> are for a blow or a puff of dust.
+</li>
+<li>A mistake in the file, such as a thing of another picture, has the code <code>SHV40001</code>, and the message names its line.
+</li>
+<li>To let a <a href="#a-scene">scene</a> lead through places, call <code>GoTo</code> with the place that its stage has. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/src/Story/README.md">Common Ground</a> has a walk through six places.
+</li>
+</ul>
 <h3 id="what-the-parts-for-stories-cannot-do">What the parts for stories cannot do</h3>
 <ul>
 <li>A story is told line by line. There are no lines that several people say at once, no choice with a time limit, and no more than three choices.
@@ -5213,9 +5313,11 @@ pictures![figure.Name].DrawOnScreen(frame, figure.Movement!, foot, scale, frame.
 </li>
 <li>The stage has five spots, and people do not walk between them. They leave and come in again.
 </li>
-<li>The reader draws no places and plays no music. Draw the places in your game. For music, see <a href="#music-that-follows-the-game">music that follows the game</a>.
+<li>The reader draws no places and plays no music. Show <a href="#painted-places">painted places</a>, or draw your own. For music, see <a href="#music-that-follows-the-game">music that follows the game</a>.
 </li>
 <li>A figure stands at the lower edge and shows its upper body. It has no legs that walk, no profile and no back, and its arms have only the pictures that you draw. Small people who walk are <a href="#an-animation">animations</a>.
+</li>
+<li>In a painted place, nobody walks by themselves and nothing is in the way. Your game moves people to the left and right. The view does not scroll through a picture that is wider than the window: it only goes a little aside.
 </li>
 <li>Text is in one language, and no word in it can have another color.
 </li>
@@ -6005,6 +6107,40 @@ public void Offer(int points)
     }
   }</code></pre>
 <p>Players cannot type a name, and there are no lists on the internet.</p>
+<h3 id="tips-for-the-first-time">Tips for the first time</h3>
+<p><code>Shvlchck.Tips</code> shows a tip when the player needs it for the first time, and never again. One shows at a time. The library needs a line in the <code>.csproj</code> file:</p>
+<pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.Tips/Shvlchck.Tips.csproj&quot; /&gt;</code></pre>
+<p>The tips are in a data file, the most important one first. Its schema is <code>schemas/tips.schema.json</code>:</p>
+<pre><code>&quot;secondsToStay&quot;: 12,
+&quot;secondsBetween&quot;: 1,
+&quot;tips&quot;: [
+  { &quot;name&quot;: &quot;door&quot;, &quot;text&quot;: &quot;Open the door with {menu-select}.&quot; },
+  { &quot;name&quot;: &quot;walk&quot;, &quot;text&quot;: &quot;Walk with {move-left} and {move-right}.&quot; }
+]</code></pre>
+<p>Name the tips that your code uses when you load them, so that a missing one is found at once:</p>
+<pre><code>tips = FirstTimeTips.Load(start.Data, &quot;tips.json&quot;, new SafePlayerFiles(start.PlayerFiles), stepsPerSecond, [&quot;door&quot;, &quot;walk&quot;]);</code></pre>
+<p>In each step, say what would help now, and then call <code>Step</code>. When a tip is needed is a rule of your game:</p>
+<pre><code>if (near == &quot;door&quot;)
+{
+    tips.Need(&quot;door&quot;);
+}
+
+tips.Need(&quot;walk&quot;);
+tips.Step();</code></pre>
+<ul>
+<li>Draw <code>Text</code> while it is not null, such as with <a href="#lines-above-and-below-the-game"><code>ScreenText</code></a>, which puts the player's keys in the place of <code>{move-left}</code>.
+</li>
+<li><strong>A tip counts as read</strong> once you call <code>Close</code>, or after <code>secondsToStay</code>. One that is no longer needed goes away and comes back later. <code>Interrupt</code> takes it away too, such as when a menu opens.
+</li>
+<li>What was read is in <code>tips.json</code> among the player's files, and not in a saved game. So nobody reads a tip again in a new game.
+</li>
+<li><code>AreOn</code> is for a line in <a href="#a-page-for-settings">the settings</a>. Turned off and on again, all tips come once more.
+</li>
+<li>Do not call <code>Step</code> while the game is paused.
+</li>
+<li>A mistake in the file has the code <code>SHV41001</code>, and the message names its line.
+</li>
+</ul>
 <h3 id="files-beside-the-game">Files beside the game</h3>
 <p>A portable game keeps the player's files beside itself, so that somebody can take all of it with them, such as on a USB stick. Your game says that it can be portable with a line in <code>game.json</code>, which a new game already has. Without it, nothing changes:</p>
 <pre><code>&quot;canBePortable&quot;: true</code></pre>

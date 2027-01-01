@@ -114,10 +114,13 @@ These change nothing: giving a system another name, building only a small part o
 | Numbers that worn things and upgrades change, and upgrades to choose from | `Shvlchck.Numbers` | [Numbers that things and upgrades change](AI-Guide.md#numbers-that-things-and-upgrades-change) | The page with the choice, which the game draws. Experience |
 | Somebody to talk to on a map, and a check of a whole story with people, chests, doors and quests | `Shvlchck.StoryMaps` | [Check that the game can be finished](AI-Guide.md#check-that-the-game-can-be-finished) | Several maps in one check. `FindsCheck` can do that |
 | Lines above and below the game with the names of keys, and messages that stay for a while | `Shvlchck.Menus` | [Lines above and below the game](AI-Guide.md#lines-above-and-below-the-game) | |
+| Tips that each player sees only once, when they need them | `Shvlchck.Tips` | [Tips for the first time](AI-Guide.md#tips-for-the-first-time) | Finding out when a tip is needed. The game says it |
 | Saved games, and remembering facts and numbers | `Shvlchck.SavedGames` | [Save the game](AI-Guide.md#save-the-game) | It remembers what the game tells it. An inventory gives it its list |
 | Stories in scenes, with choices | `Shvlchck.Scenes` | [Stories](AI-Guide.md#stories-with-scenes-and-large-figures) | [Limits](AI-Guide.md#what-the-parts-for-stories-cannot-do) |
 | Large people with feelings | `Shvlchck.Figures` | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | The same limits |
+| Places that are painted in one piece, with a light, things to click on, lamps, rain and a soft way from one to the next | `Shvlchck.PaintedPlaces` | [Painted places](AI-Guide.md#painted-places) | The pictures themselves. Nobody finds a way through a picture by themselves |
 | Reach, sight and pointing on a grid, and the view over a map | `Shvlchck.Grids` | [Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) | [Limits](AI-Guide.md#what-the-parts-for-games-with-turns-cannot-do), such as hexagons |
+| What each side sees now, has seen before or never saw, without giving a secret away | `SideView` in `Shvlchck.Grids` | [Remember what each side has seen](AI-Guide.md#remember-what-each-side-has-seen) | Where somebody was seen last, and lamps |
 | Battles in turns on a map: steps, blows, throws, charges, pushes, conditions, aims, and an opponent that plays by itself | `Shvlchck.Battles` | [Battles in turns](AI-Guide.md#battles-in-turns) | [Limits](AI-Guide.md#what-the-parts-for-games-with-turns-cannot-do), such as chance and cover |
 | Showing a battle in turns: figures, marks on tiles, what an action would do, sentences and sounds | `Shvlchck.BattleViews` | [Show a battle](AI-Guide.md#show-a-battle) | The pictures themselves |
 | A computer opponent for games with turns | `Shvlchck.TurnPlanning` | [A computer opponent](AI-Guide.md#a-computer-opponent) | More than two sides, and good chess |
@@ -140,11 +143,10 @@ The engine has none of these. A game that needs one stops here. This list has th
 | Shops and money | Trading, currency, upgrades to buy | `Shvlchck.Inventory`, `Shvlchck.Menus`, `Shvlchck.Conversations` | Points that only count |
 | Experience, levels of a character and skills | Leveling up, skill trees, attributes | `Shvlchck.Numbers`, `Shvlchck.SavedGames` | Levels that get harder |
 | Crafting, building and farming | Recipes, base building, growing plants | `Shvlchck.Grids`, `Shvlchck.TileMaps` | Levels that are finished from the start |
-| Battles with chance, cover, hidden people, or more than two sides | Hit chances, fog of war, overwatch | `Shvlchck.Battles` | A battle in which everything can be foreseen |
+| Battles with chance, cover, hidden people, or more than two sides | Hit chances, fog of war in a battle, overwatch | `Shvlchck.Battles`. `SideView` in `Shvlchck.Grids` knows what each side has seen, but these battles do not use it | A battle in which everything can be foreseen |
 | A party of heroes, and battles in turns without a map | A row of heroes against a row of monsters, as in many role-playing games | `Shvlchck.Battles`, which needs a map | One hero, or a battle on a small map |
 | Fights in a street with depth, seen from the side | Beat 'em ups, walking up and down as well as left and right | `Shvlchck.Fights`, from above or from the side | A fight on a green, or on a hillside |
 | Cards with powers, and building a deck | Deck builders, trading cards, cards that change other cards | `Shvlchck.Cards`, `Shvlchck.Numbers` | A card game in which every card follows the same few rules |
-| Places that are painted in one piece | Hand-painted rooms to click on, point and click | `Shvlchck.TileMaps`, `Shvlchck.Scenes` | Places made of tiles, or a story in scenes |
 | 2D physics | Falling and stacked boxes, ropes, ragdolls | `Shvlchck.TileMaps`, `Shvlchck.Physics` for balls in 3D | Boxes that stop at walls, or balls in 3D |
 | Turning things that balls hit | Windmill blades, pinball flippers, rotating paddles | `MovingSurface` in `Shvlchck.Physics`, which only slides | A gate or a platform that slides in time. Blades that are only drawn |
 | Finding a way in a level seen from the side | Platformer AI | `Shvlchck.TileMaps` | Things that turn around at an edge |

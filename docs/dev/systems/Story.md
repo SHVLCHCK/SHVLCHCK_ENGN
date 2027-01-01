@@ -8,7 +8,7 @@
 
 </div>
 
-This system lets people talk. A **conversation** is small talk with answers, in a box over any game. A **scene** is a part of a longer story, with people who come and go, look, feel and speak, and the player can go back, skip and save.
+This system lets people talk. A **conversation** is small talk with answers, in a box over any game. A **scene** is a part of a longer story, with people who come and go, look, feel and speak, and the player can go back, skip and save. A **painted place** is a picture with a light, things and air, in which a story or a small game can happen. A **tip** is a sentence that each player reads once, when they need it.
 
 ## Libraries
 
@@ -16,6 +16,8 @@ This system lets people talk. A **conversation** is small talk with answers, in 
 |---|---|---|
 | `Shvlchck.Conversations` | Conversations from files, the box that types them, and their check | `Core`, `Graphics`, `Menus` |
 | `Shvlchck.Scenes` | Stories in scenes, reading, saving a way through a story, and trying every way | `Conversations`, `Core`, `Graphics`, `Menus`, `SavedGames` |
+| `Shvlchck.PaintedPlaces` | Places from painted layers, with a light, things and air, and the soft way from one to the next | `Core`, `Graphics`, `Particles` |
+| `Shvlchck.Tips` | Tips that show once, one at a time and the most important one first | `Core` |
 
 The large people of a scene are in [Figures](Figures.md), and their voices in [Sound](Sound.md). A scene needs neither.
 
@@ -25,8 +27,10 @@ The large people of a scene are in [Figures](Figures.md), and their voices in [S
 - **Scenes, the story:** `Story`, `StoryFile`, `StoryScene`, `SceneFile`, `ScenePart`, `SceneLine`, `SceneWay`, `StageDirection`, `StoryRule`, `Chapters`, `SceneCastMember`, `SceneFormat`
 - **Scenes, reading:** `SceneReader`, `SceneInput`, `SceneReaderSettings`, `ILineSpeaker`, `IDirectionHandler`, `ISceneTask`, `Stage`, `StagePerson`, `StageSpot`, `SaidPage`, `ReadLines`
 - **Scenes, ways and saving:** `StoryProgress`, `StoryBook`, `StoryPosition`, `StoryExplorer`, `StoryWays`, `StoryReport`
+- **Painted places:** `PaintedPlaceSet`, `PlaceShow`, `PlacePainter`
+- **Tips:** `FirstTimeTips`
 
-Errors: `SHV11001` for a conversation, `SHV15001` for a story. All mistakes come at once.
+Errors: `SHV11001` for a conversation, `SHV15001` for a story, `SHV40001` for painted places, `SHV41001` for tips. All mistakes come at once.
 
 ## Decisions that hold
 
@@ -50,22 +54,38 @@ Errors: `SHV11001` for a conversation, `SHV15001` for a story. All mistakes come
 - **The first press finishes a line, the second goes on.** Skipping stops at the first line that was not read yet, and at a choice.
 - **`feels` changes the face and never the voice.** To show it during a pause, it stands before `wait`.
 
+**Painted places**
+
+- **They are a library of their own,** because they need `Particles`, and most stories do not. They know no scene: a game calls `GoTo` with the place that its stage has.
+- **Two places with the same picture share everything but the light, the things and the air.** So evening comes softly. Before another picture it gets dark, and bright again after it.
+- **The engine draws no people.** `FindFeet` says where they stand, and `PeopleLayer` between which layers. The light of the place falls on whatever is drawn in the frame, so they fit in.
+- **Everything is counted in the pixels of the pictures,** so a painter can read the numbers off.
+- **A fact can show one place as another one,** and the game keeps the facts.
+
+**Tips**
+
+- **The game says what would help in each step,** and the library decides which tip shows. So the rules of a game stay out of it.
+- **A tip counts as read only once it was closed, or was there long enough.** One that is interrupted comes again.
+- **What was read belongs to the player** and not to a saved game.
+
 ## What is still weak
 
 - One person speaks at a time. At most three answers, no time limit, one language, and no colored words.
 - The stage has five spots, and nobody walks from one to another.
 - A game cannot set a fact in the middle of a scene.
 - Whoever goes on pressing the button after a conversation begins the next one.
-- **Painted places** are only in Well, Spoken, and **first-time tips** only in Call a Spade. Step F10 of [the plan](../Plan.md) rebuilds both for the engine.
+- **Painted places:** the view never scrolls through a picture, nobody finds a way in it, and nothing connects a place with sounds or music. The game does that by the name of the place.
+- **Tips:** nobody has read them as a new player yet, so the 12 seconds are a guess.
+- Well, Spoken and Call a Spade keep their own, older code.
 - `Conversations` and `Scenes` are looked at in step F14.
 
 ## Read next
 
-- [The space Story](../../../games/Spaces/src/Story/README.md) in Common Ground, to see a talk that remembers answers, and a scene with two large people
-- [Talk to people](../../man/AI-Guide.md#talk-to-people) and [Stories with scenes and large figures](../../man/AI-Guide.md#stories-with-scenes-and-large-figures) in the guide, and the manual [Scenes](../../man/Scenes.md)
-- [The rules for conversations](../../../.github/agents/SHVLCHCK-SeenFromAbove.agent.md) and [for scenes](../../../.github/agents/SHVLCHCK-Scenes.agent.md)
+- [The space Story](../../../games/Spaces/src/Story/README.md) in Common Ground, to see a talk that remembers answers, a scene with two large people, a walk through painted places, and tips
+- [Talk to people](../../man/AI-Guide.md#talk-to-people), [Stories with scenes and large figures](../../man/AI-Guide.md#stories-with-scenes-and-large-figures), [Painted places](../../man/AI-Guide.md#painted-places) and [Tips for the first time](../../man/AI-Guide.md#tips-for-the-first-time) in the guide, and the manual [Scenes](../../man/Scenes.md)
+- [The rules for conversations](../../../.github/agents/SHVLCHCK-SeenFromAbove.agent.md) and [for scenes, painted places and tips](../../../.github/agents/SHVLCHCK-Scenes.agent.md)
 
-**History:** steps 40, 46, 72, 74, 75, 77, in [the old design document](../Engine-Design.md#the-history-of-the-steps).
+**History:** step 135 (F10), in [its making-of](../makingof/R27.01.00.10.md), and steps 40, 46, 72, 74, 75, 77, in [the old design document](../Engine-Design.md#the-history-of-the-steps).
 
 ***
 

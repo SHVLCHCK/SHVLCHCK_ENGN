@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tips",
+  "description": "Tips that each player sees only once.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "secondsToStay": {
+      "description": "How long a tip stays when nobody closes it, in seconds. It counts as read then. With 0, it stays until somebody closes it.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 600
+    },
+    "secondsBetween": {
+      "description": "How long it is quiet after a tip before the next one can come, in seconds.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 600
+    },
+    "tips": {
+      "description": "The tips. When several are needed at once, the one that is first in this list shows first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "A name of your own, such as \"jump\". The game says with it that the tip is needed, and the player's file keeps it, so do not change it later.",
+            "type": "string"
+          },
+          "text": {
+            "description": "What the player reads. Keep it to one short sentence.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "secondsToStay",
+    "secondsBetween",
+    "tips"
+  ],
+  "additionalProperties": false
+}

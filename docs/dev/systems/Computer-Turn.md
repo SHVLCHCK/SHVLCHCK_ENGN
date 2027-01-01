@@ -14,7 +14,7 @@ These two libraries are for games in which sides take turns. One knows a grid of
 
 | Library | What it does | Uses |
 |---|---|---|
-| `Shvlchck.Grids` | Ways, sight, clear lines, pointing and the view over a map | `Core`, `Graphics` |
+| `Shvlchck.Grids` | Ways, sight, what each side has seen, clear lines, pointing and the view over a map | `Core`, `Graphics` |
 | `Shvlchck.TurnPlanning` | Finds a good turn for one side | `Core` |
 | `tools/Shvlchck.Measuring` | Plays a game many times and says how sure a result is. It is for programs beside a game and not part of the engine | |
 
@@ -22,7 +22,7 @@ Battles in turns, which use both, are on the page [Fights](Fights.md).
 
 ## Public names
 
-- **Grids:** `GridWays`, `IGridGround`, `GridSight`, `IGridCover`, `GridLine`, `GridPlace`, `GridArea`, `GridDirection`, `GridPointer`, `GridPointerInput`, `GridPointerSettings`, `MapCamera`, `MapCameraInput`, `MapCameraSettings`, `MapCameraSpace`
+- **Grids:** `GridWays`, `IGridGround`, `GridSight`, `IGridCover`, `SideView`, `ISightWorld`, `SightPiece`, `SeenTile`, `SeenPiece`, `TileKnowledge`, `GridLine`, `GridPlace`, `GridArea`, `GridDirection`, `GridPointer`, `GridPointerInput`, `GridPointerSettings`, `MapCamera`, `MapCameraInput`, `MapCameraSettings`, `MapCameraSpace`
 - **TurnPlanning:** `ITurnGame`, `TurnPlanner`, `TurnPlannerSettings`, `TurnPlan`, `TurnOutcome`
 
 ## Decisions that hold
@@ -36,6 +36,14 @@ Battles in turns, which use both, are on the page [Fights](Fights.md).
 - **If A sees B, then B sees A,** when both see equally far.
 - **Going needs one click, because it can be taken back. Striking needs two.** Whatever was used last leads, the mouse or the keys.
 - **`MapCamera` is with the grid,** because it knows tiles. `LevelCamera` follows a character instead.
+
+**What each side has seen**
+
+- **It is in `Grids` and no library of its own,** because it needs nothing but the sight there.
+- **The game answers with the whole truth, and a side gets only the view.** So there is one place at which a secret could get out, and a test of it is enough.
+- **A hidden tile has the default value,** and somebody who is not seen is not in the list. Two views are the same when a side cannot tell two situations apart.
+- **What a tile and somebody are like comes from the game,** also what a side may know about somebody whom it sees.
+- **Looking, copying and comparing make no garbage,** because a planner does them thousands of times.
 
 **The opponent**
 
@@ -56,16 +64,16 @@ Battles in turns, which use both, are on the page [Fights](Fights.md).
 
 - Squares only, no slanted ways, sight up to 12 tiles, and the view does not zoom.
 - Two sides, one turn and one answer ahead.
-- **What each side has seen** is only in Turned Earth (`SideMemory`, `SideView`). Step F10 of [the plan](../Plan.md) rebuilds it for the engine.
+- A `SideView` forgets where somebody was seen last, and knows no lamps and no noises. `Battles` does not use it yet, so nobody is hidden in its battles. Turned Earth keeps its own, older classes.
 - `GridWays` and `WayFinder` do similar work, as [Moving](Moving.md) says.
 
 ## Read next
 
-- [The space The computer's turn](../../../games/Spaces/src/TheComputersTurn/README.md) in Common Ground, to see a small board game against the computer with its plan as a line
-- [Games with turns on a grid](../../man/AI-Guide.md#games-with-turns-on-a-grid) in the guide, with [a computer opponent](../../man/AI-Guide.md#a-computer-opponent) and [measuring](../../man/AI-Guide.md#measure-whether-a-game-is-fair)
+- [The space The computer's turn](../../../games/Spaces/src/TheComputersTurn/README.md) in Common Ground, to see a small board game against the computer with its plan as a line, and one in which nobody sees the whole board
+- [Games with turns on a grid](../../man/AI-Guide.md#games-with-turns-on-a-grid) in the guide, with [what each side has seen](../../man/AI-Guide.md#remember-what-each-side-has-seen), [a computer opponent](../../man/AI-Guide.md#a-computer-opponent) and [measuring](../../man/AI-Guide.md#measure-whether-a-game-is-fair)
 - [The rules for changing these parts](../../../.github/agents/SHVLCHCK-Turns.agent.md)
 
-**History:** steps 54 to 57, 63, 65, in [the old design document](../Engine-Design.md#the-history-of-the-steps).
+**History:** step 135 (F10), in [its making-of](../makingof/R27.01.00.10.md), and steps 54 to 57, 63, 65, in [the old design document](../Engine-Design.md#the-history-of-the-steps).
 
 ***
 

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Grids.Tests;
@@ -31,6 +31,36 @@ public sealed class GridWaysTests
 
         Assert.Equal([new(0, 0), new(0, 1), new(1, 1), new(2, 1), new(2, 0)], way);
         Assert.Equal(4, ways.GetSteps(new GridPlace(2, 0)));
+    }
+
+    /// <summary>The place to the right is nearer as a bird flies, but the way to it is longer.</summary>
+    [Fact]
+    public void TheFirstStepLeadsToTheNearestWantedPlace()
+    {
+        GridWays ways = Find("111191", new GridPlace(3, 0), size: 1, mostSteps: 20);
+
+        Assert.Equal(GridDirection.Left, ways.FindFirstStep(place => place.Column is 0 or 5));
+        Assert.Equal(GridDirection.Right, ways.FindFirstStep(place => place.Column is 5));
+        Assert.Null(ways.FindFirstStep(place => place.Column == 3));
+        Assert.Null(ways.FindFirstStep(place => place.Column == 9));
+    }
+
+    [Theory]
+    [InlineData(1, 2, GridDirection.Up)]
+    [InlineData(1, 0, GridDirection.Down)]
+    [InlineData(0, 1, GridDirection.Left)]
+    [InlineData(2, 1, GridDirection.Right)]
+    public void TheFirstStepCanGoEveryWay(int column, int row, GridDirection expected)
+    {
+        GridWays ways = Find("111\n111\n111", new GridPlace(1, 1), size: 1, mostSteps: 9);
+
+        Assert.Equal(expected, ways.FindFirstStep(place => place == new GridPlace(column, row)));
+    }
+
+    [Fact]
+    public void BeforeTheFirstSearchThereIsNoFirstStep()
+    {
+        Assert.Null(new GridWays(3, 3).FindFirstStep(_ => true));
     }
 
     [Fact]

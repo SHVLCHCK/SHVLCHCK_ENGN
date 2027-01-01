@@ -2,7 +2,7 @@
   "$schema": "../src/schemas/plain-pictures.schema.json",
   "formatVersion": 1,
   "colors": {
-    "x": "#3a4560", "g": "#5b688a", "G": "#647296", "w": "#7c8ab0", "W": "#8795bb", "t": "#4a5674", "y": "#ffcf4a", "b": "#7fc8ff", "r": "#ff6b5e", "n": "#6fdc7a", "p": "#d4d4d4", "q": "#f2f2f2", "k": "#20242e", "h": "#7fb2ff", "c": "#3f8cff", "d": "#2a5cab"
+    "x": "#3a4560", "g": "#5b688a", "G": "#647296", "w": "#7c8ab0", "W": "#8795bb", "t": "#4a5674", "y": "#ffcf4a", "b": "#7fc8ff", "r": "#ff6b5e", "n": "#6fdc7a", "p": "#d4d4d4", "q": "#f2f2f2", "k": "#20242e", "h": "#7fb2ff", "c": "#3f8cff", "d": "#2a5cab", "1": "#5f9be0", "2": "#79b0ea", "3": "#98c6f0", "4": "#bcdcf5", "5": "#6f7c8c", "6": "#8b98a6", "C": "#eef5fb", "m": "#6f9a78", "M": "#86b08c", "l": "#5c8f4a", "L": "#72a85b", "B": "#2f5a35", "R": "#a04a3f", "H": "#d9c9a3", "O": "#7a5230", "o": "#a5713f", "i": "#b9a68a", "I": "#d6c6a8", "a": "#ff8a3c"
   },
   "pictures": {
     "rooms/placeholder_ground.png": {
@@ -187,6 +187,205 @@
         "....dd..dd......dd.....dd........dddd.........dd..dd........dd..dd....",
         "....dd..dd......dd.....dd........dddd.........dd..dd........dd..dd....",
         "....dd..dd.............dd........dd...........dd..dd........dd..dd...."
+      ]
+    },
+    "story/painted-places/placeholder_sky.png": {
+      "pixelsPerSquare": 15,
+      "rows": [
+        "11111111111111111111111111111111",
+        "11111111111111111111111111111111",
+        "11111111111111111111111111111111",
+        "11111111111111111111111111111111",
+        "11111111111111111111111111111111",
+        "11111111111111111111111111111111",
+        "11111111111111111111111111111111",
+        "11111111111111111111111111111111",
+        "22222CCC222222222222222222222222",
+        "222CCCCCC22222222222222222222222",
+        "222CCCCCC22222222222222222222222",
+        "22222222222222222222222222222222",
+        "22222222222222222222CCC222222222",
+        "2222222222222222222CCCCCC2222222",
+        "33333333333333333333333333333333",
+        "33333333333333333333333333333333",
+        "33333333333333333333333333333333",
+        "33333333333333333333333333333333",
+        "33333333333333333333333333333333",
+        "44444444444444444444444444444444",
+        "44444444444444444444444444444444",
+        "44444444444444444444444444444444",
+        "44444444444444444444444444444444",
+        "44444444444444444444444444444444"
+      ]
+    },
+    "story/painted-places/placeholder_hills.png": {
+      "pixelsPerSquare": 15,
+      "rows": [
+        "................................",
+        "................................",
+        "MM.................MMM..........",
+        "mmM...............Mmmm.........M",
+        "mmmM.............MmmmmM.......Mm",
+        "mmmmMM...M......MmmmmmmM......mm",
+        "mmmmmmMMMmMMM..Mmmmmmmmm.....Mmm",
+        "mmmmmmmmmmmmmMMmmmmmmmmmM...Mmmm",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmM.Mmmmm",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmmMmmmmm",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+      ]
+    },
+    "story/painted-places/placeholder_ground.png": {
+      "pixelsPerSquare": 15,
+      "rows": [
+        ".....RRRRRRRR...................",
+        "....RRRRRRRRRR..................",
+        ".....HHHHHHHH...................",
+        ".....HHHHHHHH...................",
+        ".....HHHHHHHH...................",
+        ".....HHHHHHHH...................",
+        ".....HHHHHHHH...................",
+        ".....HHHHHHHH...................",
+        "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+        "lLllllllLllllllLllllllLllllllLll",
+        "lllllLllllllLllllllLllllllLlllll"
+      ]
+    },
+    "story/painted-places/placeholder_bushes.png": {
+      "pixelsPerSquare": 15,
+      "rows": [
+        ".............BB...BB............",
+        "............BBBBBBBBB..........."
+      ]
+    },
+    "story/painted-places/placeholder_rainy-sky.png": {
+      "pixelsPerSquare": 15,
+      "rows": [
+        "55555555555555555555555555555555",
+        "55555555555555555555555555555555",
+        "55555555555555555555555555555555",
+        "55555555555555555555555555555555",
+        "55555555555555555555555555555555",
+        "55555555555555555555555555555555",
+        "55555555555555555555555555555555",
+        "55555555555555555555555555555555",
+        "55555555555555555555555555555555",
+        "55555555555555555555555555555555",
+        "66666666666666666666666666666666",
+        "66666666666666666666666666666666",
+        "66666666666666666666666666666666",
+        "66666666666666666666666666666666",
+        "66666666666666666666666666666666",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+        "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+      ]
+    },
+    "story/painted-places/placeholder_room.png": {
+      "pixelsPerSquare": 15,
+      "rows": [
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "qqIIIIIIIIIIIIIIIIIIIIIIIIqqqqqq",
+        ".qIIIIIIIIIIIIIIIIIIIIIIIIq.....",
+        ".qIIIIIIIIIIIIIIIIIIIIIIIIq.....",
+        ".qIIIIIIIIIIIIIIIIIIIIIIIIq.....",
+        ".qIIIIIIIIIIIIIIIIIIIIIIIIq.....",
+        ".qIIIIIIIIIIIIIIIIIIIIIIIIq.....",
+        ".qIIIIIIIIIIIIIIIIIIIIIIIIq.....",
+        "qqIIIIIIIIIIIIIIIIIIIIIIIIqqqqqq",
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIoooooIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIOIIIOIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIOIIIOIIIIIIIII",
+        "oooooooooooooooooooooooooooooooo",
+        "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+        "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO"
+      ]
+    },
+    "story/painted-places/placeholder_sun.png": {
+      "pixelsPerSquare": 15,
+      "rows": [
+        ".yy.",
+        "yyyy",
+        "yyyy",
+        ".yy."
+      ]
+    },
+    "story/painted-places/placeholder_moon.png": {
+      "pixelsPerSquare": 15,
+      "rows": [
+        ".qq",
+        "qq.",
+        "qq.",
+        ".qq"
+      ]
+    },
+    "story/painted-places/placeholder_window.png": {
+      "pixelsPerSquare": 15,
+      "rows": [
+        "y"
+      ]
+    },
+    "story/painted-places/placeholder_door.png": {
+      "pixelsPerSquare": 15,
+      "rows": [
+        "OOO",
+        "OoO",
+        "OoO",
+        "OoO",
+        "OOO"
+      ]
+    },
+    "story/painted-places/placeholder_wood.png": {
+      "pixelsPerSquare": 10,
+      "rows": [
+        ".....",
+        ".O.O.",
+        "OoOoO"
+      ]
+    },
+    "story/painted-places/placeholder_fire.png": {
+      "pixelsPerSquare": 10,
+      "rows": [
+        "..a.......",
+        ".aa....a..",
+        ".aya..aya.",
+        "OoyoOOoyoO"
+      ]
+    },
+    "story/painted-places/placeholder_candle.png": {
+      "pixelsPerSquare": 5,
+      "rows": [
+        "..",
+        "..",
+        "..",
+        "qq",
+        "qq",
+        "qq"
+      ]
+    },
+    "story/painted-places/placeholder_burning-candle.png": {
+      "pixelsPerSquare": 5,
+      "rows": [
+        "....",
+        ".aa.",
+        ".yya",
+        "qqqq",
+        "qqqq",
+        "qqqq"
       ]
     }
   }

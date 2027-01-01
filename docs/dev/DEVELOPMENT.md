@@ -492,7 +492,7 @@ The tests of the races take about a minute, because computer drivers drive whole
 
 ## Change the parts for games with turns
 
-Ways, sight, pointing and the view on a grid (`src/Shvlchck.Grids`) and the computer opponent (`src/Shvlchck.TurnPlanning`) are two libraries that do not know each other. Battles in turns (`src/Shvlchck.Battles`) use both. Only games that name them in their project carry them. The tool that measures games (`tools/Shvlchck.Measuring`) is only for programs beside a game. [Games with turns on a grid](../man/AI-Guide.md#games-with-turns-on-a-grid) in the guide shows how to use them, and [their rules](../../.github/agents/SHVLCHCK-Turns.agent.md) say what a change must keep. Their own tests need no game:
+Ways, sight, what each side has seen, pointing and the view on a grid (`src/Shvlchck.Grids`) and the computer opponent (`src/Shvlchck.TurnPlanning`) are two libraries that do not know each other. Battles in turns (`src/Shvlchck.Battles`) use both. Only games that name them in their project carry them. The tool that measures games (`tools/Shvlchck.Measuring`) is only for programs beside a game. [Games with turns on a grid](../man/AI-Guide.md#games-with-turns-on-a-grid) in the guide shows how to use them, and [their rules](../../.github/agents/SHVLCHCK-Turns.agent.md) say what a change must keep. Their own tests need no game:
 
 ```sh
 dotnet test --project tests/Shvlchck.Grids.Tests
@@ -569,6 +569,17 @@ dotnet test --project tests/Shvlchck.Samples.Tests
 ```
 
 A change that should change nothing for players also needs a comparison of Well, Spoken from before and after: all ways through the story with `StoryWays`, and a whole story played step by step without a window, with the picture numbers, places and sounds of each step written into a file.
+
+## Change painted places and first-time tips
+
+Painted places (`src/Shvlchck.PaintedPlaces`) and tips (`src/Shvlchck.Tips`) know nothing of scenes or of each other, and only games that name them in their project carry them. [Painted places](../man/AI-Guide.md#painted-places) and [Tips for the first time](../man/AI-Guide.md#tips-for-the-first-time) in the guide show how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Scenes.agent.md) say what a change must keep. Their own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.PaintedPlaces.Tests
+dotnet test --project tests/Shvlchck.Tips.Tests
+```
+
+`tests/Shvlchck.Samples.Tests` compares a painted hill with a saved picture. Well, Spoken and Call a Spade have their own, older code, so a change here never alters them.
 
 ## Change a shader
 

@@ -1,8 +1,9 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
+using Shvlchck.Grids;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spaces.Shared;
@@ -28,12 +29,34 @@ internal static class SpaceMaps
         return tiles <= MostTiles ? map : throw DataMistake.In(fileName, $"The map has {tiles} tiles, but at most {MostTiles} are possible.");
     }
 
+    /// <summary>Gives the first tile with a mark.</summary>
+    /// <exception cref="ShvlchckException">Thrown when the map has no such tile.</exception>
+    public static TileMark FindTile(TileMap map, string mark, string fileName)
+    {
+        return map.FindMarks(mark).FirstOrDefault() ?? throw DataMistake.In(fileName, $"The map has no tile with the mark '{mark}'.");
+    }
+
     /// <summary>Gives the feet of somebody who stands on the first tile with a mark.</summary>
     /// <exception cref="ShvlchckException">Thrown when the map has no such tile.</exception>
     public static Vector2 FindFeet(TileMap map, string mark, string fileName)
     {
-        return map.FindMarks(mark).FirstOrDefault()?.BottomCenter
-            ?? throw DataMistake.In(fileName, $"The map has no tile with the mark '{mark}'.");
+        return FindTile(map, mark, fileName).BottomCenter;
+    }
+
+    /// <summary>Gives the first tile with a mark as a place on a grid.</summary>
+    /// <exception cref="ShvlchckException">Thrown when the map has no such tile.</exception>
+    public static GridPlace FindPlace(TileMap map, string mark, string fileName)
+    {
+        TileMark tile = FindTile(map, mark, fileName);
+        return new GridPlace(tile.Column, tile.Row);
+    }
+
+    /// <summary>Gives the tile below the mouse, also one beside the map, or null when there is no mouse.</summary>
+    public static GridPlace? FindPlaceBelowMouse(Camera camera, InputState input)
+    {
+        return input.MousePosition is Vector2 mouse && camera.ScreenToWorld(mouse, input.ScreenSize) is Vector3 found
+            ? new GridPlace((int)MathF.Floor(found.X), (int)MathF.Floor(found.Y))
+            : null;
     }
 
     /// <summary>Makes a camera that stands still and shows a whole map.</summary>

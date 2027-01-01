@@ -12,18 +12,21 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.0.0 to 27.1.0.9.
+Versions after 27.1.0.0 to 27.1.0.10.
 
 ### Added
 
 - [An archive of our prototypes](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES), with the source, manual, cartridge and songs of every finished game, test program and the first Common Ground, and a copy of the engine that builds them.
 - One short page for each system of the engine in [`docs/dev/systems/`](dev/Engine-Design.md#the-systems), with its libraries, public names, decisions and weak spots.
-- [The new Common Ground](../games/Spaces/docs/man/README.md), a map of everything that the engine can do, made of plain blocks and lines. 36 of its 44 places are built, from moving and fights to cards, sound, effects, menus and a crowd of 1,000 blocks. The README files, the guide and the shelf lead to it now. A place turns red when one of its tests fails.
+- [The new Common Ground](../games/Spaces/docs/man/README.md), a map of everything that the engine can do, made of plain blocks and lines. 39 of its 44 places are built, from moving and fights to cards, sound, effects, menus and a crowd of 1,000 blocks. The README files, the guide and the shelf lead to it now. A place turns red when one of its tests fails.
 - [Races against computer drivers](man/AI-Guide.md#a-race-against-computer-drivers) for any game: a countdown, laps, places, overtaking, a finish, and levels in a data file. Common Ground has a race of block cars.
 - A map of the track, a speed dial, and the place, lap, time and warnings of a race, sharp in every window.
 - Trees, signs and other things beside a road from a few lines of data, never on the road or in the way of the view.
 - [Decks, hands and piles of cards](man/AI-Guide.md#card-games) for any game: shuffling, drawing and dealing, and what each side may see, so that a hidden card has no name anywhere.
 - Cards that are dealt, move softly and turn over, as flat pictures or on a table in 3D. Common Ground has a deck with a hand to drag cards from, and a tiny game of 21.
+- [Painted places](man/AI-Guide.md#painted-places) for any game: a light, lamps, things to click on, rain or fireflies, and a soft way from one place to the next. Common Ground has a hill by day and by night, and a room.
+- [What each side has seen](man/AI-Guide.md#remember-what-each-side-has-seen) on a grid, for games in which nobody sees the whole map. Common Ground has a small board game with it, and a key shows what the computer knows.
+- [Tips that show once](man/AI-Guide.md#tips-for-the-first-time), when the player needs them, also after the game was started again.
 - A clock with laps and checkpoints for any game, also for a ball on a course or somebody who runs.
 - [The plan](dev/Plan.md) of what comes next, and [the plan of IMGEDTR](dev/IMGEDTR-Plan.md), the Image Editor.
 

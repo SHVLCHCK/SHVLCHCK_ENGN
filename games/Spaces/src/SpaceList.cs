@@ -33,9 +33,12 @@ using Shvlchck.Games.Spaces.QuestsAndThings.Upgrades;
 using Shvlchck.Games.Spaces.Racing.ARace;
 using Shvlchck.Games.Spaces.Racing.Driving;
 using Shvlchck.Games.Spaces.Shared;
+using Shvlchck.Games.Spaces.Story.FirstTimeTips;
 using Shvlchck.Games.Spaces.Story.LargePeople;
+using Shvlchck.Games.Spaces.Story.PaintedPlaces;
 using Shvlchck.Games.Spaces.Story.Talking;
 using Shvlchck.Games.Spaces.TheComputersTurn.Planning;
+using Shvlchck.Games.Spaces.TheComputersTurn.WhatEachSideHasSeen;
 using Shvlchck.Games.Spaces.TheCrowd;
 
 namespace Shvlchck.Games.Spaces;
@@ -92,8 +95,8 @@ internal static class SpaceList
             [
                 new("story/talking", "Talking", "Conversations with choices.", tools => new TalkSpace(tools)),
                 new("story/large-people", "Large people", "People who fill the picture while they speak.", tools => new PeopleSpace(tools)),
-                new("story/painted-places", "Painted places", "Whole pictures as places."),
-                new("story/first-time-tips", "First-time tips", "Help that shows only once."),
+                new("story/painted-places", "Painted places", "Whole pictures as places.", tools => new TourSpace(tools)),
+                new("story/first-time-tips", "First-time tips", "Help that shows only once.", tools => new TipsSpace(tools)),
             ],
         },
         new("cards", "Cards", "Decks, hands and rules for cards.")
@@ -163,7 +166,7 @@ internal static class SpaceList
             Subspaces =
             [
                 new("the-computers-turn/planning", "Planning", "The computer chooses the best move.", tools => new PlanningSpace(tools)),
-                new("the-computers-turn/what-each-side-has-seen", "What each side has seen", "Nobody knows more than they saw."),
+                new("the-computers-turn/what-each-side-has-seen", "What each side has seen", "Nobody knows more than they saw.", tools => new HiddenGameSpace(tools)),
             ],
         },
         new("menus", "Menus", "Everything around a game.")

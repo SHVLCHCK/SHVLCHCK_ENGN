@@ -93,7 +93,7 @@ public sealed class SpaceMapTests
         Assert.Equal(MapState.Built, Find(map, "fights/from-above").State);
         Assert.Equal(MapState.Built, Find(map, "fights").State);
         Assert.Equal(MapState.Missing, Find(map, "fights/in-turns-without-a-map").State);
-        Assert.Equal(MapState.Missing, Find(map, "story/painted-places").State);
+        Assert.Equal(MapState.Missing, Find(map, "moving/climb-and-swim").State);
     }
 
     /// <summary>The list itself has no such space any more, so this one is made up.</summary>

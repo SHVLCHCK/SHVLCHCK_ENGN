@@ -36,8 +36,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [132. Add sound, menus and the crowd](#what-step-132-settled) | Done | The whole map, with dashed places for what is missing | Opus 5.6 | medium |
 | [133. Rescue the races](#what-step-133-settled) | Done | A race of red block cars | Opus 5.6 | high |
 | [134. Rescue the cards](#what-step-134-settled) | Done | Plain cards to draw and play, and a tiny game of 21 | Opus 5.6 | high |
-| [135. Rescue three smaller parts](#step-135-rescue-three-smaller-parts) | Next | Three more places on the map | Opus 5.6 | medium |
-| [136. Collect the images](#part-3-rescue-then-let-go) | Waiting | A page with every image we have | Opus 5.6 | high |
+| [135. Rescue three smaller parts](#what-step-135-settled) | Done | Three more places on the map | Opus 5.6 | medium |
+| [136. Collect the images](#step-136-collect-the-images) | Next | A page with every image we have | Opus 5.6 | high |
 | [137. Let the games go](#part-3-rescue-then-let-go) | Waiting for csb's yes | A smaller repository, with a shelf that links to the archive | Opus 5.6 | high |
 | [138. Use the same names everywhere](#part-4-make-it-good-a-proposal-until-we-have-talked-after-f11) | Proposal | Games play as before | Opus 5.6 | high |
 | [139. Keep one of each](#part-4-make-it-good-a-proposal-until-we-have-talked-after-f11) | Proposal | Games play as before | Opus 5.6 | high |
@@ -60,41 +60,40 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 135: Rescue three smaller parts
+### Step 136: Collect the images
 
-Step F10 of [the foundation round](#part-3-rescue-then-let-go). Its version is 27.1.0.10. csb has said yes to all steps up to F11 (2026-12-31).
+Step F11 of [the foundation round](#part-3-rescue-then-let-go), and step 1 of [the plan of IMGEDTR](IMGEDTR-Plan.md#steps). Its version is 27.1.0.11. csb has said yes to all steps up to this one (2026-12-31). After it, we stop and look at the plan again together.
 
-**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** new public names that the next story game and the strategy games rely on, and what a side has seen must never say too much. The three parts are small, and each has a finished example in an old game.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** every later game and IMGEDTR rely on the format of a card and on the command. The drawing programs of seven games have to become one without changing a single picture.
 
 ```text
-Do step 135 of the SHVLCHCK game engine, which is step F10 of the foundation round: rebuild painted places, what each side has seen, and first-time tips in the engine, and show each of them in Common Ground. Its version is 27.1.0.10.
+Do step 136 of the SHVLCHCK game engine, which is step F11 of the foundation round and step 1 of the plan of IMGEDTR: collect the images of our games in one library, with a page that shows every one and a command that lists them. Its version is 27.1.0.11.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What the last steps settled", and in "The foundation round" chapter 1 (above all "The rule for old code" and "What gets rescued") and "Part 3: Rescue, then let go". Then read docs/dev/systems/Story.md, docs/dev/systems/Computer-Turn.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-Turns.agent.md, .github/agents/SHVLCHCK-Scenes.agent.md, .github/agents/SHVLCHCK-AIFirst.agent.md, games/Spaces/docs/man/README.md, and docs/dev/makingof/R27.01.00.09.md, which did the same for cards. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What the last steps settled", and in "The foundation round" chapter 1 (above all "The rule for old code" and "What gets rescued") and "Part 3: Rescue, then let go". Then read all of docs/dev/IMGEDTR-Plan.md, docs/dev/systems/Editors.md, docs/dev/systems/Drawing.md, docs/dev/systems/Effects.md for how the effects library has cards, a command and recipes, what docs/dev/DEVELOPMENT.md says about tools/Shvlchck.PixelArt and the programs that draw, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-AIFirst.agent.md, and docs/dev/makingof/R27.01.00.10.md. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository.
 
 Work in this order:
-1. Read what worked, with its tests and data. Old code is a description of what worked and is not pasted. Good numbers may be taken over.
-   - Painted places: games/prototypes/WellSpoken/src, PlaceShow and the files beside it in Showing, PlacePainter in Drawing, PlacesFile and SceneryFile in Files, and data/places.json. The jars, the story and the names of its places stay in the game.
-   - What each side has seen: games/prototypes/TurnedEarth/src/Rules, SideMemory and SideView. Digging, holes, the badger and the stink cloud stay in the game.
-   - First-time tips: games/prototypes/CallASpade/src/Lessons.cs and its data. Which tip is needed when is a rule of each game.
-2. Write a short list into docs/dev/makingof/R27.01.00.10.md before you build: what the engine can already do (ScrollingBackground, Particles, ViewShake and BlendedValue in Graphics, Scenes and Figures for who stands in a place, the sight of Grids, CardView as an example of a view without secrets, SavedGames and the player's files, the messages of Menus), what gets rebuilt, and what we do differently today.
-3. Build each part in the engine, in a small library of its own or in an existing one where it clearly belongs, and write down why. Values in data files, public names of today, error codes, XML comments and tests:
-   - Painted places: a place is one or more layers of a painted picture with a light, things that stand in it, and what flies through the air. Several places can share a picture, such as by day and by night. It goes softly from one to the next, and has calm movements.
-   - What each side has seen: for each tile, whether a side sees it now, has seen it before, or never, and what it remembers of it. What a tile is like comes from the game. A view has nothing about what is hidden, so that no secret gets into a picture or a computer player. It makes no garbage and can be copied quickly, because a planner needs it.
-   - First-time tips: a list in a data file. Each tip shows once, when the game says that it is needed, one at a time and the most important one first. What was read is kept for the player, and a setting shows all of them again.
-4. Three subspaces as the manual of Common Ground says under "Add a space": story/painted-places, story/first-time-tips and the-computers-turn/what-each-side-has-seen, with mouse, keys and gamepad. For the painted places, draw the plainest picture that works, as "The few pictures" in the manual says.
-5. Everything that a new library needs: the solution, docs/man/Engine-Systems.md (take "Places that are painted in one piece" out of the missing systems, and check what it says about hidden people), sections with tested examples in docs/man/AI-Guide.md, schemas, docs/dev/systems/Story.md and Computer-Turn.md, rules in the agents listed in AGENTS.md, the chunks in the Refactoring agent, docs/TROUBLESHOOTING.md for new error codes, docs/man/README.md with its web pages, and the lists in tests that fail without it (PublicApiTests, SchemaTests, SystemPagesTests). docs/api/ belongs to ChatGPT.
+1. Read what there is. The drawing programs are in the art folders of games/prototypes (ActionRoguelite, CallASpade, DeepSett, Jukebox, MarbleRun, Roadworks, Spadework, TurnedEarth, WellSpoken), in games/CommonGround/art and in games/Spaces/art. What several of them share is in tools/Shvlchck.PixelArt. The command "effects" in tools/Shvlchck.Cli/Effects and the cards of SFXEDTR are the example for the library.
+2. Write a list into docs/dev/makingof/R27.01.00.11.md before you build: every picture that goes in, with its game, kind, view and style, which ones are the same in several games and which copy counts, and what stays out. The plan of IMGEDTR counts 95 (87 pixel art, 8 cartoon) from 2026-12-30. Add those of ActionRoguelite that another game could use, and check the count. Out stay marks and frames on the screen, cards, the large painted scenes and people of Call a Spade and Well, Spoken, the 3D shapes of Roadworks, and the placeholder pictures of games/Spaces.
+3. Build the library. Decide where it lives and write down why: it has to stay when the old games leave in F12, IMGEDTR opens it in F17, and a game gets only what it copies. Each picture has
+   - its PNG, and the animation or the pieces that belong to it,
+   - its recipe, from which the same PNG can be drawn again, where it has one. Marble Run's pictures are made by code, and so are some others. Say so on the card.
+   - a card in a data file with a schema: a name, one sentence, kind, theme, style, view, size, the game it comes from, and whether it is Reserved. Kinds, themes and the rest are in the plan of IMGEDTR under "Tags and the Reserved tab".
+   The drawing code that the recipes need moves into one place, out of the art folders. It is rebuilt only where "The rule for old code" says so. The wooden fence is the one full set, with a role for each piece.
+4. Add the command "pictures" to tools/Shvlchck.Cli. In this step it only lists: all pictures with a sentence, style, view and size, with filters, and Reserved ones only when somebody asks for them. Copying into a game is F18.
+5. Make the page with an image of every picture, grouped by kind, with the Reserved ones in a part of their own. A program makes the page from the cards, so nobody writes it by hand, and a test says when it is old.
+6. Everything else that belongs to it: the solution, docs/man/Command-Line.md, docs/man/README.md with its web pages, docs/dev/systems/Editors.md and docs/dev/IMGEDTR-Plan.md (what is built, and the right count), docs/dev/DEVELOPMENT.md (how to draw the library again, and how a new game adds its art), docs/TROUBLESHOOTING.md for new error codes, and a specialist file or a part in an existing one for the library, with its line in AGENTS.md and its chunk in the Refactoring agent.
 
-The old games do not change. They are the comparison: the new spaces have to do everything that their systems did, except where the list says that you changed it on purpose.
+The games do not change: no picture of theirs moves or looks different, and they still start and export. Their art programs may refer to the new place of the shared drawing code, and then draw exactly the same bytes as before. Check it with git status after all of them ran. Do not remove anything from a game. That is F12, which needs csb's yes.
 
-Plain blocks, lines and text, and at most 300 lines of code for each subspace. None uses another one, and the names of pictures, sounds and data begin with placeholder_. What places share goes into games/Spaces/src/Shared. Climb and swim, turning obstacles, shops, fights in turns without a map, and cards with powers wait for later games and stay dashed.
+Do not build the editor, do not change colors, and do not draw new pictures.
 
-Tests without a window: a hidden tile says nothing in anything that one side may see, also when only hidden things change, which thousands of random moves can show. What was seen is remembered as it was then. A tip shows once, also after the game was started again. Every place of the data can be shown. No balancing with large simulations. The tests of the spaces are in tests/Shvlchck.Spaces.Tests, and its SchemaTests get the new data formats. Tests that draw belong to the collection of SavedPicture. Look at pictures of all three with the command "run".
+Tests: every picture of the library has a card and the other way round, every recipe draws exactly its PNG, each piece of a set has a role, every card fits the schema, Reserved pictures are not in the usual list, and the page is current. Tests that draw with the graphics card belong to the collection of SavedPicture. Look at the whole page as a picture yourself, and correct cards whose sentence does not fit.
 
-Done when the three places have solid lines on the map, so that 39 of the 44 are built, the tests of the new parts, of games/Spaces and of the documents pass, and the pages are right. The tests of the map use story/painted-places as their example of a place that is not built, so give them another one, such as moving/climb-and-swim.
+Done when the page shows every picture, the command lists them, all art programs draw the same as before, and the tests of the new parts, the art tests of the games, the commands and the documents pass.
 
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 135 settled", and put the full prompt of step 136 (F11, collect the images) in the place of this one. After step 136 the plan is looked at again with csb. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step and write "What step 136 settled". Do not write the prompt of step 137: after this step we stop. Instead, write a short page part "Where we stand after F11" into the plan for the talk with csb: what the archive, the new Common Ground and the rescued systems look like, what F4 and F11 taught us about the rest of the plan, what you would change in F12 to F24, and the questions that only csb can answer. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
 
-Report in a few plain lines: what works now, the command to see it, and what csb should try. Attach a picture of the map, one of each new place, and a copy of the new Plan.md.
+Report in a few plain lines: what works now, the command to see it, what csb should look at, and that the round stops here until we have talked. Attach the page as a picture and a copy of the new Plan.md.
 ```
 
 ***
@@ -166,6 +165,16 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 135 settled
+
+Step F10 rebuilt three smaller parts in the engine on 2027-01-01, as version 27.1.0.10. `story/painted-places`, `story/first-time-tips` and `the-computers-turn/what-each-side-has-seen` in Common Ground show them. Now 39 of the 44 places are built, and the other 5 wait for later games.
+
+- **Two new libraries:** `Shvlchck.PaintedPlaces` has places from painted layers with a light, things and air, and the soft way from one to the next. `Shvlchck.Tips` shows each tip once. [Story](systems/Story.md) has the decisions.
+- **`SideView` is in `Shvlchck.Grids`,** because it needs nothing but the sight there. [The computer's turn](systems/Computer-Turn.md) has the decisions.
+- **A view says nothing about what is hidden,** also when only hidden things change.
+- **Changed on purpose:** it gets dark before another picture comes, and not only bright after it. A tip counts as read only when it was closed or was there long enough, and what was read belongs to the player and not to a saved game. Jars, sounds and music of a place, and digging, holes, the badger and the stink cloud stayed in the old games.
+- **Still weak:** nobody has played the three places with real keys or a gamepad. A painted place does not scroll through a wide picture. `Battles` does not use `SideView` yet, so TurnBasedStrategy2 will have to connect them.
 
 ### What step 134 settled
 
@@ -447,7 +456,7 @@ These are [steps 126 to 149](#steps). The times are my own working time, estimat
 |---|---|---|---|---|
 | **F8. Racing** | [What step 133 settled](#what-step-133-settled). Done in 27.1.0.8 | Race three red block cars | Opus 5.6, high | 1.5 |
 | **F9. Cards** | [What step 134 settled](#what-step-134-settled). Done in 27.1.0.9 | Draw, hold and play plain cards, and a tiny game of 21 | Opus 5.6, high | 1.5 |
-| **F10. Three smaller ones** | Painted places, what each side has seen, first-time tips | Three more places on the map | Opus 5.6, medium | 1.25 |
+| **F10. Three smaller ones** | [What step 135 settled](#what-step-135-settled). Done in 27.1.0.10 | Three more places on the map | Opus 5.6, medium | 1.25 |
 | **F11. Collect the images** | Step 1 of [the IMGEDTR plan](IMGEDTR-Plan.md): the drawing programs of all games move into one library | A page with every image we have | Opus 5.6, high | 2 |
 | **F12. Let the games go** | What still depends on them is moved first. Then the ten games and the five test programs leave the repository | A smaller repository, and `games/README.md` as a shelf with links to the archive | Opus 5.6, high | 2 |
 

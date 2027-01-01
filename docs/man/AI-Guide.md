@@ -18,8 +18,8 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 | Start a project | [Which systems there are](Engine-Systems.md) · [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
 | Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Settings](#a-page-for-settings) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
-| Choose the parts of a game | [2D levels](#2d-levels) · [Run and jump](#run-and-jump) · [Games seen from above](#games-seen-from-above) · [Which parts for which game](#fights-and-enemies) · [Quests and chests](#quests-doors-keys-and-chests) · [A bag](#things-in-a-bag-and-a-chest) · [Upgrades](#numbers-that-things-and-upgrades-change) · [Rooms in 3D](#rooms-in-3d) · [Cards](#card-games) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
-| Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Files beside the game](#files-beside-the-game) · [Files that players change](#files-that-players-change) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
+| Choose the parts of a game | [2D levels](#2d-levels) · [Run and jump](#run-and-jump) · [Games seen from above](#games-seen-from-above) · [Which parts for which game](#fights-and-enemies) · [Quests and chests](#quests-doors-keys-and-chests) · [A bag](#things-in-a-bag-and-a-chest) · [Upgrades](#numbers-that-things-and-upgrades-change) · [Rooms in 3D](#rooms-in-3d) · [Stories](#stories-with-scenes-and-large-figures) · [Painted places](#painted-places) · [Cards](#card-games) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
+| Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Tips](#tips-for-the-first-time) · [Files beside the game](#files-beside-the-game) · [Files that players change](#files-that-players-change) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
 | Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
 | Make an editor or a tool | [Buttons, sliders and text fields](#buttons-sliders-and-text-fields) · `editors/SFXEDTR` |
 | Give the game to players | [Export](#export) · [Before you give it to players](Exporting.md#before-you-give-it-to-players) |
@@ -5745,7 +5745,7 @@ if (pointer.Tile is GridPlace tile && ways.IsReached(tile))
 }
 ```
 
-- `Reached` has all tiles within reach, `GetSteps` says what the way to one of them costs, and `CopyWay` gives the tiles of that way without the first one.
+- `Reached` has all tiles within reach, `GetSteps` says what the way to one of them costs, and `CopyWay` gives the tiles of that way, from the start to the goal. `FindFirstStep` says where to go first to the nearest tile that somebody wants, such as a treasure.
 - Ways go left, right, up and down, and never slanting.
 - `EndsWay` is true for a tile that somebody can enter but not leave in the same turn, such as one beside an enemy.
 - Somebody who stands on several tiles is a `GridArea`, a square. `Find` takes one too, and gives the tiles that its lower left corner can reach.
@@ -5783,6 +5783,50 @@ GridSight.MarkSeen(new StepsCover(map), new GridArea(walker, 1), file.Sight, map
 - `MarkSeen` only adds. Call it once for each member of a side to get what the whole side sees.
 - A tile that hides is seen itself, but nothing behind it. `GridSight.MostDistance` is the farthest that anybody can see.
 - `GridLine.IsClear` says whether a straight line between two tiles is free, such as for a throw.
+
+### Remember what each side has seen
+
+In many games nobody sees the whole map. A `SideView` is the game as one side knows it: for each tile whether the side sees it now, has seen it before or never, what the tile was like then, and whom it knows about. The picture and the computer player get only this, so they cannot give a secret away.
+
+Your game answers a few questions with a struct, and it may tell the whole truth:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsSight.cs -->
+```csharp
+public char GetTile(GridPlace tile)
+{
+    return map[tile];
+}
+
+public SightPiece GetPiece(int piece)
+{
+    return new SightPiece(people[piece].Side, new GridArea(people[piece].Place, 1), sight);
+}
+
+public StepsPiece Describe(int piece, int side)
+{
+    return new StepsPiece(people[piece].Side == side ? people[piece].Coins : null);
+}
+```
+
+`Describe` says what a side may know about somebody whom it sees. Here, only their own side knows how many coins they carry. Make a view for each side, and let it look after every change, also after each step of somebody who walks:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsSight.cs -->
+```csharp
+foreach (SideView<char, StepsPiece> view in Views)
+{
+    view.Look(new StepsWorld(map, People, sight));
+}
+```
+
+- `GetTile` has the `Sight`, which is `Hidden`, `Remembered` or `Seen`, and the `Tile`. A remembered tile stays as it was when it was last seen, so a door can be open there in the meantime. A hidden tile always has the default value.
+- `Pieces`, `FindPieceAt` and `FindPiece` have only those whom the side knows about now: its own people, and others whom it sees.
+- **Draw, count, report and plan only from the view.** A sound or a pause can give a secret away too: play none for something that the player does not see.
+- `Look` returns true when a new tile came into sight. A game can stop somebody there who walks into the unknown.
+- For [the planner](#a-computer-opponent), a view is copied with `CopyFrom` and compared with `IsSameAs`. Neither makes garbage.
+- `Remember` gives back what a saved game knows, or what somebody finds on a map. `SeesEverything` turns hiding off.
+- To test your game, change only something hidden and check that `IsSameAs` is still true.
+
+[Common Ground](../../games/Spaces/src/TheComputersTurn/README.md) has a board game in which both sides look for blocks, and a key shows what the computer knows.
 
 ### Point at a tile, and move the view
 
@@ -6223,6 +6267,7 @@ Figures, colors, times and sentences are in `look.json` of [the yard of Common G
 - Tiles are squares. There are no hexagons, no slanting steps and no floors above each other. An area is always as wide as it is high.
 - `GridWays` looks at every tile within reach. For one far goal on a huge map it does more work than needed.
 - Nobody sees farther than 12 tiles, counted like steps, and a tile hides completely or not at all.
+- A `SideView` remembers tiles, but not where somebody was seen last. It knows no lamps, no noises and no smell. `Shvlchck.Battles` does not use it, so nobody is hidden in its battles.
 - `MapCamera` does not zoom or turn. Buttons are in your game.
 - The opponent is for two sides that take whole turns. It thinks one turn and one answer ahead, so it is good at games where position and numbers count, and weak in chess. It has no notion of chance. Of what is hidden it knows only your guesses. It puts its own turn together in the first guess, and it draws no conclusions from what the other side did or did not do.
 - The tool for measuring is only in the engine's repository. A game [in a folder of its own](#where-the-game-is) cannot refer to it.
@@ -6380,13 +6425,91 @@ A figure is one picture with all parts, and a `FigureFile` that says what is whe
 - The smallest person that shows two feelings has a body, a head, eyes with 2 pictures and a mouth with 6: sad, straight and glad, each closed and open.
 - In a test, `figure.FindMistakes(image.Width, image.Height)` has to be empty.
 
+### Painted places
+
+A **painted place** is one picture that fills the window, or a few that lie one behind the other. A light falls on it, things stand in it, and something flies through the air. Several places can share a picture, such as a hill by day and the same hill at night. It is a library of its own, `Shvlchck.PaintedPlaces`, and it needs no story. The examples are from `HillGame.cs` with its folder `hill-game`, in `tests/Shvlchck.Samples.Tests/Guide`.
+
+<!-- from games/Spaces/src/Spaces.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.PaintedPlaces/Shvlchck.PaintedPlaces.csproj" />
+```
+
+One data file has all places, with the schema `schemas/painted-places.schema.json`. A picture has layers from the back to the front, and the far ones move less. These are two places with one picture:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/hill-game/places.json -->
+```json
+"places": {
+  "hill-by-day": { "picture": "hill", "light": "day", "things": [{ "thing": "door" }] },
+  "hill-at-night": {
+    "picture": "hill",
+    "light": "night",
+    "things": [
+      { "thing": "moon", "shine": 1, "halo": 0.5 },
+      { "thing": "door" },
+      { "thing": "window", "shine": 1, "halo": 0.6, "lamp": { "color": "#ffc860", "reach": 90, "strength": 0.7 } }
+    ],
+    "air": ["fireflies"]
+  }
+}
+```
+
+- **Everything is counted in the pixels of the pictures,** from the middle of the lower edge of the view. `x` is negative on the left.
+- **A light** has the color that falls on everything, and can change colors, `colorfulness` and dark corners. Leave out what stays as it was painted.
+- **A thing** belongs to a picture and to one of its layers. A place says which of them it shows, and can put a thing somewhere else with `x` and `y`. `shine` keeps it bright in the dark, `halo` glows around it, and `lamp` lights what is near.
+- **Air** is particles between the layers, such as rain, pollen or fireflies.
+- With `instead`, a place shows as another one once a fact is true, such as a hill where the fire burns. `PaintedPlaceSet.FindShown` answers which one.
+
+Load the places, and say where the player is:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HillGame.cs -->
+```csharp
+places = PaintedPlaceSet.Load(start.Data, "places.json");
+show = new PlaceShow(places, stepsPerSecond);
+show.GoTo("hill-by-day");
+```
+
+Call `Step` once in each step. `aside` lets the view go a little to the left or right, here toward the player:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HillGame.cs -->
+```csharp
+show.Step(aside: place / MostAside);
+```
+
+`GoTo` goes softly to the next place. Between two places with one picture, the light changes and things come and go. Before another picture it gets dark first. Then ask what is beside the player or below the mouse:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HillGame.cs -->
+```csharp
+string? near = show.FindThingNear(place, reach: 20f);
+string? used = input.WasPressed("menu-click") ? show.FindThing(input.MousePosition, input.ScreenSize)
+    : input.WasPressed("menu-select") ? near
+    : null;
+```
+
+A `PlacePainter` draws it. Make it in `Load`, and draw your people after it. `FindFeet` says where they stand, so that they move with the picture, and the light of the place falls on them too:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HillGame.cs -->
+```csharp
+painter!.Draw(frame, show, frame.Blend);
+
+// The same light falls on whoever is drawn now.
+Vector2 feet = show.FindFeet(float.Lerp(placeBefore, place, frame.Blend), frame.Blend);
+```
+
+- `PlacePainter.PeopleLayer` is the layer for people. A layer of the picture with `"isInFront": true`, such as bushes, is in front of them.
+- `GoTo(name, isAtOnce: true)` is for loading a saved game.
+- `IsDimmed` makes the place darker, such as behind a menu or a large text. `IsCalm` is for players who want less movement.
+- `Shake` and `AddBurst` are for a blow or a puff of dust.
+- A mistake in the file, such as a thing of another picture, has the code `SHV40001`, and the message names its line.
+- To let a [scene](#a-scene) lead through places, call `GoTo` with the place that its stage has. [Common Ground](../../games/Spaces/src/Story/README.md) has a walk through six places.
+
 ### What the parts for stories cannot do
 
 - A story is told line by line. There are no lines that several people say at once, no choice with a time limit, and no more than three choices.
 - Facts are set by parts, by a `StoryRule` or before the story begins. Nothing in a scene counts or calculates, and your game cannot set a fact in the middle of a scene.
 - The stage has five spots, and people do not walk between them. They leave and come in again.
-- The reader draws no places and plays no music. Draw the places in your game. For music, see [music that follows the game](#music-that-follows-the-game).
+- The reader draws no places and plays no music. Show [painted places](#painted-places), or draw your own. For music, see [music that follows the game](#music-that-follows-the-game).
 - A figure stands at the lower edge and shows its upper body. It has no legs that walk, no profile and no back, and its arms have only the pictures that you draw. Small people who walk are [animations](#an-animation).
+- In a painted place, nobody walks by themselves and nothing is in the way. Your game moves people to the left and right. The view does not scroll through a picture that is wider than the window: it only goes a little aside.
 - Text is in one language, and no word in it can have another color.
 
 ## Physics
@@ -7344,6 +7467,54 @@ Where everything stands and what it says is a `ResultsScreen` in a data file:
 ```
 
 Players cannot type a name, and there are no lists on the internet.
+
+### Tips for the first time
+
+`Shvlchck.Tips` shows a tip when the player needs it for the first time, and never again. One shows at a time. The library needs a line in the `.csproj` file:
+
+<!-- from games/Spaces/src/Spaces.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Tips/Shvlchck.Tips.csproj" />
+```
+
+The tips are in a data file, the most important one first. Its schema is `schemas/tips.schema.json`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/hill-game/tips.json -->
+```json
+"secondsToStay": 12,
+"secondsBetween": 1,
+"tips": [
+  { "name": "door", "text": "Open the door with {menu-select}." },
+  { "name": "walk", "text": "Walk with {move-left} and {move-right}." }
+]
+```
+
+Name the tips that your code uses when you load them, so that a missing one is found at once:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HillGame.cs -->
+```csharp
+tips = FirstTimeTips.Load(start.Data, "tips.json", new SafePlayerFiles(start.PlayerFiles), stepsPerSecond, ["door", "walk"]);
+```
+
+In each step, say what would help now, and then call `Step`. When a tip is needed is a rule of your game:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HillGame.cs -->
+```csharp
+if (near == "door")
+{
+    tips.Need("door");
+}
+
+tips.Need("walk");
+tips.Step();
+```
+
+- Draw `Text` while it is not null, such as with [`ScreenText`](#lines-above-and-below-the-game), which puts the player's keys in the place of `{move-left}`.
+- **A tip counts as read** once you call `Close`, or after `secondsToStay`. One that is no longer needed goes away and comes back later. `Interrupt` takes it away too, such as when a menu opens.
+- What was read is in `tips.json` among the player's files, and not in a saved game. So nobody reads a tip again in a new game.
+- `AreOn` is for a line in [the settings](#a-page-for-settings). Turned off and on again, all tips come once more.
+- Do not call `Step` while the game is paused.
+- A mistake in the file has the code `SHV41001`, and the message names its line.
 
 ### Files beside the game
 

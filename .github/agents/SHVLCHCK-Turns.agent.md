@@ -1,12 +1,12 @@
 ---
-description: Guides changes to the parts for games with turns, which are ways and sight on a grid, pointing at tiles, the view over a map, battles in turns, the computer opponent, and the tool that measures games.
+description: Guides changes to the parts for games with turns, which are ways and sight on a grid, what each side has seen, pointing at tiles, the view over a map, battles in turns, the computer opponent, and the tool that measures games.
 ---
 
 <!--
   SHVLCHCK Turns Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261230
+  Last updated: 270101
 -->
 
 # SHVLCHCK Turns Agent
@@ -35,6 +35,9 @@ Each of these has tests.
 - **The same input gives the same result, digit for digit.** The planner counts situations and never looks at the time. How they are spread over steps, and on how many cores games are measured, changes nothing.
 - **Of equally short ways, always the same one is chosen.**
 - **If A sees B, then B sees A,** as long as both see equally far. What hides something is itself seen.
+- **A view never says anything about what is hidden.** A hidden tile has the default value, somebody out of sight is not in the list, and a change that a side cannot see leaves its `SideView` the same. Thousands of random moves check it. A new member of `SideView` must not ask the game on its own.
+- **A remembered tile stays as it was** when it was last seen.
+- **Looking, copying and comparing views make no garbage.**
 - **Finding ways and marking what is seen make no garbage.** Neither does thinking, once the planner has grown to its size.
 - **Only `ITurnGame.TryMove` changes a situation,** and only a copy of the one that the game gave.
 - **The planner knows only the situation or the guesses it gets.** It has no way to ask for more, so a game decides what is hidden from it.

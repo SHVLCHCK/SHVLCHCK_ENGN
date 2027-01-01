@@ -328,7 +328,7 @@ For hidden cards, give `TurnPlanner.BeginWithGuesses` several possible hands con
 
 Three libraries are for games in which everybody stands on tiles or takes turns. The first two do not need each other, and the third uses both:
 
-- **Grids,** `Shvlchck.Grids`: every tile that somebody can reach when ground takes a different number of steps, what can be seen from a tile, a tile that the player chooses with the mouse, the keys or a gamepad, and a view that moves over a large map.
+- **Grids,** `Shvlchck.Grids`: every tile that somebody can reach when ground takes a different number of steps, what can be seen from a tile, a tile that the player chooses with the mouse, the keys or a gamepad, a view that moves over a large map, and what each side sees now, has seen before or never saw.
 - **A computer opponent,** `Shvlchck.TurnPlanning`: it plans whole turns and thinks about the answer of the other side. When something is hidden, such as the cards in a hand, it can try its turn in several guesses. It works for any game with two sides that take turns, also without a grid.
 - **Battles,** `Shvlchck.Battles`: a few people on each side go over tiles, strike, throw, charge, push and help each other, one side after the other. The game says beforehand exactly what an action will do. Fighters, actions and maps are data files, and the computer can play the other side on easy, normal or hard.
 
@@ -357,12 +357,13 @@ Two libraries are for games with cards. They have no rules of a game and draw no
 
 [Tell a story with choices](Scenes.md) follows one decision through a second visit. [Draw a large figure](Figures.md) shows how to prepare the parts and put a moving face on the speaker.
 
-Two libraries help a game that tells a story. Neither needs the other, neither needs voices, and only games that name them in their project carry them:
+Three libraries help a game that tells a story. None needs another one, none needs voices, and only games that name them in their project carry them:
 
 - **Scenes,** `Shvlchck.Scenes`: a story in data files. Between the lines, people come in, leave, look at each other and feel something, and your game can add things of its own that happen. Players can go back to the last choice, skip what they read before, let the story go on by itself and look at everything said. A test can try every way through a story and finds whatever leads nowhere.
 - **Large figures,** `Shvlchck.Figures`: people in large pixel art made of parts, who breathe, blink, turn to whoever speaks, show feelings, walk in and out and move their mouths. Data files say how a feeling looks. The pictures can be drawn in any way.
+- **Painted places,** `Shvlchck.PaintedPlaces`: a place from one painted picture or several layers, with a light, lamps, things to click on, and rain or fireflies. A hill by day becomes the same hill at night softly. It also fits a game without a story.
 
-[Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) shows both in a small game seen from above, and [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md) is a whole visual novel.
+[Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) shows the first two in a small game seen from above, and [Painted places](AI-Guide.md#painted-places) the third. [Common Ground](../../games/Spaces/src/Story/README.md) has all of them made of blocks, and [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md) is a whole visual novel.
 
 ## Menus
 
@@ -375,6 +376,8 @@ Texts, places, sizes and colors are in a data file, so you can change the look w
 **A page for settings** is ready too. A data file says which lines it has: volumes, silence in the background, how voices speak, full screen, calm effects, the size and speed of texts, keys and buttons, vibration, the folder with the saves, and going back to the original settings. A game can add lines of its own, such as how hard it is. With one line, players make the game portable, so that it keeps its saves beside itself, together with [all files that players can change](Exporting.md#files-that-players-can-change). A game made with the `new` command has this page already, on its title screen and in its pause menu. [A page for settings](AI-Guide.md#a-page-for-settings) shows all of it.
 
 **A page for the best results** shows lists of scores or times, and after a game the place of the new result. The library `Shvlchck.Records` keeps the lists, with one for each course or level if you like. [A list of the best results](AI-Guide.md#a-list-of-the-best-results) shows both in a small game.
+
+**First-time tips** tell a new player what they need to know at that moment, such as how to open the first door. The library `Shvlchck.Tips` shows one at a time and remembers for each player what was read. Your game says when a tip would help. [Tips for the first time](AI-Guide.md#tips-for-the-first-time) shows how.
 
 **The manual inside the game** is on a page "How to play", also on the title screen and in the pause menu of a new game. You write `docs/man/README.md` once, and each main heading becomes a page. [The manual inside the game](AI-Guide.md#the-manual-inside-the-game) shows how it works.
 

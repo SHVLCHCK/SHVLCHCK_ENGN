@@ -32,6 +32,7 @@ using Shvlchck.MapViews;
 using Shvlchck.Menus;
 using Shvlchck.Music;
 using Shvlchck.Numbers;
+using Shvlchck.PaintedPlaces;
 using Shvlchck.Panels;
 using Shvlchck.Particles;
 using Shvlchck.Physics;
@@ -47,6 +48,7 @@ using Shvlchck.Scenes;
 using Shvlchck.SoundMaking;
 using Shvlchck.StoryMaps;
 using Shvlchck.TileMaps;
+using Shvlchck.Tips;
 using Shvlchck.TopDown;
 using Shvlchck.Traps;
 using Shvlchck.TrapViews;
@@ -85,6 +87,8 @@ public sealed class PublicApiTests
     private static readonly Assembly FloatingLibrary = typeof(FloatingBodies).Assembly;
     private static readonly Assembly ParticlesLibrary = typeof(ParticleCloud).Assembly;
     private static readonly Assembly EffectsLibrary = typeof(EffectPlayer).Assembly;
+    private static readonly Assembly PaintedPlacesLibrary = typeof(PlaceShow).Assembly;
+    private static readonly Assembly TipsLibrary = typeof(FirstTimeTips).Assembly;
     private static readonly Assembly PanelsLibrary = typeof(ToolScreen).Assembly;
     private static readonly Assembly RoadsLibrary = typeof(RoadBuilder).Assembly;
     private static readonly Assembly CoursesLibrary = typeof(CourseClock).Assembly;
@@ -141,7 +145,7 @@ public sealed class PublicApiTests
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
             FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, MapViewsLibrary, BattleViewsLibrary, StoryMapsLibrary, PlatformingLibrary, RecordsLibrary, FindsLibrary, QuestsLibrary,
             NumbersLibrary, LevelPlansLibrary, InventoryLibrary, InventoryViewsLibrary, JointedFiguresLibrary, MapRoomsLibrary, TrapsLibrary, TrapViewsLibrary,
-            CoursesLibrary, RacesLibrary, RaceViewsLibrary, RoadsidesLibrary, CardsLibrary, CardViewsLibrary,
+            CoursesLibrary, RacesLibrary, RaceViewsLibrary, RoadsidesLibrary, CardsLibrary, CardViewsLibrary, PaintedPlacesLibrary, TipsLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -191,6 +195,10 @@ public sealed class PublicApiTests
         // The rules of cards know nothing of pictures, and neither library knows who drags a card.
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(CardsLibrary));
         Assert.Equal(["Shvlchck.Cards", "Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(CardViewsLibrary));
+
+        // A painted place knows no scene, and a tip knows no menu. The game connects them.
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Particles"], GetEngineReferences(PaintedPlacesLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(TipsLibrary));
 
         // The page with results in the menus takes plain lines, so neither needs the other.
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RecordsLibrary));

@@ -1,0 +1,946 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "painted-places",
+  "description": "Places that are painted pictures, with their light, their things and what flies through the air.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "view": {
+      "description": "How much of a picture shows, and how the view, the light and the things change.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "How many pixels from left to right are in sight in every window. A wider window shows more.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "height": {
+          "description": "How many pixels from top to bottom are in sight in every window. A higher window shows more.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "secondsOfDark": {
+          "description": "How long it takes to get dark, and as long again to get bright, when another picture comes, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "secondsOfLight": {
+          "description": "How far the light stays behind when it changes, in seconds. It is there after about three times as long.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "secondsOfThings": {
+          "description": "The same for things that appear, go away or are somewhere else.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "secondsOfTravel": {
+          "description": "The same for the view on its way up or down.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "sway": {
+          "description": "How far the view goes to the side at most, such as toward whoever speaks, in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        "secondsOfSway": {
+          "description": "How far the view stays behind on its way to the side, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "speedOfPeople": {
+          "description": "How fast people move when the view moves. 1 is as fast as the nearest pictures, and less seems farther away.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "dimmedLight": {
+          "description": "Which part of the light is left while the game wants the place dimmed, such as while somebody tells a secret.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "dimmedCorners": {
+          "description": "How much darker the corners are then.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "secondsOfDimming": {
+          "description": "How far the light stays behind on its way there and back, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "calmAir": {
+          "description": "Which part of the usual snow or dust flies for players who want calm movements.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "haloStrength": {
+          "description": "How strong the soft light around things is that shine. Without it, there is none.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "haloReach": {
+          "description": "How far that light reaches, in pixels. Without it, 24.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "secondsOfDark",
+        "secondsOfLight",
+        "secondsOfThings",
+        "secondsOfTravel",
+        "sway",
+        "secondsOfSway",
+        "speedOfPeople",
+        "dimmedLight",
+        "dimmedCorners",
+        "secondsOfDimming",
+        "calmAir"
+      ],
+      "additionalProperties": false
+    },
+    "pictures": {
+      "description": "The painted pictures, by names of your own. Several places can share one, such as by day and by night.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "layers": {
+            "description": "The layers, from the back to the front. One is enough, and 20 are the most.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "picture": {
+                  "description": "The picture. It is repeated to the sides, so its left and right edge have to fit together. The left edge is in the middle of the view.",
+                  "type": "string",
+                  "x-dataFile": ".png"
+                },
+                "speed": {
+                  "description": "How fast it moves when the view moves: near 0 when it is far away, and 1 when it is as near as anything can be.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "isInFront": {
+                  "description": "Whether it is in front of the people, such as a branch. Without it, it is behind them.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "picture",
+                "speed"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "layers"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "things": {
+      "description": "The things that a place can have, by names of your own, such as moon. What is always there belongs in the picture.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "picture": {
+            "description": "The name of the painted picture to which it belongs.",
+            "type": "string"
+          },
+          "layer": {
+            "description": "The number of the layer on which it is, from 0 for the one in the back.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 19
+          },
+          "x": {
+            "description": "Where its middle is, from the middle of the layer.",
+            "type": "number",
+            "minimum": -8192,
+            "maximum": 8192
+          },
+          "y": {
+            "description": "Where its lower edge is, from that of the layer.",
+            "type": "number",
+            "minimum": -8192,
+            "maximum": 8192
+          },
+          "file": {
+            "description": "The file with its picture.",
+            "type": "string",
+            "x-dataFile": ".png"
+          },
+          "frames": {
+            "description": "Where it is in the file. Several parts of the same size follow each other all the time. Without it, it is the whole file.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "How many pixels it is from the left side of the picture.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16384
+                },
+                "y": {
+                  "description": "How many pixels it is from the top of the picture.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16384
+                },
+                "width": {
+                  "description": "The width in pixels.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16384
+                },
+                "height": {
+                  "description": "The height in pixels.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 16384
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "width",
+                "height"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "secondsPerFrame": {
+            "description": "How long each of its parts shows, in seconds. It is needed when there is more than one.",
+            "type": "number",
+            "minimum": 0.02,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "picture",
+          "layer",
+          "x",
+          "y",
+          "file"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "lights": {
+      "description": "The lights by names of your own, such as evening.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "light": {
+            "description": "The light that is everywhere. White leaves the pictures as they were painted. Lamps add to it.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "tint": {
+            "description": "A color over the finished picture, such as a little blue for the night. White changes nothing.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "colorfulness": {
+            "description": "How strong the colors are. 1 leaves them as they are, and 0 makes them gray.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "contrast": {
+            "description": "How far bright and dark are apart. 1 leaves them as they are.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "darkCorners": {
+            "description": "How dark the corners of the picture are.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "light"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "air": {
+      "description": "What flies and falls through the air, by names of your own, such as snow.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "look": {
+            "description": "How it looks and moves.",
+            "type": "object",
+            "properties": {
+              "perSecond": {
+                "description": "How many begin in one second.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "color": {
+                "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "otherColor": {
+                "description": "A second color that about half of them have. Leave it out for one color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "endColor": {
+                "description": "The color to which they change until the end. Leave it out when they keep their color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "part": {
+                "description": "Where the little picture is in the picture file. Leave it out for the whole file.",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "description": "How many pixels it is from the left side of the picture.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 16384
+                  },
+                  "y": {
+                    "description": "How many pixels it is from the top of the picture.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 16384
+                  },
+                  "width": {
+                    "description": "The width in pixels.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16384
+                  },
+                  "height": {
+                    "description": "The height in pixels.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16384
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false
+              },
+              "size": {
+                "description": "How wide and high each one is at first.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "endSize": {
+                "description": "How wide and high each one is at the end. Leave it out when they keep their size.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "seconds": {
+                "description": "The longest that one is there, in seconds.",
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 60
+              },
+              "spread": {
+                "description": "How far from the place they begin, to each side.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "speed": {
+                "description": "The fastest that they fly apart along the ground, in units each second.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "upwardSpeed": {
+                "description": "The fastest that they fly up, in units each second.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "gravity": {
+                "description": "How strongly they are pulled down: how much faster they fall each second.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "leastShare": {
+                "description": "The shortest and slowest ones have this part of 'seconds', 'speed' and 'upwardSpeed'. 1 makes all alike. Without it, it is 0.4.",
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 1
+              },
+              "slowing": {
+                "description": "Which part of their speed they lose each second, such as 2 for smoke. Leave it out for none.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "rising": {
+                "description": "How fast they rise all the time, such as warm smoke, in units each second. Below 0 they sink.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "bendDegrees": {
+                "description": "How far their way bends to one side or the other each second at most, in degrees, such as for fireflies.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "turnDegrees": {
+                "description": "How far they turn to one side or the other each second at most, in degrees. Leave it out when they stand straight.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "fade": {
+                "description": "How they fade: all the time ('even'), mostly at the end ('late') or mostly at first ('early'). Without it they do not.",
+                "enum": [
+                  "none",
+                  "even",
+                  "late",
+                  "early"
+                ]
+              },
+              "appearShare": {
+                "description": "The part of their time in which they appear slowly. Leave it out when they are there at once.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "shine": {
+                "description": "How much of their brightness they keep in the dark. 1 is as bright as by day. Without it they are as dark as the world.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "halo": {
+                "description": "How strong the soft light around each one is, in a game with effects of light.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "perSecond",
+              "color",
+              "size",
+              "seconds",
+              "spread",
+              "speed",
+              "upwardSpeed",
+              "gravity"
+            ],
+            "additionalProperties": false
+          },
+          "from": {
+            "description": "Where it begins, in the view.",
+            "type": "object",
+            "properties": {
+              "left": {
+                "description": "The left side.",
+                "type": "number",
+                "minimum": -8192,
+                "maximum": 8192
+              },
+              "bottom": {
+                "description": "The lower side.",
+                "type": "number",
+                "minimum": -8192,
+                "maximum": 8192
+              },
+              "width": {
+                "description": "The width.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 16384
+              },
+              "height": {
+                "description": "The height.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 16384
+              }
+            },
+            "required": [
+              "left",
+              "bottom",
+              "width",
+              "height"
+            ],
+            "additionalProperties": false
+          },
+          "length": {
+            "description": "How many times it is as high as it is wide, such as 8 for rain. Without it, it is a square.",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "wind": {
+            "description": "How fast all of it moves to the side, in pixels each second. Below 0 it goes left.",
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "layer": {
+            "description": "The number of the layer right before which it flies, such as 0 for rain behind the window of a room. Without it, it is in front of the people.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 19
+          }
+        },
+        "required": [
+          "look",
+          "from"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "places": {
+      "description": "The places, by the names that the game uses.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "picture": {
+            "description": "The name of its painted picture. Between two places with the same one nothing gets dark: only the light and the things change.",
+            "type": "string"
+          },
+          "light": {
+            "description": "The name of its light.",
+            "type": "string"
+          },
+          "up": {
+            "description": "How high the lower edge of the view is, in pixels of a layer with the speed 1. Without it, it is at the lower edge.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 8192
+          },
+          "upAtFirst": {
+            "description": "Where the view begins when it comes from another picture, before it moves to 'up'. Without it, it stands still.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 8192
+          },
+          "things": {
+            "description": "The things that are there.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "thing": {
+                  "description": "The name of the thing.",
+                  "type": "string"
+                },
+                "x": {
+                  "description": "Where its middle is, when it is somewhere else than usual. It glides there when it was in sight before.",
+                  "type": "number",
+                  "minimum": -8192,
+                  "maximum": 8192
+                },
+                "y": {
+                  "description": "Where its lower edge is, when it is somewhere else than usual.",
+                  "type": "number",
+                  "minimum": -8192,
+                  "maximum": 8192
+                },
+                "shine": {
+                  "description": "How much of its brightness it keeps in the dark. 1 is all of it. Without it, it is as dark as the place.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "halo": {
+                  "description": "How strong the soft light around it is. It needs 'haloStrength' in 'view'.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "lamp": {
+                  "description": "The light that comes from it and falls on everything.",
+                  "type": "object",
+                  "properties": {
+                    "color": {
+                      "description": "Its color.",
+                      "type": "string",
+                      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                      "format": "color-hex"
+                    },
+                    "reach": {
+                      "description": "How far it reaches, in pixels.",
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 8192
+                    },
+                    "strength": {
+                      "description": "How bright it is.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "flicker": {
+                      "description": "Which part of the brightness comes and goes, such as 0.2 for a fire. Without it, the light is steady.",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "color",
+                    "reach",
+                    "strength"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "thing"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "air": {
+            "description": "The names of what flies and falls through the air.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "arrival": {
+            "description": "What happens in the moment when somebody comes here, such as a stone that falls.",
+            "type": "object",
+            "properties": {
+              "shake": {
+                "description": "How far the view shakes at most, in pixels.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "secondsOfShake": {
+                "description": "How long it shakes, in seconds.",
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 5
+              },
+              "burst": {
+                "description": "What flies up. Without it, nothing does.",
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "description": "How many there are.",
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "color": {
+                    "description": "The color. An alpha below ff makes it see-through from the start, such as #ffffff80.",
+                    "type": "string",
+                    "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                    "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                    "format": "color-hex"
+                  },
+                  "otherColor": {
+                    "description": "A second color that about half of them have. Leave it out for one color.",
+                    "type": "string",
+                    "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                    "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                    "format": "color-hex"
+                  },
+                  "endColor": {
+                    "description": "The color to which they change until the end. Leave it out when they keep their color.",
+                    "type": "string",
+                    "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                    "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                    "format": "color-hex"
+                  },
+                  "part": {
+                    "description": "Where the little picture is in the picture file. Leave it out for the whole file.",
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "description": "How many pixels it is from the left side of the picture.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 16384
+                      },
+                      "y": {
+                        "description": "How many pixels it is from the top of the picture.",
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 16384
+                      },
+                      "width": {
+                        "description": "The width in pixels.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 16384
+                      },
+                      "height": {
+                        "description": "The height in pixels.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 16384
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "width",
+                      "height"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "size": {
+                    "description": "How wide and high each one is at first.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "endSize": {
+                    "description": "How wide and high each one is at the end. Leave it out when they keep their size.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "seconds": {
+                    "description": "The longest that one is there, in seconds.",
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 60
+                  },
+                  "spread": {
+                    "description": "How far from the place they begin, to each side.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "speed": {
+                    "description": "The fastest that they fly apart along the ground, in units each second.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "upwardSpeed": {
+                    "description": "The fastest that they fly up, in units each second.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "gravity": {
+                    "description": "How strongly they are pulled down: how much faster they fall each second.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "leastShare": {
+                    "description": "The shortest and slowest ones have this part of 'seconds', 'speed' and 'upwardSpeed'. 1 makes all alike. Without it, it is 0.4.",
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 1
+                  },
+                  "slowing": {
+                    "description": "Which part of their speed they lose each second, such as 2 for smoke. Leave it out for none.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "rising": {
+                    "description": "How fast they rise all the time, such as warm smoke, in units each second. Below 0 they sink.",
+                    "type": "number",
+                    "minimum": -1000,
+                    "maximum": 1000
+                  },
+                  "bendDegrees": {
+                    "description": "How far their way bends to one side or the other each second at most, in degrees, such as for fireflies.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3600
+                  },
+                  "turnDegrees": {
+                    "description": "How far they turn to one side or the other each second at most, in degrees. Leave it out when they stand straight.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3600
+                  },
+                  "fade": {
+                    "description": "How they fade: all the time ('even'), mostly at the end ('late') or mostly at first ('early'). Without it they do not.",
+                    "enum": [
+                      "none",
+                      "even",
+                      "late",
+                      "early"
+                    ]
+                  },
+                  "appearShare": {
+                    "description": "The part of their time in which they appear slowly. Leave it out when they are there at once.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "shine": {
+                    "description": "How much of their brightness they keep in the dark. 1 is as bright as by day. Without it they are as dark as the world.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "halo": {
+                    "description": "How strong the soft light around each one is, in a game with effects of light.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "count",
+                  "color",
+                  "size",
+                  "seconds",
+                  "spread",
+                  "speed",
+                  "upwardSpeed",
+                  "gravity"
+                ],
+                "additionalProperties": false
+              },
+              "from": {
+                "description": "Where it flies up, in the view. It is needed with 'burst'.",
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "description": "The left side.",
+                    "type": "number",
+                    "minimum": -8192,
+                    "maximum": 8192
+                  },
+                  "bottom": {
+                    "description": "The lower side.",
+                    "type": "number",
+                    "minimum": -8192,
+                    "maximum": 8192
+                  },
+                  "width": {
+                    "description": "The width.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 16384
+                  },
+                  "height": {
+                    "description": "The height.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 16384
+                  }
+                },
+                "required": [
+                  "left",
+                  "bottom",
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "shake",
+              "secondsOfShake"
+            ],
+            "additionalProperties": false
+          },
+          "instead": {
+            "description": "Other places that show in place of this one, depending on what happened. The first one whose facts are all set counts.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "needs": {
+                  "description": "The facts that must all be set, at least one.",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "place": {
+                  "description": "The name of the place that shows then.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "needs",
+                "place"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "picture",
+          "light"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "view",
+    "pictures",
+    "lights",
+    "places"
+  ],
+  "additionalProperties": false
+}

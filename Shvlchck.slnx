@@ -32,6 +32,7 @@
     <Project Path="src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
     <Project Path="src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <Project Path="src/Shvlchck.Numbers/Shvlchck.Numbers.csproj" />
+    <Project Path="src/Shvlchck.PaintedPlaces/Shvlchck.PaintedPlaces.csproj" />
     <Project Path="src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
     <Project Path="src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
     <Project Path="src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
@@ -48,6 +49,7 @@
     <Project Path="src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
     <Project Path="src/Shvlchck.StoryMaps/Shvlchck.StoryMaps.csproj" />
     <Project Path="src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+    <Project Path="src/Shvlchck.Tips/Shvlchck.Tips.csproj" />
     <Project Path="src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
     <Project Path="src/Shvlchck.Traps/Shvlchck.Traps.csproj" />
     <Project Path="src/Shvlchck.TrapViews/Shvlchck.TrapViews.csproj" />
@@ -135,6 +137,7 @@
     <Project Path="tests/Shvlchck.Menus.Tests/Shvlchck.Menus.Tests.csproj" />
     <Project Path="tests/Shvlchck.Music.Tests/Shvlchck.Music.Tests.csproj" />
     <Project Path="tests/Shvlchck.Numbers.Tests/Shvlchck.Numbers.Tests.csproj" />
+    <Project Path="tests/Shvlchck.PaintedPlaces.Tests/Shvlchck.PaintedPlaces.Tests.csproj" />
     <Project Path="tests/Shvlchck.Panels.Tests/Shvlchck.Panels.Tests.csproj" />
     <Project Path="tests/Shvlchck.Particles.Tests/Shvlchck.Particles.Tests.csproj" />
     <Project Path="tests/Shvlchck.Physics.Tests/Shvlchck.Physics.Tests.csproj" />
@@ -153,6 +156,7 @@
     <Project Path="tests/Shvlchck.Jukebox.Tests/Shvlchck.Jukebox.Tests.csproj" />
     <Project Path="tests/Shvlchck.Spadework.Tests/Shvlchck.Spadework.Tests.csproj" />
     <Project Path="tests/Shvlchck.TileMaps.Tests/Shvlchck.TileMaps.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Tips.Tests/Shvlchck.Tips.Tests.csproj" />
     <Project Path="tests/Shvlchck.Conversations.Tests/Shvlchck.Conversations.Tests.csproj" />
     <Project Path="tests/Shvlchck.SavedGames.Tests/Shvlchck.SavedGames.Tests.csproj" />
     <Project Path="tests/Shvlchck.Scenes.Tests/Shvlchck.Scenes.Tests.csproj" />

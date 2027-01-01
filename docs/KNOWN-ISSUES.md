@@ -278,6 +278,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - [The parts for games with turns](man/AI-Guide.md#games-with-turns-on-a-grid) have been used in one game, [Turned Earth](../games/prototypes/TurnedEarth/docs/man/README.md), and the computer opponent also in [Call a Spade](../games/prototypes/CallASpade/docs/man/README.md).
 - Tiles are squares. There are no hexagons, no slanting steps and no floors above each other.
 - Nobody can see farther than 12 tiles.
+- [What each side has seen](man/AI-Guide.md#remember-what-each-side-has-seen) has been used only in Common Ground and in a small example. It does not remember where somebody was seen last.
 - The view over a map cannot zoom or turn.
 - The computer opponent is for two sides. It thinks one turn and one answer ahead, so it would be weak in chess. A game can let it try several guesses of what is hidden, but it plans its own turn as if the first guess were true, and draws no conclusions from what the other side did. It cannot count on chance.
 - [Battles in turns](man/AI-Guide.md#battles-in-turns) have no chance, no cover, nobody who is hidden, no areas that hit several at once and no more than two sides, and they need a map.
@@ -316,6 +317,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Scenes and large figures
 
 - [Scenes and large figures](man/AI-Guide.md#stories-with-scenes-and-large-figures) have been used in one game, [Well, Spoken](../games/prototypes/WellSpoken/docs/man/README.md), and in a small example seen from above.
+- [Painted places](man/AI-Guide.md#painted-places) and [tips](man/AI-Guide.md#tips-for-the-first-time) have been used only in Common Ground and in a small example. A painted place does not scroll through a wide picture, and nobody finds a way in it by themselves.
 - A scene is told line by line. Two people cannot speak at once, a choice has at most three answers and no time limit, and a story is in one language.
 - The game cannot set a fact in the middle of a scene. Facts come from the scenes, from rules, or from before the story began.
 - The stage has five spots, and nobody walks from one to another.

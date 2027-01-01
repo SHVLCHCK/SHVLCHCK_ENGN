@@ -13,11 +13,11 @@ Common Ground is in the middle, the spaces are around it, and their subspaces ar
 | [Moving](../../src/Moving/README.md) | Walk between walls while a small block follows you, run and jump, and go from one area to the next |
 | [Fights](../../src/Fights/README.md) | Fight red blocks with a sword, an arrow, a fireball and lightning, seen from above, from the side and in a 3D room, or in turns on a grid |
 | [Quests and things](../../src/QuestsAndThings/README.md) | Follow a quest to a chest with a key, put on things from a bag, and choose upgrades |
-| [Story](../../src/Story/README.md) | Talk to green blocks who remember what you say, and watch a scene with large people |
+| [Story](../../src/Story/README.md) | Talk to green blocks who remember what you say, watch a scene with large people, walk through painted places, and get tips when you need them |
 | [Cards](../../src/Cards/README.md) | Drag cards from your hand to places where they fit, and play a small game of 21 against a dealer |
 | [Levels](../../src/Levels/README.md) | Build walls on a map, see a map as a room in 3D, and walk through rooms in an order that is new each time |
 | [Figures](../../src/Figures/README.md) | Let a figure of finished pictures and one with joints walk and wave |
-| [The computer's turn](../../src/TheComputersTurn/README.md) | Play a small board game against the computer and see its plan |
+| [The computer's turn](../../src/TheComputersTurn/README.md) | Play a small board game against the computer and see its plan, or look for blocks with it in a house that nobody sees as a whole |
 | [Racing](../../src/Racing/README.md) | Drive a car along a road with hills and curves, and race against three others |
 | [Physics](../../src/Physics/README.md) | Roll balls over a moving platform, and drive a boat between crates that float |
 | [Light and weather](../../src/LightAndWeather/README.md) | Walk at night between lamps, let it rain and snow, swim in a lake, and look at gold, glass and lava |
@@ -36,25 +36,25 @@ You are the blue block. Red blocks are enemies, green ones talk, and the white m
 | Go in | Enter or Space | Click | Bottom button |
 | Walk or run | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
 | Drive the car or the boat, steer, and push a ball | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
-| Walk slowly | Left Shift | | Left shoulder button, or push the stick only a little |
+| Walk slowly, or calm movements in **Painted places** | Left Shift | | Left shoulder button, or push the stick only a little |
 | Jump | Space, W or the up arrow key | | Bottom button |
 | Strike with the sword | J or Space | | Bottom button |
 | Shoot an arrow | K | | Left face button |
 | Throw a fireball | L | | Top button |
 | Strike with lightning | I | | Right face button |
-| Open a chest or a door, talk, wave, build a wall, and what else a place has for this key | E, Space or Enter | | Bottom button |
+| Open a chest or a door, talk, wave, build a wall, read a tip, and what else a place has for this key | E, Space or Enter | Click, in **Painted places** and **First-time tips** | Bottom button |
 | Open and close the bag | B or Tab | | Top button |
 | Choose an effect or who speaks | Left and right arrow keys, or A and D | | Left stick or direction buttons |
 | Use **Buttons for editors** | Tab, the arrow keys and Enter | Click and drag | |
 | Choose a tile or a block to attack, on a grid | Arrow keys, or W, A, S and D, then Enter or Space | Point and click | Left stick or direction buttons, then the bottom button |
 | Take a choice back | Backspace | Right click | Right face button |
-| Next attack, or the hat | Q | | Right shoulder button |
+| Next attack, the hat, a darker place, or what the computer knows | Q | | Right shoulder button |
 | End your turn | T | | Top button |
 | Carry a card | Left and right arrow keys, or A and D, then Enter or Space | Drag it, or click it and then the place | Left stick or direction buttons, then the bottom button |
 | Take a card | F | Click the deck | Left face button |
 | Take no more cards | T | Click the cards of the dealer | Right face button |
 | Deal anew, or the next round | G | Click the deck when it is empty or the round is over | Right shoulder button |
-| Change the weather, the water, the rain, the size of the crowd, how cards move or what you see | C | | Top button |
+| Change the weather, the water, the rain, the size of the crowd, how cards move or what you see, go to the next painted place, or turn the tips off | C | | Top button |
 | Back to the map | Escape | | Back button |
 | Pause | P | | Start button |
 | Open the menu from the map | Escape or Backspace | Click the middle | Right face button |

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../schemas/what-each-side-has-seen.schema.json",
+  "formatVersion": 1,
+  "stepsPerTurn": 4,
+  "tilesOfSight": 4,
+  "secondsPerStep": 0.3,
+  "brightnessOfRemembered": 0.55,
+  "texts": {
+    "ownTurn": "Your turn. Take the yellow blocks, and open brown doors.  Steps left: {steps}.\nYou have {own}. How many the computer has is a secret.",
+    "otherTurn": "The computer's turn.\nYou have {own}. How many the computer has is a secret.",
+    "theirView": "This is what the computer knows.  Steps left: {steps}.",
+    "over": "The last block is gone. You have {own}, and the computer has {other}.",
+    "help": "Walk: {move-up}, {move-left}, {move-down} and {move-right}, or click a tile.  End turn: {end-turn}.  Map: {back-to-map}.\nDark tiles were seen before, and may have changed.  Show what the computer knows: {next-attack}.",
+    "again": "Once more: {use}.  Map: {back-to-map}."
+  },
+  "takeSound": "sounds/placeholder_open.wav",
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "D": { "shape": "empty", "mark": "door" },
+      "P": { "shape": "empty", "mark": "player" },
+      "C": { "shape": "empty", "mark": "computer" },
+      "o": { "shape": "empty", "mark": "block" }
+    },
+    "rows": [
+      "o....#....#...C.",
+      ".....D....#.....",
+      "..##.#..o.D..#..",
+      "..#..#....#..#.o",
+      "#D####.##.####.#",
+      "....o.....o.....",
+      ".#..###..###..#.",
+      ".#..#......#..#.",
+      "....D..ooo.D....",
+      ".P..#......#...o"
+    ]
+  }
+}

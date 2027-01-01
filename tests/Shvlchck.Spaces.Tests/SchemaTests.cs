@@ -33,9 +33,12 @@ using Shvlchck.Games.Spaces.QuestsAndThings.Upgrades;
 using Shvlchck.Games.Spaces.Racing.ARace;
 using Shvlchck.Games.Spaces.Racing.Driving;
 using Shvlchck.Games.Spaces.Shared;
+using Shvlchck.Games.Spaces.Story.FirstTimeTips;
 using Shvlchck.Games.Spaces.Story.LargePeople;
+using Shvlchck.Games.Spaces.Story.PaintedPlaces;
 using Shvlchck.Games.Spaces.Story.Talking;
 using Shvlchck.Games.Spaces.TheComputersTurn.Planning;
+using Shvlchck.Games.Spaces.TheComputersTurn.WhatEachSideHasSeen;
 using Shvlchck.Games.Spaces.TheCrowd;
 using Shvlchck.Tests.Shared;
 using FigurePicturesFile = Shvlchck.Games.Spaces.Figures.FinishedPictures.PicturesFile;
@@ -69,12 +72,15 @@ public sealed class SchemaTests
             (UpgradesFile.Format.CreateSchema(), $"{Folder}/upgrades.schema.json"),
             (TalkFile.Format.CreateSchema(), $"{Folder}/talk.schema.json"),
             (PeopleFile.Format.CreateSchema(), $"{Folder}/people.schema.json"),
+            (TourFile.Format.CreateSchema(), $"{Folder}/painted-places-tour.schema.json"),
+            (TipsSpaceFile.Format.CreateSchema(), $"{Folder}/first-time-tips.schema.json"),
             (TilesFile.Format.CreateSchema(), $"{Folder}/tiles.schema.json"),
             (RoomFile.Format.CreateSchema(), $"{Folder}/room.schema.json"),
             (PlanFile.Format.CreateSchema(), $"{Folder}/plan.schema.json"),
             (FigurePicturesFile.Format.CreateSchema(), $"{Folder}/pictures.schema.json"),
             (JointsFile.Format.CreateSchema(), $"{Folder}/joints.schema.json"),
             (PlanningFile.Format.CreateSchema(), $"{Folder}/planning.schema.json"),
+            (HiddenGameFile.Format.CreateSchema(), $"{Folder}/what-each-side-has-seen.schema.json"),
             (WorldsLook.Format.CreateSchema(), $"{Folder}/worlds.schema.json"),
             (DrivingFile.Format.CreateSchema(), $"{Folder}/driving.schema.json"),
             (RaceFile.Format.CreateSchema(), $"{Folder}/a-race.schema.json"),

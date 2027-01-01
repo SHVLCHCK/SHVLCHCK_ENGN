@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../schemas/tips.schema.json",
+  "formatVersion": 1,
+  "secondsToStay": 12,
+  "secondsBetween": 1,
+  "tips": [
+    { "name": "door", "text": "Open the door with {menu-select}." },
+    { "name": "walk", "text": "Walk with {move-left} and {move-right}." }
+  ]
+}

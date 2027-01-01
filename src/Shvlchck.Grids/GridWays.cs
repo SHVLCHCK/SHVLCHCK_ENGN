@@ -1,5 +1,5 @@
-// 261227_code
-// 261228_documentation
+// 270101_code
+// 270101_documentation
 namespace Shvlchck.Grids;
 
 /// <summary>
@@ -149,6 +149,47 @@ public sealed class GridWays
         }
 
         way.Reverse();
+    }
+
+    /// <summary>
+    /// Says where to go first on the way to the nearest place that somebody wants, such as the next treasure or a tile that nobody has seen
+    /// yet. It asks about the places that the last search reached, the nearest first, and not about the start.
+    /// </summary>
+    /// <param name="isWanted">Says whether a place is wanted.</param>
+    /// <returns>The first step, or null when the last search reached no such place.</returns>
+    public GridDirection? FindFirstStep(Predicate<GridPlace> isWanted)
+    {
+        ArgumentNullException.ThrowIfNull(isWanted);
+
+        for (int number = 1; number < reachedCount; number++)
+        {
+            if (isWanted(reached[number]))
+            {
+                return FindFirstStep(GetIndex(reached[number]));
+            }
+        }
+
+        return null;
+    }
+
+    private GridDirection FindFirstStep(int tile)
+    {
+        int start = GetIndex(reached[0]);
+
+        while (previousTiles[tile] != start)
+        {
+            tile = previousTiles[tile];
+        }
+
+        for (int direction = 0; direction < DirectionCount - 1; direction++)
+        {
+            if (reached[0].Next((GridDirection)direction) == GetPlace(tile))
+            {
+                return (GridDirection)direction;
+            }
+        }
+
+        return (GridDirection)(DirectionCount - 1);
     }
 
     private void OfferNeighbors<TGround>(TGround ground, int tile, int size, int mostSteps)
