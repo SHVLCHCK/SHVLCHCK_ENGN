@@ -681,7 +681,7 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 | **F18b. Copy into a game, the button** | [What step 144 settled](#what-step-144-settled). Done in 27.1.0.19. The editor does what the command of F18a does, and can also swap a placeholder, with the code of the command `swap` | A click puts an image into a game | Sonnet 5.6, medium | 0.5 |
 | **F19. Change colors** | [What step 145 settled](#what-step-145-settled). Done in 27.1.0.20. Recolor an image and save it as a new one | Make a red house blue | Opus 5.6, high | 2 |
 | **F19b. Fill the gaps of the library** | [The next step](#the-next-step). About 25 pictures that are missing, drawn as one theme: houses, fences and walls. **Cartoons seen from above first,** then pixel art | A cartoon village on a flat map | Opus 5.6, high | 1.75 |
-| **F20. Sets and the map** | Pieces that belong together, such as fences | Draw a fenced yard with a gate | Opus 5.6, medium | 1.5 |
+| **F20. Sets and the map** | Pieces that belong together, such as fences. The cartoon bee also gets beating wings, because it is one picture without movements (csb, 2027-01-01) | Draw a fenced yard with a gate, and see the cartoon bee fly | Opus 5.6, medium | 1.5 |
 | **F21. Your own images** | Drop in a file. The New tab with Keep, Redo and Remove | Add an image of your own | Sonnet 5.6, medium | 1.25 |
 | **F22. Finish IMGEDTR** | Manual, cartridge, the export for Windows, website. The download is published with F24's release | It stands on the shelf | Opus 5.6, medium | 1.5 |
 | **F23. The large trial** | Fresh AIs make three different games in the new way. Then the old copying (`--like`) is removed | Three small games that don't look alike | Opus 5.6, medium | 1.5 |
