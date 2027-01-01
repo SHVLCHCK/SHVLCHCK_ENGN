@@ -526,7 +526,7 @@ dotnet test --project tests/Shvlchck.Platform.Tests
 dotnet test --project tests/Shvlchck.Graphics.Tests
 ```
 
-The look is compared with saved pictures at 100, 150 and 200 percent. When you change it on purpose, look at the new pictures `actual-*.png` beside the test program, and then copy them to `tests/Shvlchck.Panels.Tests/Pictures` without `actual-`. To see the real program, run `dotnet run --project editors/SFXEDTR/src` and open "Try the controls".
+The look is compared with saved pictures at 100, 150 and 200 percent. When you change it on purpose, look at the new pictures `actual-*.png` beside the test program, and then copy them to `tests/Shvlchck.Panels.Tests/Pictures` without `actual-`. To see the real program, run `dotnet run --project games/Spaces/src` and open "Buttons for editors".
 
 ## Change the shelf
 

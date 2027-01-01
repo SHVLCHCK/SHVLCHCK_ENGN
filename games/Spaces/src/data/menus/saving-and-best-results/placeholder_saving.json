@@ -1,0 +1,92 @@
+{
+  "$schema": "../../../schemas/saving.schema.json",
+  "formatVersion": 1,
+  "player": {
+    "box": { "tilesWide": 0.8, "tilesHigh": 0.8 },
+    "tilesPerSecond": 5,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.07,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+  "page": {
+    "heading": "Saved games",
+    "headingTop": 60,
+    "noteTop": 180,
+    "itemsTop": 220,
+    "items": [
+      { "text": "Save in 1: {saved}", "action": "saveFirst" },
+      { "text": "Save in 2: {saved}", "action": "saveSecond" },
+      { "text": "Load 1: {saved}", "action": "loadFirst" },
+      { "text": "Load 2: {saved}", "action": "loadSecond" },
+      { "text": "Best results", "action": "results" },
+      { "text": "Back", "action": "back" }
+    ]
+  },
+  "usedText": "{count} blocks after {time}",
+  "emptyText": "empty",
+  "resultsPage": {
+    "heading": "Best results",
+    "headingTop": 30,
+    "nameTop": 160,
+    "listTop": 230,
+    "visibleLines": 5,
+    "rowHeight": 52,
+    "rowWidth": 820,
+    "placeWidth": 90,
+    "messageTop": 506,
+    "buttonTop": 590,
+    "newColor": "#ffd257",
+    "texts": {
+      "place": "{place}.",
+      "empty": "Nobody has taken all blocks yet.",
+      "back": "Back",
+      "goOn": "Play again",
+      "newBest": "{value} is the best time so far!",
+      "newPlace": "{value} is number {place} in the list.",
+      "noPlace": "{value} was not fast enough for the list this time."
+    }
+  },
+  "resultsName": "All blocks",
+  "takeSound": "sounds/placeholder_open.wav",
+  "saveSound": "sounds/placeholder_menu-select.wav",
+  "view": {
+    "tilesWide": 20,
+    "tilesHigh": 11.25,
+    "camera": {
+      "waitingArea": { "width": 0, "up": 0, "down": 0 },
+      "lookAhead": { "distance": 0, "secondsBehind": 0 },
+      "heightAboveFeet": 0.4,
+      "secondsBehind": 0.12,
+      "secondsBehindInHeight": 0.12,
+      "edgeSpace": 3
+    }
+  },
+  "topText": "Take all yellow blocks. Left: {left}. Time: {time}",
+  "helpText": "Save, load or see the best results: {use}.  Walk: {move-up}, {move-left}, {move-down} and {move-right}.  Map: {back-to-map}.  Pause: {pause}.",
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "empty", "mark": "player" },
+      "o": { "shape": "empty", "mark": "block" }
+    },
+    "rows": [
+      "####################",
+      "#..................#",
+      "#..o............o..#",
+      "#..................#",
+      "#.....##....##.....#",
+      "#.....#..o...#.....#",
+      "#........P.........#",
+      "#.....#......#.....#",
+      "#.....##....##.....#",
+      "#..................#",
+      "#..o............o..#",
+      "#..................#",
+      "####################"
+    ]
+  }
+}

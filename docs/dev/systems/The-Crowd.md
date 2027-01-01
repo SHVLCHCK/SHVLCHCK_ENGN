@@ -8,7 +8,7 @@
 
 </div>
 
-The crowd is not a library. It is the place where everything is on the screen at once, to see when something gets slow. This page has the numbers that were measured, and what gets slow first. In Common Ground, the green shows it today with up to 800 rats.
+The crowd is not a library. It is the place where everything is on the screen at once, to see when something gets slow. This page has the numbers that were measured, and what gets slow first. [The space The crowd](../../../games/Spaces/src/TheCrowd/README.md) in Common Ground shows it with up to 1,000 blocks, and writes down how long the rules and the picture take.
 
 ## Libraries
 
@@ -42,6 +42,7 @@ A step and a picture together have 16.7 milliseconds at 60 a second. All numbers
 - **Drawing makes no garbage** once the lists have grown.
 - **Things that share one picture are drawn together.** Put what is drawn often on few sheets.
 - **A goal for effects is less than 4 milliseconds** at 2560 by 1440.
+- **A test fails only for a large slowdown.** The one of the space takes the best of eight tries and allows many times the usual time, so that a busy PC does not turn it red. For small differences, measure by hand before and after.
 - **Measure in a release build.** Without optimization, rules can take ten times as long.
 
 ## What gets slow first
@@ -58,6 +59,7 @@ A step and a picture together have 16.7 milliseconds at 60 a second. All numbers
 
 ## Read next
 
+- [The space The crowd](../../../games/Spaces/src/TheCrowd/README.md) in Common Ground
 - [A crowd, and enemies with a home](../../man/AI-Guide.md#a-crowd-and-enemies-with-a-home) in the guide
 - [Performance rules](../../../.github/agents/SHVLCHCK-Development.agent.md) for the engine
 

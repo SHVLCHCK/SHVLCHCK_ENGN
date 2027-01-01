@@ -12,17 +12,19 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.0.0 to 27.1.0.6.
+Versions after 27.1.0.0 to 27.1.0.7.
 
 ### Added
 
 - [An archive of our prototypes](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES), with the source, manual, cartridge and songs of every finished game, test program and the first Common Ground, and a copy of the engine that builds them.
 - One short page for each system of the engine in [`docs/dev/systems/`](dev/Engine-Design.md#the-systems), with its libraries, public names, decisions and weak spots.
-- [The new Common Ground](../games/Spaces/docs/man/README.md), a map of everything that the engine can do, made of plain blocks and lines. Its first three spaces show how somebody moves, fights, and follows a quest with keys and chests. The Common Ground of today stays until the new one is complete.
+- [The new Common Ground](../games/Spaces/docs/man/README.md), a map of everything that the engine can do, made of plain blocks and lines. 33 of its 44 places are built, from moving and fights to sound, effects, menus and a crowd of 1,000 blocks. The README files, the guide and the shelf lead to it now. A place turns red when one of its tests fails.
 - [The plan](dev/Plan.md) of what comes next, and [the plan of IMGEDTR](dev/IMGEDTR-Plan.md), the Image Editor.
 
 ### Changed
 
+- The Common Ground before it stays in `games/CommonGround`, because `new` with `--like` starts games from its corners. The shelf starts the new one.
+- The page **Try the controls** moved from SFXEDTR to the space with buttons for editors in Common Ground.
 - A new release has its downloads on the Releases page of GitHub, and no zip is added to the repository.
 - The downloads of SFXEDTR and Starter moved from the repository to the Releases page.
 - [The engine design](dev/Engine-Design.md) is a short page that leads to the others. Its plans of finished steps moved to the archive.

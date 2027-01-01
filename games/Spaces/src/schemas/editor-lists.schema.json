@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "editor-lists",
+  "description": "What can be chosen on a page with every control.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "styles": {
+      "description": "What can be chosen in a short list.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "themes": {
+      "description": "What can be chosen and searched in a long list.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tabs": {
+      "description": "The names of the tabs.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tabTexts": {
+      "description": "What stands below each of the tabs.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "helpText": {
+      "description": "The line at the bottom. Names of actions in braces, such as {back-to-map}, become keys.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "styles",
+    "themes",
+    "tabs",
+    "tabTexts",
+    "helpText"
+  ],
+  "additionalProperties": false
+}

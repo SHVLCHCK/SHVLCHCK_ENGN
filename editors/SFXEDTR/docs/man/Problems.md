@@ -83,7 +83,7 @@ The line beside the buttons for saving says how things are.
 
 | Question | What the answers do |
 |---|---|
-| "Close without saving?" | It says "These effects have changes that are not saved: …. They would be lost." **Close** throws them away. **Go on** brings you back. When it says "You changed something on the page for trying the controls. Nothing there is worth keeping.", you can always close |
+| "Close without saving?" | It says "These effects have changes that are not saved: …. They would be lost." **Close** throws them away. **Go on** brings you back. |
 | "Go on where you stopped?" | The program stopped before everything was saved. **Bring it back** opens your changes, **Throw it away** removes them for good, and **Ask me the next time** keeps them |
 | "Replace the game's version?" | It says "… has other files with these names: … Replacing them cannot be undone here." **Replace it** writes over them. **Cancel** leaves the game as it is. When an agent or you changed the game's file, keep a copy of it first |
 

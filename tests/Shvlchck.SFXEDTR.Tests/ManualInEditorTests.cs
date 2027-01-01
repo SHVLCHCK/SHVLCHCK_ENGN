@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
@@ -37,9 +37,6 @@ public sealed class ManualInEditorTests : IDisposable
         Assert.True(editor.Game.Screen.GiveKeyboardTo("pages"));
         editor.Play("press key right");
         Assert.Equal("Scenes and the tour", OpenManual());
-        editor.Game.Screen.GiveKeyboardTo("pages");
-        editor.Play("press key right");
-        Assert.Equal("Keys and mouse", OpenManual());
     }
 
     /// <summary>Whoever only looks something up finds the work as it was.</summary>

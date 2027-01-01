@@ -104,7 +104,7 @@ These hold for the whole engine. Each system's page has its own.
 src/          the engine's libraries, and src/Shared with a few lines that several compile into themselves
 tools/        the commands (Shvlchck.Cli), and programs that measure, draw pixel art or make references for tests
 build/        build settings for every program made with the engine, also outside this repository
-games/        Common Ground, and our finished games in games/prototypes
+games/        Common Ground in games/Spaces, the one before it in games/CommonGround, and our finished games in games/prototypes
 editors/      SFXEDTR and the shelf
 schemas/      descriptions of the engine's data files, made from the code
 tests/        a test project for each library, game and editor
@@ -113,7 +113,7 @@ docs/api/     the reference of all public names
 docs/dev/     how the engine is made: this page, the plan, the systems, and what was done
 ```
 
-A game has `src/` with its project, its code and `data/`, and `docs/man/` with its manual. The commands accept its folder, such as `games/CommonGround`.
+A game has `src/` with its project, its code and `data/`, and `docs/man/` with its manual. The commands accept its folder, such as `games/Spaces`.
 
 `Core` depends on nothing. `Platform` and `Audio` depend on `Core`, `Graphics` on `Core` and `Platform`, and `Engine` on all of these. A game always has them, and names every other library in its project. The system pages say what each one depends on.
 

@@ -61,7 +61,7 @@ Battles in turns, which use both, are on the page [Fights](Fights.md).
 
 ## Read next
 
-- [The space The computer's turn](../../../games/Spaces/src/TheComputersTurn/README.md) in the new Common Ground, to see a small board game against the computer with its plan as a line
+- [The space The computer's turn](../../../games/Spaces/src/TheComputersTurn/README.md) in Common Ground, to see a small board game against the computer with its plan as a line
 - [Games with turns on a grid](../../man/AI-Guide.md#games-with-turns-on-a-grid) in the guide, with [a computer opponent](../../man/AI-Guide.md#a-computer-opponent) and [measuring](../../man/AI-Guide.md#measure-whether-a-game-is-fair)
 - [The rules for changing these parts](../../../.github/agents/SHVLCHCK-Turns.agent.md)
 

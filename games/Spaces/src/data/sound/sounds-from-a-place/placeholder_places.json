@@ -1,0 +1,74 @@
+{
+  "$schema": "../../../schemas/sound-places.schema.json",
+  "formatVersion": 1,
+  "player": {
+    "box": { "tilesWide": 0.8, "tilesHigh": 0.8 },
+    "tilesPerSecond": 5,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.07,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+  "stepTiles": 1.3,
+  "stepOutside": "sound/sounds-from-a-place/placeholder_step-on-grass.json",
+  "stepInHall": "sound/sounds-from-a-place/placeholder_step-on-stone.json",
+  "hall": "sound/sounds-from-a-place/placeholder_church.json",
+  "fire": { "file": "sound/sounds-from-a-place/placeholder_small-campfire.json", "reach": 14, "volume": 0.9 },
+  "river": { "file": "sound/sounds-from-a-place/placeholder_forest-stream.json", "reach": 14, "volume": 0.8 },
+  "bee": { "file": "sound/sounds-from-a-place/placeholder_bee.json", "reach": 9, "volume": 0.7 },
+  "rain": "sound/sounds-from-a-place/placeholder_steady-rain.json",
+  "rainVolume": 0.45,
+  "riverColor": "#2f6fb0",
+  "hallColor": "#3a3546",
+  "doorSound": "sounds/placeholder_open.wav",
+  "view": {
+    "tilesWide": 20,
+    "tilesHigh": 11.25,
+    "camera": {
+      "waitingArea": { "width": 0, "up": 0, "down": 0 },
+      "lookAhead": { "distance": 0, "secondsBehind": 0 },
+      "heightAboveFeet": 0.4,
+      "secondsBehind": 0.12,
+      "secondsBehindInHeight": 0.12,
+      "edgeSpace": 3
+    }
+  },
+  "topText": "You are {place}. The door is {door}. {rain}",
+  "yardText": "in the yard",
+  "hallText": "in the hall, and it echoes",
+  "openText": "open",
+  "closedText": "closed",
+  "rainText": "It rains.",
+  "dryText": "It does not rain.",
+  "helpText": "Listen to the fire, the river and the bee.  Door: {use}.  Rain: {change}.  Map: {back-to-map}.  Pause: {pause}.",
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "empty", "mark": "player" },
+      "_": { "shape": "empty", "mark": "hall" },
+      "f": { "shape": "empty", "mark": "fire" },
+      "D": { "shape": "empty", "mark": "door" },
+      "~": { "shape": "solid", "mark": "river" },
+      "b": { "shape": "empty", "mark": "bee" }
+    },
+    "rows": [
+      "################################",
+      "#..........................~~..#",
+      "#..############............~~..#",
+      "#..#__________#............~~..#",
+      "#..#__________#...........~~...#",
+      "#..#__f_______D...........~~...#",
+      "#..#__________#....P.....~~....#",
+      "#..#__________#..........~~....#",
+      "#..############..........~~....#",
+      "#.........................~~...#",
+      "#.................b.......~~...#",
+      "#..........................~~..#",
+      "#..........................~~..#",
+      "################################"
+    ]
+  }
+}

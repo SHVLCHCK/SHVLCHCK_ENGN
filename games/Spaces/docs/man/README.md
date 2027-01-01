@@ -1,12 +1,12 @@
-# The new Common Ground
+# Common Ground
 
-A map of everything that the SHVLCHCK engine can do. Each place on it is a **space**, which shows one part of the engine with plain blocks and lines, so that people and AI models can see how it works and copy it. It is being built and will replace [the Common Ground that exists](../../../CommonGround/docs/man/README.md).
+A map of everything that the SHVLCHCK engine can do. Each place on it is a **space**, which shows one part of the engine with plain blocks and lines, so that people and AI models can see how it works and copy it. [The Common Ground before this one](../../../CommonGround/docs/man/README.md) stays until all that it shows is here too. The command `new` with `--like` still copies from it.
 
 ![The map, with Common Ground in the middle and its spaces around it](img/map.png)
 
 ## The map
 
-Common Ground is in the middle, the spaces are around it, and their subspaces are outside. What has a dashed line is not built yet. Click a space, and Escape brings you back. The line below the map says what the selected place shows.
+Common Ground is in the middle, the spaces are around it, and their subspaces are outside. What has a dashed line is not built yet, and [a red place](#red-places) has a test that fails. Click a space, and Escape brings you back. The line below the map says what the selected place shows.
 
 | Space | What you can do there |
 |---|---|
@@ -20,6 +20,10 @@ Common Ground is in the middle, the spaces are around it, and their subspaces ar
 | [Racing](../../src/Racing/README.md) | Drive a car along a road with hills and curves |
 | [Physics](../../src/Physics/README.md) | Roll balls over a moving platform, and drive a boat between crates that float |
 | [Light and weather](../../src/LightAndWeather/README.md) | Walk at night between lamps, let it rain and snow, swim in a lake, and look at gold, glass and lava |
+| [Sound](../../src/Sound/README.md) | Hear music that follows what happens, sounds that come from a place, and blocks that speak |
+| [Effects](../../src/Effects/README.md) | Play fire, smoke, sparks, lightning and a blast between two blocks |
+| [Menus](../../src/Menus/README.md) | Change settings and see what they do, save a small game, collect best times, and try every button that an editor can have |
+| [The crowd](../../src/TheCrowd/README.md) | Run from hundreds of red blocks, and see how long the computer needs for them |
 
 You are the blue block. Red blocks are enemies, green ones talk, and the white mark on a block shows where it faces.
 
@@ -39,11 +43,13 @@ You are the blue block. Red blocks are enemies, green ones talk, and the white m
 | Strike with lightning | I | | Right face button |
 | Open a chest or a door, talk, wave, build a wall, and what else a place has for this key | E, Space or Enter | | Bottom button |
 | Open and close the bag | B or Tab | | Top button |
+| Choose an effect or who speaks | Left and right arrow keys, or A and D | | Left stick or direction buttons |
+| Use **Buttons for editors** | Tab, the arrow keys and Enter | Click and drag | |
 | Choose a tile or a block to attack, on a grid | Arrow keys, or W, A, S and D, then Enter or Space | Point and click | Left stick or direction buttons, then the bottom button |
 | Take a choice back | Backspace | Right click | Right face button |
 | Next attack, or the hat | Q | | Right shoulder button |
 | End your turn | T | | Top button |
-| Change the weather, the water or what you see | C | | Top button |
+| Change the weather, the water, the rain, the size of the crowd or what you see | C | | Top button |
 | Back to the map | Escape | | Back button |
 | Pause | P | | Start button |
 | Open the menu from the map | Escape or Backspace | Click the middle | Right face button |
@@ -64,7 +70,9 @@ The line **Settings** is in the menu of the map and in the pause menu. The game 
 
 | Line | What it does |
 |---|---|
+| Music | How loud the music is |
 | Sounds | How loud the sounds are |
+| Voices | How loud the voices are |
 | Silent in the background | Nothing is heard while you use another program |
 | Full screen | Fills the whole screen |
 | Text size | Makes the texts of the menus larger |
@@ -105,6 +113,13 @@ You can change the pictures, sounds, texts and numbers of the game.
 The tests check these rules for every place that is built: at most 300 lines of code, no use of another space, a page whose links work, and names of pictures, sounds and data that begin with `placeholder_`.
 
 [placeholder_map.json](../../src/data/placeholder_map.json) has the sizes, colors and words of the map, and [placeholder_blocks.json](../../src/data/placeholder_blocks.json) the colors of the blocks and lines in every space. [placeholder_worlds.json](../../src/data/placeholder_worlds.json) has the daylight of the open worlds in 3D.
+
+## Red places
+
+A place is red on the map when one of its tests failed the last time. [The test project](../../../../tests/Shvlchck.Spaces.Tests) writes the names into the small file `artifacts/spaces/failing-tests.json`, and the map reads it at the start. A test counts for every place that it starts, and nobody has to write that down.
+
+- Run the tests again after a correction, and the place has its usual color at the next start.
+- Without the file, no place is red. Git does not keep it, and an exported game does not have it.
 
 ## The few pictures
 

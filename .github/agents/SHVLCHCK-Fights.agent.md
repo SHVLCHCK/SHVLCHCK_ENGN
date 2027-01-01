@@ -53,8 +53,9 @@ Each of these has tests.
 
 ## Rules for Common Ground
 
-- **It is the one game that others copy from.** So it has no system of its own. When a corner needs one, it goes into the engine, or the corner does without. That includes everything that draws: `src/Shared` has only what connects the corners to the menus, the music and the story.
-- **When a system moves into the engine, its corner is made in the same step.** Without it, the step is not done. It is written fresh and kept short, and is no piece of the game that proved the system. When it fits into a corner that exists, put it there.
+A new system gets a subspace in [the new Common Ground](../../games/Spaces/docs/man/README.md#add-a-space), `games/Spaces`. These rules are for the one before it, `games/CommonGround`, which stays as long as `new --like` copies from it. It gets no new corners.
+
+- **Others copy from it.** So it has no system of its own. When a corner needs one, it goes into the engine, or the corner does without. That includes everything that draws: `src/Shared` has only what connects the corners to the menus, the music and the story.
 - **No corner uses another one,** and none has more than 700 lines of C#. `CornerRulesTests` checks both. When a corner gets longer, move what another game could use into the engine, and do not raise the limit.
 - **`new --like` makes its copies from the real files.** What nobody uses any more is left out by itself. Only a paragraph of a shared file that belongs to some corners needs a mark:
 
@@ -64,7 +65,7 @@ Each of these has tests.
   | `// Only with the green or the hillside.` as the third line of a file | The whole file is only in games like these |
   | `// Only in Common Ground.` | No new game gets it |
 
-- **A new corner** needs a folder in `src` with a `README.md`, a folder in `src/data` with the same name in small letters, a line in `CornerList.cs`, in `MenuAction` and in `menus.json`, a section in the manual, and a line in `LikeCornerBuildTests`. In the manual, say "the" and the name of the corner wherever something belongs only there, because the copy keeps or drops paragraphs and rows by that.
+- **In its manual,** say "the" and the name of the corner wherever something belongs only there, because the copy keeps or drops paragraphs and rows by that.
 
 - **The pictures of the fence are drawn** by `games/CommonGround/art`. A test compares them. New games get the pictures and not the program.
 

@@ -17,10 +17,10 @@
     },
     {
       "name": "Common Ground",
-      "sentence": "Play a corner for each kind of fight, and a small quest.",
+      "sentence": "See what the engine can do, and try each part.",
       "picture": "CommonGround-Cartridge.png",
       "does": "startProgram",
-      "program": "games/CommonGround/src"
+      "program": "games/Spaces/src"
     }
   ]
 }

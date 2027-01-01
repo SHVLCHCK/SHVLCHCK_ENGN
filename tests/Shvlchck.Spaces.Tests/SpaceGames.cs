@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -25,6 +25,12 @@ internal static class SpaceGames
     public static HeadlessGame<SpacesGame> Start(string? name = null, PlayerFiles? playerFiles = null, bool canTakeScreenshots = false)
     {
         SpaceEntry? space = name is null ? null : SpaceList.Find(name) ?? throw new ArgumentException($"There is no space '{name}'.");
+
+        if (name is not null)
+        {
+            RedPlaces.Use(name);
+        }
+
         return HeadlessGame.Start(start => new SpacesGame(start, space), playerFiles: playerFiles, canTakeScreenshots: canTakeScreenshots);
     }
 

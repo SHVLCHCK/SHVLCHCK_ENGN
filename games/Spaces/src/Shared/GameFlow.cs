@@ -76,6 +76,9 @@ internal sealed class GameFlow
     /// <summary>The space where the player is, or null on the map.</summary>
     public SpaceEntry? Space { get; private set; }
 
+    /// <summary>Whether the keys for the map and the pause belong to the space now. The game says it before each step.</summary>
+    public bool DoesSpaceKeepKeys { get; set; }
+
     /// <summary>How often a space began. With a new number, the space has to be made anew.</summary>
     public int VisitNumber { get; private set; }
 
@@ -132,13 +135,13 @@ internal sealed class GameFlow
 
     private bool IsLeavingSpace(InputState input, in MenuInput menuInput)
     {
-        if (input.WasPressed("back-to-map"))
+        if (!DoesSpaceKeepKeys && input.WasPressed("back-to-map"))
         {
             Do(MenuAction.Map);
             return true;
         }
 
-        if (menuInput.IsPausePressed || menuInput.WasFocusLost)
+        if ((!DoesSpaceKeepKeys && menuInput.IsPausePressed) || menuInput.WasFocusLost)
         {
             Open(GameScreen.Paused);
             return true;

@@ -111,7 +111,7 @@ Fields with * have to be filled in. The boxes grow with the window.
 
 ## Common Ground
 
-A game with a corner for each kind of fight that the engine has, and a small quest that leads through them. It starts from the source, like SFXEDTR, and the first start builds it. It is made to be copied from: [a new game can start from one of its corners](../../../../docs/man/Command-Line.md#start-from-a-corner-of-common-ground). [Its manual](../../../../games/CommonGround/docs/man/README.md) explains how to play.
+A map of everything that the engine can do, with a small place to try for each part, made of plain blocks and lines. It starts from the source, like SFXEDTR, and the first start builds it. It is made to be copied from. [Its manual](../../../../games/Spaces/docs/man/README.md) explains how to play.
 
 ## When something goes wrong
 

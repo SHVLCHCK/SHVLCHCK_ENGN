@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -19,7 +19,8 @@ internal sealed class SpacesGame : Game
     private readonly GameData data;
     private readonly MenusFile menus;
     private readonly MapLook mapLook;
-    private readonly SafePlayerFiles playerFiles;
+    private readonly PlayerFiles playerFiles;
+    private readonly SafePlayerFiles safeFiles;
     private readonly RandomNumbers random;
     private readonly ChosenControls controls;
     private readonly ControlsKeeper keys;
@@ -32,7 +33,8 @@ internal sealed class SpacesGame : Game
 
     /// <param name="start">What the engine gives to a game.</param>
     /// <param name="firstSpace">The space to begin in, or null for the map.</param>
-    public SpacesGame(GameStart start, SpaceEntry? firstSpace = null)
+    /// <param name="failing">The spaces whose tests fail, or null for none. The map shows them red.</param>
+    public SpacesGame(GameStart start, SpaceEntry? firstSpace = null, IReadOnlySet<string>? failing = null)
     {
         data = start.Data;
         random = start.Random;
@@ -42,20 +44,20 @@ internal sealed class SpacesGame : Game
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
 
         // A damaged file or a full disk must not keep the player from playing.
-        playerFiles = new SafePlayerFiles(start.PlayerFiles);
+        playerFiles = start.PlayerFiles;
+        safeFiles = new SafePlayerFiles(playerFiles);
         SettingsScreen page = data.Read(SettingsScreen.FileName, SettingsScreen.Format);
-        SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format), page);
+        SettingsKeeper settings = new(safeFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format), page);
 
         // The keys that the player chose count from the first step on.
         controls = start.Controls;
-        keys = new ControlsKeeper(playerFiles, controls, menus.Keys);
+        keys = new ControlsKeeper(safeFiles, controls, menus.Keys);
         manual = GameManual.Open(data);
         manualScreen = data.Read(ManualScreen.FileName, ManualScreen.Format);
 
-        // Nobody tells the map yet which tests fail, so nothing is red.
-        MapMenu map = new(new SpaceMap(SpaceList.All, mapLook, failing: new HashSet<string>()), mapLook);
+        MapMenu map = new(new SpaceMap(SpaceList.All, mapLook, failing ?? new HashSet<string>()), mapLook);
         Flow = new GameFlow(
-            menus, map, settings, () => new SettingsMenu(settings, page, menus.Style, start.PlayerFiles, keys), firstSpace);
+            menus, map, settings, () => new SettingsMenu(settings, page, menus.Style, playerFiles, keys), firstSpace);
     }
 
     /// <summary>The screens that lead through the game.</summary>
@@ -85,6 +87,8 @@ internal sealed class SpacesGame : Game
             words,
             new SpaceTools(
                 data,
+                gameDevices.Window,
+                playerFiles,
                 graphics,
                 new BlockPainter(data, graphics),
                 new RoomPainter(data, graphics),
@@ -93,7 +97,8 @@ internal sealed class SpacesGame : Game
                 random,
                 stepsPerSecond,
                 showsBoxes,
-                words.NameControls),
+                words.NameControls,
+                keys),
             Sound.Load(data, menus.MoveSound),
             Sound.Load(data, menus.SelectSound));
         devices.Window.IsFullScreen = Settings.IsFullScreen;
@@ -106,8 +111,15 @@ internal sealed class SpacesGame : Game
         bool wasFullScreen = Settings.IsFullScreen;
         bool wasReading = Flow.Screen == GameScreen.Manual;
 
+        Flow.DoesSpaceKeepKeys = Space?.KeepsAllKeys == true;
+
         // This goes on in the manual too, because it forgets the sounds and requests of the step before.
         bool isPlaying = Flow.Step(time, input);
+
+        if (!isPlaying)
+        {
+            Space?.Rest();
+        }
 
         if (wasReading)
         {
@@ -139,7 +151,7 @@ internal sealed class SpacesGame : Game
         else if (Flow.SettingsPage is SettingsMenu settingsPage)
         {
             loaded.MenuPainter.Draw(frame, settingsPage);
-            loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
+            loaded.MenuPainter.DrawProblem(frame, safeFiles.Problem, menus.PlayerFiles);
         }
         else
         {
@@ -166,7 +178,7 @@ internal sealed class SpacesGame : Game
             Space.ReportState(state);
         }
 
-        state.Add("playerFileProblem", playerFiles.Problem);
+        state.Add("playerFileProblem", safeFiles.Problem);
         Settings.ReportState(state.AddGroup("settings"));
     }
 
@@ -187,7 +199,7 @@ internal sealed class SpacesGame : Game
         if (Flow.Menu is Menu<MenuAction> menu)
         {
             loaded.MenuPainter.Draw(frame, menu);
-            loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
+            loaded.MenuPainter.DrawProblem(frame, safeFiles.Problem, menus.PlayerFiles);
         }
         else if (Space is not null)
         {
@@ -278,6 +290,7 @@ internal sealed class SpacesGame : Game
     {
         loaded.Mixer.MusicVolume = Settings.MusicLoudness;
         loaded.Mixer.EffectsVolume = Settings.EffectsLoudness;
+        loaded.Mixer.VoicesVolume = Settings.VoicesLoudness;
         loaded.Window.IsSilentInBackground = Settings.IsSilentInBackground == true;
 
         if (Settings.IsFullScreen != wasFullScreen)

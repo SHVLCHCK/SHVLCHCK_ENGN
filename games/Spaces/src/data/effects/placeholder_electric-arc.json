@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Electric arc",
+  "about": "Two thin arcs keep jumping between two points, as in an old laboratory.",
+  "theme": "magicAndEnergy",
+  "group": "Lightning",
+  "tags": ["lightning", "arc", "electric", "current", "machine", "tesla"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "beam",
+  "colors": { "arc": "#38c8ff", "violet": "#8a6cff", "white": "#f0fcff" },
+  "controls": [
+    { "name": "Width", "about": "How wide the arcs are.", "most": 2.5, "changes": ["first.width", "second.width", "first.startGlow", "first.endGlow"] },
+    { "name": "Ragged", "about": "How wild their ways are.", "most": 2.5, "changes": ["first.jagged", "second.jagged"] },
+    { "name": "Restless", "about": "How often they take another way.", "most": 1, "changes": ["first.waysPerSecond", "second.waysPerSecond"] },
+    { "name": "Sparks", "about": "How many sparks fall off.", "most": 3, "changes": ["sparks.perSecond"] }
+  ],
+  "parts": [
+    {
+      "id": "first", "kind": "beam", "form": "lightning", "color": "arc", "hotColor": "white", "width": 0.2, "core": 0.35,
+      "growSeconds": 0.06, "jagged": 0.45, "waysPerSecond": 5, "startGlow": 0.7, "endGlow": 0.8, "flicker": 0.3, "changesPerSecond": 5,
+      "shine": 3, "halo": 0.35
+    },
+    {
+      "id": "second", "kind": "beam", "form": "lightning", "start": 0.08, "color": "violet", "hotColor": "white", "width": 0.13,
+      "core": 0.35, "jagged": 0.8, "forks": 2, "waysPerSecond": 4, "flicker": 0.5, "changesPerSecond": 4, "shine": 2.6, "halo": 0.5
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "glow", "atEnd": true, "color": "white", "endColor": "arc", "perSecond": 22,
+      "life": [0.25, 0.6], "size": ["shrink", 0.04, 0.09], "sidewaysSpeed": [0.4, 1.8], "upwardSpeed": [0, 2.2], "gravity": 8, "shine": 2.6,
+      "halo": 0.4
+    },
+    { "id": "light", "kind": "lamp", "atEnd": true, "color": "arc", "strength": 2.6, "reach": 3.6, "flicker": 0.4, "changesPerSecond": 5 },
+    { "id": "crackle", "kind": "sound", "file": "sounds/placeholder_electric-crackle.wav", "volume": 0.55, "repeatAfter": [0.7, 0.8] }
+  ]
+}

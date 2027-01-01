@@ -151,6 +151,26 @@ internal sealed class BlockPainter
         DrawLine(frame, corner + right, corner + right + up, color);
     }
 
+    /// <summary>Draws a circle of lines, such as how far somebody reaches.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="middle">The middle of the circle.</param>
+    /// <param name="tiles">How far the line is from the middle.</param>
+    /// <param name="color">The color.</param>
+    /// <param name="timesAsThick">How much thicker the line is than others.</param>
+    public void DrawRing(Frame frame, Vector2 middle, float tiles, Color color, float timesAsThick = 0.5f)
+    {
+        const int Lines = 24;
+        Vector2 before = middle + new Vector2(tiles, 0f);
+
+        for (int line = 1; line <= Lines; line++)
+        {
+            (float sine, float cosine) = MathF.SinCos(MathF.Tau * line / Lines);
+            Vector2 next = middle + (new Vector2(cosine, sine) * tiles);
+            DrawLine(frame, before, next, color, timesAsThick);
+            before = next;
+        }
+    }
+
     /// <summary>Draws the health of somebody as a line above their block.</summary>
     /// <param name="frame">The frame.</param>
     /// <param name="feet">Their feet.</param>

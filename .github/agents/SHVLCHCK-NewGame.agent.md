@@ -28,11 +28,11 @@ These rules are not for a game that only uses the engine. [New-Game-Prompt.md](.
 
 When it is not clear, it is a game that uses the engine. Do not write steps into the plan yourself to change that: the user decides it. A game that grows the engine builds only the new systems that its plan names. For any other one that it turns out to need, ask the user first.
 
-**A new game copies only from [Common Ground](../../games/CommonGround/README.md),** which has none but the engine's systems. [`new` with `--like`](../../docs/man/Command-Line.md#start-from-a-corner-of-common-ground) starts from one of its corners. The fights of Deep Sett, Spadework and Turned Earth are older than the engine's and must not be copied.
+**A new game copies only from [Common Ground](../../games/Spaces/docs/man/README.md),** which has none but the engine's systems. [`new` with `--like`](../../docs/man/Command-Line.md#start-from-a-corner-of-common-ground) starts from a corner of the Common Ground before it. The fights of Deep Sett, Spadework and Turned Earth are older than the engine's and must not be copied.
 
 **Any system that a game uses belongs in the engine,** also a part that draws, as [AGENTS.md](../../AGENTS.md#systems-belong-in-the-engine) says. A game that grows the engine may build a new one first. Its last step moves it in, so plan that step from the start. What makes the game itself stays in the game, such as its story and how points count.
 
-**A system's corner belongs to the step that moves it into the engine.** That step gives Common Ground a small corner that shows the system, or adds it to a corner that exists. Without it, the step is not done, so plan it in.
+**A system's space belongs to the step that moves it into the engine.** That step gives Common Ground a small subspace that shows the system, or adds it to one that exists. Without it, the step is not done, so plan it in.
 
 When a system moves into the engine or a library is added, bring [Engine-Systems.md](../../docs/man/Engine-Systems.md) up to date in the same change. A test fails when a library is not on it.
 

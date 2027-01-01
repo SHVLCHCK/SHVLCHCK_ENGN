@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Engine;
@@ -16,16 +16,15 @@ internal enum EditorPage
     Sounds,
     Effect,
     Scenes,
-    Controls,
 }
 
-/// <summary>An editor for special effects: a library with cards, one for what is only heard, a page for changing one effect, and one for trying out every control.</summary>
+/// <summary>An editor for special effects: a library with cards, one for what is only heard, a page for changing one effect, and one with many effects in a scene.</summary>
 internal sealed class EffectsEditor : Game
 {
     /// <summary>How long after the last change a copy of everything that is not saved is written.</summary>
     private const int SecondsUntilCopy = 2;
 
-    private static readonly string[] PageNames = ["Library", "Sounds", "Effect", "Scenes", "Try the controls"];
+    private static readonly string[] PageNames = ["Library", "Sounds", "Effect", "Scenes"];
 
     private readonly GameData data;
     private readonly EditorFile file;
@@ -33,7 +32,6 @@ internal sealed class EffectsEditor : Game
     private readonly PanelStyle style;
     private readonly BackdropsFile backdropsFile;
     private readonly int stepsPerSecond;
-    private readonly ControlsPage controlsPage;
     private readonly GameManual manual;
     private readonly string[] zoomNames;
     private Loaded? loaded;
@@ -52,7 +50,6 @@ internal sealed class EffectsEditor : Game
         backdropsFile = data.Read(BackdropsFile.FileName, BackdropsFile.Format);
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         Library = new EffectLibrary(start);
-        controlsPage = new ControlsPage();
         manual = GameManual.Open(data);
         safety = new SafetyCopy(start.PlayerFiles, SecondsUntilCopy * stepsPerSecond);
         zoomNames = [.. file.Zooms.Select(percent => $"{percent} %")];
@@ -70,8 +67,6 @@ internal sealed class EffectsEditor : Game
     public LibraryPage SoundsPage => GetLoaded().SoundsPage;
 
     public EffectPage EffectPage => GetLoaded().EffectPage;
-
-    public ControlsPage ControlsPage => controlsPage;
 
     public ScenesPage ScenesPage => GetLoaded().ScenesPage;
 
@@ -154,7 +149,7 @@ internal sealed class EffectsEditor : Game
         StepEffects(parts);
 
         parts.Window.Typing = screen.Typing;
-        parts.Window.AsksBeforeClosing = parts.EffectPage.HasUnsavedChanges || controlsPage.History.HasUnsavedChanges;
+        parts.Window.AsksBeforeClosing = parts.EffectPage.HasUnsavedChanges;
 
         if (screen.CopiedText is string copied)
         {
@@ -203,7 +198,6 @@ internal sealed class EffectsEditor : Game
         parts.EffectPage.ReportState(state.AddGroup("effect"));
         parts.ScenesPage.ReportState(state.AddGroup("scenes"));
         parts.Tour.ReportState(state.AddGroup("tour"));
-        controlsPage.ReportState(state.AddGroup("tryOut"));
         parts.Screen.ReportState(state.AddGroup("controls"));
     }
 
@@ -244,8 +238,7 @@ internal sealed class EffectsEditor : Game
             EditorPage.Library => "Library.md",
             EditorPage.Sounds => "Sounds.md",
             EditorPage.Effect => parts.EffectPage.ManualPage,
-            EditorPage.Scenes => "Scenes.md",
-            _ => "Keys.md",
+            _ => "Scenes.md",
         };
     }
 
@@ -281,7 +274,7 @@ internal sealed class EffectsEditor : Game
                 parts.EffectPage.Show(parts.Screen, parts.Window, input);
                 break;
 
-            case EditorPage.Scenes:
+            default:
                 if (parts.ScenesPage.Show(parts.Screen) is ShelfEffect opened)
                 {
                     Open(opened);
@@ -293,10 +286,6 @@ internal sealed class EffectsEditor : Game
                     parts.Tour.Start();
                 }
 
-                break;
-
-            default:
-                controlsPage.Show(parts.Screen, parts.Window, input);
                 break;
         }
 
@@ -384,9 +373,7 @@ internal sealed class EffectsEditor : Game
         if (input.WasCloseRequested && !isAskingToClose)
         {
             isAskingToClose = true;
-            closingText = parts.EffectPage.HasUnsavedChanges
-                ? $"These effects have changes that are not saved: {string.Join(", ", parts.EffectPage.UnsavedNames)}. They would be lost."
-                : "You changed something on the page for trying the controls. Nothing there is worth keeping.";
+            closingText = $"These effects have changes that are not saved: {string.Join(", ", parts.EffectPage.UnsavedNames)}. They would be lost.";
         }
 
         if (!isAskingToClose)

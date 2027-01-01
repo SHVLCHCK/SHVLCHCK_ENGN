@@ -74,6 +74,7 @@ Errors: `SHV7001` to `SHV7007` for songs and `music.json`.
 
 ## Read next
 
+- [The space Sound](../../../games/Spaces/src/Sound/README.md) in Common Ground, to hear music that follows what happens, sounds from a place, and voices
 - [Sound](../../man/AI-Guide.md#sound) in the guide, with [music that follows the game](../../man/AI-Guide.md#music-that-follows-the-game) and [voices](../../man/AI-Guide.md#speak-with-a-voice), and the manual [Voices](../../man/Voices.md)
 - [The rules for voices](../../../.github/agents/SHVLCHCK-Voices.agent.md), [for calculated sounds and places](../../../.github/agents/SHVLCHCK-Effects.agent.md) and [for music that follows the game](../../../.github/agents/SHVLCHCK-Fights.agent.md)
 

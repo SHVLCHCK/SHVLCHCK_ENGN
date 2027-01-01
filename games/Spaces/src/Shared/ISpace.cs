@@ -17,8 +17,22 @@ internal interface ISpace
     /// <summary>What the game writes at the bottom now, such as the keys. It can be empty.</summary>
     string HelpText { get; }
 
+    /// <summary>
+    /// Whether all keys belong to the space now, such as while a page is open in it or somebody types. Then Escape closes the page and does
+    /// not lead back to the map, and a letter does not pause the game.
+    /// </summary>
+    bool KeepsAllKeys => false;
+
     /// <summary>Goes on by one step. Nobody calls it while the game is paused.</summary>
     void Step(InputState input);
+
+    /// <summary>
+    /// Called in place of <see cref="Step"/> while the game is paused. Most spaces need nothing here. One with music, voices or sounds that go
+    /// on makes them quiet.
+    /// </summary>
+    void Rest()
+    {
+    }
 
     /// <param name="frame">The frame.</param>
     /// <param name="blend">How far the picture is between the last two steps. It is 1 while the game is paused.</param>

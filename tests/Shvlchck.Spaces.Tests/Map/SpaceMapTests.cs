@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -94,7 +94,7 @@ public sealed class SpaceMapTests
         Assert.Equal(MapState.Built, Find(map, "fights").State);
         Assert.Equal(MapState.Missing, Find(map, "fights/in-turns-without-a-map").State);
         Assert.Equal(MapState.Missing, Find(map, "cards").State);
-        Assert.Equal(MapState.Missing, Find(map, "effects").State);
+        Assert.Equal(MapState.Missing, Find(map, "racing/a-race").State);
     }
 
     [Fact]

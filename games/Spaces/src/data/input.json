@@ -14,6 +14,7 @@
     "lightning": ["keyI", "gamepadEast"],
     "use": ["keyE", "keySpace", "keyEnter", "gamepadSouth"],
     "change": ["keyC", "gamepadNorth"],
+    "press": ["mouseLeft"],
     "choose": ["keyEnter", "keySpace", "gamepadSouth", "mouseLeft"],
     "take-back": ["keyBackspace", "gamepadEast", "mouseRight"],
     "next-attack": ["keyQ", "gamepadRightShoulder"],

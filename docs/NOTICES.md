@@ -125,7 +125,7 @@ https://datatracker.ietf.org/ipr/1526/
 
 ## Roboto
 
-[Roboto](https://github.com/googlefonts/roboto-classic) is the font of `editors/SFXEDTR`, in `editors/SFXEDTR/src/data/fonts`. It has the Apache License 2.0 and is not changed. The full text is beside it in `roboto-license.txt`. Only programs that have the font in their data contain it, and the export command adds its license to theirs.
+[Roboto](https://github.com/googlefonts/roboto-classic) is the font of `editors/SFXEDTR`, in `editors/SFXEDTR/src/data/fonts`, and of the space with buttons for editors in Common Ground, in `games/Spaces/src/data/menus/buttons-for-editors/fonts`. It has the Apache License 2.0 and is not changed. The full text is beside it in both places, in `roboto-license.txt`. Only programs that have the font in their data contain it, and the export command adds its license to theirs.
 
 ***
 

@@ -127,7 +127,7 @@ internal sealed class UpgradesSpace : ISpace, IDisposable
         Vector2 feet = Vector2.Lerp(Player.PreviousFeet, Player.Feet, blend);
         Vector2 size = new(file.Player.Box.TilesWide, file.Player.Box.TilesHigh);
         blocks.DrawBlock(frame, feet, size, blocks.Look.Player, Player.Facing.GetDirection());
-        DrawReach(frame, feet + new Vector2(0f, size.Y / 2f), numbers[UpgradesFile.Reach].Value);
+        blocks.DrawRing(frame, feet + new Vector2(0f, size.Y / 2f), numbers[UpgradesFile.Reach].Value, blocks.Look.Ledge);
 
         if (page is not null)
         {
@@ -229,20 +229,5 @@ internal sealed class UpgradesSpace : ISpace, IDisposable
     private Walker CreatePlayer(Vector2 feet)
     {
         return new Walker(map, file.Player with { TilesPerSecond = numbers[UpgradesFile.Speed].Value }, feet, tools.StepsPerSecond);
-    }
-
-    /// <summary>A ring of lines shows how far the player reaches.</summary>
-    private void DrawReach(Frame frame, Vector2 middle, float tiles)
-    {
-        const int Lines = 24;
-        Vector2 before = middle + new Vector2(tiles, 0f);
-
-        for (int line = 1; line <= Lines; line++)
-        {
-            (float sine, float cosine) = MathF.SinCos(MathF.Tau * line / Lines);
-            Vector2 next = middle + (new Vector2(cosine, sine) * tiles);
-            tools.Blocks.DrawLine(frame, before, next, tools.Blocks.Look.Ledge, 0.5f);
-            before = next;
-        }
     }
 }

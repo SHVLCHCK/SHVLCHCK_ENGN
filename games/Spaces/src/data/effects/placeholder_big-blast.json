@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Big blast",
+  "about": "A flash, a fireball, a ring and flying stones, then embers and dark smoke that stays.",
+  "theme": "fireAndBlasts",
+  "group": "Explosions",
+  "tags": ["explosion", "blast", "boom", "bomb", "fireball", "smoke"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 6,
+  "colors": {
+    "light": "#ffb060", "flash": "#fff0cc", "flame": "#ff5210", "hot": "#ffd070", "smoke": "#5c544e", "pale": "#857a6e", "dust": "#8a7862",
+    "stone": "#6b6259", "ember": "#ffa244", "ash": "#6a1c0c"
+  },
+  "controls": [
+    { "name": "Fireball", "about": "How large the ball of fire is.", "changes": ["fireball.size", "fireball.sidewaysSpeed", "fireball.upwardSpeed"] },
+    { "name": "Ring", "about": "How far the ring runs along the ground.", "changes": ["ring.size", "wave.size", "dust.sidewaysSpeed"] },
+    { "name": "Stones", "about": "How many stones fly.", "most": 4, "changes": ["stones.count", "trails.count"] },
+    { "name": "Smoke", "about": "How long the smoke stays.", "changes": ["smoke.life", "smoke.size"] }
+  ],
+  "parts": [
+    { "id": "light", "kind": "lamp", "color": "light", "strength": ["flare", 10], "reach": 20, "up": 1.4, "seconds": 2.4, "importance": "medium" },
+    {
+      "id": "flash", "kind": "shape", "form": "glow", "color": "flash", "size": ["pop", 9], "opacity": "quickFade", "seconds": 0.16, "up": 1,
+      "shine": 6, "halo": 1
+    },
+    {
+      "id": "star", "kind": "shape", "form": "star", "rays": 7, "color": "flash", "size": ["pop", 9], "opacity": "fade", "seconds": 0.14,
+      "up": 1, "turnedDegrees": [0, 360], "shine": 6
+    },
+    { "id": "jolt", "kind": "feel", "shake": 0.3, "seconds": 0.6 },
+    {
+      "id": "fireball", "kind": "puffs", "start": 0.03, "color": "smoke", "otherColor": "pale", "glowColor": "flame", "hotColor": "hot",
+      "heat": "burn", "count": 26, "life": [0.7, 1.5], "size": ["swell", 1.8, 3.4], "up": 0.9, "spread": 0.3, "sidewaysSpeed": [1, 11],
+      "upwardSpeed": [1, 12], "slowing": 4.2, "rising": [0.5, 1.2], "turnDegrees": [-40, 40], "shine": 2.4, "halo": 0.3, "ragged": 0.7,
+      "importance": "high"
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "start": 0.06, "color": "dust", "hotColor": "hot", "size": ["swell", 11],
+      "opacity": ["fade", 0.8], "seconds": 0.5, "liesOnGround": true, "ringWidth": 0.22, "wear": ["grow", 0.6], "shine": 0.6
+    },
+    {
+      "id": "wave", "kind": "bend", "form": "ring", "start": 0.05, "strength": ["pulse", 0.3], "size": ["swell", 10], "seconds": 0.55,
+      "ringWidth": 0.35, "up": 1
+    },
+    {
+      "id": "dust", "kind": "puffs", "start": 0.07, "color": "dust", "count": 18, "life": [0.8, 1.7], "size": ["grow", 0.9, 1.7],
+      "opacity": ["fade", 0.55], "up": 0.25, "spread": 0.8, "sidewaysSpeed": [5, 10], "slowing": 4, "followsWind": 0.6
+    },
+    {
+      "id": "stones", "kind": "pieces", "form": "stone", "start": 0.05, "color": "stone", "count": 16, "life": [1.2, 2.2],
+      "size": ["hold", 0.16, 0.42], "up": 0.4, "sidewaysSpeed": [2, 8], "upwardSpeed": [5, 12], "gravity": 14, "turnDegrees": [-720, 720],
+      "groundBelow": 0, "bounce": 0.4
+    },
+    {
+      "id": "trails", "kind": "puffs", "start": 0.06, "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": ["burn", 0.8],
+      "count": 7, "life": [0.7, 1.2], "size": ["shrink", 0.4, 0.7], "up": 0.6, "sidewaysSpeed": [3, 6], "upwardSpeed": [5, 9], "gravity": 11,
+      "shine": 3
+    },
+    {
+      "id": "streaks", "kind": "ribbon", "behind": "trails", "color": "hot", "endColor": "smoke", "hotColor": "flash",
+      "width": ["lateGrow", 0.4], "opacity": ["fade", 0.7], "life": 0.4, "shine": 1
+    },
+    {
+      "id": "embers", "kind": "particles", "picture": "disk", "start": 0.1, "color": "ember", "endColor": "ash", "count": 60,
+      "life": [0.7, 2.4], "size": ["shrink", 0.04, 0.09], "up": 0.8, "spread": 0.5, "sidewaysSpeed": [1, 9], "upwardSpeed": [2, 11],
+      "gravity": 4, "slowing": 1.4, "bendDegrees": [-90, 90], "groundBelow": 0, "followsWind": 0.5, "shine": 4, "halo": 0.6
+    },
+    {
+      "id": "smoke", "kind": "puffs", "start": 0.3, "color": "smoke", "otherColor": "pale", "count": 16, "seconds": 0.5, "life": [2.6, 4.4],
+      "size": ["swell", 2, 3.6], "opacity": ["comeAndGo", 0.75], "up": 1.4, "spread": 1.4, "sidewaysSpeed": [0.3, 1.6], "rising": [0.6, 1.4],
+      "slowing": 0.6, "turnDegrees": [-20, 20], "followsWind": 1
+    },
+    { "id": "boom", "kind": "sound", "file": "sounds/placeholder_big-blast.wav", "volume": 1, "pitch": [0.92, 1.05] }
+  ]
+}

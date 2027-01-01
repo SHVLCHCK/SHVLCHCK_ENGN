@@ -7,7 +7,7 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 - Run the commands as this page shows them from the repository folder, the one with `Shvlchck.slnx`. A game in a folder of its own has [other commands](#where-the-game-is).
 - Do not add packages or other libraries, and do not change the engine in `src/` to make a game work.
 - **Use only systems that the engine has.** Before you write code, compare what the game needs with [the list of systems](Engine-Systems.md). If one is missing, such as a shop or experience, stop and tell the user. Never build it in the game, and do not copy it from an older game.
-- **Copy from `games/CommonGround`, and from no other game.** It shows how the systems of the engine are used, and all of its systems are the engine's. A new game can [start from one of its corners](#start-from-a-corner). The games in `games/prototypes` are older, and some have systems of their own.
+- **Copy from `games/Spaces`, which is Common Ground, and from no other game.** It is a map with a small space for each system, and all of its systems are the engine's. [Its manual](../../games/Spaces/docs/man/README.md) lists them, and the `README.md` beside the code of each space says which files to read and what usually goes wrong. A new game can also [start from a corner](#start-from-a-corner) of the Common Ground before it. The games in `games/prototypes` are older, and some have systems of their own.
 - **Whatever another game could use too belongs in the engine,** also a part that draws, such as fences that join or the bar of a boss. Look for it in the list before you write it. What makes your game itself stays in the game: its story, how points count, its levels and its pictures.
 - `AGENTS.md` has the rules for the folder that it is in. That of the repository also counts for the games in it.
 
@@ -55,7 +55,7 @@ All other paths, such as `src/Shvlchck.Engine`, `schemas/` and `games/prototypes
 
 ### Start from a corner
 
-A new game is a small one with a ball. When yours has fights, jumping, battles, a story or a bag, let it start from the corner of `games/CommonGround` that is closest to it. The end of the command says which one:
+A new game is a small one with a ball. When yours has fights, jumping, battles, a story or a bag, let it start from the corner of `games/CommonGround` that is closest to it. That is the Common Ground before the one in `games/Spaces`, and it has pictures. The end of the command says which one:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" --like green
@@ -3385,7 +3385,7 @@ screen.Hint("How large the title is printed.");
 - The name of a control also tells it apart from the others in its area. Write `Delete##smoke` when the same word comes twice. Only what is before `##` is shown.
 - Everything works with the keyboard alone: Tab goes on, the arrow keys move, Enter and the space bar press.
 - Do not make new texts or lists in every step. Make them when something changes, and a screen that nobody touches makes no garbage.
-- `editors/SFXEDTR/src/ControlsPage.cs` uses every control once, apart from `TextArea`, which `editors/Shelf/src/ShelfProgram.Agent.cs` uses in a form.
+- `games/Spaces/src/Menus/ButtonsForEditors` is a page with every kind of control, and the lines that put it into a game.
 
 ### The manual in an editor
 
@@ -7637,9 +7637,10 @@ These do not exist either, so do not look for them. Choose something else or lea
 
 ## Larger examples
 
-These games show how the parts of the engine work together. **Copy only from `games/CommonGround`.** The others are finished games to play and to look at. Some have systems of their own, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game. The fights of `DeepSett`, `Spadework` and `TurnedEarth`, and the quests and the inventory of `DeepSett`, are older than those of the engine and were left as they are.
+These games show how the parts of the engine work together. **Copy only from `games/Spaces`, which is Common Ground, and from the corners of `games/CommonGround`.** The others are finished games to play and to look at. Some have systems of their own, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game. The fights of `DeepSett`, `Spadework` and `TurnedEarth`, and the quests and the inventory of `DeepSett`, are older than those of the engine and were left as they are.
 
-- `games/CommonGround` has a corner for each kind of enemy, move or fight that the engine has, so far [enemies that attack, waves and a boss](#fights-and-enemies), [a hillside seen from the side](#fights-seen-from-the-side), [a battle in turns](#battles-in-turns), [a lane with a quest](#quests-doors-keys-and-chests) that leads through these three, and [a cellar in 3D](#rooms-in-3d) with [a bag](#things-in-a-bag-and-a-chest). Its music follows all corners, and its best results have a page. Each corner is a folder of its own, such as `src/Green` with `src/data/green`, and [a new game can start from it](#start-from-a-corner).
+- `games/Spaces` is a map with a space for each system, from moving to menus, made of plain blocks and lines. Each subspace has at most 300 lines of code, uses no other one, and has its data in a folder with the same name, such as `src/Fights/FromAbove` with `src/data/fights/from-above`. `dotnet run --project games/Spaces/src -- fights/from-above` starts right there.
+- `games/CommonGround` is the Common Ground before it. It has a corner for each kind of enemy, move or fight that the engine has, so far [enemies that attack, waves and a boss](#fights-and-enemies), [a hillside seen from the side](#fights-seen-from-the-side), [a battle in turns](#battles-in-turns), [a lane with a quest](#quests-doors-keys-and-chests) that leads through these three, and [a cellar in 3D](#rooms-in-3d) with [a bag](#things-in-a-bag-and-a-chest). Its music follows all corners, and its best results have a page. Each corner is a folder of its own, such as `src/Green` with `src/data/green`, and [a new game can start from it](#start-from-a-corner).
 - `games/prototypes/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/prototypes/MixedScene` mixes sprites with a 3D model.
 - `games/prototypes/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.

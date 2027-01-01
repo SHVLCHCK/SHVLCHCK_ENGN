@@ -25,7 +25,7 @@ Use this file to coordinate specialist agents for .NET and C# repositories. Thes
 Put our own spin on things. Study other projects for ideas, then write our own design and code.
 
 - Do not copy code from another project, whatever its license allows. That includes translating it line by line from another language or only renaming and rearranging it.
-- Inside this repository, [Common Ground](games/CommonGround/README.md) is the one game to copy from, for people and for AI models. It uses only the engine's systems, as [the rule below](#systems-belong-in-the-engine) says, and `new <Name> <folder> --like green` starts a game from one of its corners. The other games are older, and some have systems of their own, so do not copy from them.
+- Inside this repository, [Common Ground](games/Spaces/docs/man/README.md) is the one game to copy from, for people and for AI models. It is a map with a space for each system, and uses only the engine's systems, as [the rule below](#systems-belong-in-the-engine) says. The Common Ground before it, in `games/CommonGround`, stays for now, because `new <Name> <folder> --like green` starts a game from one of its corners. The other games are older, and some have systems of their own, so do not copy from them.
 - When a design or implementation takes inspiration from another project, record it in `docs/dev/Inspiration.md` as part of the same change. Create the file if it does not exist.
 - Give each entry the project's name, link and license, the idea we took, where we use it and how our version differs.
 

@@ -61,7 +61,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 </li>
 <li><strong>Use only systems that the engine has.</strong> Before you write code, compare what the game needs with <a href="Engine-Systems.html">the list of systems</a>. If one is missing, such as a shop or experience, stop and tell the user. Never build it in the game, and do not copy it from an older game.
 </li>
-<li><strong>Copy from <code>games/CommonGround</code>, and from no other game.</strong> It shows how the systems of the engine are used, and all of its systems are the engine's. A new game can <a href="#start-from-a-corner">start from one of its corners</a>. The games in <code>games/prototypes</code> are older, and some have systems of their own.
+<li><strong>Copy from <code>games/Spaces</code>, which is Common Ground, and from no other game.</strong> It is a map with a small space for each system, and all of its systems are the engine's. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/docs/man/README.md">Its manual</a> lists them, and the <code>README.md</code> beside the code of each space says which files to read and what usually goes wrong. A new game can also <a href="#start-from-a-corner">start from a corner</a> of the Common Ground before it. The games in <code>games/prototypes</code> are older, and some have systems of their own.
 </li>
 <li><strong>Whatever another game could use too belongs in the engine,</strong> also a part that draws, such as fences that join or the bar of a boss. Look for it in the list before you write it. What makes your game itself stays in the game: its story, how points count, its levels and its pictures.
 </li>
@@ -105,7 +105,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 </table></div>
 <p>All other paths, such as <code>src/Shvlchck.Engine</code>, <code>schemas/</code> and <code>games/prototypes/Breakout</code>, are in the engine's folder. Read them there.</p>
 <h3 id="start-from-a-corner">Start from a corner</h3>
-<p>A new game is a small one with a ball. When yours has fights, jumping, battles, a story or a bag, let it start from the corner of <code>games/CommonGround</code> that is closest to it. The end of the command says which one:</p>
+<p>A new game is a small one with a ball. When yours has fights, jumping, battles, a story or a bag, let it start from the corner of <code>games/CommonGround</code> that is closest to it. That is the Common Ground before the one in <code>games/Spaces</code>, and it has pictures. The end of the command says which one:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch &quot;C:/Games/Star Catch&quot; --like green</code></pre>
 <div class="table"><table>
 <tr><th><code>--like</code></th><th>What the new game has</th></tr>
@@ -2884,7 +2884,7 @@ screen.Hint(&quot;How large the title is printed.&quot;);</code></pre>
 </li>
 <li>Do not make new texts or lists in every step. Make them when something changes, and a screen that nobody touches makes no garbage.
 </li>
-<li><code>editors/SFXEDTR/src/ControlsPage.cs</code> uses every control once, apart from <code>TextArea</code>, which <code>editors/Shelf/src/ShelfProgram.Agent.cs</code> uses in a form.
+<li><code>games/Spaces/src/Menus/ButtonsForEditors</code> is a page with every kind of control, and the lines that put it into a game.
 </li>
 </ul>
 <h3 id="the-manual-in-an-editor">The manual in an editor</h3>
@@ -6146,9 +6146,11 @@ public void TheTitleScreenWaitsUntilThePlayerChoosesPlay()
 </li>
 </ul>
 <h2 id="larger-examples">Larger examples</h2>
-<p>These games show how the parts of the engine work together. <strong>Copy only from <code>games/CommonGround</code>.</strong> The others are finished games to play and to look at. Some have systems of their own, because <a href="Engine-Systems.html#the-engines-own-games">the engine grows through these games</a>. Do not copy or rebuild those systems in your game. The fights of <code>DeepSett</code>, <code>Spadework</code> and <code>TurnedEarth</code>, and the quests and the inventory of <code>DeepSett</code>, are older than those of the engine and were left as they are.</p>
+<p>These games show how the parts of the engine work together. <strong>Copy only from <code>games/Spaces</code>, which is Common Ground, and from the corners of <code>games/CommonGround</code>.</strong> The others are finished games to play and to look at. Some have systems of their own, because <a href="Engine-Systems.html#the-engines-own-games">the engine grows through these games</a>. Do not copy or rebuild those systems in your game. The fights of <code>DeepSett</code>, <code>Spadework</code> and <code>TurnedEarth</code>, and the quests and the inventory of <code>DeepSett</code>, are older than those of the engine and were left as they are.</p>
 <ul>
-<li><code>games/CommonGround</code> has a corner for each kind of enemy, move or fight that the engine has, so far <a href="#fights-and-enemies">enemies that attack, waves and a boss</a>, <a href="#fights-seen-from-the-side">a hillside seen from the side</a>, <a href="#battles-in-turns">a battle in turns</a>, <a href="#quests-doors-keys-and-chests">a lane with a quest</a> that leads through these three, and <a href="#rooms-in-3d">a cellar in 3D</a> with <a href="#things-in-a-bag-and-a-chest">a bag</a>. Its music follows all corners, and its best results have a page. Each corner is a folder of its own, such as <code>src/Green</code> with <code>src/data/green</code>, and <a href="#start-from-a-corner">a new game can start from it</a>.
+<li><code>games/Spaces</code> is a map with a space for each system, from moving to menus, made of plain blocks and lines. Each subspace has at most 300 lines of code, uses no other one, and has its data in a folder with the same name, such as <code>src/Fights/FromAbove</code> with <code>src/data/fights/from-above</code>. <code>dotnet run --project games/Spaces/src -- fights/from-above</code> starts right there.
+</li>
+<li><code>games/CommonGround</code> is the Common Ground before it. It has a corner for each kind of enemy, move or fight that the engine has, so far <a href="#fights-and-enemies">enemies that attack, waves and a boss</a>, <a href="#fights-seen-from-the-side">a hillside seen from the side</a>, <a href="#battles-in-turns">a battle in turns</a>, <a href="#quests-doors-keys-and-chests">a lane with a quest</a> that leads through these three, and <a href="#rooms-in-3d">a cellar in 3D</a> with <a href="#things-in-a-bag-and-a-chest">a bag</a>. Its music follows all corners, and its best results have a page. Each corner is a folder of its own, such as <code>src/Green</code> with <code>src/data/green</code>, and <a href="#start-from-a-corner">a new game can start from it</a>.
 </li>
 <li><code>games/prototypes/Breakout</code> holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 </li>

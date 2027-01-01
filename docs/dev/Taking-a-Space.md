@@ -8,7 +8,7 @@
 
 </div>
 
-This is the text that [the trial of step 129](Plan.md#what-step-129-settled) gave to fresh AIs in the place of "start from a corner". Step F16 builds the command `add` and moves what is still true of it into [the guide for AI models](../man/AI-Guide.md). Until then, the guide says to start from a corner of Common Ground, and that stays.
+This is the text that [the trial of step 129](Plan.md#what-step-129-settled) gave to fresh AIs in the place of "start from a corner". Step F16 builds the command `add` and moves what is still true of it into [the guide for AI models](../man/AI-Guide.md). Since step 132, the guide names `games/Spaces` as the game to copy from. How to copy a space is still only here, and the guide still says how to start from a corner.
 
 ## The text of the trial
 
@@ -22,7 +22,7 @@ For each subspace that your game needs:
 |---|---|---|
 | Its folder | `<Space>/<Subspace>/`, such as `Fights/FromAbove/` | Change the namespace `Shvlchck.Games.Spaces` to your game's |
 | Its data | `data/<space>/<subspace>/` | Fix the `"$schema"` paths, and copy the schemas from `schemas/` that they name |
-| What all spaces share | `Shared/` | `BlockPainter`, `BlocksLook`, `ISpace`, `SpaceTools`, `SpaceTexts`, `DataMistake`, `Steering`, `ViewSettings` and `data/placeholder_blocks.json`. Fights also need `FightPainter`. Rooms in 3D need `RoomPainter`, `RoomsLook`, `data/placeholder_rooms.json` and the pictures in `data/rooms/`. Open worlds in 3D need `WorldPainter`, `WorldsLook`, `WorldPlace` and `data/placeholder_worlds.json`, and those that are made from a map also `BlockWorld` and `BlockWorldSettings`. `GameFlow`, `MenusFile`, `SharedJson` and `SpaceMaps` belong to the frame around the map, so take them only if the space's code asks for them |
+| What all spaces share | `Shared/` | `BlockPainter`, `BlocksLook`, `ISpace` (with `Rest` for the time behind a menu, and `KeepsAllKeys` while a page is open in the space), `SpaceTools`, `SpaceTexts`, `DataMistake`, `Steering`, `ViewSettings` and `data/placeholder_blocks.json`. Fights also need `FightPainter`. Rooms in 3D need `RoomPainter`, `RoomsLook`, `data/placeholder_rooms.json` and the pictures in `data/rooms/`. Open worlds in 3D need `WorldPainter`, `WorldsLook`, `WorldPlace` and `data/placeholder_worlds.json`, and those that are made from a map also `BlockWorld` and `BlockWorldSettings`. `GameFlow`, `MenusFile`, `SharedJson` and `SpaceMaps` belong to the frame around the map, so take them only if the space's code asks for them |
 | Its sounds | `sounds/placeholder_*.json` | Copy the ones that its data names, and run the command `sounds` |
 | Its libraries | The `ProjectReference` lines of `Spaces.csproj` | A game in a folder of its own already has all of them |
 | Its keys | `data/input.json` and `data/menus.json` | Add the actions that its code asks for |

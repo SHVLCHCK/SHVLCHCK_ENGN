@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../../schemas/music.schema.json",
+  "formatVersion": 1,
+  "song": "sound/music/placeholder_common-ground.song",
+  "volume": 0.8,
+  "pauseVolume": 0.4,
+  "fadeInSeconds": 1,
+  "moods": [
+    { "name": "boss", "state": "boss", "lastsOnSeconds": 2, "shortestSeconds": 4 },
+    { "name": "fight", "state": "combat", "lastsOnSeconds": 2, "shortestSeconds": 4, "beginsAfterSeconds": 0.3 },
+    { "name": "home", "state": "safe" },
+    { "name": "calm", "state": "exploration" }
+  ],
+  "tunes": [
+    { "name": "found", "tune": "victory" }
+  ]
+}

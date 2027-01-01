@@ -7,7 +7,9 @@
     {
       "heading": "Sound",
       "lines": [
+        { "text": "Music", "setting": "musicVolume" },
         { "text": "Sounds", "setting": "effectsVolume" },
+        { "text": "Voices", "setting": "voicesVolume" },
         { "text": "Silent in the background", "setting": "silentInBackground", "note": "Nothing is heard while you use another program." }
       ]
     },

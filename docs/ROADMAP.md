@@ -263,7 +263,7 @@ csb played the whole game on 2026-12-31 and had nothing to correct. The code rev
 
 ### The foundation round
 
-Before the next game, the ground under our games is made solid. Every finished game moves into [an archive of its own](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). Common Ground is built anew, as a map with a space for each system. Races, cards and painted places move into the engine. After that step the plan is looked at again. [The plan](dev/Plan.md#the-foundation-round) has the details.
+Before the next game, the ground under our games is made solid. Every finished game moves into [an archive of its own](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). Common Ground was built anew, as [a map with a space for each system](../games/Spaces/docs/man/README.md). Races, cards and painted places move into the engine. After that step the plan is looked at again. [The plan](dev/Plan.md#the-foundation-round) has the details.
 
 ### IMGEDTR
 

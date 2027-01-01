@@ -75,6 +75,7 @@ Each page of `Shvlchck.Menus` also has types that end in `Response`, `Texts` or 
 
 ## Read next
 
+- [The space Menus](../../../games/Spaces/src/Menus/README.md) in Common Ground, to see a page for settings, saved games with best results, and every control of `Shvlchck.Panels`
 - [Menus](../../man/AI-Guide.md#menus), [Save the game](../../man/AI-Guide.md#save-the-game) and [Buttons, sliders and text fields](../../man/AI-Guide.md#buttons-sliders-and-text-fields) in the guide
 - [The rules for panels](../../../.github/agents/SHVLCHCK-Panels.agent.md), [for saved games](../../../.github/agents/SHVLCHCK-SeenFromAbove.agent.md) and [for settings and data](../../../.github/agents/SHVLCHCK-GameData.agent.md)
 

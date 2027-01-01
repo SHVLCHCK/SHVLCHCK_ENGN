@@ -31,7 +31,7 @@ Before writing any code, list every system that the game needs and find each one
 
 Never build a missing system in the game, also not a small one, and also not when the description of the game asks for it. Never copy one from an older game. When the game is done, list every system that is in its own code. There should be none.
 
-**The one game to copy from is [Common Ground](../../games/CommonGround/README.md).** It shows how the systems on this page are used, and has none of its own, also none that draw. [A new game can start from one of its corners](AI-Guide.md#start-from-a-corner), and [this table](AI-Guide.md#fights-and-enemies) says which parts each kind of game needs.
+**The one game to copy from is [Common Ground](../../games/Spaces/docs/man/README.md).** It has a small space for each of the systems on this page, and none of its own, also none that draw. [A new game can also start from a corner](AI-Guide.md#start-from-a-corner) of the Common Ground before it, and [this table](AI-Guide.md#fights-and-enemies) says which parts each kind of game needs.
 
 ## A system or a rule of the game?
 
@@ -168,13 +168,13 @@ Engine version: <the version on the badge in the engine's README.md>
 
 ## A game that begins as a copy
 
-The best copy is made by [`new` with `--like`](Command-Line.md#start-from-a-corner-of-common-ground), from a corner of Common Ground. It has only the engine's systems.
+The best copy is made by [`new` with `--like`](Command-Line.md#start-from-a-corner-of-common-ground), from a corner of the Common Ground in `games/CommonGround`. It has only the engine's systems.
 
 The rule is the same for a game that somebody starts by copying another one from `games/`. A prototype that is copied to `games/<Name>` ends up one folder less deep, so every path in it that leads out of the game's folder needs one `../` less. A copy may keep what the copied game has, and you may change its rules, data, levels, texts and pictures. Do not add a system that the engine does not have, do not bring one over from another game, and do not grow one that came with the copy. In the list at the end, name the systems that came with the copy.
 
 ## The engine's own games
 
-There is one exception. The games with which we grow the engine build new systems first, and what proves itself moves into the engine later. This is only for a game with steps of its own in [the plan of the engine](../dev/Plan.md#steps), which its owner has agreed to. [How we add a game](../dev/Adding-a-Game.md) describes that. When a system moves into the engine, Common Ground gets a corner that shows it in the same step.
+There is one exception. The games with which we grow the engine build new systems first, and what proves itself moves into the engine later. This is only for a game with steps of its own in [the plan of the engine](../dev/Plan.md#steps), which its owner has agreed to. [How we add a game](../dev/Adding-a-Game.md) describes that. When a system moves into the engine, Common Ground gets a space that shows it in the same step.
 
 A game in a folder of its own is never one of them. Neither is a game only because it is in `games/`, or because its description asks for something new.
 

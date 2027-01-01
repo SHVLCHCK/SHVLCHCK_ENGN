@@ -69,6 +69,7 @@ These are csb's.
 
 ## Read next
 
+- [The space Effects](../../../games/Spaces/src/Effects/README.md) in Common Ground, to see ten effects between two blocks
 - [Play an effect from the library](../../man/AI-Guide.md#play-an-effect-from-the-library) and [what the library has](../../man/AI-Guide.md#what-the-library-has) in the guide, and the command `effects`
 - [Adding effects](../Adding-Effects.md), with the prompts for new ones and what the engine cannot do yet
 - [The rules for changing effects](../../../.github/agents/SHVLCHCK-Effects.agent.md), and how to [add a pattern](../DEVELOPMENT.md#add-a-painted-pattern), [a look](../DEVELOPMENT.md#add-a-look-of-the-whole-picture) or [a shape](../DEVELOPMENT.md#add-a-painted-shape)

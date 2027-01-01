@@ -128,13 +128,13 @@ Pick the part you want to try. The middle column shows how to build it. The last
 
 | I want to | Start here | Try it in a game |
 |---|---|---|
-| Keep a list of the best results | [A list of the best results](AI-Guide.md#a-list-of-the-best-results) | [Common Ground](../../games/CommonGround/docs/man/README.md#best-results) |
-| Let the music follow the game | [Music that follows the game](AI-Guide.md#music-that-follows-the-game) | [Common Ground](../../games/CommonGround/docs/man/README.md#music) |
+| Keep a list of the best results | [A list of the best results](AI-Guide.md#a-list-of-the-best-results) | [Common Ground](../../games/Spaces/src/Menus/README.md) |
+| Let the music follow the game | [Music that follows the game](AI-Guide.md#music-that-follows-the-game) | [Common Ground](../../games/Spaces/src/Sound/README.md) |
 | Roll a ball down a slope | [A ball on a floor with a slope](AI-Guide.md#a-ball-on-a-floor-with-a-slope) | [Marble Run](../../games/prototypes/MarbleRun/docs/man/README.md#what-is-on-the-course) |
 | Let a player open a file | [Files dragged onto the window](AI-Guide.md#files-that-the-player-drags-onto-the-window) | [Jukebox](../../games/prototypes/Jukebox/docs/man/README.md#play-your-own-songs) |
 | Make a level out of text | [A level from text](AI-Guide.md#a-level-from-text) | [Spadework](../../games/prototypes/Spadework/docs/man/README.md#change-a-level) |
 | Remember a conversation | [Talk to people](AI-Guide.md#talk-to-people) and [save the game](AI-Guide.md#save-the-game) | [Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md#change-what-somebody-says) |
-| Give quests, keys and chests | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | [Common Ground](../../games/CommonGround/docs/man/README.md#the-lane) |
+| Give quests, keys and chests | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | [Common Ground](../../games/Spaces/src/QuestsAndThings/README.md) |
 | Tell a story with voices | [Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) and [speak with a voice](AI-Guide.md#speak-with-a-voice) | [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md#write-a-scene) |
 | Show people who blink and have feelings | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md#look-at-the-people-and-places) |
 | Let something move softly | [A value that follows a goal](AI-Guide.md#a-value-that-follows-a-goal) | [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md#movement) |
@@ -229,7 +229,7 @@ For a game that is seen from above and shown [in 3D](AI-Guide.md#rooms-in-3d):
 
 A small one, `Shvlchck.StoryMaps`, finds who can be talked to on a map, and checks that its story can be finished.
 
-[Fights and enemies](AI-Guide.md#fights-and-enemies) shows how, and [Common Ground](../../games/CommonGround/docs/man/README.md) is a game to try and to copy from. [A new game can start from one of its corners](Command-Line.md#start-from-a-corner-of-common-ground), with a hero, enemies and tests that already work.
+[Fights and enemies](AI-Guide.md#fights-and-enemies) shows how, and [Common Ground](../../games/Spaces/docs/man/README.md) is a game to try and to copy from. [A new game can start from a corner](Command-Line.md#start-from-a-corner-of-common-ground) of the Common Ground before it, with a hero, enemies and tests that already work.
 
 Two more are for stories, and work with the same facts as conversations and saved games:
 
@@ -330,7 +330,7 @@ Three libraries are for games in which everybody stands on tiles or takes turns.
 
 A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and says how sure the result is, such as whether the first player has an advantage. No game carries it.
 
-[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all of them with small examples. The yard of [Common Ground](../../games/CommonGround/docs/man/README.md#the-yard) is a battle to try and to copy from. [Turned Earth](../../games/prototypes/TurnedEarth/docs/man/README.md) is a whole strategy game, and the computer in [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) guesses hidden cards.
+[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all of them with small examples. [The fight on a grid in Common Ground](../../games/Spaces/src/Fights/README.md) is a battle to try and to copy from. [Turned Earth](../../games/prototypes/TurnedEarth/docs/man/README.md) is a whole strategy game, and the computer in [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) guesses hidden cards.
 
 ### Drag and drop
 

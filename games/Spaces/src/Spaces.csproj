@@ -26,19 +26,24 @@
     <ProjectReference Include="../../../src/Shvlchck.LevelPlans/Shvlchck.LevelPlans.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.MapRooms/Shvlchck.MapRooms.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Numbers/Shvlchck.Numbers.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Platforming/Shvlchck.Platforming.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Quests/Shvlchck.Quests.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Records/Shvlchck.Records.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Scenes/Shvlchck.Scenes.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.StoryMaps/Shvlchck.StoryMaps.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
     <InternalsVisibleTo Include="Shvlchck.Spaces.Tests" />
   </ItemGroup>
 

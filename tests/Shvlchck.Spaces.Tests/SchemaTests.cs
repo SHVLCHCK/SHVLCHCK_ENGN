@@ -1,10 +1,14 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
+using Shvlchck.Games.Spaces.Effects;
 using Shvlchck.Games.Spaces.Fights.FromAbove;
 using Shvlchck.Games.Spaces.Fights.FromTheSide;
 using Shvlchck.Games.Spaces.Fights.InA3dRoom;
 using Shvlchck.Games.Spaces.Fights.OnAGrid;
 using Shvlchck.Games.Spaces.Figures.WithJoints;
+using Shvlchck.Games.Spaces.Hearing.Music;
+using Shvlchck.Games.Spaces.Hearing.SoundsFromAPlace;
+using Shvlchck.Games.Spaces.Hearing.Voices;
 using Shvlchck.Games.Spaces.Levels.LevelsThatChange;
 using Shvlchck.Games.Spaces.Levels.MapsFromTiles;
 using Shvlchck.Games.Spaces.Levels.RoomsIn3d;
@@ -13,6 +17,9 @@ using Shvlchck.Games.Spaces.LightAndWeather.Materials;
 using Shvlchck.Games.Spaces.LightAndWeather.SkyAndWeather;
 using Shvlchck.Games.Spaces.LightAndWeather.Water;
 using Shvlchck.Games.Spaces.Map;
+using Shvlchck.Games.Spaces.Menus.ButtonsForEditors;
+using Shvlchck.Games.Spaces.Menus.SavingAndBestResults;
+using Shvlchck.Games.Spaces.Menus.SettingsAndKeys;
 using Shvlchck.Games.Spaces.Moving.BetweenAreas;
 using Shvlchck.Games.Spaces.Moving.FromAbove;
 using Shvlchck.Games.Spaces.Moving.RunAndJump;
@@ -26,6 +33,7 @@ using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Games.Spaces.Story.LargePeople;
 using Shvlchck.Games.Spaces.Story.Talking;
 using Shvlchck.Games.Spaces.TheComputersTurn.Planning;
+using Shvlchck.Games.Spaces.TheCrowd;
 using Shvlchck.Tests.Shared;
 using FigurePicturesFile = Shvlchck.Games.Spaces.Figures.FinishedPictures.PicturesFile;
 using PlainPicturesFile = Shvlchck.Games.Spaces.Art.PicturesFile;
@@ -71,6 +79,14 @@ public sealed class SchemaTests
             (LampsFile.Format.CreateSchema(), $"{Folder}/lamps.schema.json"),
             (SkyFile.Format.CreateSchema(), $"{Folder}/sky-and-weather.schema.json"),
             (WaterFile.Format.CreateSchema(), $"{Folder}/water.schema.json"),
-            (MaterialsFile.Format.CreateSchema(), $"{Folder}/materials.schema.json"));
+            (MaterialsFile.Format.CreateSchema(), $"{Folder}/materials.schema.json"),
+            (MusicSpaceFile.Format.CreateSchema(), $"{Folder}/music-map.schema.json"),
+            (PlacesFile.Format.CreateSchema(), $"{Folder}/sound-places.schema.json"),
+            (VoicesSpaceFile.Format.CreateSchema(), $"{Folder}/speakers.schema.json"),
+            (SettingsSpaceFile.Format.CreateSchema(), $"{Folder}/settings-room.schema.json"),
+            (SavingFile.Format.CreateSchema(), $"{Folder}/saving.schema.json"),
+            (ListsFile.Format.CreateSchema(), $"{Folder}/editor-lists.schema.json"),
+            (CrowdFile.Format.CreateSchema(), $"{Folder}/crowd.schema.json"),
+            (EffectsFile.Format.CreateSchema(), $"{Folder}/shown-effects.schema.json"));
     }
 }

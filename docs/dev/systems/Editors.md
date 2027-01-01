@@ -49,7 +49,6 @@ None. Editors are programs, and games never use their code.
 - SFXEDTR and the effects library have about 4,200 tests, more than all old games together. Step F14 looks for some that check the same thing twice.
 - A curve has at most 24 points.
 - SFXEDTR builds with two files of Marble Run, and its fighters come from Turned Earth. Step F12 has to move both first.
-- The page "Try the controls" shows what `Shvlchck.Panels` can do. It moves into Common Ground with step F7.
 
 ## Read next
 

@@ -48,7 +48,7 @@ Then:
 - Do it in the last step of the game at the latest.
 - Make it a separate module only when a game would really want to leave it out. Otherwise add it to the module it fits.
 - Switch the original game to the engine's version in the same change, delete the old copy, and confirm that the game still behaves the same.
-- Give [Common Ground](../../games/CommonGround/README.md) a corner that shows the system, in the same step. Without it, the step is not done. The [Fights agent](SHVLCHCK-Fights.agent.md#rules-for-common-ground) has the rules for corners.
+- Give [Common Ground](../../games/Spaces/docs/man/README.md) a subspace that shows the system, in the same step. Without it, the step is not done. Its manual says [how to add a space](../../games/Spaces/docs/man/README.md#add-a-space).
 - If a feature does not meet the conditions, leave it in the game and say which condition it misses.
 
 ## Keeping games working

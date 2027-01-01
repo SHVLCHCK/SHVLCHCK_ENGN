@@ -60,7 +60,7 @@ Errors: `SHV9001` for a sheet or an animation.
 
 ## Read next
 
-- [The space Figures](../../../games/Spaces/src/Figures/README.md) in the new Common Ground, to see a figure of finished pictures and one with joints. Large people are in [the space Story](../../../games/Spaces/src/Story/README.md)
+- [The space Figures](../../../games/Spaces/src/Figures/README.md) in Common Ground, to see a figure of finished pictures and one with joints. Large people are in [the space Story](../../../games/Spaces/src/Story/README.md)
 - [An animation](../../man/AI-Guide.md#an-animation), [A person with two feelings](../../man/AI-Guide.md#a-person-with-two-feelings) and [Somebody with joints](../../man/AI-Guide.md#somebody-with-joints) in the guide, and the manual [Figures](../../man/Figures.md)
 - [The rules for large people](../../../.github/agents/SHVLCHCK-Scenes.agent.md) and [for jointed figures](../../../.github/agents/SHVLCHCK-RoomsAndThings.agent.md)
 - The command [`figures`](../../man/Command-Line.md#figures), which draws and checks jointed figures

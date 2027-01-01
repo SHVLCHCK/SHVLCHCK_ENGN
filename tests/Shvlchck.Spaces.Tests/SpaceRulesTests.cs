@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Games.Spaces;
 
@@ -15,7 +15,8 @@ public sealed partial class SpaceRulesTests
 
     /// <summary>The engine or the frame of the game gives these files their names.</summary>
     private static readonly string[] FixedFiles =
-        ["game.json", "input.json", "menus.json", "settings.json", "settings-page.json", "manual-page.json", "fonts/plain.json", "fonts/plain.png"];
+        ["game.json", "input.json", "menus.json", "settings.json", "settings-page.json", "manual-page.json", "fonts/plain.json", "fonts/plain.png",
+            "sound/voices/voices.json", "menus/buttons-for-editors/fonts/roboto-license.txt"];
 
     public static TheoryData<string> BuiltSpaces => [.. SpaceGames.BuiltNames];
 
@@ -38,14 +39,11 @@ public sealed partial class SpaceRulesTests
     [MemberData(nameof(BuiltSpaces))]
     public void ASubspaceUsesNoOtherOne(string name)
     {
-        string own = Path.GetRelativePath(SpaceGames.Source, FindCodeFolder(name)).Replace(Path.DirectorySeparatorChar, '.');
-        string[] others = [.. SpaceGames.BuiltNames
-            .Select(other => Path.GetRelativePath(SpaceGames.Source, FindCodeFolder(other)).Replace(Path.DirectorySeparatorChar, '.'))
-            .Where(other => other != own)];
+        string[] others = [.. SpaceGames.BuiltNames.Where(other => other != name).Select(FindNamespace)];
 
         Assert.DoesNotContain(
             FindCode(FindCodeFolder(name)),
-            file => others.Any(other => File.ReadAllText(file).Contains($"Games.Spaces.{other}", StringComparison.Ordinal)));
+            file => others.Any(other => Regex.IsMatch(File.ReadAllText(file), $@"\b{Regex.Escape(other)}\b")));
     }
 
     [Theory]
@@ -74,8 +72,9 @@ public sealed partial class SpaceRulesTests
         Assert.All(SpaceGames.BuiltNames.Where(built => built.Split('/')[0] == name), built =>
         {
             Assert.Contains(links, link => link.Contains($"data/{built}/", StringComparison.Ordinal));
-            string code = Path.GetFileName(FindCodeFolder(built));
-            Assert.Contains(links, link => link.StartsWith($"{code}/", StringComparison.Ordinal) && link.EndsWith(".cs", StringComparison.Ordinal));
+            string code = Path.GetFullPath(FindCodeFolder(built));
+            Assert.Contains(links, link => link.EndsWith(".cs", StringComparison.Ordinal)
+                && Path.GetDirectoryName(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, link))) == code);
         });
         Assert.Contains(links, link => link.Contains("/src/Shvlchck.", StringComparison.Ordinal));
 
@@ -121,6 +120,13 @@ public sealed partial class SpaceRulesTests
         return Path.Combine([SpaceGames.Source, .. parts]);
     }
 
+    /// <summary>It is almost always the folder. The space Sound is the exception, because the engine has a class with that name.</summary>
+    private static string FindNamespace(string space)
+    {
+        string[] names = [.. FindCode(FindCodeFolder(space)).Select(file => Namespace().Match(File.ReadAllText(file)).Groups[1].Value).Distinct()];
+        return Assert.Single(names);
+    }
+
     private static string FindPage(string space)
     {
         return Path.Combine(FindCodeFolder(space), "README.md");
@@ -138,6 +144,9 @@ public sealed partial class SpaceRulesTests
     {
         return File.ReadLines(file).Count(line => line.Trim() is { Length: > 0 } text && !text.StartsWith("//", StringComparison.Ordinal));
     }
+
+    [GeneratedRegex(@"^namespace ([\w.]+);", RegexOptions.Multiline)]
+    private static partial Regex Namespace();
 
     [GeneratedRegex(@"\]\((?!https?:|#)([^)]+)\)")]
     private static partial Regex Link();

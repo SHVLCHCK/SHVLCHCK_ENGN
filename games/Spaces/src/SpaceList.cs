@@ -1,11 +1,15 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
+using Shvlchck.Games.Spaces.Effects;
 using Shvlchck.Games.Spaces.Fights.FromAbove;
 using Shvlchck.Games.Spaces.Fights.FromTheSide;
 using Shvlchck.Games.Spaces.Fights.InA3dRoom;
 using Shvlchck.Games.Spaces.Fights.OnAGrid;
 using Shvlchck.Games.Spaces.Figures.FinishedPictures;
 using Shvlchck.Games.Spaces.Figures.WithJoints;
+using Shvlchck.Games.Spaces.Hearing.Music;
+using Shvlchck.Games.Spaces.Hearing.SoundsFromAPlace;
+using Shvlchck.Games.Spaces.Hearing.Voices;
 using Shvlchck.Games.Spaces.Levels.LevelsThatChange;
 using Shvlchck.Games.Spaces.Levels.MapsFromTiles;
 using Shvlchck.Games.Spaces.Levels.RoomsIn3d;
@@ -13,6 +17,9 @@ using Shvlchck.Games.Spaces.LightAndWeather.LampsAndNight;
 using Shvlchck.Games.Spaces.LightAndWeather.Materials;
 using Shvlchck.Games.Spaces.LightAndWeather.SkyAndWeather;
 using Shvlchck.Games.Spaces.LightAndWeather.Water;
+using Shvlchck.Games.Spaces.Menus.ButtonsForEditors;
+using Shvlchck.Games.Spaces.Menus.SavingAndBestResults;
+using Shvlchck.Games.Spaces.Menus.SettingsAndKeys;
 using Shvlchck.Games.Spaces.Moving.BetweenAreas;
 using Shvlchck.Games.Spaces.Moving.FromAbove;
 using Shvlchck.Games.Spaces.Moving.RunAndJump;
@@ -26,6 +33,7 @@ using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Games.Spaces.Story.LargePeople;
 using Shvlchck.Games.Spaces.Story.Talking;
 using Shvlchck.Games.Spaces.TheComputersTurn.Planning;
+using Shvlchck.Games.Spaces.TheCrowd;
 
 namespace Shvlchck.Games.Spaces;
 
@@ -142,9 +150,9 @@ internal static class SpaceList
         {
             Subspaces =
             [
-                new("sound/music", "Music", "Music that follows the game."),
-                new("sound/sounds-from-a-place", "Sounds from a place", "Sounds that come from somewhere."),
-                new("sound/voices", "Voices", "Voices that the engine makes."),
+                new("sound/music", "Music", "Music that follows the game.", tools => new MusicSpace(tools)),
+                new("sound/sounds-from-a-place", "Sounds from a place", "Sounds that come from somewhere.", tools => new PlacesSpace(tools)),
+                new("sound/voices", "Voices", "Voices that the engine makes.", tools => new VoicesSpace(tools)),
             ],
         },
         new("the-computers-turn", "The computer's turn", "An opponent that thinks.")
@@ -159,13 +167,13 @@ internal static class SpaceList
         {
             Subspaces =
             [
-                new("menus/settings-and-keys", "Settings and keys", "Volumes, text size, and your own keys."),
-                new("menus/saving-and-best-results", "Saving and best results", "Saved games and lists of results."),
-                new("menus/buttons-for-editors", "Buttons for editors", "Buttons, sliders and text fields."),
+                new("menus/settings-and-keys", "Settings and keys", "Volumes, text size, and your own keys.", tools => new SettingsSpace(tools)),
+                new("menus/saving-and-best-results", "Saving and best results", "Saved games and lists of results.", tools => new SavingSpace(tools)),
+                new("menus/buttons-for-editors", "Buttons for editors", "Buttons, sliders and text fields.", tools => new ButtonsSpace(tools)),
             ],
         },
-        new("the-crowd", "The crowd", "One busy space with hundreds of blocks."),
-        new("effects", "Effects", "Fire, smoke, sparks and explosions."),
+        new("the-crowd", "The crowd", "One busy space with hundreds of blocks.", tools => new CrowdSpace(tools)),
+        new("effects", "Effects", "Fire, smoke, sparks and explosions.", tools => new EffectsSpace(tools)),
     ];
 
     /// <summary>Every space and every subspace, each space before its subspaces.</summary>

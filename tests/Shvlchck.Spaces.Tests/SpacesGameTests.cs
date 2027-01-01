@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -91,7 +91,7 @@ public sealed class SpacesGameTests
     [Theory]
     [InlineData("cards")]
     [InlineData("fights/in-turns-without-a-map")]
-    [InlineData("effects")]
+    [InlineData("racing/a-race")]
     public void WhatIsMissingIsOnlySelected(string name)
     {
         using HeadlessGame<SpacesGame> game = SpaceGames.Start();
@@ -176,14 +176,14 @@ public sealed class SpacesGameTests
 
         using (HeadlessGame<SpacesGame> game = SpaceGames.Start(playerFiles: playerFiles))
         {
-            before = game.Game.Flow.Settings.Current.EffectsVolume;
+            before = game.Game.Flow.Settings.Current.MusicVolume;
             game.Play("press menu-back");
             SelectLine(game, MenuAction.Settings);
             game.Play("press menu-select\npress menu-left\npress menu-back");
         }
 
         using HeadlessGame<SpacesGame> restarted = SpaceGames.Start(playerFiles: playerFiles);
-        Assert.True(restarted.Game.Flow.Settings.Current.EffectsVolume < before);
+        Assert.True(restarted.Game.Flow.Settings.Current.MusicVolume < before);
     }
 
     [Fact]

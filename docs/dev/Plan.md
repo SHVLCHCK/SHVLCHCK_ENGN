@@ -33,8 +33,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [129. Try the new way once](#what-step-129-settled) | Done | A short table that says which way was better | Sonnet 5.6 | medium |
 | [130. Add fights, quests and talking](#what-step-130-settled) | Done | Many more places light up on the map | Opus 5.6 | medium |
 | [131. Add the worlds in 3D](#what-step-131-settled) | Done | A block car to drive and a block boat that floats | Opus 5.6 | medium |
-| [132. Add sound, menus and the crowd](#step-132-add-sound-menus-and-the-crowd) | Next | The whole map, with dashed places for what is missing | Opus 5.6 | medium |
-| [133. Rescue the races](#part-3-rescue-then-let-go) | Waiting | A race of red block cars | Opus 5.6 | high |
+| [132. Add sound, menus and the crowd](#what-step-132-settled) | Done | The whole map, with dashed places for what is missing | Opus 5.6 | medium |
+| [133. Rescue the races](#step-133-rescue-the-races) | Next | A race of red block cars | Opus 5.6 | high |
 | [134. Rescue the cards](#part-3-rescue-then-let-go) | Waiting | Plain cards to draw and play, and a tiny game of 21 | Opus 5.6 | high |
 | [135. Rescue three smaller parts](#part-3-rescue-then-let-go) | Waiting | Three more places on the map | Opus 5.6 | medium |
 | [136. Collect the images](#part-3-rescue-then-let-go) | Waiting | A page with every image we have | Opus 5.6 | high |
@@ -60,40 +60,40 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 132: Add sound, menus and the crowd
+### Step 133: Rescue the races
 
-Step F7 of [the foundation round](#part-2-the-new-common-ground). Its version is 27.1.0.7. csb has said yes to all steps up to F11 (2026-12-31).
+Step F8 of [the foundation round](#part-3-rescue-then-let-go). Its version is 27.1.0.8. csb has said yes to all steps up to F11 (2026-12-31).
 
-**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** several spaces in a pattern that exists, but it also moves a page out of SFXEDTR and switches over from the old Common Ground, which touches many documents and tests.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** new public names in the engine that later games rely on, computer drivers whose quality is hard to check, and one shared part out of three old ones.
 
 ```text
-Do step 132 of the SHVLCHCK game engine, which is step F7 of the foundation round: add sound, menus, effects and the crowd to the new Common Ground, mark places whose tests fail in red, and make it the Common Ground that people start. Its version is 27.1.0.7.
+Do step 133 of the SHVLCHCK game engine, which is step F8 of the foundation round: rebuild races, computer drivers, laps, the track map and the speed dial in the engine, and show them in Common Ground with a race of block cars. Its version is 27.1.0.8.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What the last steps settled", and in "The foundation round" chapter 1 and "Part 2: The new Common Ground". Then read games/Spaces/docs/man/README.md, the pages beside its spaces, and the code in games/Spaces/src/Shared. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What the last steps settled", and in "The foundation round" chapter 1 (above all "The rule for old code" and "What gets rescued") and "Part 3: Rescue, then let go". Then read docs/dev/systems/Racing.md, .github/agents/SHVLCHCK-Driving.agent.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-AIFirst.agent.md, games/Spaces/docs/man/README.md and games/Spaces/src/Racing. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository.
 
 Work in this order:
-1. Build these subspaces, each as games/Spaces/docs/man/README.md says under "Add a space". Their exact names are in games/Spaces/src/SpaceList.cs.
-   - Sound: music that follows what happens, sounds from a place (with rooms, and the rain and the river that step 131 left silent), and voices.
-   - Effects: one space that plays effects from the library of SFXEDTR on blocks.
-   - Menus: settings and keys, saving and best results, and buttons for editors.
-   - The crowd: very many blocks at once. It writes down how long a frame takes. Its test fails only for a large slowdown, so that a busy PC does not turn it red.
-2. Move the page "Try the controls" (editors/SFXEDTR/src/ControlsPage.cs) out of SFXEDTR into the space with buttons for editors (csb, 2026-12-31). Its tests go along, and so do its lines and its picture in SFXEDTR's manual (docs/man/Keys.md and Try-the-Controls.png). SFXEDTR then has no such page anymore. Look for everything else that names it, such as the program that draws the pictures of SFXEDTR's manual and docs/man/AI-Guide.md.
-3. Red marks: the last results of the tests are written into a small file, and the map shows a place in red when its tests fail. SpaceMap already takes the names of such places. Without the file, no place is red.
-4. Switch over: the new Common Ground becomes the one that README.md, docs/man/README.md, games/README.md, the shelf and the guide lead to. The old one stays in games/CommonGround, and "new --like" keeps working with it until step F23, so what explains that command still names the old one. List what you changed, and what still points to the old one on purpose. If this turns out to be too big, finish 1 to 3 and say what is left.
+1. Read what worked: games/prototypes/Roadworks/src/Racing (races and computer drivers), src/Tracks (laps, checkpoints, best times), src/Drawing/Instruments (track map and speed dial) and src/Scenery (things beside the road), with their tests and data. Read also how Marble Run (CourseAttempt.cs) and Spadework (RoomRun.cs) keep time and checkpoints. Old code is a description of what worked and is not pasted. Good numbers may be taken over.
+2. Write a short list into docs/dev/makingof/R27.01.00.08.md before you build: what the engine can already do (Cars, ChaseCameras, Roads, Records, Menus), what gets rebuilt, and what we do differently today.
+3. Build it in the engine, in small libraries with values in data files, public names of today, error codes, XML comments and tests:
+   - One clock with laps and checkpoints for any game, made from the three old ones. It must also fit a ball on a course and somebody who runs, so it knows nothing of cars. Best times use Records.
+   - A race: a countdown, places while it runs, a finish, and somebody who leaves the road or turns around.
+   - Computer drivers, which use only CarControls, plan their speed before corners, choose a side to pass, get free when they are stuck, and have levels in a data file.
+   - A track map and a speed dial, drawn in the exact size of the window.
+   - Things beside the road from a few lines of data, so that none stands on the road or hides it. If this does not fit into the step, leave it out and say so.
+4. Build the subspace racing/a-race as the manual says under "Add a space": race a blue block car against red ones, over laps, with places, the map, the dial, a countdown and a result with best times. Use the keys that racing/driving has.
+5. Everything that a new library needs: the solution, docs/man/Engine-Systems.md, a section with a tested example in docs/man/AI-Guide.md, its schema, docs/dev/systems/Racing.md, the rules in the Driving agent, and the lists in the tests that fail without it. docs/api/ belongs to ChatGPT.
 
-What belongs to later steps stays dashed: a race (133), cards (134), painted places, first-time tips and what each side has seen (135), and the places that wait for later games.
+Roadworks, Marble Run and Spadework do not change. They are the comparison: the new space has to do everything that the system of Roadworks did, except where your list says that we changed it on purpose.
 
-Read the pages of the systems first, under docs/dev/systems/, and the sections of docs/man/AI-Guide.md about sound, voices, music, effects, menus, settings, best results, buttons and saving. The test programs and games in games/prototypes show what worked. That is a description, not code to paste (chapter 1, "The rule for old code"). Blocks and lines only, at most 300 lines of code for each subspace, no subspace uses another, and names of pictures, sounds and data begin with placeholder_. What two spaces share goes into games/Spaces/src/Shared. BlockWorld there makes an open world in 3D from a map, and WorldPainter draws in it.
+Blocks and lines only, at most 300 lines of code for the subspace, it uses no other one, and names of pictures, sounds and data begin with placeholder_. What two spaces share goes into games/Spaces/src/Shared. Cards (134), painted places, first-time tips and what each side has seen (135), and the places that wait for later games stay dashed.
 
-Each space has its page with the three parts and a picture of every subspace, and under "Which files to change" it names the section of docs/man/AI-Guide.md that turns its blocks into pictures. If a subspace needs something that the engine lacks, leave it dashed, say so in the report, and do not build the missing part.
+Test the rules without a window: the same race gives the same result twice, every race ends, computer drivers finish each track of Roadworks' kind without getting stuck, and a harder level is faster. Do not balance it with large simulations. The space gets tests in tests/Shvlchck.Spaces.Tests and its data format goes into SchemaTests. Tests that draw belong to the collection of SavedPicture. Look at pictures of the race with "run". csb may be using the PC: need no visible window, mouse or keyboard, and play no sound out loud. Install nothing.
 
-Every subspace gets tests in tests/Shvlchck.Spaces.Tests, its data format goes into SchemaTests, and you look at a picture of each with "run". Tests that draw belong to the collection of SavedPicture. csb may be using the PC: need no visible window, mouse or keyboard, and play no sound out loud. Nobody but csb can judge how something sounds, so put it on the list for csb. Install nothing.
+Done when racing/a-race has a solid line on the map, the tests of the new libraries, of Cars, Roads and ChaseCameras, of games/Spaces and of the documents pass, and the pages are right.
 
-Done when the map has these places with solid lines, SFXEDTR works without the page, the tests of games/Spaces, SFXEDTR, the shelf, the commands and the documents pass, and the pages are right.
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 133 settled", and put the full prompt of step 134 (F9, rescue the cards) in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
 
-Raise the version, and update docs/dev/makingof/R27.01.00.07.md with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 132 settled", and put the full prompt of step 133 (F8, rescue the races) in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
-
-Report in a few plain lines: what works now, the command to see it, and what csb should look at and listen to.
+Report in a few plain lines: what works now, the command to see it, and what csb should try.
 ```
 
 ***
@@ -166,6 +166,18 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
 
+### What step 132 settled
+
+Step F7 built eight more places of the new Common Ground on 2027-01-01, as version 27.1.0.7, and made it the Common Ground that people start. Now 33 of the 44 places are built. The other 11 wait for steps 133 to 135 and for later games.
+
+- **New:** music, sounds from a place, voices, effects, settings and keys, saving and best results, buttons for editors, and a crowd of up to 1,000 blocks.
+- **Nothing in the engine changed,** and nothing that these places needed was missing.
+- **The page "Try the controls" is in `menus/buttons-for-editors`,** and SFXEDTR has none anymore.
+- **Red places work.** The tests of `games/Spaces` write `artifacts/spaces/failing-tests.json`, and a place is red when a test that uses it fails. A new space gets this by itself.
+- **`ISpace` grew:** `Rest` runs while a menu is open, and `KeepsAllKeys` keeps Escape for the space while somebody types.
+- **The README files, the guide, the shelf and the agent files lead to `games/Spaces`.** The old Common Ground stays in `games/CommonGround` until F23. Only what explains `new --like`, examples from its files, and notes about finished work still lead there.
+- **Still weak:** nobody has heard the sounds, music and voices, or used these places with real keys or a gamepad.
+
 ### What step 131 settled
 
 Step F6 built the seven places in 3D of the new Common Ground on 2026-12-31, as version 27.1.0.6. Now 25 of the 44 places are built.
@@ -234,7 +246,7 @@ csb agreed to this plan on 2026-12-31. The steps up to F11 are built one after t
 
 - The release of ActionRoguelite has the version 27.1.0.0, because of the new year. The steps count on from 27.1.0.1.
 - One of csb's own folders in the archive is called `TheOriginalExperiments`.
-- F7 also moves the page "Try the controls" out of SFXEDTR (csb, 2026-12-31).
+- F7 also moved the page "Try the controls" out of SFXEDTR (csb, 2026-12-31).
 - What F1 and F2 had to do has left this chapter, because both are done.
 
 ### The plan on one page
@@ -400,11 +412,10 @@ These are [steps 126 to 149](#steps). The times are my own working time, estimat
 | **F4. A small trial** | [What step 129 settled](#what-step-129-settled). Done in 27.1.0.4 | A short table that says which way was better | Sonnet 5.6, medium | 1 |
 | **F5. Fights, quests, talking** | [What step 130 settled](#what-step-130-settled). Done in 27.1.0.5 | Many more places light up on the map | Opus 5.6, medium | 1.5 |
 | **F6. Worlds in 3D** | [What step 131 settled](#what-step-131-settled). Done in 27.1.0.6 | Drive a block car, let a block boat float | Opus 5.6, medium | 1.5 |
-| **F7. Sound, menus, the crowd** | Sounds, voices, effects, saving, buttons for editors with the page "Try the controls" from SFXEDTR, the crowd, and red marks for failing tests | The whole map, with dashed places for what is missing | Opus 5.6, medium | 1.5 |
+| **F7. Sound, menus, the crowd** | [What step 132 settled](#what-step-132-settled). Done in 27.1.0.7 | The whole map, with dashed places for what is missing | Opus 5.6, medium | 1.5 |
 
-- Build the new Common Ground beside the old one, and switch over in F7. `new --like` keeps working with the old one until F23.
+- The new Common Ground was built beside the old one, and F7 switched over. `new --like` keeps working with the old one until F23.
 - Each space gets its page in the same step (chapter 5).
-- **F7 also moves the page "Try the controls"** (`editors/SFXEDTR/src/ControlsPage.cs`) out of SFXEDTR into Common Ground's space for editor buttons. Its tests go along, and so do its lines and its picture in SFXEDTR's manual (`docs/man/Keys.md` and `Try-the-Controls.png`). SFXEDTR then has no such page anymore (csb, 2026-12-31).
 - F4 did not show that the new way is better on the whole. csb still said yes to F5 and everything up to F11 (2026-12-31).
 - The crowd space writes down how long a frame takes. Its test fails only for a large slowdown, so that a busy PC doesn't turn it red.
 

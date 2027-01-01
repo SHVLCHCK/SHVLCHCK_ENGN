@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../schemas/editor-lists.schema.json",
+  "formatVersion": 1,
+  "styles": ["Realistic", "Cartoon", "Pixel art"],
+  "themes": [
+    "Fire and blasts", "Hits", "Magic and energy", "Breaking and changing", "Rewards and signs", "Screen and scene changes",
+    "Light and moods", "Water", "Weather and sky", "Nature and ground", "Materials", "Sounds"
+  ],
+  "tabs": ["Fire", "Smoke", "Light"],
+  "tabTexts": [
+    "What belongs to the fire would be here.",
+    "What belongs to the smoke would be here.",
+    "What belongs to the light would be here."
+  ],
+  "helpText": "Use the mouse, or the keyboard: Tab goes on, the arrow keys change, Enter presses. Nothing here matters, so try everything.  Map: {back-to-map}."
+}

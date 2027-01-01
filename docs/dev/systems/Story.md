@@ -61,7 +61,7 @@ Errors: `SHV11001` for a conversation, `SHV15001` for a story. All mistakes come
 
 ## Read next
 
-- [The space Story](../../../games/Spaces/src/Story/README.md) in the new Common Ground, to see a talk that remembers answers, and a scene with two large people
+- [The space Story](../../../games/Spaces/src/Story/README.md) in Common Ground, to see a talk that remembers answers, and a scene with two large people
 - [Talk to people](../../man/AI-Guide.md#talk-to-people) and [Stories with scenes and large figures](../../man/AI-Guide.md#stories-with-scenes-and-large-figures) in the guide, and the manual [Scenes](../../man/Scenes.md)
 - [The rules for conversations](../../../.github/agents/SHVLCHCK-SeenFromAbove.agent.md) and [for scenes](../../../.github/agents/SHVLCHCK-Scenes.agent.md)
 

@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Chimney smoke",
+  "about": "Calm smoke that rises from a chimney and drifts away.",
+  "theme": "fireAndBlasts",
+  "group": "Smoke",
+  "tags": ["smoke", "chimney", "house", "calm", "wind"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "chimney",
+  "height": 3.6,
+  "colors": { "smoke": "#b8b4b0", "pale": "#d6d3cf" },
+  "controls": [
+    { "name": "Amount", "about": "How much smoke there is.", "changes": ["smoke.perSecond", "smoke.opacity"] },
+    { "name": "Height", "about": "How fast the smoke rises.", "changes": ["smoke.rising"] },
+    { "name": "Wind", "about": "How far a wind takes it to the side.", "most": 4, "changes": ["smoke.wind"] }
+  ],
+  "styles": {
+    "cartoon": { "smoke.perSecond": 3, "smoke.opacity": ["comeAndGo", 0.95] },
+    "pixelArt": { "smoke.perSecond": 4, "smoke.opacity": ["comeAndGo", 0.8] }
+  },
+  "parts": [
+    {
+      "id": "smoke", "kind": "puffs", "color": "smoke", "otherColor": "pale", "perSecond": 7, "life": [2.6, 4.2],
+      "size": ["swell", 0.9, 1.5], "opacity": ["comeAndGo", 0.4], "up": 0.1, "spread": 0.06, "rising": [0.6, 0.95], "wind": [0.25, 0.5],
+      "followsWind": 1, "turnDegrees": [-25, 25], "ragged": 0.7
+    }
+  ]
+}

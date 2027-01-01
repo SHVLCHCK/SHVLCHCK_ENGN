@@ -1,5 +1,5 @@
-// 261230_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -88,7 +88,7 @@ public sealed partial class ManualTests
         string all = string.Concat(pages.Values);
         string[] names =
         [
-            "Library", "Sounds", "Effect", "Scenes", "Try the controls", "Simple", "Parts", "Every number", "Variations",
+            "Library", "Sounds", "Effect", "Scenes", "Simple", "Parts", "Every number", "Variations",
             .. PartKind.All.Select(kind => kind.ShownName),
             .. Enum.GetValues<EffectTheme>().Select(EffectNames.Describe),
         ];
@@ -179,6 +179,10 @@ public sealed partial class ManualTests
             // What is after ## only tells controls with the same name apart.
             names.UnionWith(Texts().Matches(File.ReadAllText(file)).Select(text => text.Groups["text"].Value.Split("##")[0]));
         }
+
+        // The themes and styles of the library get their names from the engine.
+        names.UnionWith(Enum.GetValues<EffectTheme>().Select(EffectNames.Describe));
+        names.UnionWith(Enum.GetValues<ArtStyleName>().Select(EffectNames.Describe));
 
         // The field of a color belongs to the engine.
         string colorField = Path.Combine(ManualFiles.EditorFolder, "..", "..", "src", "Shvlchck.Panels", "ToolScreen.Colors.cs");
