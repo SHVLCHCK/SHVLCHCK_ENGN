@@ -46,7 +46,7 @@ None. Editors are programs, and games never use their code.
 - **A person stands beside what has a size:** pixel art with pieces or movements, seen from above or from the side. The files of cartoons do not say how large they are.
 - **Reserved pictures are only in their own tab.** When a search finds nothing in one tab but something in the other, the page says so.
 - **A new picture needs no change in the editor.** One that the editor saves is there at once, and any other after the next start.
-- **The colors of a picture are those of its recipe.** The picture is drawn again beside the program, and the newest colors win. While somebody drags, only pictures that take up to a quarter of a second are drawn.
+- **The colors of a picture are those of its recipe.** A new color shows at once, also while somebody drags: the editor changes the colors of the finished picture, which comes close. Then the picture is drawn again from its recipe beside the program, and replaces the close one. The newest colors win.
 - **One color of a material moves all its tones,** so the shading stays. Colors move in Oklab, by how people see them. Each tone can also be set alone.
 - **A picture in new colors is a new picture.** The first one never changes. The card names it as `recoloredFrom`, and the new one is Reserved exactly when the first one is.
 - **All files of a new picture are saved or none,** and only after the library would accept them.
@@ -82,7 +82,7 @@ None. Editors are programs, and games never use their code.
 
 - SFXEDTR and the effects library have about 4,200 tests, more than all old games together. None of them checks the same thing twice: one side tests the library, and the other what somebody does in the editor.
 - IMGEDTR shows the names of movements and pieces as the files have them, such as `attack` and `down-2`.
-- IMGEDTR draws a picture with many movements slowly after each change of a color: the boar takes about 6 seconds, and the cartoon heroine 18. Colors that were not saved are gone when it closes.
+- IMGEDTR shows a new color at once, but draws the exact picture slowly when it has many movements: the boar takes about 6 seconds, and the cartoon heroine 18. Until then, a few cartoon walls and grounds look a little different. Colors that were not saved are gone when it closes.
 - A name of a color comes from the recipe, so a few are general, such as Cloth 1 and Cloth 2.
 - A curve has at most 24 points.
 - Few houses, one fence and no realistic pictures are in the library.

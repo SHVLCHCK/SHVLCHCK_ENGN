@@ -12,13 +12,19 @@ namespace Shvlchck.Editors.IMGEDTR;
 /// <param name="pixelsPerTile">How many of its pixels are as wide as a tile of a map, or null when a game decides that.</param>
 internal sealed class StillPicture(GraphicsDevice graphics, Image image, bool isPixelArt, float? pixelsPerTile) : ShownPicture
 {
-    private readonly SheetTexture texture = new(graphics, image, isPixelArt);
+    private SheetTexture texture = new(graphics, image, isPixelArt);
 
     public override Vector2 Size { get; } = new(image.Width, image.Height);
 
     public override float? PixelsPerTile => pixelsPerTile;
 
     public override bool IsPixelArt => isPixelArt;
+
+    public override void ChangeImage(GraphicsDevice graphics, Image image)
+    {
+        texture.Dispose();
+        texture = new SheetTexture(graphics, image, isPixelArt);
+    }
 
     public override Sprite GetSprite(float scale)
     {

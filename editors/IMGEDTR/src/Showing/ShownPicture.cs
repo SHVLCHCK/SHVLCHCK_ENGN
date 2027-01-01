@@ -30,6 +30,17 @@ internal abstract class ShownPicture : IDisposable
     /// <param name="scale">How many pixels of the screen one of its pixels gets.</param>
     public abstract Sprite GetSprite(float scale);
 
+    /// <summary>Shows the same picture in other colors. What moves goes on where it is.</summary>
+    /// <param name="graphics">The graphics card.</param>
+    /// <param name="image">The picture, of the same size and with everything at the same place.</param>
+    public abstract void ChangeImage(GraphicsDevice graphics, Image image);
+
+    /// <summary>Goes on with the movement where another drawing of the same picture is.</summary>
+    /// <param name="before">The other drawing, with the same movement.</param>
+    public virtual void GoOnFrom(ShownPicture before)
+    {
+    }
+
     /// <summary>Goes on by one step.</summary>
     public virtual void Step()
     {

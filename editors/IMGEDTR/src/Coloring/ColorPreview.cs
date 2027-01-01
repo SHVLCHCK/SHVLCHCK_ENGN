@@ -1,51 +1,49 @@
 // 270101_code
 // 270101_documentation
-using System.Diagnostics;
+using System.Collections.Concurrent;
 using Shvlchck.Core;
+using Shvlchck.Graphics;
 using Shvlchck.PictureLibrary.Coloring;
 
 namespace Shvlchck.Editors.IMGEDTR;
 
 /// <summary>
-/// Draws a picture again whenever its colors change, beside the program. While one drawing is made, others wait, and then only the newest colors
-/// count.
+/// Shows new colors at once, by changing them in the finished picture, which comes very close. Then it draws the picture from its recipe, beside
+/// the program, and shows that instead. While one drawing is made, others wait, and then only the newest colors count.
 /// </summary>
-/// <param name="shown">The large picture, which gets what was drawn.</param>
+/// <param name="shown">The large picture, which gets the new colors.</param>
 internal sealed class ColorPreview(ChosenPicture shown)
 {
-    /// <summary>A picture that takes longer is drawn only when somebody lets go of the mouse.</summary>
-    private static readonly TimeSpan MostWhileDragging = TimeSpan.FromSeconds(0.25);
-
     private BackgroundWork<PictureContents>? drawing;
-    private long startTime;
-    private TimeSpan lastDuration;
 
-    /// <summary>The files of the library, which show the first colors without drawing anything.</summary>
+    /// <summary>The files of the library, from which the quick colors are made.</summary>
     private PictureContents? first;
 
-    /// <summary>The colors that show now, and those that are drawn now.</summary>
+    /// <summary>What is known about the colors of each movement or piece that was shown.</summary>
+    private ConcurrentDictionary<string, QuickRecolor> looks = [];
+
+    /// <summary>The colors that show now, or null for those of the library, and those that are drawn now.</summary>
     private RecipeColors? shownColors;
     private RecipeColors? drawnColors;
 
     /// <summary>What is wrong with the colors, or null.</summary>
     public string? Problem { get; private set; }
 
+    /// <summary>Whether the picture with the newest colors still has to be drawn from its recipe.</summary>
     public bool IsDrawing => drawing is not null;
+
+    /// <summary>Whether what shows comes from the recipe, and not only close to it.</summary>
+    public bool IsExact { get; private set; } = true;
 
     /// <summary>Begins with another picture, which shows the colors of the library.</summary>
     public void Restart()
     {
         drawing = null;
         first = null;
+        looks = [];
         shownColors = null;
-        lastDuration = TimeSpan.Zero;
+        IsExact = true;
         Problem = null;
-    }
-
-    /// <summary>Says whether the large picture has other colors than these.</summary>
-    public bool IsBehind(RecipeColors colors)
-    {
-        return shownColors is null ? colors.IsChanged : !shownColors.Equals(colors);
     }
 
     /// <summary>Takes over what was drawn. Call it before the page is described.</summary>
@@ -59,48 +57,68 @@ internal sealed class ColorPreview(ChosenPicture shown)
         }
 
         PictureContents? contents = drawing.Take(out string? problem);
-        Problem = problem;
         drawing = null;
-        shownColors = drawnColors;
-        lastDuration = Stopwatch.GetElapsedTime(startTime);
+
+        // Somebody has changed the colors meanwhile, so this drawing is too old.
+        if (!drawnColors!.Equals(shownColors))
+        {
+            return;
+        }
+
+        Problem = problem;
+        IsExact = true;
 
         if (contents is not null)
         {
-            shown.ShowAgain(contents);
+            shown.ShowAgain(contents, recolor: null);
         }
     }
 
-    /// <summary>Begins to draw when the colors are not those that show.</summary>
+    /// <summary>Shows the newest colors, and begins to draw the picture with them.</summary>
     /// <param name="draft">The new colors.</param>
     /// <param name="isDragging">Whether somebody still drags through the colors.</param>
     public void Step(ColorDraft draft, bool isDragging)
     {
+        if (first is null)
+        {
+            return;
+        }
+
         RecipeColors colors = draft.Colors;
 
-        if (first is null || drawing is not null || !IsBehind(colors) || (isDragging && lastDuration > MostWhileDragging))
+        // While the last colors are on their way, the next ones wait for a step or two.
+        if (!shown.IsChangingImage && !colors.Equals(shownColors ?? draft.First))
         {
-            return;
+            ShowQuickly(draft, colors);
         }
 
-        if (!colors.IsChanged)
+        if (!IsExact && !isDragging && drawing is null && colors.Equals(shownColors))
         {
-            shownColors = colors;
-            Problem = null;
-            shown.ShowAgain(first);
-            return;
+            drawnColors = colors;
+            drawing = new BackgroundWork<PictureContents>(() =>
+            {
+                using GameData drawn = draft.Recolor.DrawData(colors);
+                return PictureContents.Read(drawn, draft.Picture);
+            });
         }
-
-        drawnColors = colors;
-        startTime = Stopwatch.GetTimestamp();
-        drawing = new BackgroundWork<PictureContents>(() =>
-        {
-            using GameData drawn = draft.Recolor.DrawData(colors);
-            return PictureContents.Read(drawn, draft.Picture);
-        });
     }
 
     public void Wait()
     {
         drawing?.Wait();
+    }
+
+    private void ShowQuickly(ColorDraft draft, RecipeColors colors)
+    {
+        ConcurrentDictionary<string, QuickRecolor> known = looks;
+        shownColors = colors;
+        IsExact = !colors.IsChanged;
+        Problem = null;
+        shown.ShowAgain(first!, colors.IsChanged ? Recolor : null);
+
+        Image Recolor(Image image, string? part)
+        {
+            return known.GetOrAdd(part ?? "", _ => new QuickRecolor(image, draft.First)).Draw(colors);
+        }
     }
 }

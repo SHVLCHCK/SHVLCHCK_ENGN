@@ -136,6 +136,36 @@ public sealed class PictureTests
         }
     }
 
+    /// <summary>A picture that is drawn again in other colors must not begin its movement anew.</summary>
+    [Theory]
+    [InlineData("talking-baker")]
+    [InlineData("cartoon-baker")]
+    public void AnotherDrawingGoesOnWhereTheOneBeforeWas(string name)
+    {
+        using TestEditor editor = new();
+        using GameData data = EditorDataTests.OpenData();
+        LibraryPicture picture = editor.Editor.Library.FindByName(name)!;
+        ChosenPicture chosen = editor.Editor.Chosen;
+        editor.Choose(picture);
+        editor.FinishReading();
+        object first = Look(chosen.Shown!);
+        editor.Play("wait 25 steps");
+        ShownPicture before = chosen.Shown!;
+        Assert.NotEqual(first, Look(before));
+
+        chosen.ShowAgain(PictureContents.Read(data, picture), recolor: null);
+        chosen.Wait();
+        chosen.TakeOver();
+
+        Assert.NotSame(before, chosen.Shown);
+        Assert.Equal(Look(before), Look(chosen.Shown!));
+
+        static object Look(ShownPicture shown)
+        {
+            return shown is MovingPicture moving ? moving.Frame : ((FigurePicture)shown).Moment;
+        }
+    }
+
     /// <summary>The toad hops high, and its picture has to have room for that.</summary>
     [Fact]
     public void AFigureStaysInItsPictureWhenItJumps()

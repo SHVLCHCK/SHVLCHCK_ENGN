@@ -34,7 +34,6 @@ internal sealed class FigurePicture : ShownPicture
 
     private readonly JointedFigure figure;
     private readonly JointedActor actor;
-    private readonly SpriteSheet parts;
     private readonly DrawnPicture drawn;
     private readonly SpriteSheet drawnSheet;
     private readonly Camera camera;
@@ -44,6 +43,8 @@ internal sealed class FigurePicture : ShownPicture
     private readonly string still;
     private readonly float stepSeconds;
     private readonly Action<Frame> drawFigure;
+    private readonly List<Sprite> sprites = [];
+    private SpriteSheet parts;
     private Vector3 feet;
     private Vector3 previousFeet;
     private float seconds;
@@ -59,7 +60,7 @@ internal sealed class FigurePicture : ShownPicture
     public FigurePicture(
         GraphicsDevice graphics, FigureContents contents, IReadOnlyList<string> wears, string movementName, PixelSize size, Color background, int stepsPerSecond)
     {
-        parts = new SpriteSheet(graphics.CreateTexture(contents.Sheet, TextureFilter.Smooth, SmallerCopies), pixelsPerUnit: 1f);
+        parts = MakeSheet(graphics, contents.Sheet);
         figure = new JointedFigure(contents.File, contents.Movements, parts);
         movement = figure.Movements[movementName];
         still = figure.Movements.ContainsKey(Stand) ? Stand : movementName;
@@ -85,9 +86,32 @@ internal sealed class FigurePicture : ShownPicture
     /// <summary>Whether it only stands there.</summary>
     public bool IsStill { get; private set; }
 
+    public override void ChangeImage(GraphicsDevice graphics, Image image)
+    {
+        parts.Texture.Dispose();
+        parts = MakeSheet(graphics, image);
+        isDrawn = false;
+    }
+
+    /// <summary>The part of the movement that is over, from 0 to 1.</summary>
+    public float Moment => actor.Player.Moment;
+
     public override Sprite GetSprite(float scale)
     {
         return new Sprite(drawnSheet);
+    }
+
+    public override void GoOnFrom(ShownPicture before)
+    {
+        if (before is not FigurePicture { IsStill: false } moving)
+        {
+            return;
+        }
+
+        IsStill = false;
+        isDrawn = false;
+        (seconds, feet, previousFeet) = (moving.seconds, moving.feet, moving.previousFeet);
+        actor.Restart(movement.Name, feet, Heading, moving.Moment);
     }
 
     public override void Step()
@@ -135,6 +159,11 @@ internal sealed class FigurePicture : ShownPicture
         parts.Texture.Dispose();
     }
 
+    private static SpriteSheet MakeSheet(GraphicsDevice graphics, Image image)
+    {
+        return new SpriteSheet(graphics.CreateTexture(image, TextureFilter.Smooth, SmallerCopies), pixelsPerUnit: 1f);
+    }
+
     private void Begin()
     {
         seconds = 0f;
@@ -148,15 +177,20 @@ internal sealed class FigurePicture : ShownPicture
         camera.Target = place + middle;
         frame.Clear(background);
         frame.UseCamera(camera);
-        actor.Draw(frame, frame.Blend, place, camera);
+        actor.CreateSprites(frame.Blend, place, camera, frame.ScreenSize, sprites);
+
+        // The figure knows only the sheet that it began with.
+        foreach (Sprite sprite in sprites)
+        {
+            frame.Draw(sprite with { Sheet = parts });
+        }
     }
 
     /// <summary>Finds how much of the world has to fit into the picture, so that the figure is whole in every moment, also when it jumps.</summary>
     private (Vector3 Middle, float ViewHeight) FindView(PixelSize size)
     {
         (Vector2 Least, Vector2 Most) seen = (new Vector2(float.MaxValue), new Vector2(float.MinValue));
-        List<Sprite> sprites = [];
-        AddSeen(sprites, size, ref seen);
+        AddSeen(size, ref seen);
         Begin();
         float length = movement.Repeats && movement.RoundLength is not null ? 1f / RoundsPerSecond : movement.Seconds ?? 0f;
         int steps = (int)MathF.Ceiling(MathF.Min(length, MostSecondsForView) / stepSeconds);
@@ -167,7 +201,7 @@ internal sealed class FigurePicture : ShownPicture
 
             if (step % StepsBetweenViews == 0 || step == steps)
             {
-                AddSeen(sprites, size, ref seen);
+                AddSeen(size, ref seen);
             }
         }
 
@@ -178,7 +212,7 @@ internal sealed class FigurePicture : ShownPicture
     }
 
     /// <summary>Makes a part of the view larger, until the figure as it is now fits into it.</summary>
-    private void AddSeen(List<Sprite> sprites, PixelSize size, ref (Vector2 Least, Vector2 Most) seen)
+    private void AddSeen(PixelSize size, ref (Vector2 Least, Vector2 Most) seen)
     {
         sprites.Clear();
         actor.CreateSprites(1f, feet, camera, new ScreenSize(size.Width, size.Height), sprites);

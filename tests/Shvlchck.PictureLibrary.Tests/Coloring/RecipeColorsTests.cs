@@ -156,6 +156,22 @@ public sealed class RecipeColorsTests
         Assert.Contains("'oak' has no colors.json", exception.Message);
     }
 
+    [Fact]
+    public void ColorsInOtherFilesAreFixed()
+    {
+        Dictionary<string, byte[]> recipe = new()
+        {
+            ["colors.json"] = Encoding.UTF8.GetBytes("""{ "colors": { "wood": { "middle": "#a86b38" } } }"""),
+            ["things.json"] = Encoding.UTF8.GetBytes("""{ "lines": { "color": "#1a0f14" }, "size": 3 }"""),
+        };
+
+        RecipeColors colors = RecipeColors.Read(recipe, "rope");
+
+        Assert.Equal([DataColorConverter.Read("#1a0f14")!.Value], colors.FixedColors);
+        Assert.Equal(colors.FixedColors, colors.With(colors.Groups[0].WithColor(Color.White)).FixedColors);
+        Assert.Equal([1, 0], colors.ListAll().Select(color => color.Material));
+    }
+
     private static RecipeColors Read(string text, string fileName = "colors.json")
     {
         return RecipeColors.Read(new Dictionary<string, byte[]> { [fileName] = Encoding.UTF8.GetBytes(text) }, "red-house");

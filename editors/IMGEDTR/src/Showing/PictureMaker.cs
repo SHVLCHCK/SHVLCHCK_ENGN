@@ -68,6 +68,21 @@ internal sealed class PictureMaker(EditorFile file, int stepsPerSecond)
         return Prepare(contents, part, ChosenFigureWidth, file.ChosenPictureShape, isTrimmed: false);
     }
 
+    /// <summary>Gives only the image of a large picture, for one that shows already and gets other colors.</summary>
+    /// <param name="contents">The files of the picture.</param>
+    /// <param name="part">The movement or the piece, or null for all pieces together.</param>
+    public static Image CutImage(PictureContents contents, string? part)
+    {
+        if (contents.Figure is FigureContents figure)
+        {
+            return figure.Sheet;
+        }
+
+        return contents.Animations.Count > 0
+            ? MovementFrames.Cut(FindSheet(contents, part), part!, part!, isTrimmed: false).Strip
+            : CutPiece(contents, part);
+    }
+
     /// <summary>Prepares somebody who only stands beside another picture.</summary>
     public PictureFinish PreparePerson(PictureContents contents, string movement)
     {

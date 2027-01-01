@@ -39,6 +39,9 @@ internal sealed class ColoringPage(
     /// <summary>What happened last.</summary>
     public string Note => note;
 
+    /// <summary>Whether the picture that shows was drawn from its recipe, and does not only come close to that.</summary>
+    public bool IsExact => preview.IsExact;
+
     public bool IsReading => reading is not null || saving is not null || preview.IsDrawing || shown.IsReading;
 
     /// <summary>Begins to change the colors of a picture, or goes on with them.</summary>
@@ -147,6 +150,8 @@ internal sealed class ColoringPage(
     {
         state.Add("picture", picture?.Name);
         state.Add("part", shown.Part);
+        state.Add("isExact", IsExact);
+        state.Add("isChangingColors", shown.IsChangingImage);
         state.Add("isDrawing", preview.IsDrawing);
         state.Add("isSaving", saving is not null);
         state.Add("isChanged", Draft?.Colors.IsChanged ?? false);
@@ -268,9 +273,9 @@ internal sealed class ColoringPage(
             return problem;
         }
 
-        return preview.IsBehind(draft.Colors)
-            ? "Drawing it with the new colors. A large figure takes some seconds."
-            : "The picture of the library stays as it is.";
+        return preview.IsExact
+            ? "The picture of the library stays as it is."
+            : "These colors are close. The exact ones are drawn now.";
     }
 
     private void ShowSaving(ToolScreen screen, ColorDraft draft)

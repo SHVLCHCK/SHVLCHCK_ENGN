@@ -3,6 +3,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
 using Shvlchck.Graphics;
@@ -10,7 +11,7 @@ using Shvlchck.Graphics;
 namespace Shvlchck.PictureLibrary.Coloring;
 
 /// <summary>The colors of a picture, as its recipe has them. Changing one gives a new object, and the old one stays as it was.</summary>
-internal sealed class RecipeColors : IEquatable<RecipeColors>
+internal sealed partial class RecipeColors : IEquatable<RecipeColors>
 {
     /// <summary>The file with the colors of most recipes.</summary>
     private const string ColorsFileName = "colors.json";
@@ -31,11 +32,13 @@ internal sealed class RecipeColors : IEquatable<RecipeColors>
     /// <summary>How the file writes each color, by its path.</summary>
     private readonly IReadOnlyDictionary<string, string> firstColors;
 
-    private RecipeColors(string fileName, string firstText, IReadOnlyDictionary<string, string> firstColors, IReadOnlyList<ColorGroup> groups)
+    private RecipeColors(
+        string fileName, string firstText, IReadOnlyDictionary<string, string> firstColors, IReadOnlyList<Color> fixedColors, IReadOnlyList<ColorGroup> groups)
     {
         FileName = fileName;
         this.firstText = firstText;
         this.firstColors = firstColors;
+        FixedColors = fixedColors;
         Groups = groups;
     }
 
@@ -44,6 +47,9 @@ internal sealed class RecipeColors : IEquatable<RecipeColors>
 
     /// <summary>Gets the colors.</summary>
     public IReadOnlyList<ColorGroup> Groups { get; }
+
+    /// <summary>Gets the colors that the recipe has in other places, such as the line around a cartoon. Nobody can change them here.</summary>
+    public IReadOnlyList<Color> FixedColors { get; }
 
     /// <summary>Gets whether a color is different from the first one.</summary>
     public bool IsChanged => FindChanges().Count > 0;
@@ -76,14 +82,35 @@ internal sealed class RecipeColors : IEquatable<RecipeColors>
         FoundGroup[] sorted = [.. found.Where(group => group.Tones.Count > 0).OrderBy(group => Array.IndexOf(LastNames, group.Key))];
         IReadOnlyList<string> names = ColorNames.Find([.. sorted.Select(group => group.Key)], picture);
         ColorGroup[] groups = [.. sorted.Zip(names, (group, name) => new ColorGroup(group.Path, name, group.Tones, group.Main))];
-        return new RecipeColors(fileName, text, groups.SelectMany(group => group.Tones).ToDictionary(tone => tone.Path, WriteColor), groups);
+        Color[] fixedColors =
+        [
+            .. recipe.Where(other => other.Key != fileName).SelectMany(other => FindWrittenColors(Encoding.UTF8.GetString(other.Value)))
+                .Concat(FindWrittenColors(text).Except(groups.SelectMany(group => group.Tones).Select(tone => tone.Color)))
+                .Distinct(),
+        ];
+        return new RecipeColors(fileName, text, groups.SelectMany(group => group.Tones).ToDictionary(tone => tone.Path, WriteColor), fixedColors, groups);
     }
 
     /// <summary>Gives the same with one other color.</summary>
     /// <param name="group">The changed color.</param>
     public RecipeColors With(ColorGroup group)
     {
-        return new RecipeColors(FileName, firstText, firstColors, [.. Groups.Select(old => old.Path == group.Path ? group : old)]);
+        return new RecipeColors(FileName, firstText, firstColors, FixedColors, [.. Groups.Select(old => old.Path == group.Path ? group : old)]);
+    }
+
+    /// <summary>
+    /// Lists every color that can be in the picture. What can be around everything comes first, because that is the most likely one where two are
+    /// the same. The list of other colors of the same picture has the same order.
+    /// </summary>
+    /// <returns>Each color with a number for its material. A fixed color has a number of its own.</returns>
+    public IReadOnlyList<(Color Color, int Material)> ListAll()
+    {
+        return
+        [
+            .. FixedColors.Select((color, index) => (color, Groups.Count + index)),
+            .. Groups.Index().OrderByDescending(group => FindLastName(group.Item)).SelectMany(
+                group => group.Item.Tones.Select(tone => (tone.Color, group.Index))),
+        ];
     }
 
     /// <summary>Gives the file with these colors. Everything else in it is as before, down to the last space.</summary>
@@ -106,7 +133,7 @@ internal sealed class RecipeColors : IEquatable<RecipeColors>
             .OrderBy(color => IsLast(color.Group))
             .ThenByDescending(color => color.Pixels)
             .Select(color => color.Group);
-        return new RecipeColors(FileName, firstText, firstColors, [.. sorted]);
+        return new RecipeColors(FileName, firstText, firstColors, FixedColors, [.. sorted]);
     }
 
     public bool Equals(RecipeColors? other)
@@ -126,9 +153,22 @@ internal sealed class RecipeColors : IEquatable<RecipeColors>
         return Groups.SelectMany(group => group.Tones).Aggregate(firstText.GetHashCode(), HashCode.Combine);
     }
 
+    private static IEnumerable<Color> FindWrittenColors(string text)
+    {
+        return WrittenColor().Matches(text).Select(match => DataColorConverter.Read(match.Groups[1].Value)).OfType<Color>();
+    }
+
+    [GeneratedRegex("\"(#[0-9a-fA-F]+)\"")]
+    private static partial Regex WrittenColor();
+
     private static bool IsLast(ColorGroup group)
     {
-        return LastNames.Contains(group.Path.Split('/')[^1]);
+        return FindLastName(group) >= 0;
+    }
+
+    private static int FindLastName(ColorGroup group)
+    {
+        return Array.IndexOf(LastNames, group.Path.Split('/')[^1]);
     }
 
     private static Dictionary<Color, int> CountPixels(IEnumerable<Image> pictures)

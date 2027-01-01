@@ -15,7 +15,7 @@ internal sealed class MovingPicture(GraphicsDevice graphics, MovementFrames fram
     /// <summary>So long the last frame stays when the movement has an end.</summary>
     private const float SecondsAfterEnd = 0.5f;
 
-    private readonly SheetTexture texture = new(graphics, frames.Strip, isPixelArt);
+    private SheetTexture texture = new(graphics, frames.Strip, isPixelArt);
 
     /// <summary>How many steps the movement is old, or null while it stands still.</summary>
     private long? steps;
@@ -33,9 +33,20 @@ internal sealed class MovingPicture(GraphicsDevice graphics, MovementFrames fram
     /// <summary>The part of the strip that shows now.</summary>
     public PixelRegion Frame => steps is long played ? frames.Frames[FindFrame(played)] : frames.Still;
 
+    public override void ChangeImage(GraphicsDevice graphics, Image image)
+    {
+        texture.Dispose();
+        texture = new SheetTexture(graphics, image, isPixelArt);
+    }
+
     public override Sprite GetSprite(float scale)
     {
         return new Sprite(texture.Get(scale)) { Region = Frame };
+    }
+
+    public override void GoOnFrom(ShownPicture before)
+    {
+        steps = before is MovingPicture moving ? moving.steps : null;
     }
 
     public override void Step()

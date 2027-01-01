@@ -184,6 +184,72 @@ public sealed class ColoringTests : IClassFixture<NewGameTemplate>, IDisposable
         Assert.False(editor.Editor.Coloring.Draft!.History.CanUndo);
     }
 
+    /// <summary>Nobody waits for the drawing, which can take many seconds. It follows when the mouse is let go.</summary>
+    [Theory]
+    [InlineData("red-house")]
+    [InlineData("talking-baker")]
+    [InlineData("cartoon-clod")]
+    public void NewColorsShowWhileSomebodyStillDrags(string name)
+    {
+        TestEditor editor = Start();
+        OpenColors(editor, name);
+        ColoringPage page = editor.Editor.Coloring;
+        ShownPicture before = page.Shown.Shown!;
+        editor.Click(Colors(editor).Groups[0].Name);
+        ScreenArea square = editor.Get("square").Area;
+        editor.PointAt("square", 0.2f, 0.2f);
+        string place = string.Create(CultureInfo.InvariantCulture, $"{square.Left + (square.Width * 0.8f):0} {square.Center.Y:0}");
+
+        editor.Play($"hold press for 400 steps\nmove mouse to {place}\nwait 2 steps");
+        page.Shown.Wait();
+        editor.Play("wait 2 steps");
+        page.Shown.Wait();
+        editor.Play("wait 1 step");
+
+        Assert.True(Colors(editor).IsChanged);
+        Assert.False(page.IsExact);
+        Assert.True(Contains(page.Shown.ChangedImage!, Colors(editor).Groups[0].Color));
+        Assert.Same(before, page.Shown.Shown);
+
+        // With another size, the picture would be stretched.
+        if (before is StillPicture)
+        {
+            Assert.Equal(before.Size, new System.Numerics.Vector2(page.Shown.ChangedImage!.Width, page.Shown.ChangedImage.Height));
+        }
+
+        editor.Play("wait 400 steps");
+        editor.FinishReading();
+        Assert.True(page.IsExact);
+        Assert.Null(page.Shown.ChangedImage);
+        Assert.Null(page.Shown.Problem);
+    }
+
+    /// <summary>An exact drawing can have its parts at other places, so it must never lend only its image to the one before.</summary>
+    [Fact]
+    public void AnExactDrawingBringsItsOwnPlacesAndTheMovementGoesOn()
+    {
+        TestEditor editor = Start();
+        OpenColors(editor, "cartoon-clod");
+        ChosenPicture shown = editor.Editor.Coloring.Shown;
+        editor.Play("wait 20 steps");
+        FigurePicture quick = (FigurePicture)shown.Shown!;
+        PictureContents library = shown.Contents!;
+
+        SetColor(editor, Colors(editor).Groups[0].Name, Blue);
+
+        FigurePicture exact = (FigurePicture)shown.Shown!;
+        Assert.NotSame(library, shown.Contents);
+        Assert.NotSame(quick, exact);
+        Assert.Null(shown.ChangedImage);
+        Assert.False(exact.IsStill);
+
+        editor.GiveKeyboardTo("Undo");
+        editor.PressKeys("enter");
+        editor.FinishReading();
+        Assert.Same(library, shown.Contents);
+        Assert.NotSame(exact, shown.Shown);
+    }
+
     [Theory]
     [InlineData("", "Write a name")]
     [InlineData("RED house", "There is a picture called Red house already")]

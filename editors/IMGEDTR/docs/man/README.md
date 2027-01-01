@@ -47,7 +47,7 @@ Press **Change colors** on the right. The picture is then large in the middle, a
 
 The new picture is in the library at once, and the first one stays as it is. You can copy the new one into a game like any other.
 
-Movements and pieces are on the left and show the new colors. A picture with many movements takes some seconds to be drawn again, and the line below it says so. **Back to the library** keeps your colors until you close IMGEDTR.
+Movements and pieces are on the left and show the new colors. You see a new color at once. It comes close at first, and then the exact picture is drawn, which takes some seconds for one with many movements. The line below the picture says which one you see. **Back to the library** keeps your colors until you close IMGEDTR.
 
 Eight cartoon plants and stones are drawn by code. Their colors cannot be changed here, and a line says so.
 
