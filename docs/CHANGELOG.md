@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.0.0 to 27.1.0.18.
+Versions after 27.1.0.0 to 27.1.0.19.
 
 ### Added
 
@@ -37,7 +37,7 @@ Versions after 27.1.0.0 to 27.1.0.18.
 - `Shvlchck.Placeholders`, which draws blocks, plain cards, plain rooms and plain worlds until a game has pictures, and [`WalkingPicture`](man/AI-Guide.md#a-picture-instead-of-a-block), which shows a person of the library who stands and walks.
 - A clock with laps and checkpoints for any game, also for a ball on a course or somebody who runs.
 - [`MenuFlow` and `PlayerPages`](man/AI-Guide.md#from-one-menu-to-the-next) lead from one menu to the next and make the pages for settings, keys and the manual, so that a game no longer needs its own code for it.
-- [IMGEDTR](../editors/IMGEDTR/docs/man/README.md), the Image Editor, shows every picture of the library on cards, with kinds, filters and a search. Figures move, a person shows how large things are, and a button copies the command that puts a picture into a game. It starts from the source and has no download yet.
+- [IMGEDTR](../editors/IMGEDTR/docs/man/README.md), the Image Editor, shows every picture of the library on cards, with kinds, filters and a search. Figures move, a person shows how large things are, and a button copies a picture into a game, or puts it in the place of a stand-in. It can also copy the command that does the same. It starts from the source and has no download yet.
 - `ProgramBar` and `Card` in `Shvlchck.Panels`, the bar at the top and the cards that our editors share.
 - `AnimationSheet` says where a single frame is, with `GetFrame`, `Origin` and `PixelsPerUnit`.
 - [A walk that plays like a person](dev/DEVELOPMENT.md#walk-through-the-games-like-a-person), for work on the engine: it opens Common Ground and Starter in a real window, presses the buttons of every space, and makes a page with a picture of each.

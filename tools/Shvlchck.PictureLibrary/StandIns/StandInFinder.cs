@@ -1,9 +1,8 @@
 // 270101_code
 // 270101_documentation
 using System.Text.RegularExpressions;
-using Shvlchck.Cli.New.Corners;
 
-namespace Shvlchck.Cli.StandIns;
+namespace Shvlchck.PictureLibrary;
 
 /// <summary>Finds everything in a game that only stands in for real pictures and sounds.</summary>
 /// <remarks>There are two kinds: files whose names begin with <c>placeholder_</c>, and lines that draw with the library Shvlchck.Placeholders.</remarks>
@@ -11,6 +10,9 @@ internal sealed partial class StandInFinder
 {
     /// <summary>What the name of every file begins with that stands in for another.</summary>
     public const string Prefix = "placeholder_";
+
+    /// <summary>The part of the guide that shows how a picture takes the place of a block.</summary>
+    public const string GuideSection = "A picture instead of a block";
 
     private const string Library = "Shvlchck.Placeholders";
     private const string Json = ".json";
@@ -124,7 +126,7 @@ internal sealed partial class StandInFinder
 
             if (methods.Contains("Draw"))
             {
-                parts.AddRange(CornerCode.FindTypes(code).Select(type => $@"\bnew {type}\("));
+                parts.AddRange(CodeTypes.Find(code).Select(type => $@"\bnew {type}\("));
             }
         }
 

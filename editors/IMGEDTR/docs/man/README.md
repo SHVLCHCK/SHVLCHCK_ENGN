@@ -2,7 +2,7 @@
 
 # IMGEDTR
 
-IMGEDTR is the Image Editor. It shows every picture of our library, which any game can copy: people, animals, houses, plants, a fence, things and ground. It changes nothing yet. Changing colors, sets and your own pictures come later, as [the plan](../../../../docs/dev/IMGEDTR-Plan.md) says.
+IMGEDTR is the Image Editor. It shows every picture of our library, which any game can copy: people, animals, houses, plants, a fence, things and ground. It can copy them into games, but it changes no picture yet. Changing colors, sets and your own pictures come later, as [the plan](../../../../docs/dev/IMGEDTR-Plan.md) says.
 
 ## Start it
 
@@ -30,9 +30,21 @@ Click a card. The picture is then large on the right, with what is known about i
 
 Below are its **Movements**, with the **Side** to which somebody looks, or its **Pieces**. Choose one to see it. The names are those in the files, which a game uses too. Scroll down if the list is not in sight.
 
-## Use one in a game
+## Copy it into a game
 
-**Copy the command** puts a command on the clipboard. Paste it into the Command Prompt in the engine's folder, and write the folder of your game in the place of `games/MyGame`. [The page about commands](../../../../docs/man/Command-Line.md#pictures) says more.
+Below the large picture is **Copy into a game**. Choose your game under **Game** and press **Copy**. The games in the engine's folder are in the list. For a game somewhere else, press **Another folder** once and choose its folder. IMGEDTR remembers it.
+
+The picture is then in the folder `data/pictures` of the game. Below the buttons is one line that shows it in the game, and **Copy the line** puts this line on the clipboard. When the game has a file with the same name that differs, IMGEDTR asks before it replaces it. A main character is copied only from the **Reserved** tab, and only after a question.
+
+## Put it in the place of a stand-in
+
+A new game has blocks, circles and other things that only stand in for real pictures. For a chosen game, **Put it in the place of a stand-in** lists those that are files. Choose one, choose the picture on the left, and press **Swap it in**. The game's files that named the stand-in now name your picture. Look at the game afterward, because the picture can have another size.
+
+Blocks that the code draws have no file. The list below says which lines draw them.
+
+## For an AI, or by hand
+
+Further down on the right, **Copy the command** puts a command on the clipboard that copies the picture, with the chosen game at its end. Paste it into the Command Prompt in the engine's folder. [The page about commands](../../../../docs/man/Command-Line.md#pictures) says more.
 
 **Open its folder** shows the files of the picture.
 

@@ -16,6 +16,7 @@ A new game begins nearly empty. It takes the places that it needs from Common Gr
 |---|---|---|
 | `Shvlchck.Placeholders` | Draws blocks, plain fights, plain cards, plain rooms and plain worlds | The libraries of what it draws |
 | `tools/Shvlchck.Cli` | The commands. `New/` has `new`, `Places/` has `add`, and `StandIns/` has `placeholders` and `swap` | |
+| `tools/Shvlchck.PictureLibrary/StandIns` | Finds stand-ins and swaps them, for the commands and for IMGEDTR | |
 | `games/Blank` | The nearly empty game that `new` copies. It is a real game with tests of its own | |
 
 ## Public names
@@ -53,6 +54,7 @@ A new game begins nearly empty. It takes the places that it needs from Common Gr
 
 - **There are two kinds of stand-ins.** A file has a name that begins with `placeholder_`. A block has no file, so the line of code that draws it is named, with the part of the guide that shows a picture there.
 - **Lines that only mark something do not count,** such as a grid, a ring or the health above a head.
+- **IMGEDTR swaps with the same code,** for stand-ins that are pictures. [The editors](Editors.md) has the decisions.
 - **`swap` changes the name in the code, the data and the tests,** deletes the old files, and refuses a picture without a movement that the game uses.
 - **Files with only numbers and texts need no swap.** They are named at the end of the list.
 

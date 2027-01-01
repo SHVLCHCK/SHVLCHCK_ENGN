@@ -21,13 +21,16 @@ internal sealed class TestEditor : IDisposable
     /// <param name="height">The height of the window.</param>
     /// <param name="displayScale">How large the system shows everything.</param>
     /// <param name="data">Other data than that of the editor, or null.</param>
-    public TestEditor(bool canDraw = false, int width = 1280, int height = 720, float displayScale = 1f, GameData? data = null)
+    /// <param name="player">The files of a player, or null for a test that must not write outside.</param>
+    public TestEditor(
+        bool canDraw = false, int width = 1280, int height = 720, float displayScale = 1f, GameData? data = null, PlayerFiles? player = null)
     {
         game = HeadlessGame.Start(
             start => new ImageEditor(start),
             canTakeScreenshots: canDraw,
             screenSize: new ScreenSize(width, height) { DisplayScale = displayScale },
-            data: data);
+            data: data,
+            playerFiles: player);
         Play("wait 1 step");
     }
 

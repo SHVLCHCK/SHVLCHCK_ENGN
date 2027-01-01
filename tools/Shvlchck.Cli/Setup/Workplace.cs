@@ -1,5 +1,7 @@
 // 261226_code
 // 261226_documentation
+using Shvlchck.PictureLibrary;
+
 namespace Shvlchck.Cli.Setup;
 
 /// <summary>Where the engine is, and where commands may save what they make.</summary>
@@ -13,7 +15,7 @@ internal sealed record Workplace(string EngineFolder, string? OutsideGameFolder)
 {
     /// <summary>The file in the folder of such a game that holds the path of the engine's folder, and nothing else.</summary>
     /// <remarks>The game's Directory.Build.props and tests/Shared/SavedSchema.cs use the same name.</remarks>
-    public const string EngineFolderFileName = "engine-folder.txt";
+    public const string EngineFolderFileName = GameSources.EngineFolderFileName;
 
     private const string SolutionFileName = "Shvlchck.slnx";
 

@@ -10,6 +10,8 @@
     <!-- Which files the engine's intro has. -->
     <Compile Include="../../src/Shvlchck.Engine/Intro/IntroVideoFile.cs" Link="Export/IntroVideoFile.cs" />
     <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
+    <!-- Its tests compare what the button of the editor does with what the commands do. -->
+    <InternalsVisibleTo Include="Shvlchck.IMGEDTR.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Places.Tests" />
   </ItemGroup>
 
@@ -37,6 +39,8 @@
     <Compile Include="../../src/Shvlchck.Graphics/Pieces/*.cs" LinkBase="Pictures/Pieces" />
     <Compile Include="../Shvlchck.PictureLibrary/Picture*.cs" LinkBase="Pictures/Library" />
     <Compile Include="../Shvlchck.PictureLibrary/LibraryPictures.cs" LinkBase="Pictures/Library" />
+    <!-- The placeholders and swap commands use the same code as the button in IMGEDTR. -->
+    <Compile Include="../Shvlchck.PictureLibrary/StandIns/*.cs" LinkBase="StandIns/Shared" />
     <!-- The check command looks at the pages for settings and for the manual with the engine's own code. The Menus library needs Graphics. -->
     <Compile Include="../../src/Shvlchck.Menus/ControlsFile.cs" Link="Data/Settings/ControlsFile.cs" />
     <Compile Include="../../src/Shvlchck.Menus/ManualScreen.cs" Link="Data/Settings/ManualScreen.cs" />

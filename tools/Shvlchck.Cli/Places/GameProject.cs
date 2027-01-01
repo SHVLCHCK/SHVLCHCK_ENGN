@@ -1,16 +1,14 @@
 // 270101_code
 // 270101_documentation
-using Shvlchck.Cli.Export;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Core.Data;
+using Shvlchck.PictureLibrary;
 
 namespace Shvlchck.Cli.Places;
 
 /// <summary>The folders and names of a game that the new command made, or of any other game.</summary>
 internal sealed class GameProject
 {
-    private const string Extension = ".csproj";
-
     private GameProject(Workplace workplace, GameFolder game, string folder, string code, string testsFolder)
     {
         Workplace = workplace;
@@ -36,10 +34,13 @@ internal sealed class GameProject
     public string TestsFolder { get; }
 
     /// <summary>Gets the whole path of the folder with the code.</summary>
-    public string SourceFolder => Path.Combine(Folder, ExportedProgram.SourceFolderName);
+    public string SourceFolder => Path.Combine(Folder, GameSources.SourceFolderName);
 
     /// <summary>Gets the whole path of the project file.</summary>
-    public string ProjectFile => Path.Combine(SourceFolder, Code + Extension);
+    public string ProjectFile => Path.Combine(SourceFolder, Code + GameSources.ProjectExtension);
+
+    /// <summary>Gets what a swap of a stand-in has to know about the game.</summary>
+    public GameSources Sources => new(Game, Folder, TestsFolder);
 
     /// <summary>Opens a game.</summary>
     /// <param name="folder">The folder of the game, or its src or data folder.</param>
@@ -51,16 +52,13 @@ internal sealed class GameProject
         GameFolder game = GameFolder.Open(folder);
         string source = Path.GetDirectoryName(game.DataFolder)!;
         string root = Path.GetDirectoryName(source)!;
-        string project = Directory.EnumerateFiles(source, "*" + Extension).FirstOrDefault()
-            ?? throw new PlaceException($"There is no project file in '{source}'. Choose the folder of a game that the new command made.");
+        string project = GameSources.FindProjectFile(source) ?? throw new PlaceException(GameSources.DescribeNoProject(source));
         string code = Path.GetFileNameWithoutExtension(project);
 
         Workplace workplace = Workplace.FindFrom(root);
 
         // A game with a folder of its own has its tests inside, and one in the engine's repository has them beside all others.
-        string testsFolder = workplace.OutsideGameFolder is null
-            ? Path.Combine(workplace.EngineFolder, "tests", $"Shvlchck.{code}.Tests")
-            : Path.Combine(root, "tests");
+        string testsFolder = GameSources.FindTestsFolder(root, code, workplace.EngineFolder, workplace.OutsideGameFolder is not null);
         return new GameProject(workplace, game, root, code, testsFolder);
     }
 }

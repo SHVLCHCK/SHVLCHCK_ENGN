@@ -14,6 +14,9 @@
     <!-- The engine fills in what the player does, which games can only read. -->
     <InternalsVisibleTo Include="Shvlchck.Engine" />
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+    <!-- Its button copies pictures into the folders of games. -->
+    <InternalsVisibleTo Include="IMGEDTR" />
+    <InternalsVisibleTo Include="Shvlchck.IMGEDTR.Tests" />
     <!-- A copy of a picture has to find the schemas of its game, as a copy of an effect does. -->
     <InternalsVisibleTo Include="Shvlchck.PictureLibrary" />
     <InternalsVisibleTo Include="Shvlchck.PictureLibrary.Tests" />

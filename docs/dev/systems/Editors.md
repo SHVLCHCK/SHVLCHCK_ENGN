@@ -8,7 +8,7 @@
 
 </div>
 
-Editors make things that games use. They are in `editors/` and are built with the engine like a game. There are three today: **SFXEDTR** for special effects, **IMGEDTR** for images, which shows its [library of pictures](../../man/Pictures.md) and changes nothing yet, and **the shelf**, which shows our editors and games as cartridges and starts new games. The rebuilt Soundtrack Editor comes later. [The plan](../Plan.md) says when.
+Editors make things that games use. They are in `editors/` and are built with the engine like a game. There are three today: **SFXEDTR** for special effects, **IMGEDTR** for images, which shows its [library of pictures](../../man/Pictures.md) and copies pictures into games, and **the shelf**, which shows our editors and games as cartridges and starts new games. The rebuilt Soundtrack Editor comes later. [The plan](../Plan.md) says when.
 
 ## Libraries
 
@@ -46,7 +46,11 @@ None. Editors are programs, and games never use their code.
 - **A person stands beside what has a size:** pixel art with pieces or movements, seen from above or from the side. The files of cartoons do not say how large they are.
 - **Reserved pictures are only in their own tab.** When a search finds nothing in one tab but something in the other, the page says so.
 - **A new picture needs no change in the editor.** It is there after the next start.
-- **The command under a picture is for the engine's folder,** because the editor has no download yet.
+- **The command under a picture is for the engine's folder,** because the editor has no download yet. It names the chosen game.
+- **The button does what the command does, with the same code.** A copy and a swap are in `Shvlchck.PictureLibrary`, and tests compare the files. Only reserved pictures differ: the button asks first, and the command needs `--reserved`.
+- **A swap takes no main character,** as the command takes none.
+- **Nothing is written while the editor is only tested,** without a player folder, as in SFXEDTR.
+- **Choosing a game is shared,** as `GameList` and `GameChoice` in `Shvlchck.Panels`.
 
 **The library of pictures**
 
@@ -58,8 +62,9 @@ None. Editors are programs, and games never use their code.
 - **Reserved pictures are our main characters.** No list shows them unless somebody asks.
 - **[The page with every picture](../../man/Pictures.md) is made from the cards,** and a test says when it is old.
 - **`pictures <picture> <program>` copies,** like `effects`. `PictureCopies` finds what is beside a picture by its schema and changes only `$schema`, because all other paths already start at the data folder. `PictureAdvice` has the lines that say how to show it.
-- **All files are copied or none.** `GameFolder` in `Shvlchck.Core` knows the folder of a game, its schemas and what is there. Effects use it too, and so will the button in IMGEDTR.
+- **All files are copied or none.** `GameFolder` in `Shvlchck.Core` knows the folder of a game, its schemas and what is there. Effects use it too, and so does the button in IMGEDTR.
 - **`PictureFiles` says what a picture consists of:** pieces, movements or joints. The command, the editor and the page ask it, and `PieceShow` lays pieces side by side for the page and the editor.
+- **The swap code is shared as source** with the command line, which must build before SDL3 is there: `StandIns/` has the finder, the swap and the folders of a game, and `PictureAdvice` is beside it.
 - **The command does not draw.** It shares the code as source, because the tools that draw need SDL3, which `setup` may not have brought yet.
 
 **The shelf**

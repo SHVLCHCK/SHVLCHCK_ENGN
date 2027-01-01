@@ -11,7 +11,7 @@ namespace Shvlchck.Cli.StandIns;
 internal sealed class StandInsCommand(TextWriter output, TextWriter errors)
 {
     /// <summary>The part of the guide that shows how a picture takes the place of a block.</summary>
-    public const string GuideSection = "A picture instead of a block";
+    public const string GuideSection = StandInFinder.GuideSection;
 
     /// <summary>Lists every stand-in, with the lines that use it.</summary>
     /// <param name="gameFolder">The folder of the game.</param>
@@ -45,7 +45,14 @@ internal sealed class StandInsCommand(TextWriter output, TextWriter errors)
             Workplace workplace = project.Workplace;
             StandIn old = FindStandIn(new StandInFinder(workplace.EngineFolder, project.SourceFolder), oldName, workplace);
             using GameData library = GameData.OpenFolder(Path.Combine(workplace.EngineFolder, LibraryPictures.DataFolder));
-            SwapResult result = new StandInSwap(project, library).Swap(old, newName, canReplace);
+            SwapResult result = new StandInSwap(project.Sources, library).Swap(old, newName, canReplace);
+
+            if (result.InTheWay.Count > 0)
+            {
+                throw new StandInException(
+                    $"Nothing was swapped, because {project.Game.Title} has other files with these names: {string.Join(", ", result.InTheWay)}. "
+                        + $"Add {AddCommand.ReplaceOption} at the end to replace them, which cannot be undone.");
+            }
 
             output.WriteLine($"Swapped {old.Name} for {string.Join(" and ", result.NewFiles)}.");
             Write("These files name it now", result.Changed);
@@ -90,8 +97,8 @@ internal sealed class StandInsCommand(TextWriter output, TextWriter errors)
         return found switch
         {
             [StandIn only] => only,
-            [] => throw new PlaceException(DescribeUnknown(finder, name, wanted, all, workplace)),
-            _ => throw new PlaceException(
+            [] => throw new StandInException(DescribeUnknown(finder, name, wanted, all, workplace)),
+            _ => throw new StandInException(
                 $"There are several stand-ins with this name: {string.Join(", ", found.Select(standIn => standIn.Files[0]))}. Write the folder too."),
         };
     }
@@ -181,7 +188,7 @@ internal sealed class StandInsCommand(TextWriter output, TextWriter errors)
             use(GameProject.Open(gameFolder));
             return ExitCode.Success;
         }
-        catch (Exception exception) when (exception is PlaceException or SetupException or ShvlchckException or IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is PlaceException or StandInException or SetupException or ShvlchckException or IOException or UnauthorizedAccessException)
         {
             errors.WriteLine(exception.Message);
             return ExitCode.Failed;

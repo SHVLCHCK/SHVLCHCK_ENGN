@@ -30,12 +30,6 @@
       "minimum": 20,
       "maximum": 2000
     },
-    "commandHeight": {
-      "description": "The height of the part with the command below the chosen picture, at the start.",
-      "type": "number",
-      "minimum": 20,
-      "maximum": 2000
-    },
     "searchHeight": {
       "description": "The height of the part with the search above the cards.",
       "type": "number",
@@ -178,7 +172,6 @@
     "libraryWidth",
     "chosenWidth",
     "leastAreaWidth",
-    "commandHeight",
     "searchHeight",
     "leastCardWidth",
     "cardPictureShape",

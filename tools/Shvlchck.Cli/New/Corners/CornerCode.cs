@@ -1,6 +1,7 @@
 // 270101_code
 // 270101_documentation
 using System.Text.RegularExpressions;
+using Shvlchck.PictureLibrary;
 
 namespace Shvlchck.Cli.New.Corners;
 
@@ -57,7 +58,7 @@ internal static partial class CornerCode
     /// <summary>Finds the names of all types that a C# file declares.</summary>
     public static IEnumerable<string> FindTypes(string code)
     {
-        return Declarations().Matches(code).Select(match => match.Value);
+        return CodeTypes.Find(code);
     }
 
     /// <summary>Finds all words in a C# file, without the lines that only prepare a type for reading files.</summary>
@@ -104,9 +105,6 @@ internal static partial class CornerCode
             return library == "Shvlchck.Engine" || Regex.IsMatch(code, $@"(?m)^using {Regex.Escape(library)}[;.]") ? reference.Value : "";
         }));
     }
-
-    [GeneratedRegex(@"(?<=^(internal|public) ((sealed|static|abstract|partial|readonly) )*(class|record struct|record|struct|enum|interface) )\w+", RegexOptions.Multiline)]
-    private static partial Regex Declarations();
 
     [GeneratedRegex(@"\w+")]
     private static partial Regex Words();

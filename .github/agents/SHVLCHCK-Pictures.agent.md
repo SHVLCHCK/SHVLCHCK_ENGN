@@ -15,7 +15,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Own IMGEDTR in `editors/IMGEDTR/src` with its test project, the library in `editors/IMGEDTR/src/data/pictures`, its schemas, `editors/IMGEDTR/art`, the command `pictures`, and the tools `Shvlchck.PictureLibrary`, `Shvlchck.PixelArt` and `Shvlchck.CartoonArt`. A game that only needs a picture needs [the page](../../docs/man/Pictures.md) and [the command](../../docs/man/Command-Line.md#pictures), and not this file.
+Own IMGEDTR in `editors/IMGEDTR/src` with its test project, the library in `editors/IMGEDTR/src/data/pictures`, its schemas, `editors/IMGEDTR/art`, the command `pictures`, the code that copies and swaps for the commands and IMGEDTR in `tools/Shvlchck.PictureLibrary`, and the tools `Shvlchck.PictureLibrary`, `Shvlchck.PixelArt` and `Shvlchck.CartoonArt`. A game that only needs a picture needs [the page](../../docs/man/Pictures.md) and [the command](../../docs/man/Command-Line.md#pictures), and not this file.
 
 [The editors](../../docs/dev/systems/Editors.md) has the decisions that hold, with their reasons, and what is still weak. [The guide for developers](../../docs/dev/DEVELOPMENT.md#the-library-of-pictures) has the files of a picture, the commands, and the steps to add one.
 
@@ -44,6 +44,8 @@ Each of these has tests, but for the last three.
 - **Reserved pictures stay in their tab.** No list, number or sentence of another tab names one.
 - **Pixel art gets larger only by whole numbers.**
 - **No button for what does not work yet.**
+- **A button does what the command does, with the same code.** A change to copying or swapping goes into `Shvlchck.PictureLibrary`, and a test compares the button with the command.
+- **Nothing of a game is replaced without a question.** Tests work with copies of games in temporary folders only.
 
 ## What a new game adds
 

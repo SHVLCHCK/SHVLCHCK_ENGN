@@ -8,7 +8,7 @@
 
 </div>
 
-This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far:** the library, the command that copies a picture, and since 27.1.0.18 the editor itself, which shows every picture and changes nothing. [Its manual](../../editors/IMGEDTR/docs/man/README.md) says what it can do. The rest is still a plan. In it, "I" is Claude and "you" is csb.
+This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far:** the library, the command that copies a picture, and since 27.1.0.19 the editor, which shows every picture and copies it into a game. [Its manual](../../editors/IMGEDTR/docs/man/README.md) says what it can do. The rest is still a plan. In it, "I" is Claude and "you" is csb.
 
 | CONTENTS |
 |---|
@@ -31,7 +31,7 @@ This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far
 
 - A library of pictures that any game can copy, and an editor to look through it, change colors and copy.
 - The first version starts with **161 pictures we already have**. [This page](../man/Pictures.md) shows them all.
-- **Steps 1 and 2 are done** since 2027-01-01, and so is the command of step 3. [The editors](systems/Editors.md) has what was decided in it.
+- **Steps 1 to 3 are done** since 2027-01-01. [The editors](systems/Editors.md) has what was decided in it.
 - **7 steps, about 11 hours** (9 to 13).
 - Later you can ask for a whole theme overnight, such as "add city pictures".
 - It is part of [the foundation round](Plan.md#the-foundation-round): step 1 is step F11, the command of step 3 comes next as F18a, and steps 2 to 7 are F17 to F22. F19b, a step that fills the gaps of the library, comes before step 5. [Chapter 3 there](Plan.md#3-the-steps) wins where the two differ.
@@ -151,7 +151,7 @@ Times are building time, estimated from the SFXEDTR steps. Each step is its own 
 |---|---|---|---|
 | 1. Collect the library. **Done** | A page with an image of every picture, and the `pictures` command listing them | Opus 5.6, high | 2 |
 | 2. The editor opens. **Done** | The Library page with cards, tags, the Reserved tab, search and moving figures. **You judge the look** | Opus 5.6, medium | 1.5 |
-| 3. Copy into a game. The command is **done** | The button and the command put pictures into a game that then shows them. The AI pages are written | Sonnet 5.6, high | 1 |
+| 3. Copy into a game. **Done** | The button and the command put pictures into a game that then shows them. The AI pages are written | Sonnet 5.6, high | 1 |
 | 4. Change colors | Recolor a house, see it beside a person, save it as a new one | Opus 5.6, high | 2 |
 | 5. Sets and the map | Draw a fenced yard with gates, on any ground | Opus 5.6, medium | 1.5 |
 | 6. Your own and new pictures | Drop in a PNG and it is in the library. The New tab, with Keep, Redo and Remove | Sonnet 5.6, medium | 1.25 |

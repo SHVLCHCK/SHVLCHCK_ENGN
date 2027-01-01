@@ -228,6 +228,8 @@ public sealed class ImageEditorTests
     {
         if (withMouse)
         {
+            // What is further down a side is scrolled into sight first, as the wheel would.
+            editor.GiveKeyboardTo(control);
             editor.Click(control);
         }
         else

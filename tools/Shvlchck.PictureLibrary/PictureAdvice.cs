@@ -1,11 +1,10 @@
 // 270101_code
 // 270101_documentation
 using Shvlchck.Graphics;
-using Shvlchck.PictureLibrary;
 
-namespace Shvlchck.Cli.Pictures;
+namespace Shvlchck.PictureLibrary;
 
-/// <summary>How a game shows a picture that it just got.</summary>
+/// <summary>How a game shows a picture that it just got. The pictures command and IMGEDTR say it.</summary>
 /// <param name="Lines">What the game has now and how to use it, as sentences and lines for a data file.</param>
 /// <param name="Section">The section of the guide with an example.</param>
 /// <param name="Library">The library of the engine that it takes, or null when every game has it.</param>

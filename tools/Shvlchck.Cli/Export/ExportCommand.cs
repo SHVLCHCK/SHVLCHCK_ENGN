@@ -6,6 +6,7 @@ using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.StandIns;
 using Shvlchck.Cli.Videos;
+using Shvlchck.PictureLibrary;
 using Shvlchck.Core;
 using Shvlchck.Engine.Intro;
 using Shvlchck.Manuals;

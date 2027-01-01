@@ -2,37 +2,46 @@
 // 270101_documentation
 using System.Text;
 using System.Text.Json.Nodes;
-using Shvlchck.Cli.Places;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
-using Shvlchck.PictureLibrary;
 
-namespace Shvlchck.Cli.StandIns;
+namespace Shvlchck.PictureLibrary;
 
 /// <summary>What was done for a stand-in.</summary>
 /// <param name="NewFiles">The files that took its place, from the data folder.</param>
 /// <param name="Changed">The files of the game that name them now, from the folder of the game.</param>
 /// <param name="Deleted">The files of the stand-in, which are gone.</param>
 /// <param name="MissingMovements">The movements that the stand-in had and the new picture does not have.</param>
+/// <param name="InTheWay">The other files of the game with the names of the new picture. When there are any, nothing was swapped.</param>
 internal sealed record SwapResult(
-    IReadOnlyList<string> NewFiles, IReadOnlyList<string> Changed, IReadOnlyList<string> Deleted, IReadOnlyList<string> MissingMovements);
+    IReadOnlyList<string> NewFiles,
+    IReadOnlyList<string> Changed,
+    IReadOnlyList<string> Deleted,
+    IReadOnlyList<string> MissingMovements,
+    IReadOnlyList<string> InTheWay);
 
 /// <summary>Puts a picture of the library, or a file of the game, where a stand-in was. Everything that named the old file names the new one then.</summary>
+/// <remarks>The swap command and IMGEDTR use it.</remarks>
 /// <param name="project">The game.</param>
 /// <param name="library">The data folder with the library of pictures.</param>
-internal sealed class StandInSwap(GameProject project, GameData library)
+internal sealed class StandInSwap(GameSources project, GameData library)
 {
-    private const string PiecesSchema = "picture-pieces.schema.json";
-
     /// <summary>Swaps a stand-in.</summary>
     /// <param name="old">The stand-in.</param>
     /// <param name="newName">The name of a picture in the library, or the path of a file in the data folder of the game.</param>
     /// <param name="canReplace">Whether other files of the game with the names of the new picture may be replaced.</param>
-    /// <exception cref="PlaceException">It cannot be done. The message says why, and the game is as it was.</exception>
+    /// <exception cref="StandInException">It cannot be done. The message says why, and the game is as it was.</exception>
     public SwapResult Swap(StandIn old, string newName, bool canReplace)
     {
         Dictionary<string, byte[]> copies = [];
-        string[] newFiles = FindInGame(newName) ?? FindInLibrary(newName, canReplace, copies);
+        string[] inTheWay = [];
+        string[] newFiles = FindInGame(newName) ?? FindInLibrary(newName, canReplace, copies, out inTheWay);
+
+        if (inTheWay.Length > 0)
+        {
+            return new SwapResult([], [], [], [], inTheWay);
+        }
+
         Dictionary<string, string> names = PairFiles(old, newFiles, newName);
         string[] missing = CompareMovements(names, copies);
         string[] deleted = [.. old.Files.Select(file => $"src/data/{file}"), .. FindDescriptions(old)];
@@ -51,7 +60,7 @@ internal sealed class StandInSwap(GameProject project, GameData library)
 
         string[] changed = ChangeNames(names, deleted, changes);
         changes.Keep();
-        return new SwapResult([.. names.Values.Distinct()], changed, deleted, missing);
+        return new SwapResult([.. names.Values.Distinct()], changed, deleted, missing, []);
     }
 
     private static string? FindSchemaName(string json)
@@ -75,14 +84,14 @@ internal sealed class StandInSwap(GameProject project, GameData library)
         {
             return path.Length == 0
                 ? null
-                : throw new PlaceException($"'{path}' is not in the data folder of the game. Put it into {dataFolder} first, in a folder of your choice.");
+                : throw new StandInException($"'{path}' is not in the data folder of the game. Put it into {dataFolder} first, in a folder of your choice.");
         }
 
         return [.. Directory.EnumerateFiles(Path.GetDirectoryName(path)!, Path.GetFileNameWithoutExtension(path) + ".*")
             .Select(file => Path.GetRelativePath(dataFolder, file).Replace('\\', '/'))];
     }
 
-    private string[] FindInLibrary(string newName, bool canReplace, Dictionary<string, byte[]> copies)
+    private string[] FindInLibrary(string newName, bool canReplace, Dictionary<string, byte[]> copies, out string[] inTheWay)
     {
         LibraryPictures shelf = LibraryPictures.Load(library);
 
@@ -90,31 +99,31 @@ internal sealed class StandInSwap(GameProject project, GameData library)
         {
             IReadOnlyList<string> similar = shelf.FindSimilarNames(newName);
             string nearest = similar.Count == 0 ? "" : $" Did you mean {string.Join(", ", similar)}?";
-            throw new PlaceException(
+            throw new StandInException(
                 $"There is no picture '{newName}' in the library, and no such file in the data folder of {project.Game.Title}.{nearest} "
                     + "The pictures command without anything after it lists them all.");
         }
 
         if (picture.IsReserved)
         {
-            throw new PlaceException(
+            throw new StandInException(
                 $"'{picture.Name}' is one of our main characters, and those belong to our own stories. Choose another picture. If this game is one of "
                     + "our stories, copy it with the pictures command first, and then name its file here.");
         }
 
         CopiedFile[] files = [.. picture.FileNames.Select(name => new CopiedFile(name, library.ReadBytes(name)))];
-        string[] inTheWay = [.. files.Where(file => File.Exists(project.Game.GetPath(file.Name)) && !project.Game.Has(file)).Select(file => file.Name)];
+        inTheWay = canReplace
+            ? []
+            : [.. files.Where(file => File.Exists(project.Game.GetPath(file.Name)) && !project.Game.Has(file)).Select(file => file.Name)];
 
-        if (inTheWay.Length > 0 && !canReplace)
+        if (inTheWay.Length > 0)
         {
-            throw new PlaceException(
-                $"Nothing was swapped, because {project.Game.Title} has other files with these names: {string.Join(", ", inTheWay)}. "
-                    + $"Add {AddCommand.ReplaceOption} at the end to replace them, which cannot be undone.");
+            return [];
         }
 
         foreach (CopiedFile file in files)
         {
-            copies[file.Name] = project.Game.Adapt(file, PiecesSchema);
+            copies[file.Name] = project.Game.Adapt(file, PictureFiles.PiecesSchema);
         }
 
         return [.. files.Select(file => file.Name).Where(name => Path.GetFileNameWithoutExtension(name) == picture.Name)];
@@ -135,7 +144,7 @@ internal sealed class StandInSwap(GameProject project, GameData library)
             }
             else if (old.Uses.Any(use => use.Text.Contains($"\"{file}\"", StringComparison.Ordinal)))
             {
-                throw new PlaceException(
+                throw new StandInException(
                     $"Nothing was swapped. {old.Name} is a {extension} file, and '{newName}' has none. {DescribeNeed(extension)}");
             }
         }
@@ -163,7 +172,7 @@ internal sealed class StandInSwap(GameProject project, GameData library)
 
             if (FindSchemaName(oldText) != FindSchemaName(newText))
             {
-                throw new PlaceException(
+                throw new StandInException(
                     $"Nothing was swapped. {Path.GetFileName(oldFile)} follows {FindSchemaName(oldText)}, and {Path.GetFileName(newFile)} follows "
                         + $"{FindSchemaName(newText)}, so the game could not read it.");
             }

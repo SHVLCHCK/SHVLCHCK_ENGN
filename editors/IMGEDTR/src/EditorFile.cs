@@ -23,9 +23,6 @@ internal sealed record EditorFile
     [DataValue("How narrow these two can be made.", Minimum = 20, Maximum = 2000)]
     public required float LeastAreaWidth { get; init; }
 
-    [DataValue("The height of the part with the command below the chosen picture, at the start.", Minimum = 20, Maximum = 2000)]
-    public required float CommandHeight { get; init; }
-
     [DataValue("The height of the part with the search above the cards.", Minimum = 20, Maximum = 500)]
     public required float SearchHeight { get; init; }
 
@@ -103,4 +100,5 @@ internal sealed record ScalePerson
 /// <summary>The code that .NET generates for reading the data files of the editor.</summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(EditorFile))]
+[JsonSerializable(typeof(ImageMemory))]
 internal sealed partial class EditorJson : JsonSerializerContext;

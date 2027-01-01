@@ -1,6 +1,6 @@
 // 270101_code
 // 270101_documentation
-namespace Shvlchck.Cli.StandIns;
+namespace Shvlchck.PictureLibrary;
 
 /// <summary>A line of a file in a game.</summary>
 /// <param name="File">The path from the folder of the game, with slashes.</param>

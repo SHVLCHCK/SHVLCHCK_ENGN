@@ -119,6 +119,7 @@ public sealed partial class ManualTests
     [InlineData("Library/LibraryPage.cs", "… … with ", "Rest the mouse", "Click one")]
     [InlineData("EffectsEditor.cs", "The editor has not", "The program stopped", ", ")]
     [InlineData("../../../src/Shvlchck.Core/Data/GameFolder.cs")]
+    [InlineData("../../../src/Shvlchck.Panels/GameChoice.cs")]
     public void EveryMessageIsExplained(string file, params string[] leftOut)
     {
         string code = File.ReadAllText(Path.Combine(ManualFiles.EditorFolder, "src", file));
@@ -184,8 +185,8 @@ public sealed partial class ManualTests
         names.UnionWith(Enum.GetValues<EffectTheme>().Select(EffectNames.Describe));
         names.UnionWith(Enum.GetValues<ArtStyleName>().Select(EffectNames.Describe));
 
-        // The field of a color and the bar at the top belong to the engine.
-        foreach (string file in new[] { "ToolScreen.Colors.cs", "ToolScreen.Programs.cs" })
+        // The field of a color, the bar at the top and the choice of a game belong to the engine.
+        foreach (string file in new[] { "ToolScreen.Colors.cs", "ToolScreen.Programs.cs", "GameChoice.cs" })
         {
             string code = File.ReadAllText(Path.Combine(ManualFiles.EditorFolder, "..", "..", "src", "Shvlchck.Panels", file));
             names.UnionWith(Texts().Matches(code).Select(text => text.Groups["text"].Value.Split("##")[0]));

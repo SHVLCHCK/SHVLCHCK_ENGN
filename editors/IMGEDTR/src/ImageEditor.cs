@@ -1,6 +1,7 @@
 // 270101_code
 // 270101_documentation
 using Shvlchck.Core;
+using Shvlchck.Core.Data;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
 using Shvlchck.Manuals;
@@ -17,13 +18,14 @@ internal enum EditorPage
     New,
 }
 
-/// <summary>An editor for images. So far it shows every picture of our library, and changes nothing.</summary>
+/// <summary>An editor for images. It shows every picture of our library, and copies pictures into games.</summary>
 internal sealed class ImageEditor : Game
 {
     private const string ManualPageName = "README.md";
 
     private static readonly string[] PageNames = ["All", "Reserved", "New"];
 
+    private readonly GameStart gameStart;
     private readonly GameData data;
     private readonly EditorFile file;
     private readonly PanelStyle style;
@@ -33,6 +35,7 @@ internal sealed class ImageEditor : Game
 
     public ImageEditor(GameStart start)
     {
+        gameStart = start;
         data = start.Data;
         file = data.Read(EditorFile.FileName, EditorFile.Format);
         style = data.Read(PanelStyle.FileName, PanelStyle.Format);
@@ -81,6 +84,9 @@ internal sealed class ImageEditor : Game
         CardPictures cards = new(data, graphics, maker, file);
         cards.ReadLater(library.Pictures);
         ChosenPicture chosen = new(data, graphics, maker, new PeopleForScale(data, library, graphics, maker, file.Person));
+        GameList<GameFolder> games = CopyTarget.CreateList(gameStart);
+        string engineFolder = games.EngineFolder ?? string.Empty;
+        bool canWrite = gameStart.PlayerFiles.Folder.Length > 0;
         loaded = new Loaded(
             devices.Window,
             new ToolScreen(style, data, graphics),
@@ -88,7 +94,8 @@ internal sealed class ImageEditor : Game
             library,
             cards,
             chosen,
-            new ChosenPanel(chosen, painter, file, data.Folder),
+            new ChosenPanel(
+                chosen, painter, file, data.Folder, new PictureCopying(data, games, canWrite), new StandInSwapping(data, engineFolder, canWrite), engineFolder),
             new LibraryPage(library, cards, painter, file, isReserved: false),
             new LibraryPage(library, cards, painter, file, isReserved: true));
     }
@@ -104,6 +111,7 @@ internal sealed class ImageEditor : Game
         }
 
         screen.Zoom = parts.Bar.Zoom / 100f;
+        parts.Panel.Copying.ReadAnswers(input);
 
         // A new picture frees the one before. Later in the step, the page would still show the old one.
         Chosen.TakeOver();

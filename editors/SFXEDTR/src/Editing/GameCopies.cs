@@ -10,15 +10,11 @@ namespace Shvlchck.Editors.SFXEDTR;
 /// <summary>The part of the page of an effect that copies it into games and shows which ones have it.</summary>
 internal sealed class GameCopies(EffectLibrary library)
 {
-    private const string QuestionName = "gameFolder";
-
-    private static readonly FileQuestion FolderQuestion = new(QuestionName, FileQuestionKind.ChooseFolder);
     private static readonly string[] Answers = ["Replace it", "Cancel"];
 
     private ShelfEffect? effect;
-    private string[] gameNames = [];
+    private readonly GameChoice<GameEffects> choice = new(library.GameList);
     private string[] copyNotes = [];
-    private int game;
     private GameEffects? replaced;
     private string question = "";
 
@@ -43,24 +39,19 @@ internal sealed class GameCopies(EffectLibrary library)
         }
 
         screen.Heading("Copy into a game");
-        screen.Choice("Game", gameNames, ref game);
-        screen.BeginDisabled(game == 0 || !isSaved);
+        choice.Show(screen);
+        screen.BeginDisabled(choice.Chosen is null || !isSaved);
 
-        if (screen.Button("Copy"))
+        if (screen.Button("Copy") && choice.Chosen is GameEffects chosen)
         {
-            Copy(library.Games[game - 1], canReplace: false);
+            Copy(chosen, canReplace: false);
         }
 
         screen.Hint("Puts a copy into the folder data/effects of the game. The game keeps it, also when you change the effect here later.");
         screen.EndDisabled();
         screen.SameLine();
 
-        if (screen.Button("Another folder"))
-        {
-            window.AskForFile(FolderQuestion);
-        }
-
-        screen.Hint("Chooses a game that is not in the engine's folder.");
+        choice.ShowAnotherFolder(screen, window.AskForFile);
         screen.Note(isSaved ? LastNote : "Save your changes first. A game gets the saved version.");
 
         foreach (string note in copyNotes)
@@ -74,35 +65,19 @@ internal sealed class GameCopies(EffectLibrary library)
     /// <summary>Takes the folder that somebody chose in the window of the system.</summary>
     public void ReadAnswers(InputState input)
     {
-        foreach (FileAnswer answer in input.FileAnswers)
+        if (choice.ReadAnswers(input.FileAnswers) is not (var added, var problem))
         {
-            if (answer.Question != QuestionName)
-            {
-                continue;
-            }
-
-            LastNote = answer.Problem ?? "";
-
-            if (answer.Path is string path)
-            {
-                AddGame(path);
-            }
+            return;
         }
-    }
 
-    private void AddGame(string path)
-    {
-        try
+        if (added is null)
         {
-            GameEffects added = library.AddGame(path);
-            Compare();
-            game = library.Games.ToList().IndexOf(added) + 1;
-            LastNote = $"Press Copy to put the effect into {added.Title}.";
+            LastNote = problem;
+            return;
         }
-        catch (ShvlchckException exception)
-        {
-            LastNote = exception.Message;
-        }
+
+        Compare();
+        LastNote = $"Press Copy to put the effect into {added.Title}.";
     }
 
     private void Copy(GameEffects target, bool canReplace)
@@ -159,9 +134,7 @@ internal sealed class GameCopies(EffectLibrary library)
 
     private void Compare()
     {
-        string chosen = gameNames.ElementAtOrDefault(game) ?? "";
-        gameNames = ["Choose a game", .. library.Games.Select(found => found.Title)];
-        game = Math.Max(0, Array.IndexOf(gameNames, chosen));
+        choice.Update();
         copyNotes =
         [
             .. library.Games.Select(found => (found.Title, Copy: found.Compare(effect!, library.Read)))

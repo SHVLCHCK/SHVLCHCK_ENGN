@@ -2,6 +2,7 @@
 // 270101_documentation
 using System.Globalization;
 using Shvlchck.Core;
+using Shvlchck.Core.Data;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
 using Shvlchck.Panels;
@@ -14,14 +15,26 @@ namespace Shvlchck.Editors.IMGEDTR;
 /// <param name="painter">Draws it.</param>
 /// <param name="file">The sizes.</param>
 /// <param name="dataFolder">The folder with the data of the editor, or null when it is packed into the program.</param>
-internal sealed class ChosenPanel(ChosenPicture chosen, PicturePainter painter, EditorFile file, string? dataFolder)
+/// <param name="copying">Copies the picture into a game.</param>
+/// <param name="swapping">Puts the picture in the place of a stand-in.</param>
+/// <param name="engineFolder">The engine's repository, or an empty text when the editor does not run from it.</param>
+internal sealed class ChosenPanel(
+    ChosenPicture chosen,
+    PicturePainter painter,
+    EditorFile file,
+    string? dataFolder,
+    PictureCopying copying,
+    StandInSwapping swapping,
+    string engineFolder)
 {
     private const string AllPieces = "all together";
+    private const string AnyGame = "games/MyGame";
     private const float LineHeight = 26f;
     private const float ListPadding = 8f;
     private const int MostLines = 5;
 
     private (LibraryPicture Picture, PictureContents? Contents, string? Part)? described;
+    private (LibraryPicture Picture, GameFolder? Game)? written;
     private PictureContents? listed;
     private string tagsText = "";
     private string sizeText = "";
@@ -35,8 +48,12 @@ internal sealed class ChosenPanel(ChosenPicture chosen, PicturePainter painter, 
     /// <summary>The command that copies the picture into a game.</summary>
     public string Command { get; private set; } = "";
 
-    /// <summary>The command, in the step in which somebody wants to copy it, and otherwise null.</summary>
+    /// <summary>The command or the line of code, in the step in which somebody wants to copy it, and otherwise null.</summary>
     public string? CopiedText { get; private set; }
+
+    public PictureCopying Copying => copying;
+
+    public StandInSwapping Swapping => swapping;
 
     /// <summary>Describes the whole side.</summary>
     public void Show(ToolScreen screen, GameWindow window)
@@ -47,11 +64,15 @@ internal sealed class ChosenPanel(ChosenPicture chosen, PicturePainter painter, 
         if (chosen.Picture is LibraryPicture picture)
         {
             Describe(picture);
-            ShowCommand(screen, window, picture);
             screen.BeginArea("about", AreaSide.Rest, options: AreaOptions.NoPadding);
             ShowPicture(screen, picture);
+            screen.Heading(picture.Card.Name);
+            copying.Show(screen, window, picture);
+            swapping.Show(screen, copying.Game, picture);
+            CopiedText ??= copying.CopiedText;
             ShowWords(screen, picture);
             ShowParts(screen);
+            ShowCommand(screen, window, picture);
             screen.EndArea();
         }
         else
@@ -72,6 +93,8 @@ internal sealed class ChosenPanel(ChosenPicture chosen, PicturePainter painter, 
         state.Add("size", sizeText);
         state.Add("command", Command);
         state.Add("hasPerson", chosen.Person is not null);
+        copying.ReportState(state.AddGroup("copying"));
+        swapping.ReportState(state.AddGroup("swapping"));
     }
 
     private void ShowPicture(ToolScreen screen, LibraryPicture picture)
@@ -87,7 +110,7 @@ internal sealed class ChosenPanel(ChosenPicture chosen, PicturePainter painter, 
 
     private void ShowWords(ToolScreen screen, LibraryPicture picture)
     {
-        screen.Heading(picture.Card.Name);
+        screen.Separator();
         screen.Text(picture.Card.About);
         screen.Note(tagsText);
         screen.Note(sizeText);
@@ -129,9 +152,9 @@ internal sealed class ChosenPanel(ChosenPicture chosen, PicturePainter painter, 
 
     private void ShowCommand(ToolScreen screen, GameWindow window, LibraryPicture picture)
     {
-        screen.BeginArea("command", AreaSide.Bottom, file.CommandHeight, options: AreaOptions.NoPadding);
-        screen.Space(screen.Style.Sizes.Spacing);
-        screen.Heading("Use it in a game");
+        screen.Separator();
+        screen.Heading("For an AI, or by hand");
+        WriteCommand(picture);
         screen.Text(Command);
 
         if (screen.Button("Copy the command"))
@@ -139,7 +162,7 @@ internal sealed class ChosenPanel(ChosenPicture chosen, PicturePainter painter, 
             CopiedText = Command;
         }
 
-        screen.Hint("Paste it into the Command Prompt in the folder of the engine, and write the folder of your game at its end.");
+        screen.Hint($"Paste it into the Command Prompt in the folder of the engine. Without a chosen game, write the folder of yours in the place of {AnyGame}.");
         screen.SameLine();
         screen.BeginDisabled(dataFolder is null);
 
@@ -150,7 +173,6 @@ internal sealed class ChosenPanel(ChosenPicture chosen, PicturePainter painter, 
 
         screen.EndDisabled();
         screen.Hint("The folder with the picture, its card and its recipe.");
-        screen.EndArea();
     }
 
     /// <summary>Writes the texts once, because they show in every step.</summary>
@@ -164,7 +186,28 @@ internal sealed class ChosenPanel(ChosenPicture chosen, PicturePainter painter, 
         described = (picture, chosen.Contents, chosen.Part);
         tagsText = $"Tags: {PictureSearch.DescribeTags(picture.Card)}";
         sizeText = DescribeSize(picture.Card);
-        Command = $"dotnet run --project tools/Shvlchck.Cli -- pictures {picture.Name} games/MyGame{(picture.IsReserved ? " --reserved" : "")}";
+    }
+
+    /// <summary>The command names the chosen game: from the engine's folder when it is in it, and otherwise with its whole path.</summary>
+    private void WriteCommand(LibraryPicture picture)
+    {
+        GameFolder? game = copying.Game;
+
+        if ((picture, game) == written)
+        {
+            return;
+        }
+
+        written = (picture, game);
+        string path = AnyGame;
+
+        if (game is not null)
+        {
+            path = CopyTarget.Describe(CopyTarget.FindRoot(game), engineFolder);
+            path = path.Contains(' ') ? $"\"{path}\"" : path;
+        }
+
+        Command = $"dotnet run --project tools/Shvlchck.Cli -- pictures {picture.Name} {path}{(picture.IsReserved ? " --reserved" : "")}";
     }
 
     private string DescribeSize(PictureCard card)
