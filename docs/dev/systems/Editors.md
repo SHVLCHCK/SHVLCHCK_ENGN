@@ -8,7 +8,7 @@
 
 </div>
 
-Editors make things that games use. They are in `editors/` and are built with the engine like a game. There are three today: **SFXEDTR** for special effects, **IMGEDTR** for images, which shows its [library of pictures](../../man/Pictures.md) and copies pictures into games, and **the shelf**, which shows our editors and games as cartridges and starts new games. The rebuilt Soundtrack Editor comes later. [The plan](../Plan.md) says when.
+Editors make things that games use. They are in `editors/` and are built with the engine like a game. There are three today: **SFXEDTR** for special effects, **IMGEDTR** for images, which shows its [library of pictures](../../man/Pictures.md), changes their colors and copies them into games, and **the shelf**, which shows our editors and games as cartridges and starts new games. The rebuilt Soundtrack Editor comes later. [The plan](../Plan.md) says when.
 
 ## Libraries
 
@@ -45,7 +45,12 @@ None. Editors are programs, and games never use their code.
 - **Pixel art gets larger only by whole numbers,** and where it does not fit, it is made smaller and smooth.
 - **A person stands beside what has a size:** pixel art with pieces or movements, seen from above or from the side. The files of cartoons do not say how large they are.
 - **Reserved pictures are only in their own tab.** When a search finds nothing in one tab but something in the other, the page says so.
-- **A new picture needs no change in the editor.** It is there after the next start.
+- **A new picture needs no change in the editor.** One that the editor saves is there at once, and any other after the next start.
+- **The colors of a picture are those of its recipe.** The picture is drawn again beside the program, and the newest colors win. While somebody drags, only pictures that take up to a quarter of a second are drawn.
+- **One color of a material moves all its tones,** so the shading stays. Colors move in Oklab, by how people see them. Each tone can also be set alone.
+- **A picture in new colors is a new picture.** The first one never changes. The card names it as `recoloredFrom`, and the new one is Reserved exactly when the first one is.
+- **All files of a new picture are saved or none,** and only after the library would accept them.
+- **The editor says when the page with all pictures is old,** with the command that makes it and the web pages again. It does not run it.
 - **The command under a picture is for the engine's folder,** because the editor has no download yet. It names the chosen game.
 - **The button does what the command does, with the same code.** A copy and a swap are in `Shvlchck.PictureLibrary`, and tests compare the files. Only reserved pictures differ: the button asks first, and the command needs `--reserved`.
 - **A swap takes no main character,** as the command takes none.
@@ -77,6 +82,8 @@ None. Editors are programs, and games never use their code.
 
 - SFXEDTR and the effects library have about 4,200 tests, more than all old games together. None of them checks the same thing twice: one side tests the library, and the other what somebody does in the editor.
 - IMGEDTR shows the names of movements and pieces as the files have them, such as `attack` and `down-2`.
+- IMGEDTR draws a picture with many movements slowly after each change of a color: the boar takes about 6 seconds, and the cartoon heroine 18. Colors that were not saved are gone when it closes.
+- A name of a color comes from the recipe, so a few are general, such as Cloth 1 and Cloth 2.
 - A curve has at most 24 points.
 - Few houses, one fence and no realistic pictures are in the library.
 - Drawing the whole library takes about a minute and a half, so name the pictures that changed.

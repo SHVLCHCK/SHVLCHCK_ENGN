@@ -10,11 +10,11 @@ namespace Shvlchck.Editors.IMGEDTR;
 /// The pictures on all cards. What is in sight is read first, beside the program, and then the rest, so that nothing is missing when somebody scrolls.
 /// Each picture stands still until it is told to move.
 /// </summary>
-/// <param name="data">The data with the library.</param>
+/// <param name="shelf">The library.</param>
 /// <param name="graphics">The graphics card.</param>
 /// <param name="maker">Makes the pictures.</param>
 /// <param name="file">How many are read at once.</param>
-internal sealed class CardPictures(GameData data, GraphicsDevice graphics, PictureMaker maker, EditorFile file)
+internal sealed class CardPictures(PictureShelf shelf, GraphicsDevice graphics, PictureMaker maker, EditorFile file)
 {
     private readonly Dictionary<string, CardPicture> pictures = new(StringComparer.Ordinal);
     private readonly List<CardPicture> reading = [];
@@ -60,6 +60,7 @@ internal sealed class CardPictures(GameData data, GraphicsDevice graphics, Pictu
 
         while (reading.Count < file.PicturesReadAtOnce && TakeNext() is CardPicture next)
         {
+            GameData data = shelf.Data;
             LibraryPicture picture = next.Picture;
             next.Work = new BackgroundWork<PictureFinish>(() => maker.PrepareCard(PictureContents.Read(data, picture)));
             reading.Add(next);

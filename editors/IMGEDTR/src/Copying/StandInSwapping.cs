@@ -8,10 +8,10 @@ using Shvlchck.PictureLibrary;
 namespace Shvlchck.Editors.IMGEDTR;
 
 /// <summary>The part of the right side that puts the chosen picture in the place of a stand-in. It does what the swap command does.</summary>
-/// <param name="library">The data with the library of pictures.</param>
+/// <param name="shelf">The library of pictures.</param>
 /// <param name="engineFolder">The engine's repository, or an empty text when the editor does not run from it.</param>
 /// <param name="canWrite">Whether files outside may change. Nothing does while the editor is only tested.</param>
-internal sealed class StandInSwapping(GameData library, string engineFolder, bool canWrite)
+internal sealed class StandInSwapping(PictureShelf shelf, string engineFolder, bool canWrite)
 {
     private const float ListHeight = 88f;
 
@@ -169,7 +169,7 @@ internal sealed class StandInSwapping(GameData library, string engineFolder, boo
         try
         {
             GameSources sources = GameSources.Open(game.DataFolder, engineFolder);
-            SwapResult result = new StandInSwap(sources, library).Swap(old, picture.Name, canReplace);
+            SwapResult result = new StandInSwap(sources, shelf.Data).Swap(old, picture.Name, canReplace);
 
             if (result.InTheWay.Count > 0)
             {

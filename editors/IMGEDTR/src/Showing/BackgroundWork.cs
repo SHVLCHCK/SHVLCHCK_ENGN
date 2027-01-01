@@ -30,7 +30,7 @@ internal sealed class BackgroundWork<T>(Func<T> work)
             problem = null;
             return task.GetAwaiter().GetResult();
         }
-        catch (ShvlchckException exception)
+        catch (Exception exception) when (exception is ShvlchckException or IOException or UnauthorizedAccessException)
         {
             problem = exception.Message;
             return null;

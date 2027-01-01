@@ -1,5 +1,6 @@
 // 270101_code
 // 270101_documentation
+using System.Diagnostics;
 using Shvlchck.Core;
 using Shvlchck.PictureLibrary;
 
@@ -13,11 +14,24 @@ if (args is not [string engineFolder, .. string[] names])
 try
 {
     int count = LibraryWriter.Save(engineFolder, names);
-    Console.WriteLine($"Drew {count} pictures in {LibraryPictures.DataFolder}/{LibraryPictures.Folder}, and the page that shows them");
-    return 0;
+    Console.WriteLine($"Drew {count} {(count == 1 ? "picture" : "pictures")} in {LibraryPictures.DataFolder}/{LibraryPictures.Folder}, and made the page that shows them.");
 }
 catch (ShvlchckException exception)
 {
     Console.Error.WriteLine(exception.Message);
     return 1;
+}
+
+return MakeWebPages(engineFolder);
+
+// The command of the engine makes the web pages of every manual. It says itself what it did, or what is wrong.
+static int MakeWebPages(string engineFolder)
+{
+    ProcessStartInfo command = new("dotnet", ["run", "--project", "tools/Shvlchck.Cli", "--", "manual", "."])
+    {
+        WorkingDirectory = Path.GetFullPath(engineFolder),
+    };
+    using Process process = Process.Start(command)!;
+    process.WaitForExit();
+    return process.ExitCode;
 }

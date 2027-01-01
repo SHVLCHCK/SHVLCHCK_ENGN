@@ -24,7 +24,7 @@ internal sealed class LibraryCopy : IDisposable
 
         foreach (string name in names)
         {
-            CopyFiles(Path.Combine(source, LibraryPictures.Folder, name), PathTo(name));
+            CopyWithFolders(Path.Combine(source, LibraryPictures.Folder, name), PathTo(name));
         }
     }
 
@@ -65,6 +65,16 @@ internal sealed class LibraryCopy : IDisposable
     public void Dispose()
     {
         folder.Delete(recursive: true);
+    }
+
+    private static void CopyWithFolders(string from, string to)
+    {
+        CopyFiles(from, to);
+
+        foreach (string folder in Directory.GetDirectories(from))
+        {
+            CopyWithFolders(folder, Path.Combine(to, Path.GetFileName(folder)));
+        }
     }
 
     private static void CopyFiles(string from, string to)

@@ -7,14 +7,17 @@ using Shvlchck.PictureLibrary;
 namespace Shvlchck.Editors.IMGEDTR;
 
 /// <summary>The picture that is large on the right, with the movement or the piece that is chosen in it. It is read beside the program.</summary>
-/// <param name="data">The data with the library.</param>
+/// <param name="shelf">The library.</param>
 /// <param name="graphics">The graphics card.</param>
 /// <param name="maker">Makes the pictures.</param>
 /// <param name="people">Who can stand beside it.</param>
-internal sealed class ChosenPicture(GameData data, GraphicsDevice graphics, PictureMaker maker, PeopleForScale people)
+internal sealed class ChosenPicture(PictureShelf shelf, GraphicsDevice graphics, PictureMaker maker, PeopleForScale people)
 {
     private BackgroundWork<PictureContents>? reading;
     private BackgroundWork<PictureFinish>? making;
+
+    /// <summary>The movement or piece to begin with as soon as the picture is read.</summary>
+    private string? firstPart;
 
     public LibraryPicture? Picture { get; private set; }
 
@@ -39,7 +42,9 @@ internal sealed class ChosenPicture(GameData data, GraphicsDevice graphics, Pict
     public ShownPicture? Person => Shown?.PixelsPerTile is null || Picture is null || people.IsSame(Picture) ? null : people.Find(Picture.Card.View);
 
     /// <summary>Shows another picture, or none. The same one again changes nothing.</summary>
-    public void Show(LibraryPicture? picture)
+    /// <param name="picture">The picture.</param>
+    /// <param name="part">The movement or the piece to begin with, or null for the one that says most about it.</param>
+    public void Show(LibraryPicture? picture, string? part = null)
     {
         if (picture == Picture)
         {
@@ -53,6 +58,8 @@ internal sealed class ChosenPicture(GameData data, GraphicsDevice graphics, Pict
         Problem = null;
         making = null;
         Forget();
+        firstPart = part;
+        GameData data = shelf.Data;
         reading = picture is null ? null : new BackgroundWork<PictureContents>(() => PictureContents.Read(data, picture));
     }
 
@@ -63,6 +70,14 @@ internal sealed class ChosenPicture(GameData data, GraphicsDevice graphics, Pict
         Part = part;
         PictureContents contents = Contents!;
         making = new BackgroundWork<PictureFinish>(() => maker.PrepareChosen(contents, part));
+    }
+
+    /// <summary>Shows the same picture drawn in another way, with the movement or the piece that shows now.</summary>
+    /// <param name="contents">What was drawn.</param>
+    public void ShowAgain(PictureContents contents)
+    {
+        Contents = contents;
+        ShowPart(Part);
     }
 
     /// <summary>
@@ -81,7 +96,7 @@ internal sealed class ChosenPicture(GameData data, GraphicsDevice graphics, Pict
             if (Contents is not null)
             {
                 Parts = PictureMaker.FindParts(Contents);
-                ShowPart(PictureMaker.FindMovement(Contents));
+                ShowPart(firstPart is not null && Parts.Contains(firstPart) ? firstPart : PictureMaker.FindMovement(Contents));
             }
         }
 
@@ -120,5 +135,4 @@ internal sealed class ChosenPicture(GameData data, GraphicsDevice graphics, Pict
         Shown?.Dispose();
         Shown = null;
     }
-
 }

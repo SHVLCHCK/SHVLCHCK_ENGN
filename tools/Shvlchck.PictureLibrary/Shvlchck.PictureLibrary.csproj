@@ -13,6 +13,7 @@
     <ProjectReference Include="../Shvlchck.CartoonArt/Shvlchck.CartoonArt.csproj" />
     <ProjectReference Include="../Shvlchck.PixelArt/Shvlchck.PixelArt.csproj" />
     <InternalsVisibleTo Include="IMGEDTR" />
+    <InternalsVisibleTo Include="Shvlchck.IMGEDTR.Tests" />
     <InternalsVisibleTo Include="Shvlchck.PictureLibrary.Tests" />
   </ItemGroup>
 

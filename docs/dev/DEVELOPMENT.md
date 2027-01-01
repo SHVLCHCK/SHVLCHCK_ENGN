@@ -179,14 +179,16 @@ The pictures of our games that other games can use are in `editors/IMGEDTR/src/d
 | `<name>.json` | Where the movements or the pieces are in it. A picture that is only itself has none | The program |
 | `movements.json` | How the joints of a cartoon figure move | You |
 
-One program draws all of them, their small images and the page. It takes about a minute. With names at the end, it draws only those:
+A card can also say `recoloredFrom`, with the name of another picture. IMGEDTR writes it when it saves a picture in new colors.
+
+One program draws all of them, their small images, the page and the web pages. It takes about a minute and a half. With names at the end, it draws only those:
 
 ```sh
 dotnet run -c Release --project editors/IMGEDTR/art -- .
 dotnet run -c Release --project editors/IMGEDTR/art -- . apple-tree rat
 ```
 
-To change a color, change it in the picture's own `recipe/colors.json` and run the program. No game changes, because each has its own copy.
+To get a picture in other colors beside the first one, use **Change colors** in [IMGEDTR](../../editors/IMGEDTR/docs/man/README.md#change-its-colors), and then run the program with the new name. To correct a color of a picture itself, change it in its own `recipe/colors.json` and run the program. No game changes, because each has its own copy.
 
 **To add a picture,** for example with the last step of a new game:
 
@@ -194,7 +196,7 @@ To change a color, change it in the picture's own `recipe/colors.json` and run t
 2. Copy the card of a picture of the same kind, and write what can be seen. Only what another game could use belongs here, so leave out marks on the screen, cards and painted scenes of a story. Main characters get `"isReserved": true`.
 3. Put what it is drawn from into `recipe/`. Things that belong together, such as a chest that is shut and open, are one picture, and the name of each is its role. A single thing has the role `whole`.
 4. Run the program with its name. It says when the size on the card is wrong.
-5. Look at it on the page, read your sentence again, and make the web pages with `dotnet run --project tools/Shvlchck.Cli -- manual .`
+5. Look at it on the page, and read your sentence again.
 6. Run the tests. They draw every picture again and compare it with the saved one:
 
 ```sh

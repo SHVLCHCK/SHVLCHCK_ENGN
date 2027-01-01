@@ -125,6 +125,10 @@
       "items": {
         "type": "string"
       }
+    },
+    "recoloredFrom": {
+      "description": "The folder of the picture that this one is with other colors. IMGEDTR writes it. Left out, it was drawn on its own.",
+      "type": "string"
     }
   },
   "required": [

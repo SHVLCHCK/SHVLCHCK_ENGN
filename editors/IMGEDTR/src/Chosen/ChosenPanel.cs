@@ -7,6 +7,7 @@ using Shvlchck.Engine;
 using Shvlchck.Graphics;
 using Shvlchck.Panels;
 using Shvlchck.PictureLibrary;
+using Shvlchck.PictureLibrary.Coloring;
 
 namespace Shvlchck.Editors.IMGEDTR;
 
@@ -14,7 +15,7 @@ namespace Shvlchck.Editors.IMGEDTR;
 /// <param name="chosen">The picture.</param>
 /// <param name="painter">Draws it.</param>
 /// <param name="file">The sizes.</param>
-/// <param name="dataFolder">The folder with the data of the editor, or null when it is packed into the program.</param>
+/// <param name="shelf">The library.</param>
 /// <param name="copying">Copies the picture into a game.</param>
 /// <param name="swapping">Puts the picture in the place of a stand-in.</param>
 /// <param name="engineFolder">The engine's repository, or an empty text when the editor does not run from it.</param>
@@ -22,34 +23,32 @@ internal sealed class ChosenPanel(
     ChosenPicture chosen,
     PicturePainter painter,
     EditorFile file,
-    string? dataFolder,
+    PictureShelf shelf,
     PictureCopying copying,
     StandInSwapping swapping,
     string engineFolder)
 {
-    private const string AllPieces = "all together";
     private const string AnyGame = "games/MyGame";
-    private const float LineHeight = 26f;
-    private const float ListPadding = 8f;
-    private const int MostLines = 5;
+    private const int MostParts = 5;
+
+    private readonly PartsList parts = new(chosen);
 
     private (LibraryPicture Picture, PictureContents? Contents, string? Part)? described;
     private (LibraryPicture Picture, GameFolder? Game)? written;
-    private PictureContents? listed;
     private string tagsText = "";
     private string sizeText = "";
-    private string partsHeading = "";
-    private string partsText = "";
-    private string[] partNames = [];
-    private string[] sideNames = [];
-    private int part;
-    private int side;
 
     /// <summary>The command that copies the picture into a game.</summary>
     public string Command { get; private set; } = "";
 
     /// <summary>The command or the line of code, in the step in which somebody wants to copy it, and otherwise null.</summary>
     public string? CopiedText { get; private set; }
+
+    /// <summary>The name of the picture that was saved last, or null.</summary>
+    public string? SavedName { get; set; }
+
+    /// <summary>Whether somebody wants to change the colors of the picture. It is true in one step.</summary>
+    public bool WantsColors { get; private set; }
 
     public PictureCopying Copying => copying;
 
@@ -59,6 +58,7 @@ internal sealed class ChosenPanel(
     public void Show(ToolScreen screen, GameWindow window)
     {
         CopiedText = null;
+        WantsColors = false;
         screen.BeginArea("chosen", AreaSide.Right, file.ChosenWidth, file.LeastAreaWidth);
 
         if (chosen.Picture is LibraryPicture picture)
@@ -67,11 +67,18 @@ internal sealed class ChosenPanel(
             screen.BeginArea("about", AreaSide.Rest, options: AreaOptions.NoPadding);
             ShowPicture(screen, picture);
             screen.Heading(picture.Card.Name);
+
+            if (picture.Name == SavedName)
+            {
+                screen.Note("It is saved as a new picture of the library.");
+            }
+
             copying.Show(screen, window, picture);
             swapping.Show(screen, copying.Game, picture);
             CopiedText ??= copying.CopiedText;
+            ShowColoring(screen, picture);
             ShowWords(screen, picture);
-            ShowParts(screen);
+            parts.Show(screen, MostParts);
             ShowCommand(screen, window, picture);
             screen.EndArea();
         }
@@ -108,6 +115,21 @@ internal sealed class ChosenPanel(
         }
     }
 
+    /// <summary>Shows the button for other colors, or says in one line why this picture cannot have them.</summary>
+    private void ShowColoring(ToolScreen screen, LibraryPicture picture)
+    {
+        screen.Separator();
+
+        if (RecipeColors.FindReasonAgainst(picture) is string reason)
+        {
+            screen.Note(reason);
+            return;
+        }
+
+        WantsColors = screen.Button("Change colors");
+        screen.Hint("Gives it other colors, and saves it as a new picture. This one stays as it is.");
+    }
+
     private void ShowWords(ToolScreen screen, LibraryPicture picture)
     {
         screen.Separator();
@@ -119,34 +141,6 @@ internal sealed class ChosenPanel(
         {
             screen.Heading("It cannot be shown");
             screen.Text(problem);
-        }
-    }
-
-    private void ShowParts(ToolScreen screen)
-    {
-        if (chosen.Contents is not PictureContents contents || chosen.Parts.Count < 2)
-        {
-            return;
-        }
-
-        if (!ReferenceEquals(contents, listed))
-        {
-            ListParts(contents);
-        }
-
-        screen.Heading(partsHeading);
-        screen.Note(partsText);
-        bool isChanged = screen.List("parts", partNames, ref part, (Math.Min(MostLines, partNames.Length) * LineHeight) + ListPadding);
-
-        if (sideNames.Length > 1)
-        {
-            isChanged |= screen.Choice("Side", sideNames, ref side);
-            screen.Hint("Where somebody looks, as the files name it. The sides with a number are between two others.");
-        }
-
-        if (isChanged)
-        {
-            chosen.ShowPart(FindPart());
         }
     }
 
@@ -164,9 +158,9 @@ internal sealed class ChosenPanel(
 
         screen.Hint($"Paste it into the Command Prompt in the folder of the engine. Without a chosen game, write the folder of yours in the place of {AnyGame}.");
         screen.SameLine();
-        screen.BeginDisabled(dataFolder is null);
+        screen.BeginDisabled(shelf.Data.Folder is null);
 
-        if (screen.Button("Open its folder") && dataFolder is not null)
+        if (screen.Button("Open its folder") && shelf.Data.Folder is string dataFolder)
         {
             window.ShowFolder(Path.Combine(dataFolder, LibraryPictures.Folder, picture.Name));
         }
@@ -235,52 +229,5 @@ internal sealed class ChosenPanel(
         return string.Create(
             CultureInfo.InvariantCulture,
             $"{piece.Width} x {piece.Height} pixels. A tile of a map has {pixelsPerTile}, so it is {tiles:0.#} {(tiles == 1f ? "tile" : "tiles")} wide.");
-    }
-
-    private void ListParts(PictureContents contents)
-    {
-        listed = contents;
-
-        if (contents.Pieces is not null)
-        {
-            partNames = [AllPieces, .. chosen.Parts];
-            sideNames = [];
-            partsHeading = "Pieces";
-            partsText = $"{chosen.Parts.Count} pieces.";
-            part = 0;
-            side = 0;
-            return;
-        }
-
-        MovementName[] names = [.. chosen.Parts.Select(MovementName.Read)];
-        partNames = [.. names.Select(name => name.Movement).Distinct()];
-        sideNames = [.. names.Select(name => name.Side).Distinct().OrderBy(FindOrder)];
-        partsHeading = "Movements";
-        partsText = sideNames.Length > 1 ? $"{partNames.Length} movements from {sideNames.Length} sides." : $"{partNames.Length} movements.";
-        MovementName shown = MovementName.Read(chosen.Part ?? chosen.Parts[0]);
-        part = Math.Max(0, Array.IndexOf(partNames, shown.Movement));
-        side = Math.Max(0, Array.IndexOf(sideNames, shown.Side));
-    }
-
-    /// <summary>The sides in the order of a clock that runs backwards, as in the files.</summary>
-    private static int FindOrder(string side)
-    {
-        string[] order = ["down", "right", "up", "left"];
-        string[] words = side.Split('-');
-        return (Array.IndexOf(order, words[0]) * order.Length) + (words.Length > 1 ? int.Parse(words[1], CultureInfo.InvariantCulture) : 0);
-    }
-
-    /// <summary>Finds the chosen movement. Somebody can have a movement from fewer sides than the others.</summary>
-    private string? FindPart()
-    {
-        if (listed!.Pieces is not null)
-        {
-            return part == 0 ? null : partNames[part];
-        }
-
-        string wanted = new MovementName(partNames[part], sideNames[side]).Write();
-        return chosen.Parts.Contains(wanted)
-            ? wanted
-            : chosen.Parts.First(name => MovementName.Read(name).Movement == partNames[part]);
     }
 }

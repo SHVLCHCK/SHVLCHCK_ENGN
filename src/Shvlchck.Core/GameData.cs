@@ -93,6 +93,14 @@ public sealed class GameData : IDisposable
         return new GameData(new FolderSource(folder));
     }
 
+    /// <summary>Opens files that are only in memory.</summary>
+    /// <param name="files">The contents of each file, by its name with / between folders.</param>
+    /// <param name="description">Where they come from, for error messages.</param>
+    internal static GameData OpenFiles(IReadOnlyDictionary<string, byte[]> files, string description)
+    {
+        return new GameData(new MemorySource(files, description));
+    }
+
     /// <summary>Opens a pack file, which the pack command makes.</summary>
     /// <param name="path">The path of the file.</param>
     /// <returns>The data. The file stays open until you dispose it.</returns>

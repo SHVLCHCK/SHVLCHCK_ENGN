@@ -47,8 +47,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [142. Start a new game the new way](#what-step-142-settled) | Done | A game with two spaces and real pictures | Opus 5.6 | high |
 | [143. Open IMGEDTR](#what-step-143-settled) | Done | All images, to look through | Opus 5.6 | medium |
 | [144. Copy with a button](#what-step-144-settled) | Done | A click puts an image into a game | Sonnet 5.6 | medium |
-| [145. Change colors](#the-next-step) | Next | A red house turns blue | Opus 5.6 | high |
-| [146. Fill the gaps of the library](#part-5-image-editor-and-release) | Waiting | Cartoon houses, fences and walls | Opus 5.6 | high |
+| [145. Change colors](#what-step-145-settled) | Done | A red house turns blue | Opus 5.6 | high |
+| [146. Fill the gaps of the library](#the-next-step) | Next | Cartoon houses, fences and walls | Opus 5.6 | high |
 | [147. Make sets and draw the map](#part-5-image-editor-and-release) | Waiting | A fenced yard with a gate | Opus 5.6 | medium |
 | [148. Add images of your own](#part-5-image-editor-and-release) | Waiting | Your own image in the library | Sonnet 5.6 | medium |
 | [149. Finish IMGEDTR](#part-5-image-editor-and-release) | Waiting | IMGEDTR stands on the shelf | Opus 5.6 | medium |
@@ -63,44 +63,48 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 145: Change colors
+### Step 146: Fill the gaps of the library
 
-Step F19 of [the foundation round](#part-5-image-editor-and-release). Its version is 27.1.0.20.
+Step F19b of [the foundation round](#part-5-image-editor-and-release). Its version is 27.1.0.21.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it draws pictures again from thirteen kinds of recipes, adds a picture to the library from inside the editor, which sets a form that F21 uses too, and a wrong color or a lost pixel is hard to see in a test.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** our drawing tools have never made a cartoon for a flat map, so the view, the scale and the way pieces join are new, and every later theme will follow them. Whether a house looks right has to be judged from a picture, again and again, and a seam between two pieces of a fence passes most tests.
 
 ```text
-Do step 145 of the SHVLCHCK game engine, which is step F19 of the foundation round: in IMGEDTR, the Image Editor, change the colors of a picture, see it beside a person, and save it as a new picture of the library. Its version is 27.1.0.20.
+Do step 146 of the SHVLCHCK game engine, which is step F19b of the foundation round: draw about 25 pictures that our library lacks, as one theme: houses, fences and walls for a village seen from above. Cartoons come first, then pixel art. Its version is 27.1.0.21.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 144 settled" and "What step 143 settled". Then read docs/dev/systems/Editors.md, .github/agents/SHVLCHCK-Pictures.agent.md and SHVLCHCK-Panels.agent.md, "The library of pictures" in docs/dev/DEVELOPMENT.md, docs/dev/IMGEDTR-Plan.md with the second mock-up in docs/dev/imgedtr, and the code named below. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep" and name the folders, and never name .github as a whole.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 145 settled" and "What step 138 settled". Then read docs/dev/systems/Editors.md and Levels.md, .github/agents/SHVLCHCK-Pictures.agent.md and SHVLCHCK-SeenFromAbove.agent.md, "The library of pictures" in docs/dev/DEVELOPMENT.md, docs/dev/IMGEDTR-Plan.md ("A whole theme overnight" and "The three styles") with the third mock-up in docs/dev/imgedtr, and the code named below. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep" and name the folders, and never name .github as a whole.
 
 WHAT IS THERE
-- Each picture in editors/IMGEDTR/src/data/pictures has a folder "recipe". Most have colors.json with "materials", and each material has a line, dark, middle and light color. Cartoon surfaces and drawings by code ("code" on the card) work differently, so look at every kind before you decide what can be changed.
-- tools/Shvlchck.PictureLibrary/Drawing: RecipeDrawing draws one picture from its recipe. LibraryWriter saves it. editors/IMGEDTR/art is the program that draws the library.
-- src/Shvlchck.Panels has color fields, undo (ChangeHistory) and typing. SFXEDTR changes files one value at a time and keeps unsaved work.
-- editors/IMGEDTR/src: Chosen/ has the large picture with the person beside it, and reads and draws beside the program with BackgroundWork.
+- The library in editors/IMGEDTR/src/data/pictures has 161 pictures. Houses: red-house and blue-house, both pixel art. Fences: wooden-fence, pixel art, with 16 pieces and gates. No cartoon is seen from above: 38 are from the side, and 34 are for worlds in 3D.
+- tools/Shvlchck.CartoonArt draws cartoons. CartoonThings draws things of boxes, balls and sticks with an outline, from a height that the recipe chooses ("degreesFromAbove", "around", "above"). Textures/ draws grounds that repeat. The recipes of cartoon-chest, cartoon-boards, cartoon-roof-tiles, cartoon-plaster and cartoon-stone-wall show how.
+- tools/Shvlchck.PixelArt draws pixel art. The recipes of red-house and wooden-fence show how.
+- src/Shvlchck.MapViews draws a map from above and picks the piece of a fence or a ground by its neighbors. Its MapGround loads every picture with TextureFilter.Pixelated, which is right for pixel art and makes a cartoon rough when it is made smaller.
+- tools/Shvlchck.PictureLibrary reads a recipe by its kind (PictureRecipe), and its folder Coloring finds the colors of every kind. ColorNames has the plain names of materials.
+- IMGEDTR shows a new picture by itself. "Change colors" saves one in other colors, which is a fast way to a second house.
 
-csb uses the PC at the same time. Never use the system's mouse or keyboard, and take no picture of the screen. Look at the editor with pictures that it draws without a window, as tests/Shvlchck.IMGEDTR.Tests does. Close only what you started.
+csb uses the PC at the same time. Never use the system's mouse or keyboard, and take no picture of the screen. Look at pictures that the programs draw without a window. Close only what you started.
 
 BUILD THIS
-1. "Change colors" for the chosen picture, when its recipe has colors. It lists the materials by a plain name, such as roof or wall. Changing one changes its four colors together, so that the shading stays. A way to set each of the four is there for who wants it.
-2. The picture is drawn again with the new colors, without stopping the editor, with the person beside it. Movements and pieces can be looked at with the new colors. Undo, redo and "Back to the first colors" work.
-3. "Save as a new picture" asks for a name, and makes a new folder with card, recipe and drawn files. The first picture never changes. A name that is taken gets a message. It is never Reserved unless the first one is, and it stays in the same tab.
-4. The new picture is there at once, without a restart, and can be copied into a game with the button of step 144. The page docs/man/Pictures.md and the web page are made again by the art program, and the editor says so if they are old.
-5. A picture whose colors cannot be changed says why in one line.
-6. When the editor is only tested, without a player folder, nothing is written. Tests work with copies of the library in temporary folders.
-7. Everything works with the keyboard too, at 100, 150 and 200 percent.
-8. Sets, the map and your own images are steps F20 and F21. Show no buttons for them.
+1. First the list: about 25 pictures with name, style, size in tiles and pieces. Write it into the making-of file before drawing. A suggestion: as cartoons, three houses that differ in shape and not only in color, a shed, a wooden fence with gates, a hedge, a low stone wall, a high wall with a gateway, a well, a tree, a pine, a bush, flowers, a lamp, a signpost, a bench, a barrel and a crate, a market stall, and a ground with grass, path and water. As pixel art, a low stone wall, a hedge, a house of another shape, a shed, a lamp and a bench. Leave out what the library has in the same style and view.
+2. One scale and one view for all cartoons from above: how many pixels a tile has, how steeply one looks down, how thick the line is, and from where the light comes. Draw one house, one fence and one tree, put them on a map together and look at them before you draw the rest. Write the decision into Editors.md.
+3. Fences, hedges and walls are sets with the sixteen ways to go on, in the order up, right, down, left, and with gates where they fit. No seam may show between two pieces, and outlines go on over the border.
+4. A game can show cartoons on a flat map. MapViews needs a way to draw such pictures smooth, chosen in the data and off for what exists, so that no game changes. Pixel art stays as crisp as before.
+5. A cartoon village on a flat map, drawn without a window, with every new cartoon in it. It is also a test with a saved picture. Do not build a place in Common Ground for it, unless it is only a few lines of data.
+6. Each picture has a card, a recipe, a sentence that says what can be seen, and its colors can be changed in IMGEDTR with plain names. Look at every picture large before you write its sentence.
+7. "pictures" lists them, copies them into a game and says how to show them, and the game's "check" finds nothing wrong.
+8. No people and no animals. The heroine, the honey badger and the Landlord stay Reserved, and no new picture is Reserved. The New tab and sorting are step F21, and the map in the editor is step F20. Show no buttons for them.
 
-Tests: a recipe of every kind is changed and drawn again. The same colors give the same pixels as the saved picture. The new picture passes the checks of the library, draws again to the same pixels, and can be copied into a game where "check" finds nothing wrong. An error in the middle of saving leaves the library as it was. Every new control with the mouse and the keyboard. New saved pictures of the page. Run the tests of IMGEDTR, PictureLibrary, Cli for pictures, Panels when it changes, and MapViews. A full run is not needed.
+Look at your pictures critically: would csb want them in a game beside cartoon-baker and red-house? Draw again what looks like a box with a lid.
 
-If this is too much for one step, finish 1 and 2 so that they run, and say what is left.
+Tests: every new recipe draws its saved picture again. Each set has all sixteen pieces, and neighbors fit at their borders. The colors of every new picture can be changed. Each can be copied into a game where "check" finds nothing wrong. The smooth way in MapViews has its own test, and the saved pictures of existing games stay the same. Run the tests of PictureLibrary, MapViews, IMGEDTR, Cli for pictures, Graphics if it changes, and Spaces. A full run is not needed.
 
-Done when csb can turn the red house blue, save it under a new name, and copy it into a game.
+If this is too much for one step, finish the cartoons, and say what is left.
 
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, docs/dev/systems/Editors.md, editors/IMGEDTR/docs/man/README.md, docs/dev/IMGEDTR-Plan.md (step 4 is done), DEVELOPMENT.md and SHVLCHCK-Pictures.agent.md. In docs/dev/Plan.md set the status of the step, write "What step 145 settled", and write the full prompt of step 146 (F19b, filling the gaps of the library), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. There is no version on main after this step. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+Done when csb can see a cartoon village on a flat map, and find each of its pictures in IMGEDTR.
 
-Report in a few plain lines: what works now, the exact command that opens IMGEDTR in the Command Prompt, and what csb should try. Attach a picture of the page with changed colors and a copy of the new Plan.md.
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, the number of pictures wherever a document names it, docs/dev/systems/Editors.md and Levels.md, docs/dev/IMGEDTR-Plan.md, docs/man/AI-Guide.md if a game does something new to show a cartoon, and SHVLCHCK-Pictures.agent.md. Make the page with all pictures with the art program. In docs/dev/Plan.md set the status of the step, write "What step 146 settled", and write the full prompt of step 147 (F20, sets and the map), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. There is no version on main after this step. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+
+Report in a few plain lines: what is new, the exact command that opens IMGEDTR in the Command Prompt, and what csb should judge. Attach the picture of the village, one sheet with all new pictures and their names, and a copy of the new Plan.md.
 ```
 
 ***
@@ -216,6 +220,19 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 145 settled
+
+Step F19 let IMGEDTR change colors on 2027-01-01, as version 27.1.0.20. [The making-of file](makingof/R27.01.00.20.md) has what was measured, and [The editors](systems/Editors.md) the decisions that hold.
+
+- **"Change colors" opens a page** with the picture, a person beside it, and one field for each material, with a plain name. One field moves all four tones, and "Tones" shows each alone.
+- **Undo, redo and "Back to the first colors"** work, and movements and pieces show the new colors.
+- **"Save as a new picture" makes a new folder** in the library with card, recipe and drawn files, or nothing at all when something goes wrong. The first picture never changes. The new one is there at once and can be copied into a game.
+- **Every kind of recipe works,** 153 of 161 pictures. The eight that code draws say why not.
+- **The card of a picture in new colors names the first one,** as `recoloredFrom`, and it is Reserved exactly when the first one is.
+- **The art program makes the web pages too,** and the editor shows its command when the page with all pictures is old.
+- **For step F21:** `NewPicture` in `tools/Shvlchck.PictureLibrary/Coloring` finds a free name, writes all files or none, and the editor takes the new library over without a restart.
+- **Still weak:** csb has not tried it. Figures with many movements take 4 to 18 seconds after each change. Some names are general, such as Cloth 1. The tea in the cup of the cartoon grandmother has no field. Colors that were not saved are gone when the editor closes.
 
 ### What step 144 settled
 
@@ -662,8 +679,8 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 |---|---|---|---|---|
 | **F17. IMGEDTR opens** | [What step 143 settled](#what-step-143-settled). Done in 27.1.0.18. The library with cards, tags, search and the Reserved tab | Look through all images. **You judge the look** | Opus 5.6, medium | 1.5 |
 | **F18b. Copy into a game, the button** | [What step 144 settled](#what-step-144-settled). Done in 27.1.0.19. The editor does what the command of F18a does, and can also swap a placeholder, with the code of the command `swap` | A click puts an image into a game | Sonnet 5.6, medium | 0.5 |
-| **F19. Change colors** | [The next step](#the-next-step). Recolor an image and save it as a new one | Make a red house blue | Opus 5.6, high | 2 |
-| **F19b. Fill the gaps of the library** | About 25 pictures that are missing, drawn as one theme: houses, fences and walls. **Cartoons seen from above first,** then pixel art | A cartoon village on a flat map | Opus 5.6, high | 1.75 |
+| **F19. Change colors** | [What step 145 settled](#what-step-145-settled). Done in 27.1.0.20. Recolor an image and save it as a new one | Make a red house blue | Opus 5.6, high | 2 |
+| **F19b. Fill the gaps of the library** | [The next step](#the-next-step). About 25 pictures that are missing, drawn as one theme: houses, fences and walls. **Cartoons seen from above first,** then pixel art | A cartoon village on a flat map | Opus 5.6, high | 1.75 |
 | **F20. Sets and the map** | Pieces that belong together, such as fences | Draw a fenced yard with a gate | Opus 5.6, medium | 1.5 |
 | **F21. Your own images** | Drop in a file. The New tab with Keep, Redo and Remove | Add an image of your own | Sonnet 5.6, medium | 1.25 |
 | **F22. Finish IMGEDTR** | Manual, cartridge, the export for Windows, website. The download is published with F24's release | It stands on the shelf | Opus 5.6, medium | 1.5 |

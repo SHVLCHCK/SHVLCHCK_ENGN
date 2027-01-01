@@ -2,7 +2,7 @@
 
 # IMGEDTR
 
-IMGEDTR is the Image Editor. It shows every picture of our library, which any game can copy: people, animals, houses, plants, a fence, things and ground. It can copy them into games, but it changes no picture yet. Changing colors, sets and your own pictures come later, as [the plan](../../../../docs/dev/IMGEDTR-Plan.md) says.
+IMGEDTR is the Image Editor. It shows every picture of our library, which any game can copy: people, animals, houses, plants, a fence, things and ground. It can copy them into games, and save a picture in other colors as a new one. Sets and your own pictures come later, as [the plan](../../../../docs/dev/IMGEDTR-Plan.md) says.
 
 ## Start it
 
@@ -36,6 +36,23 @@ Below the large picture is **Copy into a game**. Choose your game under **Game**
 
 The picture is then in the folder `data/pictures` of the game. Below the buttons is one line that shows it in the game, and **Copy the line** puts this line on the clipboard. When the game has a file with the same name that differs, IMGEDTR asks before it replaces it. A main character is copied only from the **Reserved** tab, and only after a question.
 
+## Change its colors
+
+Press **Change colors** on the right. The picture is then large in the middle, and its colors are on the right, the largest first.
+
+1. Click a color, such as **Roof**, and choose another one. The dark and light tones of it change too, so the shading stays.
+2. **Tones** beside a color shows each of its tones, to set one alone.
+3. **Undo** and **Redo** go back and forward, and **Back to the first colors** takes everything back. That can be undone too.
+4. Write a **New name**, and what the picture shows in **It shows**. Then press **Save as a new picture**.
+
+The new picture is in the library at once, and the first one stays as it is. You can copy the new one into a game like any other.
+
+Movements and pieces are on the left and show the new colors. A picture with many movements takes some seconds to be drawn again, and the line below it says so. **Back to the library** keeps your colors until you close IMGEDTR.
+
+Eight cartoon plants and stones are drawn by code. Their colors cannot be changed here, and a line says so.
+
+**The page is old** appears on the left after you saved a picture. [The page with all pictures](../../../../docs/man/Pictures.md) does not show it yet. The command there makes that page again. Run it in the Command Prompt in the engine's folder.
+
 ## Put it in the place of a stand-in
 
 A new game has blocks, circles and other things that only stand in for real pictures. For a chosen game, **Put it in the place of a stand-in** lists those that are files. Choose one, choose the picture on the left, and press **Swap it in**. The game's files that named the stand-in now name your picture. Look at the game afterward, because the picture can have another size.
@@ -56,6 +73,8 @@ Further down on the right, **Copy the command** puts a command on the clipboard 
 | Arrow keys | Go to the control beside this one, or move in a list |
 | Enter, space bar | Press a button or choose a card |
 | Escape | Closes an open choice |
+| Ctrl and Z | Takes back the last change of a color |
+| Ctrl and Y, or Ctrl, Shift and Z | Does it again |
 | F1 | Opens this manual, and closes it again |
 
 **Size** at the top makes all texts and controls larger or smaller.

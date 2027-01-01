@@ -19,6 +19,7 @@ dotnet run --project tools/Shvlchck.Cli -- pictures red-house games/StarCatch
 - Each name belongs to a folder in `editors/IMGEDTR/src/data/pictures`, with the picture, its card and mostly the recipe from which it is drawn.
 - The images here are not in their real size, which is below each of them in pixels. Something that moves shows one of its pictures.
 - Two styles do not fit into one game: choose **pixel art** or **cartoon** first.
+- To get one in other colors, open `editors/IMGEDTR`, choose it and press **Change colors**. It becomes a new picture, and this one stays.
 - A program makes this page from the cards, so please do not write in it. [The guide for developers](../dev/DEVELOPMENT.md#the-library-of-pictures) says how.
 
 | Part | Pictures |

@@ -62,6 +62,10 @@ public sealed record PictureCard
     /// <summary>Gets what the picture that stands for a cartoon figure wears and holds.</summary>
     [DataValue("What a cartoon figure wears and holds where there is room for only one picture: words that its recipe has in 'onlyWith'. Left out, nothing of that.")]
     public IReadOnlyList<string>? ShowsWith { get; init; }
+
+    /// <summary>Gets the picture that this one is with other colors, or null.</summary>
+    [DataValue("The folder of the picture that this one is with other colors. IMGEDTR writes it. Left out, it was drawn on its own.")]
+    public string? RecoloredFrom { get; init; }
 }
 
 /// <summary>How many pixels wide and high a picture is.</summary>

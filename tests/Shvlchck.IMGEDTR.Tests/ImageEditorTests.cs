@@ -2,9 +2,11 @@
 // 270101_documentation
 using System.Diagnostics;
 using System.Globalization;
+using Shvlchck.Core;
 using Shvlchck.Editors.IMGEDTR;
 using Shvlchck.Graphics;
 using Shvlchck.PictureLibrary;
+using Shvlchck.PictureLibrary.Coloring;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.IMGEDTR.Tests;
@@ -32,6 +34,7 @@ public sealed class ImageEditorTests
     {
         using TestEditor editor = new();
         editor.Choose(editor.Editor.Library.FindByName("red-house")!);
+        editor.FinishReading();
         Use(editor, "Open its folder", withMouse);
 
         string folder = Assert.Single(editor.OpenedFolders);
@@ -160,6 +163,33 @@ public sealed class ImageEditorTests
         SavedPicture.AssertLooksLike(fileName, page);
     }
 
+    /// <summary>The roof of the red house is blue, and the tones of its walls are open.</summary>
+    [Theory]
+    [InlineData("colors-100.png", 1280, 720, 1f)]
+    [InlineData("colors-200.png", 2560, 1440, 2f)]
+    public void TheColorsLookAsSaved(string fileName, int width, int height, float displayScale)
+    {
+        using TestEditor editor = new(canDraw: true, width, height, displayScale);
+        Image page = SavedPicture.Draw(() =>
+        {
+            editor.Choose(editor.Editor.Library.FindByName("red-house")!);
+            editor.FinishReading();
+            Use(editor, "Change colors", withMouse: false);
+            editor.FinishReading();
+            ColorDraft draft = editor.Editor.Coloring.Draft!;
+            ColorGroup roof = draft.Colors.Groups.Single(group => group.Name == "Roof");
+            draft.History.Change("Roof", draft.Colors.With(roof.WithColor(new Color(0.18f, 0.37f, 0.69f))));
+            draft.OpenGroups.Add(draft.Colors.Groups.Single(group => group.Name == "Walls").Path);
+            draft.Title = "House by the sea";
+            editor.Play("wait 1 step");
+            editor.FinishReading();
+            editor.Play("wait 10 steps");
+            return editor.TakeScreenshot();
+        });
+
+        SavedPicture.AssertLooksLike(fileName, page);
+    }
+
     /// <summary>
     /// A window shows every step, also the one in which a picture takes the place of the one before. Then the page must not show the old one, whose
     /// texture is gone.
@@ -181,6 +211,24 @@ public sealed class ImageEditorTests
         editor.OpenTab(EditorPage.Reserved);
         DrawUntilRead(editor);
         Assert.Null(editor.Editor.Chosen.Problem);
+
+        editor.OpenTab(EditorPage.All);
+        editor.Choose(editor.Editor.Library.FindByName("red-house")!);
+        DrawUntilRead(editor);
+        Use(editor, "Change colors", withMouse: false);
+        DrawUntilRead(editor);
+        ColorDraft draft = editor.Editor.Coloring.Draft!;
+
+        foreach (ColorGroup group in draft.First.Groups.Take(3))
+        {
+            draft.History.Change(group.Name, draft.Colors.With(group.WithColor(Color.White)));
+            editor.Play("wait 1 step");
+            DrawUntilRead(editor);
+        }
+
+        Use(editor, "Back to the library", withMouse: false);
+        DrawUntilRead(editor);
+        Assert.Null(editor.Editor.Coloring.Shown.Problem);
     }
 
     /// <summary>Scrolls through the whole library while its pictures are still read. The longest step says whether that would stop the program.</summary>
@@ -216,9 +264,10 @@ public sealed class ImageEditorTests
     {
         SavedPicture.Draw(editor.TakeScreenshot);
 
-        while (editor.Editor.Chosen.IsReading)
+        while (editor.Editor.Chosen.IsReading || editor.Editor.Coloring.IsReading)
         {
             editor.Editor.Chosen.Wait();
+            editor.Editor.Coloring.Wait();
             editor.Play("wait 1 step");
             SavedPicture.Draw(editor.TakeScreenshot);
         }

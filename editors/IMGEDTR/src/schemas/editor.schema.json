@@ -54,6 +54,12 @@
       "minimum": 0.1,
       "maximum": 3
     },
+    "savingHeight": {
+      "description": "The room below the large picture while its colors are changed, for undoing and saving.",
+      "type": "number",
+      "minimum": 50,
+      "maximum": 1000
+    },
     "mostTimesOnCard": {
       "description": "How many times larger pixel art is at most on a card, so that a flower does not look as large as a tree.",
       "type": "integer",
@@ -176,6 +182,7 @@
     "leastCardWidth",
     "cardPictureShape",
     "chosenPictureShape",
+    "savingHeight",
     "mostTimesOnCard",
     "mostTimesChosen",
     "mostTimesSmooth",

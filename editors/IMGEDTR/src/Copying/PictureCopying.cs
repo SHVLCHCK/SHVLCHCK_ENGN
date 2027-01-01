@@ -9,16 +9,15 @@ using Shvlchck.PictureLibrary;
 namespace Shvlchck.Editors.IMGEDTR;
 
 /// <summary>The part of the right side that copies the chosen picture into a game. It does what the pictures command does.</summary>
-/// <param name="library">The data with the library of pictures.</param>
+/// <param name="shelf">The library of pictures.</param>
 /// <param name="games">The games.</param>
 /// <param name="canWrite">Whether files outside may change. Nothing does while the editor is only tested.</param>
-internal sealed class PictureCopying(GameData library, GameList<GameFolder> games, bool canWrite)
+internal sealed class PictureCopying(PictureShelf shelf, GameList<GameFolder> games, bool canWrite)
 {
     private static readonly string[] ReplaceAnswers = ["Replace them", "Cancel"];
     private static readonly string[] ReservedAnswers = ["Copy it", "Cancel"];
 
     private readonly GameChoice<GameFolder> choice = new(games);
-    private readonly PictureFiles files = new(library);
 
     private LibraryPicture? shown;
     private bool isChoiceCurrent;
@@ -151,15 +150,15 @@ internal sealed class PictureCopying(GameData library, GameList<GameFolder> game
     {
         if (!canWrite)
         {
-            notes = [$"Nothing is copied while the editor is only tested. It would go to {CopyTarget.Describe(new PictureCopies(library, game).GetFolder(picture), games.EngineFolder ?? string.Empty)}."];
+            notes = [$"Nothing is copied while the editor is only tested. It would go to {CopyTarget.Describe(new PictureCopies(shelf.Data, game).GetFolder(picture), games.EngineFolder ?? string.Empty)}."];
             return;
         }
 
         try
         {
-            PictureCopies copies = new(library, game);
+            PictureCopies copies = new(shelf.Data, game);
 
-            if (picture.FileNames.All(name => game.Has(new CopiedFile(name, library.ReadBytes(name)))))
+            if (picture.FileNames.All(name => game.Has(new CopiedFile(name, shelf.Data.ReadBytes(name)))))
             {
                 notes = [$"{game.Title} has this picture already. Nothing changed."];
                 Advise(game, picture);
@@ -187,7 +186,7 @@ internal sealed class PictureCopying(GameData library, GameList<GameFolder> game
     /// <summary>Says how the game shows the picture. The line with the code or the data is shown alone, so that it can be copied.</summary>
     private void Advise(GameFolder game, LibraryPicture picture)
     {
-        PictureAdvice advice = PictureAdvice.Create(picture, files);
+        PictureAdvice advice = PictureAdvice.Create(picture, new PictureFiles(shelf.Data));
         string? code = advice.Lines.FirstOrDefault(text => text.StartsWith("  ", StringComparison.Ordinal));
         line = (code ?? advice.Lines[0]).Trim();
 

@@ -134,7 +134,7 @@ public sealed class LibraryPictures
                 .GroupBy(picture => picture.Card.Name, StringComparer.OrdinalIgnoreCase)
                 .Where(same => same.Count() > 1)
                 .Select(same => $"{string.Join(" and ", same.Select(picture => picture.Name))} are both called '{same.Key}'. Give each a name of its own."),
-            .. Pictures.SelectMany(picture => DescribeProblems(picture).Select(problem => $"{GetPath(picture.Name, PictureCard.FileName)}: {problem}")),
+            .. Pictures.SelectMany(picture => DescribeProblems(picture).Concat(DescribeOrigin(picture)).Select(problem => $"{GetPath(picture.Name, PictureCard.FileName)}: {problem}")),
         ];
     }
 
@@ -146,6 +146,19 @@ public sealed class LibraryPictures
             name,
             data.Read(cardPath, PictureCard.Format),
             [.. files.Where(file => file != cardPath && !file.StartsWith(recipeStart, StringComparison.Ordinal))]);
+    }
+
+    /// <summary>A main character stays one in other colors. The first picture can be gone later, so a name that is not there is no mistake.</summary>
+    private IEnumerable<string> DescribeOrigin(LibraryPicture picture)
+    {
+        LibraryPicture? origin = Pictures.FirstOrDefault(other => other.Name == picture.Card.RecoloredFrom);
+
+        if (origin is not null && origin.IsReserved != picture.IsReserved)
+        {
+            yield return origin.IsReserved
+                ? $"It is '{origin.Name}' in other colors, which is reserved. So 'isReserved' must be true here too."
+                : $"It is '{origin.Name}' in other colors, which everybody may use. So 'isReserved' must be left out here too.";
+        }
     }
 
     private static IEnumerable<string> DescribeProblems(LibraryPicture picture)

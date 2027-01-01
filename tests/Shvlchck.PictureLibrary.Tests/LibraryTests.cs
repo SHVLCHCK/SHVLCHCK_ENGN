@@ -34,7 +34,9 @@ public sealed class LibraryTests
         IReadOnlyList<LibraryPicture> usual = RealLibrary.Shelf.Find(new PictureFilter());
         IReadOnlyList<LibraryPicture> reserved = RealLibrary.Shelf.Find(new PictureFilter { IsForReserved = true });
 
-        Assert.Equal(MainCharacters, reserved.Select(picture => picture.Name));
+        // One of them in other colors is still the same character.
+        Assert.Equal(MainCharacters, reserved.Where(picture => picture.Card.RecoloredFrom is null).Select(picture => picture.Name));
+        Assert.All(reserved.Where(picture => picture.Card.RecoloredFrom is not null), picture => Assert.Contains(picture.Card.RecoloredFrom, MainCharacters));
         Assert.DoesNotContain(usual, picture => MainCharacters.Contains(picture.Name));
         Assert.Equal(RealLibrary.Shelf.Pictures.Count, usual.Count + reserved.Count);
     }

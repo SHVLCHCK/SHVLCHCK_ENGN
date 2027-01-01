@@ -94,29 +94,34 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p>Download SDL3 once, in the engine's folder. It opens the window and reads input:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- setup</code></pre>
 <h2 id="your-first-game">Your first game</h2>
-<p>A new game is a small one that already works: a title screen, a ball that you steer around a field until the time is up, a pause menu and a result screen. You change it into your own.</p>
+<p>A new game is nearly empty, but it already works: a title screen, settings, a manual, a pause menu and one empty screen to play on. You copy whole systems into it, such as a fight, and change them into your own game.</p>
 <p><strong>1. Make it.</strong> The name starts with a capital letter and has only letters and digits:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch &quot;C:/Games/Star Catch&quot;</code></pre>
 <p>The folder can be anywhere outside the engine's folder, and must be new or empty. The game uses the engine from there, and never changes it. Run all other commands in the game's folder:</p>
 <pre><code>cd &quot;C:/Games/Star Catch&quot;</code></pre>
-<p><strong>2. Play it.</strong> A window opens. Choose <strong>Play</strong>, move the ball with the arrow keys or W, A, S and D, pause with Escape, and close the window to end:</p>
+<p><strong>2. Play it.</strong> A window opens. Choose <strong>Play</strong> to see the empty screen, pause with Escape, and close the window to end:</p>
 <pre><code>dotnet run --project src</code></pre>
-<p><strong>3. Change something.</strong> Open <code>src/data/rules.json</code> and make <code>playerSize</code> larger. Play again, and the ball is bigger. No code changed. The texts and colors of the menus are in <code>data/menus.json</code>.</p>
-<p>The code to change is in <code>src/</code>. <code>Match.cs</code> has the rules, <code>GameFlow.cs</code> says which screen follows which, <code>StarCatchGame.cs</code> connects both to input, picture and sound, and <code>DataFiles.cs</code> describes the data files. <a href="AI-Guide.html#the-files-of-a-game">The guide</a> explains each one.</p>
-<p><strong>4. Check the data.</strong> A spelling mistake or a missing value is found without starting the game:</p>
+<p><strong>3. Put something in.</strong> <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/docs/man/README.md">Common Ground</a> has a small working place for each system of the engine. This lists them, and the second command copies a fight into your game:</p>
+<pre><code>dotnet run --project engine -- add
+dotnet run --project engine -- add fights/from-above</code></pre>
+<p>Play again. The title screen has a new line, <strong>Fights: from above</strong>, and you are a blue block with a sword and a bow.</p>
+<p><strong>4. Change something.</strong> Open <code>src/data/fights/from-above/placeholder_fight.json</code> and make <code>tilesPerSecond</code> larger. Play again, and you are faster. No code changed. The texts and colors of the menus are in <code>data/menus.json</code>.</p>
+<p>The code is in <code>src/</code>. <code>SpaceList.cs</code> has the places of the game, <code>Play/</code> is the empty one, and <code>Fights/FromAbove/</code> is the fight. <a href="AI-Guide.html#the-files-of-a-game">The guide</a> explains each file, and <a href="AI-Guide.html#a-picture-instead-of-a-block">A picture instead of a block</a> shows how the blue block becomes a person.</p>
+<p><strong>5. Check the data.</strong> A spelling mistake or a missing value is found without starting the game:</p>
 <pre><code>dotnet run --project engine -- check .</code></pre>
-<p><strong>5. Look at it without a window.</strong> This plays 120 steps, which is two seconds of the title screen, then prints the game's state and saves a picture:</p>
+<p><strong>6. Look at it without a window.</strong> This plays 120 steps, which is two seconds of the title screen, then prints the game's state and saves a picture:</p>
 <pre><code>dotnet run --project engine -- run . --steps 120 --screenshots end</code></pre>
 <p>The picture and the state are in <code>artifacts/runs/StarCatch/</code>. To press keys too, make a file named <code>play.txt</code> with these lines:</p>
-<pre><code>press menu-select
+<pre><code>press menu-down
+press menu-select
 hold move-left for 45 steps
-hold move-up for 30 steps</code></pre>
+press sword</code></pre>
 <p>Then give it to the game:</p>
 <pre><code>dotnet run --project engine -- run . --input play.txt --screenshots end</code></pre>
-<p><a href="Reading-a-Run.html">Read the results of a run</a> follows the ball through this script. It shows which picture to open and how to tell whether the ball reached the edge.</p>
-<p><strong>6. Test it.</strong> The new game brings its own tests:</p>
+<p><a href="Reading-a-Run.html">Read the results of a run</a> follows a ball through such a script. It shows which picture to open and how to tell whether the ball reached the edge.</p>
+<p><strong>7. Test it.</strong> The new game brings its own tests, and so does each place that you copy:</p>
 <pre><code>dotnet test</code></pre>
-<p><strong>7. Tell players who made it.</strong> <code>src/data/game.json</code> has the title and the publisher. Write your own name there before anyone else plays the game, because their settings are kept in a folder with that name.</p>
+<p><strong>8. Tell players who made it.</strong> <code>src/data/game.json</code> has the title and the publisher. Write your own name there before anyone else plays the game, because their settings are kept in a folder with that name.</p>
 <h3 id="where-a-game-can-be">Where a game can be</h3>
 <p>The game above has a folder of its own. <code>engine-folder.txt</code> in it says where the engine is. That is the only thing to correct when you move the engine, or when you give the game's folder to somebody whose engine is in another place.</p>
 <p>A game can also be in the engine's <code>games/</code> folder, beside Common Ground and the other games that come with the engine. To make one there, leave out the folder:</p>
@@ -230,7 +235,7 @@ hold move-up for 30 steps</code></pre>
 </li>
 </ul>
 <p>A small one, <code>Shvlchck.StoryMaps</code>, finds who can be talked to on a map, and checks that its story can be finished.</p>
-<p><a href="AI-Guide.html#fights-and-enemies">Fights and enemies</a> shows how, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/docs/man/README.md">Common Ground</a> is a game to try and to copy from. <a href="Command-Line.html#start-from-a-corner-of-common-ground">A new game can start from a corner</a> of the Common Ground before it, with a hero, enemies and tests that already work.</p>
+<p><a href="AI-Guide.html#fights-and-enemies">Fights and enemies</a> shows how, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/docs/man/README.md">Common Ground</a> is a game to try and to copy from. <a href="Command-Line.html#add">The command <code>add</code></a> copies a fight into your game, with enemies and tests that already work.</p>
 <p>Two more are for stories, and work with the same facts as conversations and saved games:</p>
 <ul>
 <li><strong>Finds,</strong> <code>Shvlchck.Finds</code>: things that somebody carries, chests, doors and keys, and a check that the game can be finished: no key behind its own door, and no step that can never be done.

@@ -35,6 +35,9 @@ internal sealed record EditorFile
     [DataValue("The height of the large picture on the right, as a part of its width.", Minimum = 0.1, Maximum = 3)]
     public required float ChosenPictureShape { get; init; }
 
+    [DataValue("The room below the large picture while its colors are changed, for undoing and saving.", Minimum = 50, Maximum = 1000)]
+    public required float SavingHeight { get; init; }
+
     [DataValue("How many times larger pixel art is at most on a card, so that a flower does not look as large as a tree.", Minimum = 1, Maximum = 20)]
     public required int MostTimesOnCard { get; init; }
 

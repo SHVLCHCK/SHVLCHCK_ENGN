@@ -49,13 +49,20 @@ internal sealed class ImageEditor : Game
 
     public bool IsManualOpen => GetLoaded().Bar.IsManualOpen;
 
-    public LibraryPictures Library => GetLoaded().Library;
+    public LibraryPictures Library => GetLoaded().Shelf.Pictures;
 
     public CardPictures Cards => GetLoaded().Cards;
 
     public ChosenPicture Chosen => GetLoaded().Chosen;
 
     public ChosenPanel ChosenPanel => GetLoaded().Panel;
+
+    public ColoringPage Coloring => GetLoaded().Coloring;
+
+    public PageCheck PageCheck => GetLoaded().PageCheck;
+
+    /// <summary>Whether the open tab shows a picture that gets new colors, and not the cards.</summary>
+    public bool IsColoring => Coloring.Tab == Page;
 
     /// <summary>The tab with cards that is open, or null for the one that has none yet.</summary>
     public LibraryPage? OpenPage => Page switch
@@ -66,38 +73,45 @@ internal sealed class ImageEditor : Game
     };
 
     /// <summary>Whether a picture is still read beside the program.</summary>
-    public bool IsReading => Cards.IsReading || Chosen.IsReading;
+    public bool IsReading => Cards.IsReading || Chosen.IsReading || Coloring.IsReading || PageCheck.IsChecking;
 
     /// <summary>Waits for everything that is read now. The next step takes it over.</summary>
     public void WaitForPictures()
     {
         Cards.Wait();
         Chosen.Wait();
+        Coloring.Wait();
+        PageCheck.Wait();
     }
 
     protected override void Load(GameDevices devices)
     {
         GraphicsDevice graphics = devices.Graphics;
-        LibraryPictures library = LibraryPictures.Load(data);
+        PictureShelf shelf = new(data);
         PictureMaker maker = new(file, stepsPerSecond);
         PicturePainter painter = new(file);
-        CardPictures cards = new(data, graphics, maker, file);
-        cards.ReadLater(library.Pictures);
-        ChosenPicture chosen = new(data, graphics, maker, new PeopleForScale(data, library, graphics, maker, file.Person));
+        CardPictures cards = new(shelf, graphics, maker, file);
+        cards.ReadLater(shelf.Pictures.Pictures);
+        PeopleForScale people = new(data, shelf.Pictures, graphics, maker, file.Person);
+        ChosenPicture chosen = new(shelf, graphics, maker, people);
         GameList<GameFolder> games = CopyTarget.CreateList(gameStart);
         string engineFolder = games.EngineFolder ?? string.Empty;
         bool canWrite = gameStart.PlayerFiles.Folder.Length > 0;
+        PageCheck page = new(engineFolder);
+        page.Start(shelf.Pictures);
         loaded = new Loaded(
             devices.Window,
             new ToolScreen(style, data, graphics),
             new ProgramBar(PageNames, file.Zooms, new ManualPanel(manual, graphics)),
-            library,
+            shelf,
             cards,
             chosen,
             new ChosenPanel(
-                chosen, painter, file, data.Folder, new PictureCopying(data, games, canWrite), new StandInSwapping(data, engineFolder, canWrite), engineFolder),
-            new LibraryPage(library, cards, painter, file, isReserved: false),
-            new LibraryPage(library, cards, painter, file, isReserved: true));
+                chosen, painter, file, shelf, new PictureCopying(shelf, games, canWrite), new StandInSwapping(shelf, engineFolder, canWrite), engineFolder),
+            new ColoringPage(shelf, new ChosenPicture(shelf, graphics, maker, people), painter, file, engineFolder, canWrite),
+            page,
+            new LibraryPage(shelf, cards, painter, file, page, isReserved: false),
+            new LibraryPage(shelf, cards, painter, file, page, isReserved: true));
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -115,6 +129,13 @@ internal sealed class ImageEditor : Game
 
         // A new picture frees the one before. Later in the step, the page would still show the old one.
         Chosen.TakeOver();
+        PageCheck.Step();
+
+        if (Coloring.TakeOver() is AddedPicture saved)
+        {
+            ShowSaved(parts, saved);
+        }
+
         screen.Begin(time, input);
 
         if (parts.Bar.IsManualOpen)
@@ -134,9 +155,10 @@ internal sealed class ImageEditor : Game
         screen.End();
         Cards.Step();
         Chosen.Step();
+        Coloring.Step();
         parts.Window.Typing = screen.Typing;
 
-        if ((ChosenPanel.CopiedText ?? screen.CopiedText) is string copied)
+        if ((ChosenPanel.CopiedText ?? PageCheck.CopiedText ?? screen.CopiedText) is string copied)
         {
             parts.Window.CopyText(copied);
         }
@@ -145,7 +167,11 @@ internal sealed class ImageEditor : Game
     protected override void Draw(Frame frame)
     {
         // These draw their own pictures, which the controls then show.
-        if (!IsManualOpen)
+        if (IsColoring && !IsManualOpen)
+        {
+            Coloring.Draw(frame.Blend);
+        }
+        else if (!IsManualOpen)
         {
             Cards.Draw(frame.Blend);
             Chosen.Draw(frame.Blend);
@@ -165,6 +191,8 @@ internal sealed class ImageEditor : Game
         parts.Bar.Manual.ReportState(state.AddGroup("manual"));
         OpenPage?.ReportState(state.AddGroup("library"));
         ChosenPanel.ReportState(state.AddGroup("chosen"));
+        Coloring.ReportState(state.AddGroup("coloring"));
+        state.Add("pageCommand", PageCheck.Command);
         parts.Screen.ReportState(state.AddGroup("controls"));
     }
 
@@ -176,10 +204,34 @@ internal sealed class ImageEditor : Game
             return;
         }
 
+        if (IsColoring)
+        {
+            Coloring.Show(parts.Screen);
+            return;
+        }
+
         page.Show(parts.Screen);
         Chosen.Show(page.Chosen);
         ChosenPanel.Show(parts.Screen, parts.Window);
+
+        if (ChosenPanel.WantsColors && page.Chosen is LibraryPicture picture)
+        {
+            Coloring.Open(Page, picture, Chosen.Part);
+        }
+
         page.ShowFound(parts.Screen);
+    }
+
+    /// <summary>Goes on with the library that has the new picture, and shows it in the tab in which it was made.</summary>
+    private void ShowSaved(Loaded parts, AddedPicture saved)
+    {
+        parts.Shelf.Use(saved.Library);
+        LibraryPicture picture = parts.Shelf.Pictures.FindByName(saved.Name)!;
+        parts.Cards.ReadLater([picture]);
+        parts.PageCheck.Start(parts.Shelf.Pictures);
+        parts.Panel.SavedName = saved.Name;
+        parts.All.Refresh(picture.IsReserved ? null : saved.Name);
+        parts.Reserved.Refresh(picture.IsReserved ? saved.Name : null);
     }
 
     /// <summary>Describes the tab for pictures that somebody still has to look at. Nothing can add one yet.</summary>
@@ -209,10 +261,12 @@ internal sealed class ImageEditor : Game
         GameWindow Window,
         ToolScreen Screen,
         ProgramBar Bar,
-        LibraryPictures Library,
+        PictureShelf Shelf,
         CardPictures Cards,
         ChosenPicture Chosen,
         ChosenPanel Panel,
+        ColoringPage Coloring,
+        PageCheck PageCheck,
         LibraryPage All,
         LibraryPage Reserved);
 }

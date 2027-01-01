@@ -26,10 +26,20 @@ internal static class RecipeDrawing
 
         using GameData recipe = GameData.OpenFolder(
             Path.Combine(libraryFolder, LibraryPictures.GetPath(picture.Name, LibraryPictures.RecipeFolder)));
+        return Draw(recipe, picture);
+    }
+
+    /// <summary>Draws one picture from files that are open already.</summary>
+    /// <param name="recipe">The files of its recipe.</param>
+    /// <param name="picture">The picture, which must have a recipe with files.</param>
+    /// <returns>What came out.</returns>
+    /// <exception cref="ShvlchckException">Thrown when a file of the recipe has a mistake.</exception>
+    public static DrawnPicture Draw(GameData recipe, LibraryPicture picture)
+    {
         RecipePaths paths = new(picture.Name);
         string? shows = picture.Card.Shows;
 
-        return kind switch
+        return picture.Card.Recipe switch
         {
             PictureRecipe.Things => FromAbove.DrawThings(recipe, paths),
             PictureRecipe.Grounds => FromAbove.DrawGrounds(recipe, paths),
@@ -43,7 +53,7 @@ internal static class RecipeDrawing
             PictureRecipe.CartoonFigure => Cartoons.DrawFigure(recipe, paths, picture.Card.ShowsWith ?? []),
             PictureRecipe.CartoonThings => Cartoons.DrawThings(recipe, paths),
             PictureRecipe.CartoonSurface => Cartoons.DrawSurface(recipe),
-            _ => throw new InvalidOperationException($"Nothing draws the recipe {kind}."),
+            _ => throw new InvalidOperationException($"Nothing draws the recipe {picture.Card.Recipe}."),
         };
     }
 }

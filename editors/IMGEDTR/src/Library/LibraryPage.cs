@@ -8,12 +8,13 @@ using Shvlchck.PictureLibrary;
 namespace Shvlchck.Editors.IMGEDTR;
 
 /// <summary>One tab of the library: kinds and filters on the left, and cards with pictures beside them. Each tab keeps its own search and its own chosen picture.</summary>
-/// <param name="library">All pictures.</param>
+/// <param name="shelf">All pictures.</param>
 /// <param name="pictures">The pictures on the cards.</param>
 /// <param name="painter">Draws them.</param>
 /// <param name="file">The sizes of the page.</param>
+/// <param name="page">Says when the page that shows all pictures is old.</param>
 /// <param name="isReserved">Whether it has our main characters, and only those.</param>
-internal sealed class LibraryPage(LibraryPictures library, CardPictures pictures, PicturePainter painter, EditorFile file, bool isReserved)
+internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, PicturePainter painter, EditorFile file, PageCheck page, bool isReserved)
 {
     private const float KindLineHeight = 26f;
 
@@ -22,10 +23,10 @@ internal sealed class LibraryPage(LibraryPictures library, CardPictures pictures
 
     private static readonly PictureKind[] Kinds = Enum.GetValues<PictureKind>();
 
-    private readonly PictureStyle[] styles = [.. library.Pictures.Select(picture => picture.Card.Style).Distinct().Order()];
+    private readonly PictureStyle[] styles = [.. shelf.Pictures.Pictures.Select(picture => picture.Card.Style).Distinct().Order()];
     private readonly PictureView[] views = Enum.GetValues<PictureView>();
     private readonly PictureTheme[] themes = Enum.GetValues<PictureTheme>();
-    private readonly Dictionary<string, string> notes = library.Pictures.ToDictionary(picture => picture.Name, picture => DescribeLook(picture.Card));
+    private readonly Dictionary<string, string> notes = [];
     private string[] kindNames = [];
     private string[] styleNames = [];
     private string[] viewNames = [];
@@ -38,8 +39,8 @@ internal sealed class LibraryPage(LibraryPictures library, CardPictures pictures
     private string countText = "";
     private bool isFound;
 
-    /// <summary>Whether the cards changed, so that the first one has to come into sight.</summary>
-    private bool isNewlyFound;
+    /// <summary>The picture whose card has to come into sight, or null.</summary>
+    private LibraryPicture? wantedInSight;
 
     public PictureSearch Search { get; private set; } = new() { Filter = new PictureFilter { IsForReserved = isReserved } };
 
@@ -55,12 +56,38 @@ internal sealed class LibraryPage(LibraryPictures library, CardPictures pictures
         if (!isFound)
         {
             NameFilters();
+            DescribeCards();
             FindPictures();
             Chosen = Found.Count > 0 ? Found[0] : null;
             isFound = true;
         }
 
         ShowFilters(screen);
+    }
+
+    /// <summary>Goes on with the library as it is now.</summary>
+    /// <param name="wanted">The picture to choose, or null for the one that is chosen already.</param>
+    public void Refresh(string? wanted)
+    {
+        if (!isFound)
+        {
+            return;
+        }
+
+        string? name = wanted ?? Chosen?.Name;
+        DescribeCards();
+        FindPictures();
+        LibraryPicture? found = Found.FirstOrDefault(picture => picture.Name == name);
+
+        if (found is null && wanted is not null)
+        {
+            // The words that found the first picture need not find the new one.
+            TakeFiltersAway();
+            found = Found.FirstOrDefault(picture => picture.Name == name);
+        }
+
+        Chosen = found ?? shelf.Pictures.Pictures.FirstOrDefault(picture => picture.Name == name);
+        wantedInSight = found ?? wantedInSight;
     }
 
     /// <summary>Describes the search and the cards, in all the room that is left.</summary>
@@ -125,6 +152,7 @@ internal sealed class LibraryPage(LibraryPictures library, CardPictures pictures
         }
 
         screen.EndDisabled();
+        page.Show(screen);
         screen.EndArea();
     }
 
@@ -137,10 +165,10 @@ internal sealed class LibraryPage(LibraryPictures library, CardPictures pictures
             LibraryPicture picture = Found[index];
             ShownCard shown = screen.Card(picture.Card.Name, notes[picture.Name], index, sizes, picture == Chosen);
 
-            if (index == 0 && isNewlyFound)
+            if (picture == wantedInSight)
             {
                 screen.ScrollTo(shown.Control.Area);
-                isNewlyFound = false;
+                wantedInSight = null;
             }
 
             if (shown.Control.WasClicked)
@@ -157,6 +185,14 @@ internal sealed class LibraryPage(LibraryPictures library, CardPictures pictures
             {
                 pictures.Move(picture);
             }
+        }
+    }
+
+    private void DescribeCards()
+    {
+        foreach (LibraryPicture picture in shelf.Pictures.Pictures)
+        {
+            notes[picture.Name] = DescribeLook(picture.Card);
         }
     }
 
@@ -181,8 +217,8 @@ internal sealed class LibraryPage(LibraryPictures library, CardPictures pictures
                 Theme = theme == 0 ? null : themes[theme - 1],
             },
         };
-        Found = Search.Find(library);
-        isNewlyFound = true;
+        Found = Search.Find(shelf.Pictures);
+        wantedInSight = Found.Count > 0 ? Found[0] : null;
         NameKinds();
         countText = Found.Count switch
         {
@@ -195,7 +231,7 @@ internal sealed class LibraryPage(LibraryPictures library, CardPictures pictures
     /// <summary>Writes beside each kind how many pictures of it fit the search and the other filters.</summary>
     private void NameKinds()
     {
-        IReadOnlyList<LibraryPicture> all = (Search with { Filter = Search.Filter with { Kind = null } }).Find(library);
+        IReadOnlyList<LibraryPicture> all = (Search with { Filter = Search.Filter with { Kind = null } }).Find(shelf.Pictures);
         kindNames = [$"Everything ({all.Count})", .. Kinds.Select(name => $"{PictureWords.DescribeAll(name)} ({all.Count(picture => picture.Card.Kind == name)})")];
     }
 
@@ -209,7 +245,7 @@ internal sealed class LibraryPage(LibraryPictures library, CardPictures pictures
     /// <summary>Says that nothing fits, and also when the other tab has something.</summary>
     private string DescribeNothing()
     {
-        bool isInOtherTab = (Search with { Filter = Search.Filter with { IsForReserved = !isReserved } }).Find(library).Count > 0;
+        bool isInOtherTab = (Search with { Filter = Search.Filter with { IsForReserved = !isReserved } }).Find(shelf.Pictures).Count > 0;
         return (isInOtherTab, isReserved) switch
         {
             (false, _) => "No picture fits. Take away a word or a filter.",

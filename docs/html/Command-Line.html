@@ -64,6 +64,9 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><a href="#all-commands">All commands</a></td></tr>
 <tr><td><a href="#setup">setup</a></td></tr>
 <tr><td><a href="#new">new</a></td></tr>
+<tr><td><a href="#add">add</a></td></tr>
+<tr><td><a href="#placeholders">placeholders</a></td></tr>
+<tr><td><a href="#swap">swap</a></td></tr>
 <tr><td><a href="#check">check</a></td></tr>
 <tr><td><a href="#run">run</a></td></tr>
 <tr><td><a href="#pack">pack</a></td></tr>
@@ -93,8 +96,12 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <div class="table"><table>
 <tr><th>Command</th><th>What it does</th></tr>
 <tr><td><a href="#setup"><code>setup</code></a></td><td>Downloads SDL3, which the engine needs</td></tr>
-<tr><td><a href="#new"><code>new &lt;Name&gt; &lt;folder&gt;</code></a></td><td>Makes a new game that works right away</td></tr>
-<tr><td><a href="#start-from-a-corner-of-common-ground"><code>new &lt;Name&gt; &lt;folder&gt; --like &lt;corner&gt;</code></a></td><td>Makes a new game with fights, jumping, a battle, a quest or a bag</td></tr>
+<tr><td><a href="#new"><code>new &lt;Name&gt; &lt;folder&gt;</code></a></td><td>Makes a nearly empty game that works right away</td></tr>
+<tr><td><a href="#new"><code>new &lt;Name&gt; &lt;folder&gt; --with &lt;extras&gt;</code></a></td><td>The same, with music, best times or pictures</td></tr>
+<tr><td><a href="#add"><code>add &lt;place&gt; &lt;program&gt;</code></a></td><td>Copies a place of Common Ground into a game, such as a fight or a quest, or lists them all</td></tr>
+<tr><td><a href="#placeholders"><code>placeholders &lt;program&gt;</code></a></td><td>Lists what in a game only stands in for real pictures and sounds</td></tr>
+<tr><td><a href="#swap"><code>swap &lt;placeholder&gt; &lt;new&gt; &lt;program&gt;</code></a></td><td>Puts a real picture or sound in its place</td></tr>
+<tr><td><a href="#start-from-a-corner-of-the-old-common-ground"><code>new &lt;Name&gt; &lt;folder&gt; --like &lt;corner&gt;</code></a></td><td>Makes a new game from a corner of the old Common Ground</td></tr>
 <tr><td><a href="#check"><code>check &lt;program&gt;</code></a></td><td>Lists every mistake in a game's data</td></tr>
 <tr><td><a href="#run"><code>run &lt;program&gt; &lt;options&gt;</code></a></td><td>Plays a game without a window</td></tr>
 <tr><td><a href="#pack"><code>pack &lt;program&gt;</code></a></td><td>Puts a game's data into one file</td></tr>
@@ -116,7 +123,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p>Downloads SDL3, which opens the window and reads input, and checks that the download is the expected one. Run it once after you get the repository, and again when the engine moves to a new version of SDL3. When SDL3 is already there, it says so and downloads nothing. A game in a folder of its own uses the SDL3 of the engine. When the engine has none, the command puts it in the <code>artifacts</code> folder of the game.</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- setup</code></pre>
 <h2 id="new">new</h2>
-<p>Makes a small game and a test project for it. The game has a title screen, a ball that the player steers until the time is up, a pause menu and a result screen. Change it into your own game. <a href="README.html#your-first-game">Your first game</a> walks through this.</p>
+<p>Makes a nearly empty game and a test project for it. The game has a window, a title screen, the settings with the keys, a manual inside, a pause menu, and one empty screen to play on. Then copy whole systems into it with <a href="#add">add</a>, and change them into your own game. <a href="README.html#your-first-game">Your first game</a> walks through this.</p>
 <p>With a folder after the name, the game gets that folder for itself, anywhere on the computer. This is the way for most games. The folder must be new or empty, and outside the engine's folder. A folder that only has <code>.git</code> or a folder <code>resources</code>, with the files collected for the game, counts as empty:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch &quot;C:/Games/Star Catch&quot;</code></pre>
 <p>The game uses the engine and never changes it. Its file <code>engine-folder.txt</code> has the path of the engine, which is the only thing to correct when the engine moves. A path that does not start with a drive or <code>/</code>, such as <code>../SHVLCHCK</code>, starts at the game's folder. <code>AGENTS.md</code> tells AI models how to work there, and <a href="New-Game-Prompt.html">a prompt</a> lets one make the whole game.</p>
@@ -124,8 +131,18 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch</code></pre>
 <p>The name starts with a capital letter and has only the letters A to Z and digits. A name that C# or the engine already uses, such as <code>Camera</code>, is refused.</p>
 <p>In both places the new game gets <code>engine-version.json</code>, which says which version of the engine it was started with. Nothing reads it while the game runs. It helps later, when the engine has moved on and something behaves differently.</p>
-<h3 id="start-from-a-corner-of-common-ground">Start from a corner of Common Ground</h3>
-<p><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/README.md">The Common Ground in <code>games/CommonGround</code></a> is the one before <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/docs/man/README.md">the map with its spaces</a>. It shows with pictures how the engine's fights, enemies, battles, quests and bags are used. With <code>--like &lt;corner&gt;</code>, the name of one of its corners, the new game starts from there and not from the ball. It works with and without a folder:</p>
+<h3 id="music-best-times-and-pictures">Music, best times and pictures</h3>
+<p>A new game can have a few things from the start. Write their names after <code>--with</code>, with commas and without spaces:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch &quot;C:/Games/Star Catch&quot; --with music,best-times</code></pre>
+<div class="table"><table>
+<tr><th>Option <code>--with &lt;extras&gt;</code></th><th>The new game has</th></tr>
+<tr><td><code>music</code></td><td>A song that goes on from the title screen into the game. Each game gets a song of its own, which follows from its name</td></tr>
+<tr><td><code>best-times</code></td><td>A clock that the player stops, and a page with the best times</td></tr>
+<tr><td><code>pictures</code></td><td>Somebody who walks through a small village, from <a href="#pictures">the library of pictures</a>, in place of the empty screen</td></tr>
+</table></div>
+<p>Without <code>--with</code>, the command names the three in its last lines and asks nothing.</p>
+<h3 id="start-from-a-corner-of-the-old-common-ground">Start from a corner of the old Common Ground</h3>
+<p><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/README.md">The Common Ground in <code>games/CommonGround</code></a> is the one before <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/docs/man/README.md">the map with its spaces</a>. It shows with pictures how the engine's fights, enemies, battles, quests and bags are used. With <code>--like &lt;corner&gt;</code>, the name of one of its corners, the new game starts from there. It works with and without a folder:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch &quot;C:/Games/Star Catch&quot; --like green</code></pre>
 <div class="table"><table>
 <tr><th>Corner</th><th>The new game has</th></tr>
@@ -136,6 +153,30 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><code>cellar</code></td><td>Rooms in 3D that are put together anew each time, somebody with joints and a lamp, a bag and a chest. Its pictures and sounds are placeholders</td></tr>
 </table></div>
 <p>It also has the title screen, the settings, the pause, the manual, the music and the tests of that corner, and nothing of the others. <code>README.md</code> beside the code of the corner, such as <code>src/Green/README.md</code>, says what is in which file. <a href="AI-Guide.html#fights-and-enemies">The guide</a> says which corner is closest to which kind of game.</p>
+<h2 id="add">add</h2>
+<p><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/docs/man/README.md">Common Ground</a> is a map with a place for each system of the engine, such as fights, quests, cards, water or cars. This command copies one of its places into your game. Without anything after it, it lists all places with a sentence for each:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- add</code></pre>
+<p>In the folder of a game outside the engine's, this copies the fight seen from above:</p>
+<pre><code>dotnet run --project engine -- add fights/from-above</code></pre>
+<p>For a game in the engine's folder, its folder comes last:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- add fights/from-above games/StarCatch</code></pre>
+<p>The place has a line on the title screen right away, and <code>dotnet run --project src -- fights/from-above</code> starts with it. The command copies the code, the data with their schemas, the sounds, the actions with their keys, and the tests, and adds the libraries of the engine that the place needs. Everything belongs to your game then, so change it as you like. Afterward it says how to play and test the place, and which page explains it.</p>
+<p>A game can have as many places as you like. Files that several places share, such as a sound, are there only once, and an action or a shared file that your game has already stays as it is. When anything goes wrong, nothing at all is changed.</p>
+<div class="table"><table>
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td><code>--replace</code></td><td>Gets the original files of a place again. Without it, a place that the game already has is refused. Your changes to these files are lost</td></tr>
+<tr><td><code>--needs</code></td><td>Only lists what the place needs, and copies nothing</td></tr>
+</table></div>
+<h2 id="placeholders">placeholders</h2>
+<p>Blocks and simple sounds stand in for real ones in every place of Common Ground. This command lists what is left of them in your game:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- placeholders games/StarCatch</code></pre>
+<p>It lists the files whose names begin with <code>placeholder_</code>, each with the file and line that uses it, and then the lines of code that draw a block where a picture could be. At the end it names the files that hold only numbers and texts, which you can change as they are. In the folder of a game outside the engine's, nothing comes after <code>placeholders</code>.</p>
+<h2 id="swap">swap</h2>
+<p>Puts something real where a stand-in was. The new one is a picture of <a href="#pictures">the library</a>, or a file that you put into the <code>src/data</code> folder of your game:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- swap placeholder_figure smith games/StarCatch</code></pre>
+<pre><code>dotnet run --project engine -- swap placeholder_sword sounds/my-sword.wav</code></pre>
+<p>It copies the picture if it is from the library, changes the name in the code, the data and the tests, and deletes the stand-in. A file can only take the place of one of its kind, such as a <code>.wav</code> of a <code>.wav</code>. When the game asks for movements that the new picture does not have, the command names them. Your game may have other files with the names of the new picture. They stay, unless <code>--replace</code> comes last.</p>
+<p>Most blocks have no file, because code draws them. For those, the command says in which lines, and <a href="AI-Guide.html#a-picture-instead-of-a-block">the guide</a> shows how a picture takes their place.</p>
 <h2 id="check">check</h2>
 <p>Reads all of a game's data without starting the game, and lists every problem at once, such as a misspelled name or a missing value. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a> explains each error code.</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- check games/Starter</code></pre>
@@ -171,6 +212,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <h2 id="export">export</h2>
 <p>Makes a game that players can start without installing anything, as a zip in the game's <code>release</code> folder. The zip also has the game's manual as a web page, and a short text for players. Windows games are exported on Windows, and Mac games on a Mac. <a href="Exporting.html">Exporting a game</a> says what you need to install, and how to set the name and icon.</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- export games/Starter</code></pre>
+<p>When something in the game still <a href="#placeholders">stands in for a real picture or sound</a>, the command says so at the end. The zip is made anyway, so that friends can try the game early.</p>
 <p>This replaces the game's earlier zip for the same system. With <code>--to &lt;folder&gt;</code>, the zip goes into another folder, such as for a download that is not a part of the repository:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/ActionRoguelite --to artifacts/release</code></pre>
 <h2 id="decoders">decoders</h2>

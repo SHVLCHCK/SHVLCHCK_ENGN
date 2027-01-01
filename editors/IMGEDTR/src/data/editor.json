@@ -8,6 +8,7 @@
   "leastCardWidth": 176,
   "cardPictureShape": 0.68,
   "chosenPictureShape": 0.68,
+  "savingHeight": 232,
   "mostTimesOnCard": 2,
   "mostTimesChosen": 4,
   "mostTimesSmooth": 1.25,
