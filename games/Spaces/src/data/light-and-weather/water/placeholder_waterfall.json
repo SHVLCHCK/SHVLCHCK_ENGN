@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Waterfall",
+  "about": "A band of falling water that ends in foam, drops and mist. Its place is the foot of the fall.",
+  "theme": "water",
+  "group": "River",
+  "tags": ["waterfall", "river", "fall", "mist", "foam", "spray"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "waterfall",
+  "colors": { "water": "#4a8d99", "bright": "#dff0f1", "foam": "#f0f7f7", "mist": "#e6f0f2" },
+  "controls": [
+    { "name": "Speed", "about": "How fast the water falls.", "changes": ["back.flowUp", "front.flowUp"] },
+    { "name": "Density", "about": "How solid the falling water is.", "changes": ["back.opacity", "front.opacity"] },
+    { "name": "Mist", "about": "How much mist hangs in front of the fall.", "most": 4, "changes": ["mist.perSecond"] },
+    { "name": "Drops", "about": "How many drops jump up where the water lands.", "most": 4, "changes": ["drops.perSecond"] }
+  ],
+  "parts": [
+    {
+      "id": "back", "kind": "shape", "form": "painted", "onWall": true, "pattern": "falls", "mask": "whole",
+      "color": "water", "hotColor": "bright", "up": 0.84, "size": 4.5, "heightForWidth": 0.376, "opacity": 0.95, "repeat": 4, "flowUp": -3, "fill": 0.9
+    },
+    {
+      "id": "front", "kind": "shape", "form": "painted", "onWall": true, "pattern": "falls", "secondPattern": "falls", "mix": "both", "mask": "whole",
+      "color": "bright", "up": 0.84, "size": 4.4, "heightForWidth": 0.376, "opacity": 0.45, "repeat": 7, "secondRepeat": 3, "flowUp": -4.2
+    },
+    {
+      "id": "foam", "kind": "puffs", "color": "foam", "perSecond": 60, "life": [0.5, 0.9], "size": ["swell", 0.3, 0.6], "opacity": ["fade", 0.55],
+      "spread": 1.9, "sidewaysSpeed": [0.1, 0.4], "upwardSpeed": [0.3, 0.9], "slowing": 2, "up": 0.05
+    },
+    {
+      "id": "drops", "kind": "particles", "picture": "disk", "color": "foam", "perSecond": 150, "life": [0.3, 0.6], "size": ["shrink", 0.02, 0.05],
+      "opacity": ["lateFade", 0.9], "spread": 2, "sidewaysSpeed": [0.2, 1], "upwardSpeed": [0.8, 2.3], "gravity": 9.8, "groundBelow": 0.02, "isLit": true
+    },
+    {
+      "id": "mist", "kind": "puffs", "color": "mist", "perSecond": 9, "life": [1.8, 3.2], "size": ["swell", 1, 2.2], "opacity": ["fade", 0.2],
+      "spread": 1.8, "sidewaysSpeed": [0.1, 0.5], "upwardSpeed": [0.2, 0.6], "slowing": 0.6, "followsWind": 0.4
+    }
+  ]
+}

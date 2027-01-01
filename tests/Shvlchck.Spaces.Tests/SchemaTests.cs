@@ -8,13 +8,20 @@ using Shvlchck.Games.Spaces.Figures.WithJoints;
 using Shvlchck.Games.Spaces.Levels.LevelsThatChange;
 using Shvlchck.Games.Spaces.Levels.MapsFromTiles;
 using Shvlchck.Games.Spaces.Levels.RoomsIn3d;
+using Shvlchck.Games.Spaces.LightAndWeather.LampsAndNight;
+using Shvlchck.Games.Spaces.LightAndWeather.Materials;
+using Shvlchck.Games.Spaces.LightAndWeather.SkyAndWeather;
+using Shvlchck.Games.Spaces.LightAndWeather.Water;
 using Shvlchck.Games.Spaces.Map;
 using Shvlchck.Games.Spaces.Moving.BetweenAreas;
 using Shvlchck.Games.Spaces.Moving.FromAbove;
 using Shvlchck.Games.Spaces.Moving.RunAndJump;
+using Shvlchck.Games.Spaces.Physics.BallsAndPlatforms;
+using Shvlchck.Games.Spaces.Physics.Floating;
 using Shvlchck.Games.Spaces.QuestsAndThings.BagAndThingsToWear;
 using Shvlchck.Games.Spaces.QuestsAndThings.QuestsKeysAndChests;
 using Shvlchck.Games.Spaces.QuestsAndThings.Upgrades;
+using Shvlchck.Games.Spaces.Racing.Driving;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Games.Spaces.Story.LargePeople;
 using Shvlchck.Games.Spaces.Story.Talking;
@@ -56,6 +63,14 @@ public sealed class SchemaTests
             (PlanFile.Format.CreateSchema(), $"{Folder}/plan.schema.json"),
             (FigurePicturesFile.Format.CreateSchema(), $"{Folder}/pictures.schema.json"),
             (JointsFile.Format.CreateSchema(), $"{Folder}/joints.schema.json"),
-            (PlanningFile.Format.CreateSchema(), $"{Folder}/planning.schema.json"));
+            (PlanningFile.Format.CreateSchema(), $"{Folder}/planning.schema.json"),
+            (WorldsLook.Format.CreateSchema(), $"{Folder}/worlds.schema.json"),
+            (DrivingFile.Format.CreateSchema(), $"{Folder}/driving.schema.json"),
+            (BallsFile.Format.CreateSchema(), $"{Folder}/balls.schema.json"),
+            (FloatingFile.Format.CreateSchema(), $"{Folder}/floating.schema.json"),
+            (LampsFile.Format.CreateSchema(), $"{Folder}/lamps.schema.json"),
+            (SkyFile.Format.CreateSchema(), $"{Folder}/sky-and-weather.schema.json"),
+            (WaterFile.Format.CreateSchema(), $"{Folder}/water.schema.json"),
+            (MaterialsFile.Format.CreateSchema(), $"{Folder}/materials.schema.json"));
     }
 }

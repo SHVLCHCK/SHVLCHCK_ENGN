@@ -70,6 +70,7 @@ The physics moves balls and bodies over surfaces made of triangles, with platfor
 
 ## Read next
 
+- [The space Physics](../../../games/Spaces/src/Physics/README.md) in the new Common Ground, to see balls on a moving platform, and a block boat on waves
 - [Physics](../../man/AI-Guide.md#physics) and [Waves, rivers and things that float](../../man/AI-Guide.md#waves-rivers-and-things-that-float) in the guide
 - [The rules for changing the physics](../../../.github/agents/SHVLCHCK-Physics.agent.md)
 

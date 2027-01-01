@@ -1,0 +1,559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "lamps",
+  "description": "A street at night with lamps, seen in 3D and as a flat map.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "world": {
+      "description": "The street, and who walks in it.",
+      "type": "object",
+      "properties": {
+        "player": {
+          "description": "How the player walks.",
+          "type": "object",
+          "properties": {
+            "box": {
+              "description": "The box around the feet that walls stop. The picture is higher, so the head can cover what is behind.",
+              "type": "object",
+              "properties": {
+                "tilesWide": {
+                  "description": "How wide it is, in tiles.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 20
+                },
+                "tilesHigh": {
+                  "description": "How far it goes from the lower to the upper side on the picture, in tiles.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 20
+                }
+              },
+              "required": [
+                "tilesWide",
+                "tilesHigh"
+              ],
+              "additionalProperties": false
+            },
+            "tilesPerSecond": {
+              "description": "The speed, in tiles per second. It is the same in every direction.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100
+            },
+            "slowShare": {
+              "description": "How much of the speed is left while the player holds the key for walking slowly. 1 is all of it. A stick that is pushed only a little is slow without it.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 1
+            },
+            "secondsToFullSpeed": {
+              "description": "How long it takes to get from standing to the full speed. With 0 it happens at once.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "secondsToStop": {
+              "description": "How long it takes to stop from the full speed. With 0 it happens at once.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "secondsToTurn": {
+              "description": "How long it takes to get rid of the full speed when the player steers to the other side. With 0 it happens at once.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "cornerHelp": {
+              "description": "The help for getting around a corner that is only just in the way.",
+              "type": "object",
+              "properties": {
+                "tilesAside": {
+                  "description": "How far somebody goes aside for it by themselves, in tiles. 0 turns the help off.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "mostLean": {
+                  "description": "How far a stick may lean to the side while the player still walks straight, as a part of the way ahead. 0 is not at all, and 1 is a diagonal.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "tilesAside",
+                "mostLean"
+              ],
+              "additionalProperties": false
+            },
+            "leanToTurn": {
+              "description": "How much farther than to the side that is seen now the player must steer to another one before it is seen. 1 is no farther. More keeps the picture from flickering when a stick points diagonally.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "box",
+            "tilesPerSecond",
+            "slowShare",
+            "secondsToFullSpeed",
+            "secondsToStop",
+            "secondsToTurn",
+            "cornerHelp",
+            "leanToTurn"
+          ],
+          "additionalProperties": false
+        },
+        "tilesHigh": {
+          "description": "How high the block of the player is, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5
+        },
+        "camera": {
+          "description": "The camera, which follows the player.",
+          "type": "object",
+          "properties": {
+            "degreesDown": {
+              "description": "How steeply the camera looks down, in degrees. 90 looks straight down.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "degreesAround": {
+              "description": "How far the camera is turned around, in degrees. With 0 it looks at the far end. With 45 it stands to the right and looks diagonally across the world.",
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "distance": {
+              "description": "How far away the camera is.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "degreesOfView": {
+              "description": "The angle between the bottom and the top of the picture, in degrees. More shows more, and makes depth look stronger.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 170
+            },
+            "secondsBehind": {
+              "description": "How slowly the camera follows. In this many seconds it makes up about two thirds of the way. 0 stays exactly on the target.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            },
+            "secondsBehindInHeight": {
+              "description": "The same for the way up and down. More keeps the picture calm when the target bounces.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            }
+          },
+          "required": [
+            "degreesDown",
+            "degreesAround",
+            "distance",
+            "degreesOfView",
+            "secondsBehind",
+            "secondsBehindInHeight"
+          ],
+          "additionalProperties": false
+        },
+        "ground": {
+          "description": "The color of the ground.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "wall": {
+          "description": "The color of the walls.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "wallHeight": {
+          "description": "How high the walls are, in tiles.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        }
+      },
+      "required": [
+        "player",
+        "tilesHigh",
+        "camera",
+        "ground",
+        "wall",
+        "wallHeight"
+      ],
+      "additionalProperties": false
+    },
+    "map": {
+      "description": "The map, seen from above.",
+      "type": "object",
+      "properties": {
+        "legend": {
+          "description": "What each character of the drawing in 'rows' is. A name here is one character that a US keyboard has, but not a space, a double quote or a backslash.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "description": "The ground of the tile. A ledge holds only what comes from above. A slope is named after the way that it goes up. A steep one is one tile long. A gentle one is two tiles long, so its low half and its high half stand side by side.",
+                "enum": [
+                  "empty",
+                  "solid",
+                  "ledge",
+                  "steepUpRight",
+                  "steepUpLeft",
+                  "gentleUpRightLow",
+                  "gentleUpRightHigh",
+                  "gentleUpLeftLow",
+                  "gentleUpLeftHigh"
+                ]
+              },
+              "mark": {
+                "description": "A name for what is at the tile. The game decides which names it knows and what they mean. Leave it out for a tile that is only ground or empty.",
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "patternErrorMessage": "lowercase letters, digits and single hyphens, such as start"
+              }
+            },
+            "required": [
+              "shape"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rows": {
+          "description": "The map as a drawing made of text, with one text for each row of tiles, from the top to the bottom. Each character is a tile that 'legend' explains. All rows need the same number of characters.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "legend",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "sky": {
+      "description": "The color of the sky.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "moon": {
+      "description": "The color of the moon's light.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "moonStrength": {
+      "description": "How strong the moon shines in 3D.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "shadeStrength": {
+      "description": "How strong the light from everywhere is in 3D.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "flatNight": {
+      "description": "The light on the flat map where no lamp shines.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "carried": {
+      "description": "The lamp that the player carries.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The color of its light.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "reach": {
+          "description": "How far it reaches, in tiles.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 50
+        },
+        "strength": {
+          "description": "How strong it is in 3D. It gets weaker with the distance, as real light does.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "flatStrength": {
+          "description": "How strong it is on the flat map.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "tilesUp": {
+          "description": "How high above the ground it is, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "coneDegrees": {
+          "description": "How wide its cone is when it shines only down, in degrees. Left out, it shines to all sides.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 180
+        },
+        "flicker": {
+          "description": "How much of its light comes and goes, as with a flame. Left out, it is steady.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "color",
+        "reach",
+        "strength",
+        "flatStrength",
+        "tilesUp"
+      ],
+      "additionalProperties": false
+    },
+    "lamps": {
+      "description": "The lamps that stand on the map. Each kind has the name of a mark.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "description": "The color of its light.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "reach": {
+            "description": "How far it reaches, in tiles.",
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 50
+          },
+          "strength": {
+            "description": "How strong it is in 3D. It gets weaker with the distance, as real light does.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "flatStrength": {
+            "description": "How strong it is on the flat map.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "tilesUp": {
+            "description": "How high above the ground it is, in tiles.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "coneDegrees": {
+            "description": "How wide its cone is when it shines only down, in degrees. Left out, it shines to all sides.",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 180
+          },
+          "flicker": {
+            "description": "How much of its light comes and goes, as with a flame. Left out, it is steady.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "color",
+          "reach",
+          "strength",
+          "flatStrength",
+          "tilesUp"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "view": {
+      "description": "The view of the flat map.",
+      "type": "object",
+      "properties": {
+        "tilesWide": {
+          "description": "How many tiles the picture is wide at least.",
+          "type": "number",
+          "minimum": 5,
+          "maximum": 200
+        },
+        "tilesHigh": {
+          "description": "How many tiles the picture is high.",
+          "type": "number",
+          "minimum": 5,
+          "maximum": 200
+        },
+        "camera": {
+          "description": "How the view follows the player.",
+          "type": "object",
+          "properties": {
+            "waitingArea": {
+              "description": "The area around the character in which it can move while the view waits.",
+              "type": "object",
+              "properties": {
+                "width": {
+                  "description": "How wide it is. A small step back and forth inside it does not move the view.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                "up": {
+                  "description": "How far the feet can go up in the air before the view follows. A little more than the highest jump keeps the view calm. On higher ground it follows anyway.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                "down": {
+                  "description": "How far the feet can fall below the last ground before the view follows.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
+                }
+              },
+              "required": [
+                "width",
+                "up",
+                "down"
+              ],
+              "additionalProperties": false
+            },
+            "lookAhead": {
+              "description": "How far the view goes ahead of a character that moves to one side.",
+              "type": "object",
+              "properties": {
+                "distance": {
+                  "description": "How far it goes to the side that the character moves to. 0 keeps the character in the middle.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 20
+                },
+                "secondsBehind": {
+                  "description": "How slowly the view goes ahead, in seconds. After about three times as long it is there.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                }
+              },
+              "required": [
+                "distance",
+                "secondsBehind"
+              ],
+              "additionalProperties": false
+            },
+            "heightAboveFeet": {
+              "description": "How far the middle of the picture is above the character's feet.",
+              "type": "number",
+              "minimum": -20,
+              "maximum": 20
+            },
+            "secondsBehind": {
+              "description": "How far the view stays behind a character that runs, in seconds. More is softer. With 0 it is never behind.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "secondsBehindInHeight": {
+              "description": "The same for going up and down, such as after a jump onto a higher place.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "edgeSpace": {
+              "description": "The least distance between the character's feet and the edges of the picture. In a long fall the view keeps up because of it. Only the edges of the level can bring the character nearer.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20
+            }
+          },
+          "required": [
+            "waitingArea",
+            "lookAhead",
+            "heightAboveFeet",
+            "secondsBehind",
+            "secondsBehindInHeight",
+            "edgeSpace"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tilesWide",
+        "tilesHigh",
+        "camera"
+      ],
+      "additionalProperties": false
+    },
+    "switchSound": {
+      "description": "The sound when the lamps go on or out.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "spaceText": {
+      "description": "The line at the top in 3D.",
+      "type": "string"
+    },
+    "flatText": {
+      "description": "The line at the top for the flat map.",
+      "type": "string"
+    },
+    "helpText": {
+      "description": "The line at the bottom. Names of actions in braces, such as {use}, become keys.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "world",
+    "map",
+    "sky",
+    "moon",
+    "moonStrength",
+    "shadeStrength",
+    "flatNight",
+    "carried",
+    "lamps",
+    "view",
+    "switchSound",
+    "spaceText",
+    "flatText",
+    "helpText"
+  ],
+  "additionalProperties": false
+}

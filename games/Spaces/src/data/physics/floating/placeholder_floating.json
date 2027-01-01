@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/floating.schema.json",
+  "formatVersion": 1,
+  "gravity": 9.81,
+  "boat": {
+    "size": { "x": 1.6, "y": 0.7, "z": 3.6 },
+    "mass": 1600,
+    "density": 0.4,
+    "push": 12,
+    "pushBack": 6,
+    "rudder": 3,
+    "keel": 2,
+    "highestSpeed": 20
+  },
+  "crates": [
+    { "middle": { "x": -4, "y": 0, "z": -9 }, "size": 1.2, "density": 0.2, "color": "#f2c14e" },
+    { "middle": { "x": 0, "y": 0, "z": -12 }, "size": 1.2, "density": 0.5, "color": "#a5713f" },
+    { "middle": { "x": 4, "y": 0, "z": -9 }, "size": 1.2, "density": 0.85, "color": "#8f3a3f" },
+    { "middle": { "x": -9, "y": 0, "z": -18 }, "size": 2, "density": 0.3, "color": "#f2c14e" },
+    { "middle": { "x": 8, "y": 0, "z": -20 }, "size": 2, "density": 0.5, "color": "#a5713f" },
+    { "middle": { "x": 1, "y": 0, "z": -24 }, "size": 0.8, "density": 0.4, "color": "#5cc8a8" }
+  ],
+  "dropHeight": 4,
+  "dropAhead": 7,
+  "reach": 120,
+  "ringArea": 60,
+  "ringCell": 0.15,
+  "camera": {
+    "distance": 8,
+    "distancePerSpeed": 0.15,
+    "height": 3.4,
+    "lookAbove": 0.8,
+    "degreesOfView": 55,
+    "secondsToTurn": 0.5,
+    "secondsToRise": 0.6,
+    "lookAlongWay": 0.2
+  },
+  "splashSound": "sounds/placeholder_leave.wav",
+  "topText": "Yellow crates are light, brown ones heavier, and the dark red one is almost as heavy as water",
+  "helpText": "Drive: {move-up} and {move-down}.  Steer: {move-left} and {move-right}.  Drop a crate: {use}.  Map: {back-to-map}.  Pause: {pause}."
+}

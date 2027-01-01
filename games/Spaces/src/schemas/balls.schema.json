@@ -1,0 +1,712 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "balls",
+  "description": "Balls that roll over ground, a slope and a moving platform.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "gravity": {
+      "description": "How fast things fall.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "push": {
+      "description": "How much faster the player's ball gets in each second while it is pushed.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 100
+    },
+    "highestSpeed": {
+      "description": "The highest speed of a ball.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 200
+    },
+    "player": {
+      "description": "The ball of the player.",
+      "type": "object",
+      "properties": {
+        "middle": {
+          "description": "Its middle.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "To the right.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "Up.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "To the viewer.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "radius": {
+          "description": "How far it is from its middle to its edge.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "middle",
+        "radius"
+      ],
+      "additionalProperties": false
+    },
+    "balls": {
+      "description": "The other balls.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "middle": {
+            "description": "Its middle.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "To the right.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "z": {
+                "description": "To the viewer.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "radius": {
+            "description": "How far it is from its middle to its edge.",
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "middle",
+          "radius"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "grounds": {
+      "description": "The pieces of ground. Everything that balls roll across without a gap is one piece.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "far": {
+            "description": "Where its far side is, as Z.",
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "near": {
+            "description": "Where its near side is, as Z.",
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "bottom": {
+            "description": "How high its lower side is.",
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "points": {
+            "description": "The points of its upper side from left to right.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "To the right.",
+                  "type": "number",
+                  "minimum": -1000,
+                  "maximum": 1000
+                },
+                "height": {
+                  "description": "How high the ground is there.",
+                  "type": "number",
+                  "minimum": -1000,
+                  "maximum": 1000
+                }
+              },
+              "required": [
+                "x",
+                "height"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "color": {
+            "description": "Its color.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          }
+        },
+        "required": [
+          "far",
+          "near",
+          "bottom",
+          "points",
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "feel": {
+      "description": "How the ground, the platform and the walls feel.",
+      "type": "object",
+      "properties": {
+        "friction": {
+          "description": "How well a ball grips the surface. A ball that lands or is pushed without rolling slides until this has made it roll. 0 is perfect ice, and 0.5 to 1 is normal.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "rollingResistance": {
+          "description": "What slows a rolling ball down. It is also the steepest slope on which a ball stays where it is: 0.05 is one that rises 5 units over a distance of 100. With 0 a ball rolls forever.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bounciness": {
+          "description": "How much of its speed a ball keeps when it bounces off. 0 does not bounce, and 1 bounces back as fast as it came.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "friction",
+        "rollingResistance",
+        "bounciness"
+      ],
+      "additionalProperties": false
+    },
+    "platform": {
+      "description": "The platform.",
+      "type": "object",
+      "properties": {
+        "size": {
+          "description": "How wide, high and deep it is.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "To the right.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "Up.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "To the viewer.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "from": {
+          "description": "Its middle at one end of its way.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "To the right.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "Up.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "To the viewer.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "to": {
+          "description": "Its middle at the other end.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "To the right.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "Up.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "To the viewer.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "secondsPerWay": {
+          "description": "How many seconds one way takes.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 60
+        },
+        "secondsToWait": {
+          "description": "How many seconds it waits at each end.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "color": {
+          "description": "Its color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "size",
+        "from",
+        "to",
+        "secondsPerWay",
+        "secondsToWait",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "walls": {
+      "description": "Blocks that stop balls.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "middle": {
+            "description": "The middle of the block.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "To the right.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "z": {
+                "description": "To the viewer.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "size": {
+            "description": "How wide, high and deep it is.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "To the right.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "z": {
+                "description": "To the viewer.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "color": {
+            "description": "Its color.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          }
+        },
+        "required": [
+          "middle",
+          "size",
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "bumpers": {
+      "description": "Blocks that push balls away.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "middle": {
+            "description": "The middle of the block.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "To the right.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "z": {
+                "description": "To the viewer.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "size": {
+            "description": "How wide, high and deep it is.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "To the right.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "z": {
+                "description": "To the viewer.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "color": {
+            "description": "Its color.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          }
+        },
+        "required": [
+          "middle",
+          "size",
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "bumperSpeed": {
+      "description": "How fast a ball is after it has touched such a block.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "goal": {
+      "description": "The field that counts the balls in it.",
+      "type": "object",
+      "properties": {
+        "middle": {
+          "description": "The middle of the block.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "To the right.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "Up.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "To the viewer.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "size": {
+          "description": "How wide, high and deep it is.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "To the right.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "Up.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "To the viewer.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "color": {
+          "description": "Its color.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "middle",
+        "size",
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "lowestHeight": {
+      "description": "A ball that is below this height comes back to its place.",
+      "type": "number",
+      "minimum": -100,
+      "maximum": 0
+    },
+    "camera": {
+      "description": "The camera, which follows the ball of the player.",
+      "type": "object",
+      "properties": {
+        "degreesDown": {
+          "description": "How steeply the camera looks down, in degrees. 90 looks straight down.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 90
+        },
+        "degreesAround": {
+          "description": "How far the camera is turned around, in degrees. With 0 it looks at the far end. With 45 it stands to the right and looks diagonally across the world.",
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "distance": {
+          "description": "How far away the camera is.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1000
+        },
+        "degreesOfView": {
+          "description": "The angle between the bottom and the top of the picture, in degrees. More shows more, and makes depth look stronger.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 170
+        },
+        "secondsBehind": {
+          "description": "How slowly the camera follows. In this many seconds it makes up about two thirds of the way. 0 stays exactly on the target.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "secondsBehindInHeight": {
+          "description": "The same for the way up and down. More keeps the picture calm when the target bounces.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        }
+      },
+      "required": [
+        "degreesDown",
+        "degreesAround",
+        "distance",
+        "degreesOfView",
+        "secondsBehind",
+        "secondsBehindInHeight"
+      ],
+      "additionalProperties": false
+    },
+    "hitSound": {
+      "description": "The sound when a ball is pushed away, or hits another one hard.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "softestHit": {
+      "description": "How hard two balls have to hit each other at least to be heard.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "goalSound": {
+      "description": "The sound when a ball comes into the field.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "fallSound": {
+      "description": "The sound when a ball falls down.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "topText": {
+      "description": "The line at the top. {inside} becomes the number of balls in the field, and {all} that of all balls.",
+      "type": "string"
+    },
+    "helpText": {
+      "description": "The line at the bottom. Names of actions in braces, such as {use}, become keys.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "gravity",
+    "push",
+    "highestSpeed",
+    "player",
+    "balls",
+    "grounds",
+    "feel",
+    "platform",
+    "walls",
+    "bumpers",
+    "bumperSpeed",
+    "goal",
+    "lowestHeight",
+    "camera",
+    "hitSound",
+    "softestHit",
+    "goalSound",
+    "fallSound",
+    "topText",
+    "helpText"
+  ],
+  "additionalProperties": false
+}

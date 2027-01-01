@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
+    <Compile Include="../Shared/SavedPicture.cs" Link="SavedPicture.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <ProjectReference Include="../../games/Spaces/art/Spaces.Art.csproj" />
     <ProjectReference Include="../../games/Spaces/src/Spaces.csproj" />

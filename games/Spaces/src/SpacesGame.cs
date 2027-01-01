@@ -88,6 +88,7 @@ internal sealed class SpacesGame : Game
                 graphics,
                 new BlockPainter(data, graphics),
                 new RoomPainter(data, graphics),
+                new WorldPainter(data, graphics),
                 gameDevices.Mixer,
                 random,
                 stepsPerSecond,

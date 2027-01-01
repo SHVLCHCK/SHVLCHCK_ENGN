@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../schemas/lamps.schema.json",
+  "formatVersion": 1,
+  "world": {
+    "player": {
+      "box": { "tilesWide": 0.7, "tilesHigh": 0.7 },
+      "tilesPerSecond": 5,
+      "slowShare": 0.4,
+      "secondsToFullSpeed": 0.1,
+      "secondsToStop": 0.07,
+      "secondsToTurn": 0.05,
+      "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+      "leanToTurn": 1.2
+    },
+    "tilesHigh": 1.1,
+    "camera": { "degreesDown": 42, "degreesAround": 0, "distance": 16, "degreesOfView": 38, "secondsBehind": 0.15, "secondsBehindInHeight": 0.15 },
+    "ground": "#7d8799",
+    "wall": "#8f9dbf",
+    "wallHeight": 2.2
+  },
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "empty", "mark": "player" },
+      "S": { "shape": "solid", "mark": "street-lamp" },
+      "T": { "shape": "solid", "mark": "torch" }
+    },
+    "rows": [
+      "################################",
+      "#..............................#",
+      "#..S......####.....S.....###...#",
+      "#.........####...........###...#",
+      "#.........####T..........###T..#",
+      "#..............................#",
+      "#..............................#",
+      "#.....T........P.........S.....#",
+      "#...####.......................#",
+      "#...####.......................#",
+      "#...####...S...........####....#",
+      "#.....................T####....#",
+      "#......................####....#",
+      "#..............................#",
+      "################################"
+    ]
+  },
+  "sky": "#070a14",
+  "moon": "#9db4ff",
+  "moonStrength": 0.1,
+  "shadeStrength": 0.09,
+  "flatNight": "#2c3354",
+  "carried": { "color": "#ffe2b0", "reach": 4, "strength": 1.2, "flatStrength": 1.4, "tilesUp": 1.4 },
+  "lamps": {
+    "street-lamp": { "color": "#ffd99a", "reach": 9, "strength": 6, "flatStrength": 2.6, "tilesUp": 3.9, "coneDegrees": 100 },
+    "torch": { "color": "#ff8c3a", "reach": 6, "strength": 2.4, "flatStrength": 2, "tilesUp": 1.7, "flicker": 0.3 }
+  },
+  "view": {
+    "tilesWide": 20,
+    "tilesHigh": 11.25,
+    "camera": {
+      "waitingArea": { "width": 0, "up": 0, "down": 0 },
+      "lookAhead": { "distance": 0, "secondsBehind": 0 },
+      "heightAboveFeet": 0.4,
+      "secondsBehind": 0.12,
+      "secondsBehindInHeight": 0.12,
+      "edgeSpace": 3
+    }
+  },
+  "switchSound": "sounds/placeholder_menu-select.wav",
+  "spaceText": "In 3D, lamps light the sides of things. The torches flicker.",
+  "flatText": "On a flat map, the same lamps make a part of the picture brighter.",
+  "helpText": "Walk: {move-up}, {move-left}, {move-down} and {move-right}.  Lamps: {use}.  3D or flat: {change}.  Map: {back-to-map}.  Pause: {pause}."
+}

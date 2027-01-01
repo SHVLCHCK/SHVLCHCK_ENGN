@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "floating",
+  "description": "A boat and crates that float on the sea.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "gravity": {
+      "description": "How fast things fall.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "boat": {
+      "description": "The boat of the player.",
+      "type": "object",
+      "properties": {
+        "size": {
+          "description": "How wide, high and long it is.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "To the right.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "y": {
+              "description": "Up.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            },
+            "z": {
+              "description": "To the viewer.",
+              "type": "number",
+              "minimum": -1000,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "mass": {
+          "description": "How much it weighs.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "density": {
+          "description": "How heavy it is compared with water. 0.5 floats half in the water.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.95
+        },
+        "push": {
+          "description": "How much faster it would get in each second without water.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "pushBack": {
+          "description": "The same for driving back.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "rudder": {
+          "description": "How strongly the rudder pushes its rear to the side, in the same way.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "keel": {
+          "description": "How much of its way to the side it loses in each second. More slides less in turns.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "highestSpeed": {
+          "description": "The highest speed of the boat and the crates.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "size",
+        "mass",
+        "density",
+        "push",
+        "pushBack",
+        "rudder",
+        "keel",
+        "highestSpeed"
+      ],
+      "additionalProperties": false
+    },
+    "crates": {
+      "description": "The crates.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "middle": {
+            "description": "Its middle at the beginning.",
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "To the right.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "y": {
+                "description": "Up.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "z": {
+                "description": "To the viewer.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "size": {
+            "description": "How wide, high and deep it is.",
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 10
+          },
+          "density": {
+            "description": "How heavy it is compared with water. 0.5 floats half in the water.",
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 0.95
+          },
+          "color": {
+            "description": "Its color.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          }
+        },
+        "required": [
+          "middle",
+          "size",
+          "density",
+          "color"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "dropHeight": {
+      "description": "How high above the water a crate begins to fall.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50
+    },
+    "dropAhead": {
+      "description": "How far in front of the boat it falls.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "reach": {
+      "description": "How far the boat can go from the middle before it is put back there.",
+      "type": "number",
+      "minimum": 10,
+      "maximum": 1000
+    },
+    "ringArea": {
+      "description": "How wide and deep the part of the sea is on which rings run.",
+      "type": "number",
+      "minimum": 5,
+      "maximum": 200
+    },
+    "ringCell": {
+      "description": "How large the smallest piece of a ring is. Less is smoother and takes more time.",
+      "type": "number",
+      "minimum": 0.02,
+      "maximum": 2
+    },
+    "camera": {
+      "description": "The camera behind the boat.",
+      "type": "object",
+      "properties": {
+        "distance": {
+          "description": "How far the camera is behind.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1000
+        },
+        "distancePerSpeed": {
+          "description": "How much further behind the camera gets for each meter per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "height": {
+          "description": "How far the camera is above the place that it looks at.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "lookAbove": {
+          "description": "How far above the middle of the car the camera looks.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "degreesOfView": {
+          "description": "The angle between the bottom and the top of the picture. More makes the speed look higher.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 120
+        },
+        "secondsToTurn": {
+          "description": "How long the camera needs for most of the way when the car turns. More shows more of a slide.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "secondsToRise": {
+          "description": "How long the camera needs for most of the way when the ground gets higher or lower. More keeps bumps out of the picture.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "lookAlongWay": {
+          "description": "0 looks where the car points, and 1 looks where it really goes in a slide.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "distance",
+        "distancePerSpeed",
+        "height",
+        "lookAbove",
+        "degreesOfView",
+        "secondsToTurn",
+        "secondsToRise",
+        "lookAlongWay"
+      ],
+      "additionalProperties": false
+    },
+    "splashSound": {
+      "description": "The sound when something falls into the water.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "topText": {
+      "description": "The line at the top.",
+      "type": "string"
+    },
+    "helpText": {
+      "description": "The line at the bottom. Names of actions in braces, such as {use}, become keys.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "gravity",
+    "boat",
+    "crates",
+    "dropHeight",
+    "dropAhead",
+    "reach",
+    "ringArea",
+    "ringCell",
+    "camera",
+    "splashSound",
+    "topText",
+    "helpText"
+  ],
+  "additionalProperties": false
+}

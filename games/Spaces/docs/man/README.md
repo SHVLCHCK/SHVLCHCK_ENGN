@@ -17,6 +17,9 @@ Common Ground is in the middle, the spaces are around it, and their subspaces ar
 | [Levels](../../src/Levels/README.md) | Build walls on a map, see a map as a room in 3D, and walk through rooms in an order that is new each time |
 | [Figures](../../src/Figures/README.md) | Let a figure of finished pictures and one with joints walk and wave |
 | [The computer's turn](../../src/TheComputersTurn/README.md) | Play a small board game against the computer and see its plan |
+| [Racing](../../src/Racing/README.md) | Drive a car along a road with hills and curves |
+| [Physics](../../src/Physics/README.md) | Roll balls over a moving platform, and drive a boat between crates that float |
+| [Light and weather](../../src/LightAndWeather/README.md) | Walk at night between lamps, let it rain and snow, swim in a lake, and look at gold, glass and lava |
 
 You are the blue block. Red blocks are enemies, green ones talk, and the white mark on a block shows where it faces.
 
@@ -27,18 +30,20 @@ You are the blue block. Red blocks are enemies, green ones talk, and the white m
 | Choose a place on the map | Arrow keys, or W, A, S and D | Point at it | Left stick or direction buttons |
 | Go in | Enter or Space | Click | Bottom button |
 | Walk or run | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
+| Drive the car or the boat, steer, and push a ball | Arrow keys, or W, A, S and D | | Left stick or direction buttons |
 | Walk slowly | Left Shift | | Left shoulder button, or push the stick only a little |
 | Jump | Space, W or the up arrow key | | Bottom button |
 | Strike with the sword | J or Space | | Bottom button |
 | Shoot an arrow | K | | Left face button |
 | Throw a fireball | L | | Top button |
 | Strike with lightning | I | | Right face button |
-| Open a chest or a door, talk, wave, build a wall | E, Space or Enter | | Bottom button |
+| Open a chest or a door, talk, wave, build a wall, and what else a place has for this key | E, Space or Enter | | Bottom button |
 | Open and close the bag | B or Tab | | Top button |
 | Choose a tile or a block to attack, on a grid | Arrow keys, or W, A, S and D, then Enter or Space | Point and click | Left stick or direction buttons, then the bottom button |
 | Take a choice back | Backspace | Right click | Right face button |
 | Next attack, or the hat | Q | | Right shoulder button |
 | End your turn | T | | Top button |
+| Change the weather, the water or what you see | C | | Top button |
 | Back to the map | Escape | | Back button |
 | Pause | P | | Start button |
 | Open the menu from the map | Escape or Backspace | Click the middle | Right face button |
@@ -99,7 +104,7 @@ You can change the pictures, sounds, texts and numbers of the game.
 
 The tests check these rules for every place that is built: at most 300 lines of code, no use of another space, a page whose links work, and names of pictures, sounds and data that begin with `placeholder_`.
 
-[placeholder_map.json](../../src/data/placeholder_map.json) has the sizes, colors and words of the map, and [placeholder_blocks.json](../../src/data/placeholder_blocks.json) the colors of the blocks and lines in every space.
+[placeholder_map.json](../../src/data/placeholder_map.json) has the sizes, colors and words of the map, and [placeholder_blocks.json](../../src/data/placeholder_blocks.json) the colors of the blocks and lines in every space. [placeholder_worlds.json](../../src/data/placeholder_worlds.json) has the daylight of the open worlds in 3D.
 
 ## The few pictures
 

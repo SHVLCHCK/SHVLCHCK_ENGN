@@ -1,0 +1,500 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "driving",
+  "description": "A road, the land around it, and the camera behind the car.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "gravity": {
+      "description": "How fast things fall.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "smallSteps": {
+      "description": "How many small steps the physics makes in each step of the game. More keep the springs calmer and take more time.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+    },
+    "road": {
+      "description": "The road and the land around it.",
+      "type": "object",
+      "properties": {
+        "surface": {
+          "description": "What the road is made of, where no stretch says something else. It is the name of a surface.",
+          "type": "string"
+        },
+        "edgeSurface": {
+          "description": "What the two edges beside the road are made of. It is the name of a surface.",
+          "type": "string"
+        },
+        "groundSurface": {
+          "description": "What the ground beside the road is made of. It is the name of a surface.",
+          "type": "string"
+        },
+        "points": {
+          "description": "The line down the middle of the road, in the direction of driving. The last point leads back to the first one. The road goes straight from corner to corner, and each corner is rounded.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "A name of your choice, so that stretches and the start can refer to the point. Mistakes are reported with it too.",
+                "type": "string"
+              },
+              "x": {
+                "description": "Its place to the right.",
+                "type": "number",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "z": {
+                "description": "Its place to the near side.",
+                "type": "number",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "height": {
+                "description": "How high the road is here. Between two points it rises or falls smoothly.",
+                "type": "number",
+                "minimum": -500,
+                "maximum": 500
+              },
+              "width": {
+                "description": "How wide the road is here, without its edges. Between two points it changes smoothly.",
+                "type": "number",
+                "minimum": 3,
+                "maximum": 60
+              },
+              "radius": {
+                "description": "How round the corner is: the radius of the middle line. A large one makes a fast corner. Left out, the corner is as round as half of the way to the closer neighbor allows, which turns many points in a row into one smooth curve.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 5000
+              }
+            },
+            "required": [
+              "x",
+              "z",
+              "height",
+              "width"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "stretches": {
+          "description": "Parts of the road with a wall or with another surface. Where two of them overlap, the later one counts for the surface.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The name of the point where it begins, in the direction of driving.",
+                "type": "string"
+              },
+              "to": {
+                "description": "The name of the point where it ends.",
+                "type": "string"
+              },
+              "surface": {
+                "description": "What the road is made of here. It is the name of a surface. Left out, an earlier stretch that overlaps this one still counts, and otherwise it is the same as for the whole road.",
+                "type": "string"
+              },
+              "leftWall": {
+                "description": "Whether a wall stands along the left edge. Left out, there is none.",
+                "type": "boolean"
+              },
+              "rightWall": {
+                "description": "Whether a wall stands along the right edge. Left out, there is none.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "hills": {
+          "description": "Hills and hollows beside the road. The ground is as high as the road close to it, and rises to a hill from there.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "Its middle to the right.",
+                "type": "number",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "z": {
+                "description": "Its middle to the near side.",
+                "type": "number",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "radius": {
+                "description": "How far it reaches.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 5000
+              },
+              "height": {
+                "description": "How much higher the ground is in its middle. Below 0, it is a hollow.",
+                "type": "number",
+                "minimum": -200,
+                "maximum": 200
+              }
+            },
+            "required": [
+              "x",
+              "z",
+              "radius",
+              "height"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "buildings": {
+          "description": "The buildings. They must not stand on the road or its edges.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "height": {
+                "description": "How high its roof is above the highest ground below it.",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 500
+              },
+              "surface": {
+                "description": "What it is made of. It is the name of a surface.",
+                "type": "string"
+              },
+              "outline": {
+                "description": "Its corners in order, seen from above. The last one leads back to the first one.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "description": "Its place to the right.",
+                      "type": "number",
+                      "minimum": -5000,
+                      "maximum": 5000
+                    },
+                    "z": {
+                      "description": "Its place to the near side.",
+                      "type": "number",
+                      "minimum": -5000,
+                      "maximum": 5000
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "z"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "height",
+              "surface",
+              "outline"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "surface",
+        "edgeSurface",
+        "groundSurface",
+        "points"
+      ],
+      "additionalProperties": false
+    },
+    "building": {
+      "description": "The sizes of everything that is built.",
+      "type": "object",
+      "properties": {
+        "pieceLength": {
+          "description": "How long each piece of road is. Shorter pieces make corners rounder and hills smoother.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "edgeWidth": {
+          "description": "How wide the edge on each side of the road is.",
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 20
+        },
+        "leastInnerRadius": {
+          "description": "The smallest radius that the inside of a corner may have, beside its edge. Anything tighter is a mistake.",
+          "type": "number",
+          "minimum": 2,
+          "maximum": 100
+        },
+        "leastGap": {
+          "description": "How much ground there must be between two parts of the road. It must fit two walls.",
+          "type": "number",
+          "minimum": 4,
+          "maximum": 100
+        },
+        "steepestSlope": {
+          "description": "The steepest road that is allowed: how far it rises for each meter ahead.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1
+        },
+        "wallHeight": {
+          "description": "How high the walls beside the road are.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "wallThickness": {
+          "description": "How thick these walls and the fence are.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1
+        },
+        "wallSurface": {
+          "description": "What these walls are made of. It is the name of a surface.",
+          "type": "string"
+        },
+        "wallDepth": {
+          "description": "How far walls and buildings reach into the ground, so that no gap shows below them on a slope.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 100
+        },
+        "fieldSize": {
+          "description": "How wide the fields are that the ground beside the road is made of.",
+          "type": "number",
+          "minimum": 4,
+          "maximum": 30
+        },
+        "landMargin": {
+          "description": "How far the land goes on around the outermost parts of the road.",
+          "type": "number",
+          "minimum": 20,
+          "maximum": 1000
+        },
+        "hillDistance": {
+          "description": "How far from the road's edge a hill has its full height. Closer to the road, the ground comes down to it.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "fenceHeight": {
+          "description": "How high the fence around the land is.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "fenceSurface": {
+          "description": "What the fence is made of. It is the name of a surface.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pieceLength",
+        "edgeWidth",
+        "leastInnerRadius",
+        "leastGap",
+        "steepestSlope",
+        "wallHeight",
+        "wallThickness",
+        "wallSurface",
+        "wallDepth",
+        "fieldSize",
+        "landMargin",
+        "hillDistance",
+        "fenceHeight",
+        "fenceSurface"
+      ],
+      "additionalProperties": false
+    },
+    "surfaces": {
+      "description": "What the road, the ground and the walls can be made of.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "description": "Its color.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "feel": {
+            "description": "How it feels to a wheel.",
+            "type": "object",
+            "properties": {
+              "friction": {
+                "description": "How well a ball grips the surface. A ball that lands or is pushed without rolling slides until this has made it roll. 0 is perfect ice, and 0.5 to 1 is normal.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "rollingResistance": {
+                "description": "What slows a rolling ball down. It is also the steepest slope on which a ball stays where it is: 0.05 is one that rises 5 units over a distance of 100. With 0 a ball rolls forever.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "bounciness": {
+                "description": "How much of its speed a ball keeps when it bounces off. 0 does not bounce, and 1 bounces back as fast as it came.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "friction",
+              "rollingResistance",
+              "bounciness"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "color",
+          "feel"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "darkPieces": {
+      "description": "How much darker every second piece of the edges and walls is. It shows the speed.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "wheels": {
+      "description": "The color of the wheels.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "camera": {
+      "description": "How the camera follows the car.",
+      "type": "object",
+      "properties": {
+        "distance": {
+          "description": "How far the camera is behind.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1000
+        },
+        "distancePerSpeed": {
+          "description": "How much further behind the camera gets for each meter per second.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "height": {
+          "description": "How far the camera is above the place that it looks at.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "lookAbove": {
+          "description": "How far above the middle of the car the camera looks.",
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "degreesOfView": {
+          "description": "The angle between the bottom and the top of the picture. More makes the speed look higher.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 120
+        },
+        "secondsToTurn": {
+          "description": "How long the camera needs for most of the way when the car turns. More shows more of a slide.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "secondsToRise": {
+          "description": "How long the camera needs for most of the way when the ground gets higher or lower. More keeps bumps out of the picture.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "lookAlongWay": {
+          "description": "0 looks where the car points, and 1 looks where it really goes in a slide.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "distance",
+        "distancePerSpeed",
+        "height",
+        "lookAbove",
+        "degreesOfView",
+        "secondsToTurn",
+        "secondsToRise",
+        "lookAlongWay"
+      ],
+      "additionalProperties": false
+    },
+    "hitSound": {
+      "description": "The sound when the car hits a wall.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "softestHit": {
+      "description": "How hard a hit has to be at least to be heard.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "topText": {
+      "description": "The line at the top. {speed} becomes the speed, and {gear} the gear.",
+      "type": "string"
+    },
+    "besideText": {
+      "description": "The line at the top while the car is beside the road.",
+      "type": "string"
+    },
+    "helpText": {
+      "description": "The line at the bottom. Names of actions in braces, such as {use}, become keys.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "gravity",
+    "smallSteps",
+    "road",
+    "building",
+    "surfaces",
+    "darkPieces",
+    "wheels",
+    "camera",
+    "hitSound",
+    "softestHit",
+    "topText",
+    "besideText",
+    "helpText"
+  ],
+  "additionalProperties": false
+}

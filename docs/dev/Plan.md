@@ -32,8 +32,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [128. Draw the map and the first spaces](#what-step-128-settled) | Done | A map to click through, and a fight with a red block | Opus 5.6 | high |
 | [129. Try the new way once](#what-step-129-settled) | Done | A short table that says which way was better | Sonnet 5.6 | medium |
 | [130. Add fights, quests and talking](#what-step-130-settled) | Done | Many more places light up on the map | Opus 5.6 | medium |
-| [131. Add the worlds in 3D](#step-131-add-the-worlds-in-3d) | Next | A block car to drive and a block boat that floats | Opus 5.6 | medium |
-| [132. Add sound, menus and the crowd](#part-2-the-new-common-ground) | Waiting | The whole map, with dashed places for what is missing | Opus 5.6 | medium |
+| [131. Add the worlds in 3D](#what-step-131-settled) | Done | A block car to drive and a block boat that floats | Opus 5.6 | medium |
+| [132. Add sound, menus and the crowd](#step-132-add-sound-menus-and-the-crowd) | Next | The whole map, with dashed places for what is missing | Opus 5.6 | medium |
 | [133. Rescue the races](#part-3-rescue-then-let-go) | Waiting | A race of red block cars | Opus 5.6 | high |
 | [134. Rescue the cards](#part-3-rescue-then-let-go) | Waiting | Plain cards to draw and play, and a tiny game of 21 | Opus 5.6 | high |
 | [135. Rescue three smaller parts](#part-3-rescue-then-let-go) | Waiting | Three more places on the map | Opus 5.6 | medium |
@@ -60,35 +60,40 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 131: Add the worlds in 3D
+### Step 132: Add sound, menus and the crowd
 
-Step F6 of [the foundation round](#part-2-the-new-common-ground). Its version is 27.1.0.6. csb has said yes to all steps up to F11 (2026-12-31).
+Step F7 of [the foundation round](#part-2-the-new-common-ground). Its version is 27.1.0.7. csb has said yes to all steps up to F11 (2026-12-31).
 
-**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** several spaces in a pattern that exists, but the first ones that drive, float and have weather.
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** several spaces in a pattern that exists, but it also moves a page out of SFXEDTR and switches over from the old Common Ground, which touches many documents and tests.
 
 ```text
-Do step 131 of the SHVLCHCK game engine, which is step F6 of the foundation round: add the worlds in 3D to the new Common Ground, which are the spaces Racing, Physics, and Light and weather, with everything that the engine can do today. Its version is 27.1.0.6.
+Do step 132 of the SHVLCHCK game engine, which is step F7 of the foundation round: add sound, menus, effects and the crowd to the new Common Ground, mark places whose tests fail in red, and make it the Common Ground that people start. Its version is 27.1.0.7.
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What the last steps settled", and in "The foundation round" chapter 1 and "Part 2: The new Common Ground". Then read games/Spaces/docs/man/README.md, the pages beside its spaces, and the code in games/Spaces/src/Shared. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository.
 
-Build these subspaces, in the order below, each as games/Spaces/docs/man/README.md says under "Add a space":
-1. racing/driving: a block car on a road, with the camera behind it.
-2. physics/balls-and-platforms and physics/floating: balls that roll over a moving platform, and a block boat that floats.
-3. light-and-weather/lamps-and-night, light-and-weather/sky-and-weather, light-and-weather/water and light-and-weather/materials.
+Work in this order:
+1. Build these subspaces, each as games/Spaces/docs/man/README.md says under "Add a space". Their exact names are in games/Spaces/src/SpaceList.cs.
+   - Sound: music that follows what happens, sounds from a place (with rooms, and the rain and the river that step 131 left silent), and voices.
+   - Effects: one space that plays effects from the library of SFXEDTR on blocks.
+   - Menus: settings and keys, saving and best results, and buttons for editors.
+   - The crowd: very many blocks at once. It writes down how long a frame takes. Its test fails only for a large slowdown, so that a busy PC does not turn it red.
+2. Move the page "Try the controls" (editors/SFXEDTR/src/ControlsPage.cs) out of SFXEDTR into the space with buttons for editors (csb, 2026-12-31). Its tests go along, and so do its lines and its picture in SFXEDTR's manual (docs/man/Keys.md and Try-the-Controls.png). SFXEDTR then has no such page anymore. Look for everything else that names it, such as the program that draws the pictures of SFXEDTR's manual and docs/man/AI-Guide.md.
+3. Red marks: the last results of the tests are written into a small file, and the map shows a place in red when its tests fail. SpaceMap already takes the names of such places. Without the file, no place is red.
+4. Switch over: the new Common Ground becomes the one that README.md, docs/man/README.md, games/README.md, the shelf and the guide lead to. The old one stays in games/CommonGround, and "new --like" keeps working with it until step F23, so what explains that command still names the old one. List what you changed, and what still points to the old one on purpose. If this turns out to be too big, finish 1 to 3 and say what is left.
 
-racing/a-race stays dashed until step F8 (133), and physics/turning-obstacles comes with a later game.
+What belongs to later steps stays dashed: a race (133), cards (134), painted places, first-time tips and what each side has seen (135), and the places that wait for later games.
 
-Read the pages of the systems first, under docs/dev/systems/, and the sections of docs/man/AI-Guide.md about cars and roads, physics, light, weather and water. The test programs and games in games/prototypes show what worked. That is a description, not code to paste (chapter 1, "The rule for old code"). Blocks and lines only, at most 300 lines of code for each subspace, no subspace uses another, and names of pictures, sounds and data begin with placeholder_. Where the picture itself is the point, such as water or metal, show it on plain blocks. What two spaces share goes into games/Spaces/src/Shared. RoomPainter is there for rooms, and the open worlds may need something like it.
+Read the pages of the systems first, under docs/dev/systems/, and the sections of docs/man/AI-Guide.md about sound, voices, music, effects, menus, settings, best results, buttons and saving. The test programs and games in games/prototypes show what worked. That is a description, not code to paste (chapter 1, "The rule for old code"). Blocks and lines only, at most 300 lines of code for each subspace, no subspace uses another, and names of pictures, sounds and data begin with placeholder_. What two spaces share goes into games/Spaces/src/Shared. BlockWorld there makes an open world in 3D from a map, and WorldPainter draws in it.
 
-Each space has its page with the three parts and a picture of every subspace, and under "Which files to change" it names the section of docs/man/AI-Guide.md that turns its blocks into pictures. If a subspace needs something that the engine lacks, leave it dashed, say so in the report, and do not build the missing part. If all of it does not fit into one step, finish the groups in the order above and say what is left.
+Each space has its page with the three parts and a picture of every subspace, and under "Which files to change" it names the section of docs/man/AI-Guide.md that turns its blocks into pictures. If a subspace needs something that the engine lacks, leave it dashed, say so in the report, and do not build the missing part.
 
-Every subspace gets tests in tests/Shvlchck.Spaces.Tests, its data format goes into SchemaTests, and you look at a picture of each with "run". csb may be using the PC: need no visible window, mouse or keyboard, and play no sound out loud. Install nothing.
+Every subspace gets tests in tests/Shvlchck.Spaces.Tests, its data format goes into SchemaTests, and you look at a picture of each with "run". Tests that draw belong to the collection of SavedPicture. csb may be using the PC: need no visible window, mouse or keyboard, and play no sound out loud. Nobody but csb can judge how something sounds, so put it on the list for csb. Install nothing.
 
-Done when the map has these places with solid lines, the tests of games/Spaces and of the documents pass, and the pages are right.
+Done when the map has these places with solid lines, SFXEDTR works without the page, the tests of games/Spaces, SFXEDTR, the shelf, the commands and the documents pass, and the pages are right.
 
-Raise the version, and update docs/dev/makingof/R27.01.00.06.md with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 131 settled", and put the full prompt of step 132 (F7, sound, menus and the crowd) in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+Raise the version, and update docs/dev/makingof/R27.01.00.07.md with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 132 settled", and put the full prompt of step 133 (F8, rescue the races) in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
 
-Report in a few plain lines: what works now, the command to see it, and what csb should look at.
+Report in a few plain lines: what works now, the command to see it, and what csb should look at and listen to.
 ```
 
 ***
@@ -160,6 +165,17 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 131 settled
+
+Step F6 built the seven places in 3D of the new Common Ground on 2026-12-31, as version 27.1.0.6. Now 25 of the 44 places are built.
+
+- **New:** a block car on a road. Balls with a moving platform, and a boat on waves. Lamps at night in 3D and on a flat map, a day with rain and snow, a lake beside a river, and a row of materials.
+- **Nothing in the engine changed,** and nothing that these places needed was missing. `racing/a-race` waits for step 133, and `physics/turning-obstacles` for a later game.
+- **Shared code grew** in `src/Shared`: `WorldPainter` with `placeholder_worlds.json` draws blocks, balls and daylight in open worlds. `BlockWorld` makes a world with somebody who walks in it from a map. `StillCamera` is a camera in a data file.
+- **Skies, weathers, waters and materials are files from the library of SFXEDTR,** copied with `placeholder_` in their names. Their sounds were left out, because the sound of rain or a river belongs to step 132.
+- **One key more:** `change` (C, or the top button) goes to the next weather or water, and changes what you see.
+- **Still weak:** nobody has driven, rolled or floated here with real keys or a gamepad. On the flat map, the lamps light a wide area evenly, so the map looks plain. The car makes no sound.
 
 ### What step 130 settled
 
@@ -383,7 +399,7 @@ These are [steps 126 to 149](#steps). The times are my own working time, estimat
 | **F3. The map and the first spaces** | [What step 128 settled](#what-step-128-settled). Done in 27.1.0.3 | Click around on the map and fight a red block. **You judge the look** | Opus 5.6, high | 1.5 |
 | **F4. A small trial** | [What step 129 settled](#what-step-129-settled). Done in 27.1.0.4 | A short table that says which way was better | Sonnet 5.6, medium | 1 |
 | **F5. Fights, quests, talking** | [What step 130 settled](#what-step-130-settled). Done in 27.1.0.5 | Many more places light up on the map | Opus 5.6, medium | 1.5 |
-| **F6. Worlds in 3D** | Driving, physics, floating, lamps, weather, water, materials | Drive a block car, let a block boat float | Opus 5.6, medium | 1.5 |
+| **F6. Worlds in 3D** | [What step 131 settled](#what-step-131-settled). Done in 27.1.0.6 | Drive a block car, let a block boat float | Opus 5.6, medium | 1.5 |
 | **F7. Sound, menus, the crowd** | Sounds, voices, effects, saving, buttons for editors with the page "Try the controls" from SFXEDTR, the crowd, and red marks for failing tests | The whole map, with dashed places for what is missing | Opus 5.6, medium | 1.5 |
 
 - Build the new Common Ground beside the old one, and switch over in F7. `new --like` keeps working with the old one until F23.

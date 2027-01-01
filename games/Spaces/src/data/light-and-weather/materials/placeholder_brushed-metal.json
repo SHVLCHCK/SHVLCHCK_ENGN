@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Brushed metal",
+  "about": "Steel with very fine lines, such as a kitchen or an elevator.",
+  "theme": "materials",
+  "group": "Metal",
+  "tags": ["steel", "aluminium", "kitchen", "lines", "elevator"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "thing",
+  "colors": { "metal": "#cdcdd4", "lines": "#aeaeb8" },
+  "controls": [
+    { "name": "Rough", "about": "How rough it is, across the lines and along them.", "changes": ["material.roughness"] },
+    { "name": "Lines", "about": "How deep the lines are, which draw every light out.", "most": 4, "changes": ["material.bumps"] },
+    { "name": "Line size", "about": "How far the lines are apart.", "changes": ["material.patternSize"] }
+  ],
+  "material": { "color": "metal", "roughness": 0.4, "metalness": 1, "pattern": "brushed", "patternColor": "lines", "patternSize": 0.02, "bumps": 0.5 }
+}

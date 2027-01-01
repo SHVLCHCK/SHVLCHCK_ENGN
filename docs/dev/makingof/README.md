@@ -222,3 +222,4 @@ The documents get smaller, and Common Ground is built again with all of the engi
 - [27.1.0.3](R27.01.00.03.md): step 128 (F3), the map and the first spaces of the new Common Ground.
 - [27.1.0.4](R27.01.00.04.md): step 129 (F4), a trial of four fresh AIs that compares the old way of starting a game with the new one.
 - [27.1.0.5](R27.01.00.05.md): step 130 (F5), thirteen more places in the new Common Ground: fights, a bag, upgrades, talking, large people, levels, figures and a computer that plans.
+- [27.1.0.6](R27.01.00.06.md): step 131 (F6), the worlds in 3D of the new Common Ground: a car, balls, a boat, lamps, weather, water and materials.

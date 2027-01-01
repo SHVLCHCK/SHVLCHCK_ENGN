@@ -21,10 +21,11 @@ internal static class SpaceGames
 
     /// <param name="name">The space to begin in, or null for the map.</param>
     /// <param name="playerFiles">Where the settings are, or null for none.</param>
-    public static HeadlessGame<SpacesGame> Start(string? name = null, PlayerFiles? playerFiles = null)
+    /// <param name="canTakeScreenshots">Whether it can draw. Such a test belongs to the collection of <see cref="SavedPicture"/>.</param>
+    public static HeadlessGame<SpacesGame> Start(string? name = null, PlayerFiles? playerFiles = null, bool canTakeScreenshots = false)
     {
         SpaceEntry? space = name is null ? null : SpaceList.Find(name) ?? throw new ArgumentException($"There is no space '{name}'.");
-        return HeadlessGame.Start(start => new SpacesGame(start, space), playerFiles: playerFiles);
+        return HeadlessGame.Start(start => new SpacesGame(start, space), playerFiles: playerFiles, canTakeScreenshots: canTakeScreenshots);
     }
 
     /// <summary>Gives the space where the player is.</summary>

@@ -9,12 +9,19 @@ using Shvlchck.Games.Spaces.Figures.WithJoints;
 using Shvlchck.Games.Spaces.Levels.LevelsThatChange;
 using Shvlchck.Games.Spaces.Levels.MapsFromTiles;
 using Shvlchck.Games.Spaces.Levels.RoomsIn3d;
+using Shvlchck.Games.Spaces.LightAndWeather.LampsAndNight;
+using Shvlchck.Games.Spaces.LightAndWeather.Materials;
+using Shvlchck.Games.Spaces.LightAndWeather.SkyAndWeather;
+using Shvlchck.Games.Spaces.LightAndWeather.Water;
 using Shvlchck.Games.Spaces.Moving.BetweenAreas;
 using Shvlchck.Games.Spaces.Moving.FromAbove;
 using Shvlchck.Games.Spaces.Moving.RunAndJump;
+using Shvlchck.Games.Spaces.Physics.BallsAndPlatforms;
+using Shvlchck.Games.Spaces.Physics.Floating;
 using Shvlchck.Games.Spaces.QuestsAndThings.BagAndThingsToWear;
 using Shvlchck.Games.Spaces.QuestsAndThings.QuestsKeysAndChests;
 using Shvlchck.Games.Spaces.QuestsAndThings.Upgrades;
+using Shvlchck.Games.Spaces.Racing.Driving;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Games.Spaces.Story.LargePeople;
 using Shvlchck.Games.Spaces.Story.Talking;
@@ -91,7 +98,7 @@ internal static class SpaceList
         {
             Subspaces =
             [
-                new("racing/driving", "Driving", "A car on a road."),
+                new("racing/driving", "Driving", "A car on a road, with a camera behind it.", tools => new DrivingSpace(tools)),
                 new("racing/a-race", "A race", "Laps, opponents and a finish line."),
             ],
         },
@@ -99,8 +106,8 @@ internal static class SpaceList
         {
             Subspaces =
             [
-                new("physics/balls-and-platforms", "Balls and platforms", "Balls that roll over moving platforms."),
-                new("physics/floating", "Floating", "Things in water."),
+                new("physics/balls-and-platforms", "Balls and platforms", "Balls that roll over moving platforms.", tools => new BallsSpace(tools)),
+                new("physics/floating", "Floating", "A boat and crates on waves.", tools => new FloatingSpace(tools)),
                 new("physics/turning-obstacles", "Turning obstacles", "Obstacles that turn and push."),
             ],
         },
@@ -117,10 +124,10 @@ internal static class SpaceList
         {
             Subspaces =
             [
-                new("light-and-weather/lamps-and-night", "Lamps and night", "Lamps in a dark place."),
-                new("light-and-weather/sky-and-weather", "Sky and weather", "Sun, clouds, rain and snow."),
-                new("light-and-weather/water", "Water", "Rivers and the sea."),
-                new("light-and-weather/materials", "Materials", "Metal, wood, stone and glass."),
+                new("light-and-weather/lamps-and-night", "Lamps and night", "Lamps in a dark place.", tools => new LampsSpace(tools)),
+                new("light-and-weather/sky-and-weather", "Sky and weather", "Sun, clouds, rain and snow.", tools => new SkySpace(tools)),
+                new("light-and-weather/water", "Water", "A lake, a river and a waterfall.", tools => new WaterSpace(tools)),
+                new("light-and-weather/materials", "Materials", "Metal, wood, stone and glass.", tools => new MaterialsSpace(tools)),
             ],
         },
         new("figures", "Figures", "People and animals that move.")

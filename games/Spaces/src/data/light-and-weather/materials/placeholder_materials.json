@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../schemas/materials.schema.json",
+  "formatVersion": 1,
+  "camera": { "from": { "x": 0, "y": 2.3, "z": 7 }, "to": { "x": 0, "y": 0.9, "z": 0 }, "degreesOfView": 40 },
+  "secondsForHalf": 0.12,
+  "things": [
+    { "file": "light-and-weather/materials/placeholder_gold.json" },
+    { "file": "light-and-weather/materials/placeholder_brushed-metal.json" },
+    { "file": "light-and-weather/materials/placeholder_polished-wood.json" },
+    { "file": "light-and-weather/materials/placeholder_dry-stone.json" },
+    { "file": "light-and-weather/materials/placeholder_clear-glass.json" },
+    { "file": "light-and-weather/materials/placeholder_colored-glass.json" },
+    { "file": "light-and-weather/materials/placeholder_lava.json", "light": { "color": "#ff7a2a", "reach": 5, "strength": 2 } }
+  ],
+  "spaceBetween": 2.8,
+  "size": 1.5,
+  "degreesPerSecond": 14,
+  "floor": "light-and-weather/materials/placeholder_paving.json",
+  "blocks": [
+    { "middle": { "x": 8.4, "y": 1.5, "z": -6 }, "size": { "x": 40, "y": 3, "z": 0.5 }, "color": "#56617d" },
+    { "middle": { "x": -1, "y": 1, "z": -4 }, "size": { "x": 1, "y": 2, "z": 1 }, "color": "#ffcf5c" },
+    { "middle": { "x": 3, "y": 1.4, "z": -4.4 }, "size": { "x": 1, "y": 2.8, "z": 1 }, "color": "#e0565b" },
+    { "middle": { "x": 7, "y": 0.8, "z": -4 }, "size": { "x": 1, "y": 1.6, "z": 1 }, "color": "#5cc8a8" },
+    { "middle": { "x": 10.6, "y": 1, "z": -3.4 }, "size": { "x": 0.6, "y": 2, "z": 0.6 }, "color": "#ffcf5c" },
+    { "middle": { "x": 12, "y": 1.3, "z": -3.8 }, "size": { "x": 0.6, "y": 2.6, "z": 0.6 }, "color": "#e0565b" },
+    { "middle": { "x": 14.4, "y": 1, "z": -3.6 }, "size": { "x": 0.8, "y": 2, "z": 0.8 }, "color": "#5cc8a8" },
+    { "middle": { "x": 18.5, "y": 1.2, "z": -4 }, "size": { "x": 1, "y": 2.4, "z": 1 }, "color": "#ffcf5c" },
+    { "middle": { "x": 2, "y": 1, "z": 10 }, "size": { "x": 2, "y": 2, "z": 1 }, "color": "#e0565b" },
+    { "middle": { "x": 12, "y": 1.5, "z": 10 }, "size": { "x": 2, "y": 3, "z": 1 }, "color": "#5cc8a8" }
+  ],
+  "topText": "{material}, {wet}",
+  "wetText": "wet",
+  "dryText": "dry",
+  "helpText": "Next thing: {move-left} and {move-right}.  Box or ball: {use}.  Wet or dry: {change}.  Map: {back-to-map}.  Pause: {pause}."
+}

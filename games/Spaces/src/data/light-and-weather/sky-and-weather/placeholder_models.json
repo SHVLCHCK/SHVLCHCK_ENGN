@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../../../schemas/models.schema.json",
+  "formatVersion": 1,
+  "lineColor": "#20242c",
+  "line": 0.02,
+  "tilesPerPicture": 1,
+  "models": {
+    "tree": {
+      "pieces": [
+        { "shape": "box", "at": [0, 0, 0], "size": [0.35, 1.2, 0.35], "color": "#a5713f" },
+        { "shape": "box", "at": [0, 1.2, 0], "size": [1.5, 1.6, 1.5], "color": "#5cc8a8" }
+      ]
+    },
+    "house": {
+      "pieces": [
+        { "shape": "box", "at": [0, 0, 0], "size": [3, 2.2, 3], "color": "#c9b48a" },
+        { "shape": "box", "at": [0, 2.2, 0], "size": [3.6, 0.5, 3.6], "color": "#8f3a3f" }
+      ]
+    },
+    "covered": { "pieces": [{ "shape": "box", "at": [0, 0, 0], "size": [0.9, 0.1, 0.9], "color": "#c9b48a" }] },
+    "flag": { "pieces": [{ "shape": "box", "at": [0, 0, 0], "size": [0.12, 4.1, 0.12], "color": "#c9d1e6" }] }
+  }
+}

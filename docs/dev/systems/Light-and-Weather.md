@@ -81,6 +81,7 @@ A game gives most of them to the `Frame` each time it draws, with a method that 
 
 ## Read next
 
+- [The space Light and weather](../../../games/Spaces/src/LightAndWeather/README.md) in the new Common Ground, to see lamps at night, a day with rain and snow, a lake with a river, and materials, all on plain blocks
 - In the guide: [Light and shadows](../../man/AI-Guide.md#light-and-shadows), [Sun, moon, clouds and the time of day](../../man/AI-Guide.md#sun-moon-clouds-and-the-time-of-day), [Water](../../man/AI-Guide.md#water-that-mirrors-the-world), [Rain and snow](../../man/AI-Guide.md#rain-snow-and-thunderstorms), [Lamps in a world with depth](../../man/AI-Guide.md#lamps-in-a-world-with-depth), and [2D](../../man/AI-Guide.md#water-weather-slime-and-jelly-in-2d)
 - [The rules for changing it](../../../.github/agents/SHVLCHCK-Effects.agent.md), and [how to change a shader](../DEVELOPMENT.md#change-a-shader)
 

@@ -16,7 +16,7 @@ The downloads of Starter, of ActionRoguelite and of all later games are on [the 
 
 ## The new Common Ground
 
-[The new Common Ground](Spaces/docs/man/README.md) will replace the one above. It is a map of everything that the engine can do, made of plain blocks and lines, with a space for each system. Moving, Fights, Quests and things, Story, Levels, Figures and The computer's turn are built, and what is still missing has a dashed line on the map. [Manual](Spaces/docs/man/README.md) · [Source](Spaces/src)
+[The new Common Ground](Spaces/docs/man/README.md) will replace the one above. It is a map of everything that the engine can do, made of plain blocks and lines, with a space for each system. Moving, Fights, Quests and things, Story, Levels, Figures, The computer's turn, Racing, Physics, and Light and weather are built, and what is still missing has a dashed line on the map. [Manual](Spaces/docs/man/README.md) · [Source](Spaces/src)
 
 ## Prototypes
 

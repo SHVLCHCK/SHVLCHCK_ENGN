@@ -82,9 +82,10 @@ internal sealed class BlockPainter
     /// <param name="tile">The tile.</param>
     /// <param name="color">The color.</param>
     /// <param name="share">How much of the tile it fills, from 0 to 1.</param>
-    public void DrawThing(Frame frame, TileMark tile, Color color, float share = 1f)
+    /// <param name="glow">How it shines by itself at night. Left out, it does not.</param>
+    public void DrawThing(Frame frame, TileMark tile, Color color, float share = 1f, Glow glow = default)
     {
-        DrawRectangle(frame, tile.Middle, new Vector2(share), color, ThingLayer);
+        DrawRectangle(frame, tile.Middle, new Vector2(share), color, ThingLayer, glow);
     }
 
     /// <summary>Colors a part of the ground, such as water or a tile to which somebody can go.</summary>
@@ -234,8 +235,8 @@ internal sealed class BlockPainter
         });
     }
 
-    private void DrawRectangle(Frame frame, Vector2 middle, Vector2 size, Color color, int layer)
+    private void DrawRectangle(Frame frame, Vector2 middle, Vector2 size, Color color, int layer, Glow glow = default)
     {
-        frame.Draw(new Sprite(white) { Position = new Vector3(middle, 0f), Size = size, Tint = color, Layer = layer });
+        frame.Draw(new Sprite(white) { Position = new Vector3(middle, 0f), Size = size, Tint = color, Layer = layer, Glow = glow });
     }
 }

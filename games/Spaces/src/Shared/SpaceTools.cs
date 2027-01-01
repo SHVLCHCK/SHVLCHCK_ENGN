@@ -11,6 +11,7 @@ namespace Shvlchck.Games.Spaces.Shared;
 /// <param name="Graphics">The graphics card.</param>
 /// <param name="Blocks">Draws the blocks and lines.</param>
 /// <param name="Rooms">Makes rooms in 3D and draws the blocks in them.</param>
+/// <param name="Worlds">Draws blocks and balls in open worlds in 3D.</param>
 /// <param name="Mixer">What plays the sounds.</param>
 /// <param name="Random">Random numbers that are the same when a recording is played.</param>
 /// <param name="StepsPerSecond">How many steps make one second.</param>
@@ -21,6 +22,7 @@ internal sealed record SpaceTools(
     GraphicsDevice Graphics,
     BlockPainter Blocks,
     RoomPainter Rooms,
+    WorldPainter Worlds,
     SoundMixer Mixer,
     RandomNumbers Random,
     int StepsPerSecond,

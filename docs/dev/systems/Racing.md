@@ -65,6 +65,7 @@ csb left them out on 2026-12-26. This was checked that day. It is Claude's readi
 
 ## Read next
 
+- [The space Racing](../../../games/Spaces/src/Racing/README.md) in the new Common Ground, to see a block car on a road with a camera behind it
 - [Cars and roads](../../man/AI-Guide.md#cars-and-roads) in the guide
 - [The rules for changing cars, cameras and roads](../../../.github/agents/SHVLCHCK-Driving.agent.md)
 

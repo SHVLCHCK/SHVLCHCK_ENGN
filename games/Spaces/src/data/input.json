@@ -13,6 +13,7 @@
     "fireball": ["keyL", "gamepadNorth"],
     "lightning": ["keyI", "gamepadEast"],
     "use": ["keyE", "keySpace", "keyEnter", "gamepadSouth"],
+    "change": ["keyC", "gamepadNorth"],
     "choose": ["keyEnter", "keySpace", "gamepadSouth", "mouseLeft"],
     "take-back": ["keyBackspace", "gamepadEast", "mouseRight"],
     "next-attack": ["keyQ", "gamepadRightShoulder"],

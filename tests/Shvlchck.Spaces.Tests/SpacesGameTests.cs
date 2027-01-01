@@ -7,10 +7,12 @@ using Shvlchck.Games.Spaces;
 using Shvlchck.Games.Spaces.Map;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Spaces.Tests;
 
 /// <summary>The way from the map into every space and back, with the real data and without a window.</summary>
+[Collection(SavedPicture.CollectionName)]
 public sealed class SpacesGameTests
 {
     public static TheoryData<string> BuiltSpaces => [.. SpaceGames.BuiltNames];
