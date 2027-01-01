@@ -19,6 +19,9 @@ internal sealed record GameSources(GameFolder Game, string Folder, string TestsF
     /// <summary>The file in the folder of a game outside the engine's repository that says where the engine is.</summary>
     public const string EngineFolderFileName = "engine-folder.txt";
 
+    /// <summary>The file that only the engine's repository has in its folder.</summary>
+    public const string SolutionFileName = "Shvlchck.slnx";
+
     /// <summary>Gets the whole path of the folder with the code.</summary>
     public string SourceFolder => Path.Combine(Folder, SourceFolderName);
 
@@ -35,6 +38,42 @@ internal sealed record GameSources(GameFolder Game, string Folder, string TestsF
         string project = FindProjectFile(source) ?? throw new StandInException(DescribeNoProject(source));
         bool isOutside = File.Exists(Path.Combine(root, EngineFolderFileName));
         return new GameSources(game, root, FindTestsFolder(root, Path.GetFileNameWithoutExtension(project), engineFolder, isOutside));
+    }
+
+    /// <summary>Says whether a folder is the engine's repository.</summary>
+    public static bool IsEngine(string folder)
+    {
+        return File.Exists(Path.Combine(folder, SolutionFileName));
+    }
+
+    /// <summary>Finds the engine that a game is built with: the one that the game is in, or the one that its file names.</summary>
+    /// <param name="folder">Any folder of the game.</param>
+    /// <returns>The engine's repository, or null when it is not there.</returns>
+    public static string? FindEngineFolder(string folder)
+    {
+        for (DirectoryInfo? above = new(folder); above is not null; above = above.Parent)
+        {
+            if (IsEngine(above.FullName))
+            {
+                return above.FullName;
+            }
+
+            string namingFile = Path.Combine(above.FullName, EngineFolderFileName);
+
+            if (File.Exists(namingFile))
+            {
+                string named = ReadEngineFolder(namingFile);
+                return IsEngine(named) ? named : null;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Reads the path in the file of a game with a folder of its own. One that is not whole starts at the game's folder.</summary>
+    public static string ReadEngineFolder(string namingFile)
+    {
+        return Path.TrimEndingDirectorySeparator(Path.GetFullPath(File.ReadAllText(namingFile).Trim(), Path.GetDirectoryName(namingFile)!));
     }
 
     /// <summary>Finds the project file in the folder with the code, or null when there is none.</summary>

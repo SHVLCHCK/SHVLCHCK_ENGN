@@ -10,6 +10,13 @@
       "program": "editors/SFXEDTR/src"
     },
     {
+      "name": "IMGEDTR",
+      "sentence": "Find pictures for your game, and change their colors.",
+      "picture": "IMGEDTR-Cartridge.png",
+      "does": "startProgram",
+      "program": "editors/IMGEDTR/src"
+    },
+    {
       "name": "Starter",
       "sentence": "Make a new game of your own.",
       "picture": "Starter-Cartridge.png",

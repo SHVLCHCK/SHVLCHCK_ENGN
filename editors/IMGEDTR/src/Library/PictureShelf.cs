@@ -14,6 +14,26 @@ internal sealed class PictureShelf(GameData data)
 
     public LibraryPictures Pictures { get; private set; } = LibraryPictures.Load(data);
 
+    /// <summary>Whether the library is packed into the program, as in the download. Nothing can change it then. <see cref="SourceNeeded"/> says so.</summary>
+    public bool IsPacked => Data.Folder is null;
+
+    /// <summary>What a packed library cannot do, when the screen says so in this step, and otherwise null.</summary>
+    public string? Refusal { get; private set; }
+
+    /// <summary>Gives the sentence for what a packed library cannot do. It is shown in the place of a button.</summary>
+    /// <param name="wish">What the person wants, such as "add a picture".</param>
+    public string Refuse(string wish)
+    {
+        Refusal = SourceNeeded.To(wish);
+        return Refusal;
+    }
+
+    /// <summary>Call it at the beginning of a step.</summary>
+    public void ForgetRefusal()
+    {
+        Refusal = null;
+    }
+
     /// <summary>Goes on with the library as it was read again.</summary>
     public void Use(ReadLibrary library)
     {

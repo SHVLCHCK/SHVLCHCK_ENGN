@@ -12,7 +12,7 @@ The shelf is a wooden case with cartridges. A click on one starts an editor or a
 
 <div align="center">
 
-  <img src="../../img/Shelf.png" alt="A wooden shelf with the cartridges SFXEDTR, Starter and Common Ground. SFXEDTR is raised, and a box says what it does. Under Starter is the button Use an AI Agent" width="720">
+  <img src="../../img/Shelf.png" alt="A wooden shelf with the cartridges SFXEDTR, IMGEDTR, Starter and Common Ground. IMGEDTR is raised, and a box says what it does. Under Starter is the button Use an AI Agent" width="720">
 
 </div>
 
@@ -20,6 +20,7 @@ The shelf is a wooden case with cartridges. A click on one starts an editor or a
 |---|
 | [Start it](#start-it) |
 | [SFXEDTR](#sfxedtr) |
+| [IMGEDTR](#imgedtr) |
 | [Make a new game](#make-a-new-game) |
 | [Use an AI agent](#use-an-ai-agent) |
 | [Common Ground](#common-ground) |
@@ -47,6 +48,10 @@ Press **F1** for this manual. On the pages for a new game and an AI agent it ope
 ## SFXEDTR
 
 The editor for special effects. It starts from the source, so that what you save goes into the engine's folder. The first start builds it, and a box below the cartridges says so while it works. A second click does not start it twice. [The manual of SFXEDTR](../../../SFXEDTR/docs/man/README.md) explains the editor.
+
+## IMGEDTR
+
+The Image Editor, with every picture of our library. Find a picture for your game, copy it into the game, and change its colors. It starts from the source, like SFXEDTR, so that a picture you add or save goes into the engine's folder. [The manual of IMGEDTR](../../../IMGEDTR/docs/man/README.md) explains the editor.
 
 ## Make a new game
 

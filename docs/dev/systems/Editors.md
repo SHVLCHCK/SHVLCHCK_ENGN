@@ -55,7 +55,11 @@ None. Editors are programs, and games never use their code.
 - **A picture in new colors is a new picture.** The first one never changes. The card names it as `recoloredFrom`, and the new one is Reserved exactly when the first one is.
 - **All files of a new picture are saved or none,** and only after the library would accept them.
 - **The editor says when the page with all pictures is old,** with the command that makes it and the web pages again. It does not run it.
-- **The command under a picture is for the engine's folder,** because the editor has no download yet. It names the chosen game.
+- **The download changes no library.** `PictureShelf.IsPacked` says that the library is in the program. A sentence from `SourceNeeded` then stands in the place of each button that needs the source, and `Refuse` stops a change that comes another way, such as a dropped file. Everything else works as in the source.
+- **The command under a picture is for the engine's folder,** and names the chosen game. The download shows a sentence there.
+- **A game says where its engine is.** `GameSources.FindEngineFolder` reads it, so the download finds the stand-ins that are drawn by code too.
+- **The cartridge is made of pictures of the library,** by `dotnet run -c Release --project editors/IMGEDTR/art -- . --cartridge`, and a test draws it again.
+- **The pictures of the manual are made by `editors/IMGEDTR/manual`,** with a small library of its own, so a new picture in the library does not change them. It shares the files that draw with the manual program of SFXEDTR. F1 opens the page about what is on the screen.
 - **The button does what the command does, with the same code.** A copy and a swap are in `Shvlchck.PictureLibrary`, and tests compare the files. Only reserved pictures differ: the button asks first, and the command needs `--reserved`.
 - **A swap takes no main character,** as the command takes none.
 - **A file from outside is only read.** `Adding/` in `PictureLibrary` checks it, guesses its card and copies its bytes. One PNG at a time, up to 4096 pixels in each direction.
@@ -98,6 +102,7 @@ None. Editors are programs, and games never use their code.
 - A name of a color comes from the recipe, so a few are general, such as Cloth 1 and Cloth 2.
 - The map in IMGEDTR takes one set at a time, and shows only its middle, without scrolling. Houses and trees cannot be put on it. Opening it with cartoons stops the window once for about 80 milliseconds.
 - A picture of one's own in IMGEDTR has no recipe and no pieces, so its colors stay, and it cannot stand on a map. Taking back a removed picture works only until the editor closes.
+- The exported IMGEDTR was tried on one PC only. Nobody has dropped a file onto it in a real window.
 - A curve has at most 24 points.
 - The library has no realistic pictures, and no cartoon people or animals for a map seen from above. So a cartoon village has nobody in it yet.
 - Drawing the whole library takes about a minute and a half, so name the pictures that changed.

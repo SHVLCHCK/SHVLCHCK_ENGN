@@ -16,6 +16,7 @@
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
     <!-- Its button copies pictures into the folders of games. -->
     <InternalsVisibleTo Include="IMGEDTR" />
+    <InternalsVisibleTo Include="IMGEDTR.Manual" />
     <InternalsVisibleTo Include="Shvlchck.IMGEDTR.Tests" />
     <!-- A copy of a picture has to find the schemas of its game, as a copy of an effect does. -->
     <InternalsVisibleTo Include="Shvlchck.PictureLibrary" />

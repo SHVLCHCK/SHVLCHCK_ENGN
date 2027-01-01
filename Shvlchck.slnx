@@ -80,6 +80,7 @@
   </Folder>
   <Folder Name="/editors/">
     <Project Path="editors/IMGEDTR/art/IMGEDTR.Art.csproj" />
+    <Project Path="editors/IMGEDTR/manual/IMGEDTR.Manual.csproj" />
     <Project Path="editors/IMGEDTR/src/IMGEDTR.csproj" />
     <Project Path="editors/SFXEDTR/art/SFXEDTR.Art.csproj" />
     <Project Path="editors/SFXEDTR/manual/SFXEDTR.Manual.csproj" />

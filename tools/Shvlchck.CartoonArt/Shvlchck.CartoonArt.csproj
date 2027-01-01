@@ -14,6 +14,7 @@
     <ProjectReference Include="../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
     <InternalsVisibleTo Include="ActionRoguelite.Art" />
     <InternalsVisibleTo Include="SFXEDTR.Art" />
+    <InternalsVisibleTo Include="IMGEDTR.Art" />
     <InternalsVisibleTo Include="Shvlchck.PictureLibrary" />
     <InternalsVisibleTo Include="Shvlchck.ActionRoguelite.Tests" />
     <InternalsVisibleTo Include="Shvlchck.PictureLibrary.Tests" />

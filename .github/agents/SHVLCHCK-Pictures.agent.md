@@ -15,7 +15,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Own IMGEDTR in `editors/IMGEDTR/src` with its test project, the library in `editors/IMGEDTR/src/data/pictures`, its schemas, `editors/IMGEDTR/art`, the command `pictures`, the code that copies, swaps and changes colors for the commands and IMGEDTR in `tools/Shvlchck.PictureLibrary`, and the tools `Shvlchck.PictureLibrary`, `Shvlchck.PixelArt` and `Shvlchck.CartoonArt`. A game that only needs a picture needs [the page](../../docs/man/Pictures.md) and [the command](../../docs/man/Command-Line.md#pictures), and not this file.
+Own IMGEDTR in `editors/IMGEDTR/src` with its test project, the library in `editors/IMGEDTR/src/data/pictures`, its schemas, `editors/IMGEDTR/art` with the cartridge, `editors/IMGEDTR/manual`, the command `pictures`, the code that copies, swaps and changes colors for the commands and IMGEDTR in `tools/Shvlchck.PictureLibrary`, and the tools `Shvlchck.PictureLibrary`, `Shvlchck.PixelArt` and `Shvlchck.CartoonArt`. A game that only needs a picture needs [the page](../../docs/man/Pictures.md) and [the command](../../docs/man/Command-Line.md#pictures), and not this file.
 
 [The editors](../../docs/dev/systems/Editors.md) has the decisions that hold, with their reasons, and what is still weak. [The guide for developers](../../docs/dev/DEVELOPMENT.md#the-library-of-pictures) has the files of a picture, the commands, and the steps to add one.
 
@@ -54,6 +54,8 @@ Each of these has tests, but for the last three.
 - **A button does what the command does, with the same code.** A change to copying or swapping goes into `Shvlchck.PictureLibrary`, and a test compares the button with the command.
 - **Only "Save as a new picture" and "Add to the library" add pictures,** and they never change a picture that is there. Keep and Redo change only `isNew` and `redo` on a card. Remove takes only a new picture, and only its own folder.
 - **A file from outside is only read.** IMGEDTR never moves, changes or deletes it.
+- **What changes the library needs the source.** In the download, a sentence from `SourceNeeded` stands in the place of the button. Every new button that writes into the library needs it, and a test in `PackedLibraryTests`.
+- **A change to the editor changes its manual.** Run `editors/IMGEDTR/manual`, look at the pictures, and read the page of that task again.
 - **Nothing of a game is replaced without a question.** Tests work with copies of games in temporary folders only.
 
 ## What a new game adds
@@ -69,6 +71,7 @@ With its last step, a game adds the pictures that another game could use:
 
 ```sh
 dotnet run -c Release --project editors/IMGEDTR/art -- .
+dotnet run -c Release --project editors/IMGEDTR/manual
 dotnet test -c Release --project tests/Shvlchck.PictureLibrary.Tests
 dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*Pictures*"
 dotnet test --project tests/Shvlchck.MapViews.Tests

@@ -267,9 +267,9 @@ Before the next game, the ground under our games is made solid. Our ten older ga
 
 ### IMGEDTR
 
-After ActionRoguelite comes a project of its own: the Image Editor, or IMGEDTR for short, an editor beside SFXEDTR. [Its plan](dev/IMGEDTR-Plan.md) is written. It is a library of pictures, sorted by kind and style. One can change their colors and size, try pieces on a small map, and copy them into a game. So an AI does not have to draw everything itself, and new games do not all look like Common Ground.
+[IMGEDTR](../editors/IMGEDTR/docs/man/README.md), the Image Editor, is finished since 2027-01-01, and its download comes with the next release. [Its plan](dev/IMGEDTR-Plan.md) says how it was made. It is a library of pictures, sorted by kind and style. One can change their colors and size, try pieces on a small map, and copy them into a game. So an AI does not have to draw everything itself, and new games do not all look like Common Ground.
 
-It starts with [the 187 pictures that we already have](man/Pictures.md), which the command `pictures` lists and copies into a game. 2D comes first, which includes flat pictures in a 3D world. A page for looking at 3D models may follow after CarRacing2.
+It began with [the 187 pictures that we already have](man/Pictures.md), which the command `pictures` lists and copies into a game. 2D comes first, which includes flat pictures in a 3D world. A page for looking at 3D models may follow after CarRacing2.
 
 ### CarRacing2
 

@@ -2,6 +2,8 @@
 // 270101_documentation
 using System.Text.Json.Nodes;
 using Shvlchck.Core;
+using Shvlchck.Core.Data;
+using Shvlchck.Manuals;
 using Shvlchck.PictureLibrary;
 using Shvlchck.Tests.Shared;
 
@@ -20,6 +22,7 @@ internal sealed class LibraryCopy : IDisposable
         Directory.CreateDirectory(Path.Combine(folder.FullName, "docs/man"));
         File.WriteAllText(Path.Combine(folder.FullName, "docs/man/README.md"), "# IMGEDTR\n");
         CopyFiles(source, Data);
+        CopyFiles(Path.Combine(source, "art"), Path.Combine(Data, "art"));
         CopyFiles(Path.Combine(source, "fonts"), Path.Combine(Data, "fonts"));
 
         foreach (string name in names)
@@ -33,6 +36,20 @@ internal sealed class LibraryCopy : IDisposable
     public GameData Open()
     {
         return GameData.OpenFolder(Data);
+    }
+
+    /// <summary>Packs everything into one file, as the command "export" does, and opens it.</summary>
+    public GameData OpenPacked()
+    {
+        string path = Path.Combine(folder.FullName, "imgedtr.pack");
+
+        using (FileStream pack = File.Create(path))
+        using (DataWithManual data = new(new FolderSource(Data), PackedManual.CreateFiles(FolderManual.Read(Data))))
+        {
+            PackWriter.Write(pack, data);
+        }
+
+        return GameData.OpenPack(path);
     }
 
     public string PathTo(string path)

@@ -8,7 +8,7 @@
 
 </div>
 
-This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far:** the library, the command that copies a picture, and the editor, which shows every picture, copies it into a game, and since 27.1.0.20 changes its colors. 27.1.0.21 added 26 pictures for a village, 27.1.0.22 the map for fences and walls, and 27.1.0.23 pictures of your own with the New tab. [Its manual](../../editors/IMGEDTR/docs/man/README.md) says what it can do. The rest is still a plan. In it, "I" is Claude and "you" is csb.
+This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far:** the library, the command that copies a picture, and the editor, which shows every picture, copies it into a game, and since 27.1.0.20 changes its colors. 27.1.0.21 added 26 pictures for a village, 27.1.0.22 the map for fences and walls, 27.1.0.23 pictures of your own with the New tab, and 27.1.0.24 the cartridge, the download and a manual with pictures. All seven steps are done. [Its manual](../../editors/IMGEDTR/docs/man/README.md) says what it can do. What is below and not in the manual was not built. In it, "I" is Claude and "you" is csb.
 
 | CONTENTS |
 |---|
@@ -31,7 +31,7 @@ This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far
 
 - A library of pictures that any game can copy, and an editor to look through it, change colors and copy.
 - The library began with **161 pictures we already had** and has 187 now. [This page](../man/Pictures.md) shows them all.
-- **Steps 1 to 6 are done** since 2027-01-01. [The editors](systems/Editors.md) has what was decided in it.
+- **All steps are done** since 2027-01-01. [The editors](systems/Editors.md) has what was decided in it.
 - **7 steps, about 11 hours** (9 to 13).
 - Later you can ask for a whole theme overnight, such as "add city pictures".
 - It is part of [the foundation round](Plan.md#the-foundation-round): step 1 is step F11, the command of step 3 comes next as F18a, and steps 2 to 7 are F17 to F22. F19b, a step that fills the gaps of the library, comes before step 5. [Chapter 3 there](Plan.md#3-the-steps) wins where the two differ.
@@ -157,7 +157,7 @@ Times are building time, estimated from the SFXEDTR steps. Each step is its own 
 | 4. Change colors. **Done** | Recolor a house, see it beside a person, save it as a new one | Opus 5.6, high | 2 |
 | 5. Sets and the map. **Done** | Draw a fenced yard with gates, on any ground | Opus 5.6, medium | 1.5 |
 | 6. Your own and new pictures. **Done** | Drop in a PNG and it is in the library. The New tab, with Keep, Redo and Remove | Sonnet 5.6, medium | 1.25 |
-| 7. Finish | Manual, cartridge on the shelf, Windows download, website | Opus 5.6, medium | 1.5 |
+| 7. Finish | **Done.** Manual, cartridge on the shelf, Windows download, website. The download is published with the release of step 151 | Opus 5.6, medium | 1.5 |
 | **Total** | | | **about 11** |
 
 ## What csb decided

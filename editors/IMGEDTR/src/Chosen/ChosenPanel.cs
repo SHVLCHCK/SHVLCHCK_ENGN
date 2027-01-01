@@ -40,7 +40,7 @@ internal sealed class ChosenPanel(
     private string tagsText = "";
     private string sizeText = "";
 
-    /// <summary>The command that copies the picture into a game.</summary>
+    /// <summary>The command that copies the picture into a game, or an empty text while the library is packed.</summary>
     public string Command { get; private set; } = "";
 
     /// <summary>The command or the line of code, in the step in which somebody wants to copy it, and otherwise null.</summary>
@@ -170,7 +170,9 @@ internal sealed class ChosenPanel(
         }
 
         WantsColors = screen.Button("Change colors");
-        screen.Hint("Gives it other colors, and saves it as a new picture. This one stays as it is.");
+        screen.Hint(shelf.IsPacked
+            ? "Shows it in other colors. This one stays as it is."
+            : "Gives it other colors, and saves it as a new picture. This one stays as it is.");
     }
 
     private void ShowWords(ToolScreen screen, LibraryPicture picture)
@@ -191,6 +193,13 @@ internal sealed class ChosenPanel(
     {
         screen.Separator();
         screen.Heading("For an AI, or by hand");
+
+        if (shelf.Data.Folder is not string dataFolder)
+        {
+            screen.Note(shelf.Refuse("copy pictures with a command, or to open the folder of this one"));
+            return;
+        }
+
         WriteCommand(picture);
         screen.Text(Command);
 
@@ -201,14 +210,12 @@ internal sealed class ChosenPanel(
 
         screen.Hint($"Paste it into the Command Prompt in the folder of the engine. Without a chosen game, write the folder of yours in the place of {AnyGame}.");
         screen.SameLine();
-        screen.BeginDisabled(shelf.Data.Folder is null);
 
-        if (screen.Button("Open its folder") && shelf.Data.Folder is string dataFolder)
+        if (screen.Button("Open its folder"))
         {
             window.ShowFolder(Path.Combine(dataFolder, LibraryPictures.Folder, picture.Name));
         }
 
-        screen.EndDisabled();
         screen.Hint("The folder with the picture, its card and its recipe.");
     }
 

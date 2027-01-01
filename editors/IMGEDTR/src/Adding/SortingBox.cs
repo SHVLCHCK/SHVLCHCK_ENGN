@@ -67,8 +67,15 @@ internal sealed class SortingBox(PictureShelf shelf, bool canWrite)
     /// <summary>Shows the three buttons of a new picture.</summary>
     public void Show(ToolScreen screen, LibraryPicture picture)
     {
-        screen.BeginDisabled(sorting is not null);
         screen.Separator();
+
+        if (shelf.IsPacked)
+        {
+            screen.Note($"It is new. {shelf.Refuse("say whether it stays")}");
+            return;
+        }
+
+        screen.BeginDisabled(sorting is not null);
         screen.Heading("It is new. Does it stay?");
 
         if (picture.Card.Redo is string wished)
@@ -201,13 +208,7 @@ internal sealed class SortingBox(PictureShelf shelf, bool canWrite)
 
     private bool CanChange(out string folder)
     {
-        folder = shelf.Data.Folder ?? "";
-
-        if (folder.Length == 0)
-        {
-            note = "The library is packed into this program. Start the editor from the engine to sort pictures.";
-            return false;
-        }
+        folder = shelf.Data.Folder ?? throw new InvalidOperationException("A packed library has no buttons that change it.");
 
         if (!canWrite)
         {

@@ -1,13 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Draws the library of pictures from its recipes, and makes the page that shows them, also as a web page. docs/dev/DEVELOPMENT.md says how to start it. -->
+  <!-- Draws the library of pictures from its recipes, and makes the page that shows them, also as a web page. Program.cs also says how it draws the
+       cartridge and the icon of the editor. docs/dev/DEVELOPMENT.md says how to start it. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>Shvlchck.Editors.IMGEDTR.Art</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <!-- The cartridge and the icon are drawn with its smooth shapes. -->
+    <ProjectReference Include="../../../tools/Shvlchck.CartoonArt/Shvlchck.CartoonArt.csproj" />
     <ProjectReference Include="../../../tools/Shvlchck.PictureLibrary/Shvlchck.PictureLibrary.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.IMGEDTR.Tests" />
   </ItemGroup>
 
 </Project>

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Editors.Shelf;
@@ -30,13 +30,13 @@ public sealed class ShelfDataTests
     }
 
     [Fact]
-    public void TheShelfHasTheEditorTheNewGameAndCommonGround()
+    public void TheShelfHasTheEditorsTheNewGameAndCommonGround()
     {
         IReadOnlyList<Cartridge> cartridges = Cartridges.Cartridges;
 
-        Assert.Equal(["SFXEDTR", "Starter", "Common Ground"], cartridges.Select(cartridge => cartridge.Name));
+        Assert.Equal(["SFXEDTR", "IMGEDTR", "Starter", "Common Ground"], cartridges.Select(cartridge => cartridge.Name));
         Assert.Equal(
-            [CartridgeAction.StartProgram, CartridgeAction.NewGame, CartridgeAction.StartProgram],
+            [CartridgeAction.StartProgram, CartridgeAction.StartProgram, CartridgeAction.NewGame, CartridgeAction.StartProgram],
             cartridges.Select(cartridge => cartridge.Does));
     }
 

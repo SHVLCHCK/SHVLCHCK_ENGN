@@ -248,7 +248,7 @@ internal sealed class LibraryPage(
             _ => $"{Found.Count} pictures. Click one to see it large.",
         };
 
-        if (isNew && Found.Count > 0)
+        if (isNew && Found.Count > 0 && !shelf.IsPacked)
         {
             countText += " Drag a PNG file onto the window to add one.";
         }

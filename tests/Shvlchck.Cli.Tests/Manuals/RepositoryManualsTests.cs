@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.Setup;
@@ -14,7 +14,7 @@ public sealed class RepositoryManualsTests
     private static readonly string Repository = SavedSchema.FindRepository();
 
     /// <summary>What has pages in docs/html. The manual of a game is only in its download, and no page of it is in the repository.</summary>
-    public static TheoryData<string> ProgramsWithPages => [".", "editors/SFXEDTR", "editors/Shelf"];
+    public static TheoryData<string> ProgramsWithPages => [".", "editors/SFXEDTR", "editors/IMGEDTR", "editors/Shelf"];
 
     /// <summary>Lists every folder that has a manual.</summary>
     public static TheoryData<string> ProgramsWithManual =>

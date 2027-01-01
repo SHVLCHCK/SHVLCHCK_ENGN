@@ -76,6 +76,11 @@ internal sealed class PictureCopying(PictureShelf shelf, GameList<GameFolder> ga
         screen.SameLine();
         choice.ShowAnotherFolder(screen, window.AskForFile);
 
+        if (games.Games.Count == 0)
+        {
+            screen.Note("Press Another folder, and choose the folder of your game.");
+        }
+
         foreach (string note in notes)
         {
             screen.Note(note);

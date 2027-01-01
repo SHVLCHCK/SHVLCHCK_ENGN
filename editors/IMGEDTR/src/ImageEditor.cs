@@ -22,8 +22,6 @@ internal enum EditorPage
 /// <summary>An editor for images. It shows every picture of our library, and copies pictures into games.</summary>
 internal sealed class ImageEditor : Game
 {
-    private const string ManualPageName = "README.md";
-
     private static readonly string[] PageNames = ["All", "Reserved", "New"];
 
     private readonly GameStart gameStart;
@@ -147,10 +145,11 @@ internal sealed class ImageEditor : Game
 
         if (input.WasPressed("manual") && !screen.HasPopup)
         {
-            parts.Bar.OpenOrCloseManual(ManualPageName);
+            parts.Bar.OpenOrCloseManual(FindManualPage());
         }
 
         screen.Zoom = parts.Bar.Zoom / 100f;
+        parts.Shelf.ForgetRefusal();
         parts.Panel.Copying.ReadAnswers(input);
 
         // A new picture frees the one before. Later in the step, the page would still show the old one.
@@ -190,7 +189,7 @@ internal sealed class ImageEditor : Game
         }
         else
         {
-            if (screen.TopBar(parts.Bar, ManualPageName))
+            if (screen.TopBar(parts.Bar, FindManualPage()))
             {
                 parts.Window.ShowLicenses();
             }
@@ -240,6 +239,7 @@ internal sealed class ImageEditor : Game
         state.Add("zoom", parts.Bar.Zoom);
         state.Add("isManualOpen", IsManualOpen);
         state.Add("isReading", IsReading);
+        state.Add("refusal", parts.Shelf.Refusal);
         parts.Bar.Manual.ReportState(state.AddGroup("manual"));
         OpenPage?.ReportState(state.AddGroup("library"));
         ChosenPanel.ReportState(state.AddGroup("chosen"));
@@ -249,6 +249,27 @@ internal sealed class ImageEditor : Game
         Map.ReportState(state.AddGroup("map"));
         state.Add("pageCommand", PageCheck.Command);
         parts.Screen.ReportState(state.AddGroup("controls"));
+    }
+
+    /// <summary>Gives the page of the manual about what is on the screen now.</summary>
+    private string FindManualPage()
+    {
+        if (IsAdding)
+        {
+            return "Add-Your-Own.md";
+        }
+
+        if (IsColoring)
+        {
+            return "Change-Colors.md";
+        }
+
+        if (IsMapOpen)
+        {
+            return "Try-on-a-Map.md";
+        }
+
+        return Page == EditorPage.New ? "Sort-New-Pictures.md" : "README.md";
     }
 
     private void ShowPage(Loaded parts, InputState input)
@@ -338,8 +359,17 @@ internal sealed class ImageEditor : Game
         screen.BeginArea("new", AreaSide.Rest);
         Sorting.ShowTakingBack(screen);
         screen.Heading("There are no new pictures");
-        screen.Text("To add a picture of your own, drag a PNG file from its folder onto this window. That works in every tab.");
-        screen.Text("What you add, or save in other colors, comes here first. You then say whether it stays.");
+
+        if (GetLoaded().Shelf.IsPacked)
+        {
+            screen.Text(GetLoaded().Shelf.Refuse("add a picture of your own, or save one in other colors"));
+        }
+        else
+        {
+            screen.Text("To add a picture of your own, drag a PNG file from its folder onto this window. That works in every tab.");
+            screen.Text("What you add, or save in other colors, comes here first. You then say whether it stays.");
+        }
+
         screen.EndArea();
     }
 

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -38,7 +38,7 @@ public sealed class WoodenCaseTests : IDisposable
         PointAt(382f, 235f);
         Assert.Equal((false, true), (Page.IsRaised(0), Page.IsRaised(1)));
 
-        PointAt(800f, 235f);
+        PointAt(1100f, 235f);
         Assert.Equal((false, false), (Page.IsRaised(0), Page.IsRaised(1)));
     }
 
@@ -52,7 +52,7 @@ public sealed class WoodenCaseTests : IDisposable
         shelf.Play("press key right\nwait 1 step");
         Assert.Equal((false, true), (Page.IsRaised(0), Page.IsRaised(1)));
 
-        shelf.Play("press key down\nwait 1 step\npress key enter\nwait 1 step");
+        shelf.Play("press key right\nwait 1 step\npress key down\nwait 1 step\npress key enter\nwait 1 step");
         Assert.Equal(ShelfPage.Agent, shelf.Game.Page);
     }
 
@@ -61,13 +61,13 @@ public sealed class WoodenCaseTests : IDisposable
     {
         List<string> reached = [];
 
-        for (int press = 0; press < 5; press++)
+        for (int press = 0; press < 6; press++)
         {
             shelf.Play("press key tab\nwait 1 step");
             reached.Add(shelf.GetState().ToJson().Split("\"keyboard\": \"")[1].Split('"')[0]);
         }
 
-        Assert.Equal(["Manual", "SFXEDTR", "Starter", "Common Ground", "Use an AI Agent"], reached);
+        Assert.Equal(["Manual", "SFXEDTR", "IMGEDTR", "Starter", "Common Ground", "Use an AI Agent"], reached);
     }
 
     /// <summary>A click gives the keyboard to the cartridge, but nobody sees that.</summary>
@@ -79,15 +79,15 @@ public sealed class WoodenCaseTests : IDisposable
         Assert.Single(programs.Started);
         Assert.True(Page.IsRaised(0));
 
-        PointAt(800f, 235f);
+        PointAt(1100f, 235f);
 
         Assert.False(Page.IsRaised(0));
     }
 
     [Theory]
-    [InlineData(382f, 135f)]
-    [InlineData(300f, 330f)]
-    [InlineData(382f, 359f)]
+    [InlineData(614f, 135f)]
+    [InlineData(532f, 330f)]
+    [InlineData(614f, 359f)]
     public void TheWholeCartridgeAndItsNameCanBeClicked(float x, float y)
     {
         PointAt(x, y);
@@ -101,7 +101,7 @@ public sealed class WoodenCaseTests : IDisposable
     {
         ScreenArea agent = FindArea("Use an AI Agent");
         Assert.Equal((392f, 30f), (agent.Top, agent.Height));
-        Assert.InRange(agent.Center.X, 381f, 383f);
+        Assert.InRange(agent.Center.X, 613f, 615f);
 
         ScreenArea manual = FindArea("Manual");
         Assert.Equal((14f, 1265f), (manual.Top, manual.Right));
@@ -143,7 +143,7 @@ public sealed class WoodenCaseTests : IDisposable
         ScreenArea cartridge = FindArea("Starter");
         ScreenArea agent = FindArea("Use an AI Agent");
 
-        Assert.InRange(cartridge.Center.X, 571f, 575f);
+        Assert.InRange(cartridge.Center.X, 919f, 923f);
         Assert.InRange(cartridge.Top, 174f, 178f);
         Assert.InRange(agent.Top, 586f, 590f);
     }
@@ -195,9 +195,9 @@ public sealed class WoodenCaseTests : IDisposable
         shelf.Dispose();
         shelf = Start(new ScreenSize(1280, 720), folder.PathTo("no-pictures"));
 
-        PointAt(382f, 235f);
-        Assert.Null(Page.Cartridges[1].Picture);
-        Assert.True(Page.IsRaised(1));
+        PointAt(614f, 235f);
+        Assert.Null(Page.Cartridges[2].Picture);
+        Assert.True(Page.IsRaised(2));
         shelf.Play("press press\nwait 1 step");
 
         Assert.Equal(ShelfPage.NewGame, shelf.Game.Page);

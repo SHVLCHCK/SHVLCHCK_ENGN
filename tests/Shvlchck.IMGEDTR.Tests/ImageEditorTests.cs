@@ -2,6 +2,7 @@
 // 270101_documentation
 using System.Diagnostics;
 using System.Globalization;
+using System.Text.Json;
 using Shvlchck.Core;
 using Shvlchck.Editors.IMGEDTR;
 using Shvlchck.Graphics;
@@ -66,6 +67,36 @@ public sealed class ImageEditorTests
         editor.Play("press manual\nwait 1 step");
         Assert.False(editor.Editor.IsManualOpen);
         Assert.NotEmpty(editor.Found);
+    }
+
+    [Theory]
+    [InlineData(null, "IMGEDTR")]
+    [InlineData("Change colors", "Change the colors of a picture")]
+    [InlineData("Try it on a map", "Try it on a map")]
+    public void TheManualOpensAtThePageAboutWhatIsOnTheScreen(string? button, string title)
+    {
+        using TestEditor editor = new();
+        editor.Choose(editor.Editor.Library.FindByName("wooden-fence")!);
+        editor.FinishReading();
+
+        if (button is not null)
+        {
+            Use(editor, button, withMouse: true);
+        }
+
+        editor.Play("press manual\nwait 1 step");
+
+        Assert.Equal(title, GetManualPage(editor));
+    }
+
+    [Fact]
+    public void TheTabNewOpensTheManualAtItsOwnPage()
+    {
+        using TestEditor editor = new();
+        editor.OpenTab(EditorPage.New);
+        editor.Play("press manual\nwait 1 step");
+
+        Assert.Equal("Sort new pictures", GetManualPage(editor));
     }
 
     [Fact]
@@ -301,6 +332,12 @@ public sealed class ImageEditorTests
             editor.Play("wait 1 step");
             SavedPicture.Draw(editor.TakeScreenshot);
         }
+    }
+
+    private static string? GetManualPage(TestEditor editor)
+    {
+        using JsonDocument report = JsonDocument.Parse(editor.Report);
+        return report.RootElement.GetProperty("manual").GetProperty("manualPage").GetString();
     }
 
     private static void Use(TestEditor editor, string control, bool withMouse)

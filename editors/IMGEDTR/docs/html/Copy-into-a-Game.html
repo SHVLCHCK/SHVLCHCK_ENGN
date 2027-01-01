@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from docs/man/Copy-into-a-Game.md. Do not change this file: change the .md file, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Copy a picture into a game</title>
+<style>
+:root {
+  --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 2em 0 0.6em; }
+h1 { font-size: 2rem; margin-top: 0.8em; }
+h2 { font-size: 1.5rem; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; vertical-align: middle; }
+code { font: 0.9em ui-monospace, Consolas, Menlo, monospace; background: var(--shade); border-radius: 4px; padding: 0.1em 0.3em; }
+pre { background: var(--shade); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1em 0; padding: 0 1rem; border-left: 4px solid var(--line); color: var(--quiet); }
+li { margin: 0.25em 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 1.5rem; }
+.table { overflow-x: auto; margin: 1em 0; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--line); padding: 0.4em 0.7em; text-align: left; vertical-align: top; overflow-wrap: normal; }
+th { background: var(--shade); }
+.center { text-align: center; }
+.right { text-align: right; }
+footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
+.book > article + article { margin-top: 4rem; }
+@supports selector(:has(a)) {
+  .book:not(:target) > article:not(:target, :has(:target)) { display: none; }
+  .book:not(:target, :has(:target)) > article:first-child { display: block; }
+  .book:target > footer { display: none; }
+  .book:not(:target) > article { margin-top: 0; }
+}
+@media print { .book > article { display: block; break-before: page; } footer { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1 id="copy-a-picture-into-a-game">Copy a picture into a game</h1>
+<p><img src="../man/Copy.png" alt="The right side of the editor, with the game Star Catch chosen. Numbers 1 to 3 mark the choice of a game, the button for another folder, and the button that copies" width="400" height="673"></p>
+<ol>
+<li>Choose your game under <strong>Game</strong>.
+</li>
+<li>If it is not in the list, press <strong>Another folder</strong> and choose the folder of the game. IMGEDTR remembers it. The download always begins with an empty list.
+</li>
+<li>Press <strong>Copy</strong>.
+</li>
+</ol>
+<p>The picture is now in the folder <code>data/pictures</code> of the game. Below the buttons is one line that shows it in the game, and <strong>Copy the line</strong> puts this line on the clipboard.</p>
+<p>When the game has a file with the same name that differs, IMGEDTR asks before it replaces it. A main character is copied only from the tab <strong>Reserved</strong>, and only after a question.</p>
+<h2 id="put-it-in-the-place-of-a-stand-in">Put it in the place of a stand-in</h2>
+<p>A new game has blocks, circles and other things that only stand in for real pictures. Those that are files can be swapped for a picture of the library.</p>
+<p><img src="../man/Stand-In.png" alt="The smith is chosen. Number 1 marks the list with one stand-in, and number 2 the button that swaps" width="400" height="673"></p>
+<ol>
+<li>Under <strong>Put it in the place of a stand-in</strong>, choose the one that should go.
+</li>
+<li>Press <strong>Swap it in</strong>. The game's files that named the stand-in now name your picture.
+</li>
+</ol>
+<p>Look at the game afterward, because the picture can have another size.</p>
+<p>Blocks that the code draws have no file. When the game has some, a list below says which lines draw them.</p>
+<h2 id="for-an-ai-or-by-hand">For an AI, or by hand</h2>
+<p>Further down on the right, <strong>Copy the command</strong> puts a command on the clipboard that copies the picture, with the chosen game at its end. Paste it into the Command Prompt in the engine's folder. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/man/Command-Line.md#pictures">The page about commands</a> says more. <strong>Open its folder</strong> shows the files of the picture.</p>
+<p>Both need the engine's source, so the download does not have them.</p>
+<hr>
+<p>❰ <a href="README.html">Back to the manual</a></p>
+</main>
+</body>
+</html>

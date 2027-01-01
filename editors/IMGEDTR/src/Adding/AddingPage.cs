@@ -75,7 +75,7 @@ internal sealed class AddingPage(
 
         if (shelf.Data.Folder is not string folder)
         {
-            Problem = "The library is packed into this program. Start the editor from the engine to add pictures.";
+            Problem = SourceNeeded.To("add a picture");
             return;
         }
 

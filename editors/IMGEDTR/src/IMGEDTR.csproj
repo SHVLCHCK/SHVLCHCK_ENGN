@@ -14,6 +14,7 @@
     <ProjectReference Include="../../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
     <ProjectReference Include="../../../tools/Shvlchck.PictureLibrary/Shvlchck.PictureLibrary.csproj" />
+    <InternalsVisibleTo Include="IMGEDTR.Manual" />
     <InternalsVisibleTo Include="Shvlchck.IMGEDTR.Tests" />
   </ItemGroup>
 

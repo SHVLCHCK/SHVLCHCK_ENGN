@@ -51,8 +51,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [146. Fill the gaps of the library](#what-step-146-settled) | Done | Cartoon houses, fences and walls | Opus 5.6 | high |
 | [147. Make sets and draw the map](#what-step-147-settled) | Done | A fenced yard with a gate | Opus 5.6 | medium |
 | [148. Add images of your own](#what-step-148-settled) | Done | Your own image in the library | Sonnet 5.6 | medium |
-| [149. Finish IMGEDTR](#the-next-step) | Next | IMGEDTR stands on the shelf | Opus 5.6 | medium |
-| [150. Let fresh AIs make three games](#part-5-image-editor-and-release) | Waiting | Three small games that do not look alike | Opus 5.6 | medium |
+| [149. Finish IMGEDTR](#what-step-149-settled) | Done | IMGEDTR stands on the shelf | Opus 5.6 | medium |
+| [150. Let fresh AIs make three games](#the-next-step) | Next | Three small games that do not look alike | Opus 5.6 | medium |
 | [151. Close the round and release](#part-5-image-editor-and-release) | Waiting | A release on main | Opus 5.6 | high |
 
 Status is one of Waiting, Next, In progress, Done or Proposal. The plan of the round calls these steps F1 to F24, so step 128 is F3. Since csb changed the order on 2027-01-01, step 138 is the first half of F18, step 139 is F13, and step 146 is F19b, which is new. Steps 1 to 125 were finished before this round.
@@ -63,36 +63,54 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 149: Finish IMGEDTR
+### Step 150: Let fresh AIs make three games
 
-Step F22 of [the foundation round](#part-5-image-editor-and-release). Its version is 27.1.0.24.
+Step F23 of [the foundation round](#part-5-image-editor-and-release). Its version is 27.1.0.25.
 
-**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the download is a program that csb and players start without the engine's source, so the editor must behave well with a packed library, which nothing has tried yet. The cartridge and the manual are judged by how they look and read. The work is known from SFXEDTR, so medium is enough.
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the trial decides whether the old way of copying leaves for good, so the games must be judged fairly and not by their numbers alone. Taking the old Common Ground out touches the command line, the guide and many tests, and a mistake there shows only later. Nothing new is designed, so medium is enough. The fresh AIs are Claude Sonnet 5.6 with medium effort, as in step 129, so that the two trials can be compared.
 
 ```text
-Do step 149 of the SHVLCHCK game engine, which is step F22 of the foundation round: finish IMGEDTR, so that it stands on the shelf and has a download for Windows. Its version is 27.1.0.24.
+Do step 150 of the SHVLCHCK game engine, which is step F23 of the foundation round: let three fresh AIs each make a small game in the new way. If that goes well, remove the old way, which is "new --like" and games/CommonGround. Its version is 27.1.0.25.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 148 settled" and "What step 147 settled". Then read docs/dev/systems/Editors.md, .github/agents/SHVLCHCK-Pictures.agent.md and SHVLCHCK-Export.agent.md, step 7 in docs/dev/IMGEDTR-Plan.md, "Export" in docs/dev/DEVELOPMENT.md, docs/man/Exporting.md, and how SFXEDTR does the same: editors/SFXEDTR/art, its manual, editors/Shelf/src/data/cartridges.json and editors/README.md. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep" and name the folders, and never name .github as a whole.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 149 settled", "What step 142 settled" and "What step 129 settled", which was the first trial. Then read docs/dev/makingof/R27.01.00.04.md for how that trial was set up, docs/man/New-Game-Prompt.md, docs/man/Engine-Systems.md, the sections on "new", "add", "placeholders", "swap" and "pictures" in docs/man/Command-Line.md, docs/dev/systems/New-Games.md, and .github/agents/SHVLCHCK-Spaces.agent.md, SHVLCHCK-Fights.agent.md and SHVLCHCK-NewGame.agent.md. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep" and name the folders, and never name .github as a whole.
 
 WHAT IS THERE
-- IMGEDTR does all that its plan promised: it shows the library, copies pictures into games, changes colors, tries fences on a map, takes in pictures of one's own and sorts new ones.
-- It has no cartridge, no download and no picture in its manual. editors/IMGEDTR/art draws the library, and an icon if it has one.
-- The page with all pictures and the web pages are made by the program. The manual is published on the website from docs/html.
-- When the library is packed into an exported program, adding, sorting and saving in other colors cannot work, and the editor says so only in some places. Nobody has started an exported IMGEDTR yet.
+- The new way: "new" makes a nearly empty game, "add" copies places of Common Ground into it, "pictures" copies pictures of the library, and "swap" puts a real picture in the place of a block. "new --with music,best-times,pictures" gives a game more to begin with.
+- The old way: "new --like <corner>" starts from a corner of games/CommonGround, the Common Ground before the map.
+- In the first trial the old way looked better, because it brought finished pictures, music and best times. The new way has all of that now, and nobody has checked whether it is enough.
 
-BUILD THIS
-1. A cartridge for IMGEDTR on the shelf, drawn like the others. Draw it yourself, and show it in your report. A click on it starts the editor.
-2. The export for Windows with "export". Start the exported program, outside the engine's folder, and try it: look, search, copy into a copy of a game, change colors, the map. What cannot work with a packed library gets a plain sentence where the user presses, or no button at all. Choose one way for all of them. Do not publish the download: it comes with the release of step 151 (F24).
-3. The manual with pictures made by a program, as SFXEDTR has them, with one step for one task: look, copy, change colors, fence, own picture, sort. Say what only works from the source.
-4. The places that say "no download yet" (editors/README.md, the release notes, the manual) say what is true. The web pages are made again.
+PART 1: THE TRIAL
+1. Three subagents, one for each game, Claude Sonnet 5.6 with medium effort. This prompt allows them. "claude -p" is not logged in on this PC, so do not use it. They may run at the same time if the PC can take it. Say so in the report if they did, because the minutes then cannot be compared with step 129.
+2. Each one works in its own new folder below the scratchpad, with a copy of the repository without .github/development, docs/dev/Plan.md and docs/dev/makingof, which name the trial. In the copies, take out "--like" and games/CommonGround from what an AI reads, as step 129 did. Each gets only the two folders, the order to read the AGENTS.md of its copy, to leave the real repository alone, to decide by itself, to install nothing, and to leave the screen, the mouse, the keyboard and the clipboard alone.
+3. The three sentences:
+   - "Make a small game seen from above in which a beekeeper collects honey from five hives in a village while wasps chase them, and brings it to the baker."
+   - "Make a small card game against the computer, played at night in a painted room, in which the higher card wins the trick."
+   - "Make a small 3D game in which a little truck brings three parcels to houses along a road before the time runs out."
+4. Check each game yourself: it builds without warnings, its tests pass, "check" finds nothing, and it can be played from the title to its end without a window. Look at pictures of the title, the middle and the end. Count what step 129 counted: minutes, tool calls, tokens, failed builds and test runs, lines and files of C#. List what each AI looked for and did not find, which systems it built by itself although the engine has them, and which stand-ins are left.
+5. What an AI did not find is the most useful result. Correct the guide, a page or an error message when the fix is small. Write down the rest for step 151 or later.
 
-Tests: the cartridge is on the shelf and starts the editor. Every action that needs the source says so with a packed library, and changes nothing. The pictures of the manual are as made. Run the tests of IMGEDTR, the shelf, PictureLibrary, and those of Cli for export and pictures. A full run is not needed.
+THE TRIAL WENT WELL WHEN
+- all three games can be played to the end, and do all that is in their sentence,
+- none has a system of its own that the engine has,
+- the three do not look alike, and none looks like Common Ground,
+- the game seen from above looks at least as finished as the old-way games of step 129, with real pictures in the place of blocks.
+If one of these fails, keep "--like" and games/CommonGround, say why, and end with part 1. Do not bend the result: the old way can stay.
 
-Done when csb starts IMGEDTR from the shelf, and the exported program runs from any folder without an error.
+PART 2: ONLY IF IT WENT WELL
+1. Remove the option "--like", tools/Shvlchck.Cli/New/Corners, LikeCornerBuildTests and NewLikeCornerTests, games/CommonGround and tests/Shvlchck.CommonGround.Tests. All of it stays in Git, and the archive has the first Common Ground already. Check that before you remove anything.
+2. First find what others still take from it: the shelf uses its cartridge picture, tests/Shvlchck.Samples.Tests, DataCommandTests and SoundsCommandTests read its data, and docs/man/AI-Guide.md names its files 54 times, mostly as code with the line "from games/CommonGround/...". Point each example at games/Spaces when the same code is there. Otherwise move the smallest working piece into tests/Shvlchck.Samples.Tests/Guide. Never leave code in the guide that nothing builds.
+3. Correct every page that names the old way: "git grep -- --like" and "git grep games/CommonGround" over docs, games, tools, tests, editors, AGENTS.md, README.md and the SHVLCHCK files in .github/agents. Old making-of files, the changelog of old versions and the release notes of 26.12 stay as they are.
+4. If part 2 turns out to be too big, stop where everything builds and the tests pass, and say what is left. Do not hurry it.
 
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, the manual of IMGEDTR, docs/dev/systems/Editors.md, docs/dev/IMGEDTR-Plan.md and editors/README.md. In docs/dev/Plan.md set the status of the step, write "What step 149 settled", and write the full prompt of step 150 (F23, the large trial), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+Tests: for part 1, those of what you corrected. For part 2, run all tests once, because games, commands and the guide change together. Split them into parts that run at the same time.
 
-Report in a few plain lines: what is new, the exact command that opens the shelf in the Command Prompt, the path of the exported program, and what csb should judge. Attach a picture of the shelf with the cartridge, and a copy of the new Plan.md.
+Done when csb can play the three games, and the report says with reasons whether the old way left.
+
+Keep the three games out of the repository. Put them, built, into D:\SHVLCHCKGames\Trial-27.1.0.25, one folder each (make it if it is not there), and ask csb before you put anything in place of a folder that is there already.
+
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, docs/dev/systems/New-Games.md and the pages that say something else now. In docs/dev/Plan.md set the status of the step, write "What step 150 settled" with a table like that of step 129, and write the full prompt of step 151 (F24, the closing round and the release), with its model, its effort and the reasons, in the place of this one. Its row in part 5 and the lines below that table say what belongs to it. Commit as "Rules for every step" says. Never push. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+
+Report in a few plain lines: whether the new way is good enough and why, whether the old one left, the command that starts each of the three games in the Command Prompt, and what csb should judge. Attach one picture of each game, and a copy of the new Plan.md.
 ```
 
 ***
@@ -208,6 +226,17 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 149 settled
+
+Step F22 finished IMGEDTR on 2027-01-01, as version 27.1.0.24. [The making-of file](makingof/R27.01.00.24.md) has what was tried, and [The editors](systems/Editors.md) the decisions that hold.
+
+- **The cartridge is on the shelf,** second from the left. A program draws it from pictures of the library.
+- **The download for Windows works** outside the engine's folder: search, copy, put in the place of a stand-in, change colors, and the map.
+- **What would change the packed library is a sentence** in the place of the button, the same everywhere. Saving other colors, adding, sorting, the command and the folder need the source.
+- **The manual has a page for each task** and seven pictures made by a program. F1 opens the page about what is on the screen.
+- **The download is not published.** Step 151 exports it again and adds the link.
+- **Still weak:** csb has not tried it, and it ran on one PC only.
 
 ### What step 148 settled
 
@@ -706,14 +735,15 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 | **F19. Change colors** | [What step 145 settled](#what-step-145-settled). Done in 27.1.0.20. Recolor an image and save it as a new one | Make a red house blue | Opus 5.6, high | 2 |
 | **F19b. Fill the gaps of the library** | [What step 146 settled](#what-step-146-settled). Done in 27.1.0.21. 26 pictures that were missing, drawn as one theme: houses, fences and walls. **Cartoons seen from above first,** then pixel art | A cartoon village on a flat map | Opus 5.6, high | 1.75 |
 | **F20. Sets and the map** | [What step 147 settled](#what-step-147-settled). Done in 27.1.0.22. Pieces that belong together, such as fences. The cartoon bee also gets beating wings, because it is one picture without movements (csb, 2027-01-01) | Draw a fenced yard with a gate, and see the cartoon bee fly | Opus 5.6, medium | 1.5 |
-| **F21. Your own images** | [The next step](#the-next-step). Drop in a file. The New tab with Keep, Redo and Remove | Add an image of your own | Sonnet 5.6, medium | 1.25 |
-| **F22. Finish IMGEDTR** | Manual, cartridge, the export for Windows, website. The download is published with F24's release | It stands on the shelf | Opus 5.6, medium | 1.5 |
-| **F23. The large trial** | Fresh AIs make three different games in the new way. Then the old copying (`--like`) is removed | Three small games that don't look alike | Opus 5.6, medium | 1.5 |
+| **F21. Your own images** | [What step 148 settled](#what-step-148-settled). Done in 27.1.0.23. Drop in a file. The New tab with Keep, Redo and Remove | Add an image of your own | Sonnet 5.6, medium | 1.25 |
+| **F22. Finish IMGEDTR** | [What step 149 settled](#what-step-149-settled). Done in 27.1.0.24. Manual, cartridge, the export for Windows, website. The download is published with F24's release | It stands on the shelf | Opus 5.6, medium | 1.5 |
+| **F23. The large trial** | [The next step](#the-next-step). Fresh AIs make three different games in the new way. Then the old copying (`--like`) is removed | Three small games that don't look alike | Opus 5.6, medium | 1.5 |
 | **F24. Closing round** | Fixes from ChatGPT's review, the full documentation, status, version, downloads, release | A release on `main` | Opus 5.6, high | 2.5 |
 
 - F17 to F22 are steps 2 to 7 of [the IMGEDTR plan](IMGEDTR-Plan.md), which has their details. F18a is the command of its step 3.
 - F19b comes before F20, because with one fence there is little to try on the map. The heroine, the honey badger and the Landlord stay Reserved for now.
-- F23: `--like` is mentioned in about 18 files. Remove it only if the trial went well. The old Common Ground leaves with it.
+- F23: `--like` is mentioned in about 18 files. Remove it only if the trial went well. The old Common Ground leaves with it. The guide for AI models names its files 54 times, mostly with code, so this is the larger half of the step.
+- F24: when the release is out, the manual of IMGEDTR, `editors/README.md` and the release notes get the link `https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/latest/download/IMGEDTR.zip`. Until then they say that the download comes with the next release.
 - F24 follows our usual order: ChatGPT's review, Claude's fixes, a short refactoring of what is new since F14, ChatGPT's documentation, Claude's check, version, csb's push and release. The engine reference in `docs/api` (41 pages) must be written again, because many names have changed.
 - F24's documentation also covers what had no documentation round before this one: the nine fight steps, the intro and ActionRoguelite.
 - F24's downloads are fresh exports of **every** program that has a download: SFXEDTR, IMGEDTR, Starter and ActionRoguelite. Chapter 4 says why none may be missing.
@@ -831,7 +861,7 @@ A test checks that every space has its page and that the files named in it exist
 - **Whenever you like:** play the games of the archive for a few minutes. The list is in `ToTest.md`, so you can tick them off.
 - **Whenever you like:** build the Mac versions. The steps are in the archive's `How-to-build.md`, and no step waits for them. To add one, open the release, click the pencil, drag the `-macOS.zip` into the box and click *Update release*.
 - **After F17:** tell me whether you like the look of IMGEDTR.
-- **For F22:** draw a cartridge for IMGEDTR, or let me draw it.
+- **After F22:** start IMGEDTR from the shelf, and tell me whether you like the cartridge that I drew.
 - **F24:** ChatGPT's review and documentation, then push, merge and publish the release.
 
 **Publish downloads,** in F24 and whenever csb wants a release:

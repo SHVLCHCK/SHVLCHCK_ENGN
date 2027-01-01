@@ -194,7 +194,14 @@ dotnet run -c Release --project editors/IMGEDTR/art -- .
 dotnet run -c Release --project editors/IMGEDTR/art -- . apple-tree rat
 ```
 
-To get a picture in other colors beside the first one, use **Change colors** in [IMGEDTR](../../editors/IMGEDTR/docs/man/README.md#change-its-colors), and then run the program with the new name. To correct a color of a picture itself, change it in its own `recipe/colors.json` and run the program. No game changes, because each has its own copy.
+To get a picture in other colors beside the first one, use **Change colors** in [IMGEDTR](../../editors/IMGEDTR/docs/man/Change-Colors.md), and then run the program with the new name. To correct a color of a picture itself, change it in its own `recipe/colors.json` and run the program. No game changes, because each has its own copy.
+
+The same program draws the cartridge and the icon of IMGEDTR, from pictures of the library. Another one makes the pictures of [its manual](../../editors/IMGEDTR/docs/man/README.md), with the editor without a window. A word at the end, such as `-- Map`, makes only the pictures with that word in their name:
+
+```sh
+dotnet run -c Release --project editors/IMGEDTR/art -- . --cartridge
+dotnet run -c Release --project editors/IMGEDTR/manual
+```
 
 **To add a picture,** for example with the last step of a new game:
 

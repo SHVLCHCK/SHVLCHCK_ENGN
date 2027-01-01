@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Makes the pictures of the manual of IMGEDTR. The editor itself does not need it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Editors.IMGEDTR.Manual</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The frames, the numbers and the files of the pictures are the same as in the manual of SFXEDTR. -->
+    <Compile Include="../../SFXEDTR/manual/ManualFiles.cs" Link="Shared/ManualFiles.cs" />
+    <Compile Include="../../SFXEDTR/manual/Files/ColorTable.cs" Link="Shared/ColorTable.cs" />
+    <Compile Include="../../SFXEDTR/manual/Files/Pixels.cs" Link="Shared/Pixels.cs" />
+    <Compile Include="../../SFXEDTR/manual/Files/PngFile.cs" Link="Shared/PngFile.cs" />
+    <Compile Include="../../SFXEDTR/manual/Files/TablePicture.cs" Link="Shared/TablePicture.cs" />
+    <Compile Include="../../SFXEDTR/manual/Studio/Brush.cs" Link="Shared/Brush.cs" />
+    <Compile Include="../../SFXEDTR/manual/Studio/Sheet.cs" Link="Shared/Sheet.cs" />
+    <ProjectReference Include="../src/IMGEDTR.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.IMGEDTR.Tests" />
+  </ItemGroup>
+
+</Project>

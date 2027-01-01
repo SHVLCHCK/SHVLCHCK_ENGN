@@ -273,6 +273,12 @@ internal sealed class ColoringPage(
 
     private void ShowSaving(ToolScreen screen, ColorDraft draft)
     {
+        if (shelf.Data.Folder is not string folder)
+        {
+            screen.Note(shelf.Refuse("save other colors as a new picture"));
+            return;
+        }
+
         string title = draft.Title;
         string about = draft.About;
 
@@ -294,7 +300,7 @@ internal sealed class ColoringPage(
 
         if (screen.Button("Save as a new picture"))
         {
-            Save(draft);
+            Save(draft, folder);
         }
 
         screen.Hint(draft.Colors.IsChanged ? "Adds it to the library, with a card and a recipe of its own." : "Change a color first.");
@@ -310,14 +316,8 @@ internal sealed class ColoringPage(
         }
     }
 
-    private void Save(ColorDraft draft)
+    private void Save(ColorDraft draft, string folder)
     {
-        if (shelf.Data.Folder is not string folder)
-        {
-            note = "The library is packed into this program. Start the editor from the engine to save pictures.";
-            return;
-        }
-
         NewPicture saver = new(shelf.Data, draft.Picture);
 
         if (saver.FindMistake(draft.Title, shelf.Pictures) is string mistake)

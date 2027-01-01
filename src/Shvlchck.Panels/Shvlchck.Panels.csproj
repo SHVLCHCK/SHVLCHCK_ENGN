@@ -8,6 +8,7 @@
     <ProjectReference Include="../Shvlchck.Manuals/Shvlchck.Manuals.csproj" />
     <!-- The editors share the choice of a game. -->
     <InternalsVisibleTo Include="IMGEDTR" />
+    <InternalsVisibleTo Include="IMGEDTR.Manual" />
     <InternalsVisibleTo Include="SFXEDTR" />
     <InternalsVisibleTo Include="Shvlchck.IMGEDTR.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Panels.Tests" />

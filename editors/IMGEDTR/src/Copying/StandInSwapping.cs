@@ -135,7 +135,7 @@ internal sealed class StandInSwapping(PictureShelf shelf, string engineFolder, b
 
         try
         {
-            StandInFinder finder = new(engineFolder, Path.GetDirectoryName(game.DataFolder)!);
+            StandInFinder finder = new(FindEngine(game), Path.GetDirectoryName(game.DataFolder)!);
             standIns = [.. finder.FindFiles().Where(standIn => standIn.Files.Any(file => file.EndsWith(".png", StringComparison.Ordinal)))];
             drawingLines = [.. finder.FindDrawing().Select(found => $"{found}  {found.Text}")];
         }
@@ -148,6 +148,12 @@ internal sealed class StandInSwapping(PictureShelf shelf, string engineFolder, b
 
         standInNames = [.. standIns.Select(Describe)];
         chosen = standIns.Count == 0 ? -1 : Math.Clamp(chosen, 0, standIns.Count - 1);
+    }
+
+    /// <summary>The download knows no engine of its own, so the game says with which one it is built.</summary>
+    private string FindEngine(GameFolder game)
+    {
+        return engineFolder.Length > 0 ? engineFolder : GameSources.FindEngineFolder(game.DataFolder) ?? string.Empty;
     }
 
     private static string Describe(StandIn standIn)
@@ -168,7 +174,7 @@ internal sealed class StandInSwapping(PictureShelf shelf, string engineFolder, b
 
         try
         {
-            GameSources sources = GameSources.Open(game.DataFolder, engineFolder);
+            GameSources sources = GameSources.Open(game.DataFolder, FindEngine(game));
             SwapResult result = new StandInSwap(sources, shelf.Data).Swap(old, picture.Name, canReplace);
 
             if (result.InTheWay.Count > 0)
