@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
@@ -25,7 +25,7 @@ internal sealed class GuideGameData : IDisposable
     {
         string repository = SavedSchema.FindRepository();
         FolderPath = Path.Combine(folder.FullName, "src", "data");
-        CopyFiles(Path.Combine(repository, "games/prototypes/Starter/src/data"), FolderPath);
+        CopyFiles(Path.Combine(repository, "games/Starter/src/data"), FolderPath);
 
         foreach (string exampleFolder in exampleFolders)
         {

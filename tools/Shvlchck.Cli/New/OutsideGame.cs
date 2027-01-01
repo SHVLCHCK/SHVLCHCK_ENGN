@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Manuals;
@@ -8,7 +8,7 @@ namespace Shvlchck.Cli.New;
 
 /// <summary>Makes a new game in a folder of its own, which uses the engine without ever changing it.</summary>
 /// <remarks>
-/// The game's files come from a template such as games/prototypes/Starter, like those of a game in the repository. The files around them come from
+/// The game's files come from a template such as games/Starter, like those of a game in the repository. The files around them come from
 /// New/OutsideGame. build/Shvlchck.OutsideGame.targets says how such a game is built.
 /// </remarks>
 internal static partial class OutsideGame
@@ -38,7 +38,7 @@ internal static partial class OutsideGame
     {
         NewGameFolder.ThrowIfUnusable(engineFolder, gameFolder, name);
 
-        string sourceFolder = Path.Combine(engineFolder, template.FolderBesideNewGames);
+        string sourceFolder = Path.Combine(engineFolder, template.Folder);
         template.CopyGame(gameFolder, name, Adapt);
         template.CopyTests(Path.Combine(gameFolder, "tests"), name, Adapt);
 
@@ -50,7 +50,7 @@ internal static partial class OutsideGame
 
         string Adapt(string path, string text)
         {
-            return ChangePaths(path, text, engineFolder, sourceFolder, template.FolderBesideNewGames);
+            return ChangePaths(path, text, engineFolder, sourceFolder, template.Folder);
         }
     }
 

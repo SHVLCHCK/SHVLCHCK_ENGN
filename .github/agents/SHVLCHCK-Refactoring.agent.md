@@ -72,7 +72,7 @@ Every project belongs to exactly one chunk. A library or tool brings its test pr
 | **5. Sound and command line** | `src/Shvlchck.Audio`, `src/Shvlchck.Music`, `src/Shvlchck.Voices`, `tools/Shvlchck.Cli`, `tools/Shvlchck.SongReferences`, `tools/Shvlchck.VoiceReferences` | `tests/Shvlchck.Audio.Tests`, `tests/Shvlchck.Music.Tests`, `tests/Shvlchck.Voices.Tests`, `tests/Shvlchck.Cli.Tests` |
 | **6. Games and shared parts** | everything in `games/`, and the shared build files (`Directory.*`, `global.json`, `Shvlchck.slnx`, `.github/workflows`) | `tests/Shared`, `tests/Shvlchck.Samples.Tests` and the test projects of the games |
 
-Chunk 6 is by far the most code, but most of it is finished games. Do not read them all for things to tidy. Look for copies of what the engine has, for slow or doubled tests, and at the living parts: `games/prototypes/Starter`, which the `new` command copies, the test programs `Window`, `MixedScene`, `ManySprites` and `Voices`, and the shared test code.
+Chunk 6 is by far the most code, but most of it is finished games. Do not read them all for things to tidy. Look for copies of what the engine has, for slow or doubled tests, and at the living parts: `games/Starter`, which the `new` command copies, the test programs `Window`, `MixedScene`, `ManySprites` and `Voices`, and the shared test code.
 
 `tools/Shvlchck.SongReferences` needs the Soundtrack Editor next to this repository, and `tools/Shvlchck.VoiceReferences` a copy of the voice editor. Neither is in the solution.
 

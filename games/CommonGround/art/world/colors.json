@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../prototypes/DeepSett/art/schemas/colors.schema.json",
+  "$schema": "../../../../editors/IMGEDTR/src/schemas/from-above/colors.schema.json",
   "formatVersion": 1,
   "outline": "#0f0c14",
   "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },

@@ -41,7 +41,7 @@ dotnet run --project src
 
 To let an AI model make the whole game, give it [this prompt](docs/man/New-Game-Prompt.md).
 
-[Starter’s entry point](games/prototypes/Starter/src/Program.cs) shows how a game hands control to the engine. The game supplies its own resource loading, rules, drawing, and state reports.
+[Starter’s entry point](games/Starter/src/Program.cs) shows how a game hands control to the engine. The game supplies its own resource loading, rules, drawing, and state reports.
 
 ```csharp
 using Shvlchck.Engine;

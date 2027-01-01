@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [{ "goTo": "hello" }],
+  "parts": {
+    "hello": {
+      "lines": [{ "who": "Smith", "says": "You smell of the bakery." }],
+      "ways": [
+        { "needs": ["has-bread"], "goTo": "hungry" },
+        { "goTo": "busy" }
+      ]
+    },
+    "hungry": {
+      "lines": [{ "who": "Smith", "says": "Is that a loaf in your bag? Sit down with me." }],
+      "goTo": "end"
+    },
+    "busy": {
+      "lines": [{ "who": "Smith", "says": "Come back when I have eaten." }],
+      "goTo": "end"
+    }
+  }
+}

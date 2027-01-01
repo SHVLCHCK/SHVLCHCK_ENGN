@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 namespace Shvlchck.Cli.New;
 
@@ -6,7 +6,7 @@ namespace Shvlchck.Cli.New;
 /// <param name="engineFolder">The engine's repository.</param>
 internal sealed class StarterTemplate(string engineFolder) : IGameTemplate
 {
-    public string FolderBesideNewGames => StarterCopy.StarterFolderBesideNewGames;
+    public string Folder => StarterCopy.StarterFolder;
 
     public string HelpFile => "src/data/art/look.json";
 

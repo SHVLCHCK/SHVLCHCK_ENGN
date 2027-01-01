@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../games/prototypes/TurnedEarth/art/schemas/puppet.schema.json",
+  "$schema": "../../../../editors/IMGEDTR/src/schemas/from-above/puppet.schema.json",
   "formatVersion": 1,
   "sheets": {
     "fighter": { "width": 176, "height": 136, "feetX": 72, "feetY": 112 }

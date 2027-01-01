@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using Shvlchck.Tests.Shared;
 
@@ -7,7 +7,7 @@ namespace Shvlchck.Shelf.Tests;
 /// <summary>What the new command would have made, as far as the shelf looks at it, with the real data files of Starter.</summary>
 internal static class PretendGame
 {
-    private static readonly string StarterData = Path.Combine(SavedSchema.FindRepository(), "games/prototypes/Starter/src/data");
+    private static readonly string StarterData = Path.Combine(SavedSchema.FindRepository(), "games/Starter/src/data");
 
     public static void Make(string gameFolder)
     {

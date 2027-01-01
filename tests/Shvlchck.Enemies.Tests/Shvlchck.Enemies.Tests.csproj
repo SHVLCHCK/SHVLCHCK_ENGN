@@ -2,7 +2,6 @@
 
   <ItemGroup>
     <None Include="Trials/**/*.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../games/prototypes/DeepSett/src/data/badger.json" Link="DeepSett/badger.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

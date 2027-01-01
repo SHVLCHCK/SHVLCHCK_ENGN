@@ -1,7 +1,8 @@
-// 261226_code
+// 270101_code
 // 261226_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
+using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
@@ -49,6 +50,21 @@ public sealed class VillageGameTests : IDisposable
         game.Play("hold move-left for 30 steps\nwait 40 steps");
         Assert.Equal("Village", (string?)Read(game)["area"]);
         Assert.False((bool)Read(game)["isTraveling"]!);
+    }
+
+    [Theory]
+    [InlineData(true, "hungry")]
+    [InlineData(false, "busy")]
+    public void WhatTheSmithSaysDependsOnTheBread(bool hasBread, string expected)
+    {
+        const string SmithFile = "conversations/smith.json";
+        VillageFile village = folder.Data.Read("village.json", VillageFile.Format);
+        ConversationFile file = ConversationFile.LoadAll(folder.Data, [SmithFile], village.Talk, otherFacts: ["has-bread"])[SmithFile];
+        Conversation talk = new(file, fact => hasBread && fact == "has-bread", _ => { });
+
+        talk.GoOn();
+
+        Assert.Same(file.Parts[expected].Lines[0], talk.Line);
     }
 
     [Fact]

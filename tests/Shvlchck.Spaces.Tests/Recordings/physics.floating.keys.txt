@@ -1,0 +1,9 @@
+# Around in the waves, and two crates fall into the water in front of the boat.
+hold move-up for 90 steps
+press use
+hold move-up for 90 steps
+hold move-up and move-right for 90 steps
+press use
+hold move-up for 60 steps
+hold move-down for 60 steps
+hold move-up and move-left for 88 steps

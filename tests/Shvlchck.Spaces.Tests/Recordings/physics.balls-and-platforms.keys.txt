@@ -1,0 +1,12 @@
+# Against the other ball, over the gap on the platform, against the bumper, and up into the field.
+wait 330 steps
+hold move-right and move-up for 12 steps
+hold move-right for 70 steps
+hold move-left for 20 steps
+wait 48 steps
+hold move-left for 26 steps
+wait 215 steps
+hold move-right and move-up for 16 steps
+hold move-right for 60 steps
+hold move-right and move-down for 40 steps
+hold move-right for 200 steps

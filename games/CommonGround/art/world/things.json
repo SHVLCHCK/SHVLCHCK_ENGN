@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../prototypes/DeepSett/art/schemas/things.schema.json",
+  "$schema": "../../../../editors/IMGEDTR/src/schemas/from-above/things.schema.json",
   "formatVersion": 1,
   "seed": 3,
   "things": {

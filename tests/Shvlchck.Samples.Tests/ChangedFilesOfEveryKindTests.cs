@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Audio;
 using Shvlchck.Cars;
@@ -26,7 +26,7 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
 {
     private const string Guide = "tests/Shvlchck.Samples.Tests/Guide/";
     private const string Cellar = "games/CommonGround/src/data";
-    private const string WellSpoken = "games/prototypes/WellSpoken/src/data";
+    private const string LargePeople = "tests/Shvlchck.Figures.Tests/Data";
 
     /// <summary>The folder with the data, the file, what is in it, what the player makes of that, and how a game reads it.</summary>
     private static readonly Dictionary<string, (string Folder, string File, string Right, string Wrong, Action<GameData> Read)> Mistakes = new()
@@ -37,9 +37,9 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
             Guide + "drive-game", "drive.json", "\"edgeSurface\": \"curb\"", "\"edgeSurface\": \"lava\"",
             data => data.ReadChecked(() => DriveFile.Load(data))),
         ["a figure with its shoulders below its hips"] = (
-            WellSpoken, "figures/badger.json", "\"shouldersY\": 190", "\"shouldersY\": 10", data => FigureFile.Load(data, "figures/badger.json")),
+            LargePeople, "figures/badger.json", "\"shouldersY\": 190", "\"shouldersY\": 10", data => FigureFile.Load(data, "figures/badger.json")),
         ["voices"] = (
-            WellSpoken, "voices/voices.json", "\"voices\"", "\"noises\"", data => VoiceBank.Load(data, "voices/voices.json")),
+            Guide + "voice-game", "voices/voices.json", "\"voices\"", "\"noises\"", data => VoiceBank.Load(data, "voices/voices.json")),
         ["an effect that starts after nothing"] = (
             Guide + "spell-game", "effects/frozen.json", "\"startAfter\": \"ice\"", "\"startAfter\": \"fire\"",
             data => Effect.Read(data, "effects/frozen.json")),
@@ -70,8 +70,8 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
     /// <summary>Files that hold no text, by the folder with the data.</summary>
     public static TheoryData<string, string> BrokenFiles => new()
     {
-        { WellSpoken, "voices/voices.json" },
-        { WellSpoken, "art/badger.png" },
+        { Guide + "voice-game", "voices/voices.json" },
+        { LargePeople, "art/badger.png" },
         { Guide + "chest-game", "inventory.json" },
         { Cellar, "cellar/placeholder_models.json" },
         { "editors/Shelf/src/data", "fonts/roboto-bold.ttf" },
@@ -140,7 +140,7 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
         File.WriteAllText(
             PrepareMod("words.json"),
             File.ReadAllText(Path.Combine(FindFolder(Guide + "voice-game"), "words.json")).Replace("K L AA1 Z", "K L QQ1 Z"));
-        File.Copy(Path.Combine(FindFolder(WellSpoken), "voices/voices.json"), mods.PathTo("voices.json"));
+        File.Copy(Path.Combine(FindFolder(Guide + "voice-game"), "voices/voices.json"), mods.PathTo("voices.json"));
 
         using GameData data = OpenWithMods(Guide + "voice-game");
         VoiceBank.Load(data, "voices.json", "words.json");

@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Text.Json;
 using Shvlchck.Cli.External;
@@ -41,7 +41,7 @@ internal sealed record ExportedProgram(string ProjectPath, string Name, string D
             : throw new ExportException(
                 $"Expected '{fullPath}' to be a .csproj file, or a folder with exactly one in it or in its "
                     + $"{SourceFolderName} folder, but found {projects.Length}. Name the program's folder, such as "
-                    + "games/prototypes/Window, or . when you are in it.");
+                    + "games/Starter, or . when you are in it.");
     }
 
     /// <summary>Whether the project is in a folder <c>src</c>, as those of all games and editors are.</summary>

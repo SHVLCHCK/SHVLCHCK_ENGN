@@ -1,0 +1,9 @@
+# Around a room and through its door, so that the small block has to find the way.
+hold move-down for 60 steps
+hold move-right for 90 steps
+hold move-right and move-up for 100 steps
+hold move-up for 80 steps
+hold move-left and walk-slowly for 90 steps
+hold move-left and move-up for 90 steps
+hold move-up for 100 steps
+wait 180 steps

@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../../games/prototypes/TurnedEarth/art/schemas/motion.schema.json",
+  "$schema": "../../../../../editors/IMGEDTR/src/schemas/from-above/motion.schema.json",
   "formatVersion": 1,
   "sheet": "fighter",
   "sides": "four",

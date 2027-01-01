@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -16,12 +16,12 @@ public sealed class TrialsTests
 {
     private static readonly string Repository = SavedSchema.FindRepository();
     private static readonly string Trials = Path.Combine(Repository, "tests", "Shvlchck.Quests.Tests", "Trials");
-    private static readonly string DeepSett = Path.Combine(Repository, "games", "prototypes", "DeepSett", "src", "data");
+    private static readonly string DeepSett = Path.Combine(Trials, "deep-sett");
 
     [Fact]
     public void DeepSettCanBeFinished()
     {
-        (FindsCheckResult result, QuestRules quests) = CheckDeepSett(Path.Combine(Trials, "deep-sett"));
+        (FindsCheckResult result, QuestRules quests) = CheckDeepSett(DeepSett);
 
         Assert.Empty(result.Mistakes);
         Assert.Empty(quests.FindMistakes(result.Facts));
@@ -39,10 +39,10 @@ public sealed class TrialsTests
     public void DeepSettWithAKeyOrACombTakenOutNamesThePlace(string group, string entry, string thing)
     {
         using TemporaryFolder folder = new();
-        JsonNode finds = JsonNode.Parse(File.ReadAllText(Path.Combine(Trials, "deep-sett", "finds.json")))!;
+        JsonNode finds = JsonNode.Parse(File.ReadAllText(Path.Combine(DeepSett, "finds.json")))!;
         Assert.True(finds[group]!.AsObject().Remove(entry));
         File.WriteAllText(folder.PathTo("finds.json"), finds.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-        File.Copy(Path.Combine(Trials, "deep-sett", "quests.json"), folder.PathTo("quests.json"));
+        File.Copy(Path.Combine(DeepSett, "quests.json"), folder.PathTo("quests.json"));
 
         (FindsCheckResult result, QuestRules quests) = CheckDeepSett(folder.FullPath);
         string[] mistakes = [.. result.Mistakes, .. quests.FindMistakes(result.Facts)];
@@ -57,10 +57,10 @@ public sealed class TrialsTests
     public void AHoneyCakeChestTakenOutIsNoMistakeBecauseNothingNeedsCakes(string chest)
     {
         using TemporaryFolder folder = new();
-        JsonNode finds = JsonNode.Parse(File.ReadAllText(Path.Combine(Trials, "deep-sett", "finds.json")))!;
+        JsonNode finds = JsonNode.Parse(File.ReadAllText(Path.Combine(DeepSett, "finds.json")))!;
         Assert.True(finds["chests"]!.AsObject().Remove(chest));
         File.WriteAllText(folder.PathTo("finds.json"), finds.ToJsonString());
-        File.Copy(Path.Combine(Trials, "deep-sett", "quests.json"), folder.PathTo("quests.json"));
+        File.Copy(Path.Combine(DeepSett, "quests.json"), folder.PathTo("quests.json"));
 
         Assert.Empty(CheckDeepSett(folder.FullPath).Result.Mistakes);
     }

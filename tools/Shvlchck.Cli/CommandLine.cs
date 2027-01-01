@@ -49,7 +49,7 @@ internal sealed class CommandLine(
           setup              Download the version of SDL3 that the engine needs, and check it.
           check <program>    Read all of a program's data without starting it, and list every problem. <program> is the
                              folder that holds its project or its src folder, such as
-                             games/prototypes/Breakout.
+                             games/Starter.
           new <Name> <folder>
                              Make a small game that works right away, with a test. The name looks like this: StarCatch.
                              Without <folder>, it is in games/<Name> of the engine. With <folder>, an empty or new one
@@ -76,7 +76,7 @@ internal sealed class CommandLine(
           pack <program>     Check a program's data, and put it into one file in artifacts/pack. The export command
                              does this by itself.
           export <program>   Make a program that runs on its own, as a zip in its release folder, such as
-                             games/prototypes/Breakout/release. Windows programs are exported on Windows, and Mac
+                             games/Starter/release. Windows programs are exported on Windows, and Mac
                              programs on a Mac.
                                --to <folder>          Put the zip into this folder instead.
           decoders           Download the video decoders, and check them. Only a game with the engine's intro needs them,

@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261230_documentation
 using System.Text.RegularExpressions;
 
@@ -35,7 +35,7 @@ internal sealed partial class CornerTemplate : IGameTemplate
         others = corner.NeedsAllCorners ? [] : [.. corners.Where(other => other != corner)];
     }
 
-    public string FolderBesideNewGames => "games/CommonGround";
+    public string Folder => "games/CommonGround";
 
     public string HelpFile => new[] { "look.json", "placeholder_look.json" }.Select(file => $"src/data/{corner.Name}/{file}").First(all.Texts.ContainsKey);
 
@@ -93,7 +93,7 @@ internal sealed partial class CornerTemplate : IGameTemplate
 
     private GameFiles ReadGame()
     {
-        return GameFiles.Read(Path.Combine(engineFolder, FolderBesideNewGames), "docs", "src");
+        return GameFiles.Read(Path.Combine(engineFolder, Folder), "docs", "src");
     }
 
     private string[] FindKeptNames()

@@ -6,6 +6,7 @@
     <InternalsVisibleTo Include="Shvlchck.Physics.Tests" />
     <!-- The marble game's recorded runs are kept with every digit, and games see only rounded numbers. -->
     <InternalsVisibleTo Include="Shvlchck.MarbleRun.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Spaces.Tests" />
   </ItemGroup>
 
 </Project>

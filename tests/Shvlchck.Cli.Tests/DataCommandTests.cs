@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261228_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Core;
@@ -69,16 +69,9 @@ public sealed class DataCommandTests : IDisposable
 
     [Theory]
     [InlineData("games/CommonGround")]
-    [InlineData("games/prototypes/Window")]
-    [InlineData("games/prototypes/ManySprites")]
-    [InlineData("games/prototypes/MixedScene")]
-    [InlineData("games/prototypes/Starter")]
-    [InlineData("games/prototypes/Breakout")]
-    [InlineData("games/prototypes/Pong")]
-    [InlineData("games/prototypes/MarbleRun")]
-    [InlineData("games/prototypes/Jukebox")]
-    [InlineData("games/prototypes/Voices")]
-    [InlineData("games/prototypes/Controls")]
+    [InlineData("games/Spaces")]
+    [InlineData("games/Starter")]
+    [InlineData("games/prototypes/ActionRoguelite")]
     [InlineData("editors/SFXEDTR")]
     public void TheDataOfEverySampleAndGameIsGood(string program)
     {
@@ -327,7 +320,7 @@ public sealed class DataCommandTests : IDisposable
     public void AFolderWithoutAProjectIsExplained()
     {
         Assert.Equal(ExitCode.Failed, Check(folder.PathTo("programs")));
-        Assert.Contains("games/prototypes/Window", errors.ToString());
+        Assert.Contains("games/Starter", errors.ToString());
     }
 
     [Fact]
@@ -417,10 +410,10 @@ public sealed class DataCommandTests : IDisposable
         {
             File.Copy(
                 Path.Combine(repository, "schemas", $"{name}.schema.json"), folder.PathTo("schemas", $"{name}.schema.json"), overwrite: true);
-            string contents = File.ReadAllText(Path.Combine(repository, "games/prototypes/Starter/src/data", $"{name}.json"));
+            string contents = File.ReadAllText(Path.Combine(repository, "games/Starter/src/data", $"{name}.json"));
 
             // The manual has tests of its own, in ManualInProgramTests.
-            game.WriteData($"{name}.json", contents.Replace("../../../../../schemas", "../../../schemas").Replace("\"showsManual\": true", "\"showsManual\": false"));
+            game.WriteData($"{name}.json", contents.Replace("../../../../schemas", "../../../schemas").Replace("\"showsManual\": true", "\"showsManual\": false"));
         }
     }
 

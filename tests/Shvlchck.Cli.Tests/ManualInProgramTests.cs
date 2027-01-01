@@ -1,5 +1,5 @@
-// 261230_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -150,7 +150,7 @@ public sealed class ManualInProgramTests : IDisposable
     private void WritePage(Func<string, string>? change = null)
     {
         string repository = SavedSchema.FindRepository();
-        string data = Path.Combine(repository, "games/prototypes/Starter/src/data");
+        string data = Path.Combine(repository, "games/Starter/src/data");
 
         foreach (string name in new[] { "font", "manual-page" })
         {
@@ -158,16 +158,9 @@ public sealed class ManualInProgramTests : IDisposable
         }
 
         string page = File.ReadAllText(Path.Combine(data, ManualScreen.FileName));
-        game.WriteData(ManualScreen.FileName, MoveSchema(change?.Invoke(page) ?? page));
-        string font = File.ReadAllText(Path.Combine(data, "fonts/plain.json"));
-        game.WriteData("fonts/plain.json", MoveSchema(font));
+        game.WriteData(ManualScreen.FileName, change?.Invoke(page) ?? page);
+        game.WriteData("fonts/plain.json", File.ReadAllText(Path.Combine(data, "fonts/plain.json")));
         File.Copy(Path.Combine(data, "fonts/plain.png"), Path.Combine(game.ProgramFolder, "data/fonts/plain.png"));
-    }
-
-    /// <summary>The pretended game is one folder less deep than Starter.</summary>
-    private static string MoveSchema(string file)
-    {
-        return file.Replace("../../../../../", "../../../../");
     }
 
     private int Check()

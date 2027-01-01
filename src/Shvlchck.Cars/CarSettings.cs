@@ -1,13 +1,13 @@
 // 261230_code
-// 261227_documentation
+// 270101_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Cars;
 
 /// <summary>Everything that changes how a car drives. It comes from a file in the game's data, such as <c>car.json</c>. One unit is one meter.</summary>
 /// <remarks>
-/// The format of the file is <c>schemas/car.schema.json</c>. Start from the file of a car that drives well, such as the one of the game
-/// Roadworks, and change a few numbers at a time.
+/// The format of the file is <c>schemas/car.schema.json</c>. Start from the file of a car that drives well, such as the one of Common
+/// Ground in <c>games/Spaces/src/data/racing/driving</c>, and change a few numbers at a time.
 /// </remarks>
 public sealed record CarSettings
 {

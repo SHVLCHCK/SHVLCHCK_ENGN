@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -66,10 +66,12 @@ public sealed class StarterGameTests
         }
 
         Vector2 atTheEdge = match.Position;
+        Assert.Contains(
+            game.PlayedSounds, sound => sound is { File: "sounds/bump.wav", Volume: > 0f } && sound.Step == game.StepCount);
         game.Play("hold move-right for 30 steps");
 
         Assert.Equal((atTheEdge, 1), (match.Position, match.Bumps));
-        Assert.Equal("sounds/bump.wav", Assert.Single(game.PlayedSounds).File);
+        Assert.Single(game.PlayedSounds);
     }
 
     [Fact]
@@ -451,9 +453,9 @@ public sealed class StarterGameTests
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
-            (RulesFile.Format.CreateSchema(), "games/prototypes/Starter/src/schemas/rules.schema.json"),
-            (LookFile.Format.CreateSchema(), "games/prototypes/Starter/src/schemas/look.schema.json"),
-            (MenusFile.Format.CreateSchema(), "games/prototypes/Starter/src/schemas/menus.schema.json"));
+            (RulesFile.Format.CreateSchema(), "games/Starter/src/schemas/rules.schema.json"),
+            (LookFile.Format.CreateSchema(), "games/Starter/src/schemas/look.schema.json"),
+            (MenusFile.Format.CreateSchema(), "games/Starter/src/schemas/menus.schema.json"));
     }
 
     private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)

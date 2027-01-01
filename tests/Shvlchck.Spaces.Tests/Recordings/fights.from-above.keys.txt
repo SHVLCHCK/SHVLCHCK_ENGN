@@ -1,0 +1,13 @@
+# First all four attacks. Then the player stands still until somebody hits them, and hits back.
+press arrow
+wait 40 steps
+press fireball
+wait 80 steps
+press lightning
+wait 90 steps
+hold move-right and move-down for 60 steps
+wait 400 steps
+press sword
+wait 60 steps
+press sword
+wait 60 steps

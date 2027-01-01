@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261230_documentation
 using System.IO.Compression;
 using System.Net;
@@ -394,7 +394,7 @@ public sealed class ExportCommandTests : IDisposable
         int exitCode = await ExportAsync(ExportPlatform.Windows, folder.PathTo("programs"));
 
         Assert.Equal(ExitCode.Failed, exitCode);
-        Assert.Contains("games/prototypes/Window", errors.ToString());
+        Assert.Contains("games/Starter", errors.ToString());
     }
 
     [Fact]

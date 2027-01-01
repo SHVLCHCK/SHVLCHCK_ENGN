@@ -162,12 +162,12 @@ dotnet run --project tools/Shvlchck.Cli -- help
 - In `New-Game-Prompt.md`, the first `text` block is the prompt that people copy. It contains `dotnet run --project tools/Shvlchck.Cli -- new <GameName> "<folder for the game>"`, `docs/man/AI-Guide.md` and `AGENTS.md`. Put no other `text` block above it.
 - The same page contains `git clone https://github.com/SHVLCHCK/SHVLCHCK_ENGN` and no `github.com/Shovelchick/` address.
 
-### games/prototypes/Starter/docs/
+### games/Starter/docs/
 
 The `new` command copies this folder into every new game and replaces `Starter` with the game's name. `NewCommandTests.cs` and `NewOutsideGameTests.cs` in `tests/Shvlchck.Cli.Tests/` check the copy. A page you add here goes into every new game too, so add one only when the user asks.
 
 - The manual still begins with the `<div align="center">` block of the picture, as the very first characters. Add no other `<div` or `<img`.
-- Keep the `## Controls` heading, `dotnet run --project games/prototypes/Starter/src` and the words `in the folder of the repository`.
+- Keep the `## Controls` heading, `dotnet run --project games/Starter/src` and the words `in the folder of the repository`.
 - Write `Starter` with a capital S, never `starter`, and in a sentence that still reads well with another name.
 - A relative link that leaves the game must lead to the engine's `docs/` folder, such as `](../../../../../docs/` from `docs/man/`. A link to another page of the manual is just its name. No other link may start with `](..`.
 
@@ -183,7 +183,7 @@ dotnet test --project tests/Shvlchck.Samples.Tests --filter-class Shvlchck.Sampl
 dotnet test --project tests/Shvlchck.Cli.Tests --filter-class Shvlchck.Cli.Tests.GuideCommandTests Shvlchck.Cli.Tests.CommandLinePageTests Shvlchck.Cli.Tests.OutsideGamePagesTests
 ```
 
-After a change in `games/prototypes/Starter/docs/`, run this too:
+After a change in `games/Starter/docs/`, run this too:
 
 ```sh
 dotnet test --project tests/Shvlchck.Cli.Tests --filter-class Shvlchck.Cli.Tests.NewCommandTests Shvlchck.Cli.Tests.NewOutsideGameTests

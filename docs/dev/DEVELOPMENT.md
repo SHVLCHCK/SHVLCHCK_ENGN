@@ -28,7 +28,7 @@ Play Marble Run. [Its manual](../../games/prototypes/MarbleRun/docs/man/README.m
 dotnet run --project games/prototypes/MarbleRun/src
 ```
 
-Make a new game that runs right away. It is a copy of `games/prototypes/Starter`, a small game with a title screen, a pause menu and a result screen, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/StarCatch/src`:
+Make a new game that runs right away. It is a copy of `games/Starter`, a small game with a title screen, a pause menu and a result screen, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/StarCatch/src`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch
@@ -756,7 +756,7 @@ A game that `new` makes in another folder may never change a file of the engine,
 3. The game uses the finished libraries from there. An export leaves out those that the game does not use.
 4. The `engine` project in the game's folder does the same with `tools/Shvlchck.Cli` and starts it. The commands find out with `Setup/Workplace.cs` where the game is, and save everything there.
 
-An editor knows the engine's types after the first build. The files that every such game gets are in `tools/Shvlchck.Cli/New/OutsideGame/`, and the rest is a copy of `games/prototypes/Starter`. A new library needs no change here. `OutsideGameBuildTests` really makes, builds, tests and plays such a game, and compares every file of the engine before and after.
+An editor knows the engine's types after the first build. The files that every such game gets are in `tools/Shvlchck.Cli/New/OutsideGame/`, and the rest is a copy of `games/Starter`. A new library needs no change here. `OutsideGameBuildTests` really makes, builds, tests and plays such a game, and compares every file of the engine before and after.
 
 ## Automatic builds
 

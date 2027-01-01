@@ -71,7 +71,7 @@
     <Project Path="games/prototypes/Breakout/src/Breakout.csproj" />
     <Project Path="games/prototypes/ManySprites/src/ManySprites.csproj" />
     <Project Path="games/prototypes/MixedScene/src/MixedScene.csproj" />
-    <Project Path="games/prototypes/Starter/src/Starter.csproj" />
+    <Project Path="games/Starter/src/Starter.csproj" />
     <Project Path="games/prototypes/Window/src/Window.csproj" />
     <Project Path="games/prototypes/Pong/src/Pong.csproj" />
     <Project Path="games/prototypes/MarbleRun/art/MarbleRun.Art.csproj" />

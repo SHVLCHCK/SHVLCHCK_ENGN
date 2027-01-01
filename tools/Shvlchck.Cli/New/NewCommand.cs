@@ -1,5 +1,5 @@
 // 261230_code
-// 261230_documentation
+// 270101_documentation
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.New.Corners;
 using Shvlchck.Cli.Setup;
@@ -7,7 +7,7 @@ using Shvlchck.Cli.Setup;
 namespace Shvlchck.Cli.New;
 
 /// <summary>
-/// Makes a new game from games/prototypes/Starter, or from a corner of games/CommonGround. Both are real games with tests of their own, so a copy
+/// Makes a new game from games/Starter, or from a corner of games/CommonGround. Both are real games with tests of their own, so a copy
 /// always works.
 /// </summary>
 internal sealed class NewCommand(TextWriter output, TextWriter errors)

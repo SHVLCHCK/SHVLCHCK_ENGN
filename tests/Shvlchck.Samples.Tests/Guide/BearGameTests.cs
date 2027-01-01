@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -11,15 +11,12 @@ namespace Shvlchck.Samples.Tests.Guide;
 [Collection(SavedPicture.CollectionName)]
 public sealed class BearGameTests : IDisposable
 {
-    private readonly GuideGameData folder = new(["keys-game", "bear-game"]);
+    private readonly GuideGameData folder = new(["keys-game", "bear-game", "song-game"]);
     private readonly PlayerFiles player = PlayerFiles.InMemory();
     private readonly GameData data;
 
     public BearGameTests()
     {
-        string song = Path.Combine(folder.FolderPath, "songs", "test1.song");
-        Directory.CreateDirectory(Path.GetDirectoryName(song)!);
-        File.Copy(Path.Combine(SavedSchema.FindRepository(), "games/prototypes/Jukebox/src/data/songs/test1.song"), song);
         data = GameData.OpenFolder(folder.FolderPath);
     }
 

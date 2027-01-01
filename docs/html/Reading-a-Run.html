@@ -66,7 +66,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 </table></div>
 <hr>
 <h2 id="take-four-pictures">Take four pictures</h2>
-<p>Open a terminal in the game's own folder, the one with <code>engine-folder.txt</code>. Save these three lines as <code>play.txt</code> there. They use the names in <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Starter/src/data/input.json">the starting game's input file</a>.</p>
+<p>Open a terminal in the game's own folder, the one with <code>engine-folder.txt</code>. Save these three lines as <code>play.txt</code> there. They use the names in <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Starter/src/data/input.json">the starting game's input file</a>.</p>
 <pre><code>press menu-select
 hold move-left for 45 steps
 hold move-up for 30 steps</code></pre>
@@ -82,7 +82,7 @@ hold move-up for 30 steps</code></pre>
 <tr><td><code>step-47.png</code></td><td>The ball has gone left</td><td><code>position.x</code> is about −5.25 and <code>position.y</code> is 0</td></tr>
 <tr><td><code>step-77.png</code></td><td>The ball has gone straight up</td><td>X stays near −5.25, Y is about 3.5 and <code>bumps</code> is 1</td></tr>
 </table></div>
-<p>The <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Starter/src/data/rules.json">field</a> is eight units high. The ball is one unit across. Its center stops half a unit short of the top, at Y = 3.5. At seven units a second and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Starter/src/data/game.json">60 steps a second</a>, the last 30 steps take it just that far.</p>
+<p>The <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Starter/src/data/rules.json">field</a> is eight units high. The ball is one unit across. Its center stops half a unit short of the top, at Y = 3.5. At seven units a second and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Starter/src/data/game.json">60 steps a second</a>, the last 30 steps take it just that far.</p>
 <h2 id="try-a-bigger-ball">Try a bigger ball</h2>
 <p>In <code>src/data/rules.json</code>, set <code>playerSize</code> to <code>2</code>. Keep the speed and field size as they were. Run the same script into a different folder.</p>
 <pre><code>dotnet run --project engine -- check .
@@ -94,9 +94,9 @@ dotnet run --project engine -- run . --input play.txt --screenshots 0,2,47,end -
 </li>
 <li><strong>A different last step?</strong> Check the two hold lengths. If you supplied a step count too, <a href="Command-Line.html#run">run</a> can stop early or wait after the script ends.
 </li>
-<li><strong>A different position?</strong> Check the size, speed and field in <code>src/data/rules.json</code>. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Starter/src/Match.cs">Match.cs</a> shows how the game stops the ball at the edge.
+<li><strong>A different position?</strong> Check the size, speed and field in <code>src/data/rules.json</code>. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Starter/src/Match.cs">Match.cs</a> shows how the game stops the ball at the edge.
 </li>
-<li><strong>A value is missing?</strong> Each game chooses what to put in <a href="AI-Guide.html#report-the-state">its report</a>. Compare <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Starter/src/StarterGame.cs">StarterGame.cs</a> with <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Starter.Tests/StarterGameTests.cs">the tests for the starting game</a>.
+<li><strong>A value is missing?</strong> Each game chooses what to put in <a href="AI-Guide.html#report-the-state">its report</a>. Compare <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Starter/src/StarterGame.cs">StarterGame.cs</a> with <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/tests/Shvlchck.Starter.Tests/StarterGameTests.cs">the tests for the starting game</a>.
 </li>
 </ul>
 <hr>

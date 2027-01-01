@@ -1,0 +1,2 @@
+# The computer drives all four cars. It is only the first half minute, because small differences between computers grow with every push.
+wait 2000 steps

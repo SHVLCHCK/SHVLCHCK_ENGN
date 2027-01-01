@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Finds out how fair a game is: plays numbered games on several cores, says how sure a share is, and writes a table of the
-       results. A measuring program beside a game uses it, such as games/prototypes/TurnedEarth/balance. No game needs it to run. -->
+       results. A measuring program beside a game uses it. No game needs it to run. -->
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>

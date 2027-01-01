@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Graphics;
@@ -23,7 +23,7 @@ public sealed class ManualPanelTests : IDisposable
         string pages = Path.Combine(repository, "tests/Shvlchck.Samples.Tests/Guide/manual-game-docs");
         string target = Path.Combine(folder.FullName, "docs", "man");
         Directory.CreateDirectory(Path.Combine(target, "img"));
-        File.Copy(Path.Combine(repository, "games/prototypes/Starter/src/data/art/parts.png"), Path.Combine(target, "img", "parts.png"));
+        File.Copy(Path.Combine(repository, "games/Starter/src/data/art/parts.png"), Path.Combine(target, "img", "parts.png"));
 
         foreach (string page in Directory.EnumerateFiles(pages))
         {

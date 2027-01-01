@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261226_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Export;
@@ -57,7 +57,7 @@ public sealed class SourceFolderTests : IDisposable
         ExportException exception = Assert.Throws<ExportException>(() => ExportedProgram.FindProject(GameFolder));
 
         Assert.Contains("but found 2.", exception.Message);
-        Assert.Contains("games/prototypes/Window", exception.Message);
+        Assert.Contains("games/Starter", exception.Message);
     }
 
     [Fact]

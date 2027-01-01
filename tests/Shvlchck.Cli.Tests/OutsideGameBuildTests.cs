@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261228_documentation
 using System.Diagnostics;
 using Shvlchck.Cli.New;
@@ -24,7 +24,7 @@ public sealed class OutsideGameBuildTests : IDisposable
     public OutsideGameBuildTests()
     {
         RepositoryCopy.AddEngine(engine);
-        RepositoryCopy.Add(engine, "games/prototypes/Starter", "tests/Shvlchck.Starter.Tests");
+        RepositoryCopy.Add(engine, "games/Starter", "tests/Shvlchck.Starter.Tests");
         Assert.Equal(
             ExitCode.Success, new NewCommand(TextWriter.Null, TextWriter.Null).Run(engine.FullPath, "StarCatch", GameFolder));
     }

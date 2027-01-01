@@ -1,12 +1,12 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 namespace Shvlchck.Cli.New;
 
 /// <summary>A real game of this repository from which new games are made.</summary>
 internal interface IGameTemplate
 {
-    /// <summary>Gets the folder of the template, from the engine's folder, as if it were beside new games.</summary>
-    string FolderBesideNewGames { get; }
+    /// <summary>Gets the folder of the template, from the engine's folder, such as games/Starter.</summary>
+    string Folder { get; }
 
     /// <summary>Gets the file with the texts that name keys while the player plays, from the game's folder.</summary>
     string HelpFile { get; }
@@ -18,8 +18,8 @@ internal interface IGameTemplate
     /// <param name="target">The full path of the new game's folder.</param>
     /// <param name="name">The name of the new game.</param>
     /// <param name="adapt">
-    /// Gets the full path and the text of each text file, and returns what to write instead. The path is that in
-    /// <see cref="FolderBesideNewGames"/>, and the text still has the name of the template.
+    /// Gets the full path and the text of each text file, and returns what to write instead. The text still has the
+    /// name of the template.
     /// </param>
     void CopyGame(string target, GameName name, Func<string, string, string>? adapt = null);
 

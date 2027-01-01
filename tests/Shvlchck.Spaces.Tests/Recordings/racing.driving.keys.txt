@@ -1,0 +1,8 @@
+# As fast as possible along the road, out of a bend, and back onto the road.
+hold move-up for 300 steps
+hold move-up and move-right for 60 steps
+hold move-up for 60 steps
+hold move-up and move-left for 120 steps
+hold move-down for 120 steps
+hold move-down and move-right for 120 steps
+hold move-up for 120 steps

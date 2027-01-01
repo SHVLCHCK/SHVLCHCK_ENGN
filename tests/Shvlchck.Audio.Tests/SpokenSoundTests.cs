@@ -1,5 +1,5 @@
-// 261228_code
-// 261227_documentation
+// 270101_code
+// 270101_documentation
 namespace Shvlchck.Audio.Tests;
 
 /// <summary>Voices, sounds that are stopped early, sounds from samples, echoes, and music that makes room for a voice.</summary>
@@ -240,6 +240,21 @@ public sealed class SpokenSoundTests
         Assert.InRange(GetLargestJump(changing), 0f, largestJump * 1.5f);
         Assert.Throws<ArgumentOutOfRangeException>(() => echo.Settings = Hall with { Size = 0f });
         Assert.Throws<ArgumentOutOfRangeException>(() => new SoundEcho(Hall with { Seconds = float.NaN }));
+    }
+
+    /// <summary>Whoever tries out an echo changes its numbers many times in a row, while the last sound is still heard.</summary>
+    [Fact]
+    public void AnEchoCanChangeMoreOftenThanThereAreEchoes()
+    {
+        Sound sound = Sound.FromSamples("a", CreateSteady(0.1f, Rate), Rate);
+        SoundEcho echo = new(Hall);
+
+        for (int change = 0; change < 2 * SoundMixer.MostEchoes; change++)
+        {
+            echo.Settings = Hall with { Size = 10f + change };
+            mixer.PlayEffect(sound, echo: echo).Stop(fadeSeconds: 0.1f);
+            Assert.True(GetLoudness(Mix(Rate / 20)) > 0d);
+        }
     }
 
     [Fact]

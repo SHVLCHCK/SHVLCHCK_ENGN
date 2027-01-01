@@ -4,7 +4,7 @@ Before the code of `Shvlchck.Finds` and `Shvlchck.Quests` was written, the forma
 `TrialsTests.cs` reads them, so they stay right.
 
 - `deep-sett`: the main quest with its ten steps, the side quest, the three keys, the doors, the chests and what people give. The maps and
-  conversations are Deep Sett's own, which the test reads from the game.
+  conversations are copies of Deep Sett's own, from the day before the game moved to [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES).
 - `choice`: a quest where one of two facts finishes a step, and which can fail.
 - `dungeon`: small keys that fit any door and are used up, and a large key that is kept. Its map is drawn in the test.
 

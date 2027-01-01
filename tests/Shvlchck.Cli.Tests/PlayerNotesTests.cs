@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Export;
@@ -95,7 +95,7 @@ public sealed class PlayerNotesTests : IDisposable
     [Fact]
     public void ANewGameNamesTheLineOnItsOwnPage()
     {
-        string data = Path.Combine(SavedSchema.FindRepository(), "games", "prototypes", "Starter", "src", "data");
+        string data = Path.Combine(SavedSchema.FindRepository(), "games", "Starter", "src", "data");
 
         GameDetails details = GameDetails.Read(GamePacker.Pack(folder.FullPath, data));
 
