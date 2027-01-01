@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -29,7 +29,7 @@ internal sealed record PersonSheets(
     {
         PuppetFile puppet = data.Read(PuppetFile.FileName, PuppetFile.Format);
         ColorsFile colors = data.Read(ColorsFile.FileName, ColorsFile.Format);
-        IReadOnlyDictionary<string, Motion> motions = MotionLibrary.Read(data, [.. puppet.Sheets.Keys]);
+        IReadOnlyDictionary<string, Motion> motions = new MotionLibrary([.. puppet.Sheets.Keys]).Read(data);
         Dictionary<string, MotionSheet> sheets = puppet.Sheets.Keys.ToDictionary(name => name, name => DrawSheet(name, puppet, colors, motions));
         return new PersonSheets(sheets, puppet, colors, motions);
     }

@@ -100,35 +100,8 @@ internal sealed class FigureCheck(FigureFile file, ColorsFile colors)
         return MotionTimingCheck.FindMistake(motion, [.. file.Motions.Keys])
             ?? (unknown is null ? null : $"There is no part '{unknown}'. {ListParts()}")
             ?? motion.Moves
-                .Select(pair => FindMistake(pair.Value, motion) is string mistake ? $"The part '{pair.Key}': {mistake}" : null)
+                .Select(pair => FigureTrackCheck.FindMistake(pair.Value, motion.Moves, motion.Repeats) is string mistake ? $"The part '{pair.Key}': {mistake}" : null)
                 .FirstOrDefault(mistake => mistake is not null);
-    }
-
-    private static string? FindMistake(FigureTrack track, FigureMotion motion)
-    {
-        if (track.Keys is null == track.Like is null)
-        {
-            return "It needs either 'keys' or 'like', and not both.";
-        }
-
-        if (track.Like is string like && (!motion.Moves.TryGetValue(like, out FigureTrack? other) || other.Keys is null))
-        {
-            return $"It moves like '{like}', which has no keys of its own in this movement.";
-        }
-
-        if (track.FramesLater is not null && !motion.Repeats)
-        {
-            return "'framesLater' works only in a movement that repeats.";
-        }
-
-        if (track.Keys is null)
-        {
-            return null;
-        }
-
-        return track.Keys.Count == 0 ? "It has no keys. Add at least one, or remove the part."
-            : track.Keys.Zip(track.Keys.Skip(1)).Any(pair => pair.Second.At <= pair.First.At) ? "Its keys must be in their order."
-            : null;
     }
 
     private string ListParts()

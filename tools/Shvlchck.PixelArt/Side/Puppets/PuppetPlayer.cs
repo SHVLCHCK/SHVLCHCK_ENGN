@@ -1,5 +1,5 @@
 // 270101_code
-// 261226_documentation
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.PixelArt.Side.Files;
 
@@ -8,9 +8,6 @@ namespace Shvlchck.PixelArt.Side.Puppets;
 /// <summary>Goes through a movement picture by picture, so that hair and shovel can swing behind.</summary>
 internal sealed class PuppetPlayer(PuppetFile puppet, IReadOnlyDictionary<string, Motion> motions)
 {
-    /// <summary>After this many rounds, swinging hair does the same in every round, so the end of a loop fits its start.</summary>
-    private const int RoundsBeforeLoop = 5;
-
     private SwingingShovel? shovel;
     private SwingingHair[] hair = [];
 
@@ -18,33 +15,14 @@ internal sealed class PuppetPlayer(PuppetFile puppet, IReadOnlyDictionary<string
     public IReadOnlyList<PosedPicture> Play(string name)
     {
         shovel = null;
-        Motion motion = motions[name];
 
         // What comes before is played too, but only for the swinging.
-        foreach (Motion earlier in FindWhatComesBefore(motion))
+        foreach (string earlier in EarlierMotions.Find(name, motion => motions[motion].File))
         {
-            _ = PlayOnce(earlier);
+            _ = PlayOnce(motions[earlier]);
         }
 
-        return PlayOnce(motion);
-    }
-
-    private List<Motion> FindWhatComesBefore(Motion motion)
-    {
-        List<Motion> earlier = [];
-
-        if (motion.File.After is string name)
-        {
-            earlier.AddRange(FindWhatComesBefore(motions[name]));
-            earlier.Add(motions[name]);
-        }
-
-        if (motion.File.Repeats)
-        {
-            earlier.AddRange(Enumerable.Repeat(motion, RoundsBeforeLoop));
-        }
-
-        return earlier;
+        return PlayOnce(motions[name]);
     }
 
     private List<PosedPicture> PlayOnce(Motion motion)

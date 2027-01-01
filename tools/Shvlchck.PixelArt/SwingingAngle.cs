@@ -1,13 +1,12 @@
-// 261227_code
-// 261226_documentation
-using Shvlchck.PixelArt.Files;
+// 270101_code
+// 270101_documentation
+namespace Shvlchck.PixelArt;
 
-namespace Shvlchck.PixelArt.Puppets;
-
-/// <summary>An angle of the shovel that swings around the wanted one, because the shovel is heavy.</summary>
-/// <param name="part">How it swings.</param>
+/// <summary>An angle that swings around the wanted one, such as that of a heavy shovel.</summary>
+/// <param name="swingsPerSecond">How often it swings in a second when nothing slows it down.</param>
+/// <param name="damping">How fast it comes to rest. At 1 it no longer swings past the wanted angle.</param>
 /// <param name="angle">The angle at the start, in degrees.</param>
-internal sealed class SwingingAngle(ShovelPart part, float angle)
+internal sealed class SwingingAngle(float swingsPerSecond, float damping, float angle)
 {
     private const int MovesPerPicture = 6;
 
@@ -28,14 +27,21 @@ internal sealed class SwingingAngle(ShovelPart part, float angle)
     /// <param name="seconds">How long the picture is shown.</param>
     public void Move(float wantedAngle, float seconds)
     {
-        float strength = MathF.Tau * part.SwingsPerSecond;
+        float strength = MathF.Tau * swingsPerSecond;
         float moveSeconds = seconds / MovesPerPicture;
 
         for (int move = 0; move < MovesPerPicture; move++)
         {
-            float push = ((wantedAngle - Angle) * strength * strength) - (turnSpeed * 2f * part.SwingDamping * strength);
+            float push = ((wantedAngle - Angle) * strength * strength) - (turnSpeed * 2f * damping * strength);
             turnSpeed += push * moveSeconds;
             Angle += turnSpeed * moveSeconds;
         }
+    }
+
+    /// <summary>Turns left and right around, for a picture that is mirrored from now on.</summary>
+    public void Mirror()
+    {
+        Angle = 180f - Angle;
+        turnSpeed = -turnSpeed;
     }
 }

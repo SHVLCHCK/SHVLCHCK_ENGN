@@ -24,7 +24,7 @@ internal sealed class Motion
     public MotionFile File { get; }
 
     /// <summary>Gets how many pictures are shown in a second, at the usual speed when that depends on the distance.</summary>
-    public float UsualFramesPerSecond => File.FramesPerSecond ?? File.PixelsPerSecond!.Value / File.PixelsPerFrame!.Value;
+    public float UsualFramesPerSecond => File.GetUsualFramesPerSecond();
 
     /// <summary>Gets the numbers that no key pose names, so they are 0.</summary>
     public IEnumerable<PoseChannel> UnnamedChannels => Enum.GetValues<PoseChannel>().Where(channel => !curves.ContainsKey(channel));
@@ -49,55 +49,34 @@ internal sealed class Motion
 
     private Dictionary<PoseChannel, PoseCurve> BuildCurves(IReadOnlyDictionary<string, Motion> copied)
     {
-        Dictionary<PoseChannel, List<CurveKey>> keysByChannel = [];
+        CurveBuilder<PoseChannel> builder = new(File);
 
         foreach (KeyPose keyPose in File.Keys)
         {
-            Dictionary<PoseChannel, CurveKey> keys = keyPose.Copy is CopiedPose copy
-                ? copied[copy.Motion].CopyKeys(copy.Frame, keyPose.At, UsualFramesPerSecond)
-                : [];
-
-            foreach ((PoseChannel channel, float value, bool isEvenAfter) in KeyPoseValues.Read(keyPose))
-            {
-                keys[channel] = new CurveKey(keyPose.At, value, isEvenAfter);
-            }
-
-            foreach ((PoseChannel channel, CurveKey key) in keys)
-            {
-                keysByChannel.TryAdd(channel, []);
-                keysByChannel[channel].Add(key);
-            }
+            builder.Add(
+                keyPose.At,
+                keyPose.Copy is CopiedPose copy ? copied[copy.Motion].CopyKeys(copy.Frame, keyPose.At, UsualFramesPerSecond) : [],
+                KeyPoseValues.Read(keyPose));
         }
 
         if (File.FarLegFollowsAfterFrames is int followingFrames)
         {
-            keysByChannel[PoseChannel.FarFootX] = Delay(keysByChannel[PoseChannel.NearFootX], followingFrames);
-            keysByChannel[PoseChannel.FarFootY] = Delay(keysByChannel[PoseChannel.NearFootY], followingFrames);
-            keysByChannel[PoseChannel.FarFootTilt] = Delay(keysByChannel[PoseChannel.NearFootTilt], followingFrames);
+            builder.LetFollow(PoseChannel.NearFootX, PoseChannel.FarFootX, followingFrames);
+            builder.LetFollow(PoseChannel.NearFootY, PoseChannel.FarFootY, followingFrames);
+            builder.LetFollow(PoseChannel.NearFootTilt, PoseChannel.FarFootTilt, followingFrames);
         }
 
-        float? loopFrames = File.Repeats ? File.Frames : null;
-        return keysByChannel.ToDictionary(pair => pair.Key, pair => new PoseCurve(pair.Value, loopFrames));
+        return builder.Build();
     }
 
     /// <summary>Gives the pose of a picture as keys for another movement, which then goes on just as fast.</summary>
     private Dictionary<PoseChannel, CurveKey> CopyKeys(float frame, float newFrame, float newFramesPerSecond)
     {
-        float speedShare = UsualFramesPerSecond / newFramesPerSecond;
-        Pose pose = GetPose(frame);
-        PoseChannel[] unusedPlace = pose[PoseChannel.ShovelIsPlacedByTip] > 0.5f
+        PoseChannel[] unusedPlace = GetPose(frame)[PoseChannel.ShovelIsPlacedByTip] > 0.5f
             ? [PoseChannel.ShovelHandX, PoseChannel.ShovelHandY]
             : [PoseChannel.ShovelTipX, PoseChannel.ShovelTipY];
 
-        return curves
-            .Where(pair => !unusedPlace.Contains(pair.Key))
-            .ToDictionary(
-                pair => pair.Key,
-                pair => new CurveKey(newFrame, pose[pair.Key], Slope: pair.Value.GetSlope(frame) * speedShare));
-    }
-
-    private List<CurveKey> Delay(IEnumerable<CurveKey> keys, int frames)
-    {
-        return [.. keys.Select(key => key with { Frame = (key.Frame + frames) % File.Frames }).OrderBy(key => key.Frame)];
+        return CurveBuilder<PoseChannel>.Copy(
+            curves.Where(pair => !unusedPlace.Contains(pair.Key)), frame, newFrame, speedShare: UsualFramesPerSecond / newFramesPerSecond);
     }
 }

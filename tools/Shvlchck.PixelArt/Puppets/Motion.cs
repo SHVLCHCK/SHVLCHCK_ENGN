@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261226_documentation
 using Shvlchck.PixelArt.Files;
 
@@ -35,7 +35,7 @@ internal sealed class Motion
     public MotionFile File { get; }
 
     /// <summary>Gets how many pictures are shown in a second, at the usual speed when that depends on the distance.</summary>
-    public float UsualFramesPerSecond => File.FramesPerSecond ?? File.PixelsPerSecond!.Value / File.PixelsPerFrame!.Value;
+    public float UsualFramesPerSecond => File.GetUsualFramesPerSecond();
 
     /// <summary>Gets the sides from which it is drawn.</summary>
     public IReadOnlyList<View> Views => File.Sides == Sides.Four ? View.Four : View.All;
@@ -73,50 +73,40 @@ internal sealed class Motion
         Func<Motion, IReadOnlyDictionary<PoseChannel, PoseCurve>> getCurves,
         IReadOnlyDictionary<string, Motion> copied)
     {
-        Dictionary<PoseChannel, List<CurveKey>> keysByChannel = [];
+        CurveBuilder<PoseChannel> builder = new(File);
 
         foreach (KeyPose keyPose in keyPoses)
         {
-            Dictionary<PoseChannel, CurveKey> keys = keyPose.Copy is CopiedPose copy
-                ? CopyKeys(copy, copied[copy.Motion], getCurves(copied[copy.Motion]), keyPose.At)
-                : [];
-
-            foreach ((PoseChannel channel, float value, bool isEvenAfter) in KeyPoseValues.Read(keyPose))
-            {
-                keys[channel] = new CurveKey(keyPose.At, value, isEvenAfter);
-            }
-
-            foreach ((PoseChannel channel, CurveKey key) in keys)
-            {
-                keysByChannel.TryAdd(channel, []);
-                keysByChannel[channel].Add(key);
-            }
+            builder.Add(
+                keyPose.At,
+                keyPose.Copy is CopiedPose copy ? CopyKeys(copy, copied[copy.Motion], getCurves(copied[copy.Motion]), keyPose.At) : [],
+                KeyPoseValues.Read(keyPose));
         }
 
         if (File.LeftLegFollowsAfterFrames is int followingFrames)
         {
-            LetLeftLegFollow(keysByChannel, followingFrames);
+            for (PoseChannel right = PoseChannel.RightFootX; right <= PoseChannel.RightFootOut; right++)
+            {
+                builder.LetFollow(right, right - PoseChannel.RightFootX + PoseChannel.LeftFootX, followingFrames);
+            }
         }
 
-        float? loopFrames = File.Repeats ? File.Frames : null;
-        return keysByChannel.ToDictionary(pair => pair.Key, pair => new PoseCurve(pair.Value, loopFrames));
+        return builder.Build();
     }
 
     /// <summary>Gives the pose of a picture of another movement as keys for this one, which then goes on just as fast.</summary>
     private Dictionary<PoseChannel, CurveKey> CopyKeys(
         CopiedPose copy, Motion source, IReadOnlyDictionary<PoseChannel, PoseCurve> sourceCurves, float newFrame)
     {
-        float speedShare = source.UsualFramesPerSecond / UsualFramesPerSecond;
-        Pose pose = GetPose(copy.Frame, sourceCurves);
-        PoseChannel[] unusedPlace = pose[PoseChannel.ShovelIsPlacedByTip] > 0.5f
+        PoseChannel[] unusedPlace = GetPose(copy.Frame, sourceCurves)[PoseChannel.ShovelIsPlacedByTip] > 0.5f
             ? [PoseChannel.ShovelHandX, PoseChannel.ShovelHandY, PoseChannel.ShovelHandSide]
             : [PoseChannel.ShovelTipX, PoseChannel.ShovelTipY, PoseChannel.ShovelTipSide];
 
-        return sourceCurves
-            .Where(pair => !unusedPlace.Contains(pair.Key) && (copy.Only is null || copy.Only.Contains(GetPart(pair.Key))))
-            .ToDictionary(
-                pair => pair.Key,
-                pair => new CurveKey(newFrame, pose[pair.Key], Slope: pair.Value.GetSlope(copy.Frame) * speedShare));
+        return CurveBuilder<PoseChannel>.Copy(
+            sourceCurves.Where(pair => !unusedPlace.Contains(pair.Key) && (copy.Only is null || copy.Only.Contains(GetPart(pair.Key)))),
+            copy.Frame,
+            newFrame,
+            speedShare: source.UsualFramesPerSecond / UsualFramesPerSecond);
     }
 
     private static PosePart GetPart(PoseChannel channel)
@@ -130,17 +120,5 @@ internal sealed class Motion
             >= PoseChannel.ShovelHandX and <= PoseChannel.LeftGripHold => PosePart.Shovel,
             _ => PosePart.Body,
         };
-    }
-
-    private void LetLeftLegFollow(Dictionary<PoseChannel, List<CurveKey>> keysByChannel, int frames)
-    {
-        for (PoseChannel right = PoseChannel.RightFootX; right <= PoseChannel.RightFootOut; right++)
-        {
-            if (keysByChannel.TryGetValue(right, out List<CurveKey>? keys))
-            {
-                PoseChannel left = right - PoseChannel.RightFootX + PoseChannel.LeftFootX;
-                keysByChannel[left] = [.. keys.Select(key => key with { Frame = (key.Frame + frames) % File.Frames }).OrderBy(key => key.Frame)];
-            }
-        }
     }
 }

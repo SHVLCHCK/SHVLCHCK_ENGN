@@ -21,7 +21,7 @@ internal sealed record PuppetSheet(MotionSheet Sheet, PuppetFile Puppet, IReadOn
     {
         PuppetFile puppet = data.Read(PuppetFile.FileName, PuppetFile.Format);
         ColorsFile colors = data.Read(ColorsFile.FileName, ColorsFile.Format);
-        IReadOnlyDictionary<string, Motion> motions = MotionLibrary.Read(data);
+        IReadOnlyDictionary<string, Motion> motions = new MotionLibrary().Read(data);
         PuppetPlayer player = new(puppet, motions);
         PuppetPainter painter = new(puppet, colors);
         CellCollector cells = new(puppet.Frame);

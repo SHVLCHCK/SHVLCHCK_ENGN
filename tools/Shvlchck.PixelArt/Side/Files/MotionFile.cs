@@ -6,7 +6,7 @@ using Shvlchck.Core;
 namespace Shvlchck.PixelArt.Side.Files;
 
 /// <summary>The contents of a file in <c>motions/</c>: a few key poses, from which the program makes every picture.</summary>
-internal sealed record MotionFile : IMotionTiming
+internal sealed record MotionFile : IKeyedMotion
 {
     public const string Folder = "motions/";
 
@@ -57,10 +57,12 @@ internal sealed record MotionFile : IMotionTiming
         "The key poses, from the first picture to the last. Each one names only what it changes. Everything else moves on toward the "
             + "next key pose that names it.")]
     public required IReadOnlyList<KeyPose> Keys { get; init; }
+
+    IReadOnlyList<IReadOnlyList<IKeyPose>> IKeyedMotion.KeyLists => [Keys];
 }
 
 /// <summary>How the person stands at one moment. Only what is named changes.</summary>
-internal sealed record KeyPose
+internal sealed record KeyPose : IKeyPose
 {
     [DataValue(
         "The picture. Pictures count from 0. A key pose can also be before the first picture or after the last one. The movement has "
@@ -71,6 +73,8 @@ internal sealed record KeyPose
 
     [DataValue("Takes everything from a picture of another movement, so that the two fit together. The other values here change it.")]
     public CopiedPose? Copy { get; init; }
+
+    string? IKeyPose.CopiedMotion => Copy?.Motion;
 
     [DataValue("The middle of the hips. X is from the middle between the feet, and Y from the ground.")]
     public Place? Hips { get; init; }

@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261226_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -127,7 +127,7 @@ internal sealed record FigureMotion : IMotionTiming
 }
 
 /// <summary>How one part moves.</summary>
-internal sealed record FigureTrack
+internal sealed record FigureTrack : IFigureTrack
 {
     [DataValue("Does the same as another part of this movement, which must have keys of its own. Use either this or 'keys'.")]
     public string? Like { get; init; }
@@ -137,6 +137,8 @@ internal sealed record FigureTrack
 
     [DataValue("The key poses, in their order. The program works out every picture between them.")]
     public IReadOnlyList<FigureKey>? Keys { get; init; }
+
+    IReadOnlyList<float>? IFigureTrack.KeyFrames => Keys?.Select(key => key.At).ToList();
 }
 
 /// <summary>Where a part is at one moment. What is left out goes on toward the next key pose that names it.</summary>
