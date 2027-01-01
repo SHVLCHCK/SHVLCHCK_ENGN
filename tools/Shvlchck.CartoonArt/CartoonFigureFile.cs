@@ -342,5 +342,6 @@ internal sealed record CartoonColor
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(CartoonFigureFile))]
 [JsonSerializable(typeof(CartoonColorsFile))]
+[JsonSerializable(typeof(CartoonMotionsFile))]
 [JsonSerializable(typeof(JointedFigureFile))]
 internal sealed partial class CartoonJson : JsonSerializerContext;

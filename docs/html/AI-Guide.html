@@ -1790,7 +1790,7 @@ private readonly Camera camera = new() { ViewHeight = 11.25f, MinimumViewWidth =
 <tr><th>Beside the picture</th><th>For</th><th>How to show it</th></tr>
 <tr><td>A file with its pieces</td><td>Houses, plants, fences, things and grounds of maps</td><td>By its name in <code>ground.json</code>, as below</td></tr>
 <tr><td>The same, for no map</td><td><code>cartoon-chest</code>, <code>cartoon-round-signs</code></td><td><code>PicturePieces</code>, as below</td></tr>
-<tr><td>A file with its movements</td><td>People and animals in pixel art, and things that move</td><td><a href="#an-animation">An animation</a>, or <code>MapPeople</code> on a map, as below</td></tr>
+<tr><td>A file with its movements</td><td>People and animals in pixel art, things that move, and <code>cartoon-bee</code></td><td><a href="#an-animation">An animation</a>, or <code>MapPeople</code> on a map, as below</td></tr>
 <tr><td>A file with its joints, and <code>movements.json</code></td><td>Cartoon people and animals in 3D</td><td><a href="#somebody-with-joints">Somebody with joints</a></td></tr>
 <tr><td>Nothing</td><td>Cartoon things and plants</td><td><a href="#draw">A sprite</a>, which can also <a href="#sprites-that-stand-in-a-3d-world">stand in a 3D world</a></td></tr>
 <tr><td>Nothing</td><td><code>far-hills</code> and <code>near-hills</code></td><td><code>FarPicture.LoadAll</code> of <code>Shvlchck.MapViews</code>, behind a level</td></tr>
@@ -1822,6 +1822,8 @@ private readonly Camera camera = new() { ViewHeight = 11.25f, MinimumViewWidth =
 <li><strong><code>groundPieces</code></strong> brings the ground and the walls. Its other grounds are marks with their own names, such as <code>path</code> and <code>water</code>. A solid tile without a mark is a wall.
 </li>
 <li><strong>A fence joins by itself</strong> when it has <code>joins</code>. The list names the other marks that it connects to, such as a gate, and can be empty. <code>fromSide</code> is the gate in a fence that goes up and down.
+</li>
+<li><strong>A fence that somebody builds</strong> while the game runs needs <code>ground.SetMark(column, row, &quot;fence&quot;)</code>, or <code>null</code> to take it away. The pieces beside it change by themselves. Also call <code>SetShape</code> of the map, so that nobody walks through it.
 </li>
 <li><strong>Something larger than a tile,</strong> such as a house of 5 x 3 tiles, has its mark on the lower left one. The others are solid, with any mark that <code>ground.json</code> does not have. Without a mark they would be walls.
 </li>
@@ -1865,6 +1867,8 @@ for (int index = 0; index &lt; order.Count; index++)
 </li>
 <li><strong>Pictures in two styles do not fit into one game.</strong> Take either pixel art or cartoons.
 </li>
+<li><strong>A cartoon with movements,</strong> such as <code>cartoon-bee</code>, is an animation like those in pixel art. Give <code>AnimationPicture</code> the value <code>TextureFilter.Smooth</code> after the graphics device, or its lines become jagged. The bee beats its wings and hovers in its movement <code>fly</code>, a little above the place where you draw it, and looks to the right.
+</li>
 <li>Water from the library does not move yet. <code>MapGround</code> shows its first picture.
 </li>
 </ul>
@@ -1877,7 +1881,7 @@ for (int index = 0; index &lt; order.Count; index++)
 </li>
 <li><strong>A gateway</strong> is the piece <code>gate-open</code> or <code>gate-shut</code> of <code>cartoon-high-wall</code>, like the gate of a fence.
 </li>
-<li><strong>People of pixel art fit in size.</strong> The library has no cartoon people for a map yet.
+<li><strong>The library has no cartoon people for a map yet.</strong> Those of pixel art have the right size, but another style.
 </li>
 <li><strong>A ground of your own that is smooth</strong> needs some pixels between patterns that are beside each other, or their edges mix. <code>gap</code> in its file says how many. The pictures of the library have it already.
 </li>

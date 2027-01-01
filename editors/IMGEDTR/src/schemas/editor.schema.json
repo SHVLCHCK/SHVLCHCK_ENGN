@@ -154,12 +154,54 @@
         "fromTheSide": {
           "description": "The movement beside something that is seen from the side.",
           "type": "string"
+        },
+        "cartoon": {
+          "description": "The name of the person on a map of cartoons. It needs joints.",
+          "type": "string"
+        },
+        "cartoonTilesHigh": {
+          "description": "How high this person is, in tiles of the map.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 5
         }
       },
       "required": [
         "picture",
         "fromAbove",
-        "fromTheSide"
+        "fromTheSide",
+        "cartoon",
+        "cartoonTilesHigh"
+      ],
+      "additionalProperties": false
+    },
+    "map": {
+      "description": "The map on which somebody tries a set.",
+      "type": "object",
+      "properties": {
+        "tilesWide": {
+          "description": "At least so many tiles are beside each other in the window. It gets larger only in steps, so there can be more.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 60
+        },
+        "tilesHigh": {
+          "description": "At least so many tiles are above each other.",
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 60
+        },
+        "roomBelow": {
+          "description": "The room below the map, for the buttons.",
+          "type": "number",
+          "minimum": 20,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "tilesWide",
+        "tilesHigh",
+        "roomBelow"
       ],
       "additionalProperties": false
     },
@@ -192,6 +234,7 @@
     "backgrounds",
     "skyColor",
     "person",
+    "map",
     "zooms"
   ],
   "additionalProperties": false

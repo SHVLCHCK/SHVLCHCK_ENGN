@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.0.0 to 27.1.0.21.
+Versions after 27.1.0.0 to 27.1.0.22.
 
 ### Added
 
@@ -39,6 +39,9 @@ Versions after 27.1.0.0 to 27.1.0.21.
 - A clock with laps and checkpoints for any game, also for a ball on a course or somebody who runs.
 - [`MenuFlow` and `PlayerPages`](man/AI-Guide.md#from-one-menu-to-the-next) lead from one menu to the next and make the pages for settings, keys and the manual, so that a game no longer needs its own code for it.
 - [IMGEDTR](../editors/IMGEDTR/docs/man/README.md), the Image Editor, shows every picture of the library on cards, with kinds, filters and a search. Figures move, a person shows how large things are, and a button copies a picture into a game, or puts it in the place of a stand-in. It can also copy the command that does the same. **Change colors** gives a house a blue roof, with its shading, and saves it as a new picture of the library. It starts from the source and has no download yet.
+- **Try it on a map** in IMGEDTR: draw with a fence, a hedge or a wall on a small map, with a gate and other grounds. The right piece for each side and corner appears by itself, as in a game.
+- `MapGround.SetMark` changes what is on a tile while a game runs, such as for a fence that somebody builds. The pieces beside it change too.
+- The cartoon bee of the library beats its wings and hovers.
 - `ProgramBar` and `Card` in `Shvlchck.Panels`, the bar at the top and the cards that our editors share.
 - `AnimationSheet` says where a single frame is, with `GetFrame`, `Origin` and `PixelsPerUnit`.
 - [A walk that plays like a person](dev/DEVELOPMENT.md#walk-through-the-games-like-a-person), for work on the engine: it opens Common Ground and Starter in a real window, presses the buttons of every space, and makes a page with a picture of each.

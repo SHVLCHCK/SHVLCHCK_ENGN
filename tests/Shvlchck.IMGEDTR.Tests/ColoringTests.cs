@@ -21,7 +21,7 @@ public sealed class ColoringTests : IClassFixture<NewGameTemplate>, IDisposable
 {
     private const string Blue = "#2f5fb0";
 
-    private readonly LibraryCopy library = new("red-house", "talking-baker", "cartoon-clod", "heroine-in-battle");
+    private readonly LibraryCopy library = new("red-house", "talking-baker", "cartoon-baker", "cartoon-clod", "cartoon-bee", "heroine-in-battle");
     private readonly TemporaryFolderOfPlayer player = new();
     private readonly NewGameTemplate template;
     private readonly List<IDisposable> opened = [];
@@ -189,6 +189,7 @@ public sealed class ColoringTests : IClassFixture<NewGameTemplate>, IDisposable
     [InlineData("red-house")]
     [InlineData("talking-baker")]
     [InlineData("cartoon-clod")]
+    [InlineData("cartoon-bee")]
     public void NewColorsShowWhileSomebodyStillDrags(string name)
     {
         TestEditor editor = Start();

@@ -59,10 +59,15 @@ internal sealed class ImageEditor : Game
 
     public ColoringPage Coloring => GetLoaded().Coloring;
 
+    public MapPage Map => GetLoaded().Map;
+
     public PageCheck PageCheck => GetLoaded().PageCheck;
 
     /// <summary>Whether the open tab shows a picture that gets new colors, and not the cards.</summary>
     public bool IsColoring => Coloring.Tab == Page;
+
+    /// <summary>Whether the open tab shows the map on which a set is tried.</summary>
+    public bool IsMapOpen => Map.Tab == Page;
 
     /// <summary>The tab with cards that is open, or null for the one that has none yet.</summary>
     public LibraryPage? OpenPage => Page switch
@@ -73,7 +78,7 @@ internal sealed class ImageEditor : Game
     };
 
     /// <summary>Whether a picture is still read beside the program.</summary>
-    public bool IsReading => Cards.IsReading || Chosen.IsReading || Coloring.IsReading || PageCheck.IsChecking;
+    public bool IsReading => Cards.IsReading || Chosen.IsReading || Coloring.IsReading || Map.IsReading || PageCheck.IsChecking;
 
     /// <summary>Waits for everything that is read now. The next step takes it over.</summary>
     public void WaitForPictures()
@@ -81,6 +86,7 @@ internal sealed class ImageEditor : Game
         Cards.Wait();
         Chosen.Wait();
         Coloring.Wait();
+        Map.Wait();
         PageCheck.Wait();
     }
 
@@ -109,6 +115,7 @@ internal sealed class ImageEditor : Game
             new ChosenPanel(
                 chosen, painter, file, shelf, new PictureCopying(shelf, games, canWrite), new StandInSwapping(shelf, engineFolder, canWrite), engineFolder),
             new ColoringPage(shelf, new ChosenPicture(shelf, graphics, maker, people), painter, file, engineFolder, canWrite),
+            new MapPage(shelf, new MapPicture(graphics, people, file.ViewColor), people, file),
             page,
             new LibraryPage(shelf, cards, painter, file, page, isReserved: false),
             new LibraryPage(shelf, cards, painter, file, page, isReserved: true));
@@ -129,6 +136,7 @@ internal sealed class ImageEditor : Game
 
         // A new picture frees the one before. Later in the step, the page would still show the old one.
         Chosen.TakeOver();
+        Map.TakeOver();
         PageCheck.Step();
 
         if (Coloring.TakeOver() is AddedPicture saved)
@@ -149,7 +157,7 @@ internal sealed class ImageEditor : Game
                 parts.Window.ShowLicenses();
             }
 
-            ShowPage(parts);
+            ShowPage(parts, input);
         }
 
         screen.End();
@@ -170,6 +178,10 @@ internal sealed class ImageEditor : Game
         if (IsColoring && !IsManualOpen)
         {
             Coloring.Draw(frame.Blend);
+        }
+        else if (IsMapOpen && !IsManualOpen)
+        {
+            Map.Draw();
         }
         else if (!IsManualOpen)
         {
@@ -192,11 +204,12 @@ internal sealed class ImageEditor : Game
         OpenPage?.ReportState(state.AddGroup("library"));
         ChosenPanel.ReportState(state.AddGroup("chosen"));
         Coloring.ReportState(state.AddGroup("coloring"));
+        Map.ReportState(state.AddGroup("map"));
         state.Add("pageCommand", PageCheck.Command);
         parts.Screen.ReportState(state.AddGroup("controls"));
     }
 
-    private void ShowPage(Loaded parts)
+    private void ShowPage(Loaded parts, InputState input)
     {
         if (OpenPage is not LibraryPage page)
         {
@@ -210,6 +223,12 @@ internal sealed class ImageEditor : Game
             return;
         }
 
+        if (IsMapOpen)
+        {
+            Map.Show(parts.Screen, input);
+            return;
+        }
+
         page.Show(parts.Screen);
         Chosen.Show(page.Chosen);
         ChosenPanel.Show(parts.Screen, parts.Window);
@@ -217,6 +236,11 @@ internal sealed class ImageEditor : Game
         if (ChosenPanel.WantsColors && page.Chosen is LibraryPicture picture)
         {
             Coloring.Open(Page, picture, Chosen.Part);
+        }
+
+        if (ChosenPanel.WantsMap && page.Chosen is LibraryPicture tried)
+        {
+            Map.Open(Page, tried);
         }
 
         page.ShowFound(parts.Screen);
@@ -266,6 +290,7 @@ internal sealed class ImageEditor : Game
         ChosenPicture Chosen,
         ChosenPanel Panel,
         ColoringPage Coloring,
+        MapPage Map,
         PageCheck PageCheck,
         LibraryPage All,
         LibraryPage Reserved);

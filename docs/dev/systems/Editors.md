@@ -45,6 +45,10 @@ None. Editors are programs, and games never use their code.
 - **Pixel art gets larger only by whole numbers,** and where it does not fit, it is made smaller and smooth.
 - **A person stands beside what has a size:** pixel art with pieces or movements, seen from above or from the side. The files of cartoons do not say how large they are.
 - **Reserved pictures are only in their own tab.** When a search finds nothing in one tab but something in the other, the page says so.
+- **The map for trying sets is a `MapGround`,** the same class as in a game. `Trying/MapFiles` writes the `ground.json` that a game would have into memory, and only `SetMark` changes tiles. So the editor has no rules of its own for pieces.
+- **A drawing knows no picture.** Its tiles say fence, gate or the role of a ground, so it stays when the set or the ground changes. A set without a gate shows its fence there, and the gate comes back with the next set that has one.
+- **Cartoons and pixel art are never on one map,** because their tiles have other sizes. Each style has its own person: the baker in pixel art, and the cartoon baker with joints, drawn 1.85 tiles high.
+- **Nothing of the map is saved.** It stays until the editor closes.
 - **A new picture needs no change in the editor.** One that the editor saves is there at once, and any other after the next start.
 - **The colors of a picture are those of its recipe.** A new color shows at once, also while somebody drags: the editor changes the colors of the finished picture, which comes close. Then the picture is drawn again from its recipe beside the program, and replaces the close one. The newest colors win.
 - **One color of a material moves all its tones,** so the shading stays. Colors move in Oklab, by how people see them. Each tone can also be set alone.
@@ -65,6 +69,7 @@ None. Editors are programs, and games never use their code.
 - **The drawing code is in three tools:** `PixelArt`, `CartoonArt` and `PictureLibrary`. The games draw with the first two as well.
 - **A set is a picture whose pieces have roles.** The roles of the fence are the ways it can go on, as `Shvlchck.MapViews` names them.
 - **All cartoons from above have one scale and one view.** A tile has 96 pixels. One looks down by about 37 degrees, so a wall shows 4/5 of its height. The light comes from the upper left, and shadows fall to the right and a little down. The line is 3 pixels thick around a thing and 2 inside. A person is a little less than two tiles high.
+- **A cartoon without joints can move too.** The recipe `cartoonMotions` adds `motions.json` to `things.json`: which parts swing, around which place, how far and how often. It makes a sheet of frames like those in pixel art, with 96 pixels for a tile. Use joints for somebody who is seen from several sides.
 - **Smooth pictures have room around their pieces:** 8 pixels at the edge of the sheet and 16 between pieces. For fences and grounds, the outer pixels go on into that room, so that no seam shows.
 - **Reserved pictures are our main characters.** No list shows them unless somebody asks.
 - **[The page with every picture](../../man/Pictures.md) is made from the cards,** and a test says when it is old.
@@ -86,6 +91,7 @@ None. Editors are programs, and games never use their code.
 - IMGEDTR shows the names of movements and pieces as the files have them, such as `attack` and `down-2`.
 - IMGEDTR shows a new color at once, but draws the exact picture slowly when it has many movements: the boar takes about 6 seconds, and the cartoon heroine 18. Until then, a few cartoon walls and grounds look a little different. Colors that were not saved are gone when it closes.
 - A name of a color comes from the recipe, so a few are general, such as Cloth 1 and Cloth 2.
+- The map in IMGEDTR takes one set at a time, and shows only its middle, without scrolling. Houses and trees cannot be put on it. Opening it with cartoons stops the window once for about 80 milliseconds.
 - A curve has at most 24 points.
 - The library has no realistic pictures, and no cartoon people or animals for a map seen from above. So a cartoon village has nobody in it yet.
 - Drawing the whole library takes about a minute and a half, so name the pictures that changed.

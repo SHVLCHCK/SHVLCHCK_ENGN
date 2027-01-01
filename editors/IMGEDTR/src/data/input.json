@@ -3,6 +3,7 @@
   "formatVersion": 1,
   "actions": {
     "press": ["mouseLeft"],
+    "takeAway": ["mouseRight"],
     "manual": ["keyF1"]
   }
 }

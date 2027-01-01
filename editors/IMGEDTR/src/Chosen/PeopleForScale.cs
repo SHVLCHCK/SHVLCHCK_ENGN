@@ -11,27 +11,32 @@ internal sealed class PeopleForScale
 {
     private readonly GraphicsDevice graphics;
     private readonly string name;
+    private readonly float cartoonTilesHigh;
     private readonly Dictionary<PictureView, ShownPicture> people = [];
-    private BackgroundWork<IReadOnlyDictionary<PictureView, PictureFinish>>? reading;
+    private BackgroundWork<ReadPeople>? reading;
 
     public PeopleForScale(GameData data, LibraryPictures library, GraphicsDevice graphics, PictureMaker maker, ScalePerson person)
     {
         this.graphics = graphics;
         name = person.Picture;
-        LibraryPicture picture = library.FindByName(name) ?? throw new ShvlchckException(
-            LibraryPictures.ErrorCode, $"'person' in {EditorFile.FileName} is '{name}', but the library has no such picture. Name another one.");
-        reading = new BackgroundWork<IReadOnlyDictionary<PictureView, PictureFinish>>(() =>
+        cartoonTilesHigh = person.CartoonTilesHigh;
+        LibraryPicture picture = Find(library, name);
+        LibraryPicture cartoon = Find(library, person.Cartoon);
+        reading = new BackgroundWork<ReadPeople>(() =>
         {
             PictureContents contents = PictureContents.Read(data, picture);
-            return new Dictionary<PictureView, PictureFinish>
-            {
-                [PictureView.FromAbove] = maker.PreparePerson(contents, person.FromAbove),
-                [PictureView.FromTheSide] = maker.PreparePerson(contents, person.FromTheSide),
-            };
+            return new ReadPeople(
+                maker.PreparePerson(contents, person.FromAbove),
+                maker.PreparePerson(contents, person.FromTheSide),
+                PictureContents.Read(data, cartoon).Figure ?? throw new ShvlchckException(
+                    LibraryPictures.ErrorCode, $"'person.cartoon' in {EditorFile.FileName} is '{person.Cartoon}', which has no joints. Name another one."));
         });
     }
 
     public bool IsReading => reading is not null;
+
+    /// <summary>The person on a map of cartoons, or null while it is read.</summary>
+    public CartoonPerson? Cartoon { get; private set; }
 
     /// <summary>Says whether a picture is this person.</summary>
     public bool IsSame(LibraryPicture picture)
@@ -52,9 +57,11 @@ internal sealed class PeopleForScale
             return;
         }
 
-        foreach ((PictureView view, PictureFinish finish) in reading.Take(out _) ?? new Dictionary<PictureView, PictureFinish>())
+        if (reading.Take(out _) is ReadPeople read)
         {
-            people.Add(view, finish(graphics));
+            people.Add(PictureView.FromAbove, read.FromAbove(graphics));
+            people.Add(PictureView.FromTheSide, read.FromTheSide(graphics));
+            Cartoon = new CartoonPerson(graphics, read.Cartoon, cartoonTilesHigh);
         }
 
         reading = null;
@@ -64,4 +71,13 @@ internal sealed class PeopleForScale
     {
         reading?.Wait();
     }
+
+    private static LibraryPicture Find(LibraryPictures library, string person)
+    {
+        return library.FindByName(person) ?? throw new ShvlchckException(
+            LibraryPictures.ErrorCode, $"'person' in {EditorFile.FileName} has '{person}', but the library has no such picture. Name another one.");
+    }
+
+    /// <summary>What was read beside the program.</summary>
+    private sealed record ReadPeople(PictureFinish FromAbove, PictureFinish FromTheSide, FigureContents Cartoon);
 }

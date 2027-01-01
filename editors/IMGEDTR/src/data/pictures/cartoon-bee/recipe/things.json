@@ -7,17 +7,20 @@
   "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
   "height": 40,
   "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
-  "pictures": { "whole": { "parts": ["bee-1", "bee-2", "bee-3"], "around": [0], "above": [0] } },
+  "pictures": { "whole": { "parts": ["near-wing", "far-wing", "body", "stripes"], "around": [0], "above": [0] } },
   "parts": {
-    "bee-1": {
+    "near-wing": {
       "color": "streak",
-      "balls": [
-        { "at": [-1, 21.46, 1.1], "size": [1.76, 7.04, 3.74], "turned": [0, -24, 0] },
-        { "at": [-2, 20.8, -4.4], "size": [1.76, 5.94, 3.3], "turned": [0, 24, 0] }
-      ]
+      "joinedWith": "wings",
+      "balls": [{ "at": [-1, 21.46, 1.1], "size": [1.76, 7.04, 3.74], "turned": [0, -24, 0] }]
     },
-    "bee-2": { "color": "gold", "balls": [{ "at": [0, 12, 0], "size": [7.26, 7.7, 11] }] },
-    "bee-3": {
+    "far-wing": {
+      "color": "streak",
+      "joinedWith": "wings",
+      "balls": [{ "at": [-2, 20.8, -4.4], "size": [1.76, 5.94, 3.3], "turned": [0, 24, 0] }]
+    },
+    "body": { "color": "gold", "balls": [{ "at": [0, 12, 0], "size": [7.26, 7.7, 11] }] },
+    "stripes": {
       "color": "eye",
       "sticks": [
         { "points": [[3.96, 18.82, 1.54], [7.04, 12, 1.98], [3.96, 5.4, 1.54]], "thickness": [1.38, 1.38, 1.38] },

@@ -59,7 +59,15 @@ internal sealed class ChosenPicture(PictureShelf shelf, GraphicsDevice graphics,
     /// <summary>
     /// Who stands beside it. It is nobody when only a game decides how large the picture is, and beside the same person.
     /// </summary>
-    public ShownPicture? Person => Shown?.PixelsPerTile is null || Picture is null || people.IsSame(Picture) ? null : people.Find(Picture.Card.View);
+    public ShownPicture? Person => Shown?.PixelsPerTile is null || Picture is null || people.IsSame(Picture) || IsCartoonFromTheSide(Picture.Card)
+        ? null
+        : people.Find(Picture.Card.View);
+
+    /// <summary>Cartoons from the side belong to no map, so each game decides how large they are.</summary>
+    private static bool IsCartoonFromTheSide(PictureCard card)
+    {
+        return card is { Style: PictureStyle.Cartoon, View: PictureView.FromTheSide };
+    }
 
     /// <summary>Shows another picture, or none. The same one again changes nothing.</summary>
     /// <param name="picture">The picture.</param>

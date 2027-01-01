@@ -51,6 +51,8 @@ Errors: `SHV8001` for a map, with its line and column.
 - **Tiles are put together from quarters** by `GroundLayout`, which looks at the neighbors. So a map never names an edge. A fence is one mark too, and the right one of its 16 pictures is found.
 - **What stands on a tile hides its ground,** which then comes from its neighbors.
 - **A map takes pictures of [the library](../../man/Pictures.md) by the name of their file.** `groundPieces` and `pieces` stand beside the numbers that a game writes itself, and both end in the same parts (`MapGroundParts`, `SideGroundParts`). So there is one way to draw a map. The roles of a fence are the names of its 16 cases.
+- **`MapGround.SetMark` changes one tile while a game runs,** such as for a fence that somebody builds, and its neighbors get the right pieces. It changes only the picture: `TileMap.Marks` stay as they were read, and `SetShape` makes the tile solid.
+- **What lies flat is one layer above the ground.** An open gate reaches over the next tile, whose ground is drawn later.
 - **Something wider than a tile** has its mark on the lower left one.
 
 **Levels that change**

@@ -22,7 +22,8 @@ internal static class AnimationText
     /// <param name="sheet">The pictures.</param>
     /// <param name="picture">The file with them, as a path from the data folder.</param>
     /// <param name="schema">The path from the text file to its schema.</param>
-    public static string Write(MotionSheet sheet, string picture, string schema)
+    /// <param name="pixelsPerTile">How many pixels are as wide as one tile of the game. Cartoons have more than pixel art.</param>
+    public static string Write(MotionSheet sheet, string picture, string schema, int pixelsPerTile = PixelsPerTile)
     {
         FrameSize frame = sheet.Frame;
         StringBuilder text = new();
@@ -30,29 +31,29 @@ internal static class AnimationText
         text.Append(CultureInfo.InvariantCulture, $"  \"$schema\": \"{schema}\",\n");
         text.Append("  \"formatVersion\": 1,\n");
         text.Append(CultureInfo.InvariantCulture, $"  \"picture\": \"{picture}\",\n");
-        text.Append(CultureInfo.InvariantCulture, $"  \"pixelsPerUnit\": {PixelsPerTile},\n");
+        text.Append(CultureInfo.InvariantCulture, $"  \"pixelsPerUnit\": {pixelsPerTile},\n");
         text.Append(CultureInfo.InvariantCulture, $"  \"frame\": {{ \"width\": {frame.Width}, \"height\": {frame.Height}, ");
         text.Append(CultureInfo.InvariantCulture, $"\"originX\": {frame.FeetX}, \"originY\": {frame.FeetY} }},\n");
         text.Append("  \"animations\": {\n");
-        text.AppendJoin(",\n", sheet.Motions.Select(WriteAnimation));
+        text.AppendJoin(",\n", sheet.Motions.Select(motion => WriteAnimation(motion, pixelsPerTile)));
         text.Append("\n  }\n}\n");
         return text.ToString();
     }
 
-    private static string WriteAnimation(SheetMotion motion)
+    private static string WriteAnimation(SheetMotion motion, int pixelsPerTile)
     {
         IMotionTiming file = motion.Timing;
         List<string> values =
         [
             file.PixelsPerFrame is float pixels
-                ? string.Create(CultureInfo.InvariantCulture, $"\"framesPerUnit\": {PixelsPerTile / pixels}")
+                ? string.Create(CultureInfo.InvariantCulture, $"\"framesPerUnit\": {pixelsPerTile / pixels}")
                 : string.Create(CultureInfo.InvariantCulture, $"\"framesPerSecond\": {file.FramesPerSecond}"),
             $"\"repeats\": {(file.Repeats ? "true" : "false")}",
         ];
 
         if (file.PixelsPerSecond is float speed)
         {
-            values.Insert(1, string.Create(CultureInfo.InvariantCulture, $"\"usualUnitsPerSecond\": {speed / PixelsPerTile}"));
+            values.Insert(1, string.Create(CultureInfo.InvariantCulture, $"\"usualUnitsPerSecond\": {speed / pixelsPerTile}"));
         }
 
         if (file.Next is NextMotion next)

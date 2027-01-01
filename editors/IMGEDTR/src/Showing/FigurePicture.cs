@@ -30,7 +30,8 @@ internal sealed class FigurePicture : ShownPicture
 
     private const float SecondsAfterEnd = 0.5f;
 
-    private static readonly Vector2 Heading = new(MathF.Sin(float.DegreesToRadians(DegreesFromFront)), MathF.Cos(float.DegreesToRadians(DegreesFromFront)));
+    /// <summary>Where a figure looks that only shows itself.</summary>
+    public static readonly Vector2 Heading = new(MathF.Sin(float.DegreesToRadians(DegreesFromFront)), MathF.Cos(float.DegreesToRadians(DegreesFromFront)));
 
     private readonly JointedFigure figure;
     private readonly JointedActor actor;

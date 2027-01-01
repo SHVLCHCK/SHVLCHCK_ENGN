@@ -206,6 +206,9 @@ public enum PictureRecipe
     /// <summary>Cartoon things: <c>colors.json</c> and <c>things.json</c>.</summary>
     CartoonThings,
 
+    /// <summary>A cartoon thing or animal that moves, as one picture after the other: <c>colors.json</c>, <c>things.json</c> and <c>motions.json</c>.</summary>
+    CartoonMotions,
+
     /// <summary>A cartoon ground or wall: <c>surfaces.json</c>.</summary>
     CartoonSurface,
 

@@ -76,6 +76,7 @@ public sealed class PictureTests
     [Theory]
     [InlineData("baker", "walk-down")]
     [InlineData("side-frog", null)]
+    [InlineData("cartoon-bee", "fly")]
     [InlineData("red-house", null)]
     public void TheMovementThatSaysMostIsFound(string name, string? expected)
     {
@@ -115,7 +116,7 @@ public sealed class PictureTests
     {
         using TestEditor editor = new();
 
-        foreach ((string name, bool hasPerson) in new[] { ("red-house", true), ("side-tree", true), ("baker", true), ("talking-baker", false), ("cartoon-chest", false), ("cartoon-baker", false) })
+        foreach ((string name, bool hasPerson) in new[] { ("red-house", true), ("side-tree", true), ("baker", true), ("talking-baker", false), ("cartoon-chest", false), ("cartoon-bee", false), ("cartoon-baker", false) })
         {
             editor.Choose(editor.Editor.Library.FindByName(name)!);
             editor.FinishReading();
@@ -126,6 +127,7 @@ public sealed class PictureTests
     [Theory]
     [InlineData("Baker")]
     [InlineData("Cartoon baker")]
+    [InlineData("Cartoon bee")]
     public void ACardMovesOnlyWhileTheMouseIsOnIt(string name)
     {
         using TestEditor editor = new();
@@ -210,7 +212,7 @@ public sealed class PictureTests
     [Fact]
     public void AFileWithAMistakeSaysSoAndTheRestStillWorks()
     {
-        using LibraryCopy copy = new("red-house", "blue-house", "talking-baker");
+        using LibraryCopy copy = new("red-house", "blue-house", "talking-baker", "cartoon-baker");
         File.WriteAllText(copy.PathTo("blue-house/blue-house.png"), "This is no picture.");
         using GameData data = copy.Open();
         using TestEditor editor = new(data: data);
@@ -230,7 +232,7 @@ public sealed class PictureTests
     [Fact]
     public void ANewPictureInTheLibraryNeedsNothingElse()
     {
-        using LibraryCopy copy = new("red-house", "talking-baker");
+        using LibraryCopy copy = new("red-house", "talking-baker", "cartoon-baker");
         copy.AddAs("red-house", "my-house", card => card["name"] = "My own house");
         using GameData data = copy.Open();
         using TestEditor editor = new(data: data);

@@ -2,7 +2,7 @@
 
 # IMGEDTR
 
-IMGEDTR is the Image Editor. It shows every picture of our library, which any game can copy: people, animals, houses, plants, fences and walls, things and ground. It can copy them into games, and save a picture in other colors as a new one. Sets and your own pictures come later, as [the plan](../../../../docs/dev/IMGEDTR-Plan.md) says.
+IMGEDTR is the Image Editor. It shows every picture of our library, which any game can copy: people, animals, houses, plants, fences and walls, things and ground. It can copy them into games, save a picture in other colors as a new one, and try fences and walls on a small map. Your own pictures come later, as [the plan](../../../../docs/dev/IMGEDTR-Plan.md) says.
 
 ## Start it
 
@@ -26,7 +26,7 @@ People and animals move while the mouse is on their card.
 
 ## Look at one
 
-Click a card. The picture is then large on the right, with what is known about it. A baker stands beside pixel art, so that you see how large it is. Cartoons have no fixed size, because each game chooses one.
+Click a card. The picture is then large on the right, with what is known about it. A baker stands beside pixel art, so that you see how large it is. Cartoons have no fixed size, because each game chooses one. Only those for a map, which are seen from above, have one.
 
 Below are its **Movements**, with the **Side** to which somebody looks, or its **Pieces**. Choose one to see it. The names are those in the files, which a game uses too. Scroll down if the list is not in sight.
 
@@ -53,6 +53,18 @@ Eight cartoon plants and stones are drawn by code. Their colors cannot be change
 
 **The page is old** appears on the left after you saved a picture. [The page with all pictures](../../../../docs/man/Pictures.md) does not show it yet. The command there makes that page again. Run it in the Command Prompt in the engine's folder.
 
+## Try it on a map
+
+Choose a fence, a hedge or a wall, or a ground that is seen from above, and press **Try it on a map**. A small map opens, with a yard, a gate and a person who shows the size.
+
+1. Choose what to draw under **Draw on the map**, such as the fence, its gate or a path.
+2. Hold the left mouse button and move over the map. The right piece for each side and corner appears by itself, as in a game. A gate turns by itself where the fence goes up and down.
+3. Hold the right mouse button to take things away.
+
+**Fences and walls** has the other sets of the same style, and **Ground** below the map the other grounds. What you drew stays when you change them. Three of the seven sets have a gate. With the others, the fence goes on where the gate was.
+
+**Undo** and **Redo** go back and forward, **Clear** empties the map, and **Yard with a gate** brings back the first yard. Nothing of the map is saved. It stays until you close IMGEDTR, also when you go **Back to the library**.
+
 ## Put it in the place of a stand-in
 
 A new game has blocks, circles and other things that only stand in for real pictures. For a chosen game, **Put it in the place of a stand-in** lists those that are files. Choose one, choose the picture on the left, and press **Swap it in**. The game's files that named the stand-in now name your picture. Look at the game afterward, because the picture can have another size.
@@ -73,7 +85,8 @@ Further down on the right, **Copy the command** puts a command on the clipboard 
 | Arrow keys | Go to the control beside this one, or move in a list |
 | Enter, space bar | Press a button or choose a card |
 | Escape | Closes an open choice |
-| Ctrl and Z | Takes back the last change of a color |
+| Arrow keys, space bar and Delete on the map | Choose a tile, draw there, and take away |
+| Ctrl and Z | Takes back the last change of a color or on the map |
 | Ctrl and Y, or Ctrl, Shift and Z | Does it again |
 | F1 | Opens this manual, and closes it again |
 

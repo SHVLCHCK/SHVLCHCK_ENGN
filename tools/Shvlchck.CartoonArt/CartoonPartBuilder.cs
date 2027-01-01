@@ -180,10 +180,15 @@ internal sealed class CartoonPartBuilder(CartoonColorsFile colors, bool staysWho
         Vector3 turn = ReadPlace(degrees);
 
         // In a mirror, only the turn that lifts the front stays the same.
-        float mirrored = isOnLeft ? -1f : 1f;
-        return Quaternion.CreateFromAxisAngle(Vector3.UnitY, float.DegreesToRadians(-turn.Z * mirrored))
-            * Quaternion.CreateFromAxisAngle(Vector3.UnitZ, float.DegreesToRadians(turn.X))
-            * Quaternion.CreateFromAxisAngle(Vector3.UnitX, float.DegreesToRadians(-turn.Y * mirrored));
+        return Turn(isOnLeft ? new Vector3(turn.X, -turn.Y, -turn.Z) : turn);
+    }
+
+    /// <summary>Gives a turn from degrees: the front up, the right side up, and around itself to the right.</summary>
+    internal static Quaternion Turn(Vector3 degrees)
+    {
+        return Quaternion.CreateFromAxisAngle(Vector3.UnitY, float.DegreesToRadians(-degrees.Z))
+            * Quaternion.CreateFromAxisAngle(Vector3.UnitZ, float.DegreesToRadians(degrees.X))
+            * Quaternion.CreateFromAxisAngle(Vector3.UnitX, float.DegreesToRadians(-degrees.Y));
     }
 }
 

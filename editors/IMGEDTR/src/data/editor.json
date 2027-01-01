@@ -27,6 +27,7 @@
     { "theme": "fight", "color": "#8a7a5c" }
   ],
   "skyColor": "#8fc1d4",
-  "person": { "picture": "talking-baker", "fromAbove": "stand-down", "fromTheSide": "stand-right" },
+  "person": { "picture": "talking-baker", "fromAbove": "stand-down", "fromTheSide": "stand-right", "cartoon": "cartoon-baker", "cartoonTilesHigh": 1.85 },
+  "map": { "tilesWide": 14, "tilesHigh": 8, "roomBelow": 66 },
   "zooms": [75, 90, 100, 110, 125, 150, 200]
 }

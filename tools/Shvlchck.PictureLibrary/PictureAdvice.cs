@@ -100,6 +100,11 @@ internal sealed record PictureAdvice(IReadOnlyList<string> Lines, string Section
             lines.Add("For somebody who stands and walks, WalkingPicture is shorter, as \"A picture instead of a block\" in the guide shows.");
         }
 
+        if (picture.Card.Style == PictureStyle.Cartoon)
+        {
+            lines.Add("Give AnimationPicture TextureFilter.Smooth as its last value, or the lines of the cartoon become jagged.");
+        }
+
         return new(lines, "An animation", "Shvlchck.Animation");
     }
 

@@ -181,6 +181,8 @@ The pictures of our games that other games can use are in `editors/IMGEDTR/src/d
 
 A cartoon for a map seen from above has `map-things.json` or `map-ground.json` in its recipe, and `cartoonMapThings` or `cartoonMapGround` on its card. `cartoon-barrel` is the simplest one, `cartoon-hedge` a row whose pieces join, and [The editors](systems/Editors.md) has the scale and the view for all of them. Put a new one into the village of `CartoonVillageTests` in `tests/Shvlchck.Graphics.Tests` too, which fails without it.
 
+A cartoon that moves without joints has `things.json` and `motions.json`, and `cartoonMotions` on its card with the movement to show in `shows`. `cartoon-bee` is the example: each swing names parts, the place around which they turn, and how far. Draw it large with only two frames first, to see both ends of a swing.
+
 A card can also say `recoloredFrom`, with the name of another picture. IMGEDTR writes it when it saves a picture in new colors.
 
 One program draws all of them, their small images, the page and the web pages. It takes about a minute and a half. With names at the end, it draws only those:

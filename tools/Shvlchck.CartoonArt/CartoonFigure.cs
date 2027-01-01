@@ -66,11 +66,11 @@ internal sealed class CartoonFigure
         foreach (string partName in entry.Parts)
         {
             CartoonPart part = file.Parts.GetValueOrDefault(partName) ?? throw new CartoonFileException($"The picture '{name}' needs the part '{partName}', which is missing.");
-            parts.AddRange(builder.Create(partName, part));
+            parts.AddRange(builder.Create(partName, part).Select(solid => solid with { Name = partName }));
 
             if (part.IsOnBothSides == true && !isAlsoMirrored)
             {
-                parts.AddRange(builder.Create(partName, part, isOnLeft: true));
+                parts.AddRange(builder.Create(partName, part, isOnLeft: true).Select(solid => solid with { Name = partName }));
             }
         }
 
@@ -114,6 +114,9 @@ internal sealed record CartoonPiece(
 internal sealed record SolidCartoonPart(
     IRoundShape Shape, CartoonColor Color, float Lighter, int Joint, IReadOnlyList<SolidCartoonMark> Marks)
 {
+    /// <summary>Gets the name of the part in the file of its figure, or nothing for a part from elsewhere.</summary>
+    public string Name { get; init; } = string.Empty;
+
     /// <summary>Gets the way back to where the file describes a part that was moved, or null for one that is there.</summary>
     private Matrix4x4? Back { get; init; }
 

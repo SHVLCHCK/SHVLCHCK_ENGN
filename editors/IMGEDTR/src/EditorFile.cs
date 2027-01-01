@@ -65,6 +65,9 @@ internal sealed record EditorFile
     [DataValue("Who stands beside a large picture, to show how large it is.")]
     public required ScalePerson Person { get; init; }
 
+    [DataValue("The map on which somebody tries a set.")]
+    public required MapSettings Map { get; init; }
+
     [DataValue("The sizes of everything that can be chosen, in percent. 100 must be one of them.", Minimum = 50, Maximum = 300)]
     public required IReadOnlyList<int> Zooms { get; init; }
 
@@ -98,6 +101,25 @@ internal sealed record ScalePerson
 
     [DataValue("The movement beside something that is seen from the side.")]
     public required string FromTheSide { get; init; }
+
+    [DataValue("The name of the person on a map of cartoons. It needs joints.")]
+    public required string Cartoon { get; init; }
+
+    [DataValue("How high this person is, in tiles of the map.", Minimum = 0.5, Maximum = 5)]
+    public required float CartoonTilesHigh { get; init; }
+}
+
+/// <summary>How the map looks on which somebody tries a set.</summary>
+internal sealed record MapSettings
+{
+    [DataValue("At least so many tiles are beside each other in the window. It gets larger only in steps, so there can be more.", Minimum = 4, Maximum = 60)]
+    public required int TilesWide { get; init; }
+
+    [DataValue("At least so many tiles are above each other.", Minimum = 4, Maximum = 60)]
+    public required int TilesHigh { get; init; }
+
+    [DataValue("The room below the map, for the buttons.", Minimum = 20, Maximum = 1000)]
+    public required float RoomBelow { get; init; }
 }
 
 /// <summary>The code that .NET generates for reading the data files of the editor.</summary>

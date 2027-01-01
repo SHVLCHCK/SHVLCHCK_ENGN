@@ -8,7 +8,7 @@
 
 </div>
 
-This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far:** the library, the command that copies a picture, and the editor, which shows every picture, copies it into a game, and since 27.1.0.20 changes its colors. 27.1.0.21 added 26 pictures for a village. [Its manual](../../editors/IMGEDTR/docs/man/README.md) says what it can do. The rest is still a plan. In it, "I" is Claude and "you" is csb.
+This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far:** the library, the command that copies a picture, and the editor, which shows every picture, copies it into a game, and since 27.1.0.20 changes its colors. 27.1.0.21 added 26 pictures for a village, and 27.1.0.22 the map for fences and walls. [Its manual](../../editors/IMGEDTR/docs/man/README.md) says what it can do. The rest is still a plan. In it, "I" is Claude and "you" is csb.
 
 | CONTENTS |
 |---|
@@ -31,7 +31,7 @@ This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far
 
 - A library of pictures that any game can copy, and an editor to look through it, change colors and copy.
 - The library began with **161 pictures we already had** and has 187 now. [This page](../man/Pictures.md) shows them all.
-- **Steps 1 to 4 are done** since 2027-01-01. [The editors](systems/Editors.md) has what was decided in it.
+- **Steps 1 to 5 are done** since 2027-01-01. [The editors](systems/Editors.md) has what was decided in it.
 - **7 steps, about 11 hours** (9 to 13).
 - Later you can ask for a whole theme overnight, such as "add city pictures".
 - It is part of [the foundation round](Plan.md#the-foundation-round): step 1 is step F11, the command of step 3 comes next as F18a, and steps 2 to 7 are F17 to F22. F19b, a step that fills the gaps of the library, comes before step 5. [Chapter 3 there](Plan.md#3-the-steps) wins where the two differ.
@@ -101,7 +101,7 @@ Each picture has several tags:
 
 ## How pieces that belong together work
 
-A **set** is one card with several pieces, and each piece has a role: across, up and down, corner, end, gate shut, gate open. [`Shvlchck.MapViews`](systems/Levels.md) has the part that looks at a tile's neighbors and picks the piece. IMGEDTR uses that same part, so the small map shows what the game will show.
+A **set** is one card with several pieces, and each piece has a role: across, up and down, corner, end, gate shut, gate open. [`Shvlchck.MapViews`](systems/Levels.md) has the part that looks at a tile's neighbors and picks the piece. IMGEDTR uses that same part, so the small map shows what the game will show. It is there since 27.1.0.22, behind **Try it on a map**.
 
 The wooden fence was the one full set to start with. Since 27.1.0.21 there are seven: a wooden fence, a hedge and a low wall in both styles, and a high wall with gateways as a cartoon.
 
@@ -153,7 +153,7 @@ Times are building time, estimated from the SFXEDTR steps. Each step is its own 
 | 2. The editor opens. **Done** | The Library page with cards, tags, the Reserved tab, search and moving figures. **You judge the look** | Opus 5.6, medium | 1.5 |
 | 3. Copy into a game. **Done** | The button and the command put pictures into a game that then shows them. The AI pages are written | Sonnet 5.6, high | 1 |
 | 4. Change colors. **Done** | Recolor a house, see it beside a person, save it as a new one | Opus 5.6, high | 2 |
-| 5. Sets and the map | Draw a fenced yard with gates, on any ground | Opus 5.6, medium | 1.5 |
+| 5. Sets and the map. **Done** | Draw a fenced yard with gates, on any ground | Opus 5.6, medium | 1.5 |
 | 6. Your own and new pictures | Drop in a PNG and it is in the library. The New tab, with Keep, Redo and Remove | Sonnet 5.6, medium | 1.25 |
 | 7. Finish | Manual, cartridge on the shelf, Windows download, website | Opus 5.6, medium | 1.5 |
 | **Total** | | | **about 11** |

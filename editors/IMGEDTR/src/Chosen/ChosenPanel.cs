@@ -50,6 +50,9 @@ internal sealed class ChosenPanel(
     /// <summary>Whether somebody wants to change the colors of the picture. It is true in one step.</summary>
     public bool WantsColors { get; private set; }
 
+    /// <summary>Whether somebody wants to try the picture on a map. It is true in one step.</summary>
+    public bool WantsMap { get; private set; }
+
     public PictureCopying Copying => copying;
 
     public StandInSwapping Swapping => swapping;
@@ -59,6 +62,7 @@ internal sealed class ChosenPanel(
     {
         CopiedText = null;
         WantsColors = false;
+        WantsMap = false;
         screen.BeginArea("chosen", AreaSide.Right, file.ChosenWidth, file.LeastAreaWidth);
 
         if (chosen.Picture is LibraryPicture picture)
@@ -76,6 +80,7 @@ internal sealed class ChosenPanel(
             copying.Show(screen, window, picture);
             swapping.Show(screen, copying.Game, picture);
             CopiedText ??= copying.CopiedText;
+            ShowMap(screen, picture);
             ShowColoring(screen, picture);
             ShowWords(screen, picture);
             parts.Show(screen, MostParts);
@@ -113,6 +118,19 @@ internal sealed class ChosenPanel(
             OwnControl place = screen.AddOwnControl("large picture", 0f, width * file.ChosenPictureShape);
             painter.PaintLarge(screen, picture.Card, chosen.Shown, chosen.Person, place.Area);
         }
+    }
+
+    /// <summary>Shows the button for the map. Only sets and grounds have it.</summary>
+    private void ShowMap(ToolScreen screen, LibraryPicture picture)
+    {
+        if (!MapPage.IsFor(picture, chosen.Contents))
+        {
+            return;
+        }
+
+        screen.Separator();
+        WantsMap = screen.Button("Try it on a map");
+        screen.Hint("Opens a small map on which you draw with it, such as a yard with a gate. Nothing of it is saved.");
     }
 
     /// <summary>Shows the button for other colors, or says in one line why this picture cannot have them.</summary>

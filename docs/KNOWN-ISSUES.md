@@ -55,7 +55,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - A game cannot add its own rules to `check`, such as a paddle that must fit the field or a map whose rows need the same length. Those mistakes are only found by the game's own tests, or when the game starts.
 - A game made with `new` is a skeleton: its round has no goal, and its ball, sound and texts are there to be replaced.
 - A game with [a folder of its own](man/README.md#where-a-game-can-be) builds a copy of the engine's libraries, about 15 seconds for the first build. An editor shows errors for the engine's names until then. Such games have not been tried on a Mac.
-- The `sounds` command makes only simple sounds from tones and noise. For pictures there is [the library](man/Pictures.md), whose pictures are drawn from text files. It has no realistic ones and no cartoons seen from above, and its water does not move yet.
+- The `sounds` command makes only simple sounds from tones and noise. For pictures there is [the library](man/Pictures.md), whose pictures are drawn from text files. It has no realistic ones and no cartoon people seen from above, and its water does not move yet.
 
 ## Drawing
 

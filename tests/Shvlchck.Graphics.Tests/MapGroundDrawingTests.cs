@@ -18,7 +18,7 @@ public sealed class MapGroundDrawingTests(GraphicsCard graphicsCard) : DrawingTe
 
     private static readonly IReadOnlyDictionary<char, string> Marks = new Dictionary<char, string>
     {
-        ['f'] = "fence", ['G'] = "gate", ['t'] = "tree",
+        ['f'] = "fence", ['G'] = "gate", ['t'] = "tree", ['r'] = "rug",
     };
 
     [Fact]
@@ -59,6 +59,49 @@ public sealed class MapGroundDrawingTests(GraphicsCard graphicsCard) : DrawingTe
         Assert.NotEqual(tiles[3, 6], tiles[5, 3]);
     }
 
+    /// <summary>The open half of a gate lies over the next tile, whose ground is drawn later. It must not cover it.</summary>
+    [Fact]
+    public void AFlatThingThatIsLargerThanItsTileIsWhole()
+    {
+        using MapGround ground = Load("", "........", "........", "........", "...r....", "........", "........", "........", "........");
+        Image picture = DrawMap(ground, columns: 8, rows: 8);
+        int y = Size - 1 - ((4 * PixelsOfTile) + (PixelsOfTile / 2));
+
+        bool[] isCovered = [.. new[] { 2, 3, 4, 5 }.Select(half => picture.GetPixel((half * PixelsOfTile) + (half == 2 ? 6 : 2), y).Blue < 0.95f)];
+
+        Assert.Equal([true, true, true, false], isCovered);
+    }
+
+    /// <summary>A game can build and remove a fence while it runs. Each piece is then the same as if the map had been like that from the start.</summary>
+    [Fact]
+    public void ATileThatChangesAlsoChangesItsNeighbors()
+    {
+        using MapGround ground = Load("", "......", "..fG..", "..f...", "..f...", "..f...", "......");
+        using MapGround wanted = Load("", "......", "..ff..", "..f...", "..G...", "..f...", "......");
+
+        ground.SetMark(3, 4, "fence");
+        ground.SetMark(2, 2, "gate");
+
+        Assert.Equal(FindThings(wanted), FindThings(ground));
+        Assert.NotEqual(wanted.FindThing(3, 4), wanted.FindThing(2, 4));
+
+        ground.SetMark(3, 4, null);
+        Assert.Null(ground.FindThing(3, 4));
+        Assert.NotEqual(wanted.FindThing(2, 4), ground.FindThing(2, 4));
+    }
+
+    [Theory]
+    [InlineData(-1, 0)]
+    [InlineData(3, 0)]
+    [InlineData(0, -1)]
+    [InlineData(0, 1)]
+    public void ATileOutsideOfTheMapCannotChange(int column, int row)
+    {
+        using MapGround ground = Load("", "...");
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => ground.SetMark(column, row, "fence"));
+    }
+
     /// <summary>A tile of the ground is white at its left and black at its right. Only when it is smooth are there grays between them.</summary>
     [Theory]
     [InlineData("", false)]
@@ -82,6 +125,11 @@ public sealed class MapGroundDrawingTests(GraphicsCard graphicsCard) : DrawingTe
 
         Assert.Contains("SHV26001", mistake.Message, StringComparison.Ordinal);
         Assert.Contains("'things' has no 'chest'", mistake.Message, StringComparison.Ordinal);
+    }
+
+    private static IEnumerable<MapThing?> FindThings(MapGround ground)
+    {
+        return Enumerable.Range(0, 36).Select(number => ground.FindThing(number % 6, number / 6));
     }
 
     /// <summary>Gives the color in the middle of each tile, by column and row.</summary>
@@ -144,7 +192,8 @@ public sealed class MapGroundDrawingTests(GraphicsCard graphicsCard) : DrawingTe
             {
               "formatVersion": 1, {{value}} "groundPicture": "grounds.png", "thingPicture": "things.png", "pixelsPerTile": 2,
               "groundTiles": 1, "patternTiles": 1, "ground": { "x": 0, "y": 0 }, "wallTop": { "x": 0, "y": 2 }, "wallFront": { "x": 0, "y": 4 },
-              "laidGrounds": {}, "things": { {{string.Join(", ", entries)}} },
+              "laidGrounds": {},
+              "things": { "rug": { "part": { "x": 0, "y": 0, "width": 4, "height": 2 }, "below": 0, "isFlat": true }, {{string.Join(", ", entries)}} },
               "fences": {
                 "fence": {
                   "joins": ["gate"],

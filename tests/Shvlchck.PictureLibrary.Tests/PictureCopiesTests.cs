@@ -60,6 +60,7 @@ public sealed class PictureCopiesTests : IDisposable
     [InlineData("far-hills", "None")]
     [InlineData("wooden-fence", "Pieces")]
     [InlineData("child", "Movements")]
+    [InlineData("cartoon-bee", "Movements")]
     [InlineData("cartoon-baker", "Joints")]
     public void WhatIsBesideAPictureIsFound(string name, string parts)
     {

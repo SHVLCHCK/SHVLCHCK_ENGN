@@ -234,15 +234,7 @@ internal sealed class ColoringPage(
     private void ShowHistory(ToolScreen screen, ColorDraft draft)
     {
         ChangeHistory<RecipeColors> history = draft.History;
-        screen.BeginDisabled(!history.CanUndo);
-        bool isUndo = screen.Button("Undo");
-        screen.Hint(history.UndoName is string undone ? $"Takes the last change back: {undone}." : "Nothing was changed yet.");
-        screen.EndDisabled();
-        screen.SameLine();
-        screen.BeginDisabled(!history.CanRedo);
-        bool isRedo = screen.Button("Redo");
-        screen.Hint(history.RedoName is string redone ? $"Does this again: {redone}." : "Nothing was taken back.");
-        screen.EndDisabled();
+        HistoryButtons.Show(screen, history, canUseKeys: saving is null);
         screen.SameLine();
         screen.BeginDisabled(!draft.Colors.IsChanged);
 
@@ -254,16 +246,6 @@ internal sealed class ColoringPage(
 
         screen.Hint("All colors as the library has them. Undo brings yours back.");
         screen.EndDisabled();
-
-        if (isUndo || (saving is null && screen.WasShortcutPressed('z')))
-        {
-            history.Undo();
-        }
-
-        if (isRedo || (saving is null && (screen.WasShortcutPressed('y') || screen.WasShortcutPressed('z', hasShift: true))))
-        {
-            history.Redo();
-        }
     }
 
     private string DescribeState(ColorDraft draft)

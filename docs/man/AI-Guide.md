@@ -2180,7 +2180,7 @@ Then it says what the game has now and how to show it. That depends on what is b
 |---|---|---|
 | A file with its pieces | Houses, plants, fences, things and grounds of maps | By its name in `ground.json`, as below |
 | The same, for no map | `cartoon-chest`, `cartoon-round-signs` | `PicturePieces`, as below |
-| A file with its movements | People and animals in pixel art, and things that move | [An animation](#an-animation), or `MapPeople` on a map, as below |
+| A file with its movements | People and animals in pixel art, things that move, and `cartoon-bee` | [An animation](#an-animation), or `MapPeople` on a map, as below |
 | A file with its joints, and `movements.json` | Cartoon people and animals in 3D | [Somebody with joints](#somebody-with-joints) |
 | Nothing | Cartoon things and plants | [A sprite](#draw), which can also [stand in a 3D world](#sprites-that-stand-in-a-3d-world) |
 | Nothing | `far-hills` and `near-hills` | `FarPicture.LoadAll` of `Shvlchck.MapViews`, behind a level |
@@ -2224,6 +2224,7 @@ Each name in `pieces` is a mark in the legend of [the map](#a-level-from-text):
 
 - **`groundPieces`** brings the ground and the walls. Its other grounds are marks with their own names, such as `path` and `water`. A solid tile without a mark is a wall.
 - **A fence joins by itself** when it has `joins`. The list names the other marks that it connects to, such as a gate, and can be empty. `fromSide` is the gate in a fence that goes up and down.
+- **A fence that somebody builds** while the game runs needs `ground.SetMark(column, row, "fence")`, or `null` to take it away. The pieces beside it change by themselves. Also call `SetShape` of the map, so that nobody walks through it.
 - **Something larger than a tile,** such as a house of 5 x 3 tiles, has its mark on the lower left one. The others are solid, with any mark that `ground.json` does not have. Without a mark they would be walls.
 - **`piece`** chooses one of several pieces, such as `shut` or `open`. The command lists them after copying. Draw what changes while the game runs with `DrawThing`.
 - **All pictures of a map have the same `pixelsPerTile`.** In the library it is 32 for pixel art, and 96 for [cartoons](#cartoons-on-a-map). Things that your game draws itself go into [`things`](#draw-a-map-seen-from-above), beside `pieces`.
@@ -2291,6 +2292,7 @@ frame.Draw(Sprite.CreateStanding(chest!.Sheet, chestPlace, height: 1f, view, fra
 
 - **The copy belongs to your game.** You can change it, and the library stays as it is. Copying the picture again never replaces a changed file, unless `--replace` is at the end.
 - **Pictures in two styles do not fit into one game.** Take either pixel art or cartoons.
+- **A cartoon with movements,** such as `cartoon-bee`, is an animation like those in pixel art. Give `AnimationPicture` the value `TextureFilter.Smooth` after the graphics device, or its lines become jagged. The bee beats its wings and hovers in its movement `fly`, a little above the place where you draw it, and looks to the right.
 - Water from the library does not move yet. `MapGround` shows its first picture.
 
 #### Cartoons on a map

@@ -129,6 +129,7 @@ public sealed class LibraryTests
             (CartoonFigureFile.Format.CreateSchema(), $"{Schemas}/cartoon/figure.schema.json"),
             (CartoonMapGroundFile.Format.CreateSchema(), $"{Schemas}/cartoon/map-ground.schema.json"),
             (CartoonMapThingsFile.Format.CreateSchema(), $"{Schemas}/cartoon/map-things.schema.json"),
+            (CartoonMotionsFile.Format.CreateSchema(), $"{Schemas}/cartoon/motions.schema.json"),
             (SurfacesFile.Format.CreateSchema(), $"{Schemas}/cartoon/surfaces.schema.json"));
     }
 

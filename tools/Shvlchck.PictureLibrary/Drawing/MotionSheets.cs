@@ -9,11 +9,14 @@ namespace Shvlchck.PictureLibrary.Drawing;
 /// <summary>Makes a picture of the library out of sheets with movements.</summary>
 internal static class MotionSheets
 {
+    private const int PixelArtTile = 32;
+
     /// <param name="sheets">The sheets, by what their file names have after the name of the picture.</param>
     /// <param name="paths">The paths of the picture.</param>
     /// <param name="shows">The movement whose first picture stands for it.</param>
+    /// <param name="pixelsPerTile">How many pixels are as wide as a tile.</param>
     /// <exception cref="ShvlchckException">Thrown when there is no such movement.</exception>
-    public static DrawnPicture Create(IReadOnlyDictionary<string, MotionSheet> sheets, RecipePaths paths, string? shows)
+    public static DrawnPicture Create(IReadOnlyDictionary<string, MotionSheet> sheets, RecipePaths paths, string? shows, int pixelsPerTile = PixelArtTile)
     {
         MotionSheet? shownSheet = sheets.Values.FirstOrDefault(sheet => sheet.Motions.Any(motion => motion.Name == shows));
 
@@ -28,7 +31,7 @@ internal static class MotionSheets
         return new DrawnPicture(
             sheets.ToDictionary(pair => pair.Key, pair => pair.Value.Picture),
             sheets.ToDictionary(
-                pair => pair.Key, pair => AnimationText.Write(pair.Value, paths.GetSheet(pair.Key), RecipePaths.AnimationsSchema)),
+                pair => pair.Key, pair => AnimationText.Write(pair.Value, paths.GetSheet(pair.Key), RecipePaths.AnimationsSchema, pixelsPerTile)),
             new PictureSize { Width = shownSheet.Frame.Width, Height = shownSheet.Frame.Height },
             CutFirstPicture(shownSheet, shows!));
     }

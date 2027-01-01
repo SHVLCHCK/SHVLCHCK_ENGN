@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <InternalsVisibleTo Include="IMGEDTR" />
+    <InternalsVisibleTo Include="Shvlchck.Graphics.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.IMGEDTR.Tests" />
     <InternalsVisibleTo Include="Shvlchck.MapViews.Tests" />
   </ItemGroup>
 

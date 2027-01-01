@@ -31,6 +31,7 @@ Each of these has tests, but for the last three.
 - **Each piece of a set has a role,** in small words with `-` between them. A fence needs all sixteen ways it can go on, in the order up, right, down, left.
 - **Cartoons for a map have one scale and one view,** which are in [The editors](../../docs/dev/systems/Editors.md). Each one is in the village of `CartoonVillageTests`. Look at it there beside the others, and not only alone.
 - **Smooth pictures need room in their sheet.** Use `Images.LaySmooth` for cartoons, and let the edges go on only for pieces that join. Without it, faint lines show where a map is drawn small.
+- **A cartoon that moves begins as the thing stands in its file.** A swing goes from there to its other end and back, a whole number of times, so a movement that repeats has no jump.
 - **The page is made by the program.** Never write in `docs/man/Pictures.md`.
 - **Words for filters** are in `PictureWords`. A new kind or theme also goes into the help and the manual of the command.
 - **The engine reads the pieces.** `PicturePiecesFile` is in `Shvlchck.Graphics` and its schema in `schemas/`, so the library and the games use the same format. A new role for a ground or a fence needs `Shvlchck.MapViews` to know it.
@@ -45,6 +46,7 @@ Each of these has tests, but for the last three.
 - **A new picture needs no change in the editor.** Ask `PictureFiles` what a picture consists of, and never look for a name.
 - **Nothing slow in a step:** files are read and cut in `BackgroundWork`, and only the finished picture goes to the graphics card.
 - **Reserved pictures stay in their tab.** No list, number or sentence of another tab names one.
+- **The map draws with `MapGround` only.** What it cannot do yet goes into `Shvlchck.MapViews`, with a test there, and never into the editor.
 - **Pixel art gets larger only by whole numbers.**
 - **No button for what does not work yet.**
 - **A button does what the command does, with the same code.** A change to copying or swapping goes into `Shvlchck.PictureLibrary`, and a test compares the button with the command.

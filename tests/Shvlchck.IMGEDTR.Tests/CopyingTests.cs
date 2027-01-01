@@ -73,6 +73,7 @@ public sealed class CopyingTests : IClassFixture<NewGameTemplate>, IDisposable
         [
             .. all.GroupBy(picture => picture.Card.Kind).Select(kind => kind.First())
                 .Concat(all.GroupBy(files.FindParts).Select(parts => parts.First()))
+                .Append(editor.Editor.Library.FindByName("cartoon-bee")!)
                 .Distinct(),
         ];
         Assert.Equal(Enum.GetValues<PictureParts>().Length, chosen.Select(files.FindParts).Distinct().Count());

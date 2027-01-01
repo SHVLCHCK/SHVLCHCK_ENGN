@@ -18,6 +18,9 @@ public sealed class MapGround : IDisposable
     /// <summary>Smooth pictures have two smaller copies, so that they do not flicker where a tile is small. More would mix pieces that are beside each other.</summary>
     private const int SmallerCopies = 2;
 
+    /// <summary>What lies flat is above the ground of all tiles, or the next tiles would cover what reaches over the edge of its own.</summary>
+    private const int FlatLayer = MapLayers.Ground + 1;
+
     private readonly string fileName;
     private readonly MapGroundParts parts;
     private readonly TileMap map;
@@ -27,7 +30,7 @@ public sealed class MapGround : IDisposable
     private readonly Dictionary<string, SpriteSheet> things = [];
     private readonly MapFences fences;
 
-    private MapGround(GameData data, string fileName, TileMap map, GraphicsDevice graphics)
+    private MapGround(GameData data, string fileName, TileMap map, GraphicsDevice graphics, Func<string, Image> readPicture)
     {
         parts = MapGroundParts.Read(data, fileName);
         this.fileName = fileName;
@@ -41,11 +44,11 @@ public sealed class MapGround : IDisposable
 
         fences = new MapFences(parts.Things, parts.Fences, fileName, marks, IsWall);
         layout = new GroundLayout(new MapGrounds(this));
-        grounds = CreateSheet(data, parts.Picture, graphics);
+        grounds = CreateSheet(readPicture(parts.Picture), graphics);
 
         foreach (string picture in parts.Things.Values.Select(thing => thing.Picture!).Distinct())
         {
-            things.Add(picture, CreateSheet(data, picture, graphics));
+            things.Add(picture, CreateSheet(readPicture(picture), graphics));
         }
 
         int largest = parts.Things.Values.Select(FindReach).DefaultIfEmpty(0).Max();
@@ -64,7 +67,19 @@ public sealed class MapGround : IDisposable
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(graphics);
-        return new MapGround(data, fileName, map, graphics);
+        return new MapGround(data, fileName, map, graphics, picture => Image.Load(data, picture));
+    }
+
+    /// <summary>Does the same with pictures that are read already. A program can read them beside its loop, so that it never stops for a moment.</summary>
+    /// <param name="data">The data with the file.</param>
+    /// <param name="fileName">The file that says where the pictures are.</param>
+    /// <param name="map">The map.</param>
+    /// <param name="graphics">The graphics card.</param>
+    /// <param name="pictures">Every picture that the file names, by its path.</param>
+    internal static MapGround Load(
+        GameData data, string fileName, TileMap map, GraphicsDevice graphics, IReadOnlyDictionary<string, Image> pictures)
+    {
+        return new MapGround(data, fileName, map, graphics, picture => pictures[picture]);
     }
 
     /// <summary>Gets how many tiles around its own tile a thing can reach.</summary>
@@ -90,6 +105,33 @@ public sealed class MapGround : IDisposable
         }
     }
 
+    /// <summary>
+    /// Changes the mark of a tile, such as for a fence that somebody builds while the game runs. The next picture shows it, and the neighbors of a fence
+    /// get the pieces that fit then.
+    /// </summary>
+    /// <remarks>
+    /// Only the picture changes, and the marks of the map stay as they were read. A solid tile without a mark is a wall, so a game that builds something
+    /// solid also uses <see cref="TileMap.SetShape"/>.
+    /// </remarks>
+    /// <param name="column">The column of the tile.</param>
+    /// <param name="row">The row of the tile.</param>
+    /// <param name="mark">The new mark, such as <c>fence</c>, or null for none.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the tile is outside of the map.</exception>
+    public void SetMark(int column, int row, string? mark)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(column);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, map.Columns);
+        ArgumentOutOfRangeException.ThrowIfNegative(row);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, map.Rows);
+        marks[column, row] = mark;
+    }
+
+    /// <summary>Finds the thing that a tile shows, such as the piece of a fence, or null when it shows none. Tests use it too.</summary>
+    internal MapThing? FindThing(int column, int row)
+    {
+        return marks[column, row] is string mark && parts.Things.ContainsKey(mark) ? fences.FindThing(mark, column, row) : null;
+    }
+
     /// <summary>Draws one of the things of the file at a tile, such as a chest that the game keeps itself and that can be open or closed.</summary>
     /// <param name="frame">The frame.</param>
     /// <param name="thing">Its name in the file.</param>
@@ -107,7 +149,7 @@ public sealed class MapGround : IDisposable
         }
 
         MapThing entry = fences.FindThing(thing, column, row);
-        DrawThing(frame, entry, column, row, entry.IsFlat ? MapLayers.Ground : MapLayers.Standing);
+        DrawThing(frame, entry, column, row, entry.IsFlat ? FlatLayer : MapLayers.Standing);
     }
 
     /// <summary>Draws a wall or a thing from the order.</summary>
@@ -155,9 +197,8 @@ public sealed class MapGround : IDisposable
         return Math.Max(thing.Part.Width, Math.Max(thing.Part.Height, coveredBesideTile));
     }
 
-    private SpriteSheet CreateSheet(GameData data, string picture, GraphicsDevice graphics)
+    private SpriteSheet CreateSheet(Image image, GraphicsDevice graphics)
     {
-        Image image = Image.Load(data, picture);
         Texture texture = parts.IsSmooth
             ? graphics.CreateTexture(image, TextureFilter.Smooth, SmallerCopies)
             : graphics.CreateTexture(image, TextureFilter.Pixelated);
@@ -186,16 +227,14 @@ public sealed class MapGround : IDisposable
             }
         }
 
-        if (marks[column, row] is not string mark || !parts.Things.ContainsKey(mark))
+        if (FindThing(column, row) is not MapThing thing)
         {
             return;
         }
 
-        MapThing thing = fences.FindThing(mark, column, row);
-
         if (thing.IsFlat)
         {
-            DrawThing(frame, thing, column, row, MapLayers.Ground);
+            DrawThing(frame, thing, column, row, FlatLayer);
         }
         else
         {
