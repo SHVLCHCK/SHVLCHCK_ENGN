@@ -104,6 +104,9 @@ internal sealed class ImageEditor : Game
         }
 
         screen.Zoom = parts.Bar.Zoom / 100f;
+
+        // A new picture frees the one before. Later in the step, the page would still show the old one.
+        Chosen.TakeOver();
         screen.Begin(time, input);
 
         if (parts.Bar.IsManualOpen)

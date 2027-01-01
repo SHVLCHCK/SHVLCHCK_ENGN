@@ -160,6 +160,29 @@ public sealed class ImageEditorTests
         SavedPicture.AssertLooksLike(fileName, page);
     }
 
+    /// <summary>
+    /// A window shows every step, also the one in which a picture takes the place of the one before. Then the page must not show the old one, whose
+    /// texture is gone.
+    /// </summary>
+    [Fact]
+    public void EveryStepCanBeDrawnWhilePicturesAreExchanged()
+    {
+        using TestEditor editor = new(canDraw: true);
+        DrawUntilRead(editor);
+
+        foreach (string picture in new[] { "red-house", "wooden-fence", "cartoon-toad", "beekeeper" })
+        {
+            editor.Choose(editor.Editor.Library.FindByName(picture)!);
+            DrawUntilRead(editor);
+        }
+
+        editor.Editor.Chosen.ShowPart(editor.Editor.Chosen.Parts[0]);
+        DrawUntilRead(editor);
+        editor.OpenTab(EditorPage.Reserved);
+        DrawUntilRead(editor);
+        Assert.Null(editor.Editor.Chosen.Problem);
+    }
+
     /// <summary>Scrolls through the whole library while its pictures are still read. The longest step says whether that would stop the program.</summary>
     [Fact]
     public void ScrollingNeverStops()
@@ -187,6 +210,18 @@ public sealed class ImageEditorTests
 
         // A computer with much to do can need longer for one step, so only many slow steps are a mistake.
         Assert.True(milliseconds[380] < 16d, $"20 of 400 steps need more than {milliseconds[380]:0.0} ms.");
+    }
+
+    private static void DrawUntilRead(TestEditor editor)
+    {
+        SavedPicture.Draw(editor.TakeScreenshot);
+
+        while (editor.Editor.Chosen.IsReading)
+        {
+            editor.Editor.Chosen.Wait();
+            editor.Play("wait 1 step");
+            SavedPicture.Draw(editor.TakeScreenshot);
+        }
     }
 
     private static void Use(TestEditor editor, string control, bool withMouse)

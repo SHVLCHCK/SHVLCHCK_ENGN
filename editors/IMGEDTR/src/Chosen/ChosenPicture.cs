@@ -65,8 +65,10 @@ internal sealed class ChosenPicture(GameData data, GraphicsDevice graphics, Pict
         making = new BackgroundWork<PictureFinish>(() => maker.PrepareChosen(contents, part));
     }
 
-    /// <summary>Goes on by one step, and takes over what was read.</summary>
-    public void Step()
+    /// <summary>
+    /// Takes over what was read, and frees the picture before. Call it before the page is described, because nothing may show that one afterwards.
+    /// </summary>
+    public void TakeOver()
     {
         people.Step();
 
@@ -92,7 +94,11 @@ internal sealed class ChosenPicture(GameData data, GraphicsDevice graphics, Pict
             Forget();
             Shown = made?.Invoke(graphics);
         }
+    }
 
+    /// <summary>Lets the picture move on by one step.</summary>
+    public void Step()
+    {
         Shown?.Step();
     }
 
@@ -101,7 +107,7 @@ internal sealed class ChosenPicture(GameData data, GraphicsDevice graphics, Pict
         Shown?.Draw(blend);
     }
 
-    /// <summary>Waits for what is read now. The next step takes it over.</summary>
+    /// <summary>Waits for what is read now. <see cref="TakeOver"/> in the next step finds it.</summary>
     public void Wait()
     {
         reading?.Wait();
