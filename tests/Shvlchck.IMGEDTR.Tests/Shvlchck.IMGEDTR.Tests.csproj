@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
+    <Compile Include="../Shared/SavedPicture.cs" Link="SavedPicture.cs" />
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <None Include="Pictures/*.png" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../editors/IMGEDTR/src/IMGEDTR.csproj" />
+  </ItemGroup>
+
+</Project>

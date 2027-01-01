@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
@@ -63,6 +63,21 @@ public sealed class LoadingTests : IDisposable
 
         Assert.Equal((0, 0), (sheet.Picture.Width % frame.Width, sheet.Picture.Height % frame.Height));
         Assert.Equal(6, sheet.Picture.Width / frame.Width * (sheet.Picture.Height / frame.Height));
+    }
+
+    /// <summary>An editor shows single frames, without an animation that plays.</summary>
+    [Fact]
+    public void AFrameIsAPartOfThePicture()
+    {
+        AnimationSheet sheet = Load(Chick);
+        FrameEntry frame = sheet.Entry.Frame;
+
+        Assert.Equal(new PixelRegion(0, 0, frame.Width, frame.Height), sheet.GetFrame(0));
+        Assert.Equal(new PixelRegion(sheet.Picture.Width - frame.Width, sheet.Picture.Height - frame.Height, frame.Width, frame.Height), sheet.GetFrame(5));
+        Assert.Throws<ArgumentOutOfRangeException>(() => sheet.GetFrame(-1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => sheet.GetFrame(6));
+        Assert.Equal(new Vector2(frame.OriginX, frame.OriginY), sheet.Origin);
+        Assert.Equal(sheet.Entry.PixelsPerUnit, sheet.PixelsPerUnit);
     }
 
     [Fact]

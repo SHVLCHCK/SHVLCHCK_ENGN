@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../schemas/input.schema.json",
+  "formatVersion": 1,
+  "actions": {
+    "press": ["mouseLeft"],
+    "manual": ["keyF1"]
+  }
+}

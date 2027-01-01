@@ -6,6 +6,7 @@ Double-click a file here to start a part of SHVLCHCK. You need the [.NET 11 SDK]
 |---|---|---|
 | [The shelf](../editors/Shelf/docs/man/README.md), which makes a new game | `Windows/Shelf.cmd` | `MacOS/Shelf.command` |
 | [SFXEDTR](../editors/SFXEDTR/docs/man/README.md), the editor for special effects | `Windows/SFXEDTR.cmd` | `MacOS/SFXEDTR.command` |
+| [IMGEDTR](../editors/IMGEDTR/docs/man/README.md), the editor for images | `Windows/IMGEDTR.cmd` | `MacOS/IMGEDTR.command` |
 
 **The first start of one of these files on a Mac.** A clone made with [GitHub Desktop](https://desktop.github.com) has no problem, so get the engine that way if you can. Files that came as a ZIP from a browser are marked, and macOS says "Apple could not verify" that they are free of malware and does not open them. Then:
 

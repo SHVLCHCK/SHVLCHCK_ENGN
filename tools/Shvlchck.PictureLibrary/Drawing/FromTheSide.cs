@@ -39,9 +39,9 @@ internal static class FromTheSide
         Dictionary<string, PicturePiece> pieces = sheet.Materials
             .SelectMany(material => DescribePieces(material.Key, material.Value))
             .ToDictionary(piece => piece.Role, piece => Describe(piece.Piece));
-        Image[] shown = [.. sheet.Materials.Values.Select(material => ShowBlock(sheet.Picture, material))];
         PictureSize size = new() { Width = TilesArtFile.PatternSize, Height = TilesArtFile.PatternSize };
-        return DrawnPicture.Create(sheet.Picture, paths.WritePieces(pieces, TileSize), size, Images.Lay(shown).Sheet);
+        return DrawnPicture.Create(
+            sheet.Picture, paths.WritePieces(pieces, TileSize), size, PieceShow.Show(sheet.Picture, pieces, PictureKind.Ground, PictureView.FromTheSide));
     }
 
     public static DrawnPicture DrawFigure(GameData recipe, RecipePaths paths, string? shows)
@@ -102,22 +102,5 @@ internal static class FromTheSide
             .. pieces.Bottoms.Select(bottom => ($"{material}-{bottom.Key}-bottom", bottom.Value)),
             .. pieces.Edges.Select(edge => ($"{material}-{edge.Key}", edge.Value)),
         ];
-    }
-
-    /// <summary>Shows a wide block of one material with its upper edge.</summary>
-    private static Image ShowBlock(Image sheet, TileMaterialPieces pieces)
-    {
-        TilePiece body = pieces.Bodies.Values.First();
-        TilePiece? top = pieces.Tops.Values.FirstOrDefault();
-        int roomAbove = (top?.Top ?? TileSize) - TileSize;
-        Image block = new(body.Width * body.Columns, roomAbove + (2 * body.Height));
-        Images.Cover(block, Images.Cut(sheet, new ImageArea(body.X, body.Y, block.Width, 2 * body.Height)), 0, roomAbove);
-
-        if (top is not null)
-        {
-            Images.Cover(block, Images.Cut(sheet, new ImageArea(top.X, top.Y, top.Width * top.Columns, top.Height)), 0, 0);
-        }
-
-        return block;
     }
 }

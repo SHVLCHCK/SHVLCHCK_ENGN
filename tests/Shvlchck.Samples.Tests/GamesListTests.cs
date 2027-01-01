@@ -122,7 +122,7 @@ public sealed partial class GamesListTests
 
     /// <summary>
     /// Gets the way to every program from the folder of its list. Our own games are one folder deeper than other programs, in
-    /// games/prototypes. A folder is a program once it has a project in src. IMGEDTR has only its data so far, so it is none yet.
+    /// games/prototypes. A folder is a program once it has a project in src. A folder with only data, such as one for an editor that is still planned, is none.
     /// </summary>
     private static IEnumerable<string> FindPrograms(string folder)
     {

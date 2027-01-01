@@ -45,8 +45,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [140. Keep one of each](#what-step-140-settled) | Done | Games play as before | Opus 5.6 | high |
 | [141. Test like a person plays](#what-step-141-settled) | Done | A page with pictures of every space | Opus 5.6 | medium |
 | [142. Start a new game the new way](#what-step-142-settled) | Done | A game with two spaces and real pictures | Opus 5.6 | high |
-| [143. Open IMGEDTR](#the-next-step) | Next | All images, to look through | Opus 5.6 | medium |
-| [144. Copy with a button](#part-5-image-editor-and-release) | Waiting | A click puts an image into a game | Sonnet 5.6 | medium |
+| [143. Open IMGEDTR](#what-step-143-settled) | Done | All images, to look through | Opus 5.6 | medium |
+| [144. Copy with a button](#the-next-step) | Next | A click puts an image into a game | Sonnet 5.6 | medium |
 | [145. Change colors](#part-5-image-editor-and-release) | Waiting | A red house turns blue | Opus 5.6 | high |
 | [146. Fill the gaps of the library](#part-5-image-editor-and-release) | Waiting | Cartoon houses, fences and walls | Opus 5.6 | high |
 | [147. Make sets and draw the map](#part-5-image-editor-and-release) | Waiting | A fenced yard with a gate | Opus 5.6 | medium |
@@ -63,46 +63,46 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 143: Open IMGEDTR
+### Step 144: Copy with a button
 
-Step F17 of [the foundation round](#part-5-image-editor-and-release). Its version is 27.1.0.18.
+Step F18b of [the foundation round](#part-5-image-editor-and-release). Its version is 27.1.0.19.
 
-**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** it is a new program, and how its page looks and feels decides whether csb likes the whole editor, which speaks for Opus. Its parts are there already: the library of pictures, `Shvlchck.Panels`, and SFXEDTR as an example of an editor with a library page. It writes no file, so a mistake is easy to correct later. That makes medium enough.
+**Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** the code that copies a picture and the code that swaps a stand-in are there and tested, and SFXEDTR has a page that copies effects into games in the same way. The step connects them, so Sonnet is enough. It writes into the folders of games, and the code of `swap` has to move out of the command line first, which speaks against low.
 
 ```text
-Do step 143 of the SHVLCHCK game engine, which is step F17 of the foundation round: open IMGEDTR, the Image Editor. It shows every picture of our library on cards, with kinds, tags, search and a tab for the Reserved ones. Its version is 27.1.0.18.
+Do step 144 of the SHVLCHCK game engine, which is step F18b of the foundation round: a button in IMGEDTR, the Image Editor, copies a picture into a game, and can also put it in the place of a stand-in. Its version is 27.1.0.19.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 142 settled", "What step 136 settled", and F17 to F22 in chapter 3 of "The foundation round". Then read docs/dev/IMGEDTR-Plan.md and look at its four mock-ups in docs/dev/imgedtr, and read docs/dev/systems/Editors.md and Menus.md, .github/agents/SHVLCHCK-Pictures.agent.md and SHVLCHCK-Panels.agent.md, docs/man/Pictures.md, and the code in tools/Shvlchck.PictureLibrary, src/Shvlchck.Panels and editors/SFXEDTR/src, above all how SFXEDTR builds its library page and starts from the repository. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep" and name the folders, because the build outputs make other searches slow.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 143 settled", "What step 142 settled" and "What step 138 settled". Then read docs/dev/systems/Editors.md and New-Games.md, .github/agents/SHVLCHCK-Pictures.agent.md and SHVLCHCK-Panels.agent.md, the fourth mock-up in docs/dev/imgedtr, docs/man/Command-Line.md (pictures, placeholders, swap), and the code that is named below. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep" and name the folders, and never name .github as a whole.
 
 WHAT IS THERE
-- editors/IMGEDTR/src/data/pictures has 161 pictures. Each is a folder with a card (name, sentence, kind, style, view, theme, game, Reserved), the picture, the file with its movements or pieces, and the recipe. There is no program yet.
-- tools/Shvlchck.PictureLibrary reads the cards and copies a picture into a game. The command "pictures" uses it.
-- WalkingPicture in Shvlchck.MapViews, AnimationSheet in Shvlchck.Animation and PicturePieces in Shvlchck.Graphics show pictures that move or have pieces.
+- editors/IMGEDTR/src: ChosenPanel is the right side of the page. It shows the command "pictures", with a button that copies it to the clipboard.
+- tools/Shvlchck.PictureLibrary: PictureCopies copies a picture with its files and schemas, all or nothing. IMGEDTR uses this project already, as a library and not as source.
+- src/Shvlchck.Core/Data: GameFolder knows the folder of a game, and FileChanges undoes everything after an error.
+- tools/Shvlchck.Cli/StandIns: StandInFinder lists the stand-ins of a game, and StandInSwap puts a picture in the place of one. tools/Shvlchck.Cli/Pictures/PictureAdvice.cs has the lines that say how a game shows a picture.
+- editors/SFXEDTR/src/Editing/GameCopies.cs: a choice of games, the button "Copy", "Another folder", a question before something is replaced, and a note for each game that has the effect already. EditorMemory keeps the folders of games that are not in the engine's folder.
 
-csb uses the PC at the same time. Never use the system's mouse or keyboard, and take no picture of the screen. Look at the editor with "run" and with pictures that it draws without a window. Close only what you started.
+csb uses the PC at the same time. Never use the system's mouse or keyboard, and take no picture of the screen. Look at the editor with pictures that it draws without a window, as tests/Shvlchck.IMGEDTR.Tests does. Close only what you started.
 
 BUILD THIS
-1. The program editors/IMGEDTR/src, which starts like SFXEDTR, with a test project. It looks like SFXEDTR: the same font, colors and kinds of buttons, all from Shvlchck.Panels. What IMGEDTR needs and SFXEDTR has in its own code moves into Shvlchck.Panels, and is not copied.
-2. The page "Library": the kinds on the left with the number of pictures in each, cards in the middle, and a field for searching at the top. A card shows the picture, its name and its style. Pixel art stays sharp: it is enlarged only by whole numbers.
-3. Filters for style, view and theme, which work together with the search and the kind. The search finds names, sentences and tags. It says how many pictures are found, and when there is none, it says so and offers to take the filters away.
-4. The tabs "All", "Reserved" and "New". Reserved pictures are only in their own tab. "New" stays empty for now, with a sentence that says what will be there.
-5. Whoever moves is moving on the card when the pointer is on it or it is chosen, and stands still otherwise. All 161 at once would only be restless.
-6. A click on a card shows the picture large on the right, with its sentence, its tags, its size, its movements or pieces, and a person beside it who shows how large it is, when it is seen from above or from the side. Below are the command that copies it, with a button that puts it on the clipboard, and a button that opens its folder.
-7. Everything works with the keyboard too, as in SFXEDTR, and at 100, 150 and 200 percent.
-8. The command and the button to copy a picture into a game, changing colors, sets, and adding pictures are steps F18b to F22. Build none of them now, and show no buttons for them.
-9. It is no cartridge on the shelf yet, and has no download. That is F22. A short docs/man/README.md is enough, because every program has one.
+1. On the right side, below the chosen picture: "Copy into a game", with a choice of games, the button "Copy" and the button "Another folder". The choice has the games in games/ and those that were chosen before. The command stays, for somebody who works with an AI, and names the chosen game.
+2. Nothing of the game's is replaced without asking. When files with the same names are there and differ, the question names them. When the game has the picture already and it is the same, the page says so.
+3. After copying, it says in one or two lines what was done and which line shows the picture in the game, from PictureAdvice, with a button that copies this line to the clipboard.
+4. "Put it in the place of a stand-in": a list of the pictures that still stand in for real ones in the chosen game, and a button that swaps the chosen one. It does exactly what the command "swap" does, with the same code. What cannot be swapped says why, such as a person without a movement that the game uses. A stand-in that is drawn by code only says where the line is, as the command does. Leave out sounds, because this editor shows pictures.
+5. Move StandInFinder, StandInSwap and what they need out of the command line, to a place that both can use. The command line must still work before "setup" has brought SDL3, so it cannot use a project that needs SDL3. Decide where the code belongs before you move it, and write the reason into the making-of file. What the commands print must stay the same.
+6. What IMGEDTR and SFXEDTR both need for choosing a game becomes one shared part, and is not copied.
+7. Reserved pictures can be copied only from their tab, and a question says first that they belong to our stories.
+8. Everything works with the keyboard too, at 100, 150 and 200 percent. At 1280 x 720, the picture and the button "Copy" are in sight together.
+9. Changing colors, sets and adding pictures are steps F19 to F21. Show no buttons for them.
 
-SPEED: the library has many files. Measure how long the editor takes to open and how long a step takes while somebody scrolls. Opening should take less than two seconds, and scrolling should never stop. Load pictures when they are first seen, if that is needed.
+Tests: work only with copies of games in temporary folders, and never change a game of the repository. Copy a picture of each kind, then let "check" look at the game. A second copy changes nothing. A file that differs is replaced only after the question, and "Cancel" changes nothing. An error in the middle leaves the game as it was. The button and the command give the same files, for copying and for swapping. Another folder that is no game gets a message and no files. Every new button with the mouse and the keyboard. New saved pictures of the page. Run the tests of IMGEDTR, PictureLibrary, Cli, Panels and Core, and those of SFXEDTR when its code changes. Run the classes of a large test project in several groups at the same time. A full run is not needed.
 
-Tests: every picture of the library can be shown, large and on its card. The search and the filters, alone and together. No Reserved picture is outside its tab. Every button with the mouse and the keyboard. Saved pictures of the page at 100 and 200 percent. A new picture in the library needs no change in the editor. Run the tests of what you changed and of what uses it, such as SFXEDTR when Shvlchck.Panels changes. A full run is not needed.
+If this is too much for one step, finish 1 to 3 so that they run, and say what is left.
 
-If this is too much for one step, finish 1 to 4 so that they run, and say what is left.
+Done when csb can choose the red house in IMGEDTR, press "Copy", and find it in a game, and when a block of a new game has become a picture of the library after one click on a button.
 
-Done when csb can open IMGEDTR with one command, look through all pictures, find the fence by typing "fence", and see the heroine only in the Reserved tab.
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, docs/dev/systems/Editors.md and New-Games.md, editors/IMGEDTR/docs/man/README.md, docs/dev/IMGEDTR-Plan.md (step 3 is done) and SHVLCHCK-Pictures.agent.md. In docs/dev/Plan.md set the status of the step, write "What step 144 settled", and write the full prompt of step 145 (F19, changing colors), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. There is no version on main after this step. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
 
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, docs/dev/systems/Editors.md, editors/README.md, docs/dev/IMGEDTR-Plan.md (what is built now) and SHVLCHCK-Pictures.agent.md. In docs/dev/Plan.md set the status of the step, write "What step 143 settled", and write the full prompt of step 144 (F18b), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. There is no version on main after this step. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
-
-Report in a few plain lines: what works now, the exact command that opens IMGEDTR in the Command Prompt, and what csb should judge: the look above all. Attach two pictures of it, the library and one chosen picture, and a copy of the new Plan.md.
+Report in a few plain lines: what works now, the exact command that opens IMGEDTR in the Command Prompt, and what csb should try. Attach a picture of the page after copying and a copy of the new Plan.md.
 ```
 
 ***
@@ -218,6 +218,18 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 143 settled
+
+Step F17 opened IMGEDTR, the Image Editor, on 2027-01-01, as version 27.1.0.18. [The making-of file](makingof/R27.01.00.18.md) has what was measured and thrown away, and [The editors](systems/Editors.md) the decisions.
+
+- **One command, `dotnet run --project editors/IMGEDTR/src`,** or a double-click on `start/Windows/IMGEDTR.cmd`, opens it. It shows all 161 pictures and changes nothing.
+- **Kinds, filters and the search work together,** and the heroine is only in the Reserved tab. New is still empty.
+- **Figures move** under the mouse, and every movement, side and piece can be seen large, with a person beside it for the scale.
+- **It opens in about a second,** and no picture that is read stops the scrolling.
+- **The bar at the top and the cards are shared** with SFXEDTR, in `Shvlchck.Panels`.
+- **A new picture in the library shows by itself** after the next start.
+- **Still weak:** nobody has judged the look yet. Names of movements are those of the files. Cartoons have no person beside them, because their files do not say how large they are. It was not tried in a real window or on a Mac.
 
 ### What step 142 settled
 
@@ -638,8 +650,8 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 
 | Step | What happens | What you see or try | Model, effort | Hours |
 |---|---|---|---|---|
-| **F17. IMGEDTR opens** | [The next step](#the-next-step). The library with cards, tags, search and the Reserved tab | Look through all images. **You judge the look** | Opus 5.6, medium | 1.5 |
-| **F18b. Copy into a game, the button** | The editor does what the command of F18a does, and can also swap a placeholder, with the code of the command `swap` | A click puts an image into a game | Sonnet 5.6, medium | 0.5 |
+| **F17. IMGEDTR opens** | [What step 143 settled](#what-step-143-settled). Done in 27.1.0.18. The library with cards, tags, search and the Reserved tab | Look through all images. **You judge the look** | Opus 5.6, medium | 1.5 |
+| **F18b. Copy into a game, the button** | [The next step](#the-next-step). The editor does what the command of F18a does, and can also swap a placeholder, with the code of the command `swap` | A click puts an image into a game | Sonnet 5.6, medium | 0.5 |
 | **F19. Change colors** | Recolor an image and save it as a new one | Make a red house blue | Opus 5.6, high | 2 |
 | **F19b. Fill the gaps of the library** | About 25 pictures that are missing, drawn as one theme: houses, fences and walls. **Cartoons seen from above first,** then pixel art | A cartoon village on a flat map | Opus 5.6, high | 1.75 |
 | **F20. Sets and the map** | Pieces that belong together, such as fences | Draw a fenced yard with a gate | Opus 5.6, medium | 1.5 |

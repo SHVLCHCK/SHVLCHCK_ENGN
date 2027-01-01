@@ -1,0 +1,226 @@
+// 270101_code
+// 270101_documentation
+using Shvlchck.Core;
+using Shvlchck.Engine;
+using Shvlchck.Panels;
+using Shvlchck.PictureLibrary;
+
+namespace Shvlchck.Editors.IMGEDTR;
+
+/// <summary>One tab of the library: kinds and filters on the left, and cards with pictures beside them. Each tab keeps its own search and its own chosen picture.</summary>
+/// <param name="library">All pictures.</param>
+/// <param name="pictures">The pictures on the cards.</param>
+/// <param name="painter">Draws them.</param>
+/// <param name="file">The sizes of the page.</param>
+/// <param name="isReserved">Whether it has our main characters, and only those.</param>
+internal sealed class LibraryPage(LibraryPictures library, CardPictures pictures, PicturePainter painter, EditorFile file, bool isReserved)
+{
+    private const float KindLineHeight = 26f;
+
+    /// <summary>The frame around the list of kinds.</summary>
+    private const float KindsPadding = 8f;
+
+    private static readonly PictureKind[] Kinds = Enum.GetValues<PictureKind>();
+
+    private readonly PictureStyle[] styles = [.. library.Pictures.Select(picture => picture.Card.Style).Distinct().Order()];
+    private readonly PictureView[] views = Enum.GetValues<PictureView>();
+    private readonly PictureTheme[] themes = Enum.GetValues<PictureTheme>();
+    private readonly Dictionary<string, string> notes = library.Pictures.ToDictionary(picture => picture.Name, picture => DescribeLook(picture.Card));
+    private string[] kindNames = [];
+    private string[] styleNames = [];
+    private string[] viewNames = [];
+    private string[] themeNames = [];
+    private string words = "";
+    private int kind;
+    private int style;
+    private int view;
+    private int theme;
+    private string countText = "";
+    private bool isFound;
+
+    /// <summary>Whether the cards changed, so that the first one has to come into sight.</summary>
+    private bool isNewlyFound;
+
+    public PictureSearch Search { get; private set; } = new() { Filter = new PictureFilter { IsForReserved = isReserved } };
+
+    /// <summary>The pictures whose cards are on the page.</summary>
+    public IReadOnlyList<LibraryPicture> Found { get; private set; } = [];
+
+    /// <summary>The picture that is large on the right. It is the first one until somebody chooses another.</summary>
+    public LibraryPicture? Chosen { get; private set; }
+
+    /// <summary>Describes the left side and the cards.</summary>
+    public void Show(ToolScreen screen)
+    {
+        if (!isFound)
+        {
+            NameFilters();
+            FindPictures();
+            Chosen = Found.Count > 0 ? Found[0] : null;
+            isFound = true;
+        }
+
+        ShowFilters(screen);
+    }
+
+    /// <summary>Describes the search and the cards, in all the room that is left.</summary>
+    public void ShowFound(ToolScreen screen)
+    {
+        screen.BeginArea("found", AreaSide.Rest, options: AreaOptions.NoPadding);
+
+        // The search stays where it is while the cards scroll.
+        screen.BeginArea("search area", AreaSide.Top, file.SearchHeight, options: AreaOptions.FixedSize | AreaOptions.NoLine);
+
+        if (screen.SearchField("search", ref words, "Search, such as tree or chest"))
+        {
+            FindPictures();
+        }
+
+        screen.Note(countText);
+        screen.EndArea();
+        screen.BeginArea(isReserved ? "reserved cards" : "cards", AreaSide.Rest);
+
+        if (Found.Count == 0 && Search.IsNarrow && screen.Button("Take the filters away##cards"))
+        {
+            TakeFiltersAway();
+        }
+
+        ShowCards(screen);
+        screen.EndArea();
+        screen.EndArea();
+    }
+
+    public void ReportState(GameState state)
+    {
+        state.Add("search", words);
+        state.Add("kind", kindNames.Length > 0 ? kindNames[kind] : "");
+        state.Add("found", countText);
+        state.Add("pictures", string.Join(", ", Found.Select(picture => picture.Name)));
+        state.Add("chosen", Chosen?.Name);
+    }
+
+    private void ShowFilters(ToolScreen screen)
+    {
+        screen.BeginArea("library", AreaSide.Left, file.LibraryWidth, file.LeastAreaWidth);
+        screen.Heading("Kinds");
+        bool isChanged = screen.List("kinds", kindNames, ref kind, (kindNames.Length * KindLineHeight) + KindsPadding);
+        screen.Heading("Show only");
+        isChanged |= screen.Choice("Style", styleNames, ref style);
+        screen.Hint("Two styles do not fit into one game, so choose one of them first.");
+        isChanged |= screen.Choice("Seen", viewNames, ref view);
+        screen.Hint("From where a picture is seen: for maps, for worlds from the side, or for worlds in 3D.");
+        isChanged |= screen.Choice("Fits into", themeNames, ref theme);
+        screen.Hint("The places for which a picture was made.");
+
+        if (isChanged)
+        {
+            FindPictures();
+        }
+
+        screen.BeginDisabled(!Search.IsNarrow);
+
+        if (screen.Button("Take the filters away"))
+        {
+            TakeFiltersAway();
+        }
+
+        screen.EndDisabled();
+        screen.EndArea();
+    }
+
+    private void ShowCards(ToolScreen screen)
+    {
+        CardSizes sizes = screen.MeasureCards(file.LeastCardWidth, file.CardPictureShape);
+
+        for (int index = 0; index < Found.Count; index++)
+        {
+            LibraryPicture picture = Found[index];
+            ShownCard shown = screen.Card(picture.Card.Name, notes[picture.Name], index, sizes, picture == Chosen);
+
+            if (index == 0 && isNewlyFound)
+            {
+                screen.ScrollTo(shown.Control.Area);
+                isNewlyFound = false;
+            }
+
+            if (shown.Control.WasClicked)
+            {
+                Chosen = picture;
+            }
+
+            if (shown.IsVisible)
+            {
+                painter.PaintOnCard(screen, picture.Card, pictures.Get(picture), shown.Picture);
+            }
+
+            if (shown.Control.IsHovered || shown.Control.HasFocus || picture == Chosen)
+            {
+                pictures.Move(picture);
+            }
+        }
+    }
+
+    private void TakeFiltersAway()
+    {
+        words = "";
+        (kind, style, view, theme) = (0, 0, 0, 0);
+        FindPictures();
+    }
+
+    private void FindPictures()
+    {
+        Search = new PictureSearch
+        {
+            Words = words,
+            Filter = new PictureFilter
+            {
+                IsForReserved = isReserved,
+                Kind = kind == 0 ? null : Kinds[kind - 1],
+                Style = style == 0 ? null : styles[style - 1],
+                View = view == 0 ? null : views[view - 1],
+                Theme = theme == 0 ? null : themes[theme - 1],
+            },
+        };
+        Found = Search.Find(library);
+        isNewlyFound = true;
+        NameKinds();
+        countText = Found.Count switch
+        {
+            0 => DescribeNothing(),
+            1 => "1 picture.",
+            _ => $"{Found.Count} pictures. Click one to see it large.",
+        };
+    }
+
+    /// <summary>Writes beside each kind how many pictures of it fit the search and the other filters.</summary>
+    private void NameKinds()
+    {
+        IReadOnlyList<LibraryPicture> all = (Search with { Filter = Search.Filter with { Kind = null } }).Find(library);
+        kindNames = [$"Everything ({all.Count})", .. Kinds.Select(name => $"{PictureWords.DescribeAll(name)} ({all.Count(picture => picture.Card.Kind == name)})")];
+    }
+
+    private void NameFilters()
+    {
+        styleNames = ["any style", .. styles.Select(PictureWords.Describe)];
+        viewNames = ["from anywhere", .. views.Select(PictureWords.Describe)];
+        themeNames = ["any place", .. themes.Select(name => PictureWords.GetCommandWord(name))];
+    }
+
+    /// <summary>Says that nothing fits, and also when the other tab has something.</summary>
+    private string DescribeNothing()
+    {
+        bool isInOtherTab = (Search with { Filter = Search.Filter with { IsForReserved = !isReserved } }).Find(library).Count > 0;
+        return (isInOtherTab, isReserved) switch
+        {
+            (false, _) => "No picture fits. Take away a word or a filter.",
+            (true, false) => "No picture fits here, but one in the tab Reserved does.",
+            _ => "No picture fits here, but one in the tab All does.",
+        };
+    }
+
+    private static string DescribeLook(PictureCard card)
+    {
+        string style = PictureWords.Describe(card.Style);
+        return $"{char.ToUpperInvariant(style[0])}{style[1..]}, {PictureWords.Describe(card.View)}";
+    }
+}

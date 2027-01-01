@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Editors.IMGEDTR</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.JointedFigures/Shvlchck.JointedFigures.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Manuals/Shvlchck.Manuals.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
+    <ProjectReference Include="../../../tools/Shvlchck.PictureLibrary/Shvlchck.PictureLibrary.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.IMGEDTR.Tests" />
+  </ItemGroup>
+
+</Project>

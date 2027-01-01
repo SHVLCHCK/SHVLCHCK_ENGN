@@ -234,3 +234,4 @@ The documents get smaller, and Common Ground is built again with all of the engi
 - [27.1.0.15](R27.01.00.15.md): step 140 (F14), parts that did the same twice become one, and games no longer copy what the engine has.
 - [27.1.0.16](R27.01.00.16.md): step 141 (F15), a walk that plays like a person: it opens the real window, presses the buttons of every space, and compares the pictures.
 - [27.1.0.17](R27.01.00.17.md): step 142 (F16), a new game begins nearly empty, `add` copies places of Common Ground into it, and `swap` puts real pictures in the place of blocks.
+- [27.1.0.18](R27.01.00.18.md): step 143 (F17), IMGEDTR opens and shows every picture of the library, with kinds, filters, a search and a tab for the Reserved ones.

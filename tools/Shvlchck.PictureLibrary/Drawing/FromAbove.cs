@@ -16,9 +16,6 @@ internal static class FromAbove
     /// <summary>The sheet of a person that gets the name of the picture. Every other one has its own name after that.</summary>
     private const string MainSheet = "main";
 
-    /// <summary>So much of each ground is shown where there is room for only one picture.</summary>
-    private const int ShownGround = 64;
-
     private const int PixelsPerTile = 32;
 
     public static DrawnPicture DrawThings(GameData recipe, RecipePaths paths)
@@ -31,7 +28,7 @@ internal static class FromAbove
         Image[] pictures = [.. file.Things.Values.Select(art => Paint(ThingPicture.Draw(art, shading, file.Seed), colors))];
         (Image sheet, IReadOnlyList<ImageArea> areas) = Images.Lay(pictures);
         Dictionary<string, PicturePiece> pieces = file.Things.Zip(areas).ToDictionary(pair => pair.First.Key, pair => Describe(pair.First.Value, pair.Second));
-        return DrawnPicture.Create(sheet, paths.WritePieces(pieces, PixelsPerTile), PieceSizes.FindLargest(pieces.Values), FenceYard.CanShow(pieces) ? FenceYard.Show(sheet, pieces) : sheet);
+        return DrawnPicture.Create(sheet, paths.WritePieces(pieces, PixelsPerTile), PieceSizes.FindLargest(pieces.Values), PieceShow.Show(sheet, pieces, PictureKind.Thing, PictureView.FromAbove));
     }
 
     public static DrawnPicture DrawGrounds(GameData recipe, RecipePaths paths)
@@ -53,13 +50,9 @@ internal static class FromAbove
         pieces.Add("wall-top", Describe(place.WallTop, GroundsFile.PatternSize, GroundsFile.PatternSize, cases, rows: 1));
         pieces.Add("wall-front", Describe(place.WallFront, GroundsFile.PatternSize, WallMaterial.FrontHeight, columns: 2, rows: 1));
 
-        Image[] shown =
-        [
-            .. pieces.Values.Select(piece => Images.Cut(
-                sheet.Picture, new ImageArea(piece.X, piece.Y, Math.Min(ShownGround, piece.Width), Math.Min(ShownGround, piece.Height)))),
-        ];
         PictureSize size = new() { Width = GroundsFile.GroundSize, Height = GroundsFile.GroundSize };
-        return DrawnPicture.Create(sheet.Picture, paths.WritePieces(pieces, PixelsPerTile), size, Images.Lay(shown, width: 3 * (ShownGround + 4)).Sheet);
+        return DrawnPicture.Create(
+            sheet.Picture, paths.WritePieces(pieces, PixelsPerTile), size, PieceShow.Show(sheet.Picture, pieces, PictureKind.Ground, PictureView.FromAbove));
     }
 
     public static DrawnPicture DrawFigure(GameData recipe, RecipePaths paths, string? shows)

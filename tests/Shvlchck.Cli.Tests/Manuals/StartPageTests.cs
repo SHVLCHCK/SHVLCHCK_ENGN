@@ -1,5 +1,5 @@
-// 261230_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Core;
@@ -41,6 +41,8 @@ public sealed partial class StartPageTests : IDisposable
         Write("editors/Draw/docs/man/First.md", "# First\n");
         Write("editors/Draw/docs/man/Keys.md", "# Keys\n\n## All\n");
         Write("editors/Draw/docs/man/Lost.md", "# A page in no list\n");
+        Write("editors/Draw/docs/html/README.html", "");
+        Write("editors/Sing/docs/man/README.md", "# Sing\n");
         Write("games/README.md", "| <a href=\"prototypes/Hop/README.md\"><img src=\"prototypes/Hop/img/Hop-Cartridge.png\" alt=\"Hop!\" width=\"192\"></a> |\n");
         WritePicture(".github/logo/SHVLCHCK-Logo-Small.png");
         WritePicture("games/prototypes/Hop/img/Hop-Cartridge.png");
@@ -74,6 +76,13 @@ public sealed partial class StartPageTests : IDisposable
             "<a href=\"../editors/Draw/docs/html/Keys.html\">The keys</a>",
             "<h3>More pages</h3>",
             "<a href=\"../editors/Draw/docs/html/Lost.html\">A page in no list</a>");
+    }
+
+    /// <summary>An editor that is still being built has a manual before it has web pages.</summary>
+    [Fact]
+    public void AnEditorWithoutWebPagesIsLeftOut()
+    {
+        Assert.DoesNotContain("Sing", StartPage.Create(folder.FullPath));
     }
 
     [Fact]
@@ -123,6 +132,15 @@ public sealed partial class StartPageTests : IDisposable
         Assert.Equal(ExitCode.Success, result);
         Assert.Contains("Made docs/index.html", output.ToString());
         Assert.Equal(StartPage.Create(folder.FullPath), File.ReadAllText(folder.PathTo("docs", "index.html")));
+    }
+
+    /// <summary>The first run makes the web pages of a manual, and the start page already leads to them.</summary>
+    [Fact]
+    public void ANewManualIsOnTheStartPageAtOnce()
+    {
+        new ManualCommand(new StringWriter(), new StringWriter()).WritePages(Path.Combine(folder.FullPath, "editors", "Sing"));
+
+        Assert.Contains("../editors/Sing/docs/html/README.html", File.ReadAllText(folder.PathTo("docs", "index.html")));
     }
 
     [Fact]

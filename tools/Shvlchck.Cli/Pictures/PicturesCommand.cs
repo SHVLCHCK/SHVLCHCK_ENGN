@@ -58,7 +58,7 @@ internal sealed class PicturesCommand(TextWriter output, TextWriter errors)
             }
 
             output.WriteLine($"Copied {picture.Name} to {copies.GetFolder(picture)}");
-            WriteAdvice(PictureAdvice.Create(picture, copies), game);
+            WriteAdvice(PictureAdvice.Create(picture, new PictureFiles(library)), game);
             return ExitCode.Success;
         });
     }

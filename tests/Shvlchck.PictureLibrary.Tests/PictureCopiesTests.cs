@@ -34,7 +34,7 @@ public sealed class PictureCopiesTests : IDisposable
             string[] files = [.. picture.FileNames.Where(name => name.EndsWith(".json"))];
             Assert.All(files, name => AssertNamesItsSchema(Path.Combine(folder, "src/data", name)));
 
-            switch (copies.FindParts(picture))
+            switch (new PictureFiles(library).FindParts(picture))
             {
                 case PictureParts.Pieces:
                     PicturePiecesFile pieces = game.Read(Assert.Single(files), PicturePiecesFile.Format);
@@ -65,7 +65,7 @@ public sealed class PictureCopiesTests : IDisposable
     {
         PictureCopies copies = new(library, GameFolder.Open(games.AddGame("First")));
 
-        Assert.Equal(parts, copies.FindParts(Find(name)).ToString());
+        Assert.Equal(parts, new PictureFiles(library).FindParts(Find(name)).ToString());
     }
 
     [Fact]

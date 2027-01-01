@@ -3655,6 +3655,8 @@ screen.Hint("How large the title is printed.");
 | `AlignsNamesRight` | Puts the names of fields against their fields, as in a form |
 | `BeginDisabled` | Everything up to `EndDisabled` is faint and cannot be used |
 | `AddOwnControl`, `AddNamedOwnControl`, `PaintBox`, `PaintText`, `PaintSprite` | A control of your own. The second has its name beside it |
+| `MeasureCards`, `Card` | Cards with pictures, as many beside each other as fit. The program draws each picture, and only for a card that says `IsVisible` |
+| `TopBar`, `ManualPage` | The bar at the top of our editors with tabs, the size of everything, the manual and the licenses, and the manual in the place of the page. Both need a `ProgramBar` |
 | `ScrollTo` | Scrolls the area to a place in an own control, such as the line of something that was just chosen |
 
 - The name of a control also tells it apart from the others in its area. Write `Delete##smoke` when the same word comes twice. Only what is before `##` is shown.
@@ -3664,14 +3666,17 @@ screen.Hint("How large the title is printed.");
 
 ### The manual in an editor
 
-An editor shows its manual with `ManualPanel`, as SFXEDTR does with F1. `game.json` needs `"showsManual": true`, and the program a line for `Shvlchck.Manuals` in its project file. Make the panel once in `Load`, and describe it in place of the other controls while the manual is open:
+An editor shows its manual with `ManualPanel`, as SFXEDTR does with F1. `game.json` needs `"showsManual": true`, and the program a line for `Shvlchck.Manuals` in its project file. Make a `ProgramBar` with the panel once in `Load`, and describe the manual in place of the other controls while it is open:
 
-<!-- from editors/SFXEDTR/src/EffectsEditor.cs -->
+<!-- from editors/IMGEDTR/src/ImageEditor.cs -->
 ```csharp
-ManualPanelResponse response = parts.Screen.Manual(parts.ManualPanel);
+if (parts.Screen.ManualPage(parts.Bar) is string address)
+{
+    parts.Window.ShowWebPage(address);
+}
 ```
 
-The response says when the person leaves, and which web page to open with `Window.ShowWebPage`. `Open` takes the name of a page, such as `"Library.md"` or `"Keys.md#with-the-mouse"`, so F1 can lead to what is on the screen now.
+`TopBar` has the button for it, and `OpenOrCloseManual` is for the key F1. A tool without such a bar calls `ToolScreen.Manual`, whose response says when the person leaves, and which web page to open. `Open` takes the name of a page, such as `"Library.md"` or `"Keys.md#with-the-mouse"`, so F1 can lead to what is on the screen now.
 
 ### Undo a change
 

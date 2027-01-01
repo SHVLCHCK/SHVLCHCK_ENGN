@@ -184,9 +184,12 @@ public sealed partial class ManualTests
         names.UnionWith(Enum.GetValues<EffectTheme>().Select(EffectNames.Describe));
         names.UnionWith(Enum.GetValues<ArtStyleName>().Select(EffectNames.Describe));
 
-        // The field of a color belongs to the engine.
-        string colorField = Path.Combine(ManualFiles.EditorFolder, "..", "..", "src", "Shvlchck.Panels", "ToolScreen.Colors.cs");
-        names.UnionWith(Texts().Matches(File.ReadAllText(colorField)).Select(text => text.Groups["text"].Value.Split("##")[0]));
+        // The field of a color and the bar at the top belong to the engine.
+        foreach (string file in new[] { "ToolScreen.Colors.cs", "ToolScreen.Programs.cs" })
+        {
+            string code = File.ReadAllText(Path.Combine(ManualFiles.EditorFolder, "..", "..", "src", "Shvlchck.Panels", file));
+            names.UnionWith(Texts().Matches(code).Select(text => text.Groups["text"].Value.Split("##")[0]));
+        }
 
         foreach (EffectFile effect in library.Effects.Select(effect => effect.File))
         {

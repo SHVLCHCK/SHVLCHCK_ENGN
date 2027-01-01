@@ -31,7 +31,7 @@ This system has the pages around a game: the title, the pause, settings, choosin
 | Words over a game | `ScreenText`, `ScreenTextFile`, `Notice` |
 | SavedGames | `GameMemory`, `SaveSlots`, `SlotState`, `SavedGame`, `SavedPlace`, `SavedThing`, `SavedTile`, `SingleSave` |
 | Records | `GameRecords`, `GameResult` |
-| Panels | `ToolScreen`, `AreaOptions`, `AreaSide`, `PanelStyle`, `PanelColors`, `PanelSizes`, `PanelFontNames`, `OwnControl`, `ChangeHistory`, `ManualPanel` |
+| Panels | `ToolScreen`, `AreaOptions`, `AreaSide`, `PanelStyle`, `PanelColors`, `PanelSizes`, `PanelFontNames`, `OwnControl`, `ChangeHistory`, `ManualPanel`, `ProgramBar`, `ShownCard`, `CardSizes` |
 
 Each page of `Shvlchck.Menus` also has types that end in `Response`, `Texts` or `Style`.
 

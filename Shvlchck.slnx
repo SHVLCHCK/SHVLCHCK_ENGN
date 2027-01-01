@@ -80,6 +80,7 @@
   </Folder>
   <Folder Name="/editors/">
     <Project Path="editors/IMGEDTR/art/IMGEDTR.Art.csproj" />
+    <Project Path="editors/IMGEDTR/src/IMGEDTR.csproj" />
     <Project Path="editors/SFXEDTR/art/SFXEDTR.Art.csproj" />
     <Project Path="editors/SFXEDTR/manual/SFXEDTR.Manual.csproj" />
     <Project Path="editors/Shelf/src/Shelf.csproj" />
@@ -148,6 +149,7 @@
     <Project Path="tests/Shvlchck.TurnPlanning.Tests/Shvlchck.TurnPlanning.Tests.csproj" />
     <Project Path="tests/Shvlchck.Videos.Tests/Shvlchck.Videos.Tests.csproj" />
     <Project Path="tests/Shvlchck.Voices.Tests/Shvlchck.Voices.Tests.csproj" />
+    <Project Path="tests/Shvlchck.IMGEDTR.Tests/Shvlchck.IMGEDTR.Tests.csproj" />
     <Project Path="tests/Shvlchck.SFXEDTR.Tests/Shvlchck.SFXEDTR.Tests.csproj" />
     <Project Path="tests/Shvlchck.SoundMaking.Tests/Shvlchck.SoundMaking.Tests.csproj" />
     <Project Path="tests/Shvlchck.StoryMaps.Tests/Shvlchck.StoryMaps.Tests.csproj" />
