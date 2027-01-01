@@ -70,7 +70,6 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 | [`add <place> <program>`](#add) | Copies a place of Common Ground into a game, such as a fight or a quest, or lists them all |
 | [`placeholders <program>`](#placeholders) | Lists what in a game only stands in for real pictures and sounds |
 | [`swap <placeholder> <new> <program>`](#swap) | Puts a real picture or sound in its place |
-| [`new <Name> <folder> --like <corner>`](#start-from-a-corner-of-the-old-common-ground) | Makes a new game from a corner of the old Common Ground |
 | [`check <program>`](#check) | Lists every mistake in a game's data |
 | [`run <program> <options>`](#run) | Plays a game without a window |
 | [`pack <program>`](#pack) | Puts a game's data into one file |
@@ -133,24 +132,6 @@ dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" -
 | `pictures` | Somebody who walks through a small village, from [the library of pictures](#pictures), in place of the empty screen |
 
 Without `--with`, the command names the three in its last lines and asks nothing.
-
-### Start from a corner of the old Common Ground
-
-[The Common Ground in `games/CommonGround`](../../games/CommonGround/README.md) is the one before [the map with its spaces](../../games/Spaces/docs/man/README.md). It shows with pictures how the engine's fights, enemies, battles, quests and bags are used. With `--like <corner>`, the name of one of its corners, the new game starts from there. It works with and without a folder:
-
-```sh
-dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" --like green
-```
-
-| Corner | The new game has |
-|---|---|
-| `green` | A hero seen from above with a swing and a roll, enemies in six waves, a boss, and the best times |
-| `hillside` | A hero seen from the side who runs, jumps and throws, enemies, a small boss, and a best time |
-| `yard` | A battle in turns on tiles against the computer |
-| `lane` | People to talk to, a quest, a chest, a key and a gate, with all five corners, because the quest leads through some of them |
-| `cellar` | Rooms in 3D that are put together anew each time, somebody with joints and a lamp, a bag and a chest. Its pictures and sounds are placeholders |
-
-It also has the title screen, the settings, the pause, the manual, the music and the tests of that corner, and nothing of the others. `README.md` beside the code of the corner, such as `src/Green/README.md`, says what is in which file. [The guide](AI-Guide.md#fights-and-enemies) says which corner is closest to which kind of game.
 
 ## add
 
@@ -319,7 +300,7 @@ dotnet run --project tools/Shvlchck.Cli -- sounds editors/SFXEDTR/src/data/effec
 Draws figures with joints from the blocks that are described in a game's `src/figures` folder. Each file there becomes a picture and a file with the same name in `src/data/figures`, which the game loads. Only files that change are written. Run it again after you change a block. [Somebody with joints](AI-Guide.md#somebody-with-joints) shows what a description looks like.
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- figures games/CommonGround
+dotnet run --project tools/Shvlchck.Cli -- figures games/Spaces
 ```
 
 The figures are plain on purpose, so that a new game can be played before somebody draws for it. A drawing program can write the same two files later, and nothing else changes.

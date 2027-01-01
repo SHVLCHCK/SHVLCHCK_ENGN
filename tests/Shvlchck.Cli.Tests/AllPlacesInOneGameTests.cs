@@ -25,7 +25,7 @@ public sealed class AllPlacesInOneGameTests : IDisposable
         string game = folder.PathTo("Everything");
         using StringWriter errors = new();
         Assert.Equal(
-            ExitCode.Success, new NewCommand(TextWriter.Null, errors).Run(Engine, "Everything", game, null, "music,best-times,pictures"));
+            ExitCode.Success, new NewCommand(TextWriter.Null, errors).Run(Engine, "Everything", game, "music,best-times,pictures"));
         AddCommand add = new(TextWriter.Null, errors);
 
         foreach (Place place in new CommonGround(Engine).Places)

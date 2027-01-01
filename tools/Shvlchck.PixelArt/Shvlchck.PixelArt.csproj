@@ -12,10 +12,8 @@
     <ProjectReference Include="../../src/Shvlchck.Core/Shvlchck.Core.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
     <ProjectReference Include="../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
-    <InternalsVisibleTo Include="CommonGround.Art" />
     <InternalsVisibleTo Include="SFXEDTR.Art" />
     <InternalsVisibleTo Include="Shvlchck.PictureLibrary" />
-    <InternalsVisibleTo Include="Shvlchck.CommonGround.Tests" />
     <InternalsVisibleTo Include="Shvlchck.PictureLibrary.Tests" />
   </ItemGroup>
 

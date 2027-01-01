@@ -148,7 +148,7 @@ public sealed class NewCommandTests : IDisposable
     [InlineData("music,best-times,pictures", "BestTimes", "music", "pictures")]
     public void ANewGameHasTheExtrasThatSomebodyAskedFor(string extras, params string[] expectedFolders)
     {
-        Assert.Equal(ExitCode.Success, new NewCommand(output, errors).Run(folder.FullPath, "SpaceRocks", null, null, extras));
+        Assert.Equal(ExitCode.Success, new NewCommand(output, errors).Run(folder.FullPath, "SpaceRocks", null, extras));
 
         string source = folder.PathTo("games", "SpaceRocks", "src");
         Assert.Equal(expectedFolders, ExtraFolders().Intersect(FindFolders(source)).Order(StringComparer.Ordinal));
@@ -160,8 +160,8 @@ public sealed class NewCommandTests : IDisposable
     [Fact]
     public void TwoGamesGetTwoSongs()
     {
-        new NewCommand(output, errors).Run(folder.FullPath, "SpaceRocks", null, null, "music");
-        new NewCommand(output, errors).Run(folder.FullPath, "StarCatch", null, null, "music");
+        new NewCommand(output, errors).Run(folder.FullPath, "SpaceRocks", null, "music");
+        new NewCommand(output, errors).Run(folder.FullPath, "StarCatch", null, "music");
 
         Assert.NotEqual(ReadSong("SpaceRocks"), ReadSong("StarCatch"));
 
@@ -174,7 +174,7 @@ public sealed class NewCommandTests : IDisposable
     [Fact]
     public void AnUnknownExtraIsExplainedAndNothingIsMade()
     {
-        Assert.Equal(ExitCode.Failed, new NewCommand(output, errors).Run(folder.FullPath, "SpaceRocks", null, null, "music,dragons"));
+        Assert.Equal(ExitCode.Failed, new NewCommand(output, errors).Run(folder.FullPath, "SpaceRocks", null, "music,dragons"));
 
         Assert.Contains("dragons", errors.ToString());
         Assert.Contains("best-times", errors.ToString());

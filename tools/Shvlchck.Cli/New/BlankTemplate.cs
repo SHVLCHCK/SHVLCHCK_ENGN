@@ -1,7 +1,6 @@
 // 270101_code
 // 270101_documentation
 using System.Text.RegularExpressions;
-using Shvlchck.Cli.New.Corners;
 using Shvlchck.Composing;
 using Shvlchck.Composing.Files;
 using Shvlchck.Core.Data;
@@ -13,7 +12,7 @@ namespace Shvlchck.Cli.New;
 /// Blank has every extra, and marks in its code such as <c>// Only with the music.</c> say what belongs to which. A new game gets only those
 /// that somebody asked for.
 /// </remarks>
-internal sealed partial class BlankTemplate : IGameTemplate
+internal sealed partial class BlankTemplate
 {
     private const string Name = "Blank";
     private const string TestsFolder = "tests/Shvlchck.Blank.Tests";
@@ -34,11 +33,11 @@ internal sealed partial class BlankTemplate : IGameTemplate
         this.extras = extras;
     }
 
+    /// <summary>Gets the folder of the template, from the engine's folder.</summary>
     public string Folder => "games/Blank";
 
+    /// <summary>Gets the file with the texts that name keys while the player plays, from the game's folder.</summary>
     public string HelpFile => "src/data/play/play.json";
-
-    public string? Origin => null;
 
     private string[] Marks => [.. extras.Select(extra => extra.Mark)];
 
@@ -52,11 +51,18 @@ internal sealed partial class BlankTemplate : IGameTemplate
             : name.Code);
     }
 
+    /// <summary>Copies the game itself, with its manual.</summary>
+    /// <param name="target">The full path of the new game's folder.</param>
+    /// <param name="name">The name of the new game.</param>
+    /// <param name="adapt">
+    /// Gets the full path and the text of each text file, and returns what to write instead. The text still has the
+    /// name of the template.
+    /// </param>
     public void CopyGame(string target, GameName name, Func<string, string, string>? adapt = null)
     {
         // A cartridge picture for the page of our own games is not for a new one, so only these two folders count.
         GameFiles files = GameFiles.Read(Path.Combine(engineFolder, Folder), "docs", "src");
-        CornerCode.ApplyMarks(files, Marks);
+        GameCode.ApplyMarks(files, Marks);
 
         foreach (GameExtra unwanted in GameExtra.All.Except(extras))
         {
@@ -64,7 +70,7 @@ internal sealed partial class BlankTemplate : IGameTemplate
         }
 
         RemoveUnusedSchemas(files);
-        CornerCode.RemoveUnusedLibraries(files, $"src/{Name}.csproj");
+        GameCode.RemoveUnusedLibraries(files, $"src/{Name}.csproj");
         bool hasMusic = extras.Any(extra => extra.Name == GameExtra.Music);
 
         if (!hasMusic)
@@ -81,10 +87,14 @@ internal sealed partial class BlankTemplate : IGameTemplate
         }
     }
 
+    /// <summary>Copies the tests of the game.</summary>
+    /// <param name="target">The full path of the folder for the tests.</param>
+    /// <param name="name">The name of the new game.</param>
+    /// <param name="adapt">The same as for <see cref="CopyGame"/>.</param>
     public void CopyTests(string target, GameName name, Func<string, string, string>? adapt = null)
     {
         GameFiles files = GameFiles.Read(Path.Combine(engineFolder, TestsFolder));
-        CornerCode.ApplyMarks(files, Marks);
+        GameCode.ApplyMarks(files, Marks);
         files.Write(target, text => ReplaceName(text, name), adapt);
     }
 

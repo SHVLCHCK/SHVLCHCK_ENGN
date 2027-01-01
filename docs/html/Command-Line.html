@@ -101,7 +101,6 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><a href="#add"><code>add &lt;place&gt; &lt;program&gt;</code></a></td><td>Copies a place of Common Ground into a game, such as a fight or a quest, or lists them all</td></tr>
 <tr><td><a href="#placeholders"><code>placeholders &lt;program&gt;</code></a></td><td>Lists what in a game only stands in for real pictures and sounds</td></tr>
 <tr><td><a href="#swap"><code>swap &lt;placeholder&gt; &lt;new&gt; &lt;program&gt;</code></a></td><td>Puts a real picture or sound in its place</td></tr>
-<tr><td><a href="#start-from-a-corner-of-the-old-common-ground"><code>new &lt;Name&gt; &lt;folder&gt; --like &lt;corner&gt;</code></a></td><td>Makes a new game from a corner of the old Common Ground</td></tr>
 <tr><td><a href="#check"><code>check &lt;program&gt;</code></a></td><td>Lists every mistake in a game's data</td></tr>
 <tr><td><a href="#run"><code>run &lt;program&gt; &lt;options&gt;</code></a></td><td>Plays a game without a window</td></tr>
 <tr><td><a href="#pack"><code>pack &lt;program&gt;</code></a></td><td>Puts a game's data into one file</td></tr>
@@ -141,18 +140,6 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><code>pictures</code></td><td>Somebody who walks through a small village, from <a href="#pictures">the library of pictures</a>, in place of the empty screen</td></tr>
 </table></div>
 <p>Without <code>--with</code>, the command names the three in its last lines and asks nothing.</p>
-<h3 id="start-from-a-corner-of-the-old-common-ground">Start from a corner of the old Common Ground</h3>
-<p><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/README.md">The Common Ground in <code>games/CommonGround</code></a> is the one before <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/docs/man/README.md">the map with its spaces</a>. It shows with pictures how the engine's fights, enemies, battles, quests and bags are used. With <code>--like &lt;corner&gt;</code>, the name of one of its corners, the new game starts from there. It works with and without a folder:</p>
-<pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch &quot;C:/Games/Star Catch&quot; --like green</code></pre>
-<div class="table"><table>
-<tr><th>Corner</th><th>The new game has</th></tr>
-<tr><td><code>green</code></td><td>A hero seen from above with a swing and a roll, enemies in six waves, a boss, and the best times</td></tr>
-<tr><td><code>hillside</code></td><td>A hero seen from the side who runs, jumps and throws, enemies, a small boss, and a best time</td></tr>
-<tr><td><code>yard</code></td><td>A battle in turns on tiles against the computer</td></tr>
-<tr><td><code>lane</code></td><td>People to talk to, a quest, a chest, a key and a gate, with all five corners, because the quest leads through some of them</td></tr>
-<tr><td><code>cellar</code></td><td>Rooms in 3D that are put together anew each time, somebody with joints and a lamp, a bag and a chest. Its pictures and sounds are placeholders</td></tr>
-</table></div>
-<p>It also has the title screen, the settings, the pause, the manual, the music and the tests of that corner, and nothing of the others. <code>README.md</code> beside the code of the corner, such as <code>src/Green/README.md</code>, says what is in which file. <a href="AI-Guide.html#fights-and-enemies">The guide</a> says which corner is closest to which kind of game.</p>
 <h2 id="add">add</h2>
 <p><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/docs/man/README.md">Common Ground</a> is a map with a place for each system of the engine, such as fights, quests, cards, water or cars. This command copies one of its places into your game. Without anything after it, it lists all places with a sentence for each:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- add</code></pre>
@@ -227,7 +214,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- sounds editors/SFXEDTR/src/data/effects/sounds/heavy-rain.json artifacts/rain.wav 30</code></pre>
 <h2 id="figures">figures</h2>
 <p>Draws figures with joints from the blocks that are described in a game's <code>src/figures</code> folder. Each file there becomes a picture and a file with the same name in <code>src/data/figures</code>, which the game loads. Only files that change are written. Run it again after you change a block. <a href="AI-Guide.html#somebody-with-joints">Somebody with joints</a> shows what a description looks like.</p>
-<pre><code>dotnet run --project tools/Shvlchck.Cli -- figures games/CommonGround</code></pre>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- figures games/Spaces</code></pre>
 <p>The figures are plain on purpose, so that a new game can be played before somebody draws for it. A drawing program can write the same two files later, and nothing else changes.</p>
 <h2 id="song">song</h2>
 <p>Turns a project file of the <a href="https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR">Soundtrack Editor</a> into a WAV file, so that you can listen to it without a game. The file has the intro, and then the loop twice.</p>

@@ -128,14 +128,13 @@ dotnet run --project tools/Shvlchck.Cli -- add quests-and-things/quests-keys-and
 </li>
 </ol>
 <p>A place is a class with the interface <code>ISpace</code>. It is made from <code>SpaceTools</code>, which has the data, the graphics card, the sound and the random numbers. <code>Step</code> goes on with the rules, <code>Draw</code> only shows, and <code>ReportState</code> says what is true, for <code>run</code> and the tests. A place ends by itself when <code>IsOver</code> is true, and the title screen comes back.</p>
-<p>More than blocks is in the engine too: <a href="#draw-a-map-seen-from-above">a map with pictures</a>, <a href="#draw-heroes-enemies-and-hearts">heroes, enemies and hearts</a>, <a href="#night-lamps-and-glow">night and lamps</a> and <a href="#music-that-follows-the-game">music that follows the game</a>.</p>
+<p>More than blocks is in the engine too: <a href="#draw-a-map-seen-from-above">a map with pictures</a>, <a href="#draw-heroes-enemies-and-hearts">heroes, enemies and hearts</a>, <a href="#night-lamps-and-glow">night and lamps</a> and <a href="#music-that-follows-the-game">music that follows the game</a>. <strong>Look at the two libraries before you draw something yourself or leave it plain:</strong> <a href="#pictures-from-the-library"><code>pictures</code></a> has people, animals, houses and things, and <a href="#play-an-effect-from-the-library"><code>effects</code></a> has sparks, smoke, fire, rain and many more.</p>
+<p><strong>Make the title screen your own.</strong> That of a new game is plain and dark, so every game looks the same at first. Its heading, colors and places are in <code>src/data/menus.json</code>. When you add a <code>note</code> below the heading, move the lines down with <code>itemsTop</code>, such as from 190 to 250. Otherwise the note lies on the first one.</p>
 <p>When you draw pictures with a program of your own, keep that program in the folder of the game, such as in <code>art/</code>. Otherwise nobody can change the pictures later.</p>
 <h3 id="music-best-times-and-pictures-from-the-start">Music, best times and pictures from the start</h3>
 <p><code>new</code> can give the game more than the empty screen. Its last lines name what there is:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch &quot;C:/Games/Star Catch&quot; --with music,best-times,pictures</code></pre>
 <p><code>music</code> is a song that follows the game, <code>best-times</code> is a clock with a list of the best times, and <code>pictures</code> is a village from the library in which somebody walks around. Take them when they fit the game. <a href="Command-Line.html#new">The page about the commands</a> says more.</p>
-<h3 id="start-from-a-corner">Start from a corner</h3>
-<p>There is an older way for a game that needs finished pictures for a fight. <code>--like</code> starts from one of the corners of <code>games/CommonGround</code>, the Common Ground before the one in <code>games/Spaces</code>: <code>green</code>, <code>hillside</code>, <code>yard</code>, <code>lane</code> or <code>cellar</code>. <a href="Command-Line.html#start-from-a-corner-of-the-old-common-ground">The page about the commands</a> says what each one has. Such a game is built in another way, so <code>add</code> does not work with it.</p>
 <h2 id="commands">Commands</h2>
 <p>If the build says that SDL3 is missing, run this once: <code>dotnet run --project tools/Shvlchck.Cli -- setup</code></p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- new StarCatch
@@ -1970,9 +1969,9 @@ frame.Draw(new Sprite(pictures)
 <li>The shadow gets longer by the same share. A light that stands high keeps it short.
 </li>
 </ul>
-<p><strong><code>Sprite.CreateStanding</code> does all of this in one line,</strong> also the light, for something that lies or stands on the ground of a lit world. <code>SoftSpot</code> draws a soft dark spot below it:</p>
-<pre><code>spot.Draw(frame, foot, new Vector2(look.ThingTilesHigh, look.ThingTilesHigh / 2f), ShadowDarkness, camera.UpOnScreen);
-frame.Draw(Sprite.CreateStanding(things[thing.Stack.Thing], foot, look.ThingTilesHigh, view, frame.ScreenSize));</code></pre>
+<p><strong><code>Sprite.CreateStanding</code> does all of this in one line,</strong> also the light, for something that lies or stands on the ground of a lit world:</p>
+<pre><code>frame.Draw(Sprite.CreateStanding(tree!, treePlace, height: 2.6f, view, frame.ScreenSize));</code></pre>
+<p><code>SoftSpot</code> draws a soft dark spot below it. <code>RobotGame.cs</code> beside that example has one below its robot.</p>
 <p>In a dark world, give it <code>IsLit = true</code>, so that the light, its shadows and <a href="#lamps-in-a-world-with-depth">lamps</a> change it as they change models.</p>
 <p><strong>A person can be made of several sprites,</strong> such as a body and an arm that turns. For whole people who walk and look in all directions, take <a href="#somebody-with-joints">somebody with joints</a>, which does this for you. Give all of them the same <code>PartOf</code>, and they count as one thing:</p>
 <pre><code>float stretch = camera.GetUprightStretch(placeOnGround, frame.ScreenSize);
@@ -2371,7 +2370,7 @@ internal sealed partial class MenusFileJson : JsonSerializerContext;</code></pre
     ]
   }
 }</code></pre>
-<p>A line has either an <code>action</code>, which your code does, or a <code>setting</code>, which the menu shows, changes and saves by itself. The settings are <code>musicVolume</code>, <code>effectsVolume</code>, <code>voicesVolume</code> and <code>fullScreen</code>. All places are in a screen of <code>designWidth</code> by <code>designHeight</code>, which fits itself into every window.</p>
+<p>A line has either an <code>action</code>, which your code does, or a <code>setting</code>, which the menu shows, changes and saves by itself. The settings are <code>musicVolume</code>, <code>effectsVolume</code>, <code>voicesVolume</code> and <code>fullScreen</code>. <code>note</code> is a text below the heading, with its top at <code>noteTop</code>. Leave room for it above <code>itemsTop</code>. All places are in a screen of <code>designWidth</code> by <code>designHeight</code>, which fits itself into every window.</p>
 <p>The settings of a new player are in <code>data/settings.json</code>:</p>
 <pre><code>{
   &quot;$schema&quot;: &quot;../../../../schemas/settings.schema.json&quot;,
@@ -2510,9 +2509,9 @@ internal sealed partial class MenusFileJson : JsonSerializerContext;</code></pre
 <p>Its <code>Files</code> are for everything else that your game keeps, and <code>LoadManualMenu</code> makes the page with <a href="#the-manual-inside-the-game">the manual</a>. Your file with the menus inherits from <code>GameMenus</code>, which has the parts that these pages need.</p>
 <h3 id="lines-above-and-below-the-game">Lines above and below the game</h3>
 <p><code>ScreenText</code> writes help and results at the edge of the picture, on a dark panel and as large as the player set the text. The names of keys come from what the player chose:</p>
-<pre><code>tools.Help.Draw(frame, tools.Help.NameControls(top), isAtTop: true);</code></pre>
-<p>In the text, <code>{swing}</code> becomes the key or button of the action <code>swing</code>. Font, color and size are in <code>screen-text.json</code>. <code>Notice</code> keeps a message for a while, such as what was found, and adds a second one to it:</p>
-<pre><code>notice = new Notice((int)(look.SecondsOfMessage * stepsPerSecond));</code></pre>
+<pre><code>words.Draw(frame, words.NameControls(text), isAtTop);</code></pre>
+<p>Here <code>words</code> is the <code>ScreenText</code>. In the text, <code>{swing}</code> becomes the key or button of the action <code>swing</code>. Font, color and size are in <code>screen-text.json</code>. <code>Notice</code> keeps a message for a while, such as what was found, and adds a second one to it:</p>
+<pre><code>message = new Notice((int)(file.SecondsOfMessage * tools.StepsPerSecond));</code></pre>
 <p>Call its <code>Step</code> in <code>Update</code>, and draw <code>Words</code> while it is not null.</p>
 <h3 id="let-players-choose-their-keys">Let players choose their keys</h3>
 <p><code>Shvlchck.Menus</code> has a page on which players see what each action is on the keyboard, the mouse and the gamepad, choose an action, and press the new key or button. <code>data/input.json</code> stays what a new player starts with.</p>
@@ -3333,7 +3332,7 @@ if (!isFree)
 <li><strong>It cannot</strong> climb ladders, swim or jump off walls. A game that needs that <a href="Engine-Systems.html#the-rule">stops and asks</a>.
 </li>
 </ul>
-<p><a href="#fights-seen-from-the-side">Fights seen from the side</a> adds enemies and throwing. <code>games/Spaces/src/Moving/RunAndJump</code> uses it with plain blocks, and <code>games/CommonGround/src/Hillside</code> with pictures and sounds.</p>
+<p><a href="#fights-seen-from-the-side">Fights seen from the side</a> adds enemies and throwing. <code>games/Spaces/src/Moving/RunAndJump</code> uses it with plain blocks, and <a href="#draw-heroes-enemies-and-hearts"><code>RidgePicture.cs</code></a> draws such a level with pictures.</p>
 <h3 id="an-animation">An animation</h3>
 <p>One picture has all frames of a character, in cells of the same size. A file names the picture and lists the cells of each animation. Cell 0 is at the top left, and they count like words on a page:</p>
 <pre><code>{
@@ -3445,25 +3444,27 @@ background.Draw(frame, view, layer: -1);</code></pre>
 &lt;ProjectReference Include=&quot;../../../src/Shvlchck.Travel/Shvlchck.Travel.csproj&quot; /&gt;</code></pre>
 <p>The next examples are parts of one small game. Its code is in the files that begin with <code>Village</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>village-game</code> there. <code>games/Spaces</code> has each of these parts in a space of its own.</p>
 <h3 id="draw-a-map-seen-from-above">Draw a map seen from above</h3>
-<p><code>Shvlchck.MapViews</code> draws the ground, walls, things and people of a <a href="#a-level-from-text">tile map</a>. <code>ground.json</code> says which part of which picture each thing is. With <a href="#pictures-from-the-library">pictures from the library</a>, a name is enough. For pictures of your own, write their places. A mark in the map, such as <code>tree</code>, is the name of a thing there:</p>
-<pre><code>&quot;tree&quot;: { &quot;part&quot;: { &quot;x&quot;: 252, &quot;y&quot;: 194, &quot;width&quot;: 92, &quot;height&quot;: 132 }, &quot;below&quot;: 8, &quot;isFlat&quot;: false },</code></pre>
-<p><code>isFlat</code> is for what lies on the ground, so that everybody walks over it. Everything else stands: whoever is farther down on the map is drawn in front of it. <code>MapOrder</code> sorts that. The parts below draw the lane of Common Ground:</p>
-<pre><code>ground = MapGround.Load(tools.Data, GroundFileName, field.Map, tools.Graphics);</code></pre>
+<p><code>Shvlchck.MapViews</code> draws the ground, walls, things and people of a <a href="#a-level-from-text">tile map</a>. <code>ground.json</code> says which part of which picture each thing is. With <a href="#pictures-from-the-library">pictures from the library</a>, a name is enough. For a picture of your own, name it as <code>thingPicture</code> and write where each thing is on it. A mark in the map, such as <code>barrel</code>, is the name of a thing there:</p>
+<pre><code>&quot;thingPicture&quot;: &quot;pictures/barrel/barrel.png&quot;,
+&quot;things&quot;: {
+  &quot;barrel&quot;: { &quot;part&quot;: { &quot;x&quot;: 0, &quot;y&quot;: 0, &quot;width&quot;: 36, &quot;height&quot;: 50 }, &quot;below&quot;: 6, &quot;isFlat&quot;: false }
+},</code></pre>
+<p><code>isFlat</code> is for what lies on the ground, so that everybody walks over it. Everything else stands: whoever is farther down on the map is drawn in front of it. <code>MapOrder</code> sorts that. The parts below draw the small village that <code>new --with pictures</code> gives a game:</p>
+<pre><code>ground = MapGround.Load(tools.Data, VillageFile.GroundFileName, map, tools.Graphics);</code></pre>
 <pre><code>order.Clear();
 ground.Draw(frame, TilesInView.Find(view, frame.ScreenSize), order);
-people.AddTo(order);
-order.AddFigure(people.Count, FindHeroine(blend).Y);
-int number = people.Count + 1;</code></pre>
-<pre><code>order.Sort();</code></pre>
-<pre><code>for (int index = 0; index &lt; order.Count; index++)
+order.AddFigure(number: 0, feet.Y);
+order.Sort();
+
+for (int index = 0; index &lt; order.Count; index++)
 {
     if (!ground.DrawStanding(frame, order[index]))
     {
-        DrawFigure(frame, order[index].Number, blend);
+        playerPicture.Draw(frame, feet, blend);
     }
 }</code></pre>
 <ul>
-<li><strong>Each figure gets a number</strong> that your game chooses, and the height of its feet. <code>DrawStanding</code> draws a thing of the map and returns false for a figure, which you then draw.
+<li><strong>Each figure gets a number</strong> that your game chooses, and the height of its feet. <code>DrawStanding</code> draws a thing of the map and returns false for a figure, which you then draw. With several people, <code>order[index].Number</code> says who it is.
 </li>
 <li><strong>People who stand and turn to whoever talks to them</strong> are <code>MapPeople</code>. Whoever walks is a <code>MapFigurePicture</code> with a <code>MapFigureMotion</code>, which chooses the animation and the side from which one sees them.
 </li>
@@ -3471,11 +3472,8 @@ int number = people.Count + 1;</code></pre>
 </li>
 </ul>
 <p><strong>Fences join by themselves.</strong> A fence that goes up and down needs other pictures than one that goes left and right. Write only <code>fence</code> in the map. The engine looks at the four neighbors and takes the right piece, also at corners, ends and beside gates:</p>
-<pre><code>&quot;fences&quot;: {
-  &quot;fence&quot;: {
-    &quot;joins&quot;: [&quot;gate&quot;, &quot;lane-gate&quot;],</code></pre>
-<p><code>joins</code> names the other marks that a fence connects to, also one for which your game draws the gate itself. <code>pieces</code> names a picture for each of the 16 cases, from <code>alone</code> and <code>left</code> to <code>up-right-down-left</code>, always in the order up, right, down, left. A case that is not there is drawn with the plain <code>fence</code>. A fence that ends at a wall or at the edge of the map goes on up to it. A gate in a fence that goes up and down has a picture of its own in <code>fromSide</code>. Hedges, walls and pipes work the same way.</p>
-<p>The pictures of the fence in Common Ground are drawn by a small program, <code>games/CommonGround/art</code>. The same fence is in the library as <a href="#pictures-from-the-library"><code>wooden-fence</code></a>, with all 16 cases and its gates.</p>
+<pre><code>&quot;fence&quot;: { &quot;file&quot;: &quot;pictures/wooden-fence/wooden-fence.json&quot;, &quot;joins&quot;: [&quot;gate&quot;] },</code></pre>
+<p><code>joins</code> names the other marks that a fence connects to, also one for which your game draws the gate itself. A fence of the library brings a piece for every case. For one of your own, write it under <code>fences</code>, where <code>pieces</code> names a picture for each of the 16 cases, from <code>alone</code> and <code>left</code> to <code>up-right-down-left</code>, always in the order up, right, down, left. A case that is not there is drawn with the plain <code>fence</code>. A fence that ends at a wall or at the edge of the map goes on up to it. A gate in a fence that goes up and down has a picture of its own in <code>fromSide</code>. Hedges, walls and pipes work the same way.</p>
 <h3 id="walk-in-every-direction">Walk in every direction</h3>
 <p>Seen from above, nothing falls. Close the map on all sides, and use only the shapes <code>empty</code> and <code>solid</code> in it:</p>
 <pre><code>// Seen from above, the map needs a wall on all four sides.
@@ -3678,7 +3676,7 @@ slots.Save(0, memory, place);</code></pre>
 </li>
 <li>The next version of your game reads old saved games too, but an area can be gone or have a wall somewhere else. Look whether <code>Walker.IsFree</code> is true, and let the player begin at a safe place otherwise.
 </li>
-<li><strong>For a single saved game without slots,</strong> take <code>SingleSave</code>. It has the memory and the place, <code>Save</code> and <code>Restart</code>. When something stays for the next try, such as a village, put it into a new <code>GameMemory</code> first and give that to <code>Restart</code>. The file is then replaced once, and never holds a game without it. <code>Story.cs</code> in Common Ground uses it.
+<li><strong>For a single saved game without slots,</strong> take <code>SingleSave</code>. It has the memory and the place, <code>Save</code> and <code>Restart</code>. When something stays for the next try, such as a village, put it into a new <code>GameMemory</code> first and give that to <code>Restart</code>. The file is then replaced once, and never holds a game without it.
 </li>
 <li>To show the slots in a menu, make its lines in code with <code>menus.Title with { Items = [...] }</code>.
 </li>
@@ -3791,14 +3789,16 @@ quests.ThrowIfWrong(result.Facts);</code></pre>
 <li>What people say sets facts too: <code>ConversationFile.ListFactRules</code> gives them, with the mark where each one stands. <code>StoryCheck</code> in <code>Shvlchck.StoryMaps</code> puts all of it together for one map with people, chests, doors and quests:
 </li>
 </ul>
-<pre><code>StoryCheck.ThrowIfWrong(
-    new WalkArea(LaneFile.FileName, Map.Copy()),
-    StartMark,
-    finds,
-    quests,
-    people,
-    file.Ways.Select(way =&gt; KeyValuePair.Create(way.Key, Story.GetWonFact(way.Value))),
-    findSentenceMistake);</code></pre>
+<pre><code>// Something that only the code of the game does, by the mark where it happens.
+KeyValuePair&lt;string, string&gt;[] factsOfPlaces = [new(&quot;well&quot;, WellFact)];
+StoryCheck.ThrowIfWrong(
+    new WalkArea(GardenFile.FileName, Map.Copy()), &quot;start&quot;, finds, quests, People, factsOfPlaces, FindSentenceMistake);</code></pre>
+<ul>
+<li>A conversation can ask for a fact that a chest, a door or your code sets, such as <code>opened-chest</code>. Give <code>ConversationFile.LoadAll</code> all of them, or it says that nobody sets the fact:
+</li>
+</ul>
+<pre><code>IReadOnlyDictionary&lt;string, ConversationFile&gt; conversations =
+    ConversationFile.LoadAll(data, file.People.Values, file.Talk, [.. finds.ListFacts(), WellFact]);</code></pre>
 <ul>
 <li><code>StoryPerson</code> is somebody on the map with a conversation, and <code>StoryPerson.FindNear</code> finds who is near enough to talk to.
 </li>
@@ -3810,8 +3810,8 @@ quests.ThrowIfWrong(result.Facts);</code></pre>
 </li>
 </ul>
 <h3 id="show-what-is-to-do">Show what is to do</h3>
-<p><code>QuestsMenu</code> in <code>Shvlchck.Menus</code> is a page with what is open and what is done, with mouse, keys and gamepad. It takes plain lines, so the menus do not need the quest library. <code>menus.json</code> of your game says where its parts are:</p>
-<pre><code>&quot;quests&quot;: {
+<p><code>QuestsMenu</code> in <code>Shvlchck.Menus</code> is a page with what is open and what is done, with mouse, keys and gamepad. It takes plain lines, so the menus do not need the quest library. A data file of your game says where its parts are:</p>
+<pre><code>&quot;questsPage&quot;: {
   &quot;heading&quot;: &quot;What is to do&quot;,
   &quot;headingTop&quot;: 90,
   &quot;listTop&quot;: 220,
@@ -3822,9 +3822,12 @@ quests.ThrowIfWrong(result.Facts);</code></pre>
   &quot;doneColor&quot;: &quot;#9fd68a&quot;,
   &quot;texts&quot;: { &quot;open&quot;: &quot;To do&quot;, &quot;done&quot;: &quot;Done&quot;, &quot;empty&quot;: &quot;Nobody has asked for anything yet.&quot;, &quot;back&quot;: &quot;Back&quot; }
 },</code></pre>
-<pre><code>return new QuestsMenu(menus.Quests, menus.Style, menuFont, quests, Settings.TextSize);</code></pre>
-<pre><code>return QuestsMenu.FindMistake(menus.Quests, menus.Style, menuFont, sentence);</code></pre>
-<p>Give <code>FindMistake</code> to <code>quests.ThrowIfWrong</code>, so that a sentence that does not fit is found when the game loads. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/src/Lane/README.md">The lane in Common Ground</a> uses all of it: a quest, a chest, a gate and two people who give and take.</p>
+<pre><code>IEnumerable&lt;QuestLine&gt; lines = Quests.Quests
+    .Where(quest =&gt; quest.Status != QuestStatus.NotBegun)
+    .Select(quest =&gt; new QuestLine(quest.Name, quest.Says, quest.Status == QuestStatus.Finished));
+return new QuestsMenu(file.QuestsPage, style, font, [.. lines], textSize);</code></pre>
+<pre><code>return QuestsMenu.FindMistake(file.QuestsPage, style, font, sentence);</code></pre>
+<p>Give <code>FindMistake</code> to <code>quests.ThrowIfWrong</code>, so that a sentence that does not fit is found when the game loads. <code>GiftStory.cs</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code> uses all of it, with its data in <code>gift-story</code> there: a quest, a chest, a gate and two people who give and take.</p>
 <h2 id="things-in-a-bag-and-a-chest">Things in a bag and a chest</h2>
 <p><code>Shvlchck.Inventory</code> keeps things in grids of squares, such as a bag, a chest, a shelf or what somebody wears. It moves, stacks, halves and sorts them, and never loses one. <code>Shvlchck.InventoryViews</code> is a page for it, for the mouse, the keyboard and a gamepad. The first works without the second.</p>
 <pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.Inventory/Shvlchck.Inventory.csproj&quot; /&gt;
@@ -3851,7 +3854,7 @@ ground = new GroundThings(grids, bag, reach: 0.6f);</code></pre>
 </li>
 <li><strong><code>Send</code> moves everything or nothing.</strong> Only <code>Move</code> fills up a square with the same things and leaves the others where they were.
 </li>
-<li><strong>What somebody wears is a grid with <code>places</code> instead of <code>squares</code>.</strong> Each place says which kinds it <code>accepts</code>, and <code>isNeeded</code> keeps the last lamp in the hand, so <code>Remove</code> cannot take it either. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/src/data/cellar/placeholder_things.json">The cellar of Common Ground</a> has one.
+<li><strong>What somebody wears is a grid with <code>places</code> instead of <code>squares</code>.</strong> Each place says which kinds it <code>accepts</code>, and <code>isNeeded</code> keeps the last lamp in the hand, so <code>Remove</code> cannot take it either. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/src/data/quests-and-things/bag-and-things-to-wear/placeholder_things.json">The bag of Common Ground</a> has one for a hat and boots.
 </li>
 <li><strong>What lies on the ground is in <code>GroundThings</code>.</strong> Tell its <code>Step</code> where the player is. It puts everything within reach into the bag, and <code>Taken</code> has what came in this step. What the player put down stays until they went away once, and <code>WasRefused</code> says that the bag is full.
 </li>
@@ -3928,22 +3931,22 @@ return Offers.CountNumbers(owned, wearsHeadLamp ? [headLamp] : [])[&quot;light&q
 </li>
 <li>Without upgrades, <code>NumberCounter.Count(numbers, sources)</code> is enough.
 </li>
-<li>In a game, these records come from a data file, as in <code>games/CommonGround/src/Cellar/CellarFiles.cs</code>. Then <code>UpgradesCheck.ThrowIfWrong</code> finds names that are wrong, with their line.
+<li>In a game, these records come from a data file, as in <code>games/Spaces/src/QuestsAndThings/Upgrades</code>. Then <code>UpgradesCheck.ThrowIfWrong</code> finds names that are wrong, with their line.
 </li>
 </ul>
 <h2 id="fights-and-enemies">Fights and enemies</h2>
-<p><strong>Find your kind of game first.</strong> Take the parts of its row, and start from its corner. The last column is what the engine does not have. A game that needs that <a href="Engine-Systems.html#the-rule">stops and asks</a>.</p>
+<p><strong>Find your kind of game first.</strong> Take the parts of its row, and begin with its place, which <a href="#take-places-from-common-ground"><code>add</code></a> copies into your game. The last column is what the engine does not have. A game that needs that <a href="Engine-Systems.html#the-rule">stops and asks</a>.</p>
 <p><code>FightViews</code> and <code>MapViews</code> <a href="#draw-heroes-enemies-and-hearts">draw all of them</a>.</p>
 <div class="table"><table>
-<tr><th>Your game</th><th>Parts</th><th><code>--like</code></th><th>Not there</th></tr>
-<tr><td><strong>Run, jump and shoot,</strong> as in Mega Man</td><td><code>TileMaps</code>, <code>Platforming</code>, <code>Fights</code>, <code>Enemies</code> · <a href="#run-and-jump">Run and jump</a>, <a href="#fights-seen-from-the-side">Fights seen from the side</a>, <a href="#waves-and-a-boss">A boss</a></td><td><code>hillside</code></td><td>Ladders, enemies that follow through a level, new weapons with other numbers</td></tr>
-<tr><td><strong>Run and jump without fights</strong></td><td><code>TileMaps</code>, <code>Platforming</code> · <a href="#run-and-jump">Run and jump</a></td><td><code>hillside</code>, without its enemies</td><td>Ladders, swimming, ropes</td></tr>
-<tr><td><strong>Stay alive in a crowd,</strong> as in Vampire Survivors</td><td><code>TileMaps</code>, <code>TopDown</code>, <code>Fights</code>, <code>Enemies</code> · <a href="#weapons-that-fire-by-themselves">Weapons that fire by themselves</a>, <a href="#waves-and-a-boss">Waves</a>, <a href="#things-to-pick-up-and-enemies-that-split">Things to pick up</a></td><td><code>green</code></td><td>Experience and levels</td></tr>
-<tr><td><strong>Rounds against waves and a boss,</strong> seen from above</td><td>The same, with <a href="#describe-moves-and-enemies">moves of the hero</a></td><td><code>green</code></td><td></td></tr>
-<tr><td><strong>An adventure with fights,</strong> as in Zelda</td><td>The same, and <code>Travel</code>, <code>Conversations</code>, <code>Finds</code>, <code>Quests</code>, <code>SavedGames</code> · <a href="#go-from-one-area-to-another">Areas</a>, <a href="#quests-doors-keys-and-chests">Quests and chests</a>, <a href="#things-in-a-bag-and-a-chest">A bag</a></td><td><code>lane</code></td><td>Shops</td></tr>
-<tr><td><strong>A dungeon that is different each time,</strong> as in Hades</td><td><code>TileMaps</code>, <code>TopDown</code>, <code>Fights</code>, <code>Enemies</code>, <code>LevelPlans</code>, <code>MapRooms</code>, <code>JointedFigures</code>, <code>Inventory</code>, <code>Numbers</code>, <code>Traps</code> · <a href="#rooms-in-3d">Rooms in 3D</a>, <a href="#numbers-that-things-and-upgrades-change">Upgrades</a></td><td><code>cellar</code> for the rooms and the bag, <code>green</code> for the fights</td><td>Shops, experience</td></tr>
-<tr><td><strong>Talk and explore, without fights</strong></td><td><code>TileMaps</code>, <code>TopDown</code>, <code>Conversations</code>, <code>Finds</code>, <code>Quests</code>, <code>SavedGames</code> · <a href="#talk-to-people">Talk to people</a>, <a href="#quests-doors-keys-and-chests">Quests and chests</a>, <a href="#things-in-a-bag-and-a-chest">A bag</a></td><td><code>lane</code></td><td>Shops</td></tr>
-<tr><td><strong>Battles in turns on a map,</strong> as in Fire Emblem</td><td><code>Battles</code>, <code>BattleViews</code> · <a href="#battles-in-turns">Battles in turns</a></td><td><code>yard</code></td><td>Hit chances, cover, levels of a character</td></tr>
+<tr><th>Your game</th><th>Parts</th><th>Place to add</th><th>Not there</th></tr>
+<tr><td><strong>Run, jump and shoot,</strong> as in Mega Man</td><td><code>TileMaps</code>, <code>Platforming</code>, <code>Fights</code>, <code>Enemies</code> · <a href="#run-and-jump">Run and jump</a>, <a href="#fights-seen-from-the-side">Fights seen from the side</a>, <a href="#waves-and-a-boss">A boss</a></td><td><code>fights/from-the-side</code></td><td>Ladders, enemies that follow through a level, new weapons with other numbers</td></tr>
+<tr><td><strong>Run and jump without fights</strong></td><td><code>TileMaps</code>, <code>Platforming</code> · <a href="#run-and-jump">Run and jump</a></td><td><code>moving/run-and-jump</code></td><td>Ladders, swimming, ropes</td></tr>
+<tr><td><strong>Stay alive in a crowd,</strong> as in Vampire Survivors</td><td><code>TileMaps</code>, <code>TopDown</code>, <code>Fights</code>, <code>Enemies</code> · <a href="#weapons-that-fire-by-themselves">Weapons that fire by themselves</a>, <a href="#waves-and-a-boss">Waves</a>, <a href="#things-to-pick-up-and-enemies-that-split">Things to pick up</a></td><td><code>the-crowd</code></td><td>Experience and levels</td></tr>
+<tr><td><strong>Rounds against waves and a boss,</strong> seen from above</td><td>The same, with <a href="#describe-moves-and-enemies">moves of the hero</a></td><td><code>fights/from-above</code></td><td></td></tr>
+<tr><td><strong>An adventure with fights,</strong> as in Zelda</td><td>The same, and <code>Travel</code>, <code>Conversations</code>, <code>Finds</code>, <code>Quests</code>, <code>SavedGames</code> · <a href="#go-from-one-area-to-another">Areas</a>, <a href="#quests-doors-keys-and-chests">Quests and chests</a>, <a href="#things-in-a-bag-and-a-chest">A bag</a></td><td><code>fights/from-above</code>, <code>quests-and-things/quests-keys-and-chests</code></td><td>Shops</td></tr>
+<tr><td><strong>A dungeon that is different each time,</strong> as in Hades</td><td><code>TileMaps</code>, <code>TopDown</code>, <code>Fights</code>, <code>Enemies</code>, <code>LevelPlans</code>, <code>MapRooms</code>, <code>JointedFigures</code>, <code>Inventory</code>, <code>Numbers</code>, <code>Traps</code> · <a href="#rooms-in-3d">Rooms in 3D</a>, <a href="#numbers-that-things-and-upgrades-change">Upgrades</a></td><td><code>fights/in-a-3d-room</code>, <code>levels/levels-that-change</code></td><td>Shops, experience</td></tr>
+<tr><td><strong>Talk and explore, without fights</strong></td><td><code>TileMaps</code>, <code>TopDown</code>, <code>Conversations</code>, <code>Finds</code>, <code>Quests</code>, <code>SavedGames</code> · <a href="#talk-to-people">Talk to people</a>, <a href="#quests-doors-keys-and-chests">Quests and chests</a>, <a href="#things-in-a-bag-and-a-chest">A bag</a></td><td><code>story/talking</code>, <code>quests-and-things/quests-keys-and-chests</code></td><td>Shops</td></tr>
+<tr><td><strong>Battles in turns on a map,</strong> as in Fire Emblem</td><td><code>Battles</code>, <code>BattleViews</code> · <a href="#battles-in-turns">Battles in turns</a></td><td><code>fights/on-a-grid</code></td><td>Hit chances, cover, levels of a character</td></tr>
 <tr><td><strong>A role-playing game with a party in a row,</strong> as in the first Final Fantasy</td><td></td><td></td><td>Battles without a map, a party, experience, shops</td></tr>
 <tr><td><strong>Beat up one after the other in a street,</strong> as in Streets of Rage</td><td></td><td></td><td>Walking into the depth of a street seen from the side</td></tr>
 <tr><td><strong>Two players who fight each other</strong></td><td></td><td></td><td>A gamepad for each player</td></tr>
@@ -3951,7 +3954,7 @@ return Offers.CountNumbers(owned, wearsHeadLamp ? [headLamp] : [])[&quot;light&q
 <ul>
 <li><strong>Best results, music and a manual</strong> go with every row: <a href="#a-list-of-the-best-results">a list of the best results</a>, <a href="#music-that-follows-the-game">music that follows the game</a> and <a href="#the-manual-inside-the-game">the manual inside the game</a>.
 </li>
-<li><strong>When two rows fit,</strong> start from the one with the harder part, and take the other's parts from a second new game that you make beside it.
+<li><strong>When two rows fit,</strong> add the places of both, and begin with the one that has the harder part. <a href="#take-places-from-common-ground">Put them together</a> as step 5 says.
 </li>
 <li><strong>A game that is in no row</strong> may still work. Look for each of its systems in <a href="Engine-Systems.html#systems-that-the-engine-has">the list</a>.
 </li>
@@ -3961,14 +3964,17 @@ return Offers.CountNumbers(owned, wearsHeadLamp ? [headLamp] : [])[&quot;light&q
 <tr><th>Small game</th><th>What is in it</th><th>Lines of C#</th></tr>
 <tr><td><code>MeadowGame.cs</code>, <code>MeadowFile.cs</code></td><td>From above: a swing, and enemies with a mind</td><td>234</td></tr>
 <tr><td><code>RoundGame.cs</code></td><td>From above: a weapon that fires by itself, waves, a boss, things to pick up</td><td>220</td></tr>
-<tr><td><code>RidgeGame.cs</code>, <code>RidgeFile.cs</code></td><td>From the side: running, jumping, throwing, and a beetle</td><td>193</td></tr>
+<tr><td><code>RatGame.cs</code>, <code>RatFile.cs</code>, <code>RatPicture.cs</code></td><td>From above with pictures of the library: a smith who swings, rats, a toad that spits, a boss with a bar, and hearts</td><td>278</td></tr>
+<tr><td><code>RidgeGame.cs</code>, <code>RidgeFile.cs</code></td><td>From the side: running, jumping, throwing, and a beetle</td><td>217</td></tr>
+<tr><td><code>BarnGame.cs</code>, <code>BarnFile.cs</code></td><td>A battle in turns with pictures and sounds, which plays by itself</td><td>116</td></tr>
 <tr><td><code>GateGame.cs</code></td><td>A battle in turns against the computer</td><td>200</td></tr>
 <tr><td><code>ChestGame.cs</code></td><td>A bag and a chest with a page</td><td>108</td></tr>
 <tr><td><code>RobotGame.cs</code></td><td>A room in 3D, and somebody with joints who walks in it</td><td>112</td></tr>
 <tr><td><code>CellarStory.cs</code></td><td>A chest, a key, a door and a quest, without pictures</td><td>90</td></tr>
+<tr><td><code>GiftStory.cs</code></td><td>Two people who give and take, a chest, a gate and the page with the quests, without pictures</td><td>106</td></tr>
 <tr><td><code>BearGame.cs</code></td><td>Music that follows the game, and a list of the best results</td><td>120</td></tr>
 </table></div>
-<p>They are in <code>tests/Shvlchck.Samples.Tests/Guide</code>. A corner of Common Ground has about 290 to 700 lines, because it also has pictures, sounds, choices and texts. What draws a map, everybody on it, hearts and the bar of a boss is in the engine. When your own code gets much longer than that, look for a part of the engine that you missed.</p>
+<p>They are in <code>tests/Shvlchck.Samples.Tests/Guide</code>. A whole game also has a title screen, settings, pictures, sounds and texts. Three that AI models made in this way, <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/dev/systems/New-Games.md#the-trial">one with a fight, one with cards and one with a truck</a>, have 1,200 to 1,500 lines each, without empty ones and comments. What draws a map, everybody on it, hearts and the bar of a boss is in the engine. When your own code gets much longer than that, look for a part of the engine that you missed.</p>
 <h3 id="the-three-parts">The three parts</h3>
 <p>These are for every game in which somebody is hit:</p>
 <div class="table"><table>
@@ -3981,7 +3987,7 @@ return Offers.CountNumbers(owned, wearsHeadLamp ? [headLamp] : [])[&quot;light&q
 <pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj&quot; /&gt;</code></pre>
 <pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.Fights/Shvlchck.Fights.csproj&quot; /&gt;</code></pre>
 <pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj&quot; /&gt;</code></pre>
-<p><code>games/CommonGround/src/Green</code> has a heroine who swings and rolls among rats, boars and toads that attack, and a badger with three stages, with pictures, hearts and sounds. The next examples are parts of a smaller game with the same rules. Its code is in <code>MeadowGame.cs</code> and <code>MeadowFile.cs</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>meadow-game</code> there.</p>
+<p>The next examples are parts of a small game, in which somebody fights rats and a boar on a meadow. Its code is in <code>MeadowGame.cs</code> and <code>MeadowFile.cs</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>meadow-game</code> there.</p>
 <h3 id="describe-moves-and-enemies">Describe moves and enemies</h3>
 <p><strong>A move is a row of parts, one after the other.</strong> Everything that somebody does in a fight is a move, such as a swing or a roll. This is <code>moves.json</code>:</p>
 <pre><code>{
@@ -4027,7 +4033,7 @@ return Offers.CountNumbers(owned, wearsHeadLamp ? [headLamp] : [])[&quot;light&q
 <li><strong><code>stopsFor</code></strong> lists the moves that can cut a part short, such as <code>&quot;stopsFor&quot;: [&quot;roll&quot;]</code>.
 </li>
 </ul>
-<p><strong>Shots and clouds</strong> have lists of their own in <code>moves.json</code>. This is a toad that spits, from Common Ground:</p>
+<p><strong>Shots and clouds</strong> have lists of their own in <code>moves.json</code>. This is a toad that spits:</p>
 <pre><code>&quot;spit&quot;: { &quot;tilesPerSecond&quot;: 5.5, &quot;tiles&quot;: 8, &quot;size&quot;: 0.35, &quot;damage&quot;: 1, &quot;push&quot;: { &quot;tiles&quot;: 0.8, &quot;seconds&quot;: 0.15 }, &quot;canBeSweptAway&quot;: true }</code></pre>
 <ul>
 <li><strong>A shot</strong> under <code>shots</code> ends at walls, after its <code>tiles</code>, or when it hits. With <code>canBeSweptAway</code>, a <code>strike</code> of the other side removes it. <code>turnsDegreesPerSecond</code> lets it follow somebody, and <code>leaves</code> names a cloud that it leaves where it ends.
@@ -4176,7 +4182,7 @@ CountBeatenRats();</code></pre>
 </li>
 </ul>
 <h3 id="waves-and-a-boss">Waves and a boss</h3>
-<p>A round is a row of waves, often with a boss at the end. The next examples are parts of another small game in the same meadow: rats come through the corners, and then an old boar. Its code is in <code>RoundGame.cs</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>round-game</code> there. <code>games/CommonGround/src/Green</code> is a whole round with pictures, sounds and three difficulties.</p>
+<p>A round is a row of waves, often with a boss at the end. The next examples are parts of another small game in the same meadow: rats come through the corners, and then an old boar. Its code is in <code>RoundGame.cs</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>round-game</code> there.</p>
 <p>This is <code>waves.json</code>:</p>
 <pre><code>{
   &quot;$schema&quot;: &quot;../../../../schemas/waves.schema.json&quot;,
@@ -4259,7 +4265,7 @@ fight.EndStep();</code></pre>
 <ul>
 <li><strong><code>own</code></strong> is for something that only your game knows, such as walls that close in: <code>{ &quot;kind&quot;: &quot;own&quot;, &quot;name&quot;: &quot;push-walls&quot;, &quot;seconds&quot;: 2 }</code>. While <code>fighter.Part</code> is an <code>OwnPart</code> with that name, your game does it, and <code>PartProgress</code> says how much of it is over.
 </li>
-<li><strong><code>fighter.Interrupt(&quot;stuck&quot;)</code></strong> begins a move from outside, such as when the badger of Common Ground dashes into a hole. List such moves in <code>gameBegins</code> of the enemy.
+<li><strong><code>fighter.Interrupt(&quot;stuck&quot;)</code></strong> begins a move from outside, such as when a boss dashes into a hole. List such moves in <code>gameBegins</code> of the enemy.
 </li>
 </ul>
 <h3 id="things-to-pick-up-and-enemies-that-split">Things to pick up, and enemies that split</h3>
@@ -4310,7 +4316,7 @@ fight.AddWeapon(hero, weapons, &quot;sling&quot;);</code></pre>
 </li>
 </ul>
 <h3 id="fights-seen-from-the-side">Fights seen from the side</h3>
-<p>Moves, hits, warnings and <code>EnemyGroup</code> work the same way from the side. This is what differs. The examples are parts of a small game with a hero who runs, jumps and throws stones at a beetle. Its code is in <code>RidgeGame.cs</code> and <code>RidgeFile.cs</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>ridge-game</code> there. <code>games/CommonGround/src/Hillside</code> has the same with frogs, bees, toads that spit, pictures and sounds.</p>
+<p>Moves, hits, warnings and <code>EnemyGroup</code> work the same way from the side. This is what differs. The examples are parts of a small game with a hero who runs, jumps and throws stones at a beetle. Its code is in <code>RidgeGame.cs</code> and <code>RidgeFile.cs</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>ridge-game</code> there. <code>RidgePicture.cs</code> draws the same game with <a href="#draw-heroes-enemies-and-hearts">pictures of the library</a>.</p>
 <p><strong>Say that the fight is seen from the side.</strong> Everything else follows from that. An <code>enemies.json</code> for the other view is refused:</p>
 <pre><code>fight = new Fight(StepsPerSecond, map.IsLineFree, isSeenFromTheSide: true);
 enemies = new EnemyGroup(fight, kinds, map, random, StepsPerSecond);</code></pre>
@@ -4399,26 +4405,38 @@ enemies = new EnemyGroup(fight, kinds, map, random, StepsPerSecond);</code></pre
 <p><code>Shvlchck.FightViews</code> draws a fight from the pictures that your game names, and <code>Shvlchck.MapViews</code> the ground below it:</p>
 <pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj&quot; /&gt;</code></pre>
 <pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.MapViews/Shvlchck.MapViews.csproj&quot; /&gt;</code></pre>
-<p>These are the fields of the green in Common Ground:</p>
+<p>The next examples are parts of a small fight with pictures of the library: a smith with a hammer, rats, a toad and a boar. Its code is in <code>RatGame.cs</code>, <code>RatFile.cs</code> and <code>RatPicture.cs</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>rat-game</code> there. These are the fields of its picture:</p>
 <pre><code>private readonly MapGround ground;
-private readonly HeroPicture heroine;
+private readonly HeroPicture smith;
 private readonly EnemyPictures enemies;
+private readonly FightPicture standing;
 private readonly AttackPicture attacks;
 private readonly HeartsPicture hearts;
 private readonly BossBar bossBar;</code></pre>
 <p>Each gets its part of a data file, here <code>look.json</code>:</p>
-<pre><code>heroine = new HeroPicture(
-    tools.Data, look.Heroine, field.Moves, tools.Graphics, tools.StepsPerSecond, GreenField.Swing, GreenField.Roll);
-enemies = new EnemyPictures(
-    tools.Data, look.Enemies, LookFile.FileName, look.SecondsOfWhite, tools.Graphics, tools.StepsPerSecond);
-standing = new FightPicture(ground, heroine, enemies);
-attacks = new AttackPicture(look.Attacks, LookFile.FileName);
-hearts = HeartsPicture.Load(tools.Data, HeartsFileName, tools.Graphics);
-bossBar = BossBar.Load(tools.Data, BossBarFileName, tools.Graphics);</code></pre>
-<p>In each step, tell them what happened. In <code>Draw</code>, the order of the lines is the order in the picture:</p>
-<pre><code>standing.Draw(frame, view, field.Heroine, field.Enemies.All, blend);
-attacks.Draw(frame, field.Fight, blend);
-hearts.DrawOnGround(frame, field.Enemies.Things, blend);</code></pre>
+<pre><code>RatLook look = data.Read(RatLook.FileName, RatLook.Format);
+ground = MapGround.Load(data, &quot;ground.json&quot;, game.Map, graphics);
+smith = new HeroPicture(data, look.Smith, game.Moves, graphics, stepsPerSecond, RatGame.Swing);
+enemies = new EnemyPictures(data, look.Enemies, RatLook.FileName, look.SecondsOfWhite, graphics, stepsPerSecond);
+standing = new FightPicture(ground, smith, enemies);
+attacks = new AttackPicture(look.Attacks, RatLook.FileName);
+hearts = HeartsPicture.Load(data, &quot;hearts.json&quot;, graphics);
+bossBar = BossBar.Load(data, &quot;boss-bar.json&quot;, graphics);</code></pre>
+<p>In each step, tell them what happened:</p>
+<pre><code>smith.Step(game.Smith);
+
+foreach (Enemy enemy in game.Enemies.All)
+{
+    enemies.Step(enemy);
+}</code></pre>
+<p>In <code>Draw</code>, the order of the lines is the order in the picture:</p>
+<pre><code>standing.Draw(frame, view, game.Smith, game.Enemies.All, blend);
+attacks.Draw(frame, game.Fight, blend);
+hearts.DrawOnGround(frame, game.Enemies.Things, blend);
+
+// What is not on the map comes last.
+hearts.Draw(frame, game.Smith.Health, game.Smith.MostHealth);
+bossBar.Draw(frame, game.Enemies);</code></pre>
 <div class="table"><table>
 <tr><th>Part</th><th>What it draws</th></tr>
 <tr><td><code>HeroPicture</code>, <code>EnemyPictures</code></td><td>Everybody seen from above: walking, each move, white for a moment after a hit, and fading when beaten</td></tr>
@@ -4429,19 +4447,15 @@ hearts.DrawOnGround(frame, field.Enemies.Things, blend);</code></pre>
 <tr><td><code>BossBar</code></td><td>The health of the boss who is after the hero, from <code>boss-bar.json</code></td></tr>
 <tr><td><code>FightSounds</code></td><td>The sounds of a fight: swings, warnings, hits, and somebody who was beaten</td></tr>
 </table></div>
-<p><code>green/look.json</code> and <code>hillside/look.json</code> in Common Ground have a complete example, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/src/Green/GreenPicture.cs"><code>GreenPicture.cs</code></a> and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/src/Hillside/HillsidePicture.cs"><code>HillsidePicture.cs</code></a> the whole code. Every name of an animation that a file asks for and the pictures do not have is a mistake with its file, found when the game loads.</p>
+<p><code>RidgePicture.cs</code> beside it draws a fight seen from the side. <code>look.json</code> in <code>rat-game</code> and in <code>ridge-pictures</code> says what everybody looks like. Every name of an animation that a file asks for and the pictures do not have is a mistake with its file, found when the game loads.</p>
+<p><strong>When a picture calls its movements something else,</strong> nothing has to be drawn again. Write a file with animations of your own beside <code>look.json</code>. It names the same picture and the same cells, with the names that the fight asks for. <code>smith-fight.json</code> in <code>rat-game</code> does that for the smith of the library: <code>stand</code>, <code>walk</code>, <code>run</code>, <code>swing</code>, <code>hurt</code> and <code>beaten</code>, each with <code>-down</code>, <code>-right</code>, <code>-up</code> and <code>-left</code>.</p>
+<p><strong><code>FightPicture</code> sorts only the hero, the enemies and the things on the map.</strong> For a fight with other people in it, sort everybody yourself with <a href="#draw-a-map-seen-from-above"><code>MapOrder</code></a>, and draw each with <code>HeroPicture</code>, <code>EnemyPictures</code> or <code>WalkingPicture</code>.</p>
 <h3 id="a-crowd-and-enemies-with-a-home">A crowd, and enemies with a home</h3>
 <p>Not every fight comes in <a href="#waves-and-a-boss">waves</a>. <code>EnemyCrowd</code> keeps as many enemies on the map as the player wants, and <code>EnemyHomes</code> lets some live at a place and come back after a while. Both need marks in the map:</p>
-<pre><code>&quot;crowd&quot;: {
-  &quot;enemy&quot;: &quot;rat&quot;,
-  &quot;sizes&quot;: [5, 10, 20, 50, 100, 200, 300, 500, 800],
-  &quot;arrivesAt&quot;: &quot;arrival&quot;,
-  &quot;tilesFromHero&quot;: 7,
-  &quot;arriveInSecond&quot;: 40
-},</code></pre>
-<pre><code>&quot;residents&quot;: { &quot;kinds&quot;: [&quot;boar&quot;, &quot;toad&quot;], &quot;secondsUntilNew&quot;: 12, &quot;tilesFromHero&quot;: 7 },</code></pre>
-<pre><code>homes.Step(Enemies, Heroine.Feet);
-crowd.Step(Fight, Enemies, Heroine.Feet, WantedCount);</code></pre>
+<pre><code>&quot;crowd&quot;: { &quot;enemy&quot;: &quot;small-red-block&quot;, &quot;sizes&quot;: [300, 600, 1000], &quot;arrivesAt&quot;: &quot;new&quot;, &quot;tilesFromHero&quot;: 8, &quot;arriveInSecond&quot;: 60 },</code></pre>
+<pre><code>&quot;homes&quot;: { &quot;kinds&quot;: [&quot;rat&quot;, &quot;toad&quot;, &quot;old-boar&quot;], &quot;secondsUntilNew&quot;: 12, &quot;tilesFromHero&quot;: 5 },</code></pre>
+<pre><code>homes.Step(Enemies, Player.Feet);</code></pre>
+<pre><code>crowd.Step(Fight, Enemies, Player.Feet, WantedCount);</code></pre>
 <ul>
 <li><strong><code>FillAll</code> and <code>FillAtOnce</code></strong> put everybody on the map when a fight begins.
 </li>
@@ -4492,7 +4506,7 @@ crowd.Step(Fight, Enemies, Heroine.Feet, WantedCount);</code></pre>
 <pre><code>boxes = start.ShowsBoxes ? new FightView() : null;</code></pre>
 <pre><code>boxes?.Draw(frame, fight);</code></pre>
 <p>Start the game with <code>--show-boxes</code>, or give that to <a href="Command-Line.html#run">the run command</a> to see it in screenshots:</p>
-<pre><code>dotnet run --project games/CommonGround/src -- green --show-boxes</code></pre>
+<pre><code>dotnet run --project games/Spaces/src -- fights/from-above --show-boxes</code></pre>
 <div class="table"><table>
 <tr><th>Color</th><th>What it is</th></tr>
 <tr><td>Yellow</td><td>The player</td></tr>
@@ -4516,7 +4530,7 @@ boxes?.Draw(frame, waves, hero);</code></pre>
 <tr><td><code>Shvlchck.LevelPlans</code></td><td>Which room follows which, new each time</td><td><a href="#rooms-that-are-different-each-time">Rooms that are different each time</a></td></tr>
 <tr><td><code>Shvlchck.Traps</code>, <code>Shvlchck.TrapViews</code></td><td>Holes, soft walls, a bell, and walls that close in, and their pictures</td><td><a href="#holes-soft-walls-and-other-traps">Holes, soft walls and other traps</a></td></tr>
 </table></div>
-<p>Each works without the others. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/src/Cellar/README.md">The cellar of Common Ground</a> uses the first three together, and <a href="#start-from-a-corner">a new game can start from it</a>.</p>
+<p>Each works without the others. Common Ground has a space for each of the first three: <code>levels/rooms-in-3d</code>, <code>figures/with-joints</code> and <code>levels/levels-that-change</code>.</p>
 <h3 id="a-room-from-a-map">A room from a map</h3>
 <pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.MapRooms/Shvlchck.MapRooms.csproj&quot; /&gt;</code></pre>
 <p>Solid tiles become walls. A tile with a mark can be something else, such as a pillar or a pit:</p>
@@ -4548,7 +4562,7 @@ robot!.Draw(frame, frame.Blend, feet, view);</code></pre>
 </li>
 <li><strong>Make the <code>RoomMeshes</code> anew when the room changes,</strong> and dispose the old ones. The pictures stay in the <code>PictureShelf</code>.
 </li>
-<li><strong><code>WallThings.Place</code></strong> chooses models for the back wall, the top of walls and pillars, by chance but the same for the same number. <code>ModelsFile</code> and <code>ModelShelf</code> make such models from boxes and flat pictures in a file. The cellar shows both.
+<li><strong><code>WallThings.Place</code></strong> chooses models for the back wall, the top of walls and pillars, by chance but the same for the same number. <code>ModelsFile</code> and <code>ModelShelf</code> make such models from boxes and flat pictures in a file. <code>levels/rooms-in-3d</code> has such models.
 </li>
 <li><strong><code>SoftSpot</code></strong> is a soft dark spot below somebody, for a light that throws no shadows. <a href="#sprites-that-stand-in-a-3d-world">A standing sprite</a> shows what lies on the ground.
 </li>
@@ -5305,9 +5319,10 @@ for (int point = 0; point &lt; fighter.Health; point++)
 </ul>
 <h4 id="show-a-battle">Show a battle</h4>
 <p><code>BattleTurns</code> in <code>Shvlchck.Battles</code> does what the game above does by hand: it hands the turn to the player or lets the computer think, and waits until the picture has shown everything. <code>Shvlchck.BattleViews</code> draws it:</p>
-<pre><code>picture = new BattlePicture(
-    tools.Data, look.Battle, YardLook.FileName, GroundFileName, Field.File, Field.Battle, tools.Graphics, tools.StepsPerSecond);</code></pre>
-<pre><code>picture.Step(Field.Turns.Events, Field.Turns.Way);</code></pre>
+<pre><code>picture = new BattlePicture(start.Data, look.Battle, BarnLook.FileName, &quot;ground.json&quot;, file, battle, devices.Graphics, stepsPerSecond);
+words = new BattleWords(look.Texts, look.Battle, BarnLook.FileName);
+sounds = new BattleSounds(start.Data, look.Sounds, devices.Mixer);</code></pre>
+<pre><code>picture.Step(turns.Events, turns.Way);</code></pre>
 <div class="table"><table>
 <tr><th>Part</th><th>What it does</th></tr>
 <tr><td><code>BattlePicture</code></td><td>Draws the map, everybody on it, and what the choice of the player would do. <code>FindPlace</code> says where on the map the mouse is</td></tr>
@@ -5315,7 +5330,7 @@ for (int point = 0; point &lt; fighter.Health; point++)
 <tr><td><code>BattleWords</code></td><td>Writes the lines above and below, such as what an action would do. All sentences come from a file</td></tr>
 <tr><td><code>BattleSounds</code></td><td>Plays a sound for each action and for what happens</td></tr>
 </table></div>
-<p>Figures, colors, times and sentences are in <code>look.json</code> of <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/docs/man/README.md#the-yard">the yard of Common Ground</a>, which is a battle with all of it. <a href="#start-from-a-corner">A new game can start from it</a> with <code>--like yard</code>.</p>
+<p>Figures, colors, times and sentences are in <code>look.json</code> of this small battle, which <code>BarnGame.cs</code> shows with pictures of the library. Its data is in the folder <code>barn-game</code> beside it. To let a player choose, <a href="#take-places-from-common-ground">add</a> the place <code>fights/on-a-grid</code>, which has the same battle with blocks.</p>
 <h3 id="what-the-parts-for-games-with-turns-cannot-do">What the parts for games with turns cannot do</h3>
 <ul>
 <li>A battle has no chance, no cover, no areas that hit several at once, nobody who is hidden, no more than two sides, and nothing that hurts in every turn. Nobody strikes back in the turn of the other side. Everybody stands on a grid, so a party in a row against a monster is not possible.
@@ -6372,7 +6387,7 @@ tips.Step();</code></pre>
 <p>In an exported game, players can change every file in <code>data/</code>: pictures, sounds, songs, fonts, texts, levels, scenes and numbers. A game that can be portable has this without any code. The engine looks for each file in <code>mods/</code> beside the game first, then in <code>data/game/</code> of a portable game, and then inside the program. <a href="Exporting.html#files-that-players-can-change">Files that players can change</a> says what players see.</p>
 <p><strong>A mistake in a changed file never stops the game.</strong> <code>GameData.Read</code> and everything that the engine loads by the name of a file, such as <code>Image.Load</code>, <code>Sound.Load</code>, <code>Song.Load</code> and <code>EnemiesFile.Load</code>, use the game's own file then, and the engine shows a message with the file and the line. It does the same for <code>game.json</code>, <code>input.json</code> and the menus.</p>
 <p><strong>Your part is a mistake that only your code finds,</strong> such as a map without the mark where the hero begins, and files that are read in the middle of the game. <code>TileMap.Load</code> belongs there too, because its map is a part of a file that was read before. Put the code that reads and checks them into <code>ReadChecked</code>. When a changed file has a mistake, it runs again with the original:</p>
-<pre><code>            Corner = data.ReadChecked(() =&gt; Flow.Corner!.Create(tools));</code></pre>
+<pre><code>Space = data.ReadChecked(() =&gt; Flow.Space.Create!(loaded.Tools));</code></pre>
 <ul>
 <li><code>throw DataMistake.In(&quot;levels.json&quot;, &quot;There is no 'start' on the map. Add one.&quot;)</code> names the file and what to do. Its code is <code>SHV3008</code>.
 </li>
@@ -6383,7 +6398,7 @@ tips.Step();</code></pre>
 <li>Mistakes in the game's own files are errors as always.
 </li>
 </ul>
-<p>A test puts changed files into a folder of its own and calls <code>UseChangedFiles</code>. A game made with <code>--like</code> has such a test already. It breaks every file and goes everywhere:</p>
+<p>A test puts changed files into a folder of its own and calls <code>UseChangedFiles</code>. <code>ChangedFilesTests</code> of Common Ground breaks every file and goes everywhere:</p>
 <pre><code>        GameData data = GameData.OpenFolder(DataFolder);
         data.UseChangedFiles(folder.FullPath);
         return data;</code></pre>
@@ -6490,7 +6505,7 @@ music.Step(screen: page is null ? MusicScreen.Playing : MusicScreen.Menu);</code
 <tr><td>The song to end after a race, and begin with the next one</td><td><code>End()</code> or <code>End(waitsForTune: true)</code>, and <code>Restart()</code></td></tr>
 <tr><td>A calm beginning after the player starts again</td><td><code>CalmDown()</code></td></tr>
 </table></div>
-<p>Its random numbers are its own, so a game plays the same with and without music. In tests, look at <code>Mood</code>, <code>Place</code> and <code>RequestedTune</code>, and put <code>music.ReportState(state.AddGroup(&quot;music&quot;))</code> into the state report. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/docs/man/README.md">Common Ground</a> has one song for all its corners, in <code>src/Shared/CornerMusic.cs</code>.</p>
+<p>Its random numbers are its own, so a game plays the same with and without music. In tests, look at <code>Mood</code>, <code>Place</code> and <code>RequestedTune</code>, and put <code>music.ReportState(state.AddGroup(&quot;music&quot;))</code> into the state report. A new game made with <code>--with music</code> has one song for all its places, in <code>GameMusic</code> of its main class.</p>
 <h3 id="stop-a-sound-let-it-echo-or-make-it-in-code">Stop a sound, let it echo, or make it in code</h3>
 <p><code>PlayEffect</code> gives back a <code>PlayingSound</code>. Most games do not need it. Its <code>SecondsPlayed</code> says how far the sound is, <code>IsPlaying</code> whether it is still heard, and <code>Stop</code> ends it early. After the end, all of them are harmless.</p>
 <p>An echo belongs to a place, such as a cave. Make one <code>SoundEcho</code> for each place, keep it, and give it to every sound there. <code>PlayEffect</code>, <code>PlayLoop</code> and voices take it. <code>EchoSettings</code> can be the type of a value in your data files:</p>
@@ -6787,11 +6802,9 @@ public void TheTitleScreenWaitsUntilThePlayerChoosesPlay()
 </li>
 </ul>
 <h2 id="larger-examples">Larger examples</h2>
-<p>These games show how the parts of the engine work together. <strong>Copy only from <code>games/Spaces</code>, which is Common Ground, and from the corners of <code>games/CommonGround</code>.</strong></p>
+<p>These games show how the parts of the engine work together. <strong>Copy only from <code>games/Spaces</code>, which is Common Ground.</strong></p>
 <ul>
 <li><code>games/Spaces</code> is a map with a space for each system, from moving to menus, made of plain blocks and lines. Each subspace has at most 300 lines of code, uses no other one, and has its data in a folder with the same name, such as <code>src/Fights/FromAbove</code> with <code>src/data/fights/from-above</code>. <code>dotnet run --project games/Spaces/src -- fights/from-above</code> starts right there, and <a href="#take-places-from-common-ground"><code>add</code></a> copies one into your game.
-</li>
-<li><code>games/CommonGround</code> is the Common Ground before it. It has a corner for each kind of enemy, move or fight that the engine has, so far <a href="#fights-and-enemies">enemies that attack, waves and a boss</a>, <a href="#fights-seen-from-the-side">a hillside seen from the side</a>, <a href="#battles-in-turns">a battle in turns</a>, <a href="#quests-doors-keys-and-chests">a lane with a quest</a> that leads through these three, and <a href="#rooms-in-3d">a cellar in 3D</a> with <a href="#things-in-a-bag-and-a-chest">a bag</a>. Its music follows all corners, and its best results have a page. Each corner is a folder of its own, such as <code>src/Green</code> with <code>src/data/green</code>, and <a href="#start-from-a-corner">a new game can start from it</a>.
 </li>
 <li><code>games/Blank</code> is the nearly empty game that the <code>new</code> command copies. It has everything that <code>--with</code> offers.
 </li>

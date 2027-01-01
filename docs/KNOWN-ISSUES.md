@@ -87,21 +87,19 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Finding a way knows only walls and one goal. It works for boxes that are smaller than a tile.
 - A conversation has no faces or colors within a text, and cannot show a number such as a price. It has at most three choices.
 - A saved game holds facts, whole numbers and tiles, but no texts. A slot can be saved again, but not emptied.
-- [Quests, chests and keys](man/AI-Guide.md#quests-doors-keys-and-chests) have been used in one small place, the lane of [Common Ground](../games/CommonGround/docs/man/README.md#the-lane). What somebody carries is only names and numbers, and no map or arrow shows where to go.
+- [Quests, chests and keys](man/AI-Guide.md#quests-doors-keys-and-chests) have only been used in small games and examples. What somebody carries is only names and numbers, and no map or arrow shows where to go.
 - The check that a game can be finished believes what it is told about code, such as who can be beaten. It does not look at what a conversation forbids, or at the order in which its parts can begin, so it can miss a mistake there.
-- To finish the quest of the lane, all three other corners have to be won, the green with all of its six waves and the badger.
-- A game made with `--like lane` gets all five corners, because the quest leads through four of them and the menu names all. No game can start from two corners of your choice.
 
 ## Rooms in 3D, figures with joints and the inventory
 
-- [These parts](man/AI-Guide.md#rooms-in-3d) have been used in [ActionRoguelite](#actionroguelite) and in the small cellar of [Common Ground](../games/CommonGround/docs/man/README.md#the-cellar), and in no other game.
+- [These parts](man/AI-Guide.md#rooms-in-3d) have been used in [ActionRoguelite](#actionroguelite) and in small spaces of Common Ground, and in no other game.
 - A room has no stairs, slopes or second floor, and its walls do not stop the light of a lamp.
 - A figure with joints is made of flat pictures. It looks right from the side and up to 60 degrees from above. Its feet do not find uneven ground, and a hand does not reach for something by itself.
 - One figure can have up to 8 MB of pictures. The heroine of ActionRoguelite is close to that.
 - Every plan of rooms can be finished, but whether it is fair or fun depends on the rules in the file.
 - The page with a bag does not scroll, and has no shop, no weights and no things that need more than one square.
 - The page on which the player chooses an upgrade is drawn by the game. The engine only says what can be on it.
-- Holes, soft walls, the bell and walls that close in, and warnings on the ground in 3D, are in no corner of Common Ground. [The guide](man/AI-Guide.md#holes-soft-walls-and-other-traps) has a small example of each.
+- Holes, soft walls, the bell and walls that close in, and warnings on the ground in 3D, are in no space of Common Ground. [The guide](man/AI-Guide.md#holes-soft-walls-and-other-traps) has a small example of each.
 
 ## ActionRoguelite
 
@@ -157,10 +155,12 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The part that draws a hero seen from above knows two moves, a swing and a roll.
 - A boss that is wider than a tile finds no way around walls. It goes straight to the hero.
 - Things that enemies leave cannot be kept, and the numbers of a weapon cannot change while the game runs.
-- On the green of Common Ground, the badger covers its own warning when it stands on it.
+- A wide boss covers its own warning when it stands on it.
+- `FightPicture` sorts only the hero, the enemies and the things on the map. A fight with other people in it needs [its own order](man/AI-Guide.md#draw-heroes-enemies-and-hearts).
+- Enemies that fly, seen from above, go around fences and walls like everybody else.
+- The pictures of a hero and of enemies need movements with exact names, such as `swing` and `beaten`. For a picture with other names, a game writes an animation file of its own.
 - Seen from the side, nobody follows the hero through a level, and nobody makes room for others.
 - A hero who jumps cannot climb ladders, swim or jump off walls, and fighters cannot ride on moving platforms.
-- In the pictures of Common Ground, she throws as if she stood still, also while she runs or jumps.
 - An enemy that dashes along a wall can slide a little beside the area that its warning showed.
 - The warning of a shot that follows somebody shows it as if it flew straight.
 - In a large crowd, those in front partly cover the warnings on the ground.
@@ -214,10 +214,14 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 - [The parts for cars and roads](man/AI-Guide.md#cars-and-roads) have been used in one whole racing game and in [Common Ground](../games/Spaces/src/Racing/README.md). Nobody has said yet how their cars feel to drive.
 - The races of the engine have been used only in Common Ground, where nobody has raced by hand yet. So it is not known whether the levels are too easy or too hard.
+- `PlainCards` clears the picture and uses a camera of its own, so cards on a painted place need [their own drawing](man/AI-Guide.md#painted-places). A card can be at most 100 units high, and nothing says that cards are still being dealt.
 - The cards of the engine have been used only in Common Ground and in a small example. Nobody has dragged one with a real mouse or a gamepad yet. Flat cards like a fan need pictures, because texts cannot turn.
 - A computer driver who creeps up behind a car that stands still can get stuck there, and is put back on the road after a few seconds.
 - A car has four wheels, and its front wheels steer. There is no handbrake, no damage and no way to change gears by hand.
 - Wheels stand only on ground that never moves, and not on platforms or other cars.
+- Things that are put beside a road by hand do not say which entry of the file they come from, and `SingleThing` has a place on the ground and none along the road. A map of the track needs a `RaceTrack`, so a game without a race draws its own.
+- A course whose checkpoints count in any order still ends at the highest one.
+- There is no sound of an engine that any game can take.
 - A road always goes around once. It has no crossings, bridges, forks or loose ends, and its corners do not lean.
 - The camera behind a car looks for walls, but not for other cars, so one can be in the way.
 
@@ -231,8 +235,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The computer opponent is for two sides. It thinks one turn and one answer ahead, so it would be weak in chess. A game can let it try several guesses of what is hidden, but it plans its own turn as if the first guess were true, and draws no conclusions from what the other side did. It cannot count on chance.
 - [Battles in turns](man/AI-Guide.md#battles-in-turns) have no chance, no cover, nobody who is hidden, no areas that hit several at once and no more than two sides, and they need a map.
 - When the aim of a battle is to drive everybody off, the computer may keep its last one out of reach until the rounds run out.
-- Nobody has listened to the music of Common Ground yet. It is the song of the forest from one of our older games. Whether a fight in the turn of the others sounds good in the yard, a person has to judge.
-- In the yard of Common Ground, the pictures of the figures can cover the tile behind them, because people are taller than a tile.
+- In a battle with pictures, the figures can cover the tile behind them, because people are taller than a tile.
 - The tool that measures games cannot be used by a game with [a folder of its own](man/README.md#where-a-game-can-be).
 
 ## Drag and drop

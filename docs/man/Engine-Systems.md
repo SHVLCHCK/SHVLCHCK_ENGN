@@ -178,7 +178,7 @@ Engine version: <the version on the badge in the engine's README.md>
 
 ## A game that begins as a copy
 
-The best way is not to copy a whole game. Make a nearly empty one with [`new`](Command-Line.md#new), and copy the places of Common Ground that it needs with [`add`](Command-Line.md#add). All of them have only the engine's systems. [`new` with `--like`](Command-Line.md#start-from-a-corner-of-the-old-common-ground) is the older way, from a corner of the Common Ground in `games/CommonGround`.
+The best way is not to copy a whole game. Make a nearly empty one with [`new`](Command-Line.md#new), and copy the places of Common Ground that it needs with [`add`](Command-Line.md#add). All of them have only the engine's systems.
 
 The rule is the same for a game that somebody starts by copying another one from `games/`. A prototype that is copied to `games/<Name>` ends up one folder less deep, so every path in it that leads out of the game's folder needs one `../` less. A copy may keep what the copied game has, and you may change its rules, data, levels, texts and pictures. Do not add a system that the engine does not have, do not bring one over from another game, and do not grow one that came with the copy. In the list at the end, name the systems that came with the copy.
 

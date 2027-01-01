@@ -50,13 +50,17 @@ dotnet run --project engine -- add
 dotnet run --project engine -- add fights/from-above
 dotnet run --project engine -- placeholders .
 dotnet run --project engine -- swap placeholder_sword sounds/my-sword.wav .
+dotnet run --project engine -- pictures
+dotnet run --project engine -- pictures smith .
+dotnet run --project engine -- effects
+dotnet run --project engine -- effects campfire .
 dotnet run --project engine -- sounds .
 dotnet run --project engine -- figures .
 dotnet run --project engine -- manual . artifacts/manual.html
 dotnet run --project engine -- export .
 ```
 
-The first one opens a window for a person, and does not end by itself. `add` alone lists the places of Common Ground, each a small working example of a system of the engine, and with a name it copies that place into this game. Do that before you write a fight, a quest or a bag from nothing. "Take places from Common Ground" in the guide says how. `placeholders` lists the blocks and plain sounds that still wait for real ones, and `swap` puts a picture or a sound in the place of one. If the build says that SDL3 is missing, run `dotnet run --project engine -- setup` once.
+The first one opens a window for a person, and does not end by itself. `add` alone lists the places of Common Ground, each a small working example of a system of the engine, and with a name it copies that place into this game. Do that before you write a fight, a quest or a bag from nothing. "Take places from Common Ground" in the guide says how. `placeholders` lists the blocks and plain sounds that still wait for real ones, and `swap` puts a picture or a sound in the place of one. `pictures` lists the library of finished pictures, such as people, animals, houses and things, and `effects` the library of effects, such as fire, smoke, sparks and rain. With a name and `.`, each copies one into this game. Look at both lists before you draw something yourself or leave it plain. If the build says that SDL3 is missing, run `dotnet run --project engine -- setup` once.
 
 ## What is here
 
@@ -88,4 +92,5 @@ What is different from the guide:
 - Use names that say what a thing is or does, and always put `{ }` around the body of `if`, `for`, `foreach` and `while`. The build reports missing ones.
 - Change `docs/man/README.md` when the game or its controls change. The game shows it under "How to play", one page for each heading with `##`, and an export also puts it into the download as a web page. `check` finds what the page cannot show. How the page looks is in `src/data/manual-page.json`.
 - Every C# file begins with two lines with dates as YYMMDD, `// 261226_code` and `// 261226_documentation`. The first is the day the code last changed, the second the day the comments last changed. Update only the line that applies, or both when you change both. A new file gets both. Use the local date of the person's computer.
+- In a comment of an XML file such as a `.csproj`, never write two hyphens beside each other. The build stops there.
 - Commit or push only when the person asks for it.

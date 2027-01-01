@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../schemas/quests.schema.json",
+  "formatVersion": 1,
+  "quests": [
+    {
+      "id": "cake",
+      "name": "A cake for the garden",
+      "beginsWith": ["baker-gave-a-cake"],
+      "steps": [
+        { "doneWith": ["opened-garden-gate"], "says": "Open the gate of the garden. The key is in the chest." },
+        { "doneWith": ["shared-the-cake"], "says": "Take the cake to the beekeeper." }
+      ],
+      "finished": "The beekeeper has the cake."
+    }
+  ]
+}

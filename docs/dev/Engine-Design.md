@@ -105,7 +105,7 @@ These hold for the whole engine. Each system's page has its own.
 src/          the engine's libraries, and src/Shared with a few lines that several compile into themselves
 tools/        the commands (Shvlchck.Cli), and programs that measure, draw pixel art or make references for tests
 build/        build settings for every program made with the engine, also outside this repository
-games/        Common Ground in games/Spaces, the one before it in games/CommonGround, the one that a new game copies in games/Blank, Starter in games/Starter, and our newest game in games/prototypes
+games/        Common Ground in games/Spaces, the one that a new game copies in games/Blank, Starter in games/Starter, and our newest game in games/prototypes
 editors/      SFXEDTR and the shelf
 schemas/      descriptions of the engine's data files, made from the code
 tests/        a test project for each library, game and editor

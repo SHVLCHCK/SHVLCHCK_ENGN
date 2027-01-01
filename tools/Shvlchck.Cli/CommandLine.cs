@@ -59,11 +59,6 @@ internal sealed class CommandLine(
                              there and never changes the engine.
                                --with <extras>        What it has from the start, such as --with music,best-times: music,
                                                       best-times and pictures (somebody from the library who walks around).
-                               --like <corner>        Start from a corner of the old games/CommonGround, such as --like green:
-                                                      green (seen from above, with waves of enemies), hillside (seen
-                                                      from the side, with jumps), yard (a battle in turns), cellar (rooms
-                                                      in 3D, a bag and a chest) or lane (a story with a quest, which has
-                                                      all five).
           add                List the places of Common Ground, each with a sentence that says what is in it.
           add <place> <program>
                              Copy a place into a game with everything that it needs, such as fights/from-above. It is on
@@ -153,7 +148,7 @@ internal sealed class CommandLine(
                 return await setup.RunAsync(AppContext.BaseDirectory);
 
             case ["new", string name, .. string[] words] when NewOptions.Read(words) is NewOptions options:
-                return newGame.Run(AppContext.BaseDirectory, name, options.GameFolder, options.Corner, options.Extras);
+                return newGame.Run(AppContext.BaseDirectory, name, options.GameFolder, options.Extras);
 
             case ["add"]:
                 return add.List(AppContext.BaseDirectory);
@@ -277,7 +272,6 @@ internal sealed class CommandLine(
             [] => "No command was given.",
             ["setup", ..] => "The setup command takes no arguments.",
             ["new", ..] => "The new command takes the game's name, such as StarCatch, and then a folder if the game should be outside the engine's. "
-                + "With --like and the name of a corner at the end, such as --like green, it starts from that corner of games/CommonGround. "
                 + "With --with and the names of extras, such as --with music,best-times, it has them from the start.",
             ["add", ..] => $"The add command takes the name of a place, such as fights/from-above, and then the game's folder if you are not in it. "
                 + $"{AddCommand.ReplaceOption} or {AddCommand.NeedsOption} comes last.",

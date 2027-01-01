@@ -241,3 +241,4 @@ The documents get smaller, and Common Ground is built again with all of the engi
 - [27.1.0.22](R27.01.00.22.md): step 147 (F20), a small map in IMGEDTR to draw on with fences and walls, and a cartoon bee that beats its wings.
 - [27.1.0.23](R27.01.00.23.md): step 148 (F21), a PNG dragged onto IMGEDTR becomes a picture of the library, and new pictures are kept, redone or removed.
 - [27.1.0.24](R27.01.00.24.md): step 149 (F22), IMGEDTR gets its cartridge on the shelf, a download for Windows, and a manual with pictures.
+- [27.1.0.25](R27.01.00.25.md): step 150 (F23), three fresh AIs make a game each, and `new --like` leaves with the old Common Ground.

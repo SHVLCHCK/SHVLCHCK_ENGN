@@ -1,6 +1,6 @@
 # Common Ground
 
-A map of everything that the SHVLCHCK engine can do. Each place on it is a **space**, which shows one part of the engine with plain blocks and lines, so that people and AI models can see how it works and copy it. [The Common Ground before this one](../../../CommonGround/docs/man/README.md) stays until all that it shows is here too. The command `new` with `--like` still copies from it.
+A map of everything that the SHVLCHCK engine can do. Each place on it is a **space**, which shows one part of the engine with plain blocks and lines, so that people and AI models can see how it works and copy it.
 
 ![The map, with Common Ground in the middle and its spaces around it](img/map.png)
 

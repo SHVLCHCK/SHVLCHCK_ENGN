@@ -8,7 +8,7 @@ A dungeon game with a village, in which a heroine with a shovel digs through tun
 
 **[Download it from the Releases page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases)**, or [start it from the source](docs/man/README.md#start-the-game). The manual has [the controls](docs/man/README.md#controls), and [the plan](../../../docs/dev/Engine-Design.md#the-history-of-the-steps) says how the game was made.
 
-**Do not copy from this game.** Its rooms in 3D, figures with joints, plans of nights, holes, warnings, moving walls, upgrades and bag are parts of [the engine](../../../docs/man/AI-Guide.md#rooms-in-3d) now, which every game can use. New games copy from [Common Ground](../../CommonGround/README.md), whose cellar shows them.
+**Do not copy from this game.** Its rooms in 3D, figures with joints, plans of nights, holes, warnings, moving walls, upgrades and bag are parts of [the engine](../../../docs/man/AI-Guide.md#rooms-in-3d) now, which every game can use. New games copy from [Common Ground](../../Spaces/docs/man/README.md), which shows them.
 
 - [How it is released](release/GitHub-Release.md)
 

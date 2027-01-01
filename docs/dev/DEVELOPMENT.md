@@ -437,15 +437,14 @@ Chests, doors and quests are in `src/Shvlchck.Finds` and `src/Shvlchck.Quests`. 
 ```sh
 dotnet test --project tests/Shvlchck.Finds.Tests
 dotnet test --project tests/Shvlchck.Quests.Tests
-dotnet test --project tests/Shvlchck.CommonGround.Tests
+dotnet test --project tests/Shvlchck.Spaces.Tests
 ```
 
 `moving.from-above` and `fights.from-above` in [the recorded runs](#the-recorded-runs-of-common-ground) show whether a change alters how somebody walks.
 
-Drawing a map, with fences, things and people, is in `src/Shvlchck.MapViews`, and a story on a map in `src/Shvlchck.StoryMaps`. The fence of Common Ground is drawn by a program from `games/CommonGround/art/world`, and a test compares it:
+Drawing a map, with fences, things and people, is in `src/Shvlchck.MapViews`, and a story on a map in `src/Shvlchck.StoryMaps`. Their tests, and one that draws a whole map:
 
 ```sh
-dotnet run --project games/CommonGround/art -- games/CommonGround
 dotnet test --project tests/Shvlchck.MapViews.Tests
 dotnet test --project tests/Shvlchck.StoryMaps.Tests
 dotnet test --project tests/Shvlchck.Graphics.Tests -- --filter-class "*MapGroundDrawingTests"
@@ -459,17 +458,11 @@ dotnet test --project tests/Shvlchck.Graphics.Tests -- --filter-class "*MapGroun
 dotnet test --project tests/Shvlchck.Fights.Tests
 dotnet test --project tests/Shvlchck.Platforming.Tests
 dotnet test --project tests/Shvlchck.Enemies.Tests
-dotnet test --project tests/Shvlchck.CommonGround.Tests
+dotnet test --project tests/Shvlchck.Spaces.Tests
+dotnet test --project tests/Shvlchck.Samples.Tests -- --filter-class "*RatGameTests" "*RidgePictureTests" "*BarnGameTests"
 ```
 
-[The trials](../../tests/Shvlchck.Enemies.Tests/Trials/README.md) are enemies and weapons of many kinds of games as files. Look at them before you change a format. `RandomFightTests` play an hour of random fights, and `DuelTests` let each enemy of the trials fight the same duels and compare how they end. [The recorded runs](#the-recorded-runs-of-common-ground) show whether a change alters how somebody fights, runs and jumps. Start a game with `--show-boxes` to [see the boxes](../man/AI-Guide.md#see-the-boxes-of-a-fight). A corner of `games/CommonGround` has a folder of its own in `src` and in `src/data` and one line in `src/Shared/CornerList.cs`, and uses no other corner. `CornerRulesTests` checks it. [The Fights agent](../../.github/agents/SHVLCHCK-Fights.agent.md#rules-for-common-ground) has the rules.
-
-`new --like green` makes a game from the real files of a corner, so a change to Common Ground changes such games too. `tools/Shvlchck.Cli/New/Corners` leaves out the other corners and whatever nobody uses any more. Paragraphs that belong to some corners only have a mark above them, such as `// Only with the lane.`. After a change to `games/CommonGround`, run these too. The second one builds and plays a game from each corner and takes a few minutes:
-
-```sh
-dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*NewLikeCornerTests"
-dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*LikeCornerBuildTests"
-```
+[The trials](../../tests/Shvlchck.Enemies.Tests/Trials/README.md) are enemies and weapons of many kinds of games as files. Look at them before you change a format. `RandomFightTests` play an hour of random fights, and `DuelTests` let each enemy of the trials fight the same duels and compare how they end. [The recorded runs](#the-recorded-runs-of-common-ground) show whether a change alters how somebody fights, runs and jumps. Start a game with `--show-boxes` to [see the boxes](../man/AI-Guide.md#see-the-boxes-of-a-fight). The last line plays and draws the fights of [the guide](../man/AI-Guide.md#fights-and-enemies), which use pictures of the library.
 
 ## Change Common Ground or what new games begin with
 
@@ -503,11 +496,10 @@ dotnet test --project tests/Shvlchck.Traps.Tests
 dotnet test --project tests/Shvlchck.Graphics.Tests -- --filter-class "*TrapViewDrawingTests"
 ```
 
-The tests of ActionRoguelite and of the cellar in Common Ground show whether a game still looks and plays the same. The person in the cellar is made from blocks, and its flat pictures, such as the walls and the things in the bag, by the program that also draws the fence:
+The tests of ActionRoguelite and of Common Ground show whether a game still looks and plays the same. The person with joints in Common Ground is made from blocks:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- figures games/CommonGround
-dotnet run --project games/CommonGround/art -- games/CommonGround
+dotnet run --project tools/Shvlchck.Cli -- figures games/Spaces
 ```
 
 ## Change the physics

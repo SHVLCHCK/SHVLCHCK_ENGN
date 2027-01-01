@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../schemas/battle.schema.json",
+  "formatVersion": 1,
+  "aim": { "kind": "holdOut", "lastRound": 4 },
+  "legend": {
+    ".": {},
+    "=": {},
+    "f": { "isClosed": true },
+    "T": { "isClosed": true, "stopsThrows": true },
+    "x": { "mark": "gate" },
+    "S": { "fighter": "smith" },
+    "B": { "fighter": "beekeeper" },
+    "r": { "fighter": "rat", "side": "enemies" }
+  },
+  "rows": [
+    "ffffffffffff",
+    "f.T........f",
+    "f...S....r.f",
+    "f..B..====xx",
+    "f........r.f",
+    "f.T........f",
+    "ffffffffffff"
+  ],
+  "arrivals": [
+    { "round": 2, "mark": "gate", "fighter": "rat" }
+  ]
+}

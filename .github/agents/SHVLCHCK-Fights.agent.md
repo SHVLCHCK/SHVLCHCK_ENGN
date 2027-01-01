@@ -15,7 +15,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Own `src/Shvlchck.Fights`, `src/Shvlchck.Enemies`, `src/Shvlchck.FightViews`, `src/Shvlchck.Platforming`, `src/Shvlchck.Finds`, `src/Shvlchck.Quests` and `src/Shvlchck.Records`, the test project of each, `GameMusic` in `src/Shvlchck.Music`, and `games/CommonGround` with the part of the `new` command that copies its corners. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, and with the [Game Data agent](SHVLCHCK-GameData.agent.md) for the formats of files. Battles in turns belong to the [Turns agent](SHVLCHCK-Turns.agent.md). A game that only uses these libraries needs [the guide](../../docs/man/AI-Guide.md#fights-and-enemies) and not this file.
+Own `src/Shvlchck.Fights`, `src/Shvlchck.Enemies`, `src/Shvlchck.FightViews`, `src/Shvlchck.Platforming`, `src/Shvlchck.Finds`, `src/Shvlchck.Quests` and `src/Shvlchck.Records`, the test project of each, `GameMusic` in `src/Shvlchck.Music`. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, and with the [Game Data agent](SHVLCHCK-GameData.agent.md) for the formats of files. Battles in turns belong to the [Turns agent](SHVLCHCK-Turns.agent.md). A game that only uses these libraries needs [the guide](../../docs/man/AI-Guide.md#fights-and-enemies) and not this file.
 
 [Fights](../../docs/dev/systems/Fights.md), [The crowd](../../docs/dev/systems/The-Crowd.md), [Moving](../../docs/dev/systems/Moving.md), [Quests and things](../../docs/dev/systems/Quests-and-Things.md) and [Sound](../../docs/dev/systems/Sound.md) have the decisions that hold, with their reasons, and what is still weak.
 
@@ -53,21 +53,7 @@ Each of these has tests.
 
 ## Rules for Common Ground
 
-A new system gets a subspace in [the new Common Ground](../../games/Spaces/docs/man/README.md#add-a-space), `games/Spaces`. [The Spaces agent](SHVLCHCK-Spaces.agent.md) has its rules, and those of `new` and `add`. The rules below are for the one before it, `games/CommonGround`, which stays as long as `new --like` copies from it. It gets no new corners.
-
-- **Others copy from it.** So it has no system of its own. When a corner needs one, it goes into the engine, or the corner does without. That includes everything that draws: `src/Shared` has only what connects the corners to the menus, the music and the story.
-- **No corner uses another one,** and none has more than 700 lines of C#. `CornerRulesTests` checks both. When a corner gets longer, move what another game could use into the engine, and do not raise the limit.
-- **`new --like` makes its copies from the real files.** What nobody uses any more is left out by itself. Only a paragraph of a shared file that belongs to some corners needs a mark:
-
-  | Mark | What it does |
-  |---|---|
-  | `// Only with the lane.` above a paragraph | The paragraph, up to the next empty line, is only in games like the lane |
-  | `// Only with the green or the hillside.` as the third line of a file | The whole file is only in games like these |
-  | `// Only in Common Ground.` | No new game gets it |
-
-- **In its manual,** say "the" and the name of the corner wherever something belongs only there, because the copy keeps or drops paragraphs and rows by that.
-
-- **The pictures of the fence are drawn** by `games/CommonGround/art`. A test compares them. New games get the pictures and not the program.
+A new system gets a subspace in [the new Common Ground](../../games/Spaces/docs/man/README.md#add-a-space), `games/Spaces`. [The Spaces agent](SHVLCHCK-Spaces.agent.md) has its rules, and those of `new` and `add`.
 
 ## Changing a public name
 
@@ -75,9 +61,9 @@ Games that others made keep these names. Change one only with the user's yes, wi
 
 ## Verification
 
-Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, and `tests/Shvlchck.CommonGround.Tests`. In addition:
+Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, and `tests/Shvlchck.Spaces.Tests`. In addition:
 
 - **For `Enemies` or `Fights`,** `DuelTests` in `tests/Shvlchck.Enemies.Tests`, the recorded runs in `tests/Shvlchck.Spaces.Tests`, and what [the development guide](../../docs/dev/DEVELOPMENT.md#change-fights-and-enemies) lists. Measure how long a step of a large crowd takes before and after.
 - **For `Platforming`,** the recorded runs in `tests/Shvlchck.Spaces.Tests`.
 - **For `GameMusic` and `Records`,** `tests/Shvlchck.ActionRoguelite.Tests` and `tests/Shvlchck.Spaces.Tests`.
-- **For Common Ground or the copies of its corners,** `NewLikeCornerTests`, `CornerMarksTests` and `LikeCornerBuildTests` in `tests/Shvlchck.Cli.Tests`. The last one builds a game from each corner and takes a few minutes.
+- **For the fights of Common Ground,** `tests/Shvlchck.Spaces.Tests`, and `tests/Shvlchck.Places.Tests`, which copies each place into an empty game. The examples of the guide are `RatGameTests` and `RidgePictureTests` in `tests/Shvlchck.Samples.Tests`.

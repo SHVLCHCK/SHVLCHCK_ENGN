@@ -1,0 +1,106 @@
+{
+  "formatVersion": 1,
+  "battle": {
+    "viewTilesWide": 14,
+    "viewTilesHigh": 9,
+    "mapTilesUp": 0.35,
+    "things": { "f": "fence", "T": "tree", "=": "path", "x": "path" },
+    "figures": {
+      "smith": {
+        "name": "Smith",
+        "look": { "animations": ["pictures/smith/smith.json"], "shadowTilesWide": 0.85, "shadowTilesDown": 0.16 },
+        "signsTilesUp": 2.3,
+        "act": "strike",
+        "hurt": "hit",
+        "out": "leave"
+      },
+      "beekeeper": {
+        "name": "Beekeeper",
+        "look": { "animations": ["pictures/beekeeper/beekeeper.json"], "shadowTilesWide": 0.8, "shadowTilesDown": 0.16 },
+        "signsTilesUp": 2.2,
+        "act": "strike",
+        "hurt": "hit",
+        "out": "leave"
+      },
+      "rat": {
+        "name": "Rat",
+        "look": { "animations": ["pictures/rat/rat.json"], "shadowTilesWide": 0.75, "shadowTilesDown": 0.16 },
+        "signsTilesUp": 1.15,
+        "act": "attack",
+        "hurt": "dazed",
+        "out": "beaten"
+      }
+    },
+    "conditions": { "braced": { "color": "#f4f4f4", "text": "loses 1 less until the next turn" } },
+    "seconds": { "tile": 0.13, "fastTile": 0.07, "act": 0.6, "toHit": 0.25, "change": 0.35, "leave": 0.45, "turn": 0.5 },
+    "colors": {
+      "place": "#5fa8ff55",
+      "way": "#bfe0ffb0",
+      "pointer": "#ffffff",
+      "chosen": "#ffd257",
+      "target": "#ff5a3c",
+      "foreseen": "#ff9d2e",
+      "heroHealth": "#5bd66b",
+      "enemyHealth": "#e8574a",
+      "lostHealth": "#3a3a3a"
+    }
+  },
+  "pointing": { "secondsBeforeRepeat": 0.28, "secondsBetweenRepeats": 0.08 },
+  "sounds": { "actions": { "hammer": "sounds/bump.wav" }, "events": { "lostHealth": "sounds/bump.wav" } },
+  "texts": {
+    "welcome": "Keep the rats out until round 4 is over.",
+    "ends": {
+      "enemiesAreOut": "The rats are gone.",
+      "heldOut": "You held out.",
+      "heroesAreOut": "The rats have the barn.",
+      "protectedIsOut": "They got somebody.",
+      "roundsRanOut": "The time is over."
+    },
+    "choice": "{level}. Begin: {choose}.",
+    "levels": { "easy": "Easy", "normal": "Normal", "hard": "Hard" },
+    "top": "Keep the rats out.   Round {round} of {last}.   {turn}",
+    "ownTurn": "Your turn",
+    "otherTurn": "Their turn",
+    "help": "Do it: {choose}.  Back: {back}.  Action: {next-action}.  Next person: {next-person}.  End the turn: {end-turn}.",
+    "actions": { "hammer": "swing the hammer", "brace": "brace", "bees": "throw bees" },
+    "usesLeft": " ({count} left)",
+    "foreseen": {
+      "go": "Go here.",
+      "finish": "Do nothing more this turn.",
+      "choose": "Choose: {name}.",
+      "nobody": "Choose somebody.",
+      "loses": "{name} loses {count}.",
+      "gets": "{name} gets {count} back.",
+      "out": "{name} is driven off.",
+      "pushed": "{name} is pushed.",
+      "nothing": "Nothing happens."
+    },
+    "refusals": {
+      "battleIsOver": "The battle is over.",
+      "nobodyThere": "Nobody is there.",
+      "notTheirTurn": "It is not their turn.",
+      "isOut": "They are gone.",
+      "isNotHereYet": "They are not here yet.",
+      "missesTurn": "They miss this turn.",
+      "isFinished": "They have done everything this turn.",
+      "hasGone": "They went already this turn.",
+      "hasNotGone": "There is no way to take back.",
+      "hasRun": "They ran, and can do nothing else.",
+      "cannotGo": "They cannot go.",
+      "standsThere": "They stand there already.",
+      "outOfReach": "That is too far to go, or no way leads there.",
+      "placeIsTaken": "Somebody is there.",
+      "doesNotHaveAction": "They cannot do that.",
+      "noUsesLeft": "There is none left.",
+      "targetIsSelf": "That is not for oneself.",
+      "targetIsNotSelf": "That is only for oneself.",
+      "targetIsFriend": "That is a friend.",
+      "targetIsNoFriend": "That is only for friends.",
+      "targetNeedsNothing": "That would change nothing.",
+      "targetIsNotBeside": "No free tile beside them is near enough.",
+      "targetIsTooFar": "They are too far away.",
+      "targetIsNotStraightAhead": "They are not straight ahead.",
+      "somethingIsInTheWay": "Something is in the way."
+    }
+  }
+}

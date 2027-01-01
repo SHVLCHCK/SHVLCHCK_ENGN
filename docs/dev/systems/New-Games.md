@@ -58,9 +58,32 @@ A new game begins nearly empty. It takes the places that it needs from Common Gr
 - **`swap` changes the name in the code, the data and the tests,** deletes the old files, and refuses a picture without a movement that the game uses.
 - **Files with only numbers and texts need no swap.** They are named at the end of the list.
 
+**The old way is gone**
+
+- **Until 27.1.0.24, `new --like` copied a corner of an older Common Ground,** a small game with finished pictures. It brought along what nobody asked for, such as its heroine. It left after [the trial](#the-trial).
+
+## The trial
+
+On 2027-01-01, three fresh AIs (Claude Sonnet 5.6, medium effort) each made a game from one sentence, with only the commands and the guide.
+
+| | Honey Run | Lantern Tricks | Parcel Run |
+|---|---|---|---|
+| What it is | Seen from above: honey from five hives for the baker, with wasps | Cards against the computer, in a painted room at night | A truck in 3D brings three parcels before the time runs out |
+| Minutes | 12.0 | 9.9 | 10.1 |
+| Lines of C# without comments and empty lines | 1,256 | 1,460 | 1,227 |
+| Its own tests | 29 pass | 30 pass | 37 pass |
+| Stand-ins left | None | 2 sounds of the menu | 2 sounds of the menu, and blocks, because the engine has no 3D models |
+
+- **All three can be played to the end,** look different from each other, and have no system of their own that the engine has.
+- **With pictures of the library, music and best times,** the game seen from above looks at least as finished as one from a corner.
+- [What step 150 settled](../Plan.md#what-step-150-settled) has all numbers and how sure they are.
+
 ## What is still weak
 
 - A place is a working example and not half a game. To join two places into one, somebody has to move code.
+- The title screens of new games look alike until somebody changes `menus.json`.
+- None of the three AIs of the trial used the library of effects. The guide and the instructions of a new game name it now, and nobody has tried whether that is enough.
+- A new game's instructions say to run nothing in the folder of the engine, but `new` has to run there.
 - The red blocks, walls and doors need a picture each, with a few lines of code. `swap` cannot do that.
 - `swap` takes pictures of the library and single files, but no whole set, such as walls for a map.
 
@@ -69,7 +92,7 @@ A new game begins nearly empty. It takes the places that it needs from Common Gr
 - [Take places from Common Ground](../../man/AI-Guide.md#take-places-from-common-ground) and [A picture instead of a block](../../man/AI-Guide.md#a-picture-instead-of-a-block) in the guide, and [the commands](../../man/Command-Line.md)
 - [The rules for these parts](../../../.github/agents/SHVLCHCK-Spaces.agent.md)
 
-**History:** step 142.
+**History:** steps 142 and 150.
 
 ***
 

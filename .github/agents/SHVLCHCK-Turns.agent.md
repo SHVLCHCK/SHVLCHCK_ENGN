@@ -22,7 +22,7 @@ Turned Earth proved them, and Call a Spade the guessing. [The computer's turn](.
 ## Boundaries
 
 - **`Grids`, `TurnPlanning` and `Measuring` do not know each other.** `Grids` depends on `Core` and `Graphics`, `TurnPlanning` only on `Core`, and `Measuring` on nothing of the engine. Only `Battles` and `BattleViews` depend on them. `PublicApiTests` checks it.
-- **`Battles` draws nothing and does not know `Shvlchck.Fights`,** in which everybody moves at the same time. `BattleViews` shows a battle, with `MapViews` for the map and the figures. It never decides anything: it follows the events and tells `BattleTurns` whether it still shows them. The yard of Common Ground is the example.
+- **`Battles` draws nothing and does not know `Shvlchck.Fights`,** in which everybody moves at the same time. `BattleViews` shows a battle, with `MapViews` for the map and the figures. It never decides anything: it follows the events and tells `BattleTurns` whether it still shows them. `BarnGame.cs` of the guide's examples and the space `fights/on-a-grid` of Common Ground show it.
 - **No game carries the tool.** Only a program beside a game refers to it.
 - **A grid knows no map, person or rule.** A game answers its questions with a struct (`IGridGround`, `IGridCover`).
 - **The planner knows no game.** It sees `ITurnGame` and nothing else, so it must never need to know what a tile, a card or a piece is.
@@ -65,4 +65,4 @@ Any change to the order of the search, to how equal scores are handled or to how
 
 ## Verification
 
-Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, `tests/Shvlchck.Spaces.Tests` and `tests/Shvlchck.CommonGround.Tests`. For a change to battles alone, `tests/Shvlchck.Battles.Tests` and `tests/Shvlchck.CommonGround.Tests` are enough. Then compare battles from before and after as [the development guide](../../docs/dev/DEVELOPMENT.md#change-the-parts-for-games-with-turns) says.
+Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, and `tests/Shvlchck.Spaces.Tests`. For a change to battles alone, `tests/Shvlchck.Battles.Tests`, `tests/Shvlchck.BattleViews.Tests` and `BarnGameTests` of the guide's examples are enough. Then compare battles from before and after as [the development guide](../../docs/dev/DEVELOPMENT.md#change-the-parts-for-games-with-turns) says.

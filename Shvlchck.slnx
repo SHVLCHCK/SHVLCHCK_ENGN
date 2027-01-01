@@ -69,8 +69,6 @@
     <Project Path="tools/Shvlchck.Walk/Shvlchck.Walk.csproj" />
   </Folder>
   <Folder Name="/games/">
-    <Project Path="games/CommonGround/art/CommonGround.Art.csproj" />
-    <Project Path="games/CommonGround/src/CommonGround.csproj" />
     <Project Path="games/Blank/src/Blank.csproj" />
     <Project Path="games/Starter/src/Starter.csproj" />
     <Project Path="games/prototypes/ActionRoguelite/art/ActionRoguelite.Art.csproj" />
@@ -98,7 +96,6 @@
     <Project Path="tests/Shvlchck.Cars.Tests/Shvlchck.Cars.Tests.csproj" />
     <Project Path="tests/Shvlchck.ChaseCameras.Tests/Shvlchck.ChaseCameras.Tests.csproj" />
     <Project Path="tests/Shvlchck.Cli.Tests/Shvlchck.Cli.Tests.csproj" />
-    <Project Path="tests/Shvlchck.CommonGround.Tests/Shvlchck.CommonGround.Tests.csproj" />
     <Project Path="tests/Shvlchck.Composing.Tests/Shvlchck.Composing.Tests.csproj" />
     <Project Path="tests/Shvlchck.Core.Tests/Shvlchck.Core.Tests.csproj" />
     <Project Path="tests/Shvlchck.Courses.Tests/Shvlchck.Courses.Tests.csproj" />

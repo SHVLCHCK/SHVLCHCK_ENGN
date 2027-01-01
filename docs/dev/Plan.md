@@ -52,65 +52,55 @@ This page says what we build next: the steps that are still to come, the rules f
 | [147. Make sets and draw the map](#what-step-147-settled) | Done | A fenced yard with a gate | Opus 5.6 | medium |
 | [148. Add images of your own](#what-step-148-settled) | Done | Your own image in the library | Sonnet 5.6 | medium |
 | [149. Finish IMGEDTR](#what-step-149-settled) | Done | IMGEDTR stands on the shelf | Opus 5.6 | medium |
-| [150. Let fresh AIs make three games](#the-next-step) | Next | Three small games that do not look alike | Opus 5.6 | medium |
-| [151. Close the round and release](#part-5-image-editor-and-release) | Waiting | A release on main | Opus 5.6 | high |
+| [150. Let fresh AIs make three games](#what-step-150-settled) | Done | Three small games that do not look alike | Opus 5.6 | medium |
+| [151. Close the round and release](#the-next-step) | Next | A release on main | Opus 5.6 | high |
 
 Status is one of Waiting, Next, In progress, Done or Proposal. The plan of the round calls these steps F1 to F24, so step 128 is F3. Since csb changed the order on 2027-01-01, step 138 is the first half of F18, step 139 is F13, and step 146 is F19b, which is new. Steps 1 to 125 were finished before this round.
 
-After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the game CarRacing2. [The roadmap](../ROADMAP.md) has everything after that.
+After the round comes this, in the order that csb chose on 2027-01-01: the card game [Aetherfall 2b](#not-in-a-step-yet), then [the Soundtrack Editor](#not-in-a-step-yet), perhaps other old experiments of csb's, and then the game CarRacing2. [The roadmap](../ROADMAP.md) has everything after that.
 
 ***
 
 ## The next step
 
-### Step 150: Let fresh AIs make three games
+### Step 151: Close the round and release
 
-Step F23 of [the foundation round](#part-5-image-editor-and-release). Its version is 27.1.0.25.
+Step F24 of [the foundation round](#part-5-image-editor-and-release), the last one. It ends with version 27.1.1.0 on `main`.
 
-**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the trial decides whether the old way of copying leaves for good, so the games must be judged fairly and not by their numbers alone. Taking the old Common Ground out touches the command line, the guide and many tests, and a mistake there shows only later. Nothing new is designed, so medium is enough. The fresh AIs are Claude Sonnet 5.6 with medium effort, as in step 129, so that the two trials can be compared.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the review covers everything since 27.1.0.0, and its finds have to be checked against the engine, because some will be wrong. What goes to `main` is what others build on, and a missing download breaks links for everybody. ChatGPT does the review and the documents with its own model.
 
 ```text
-Do step 150 of the SHVLCHCK game engine, which is step F23 of the foundation round: let three fresh AIs each make a small game in the new way. If that goes well, remove the old way, which is "new --like" and games/CommonGround. Its version is 27.1.0.25.
+Do step 151 of the SHVLCHCK game engine, which is step F24 and the last one of the foundation round: the closing round and the release. It ends with version 27.1.1.0, ready for csb to push to main and to publish.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 149 settled", "What step 142 settled" and "What step 129 settled", which was the first trial. Then read docs/dev/makingof/R27.01.00.04.md for how that trial was set up, docs/man/New-Game-Prompt.md, docs/man/Engine-Systems.md, the sections on "new", "add", "placeholders", "swap" and "pictures" in docs/man/Command-Line.md, docs/dev/systems/New-Games.md, and .github/agents/SHVLCHCK-Spaces.agent.md, SHVLCHCK-Fights.agent.md and SHVLCHCK-NewGame.agent.md. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep" and name the folders, and never name .github as a whole.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 150 settled", "What step 149 settled", part 5 of the round with the lines below its table, "The engine's downloads" in chapter 4 and "Publish downloads" in chapter 6. Then read .github/agents/SHVLCHCK-CodeReview.agent.md, SHVLCHCK-Refactoring.agent.md, SHVLCHCK-Documentation.agent.md, SHVLCHCK-Export.agent.md and SHVLCHCK-NewGame.agent.md, and docs/dev/DEVELOPMENT.md about the web pages, the walk and the zips. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep" and name the folders, and never name .github as a whole.
 
-WHAT IS THERE
-- The new way: "new" makes a nearly empty game, "add" copies places of Common Ground into it, "pictures" copies pictures of the library, and "swap" puts a real picture in the place of a block. "new --with music,best-times,pictures" gives a game more to begin with.
-- The old way: "new --like <corner>" starts from a corner of games/CommonGround, the Common Ground before the map.
-- In the first trial the old way looked better, because it brought finished pictures, music and best times. The new way has all of that now, and nobody has checked whether it is enough.
+ChatGPT works in a silo, and csb carries its zips. So this step has three parts with a wait between them. End your turn at each wait with what csb has to do, in a few plain lines, and go on when the zip is there. If csb wants to leave out the review or the documents this time, do the rest.
 
-PART 1: THE TRIAL
-1. Three subagents, one for each game, Claude Sonnet 5.6 with medium effort. This prompt allows them. "claude -p" is not logged in on this PC, so do not use it. They may run at the same time if the PC can take it. Say so in the report if they did, because the minutes then cannot be compared with step 129.
-2. Each one works in its own new folder below the scratchpad, with a copy of the repository without .github/development, docs/dev/Plan.md and docs/dev/makingof, which name the trial. In the copies, take out "--like" and games/CommonGround from what an AI reads, as step 129 did. Each gets only the two folders, the order to read the AGENTS.md of its copy, to leave the real repository alone, to decide by itself, to install nothing, and to leave the screen, the mouse, the keyboard and the clipboard alone.
-3. The three sentences:
-   - "Make a small game seen from above in which a beekeeper collects honey from five hives in a village while wasps chase them, and brings it to the baker."
-   - "Make a small card game against the computer, played at night in a painted room, in which the higher card wins the trick."
-   - "Make a small 3D game in which a little truck brings three parcels to houses along a road before the time runs out."
-4. Check each game yourself: it builds without warnings, its tests pass, "check" finds nothing, and it can be played from the title to its end without a window. Look at pictures of the title, the middle and the end. Count what step 129 counted: minutes, tool calls, tokens, failed builds and test runs, lines and files of C#. List what each AI looked for and did not find, which systems it built by itself although the engine has them, and which stand-ins are left.
-5. What an AI did not find is the most useful result. Correct the guide, a page or an error message when the fix is small. Write down the rest for step 151 or later.
+PART 1: THE REVIEW
+1. Write the prompt with which csb starts ChatGPT's code review: everything since version 27.1.0.0, with the commit it starts from, the agent file, and the areas that matter most: the new engine libraries (Races, RaceViews, Courses, Roadsides, Cards, CardViews, PaintedPlaces, Tips, Composing, Placeholders), the commands new, add, placeholders, swap, pictures and compose, and IMGEDTR. Wait for the report.
+2. Check every find against the code. Correct what is true, with a test for each, and say why the others are not.
+3. Do a short refactoring of what is new since step 140, as the refactoring agent says. Do not change public names without a good reason. Look at what step 150 found too: when a correction is small, make it. A new system, such as an arrow to a goal, is not part of this step.
 
-THE TRIAL WENT WELL WHEN
-- all three games can be played to the end, and do all that is in their sentence,
-- none has a system of its own that the engine has,
-- the three do not look alike, and none looks like Common Ground,
-- the game seen from above looks at least as finished as the old-way games of step 129, with real pictures in the place of blocks.
-If one of these fails, keep "--like" and games/CommonGround, say why, and end with part 1. Do not bend the result: the old way can stay.
+PART 2: THE DOCUMENTS
+1. Write the prompts for ChatGPT's documentation round: the manuals, the status documents in .github/status, and the API reference in docs/api, which must be written again because many names have changed. They also cover what had no documentation round yet: the nine fight steps, the intro and ActionRoguelite. Wait for the zip.
+2. Check what it says against the code before you take it over. Never take over a change to code.
 
-PART 2: ONLY IF IT WENT WELL
-1. Remove the option "--like", tools/Shvlchck.Cli/New/Corners, LikeCornerBuildTests and NewLikeCornerTests, games/CommonGround and tests/Shvlchck.CommonGround.Tests. All of it stays in Git, and the archive has the first Common Ground already. Check that before you remove anything.
-2. First find what others still take from it: the shelf uses its cartridge picture, tests/Shvlchck.Samples.Tests, DataCommandTests and SoundsCommandTests read its data, and docs/man/AI-Guide.md names its files 54 times, mostly as code with the line "from games/CommonGround/...". Point each example at games/Spaces when the same code is there. Otherwise move the smallest working piece into tests/Shvlchck.Samples.Tests/Guide. Never leave code in the guide that nothing builds.
-3. Correct every page that names the old way: "git grep -- --like" and "git grep games/CommonGround" over docs, games, tools, tests, editors, AGENTS.md, README.md and the SHVLCHCK files in .github/agents. Old making-of files, the changelog of old versions and the release notes of 26.12 stay as they are.
-4. If part 2 turns out to be too big, stop where everything builds and the tests pass, and say what is left. Do not hurry it.
+PART 3: THE RELEASE
+1. Raise the version to 27.1.1.0 in Directory.Build.props and the badge. Close the "Unreleased" part of the changelog, and bring the release notes page, the making-of file with its line in docs/dev/makingof/README.md, the roadmap, the known issues and the pages of the systems up to date.
+2. Make the web pages again with the command "manual", for the engine and for each editor. A test compares them for a version that ends with 0.
+3. Export all four programs that have a download, fresh and from this version: SFXEDTR, IMGEDTR, Starter and ActionRoguelite, into artifacts/for-release/27.1.1.0. The links lead to "latest", so none may be missing, and the names stay the same. Start each one once from a folder outside the engine.
+4. Replace "comes with the next release" by the link https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/latest/download/IMGEDTR.zip in the manual of IMGEDTR, editors/README.md, the roadmap and the release notes. It works when the release is out.
+5. Run all tests, in parts that run at the same time, and then the whole walk through the games.
+6. No zip is added to the repository.
+7. Give csb the clicks for pushing, merging and publishing, with the text for the release. When csb says that it is published, open every download link.
 
-Tests: for part 1, those of what you corrected. For part 2, run all tests once, because games, commands and the guide change together. Split them into parts that run at the same time.
+Put the plan in order: the round is done, so move what still holds to the pages of the systems, and keep this page short. After the round comes, in the order that csb chose on 2027-01-01: the card game Aetherfall 2b, which gets its own folder and repository, D:\Repositories\SHVLCHCK\Aetherfall2b, then the Soundtrack Editor, perhaps other old experiments of csb's, and CarRacing2. Write the prompt of the first step of Aetherfall 2b, which plans it together with csb, with its model, its effort and the reasons. Never open csb's folders TheOriginalExperiments, TheOldExperiments and TheNewExperiments, wherever they are, unless csb gives you one for this.
 
-Done when csb can play the three games, and the report says with reasons whether the old way left.
+Commit as "Rules for every step" says, one commit for each part. Never push, and do not publish anything yourself. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
 
-Keep the three games out of the repository. Put them, built, into D:\SHVLCHCKGames\Trial-27.1.0.25, one folder each (make it if it is not there), and ask csb before you put anything in place of a folder that is there already.
+Done when development holds 27.1.1.0 with all tests passing, the four zips are ready, and csb knows what to click.
 
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, docs/dev/systems/New-Games.md and the pages that say something else now. In docs/dev/Plan.md set the status of the step, write "What step 150 settled" with a table like that of step 129, and write the full prompt of step 151 (F24, the closing round and the release), with its model, its effort and the reasons, in the place of this one. Its row in part 5 and the lines below that table say what belongs to it. Commit as "Rules for every step" says. Never push. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
-
-Report in a few plain lines: whether the new way is good enough and why, whether the old one left, the command that starts each of the three games in the Command Prompt, and what csb should judge. Attach one picture of each game, and a copy of the new Plan.md.
+Report in a few plain lines: what the review found and what changed, what csb has to click, and what csb should judge. Attach a copy of the new Plan.md.
 ```
 
 ***
@@ -197,7 +187,8 @@ When a step is finished, csb says **"Start the next step on a new thread"** in t
 | Move to SDL 3.6 | On its own and not within another step, so that a new problem has only one possible cause. Wait for the first bug-fix release of 3.6. The reason to move is that 3.4 probably stops getting fixes then. Afterward try a real gamepad, because 3.6 can read them through Microsoft GameInput. Try the setting `SDL_JOYSTICK_ASYNC` too: with a search for gamepads on a thread of its own, the engine could stop [leaving out DirectInput](systems/Engine-Base.md). The move needs both checksums, the tests of the structure layouts, and an export on Windows and on a real Mac |
 | Graphics quality: low, medium and high | Without a date. Water, grass and weather were never tried on a weak graphics card |
 | More for the settings page: window size, choice of screen, a limit for pictures per second, colors for color-blind players, stick sensitivity, languages | Later, without a date |
-| Rebuild the Soundtrack Editor with SHVLCHCK | Right after this round. Its first step is done: `Shvlchck.Composing` and the command `compose` are in the engine since 27.1.0.14. The editor itself will live in `editors/`. [Menus](systems/Menus.md) says what `Shvlchck.Panels` still lacks for it |
+| Aetherfall 2b, a card game with one of csb's old experiments as its model | Right after this round, before the Soundtrack Editor (csb, 2027-01-01). It gets its own folder, `D:\Repositories\SHVLCHCK\Aetherfall2b`, and a repository of its own. Rules that any card game can use go into the engine, and everything about Aetherfall stays with the game. It has no steps yet |
+| Rebuild the Soundtrack Editor with SHVLCHCK | After Aetherfall 2b. Its first step is done: `Shvlchck.Composing` and the command `compose` are in the engine since 27.1.0.14. The editor itself will live in `editors/`. [Menus](systems/Menus.md) says what `Shvlchck.Panels` still lacks for it |
 | The map of the new Common Ground in two levels | When the map gets too full, because it is made for the 44 places of today. First it shows only Common Ground and its spaces, without subspaces. A click on a space lets it glide to the middle, and its subspaces open around it. Escape goes back out. csb likes the idea (2026-12-31) |
 | Effects that need a new part of the engine, such as cloth, ropes and breaking waves | [Adding effects](Adding-Effects.md#later-and-not-for-us) has the list |
 
@@ -226,6 +217,32 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 150 settled
+
+Step F23 let three fresh AIs (Claude Sonnet 5.6, medium effort) each make a game in the new way on 2027-01-01, as version 27.1.0.25. [The making-of file](makingof/R27.01.00.25.md) has how it was done. **It went well, so the old way left.**
+
+| | Honey Run | Lantern Tricks | Parcel Run |
+|---|---|---|---|
+| The sentence | A beekeeper collects honey from five hives while wasps chase them, and brings it to the baker | Cards against the computer, at night in a painted room, where the higher card wins the trick | A little truck in 3D brings three parcels to houses before the time runs out |
+| Minutes | 12.0 | 9.9 | 10.1 |
+| Tool calls | 67 | 48 | 45 |
+| Tokens | 323,359 | 269,300 | 261,032 |
+| Builds and test runs that failed | 7 | 5 | 7 |
+| Builds without warnings, `check` finds nothing, and its own tests pass | Yes, 29 of 29 | Yes, 30 of 30 | Yes, 37 of 37 |
+| Everything in the sentence, and played to the end | Yes | Yes | Yes |
+| Lines of C# without comments and empty lines | 1,256 | 1,460, with its art program | 1,227 |
+| Files of C#, without tests | 17 | 19 | 17 |
+| Stand-ins left | None | 2 sounds of the menu | 2 sounds of the menu, and 18 lines that draw blocks |
+| Looks | Drawn people and houses, hearts, a talking baker, music, best times | A painted room with lamps, drawn cards, music | Blocks on a green land with houses and a road |
+
+- **All four conditions are met.** No AI built a system that the engine has, the three look different, and Honey Run looks at least as finished as a game from a corner of the old Common Ground.
+- **How sure:** there is one run for each sentence. The three ran at the same time, so their minutes cannot be compared with step 129. The games of step 129 were gone, so Honey Run was compared with a fresh game from `--like green` and with the notes. Each AI was also given the instructions of the real repository, as in step 129.
+- **`--like`, its corners, `games/CommonGround` and its tests are gone.** The archive has that game. Checks that only it had moved to `tests/Shvlchck.Spaces.Tests`.
+- **The guide has no code that nothing builds.** What was from the old game is in `games/Spaces` or `games/Blank`, or in new small examples: `RatGame`, `RidgePicture`, `BarnGame` and `GiftStory` in `tests/Shvlchck.Samples.Tests/Guide`.
+- **Corrected after the trial:** a new game's instructions and the guide name the libraries of pictures and effects, and the guide says how to make the title screen one's own.
+- **Found, and not done:** an arrow or a mark above a goal, which two games drew themselves, an engine sound for cars, enemies that fly over fences, and cards on a painted place without own drawing. [Known issues](../KNOWN-ISSUES.md) has the rest.
+- **Still weak:** nobody has heard the games, and only their start was tried in a real window. The title screens look alike. The wasps look like bees and may be too easy. No AI used the library of effects.
 
 ### What step 149 settled
 
@@ -321,7 +338,7 @@ Step F16 gave new games a new beginning on 2027-01-01, as version 27.1.0.17. [Th
 - **The painters of blocks are an engine library now,** `Shvlchck.Placeholders`. Common Ground looks as before.
 - **A block becomes a person** with `WalkingPicture` and about 15 lines of code. [The guide](../man/AI-Guide.md#a-picture-instead-of-a-block) has the recipe.
 - **A new place is tested by itself,** alone and together with all others.
-- **Starter and `--like` stay** until the trial of F23.
+- **Starter and `--like` stayed** until the trial of step 150. Then `--like` left.
 - **Still weak:** a place is an example and not half a game, so joining two of them is work in the code. Walls, doors and enemies need a few lines each before they have pictures. No fresh AI has tried it yet.
 
 ### What step 141 settled
@@ -532,7 +549,7 @@ csb agreed to this plan on 2026-12-31. After F11, csb and Claude looked at it ag
 | 4. Make it good | F13 to F16 | 5¾ | Tidy names, no duplicates, a test that plays like a person, and a new way to start a game |
 | 5. Image Editor and release | F17 to F24, with F19b | 14 | IMGEDTR works, the old way of copying is gone, and one release closes the round |
 
-The soundtrack editor comes right after that.
+The card game Aetherfall 2b comes right after that, and then the soundtrack editor.
 
 **What I found out.**
 
@@ -737,19 +754,18 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 | **F20. Sets and the map** | [What step 147 settled](#what-step-147-settled). Done in 27.1.0.22. Pieces that belong together, such as fences. The cartoon bee also gets beating wings, because it is one picture without movements (csb, 2027-01-01) | Draw a fenced yard with a gate, and see the cartoon bee fly | Opus 5.6, medium | 1.5 |
 | **F21. Your own images** | [What step 148 settled](#what-step-148-settled). Done in 27.1.0.23. Drop in a file. The New tab with Keep, Redo and Remove | Add an image of your own | Sonnet 5.6, medium | 1.25 |
 | **F22. Finish IMGEDTR** | [What step 149 settled](#what-step-149-settled). Done in 27.1.0.24. Manual, cartridge, the export for Windows, website. The download is published with F24's release | It stands on the shelf | Opus 5.6, medium | 1.5 |
-| **F23. The large trial** | [The next step](#the-next-step). Fresh AIs make three different games in the new way. Then the old copying (`--like`) is removed | Three small games that don't look alike | Opus 5.6, medium | 1.5 |
-| **F24. Closing round** | Fixes from ChatGPT's review, the full documentation, status, version, downloads, release | A release on `main` | Opus 5.6, high | 2.5 |
+| **F23. The large trial** | [What step 150 settled](#what-step-150-settled). Done in 27.1.0.25. Fresh AIs make three different games in the new way. Then the old copying (`--like`) is removed | Three small games that don't look alike | Opus 5.6, medium | 1.5 |
+| **F24. Closing round** | [The next step](#the-next-step). Fixes from ChatGPT's review, the full documentation, status, version, downloads, release | A release on `main` | Opus 5.6, high | 2.5 |
 
 - F17 to F22 are steps 2 to 7 of [the IMGEDTR plan](IMGEDTR-Plan.md), which has their details. F18a is the command of its step 3.
 - F19b comes before F20, because with one fence there is little to try on the map. The heroine, the honey badger and the Landlord stay Reserved for now.
-- F23: `--like` is mentioned in about 18 files. Remove it only if the trial went well. The old Common Ground leaves with it. The guide for AI models names its files 54 times, mostly with code, so this is the larger half of the step.
 - F24: when the release is out, the manual of IMGEDTR, `editors/README.md` and the release notes get the link `https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/latest/download/IMGEDTR.zip`. Until then they say that the download comes with the next release.
 - F24 follows our usual order: ChatGPT's review, Claude's fixes, a short refactoring of what is new since F14, ChatGPT's documentation, Claude's check, version, csb's push and release. The engine reference in `docs/api` (41 pages) must be written again, because many names have changed.
 - F24's documentation also covers what had no documentation round before this one: the nine fight steps, the intro and ActionRoguelite.
 - F24's downloads are fresh exports of **every** program that has a download: SFXEDTR, IMGEDTR, Starter and ActionRoguelite. Chapter 4 says why none may be missing.
 - **One closing round for the whole foundation round**, as with ActionRoguelite.
 
-**Afterward:** the soundtrack editor (step S1 is done, about 17 hours left). Its next step can begin, because F14 is finished. Then the next game, CarRacing2, is the first to start in the new way.
+**Afterward,** in the order that csb chose on 2027-01-01: the card game Aetherfall 2b, which is the first to start in the new way and has its own folder and repository. Then the soundtrack editor (step S1 is done, 13 steps left), perhaps other old experiments of csb's, and CarRacing2.
 
 ### 4. The archive and the downloads
 

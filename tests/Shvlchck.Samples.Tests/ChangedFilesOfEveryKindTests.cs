@@ -1,5 +1,5 @@
 // 270101_code
-// 261230_documentation
+// 270101_documentation
 using Shvlchck.Audio;
 using Shvlchck.Cars;
 using Shvlchck.Cli.Tests;
@@ -20,12 +20,12 @@ namespace Shvlchck.Samples.Tests;
 
 /// <summary>
 /// Whatever a player breaks, the original is used and the player hears about it. These are the kinds of files that Common Ground does not
-/// have. Its own tests do the same with all of its files.
+/// have. Its own tests do the same with its files.
 /// </summary>
 public sealed class ChangedFilesOfEveryKindTests : IDisposable
 {
     private const string Guide = "tests/Shvlchck.Samples.Tests/Guide/";
-    private const string Cellar = "games/CommonGround/src/data";
+    private const string CommonGround = "games/Spaces/src/data";
     private const string LargePeople = "tests/Shvlchck.Figures.Tests/Data";
 
     /// <summary>The folder with the data, the file, what is in it, what the player makes of that, and how a game reads it.</summary>
@@ -59,8 +59,8 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
             Guide + "robot-game", "figures/robot-movements.json", "\"right-foot\": { \"move\": [4", "\"nothing\": { \"move\": [4",
             data => JointedFigure.Load(data, "figures/robot.json", "figures/robot-movements.json")),
         ["a model of nothing"] = (
-            Cellar, "cellar/placeholder_models.json", "\"shape\": \"box\"", "\"shape\": \"nothing\"",
-            data => ModelsFile.Load(data, "cellar/placeholder_models.json")),
+            CommonGround, "levels/rooms-in-3d/placeholder_models.json", "\"shape\": \"box\"", "\"shape\": \"nothing\"",
+            data => ModelsFile.Load(data, "levels/rooms-in-3d/placeholder_models.json")),
     };
 
     private readonly TemporaryFolder mods = new();
@@ -73,7 +73,7 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
         { Guide + "voice-game", "voices/voices.json" },
         { LargePeople, "art/badger.png" },
         { Guide + "chest-game", "inventory.json" },
-        { Cellar, "cellar/placeholder_models.json" },
+        { CommonGround, "levels/rooms-in-3d/placeholder_models.json" },
         { "editors/Shelf/src/data", "fonts/roboto-bold.ttf" },
         { Guide + "spell-game", "sounds/ice-grow.wav" },
     };

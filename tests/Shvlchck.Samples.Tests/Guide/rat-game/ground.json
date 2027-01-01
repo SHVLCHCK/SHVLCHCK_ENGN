@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../schemas/map-ground.schema.json",
+  "formatVersion": 1,
+  "pixelsPerTile": 32,
+  "groundPieces": "pictures/village-ground/village-ground.json",
+  "thingPicture": "pictures/barrel/barrel.png",
+  "things": {
+    "barrel": { "part": { "x": 0, "y": 0, "width": 36, "height": 50 }, "below": 6, "isFlat": false }
+  },
+  "pieces": {
+    "fence": { "file": "pictures/wooden-fence/wooden-fence.json", "joins": [] },
+    "tree": { "file": "pictures/apple-tree/apple-tree.json" }
+  }
+}

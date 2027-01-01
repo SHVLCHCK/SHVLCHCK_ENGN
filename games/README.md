@@ -12,11 +12,9 @@ The downloads of these games are on [the Releases page](https://github.com/SHVLC
 
 ## Common Ground
 
-<a href="Spaces/docs/man/README.md"><img src="CommonGround/img/CommonGround-Cartridge.png" alt="Common Ground" width="192"></a>
+<a href="Spaces/docs/man/README.md"><img src="Spaces/img/CommonGround-Cartridge.png" alt="Common Ground" width="192"></a>
 
 [Common Ground](Spaces/docs/man/README.md) is not a prototype. It is a map of everything that the engine can do, with a small space for each part: moving, fights, quests, stories, levels, figures, the computer's turn, racing, physics, light and weather, sound, effects, menus and a crowd. It is made of plain blocks and lines, and is **the one game here that is made to be copied from**. [The command `add`](../docs/man/Command-Line.md#add) copies each space into a game of yours. What is still missing has a dashed line on the map. It has no download, but [the shelf](../editors/Shelf/docs/man/README.md) starts it. [Manual](Spaces/docs/man/README.md) · [Source](Spaces/src)
-
-[The Common Ground before it](CommonGround/README.md) has five corners with pictures: three kinds of fights, a lane with a quest, and a cellar in 3D. It stays for now, because [a new game can also start from one of its corners](../docs/man/Command-Line.md#start-from-a-corner-of-the-old-common-ground). [Manual](CommonGround/docs/man/README.md) · [Source](CommonGround/src)
 
 ## Blank
 

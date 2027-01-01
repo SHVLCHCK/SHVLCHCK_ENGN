@@ -26,7 +26,7 @@ public sealed class OutsideGameBuildTests : IDisposable
         RepositoryCopy.AddEngine(engine);
         RepositoryCopy.Add(engine, "games/Blank", "tests/Shvlchck.Blank.Tests");
         Assert.Equal(
-            ExitCode.Success, new NewCommand(TextWriter.Null, TextWriter.Null).Run(engine.FullPath, "StarCatch", GameFolder, null, "music,best-times,pictures"));
+            ExitCode.Success, new NewCommand(TextWriter.Null, TextWriter.Null).Run(engine.FullPath, "StarCatch", GameFolder, "music,best-times,pictures"));
     }
 
     public void Dispose()

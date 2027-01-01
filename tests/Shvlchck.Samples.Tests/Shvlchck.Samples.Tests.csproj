@@ -34,6 +34,7 @@
     <ProjectReference Include="../../src/Shvlchck.Dragging/Shvlchck.Dragging.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Effects/Shvlchck.Effects.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Battles/Shvlchck.Battles.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.BattleViews/Shvlchck.BattleViews.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Fights/Shvlchck.Fights.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Finds/Shvlchck.Finds.csproj" />
@@ -60,6 +61,7 @@
     <ProjectReference Include="../../src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Scenes/Shvlchck.Scenes.csproj" />
     <ProjectReference Include="../../src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.StoryMaps/Shvlchck.StoryMaps.csproj" />
     <ProjectReference Include="../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Tips/Shvlchck.Tips.csproj" />
     <ProjectReference Include="../../src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />

@@ -122,14 +122,14 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 100 | [A detailed manual of SFXEDTR](../editors/SFXEDTR/docs/man/README.md) with pictures, animations and four walkthroughs, for somebody who has never seen an editor |
 | 101 | [A page for settings](man/AI-Guide.md#a-page-for-settings) in new games, [games that can be taken along](man/Exporting.md#a-game-that-can-be-taken-along) with their saves, and [manuals as web pages](man/Command-Line.md#manual) in every download |
 | 102 | [The manual inside the game](man/AI-Guide.md#the-manual-inside-the-game), as "How to play" in new games, and with F1 in SFXEDTR and the shelf |
-| 103 | [Fights and a crowd](man/AI-Guide.md#fights-and-enemies) for any game: health, swings, rolls and pushes from files, and hundreds of enemies that surround the player. The first corner of [Common Ground](../games/CommonGround/docs/man/README.md), the example game, shows it |
+| 103 | [Fights and a crowd](man/AI-Guide.md#fights-and-enemies) for any game: health, swings, rolls and pushes from files, and hundreds of enemies that surround the player. The first Common Ground, our example game of that time, showed it |
 | 104 | [Enemies that notice, warn, attack and give up](man/AI-Guide.md#fights-and-enemies), with shots and clouds, and [a view of the boxes of a fight](man/AI-Guide.md#see-the-boxes-of-a-fight). Rats, boars and toads attack on the green |
-| 105 | [Running and jumping](man/AI-Guide.md#run-and-jump) for any game, and [fights seen from the side](man/AI-Guide.md#fights-seen-from-the-side) with throwing, jumping on enemies, and enemies that walk to and fro, hop, fly or shoot. The hillside is the second corner of Common Ground |
+| 105 | [Running and jumping](man/AI-Guide.md#run-and-jump) for any game, and [fights seen from the side](man/AI-Guide.md#fights-seen-from-the-side) with throwing, jumping on enemies, and enemies that walk to and fro, hop, fly or shoot. It had them on its hillside |
 | 106 | [Waves, and bosses with stages](man/AI-Guide.md#waves-and-a-boss), [things to pick up](man/AI-Guide.md#things-to-pick-up-and-enemies-that-split), and [weapons that fire by themselves](man/AI-Guide.md#weapons-that-fire-by-themselves). In Common Ground, the green is a whole round with a badger at its end, and a boar guards the flag of the hillside |
-| 107 | [Battles in turns](man/AI-Guide.md#battles-in-turns) on a map, with a preview of every action and a computer opponent. The yard is the third corner of Common Ground |
+| 107 | [Battles in turns](man/AI-Guide.md#battles-in-turns) on a map, with a preview of every action and a computer opponent. It had one in its yard |
 | 108 | [Music that follows the game](man/AI-Guide.md#music-that-follows-the-game) and [lists of the best results](man/AI-Guide.md#a-list-of-the-best-results) for any game, with a page for them. Common Ground has both, and eight finished games use them |
 | 109 | [Quests, doors, keys and chests](man/AI-Guide.md#quests-doors-keys-and-chests), and a check that a game can be finished. The lane of Common Ground leads through the other three corners |
-| 110 | [Which kind of game needs which parts](man/AI-Guide.md#fights-and-enemies), [new games that start from a corner of Common Ground](man/Command-Line.md#start-from-a-corner-of-the-old-common-ground), and its cartridge on the shelf |
+| 110 | [Which kind of game needs which parts](man/AI-Guide.md#fights-and-enemies), new games that start from a corner of Common Ground, until [`add`](man/Command-Line.md#add) took their place, and its cartridge on the shelf |
 | 112b | Everything in Common Ground that another game could use is in the engine now: [maps with fences that join](man/AI-Guide.md#draw-a-map-seen-from-above), [heroes, enemies and hearts](man/AI-Guide.md#draw-heroes-enemies-and-hearts), and [battles in turns that show themselves](man/AI-Guide.md#show-a-battle) |
 | 113 | [The engine's intro video](man/Exporting.md#show-the-engines-intro) at the start of a game, full or short, when the game asks for it. Any key skips it |
 | 114 | [Pictures of people that stand upright](man/AI-Guide.md#sprites-that-stand-in-a-3d-world) in a 3D world and are not squashed when the camera looks down. The first step of [ActionRoguelite](../games/prototypes/ActionRoguelite/docs/man/README.md) shows it: a lit room and a heroine to walk around with |
@@ -143,7 +143,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 122 | [Everybody drawn and moving](../games/prototypes/ActionRoguelite/docs/man/README.md#the-bag-and-what-she-wears) in ActionRoguelite. The heroine wears the hats and boots that she finds, and the villagers look at her and talk |
 | 123 | [Three kinds of tunnel and a finished village](../games/prototypes/ActionRoguelite/docs/man/README.md#the-lights) in ActionRoguelite, each place in its own light, and an effect for everything that happens. The library of SFXEDTR has four more effects from it: honey that splashes, something picked up, light from a chest, and flames on the ground |
 | 124 | [The story](../games/prototypes/ActionRoguelite/docs/man/README.md#the-story) of ActionRoguelite: why she goes down and how it ends, the Landlord's letters, villagers with something new after each night, music, and sounds with the echo of each place. Only the middle view is left |
-| 125 | [The new parts in the engine](man/AI-Guide.md#rooms-in-3d), for any game: rooms in 3D from a map, people with joints, rooms that are different each time, [a bag and a chest](man/AI-Guide.md#things-in-a-bag-and-a-chest), numbers and upgrades, warnings in 3D, and traps. [The cellar](../games/CommonGround/docs/man/README.md#the-cellar) of Common Ground shows them, and a new game can start from it. ActionRoguelite is ready for its release |
+| 125 | [The new parts in the engine](man/AI-Guide.md#rooms-in-3d), for any game: rooms in 3D from a map, people with joints, rooms that are different each time, [a bag and a chest](man/AI-Guide.md#things-in-a-bag-and-a-chest), numbers and upgrades, warnings in 3D, and traps. [Common Ground](../games/Spaces/docs/man/README.md) shows them. ActionRoguelite is ready for its release |
 
 All of it was made and tried on Windows.
 
@@ -214,7 +214,7 @@ These steps are released together with ActionRoguelite. Until then they get no r
 
 ### The games
 
-After that come these games, with the [rebuild of the Soundtrack Editor](#to-revisit) beside the first:
+After [the foundation round](#the-foundation-round) come [Aetherfall 2b](#aetherfall-2b), then the [rebuild of the Soundtrack Editor](#to-revisit), and perhaps other old experiments of csb's. Then the list goes on with CarRacing2:
 
 | # | Game | Kind | The big new thing | The little new things |
 |---|---|---|---|---|
@@ -270,6 +270,10 @@ Before the next game, the ground under our games is made solid. Our ten older ga
 [IMGEDTR](../editors/IMGEDTR/docs/man/README.md), the Image Editor, is finished since 2027-01-01, and its download comes with the next release. [Its plan](dev/IMGEDTR-Plan.md) says how it was made. It is a library of pictures, sorted by kind and style. One can change their colors and size, try pieces on a small map, and copy them into a game. So an AI does not have to draw everything itself, and new games do not all look like Common Ground.
 
 It began with [the 187 pictures that we already have](man/Pictures.md), which the command `pictures` lists and copies into a game. 2D comes first, which includes flat pictures in a 3D world. A page for looking at 3D models may follow after CarRacing2.
+
+### Aetherfall 2b
+
+A card game with one of csb's old experiments as its model. It comes right after the foundation round, before the Soundtrack Editor, as csb decided on 2027-01-01. It is our first game in a folder and a repository of its own, beside the engine. What any card game can use goes into the engine, and everything about Aetherfall stays with the game.
 
 ### CarRacing2
 

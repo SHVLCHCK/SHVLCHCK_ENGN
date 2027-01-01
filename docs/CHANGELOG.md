@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.0.0 to 27.1.0.24.
+Versions after 27.1.0.0 to 27.1.0.25.
 
 ### Added
 
@@ -60,7 +60,9 @@ Versions after 27.1.0.0 to 27.1.0.24.
 - The ten finished games and five test programs are only in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) now, with their source, manuals and downloads. ActionRoguelite stays here.
 - [`new`](man/Command-Line.md#new) makes a nearly empty game, with a title screen, settings, a manual, a pause menu and one empty screen. Before, it was a copy of Starter with its round of a ball, which had to be taken out first. Starter stays as an example.
 - Starter moved to `games/Starter`.
-- The Common Ground before it stays in `games/CommonGround`, because `new` with `--like` starts games from its corners. The shelf starts the new one.
+- The Common Ground before the map is gone, and with it the option `--like` of `new`, which started games from its corners. [`add`](man/Command-Line.md#add) copies places of the new one instead, and `new --with music,best-times,pictures` gives a game more to begin with. The old one is in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES).
+- The examples of [the AI guide](man/AI-Guide.md) that were parts of the old Common Ground are small programs of their own now, or parts of the new one. New are a fight with pictures seen from above, one seen from the side, a battle that plays by itself, and a small story with a quest and a chest.
+- The instructions in a new game name the libraries of pictures and of effects.
 - The program that draws cartoons, `tools/Shvlchck.CartoonArt`, and the one for pixel art from the side, in `tools/Shvlchck.PixelArt`, no longer belong to a single game. The pictures of the games are the same. The error `SPADEWORK2` of the second one is now `PIXELART2`.
 - The page **Try the controls** moved from SFXEDTR to the space with buttons for editors in Common Ground.
 - A new release has its downloads on the Releases page of GitHub, and no zip is added to the repository.

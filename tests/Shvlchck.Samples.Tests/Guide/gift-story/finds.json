@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../schemas/finds.schema.json",
+  "formatVersion": 1,
+  "things": {
+    "honey-cake": { "name": "Honey cake", "about": "Still warm.", "canBeSeveral": true },
+    "garden-key": { "name": "Garden key", "about": "It opens the gate to the garden." }
+  },
+  "chests": {
+    "chest": { "holds": { "garden-key": 1 }, "needsFacts": ["looked-into-the-well"], "lockedSays": "It is stuck. Something blinks in the well." }
+  },
+  "doors": {
+    "garden-gate": { "needsThing": "garden-key", "lockedSays": "The gate is locked." }
+  },
+  "gifts": { "baker-gave-a-cake": "honey-cake" },
+  "takes": { "shared-the-cake": "honey-cake" }
+}

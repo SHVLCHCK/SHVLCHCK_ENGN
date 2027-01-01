@@ -164,7 +164,6 @@ public sealed class SoundsCommandTests : IDisposable
 
     /// <summary>A sound that was changed by hand, or whose description changed later, would be lost the next time.</summary>
     [Theory]
-    [InlineData("games/CommonGround")]
     [InlineData("games/Spaces")]
     [InlineData("games/Starter")]
     [InlineData("games/prototypes/ActionRoguelite")]

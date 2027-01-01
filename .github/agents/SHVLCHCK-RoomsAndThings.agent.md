@@ -41,4 +41,4 @@ Each of these has tests.
 
 ## Verification
 
-Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, `tests/Shvlchck.CommonGround.Tests` for the cellar, and `tests/Shvlchck.ActionRoguelite.Tests`, whose recorded pictures and nights show whether something looks or plays differently. After a change to `figures`, make the figures of Common Ground again and look at them.
+Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, `tests/Shvlchck.Spaces.Tests` for the spaces of Common Ground, and `tests/Shvlchck.ActionRoguelite.Tests`, whose recorded pictures and nights show whether something looks or plays differently. After a change to `figures`, make the figures of Common Ground again and look at them.

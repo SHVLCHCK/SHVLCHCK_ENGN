@@ -15,7 +15,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Own `games/Spaces`, `games/Blank`, `src/Shvlchck.Placeholders`, and `New/`, `Places/` and `StandIns/` in `tools/Shvlchck.Cli`, with their tests. Two parts belong to others: the corners in `New/Corners` to [the Fights agent](SHVLCHCK-Fights.agent.md), and the library of pictures to [the Pictures agent](SHVLCHCK-Pictures.agent.md). A game that only uses these commands needs the guide and not this file: [Take places from Common Ground](../../docs/man/AI-Guide.md#take-places-from-common-ground).
+Own `games/Spaces`, `games/Blank`, `src/Shvlchck.Placeholders`, and `New/`, `Places/` and `StandIns/` in `tools/Shvlchck.Cli`, with their tests. The library of pictures belongs to [the Pictures agent](SHVLCHCK-Pictures.agent.md). A game that only uses these commands needs the guide and not this file: [Take places from Common Ground](../../docs/man/AI-Guide.md#take-places-from-common-ground).
 
 [New games](../../docs/dev/systems/New-Games.md) has the decisions that hold, with their reasons, and what is still weak.
 

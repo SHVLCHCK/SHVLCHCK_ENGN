@@ -2,7 +2,8 @@
 // 270101_documentation
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using Shvlchck.Cli.New.Corners;
+using Shvlchck.Cli.New;
+using Shvlchck.PictureLibrary;
 
 namespace Shvlchck.Cli.Places;
 
@@ -64,7 +65,7 @@ internal sealed partial class CommonGround
             .ToDictionary(painter => painter.Groups["name"].Value, painter => painter.Groups["type"].Value);
         standIns = [.. FindFiles(Path.Combine(engineFolder, StandInLibrary), "*.cs")
             .Select(file => File.ReadAllText(Path.Combine(engineFolder, StandInLibrary, file)))
-            .Select(code => (code, CornerCode.FindTypes(code.ReplaceLineEndings("\n")).ToArray()))];
+            .Select(code => (code, CodeTypes.Find(code.ReplaceLineEndings("\n")).ToArray()))];
         Places = ReadPlaces();
     }
 
@@ -188,7 +189,7 @@ internal sealed partial class CommonGround
 
     private string FindNamespace(Place place, string[] code)
     {
-        string declaring = code.Select(file => ReadText($"{GameFolder}/src", file)).First(text => CornerCode.FindTypes(text).Contains(place.TypeName));
+        string declaring = code.Select(file => ReadText($"{GameFolder}/src", file)).First(text => CodeTypes.Find(text).Contains(place.TypeName));
         return Namespace().Match(declaring).Value;
     }
 
@@ -206,7 +207,7 @@ internal sealed partial class CommonGround
     /// <summary>Gives the code of the stand-ins that a place draws with. The library stays in the engine, but it reads data files of the game.</summary>
     private string FindStandInCode(string placeCode)
     {
-        HashSet<string> words = CornerCode.FindWords(placeCode);
+        HashSet<string> words = GameCode.FindWords(placeCode);
         words.UnionWith(FindPainters(placeCode, "ools"));
         List<(string Code, string[] Types)> left = [.. standIns.Where(file => !file.Types.Contains(AllPainters))];
         string found = "";
@@ -214,7 +215,7 @@ internal sealed partial class CommonGround
         while (left.FirstOrDefault(file => file.Types.Any(words.Contains)) is (string code, string[]) next)
         {
             left.Remove(next);
-            words.UnionWith(CornerCode.FindWords(CommentLines().Replace(code, "")));
+            words.UnionWith(GameCode.FindWords(CommentLines().Replace(code, "")));
             words.UnionWith(FindPainters(code, "painters"));
             found += code;
         }

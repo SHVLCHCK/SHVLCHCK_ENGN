@@ -35,7 +35,7 @@ public sealed class PlacesAloneTests : IDisposable
     public void APlaceNeedsNothingThatWasNotCopied(string name)
     {
         using StringWriter errors = new();
-        Assert.Equal(ExitCode.Success, new NewCommand(TextWriter.Null, errors).Run(Engine, "Alone", game, null));
+        Assert.Equal(ExitCode.Success, new NewCommand(TextWriter.Null, errors).Run(Engine, "Alone", game));
         Assert.True(new AddCommand(TextWriter.Null, errors).Add(name, game, canReplace: false) == ExitCode.Success, errors.ToString());
 
         string dataFolder = Path.Combine(game, "src", "data");
