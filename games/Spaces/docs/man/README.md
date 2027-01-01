@@ -17,7 +17,7 @@ Common Ground is in the middle, the spaces are around it, and their subspaces ar
 | [Levels](../../src/Levels/README.md) | Build walls on a map, see a map as a room in 3D, and walk through rooms in an order that is new each time |
 | [Figures](../../src/Figures/README.md) | Let a figure of finished pictures and one with joints walk and wave |
 | [The computer's turn](../../src/TheComputersTurn/README.md) | Play a small board game against the computer and see its plan |
-| [Racing](../../src/Racing/README.md) | Drive a car along a road with hills and curves |
+| [Racing](../../src/Racing/README.md) | Drive a car along a road with hills and curves, and race against three others |
 | [Physics](../../src/Physics/README.md) | Roll balls over a moving platform, and drive a boat between crates that float |
 | [Light and weather](../../src/LightAndWeather/README.md) | Walk at night between lamps, let it rain and snow, swim in a lake, and look at gold, glass and lava |
 | [Sound](../../src/Sound/README.md) | Hear music that follows what happens, sounds that come from a place, and blocks that speak |

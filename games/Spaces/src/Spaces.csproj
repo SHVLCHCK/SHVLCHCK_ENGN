@@ -11,6 +11,7 @@
     <ProjectReference Include="../../../src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Courses/Shvlchck.Courses.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Effects/Shvlchck.Effects.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
@@ -33,7 +34,10 @@
     <ProjectReference Include="../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Platforming/Shvlchck.Platforming.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Quests/Shvlchck.Quests.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.RaceViews/Shvlchck.RaceViews.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Races/Shvlchck.Races.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Records/Shvlchck.Records.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Roadsides/Shvlchck.Roadsides.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Scenes/Shvlchck.Scenes.csproj" />

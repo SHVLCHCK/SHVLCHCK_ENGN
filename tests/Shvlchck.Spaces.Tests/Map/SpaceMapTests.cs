@@ -94,7 +94,7 @@ public sealed class SpaceMapTests
         Assert.Equal(MapState.Built, Find(map, "fights").State);
         Assert.Equal(MapState.Missing, Find(map, "fights/in-turns-without-a-map").State);
         Assert.Equal(MapState.Missing, Find(map, "cards").State);
-        Assert.Equal(MapState.Missing, Find(map, "racing/a-race").State);
+        Assert.Equal(MapState.Missing, Find(map, "cards/deck-and-hand").State);
     }
 
     [Fact]

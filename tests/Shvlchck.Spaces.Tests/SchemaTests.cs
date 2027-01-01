@@ -28,6 +28,7 @@ using Shvlchck.Games.Spaces.Physics.Floating;
 using Shvlchck.Games.Spaces.QuestsAndThings.BagAndThingsToWear;
 using Shvlchck.Games.Spaces.QuestsAndThings.QuestsKeysAndChests;
 using Shvlchck.Games.Spaces.QuestsAndThings.Upgrades;
+using Shvlchck.Games.Spaces.Racing.ARace;
 using Shvlchck.Games.Spaces.Racing.Driving;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Games.Spaces.Story.LargePeople;
@@ -74,6 +75,7 @@ public sealed class SchemaTests
             (PlanningFile.Format.CreateSchema(), $"{Folder}/planning.schema.json"),
             (WorldsLook.Format.CreateSchema(), $"{Folder}/worlds.schema.json"),
             (DrivingFile.Format.CreateSchema(), $"{Folder}/driving.schema.json"),
+            (RaceFile.Format.CreateSchema(), $"{Folder}/a-race.schema.json"),
             (BallsFile.Format.CreateSchema(), $"{Folder}/balls.schema.json"),
             (FloatingFile.Format.CreateSchema(), $"{Folder}/floating.schema.json"),
             (LampsFile.Format.CreateSchema(), $"{Folder}/lamps.schema.json"),

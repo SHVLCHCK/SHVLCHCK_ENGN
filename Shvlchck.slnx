@@ -8,6 +8,7 @@
     <Project Path="src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
     <Project Path="src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
     <Project Path="src/Shvlchck.Core/Shvlchck.Core.csproj" />
+    <Project Path="src/Shvlchck.Courses/Shvlchck.Courses.csproj" />
     <Project Path="src/Shvlchck.Dragging/Shvlchck.Dragging.csproj" />
     <Project Path="src/Shvlchck.Effects/Shvlchck.Effects.csproj" />
     <Project Path="src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
@@ -35,8 +36,11 @@
     <Project Path="src/Shvlchck.Platform/Shvlchck.Platform.csproj" />
     <Project Path="src/Shvlchck.Platforming/Shvlchck.Platforming.csproj" />
     <Project Path="src/Shvlchck.Quests/Shvlchck.Quests.csproj" />
+    <Project Path="src/Shvlchck.Races/Shvlchck.Races.csproj" />
+    <Project Path="src/Shvlchck.RaceViews/Shvlchck.RaceViews.csproj" />
     <Project Path="src/Shvlchck.Records/Shvlchck.Records.csproj" />
     <Project Path="src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
+    <Project Path="src/Shvlchck.Roadsides/Shvlchck.Roadsides.csproj" />
     <Project Path="src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
     <Project Path="src/Shvlchck.Scenes/Shvlchck.Scenes.csproj" />
     <Project Path="src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
@@ -105,6 +109,7 @@
     <Project Path="tests/Shvlchck.Cli.Tests/Shvlchck.Cli.Tests.csproj" />
     <Project Path="tests/Shvlchck.CommonGround.Tests/Shvlchck.CommonGround.Tests.csproj" />
     <Project Path="tests/Shvlchck.Core.Tests/Shvlchck.Core.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Courses.Tests/Shvlchck.Courses.Tests.csproj" />
     <Project Path="tests/Shvlchck.Dragging.Tests/Shvlchck.Dragging.Tests.csproj" />
     <Project Path="tests/Shvlchck.Effects.Tests/Shvlchck.Effects.Tests.csproj" />
     <Project Path="tests/Shvlchck.Enemies.Tests/Shvlchck.Enemies.Tests.csproj" />
@@ -132,8 +137,11 @@
     <Project Path="tests/Shvlchck.Platform.Tests/Shvlchck.Platform.Tests.csproj" />
     <Project Path="tests/Shvlchck.Platforming.Tests/Shvlchck.Platforming.Tests.csproj" />
     <Project Path="tests/Shvlchck.Quests.Tests/Shvlchck.Quests.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Races.Tests/Shvlchck.Races.Tests.csproj" />
+    <Project Path="tests/Shvlchck.RaceViews.Tests/Shvlchck.RaceViews.Tests.csproj" />
     <Project Path="tests/Shvlchck.Records.Tests/Shvlchck.Records.Tests.csproj" />
     <Project Path="tests/Shvlchck.Roads.Tests/Shvlchck.Roads.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Roadsides.Tests/Shvlchck.Roadsides.Tests.csproj" />
     <Project Path="tests/Shvlchck.Samples.Tests/Shvlchck.Samples.Tests.csproj" />
     <Project Path="tests/Shvlchck.Starter.Tests/Shvlchck.Starter.Tests.csproj" />
     <Project Path="tests/Shvlchck.Pong.Tests/Shvlchck.Pong.Tests.csproj" />

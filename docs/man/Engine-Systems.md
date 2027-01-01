@@ -46,7 +46,7 @@ Ask this: **could another game use the same thing, with other names, numbers and
 | Which things stand on this map, and what the pictures look like | Drawing a map with things and people in the right order, and fences that join |
 | Reaching the flag wins the level | Quests: tasks that are given, followed and finished. Doors, keys and chests |
 | A gold coin counts ten points, a silver one five, and the best score is kept | Money and a shop to spend it in |
-| What one card does, how a piece moves on the board, or a paddle that follows the ball | Computer drivers, or battles between groups on a map in general |
+| What one card does, how a piece moves on the board, or a paddle that follows the ball | Computer drivers in general, or battles between groups on a map |
 | How fast one kind of enemy is, and what a hit does to it, in `enemies.json` | Enemies in general |
 
 Also part of the game: how it looks, its texts, its levels, and the few lines that connect parts of the engine, as the examples in [the guide](AI-Guide.md) do.
@@ -124,6 +124,10 @@ These change nothing: giving a system another name, building only a small part o
 | A camera behind a car or something else that turns | `Shvlchck.ChaseCameras` | [A camera behind the car](AI-Guide.md#a-camera-behind-the-car) | |
 | Things that float on water: crates, logs, boats and balls | `Shvlchck.Floating` | [Waves, rivers and things that float](AI-Guide.md#waves-rivers-and-things-that-float) | Boats that steer or fill with water, and people that swim |
 | Roads, the land beside them, and where on the road something is | `Shvlchck.Roads` | [A road from a few points](AI-Guide.md#a-road-from-a-few-points) | Crossings, bridges and tunnels |
+| Trees, signs, posts and other things beside a road, never on it or in the way of the view | `Shvlchck.Roadsides` | [Things beside the road](AI-Guide.md#things-beside-the-road) | How the things look. The game draws them |
+| Races against computer drivers, with a countdown, laps, places, overtaking, levels and a finish | `Shvlchck.Races` | [A race against computer drivers](AI-Guide.md#a-race-against-computer-drivers) | [Limits](AI-Guide.md#what-the-parts-for-cars-and-roads-cannot-do), such as more than one player |
+| A map of the track, a speed dial, and the place, lap, time and warnings on the screen | `Shvlchck.RaceViews` | [Show a race](AI-Guide.md#show-a-race) | Maps of anything but a road |
+| A clock with laps and checkpoints, for cars, balls and people who run, and beginning again at a flag | `Shvlchck.Courses` | [A clock with checkpoints for any game](AI-Guide.md#a-clock-with-checkpoints-for-any-game) | Finding out who touched a checkpoint. Counting lives is [a rule of the game](#a-system-or-a-rule-of-the-game) |
 
 ## Systems that are missing
 
@@ -139,11 +143,9 @@ The engine has none of these. A game that needs one stops here. This list has th
 | Fights in a street with depth, seen from the side | Beat 'em ups, walking up and down as well as left and right | `Shvlchck.Fights`, from above or from the side | A fight on a green, or on a hillside |
 | Hands and piles of cards | Card games, drawing, shuffling, decks | `Shvlchck.Dragging`, `Shvlchck.TurnPlanning` | A board game in which nothing is drawn |
 | Places that are painted in one piece | Hand-painted rooms to click on, point and click | `Shvlchck.TileMaps`, `Shvlchck.Scenes` | Places made of tiles, or a story in scenes |
-| Races against computer drivers | Opponents, places, laps, overtaking | `Shvlchck.Cars`, `Shvlchck.Roads` | Driving alone against the clock |
 | 2D physics | Falling and stacked boxes, ropes, ragdolls | `Shvlchck.TileMaps`, `Shvlchck.Physics` for balls in 3D | Boxes that stop at walls, or balls in 3D |
 | Turning things that balls hit | Windmill blades, pinball flippers, rotating paddles | `MovingSurface` in `Shvlchck.Physics`, which only slides | A gate or a platform that slides in time. Blades that are only drawn |
 | Finding a way in a level seen from the side | Platformer AI | `Shvlchck.TileMaps` | Things that turn around at an edge |
-| Checkpoints and lives | Beginning again at a flag, three lives | `Shvlchck.SavedGames`. Counting lives is [a rule of the game](#a-system-or-a-rule-of-the-game) | Beginning a short level again |
 | Ladders, ropes and swimming | Climbing, swinging, diving | `Shvlchck.Platforming` | Ledges and slopes |
 | Several players | Networks, online play, split screen, two gamepads | `Shvlchck.Platform` | Players who take turns |
 

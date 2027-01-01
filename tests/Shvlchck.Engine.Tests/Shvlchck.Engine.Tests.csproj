@@ -42,6 +42,10 @@
     <ProjectReference Include="../../src/Shvlchck.Quests/Shvlchck.Quests.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Records/Shvlchck.Records.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Courses/Shvlchck.Courses.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Races/Shvlchck.Races.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.RaceViews/Shvlchck.RaceViews.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Roadsides/Shvlchck.Roadsides.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Figures/Shvlchck.Figures.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
     <ProjectReference Include="../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/NumberCheck.cs" Link="NumberCheck.cs" />
+    <ProjectReference Include="../Shvlchck.Cars/Shvlchck.Cars.csproj" />
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../Shvlchck.Courses/Shvlchck.Courses.csproj" />
+    <ProjectReference Include="../Shvlchck.Physics/Shvlchck.Physics.csproj" />
+    <ProjectReference Include="../Shvlchck.Roads/Shvlchck.Roads.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Races.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.RaceViews.Tests" />
+  </ItemGroup>
+
+</Project>

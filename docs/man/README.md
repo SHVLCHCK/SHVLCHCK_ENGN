@@ -310,13 +310,17 @@ A world with depth can have lakes and pools that mirror it, a sea with waves up 
 
 ### Cars and roads
 
-Three more libraries are for games such as Roadworks, and none of them needs another:
+Seven more libraries are for games in which somebody drives. Take only those that you need:
 
 - **Cars,** `Shvlchck.Cars`: a car with springs, gears, brakes and tires that can slide, on any ground of the physics. How it drives is one data file.
 - **A camera behind a car,** `Shvlchck.ChaseCameras`: it turns with the car, stays back a little when the car slides, and never goes through a wall.
 - **Roads,** `Shvlchck.Roads`: a list of points becomes a road with edges, walls, hills and buildings beside it. It also says where on the road a car is, for laps and computer drivers.
+- **Things beside the road,** `Shvlchck.Roadsides`: a few lines of data become places for trees, signs and posts, never on the road or in the way of the view.
+- **Races,** `Shvlchck.Races`: a countdown, laps, places and a finish, against computer drivers who brake before corners, overtake and get free when they are stuck. Their levels are in a data file.
+- **What a race shows,** `Shvlchck.RaceViews`: a map of the track, a speed dial, and the place, the lap, the time and warnings.
+- **A clock with checkpoints,** `Shvlchck.Courses`: it knows nothing of cars, so it also fits a ball on a course and somebody who runs.
 
-[Cars and roads](AI-Guide.md#cars-and-roads) builds a small driving game with all three, and [Roadworks](../../games/prototypes/Roadworks/docs/man/README.md) is a whole racing game.
+[Cars and roads](AI-Guide.md#cars-and-roads) builds a small driving game and a race with them, [Common Ground](../../games/Spaces/src/Racing/README.md) has both made of blocks, and [Roadworks](../../games/prototypes/Roadworks/docs/man/README.md) is a whole racing game, which is older than the last four.
 
 ### Games with turns
 

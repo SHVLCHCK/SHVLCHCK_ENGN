@@ -28,6 +28,7 @@ using Shvlchck.Games.Spaces.Physics.Floating;
 using Shvlchck.Games.Spaces.QuestsAndThings.BagAndThingsToWear;
 using Shvlchck.Games.Spaces.QuestsAndThings.QuestsKeysAndChests;
 using Shvlchck.Games.Spaces.QuestsAndThings.Upgrades;
+using Shvlchck.Games.Spaces.Racing.ARace;
 using Shvlchck.Games.Spaces.Racing.Driving;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Games.Spaces.Story.LargePeople;
@@ -107,7 +108,7 @@ internal static class SpaceList
             Subspaces =
             [
                 new("racing/driving", "Driving", "A car on a road, with a camera behind it.", tools => new DrivingSpace(tools)),
-                new("racing/a-race", "A race", "Laps, opponents and a finish line."),
+                new("racing/a-race", "A race", "Laps, opponents and a finish line.", tools => new RaceSpace(tools)),
             ],
         },
         new("physics", "Physics", "Things that fall, roll and float.")

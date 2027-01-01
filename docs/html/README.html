@@ -270,7 +270,7 @@ hold move-up for 30 steps</code></pre>
 <p>A world with depth can have lakes and pools that mirror it, a sea with waves up to the horizon, and rivers with rocks and waterfalls. The water is seen as it is worked out, so a game always knows how high it is at a place, which way it leans and where it flows.</p>
 <p><code>Shvlchck.Floating</code> is a library of its own for things that float. It lifts the bodies of the physics, slows them down, turns them with the waves and takes them down a river. A game with water alone does not carry the physics, and one with physics alone does not carry the water. <a href="AI-Guide.html#waves-rivers-and-things-that-float">Waves, rivers and things that float</a> shows a crate on the sea and a river with a waterfall.</p>
 <h3 id="cars-and-roads">Cars and roads</h3>
-<p>Three more libraries are for games such as Roadworks, and none of them needs another:</p>
+<p>Seven more libraries are for games in which somebody drives. Take only those that you need:</p>
 <ul>
 <li><strong>Cars,</strong> <code>Shvlchck.Cars</code>: a car with springs, gears, brakes and tires that can slide, on any ground of the physics. How it drives is one data file.
 </li>
@@ -278,8 +278,16 @@ hold move-up for 30 steps</code></pre>
 </li>
 <li><strong>Roads,</strong> <code>Shvlchck.Roads</code>: a list of points becomes a road with edges, walls, hills and buildings beside it. It also says where on the road a car is, for laps and computer drivers.
 </li>
+<li><strong>Things beside the road,</strong> <code>Shvlchck.Roadsides</code>: a few lines of data become places for trees, signs and posts, never on the road or in the way of the view.
+</li>
+<li><strong>Races,</strong> <code>Shvlchck.Races</code>: a countdown, laps, places and a finish, against computer drivers who brake before corners, overtake and get free when they are stuck. Their levels are in a data file.
+</li>
+<li><strong>What a race shows,</strong> <code>Shvlchck.RaceViews</code>: a map of the track, a speed dial, and the place, the lap, the time and warnings.
+</li>
+<li><strong>A clock with checkpoints,</strong> <code>Shvlchck.Courses</code>: it knows nothing of cars, so it also fits a ball on a course and somebody who runs.
+</li>
 </ul>
-<p><a href="AI-Guide.html#cars-and-roads">Cars and roads</a> builds a small driving game with all three, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Roadworks/docs/man/README.md">Roadworks</a> is a whole racing game.</p>
+<p><a href="AI-Guide.html#cars-and-roads">Cars and roads</a> builds a small driving game and a race with them, <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/src/Racing/README.md">Common Ground</a> has both made of blocks, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Roadworks/docs/man/README.md">Roadworks</a> is a whole racing game, which is older than the last four.</p>
 <h3 id="games-with-turns">Games with turns</h3>
 <p>For hidden cards, give <code>TurnPlanner.BeginWithGuesses</code> several possible hands consistent with what the computer knows. It plans its own moves in the first situation and compares the average results of replies across guesses. The guesses share one limit. If a card becomes known mid-turn, plan again. <a href="AI-Guide.html#a-computer-opponent">A computer opponent</a> shows how to check what the computer can see.</p>
 <p>Three libraries are for games in which everybody stands on tiles or takes turns. The first two do not need each other, and the third uses both:</p>

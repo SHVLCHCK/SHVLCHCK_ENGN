@@ -1,10 +1,9 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.ChaseCameras;
 using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
-using Shvlchck.Physics;
 using Shvlchck.Roads;
 
 namespace Shvlchck.Games.Spaces.Racing.Driving;
@@ -31,7 +30,7 @@ internal sealed record DrivingFile
     public required RoadBuildSettings Building { get; init; }
 
     [DataValue("What the road, the ground and the walls can be made of.")]
-    public required IReadOnlyDictionary<string, DrivingSurface> Surfaces { get; init; }
+    public required IReadOnlyDictionary<string, RoadSurface> Surfaces { get; init; }
 
     [DataValue("How much darker every second piece of the edges and walls is. It shows the speed.", Minimum = 0, Maximum = 1)]
     public required float DarkPieces { get; init; }
@@ -65,16 +64,6 @@ internal sealed record DrivingFile
         IReadOnlyList<string> mistakes = RoadBuilder.FindMistakes(file.Road, file.Building, [.. file.Surfaces.Keys]);
         return mistakes.Count == 0 ? file : throw DataMistake.In(FileName, string.Join(Environment.NewLine, mistakes));
     }
-}
-
-/// <summary>Something that the land can be made of.</summary>
-internal sealed record DrivingSurface
-{
-    [DataValue("Its color.")]
-    public required Color Color { get; init; }
-
-    [DataValue("How it feels to a wheel.")]
-    public required SurfaceMaterial Feel { get; init; }
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

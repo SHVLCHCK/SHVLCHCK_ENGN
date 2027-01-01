@@ -89,7 +89,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td>Which things stand on this map, and what the pictures look like</td><td>Drawing a map with things and people in the right order, and fences that join</td></tr>
 <tr><td>Reaching the flag wins the level</td><td>Quests: tasks that are given, followed and finished. Doors, keys and chests</td></tr>
 <tr><td>A gold coin counts ten points, a silver one five, and the best score is kept</td><td>Money and a shop to spend it in</td></tr>
-<tr><td>What one card does, how a piece moves on the board, or a paddle that follows the ball</td><td>Computer drivers, or battles between groups on a map in general</td></tr>
+<tr><td>What one card does, how a piece moves on the board, or a paddle that follows the ball</td><td>Computer drivers in general, or battles between groups on a map</td></tr>
 <tr><td>How fast one kind of enemy is, and what a hit does to it, in <code>enemies.json</code></td><td>Enemies in general</td></tr>
 </table></div>
 <p>Also part of the game: how it looks, its texts, its levels, and the few lines that connect parts of the engine, as the examples in <a href="AI-Guide.html">the guide</a> do.</p>
@@ -164,6 +164,10 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td>A camera behind a car or something else that turns</td><td><code>Shvlchck.ChaseCameras</code></td><td><a href="AI-Guide.html#a-camera-behind-the-car">A camera behind the car</a></td><td></td></tr>
 <tr><td>Things that float on water: crates, logs, boats and balls</td><td><code>Shvlchck.Floating</code></td><td><a href="AI-Guide.html#waves-rivers-and-things-that-float">Waves, rivers and things that float</a></td><td>Boats that steer or fill with water, and people that swim</td></tr>
 <tr><td>Roads, the land beside them, and where on the road something is</td><td><code>Shvlchck.Roads</code></td><td><a href="AI-Guide.html#a-road-from-a-few-points">A road from a few points</a></td><td>Crossings, bridges and tunnels</td></tr>
+<tr><td>Trees, signs, posts and other things beside a road, never on it or in the way of the view</td><td><code>Shvlchck.Roadsides</code></td><td><a href="AI-Guide.html#things-beside-the-road">Things beside the road</a></td><td>How the things look. The game draws them</td></tr>
+<tr><td>Races against computer drivers, with a countdown, laps, places, overtaking, levels and a finish</td><td><code>Shvlchck.Races</code></td><td><a href="AI-Guide.html#a-race-against-computer-drivers">A race against computer drivers</a></td><td><a href="AI-Guide.html#what-the-parts-for-cars-and-roads-cannot-do">Limits</a>, such as more than one player</td></tr>
+<tr><td>A map of the track, a speed dial, and the place, lap, time and warnings on the screen</td><td><code>Shvlchck.RaceViews</code></td><td><a href="AI-Guide.html#show-a-race">Show a race</a></td><td>Maps of anything but a road</td></tr>
+<tr><td>A clock with laps and checkpoints, for cars, balls and people who run, and beginning again at a flag</td><td><code>Shvlchck.Courses</code></td><td><a href="AI-Guide.html#a-clock-with-checkpoints-for-any-game">A clock with checkpoints for any game</a></td><td>Finding out who touched a checkpoint. Counting lives is <a href="#a-system-or-a-rule-of-the-game">a rule of the game</a></td></tr>
 </table></div>
 <h2 id="systems-that-are-missing">Systems that are missing</h2>
 <p>The engine has none of these. A game that needs one stops here. This list has the ones that are asked for most, and <strong>a system that is in neither table is missing too.</strong></p>
@@ -177,11 +181,9 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td>Fights in a street with depth, seen from the side</td><td>Beat 'em ups, walking up and down as well as left and right</td><td><code>Shvlchck.Fights</code>, from above or from the side</td><td>A fight on a green, or on a hillside</td></tr>
 <tr><td>Hands and piles of cards</td><td>Card games, drawing, shuffling, decks</td><td><code>Shvlchck.Dragging</code>, <code>Shvlchck.TurnPlanning</code></td><td>A board game in which nothing is drawn</td></tr>
 <tr><td>Places that are painted in one piece</td><td>Hand-painted rooms to click on, point and click</td><td><code>Shvlchck.TileMaps</code>, <code>Shvlchck.Scenes</code></td><td>Places made of tiles, or a story in scenes</td></tr>
-<tr><td>Races against computer drivers</td><td>Opponents, places, laps, overtaking</td><td><code>Shvlchck.Cars</code>, <code>Shvlchck.Roads</code></td><td>Driving alone against the clock</td></tr>
 <tr><td>2D physics</td><td>Falling and stacked boxes, ropes, ragdolls</td><td><code>Shvlchck.TileMaps</code>, <code>Shvlchck.Physics</code> for balls in 3D</td><td>Boxes that stop at walls, or balls in 3D</td></tr>
 <tr><td>Turning things that balls hit</td><td>Windmill blades, pinball flippers, rotating paddles</td><td><code>MovingSurface</code> in <code>Shvlchck.Physics</code>, which only slides</td><td>A gate or a platform that slides in time. Blades that are only drawn</td></tr>
 <tr><td>Finding a way in a level seen from the side</td><td>Platformer AI</td><td><code>Shvlchck.TileMaps</code></td><td>Things that turn around at an edge</td></tr>
-<tr><td>Checkpoints and lives</td><td>Beginning again at a flag, three lives</td><td><code>Shvlchck.SavedGames</code>. Counting lives is <a href="#a-system-or-a-rule-of-the-game">a rule of the game</a></td><td>Beginning a short level again</td></tr>
 <tr><td>Ladders, ropes and swimming</td><td>Climbing, swinging, diving</td><td><code>Shvlchck.Platforming</code></td><td>Ledges and slopes</td></tr>
 <tr><td>Several players</td><td>Networks, online play, split screen, two gamepads</td><td><code>Shvlchck.Platform</code></td><td>Players who take turns</td></tr>
 </table></div>

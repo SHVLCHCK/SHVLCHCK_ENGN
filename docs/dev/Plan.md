@@ -34,8 +34,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [130. Add fights, quests and talking](#what-step-130-settled) | Done | Many more places light up on the map | Opus 5.6 | medium |
 | [131. Add the worlds in 3D](#what-step-131-settled) | Done | A block car to drive and a block boat that floats | Opus 5.6 | medium |
 | [132. Add sound, menus and the crowd](#what-step-132-settled) | Done | The whole map, with dashed places for what is missing | Opus 5.6 | medium |
-| [133. Rescue the races](#step-133-rescue-the-races) | Next | A race of red block cars | Opus 5.6 | high |
-| [134. Rescue the cards](#part-3-rescue-then-let-go) | Waiting | Plain cards to draw and play, and a tiny game of 21 | Opus 5.6 | high |
+| [133. Rescue the races](#what-step-133-settled) | Done | A race of red block cars | Opus 5.6 | high |
+| [134. Rescue the cards](#step-134-rescue-the-cards) | Next | Plain cards to draw and play, and a tiny game of 21 | Opus 5.6 | high |
 | [135. Rescue three smaller parts](#part-3-rescue-then-let-go) | Waiting | Three more places on the map | Opus 5.6 | medium |
 | [136. Collect the images](#part-3-rescue-then-let-go) | Waiting | A page with every image we have | Opus 5.6 | high |
 | [137. Let the games go](#part-3-rescue-then-let-go) | Waiting for csb's yes | A smaller repository, with a shelf that links to the archive | Opus 5.6 | high |
@@ -60,38 +60,36 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 133: Rescue the races
+### Step 134: Rescue the cards
 
-Step F8 of [the foundation round](#part-3-rescue-then-let-go). Its version is 27.1.0.8. csb has said yes to all steps up to F11 (2026-12-31).
+Step F9 of [the foundation round](#part-3-rescue-then-let-go). Its version is 27.1.0.9. csb has said yes to all steps up to F11 (2026-12-31).
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** new public names in the engine that later games rely on, computer drivers whose quality is hard to check, and one shared part out of three old ones.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** new public names in the engine that CardGame2 relies on, hidden cards that must never leak, and movements whose quality is hard to check.
 
 ```text
-Do step 133 of the SHVLCHCK game engine, which is step F8 of the foundation round: rebuild races, computer drivers, laps, the track map and the speed dial in the engine, and show them in Common Ground with a race of block cars. Its version is 27.1.0.8.
+Do step 134 of the SHVLCHCK game engine, which is step F9 of the foundation round: rebuild decks, hands, piles, and dealing, turning over and moving cards in the engine, and show them in Common Ground with plain cards and a tiny game of 21. Its version is 27.1.0.9.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What the last steps settled", and in "The foundation round" chapter 1 (above all "The rule for old code" and "What gets rescued") and "Part 3: Rescue, then let go". Then read docs/dev/systems/Racing.md, .github/agents/SHVLCHCK-Driving.agent.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-AIFirst.agent.md, games/Spaces/docs/man/README.md and games/Spaces/src/Racing. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What the last steps settled", and in "The foundation round" chapter 1 (above all "The rule for old code" and "What gets rescued") and "Part 3: Rescue, then let go". Then read docs/dev/systems/Cards.md, docs/man/Dragging.md, .github/agents/SHVLCHCK-Dragging.agent.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-AIFirst.agent.md, games/Spaces/docs/man/README.md, and docs/dev/makingof/R27.01.00.08.md, which did the same for races. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository.
 
 Work in this order:
-1. Read what worked: games/prototypes/Roadworks/src/Racing (races and computer drivers), src/Tracks (laps, checkpoints, best times), src/Drawing/Instruments (track map and speed dial) and src/Scenery (things beside the road), with their tests and data. Read also how Marble Run (CourseAttempt.cs) and Spadework (RoomRun.cs) keep time and checkpoints. Old code is a description of what worked and is not pasted. Good numbers may be taken over.
-2. Write a short list into docs/dev/makingof/R27.01.00.08.md before you build: what the engine can already do (Cars, ChaseCameras, Roads, Records, Menus), what gets rebuilt, and what we do differently today.
+1. Read what worked in games/prototypes/CallASpade/src: Showing (above all TableMovement, HandMovement, MovingCard, FallingCard and Pace), Drawing (CardMeshes, TableLayout, TableMeshes and TablePicture), Rules (Card, Duel and SideView, for the deck, the shuffling and what one side may know), CardDragTable.cs and Files/MotionFile.cs, with their tests and data. The room, the guests, the holes and the rules of the duel stay in the game. Old code is a description of what worked and is not pasted. Good numbers may be taken over.
+2. Write a short list into docs/dev/makingof/R27.01.00.09.md before you build: what the engine can already do (Dragging, the soft movements in Graphics, TurnPlanning with its guesses), what gets rebuilt, and what we do differently today.
 3. Build it in the engine, in small libraries with values in data files, public names of today, error codes, XML comments and tests:
-   - One clock with laps and checkpoints for any game, made from the three old ones. It must also fit a ball on a course and somebody who runs, so it knows nothing of cars. Best times use Records.
-   - A race: a countdown, places while it runs, a finish, and somebody who leaves the road or turns around.
-   - Computer drivers, which use only CarControls, plan their speed before corners, choose a side to pass, get free when they are stuck, and have levels in a data file.
-   - A track map and a speed dial, drawn in the exact size of the window.
-   - Things beside the road from a few lines of data, so that none stands on the road or hides it. If this does not fit into the step, leave it out and say so.
-4. Build the subspace racing/a-race as the manual says under "Add a space": race a blue block car against red ones, over laps, with places, the map, the dial, a countdown and a result with best times. Use the keys that racing/driving has.
-5. Everything that a new library needs: the solution, docs/man/Engine-Systems.md, a section with a tested example in docs/man/AI-Guide.md, its schema, docs/dev/systems/Racing.md, the rules in the Driving agent, and the lists in the tests that fail without it. docs/api/ belongs to ChatGPT.
+   - The rules of cards without any picture: a deck from a data file, shuffling with RandomNumbers, and piles and hands between which cards move. It knows no game. What one side may see has no name for a hidden card, so that nothing secret can get into a picture or a computer player by mistake.
+   - How cards are shown: where they lie in a hand, in a pile and in a row, dealing one after the other, turning over, and moving softly, also when the rules have already gone on. Calm movements as in Call a Spade. Decide whether one library can serve flat cards and cards on a 3D table, and write down why.
+   - Dragging stays as it is. A hand and its places answer its questions through IDragGame.
+4. Build two subspaces as the manual says under "Add a space". cards/deck-and-hand: a deck to shuffle, draw from and deal, a hand, and places for cards, with the mouse, keys and a gamepad. cards/counting-cards: a tiny game of 21 against a dealer who follows fixed rules. Its rules, such as what an ace counts, belong to the space and not to the engine. No money and no bets: a round is won, lost or even.
+5. Everything that a new library needs: the solution, docs/man/Engine-Systems.md (take "Hands and piles of cards" out of the missing systems), a section with a tested example in docs/man/AI-Guide.md, its schema, docs/dev/systems/Cards.md, rules in the Dragging agent or in one of its own that AGENTS.md lists, the chunks in the Refactoring agent, docs/TROUBLESHOOTING.md for new error codes, docs/man/README.md with its web pages, and the lists in the tests that fail without it. docs/api/ belongs to ChatGPT.
 
-Roadworks, Marble Run and Spadework do not change. They are the comparison: the new space has to do everything that the system of Roadworks did, except where your list says that we changed it on purpose.
+Call a Spade does not change. It is the comparison: the new spaces have to do everything that its system for cards did, except where your list says that we changed it on purpose.
 
-Blocks and lines only, at most 300 lines of code for the subspace, it uses no other one, and names of pictures, sounds and data begin with placeholder_. What two spaces share goes into games/Spaces/src/Shared. Cards (134), painted places, first-time tips and what each side has seen (135), and the places that wait for later games stay dashed.
+Plain cards only: blocks, lines and text, such as a number and a color. At most 300 lines of code for each subspace, neither uses another one, and names of pictures, sounds and data begin with placeholder_. What two spaces share goes into games/Spaces/src/Shared. cards/cards-with-powers waits for CardGame2. Painted places, first-time tips and what each side has seen (135) stay dashed too.
 
-Test the rules without a window: the same race gives the same result twice, every race ends, computer drivers finish each track of Roadworks' kind without getting stuck, and a harder level is faster. Do not balance it with large simulations. The space gets tests in tests/Shvlchck.Spaces.Tests and its data format goes into SchemaTests. Tests that draw belong to the collection of SavedPicture. Look at pictures of the race with "run". csb may be using the PC: need no visible window, mouse or keyboard, and play no sound out loud. Install nothing.
+Test the rules without a window: no card is ever lost or there twice, also after thousands of random moves; the same number shuffles the same way; a hidden card has no name in anything that one side may see; every round of 21 ends; and an ace counts right. Do not balance it with large simulations. The spaces get tests in tests/Shvlchck.Spaces.Tests and their data formats go into SchemaTests. Tests that draw belong to the collection of SavedPicture. Look at pictures of both with "run". csb may be using the PC: need no visible window, mouse or keyboard, and play no sound out loud. Install nothing.
 
-Done when racing/a-race has a solid line on the map, the tests of the new libraries, of Cars, Roads and ChaseCameras, of games/Spaces and of the documents pass, and the pages are right.
+Done when cards/deck-and-hand and cards/counting-cards have solid lines on the map, the tests of the new libraries, of Dragging, of games/Spaces and of the documents pass, and the pages are right. The tests of the map use cards/deck-and-hand as their example of a place that is not built, so give them another one, such as story/painted-places.
 
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 133 settled", and put the full prompt of step 134 (F9, rescue the cards) in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 134 settled", and put the full prompt of step 135 (F10, rescue three smaller parts) in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
 
 Report in a few plain lines: what works now, the command to see it, and what csb should try.
 ```
@@ -165,6 +163,16 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 133 settled
+
+Step F8 rebuilt the races of Roadworks in the engine on 2027-01-01, as version 27.1.0.8, and `racing/a-race` in Common Ground shows them. Now 34 of the 44 places are built.
+
+- **Four new libraries:** `Shvlchck.Courses` is one clock with laps and checkpoints, made from the three of Roadworks, Marble Run and Spadework. `Shvlchck.Races` has the race and its computer drivers. `Shvlchck.RaceViews` draws the map, the dial and the words. `Shvlchck.Roadsides` finds places for things beside the road. [Racing](systems/Racing.md) has the decisions.
+- **Changed on purpose:** a level now says how good all drivers are, a race ends some time after the winner, and the race moves the cars and the physics itself. The country outside of the fence, the arch over the start line and the grass stayed in Roadworks, because they are its look.
+- **The guide has a small race as an example,** on the road of its driving game.
+- **Both racing spaces share `RoadWorld`** in `src/Shared`, which draws the ground and the block cars.
+- **Still weak:** nobody has raced by hand, so the levels are a guess. A driver behind a car that stands still can get stuck, and is put back on the road. The cars make no engine sound.
 
 ### What step 132 settled
 
@@ -423,7 +431,7 @@ These are [steps 126 to 149](#steps). The times are my own working time, estimat
 
 | Step | What happens | What you see or try | Model, effort | Hours |
 |---|---|---|---|---|
-| **F8. Racing** | Races, computer drivers, laps, track map and speed dial are rebuilt in the engine | Race three red block cars | Opus 5.6, high | 1.5 |
+| **F8. Racing** | [What step 133 settled](#what-step-133-settled). Done in 27.1.0.8 | Race three red block cars | Opus 5.6, high | 1.5 |
 | **F9. Cards** | Deck, hand, piles, dragging and turning over are rebuilt in the engine | Draw, hold and play plain cards, and a tiny game of 21 | Opus 5.6, high | 1.5 |
 | **F10. Three smaller ones** | Painted places, what each side has seen, first-time tips | Three more places on the map | Opus 5.6, medium | 1.25 |
 | **F11. Collect the images** | Step 1 of [the IMGEDTR plan](IMGEDTR-Plan.md): the drawing programs of all games move into one library | A page with every image we have | Opus 5.6, high | 2 |

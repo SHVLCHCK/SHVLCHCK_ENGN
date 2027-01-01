@@ -52,7 +52,7 @@ Each page has the same parts: what the system does, its libraries, its public na
 | [Quests and things](systems/Quests-and-Things.md) | Quests, chests, doors and keys, a bag, numbers and upgrades |
 | [Story](systems/Story.md) | Conversations, and stories in scenes |
 | [Cards](systems/Cards.md) | Dragging things to places, and soft movements |
-| [Racing](systems/Racing.md) | Cars, the camera behind them, roads and land |
+| [Racing](systems/Racing.md) | Cars, the camera behind them, roads and what stands beside them, races, and a clock with checkpoints |
 | [Physics](systems/Physics.md) | Balls, bodies, platforms, and things that float |
 | [Levels](systems/Levels.md) | Maps from tiles, rooms in 3D, levels that change, traps |
 | [Light and weather](systems/Light-and-Weather.md) | Lamps, shadows, sky, water, materials, wind, rain and snow |

@@ -5268,7 +5268,7 @@ private static readonly BodyShape CrateShape = new()
 </li>
 <li><code>LookAlong</code> sees surfaces from their front only, also moving ones, and no balls, bodies or areas. It is fast: a car of <code>Shvlchck.Cars</code> looks four times in each small step, once for each wheel.
 </li>
-<li>In the engine's own racing game, computer drivers use the same <code>Body</code> and the same pushes as the player. They <a href="Engine-Systems.html#systems-that-are-missing">are not in the engine</a>.
+<li>Computer drivers in <a href="#a-race-against-computer-drivers">a race</a> use the same <code>Body</code> and the same pushes as the player.
 </li>
 <li>With springs, several small steps of the world in one step of the game are calmer than one long one. Then keep the position from before the first of them for drawing, because <code>PreviousPosition</code> belongs to the last small step.
 </li>
@@ -5340,19 +5340,23 @@ public static float GetHardestHit(Body sled)
 </li>
 </ul>
 <h2 id="cars-and-roads">Cars and roads</h2>
-<p>Three parts help a game in which somebody drives. They do not know each other, so use only what you need:</p>
+<p>These parts help a game in which somebody drives. Use only what you need:</p>
 <div class="table"><table>
 <tr><th>Part</th><th>What it does</th></tr>
 <tr><td><code>Shvlchck.Cars</code></td><td>A car with four wheels, springs, gears, brakes and tires that can slide. It moves in a world of the <a href="#physics">physics</a></td></tr>
 <tr><td><code>Shvlchck.ChaseCameras</code></td><td>A camera that stays behind something that turns, such as a car, and never goes through a wall</td></tr>
 <tr><td><code>Shvlchck.Roads</code></td><td>Builds a road, the land beside it, walls and buildings from a few points, and says where on the road something is</td></tr>
+<tr><td><code>Shvlchck.Roadsides</code></td><td>Finds places beside a road for <a href="#things-beside-the-road">trees, signs, posts and other things</a></td></tr>
+<tr><td><code>Shvlchck.Races</code></td><td><a href="#a-race-against-computer-drivers">A race against computer drivers</a>, with a countdown, laps, places and a finish</td></tr>
+<tr><td><code>Shvlchck.RaceViews</code></td><td><a href="#show-a-race">A map of the track, a speed dial, and the words of a race</a></td></tr>
+<tr><td><code>Shvlchck.Courses</code></td><td><a href="#a-clock-with-checkpoints-for-any-game">A clock with laps and checkpoints</a>, also for games without cars</td></tr>
 </table></div>
 <p>Each needs a line in the <code>.csproj</code> file, and so does the physics:</p>
 <pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.Cars/Shvlchck.Cars.csproj&quot; /&gt;
 &lt;ProjectReference Include=&quot;../../../src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj&quot; /&gt;</code></pre>
 <pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj&quot; /&gt;
 &lt;ProjectReference Include=&quot;../../../src/Shvlchck.Roads/Shvlchck.Roads.csproj&quot; /&gt;</code></pre>
-<p>The next examples are parts of one small game with a road that goes around, a car of boxes and laps. Its code is in the files that begin with <code>Drive</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>drive-game</code> there. <code>games/prototypes/Roadworks</code> is a large one.</p>
+<p>The next examples are parts of one small game with a road that goes around, a car of boxes and laps. Its code is in the files that begin with <code>Drive</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>drive-game</code> there. The race further below is on the same road, and its code is in the files that begin with <code>Race</code>. <code>games/Spaces/src/Racing</code> shows both with more around them.</p>
 <h3 id="a-road-from-a-few-points">A road from a few points</h3>
 <p>A road is a line of points that goes around once and comes back to the first one. Between them it is straight, and each point is a corner. Its <code>radius</code> says how round it is, and without one it is as round as its neighbors allow. This is a <code>RoadPlan</code>, which can be the type of a property in your data file:</p>
 <pre><code>&quot;road&quot;: {
@@ -5469,7 +5473,7 @@ world.Add(BuildSurface(Land.Walls));</code></pre>
 </li>
 <li><code>Land.GetDistanceOf(&quot;hill&quot;)</code> finds a point of the plan by its name.
 </li>
-<li>A computer driver looks at <code>GetPlace</code> a little ahead and steers there. <code>DriveAlong</code> in <code>DriveGameTests.cs</code> does this in four lines, for a test. Opponents in a race <a href="Engine-Systems.html#systems-that-are-missing">are not in the engine</a>.
+<li>A computer driver looks at <code>GetPlace</code> a little ahead and steers there. <code>DriveAlong</code> in <code>DriveGameTests.cs</code> does this in four lines, for a test. For opponents, take <a href="#a-race-against-computer-drivers">the drivers of the engine</a>, which also brake, overtake and get free.
 </li>
 </ul>
 <h3 id="a-car">A car</h3>
@@ -5544,6 +5548,165 @@ world.Step(controls, time.StepSeconds);</code></pre>
 <li>To put any camera somewhere and let it look at a point, use <code>Camera.LookFrom</code>.
 </li>
 </ul>
+<h3 id="a-race-against-computer-drivers">A race against computer drivers</h3>
+<p><code>Shvlchck.Races</code> has the whole race. It puts the cars at the start, counts down, drives the others, counts laps and places, and ends. The game gives it the road, the world of the physics and what the player does. The rules and the drivers are in one data file, whose schema is <code>schemas/race.schema.json</code>. This is the beginning of <code>race.json</code>:</p>
+<pre><code>&quot;rules&quot;: {
+  &quot;laps&quot;: 2,
+  &quot;countdownSeconds&quot;: 3,
+  &quot;secondsAfterWinner&quot;: 30,
+  &quot;playerName&quot;: &quot;You&quot;,
+  &quot;playerStartPlace&quot;: 3,
+  &quot;startDistance&quot;: 8,
+  &quot;startGap&quot;: 6,
+  &quot;startSide&quot;: 1.8,
+  &quot;putBackGap&quot;: 8,
+  &quot;fallDepth&quot;: 20,
+  &quot;smallSteps&quot;: 4
+},
+&quot;levels&quot;: [
+  { &quot;name&quot;: &quot;easy&quot;, &quot;cornering&quot;: 6, &quot;braking&quot;: 5.5, &quot;topSpeed&quot;: 34, &quot;variation&quot;: 0.03, &quot;startDelay&quot;: 0.4 },
+  { &quot;name&quot;: &quot;hard&quot;, &quot;cornering&quot;: 8.5, &quot;braking&quot;: 7, &quot;topSpeed&quot;: 42, &quot;variation&quot;: 0.015, &quot;startDelay&quot;: 0.1 }
+],
+&quot;drivers&quot;: [
+  { &quot;name&quot;: &quot;Rita&quot;, &quot;side&quot;: -0.8, &quot;pace&quot;: 0.98 },
+  { &quot;name&quot;: &quot;Otto&quot;, &quot;side&quot;: 1.2, &quot;pace&quot;: 1 }
+],</code></pre>
+<p>A level says how good all drivers are, and the game chooses one by its name. Each driver differs only a little from it. Take the <code>habits</code> below it in the file as they are at first.</p>
+<p>The start line and the checkpoints belong to the road, so they are a <code>TrackSettings</code> in the game's own file:</p>
+<pre><code>&quot;track&quot;: { &quot;startPoint&quot;: &quot;start&quot;, &quot;startMeters&quot;: 30, &quot;checkpoints&quot;: 6, &quot;checkpointReach&quot;: 4, &quot;wrongWaySpeed&quot;: 3, &quot;wrongWaySeconds&quot;: 1 },</code></pre>
+<p>Put the ground and the walls into a world, and create the race. It gets the friction of each surface, so that the drivers brake earlier on sand:</p>
+<pre><code>RaceTrack track = new(Land, file.Track, surface =&gt; drive.Surfaces[surface].Feel.Friction);
+Race = new Race(settings, level, track, car, world, random);
+Camera = new ChaseCamera(drive.Camera, Race.Player.Car.Body.Position, Race.Player.Car.Forward);</code></pre>
+<p>In each step, <code>Race.Step</code> does everything, also the small steps of the physics. So do not call <code>Drive</code> or <code>Step</code> of the world yourself:</p>
+<pre><code>Racer player = Race.Player;
+int before = player.PutBackCount;
+Race.Step(controls, seconds);
+
+if (isPutBack)
+{
+    Race.PutBack(player);
+}
+
+// The race also puts a car back that fell out of the world.
+if (player.PutBackCount != before)
+{
+    Camera.JumpTo(player.Car.Body.Position, player.Car.Forward);
+}</code></pre>
+<ul>
+<li><code>Race.State</code> is <code>Countdown</code>, <code>Running</code> or <code>Over</code>. <code>Order</code> has everybody from the first place to the last, and <code>GetPlaceOf</code> the place of one of them.
+</li>
+<li><code>Race.Player.Laps.Clock</code> has the laps and times of the player, and its <code>Events</code> say what happened in this step, for a sound. Give the times to <a href="#a-list-of-the-best-results">the list of the best results</a>.
+</li>
+<li>After the finish, a computer drives the player's car on. <code>secondsAfterWinner</code> ends the race also when somebody never arrives.
+</li>
+<li><code>IsPlayerDrivenByComputer</code> lets a computer drive from the start. With it, a test can finish a whole race.
+</li>
+<li>The same settings, seed and controls give the same race. Each race needs a new <code>PhysicsWorld</code>, because its cars stay in there.
+</li>
+<li>Drivers too slow or too fast? Change <code>cornering</code>, <code>braking</code> and <code>topSpeed</code> of the level. They leave the road when <code>cornering</code> is more than the tires of the car can hold.
+</li>
+<li><code>catchUp</code> keeps the others closer to the player. Without it, the race is fair.
+</li>
+<li>For driving alone against the clock, leave <code>drivers</code> empty, or use a <code>TrackRun</code>, which counts the laps of one car.
+</li>
+</ul>
+<h3 id="things-beside-the-road">Things beside the road</h3>
+<p><code>Shvlchck.Roadsides</code> turns a few lines of data into places for trees, signs and posts. None of them stands on the road or in a building, and nothing in a corner hides the road behind it. A <code>RoadsidePlan</code> is a part of your own data file:</p>
+<pre><code>&quot;roadside&quot;: {
+  &quot;seed&quot;: 5,
+  &quot;leastSolidGap&quot;: 3,
+  &quot;kinds&quot;: {
+    &quot;post&quot;: { &quot;width&quot;: 0.25, &quot;height&quot;: 1 },
+    &quot;arrow&quot;: { &quot;width&quot;: 2.4, &quot;height&quot;: 1.6, &quot;depth&quot;: 0.15 },
+    &quot;tree&quot;: { &quot;width&quot;: 1.6, &quot;height&quot;: 6, &quot;sizeVariation&quot;: 0.3, &quot;solid&quot;: { &quot;width&quot;: 1.6, &quot;surface&quot;: &quot;brick&quot; } }
+  },
+  &quot;cornerSigns&quot;: { &quot;kind&quot;: &quot;arrow&quot;, &quot;mostRadius&quot;: 30, &quot;count&quot;: 3, &quot;gap&quot;: 8, &quot;distance&quot;: 3 },
+  &quot;rows&quot;: [{ &quot;kinds&quot;: [&quot;post&quot;], &quot;side&quot;: &quot;both&quot;, &quot;gap&quot;: 16, &quot;distance&quot;: 0.8 }],
+  &quot;groups&quot;: [{ &quot;kinds&quot;: [&quot;tree&quot;], &quot;count&quot;: 60, &quot;nearest&quot;: 8, &quot;farthest&quot;: 40, &quot;together&quot;: 5, &quot;spread&quot;: 12 }]
+},</code></pre>
+<p>Look for mistakes when you read the file, with <code>RoadsidePlanner.FindMistakes</code>. Place the things once, and give what is solid to the physics:</p>
+<pre><code>Land = RoadBuilder.Build(drive.Road, drive.Building);
+Things = RoadsidePlanner.Place(file.Roadside, drive.Road, Land);
+
+world = new PhysicsWorld { Gravity = new Vector3(0f, -drive.Gravity, 0f) };
+world.Add(BuildSurface(drive, Land.Ground));
+world.Add(BuildSurface(drive, Land.Walls));
+world.Add(BuildSurface(drive, RoadsidePlanner.CreateSolidParts(file.Roadside, Things)));</code></pre>
+<p>Each <code>StandingThing</code> has its kind, its foot on the ground, its rotation and its size. What a tree looks like is up to the game. Here it is a box:</p>
+<pre><code>foreach (StandingThing thing in world.Things)
+{
+    DrawBox(frame, thing.Foot + new Vector3(0f, thing.Height / 2f, 0f), new Vector3(thing.Width, thing.Height, thing.Depth), thing.Rotation, file.Colors[thing.Kind]);
+}</code></pre>
+<ul>
+<li>A thing is as deep as it is wide, unless its kind has a <code>depth</code>, such as a flat sign.
+</li>
+<li>Signs in corners turn toward whoever comes. <code>IsForLeftCorner</code> says which way their arrow points.
+</li>
+<li><code>things</code> puts single ones at an exact place. When one has no room there, the game stops with an error that names it. A row or a group leaves out what has no room.
+</li>
+<li>The same <code>seed</code> gives the same places.
+</li>
+</ul>
+<h3 id="show-a-race">Show a race</h3>
+<p><code>Shvlchck.RaceViews</code> draws a map of the track, a speed dial, and the place, lap, time, countdown and warnings. Their sizes, colors and words are a <code>TrackMapLook</code>, a <code>SpeedDialLook</code> and a <code>RaceSignsLook</code> in your data file. Make them once, in <code>Load</code>:</p>
+<pre><code>Font font = Font.Load(data, &quot;fonts/plain.json&quot;, devices.Graphics);
+map = new TrackMap(world.Race.Track, file.Map, devices.Graphics);
+dial = new SpeedDial(file.Dial, font, devices.Graphics);
+signs = new RaceSigns(file.Signs, font);</code></pre>
+<p>And draw them after the world:</p>
+<pre><code>map!.Draw(frame);
+map.DrawRacers(frame, world.Race, GetColor);
+
+Car car = world.Race.Player.Car;
+dial!.Draw(frame, car.ForwardSpeed, car.Gear);
+signs!.Draw(frame, world.Race);</code></pre>
+<ul>
+<li>Their sizes are for a window of 1280 by 720, and they grow with the window without getting blurred. Free the map and the dial with <code>Dispose</code> when the game makes new ones.
+</li>
+<li>The map is at the lower left, the dial at the lower right, and the place, lap and time at the upper right.
+</li>
+<li><code>StartLine.CreateMesh</code> makes the checkered line across the road, as a shape for the world.
+</li>
+<li><code>RaceSigns.GetMessage</code> and <code>GetLines</code> give the same words as text, for a game that draws them in its own way.
+</li>
+</ul>
+<h3 id="a-clock-with-checkpoints-for-any-game">A clock with checkpoints for any game</h3>
+<p><code>CourseClock</code> of <code>Shvlchck.Courses</code> is the clock inside of a race. It knows checkpoints only by their numbers, so it also fits a ball on a course or somebody who runs through a cave. The game finds out who touched which one, here somebody at a flag:</p>
+<pre><code>private static readonly CourseRules Rules = new() { Kind = CourseKind.Forward, SecondsAllowed = 60f };</code></pre>
+<pre><code>public void Step(float speed, float seconds)
+{
+    Clock.Step(seconds);
+    Runner += speed * seconds;
+
+    for (int flag = 0; flag &lt; flags.Length; flag++)
+    {
+        if (MathF.Abs(flags[flag] - Runner) &lt; 0.5f)
+        {
+            Clock.Pass(flag);
+        }
+    }
+}
+
+public void Fall()
+{
+    Runner = Clock.Return() is int flag ? flags[flag] : 0f;
+}</code></pre>
+<div class="table"><table>
+<tr><th><code>CourseKind</code></th><th>For</th></tr>
+<tr><td><code>Rounds</code></td><td>Laps on a track. Checkpoint 0 is the start line and the finish</td></tr>
+<tr><td><code>EachInTurn</code></td><td>A course on which no checkpoint can be left out</td></tr>
+<tr><td><code>Forward</code></td><td>A level with flags, where some can be left out, but nobody goes back to an earlier one</td></tr>
+<tr><td><code>AnyOrder</code></td><td>A cave in which the checkpoints can be touched in any order</td></tr>
+</table></div>
+<ul>
+<li>In all but <code>Rounds</code>, the last checkpoint is the finish. <code>Start</code> lets the clock run.
+</li>
+<li><code>State</code> is <code>Ready</code>, <code>Running</code>, <code>Finished</code> or <code>TimeIsUp</code>, and <code>FinishSeconds</code> is the time of the whole course.
+</li>
+<li><code>CourseRules</code> can be a part of your data file. How many lives somebody has is a rule of your game.
+</li>
+</ul>
 <h3 id="what-the-parts-for-cars-and-roads-cannot-do">What the parts for cars and roads cannot do</h3>
 <ul>
 <li>A car has four wheels, and the front ones steer. There are no motorcycles, trucks with trailers, handbrakes or damage, and nobody can change the gears by hand.
@@ -5552,9 +5715,11 @@ world.Step(controls, time.StepSeconds);</code></pre>
 </li>
 <li>Roads have no crossings, bridges, tunnels, forks or loose ends, and do not lean in corners.
 </li>
-<li>Races and computer drivers are not in the engine. A game that needs them <a href="Engine-Systems.html#the-rule">stops and asks</a>.
+<li>A race is on one road that goes around, with one player. All of its cars drive with the same file.
 </li>
-<li>A map, trees beside the road, engine sounds and the picture of a road with its lines are not in the engine either. They are the look and sound of your game, so make your own.
+<li>Computer drivers do not plan ahead for a fight: they overtake, but they do not block anybody. When a car stands still in front of them, they may have to be put back on the road once.
+</li>
+<li>The sound of an engine and the picture of a road with its lines are not in the engine. They are the look and sound of your game, so make your own.
 </li>
 </ul>
 <h2 id="data-files">Data files</h2>
@@ -6121,7 +6286,7 @@ public void TheTitleScreenWaitsUntilThePlayerChoosesPlay()
 <tr><td>A script does nothing</td><td>A title screen or menu may wait for a press first</td></tr>
 </table></div>
 <h2 id="what-the-engine-does-not-have">What the engine does not have</h2>
-<p><a href="Engine-Systems.html">What the engine has</a> lists all systems, and those that are missing, such as shops, experience and races. When a game needs one of them, stop and tell the user. Do not write a small version in your game.</p>
+<p><a href="Engine-Systems.html">What the engine has</a> lists all systems, and those that are missing, such as shops and experience. When a game needs one of them, stop and tell the user. Do not write a small version in your game.</p>
 <p>These do not exist either, so do not look for them. Choose something else or leave it out, and say so in your report:</p>
 <ul>
 <li>Physics for anything but <a href="#physics">balls and bodies on 3D ground</a>. <a href="#2d-levels">Tile maps</a> stop boxes at walls, but nothing falls, pushes or bounces by itself.

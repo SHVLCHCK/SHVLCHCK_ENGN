@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <Compile Include="../Shared/TimeText.cs" Link="TimeText.cs" />
     <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
     <InternalsVisibleTo Include="Shvlchck.Records.Tests" />
   </ItemGroup>

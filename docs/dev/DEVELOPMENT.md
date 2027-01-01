@@ -474,13 +474,19 @@ The recorded runs of Marble Run show whether a change alters how balls roll. Kee
 
 ## Change the parts for cars and roads
 
-Cars (`src/Shvlchck.Cars`), the camera behind them (`src/Shvlchck.ChaseCameras`) and roads (`src/Shvlchck.Roads`) are three libraries that do not know each other. Only games that name them in their project carry them. [Cars and roads](../man/AI-Guide.md#cars-and-roads) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Driving.agent.md) say what a change must keep. Their own tests need no game:
+Cars (`src/Shvlchck.Cars`), the camera behind them (`src/Shvlchck.ChaseCameras`) and roads (`src/Shvlchck.Roads`) are three libraries that do not know each other. Things beside a road (`src/Shvlchck.Roadsides`) use the roads, races (`src/Shvlchck.Races`) use cars, roads and the clock (`src/Shvlchck.Courses`), and the map, the dial and the words (`src/Shvlchck.RaceViews`) use the races. Only games that name them in their project carry them. [Cars and roads](../man/AI-Guide.md#cars-and-roads) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Driving.agent.md) say what a change must keep. Their own tests need no game:
 
 ```sh
 dotnet test --project tests/Shvlchck.Cars.Tests
 dotnet test --project tests/Shvlchck.ChaseCameras.Tests
 dotnet test --project tests/Shvlchck.Roads.Tests
+dotnet test --project tests/Shvlchck.Roadsides.Tests
+dotnet test --project tests/Shvlchck.Courses.Tests
+dotnet test --project tests/Shvlchck.Races.Tests
+dotnet test --project tests/Shvlchck.RaceViews.Tests
 ```
+
+The tests of the races take about a minute, because computer drivers drive whole races on three tracks.
 
 `Roadworks.txt`, `Roadworks-tracks.txt` and `Roadworks-race.txt` in `artifacts/recorded-runs` show whether a change alters how a car drives or how a road is built. Compare them from before and after, as for the physics.
 

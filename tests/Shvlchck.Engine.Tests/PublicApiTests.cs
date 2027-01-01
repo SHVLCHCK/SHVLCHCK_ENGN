@@ -1,5 +1,5 @@
-// 261231_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Reflection;
 using Shvlchck.Animation;
 using Shvlchck.Audio;
@@ -9,6 +9,7 @@ using Shvlchck.Cars;
 using Shvlchck.ChaseCameras;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
+using Shvlchck.Courses;
 using Shvlchck.Dragging;
 using Shvlchck.Effects;
 using Shvlchck.Enemies;
@@ -34,8 +35,11 @@ using Shvlchck.Particles;
 using Shvlchck.Physics;
 using Shvlchck.Platforming;
 using Shvlchck.Quests;
+using Shvlchck.Races;
+using Shvlchck.RaceViews;
 using Shvlchck.Records;
 using Shvlchck.Roads;
+using Shvlchck.Roadsides;
 using Shvlchck.SavedGames;
 using Shvlchck.Scenes;
 using Shvlchck.SoundMaking;
@@ -79,6 +83,10 @@ public sealed class PublicApiTests
     private static readonly Assembly EffectsLibrary = typeof(EffectPlayer).Assembly;
     private static readonly Assembly PanelsLibrary = typeof(ToolScreen).Assembly;
     private static readonly Assembly RoadsLibrary = typeof(RoadBuilder).Assembly;
+    private static readonly Assembly CoursesLibrary = typeof(CourseClock).Assembly;
+    private static readonly Assembly RacesLibrary = typeof(Race).Assembly;
+    private static readonly Assembly RaceViewsLibrary = typeof(RaceSigns).Assembly;
+    private static readonly Assembly RoadsidesLibrary = typeof(RoadsidePlanner).Assembly;
     private static readonly Assembly DraggingLibrary = typeof(DragSettings).Assembly;
     private static readonly Assembly FiguresLibrary = typeof(FigurePicture).Assembly;
     private static readonly Assembly GridsLibrary = typeof(GridWays).Assembly;
@@ -129,6 +137,7 @@ public sealed class PublicApiTests
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
             FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, MapViewsLibrary, BattleViewsLibrary, StoryMapsLibrary, PlatformingLibrary, RecordsLibrary, FindsLibrary, QuestsLibrary,
             NumbersLibrary, LevelPlansLibrary, InventoryLibrary, InventoryViewsLibrary, JointedFiguresLibrary, MapRoomsLibrary, TrapsLibrary, TrapViewsLibrary,
+            CoursesLibrary, RacesLibrary, RaceViewsLibrary, RoadsidesLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -166,6 +175,14 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Physics"], GetEngineReferences(ChaseCamerasLibrary));
         Assert.Equal(["Shvlchck.Graphics", "Shvlchck.Physics"], GetEngineReferences(FloatingLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RoadsLibrary));
+
+        // The clock knows nothing of cars, because it also fits a ball and somebody who runs.
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(CoursesLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Roads"], GetEngineReferences(RoadsidesLibrary));
+        Assert.Equal(["Shvlchck.Cars", "Shvlchck.Core", "Shvlchck.Courses", "Shvlchck.Physics", "Shvlchck.Roads"], GetEngineReferences(RacesLibrary));
+        Assert.Equal(
+            ["Shvlchck.Cars", "Shvlchck.Core", "Shvlchck.Courses", "Shvlchck.Graphics", "Shvlchck.Physics", "Shvlchck.Races", "Shvlchck.Roads"],
+            GetEngineReferences(RaceViewsLibrary));
 
         // The page with results in the menus takes plain lines, so neither needs the other.
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RecordsLibrary));
