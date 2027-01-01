@@ -57,7 +57,7 @@ A new version of one of csb's own card games, with all 370 cards, the same rules
 | 12. The music and the sounds. **csb listens** | Waiting | Music that follows the match | Opus 5.6 | medium | 1 |
 | 13. A place in Common Ground, manual, export, trial | Waiting | A download to play | Sonnet 5.6 | medium | 1.5 |
 
-Steps 2 and 3 have high effort, because every card rests on them.
+Steps 2 and 3 have high effort, because every card rests on them. The original game, which steps 2 and 5 read, is in `D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II`. Nothing is changed, built or run there: step 5 works on a copy.
 
 ### The Soundtrack Editor
 
@@ -98,7 +98,7 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN, on the branch developme
 4. engine-folder.txt has to name the worktree, so that the game gets the new parts at once. Write into the game's AGENTS.md, in a short part of its own, that this game grows the engine, that its engine is the branch aetherfall2b in the worktree, and that the last step changes the file to the real engine.
 5. Put the plan of the game into its repository as docs/dev/Plan.md, with what csb decided. Leave out the paths of csb's other projects.
 6. Build, run its tests and "check", and start it once in a real window.
-7. Write the full prompt of step 2 in the engine's docs/dev/Plan.md, in the worktree, in the place of this one: the rules of the original as the plan has them, what Shvlchck.Cards and Shvlchck.CardViews have already, which of it is a choice of each game (costs, limits, kinds of cards), and how it is tested. It is for any card game and not only for this one. Step 2 and step 5 need the folder of the original game, so ask csb for it in your report if nobody has named it to you.
+7. Write the full prompt of step 2 in the engine's docs/dev/Plan.md, in the worktree, in the place of this one: the rules of the original as the plan has them, what Shvlchck.Cards and Shvlchck.CardViews have already, which of it is a choice of each game (costs, limits, kinds of cards), and how it is tested. It is for any card game and not only for this one. Step 2 and step 5 read the original game, so name its folder in the prompt: D:\Repositories\SHVLCHCK_DEV\Other\Aetherfall-II. It is only for reading: change, build and run nothing there.
 
 Do not build any rules or cards in this step. Commit once in each of the two repositories, as "Rules for every step" says, and never push. Take the branch of the engine into development as "Three jobs at the same time" says.
 
