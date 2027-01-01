@@ -73,7 +73,7 @@ Errors: `SHV8001` for a map, with its line and column.
 - Ground seen from the side has pieces for its lower edges that `SideGround` does not draw.
 - Rooms in 3D have no stairs. A round hole needs a rectangle of tiles.
 - `StoryCheck` looks at one map, not at several connected ones.
-- `StoryMaps` has 95 lines. Step F14 looks at whether it stays a library.
+- `StoryMaps` has 95 lines. It stays a library, because in any other one that library would suddenly need talks, quests and finds together.
 
 ## Read next
 

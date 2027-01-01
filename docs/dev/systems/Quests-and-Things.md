@@ -62,7 +62,7 @@ The files are `quests.json`, `finds.json` and `inventory.json`.
 - `FindsCheck` ignores the conditions of conversations and gives up after 5,000 situations.
 - A shop is missing. A bag needs one question to the game before a move for it, such as whether there is enough money.
 - Levels and experience are missing.
-- `Finds` and `Inventory` both know what somebody carries. Step F14 looks at them.
+- `Finds` and `Inventory` both know what somebody carries, and that stays. The first counts things for quests in the saved game, and the second has a place in squares for each.
 
 ## Read next
 

@@ -78,7 +78,7 @@ The files are `moves.json`, `enemies.json`, `waves.json`, `weapons.json`, `battl
 - A game cannot simply take health away by its own word, or move a `PlatformerCharacter` to another place.
 - `HeroPicture` knows two moves. A game plays the wishes of an effect itself.
 - The computer on hard may be too hard.
-- `Fights` and `Battles` each have their own health, pushes and conditions. Step F14 looks at them.
+- `Fights` and `Battles` each have their own health and pushes, and that stays. One fighter moves in tiles and seconds, the other is a row of whole numbers that the computer copies thousands of times while it thinks.
 
 ## Read next
 

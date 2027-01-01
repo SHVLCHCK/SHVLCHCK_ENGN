@@ -42,8 +42,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [137. Let the games go](#what-step-137-settled) | Done | A smaller repository, with a list that links to the archive | Opus 5.6 | high |
 | [138. Copy an image into a game](#what-step-138-settled) | Done | A command puts a house, a villager and a fence into a game | Opus 5.6 | high |
 | [139. Use the same names everywhere](#what-step-139-settled) | Done | Games play as before | Opus 5.6 | high |
-| [140. Keep one of each](#the-next-step) | Next | Games play as before | Opus 5.6 | high |
-| [141. Test like a person plays](#part-4-make-it-good) | Waiting | A page with pictures of every space | Opus 5.6 | medium |
+| [140. Keep one of each](#what-step-140-settled) | Done | Games play as before | Opus 5.6 | high |
+| [141. Test like a person plays](#the-next-step) | Next | A page with pictures of every space | Opus 5.6 | medium |
 | [142. Start a new game the new way](#part-4-make-it-good) | Waiting | A game with two spaces and real pictures | Opus 5.6 | high |
 | [143. Open IMGEDTR](#part-5-image-editor-and-release) | Waiting | All images, to look through | Opus 5.6 | medium |
 | [144. Copy with a button](#part-5-image-editor-and-release) | Waiting | A click puts an image into a game | Sonnet 5.6 | medium |
@@ -63,47 +63,47 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 140: Keep one of each
+### Step 141: Test like a person plays
 
-Step F14 of [the foundation round](#part-4-make-it-good). Its version is 27.1.0.15.
+Step F15 of [the foundation round](#part-4-make-it-good). Its version is 27.1.0.16.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it changes public parts that games and other AI models rely on, in many libraries at once. Two parts that only look alike are easily merged by mistake, and then a game plays differently in a way that no compiler notices.
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** it is new in the engine and goes down to the window, the keyboard and the gamepad, where a mistake can take the PC away from csb or make a test that fails now and then. That speaks for Opus. Medium is enough, because nothing that games use changes, and every result can be seen in a picture.
 
 ```text
-Do step 140 of the SHVLCHCK game engine, which is step F14 of the foundation round: one of each. Parts that do nearly the same become one. Games play exactly as before. Its version is 27.1.0.15.
+Do step 141 of the SHVLCHCK game engine, which is step F15 of the foundation round: a test that plays like a person. It opens the real window, presses real buttons, goes into every space of Common Ground and takes a picture. Its version is 27.1.0.16.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 139 settled", and F14 with "F13 and F14: what I saw" in chapter 3 of "The foundation round". Then read docs/dev/makingof/R27.01.00.14.md, which has the words in names, what stays and why, and "For F14, which merges". Read the pages in docs/dev/systems/ of the parts that you touch, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-Refactoring.agent.md and .github/agents/SHVLCHCK-GameData.agent.md. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep", because the build outputs make other searches slow.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 140 settled", and F15 with "F15: how" in chapter 3 of "The foundation round". Then read docs/dev/systems/Engine-Base.md and Menus.md, docs/dev/DEVELOPMENT.md about the recorded runs of Common Ground, .github/agents/SHVLCHCK-Development.agent.md and .github/agents/Dotnet-CSharp-TestsAndDebugging.agent.md, and the code in src/Shvlchck.Platform (PlatformWindow, InputDevices, Gamepad), src/Shvlchck.Engine (GameRunner, WindowedGame, LiveInput, HeadlessRun) and games/Spaces/src/Map. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep", because the build outputs make other searches slow.
 
-PART 1: THE LIST
-1. Before you change anything, write a list into docs/dev/makingof/R27.01.00.15.md with one line for each pair below: what both do, what differs, the lines that go away, who uses them, and the decision "merge", "share a part" or "stay", with the reason. Compare the code itself and not only the names.
-2. Merge only what is really the same. Two parts may stay when one of them would need a switch for what the other does, or when a game would then need a library that it does not want. A library is split or joined only for the reasons in docs/dev/systems/Engine-Base.md.
+WHAT IS MISSING TODAY
+HeadlessGame plays a game without a window. Its keys begin behind the keyboard, so nobody tests the window, the way from a key or a gamepad into the game, the real loop with its clock, or the picture that arrives in the window. That is what this step is for. What HeadlessGame tests already is not tested again.
 
-PART 2: WHAT TO LOOK AT, in this order
-3. What is the same twice: BoxSize in TopDown and CharacterSize in Platforming, and VoiceMode in Voices and VoicesSetting in Menus. Settings of players are saved with the second, and must still open.
-4. What games copy. GameFlow is in Starter, in both Common Grounds and in ActionRoguelite, and so is MenusFile. DataMistake is in three of them. What could serve another game with other names belongs in the engine, and the story of one game stays in it. Use what Starter and games/Spaces share as the measure. games/CommonGround is used by "new" with "--like", so its corners must still work. ActionRoguelite may keep its own, if changing it is a risk.
-5. How things are loaded: BossBar, HeartsPicture, PicturePieces, MapGround, SideGround and ScreenText take (GameData, file name, ..., GraphicsDevice) in their constructor, and everything else has a static Load. Choose one way and say why in the agent file for development.
-6. Fights and Battles: each has its own health, pushes and conditions. Look also at whether FightViews, BattleViews and MapViews draw the same thing twice, such as AttackPicture and AttackSigns, or figures from above and from the side.
-7. WayFinder in TopDown and GridWays in Grids, and the four cameras FollowCamera, LevelCamera, MapCamera and ChaseCamera: only whether they share code inside. Their names and uses stay, as step 139 decided.
-8. Conversations and Scenes, and Finds and Inventory: whether one can use the other's parts.
-9. Small libraries: StoryMaps has 95 lines and Travel 254.
-10. The two halves of tools/Shvlchck.PixelArt, from above and from the side. Each has files for figures, people and movements. Every picture that they draw stays the same to the last pixel, which the tests of the library of pictures check.
-11. Tests that check the same thing twice, in SFXEDTR and Effects. Delete none only to have fewer. Write down which ones you found.
-If this is too much for one step, finish 3 to 6, and say in the plan what is left and where it goes.
+CSB USES THE PC AT THE SAME TIME. These rules come before everything else:
+- Never move the mouse, press a key of the system or take a picture of the screen. All input goes as SDL events into our own window only, and the gamepad is a virtual one of SDL. Pictures are of our own window only, read back from the graphics card.
+- The window does not take the focus from another program, and no sound is heard.
+- It never runs with the usual tests. It runs when somebody starts it by name, before a release or when csb says that the PC is free. While you build it, open one window for a short time and close it again, and close nothing that you did not start.
 
-PART 3: THE CHANGE
-12. Go through the list one line at a time, and build and test after each. A commit for each larger merge makes it possible to undo one alone.
-13. A public name that goes away or changes gets a line in "Old and new names" in docs/CHANGELOG.md. When a data file changes, its formatVersion goes up, all our files and the schema change with it, and AdviceForOlder of its DataFormat says what to do. Saved games, settings and best results of players must still open.
-14. A library that goes away also leaves Shvlchck.slnx, its page in docs/dev/systems/, docs/man/Engine-Systems.md, the agent files and the projects of all games, tests and templates.
-15. Error codes stay with what they mean. A code of a part that is gone is not used again.
-16. docs/api is written again in F24, so leave it alone. The archive stays as it is.
+PART 1: THE WAY INTO THE WINDOW
+1. Find out first, with a small trial, what SDL allows, and write it into docs/dev/makingof/R27.01.00.16.md: whether events that we push reach InputDevices as real ones do, whether the virtual gamepad is in the SDL that we ship, whether a window without the focus still draws and takes input, and how a picture of the window is read back. If one of these does not work, say what you do instead before you build more.
+2. Build the person: presses and lets go of keys, mouse buttons and gamepad buttons, moves the pointer inside the window, and waits until something is on the screen and not for a fixed time. It belongs to development only, so an exported game must not have it. DevelopmentOptions shows how that is done. The bindings of SDL stay in Shvlchck.Platform. No new packages.
+3. Every press takes the way of a real one: event, InputDevices, LiveInput, the game. Do not call the game from the side.
 
-Tests: the recorded runs in tests/Shvlchck.Spaces.Tests and every saved picture stay exactly the same. If one changes, two parts were not the same: find out what differs, and do not save it again. New shared parts get tests of their own, and the tests of both old parts must still pass against them. At the end run all tests in the background, several projects at a time, and once "check" for every game, the export of Starter, and two new games in a temporary folder, one with "new" and one with "new" and "--like green".
+PART 2: THE WALK
+4. Start games/Spaces in its window with a fixed seed and its own folder for saved games, so that nothing of csb's is read or changed. Walk from the map into every space that is built, press each button that the space explains, take a picture, and go back with the button for it. Spaces that are added later must be found by themselves, from SpaceList. Do a part of the walk with the keyboard, a part with the mouse and a part with the gamepad.
+5. Then the same once for Starter: its menu, the settings, the keys, the manual, one round, and the window closed.
+6. Compare each picture with the last good one. Pictures differ a little between graphics cards, so look at how the tests in tests/Shvlchck.Graphics.Tests compare. What moves by chance or by the real clock may not make the test fail: choose the moment, or compare a part. Save the good pictures small. If all of them together need more than about 5 MB in the repository, compare with what the headless run gives instead, and say so.
+7. A space that fails does not stop the walk. At the end the message names every space, what was pressed, and both pictures.
 
-Done when every line of the list has a decision that is carried out, all tests pass, and no game has a copy of something that the engine has.
+PART 3: THE PAGE
+8. The walk writes a page into artifacts/, with the picture of each space, its name, its system, and a mark when it differs from the last good one. It opens in a browser without the internet.
+9. One command starts it. Put it where somebody finds it: docs/man/Command-Line.md or docs/dev/DEVELOPMENT.md, and the checks before a release.
 
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page. Correct the system pages that say "Step F14 looks at". In docs/dev/Plan.md set the status of the step, write "What step 140 settled", and write the full prompt of step 141 (F15), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+Tests: the parts that need no window get usual tests, such as the order of the walk, the comparison and the page. Show that the walk can fail: break one button, one picture and one space on purpose, see that the message names them, and put them back. Run the walk three times one after the other. It must give the same result each time and take less than five minutes. Then run the tests of Platform, Engine, Spaces and Starter, and the export of Starter, which must not contain the person.
 
-Report in a few plain lines: what became one, what stayed and why, how many lines went away, and what csb should look at.
+Done when one command walks through every built space and Starter in the real window, csb can work meanwhile, a broken button is found, and the page shows every space.
+
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, and docs/dev/systems/Engine-Base.md. In docs/dev/Plan.md set the status of the step, write "What step 141 settled", and write the full prompt of step 142 (F16), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+
+Report in a few plain lines: what the walk found, what it cannot find, how long it takes, and what csb should look at. Attach the page with the pictures.
 ```
 
 ***
@@ -219,6 +219,18 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 140 settled
+
+Step F14 made one of what was there twice on 2027-01-01, as version 27.1.0.15. [The making-of file](makingof/R27.01.00.15.md) has the whole list, with the reason for each pair.
+
+- **Menus:** `MenuFlow`, `GameMenus` and `PlayerPages` lead from one menu to the next and make the pages for settings, keys and the manual. All four games had their own copy of that. Which screen comes next stays in the game.
+- **One way to load:** whatever is given the name of a file has a static `Load`. [The rules for work on the engine](../../.github/agents/SHVLCHCK-Development.agent.md) say why.
+- **One of each:** the size of a box, the choice of voices, the error for a mistake in a game's own file, and one white pixel, which belongs to the graphics device.
+- **Parts that are shared now:** how the two kinds of heroes blink, and how the two halves of `Shvlchck.PixelArt` read, check and play movements.
+- **What looks alike and stays:** `Fights` and `Battles`, the ways of warning about an attack, the two ways to find a path, the four cameras, `Conversations` and `Scenes`, `Finds` and `Inventory`, and the small libraries `StoryMaps` and `Travel`. Do not look at them again without a new reason.
+- **No data file, saved game or picture changed.** The recorded runs are the same.
+- **Still in every game:** the few lines that open a web page, close the window and set the volumes, because no library knows the menus and also the window and the sound. F16 writes them into a new game.
 
 ### What step 139 settled
 
@@ -575,19 +587,9 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 | Step | What happens | What you see or try | Model, effort | Hours |
 |---|---|---|---|---|
 | **F13. The same names everywhere** | [What step 139 settled](#what-step-139-settled). Done in 27.1.0.14 | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
-| **F14. One of each** | [The next step](#the-next-step). Parts that do nearly the same become one, also the two halves of `PixelArt`, from above and from the side | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
-| **F15. A test that plays like a person** | It opens the real window, presses real buttons and takes a picture | A page with pictures of every space | Opus 5.6, medium | 1.25 |
+| **F14. One of each** | [What step 140 settled](#what-step-140-settled). Done in 27.1.0.15 | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
+| **F15. A test that plays like a person** | [The next step](#the-next-step). It opens the real window, presses real buttons and takes a picture | A page with pictures of every space | Opus 5.6, medium | 1.25 |
 | **F16. Starting a new game** | A game starts nearly empty, takes the spaces it needs, and swaps placeholders. It is also offered music, best times and a few pictures. [The trial's text](Taking-a-Space.md) says what it starts from | Make a game with two spaces and turn the blue block into a real picture | Opus 5.6, high | 1.5 |
-
-**F13 and F14: what I saw**
-
-- Four cameras that follow something, in three libraries: `FollowCamera`, `LevelCamera`, `MapCamera`, `ChaseCamera`.
-- Two ways to find a path: `WayFinder` in TopDown and `GridWays` in Grids.
-- `Fights` and `Battles` each have their own health, pushes and conditions.
-- Look at whether `FightViews`, `BattleViews` and `MapViews` belong together, and likewise `Conversations` and `Scenes`, and `Finds` and the new bag.
-- Very small libraries: `StoryMaps` (95 lines), `Travel` (254).
-- Starter, both Common Grounds and ActionRoguelite each have their own copy of `GameFlow` and `MenusFile`, and three of them one of `DataMistake`. They belong in the engine.
-- F13 is done, and [its making-of](makingof/R27.01.00.14.md#for-f14-which-merges) has more for F14. Merge only what is really the same. When two parts only look alike, leave them and write down why.
 
 **F15: how**
 
@@ -630,7 +632,7 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 - F24's downloads are fresh exports of **every** program that has a download: SFXEDTR, IMGEDTR, Starter and ActionRoguelite. Chapter 4 says why none may be missing.
 - **One closing round for the whole foundation round**, as with ActionRoguelite.
 
-**Afterward:** the soundtrack editor (step S1 is done, about 17 hours left). Don't start its next step before F14 is finished. Then the next game, CarRacing2, is the first to start in the new way.
+**Afterward:** the soundtrack editor (step S1 is done, about 17 hours left). Its next step can begin, because F14 is finished. Then the next game, CarRacing2, is the first to start in the new way.
 
 ### 4. The archive and the downloads
 

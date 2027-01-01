@@ -56,7 +56,7 @@ Errors: `SHV10001` for an exit that leads nowhere, `SHV21001` for a feel that ca
 ## What is still weak
 
 - `WayFinder` works for boxes up to 0.95 tiles wide and high, and for one goal. A larger one can get stuck in gaps of one tile.
-- Two path finders do similar work: this one, and `GridWays` for [games with turns](Computer-Turn.md). This one leads many to one goal, and the other finds all places within some steps. Step F14 looks at whether they share code.
+- Two path finders do similar work: this one, and `GridWays` for [games with turns](Computer-Turn.md). This one leads many to one goal, and the other finds all places within some steps. They stay apart: only ten lines of the search are the same, and each keeps other data in them.
 - No ladders and no swimming.
 - Nobody notices anybody else. Pushing people apart is part of [Fights](Fights.md).
 
