@@ -61,11 +61,20 @@ public static class LibraryWriter
         return chosen.Length;
     }
 
+    /// <summary>A finished picture stays as it is, and only its small image for the page is made.</summary>
+    private static void SavePreview(string engineFolder, string libraryFolder, LibraryPicture picture)
+    {
+        string path = Path.Combine(libraryFolder, LibraryPictures.Folder, picture.Name, $"{picture.Name}.png");
+        Graphics.Image image = Graphics.Image.FromPng(File.ReadAllBytes(path), path);
+        PreviewImage.Create(image, picture.Card.Style).SavePng(Path.Combine(engineFolder, PicturePage.GetImagePath(picture.Name)));
+    }
+
     /// <returns>What is wrong with the size on the card, or null.</returns>
     private static string? Save(string engineFolder, string libraryFolder, LibraryPicture picture)
     {
         if (RecipeDrawing.Draw(libraryFolder, picture) is not DrawnPicture drawn)
         {
+            SavePreview(engineFolder, libraryFolder, picture);
             return null;
         }
 

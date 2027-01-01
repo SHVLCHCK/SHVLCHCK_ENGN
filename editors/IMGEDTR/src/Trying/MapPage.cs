@@ -91,6 +91,24 @@ internal sealed class MapPage(PictureShelf shelf, MapPicture map, PeopleForScale
         Read(new MapWish(style, tab == EditorPage.Reserved, set, chosenGrounds.GetValueOrDefault(style)));
     }
 
+    /// <summary>Closes the map when it has a picture that is gone. What was drawn stays.</summary>
+    public void Forget(string name)
+    {
+        foreach (PictureStyle style in chosenGrounds.Where(ground => ground.Value == name).Select(ground => ground.Key).ToArray())
+        {
+            chosenGrounds.Remove(style);
+        }
+
+        if (wish is null || (wish.Set != name && wish.Ground != name && map.Files?.Set.Picture.Name != name && map.Files?.Ground.Picture.Name != name))
+        {
+            return;
+        }
+
+        wish = null;
+        reading = null;
+        Tab = null;
+    }
+
     /// <summary>Takes over the pictures that were read. Call it before the page is described.</summary>
     public void TakeOver()
     {

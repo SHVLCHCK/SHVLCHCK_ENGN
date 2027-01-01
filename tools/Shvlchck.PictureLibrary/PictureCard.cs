@@ -66,6 +66,14 @@ public sealed record PictureCard
     /// <summary>Gets the picture that this one is with other colors, or null.</summary>
     [DataValue("The folder of the picture that this one is with other colors. IMGEDTR writes it. Left out, it was drawn on its own.")]
     public string? RecoloredFrom { get; init; }
+
+    /// <summary>Gets whether somebody still has to look at it and say whether it stays.</summary>
+    [DataValue("True until somebody says in IMGEDTR that this new picture stays. Only such a picture can be removed there. Left out, it is not new.")]
+    public bool? IsNew { get; init; }
+
+    /// <summary>Gets what should be different when it is drawn again, or null.</summary>
+    [DataValue("What somebody wants to be different when it is drawn again, such as 'roof too bright'. IMGEDTR writes it. Whoever draws it again takes it away.")]
+    public string? Redo { get; init; }
 }
 
 /// <summary>How many pixels wide and high a picture is.</summary>

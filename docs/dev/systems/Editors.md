@@ -49,7 +49,7 @@ None. Editors are programs, and games never use their code.
 - **A drawing knows no picture.** Its tiles say fence, gate or the role of a ground, so it stays when the set or the ground changes. A set without a gate shows its fence there, and the gate comes back with the next set that has one.
 - **Cartoons and pixel art are never on one map,** because their tiles have other sizes. Each style has its own person: the baker in pixel art, and the cartoon baker with joints, drawn 1.85 tiles high.
 - **Nothing of the map is saved.** It stays until the editor closes.
-- **A new picture needs no change in the editor.** One that the editor saves is there at once, and any other after the next start.
+- **A new picture needs no change in the editor.** One that the editor saves or adds is there at once, and any other after the next start.
 - **The colors of a picture are those of its recipe.** A new color shows at once, also while somebody drags: the editor changes the colors of the finished picture, which comes close. Then the picture is drawn again from its recipe beside the program, and replaces the close one. The newest colors win.
 - **One color of a material moves all its tones,** so the shading stays. Colors move in Oklab, by how people see them. Each tone can also be set alone.
 - **A picture in new colors is a new picture.** The first one never changes. The card names it as `recoloredFrom`, and the new one is Reserved exactly when the first one is.
@@ -58,6 +58,11 @@ None. Editors are programs, and games never use their code.
 - **The command under a picture is for the engine's folder,** because the editor has no download yet. It names the chosen game.
 - **The button does what the command does, with the same code.** A copy and a swap are in `Shvlchck.PictureLibrary`, and tests compare the files. Only reserved pictures differ: the button asks first, and the command needs `--reserved`.
 - **A swap takes no main character,** as the command takes none.
+- **A file from outside is only read.** `Adding/` in `PictureLibrary` checks it, guesses its card and copies its bytes. One PNG at a time, up to 4096 pixels in each direction.
+- **A picture of one's own is one finished picture,** without a recipe. It has no pieces for a map, because they would need a tile size and a footprint, which are two questions more.
+- **A new picture is marked `isNew`,** when somebody adds it or saves it in other colors. The tab New shows them, and Keep takes the mark away. Wishes of Redo are in `redo` on the card.
+- **Remove takes only a picture that is marked as new,** and only the files of its folder. The editor keeps them in memory until it closes, so that they can come back.
+- **New reserved pictures are sorted in the Reserved tab,** because no other tab shows them.
 - **Nothing is written while the editor is only tested,** without a player folder, as in SFXEDTR.
 - **Choosing a game is shared,** as `GameList` and `GameChoice` in `Shvlchck.Panels`.
 
@@ -92,6 +97,7 @@ None. Editors are programs, and games never use their code.
 - IMGEDTR shows a new color at once, but draws the exact picture slowly when it has many movements: the boar takes about 6 seconds, and the cartoon heroine 18. Until then, a few cartoon walls and grounds look a little different. Colors that were not saved are gone when it closes.
 - A name of a color comes from the recipe, so a few are general, such as Cloth 1 and Cloth 2.
 - The map in IMGEDTR takes one set at a time, and shows only its middle, without scrolling. Houses and trees cannot be put on it. Opening it with cartoons stops the window once for about 80 milliseconds.
+- A picture of one's own in IMGEDTR has no recipe and no pieces, so its colors stay, and it cannot stand on a map. Taking back a removed picture works only until the editor closes.
 - A curve has at most 24 points.
 - The library has no realistic pictures, and no cartoon people or animals for a map seen from above. So a cartoon village has nobody in it yet.
 - Drawing the whole library takes about a minute and a half, so name the pictures that changed.

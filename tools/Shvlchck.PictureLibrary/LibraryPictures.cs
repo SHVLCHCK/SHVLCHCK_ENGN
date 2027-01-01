@@ -33,11 +33,15 @@ public sealed record PictureFilter
     /// <summary>Gets whether only our main characters are looked for. Otherwise they are left out.</summary>
     public bool IsForReserved { get; init; }
 
+    /// <summary>Gets whether only pictures are looked for that somebody still has to look at.</summary>
+    public bool IsForNew { get; init; }
+
     /// <summary>Says whether a picture is one of those.</summary>
     public bool Fits(LibraryPicture picture)
     {
         PictureCard card = picture.Card;
         return picture.IsReserved == IsForReserved
+            && (!IsForNew || card.IsNew == true)
             && (Kind is null || card.Kind == Kind)
             && (Theme is not PictureTheme theme || card.Themes.Contains(theme))
             && (Style is null || card.Style == Style)

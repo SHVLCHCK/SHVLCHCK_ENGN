@@ -7,6 +7,7 @@ using Shvlchck.Graphics;
 using Shvlchck.Manuals;
 using Shvlchck.Panels;
 using Shvlchck.PictureLibrary;
+using Shvlchck.PictureLibrary.Adding;
 
 namespace Shvlchck.Editors.IMGEDTR;
 
@@ -59,6 +60,10 @@ internal sealed class ImageEditor : Game
 
     public ColoringPage Coloring => GetLoaded().Coloring;
 
+    public AddingPage Adding => GetLoaded().Adding;
+
+    public SortingBox Sorting => GetLoaded().Sorting;
+
     public MapPage Map => GetLoaded().Map;
 
     public PageCheck PageCheck => GetLoaded().PageCheck;
@@ -69,16 +74,22 @@ internal sealed class ImageEditor : Game
     /// <summary>Whether the open tab shows the map on which a set is tried.</summary>
     public bool IsMapOpen => Map.Tab == Page;
 
-    /// <summary>The tab with cards that is open, or null for the one that has none yet.</summary>
+    /// <summary>Whether the open tab shows a picture from outside that is about to be added.</summary>
+    public bool IsAdding => Adding.Tab == Page;
+
+    /// <summary>The tab with cards that is open, or null when the tab New has nothing to show.</summary>
     public LibraryPage? OpenPage => Page switch
     {
         EditorPage.All => GetLoaded().All,
         EditorPage.Reserved => GetLoaded().Reserved,
-        _ => null,
+        _ => HasNewPictures ? GetLoaded().New : null,
     };
 
+    private bool HasNewPictures => GetLoaded().Shelf.Pictures.Find(new PictureFilter { IsForNew = true }).Count > 0;
+
     /// <summary>Whether a picture is still read beside the program.</summary>
-    public bool IsReading => Cards.IsReading || Chosen.IsReading || Coloring.IsReading || Map.IsReading || PageCheck.IsChecking;
+    public bool IsReading => Cards.IsReading || Chosen.IsReading || Coloring.IsReading || Map.IsReading || Adding.IsReading || Sorting.IsReading
+        || PageCheck.IsChecking;
 
     /// <summary>Waits for everything that is read now. The next step takes it over.</summary>
     public void WaitForPictures()
@@ -87,6 +98,8 @@ internal sealed class ImageEditor : Game
         Chosen.Wait();
         Coloring.Wait();
         Map.Wait();
+        Adding.Wait();
+        Sorting.Wait();
         PageCheck.Wait();
     }
 
@@ -105,6 +118,8 @@ internal sealed class ImageEditor : Game
         bool canWrite = gameStart.PlayerFiles.Folder.Length > 0;
         PageCheck page = new(engineFolder);
         page.Start(shelf.Pictures);
+        SortingBox sorting = new(shelf, canWrite);
+        LibraryPage added = new(shelf, cards, painter, file, page, isReserved: false, isNew: true) { ShowOnTop = sorting.ShowTakingBack };
         loaded = new Loaded(
             devices.Window,
             new ToolScreen(style, data, graphics),
@@ -113,12 +128,16 @@ internal sealed class ImageEditor : Game
             cards,
             chosen,
             new ChosenPanel(
-                chosen, painter, file, shelf, new PictureCopying(shelf, games, canWrite), new StandInSwapping(shelf, engineFolder, canWrite), engineFolder),
+                chosen, painter, file, shelf, new PictureCopying(shelf, games, canWrite), new StandInSwapping(shelf, engineFolder, canWrite), sorting,
+                engineFolder),
             new ColoringPage(shelf, new ChosenPicture(shelf, graphics, maker, people), painter, file, engineFolder, canWrite),
             new MapPage(shelf, new MapPicture(graphics, people, file.ViewColor), people, file),
+            new AddingPage(shelf, graphics, painter, file, engineFolder, canWrite),
+            sorting,
             page,
             new LibraryPage(shelf, cards, painter, file, page, isReserved: false),
-            new LibraryPage(shelf, cards, painter, file, page, isReserved: true));
+            new LibraryPage(shelf, cards, painter, file, page, isReserved: true),
+            added);
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -141,7 +160,26 @@ internal sealed class ImageEditor : Game
 
         if (Coloring.TakeOver() is AddedPicture saved)
         {
-            ShowSaved(parts, saved);
+            ShowSaved(parts, saved, "It is saved as a new picture of the library.");
+        }
+
+        if (Adding.TakeOver() is AddedPicture added)
+        {
+            // It shows where it is sorted, and can be copied into a game from there.
+            parts.Bar.Page = (int)EditorPage.New;
+            ShowSaved(parts, added, "It is in the library now.");
+        }
+
+        if (Sorting.TakeOver() is SortedLibrary sorted)
+        {
+            ShowSorted(parts, sorted);
+        }
+
+        // A question waits for its answer first.
+        if (input.DroppedFiles.Count > 0 && !screen.HasPopup)
+        {
+            parts.Bar.IsManualOpen = false;
+            Adding.Take(input.DroppedFiles, Page);
         }
 
         screen.Begin(time, input);
@@ -160,6 +198,8 @@ internal sealed class ImageEditor : Game
             ShowPage(parts, input);
         }
 
+        Adding.ShowProblem(screen);
+        Sorting.ShowQuestion(screen);
         screen.End();
         Cards.Step();
         Chosen.Step();
@@ -174,12 +214,12 @@ internal sealed class ImageEditor : Game
 
     protected override void Draw(Frame frame)
     {
-        // These draw their own pictures, which the controls then show.
-        if (IsColoring && !IsManualOpen)
+        // These draw their own pictures, which the controls then show. A picture that is added stands still.
+        if (IsColoring && !IsAdding && !IsManualOpen)
         {
             Coloring.Draw(frame.Blend);
         }
-        else if (IsMapOpen && !IsManualOpen)
+        else if (IsMapOpen && !IsAdding && !IsManualOpen)
         {
             Map.Draw();
         }
@@ -204,6 +244,8 @@ internal sealed class ImageEditor : Game
         OpenPage?.ReportState(state.AddGroup("library"));
         ChosenPanel.ReportState(state.AddGroup("chosen"));
         Coloring.ReportState(state.AddGroup("coloring"));
+        Adding.ReportState(state.AddGroup("adding"));
+        Sorting.ReportState(state.AddGroup("sorting"));
         Map.ReportState(state.AddGroup("map"));
         state.Add("pageCommand", PageCheck.Command);
         parts.Screen.ReportState(state.AddGroup("controls"));
@@ -211,9 +253,9 @@ internal sealed class ImageEditor : Game
 
     private void ShowPage(Loaded parts, InputState input)
     {
-        if (OpenPage is not LibraryPage page)
+        if (IsAdding)
         {
-            ShowNew(parts.Screen);
+            Adding.Show(parts.Screen);
             return;
         }
 
@@ -229,9 +271,17 @@ internal sealed class ImageEditor : Game
             return;
         }
 
+        if (OpenPage is not LibraryPage page)
+        {
+            ShowNoNew(parts.Screen);
+            return;
+        }
+
         page.Show(parts.Screen);
         Chosen.Show(page.Chosen);
-        ChosenPanel.Show(parts.Screen, parts.Window);
+
+        // Our main characters are never in the tab New, so a new one of them is sorted in their own tab.
+        ChosenPanel.Show(parts.Screen, parts.Window, canSort: Page != EditorPage.All);
 
         if (ChosenPanel.WantsColors && page.Chosen is LibraryPicture picture)
         {
@@ -246,24 +296,50 @@ internal sealed class ImageEditor : Game
         page.ShowFound(parts.Screen);
     }
 
-    /// <summary>Goes on with the library that has the new picture, and shows it in the tab in which it was made.</summary>
-    private void ShowSaved(Loaded parts, AddedPicture saved)
+    /// <summary>Goes on with the library that has the new picture, and shows it in the open tab.</summary>
+    private static void ShowSaved(Loaded parts, AddedPicture saved, string words)
     {
-        parts.Shelf.Use(saved.Library);
-        LibraryPicture picture = parts.Shelf.Pictures.FindByName(saved.Name)!;
-        parts.Cards.ReadLater([picture]);
-        parts.PageCheck.Start(parts.Shelf.Pictures);
         parts.Panel.SavedName = saved.Name;
-        parts.All.Refresh(picture.IsReserved ? null : saved.Name);
-        parts.Reserved.Refresh(picture.IsReserved ? saved.Name : null);
+        parts.Panel.SavedWords = words;
+        UseLibrary(parts, saved.Library, saved.Name);
     }
 
-    /// <summary>Describes the tab for pictures that somebody still has to look at. Nothing can add one yet.</summary>
-    private static void ShowNew(ToolScreen screen)
+    /// <summary>Goes on after a picture was kept, marked, removed or put back.</summary>
+    private static void ShowSorted(Loaded parts, SortedLibrary sorted)
+    {
+        if (sorted.Removed is RemovedPicture gone)
+        {
+            parts.Cards.Forget(gone.Name);
+            parts.Coloring.Forget(gone.Name);
+            parts.Map.Forget(gone.Name);
+        }
+
+        UseLibrary(parts, sorted.Library, sorted.Wanted);
+    }
+
+    private static void UseLibrary(Loaded parts, ReadLibrary library, string? wanted)
+    {
+        parts.Shelf.Use(library);
+
+        if (wanted is not null && parts.Shelf.Pictures.FindByName(wanted) is LibraryPicture picture)
+        {
+            parts.Cards.ReadLater([picture]);
+        }
+
+        parts.PageCheck.Start(parts.Shelf.Pictures);
+        parts.All.Refresh(wanted);
+        parts.Reserved.Refresh(wanted);
+        parts.New.Refresh(wanted);
+    }
+
+    /// <summary>Describes the tab for new pictures while it has none.</summary>
+    private void ShowNoNew(ToolScreen screen)
     {
         screen.BeginArea("new", AreaSide.Rest);
+        Sorting.ShowTakingBack(screen);
         screen.Heading("There are no new pictures");
-        screen.Text("Later, every picture that is added to the library comes here first. You then say whether it stays.");
+        screen.Text("To add a picture of your own, drag a PNG file from its folder onto this window. That works in every tab.");
+        screen.Text("What you add, or save in other colors, comes here first. You then say whether it stays.");
         screen.EndArea();
     }
 
@@ -291,7 +367,10 @@ internal sealed class ImageEditor : Game
         ChosenPanel Panel,
         ColoringPage Coloring,
         MapPage Map,
+        AddingPage Adding,
+        SortingBox Sorting,
         PageCheck PageCheck,
         LibraryPage All,
-        LibraryPage Reserved);
+        LibraryPage Reserved,
+        LibraryPage New);
 }

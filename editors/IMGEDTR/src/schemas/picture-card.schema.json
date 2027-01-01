@@ -132,6 +132,14 @@
     "recoloredFrom": {
       "description": "The folder of the picture that this one is with other colors. IMGEDTR writes it. Left out, it was drawn on its own.",
       "type": "string"
+    },
+    "isNew": {
+      "description": "True until somebody says in IMGEDTR that this new picture stays. Only such a picture can be removed there. Left out, it is not new.",
+      "type": "boolean"
+    },
+    "redo": {
+      "description": "What somebody wants to be different when it is drawn again, such as 'roof too bright'. IMGEDTR writes it. Whoever draws it again takes it away.",
+      "type": "string"
     }
   },
   "required": [

@@ -14,7 +14,9 @@ namespace Shvlchck.Editors.IMGEDTR;
 /// <param name="file">The sizes of the page.</param>
 /// <param name="page">Says when the page that shows all pictures is old.</param>
 /// <param name="isReserved">Whether it has our main characters, and only those.</param>
-internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, PicturePainter painter, EditorFile file, PageCheck page, bool isReserved)
+/// <param name="isNew">Whether it has the pictures that somebody still has to look at, and only those.</param>
+internal sealed class LibraryPage(
+    PictureShelf shelf, CardPictures pictures, PicturePainter painter, EditorFile file, PageCheck page, bool isReserved, bool isNew = false)
 {
     private const float KindLineHeight = 26f;
 
@@ -23,7 +25,7 @@ internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, Pic
 
     private static readonly PictureKind[] Kinds = Enum.GetValues<PictureKind>();
 
-    private readonly PictureStyle[] styles = [.. shelf.Pictures.Pictures.Select(picture => picture.Card.Style).Distinct().Order()];
+    private PictureStyle[] styles = [];
     private readonly PictureView[] views = Enum.GetValues<PictureView>();
     private readonly PictureTheme[] themes = Enum.GetValues<PictureTheme>();
     private readonly Dictionary<string, string> notes = [];
@@ -42,7 +44,10 @@ internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, Pic
     /// <summary>The picture whose card has to come into sight, or null.</summary>
     private LibraryPicture? wantedInSight;
 
-    public PictureSearch Search { get; private set; } = new() { Filter = new PictureFilter { IsForReserved = isReserved } };
+    public PictureSearch Search { get; private set; } = new() { Filter = new PictureFilter { IsForReserved = isReserved, IsForNew = isNew } };
+
+    /// <summary>What the page shows above the kinds, or null for nothing.</summary>
+    public Action<ToolScreen>? ShowOnTop { get; init; }
 
     /// <summary>The pictures whose cards are on the page.</summary>
     public IReadOnlyList<LibraryPicture> Found { get; private set; } = [];
@@ -53,15 +58,7 @@ internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, Pic
     /// <summary>Describes the left side and the cards.</summary>
     public void Show(ToolScreen screen)
     {
-        if (!isFound)
-        {
-            NameFilters();
-            DescribeCards();
-            FindPictures();
-            Chosen = Found.Count > 0 ? Found[0] : null;
-            isFound = true;
-        }
-
+        FindFirst();
         ShowFilters(screen);
     }
 
@@ -69,12 +66,17 @@ internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, Pic
     /// <param name="wanted">The picture to choose, or null for the one that is chosen already.</param>
     public void Refresh(string? wanted)
     {
-        if (!isFound)
+        FindFirst();
+
+        // A picture of another tab is none to choose here.
+        if (wanted is not null && (shelf.Pictures.FindByName(wanted) is not LibraryPicture added || !new PictureFilter { IsForReserved = isReserved, IsForNew = isNew }.Fits(added)))
         {
-            return;
+            wanted = null;
         }
 
         string? name = wanted ?? Chosen?.Name;
+        int before = Math.Max(0, Found.ToList().FindIndex(picture => picture.Name == Chosen?.Name));
+        NameFilters();
         DescribeCards();
         FindPictures();
         LibraryPicture? found = Found.FirstOrDefault(picture => picture.Name == name);
@@ -86,8 +88,25 @@ internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, Pic
             found = Found.FirstOrDefault(picture => picture.Name == name);
         }
 
-        Chosen = found ?? shelf.Pictures.Pictures.FirstOrDefault(picture => picture.Name == name);
+        // A search can hide the chosen picture, which stays chosen. One that left this tab gives its place to the next.
+        LibraryPicture? hidden = shelf.Pictures.Pictures.FirstOrDefault(
+            picture => picture.Name == name && new PictureFilter { IsForReserved = isReserved, IsForNew = isNew }.Fits(picture));
+        Chosen = found ?? hidden ?? (Found.Count > 0 ? Found[Math.Min(before, Found.Count - 1)] : null);
         wantedInSight = found ?? wantedInSight;
+    }
+
+    private void FindFirst()
+    {
+        if (isFound)
+        {
+            return;
+        }
+
+        NameFilters();
+        DescribeCards();
+        FindPictures();
+        Chosen = Found.Count > 0 ? Found[0] : null;
+        isFound = true;
     }
 
     /// <summary>Describes the search and the cards, in all the room that is left.</summary>
@@ -105,7 +124,7 @@ internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, Pic
 
         screen.Note(countText);
         screen.EndArea();
-        screen.BeginArea(isReserved ? "reserved cards" : "cards", AreaSide.Rest);
+        screen.BeginArea((isNew, isReserved) switch { (true, _) => "new cards", (_, true) => "reserved cards", _ => "cards" }, AreaSide.Rest);
 
         if (Found.Count == 0 && Search.IsNarrow && screen.Button("Take the filters away##cards"))
         {
@@ -129,6 +148,7 @@ internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, Pic
     private void ShowFilters(ToolScreen screen)
     {
         screen.BeginArea("library", AreaSide.Left, file.LibraryWidth, file.LeastAreaWidth);
+        ShowOnTop?.Invoke(screen);
         screen.Heading("Kinds");
         bool isChanged = screen.List("kinds", kindNames, ref kind, (kindNames.Length * KindLineHeight) + KindsPadding);
         screen.Heading("Show only");
@@ -192,7 +212,7 @@ internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, Pic
     {
         foreach (LibraryPicture picture in shelf.Pictures.Pictures)
         {
-            notes[picture.Name] = DescribeLook(picture.Card);
+            notes[picture.Name] = picture.Card.IsNew == true ? $"New. {DescribeLook(picture.Card)}" : DescribeLook(picture.Card);
         }
     }
 
@@ -211,6 +231,7 @@ internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, Pic
             Filter = new PictureFilter
             {
                 IsForReserved = isReserved,
+                IsForNew = isNew,
                 Kind = kind == 0 ? null : Kinds[kind - 1],
                 Style = style == 0 ? null : styles[style - 1],
                 View = view == 0 ? null : views[view - 1],
@@ -226,6 +247,11 @@ internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, Pic
             1 => "1 picture.",
             _ => $"{Found.Count} pictures. Click one to see it large.",
         };
+
+        if (isNew && Found.Count > 0)
+        {
+            countText += " Drag a PNG file onto the window to add one.";
+        }
     }
 
     /// <summary>Writes beside each kind how many pictures of it fit the search and the other filters.</summary>
@@ -237,6 +263,9 @@ internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, Pic
 
     private void NameFilters()
     {
+        PictureStyle? chosenStyle = style == 0 ? null : styles[style - 1];
+        styles = [.. shelf.Pictures.Pictures.Select(picture => picture.Card.Style).Distinct().Order()];
+        style = chosenStyle is PictureStyle wanted ? Array.IndexOf(styles, wanted) + 1 : 0;
         styleNames = ["any style", .. styles.Select(PictureWords.Describe)];
         viewNames = ["from anywhere", .. views.Select(PictureWords.Describe)];
         themeNames = ["any place", .. themes.Select(name => PictureWords.GetCommandWord(name))];
@@ -245,6 +274,11 @@ internal sealed class LibraryPage(PictureShelf shelf, CardPictures pictures, Pic
     /// <summary>Says that nothing fits, and also when the other tab has something.</summary>
     private string DescribeNothing()
     {
+        if (isNew)
+        {
+            return "No new picture fits. Take away a word or a filter.";
+        }
+
         bool isInOtherTab = (Search with { Filter = Search.Filter with { IsForReserved = !isReserved } }).Find(shelf.Pictures).Count > 0;
         return (isInOtherTab, isReserved) switch
         {

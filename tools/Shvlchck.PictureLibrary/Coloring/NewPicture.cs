@@ -52,6 +52,18 @@ internal sealed class NewPicture(GameData library, LibraryPicture first)
     /// <returns>What to do, or null when nothing is wrong.</returns>
     public string? FindMistake(string title, LibraryPictures shelf)
     {
+        string folder = library.Folder ?? throw new InvalidOperationException("The library is packed into a program, so nothing can be added to it.");
+        return FindTitleMistake(title, FindName(title.Trim()), shelf, folder);
+    }
+
+    /// <summary>Says what is wrong with the title of a picture that is not in the library yet.</summary>
+    /// <param name="title">The name that people read.</param>
+    /// <param name="name">The name that its folder would have.</param>
+    /// <param name="shelf">All pictures that there are.</param>
+    /// <param name="libraryFolder">The data folder with the library.</param>
+    /// <returns>What to do, or null when nothing is wrong.</returns>
+    public static string? FindTitleMistake(string title, string name, LibraryPictures shelf, string libraryFolder)
+    {
         string trimmed = title.Trim();
 
         if (trimmed.Length == 0)
@@ -63,8 +75,6 @@ internal sealed class NewPicture(GameData library, LibraryPicture first)
         {
             return $"This name has {trimmed.Length} letters. Make it {LongestTitle} or shorter.";
         }
-
-        string name = FindName(trimmed);
 
         if (name.Length == 0 || trimmed.Contains('|') || DataNames.FindMistake(name) is not null)
         {
@@ -79,7 +89,7 @@ internal sealed class NewPicture(GameData library, LibraryPicture first)
             return $"There is a picture called {taken.Card.Name} already. Choose another name.";
         }
 
-        return Path.Exists(GetFolder(name)) ? $"The library has a folder {name} already. Choose another name." : null;
+        return Path.Exists(Path.Combine(libraryFolder, LibraryPictures.Folder, name)) ? $"The library has a folder {name} already. Choose another name." : null;
     }
 
     /// <summary>Draws the picture and adds it to the library: a folder with its card, its recipe and its files. After an error, nothing of it is there.</summary>
@@ -113,26 +123,31 @@ internal sealed class NewPicture(GameData library, LibraryPicture first)
     }
 
     /// <summary>Makes whole sentences of what somebody wrote, as a card needs them.</summary>
-    /// <param name="about">What somebody wrote. Without anything, the sentences of the first picture are taken.</param>
-    private string FinishSentence(string about)
+    /// <param name="about">What somebody wrote.</param>
+    /// <param name="otherwise">What is taken when nothing was written.</param>
+    public static string FinishSentence(string about, string otherwise)
     {
         string text = string.Join(' ', about.Replace('|', ' ').Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
         if (text.Length == 0)
         {
-            return first.Card.About;
+            return otherwise;
         }
 
         return text.EndsWith('.') ? text : $"{text.TrimEnd('!', '?', ',', ';', ':')}.";
     }
 
-    /// <summary>Everything else on the card stays, so a main character in other colors is still one.</summary>
+    /// <summary>Everything else on the card stays, so a main character in other colors is still one. A picture that was just made is new.</summary>
     private string WriteCard(string title, string about)
     {
         string card = Encoding.UTF8.GetString(library.ReadBytes(LibraryPictures.GetPath(first.Name, PictureCard.FileName)));
         card = JsonTextPatch.Set(card, ["name"], JsonTextPatch.Quote(title));
-        card = JsonTextPatch.Set(card, ["about"], JsonTextPatch.Quote(FinishSentence(about)));
-        return JsonTextPatch.Set(card, ["recoloredFrom"], JsonTextPatch.Quote(first.Name));
+        card = JsonTextPatch.Set(card, ["about"], JsonTextPatch.Quote(FinishSentence(about, first.Card.About)));
+        card = JsonTextPatch.Set(card, ["recoloredFrom"], JsonTextPatch.Quote(first.Name));
+
+        // Words about drawing the first one again do not count for this one.
+        card = JsonTextPatch.Remove(card, "redo");
+        return JsonTextPatch.Set(card, ["isNew"], "true");
     }
 
     private string GetFolder(string name)
@@ -152,7 +167,7 @@ internal sealed class NewPicture(GameData library, LibraryPicture first)
     }
 
     /// <summary>Takes the accents away, and puts a hyphen wherever something else than a letter or a digit is.</summary>
-    private static string WriteName(string title)
+    public static string WriteName(string title)
     {
         StringBuilder name = new();
 

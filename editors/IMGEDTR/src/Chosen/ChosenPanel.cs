@@ -18,6 +18,7 @@ namespace Shvlchck.Editors.IMGEDTR;
 /// <param name="shelf">The library.</param>
 /// <param name="copying">Copies the picture into a game.</param>
 /// <param name="swapping">Puts the picture in the place of a stand-in.</param>
+/// <param name="sorting">Says whether a new picture stays.</param>
 /// <param name="engineFolder">The engine's repository, or an empty text when the editor does not run from it.</param>
 internal sealed class ChosenPanel(
     ChosenPicture chosen,
@@ -26,6 +27,7 @@ internal sealed class ChosenPanel(
     PictureShelf shelf,
     PictureCopying copying,
     StandInSwapping swapping,
+    SortingBox sorting,
     string engineFolder)
 {
     private const string AnyGame = "games/MyGame";
@@ -47,6 +49,9 @@ internal sealed class ChosenPanel(
     /// <summary>The name of the picture that was saved last, or null.</summary>
     public string? SavedName { get; set; }
 
+    /// <summary>What is said below the name of that picture.</summary>
+    public string SavedWords { get; set; } = "";
+
     /// <summary>Whether somebody wants to change the colors of the picture. It is true in one step.</summary>
     public bool WantsColors { get; private set; }
 
@@ -58,7 +63,10 @@ internal sealed class ChosenPanel(
     public StandInSwapping Swapping => swapping;
 
     /// <summary>Describes the whole side.</summary>
-    public void Show(ToolScreen screen, GameWindow window)
+    /// <param name="screen">The screen.</param>
+    /// <param name="window">The window.</param>
+    /// <param name="canSort">Whether a new picture can be kept or removed in this tab.</param>
+    public void Show(ToolScreen screen, GameWindow window, bool canSort)
     {
         CopiedText = null;
         WantsColors = false;
@@ -74,7 +82,12 @@ internal sealed class ChosenPanel(
 
             if (picture.Name == SavedName)
             {
-                screen.Note("It is saved as a new picture of the library.");
+                screen.Note(SavedWords);
+            }
+
+            if (picture.Card.IsNew == true)
+            {
+                ShowNewness(screen, picture, canSort);
             }
 
             copying.Show(screen, window, picture);
@@ -117,6 +130,18 @@ internal sealed class ChosenPanel(
         {
             OwnControl place = screen.AddOwnControl("large picture", 0f, width * file.ChosenPictureShape);
             painter.PaintLarge(screen, picture.Card, chosen.Shown, chosen.Person, place.Area);
+        }
+    }
+
+    private void ShowNewness(ToolScreen screen, LibraryPicture picture, bool canSort)
+    {
+        if (canSort)
+        {
+            sorting.Show(screen, picture);
+        }
+        else
+        {
+            screen.Note("It is new. In the tab New you say whether it stays.");
         }
     }
 

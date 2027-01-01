@@ -63,6 +63,17 @@ internal sealed class ColoringPage(
         }
     }
 
+    /// <summary>Closes the page and forgets the colors of a picture that is gone.</summary>
+    public void Forget(string name)
+    {
+        drafts.Remove(name);
+
+        if (picture?.Name == name)
+        {
+            Close();
+        }
+    }
+
     /// <summary>Takes over what was read, drawn and saved. Call it before the page is described.</summary>
     /// <returns>The picture that was saved, or null.</returns>
     public AddedPicture? TakeOver()

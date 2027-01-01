@@ -191,6 +191,35 @@ public sealed class ImageEditorTests
         SavedPicture.AssertLooksLike(fileName, page);
     }
 
+    /// <summary>A small house was dragged onto the window. Nothing of it is saved, because there is no player.</summary>
+    [Theory]
+    [InlineData("adding-100.png", 1280, 720, 1f)]
+    [InlineData("adding-200.png", 2560, 1440, 2f)]
+    public void TheAddedPictureLooksAsSaved(string fileName, int width, int height, float displayScale)
+    {
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("shvlchck-imgedtr-");
+
+        try
+        {
+            string file = Path.Combine(folder.FullName, "my_little-house.png");
+            File.WriteAllBytes(file, DrawnFile.DrawHouse());
+            using TestEditor editor = new(canDraw: true, width, height, displayScale);
+            Image page = SavedPicture.Draw(() =>
+            {
+                editor.Play($"drop file {file}\nwait 1 step");
+                editor.FinishReading();
+                editor.Play("wait 10 steps");
+                return editor.TakeScreenshot();
+            });
+
+            SavedPicture.AssertLooksLike(fileName, page);
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     /// <summary>
     /// A window shows every step, also the one in which a picture takes the place of the one before. Then the page must not show the old one, whose
     /// texture is gone.

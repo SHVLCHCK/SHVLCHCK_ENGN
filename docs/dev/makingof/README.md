@@ -239,3 +239,4 @@ The documents get smaller, and Common Ground is built again with all of the engi
 - [27.1.0.20](R27.01.00.20.md): step 145 (F19), IMGEDTR changes the colors of a picture and saves it as a new one.
 - [27.1.0.21](R27.01.00.21.md): step 146 (F19b), 26 pictures for a village seen from above, and the first cartoons for a flat map.
 - [27.1.0.22](R27.01.00.22.md): step 147 (F20), a small map in IMGEDTR to draw on with fences and walls, and a cartoon bee that beats its wings.
+- [27.1.0.23](R27.01.00.23.md): step 148 (F21), a PNG dragged onto IMGEDTR becomes a picture of the library, and new pictures are kept, redone or removed.

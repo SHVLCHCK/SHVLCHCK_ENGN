@@ -185,6 +185,8 @@ A cartoon that moves without joints has `things.json` and `motions.json`, and `c
 
 A card can also say `recoloredFrom`, with the name of another picture. IMGEDTR writes it when it saves a picture in new colors.
 
+`isNew` marks a picture until the user keeps it in the **New** tab of IMGEDTR, and `redo` has what they want drawn again. A picture that somebody adds by dragging a PNG onto IMGEDTR has no `recipe/`, and `IMGEDTR` as its game. Draw nothing over it.
+
 One program draws all of them, their small images, the page and the web pages. It takes about a minute and a half. With names at the end, it draws only those:
 
 ```sh

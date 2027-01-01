@@ -36,6 +36,8 @@ Each of these has tests, but for the last three.
 - **Words for filters** are in `PictureWords`. A new kind or theme also goes into the help and the manual of the command.
 - **The engine reads the pieces.** `PicturePiecesFile` is in `Shvlchck.Graphics` and its schema in `schemas/`, so the library and the games use the same format. A new role for a ground or a fence needs `Shvlchck.MapViews` to know it.
 - **Every picture can be copied,** and the game's `check` finds nothing wrong. A new kind of file beside a picture needs `PictureCopies`, a line in `PictureAdvice`, and an example in [the guide](../../docs/man/AI-Guide.md#pictures-from-the-library).
+- **A new picture is marked `"isNew": true`** on its card, until the user keeps it. Pictures that you draw are new. Only a new picture may be removed, and the user decides, in IMGEDTR.
+- **Wishes for a picture are in `"redo"`** on its `card.json`. Before you draw pictures, look for them with `git grep "\"redo\"" editors/IMGEDTR/src/data/pictures`. Draw such a picture again, remove the line, and leave `isNew`.
 - **The library never refers to a game,** and a game never refers to the library. A game gets a copy.
 - **A sentence says what can be seen,** in plain words, and how many sides or movements there are if that matters. Look at the picture on the page before you write it.
 - **One picture has one style and one view.** The same thing in another style is another picture with its own card.
@@ -50,7 +52,8 @@ Each of these has tests, but for the last three.
 - **Pixel art gets larger only by whole numbers.**
 - **No button for what does not work yet.**
 - **A button does what the command does, with the same code.** A change to copying or swapping goes into `Shvlchck.PictureLibrary`, and a test compares the button with the command.
-- **Only "Save as a new picture" writes into the library,** and it never changes a picture that is there.
+- **Only "Save as a new picture" and "Add to the library" add pictures,** and they never change a picture that is there. Keep and Redo change only `isNew` and `redo` on a card. Remove takes only a new picture, and only its own folder.
+- **A file from outside is only read.** IMGEDTR never moves, changes or deletes it.
 - **Nothing of a game is replaced without a question.** Tests work with copies of games in temporary folders only.
 
 ## What a new game adds

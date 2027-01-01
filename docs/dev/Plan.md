@@ -50,8 +50,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [145. Change colors](#what-step-145-settled) | Done | A red house turns blue | Opus 5.6 | high |
 | [146. Fill the gaps of the library](#what-step-146-settled) | Done | Cartoon houses, fences and walls | Opus 5.6 | high |
 | [147. Make sets and draw the map](#what-step-147-settled) | Done | A fenced yard with a gate | Opus 5.6 | medium |
-| [148. Add images of your own](#the-next-step) | Next | Your own image in the library | Sonnet 5.6 | medium |
-| [149. Finish IMGEDTR](#part-5-image-editor-and-release) | Waiting | IMGEDTR stands on the shelf | Opus 5.6 | medium |
+| [148. Add images of your own](#what-step-148-settled) | Done | Your own image in the library | Sonnet 5.6 | medium |
+| [149. Finish IMGEDTR](#the-next-step) | Next | IMGEDTR stands on the shelf | Opus 5.6 | medium |
 | [150. Let fresh AIs make three games](#part-5-image-editor-and-release) | Waiting | Three small games that do not look alike | Opus 5.6 | medium |
 | [151. Close the round and release](#part-5-image-editor-and-release) | Waiting | A release on main | Opus 5.6 | high |
 
@@ -63,46 +63,36 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 148: Images of your own
+### Step 149: Finish IMGEDTR
 
-Step F21 of [the foundation round](#part-5-image-editor-and-release). Its version is 27.1.0.23.
+Step F22 of [the foundation round](#part-5-image-editor-and-release). Its version is 27.1.0.24.
 
-**Model:** `claude-sonnet-5-6` · **Effort:** medium · **Why:** saving a new picture, taking the library over without a restart, and questions before something is removed are all there from steps 144 and 145, so Sonnet can follow them. Medium and not low, because files of a person come in from outside, and removing pictures must never go wrong.
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** the download is a program that csb and players start without the engine's source, so the editor must behave well with a packed library, which nothing has tried yet. The cartridge and the manual are judged by how they look and read. The work is known from SFXEDTR, so medium is enough.
 
 ```text
-Do step 148 of the SHVLCHCK game engine, which is step F21 of the foundation round: csb can add images of their own to the library in IMGEDTR, and sort new pictures in the New tab. Its version is 27.1.0.23.
+Do step 149 of the SHVLCHCK game engine, which is step F22 of the foundation round: finish IMGEDTR, so that it stands on the shelf and has a download for Windows. Its version is 27.1.0.24.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 147 settled" and "What step 145 settled". Then read docs/dev/systems/Editors.md, .github/agents/SHVLCHCK-Pictures.agent.md and SHVLCHCK-Panels.agent.md, "Tags and the Reserved tab" and "A whole theme overnight" in docs/dev/IMGEDTR-Plan.md, "Files that the player drags onto the window" in docs/man/AI-Guide.md, and the code named below. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep" and name the folders, and never name .github as a whole.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 148 settled" and "What step 147 settled". Then read docs/dev/systems/Editors.md, .github/agents/SHVLCHCK-Pictures.agent.md and SHVLCHCK-Export.agent.md, step 7 in docs/dev/IMGEDTR-Plan.md, "Export" in docs/dev/DEVELOPMENT.md, docs/man/Exporting.md, and how SFXEDTR does the same: editors/SFXEDTR/art, its manual, editors/Shelf/src/data/cartridges.json and editors/README.md. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep" and name the folders, and never name .github as a whole.
 
 WHAT IS THERE
-- The library in editors/IMGEDTR/src/data/pictures has 187 pictures. Each is a folder with card.json, the picture, and mostly a recipe. PictureCard in tools/Shvlchck.PictureLibrary says what a card has. A card without "recipe" is a finished picture that no program draws, and its colors cannot be changed.
-- The tabs All, Reserved and New. New is empty, and nothing on a card says yet that a picture is new.
-- NewPicture in tools/Shvlchck.PictureLibrary/Coloring finds a free folder name, checks the title, and writes all files or none. The page Coloring in editors/IMGEDTR/src saves with it, and the editor takes the new library over without a restart. Nothing is written while the editor is only tested, without a player folder.
-- InputState.DroppedFiles has the files that somebody drags onto the window.
-- PictureRecolor, the command "pictures", PicturePage and the tests of the library read every card. Editor pages that open from the library and go back are Coloring and Trying.
-- The editor says when the page with all pictures is old, with the command that makes it again.
-
-csb lets you test in real windows. Use the way of tools/Shvlchck.Walk (RunWatched and PretendPlayer), which leaves the real mouse, keyboard and clipboard alone. A program of your own for that needs the assembly name Shvlchck.Walk and stays out of the repository. Close only what you started, and build with "-c Release", because csb may have IMGEDTR open.
+- IMGEDTR does all that its plan promised: it shows the library, copies pictures into games, changes colors, tries fences on a map, takes in pictures of one's own and sorts new ones.
+- It has no cartridge, no download and no picture in its manual. editors/IMGEDTR/art draws the library, and an icon if it has one.
+- The page with all pictures and the web pages are made by the program. The manual is published on the website from docs/html.
+- When the library is packed into an exported program, adding, sorting and saving in other colors cannot work, and the editor says so only in some places. Nobody has started an exported IMGEDTR yet.
 
 BUILD THIS
-1. Drag a PNG onto the window of IMGEDTR, in any tab. A page opens with the picture large, and asks for what a card needs: a name, a sentence about what it shows, the kind, the style, from where it is seen, and the places into which it fits. Fill in what can be known or guessed, such as the name from the file and the size, and ask for as little as possible. "Add to the library" saves it, and "Cancel" forgets it. The New tab says in one sentence how to add a picture, so that csb finds it.
-2. What cannot be a picture gets one plain sentence: another kind of file, a broken PNG, one that is far too large, or several files at once. Nothing is saved then. The file of csb is only read, and never moved, changed or deleted.
-3. The new picture is in the library at once, without a recipe, and can be copied into a game, where "check" finds nothing wrong. "Change colors" says why it does not work, as for other pictures without a recipe. Decide whether a picture for a map gets pieces, so that a house of csb can stand on a map. If that needs more than one question on the page, leave it out and say so.
-4. A card can say that a picture is new. The New tab shows those, and they are in All too. Pictures that csb adds or saves in other colors are new. None of the 187 is.
-5. In the New tab, each chosen picture has Keep, Redo and Remove. Keep takes the mark away. Redo asks for a few words, such as "roof too bright", and writes them where the next AI finds them. Choose one place for that, and write it into SHVLCHCK-Pictures.agent.md and the plan of IMGEDTR, under "A whole theme overnight". Remove asks first, and works only for pictures that are marked as new. It must be possible to take it back until the editor closes. Never remove a picture that is not new, and no file outside the folder of that picture.
-6. The keyboard can do everything, except dragging a file in.
+1. A cartridge for IMGEDTR on the shelf, drawn like the others. Draw it yourself, and show it in your report. A click on it starts the editor.
+2. The export for Windows with "export". Start the exported program, outside the engine's folder, and try it: look, search, copy into a copy of a game, change colors, the map. What cannot work with a packed library gets a plain sentence where the user presses, or no button at all. Choose one way for all of them. Do not publish the download: it comes with the release of step 151 (F24).
+3. The manual with pictures made by a program, as SFXEDTR has them, with one step for one task: look, copy, change colors, fence, own picture, sort. Say what only works from the source.
+4. The places that say "no download yet" (editors/README.md, the release notes, the manual) say what is true. The web pages are made again.
 
-Look at the page critically in both sizes: does it look like IMGEDTR, and would csb see at once what to do?
+Tests: the cartridge is on the shelf and starts the editor. Every action that needs the source says so with a packed library, and changes nothing. The pictures of the manual are as made. Run the tests of IMGEDTR, the shelf, PictureLibrary, and those of Cli for export and pictures. A full run is not needed.
 
-Tests: a PNG becomes a picture of the library, with mouse and keyboard, and its bytes are the same. Every kind of wrong file gets its sentence and changes nothing. An error in the middle leaves the library as it was. Keep, Redo and Remove, also taken back, and Remove refuses a picture that is not new. A reserved picture never shows in New. Tests work only with copies of the library in temporary folders, and the real one is the same after them. A saved picture of the new page in both sizes of ImageEditorTests. Run the tests of IMGEDTR, PictureLibrary and Cli for pictures. Run test classes that do not depend on each other at the same time. A full run is not needed.
+Done when csb starts IMGEDTR from the shelf, and the exported program runs from any folder without an error.
 
-If this is too much for one step, finish adding a picture, and say what is left.
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, the manual of IMGEDTR, docs/dev/systems/Editors.md, docs/dev/IMGEDTR-Plan.md and editors/README.md. In docs/dev/Plan.md set the status of the step, write "What step 149 settled", and write the full prompt of step 150 (F23, the large trial), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
 
-Done when csb can drag a PNG onto IMGEDTR and copy it into a game a minute later, and can sort new pictures.
-
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, the manual of IMGEDTR, docs/dev/systems/Editors.md, docs/dev/DEVELOPMENT.md ("The library of pictures"), docs/dev/IMGEDTR-Plan.md, and SHVLCHCK-Pictures.agent.md. In docs/dev/Plan.md set the status of the step, write "What step 148 settled", and write the full prompt of step 149 (F22, finish IMGEDTR), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. There is no version on main after this step. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
-
-Report in a few plain lines: what is new, the exact command that opens IMGEDTR in the Command Prompt, and what csb should judge. Attach a picture of the page for a new image, one of the New tab, and a copy of the new Plan.md.
+Report in a few plain lines: what is new, the exact command that opens the shelf in the Command Prompt, the path of the exported program, and what csb should judge. Attach a picture of the shelf with the cartridge, and a copy of the new Plan.md.
 ```
 
 ***
@@ -218,6 +208,16 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 148 settled
+
+Step F21 let csb add pictures of their own on 2027-01-01, as version 27.1.0.23. [The making-of file](makingof/R27.01.00.23.md) has what was tried, and [The editors](systems/Editors.md) the decisions that hold.
+
+- **A PNG dragged onto IMGEDTR** opens a page where the card is filled in, and one button adds it. The file is only read.
+- **No pieces for a map.** A house of one's own cannot stand on the map, because that needs a tile size and a footprint, which are two questions more.
+- **`isNew`** on a card marks a new picture. The **New** tab has them, with Keep, Redo and Remove, and Remove can be taken back until the editor closes.
+- **The words of Redo are in `"redo"`** on `card.json`, which [the picture agent](../../.github/agents/SHVLCHCK-Pictures.agent.md) tells the next AI to look for.
+- **Still weak:** csb has not tried it.
 
 ### What step 147 settled
 

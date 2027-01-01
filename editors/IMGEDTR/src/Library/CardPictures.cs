@@ -38,6 +38,20 @@ internal sealed class CardPictures(PictureShelf shelf, GraphicsDevice graphics, 
         return card.Shown;
     }
 
+    /// <summary>Forgets the picture of a card that is gone, so that another one with the same name is read again.</summary>
+    public void Forget(string name)
+    {
+        if (!pictures.Remove(name, out CardPicture? card))
+        {
+            return;
+        }
+
+        // It may wait to be read, which nobody needs any more.
+        card.IsBegun = true;
+        reading.Remove(card);
+        card.Shown?.Dispose();
+    }
+
     /// <summary>Reads these too as soon as nothing in sight is missing.</summary>
     public void ReadLater(IEnumerable<LibraryPicture> more)
     {

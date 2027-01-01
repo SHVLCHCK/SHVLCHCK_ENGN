@@ -63,6 +63,7 @@ public sealed class ColoringTests : IClassFixture<NewGameTemplate>, IDisposable
         Assert.Equal(EditorPage.All, editor.Editor.Page);
         Assert.Equal("Blue house", editor.Page.Chosen!.Card.Name);
         Assert.Equal("A house with a blue roof.", added.Card.About);
+        Assert.True(added.Card.IsNew);
         Assert.Contains("blue-house", editor.Found);
         Assert.NotNull(editor.Editor.Cards.Get(added));
         Assert.Equal("blue-house", editor.Editor.Chosen.Picture!.Name);

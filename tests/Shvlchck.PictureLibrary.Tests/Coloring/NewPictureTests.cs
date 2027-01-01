@@ -71,7 +71,7 @@ public sealed class NewPictureTests : IDisposable
         LibraryPicture added = shelf.FindByName("blue ONE")!;
         Assert.Empty(shelf.DescribeProblems());
         Assert.Equal(name, added.Name);
-        Assert.Equal(old.Card with { Name = "Blue one", About = "A blue one.", RecoloredFrom = first }, added.Card with { Themes = old.Card.Themes, ShowsWith = old.Card.ShowsWith });
+        Assert.Equal(old.Card with { Name = "Blue one", About = "A blue one.", RecoloredFrom = first, IsNew = true }, added.Card with { Themes = old.Card.Themes, ShowsWith = old.Card.ShowsWith });
         Assert.Equal(old.Card.Themes, added.Card.Themes);
         Assert.Equal(old.FileNames.Count, added.FileNames.Count);
         Assert.All(before, file => Assert.Equal(file.Value, after.ReadBytes(file.Key)));

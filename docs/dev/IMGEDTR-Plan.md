@@ -8,7 +8,7 @@
 
 </div>
 
-This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far:** the library, the command that copies a picture, and the editor, which shows every picture, copies it into a game, and since 27.1.0.20 changes its colors. 27.1.0.21 added 26 pictures for a village, and 27.1.0.22 the map for fences and walls. [Its manual](../../editors/IMGEDTR/docs/man/README.md) says what it can do. The rest is still a plan. In it, "I" is Claude and "you" is csb.
+This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far:** the library, the command that copies a picture, and the editor, which shows every picture, copies it into a game, and since 27.1.0.20 changes its colors. 27.1.0.21 added 26 pictures for a village, 27.1.0.22 the map for fences and walls, and 27.1.0.23 pictures of your own with the New tab. [Its manual](../../editors/IMGEDTR/docs/man/README.md) says what it can do. The rest is still a plan. In it, "I" is Claude and "you" is csb.
 
 | CONTENTS |
 |---|
@@ -31,7 +31,7 @@ This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far
 
 - A library of pictures that any game can copy, and an editor to look through it, change colors and copy.
 - The library began with **161 pictures we already had** and has 187 now. [This page](../man/Pictures.md) shows them all.
-- **Steps 1 to 5 are done** since 2027-01-01. [The editors](systems/Editors.md) has what was decided in it.
+- **Steps 1 to 6 are done** since 2027-01-01. [The editors](systems/Editors.md) has what was decided in it.
 - **7 steps, about 11 hours** (9 to 13).
 - Later you can ask for a whole theme overnight, such as "add city pictures".
 - It is part of [the foundation round](Plan.md#the-foundation-round): step 1 is step F11, the command of step 3 comes next as F18a, and steps 2 to 7 are F17 to F22. F19b, a step that fills the gaps of the library, comes before step 5. [Chapter 3 there](Plan.md#3-the-steps) wins where the two differ.
@@ -129,7 +129,9 @@ You can do this once steps 1 to 3 are built. Sorting inside the editor comes wit
 1. **You say** something like "add city pictures", with any wishes (modern or old, which style, things you must have).
 2. **I choose a list** and draw it: for a city, houses, shops, street lamps, benches, a car, a fountain, road pieces. About 25 still pictures, as cartoons first unless you say otherwise. Moving people take much longer, so they are only drawn if you ask.
 3. **In the morning** you get one sheet showing all of them, and they are on the **New** tab, tagged "city".
-4. **You sort them:** Keep, Redo (with a few words, such as "roof too bright") or Remove. Before step 6 you can just tell me by number. Nothing you remove affects a game that already copied it.
+4. **You sort them:** Keep, Redo (with a few words, such as "roof too bright") or Remove. Nothing you remove affects a game that already copied it.
+
+The words of **Redo** are written in `"redo"` on the picture's `card.json`, and nowhere else. The next AI finds them with `git grep "\"redo\"" editors/IMGEDTR/src/data/pictures`, draws the picture again, and removes the line. The picture stays new until you keep it.
 
 The village of step F19b was the first theme: 26 still pictures. Most of its time went into teaching the program to draw cartoons for a flat map, which the next theme does not need again.
 
@@ -154,7 +156,7 @@ Times are building time, estimated from the SFXEDTR steps. Each step is its own 
 | 3. Copy into a game. **Done** | The button and the command put pictures into a game that then shows them. The AI pages are written | Sonnet 5.6, high | 1 |
 | 4. Change colors. **Done** | Recolor a house, see it beside a person, save it as a new one | Opus 5.6, high | 2 |
 | 5. Sets and the map. **Done** | Draw a fenced yard with gates, on any ground | Opus 5.6, medium | 1.5 |
-| 6. Your own and new pictures | Drop in a PNG and it is in the library. The New tab, with Keep, Redo and Remove | Sonnet 5.6, medium | 1.25 |
+| 6. Your own and new pictures. **Done** | Drop in a PNG and it is in the library. The New tab, with Keep, Redo and Remove | Sonnet 5.6, medium | 1.25 |
 | 7. Finish | Manual, cartridge on the shelf, Windows download, website | Opus 5.6, medium | 1.5 |
 | **Total** | | | **about 11** |
 
