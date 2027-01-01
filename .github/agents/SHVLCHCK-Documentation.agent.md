@@ -6,7 +6,7 @@ description: Rules for an outside assistant such as ChatGPT that brings the docu
   SHVLCHCK Documentation Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261229
+  Last updated: 270101
 -->
 
 # SHVLCHCK Documentation Agent
@@ -135,7 +135,7 @@ No test checks the links of other pages, so check yours by hand, including the p
 
 - **Do not change any code block**, and keep its `<!-- from ... -->` comment on the line right above it. Each `csharp`, `json` and `xml` block is copied word for word from that file.
 - **Do not add `csharp`, `json`, `xml` or `text` blocks.** The first three need a source file, and every `text` block is run as an input script. A new terminal command goes in an `sh` block, within the limits below.
-- The commands written as `tools/Shvlchck.Cli -- <command>` must be exactly `check`, `export`, `new`, `run`, `setup` and `sounds`, all six and no others.
+- The commands written as `tools/Shvlchck.Cli -- <command>` must be exactly `add`, `check`, `effects`, `export`, `new`, `pictures`, `placeholders`, `run`, `setup`, `sounds` and `swap`, all eleven and no others.
 - Do not write any new `--word` anywhere on the page, not even in prose. Every one must be an option that `help` lists, except `--project`, `--record` and `--play`.
 - The example game is `StarCatch`. Keep that name, and add no game with it.
 - Do not start a line with `<!-- from ` anywhere else.
@@ -154,12 +154,26 @@ To see the commands and options:
 dotnet run --project tools/Shvlchck.Cli -- help
 ```
 
+### docs/man/Engine-Systems.md
+
+`OutsideGamePagesTests.cs`: every library in `src/` has a row that begins with its name in backticks, such as `| `Shvlchck.Cards``.
+
+### The manuals of the editors
+
+`ManualTests.cs` in `tests/Shvlchck.SFXEDTR.Tests/` and `tests/Shvlchck.IMGEDTR.Tests/` compare these manuals with the editors:
+
+- **A word in bold is the name of something on the screen,** written exactly as there. Use bold for nothing else.
+- Every page ends with its link back to the manual, and every picture in the folder is shown once, with a text of more than 15 characters that says what one sees.
+- In the manual of SFXEDTR, each message that the editor can show is explained, and every key is in the table.
+- `Every-Value.md` and `Every-Mistake.md` of SFXEDTR and [Pictures.md](../../docs/man/Pictures.md) of the engine are written by programs. Do not change them. If one is wrong, say so in your report.
+
 ### Pages for games in their own folder
 
 `tests/Shvlchck.Cli.Tests/OutsideGamePagesTests.cs`:
 
 - `docs/man/README.md`, `Command-Line.md`, `AI-Guide.md` and `New-Game-Prompt.md` each contain at least one `--project engine -- <command>`, and every such command exists.
 - In `New-Game-Prompt.md`, the first `text` block is the prompt that people copy. It contains `dotnet run --project tools/Shvlchck.Cli -- new <GameName> "<folder for the game>"`, `docs/man/AI-Guide.md` and `AGENTS.md`. Put no other `text` block above it.
+- The parts `ONLY THE ENGINE'S SYSTEMS:`, `SPECIAL EFFECTS:` and `PICTURES:` of that prompt are compared line by line with the instructions of a new game. Leave them as they are, and say in your report what should change.
 - The same page contains `git clone https://github.com/SHVLCHCK/SHVLCHCK_ENGN` and no `github.com/Shovelchick/` address.
 
 ### games/Starter/docs/

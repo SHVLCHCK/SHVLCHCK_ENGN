@@ -234,6 +234,7 @@ The engine and the editors have their manuals as web pages in `docs/html/`, besi
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- manual .
 dotnet run --project tools/Shvlchck.Cli -- manual editors/SFXEDTR
+dotnet run --project tools/Shvlchck.Cli -- manual editors/IMGEDTR
 dotnet run --project tools/Shvlchck.Cli -- manual editors/Shelf
 ```
 
@@ -714,6 +715,20 @@ The data is checked first, and a problem stops the export. The first export down
 Git ignores these zips. For a release, export with `--to artifacts/for-release/<version>`, put every program that we offer there, and publish them on GitHub's Releases page as one release whose tag is the version. The READMEs link to `releases/latest/download/<Name>.zip`, so every release needs all of them, and no other release may be the latest.
 
 The files in `artifacts/publish/` are for finding the cause of a crash. Players do not need them.
+
+### Publish a release
+
+Each version that we release gets one release on GitHub's Releases page, with the download of every program that we still offer. Today these are SFXEDTR, IMGEDTR, Starter and ActionRoguelite. An AI model prepares the files and the text, and never publishes anything.
+
+1. Push `development`, and bring it into `main`.
+2. Open [the page for a new release](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/new). In the list of tags, type the version, such as `27.1.1.0`, and choose **Create new tag**. The target is `main`.
+3. Type the version as the title too, and paste the text.
+4. Open the folder `artifacts/for-release` with the version, select all files, and drag them into the box for files. Wait until all are uploaded.
+5. Leave the tick at **Set as the latest release**, and click **Publish release**.
+6. Open every download link once. The links lead to `releases/latest/download/`, so a program that is missing leaves a dead link.
+
+- **No other release may be the latest,** such as `video-decoders-1`, which has the video decoders. Take that tick away there.
+- **Mac versions are added to the same release later:** open it, click the pencil, drag the `-macOS.zip` into the box, and click **Update release**. The READMEs link to the Releases page for them, because a direct link would lead nowhere until there is one.
 
 ## Change the engine's intro
 

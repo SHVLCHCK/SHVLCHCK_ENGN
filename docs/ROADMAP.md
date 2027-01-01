@@ -147,7 +147,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 
 All of it was made and tried on Windows.
 
-All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is built, and its code review is done. Version 27.1.0.0 has all of this. Now comes [the foundation round](#the-foundation-round).
+All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. [Enemies and fights, and games whose files players can change](#after-that-the-next-games) are built. [ActionRoguelite](#actionroguelite), the first of [eleven games](#after-that-the-next-games), is built, and its code review is done. Version 27.1.0.0 has all of this. [The foundation round](#the-foundation-round) after it is at its end, and then [three jobs](#after-that-the-next-games) run at the same time.
 
 ## The special effects editor
 
@@ -214,7 +214,7 @@ These steps are released together with ActionRoguelite. Until then they get no r
 
 ### The games
 
-After [the foundation round](#the-foundation-round) come [Aetherfall 2b](#aetherfall-2b), then the [rebuild of the Soundtrack Editor](#to-revisit), and perhaps other old experiments of csb's. Then the list goes on with CarRacing2:
+After [the foundation round](#the-foundation-round) come three jobs at the same time, as csb decided on 2027-01-01: [Aetherfall 2b](#aetherfall-2b), [the Soundtrack Editor](#the-soundtrack-editor) and [Survive This! 3](#survive-this-3). Then the list goes on with CarRacing2:
 
 | # | Game | Kind | The big new thing | The little new things |
 |---|---|---|---|---|
@@ -225,7 +225,7 @@ After [the foundation round](#the-foundation-round) come [Aetherfall 2b](#aether
 | 5 | CoopBrawler | New | Two players, two gamepads | Combos, picking up and throwing things |
 | 6 | Platformer2 | Sequel to Spadework | Mega Man style, with weapons and big bosses | Weapons won from bosses, choosing the level order |
 | 7 | EndlessWorld2D | New | A generated world you can dig anywhere | Flowing water and sand, placing blocks |
-| 8 | CardGame2 | Sequel to Call a Spade | Building your own deck | Cards with special powers, a map with a choice of paths |
+| 8 | CardGame2 | Sequel to Call a Spade | [Aetherfall 2b](#aetherfall-2b) takes its place | A map with a choice of paths is left for a later card game |
 | 9 | ShopLife | New | Shops, crafting, daily routines | Growing crops, seasons |
 | 10 | RolePlayingGame2 | Sequel to Deep Sett | A party of heroes and experience levels | Equipment, a world map |
 | 11 | RealTimeStrategy | New | Hundreds of units, building a camp | Fog over unexplored land, a small overview map |
@@ -263,7 +263,7 @@ csb played the whole game on 2026-12-31 and had nothing to correct. The code rev
 
 ### The foundation round
 
-Before the next game, the ground under our games is made solid. Our ten older games and five test programs moved into [an archive of their own](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). Common Ground was built anew, as [a map with a space for each system](../games/Spaces/docs/man/README.md). Races, cards and painted places move into the engine. After that step the plan is looked at again. [The plan](dev/Plan.md#the-foundation-round) has the details.
+Before the next game, the ground under our games is made solid. Our ten older games and five test programs moved into [an archive of their own](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). Common Ground was built anew, as [a map with a space for each system](../games/Spaces/docs/man/README.md). Races, cards, painted places, what each side has seen and first-time tips are in the engine now. Each name means one thing, a new game begins nearly empty and takes what it needs from Common Ground, and [IMGEDTR](#imgedtr) has the pictures for it. A code review, the documents and a release close the round. [The making-of files](dev/makingof/README.md#2027-the-foundation-round) have each step.
 
 ### IMGEDTR
 
@@ -273,7 +273,15 @@ It began with [the 187 pictures that we already have](man/Pictures.md), which th
 
 ### Aetherfall 2b
 
-A card game with one of csb's old experiments as its model. It comes right after the foundation round, before the Soundtrack Editor, as csb decided on 2027-01-01. It is our first game in a folder and a repository of its own, beside the engine. What any card game can use goes into the engine, and everything about Aetherfall stays with the game.
+A card game with one of csb's old experiments as its model: 370 cards, the same rules, and a new look. It is our first game in a folder and a repository of its own, beside the engine. What any card game can use goes into the engine, such as turns, abilities made from building blocks, and building a deck. Everything about Aetherfall stays with the game. [The plan](dev/Plan.md#aetherfall-2b) has its steps.
+
+### The Soundtrack Editor
+
+It is built again with SHVLCHCK, next to SFXEDTR and looking like it. Today it is based on MonoGame (repository `SHVLCHCK_SNDTRKEDTR`), and we want to go on with SHVLCHCK only. It gets everything that the old one can do, and five things more, such as writing a song into a game with one button. Composing is in the engine already, with the command [`compose`](man/Command-Line.md#compose). SoundFonts come with it too, so that songs in a sampled style sound as intended. [NAudio](https://github.com/naudio/NAudio) (MIT) has a sampler to learn from.
+
+### Survive This! 3
+
+A game in the style of Vampire Survivors, with 7 characters, 15 kinds of enemies in three sizes, and 3 environments. It is the biggest of the three jobs. The engine gets elements that react with each other, a director that sends enemies by how the player is doing, and weapons that grow in many ways. Like Aetherfall 2b, it has a repository of its own.
 
 ### CarRacing2
 
@@ -281,9 +289,8 @@ It builds on Roadworks, which may be called CarRacing one day. Its cars look rea
 
 ## Games to look at again later
 
-The goal is an engine that can make games as simple as Mega Man, Final Fantasy III, Streets of Rage and Vampire Survivors, and also larger ones in 2D and 3D like Cult of the Lamb, Armello and XCOM 2. The table covers most of them. These are left, and nothing about them is decided:
+The goal is an engine that can make games as simple as Mega Man, Final Fantasy III, Streets of Rage and Vampire Survivors, and also larger ones in 2D and 3D like Cult of the Lamb, Armello and XCOM 2. The list covers most of them. These are left, and nothing about them is decided:
 
-- **A game in the style of Vampire Survivors.**
 - **Larger 2D and 3D games,** such as one in the style of Armello.
 - **EndlessWorld3D,** a sequel to EndlessWorld2D in 3D.
 
@@ -292,7 +299,6 @@ The goal is an engine that can make games as simple as Mega Man, Final Fantasy I
 - **FixinRunPong.** New versions of Fixin' (formerly Breakout), Marble Run and Paddle Duel in one game, with a big makeover and many effects of SFXEDTR, such as fireworks when all blocks are broken. It has no plan yet.
 - **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
 - **Turning obstacles for balls.** A surface that balls hit can slide but cannot turn, so there are no windmill blades, flippers or paddles. It would be a medium job in `Shvlchck.Physics`. The mini golf [example](man/New-Game-Prompt.md#example-a-mini-golf-game) uses a sliding gate in place of blades that hit.
-- **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine now has most of what such a program uses, such as typed text, scrolling, buttons, tabs and windows for files. [What is still missing](dev/systems/Menus.md#what-is-still-weak) is tables, text with several lines and drawing lines. SoundFonts wait for this rebuild, so that songs in a sampled style sound as intended. [NAudio](https://github.com/naudio/NAudio) (MIT) has a sampler to learn from.
 - **Realistic engine sounds.** [firing-order](https://github.com/Meenic/firing-order) (MIT) makes the sound of an engine while it runs, from the order in which its cylinders fire, its exhaust pipe and where the listener is. CarRacing2 can use it, perhaps with split screen. We would take the ideas, not the code.
 - **The voice synthesis editor.** csb is building a stand-alone one, called VCEDTR, and will show it when it is ready. So we do not build one of our own. The engine already [speaks with its voices](man/AI-Guide.md#speak-with-a-voice), and how the two fit together is decided then.
 - **Names of the older prototypes.** They are in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) now, where they stay as they are. If one of them comes back, its folder and project could get a name that says what it is. The titles inside the games can stay, and so can MarbleRun.

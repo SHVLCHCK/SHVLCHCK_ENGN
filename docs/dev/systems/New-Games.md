@@ -76,7 +76,7 @@ On 2027-01-01, three fresh AIs (Claude Sonnet 5.6, medium effort) each made a ga
 
 - **All three can be played to the end,** look different from each other, and have no system of their own that the engine has.
 - **With pictures of the library, music and best times,** the game seen from above looks at least as finished as one from a corner.
-- [What step 150 settled](../Plan.md#what-step-150-settled) has all numbers and how sure they are.
+- [What step 150 settled](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/066c0736/docs/dev/Plan.md#what-step-150-settled) has all numbers and how sure they are.
 
 ## What is still weak
 

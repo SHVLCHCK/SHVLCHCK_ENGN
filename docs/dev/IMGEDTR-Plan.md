@@ -34,7 +34,7 @@ This plan is from 2026-12-30 and called the editor PCTREDTR then. **Built so far
 - **All steps are done** since 2027-01-01. [The editors](systems/Editors.md) has what was decided in it.
 - **7 steps, about 11 hours** (9 to 13).
 - Later you can ask for a whole theme overnight, such as "add city pictures".
-- It is part of [the foundation round](Plan.md#the-foundation-round): step 1 is step F11, the command of step 3 comes next as F18a, and steps 2 to 7 are F17 to F22. F19b, a step that fills the gaps of the library, comes before step 5. [Chapter 3 there](Plan.md#3-the-steps) wins where the two differ.
+- It is part of [the foundation round](Engine-Design.md#the-history-of-the-steps): step 1 was step F11, the command of step 3 came next as F18a, and steps 2 to 7 were F17 to F22. F19b, a step that fills the gaps of the library, came before step 5.
 
 ## What the first version can do
 

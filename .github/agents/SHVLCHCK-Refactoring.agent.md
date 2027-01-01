@@ -24,6 +24,8 @@ A round cleans up one [chunk](#the-chunks). It looks for:
 - files that have grown too big
 - slow code, only where a measurement shows that it matters, before and after
 
+What looks alike and stays is in the making-of files of [27.1.0.14](../../docs/dev/makingof/R27.01.00.14.md#alike-and-it-stays) and [27.1.0.15](../../docs/dev/makingof/R27.01.00.15.md), with the reason for each pair. Do not look at those again without a new one.
+
 It adds no features. A bug that you find is reported, not fixed in the round, unless the user says so.
 
 ## When

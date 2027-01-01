@@ -6,7 +6,7 @@ description: Guides the games built to grow the engine, and decides when a featu
   SHVLCHCK Prototypes Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261230
+  Last updated: 270101
 -->
 
 # SHVLCHCK Prototypes Agent
@@ -50,6 +50,32 @@ Then:
 - Switch the original game to the engine's version in the same change, delete the old copy, and confirm that the game still behaves the same.
 - Give [Common Ground](../../games/Spaces/docs/man/README.md) a subspace that shows the system, in the same step. Without it, the step is not done. Its manual says [how to add a space](../../games/Spaces/docs/man/README.md#add-a-space).
 - If a feature does not meet the conditions, leave it in the game and say which condition it misses.
+
+## Taking something from an old game
+
+Old code is a description of what worked. It is not something to paste in. The user decided this on 2026-12-31, for everything that we take from [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES):
+
+1. **Look in the engine first.** Can it already do this, or most of it? Then use or extend that.
+2. **Read the old code for what it knows:** the rules, the numbers that felt right, and the mistakes that were already solved.
+3. **Rebuild it the way we would today:** today's names, values in data files, and the engine's newer parts.
+4. **Finish it like any system:** with its own tests, its own place in Common Ground and its own page.
+5. **Write down what changed and why** in the making-of file, in a few lines.
+
+Good numbers and data, such as how a car handles, may be taken over as they are. Keep old code only when a look at it shows that we would write it the same way today.
+
+These stay only in the archive until a game needs them: digging, which four games do in four ways, ball, paddle and bricks, marble courses built from pieces, the battle rules of Turned Earth, and the guests and jars of Call a Spade.
+
+## When a finished game leaves
+
+When the next game is finished, the one before it moves into the archive. ActionRoguelite is the next one to go. [The archive's README](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES#how-a-prototype-leaves-the-engine) has the steps. In the engine, before anything is removed:
+
+- **Find what still needs its files:** tests of the engine, editors, `Shvlchck.slnx`, `.github/workflows/build.yml`, and the examples in the guide and the manuals.
+- **Move its proofs first.** Its recorded runs and comparisons notice when the engine changes by accident. The useful ones go into the tests of the matching place in Common Ground.
+- **Remove it in one commit of its own,** so that `git revert` brings it back.
+- **Correct the links:** `games/README.md`, `docs/index.json` and the web pages, the manuals, the roadmap, the known issues, `.github/status/` and the agent files. The changelog, release notes and making-of files stay as they are, apart from links.
+- **Its download leaves the engine's next release,** so no README may link to it there anymore.
+
+Never open, list, search or change the user's own folders in the archive: `TheOriginalExperiments`, `TheOldExperiments` and `TheNewExperiments`.
 
 ## Keeping games working
 

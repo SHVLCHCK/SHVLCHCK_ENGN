@@ -70,7 +70,7 @@ What belongs to all of them, or to none:
 | [Drawing](systems/Drawing.md) | Sprites, 3D shapes, cameras, texts, pixel art |
 | [New games](systems/New-Games.md) | The nearly empty game, the places that it takes from Common Ground, and the stand-ins for pictures and sounds |
 | [Exporting](systems/Exporting.md) | The commands, one program from a game, manuals, the intro, portable games |
-| [The editors](systems/Editors.md) | SFXEDTR and the shelf |
+| [The editors](systems/Editors.md) | SFXEDTR, IMGEDTR and the shelf |
 
 ***
 
@@ -106,7 +106,7 @@ src/          the engine's libraries, and src/Shared with a few lines that sever
 tools/        the commands (Shvlchck.Cli), and programs that measure, draw pixel art or make references for tests
 build/        build settings for every program made with the engine, also outside this repository
 games/        Common Ground in games/Spaces, the one that a new game copies in games/Blank, Starter in games/Starter, and our newest game in games/prototypes
-editors/      SFXEDTR and the shelf
+editors/      SFXEDTR, IMGEDTR and the shelf
 schemas/      descriptions of the engine's data files, made from the code
 tests/        a test project for each library, game and editor
 docs/man/     manuals, and docs/html/ with their web pages
@@ -142,6 +142,8 @@ Until 2026-12-31 this page had the plans of all games, the prompts of 127 steps 
 
 Search in it for `### What step 47 settled`, with the number that you need. Each step also has a heading that begins like `### Step 47:`, with its prompt.
 
+The foundation round came after that. [Its plan as it was on 2027-01-01](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/066c0736/docs/dev/Plan.md#the-foundation-round) has what each step settled and what csb decided, and [the making-of files](makingof/README.md#2027-the-foundation-round) have the whole story. Since then, each game or editor counts its own steps in [the plan](Plan.md#steps).
+
 | Steps | What they built |
 |---|---|
 | 1 to 11 | The window, drawing, data, sound, export, Breakout and Paddle Duel |
@@ -156,7 +158,7 @@ Search in it for `### What step 47 settled`, with the number that you need. Each
 | 78 to 102 | SFXEDTR and its effects, light, water and weather. 101 and 102: settings and manuals |
 | 103 to 113 | Enemies and fights. 113: the intro |
 | 114 to 125 | ActionRoguelite. The plan also calls these steps A to K |
-| 126 and later | [The foundation round](Plan.md#the-foundation-round) |
+| 126 to 151 | The foundation round. The plan also called these steps F1 to F24: the archive, the new Common Ground, races, cards and painted places, one word for one thing, a new way to start a game, and IMGEDTR |
 
 ***
 
