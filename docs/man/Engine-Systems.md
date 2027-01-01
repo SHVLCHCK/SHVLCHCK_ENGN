@@ -82,6 +82,8 @@ These change nothing: giving a system another name, building only a small part o
 | The engine's own intro video when a game starts, with skipping | `Shvlchck.Videos`, used by `Shvlchck.Engine`. One line in `game.json` turns it on | [Show the engine's intro](Exporting.md#show-the-engines-intro) | Playing a video of the game's own |
 | Buttons, sliders and text fields for editors and tools | `Shvlchck.Panels` | [Buttons, sliders and text fields](AI-Guide.md#buttons-sliders-and-text-fields) | [Limits](AI-Guide.md#what-the-controls-cannot-do), such as gamepads |
 | Dragging things to places | `Shvlchck.Dragging` | [Drag things to places](AI-Guide.md#drag-things-to-places) | It moves things, but does not keep them. `Shvlchck.Inventory` does |
+| Decks, hands and piles of cards, with shuffling and drawing, and what each side may see | `Shvlchck.Cards` | [Card games](AI-Guide.md#card-games) | [Limits](AI-Guide.md#what-the-parts-for-card-games-cannot-do), such as what a card does |
+| Showing cards, flat or on a table in 3D: dealing, turning over, moving softly, and finding the card below the mouse | `Shvlchck.CardViews` | [Show the cards](AI-Guide.md#show-the-cards) | The pictures of the cards |
 | Levels made of tiles, with walls, slopes and ledges | `Shvlchck.TileMaps` | [2D levels](AI-Guide.md#2d-levels) | [Limits](AI-Guide.md#what-the-parts-for-levels-cannot-do) |
 | A hero who runs, jumps, falls and drops through ledges, seen from the side | `Shvlchck.Platforming` | [Run and jump](AI-Guide.md#run-and-jump) | Ladders, swimming, jumping off walls |
 | Health, swings, rolls, leaps and other moves, hits, touches that hurt, jumping on enemies, warnings, shots, clouds, pushes and a short freeze | `Shvlchck.Fights` | [Fights and enemies](AI-Guide.md#fights-and-enemies) | Fights in which everybody waits for their turn: see `Shvlchck.Battles` |
@@ -141,7 +143,7 @@ The engine has none of these. A game that needs one stops here. This list has th
 | Battles with chance, cover, hidden people, or more than two sides | Hit chances, fog of war, overwatch | `Shvlchck.Battles` | A battle in which everything can be foreseen |
 | A party of heroes, and battles in turns without a map | A row of heroes against a row of monsters, as in many role-playing games | `Shvlchck.Battles`, which needs a map | One hero, or a battle on a small map |
 | Fights in a street with depth, seen from the side | Beat 'em ups, walking up and down as well as left and right | `Shvlchck.Fights`, from above or from the side | A fight on a green, or on a hillside |
-| Hands and piles of cards | Card games, drawing, shuffling, decks | `Shvlchck.Dragging`, `Shvlchck.TurnPlanning` | A board game in which nothing is drawn |
+| Cards with powers, and building a deck | Deck builders, trading cards, cards that change other cards | `Shvlchck.Cards`, `Shvlchck.Numbers` | A card game in which every card follows the same few rules |
 | Places that are painted in one piece | Hand-painted rooms to click on, point and click | `Shvlchck.TileMaps`, `Shvlchck.Scenes` | Places made of tiles, or a story in scenes |
 | 2D physics | Falling and stacked boxes, ropes, ragdolls | `Shvlchck.TileMaps`, `Shvlchck.Physics` for balls in 3D | Boxes that stop at walls, or balls in 3D |
 | Turning things that balls hit | Windmill blades, pinball flippers, rotating paddles | `MovingSurface` in `Shvlchck.Physics`, which only slides | A gate or a platform that slides in time. Blades that are only drawn |

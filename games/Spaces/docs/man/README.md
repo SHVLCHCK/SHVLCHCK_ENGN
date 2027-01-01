@@ -14,6 +14,7 @@ Common Ground is in the middle, the spaces are around it, and their subspaces ar
 | [Fights](../../src/Fights/README.md) | Fight red blocks with a sword, an arrow, a fireball and lightning, seen from above, from the side and in a 3D room, or in turns on a grid |
 | [Quests and things](../../src/QuestsAndThings/README.md) | Follow a quest to a chest with a key, put on things from a bag, and choose upgrades |
 | [Story](../../src/Story/README.md) | Talk to green blocks who remember what you say, and watch a scene with large people |
+| [Cards](../../src/Cards/README.md) | Drag cards from your hand to places where they fit, and play a small game of 21 against a dealer |
 | [Levels](../../src/Levels/README.md) | Build walls on a map, see a map as a room in 3D, and walk through rooms in an order that is new each time |
 | [Figures](../../src/Figures/README.md) | Let a figure of finished pictures and one with joints walk and wave |
 | [The computer's turn](../../src/TheComputersTurn/README.md) | Play a small board game against the computer and see its plan |
@@ -49,7 +50,11 @@ You are the blue block. Red blocks are enemies, green ones talk, and the white m
 | Take a choice back | Backspace | Right click | Right face button |
 | Next attack, or the hat | Q | | Right shoulder button |
 | End your turn | T | | Top button |
-| Change the weather, the water, the rain, the size of the crowd or what you see | C | | Top button |
+| Carry a card | Left and right arrow keys, or A and D, then Enter or Space | Drag it, or click it and then the place | Left stick or direction buttons, then the bottom button |
+| Take a card | F | Click the deck | Left face button |
+| Take no more cards | T | Click the cards of the dealer | Right face button |
+| Deal anew, or the next round | G | Click the deck when it is empty or the round is over | Right shoulder button |
+| Change the weather, the water, the rain, the size of the crowd, how cards move or what you see | C | | Top button |
 | Back to the map | Escape | | Back button |
 | Pause | P | | Start button |
 | Open the menu from the map | Escape or Backspace | Click the middle | Right face button |

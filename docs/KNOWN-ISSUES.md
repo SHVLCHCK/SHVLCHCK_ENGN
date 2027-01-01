@@ -242,6 +242,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 - [The parts for cars and roads](man/AI-Guide.md#cars-and-roads) have been used in [Roadworks](../games/prototypes/Roadworks/docs/man/README.md) and in [Common Ground](../games/Spaces/src/Racing/README.md). Nobody has said yet how their cars feel to drive.
 - The races of the engine have been used only in Common Ground, where nobody has raced by hand yet. So it is not known whether the levels are too easy or too hard.
+- The cards of the engine have been used only in Common Ground and in a small example. Nobody has dragged one with a real mouse or a gamepad yet. Flat cards like a fan need pictures, because texts cannot turn.
 - A computer driver who creeps up behind a car that stands still can get stuck there, and is put back on the road after a few seconds.
 - A car has four wheels, and its front wheels steer. There is no handbrake, no damage and no way to change gears by hand.
 - Wheels stand only on ground that never moves, and not on platforms or other cars.

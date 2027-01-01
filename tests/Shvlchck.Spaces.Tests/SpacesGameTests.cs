@@ -89,9 +89,8 @@ public sealed class SpacesGameTests
     }
 
     [Theory]
-    [InlineData("cards")]
     [InlineData("fights/in-turns-without-a-map")]
-    [InlineData("cards/deck-and-hand")]
+    [InlineData("story/painted-places")]
     public void WhatIsMissingIsOnlySelected(string name)
     {
         using HeadlessGame<SpacesGame> game = SpaceGames.Start();

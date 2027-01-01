@@ -1,5 +1,7 @@
 // 270101_code
 // 261231_documentation
+using Shvlchck.Games.Spaces.Cards.CountingCards;
+using Shvlchck.Games.Spaces.Cards.DeckAndHand;
 using Shvlchck.Games.Spaces.Effects;
 using Shvlchck.Games.Spaces.Fights.FromAbove;
 using Shvlchck.Games.Spaces.Fights.FromTheSide;
@@ -76,6 +78,9 @@ public sealed class SchemaTests
             (WorldsLook.Format.CreateSchema(), $"{Folder}/worlds.schema.json"),
             (DrivingFile.Format.CreateSchema(), $"{Folder}/driving.schema.json"),
             (RaceFile.Format.CreateSchema(), $"{Folder}/a-race.schema.json"),
+            (CardsLook.Format.CreateSchema(), $"{Folder}/plain-cards.schema.json"),
+            (DeckAndHandFile.Format.CreateSchema(), $"{Folder}/deck-and-hand.schema.json"),
+            (CountingFile.Format.CreateSchema(), $"{Folder}/counting-cards.schema.json"),
             (BallsFile.Format.CreateSchema(), $"{Folder}/balls.schema.json"),
             (FloatingFile.Format.CreateSchema(), $"{Folder}/floating.schema.json"),
             (LampsFile.Format.CreateSchema(), $"{Folder}/lamps.schema.json"),

@@ -8,21 +8,42 @@
 
 </div>
 
-Today the engine has the first half of a card game: picking up a thing, carrying it and putting it down in a place that accepts it, and movements that follow a goal softly. Decks, hands and piles are still only in the game Call a Spade. Step F9 of [the plan](../Plan.md) rebuilds them for the engine.
+The engine has what every card game needs: a deck, hands and piles, what each side may see, cards that are dealt, move and turn over, and dragging them to places. What a card does and who wins is up to the game.
 
 ## Libraries
 
 | Library | What it does | Uses |
 |---|---|---|
+| `Shvlchck.Cards` | A deck from a file, shuffling, a table on which each card is in one place, and what one side may see of it | `Core` |
+| `Shvlchck.CardViews` | Where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, flat or in 3D | `Cards`, `Core`, `Graphics` |
 | `Shvlchck.Dragging` | Moves things to places with the mouse, clicks, keys and a gamepad | `Core` |
 | `Shvlchck.Graphics` | Has the soft movements: values, turns and poses that follow a goal | `Core`, `Platform` |
 
 ## Public names
 
+- **Cards:** `CardDeck`, `CardKind`, `CardsFile`, `CardSeries`, `SingleCard`, `CardTable`, `CardPlace`, `CardSight`, `CardView`, `CardMove`
+- **CardViews:** `CardMovement`, `ShownCard`, `CardSpread`, `CardSize`, `CardMotion`, `CardMoment`, `CardMomentKind`, `CardCamera`, `FlatCard`
 - **Dragging:** `DragAndDrop`, `IDragGame`, `IDragMap`, `DragInput`, `DragKind`, `DragResult`, `DragEnd`, `DragSettings`
 - **Soft movements, in Graphics:** `SmoothedValue`, `SmoothedTurn`, `SmoothedPose`, `Pose`, `BlendedValue`
 
 ## Decisions that hold
+
+**The table**
+
+- **The rules know no picture, and no game.** A game gives the table a list of places and moves cards between them. What an ace counts belongs to the game.
+- **A card is a number, and only moves.** So none gets lost or is there twice.
+- **Each card has a sight of its own:** everybody, its owner or nobody. It usually comes from its place, but one card of a dealer can lie with its back up beside open ones.
+- **One side gets a `CardView`, in which a hidden card is null.** The picture and a computer player get only this, so a secret cannot get out by mistake. `FillWithGuess` makes a table that could be the real one, for the planner.
+- **The table writes down the way of each card, but not which card it was.** So the picture needs no history of the game, and a card from a hidden hand comes from its middle.
+- **Gathering restores the order of the deck,** so that the same seed always deals the same cards.
+
+**Showing cards**
+
+- **One library serves flat cards and cards on a table in 3D.** All that is hard is the same for both: who sets off when, soft ways, turning over, which card is which after a hidden move, and what lies above what. Each card is a `Pose` on a table in space. A 3D game draws that pose. `FlatCard` turns it into a flat picture with a middle, a turn and a size, which gets narrow while the card turns over, and `CardCamera` finds cards below the mouse in both. Two libraries would have had two copies of the rest.
+- **Neither library knows dragging.** The game says in each step what is carried.
+- **`Finish` ends all movements but that of a carried card,** so a dropped card flies from the mouse and does not jump back first.
+- **Many cards set off within a limited time.** The pauses get shorter when a whole deck is collected.
+- **A hidden card forgets its number** as soon as its back is up.
 
 **Dragging**
 
@@ -47,16 +68,21 @@ Today the engine has the first half of a card game: picking up a thing, carrying
 
 ## What is still weak
 
-- No deck, no shuffling, no hand and no piles in the engine.
+- Nobody has dragged a card of the engine with a real mouse or a gamepad. Common Ground and the example in the guide were only played by tests.
+- No cards with powers, and no building of a deck. CardGame2 will show what they need.
+- Places lie still: no hand that scrolls and no table that turns. A table cannot be saved as it is.
+- Flat texts cannot turn, so the plain cards of Common Ground lie in straight rows.
+- Call a Spade keeps its own, older cards.
 - One thing is carried at a time, to places from a list. A list does not scroll by itself meanwhile.
 - Soft movements have no fixed end time and no curve to choose, and they hop only upward.
 
 ## Read next
 
-- [Drag things to places](../../man/AI-Guide.md#drag-things-to-places) and [A value that follows a goal](../../man/AI-Guide.md#a-value-that-follows-a-goal) in the guide, and the manual [Dragging](../../man/Dragging.md)
-- [The rules for changing dragging and soft movements](../../../.github/agents/SHVLCHCK-Dragging.agent.md)
+- [The space Cards](../../../games/Spaces/src/Cards/README.md) in Common Ground, to see a deck with a hand and a tiny game of 21
+- [Card games](../../man/AI-Guide.md#card-games), [Drag things to places](../../man/AI-Guide.md#drag-things-to-places) and [A value that follows a goal](../../man/AI-Guide.md#a-value-that-follows-a-goal) in the guide, and the manual [Dragging](../../man/Dragging.md)
+- The rules for changing [cards](../../../.github/agents/SHVLCHCK-Cards.agent.md), and [dragging and soft movements](../../../.github/agents/SHVLCHCK-Dragging.agent.md)
 
-**History:** steps 64, 67, 70, 119, 125 (K), in [the old design document](../Engine-Design.md#the-history-of-the-steps).
+**History:** step 134 (F9), in [its making-of](../makingof/R27.01.00.09.md), and steps 64, 67, 70, 119, 125 (K), in [the old design document](../Engine-Design.md#the-history-of-the-steps).
 
 ***
 

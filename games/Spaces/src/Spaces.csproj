@@ -8,10 +8,13 @@
   <ItemGroup>
     <ProjectReference Include="../../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Battles/Shvlchck.Battles.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Cards/Shvlchck.Cards.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.CardViews/Shvlchck.CardViews.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Courses/Shvlchck.Courses.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Dragging/Shvlchck.Dragging.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Effects/Shvlchck.Effects.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />

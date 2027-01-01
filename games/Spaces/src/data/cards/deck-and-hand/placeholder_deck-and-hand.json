@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../schemas/deck-and-hand.schema.json",
+  "formatVersion": 1,
+  "cardsDealt": 5,
+  "mostInHand": 9,
+  "tilesWide": 17,
+  "tilesHigh": 11,
+  "deck": { "x": -6.5, "y": 0, "z": 0, "scale": 1, "spacing": 0, "fan": 0, "tilt": 0 },
+  "hand": { "x": 0, "y": 0, "z": 3.1, "scale": 1, "spacing": 1.45, "mostWidth": 12, "fan": 0, "tilt": 0 },
+  "otherHand": { "x": 0, "y": 0, "z": -2.9, "scale": 0.7, "spacing": 0.8, "mostWidth": 9, "fan": 0, "tilt": 0 },
+  "places": [
+    { "x": -2.5, "y": 0, "z": 0, "scale": 1, "spacing": 0, "fan": 0, "tilt": 0 },
+    { "x": 0, "y": 0, "z": 0, "scale": 1, "spacing": 0, "fan": 0, "tilt": 0 },
+    { "x": 2.5, "y": 0, "z": 0, "scale": 1, "spacing": 0, "fan": 0, "tilt": 0 }
+  ],
+  "dragging": { "clickDistance": 0.012 },
+  "topText": "A card fits on one of the same color or with the same number.",
+  "refusedText": "That card does not fit there.",
+  "noCardText": "Your hand is full, or the deck is empty.",
+  "helpText": "Drag a card, or use {move-left}, {move-right} and {choose}.  Take one: {card-draw}.  Deal: {card-deal}.  Calm: {change}.  Map: {back-to-map}.",
+  "refusedSound": "sounds/placeholder_locked.wav"
+}

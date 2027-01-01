@@ -1,5 +1,5 @@
 // 270101_code
-// 261231_documentation
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Spaces;
@@ -93,8 +93,18 @@ public sealed class SpaceMapTests
         Assert.Equal(MapState.Built, Find(map, "fights/from-above").State);
         Assert.Equal(MapState.Built, Find(map, "fights").State);
         Assert.Equal(MapState.Missing, Find(map, "fights/in-turns-without-a-map").State);
-        Assert.Equal(MapState.Missing, Find(map, "cards").State);
-        Assert.Equal(MapState.Missing, Find(map, "cards/deck-and-hand").State);
+        Assert.Equal(MapState.Missing, Find(map, "story/painted-places").State);
+    }
+
+    /// <summary>The list itself has no such space any more, so this one is made up.</summary>
+    [Fact]
+    public void ASpaceWithoutAnyBuiltSubspaceIsMissingToo()
+    {
+        SpaceEntry space = new("new", "New", "New.") { Subspaces = [new SpaceEntry("new/one", "One", "One.")] };
+        SpaceMap map = new([.. SpaceList.All, space], Look, new HashSet<string>());
+
+        Assert.Equal(MapState.Missing, Find(map, "new").State);
+        Assert.Equal(MapState.Missing, Find(map, "new/one").State);
     }
 
     [Fact]

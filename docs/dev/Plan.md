@@ -35,8 +35,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [131. Add the worlds in 3D](#what-step-131-settled) | Done | A block car to drive and a block boat that floats | Opus 5.6 | medium |
 | [132. Add sound, menus and the crowd](#what-step-132-settled) | Done | The whole map, with dashed places for what is missing | Opus 5.6 | medium |
 | [133. Rescue the races](#what-step-133-settled) | Done | A race of red block cars | Opus 5.6 | high |
-| [134. Rescue the cards](#step-134-rescue-the-cards) | Next | Plain cards to draw and play, and a tiny game of 21 | Opus 5.6 | high |
-| [135. Rescue three smaller parts](#part-3-rescue-then-let-go) | Waiting | Three more places on the map | Opus 5.6 | medium |
+| [134. Rescue the cards](#what-step-134-settled) | Done | Plain cards to draw and play, and a tiny game of 21 | Opus 5.6 | high |
+| [135. Rescue three smaller parts](#step-135-rescue-three-smaller-parts) | Next | Three more places on the map | Opus 5.6 | medium |
 | [136. Collect the images](#part-3-rescue-then-let-go) | Waiting | A page with every image we have | Opus 5.6 | high |
 | [137. Let the games go](#part-3-rescue-then-let-go) | Waiting for csb's yes | A smaller repository, with a shelf that links to the archive | Opus 5.6 | high |
 | [138. Use the same names everywhere](#part-4-make-it-good-a-proposal-until-we-have-talked-after-f11) | Proposal | Games play as before | Opus 5.6 | high |
@@ -60,38 +60,41 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 134: Rescue the cards
+### Step 135: Rescue three smaller parts
 
-Step F9 of [the foundation round](#part-3-rescue-then-let-go). Its version is 27.1.0.9. csb has said yes to all steps up to F11 (2026-12-31).
+Step F10 of [the foundation round](#part-3-rescue-then-let-go). Its version is 27.1.0.10. csb has said yes to all steps up to F11 (2026-12-31).
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** new public names in the engine that CardGame2 relies on, hidden cards that must never leak, and movements whose quality is hard to check.
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** new public names that the next story game and the strategy games rely on, and what a side has seen must never say too much. The three parts are small, and each has a finished example in an old game.
 
 ```text
-Do step 134 of the SHVLCHCK game engine, which is step F9 of the foundation round: rebuild decks, hands, piles, and dealing, turning over and moving cards in the engine, and show them in Common Ground with plain cards and a tiny game of 21. Its version is 27.1.0.9.
+Do step 135 of the SHVLCHCK game engine, which is step F10 of the foundation round: rebuild painted places, what each side has seen, and first-time tips in the engine, and show each of them in Common Ground. Its version is 27.1.0.10.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What the last steps settled", and in "The foundation round" chapter 1 (above all "The rule for old code" and "What gets rescued") and "Part 3: Rescue, then let go". Then read docs/dev/systems/Cards.md, docs/man/Dragging.md, .github/agents/SHVLCHCK-Dragging.agent.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-AIFirst.agent.md, games/Spaces/docs/man/README.md, and docs/dev/makingof/R27.01.00.08.md, which did the same for races. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What the last steps settled", and in "The foundation round" chapter 1 (above all "The rule for old code" and "What gets rescued") and "Part 3: Rescue, then let go". Then read docs/dev/systems/Story.md, docs/dev/systems/Computer-Turn.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-Turns.agent.md, .github/agents/SHVLCHCK-Scenes.agent.md, .github/agents/SHVLCHCK-AIFirst.agent.md, games/Spaces/docs/man/README.md, and docs/dev/makingof/R27.01.00.09.md, which did the same for cards. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository.
 
 Work in this order:
-1. Read what worked in games/prototypes/CallASpade/src: Showing (above all TableMovement, HandMovement, MovingCard, FallingCard and Pace), Drawing (CardMeshes, TableLayout, TableMeshes and TablePicture), Rules (Card, Duel and SideView, for the deck, the shuffling and what one side may know), CardDragTable.cs and Files/MotionFile.cs, with their tests and data. The room, the guests, the holes and the rules of the duel stay in the game. Old code is a description of what worked and is not pasted. Good numbers may be taken over.
-2. Write a short list into docs/dev/makingof/R27.01.00.09.md before you build: what the engine can already do (Dragging, the soft movements in Graphics, TurnPlanning with its guesses), what gets rebuilt, and what we do differently today.
-3. Build it in the engine, in small libraries with values in data files, public names of today, error codes, XML comments and tests:
-   - The rules of cards without any picture: a deck from a data file, shuffling with RandomNumbers, and piles and hands between which cards move. It knows no game. What one side may see has no name for a hidden card, so that nothing secret can get into a picture or a computer player by mistake.
-   - How cards are shown: where they lie in a hand, in a pile and in a row, dealing one after the other, turning over, and moving softly, also when the rules have already gone on. Calm movements as in Call a Spade. Decide whether one library can serve flat cards and cards on a 3D table, and write down why.
-   - Dragging stays as it is. A hand and its places answer its questions through IDragGame.
-4. Build two subspaces as the manual says under "Add a space". cards/deck-and-hand: a deck to shuffle, draw from and deal, a hand, and places for cards, with the mouse, keys and a gamepad. cards/counting-cards: a tiny game of 21 against a dealer who follows fixed rules. Its rules, such as what an ace counts, belong to the space and not to the engine. No money and no bets: a round is won, lost or even.
-5. Everything that a new library needs: the solution, docs/man/Engine-Systems.md (take "Hands and piles of cards" out of the missing systems), a section with a tested example in docs/man/AI-Guide.md, its schema, docs/dev/systems/Cards.md, rules in the Dragging agent or in one of its own that AGENTS.md lists, the chunks in the Refactoring agent, docs/TROUBLESHOOTING.md for new error codes, docs/man/README.md with its web pages, and the lists in the tests that fail without it. docs/api/ belongs to ChatGPT.
+1. Read what worked, with its tests and data. Old code is a description of what worked and is not pasted. Good numbers may be taken over.
+   - Painted places: games/prototypes/WellSpoken/src, PlaceShow and the files beside it in Showing, PlacePainter in Drawing, PlacesFile and SceneryFile in Files, and data/places.json. The jars, the story and the names of its places stay in the game.
+   - What each side has seen: games/prototypes/TurnedEarth/src/Rules, SideMemory and SideView. Digging, holes, the badger and the stink cloud stay in the game.
+   - First-time tips: games/prototypes/CallASpade/src/Lessons.cs and its data. Which tip is needed when is a rule of each game.
+2. Write a short list into docs/dev/makingof/R27.01.00.10.md before you build: what the engine can already do (ScrollingBackground, Particles, ViewShake and BlendedValue in Graphics, Scenes and Figures for who stands in a place, the sight of Grids, CardView as an example of a view without secrets, SavedGames and the player's files, the messages of Menus), what gets rebuilt, and what we do differently today.
+3. Build each part in the engine, in a small library of its own or in an existing one where it clearly belongs, and write down why. Values in data files, public names of today, error codes, XML comments and tests:
+   - Painted places: a place is one or more layers of a painted picture with a light, things that stand in it, and what flies through the air. Several places can share a picture, such as by day and by night. It goes softly from one to the next, and has calm movements.
+   - What each side has seen: for each tile, whether a side sees it now, has seen it before, or never, and what it remembers of it. What a tile is like comes from the game. A view has nothing about what is hidden, so that no secret gets into a picture or a computer player. It makes no garbage and can be copied quickly, because a planner needs it.
+   - First-time tips: a list in a data file. Each tip shows once, when the game says that it is needed, one at a time and the most important one first. What was read is kept for the player, and a setting shows all of them again.
+4. Three subspaces as the manual of Common Ground says under "Add a space": story/painted-places, story/first-time-tips and the-computers-turn/what-each-side-has-seen, with mouse, keys and gamepad. For the painted places, draw the plainest picture that works, as "The few pictures" in the manual says.
+5. Everything that a new library needs: the solution, docs/man/Engine-Systems.md (take "Places that are painted in one piece" out of the missing systems, and check what it says about hidden people), sections with tested examples in docs/man/AI-Guide.md, schemas, docs/dev/systems/Story.md and Computer-Turn.md, rules in the agents listed in AGENTS.md, the chunks in the Refactoring agent, docs/TROUBLESHOOTING.md for new error codes, docs/man/README.md with its web pages, and the lists in tests that fail without it (PublicApiTests, SchemaTests, SystemPagesTests). docs/api/ belongs to ChatGPT.
 
-Call a Spade does not change. It is the comparison: the new spaces have to do everything that its system for cards did, except where your list says that we changed it on purpose.
+The old games do not change. They are the comparison: the new spaces have to do everything that their systems did, except where the list says that you changed it on purpose.
 
-Plain cards only: blocks, lines and text, such as a number and a color. At most 300 lines of code for each subspace, neither uses another one, and names of pictures, sounds and data begin with placeholder_. What two spaces share goes into games/Spaces/src/Shared. cards/cards-with-powers waits for CardGame2. Painted places, first-time tips and what each side has seen (135) stay dashed too.
+Plain blocks, lines and text, and at most 300 lines of code for each subspace. None uses another one, and the names of pictures, sounds and data begin with placeholder_. What places share goes into games/Spaces/src/Shared. Climb and swim, turning obstacles, shops, fights in turns without a map, and cards with powers wait for later games and stay dashed.
 
-Test the rules without a window: no card is ever lost or there twice, also after thousands of random moves; the same number shuffles the same way; a hidden card has no name in anything that one side may see; every round of 21 ends; and an ace counts right. Do not balance it with large simulations. The spaces get tests in tests/Shvlchck.Spaces.Tests and their data formats go into SchemaTests. Tests that draw belong to the collection of SavedPicture. Look at pictures of both with "run". csb may be using the PC: need no visible window, mouse or keyboard, and play no sound out loud. Install nothing.
+Tests without a window: a hidden tile says nothing in anything that one side may see, also when only hidden things change, which thousands of random moves can show. What was seen is remembered as it was then. A tip shows once, also after the game was started again. Every place of the data can be shown. No balancing with large simulations. The tests of the spaces are in tests/Shvlchck.Spaces.Tests, and its SchemaTests get the new data formats. Tests that draw belong to the collection of SavedPicture. Look at pictures of all three with the command "run".
 
-Done when cards/deck-and-hand and cards/counting-cards have solid lines on the map, the tests of the new libraries, of Dragging, of games/Spaces and of the documents pass, and the pages are right. The tests of the map use cards/deck-and-hand as their example of a place that is not built, so give them another one, such as story/painted-places.
+Done when the three places have solid lines on the map, so that 39 of the 44 are built, the tests of the new parts, of games/Spaces and of the documents pass, and the pages are right. The tests of the map use story/painted-places as their example of a place that is not built, so give them another one, such as moving/climb-and-swim.
 
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 134 settled", and put the full prompt of step 135 (F10, rescue three smaller parts) in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 135 settled", and put the full prompt of step 136 (F11, collect the images) in the place of this one. After step 136 the plan is looked at again with csb. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
 
-Report in a few plain lines: what works now, the command to see it, and what csb should try.
+Report in a few plain lines: what works now, the command to see it, and what csb should try. Attach a picture of the map, one of each new place, and a copy of the new Plan.md.
 ```
 
 ***
@@ -163,6 +166,17 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 134 settled
+
+Step F9 rebuilt the cards of Call a Spade in the engine on 2027-01-01, as version 27.1.0.9, and `cards/deck-and-hand` and `cards/counting-cards` in Common Ground show them. Now 36 of the 44 places are built.
+
+- **Two new libraries:** `Shvlchck.Cards` has the deck, hands and piles, and what each side may see. `Shvlchck.CardViews` deals, moves and turns over the cards. [Cards](systems/Cards.md) has the decisions.
+- **One library shows flat cards and cards in 3D.** Common Ground has flat ones, and the example in the guide is a table in 3D.
+- **A hidden card has no name** in anything that a side gets, not even in where it came from.
+- **Changed on purpose:** the table has any places that a game names, and each card has a sight of its own. The holes, the guests, the room and the card that the computer holds up before it plays stayed in Call a Spade.
+- **Dragging did not change,** and there is [an agent file](../../.github/agents/SHVLCHCK-Cards.agent.md) for cards.
+- **Still weak:** nobody has dragged a card with a real mouse or a gamepad. The sounds of the cards are those of the menus. Cards with powers wait for CardGame2.
 
 ### What step 133 settled
 
@@ -432,7 +446,7 @@ These are [steps 126 to 149](#steps). The times are my own working time, estimat
 | Step | What happens | What you see or try | Model, effort | Hours |
 |---|---|---|---|---|
 | **F8. Racing** | [What step 133 settled](#what-step-133-settled). Done in 27.1.0.8 | Race three red block cars | Opus 5.6, high | 1.5 |
-| **F9. Cards** | Deck, hand, piles, dragging and turning over are rebuilt in the engine | Draw, hold and play plain cards, and a tiny game of 21 | Opus 5.6, high | 1.5 |
+| **F9. Cards** | [What step 134 settled](#what-step-134-settled). Done in 27.1.0.9 | Draw, hold and play plain cards, and a tiny game of 21 | Opus 5.6, high | 1.5 |
 | **F10. Three smaller ones** | Painted places, what each side has seen, first-time tips | Three more places on the map | Opus 5.6, medium | 1.25 |
 | **F11. Collect the images** | Step 1 of [the IMGEDTR plan](IMGEDTR-Plan.md): the drawing programs of all games move into one library | A page with every image we have | Opus 5.6, high | 2 |
 | **F12. Let the games go** | What still depends on them is moved first. Then the ten games and the five test programs leave the repository | A smaller repository, and `games/README.md` as a shelf with links to the archive | Opus 5.6, high | 2 |

@@ -22,7 +22,7 @@ Add the `Shvlchck.Dragging` reference from the example. Implement `IDragGame<TTh
 | `FindPlace` | The place under the mouse, even if it refuses the thing, or null for a gap |
 | `CanDrop` | Whether that move is legal. Leave the game unchanged each time it asks |
 
-The mouse position is in screen pixels. Use `Camera.ScreenToWorld` with the current screen size for squares in the world. For a table in 3D, see [CardDragTable.cs](../../games/prototypes/CallASpade/src/CardDragTable.cs).
+The mouse position is in screen pixels. Use `Camera.ScreenToWorld` with the current screen size for squares in the world. For a table in 3D, see [CardDragTable.cs](../../games/prototypes/CallASpade/src/CardDragTable.cs). For cards, [the engine finds them](AI-Guide.md#drag-a-card), flat and in 3D.
 
 In [TableLayout](../../games/prototypes/CallASpade/src/Drawing/TableLayout.cs), `Camera.ScreenToGround` finds a point on the table for a hole and a point at carry height for a moving card. Handle a null result when the view misses the plane. Where cards overlap, test the top card first.
 

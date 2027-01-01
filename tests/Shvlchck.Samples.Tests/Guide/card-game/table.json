@@ -1,0 +1,23 @@
+{
+  "formatVersion": 1,
+  "size": { "width": 1.2, "height": 1.7, "thickness": 0.04 },
+  "motion": {
+    "secondsBehind": 0.06,
+    "flySeconds": 0.1,
+    "hop": 0.22,
+    "pauseSeconds": 0.09,
+    "mostPauseSeconds": 0.8,
+    "carrySeconds": 0.035,
+    "carryHeight": 1.5,
+    "carryTilt": 18,
+    "leanDegrees": 2,
+    "mostLeanDegrees": 24,
+    "pointedLift": 0.18,
+    "chosenLift": 0.4,
+    "calmShare": 0.4
+  },
+  "deck": { "x": -3, "y": 0, "z": 0, "scale": 1, "spacing": 0, "fan": 0, "tilt": 0 },
+  "hand": { "x": 0, "y": 0.6, "z": 3, "scale": 1, "spacing": 1.1, "mostWidth": 7, "fan": 4, "tilt": 30 },
+  "otherHand": { "x": 0, "y": 0, "z": -2.8, "scale": 0.8, "spacing": 0.7, "mostWidth": 5, "fan": -4, "tilt": 0 },
+  "pile": { "x": 1, "y": 0, "z": 0, "scale": 1, "spacing": 0, "fan": 0, "tilt": 0 }
+}

@@ -1,5 +1,7 @@
 // 270101_code
 // 261231_documentation
+using Shvlchck.Games.Spaces.Cards.CountingCards;
+using Shvlchck.Games.Spaces.Cards.DeckAndHand;
 using Shvlchck.Games.Spaces.Effects;
 using Shvlchck.Games.Spaces.Fights.FromAbove;
 using Shvlchck.Games.Spaces.Fights.FromTheSide;
@@ -98,8 +100,8 @@ internal static class SpaceList
         {
             Subspaces =
             [
-                new("cards/deck-and-hand", "Deck and hand", "Shuffle, deal, and drag cards."),
-                new("cards/counting-cards", "Counting cards", "Games such as Blackjack, where cards are numbers."),
+                new("cards/deck-and-hand", "Deck and hand", "Shuffle, deal, and drag cards.", tools => new DeckAndHandSpace(tools)),
+                new("cards/counting-cards", "Counting cards", "Games such as Blackjack, where cards are numbers.", tools => new CountingSpace(tools)),
                 new("cards/cards-with-powers", "Cards with powers", "Games in which every card has rules of its own."),
             ],
         },

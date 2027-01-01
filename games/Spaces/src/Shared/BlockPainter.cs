@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -149,6 +149,18 @@ internal sealed class BlockPainter
         DrawLine(frame, corner + up, corner + up + right, color);
         DrawLine(frame, corner, corner + up, color);
         DrawLine(frame, corner + right, corner + right + up, color);
+    }
+
+    /// <summary>Draws a block that can be turned, such as a part of a card.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="middle">The middle of the block.</param>
+    /// <param name="size">The width and height, before it is turned.</param>
+    /// <param name="turn">How far it is turned, in radians against the clock.</param>
+    /// <param name="color">The color.</param>
+    /// <param name="layer">What is above what. A higher layer covers a lower one.</param>
+    public void DrawTurned(Frame frame, Vector2 middle, Vector2 size, float turn, Color color, int layer)
+    {
+        frame.Draw(new Sprite(white) { Position = new Vector3(middle, 0f), Size = size, Rotation = turn, Tint = color, Layer = layer });
     }
 
     /// <summary>Draws a circle of lines, such as how far somebody reaches.</summary>

@@ -119,6 +119,7 @@ Read this master file first, then the relevant specialist before acting. Special
 | Parts for games with turns: ways and sight on a grid, pointing at tiles, the view over a map, battles in turns and how they are shown, the computer opponent, and the tool that measures games | [SHVLCHCK-Turns.agent.md](.github/agents/SHVLCHCK-Turns.agent.md) |
 | Fights, enemies, waves and bosses, running and jumping, chests, keys and quests, best results, music that follows the game, and Common Ground with the copies of its corners | [SHVLCHCK-Fights.agent.md](.github/agents/SHVLCHCK-Fights.agent.md) |
 | Rooms in 3D, figures with joints, rooms that are different each time, inventories with their page, numbers and upgrades, traps, and the command `figures` | [SHVLCHCK-RoomsAndThings.agent.md](.github/agents/SHVLCHCK-RoomsAndThings.agent.md) |
+| Card games: decks, hands and piles, what each side may see, and how cards lie, move and turn over | [SHVLCHCK-Cards.agent.md](.github/agents/SHVLCHCK-Cards.agent.md) |
 | Drag and drop, and the values, turns and poses that follow a goal softly | [SHVLCHCK-Dragging.agent.md](.github/agents/SHVLCHCK-Dragging.agent.md) |
 | Voices: how they are made from the file of the voice editor, word times and mouths, feelings, and their public API | [SHVLCHCK-Voices.agent.md](.github/agents/SHVLCHCK-Voices.agent.md) |
 | Stories in scenes and large people: the scene format, the reader, the stage, saving a way, trying every way, faces and movement, and their public API | [SHVLCHCK-Scenes.agent.md](.github/agents/SHVLCHCK-Scenes.agent.md) |

@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../schemas/counting-cards.schema.json",
+  "formatVersion": 1,
+  "rules": { "goal": 21, "mostOfCard": 10, "moreForAce": 10, "dealerStopsAt": 17, "leastInDeck": 16 },
+  "tilesWide": 17,
+  "tilesHigh": 11,
+  "deck": { "x": -6.5, "y": 0, "z": 0, "scale": 1, "spacing": 0, "fan": 0, "tilt": 0 },
+  "player": { "x": 0, "y": 0, "z": 2, "scale": 1.2, "spacing": 1.75, "mostWidth": 9.5, "fan": 0, "tilt": 0 },
+  "dealer": { "x": 0, "y": 0, "z": -1.7, "scale": 1.2, "spacing": 1.75, "mostWidth": 9.5, "fan": 0, "tilt": 0 },
+  "used": { "x": 6.5, "y": 0, "z": 0, "scale": 1, "spacing": 0, "fan": 0, "tilt": 0 },
+  "texts": {
+    "playing": "You have {own}, and the dealer shows {dealer}. Come as close to 21 as you can, but not above.\nWon {won}, lost {lost}, even {even}",
+    "waiting": "You have {own}. Now the dealer.\nWon {won}, lost {lost}, even {even}",
+    "won": "You win with {own} against {dealer}.\nWon {won}, lost {lost}, even {even}",
+    "lost": "The dealer wins. You have {own}, and they have {dealer}.\nWon {won}, lost {lost}, even {even}",
+    "even": "Even: both have {own}.\nWon {won}, lost {lost}, even {even}",
+    "help": "Take a card: {card-draw} or click the deck.  No more: {card-stop} or click the dealer's cards.  Map: {back-to-map}.",
+    "again": "Next round: {card-deal} or click the deck.  Map: {back-to-map}.  Pause: {pause}."
+  },
+  "wonSound": "sounds/placeholder_confetti-pop.wav",
+  "lostSound": "sounds/placeholder_locked.wav"
+}

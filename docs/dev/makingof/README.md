@@ -225,3 +225,4 @@ The documents get smaller, and Common Ground is built again with all of the engi
 - [27.1.0.6](R27.01.00.06.md): step 131 (F6), the worlds in 3D of the new Common Ground: a car, balls, a boat, lamps, weather, water and materials.
 - [27.1.0.7](R27.01.00.07.md): step 132 (F7), sound, effects, menus and the crowd in the new Common Ground, red places for tests that fail, and everything leads to it now.
 - [27.1.0.8](R27.01.00.08.md): step 133 (F8), races with computer drivers, a clock with checkpoints, a track map, a speed dial and things beside the road in the engine, and a race of block cars in the new Common Ground.
+- [27.1.0.9](R27.01.00.09.md): step 134 (F9), decks, hands, piles and moving cards in the engine, and plain cards with a tiny game of 21 in the new Common Ground.

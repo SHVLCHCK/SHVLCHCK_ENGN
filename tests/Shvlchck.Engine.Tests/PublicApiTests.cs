@@ -5,6 +5,8 @@ using Shvlchck.Animation;
 using Shvlchck.Audio;
 using Shvlchck.Battles;
 using Shvlchck.BattleViews;
+using Shvlchck.Cards;
+using Shvlchck.CardViews;
 using Shvlchck.Cars;
 using Shvlchck.ChaseCameras;
 using Shvlchck.Conversations;
@@ -76,6 +78,8 @@ public sealed class PublicApiTests
     private static readonly Assembly TravelLibrary = typeof(AreaJourney).Assembly;
     private static readonly Assembly SavedGamesLibrary = typeof(SaveSlots).Assembly;
     private static readonly Assembly ConversationsLibrary = typeof(Conversation).Assembly;
+    private static readonly Assembly CardsLibrary = typeof(CardTable).Assembly;
+    private static readonly Assembly CardViewsLibrary = typeof(CardMovement).Assembly;
     private static readonly Assembly CarsLibrary = typeof(Car).Assembly;
     private static readonly Assembly ChaseCamerasLibrary = typeof(ChaseCamera).Assembly;
     private static readonly Assembly FloatingLibrary = typeof(FloatingBodies).Assembly;
@@ -137,7 +141,7 @@ public sealed class PublicApiTests
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
             FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, MapViewsLibrary, BattleViewsLibrary, StoryMapsLibrary, PlatformingLibrary, RecordsLibrary, FindsLibrary, QuestsLibrary,
             NumbersLibrary, LevelPlansLibrary, InventoryLibrary, InventoryViewsLibrary, JointedFiguresLibrary, MapRoomsLibrary, TrapsLibrary, TrapViewsLibrary,
-            CoursesLibrary, RacesLibrary, RaceViewsLibrary, RoadsidesLibrary,
+            CoursesLibrary, RacesLibrary, RaceViewsLibrary, RoadsidesLibrary, CardsLibrary, CardViewsLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -183,6 +187,10 @@ public sealed class PublicApiTests
         Assert.Equal(
             ["Shvlchck.Cars", "Shvlchck.Core", "Shvlchck.Courses", "Shvlchck.Graphics", "Shvlchck.Physics", "Shvlchck.Races", "Shvlchck.Roads"],
             GetEngineReferences(RaceViewsLibrary));
+
+        // The rules of cards know nothing of pictures, and neither library knows who drags a card.
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(CardsLibrary));
+        Assert.Equal(["Shvlchck.Cards", "Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(CardViewsLibrary));
 
         // The page with results in the menus takes plain lines, so neither needs the other.
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RecordsLibrary));

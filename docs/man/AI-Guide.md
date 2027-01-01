@@ -18,7 +18,7 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 | Start a project | [Which systems there are](Engine-Systems.md) · [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
 | Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Settings](#a-page-for-settings) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
-| Choose the parts of a game | [2D levels](#2d-levels) · [Run and jump](#run-and-jump) · [Games seen from above](#games-seen-from-above) · [Which parts for which game](#fights-and-enemies) · [Quests and chests](#quests-doors-keys-and-chests) · [A bag](#things-in-a-bag-and-a-chest) · [Upgrades](#numbers-that-things-and-upgrades-change) · [Rooms in 3D](#rooms-in-3d) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
+| Choose the parts of a game | [2D levels](#2d-levels) · [Run and jump](#run-and-jump) · [Games seen from above](#games-seen-from-above) · [Which parts for which game](#fights-and-enemies) · [Quests and chests](#quests-doors-keys-and-chests) · [A bag](#things-in-a-bag-and-a-chest) · [Upgrades](#numbers-that-things-and-upgrades-change) · [Rooms in 3D](#rooms-in-3d) · [Cards](#card-games) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
 | Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Files beside the game](#files-beside-the-game) · [Files that players change](#files-that-players-change) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
 | Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
 | Make an editor or a tool | [Buttons, sliders and text fields](#buttons-sliders-and-text-fields) · `editors/SFXEDTR` |
@@ -2368,7 +2368,7 @@ internal sealed class CarryGame : Game
 
 ### Drag things to places
 
-`Shvlchck.Dragging` lets the player move things to places that accept them: cards into holes, things into squares, or pieces on a board. For a bag or a chest, take [the finished page](#the-page-with-the-bag). It needs a line in the `.csproj` file of the game:
+`Shvlchck.Dragging` lets the player move things to places that accept them: cards into holes, things into squares, or pieces on a board. For a bag or a chest, take [the finished page](#the-page-with-the-bag), and for cards also [these parts](#card-games). It needs a line in the `.csproj` file of the game:
 
 <!-- from games/prototypes/CallASpade/src/CallASpade.csproj -->
 ```xml
@@ -2499,7 +2499,7 @@ private Vector2 FindItem(int square)
 - `GrabbedAt` is where the mouse was when it picked the thing up, in pixels. The distance from there to the middle of the thing keeps it from jumping to the mouse.
 - To stop dragging, such as while the computer plays, make `Things` empty. What is carried then goes back by itself.
 - Leave `IsGrabPressed` false while the mouse is over a button of your own.
-- In a 3D game, only `FindThing` and `FindPlace` differ. `games/prototypes/CallASpade/src/CardDragTable.cs` answers them for cards on a table.
+- In a 3D game, only `FindThing` and `FindPlace` differ. [Card games](#drag-a-card) answers them for cards on a table.
 
 What it cannot do:
 
@@ -5518,6 +5518,168 @@ public void Strike(in HitArea area, int damage, Fighter? boss)
 - Figures as one mesh with a skin. The parts of a jointed figure are flat pictures, so look down by 60 degrees at most.
 - Rooms that are made up by a computer. Each room is drawn by a person as rows of text.
 
+## Card games
+
+Two parts help a game with cards. Neither knows your rules, and the first works without the second:
+
+| Part | What it does |
+|---|---|
+| `Shvlchck.Cards` | A deck from a file, shuffling, and a table on which each card is in exactly one place. It says what one side may see |
+| `Shvlchck.CardViews` | Where cards lie in a hand, a row or a pile, and how they are dealt, move and turn over, flat or in 3D |
+
+Each needs a line in the `.csproj` file, and so does [dragging](#drag-things-to-places):
+
+<!-- from games/Spaces/src/Spaces.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Cards/Shvlchck.Cards.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.CardViews/Shvlchck.CardViews.csproj" />
+```
+
+The examples are one small game on a table in 3D, in the files that begin with `Card` in `tests/Shvlchck.Samples.Tests/Guide`. [Common Ground](../../games/Spaces/src/Cards/README.md) has flat cards, and a game of 21.
+
+### A deck and a table
+
+The deck is a data file, whose schema is `schemas/cards.schema.json`. A series makes a card for each group and number, such as `red-1` to `green-5`. Single cards have a name of their own:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-game/cards.json -->
+```json
+"series": [{ "groups": ["red", "blue", "green"], "lowestNumber": 1, "highestNumber": 5, "copies": 1 }],
+"singles": [{ "name": "crown", "copies": 2 }]
+```
+
+A card is a number from 0, and `Deck[card]` has its `Name`, `Group` and `Number`. The table gets a list of places. All cards begin in the first one. Each place says who sees its cards:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CardRules.cs -->
+```csharp
+Table = new CardTable(
+    deck,
+    [
+        new CardPlace("deck", CardSight.Nobody),
+        new CardPlace("hand", CardSight.Owner, Owner: 0),
+        new CardPlace("other hand", CardSight.Owner, Owner: 1),
+        new CardPlace("pile", CardSight.Everybody),
+    ]);
+```
+
+Then the rules of your game move cards:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CardRules.cs -->
+```csharp
+Table.Gather(Deck);
+Table.Shuffle(Deck, random);
+
+for (int round = 0; round < 4; round++)
+{
+    Table.Draw(Deck, Hand);
+    Table.Draw(Deck, OtherHand);
+}
+```
+
+- `Move` puts a card anywhere, `Draw` takes the top card of a pile and gives null when it is empty, and `GetCards`, `Count` and `GetTop` say what is where. The last card of a list is the top one.
+- No card can get lost or be there twice, because a card only ever moves.
+- `Gather` puts all cards back in the order of the deck. So the same seed always deals the same cards.
+- **One card can have another sight than its place,** such as the card of a dealer that lies with its back up. Give it to `Move` or `Draw`, or change it later with `SetSight`.
+- What a card counts, which card fits and who wins are rules of your game. So is an ace that counts 1 or 11, as in [CountingRound.cs](../../games/Spaces/src/Cards/CountingCards/CountingRound.cs).
+
+### What one side may see
+
+A `CardView` is the table as one side sees it. A card that it may not see is null, so no secret can get into a picture or a computer player by mistake. Call `Look` after the rules have changed something:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CardGame.cs -->
+```csharp
+rules = new CardRules(CardDeck.Load(start.Data, "cards.json"), start.Random);
+view = new CardView(rules.Table, side: 0);
+```
+
+- **Draw, count and report only from the view,** never from the table. Side null is somebody who only watches.
+- A computer player gets a view of its own side. `CardTable.FillWithGuess(view, random)` makes a table that could be the real one: what the side sees is the same, and chance fills in the rest. Use it for [the guesses of the planner](#guess-what-is-hidden), with random numbers of another seed.
+- `CopyFrom` copies a table without making garbage, so a planner can try many turns.
+
+### Show the cards
+
+A `CardSpread` says how the cards of one place lie, and a `CardMotion` how all cards move. They are parts of your own data file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/card-game/table.json -->
+```json
+"deck": { "x": -3, "y": 0, "z": 0, "scale": 1, "spacing": 0, "fan": 0, "tilt": 0 },
+"hand": { "x": 0, "y": 0.6, "z": 3, "scale": 1, "spacing": 1.1, "mostWidth": 7, "fan": 4, "tilt": 30 },
+```
+
+The table lies flat: `x` goes right, `y` comes up, and `z` comes toward the player. A `spacing` of 0 makes a pile, `fan` turns the cards as in a hand, `tilt` leans them toward the eye, and `mostWidth` moves many cards closer together.
+
+Give `CardMovement` one spread for each place, in the same order:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CardGame.cs -->
+```csharp
+cards = new CardMovement(view, [file.Deck, file.Hand, file.OtherHand, file.Pile], file.Size, file.Motion, start.Data.ReadGameFile().StepsPerSecond);
+```
+
+Call its `Step(view)` once in each step, and draw each card where it is:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CardGame.cs -->
+```csharp
+foreach (ShownCard card in cards.FromBelow)
+{
+    DrawCard(frame, card.GetPose(frame.Blend), card.Card);
+}
+```
+
+- **The movement only follows.** The rules move all cards at once, and the picture deals them one after the other. Nothing in your rules waits for it.
+- When the player does something, call `Finish(view)` before the rules go on. Everything is then in its place, and nobody has to wait.
+- Show the result of a round only when `IsMoving` is false. Otherwise it is there before the last card.
+- `card.Card` is null for a hidden card, so draw a back. A card that is turned over shows its front only from the middle of the turn.
+- **For flat cards,** turn each pose into a `FlatCard` with `FlatCard.From(pose)`. It has the middle, the turn and the size of the picture, which gets narrow while the card turns over, and `IsFrontUp`. [PlainCards.cs](../../games/Spaces/src/Shared/PlainCards.cs) does this. Draw in the order of `FromBelow`.
+- `Moments` says what can be heard: a card set off, arrived or was turned over. Play the sounds, then call `ClearMoments`.
+- `CountLying(place)` is how many cards a pile shows. That is not always what the rules count.
+- `IsCalm` is for players who want less movement. Cards then move faster and straight.
+
+### Drag a card
+
+[Dragging](#drag-things-to-places) asks your game what is below the mouse, and the cards know it. A `CardCamera` connects them with your camera. `CreateFlat` is for flat cards, and `CreateInSpace` for a table in 3D:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CardGame.cs -->
+```csharp
+public int? FindThing(Vector2 mouse, ScreenSize screen)
+{
+    return cards.FindCard(mouse, screen, cardCamera, CardRules.Hand) is int index ? view.GetCards(CardRules.Hand)[index] : null;
+}
+
+public int? FindPlace(Vector2 mouse, ScreenSize screen)
+{
+    return cards.FindPlace(mouse, screen, cardCamera, margin: 0.3f) is CardRules.Pile ? CardRules.Pile : null;
+}
+```
+
+Say in each step what is carried, before `Step`. Without it, the card goes back:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CardGame.cs -->
+```csharp
+cards.Pointed = drag.Pointed;
+
+if (drag.Carried is int carried && drag.FollowsMouse && input.MousePosition is Vector2 mouse)
+{
+    cards.CarryWithMouse(carried, mouse, input.ScreenSize, cardCamera);
+}
+else if (drag.Carried is int chosen)
+{
+    cards.CarryAbove(chosen, drag.IsAccepted ? drag.Place : null);
+}
+
+cards.Step(view);
+```
+
+- Only what was `Dropped` changes the rules. First call `Finish`, then move the card on the table, then call `Look`.
+- `CarryAbove` is for clicks, keys and a gamepad. The card then waits above the place where it would go.
+- A card below another one can be found only where it can be seen, and a place is as wide as the cards in it.
+
+### What the parts for card games cannot do
+
+- They have no rules: no turns, no points, no computer player and no cards with powers. [The planner](#a-computer-opponent) plays any game with turns, and your game tells it the moves.
+- They draw nothing and play no sound. Pictures of cards, numbers and the table are up to your game.
+- A deck has at most 1,000 cards, and a card never changes its deck. Building a deck of your own is not there.
+- A place lies still. Tables that turn and hands that scroll are not there.
+- A table cannot be saved as it is. Keep the seed and what the players did, and play it again.
+
 ## Games with turns on a grid
 
 Three parts help a game in which everybody stands on tiles or takes turns, such as a strategy game or a board game. A fourth one is a tool for you and is not in the game. Use only what you need:
@@ -5754,7 +5916,7 @@ public IReadOnlyList<RowEnd>? Step()
 
 ### Guess what is hidden
 
-In a card game, much depends on what the other side could hold. Then give the planner several situations that could all be true, with `BeginWithGuesses`. It tries each of its best turns in every one of them, imagines the best answer there, and chooses the turn that is best on average. In this small game, both sides hold keys that the other one does not see. The game makes a guess only from what its side knows, and chance fills in the rest:
+In a [card game](#card-games), much depends on what the other side could hold. Then give the planner several situations that could all be true, with `BeginWithGuesses`. It tries each of its best turns in every one of them, imagines the best answer there, and chooses the turn that is best on average. In this small game, both sides hold keys that the other one does not see. The game makes a guess only from what its side knows, and chance fills in the rest:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/BoxGame.cs -->
 ```csharp
@@ -5797,6 +5959,7 @@ public int ChooseBox(bool[] ownKeys, int otherKeyCount)
 - **Take the random numbers for the guesses from another seed than the one that shuffled the cards.** Otherwise a guess can be the real thing.
 - `Outcomes` of a plan has the answer and the score in each guess. `Answer` and `Situation` are those of the first one, and `Score` is the average.
 - Test that it cannot cheat: change only what is hidden, and check that it still makes the same plan. `games/prototypes/CallASpade` does this in `ComputerPlayerTests`.
+- With the cards of the engine, [`FillWithGuess`](#what-one-side-may-see) makes such a guess.
 
 ### Measure whether a game is fair
 
@@ -7846,7 +8009,7 @@ These games show how the parts of the engine work together. **Copy only from `ga
 - `games/prototypes/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.
 - `games/prototypes/Roadworks` is a complete 3D racing game. It uses `Shvlchck.Cars`, `Shvlchck.ChaseCameras` and `Shvlchck.Roads`, which [were made for it](#cars-and-roads). A key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel. All its models are made by code in `art`: `ShapeBuilder.cs` has boxes, bars, cones and balls, and the other files build a buggy, its driver, trees, signs and houses from them. `src/Scenery` places thousands of things beside a road from a few lines of data, so that none hides the road, and `src/Drawing` puts them into a few large models. It has a [sky and a haze](#sky-and-haze). Its menus are in `src/GameFlow.cs`, which knows no window, car or sound, so that tests can go through every screen. `src/Drawing/Instruments` makes a speed dial and a map from lines and discs in the exact size of the window, and moves only the needle and the dots. `src/Playback` has engine sounds: `EngineRevs.cs` turns speed and gear into a pitch, and `ChangingSound.cs` starts, changes and stops a [sound that goes on](#sound). `HitSounds.cs` there turns the `HardestHits` of a car into sounds. `src/Playback/MusicPlayer.cs` plays one song, asks it for a state, begins it again with its intro for a new drive and ends it after the finish, as `src/data/music.json` says.
 - `games/prototypes/TurnedEarth` is a complete turn-based strategy game on a grid in pixel art. `src/Animating` lets everybody move in the picture after the rules have already decided, so that a blow lands at the right moment and a click ends every movement at once. `src/Rules` has a battle that can be copied quickly, commands, and what a blow will do, without knowing anything about drawing or input. `SideView` there is what one side knows of a battle: the picture is drawn from it and never from the battle, so nothing hidden can be seen by mistake, and `RandomBattleTests` changes hidden things to prove it. It uses `Shvlchck.Grids` and `Shvlchck.TurnPlanning`, which [were made for it](#games-with-turns-on-a-grid). `src/Drawing/HudLayout.cs` has buttons over the picture for the mouse. `src/Opponent` connects [the planner](#a-computer-opponent) with the battle and says how good a situation is. The planner gets an imagined battle made from a `SideView`, so it cannot know what is hidden. `balance` is a program that lets the computer play whole battles against itself on several cores without a window, [says how sure each result is](#measure-whether-a-game-is-fair), and shows any battle again by its number. `src/Rules/Badgers.cs` has an enemy that announces what it will do one round before: the announcement is part of the battle, both sides know it, and `RandomBadgerTests` compares each one with what happened. `src/Drawing/BattleEffects.cs` lets earth, dust and fireflies fly and the view shake, from `src/data/effects.json` and only from what the player can see. Its three battles are data files with a map, a goal, holes and what differs on each level, and `src/Files/BattleChecks.cs` finds a battle that cannot be won when the files are read.
-- `games/prototypes/CallASpade` is a complete card game on a 3D table with pixel art cards. `src/Rules` has a duel that can be copied quickly, commands, and what a card will do, and `SideView` there is what one side may know. `src/Opponent` is a computer player that [guesses hidden cards](#guess-what-is-hidden) on three levels, and `src/WatchedTurn.cs` plays its turn so slowly that a person can follow it. `Shvlchck.Dragging` and `SmoothedPose` were made for it, and `src/CardDragTable.cs` says [what can be dragged where](#drag-things-to-places). `src/Drawing/CardMeshes.cs` makes thin cards with round corners and a picture on each side, and `src/Drawing/TableLayout.cs` finds the card and the hole below the mouse. `src/Saving` keeps an interrupted game without writing down a single card: the number of the shuffling and the played commands give the same game again. `src/Lessons.cs` teaches rules one sentence at a time, when each is first needed. `src/Showing` deals, turns over and drops cards while the rules are already a step ahead. `GuestMovement` there shows feelings without telling a secret: it gets only what everybody sees, and each feeling has a way in, a loop and a way out. `src/Drawing/RoomPicture.cs` puts flat pixel art behind a 3D table so that each of its pixels has the same size in the window.
+- `games/prototypes/CallASpade` is a complete card game on a 3D table with pixel art cards. Its cards are older than [those of the engine](#card-games), which were rebuilt from it. `src/Rules` has a duel that can be copied quickly, commands, and what a card will do, and `SideView` there is what one side may know. `src/Opponent` is a computer player that [guesses hidden cards](#guess-what-is-hidden) on three levels, and `src/WatchedTurn.cs` plays its turn so slowly that a person can follow it. `Shvlchck.Dragging` and `SmoothedPose` were made for it, and `src/CardDragTable.cs` says [what can be dragged where](#drag-things-to-places). `src/Drawing/CardMeshes.cs` makes thin cards with round corners and a picture on each side, and `src/Drawing/TableLayout.cs` finds the card and the hole below the mouse. `src/Saving` keeps an interrupted game without writing down a single card: the number of the shuffling and the played commands give the same game again. `src/Lessons.cs` teaches rules one sentence at a time, when each is first needed. `src/Showing` deals, turns over and drops cards while the rules are already a step ahead. `GuestMovement` there shows feelings without telling a secret: it gets only what everybody sees, and each feeling has a way in, a loop and a way out. `src/Drawing/RoomPicture.cs` puts flat pixel art behind a 3D table so that each of its pixels has the same size in the window.
 - `games/prototypes/WellSpoken` is a complete visual novel with a whole story and three endings. `Shvlchck.Scenes` and `Shvlchck.Figures` [were made for it](#stories-with-scenes-and-large-figures). `src/data/story` has the scenes, and `src/Telling/StoryRules.cs` has the two rules that decide the ending. `src/Files/WellSpokenDirection.cs` adds directions of its own, and `src/Playback/SceneDirections.cs` gives them sounds and lets the player open a jar. `src/Reading/JarOpening.cs` does that with the mouse or with one button. `src/data/places.json` makes 35 places out of four painted ones, with a light, things, lamps and weather, `src/Showing/PlaceShow.cs` goes softly from one to the next, and `src/Drawing/PlacePainter.cs` draws the layers. Its people are large pixel art with many parts, which `art` draws, and `src/Showing/StageShow.cs` puts them on the stage together with the jars. `src/Files/GameFilesCheck.cs` finds mistakes between files when the game starts. `tests/Shvlchck.WellSpoken.Tests/StoryWaysTests.cs` counts the words, minutes and choices of each ending. `src/GameFlow.cs` has its menus, with settings of its own behind the lines, three saved stories and chapters that can be begun again. `src/Playback/MusicDirector.cs` gives the song a state from the place and who is there and keeps a quiet sound going per place, and `LineSpeaker.cs` gives every voice a `MusicDip` that fits who speaks.
 - `games/prototypes/Voices` is a small program that lets twelve [voices](#speak-with-a-voice) speak. `src/ListeningDesk.cs` starts lines with a feeling and an echo, and `src/DeskPainter.cs` draws a face whose mouth follows the voice.
 - `games/prototypes/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.

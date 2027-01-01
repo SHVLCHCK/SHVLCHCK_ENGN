@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "deck-and-hand",
+  "description": "A deck, two hands, and places for cards.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "cardsDealt": {
+      "description": "How many cards each side gets.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "mostInHand": {
+      "description": "How many cards a hand can hold.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "tilesWide": {
+      "description": "How many tiles the picture shows from left to right.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "tilesHigh": {
+      "description": "How many tiles the picture shows from top to bottom.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "deck": {
+      "description": "Where the deck lies.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far to the right the middle of the place is, in units.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "y": {
+          "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "z": {
+          "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "scale": {
+          "description": "How large the cards are here. 1 is their usual size.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "spacing": {
+          "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "mostWidth": {
+          "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1000
+        },
+        "fan": {
+          "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "tilt": {
+          "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "scale",
+        "spacing",
+        "fan",
+        "tilt"
+      ],
+      "additionalProperties": false
+    },
+    "hand": {
+      "description": "How the player's hand lies.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far to the right the middle of the place is, in units.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "y": {
+          "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "z": {
+          "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "scale": {
+          "description": "How large the cards are here. 1 is their usual size.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "spacing": {
+          "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "mostWidth": {
+          "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1000
+        },
+        "fan": {
+          "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "tilt": {
+          "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "scale",
+        "spacing",
+        "fan",
+        "tilt"
+      ],
+      "additionalProperties": false
+    },
+    "otherHand": {
+      "description": "How the other hand lies.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "How far to the right the middle of the place is, in units.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "y": {
+          "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "z": {
+          "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "scale": {
+          "description": "How large the cards are here. 1 is their usual size.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "spacing": {
+          "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "mostWidth": {
+          "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1000
+        },
+        "fan": {
+          "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "tilt": {
+          "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "scale",
+        "spacing",
+        "fan",
+        "tilt"
+      ],
+      "additionalProperties": false
+    },
+    "places": {
+      "description": "The places for cards, at least one.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "description": "How far to the right the middle of the place is, in units.",
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "y": {
+            "description": "How high above the table the place is, in units. Cards that lie on the table have 0.",
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "z": {
+            "description": "How far toward the player the middle of the place is, in units. In a flat picture, that is down.",
+            "type": "number",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "scale": {
+            "description": "How large the cards are here. 1 is their usual size.",
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100
+          },
+          "spacing": {
+            "description": "How far apart the middles of two cards are, in units. 0 makes a pile.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "mostWidth": {
+            "description": "How wide the whole row can be, in units. Cards move closer together when there are too many. Left out, the row has no limit.",
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1000
+          },
+          "fan": {
+            "description": "How far each card is turned against the one beside it, as in a hand, in degrees. 0 is a straight row.",
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "tilt": {
+            "description": "How far the cards lean toward the eye of the player, in degrees. 0 lies flat on the table.",
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z",
+          "scale",
+          "spacing",
+          "fan",
+          "tilt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "dragging": {
+      "description": "How dragging feels.",
+      "type": "object",
+      "properties": {
+        "clickDistance": {
+          "description": "How far the mouse can move with the button down and still only click, as a share of the height of the picture.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2
+        }
+      },
+      "required": [
+        "clickDistance"
+      ],
+      "additionalProperties": false
+    },
+    "topText": {
+      "description": "The line at the top, where {deck} is how many cards the deck has.",
+      "type": "string"
+    },
+    "refusedText": {
+      "description": "The line at the top after a card did not fit.",
+      "type": "string"
+    },
+    "noCardText": {
+      "description": "The line at the top when the hand is full or the deck is empty.",
+      "type": "string"
+    },
+    "helpText": {
+      "description": "The line at the bottom. Names of actions in braces, such as {card-draw}, become keys.",
+      "type": "string"
+    },
+    "refusedSound": {
+      "description": "The sound when something is not possible.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "cardsDealt",
+    "mostInHand",
+    "tilesWide",
+    "tilesHigh",
+    "deck",
+    "hand",
+    "otherHand",
+    "places",
+    "dragging",
+    "topText",
+    "refusedText",
+    "noCardText",
+    "helpText",
+    "refusedSound"
+  ],
+  "additionalProperties": false
+}

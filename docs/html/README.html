@@ -301,6 +301,15 @@ hold move-up for 30 steps</code></pre>
 </ul>
 <p>A tool, <code>tools/Shvlchck.Measuring</code>, lets the computer play a game many times and says how sure the result is, such as whether the first player has an advantage. No game carries it.</p>
 <p><a href="AI-Guide.html#games-with-turns-on-a-grid">Games with turns on a grid</a> shows all of them with small examples. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/src/Fights/README.md">The fight on a grid in Common Ground</a> is a battle to try and to copy from. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/TurnedEarth/docs/man/README.md">Turned Earth</a> is a whole strategy game, and the computer in <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/CallASpade/docs/man/README.md">Call a Spade</a> guesses hidden cards.</p>
+<h3 id="card-games">Card games</h3>
+<p>Two libraries are for games with cards. They have no rules of a game and draw nothing:</p>
+<ul>
+<li><strong>Cards,</strong> <code>Shvlchck.Cards</code>: a deck from a data file, shuffling, and hands and piles between which cards move. Each side gets a view in which a hidden card has no name, so a picture or a computer player cannot give it away.
+</li>
+<li><strong>Showing cards,</strong> <code>Shvlchck.CardViews</code>: where cards lie in a hand, a row or a pile. It deals them one after the other, moves them softly and turns them over, for flat pictures and for a table in 3D.
+</li>
+</ul>
+<p><a href="AI-Guide.html#card-games">Card games</a> builds a small game on a table in 3D with them, and <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/src/Cards/README.md">Common Ground</a> has flat cards to drag and a tiny game of 21. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/CallASpade/docs/man/README.md">Call a Spade</a> is a whole card game, which is older than these libraries.</p>
 <h3 id="drag-and-drop">Drag and drop</h3>
 <p><a href="Dragging.html">Move things with a mouse, keys or a gamepad</a> explains where to test a drop, how to show a refusal and when to change the game.</p>
 <p><code>Shvlchck.Dragging</code> lets the player move things to places that accept them, such as cards on a table or pieces on a board. For a bag or a chest, take <a href="AI-Guide.html#the-page-with-the-bag">the finished page</a>. The player can drag with the mouse, click the thing and then its place, or use keys or a gamepad. The library knows nothing about your game: it asks what can be picked up, what is below the mouse and what a place accepts, and it says where something was dropped. Only games that name it in their project carry it.</p>
