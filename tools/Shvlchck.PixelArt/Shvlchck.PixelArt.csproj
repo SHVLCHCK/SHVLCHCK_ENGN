@@ -12,21 +12,11 @@
     <ProjectReference Include="../../src/Shvlchck.Core/Shvlchck.Core.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
     <ProjectReference Include="../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
-    <InternalsVisibleTo Include="CallASpade.Art" />
     <InternalsVisibleTo Include="CommonGround.Art" />
-    <InternalsVisibleTo Include="DeepSett.Art" />
     <InternalsVisibleTo Include="SFXEDTR.Art" />
     <InternalsVisibleTo Include="Shvlchck.PictureLibrary" />
-    <InternalsVisibleTo Include="Spadework.Art" />
-    <InternalsVisibleTo Include="TurnedEarth.Art" />
-    <InternalsVisibleTo Include="WellSpoken.Art" />
-    <InternalsVisibleTo Include="Shvlchck.CallASpade.Tests" />
     <InternalsVisibleTo Include="Shvlchck.CommonGround.Tests" />
-    <InternalsVisibleTo Include="Shvlchck.DeepSett.Tests" />
     <InternalsVisibleTo Include="Shvlchck.PictureLibrary.Tests" />
-    <InternalsVisibleTo Include="Shvlchck.Spadework.Tests" />
-    <InternalsVisibleTo Include="Shvlchck.TurnedEarth.Tests" />
-    <InternalsVisibleTo Include="Shvlchck.WellSpoken.Tests" />
   </ItemGroup>
 
 </Project>

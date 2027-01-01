@@ -14,11 +14,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../games/prototypes/Controls/src/Controls.csproj" />
-    <ProjectReference Include="../../games/prototypes/ManySprites/src/ManySprites.csproj" />
-    <ProjectReference Include="../../games/prototypes/MixedScene/src/MixedScene.csproj" />
-    <ProjectReference Include="../../games/prototypes/Voices/src/Voices.csproj" />
-    <ProjectReference Include="../../games/prototypes/Window/src/Window.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Inventory/Shvlchck.Inventory.csproj" />
     <ProjectReference Include="../../src/Shvlchck.InventoryViews/Shvlchck.InventoryViews.csproj" />
@@ -41,6 +36,7 @@
     <ProjectReference Include="../../src/Shvlchck.Fights/Shvlchck.Fights.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Finds/Shvlchck.Finds.csproj" />
     <ProjectReference Include="../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Figures/Shvlchck.Figures.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Manuals/Shvlchck.Manuals.csproj" />

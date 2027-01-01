@@ -15,26 +15,6 @@ public sealed partial class GamesListTests
 {
     private static readonly string Repository = SavedSchema.FindRepository();
 
-    /// <summary>
-    /// The downloads that were committed before GitHub's Releases page took them. The old programs keep theirs until they move to the
-    /// archive. Add nothing here.
-    /// </summary>
-    private static readonly string[] OldDownloads =
-    [
-        "games/prototypes/Breakout/release/Breakout.zip",
-        "games/prototypes/CallASpade/release/CallASpade.zip",
-        "games/prototypes/DeepSett/release/DeepSett.zip",
-        "games/prototypes/Jukebox/release/Jukebox.zip",
-        "games/prototypes/ManySprites/release/ManySprites.zip",
-        "games/prototypes/MarbleRun/release/MarbleRun.zip",
-        "games/prototypes/MixedScene/release/MixedScene.zip",
-        "games/prototypes/Pong/release/Pong.zip",
-        "games/prototypes/Roadworks/release/Roadworks.zip",
-        "games/prototypes/Spadework/release/Spadework.zip",
-        "games/prototypes/TurnedEarth/release/TurnedEarth.zip",
-        "games/prototypes/WellSpoken/release/WellSpoken.zip",
-        "games/prototypes/Window/release/Window.zip",
-    ];
 
     [Theory]
     [InlineData("games")]
@@ -105,13 +85,16 @@ public sealed partial class GamesListTests
 
     /// <summary>A committed zip stays in the history forever, so downloads go on GitHub's Releases page instead.</summary>
     [Fact]
-    public void NoNewDownloadIsCommitted()
+    public void NoDownloadIsCommitted()
     {
-        Assert.All(
-            ListCommittedFiles().Where(path => path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && path.Contains("/release/")),
-            path => Assert.True(
-                OldDownloads.Contains(path),
-                $"{path} is in the repository. Take it out with 'git rm --cached', and publish it on GitHub's Releases page."));
+        string[] downloads =
+        [
+            .. ListCommittedFiles().Where(path => path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && path.Contains("/release/")),
+        ];
+
+        Assert.True(
+            downloads.Length == 0,
+            $"In the repository: {string.Join(", ", downloads)}. Take it out with 'git rm --cached', and publish it on GitHub's Releases page.");
     }
 
     private static string[] ListCommittedFiles()

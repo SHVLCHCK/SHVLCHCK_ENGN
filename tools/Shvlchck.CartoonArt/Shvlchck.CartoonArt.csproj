@@ -12,15 +12,9 @@
     <ProjectReference Include="../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
     <ProjectReference Include="../../src/Shvlchck.JointedFigures/Shvlchck.JointedFigures.csproj" />
     <InternalsVisibleTo Include="ActionRoguelite.Art" />
-    <InternalsVisibleTo Include="DeepSett.Art" />
-    <InternalsVisibleTo Include="Jukebox.Art" />
-    <InternalsVisibleTo Include="MarbleRun.Art" />
     <InternalsVisibleTo Include="SFXEDTR.Art" />
     <InternalsVisibleTo Include="Shvlchck.PictureLibrary" />
-    <InternalsVisibleTo Include="Spadework.Art" />
-    <InternalsVisibleTo Include="TurnedEarth.Art" />
     <InternalsVisibleTo Include="Shvlchck.ActionRoguelite.Tests" />
-    <InternalsVisibleTo Include="Shvlchck.MarbleRun.Tests" />
     <InternalsVisibleTo Include="Shvlchck.PictureLibrary.Tests" />
   </ItemGroup>
 
