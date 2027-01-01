@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Battles;
@@ -57,13 +57,13 @@ public sealed class BattlePicture : IDisposable
         this.lookFile = lookFile;
         this.battle = battle;
         this.stepsPerSecond = stepsPerSecond;
-        ground = new MapGround(data, groundFile, CreateMap(file, battle, look), graphics);
+        ground = MapGround.Load(data, groundFile, CreateMap(file, battle, look), graphics);
         signs = new TileSigns(graphics);
 
         foreach ((string name, BattleFigureLook figure) in look.Figures)
         {
             string[] movements = [ShownFighter.Stand, ShownFighter.Walk, figure.Act, figure.Hurt, figure.Out];
-            MapFigureAnimations animations = new(data, figure.Look.Animations, [.. movements.Distinct()]);
+            MapFigureAnimations animations = MapFigureAnimations.Load(data, figure.Look.Animations, [.. movements.Distinct()]);
             figures.Add(name, (animations, new MapFigurePicture(animations, figure.Look, graphics)));
         }
 
@@ -149,7 +149,6 @@ public sealed class BattlePicture : IDisposable
     public void Dispose()
     {
         ground.Dispose();
-        signs.Dispose();
 
         foreach ((_, MapFigurePicture picture) in figures.Values)
         {

@@ -1,5 +1,5 @@
-// 261228_code
-// 261227_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -8,8 +8,7 @@ using Shvlchck.Menus;
 namespace Shvlchck.Conversations;
 
 /// <summary>Draws a conversation in a box at the lower edge of the screen, and the choices in another one above it.</summary>
-/// <remarks>It stays ready until the game ends. Dispose it only when the game makes another one, such as after reading its data again.</remarks>
-public sealed class ConversationPainter : IDisposable
+public sealed class ConversationPainter
 {
     /// <summary>The triangle is made of this many rows, each narrower than the one above, so that it looks like pixel art.</summary>
     private const int RowsOfSign = 4;
@@ -30,12 +29,6 @@ public sealed class ConversationPainter : IDisposable
         this.style = style;
         texts = new PlainTexts(font);
         boxes = new PlainBoxes(graphics);
-    }
-
-    /// <summary>Frees what it needs on the graphics card. The font stays.</summary>
-    public void Dispose()
-    {
-        boxes.Dispose();
     }
 
     /// <summary>Draws a conversation on top of everything that was drawn before.</summary>

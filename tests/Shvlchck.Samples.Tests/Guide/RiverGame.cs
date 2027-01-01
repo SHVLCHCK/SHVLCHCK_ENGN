@@ -27,9 +27,7 @@ internal sealed class RiverGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = devices.Graphics.CreateTexture(whitePixel);
+        white = devices.Graphics.White;
         box = devices.Graphics.CreateMesh(MeshData.CreateBox(Vector3.One));
 
         // The line of the river, from its beginning to its end. At the third point, the water falls 1.6 units.

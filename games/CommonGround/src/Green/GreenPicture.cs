@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -34,15 +34,15 @@ internal sealed class GreenPicture : IDisposable
     public GreenPicture(CornerTools tools, GreenField field, LookFile look)
     {
         this.field = field;
-        ground = new MapGround(tools.Data, GroundFileName, field.Map, tools.Graphics);
+        ground = MapGround.Load(tools.Data, GroundFileName, field.Map, tools.Graphics);
         heroine = new HeroPicture(
             tools.Data, look.Heroine, field.Moves, tools.Graphics, tools.StepsPerSecond, GreenField.Swing, GreenField.Roll);
         enemies = new EnemyPictures(
             tools.Data, look.Enemies, LookFile.FileName, look.SecondsOfWhite, tools.Graphics, tools.StepsPerSecond);
         standing = new FightPicture(ground, heroine, enemies);
         attacks = new AttackPicture(look.Attacks, LookFile.FileName);
-        hearts = new HeartsPicture(tools.Data, HeartsFileName, tools.Graphics);
-        bossBar = new BossBar(tools.Data, BossBarFileName, tools.Graphics);
+        hearts = HeartsPicture.Load(tools.Data, HeartsFileName, tools.Graphics);
+        bossBar = BossBar.Load(tools.Data, BossBarFileName, tools.Graphics);
         boxes = tools.ShowsBoxes ? new FightView() : null;
         shownFight = field.FightNumber;
 
@@ -97,6 +97,5 @@ internal sealed class GreenPicture : IDisposable
         heroine.Dispose();
         enemies.Dispose();
         hearts.Dispose();
-        bossBar.Dispose();
     }
 }

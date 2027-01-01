@@ -40,9 +40,7 @@ public sealed class PlacePainter : IDisposable
         PlaceMotion view = places.File.View;
         effects = new WorldEffects { HaloStrength = view.HaloStrength ?? 0f, HaloReach = view.HaloReach ?? UsualHaloReach };
 
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+        white = new SpriteSheet(graphics.White, pixelsPerUnit: 1f);
 
         foreach (string file in places.Things.Values.Select(thing => thing.Thing.File).Distinct(StringComparer.Ordinal))
         {
@@ -103,7 +101,6 @@ public sealed class PlacePainter : IDisposable
     /// <summary>Frees the pictures on the graphics card.</summary>
     public void Dispose()
     {
-        white.Texture.Dispose();
 
         foreach (SpriteSheet file in thingFiles.Values)
         {

@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -55,9 +55,7 @@ internal sealed class FireworkGame : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(devices.Graphics.CreateTexture(whitePixel), pixelsPerUnit: 1f);
+        white = new SpriteSheet(devices.Graphics.White, pixelsPerUnit: 1f);
         maker.Cloud.UseWind(Vector3.UnitX, strength: 1f);
     }
 

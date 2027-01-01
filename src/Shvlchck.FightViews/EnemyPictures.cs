@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -128,7 +128,7 @@ public sealed class EnemyPictures : IDisposable
     private static Kind Load(GameData data, MapFigureLook look, GraphicsDevice graphics)
     {
         string[] ofMoves = look.Moves is null ? [Warn, Attack, Rest, Dazed] : [.. look.Moves.Values.SelectMany(parts => parts).Distinct()];
-        MapFigureAnimations animations = new(data, look.Animations, [.. ofMoves.Union([Stand, Walk, Beaten])]);
+        MapFigureAnimations animations = MapFigureAnimations.Load(data, look.Animations, [.. ofMoves.Union([Stand, Walk, Beaten])]);
         return new Kind(animations, new MapFigurePicture(animations, look, graphics), look.Moves);
     }
 

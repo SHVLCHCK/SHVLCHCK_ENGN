@@ -78,7 +78,7 @@ internal sealed partial class CommonGroundGame : Game
             graphics,
             menuPainter,
             pages.LoadManualMenu(graphics),
-            new ScreenText(data, ScreenTextFileName, controls, menus.Keys, Flow.Settings, graphics),
+            ScreenText.Load(data, ScreenTextFileName, controls, menus.Keys, Flow.Settings, graphics),
             Sound.Load(data, menus.MoveSound),
             Sound.Load(data, menus.SelectSound));
         devices.Window.IsFullScreen = Settings.IsFullScreen;

@@ -39,7 +39,7 @@ public sealed class SideHeroPicture : IDisposable
         this.look = look;
         this.stepsPerSecond = stepsPerSecond;
         pictures = new SideFigurePicture(data, look.Figure, graphics);
-        secondsOfMoves = names.ToDictionary(name => name, name => moves.GetMove(name).Sum(part => part.Seconds));
+        secondsOfMoves = names.ToDictionary(name => name, moves.GetSeconds);
         figure = new SideFigureMotion(pictures, stepsPerSecond);
     }
 
@@ -88,8 +88,7 @@ public sealed class SideHeroPicture : IDisposable
     {
         ArgumentNullException.ThrowIfNull(hero);
 
-        bool isPale = hero.IsSafeAfterHit && !hero.IsBeaten && hero.SecondsSinceHit % (2f * look.SecondsOfBlink) >= look.SecondsOfBlink;
-        float opacity = isPale ? look.OpacityOfBlink : 1f - hero.BeatenProgress;
+        float opacity = HeroBlink.IsPale(hero, look.SecondsOfBlink) ? look.OpacityOfBlink : 1f - hero.BeatenProgress;
         pictures.Draw(frame, figure, Vector2.Lerp(hero.PreviousFeet, hero.Feet, blend), blend, facesRight: hero.Aim.X >= 0f, opacity);
     }
 

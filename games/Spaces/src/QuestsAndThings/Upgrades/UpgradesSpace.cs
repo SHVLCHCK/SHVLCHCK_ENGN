@@ -149,7 +149,6 @@ internal sealed class UpgradesSpace : ISpace, IDisposable
 
     public void Dispose()
     {
-        pagePainter.Dispose();
         font.Dispose();
     }
 

@@ -30,7 +30,7 @@ internal sealed class PictureKindsGame(GameStart start) : Game
         view.LookFrom(new Vector3(0f, 4f, 9f), new Vector3(0f, 0.9f, 0f));
         JointedFigure figure = JointedFigure.Load(start.Data, Baker, BakerMovements, devices.Graphics);
         baker = new JointedActor(figure, "stand", bakerPlace, Vector2.UnitY, height: 2f);
-        chest = new PicturePieces(start.Data, "pictures/cartoon-chest/cartoon-chest.json", devices.Graphics, TextureFilter.Smooth);
+        chest = PicturePieces.Load(start.Data, "pictures/cartoon-chest/cartoon-chest.json", devices.Graphics, TextureFilter.Smooth);
         tree = new SpriteSheet(devices.Graphics.CreateTexture(Image.Load(start.Data, "pictures/cartoon-tree/cartoon-tree.png")), pixelsPerUnit: 64f);
         boards = devices.Graphics.CreateTexture(Image.Load(start.Data, "pictures/cartoon-boards/cartoon-boards.png"), smallerCopies: 4);
         floor = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(2f, 0.1f, 2f)));

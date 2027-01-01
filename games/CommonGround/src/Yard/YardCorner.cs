@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -38,7 +38,7 @@ internal sealed class YardCorner : ICorner
         picture = new BattlePicture(
             tools.Data, look.Battle, YardLook.FileName, GroundFileName, Field.File, Field.Battle, tools.Graphics, tools.StepsPerSecond);
         shownBattle = Field.BattleNumber;
-        hearts = new HeartsPicture(tools.Data, HeartsFileName, tools.Graphics);
+        hearts = HeartsPicture.Load(tools.Data, HeartsFileName, tools.Graphics);
         words = new BattleWords(look.Texts, look.Battle, YardLook.FileName);
         sounds = new BattleSounds(tools.Data, look.Sounds.Battle, tools.Mixer);
         wonSound = Sound.Load(tools.Data, look.Sounds.Won);

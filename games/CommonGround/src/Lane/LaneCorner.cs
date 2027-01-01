@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
@@ -102,7 +102,6 @@ internal sealed class LaneCorner : IStoryCorner
     public void Dispose()
     {
         picture.Dispose();
-        talkPainter.Dispose();
     }
 
     private string? WriteTop()

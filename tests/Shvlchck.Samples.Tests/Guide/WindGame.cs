@@ -36,9 +36,7 @@ internal sealed class WindGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = devices.Graphics.CreateTexture(whitePixel);
+        white = devices.Graphics.White;
         ball = devices.Graphics.CreateMesh(MeshData.CreateBall(BallRadius));
 
         wind = EffectWind.Load(start.Data, "effects/gusts.json");

@@ -201,9 +201,7 @@ internal sealed class SquareGame(GameStart start) : Game
     // Once, before the first step. Textures, fonts and sounds are made here.
     protected override void Load(GameDevices devices)
     {
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(devices.Graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+        white = new SpriteSheet(devices.Graphics.White, pixelsPerUnit: 1f);
     }
 
     // Always the same number of times per second. Everything that changes the game belongs here.
@@ -242,7 +240,7 @@ In a real game the speed and the colors belong in a data file. `GameStart` gives
 
 ## Draw
 
-Pictures are PNG files. Draw several parts of one picture instead of loading many pictures. A white or gray part can have any color with `Tint`:
+Pictures are PNG files. Draw several parts of one picture instead of loading many pictures. A white or gray part can have any color with `Tint`. For a plain square, box or line, `devices.Graphics.White` is one white pixel that is always there. Never free it.
 
 <!-- from games/Starter/src/StarterGame.cs -->
 ```csharp
@@ -2210,7 +2208,7 @@ Load and draw it like any [map seen from above](#draw-a-map-seen-from-above). Th
 <!-- from tests/Shvlchck.Samples.Tests/Guide/FarmGame.cs -->
 ```csharp
 map = TileMap.Load(start.Data, "farm.json", farm.Map);
-ground = new MapGround(start.Data, "ground.json", map, devices.Graphics);
+ground = MapGround.Load(start.Data, "ground.json", map, devices.Graphics);
 
 MapPerson[] who = [.. map.Marks.Where(mark => farm.People.ContainsKey(mark.Name)).Select(mark => new MapPerson(mark.Name, mark))];
 people = new MapPeople(start.Data, who, farm.People, "farm.json", devices.Graphics, stepsPerSecond, feetAboveTile: 0.25f);
@@ -2247,7 +2245,7 @@ for (int index = 0; index < order.Count; index++)
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/PictureKindsGame.cs -->
 ```csharp
-chest = new PicturePieces(start.Data, "pictures/cartoon-chest/cartoon-chest.json", devices.Graphics, TextureFilter.Smooth);
+chest = PicturePieces.Load(start.Data, "pictures/cartoon-chest/cartoon-chest.json", devices.Graphics, TextureFilter.Smooth);
 ```
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/PictureKindsGame.cs -->
@@ -4056,7 +4054,7 @@ The next examples are parts of one small game. Its code is in the files that beg
 
 <!-- from games/CommonGround/src/Lane/LanePicture.cs -->
 ```csharp
-ground = new MapGround(tools.Data, GroundFileName, field.Map, tools.Graphics);
+ground = MapGround.Load(tools.Data, GroundFileName, field.Map, tools.Graphics);
 ```
 
 <!-- from games/CommonGround/src/Lane/LanePicture.cs -->
@@ -5288,8 +5286,8 @@ enemies = new EnemyPictures(
     tools.Data, look.Enemies, LookFile.FileName, look.SecondsOfWhite, tools.Graphics, tools.StepsPerSecond);
 standing = new FightPicture(ground, heroine, enemies);
 attacks = new AttackPicture(look.Attacks, LookFile.FileName);
-hearts = new HeartsPicture(tools.Data, HeartsFileName, tools.Graphics);
-bossBar = new BossBar(tools.Data, BossBarFileName, tools.Graphics);
+hearts = HeartsPicture.Load(tools.Data, HeartsFileName, tools.Graphics);
+bossBar = BossBar.Load(tools.Data, BossBarFileName, tools.Graphics);
 ```
 
 In each step, tell them what happened. In `Draw`, the order of the lines is the order in the picture:

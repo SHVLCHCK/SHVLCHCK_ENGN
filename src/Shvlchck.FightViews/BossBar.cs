@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
@@ -8,32 +8,36 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.FightViews;
 
-/// <summary>Draws a bar for a boss, with one part for each of its stages. Dispose it to free its picture.</summary>
-public sealed class BossBar : IDisposable
+/// <summary>Draws a bar for a boss, with one part for each of its stages.</summary>
+public sealed class BossBar
 {
     private const int UsualLayer = -1;
 
     private readonly BossBarFile look;
     private readonly SpriteSheet square;
 
-    /// <summary>Reads the look and makes the pictures.</summary>
+    private BossBar(BossBarFile look, GraphicsDevice graphics)
+    {
+        this.look = look;
+        square = new SpriteSheet(graphics.White, pixelsPerUnit: 1f);
+    }
+
+    /// <summary>Gets or sets the draw layer on the screen. The menus of the engine are on layer 0 and above.</summary>
+    public int Layer { get; set; } = UsualLayer;
+
+    /// <summary>Loads the bar.</summary>
     /// <param name="data">The game's data.</param>
     /// <param name="fileName">The file with the look, such as <c>boss-bar.json</c>.</param>
     /// <param name="graphics">The graphics card.</param>
+    /// <returns>The bar.</returns>
     /// <exception cref="ShvlchckException">Thrown when the file is missing or has a mistake.</exception>
-    public BossBar(GameData data, string fileName, GraphicsDevice graphics)
+    public static BossBar Load(GameData data, string fileName, GraphicsDevice graphics)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(graphics);
 
-        look = data.Read(fileName, BossBarFile.Format);
-        Image white = new(1, 1);
-        white.SetPixel(0, 0, Color.White);
-        square = new SpriteSheet(graphics.CreateTexture(white), pixelsPerUnit: 1f);
+        return new BossBar(data.Read(fileName, BossBarFile.Format), graphics);
     }
-
-    /// <summary>Gets the draw layer on the screen. The menus of the engine are on layer 0 and above.</summary>
-    public int Layer { get; init; } = UsualLayer;
 
     /// <summary>Draws the bar for the boss who is after the player. When no boss is, it draws nothing.</summary>
     /// <param name="frame">The frame.</param>
@@ -47,12 +51,6 @@ public sealed class BossBar : IDisposable
         {
             Draw(frame, boss.Fighter);
         }
-    }
-
-    /// <summary>Frees the picture.</summary>
-    public void Dispose()
-    {
-        square.Texture.Dispose();
     }
 
     private void Draw(Frame frame, Fighter boss)

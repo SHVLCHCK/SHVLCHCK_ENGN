@@ -34,6 +34,8 @@ Versions after 27.1.0.0 to 27.1.0.15.
 - A clock with laps and checkpoints for any game, also for a ball on a course or somebody who runs.
 - [`MenuFlow` and `PlayerPages`](man/AI-Guide.md#from-one-menu-to-the-next) lead from one menu to the next and make the pages for settings, keys and the manual, so that a game no longer needs its own code for it.
 - `DataMistake` creates the error for a mistake in a data file that only a game can find.
+- `GraphicsDevice.White`, one white pixel for plain squares, boxes and lines in any color, so that no game has to make its own.
+- `MovesFile.GetSeconds` says how long a move of a fight takes.
 - [The plan](dev/Plan.md) of what comes next, and [the plan of IMGEDTR](dev/IMGEDTR-Plan.md), the Image Editor.
 
 ### Changed
@@ -80,6 +82,9 @@ For a game of your own, replace each name on the left with the one on the right.
 | `CharacterSize` in `Shvlchck.Platforming`, `BoxSize` in `Shvlchck.TopDown` | `BoxSize` in `Shvlchck.TileMaps` |
 | `VoicesSetting` in `Shvlchck.Menus`, `VoiceMode` in `Shvlchck.Voices` | `VoiceMode` in `Shvlchck.Core` |
 | `DataMistake` and the code `COMMONGROUND1` in Common Ground | `DataMistake` in `Shvlchck.Core`, with the code `SHV3008` |
+| `new` with the name of a file, for `BossBar`, `HeartsPicture`, `PicturePieces`, `MapGround`, `SideGround`, `ScreenText` and `MapFigureAnimations` | `Load`, with the same values, such as `MapGround.Load` |
+| `Layer` and `ToWorld` between `{ }` after `new` of `BossBar` and `HeartsPicture` | The same names, set on the next line |
+| `Dispose` of `MenuPainter`, `ScrollingListPainter`, `ConversationPainter`, `SaidPagePainter`, `InventoryPainter`, `TileSigns` and `BossBar` | Nothing. They have nothing to free any more |
 | `size` in a file for running and jumping | `box`, with `"formatVersion": 2` |
 | `sentence` in a file with the things of an inventory | `about`, with `"formatVersion": 2` |
 

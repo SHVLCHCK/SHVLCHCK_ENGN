@@ -18,18 +18,8 @@ public sealed class SideGround : IDisposable
     private readonly Dictionary<string, SpriteSheet> sheets = [];
     private readonly (TileMark Mark, SidePart Piece, SpriteSheet Sheet)[] things;
 
-    /// <summary>Loads the pictures for a map.</summary>
-    /// <param name="data">The game's data.</param>
-    /// <param name="fileName">The file that says where the pieces are, such as <c>side/ground.json</c>.</param>
-    /// <param name="map">The map.</param>
-    /// <param name="graphics">The graphics card.</param>
-    /// <exception cref="ShvlchckException">Thrown when the file has a mistake, or a shape of the map has no pieces.</exception>
-    public SideGround(GameData data, string fileName, TileMap map, GraphicsDevice graphics)
+    private SideGround(GameData data, string fileName, TileMap map, GraphicsDevice graphics)
     {
-        ArgumentNullException.ThrowIfNull(data);
-        ArgumentNullException.ThrowIfNull(map);
-        ArgumentNullException.ThrowIfNull(graphics);
-
         this.map = map;
         parts = SideGroundParts.Read(data, fileName);
         CheckThatAllShapesAreThere(fileName);
@@ -45,6 +35,21 @@ public sealed class SideGround : IDisposable
                 .Where(mark => parts.Things.ContainsKey(mark.Name))
                 .Select(mark => (mark, parts.Things[mark.Name].Piece, sheets[parts.Things[mark.Name].Picture])),
         ];
+    }
+
+    /// <summary>Loads the pictures for a map.</summary>
+    /// <param name="data">The game's data.</param>
+    /// <param name="fileName">The file that says where the pieces are, such as <c>side/ground.json</c>.</param>
+    /// <param name="map">The map.</param>
+    /// <param name="graphics">The graphics card.</param>
+    /// <returns>The ground.</returns>
+    /// <exception cref="ShvlchckException">Thrown when the file has a mistake, or a shape of the map has no pieces.</exception>
+    public static SideGround Load(GameData data, string fileName, TileMap map, GraphicsDevice graphics)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(graphics);
+        return new SideGround(data, fileName, map, graphics);
     }
 
     /// <summary>Draws the ground and the things.</summary>

@@ -61,7 +61,7 @@ internal sealed class SpacesGame : Game
     protected override void Load(GameDevices gameDevices)
     {
         GraphicsDevice graphics = gameDevices.Graphics;
-        ScreenText words = new(data, ScreenTextFileName, controls, menus.Keys, Flow.Settings, graphics);
+        ScreenText words = ScreenText.Load(data, ScreenTextFileName, controls, menus.Keys, Flow.Settings, graphics);
         devices = new Devices(
             gameDevices.Window,
             gameDevices.Mixer,

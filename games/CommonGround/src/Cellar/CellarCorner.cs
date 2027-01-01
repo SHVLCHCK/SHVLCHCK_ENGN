@@ -87,7 +87,6 @@ internal sealed class CellarCorner : ICorner
     public void Dispose()
     {
         picture.Dispose();
-        bagPainter.Dispose();
         font.Dispose();
         thingPictures.Values.ToList().ForEach(texture => texture.Dispose());
     }

@@ -34,9 +34,7 @@ internal sealed class BlockPainter
     public BlockPainter(GameData data, GraphicsDevice graphics)
     {
         Look = data.Read(BlocksLook.FileName, BlocksLook.Format);
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+        white = new SpriteSheet(graphics.White, pixelsPerUnit: 1f);
     }
 
     public BlocksLook Look { get; }

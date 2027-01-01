@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -140,7 +140,6 @@ internal sealed class SavingSpace : ISpace, IDisposable
 
     public void Dispose()
     {
-        painter.Dispose();
         font.Dispose();
     }
 

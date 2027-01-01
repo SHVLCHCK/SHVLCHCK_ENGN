@@ -1,4 +1,4 @@
-// 261226_code
+// 270101_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -22,6 +22,15 @@ public sealed class DeviceWithoutCardTests
         frame.Draw(new MeshInstance(mesh, texture));
 
         Assert.Equal((4, 2), (texture.Width, texture.Height));
+    }
+
+    [Fact]
+    public void EverybodyUsesTheSameWhitePixel()
+    {
+        using GraphicsDevice device = GraphicsDevice.CreateWithoutCard();
+
+        Assert.Equal((1, 1), (device.White.Width, device.White.Height));
+        Assert.Same(device.White, device.White);
     }
 
     [Fact]

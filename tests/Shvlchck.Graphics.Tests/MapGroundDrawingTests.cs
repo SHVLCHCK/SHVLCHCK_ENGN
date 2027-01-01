@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
@@ -130,6 +130,6 @@ public sealed class MapGroundDrawingTests(GraphicsCard graphicsCard) : DrawingTe
               }
             }
             """);
-        return new MapGround(GameData.OpenFolder(folder.FullPath), "ground.json", MarkedMaps.Read(Marks, rows), Device);
+        return MapGround.Load(GameData.OpenFolder(folder.FullPath), "ground.json", MarkedMaps.Read(Marks, rows), Device);
     }
 }

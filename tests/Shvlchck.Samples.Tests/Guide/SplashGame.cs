@@ -39,9 +39,7 @@ internal sealed class SplashGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(devices.Graphics.CreateTexture(whitePixel), pixelsPerUnit: 1f);
+        white = new SpriteSheet(devices.Graphics.White, pixelsPerUnit: 1f);
         effects = new EffectPlayer(devices.Graphics, ParticleView.Flat);
 
         ArtStyle style = ArtStyle.PixelArt with { PixelsPerUnit = 32f };

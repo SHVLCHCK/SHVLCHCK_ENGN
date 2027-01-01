@@ -22,7 +22,7 @@ internal sealed class FarmGame(GameStart start) : Game
     {
         int stepsPerSecond = start.Data.ReadGameFile().StepsPerSecond;
         map = TileMap.Load(start.Data, "farm.json", farm.Map);
-        ground = new MapGround(start.Data, "ground.json", map, devices.Graphics);
+        ground = MapGround.Load(start.Data, "ground.json", map, devices.Graphics);
 
         MapPerson[] who = [.. map.Marks.Where(mark => farm.People.ContainsKey(mark.Name)).Select(mark => new MapPerson(mark.Name, mark))];
         people = new MapPeople(start.Data, who, farm.People, "farm.json", devices.Graphics, stepsPerSecond, feetAboveTile: 0.25f);

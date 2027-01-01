@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -8,10 +8,9 @@ namespace Shvlchck.Menus;
 
 /// <summary>Draws a scrolling list on the screen, with a bar at its right edge when not all of it is in view.</summary>
 /// <remarks>
-/// It draws only the lines. What is behind them, such as a panel, belongs to the game, which draws it first.<br/>
-/// It stays ready until the game ends. Dispose it only when the game makes another one, such as after reading its data again.
+/// It draws only the lines. What is behind them, such as a panel, belongs to the game, which draws it first.
 /// </remarks>
-public sealed class ScrollingListPainter : IDisposable
+public sealed class ScrollingListPainter
 {
     private readonly ScrollingListStyle style;
     private readonly PlainTexts texts;
@@ -29,12 +28,6 @@ public sealed class ScrollingListPainter : IDisposable
         this.style = style;
         texts = new PlainTexts(font);
         boxes = new PlainBoxes(graphics);
-    }
-
-    /// <summary>Frees what it needs on the graphics card. The font stays.</summary>
-    public void Dispose()
-    {
-        boxes.Dispose();
     }
 
     /// <summary>

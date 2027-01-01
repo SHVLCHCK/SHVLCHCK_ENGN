@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -24,9 +24,7 @@ internal sealed class WorldPainter
         Cube = graphics.CreateMesh(MeshData.CreateBox(Vector3.One));
         Ball = graphics.CreateMesh(MeshData.CreateBall(0.5f, sides: 48));
         ballPattern = graphics.CreateTexture(CreateBallPattern(look.BallPattern), TextureFilter.Pixelated);
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        White = graphics.CreateTexture(pixel);
+        White = graphics.White;
         sky = new Sky { TopColor = look.SkyTop, HorizonColor = look.Horizon, GroundColor = look.BelowHorizon };
         haze = new Haze { StartDistance = look.HazeStart, HalfDistance = look.HazeHalf };
         sun = new Light

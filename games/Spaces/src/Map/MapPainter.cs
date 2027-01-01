@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -29,9 +29,7 @@ internal sealed class MapPainter
     {
         this.look = look;
         font = Font.Load(data, look.Font, graphics);
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+        white = new SpriteSheet(graphics.White, pixelsPerUnit: 1f);
         round = new SpriteSheet(graphics.CreateTexture(PaintCircle()), pixelsPerUnit: 1f);
     }
 

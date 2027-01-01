@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -34,9 +34,7 @@ internal sealed class AlleyGame : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = devices.Graphics.CreateTexture(whitePixel);
+        white = devices.Graphics.White;
         person = new SpriteSheet(white, pixelsPerUnit: 1f);
         box = devices.Graphics.CreateMesh(MeshData.CreateBox(Vector3.One));
         camera.LookFrom(new Vector3(0f, 5f, 12f), new Vector3(0f, 1f, 0f));

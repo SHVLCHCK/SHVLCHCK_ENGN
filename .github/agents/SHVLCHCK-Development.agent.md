@@ -37,6 +37,7 @@ This file does not choose a framework, graphics API or library. Use the ones the
 - Make types `internal` unless a game needs them. Every public member is a promise to keep.
 - Name things in the engine's terms, not the underlying library's. State units, coordinate conventions, ownership and thread rules in the documentation.
 - Make misuse hard: validate at setup and loading boundaries, and use debug-only checks in per-frame code.
+- **One way to load.** Whatever is given the name of a file has a static `Load`, and no public constructor that takes this name. A constructor takes what was read already, such as a look or a `…File`. `Load` says at the place where it is used that a file is read, that this takes time and that it can fail, and it reads inside `data.ReadChecked` when it checks more than the schema does.
 - Identify breaking changes explicitly and describe how a game migrates.
 
 ## Words in names

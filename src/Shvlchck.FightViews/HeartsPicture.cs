@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
@@ -19,35 +19,44 @@ public sealed class HeartsPicture : IDisposable
     private readonly SpriteSheet full;
     private readonly SpriteSheet lost;
 
-    /// <summary>Reads the look and makes the pictures.</summary>
-    /// <param name="data">The game's data.</param>
-    /// <param name="fileName">The file with the look, such as <c>hearts.json</c>.</param>
-    /// <param name="graphics">The graphics card.</param>
-    /// <exception cref="ShvlchckException">Thrown when the rows are not equally long.</exception>
-    public HeartsPicture(GameData data, string fileName, GraphicsDevice graphics)
+    private HeartsPicture(HeartsFile look, GraphicsDevice graphics)
     {
-        ArgumentNullException.ThrowIfNull(data);
-        ArgumentNullException.ThrowIfNull(graphics);
-
-        look = data.Read(fileName, HeartsFile.Format);
-
-        if (look.Rows.Count == 0 || look.Rows[0].Length == 0 || look.Rows.Any(row => row.Length != look.Rows[0].Length))
-        {
-            throw FightViewErrorCodes.CreateError(fileName, "All 'rows' of the heart have to be equally long, and there has to be at least one.");
-        }
-
+        this.look = look;
         full = Paint(graphics, look.Edge, look.Middle);
         lost = Paint(graphics, look.Lost, look.Lost);
     }
 
-    /// <summary>Gets the draw layer on the screen. The menus of the engine are on layer 0 and above.</summary>
-    public int Layer { get; init; } = UsualLayer;
+    /// <summary>Gets or sets the draw layer on the screen. The menus of the engine are on layer 0 and above.</summary>
+    public int Layer { get; set; } = UsualLayer;
 
     /// <summary>
-    /// Gets what puts a place of the map into a 3D world, or null for a flat map. In 3D, the hearts on the ground stand upright and turn to the camera, and
-    /// walls in front of them hide them.
+    /// Gets or sets what puts a place of the map into a 3D world, or null for a flat map. In 3D, the hearts on the ground stand upright and turn to
+    /// the camera, and walls in front of them hide them.
     /// </summary>
-    public Func<Vector2, Vector3>? ToWorld { get; init; }
+    public Func<Vector2, Vector3>? ToWorld { get; set; }
+
+    /// <summary>Loads the look and paints the hearts.</summary>
+    /// <param name="data">The game's data.</param>
+    /// <param name="fileName">The file with the look, such as <c>hearts.json</c>.</param>
+    /// <param name="graphics">The graphics card.</param>
+    /// <returns>The hearts.</returns>
+    /// <exception cref="ShvlchckException">Thrown when the file is missing or has a mistake, or when its rows are not equally long.</exception>
+    public static HeartsPicture Load(GameData data, string fileName, GraphicsDevice graphics)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(graphics);
+
+        HeartsFile look = data.ReadChecked(() =>
+        {
+            HeartsFile file = data.Read(fileName, HeartsFile.Format);
+
+            return file.Rows.Count == 0 || file.Rows[0].Length == 0 || file.Rows.Any(row => row.Length != file.Rows[0].Length)
+                ? throw FightViewErrorCodes.CreateError(
+                    fileName, "All 'rows' of the heart have to be equally long, and there has to be at least one.")
+                : file;
+        });
+        return new HeartsPicture(look, graphics);
+    }
 
     /// <summary>Draws the row on the screen.</summary>
     /// <param name="frame">The frame.</param>

@@ -26,7 +26,7 @@ internal sealed class PictureSideGame(GameStart start, TileMap map) : Game
     {
         player = new AnimationPlayer(beetle, "walk", start.Data.ReadGameFile().StepsPerSecond);
         beetlePicture = new AnimationPicture(beetle, devices.Graphics);
-        ground = new SideGround(start.Data, "side.json", map, devices.Graphics);
+        ground = SideGround.Load(start.Data, "side.json", map, devices.Graphics);
         hills = FarPicture.LoadAll(start.Data, [new FarPicture { Picture = HillsPicture, Speed = 0.2f }], PixelsPerTile, devices.Graphics);
     }
 

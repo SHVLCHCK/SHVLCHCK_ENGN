@@ -100,6 +100,6 @@ public sealed class PicturePiecesTests(GraphicsCard graphicsCard) : DrawingTest(
 
         picture.SavePng(folder.PathTo("chest.png"));
         File.WriteAllText(folder.PathTo("chest.json"), $$"""{ "formatVersion": 1, "picture": "chest.png", "pieces": { {{pieces}} } }""");
-        return new PicturePieces(GameData.OpenFolder(folder.FullPath), "chest.json", Device);
+        return PicturePieces.Load(GameData.OpenFolder(folder.FullPath), "chest.json", Device);
     }
 }

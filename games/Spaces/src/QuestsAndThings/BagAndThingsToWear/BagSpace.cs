@@ -180,7 +180,6 @@ internal sealed class BagSpace : ISpace, IInventoryGame, IDisposable
 
     public void Dispose()
     {
-        pagePainter.Dispose();
         font.Dispose();
 
         foreach (Texture picture in pictures.Values)

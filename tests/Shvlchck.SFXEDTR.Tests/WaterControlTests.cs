@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
 using Shvlchck.Effects;
@@ -38,6 +38,7 @@ public sealed class WaterControlTests : IDisposable
     {
         ShelfEffect water = editor.Game.Library.Find($"{Folder}{name}.json")!;
         IReadOnlyList<EffectControl> controls = water.File.Controls!;
+        ControlPictures pictures = new(editor);
         Image asMade = ShowWith(water, control: null, value: 1f);
 
         for (int index = 0; index < controls.Count; index++)
@@ -45,8 +46,8 @@ public sealed class WaterControlTests : IDisposable
             Image least = ShowWith(water, index, value: 0f);
             Image most = ShowWith(water, index, Most);
 
-            Assert.True(CountChanges(least, most) > 200, $"The control '{controls[index].Name}' of {name} can hardly be seen.");
-            Assert.True(CountChanges(least, asMade) + CountChanges(most, asMade) > 200);
+            Assert.True(pictures.CountChanges(least, most) > 200, $"The control '{controls[index].Name}' of {name} can hardly be seen.");
+            Assert.True(pictures.CountChanges(least, asMade) + pictures.CountChanges(most, asMade) > 200);
         }
     }
 
@@ -80,25 +81,5 @@ public sealed class WaterControlTests : IDisposable
         editor.Game.EffectPage.Stage.Restart();
         editor.Play("wait 3 steps");
         return editor.TakeScreenshot();
-    }
-
-    /// <summary>Counts the pixels of the view that are clearly different.</summary>
-    private int CountChanges(Image first, Image second)
-    {
-        const float Clearly = 0.04f;
-        ScreenArea view = editor.Game.EffectPage.ViewArea;
-        int count = 0;
-
-        for (int y = (int)view.Top + 2; y < (int)view.Bottom - 2; y++)
-        {
-            for (int x = (int)view.Left + 2; x < (int)view.Right - 2; x++)
-            {
-                Color one = first.GetPixel(x, y);
-                Color other = second.GetPixel(x, y);
-                count += MathF.Abs(one.Red - other.Red) + MathF.Abs(one.Green - other.Green) + MathF.Abs(one.Blue - other.Blue) > Clearly ? 1 : 0;
-            }
-        }
-
-        return count;
     }
 }

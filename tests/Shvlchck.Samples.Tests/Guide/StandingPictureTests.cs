@@ -71,9 +71,7 @@ public sealed class StandingPictureTests
 
         protected override void Load(GameDevices devices)
         {
-            Image pixel = new(1, 1);
-            pixel.SetPixel(0, 0, Color.White);
-            white = new SpriteSheet(devices.Graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+            white = new SpriteSheet(devices.Graphics.White, pixelsPerUnit: 1f);
         }
 
         protected override void Update(StepTime time, InputState input)

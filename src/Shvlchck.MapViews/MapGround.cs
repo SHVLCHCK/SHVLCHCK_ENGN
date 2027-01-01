@@ -24,18 +24,8 @@ public sealed class MapGround : IDisposable
     private readonly Dictionary<string, SpriteSheet> things = [];
     private readonly MapFences fences;
 
-    /// <summary>Loads the pictures for a map.</summary>
-    /// <param name="data">The game's data.</param>
-    /// <param name="fileName">The file that says where the pictures are, such as <c>ground/ground.json</c>.</param>
-    /// <param name="map">The map.</param>
-    /// <param name="graphics">The graphics card.</param>
-    /// <exception cref="ShvlchckException">Thrown when the file or one of its pictures is missing or has a mistake.</exception>
-    public MapGround(GameData data, string fileName, TileMap map, GraphicsDevice graphics)
+    private MapGround(GameData data, string fileName, TileMap map, GraphicsDevice graphics)
     {
-        ArgumentNullException.ThrowIfNull(data);
-        ArgumentNullException.ThrowIfNull(map);
-        ArgumentNullException.ThrowIfNull(graphics);
-
         parts = MapGroundParts.Read(data, fileName);
         this.fileName = fileName;
         this.map = map;
@@ -57,6 +47,21 @@ public sealed class MapGround : IDisposable
 
         int largest = parts.Things.Values.Select(FindReach).DefaultIfEmpty(0).Max();
         MostTilesAround = (int)MathF.Ceiling((float)largest / parts.PixelsPerTile);
+    }
+
+    /// <summary>Loads the pictures for a map.</summary>
+    /// <param name="data">The game's data.</param>
+    /// <param name="fileName">The file that says where the pictures are, such as <c>ground/ground.json</c>.</param>
+    /// <param name="map">The map.</param>
+    /// <param name="graphics">The graphics card.</param>
+    /// <returns>The ground.</returns>
+    /// <exception cref="ShvlchckException">Thrown when the file or one of its pictures is missing or has a mistake.</exception>
+    public static MapGround Load(GameData data, string fileName, TileMap map, GraphicsDevice graphics)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(graphics);
+        return new MapGround(data, fileName, map, graphics);
     }
 
     /// <summary>Gets how many tiles around its own tile a thing can reach.</summary>

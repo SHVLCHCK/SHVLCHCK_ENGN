@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -7,8 +7,7 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Menus;
 
 /// <summary>Draws menus on top of everything else. What is drawn later covers what was drawn before.</summary>
-/// <remarks>It stays ready until the game ends. Dispose it only when the game makes another one, such as after reading its data again.</remarks>
-public sealed class MenuPainter : IDisposable
+public sealed class MenuPainter
 {
     /// <summary>How wide the bar is that shows how far a list is scrolled, as a part of the space between texts.</summary>
     private const float ScrollBarShare = 0.25f;
@@ -41,12 +40,6 @@ public sealed class MenuPainter : IDisposable
         resultsPainter = new ResultsMenuPainter(this);
         questsPainter = new QuestsMenuPainter(this);
         manualPainter = new ManualMenuPainter(this, boxes);
-    }
-
-    /// <summary>Frees what it needs on the graphics card. The font stays.</summary>
-    public void Dispose()
-    {
-        boxes.Dispose();
     }
 
     /// <summary>Covers the game with the shade, and draws a menu on it. The sizes of its texts are those of the style that the menu has.</summary>

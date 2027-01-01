@@ -39,14 +39,14 @@ internal sealed class HillsidePicture : IDisposable
     {
         this.field = field;
         stepsPerSecond = tools.StepsPerSecond;
-        ground = new SideGround(tools.Data, GroundFileName, field.Map, tools.Graphics);
+        ground = SideGround.Load(tools.Data, GroundFileName, field.Map, tools.Graphics);
         background = FarPicture.LoadAll(tools.Data, look.Background, look.Attacks.PixelsPerTile, tools.Graphics);
         hero = new SideHeroPicture(tools.Data, look.Hero, field.Moves, tools.Graphics, stepsPerSecond, HillsideField.Throw);
         goalPictures = new SideFigurePicture(tools.Data, look.Goal, tools.Graphics);
         enemies = new SideEnemyPictures(tools.Data, look.Enemies, HillsideLook.FileName, tools.Graphics, stepsPerSecond);
         attacks = new AttackPicture(look.Attacks, HillsideLook.FileName);
-        hearts = new HeartsPicture(tools.Data, HeartsFileName, tools.Graphics);
-        bossBar = new BossBar(tools.Data, BossBarFileName, tools.Graphics);
+        hearts = HeartsPicture.Load(tools.Data, HeartsFileName, tools.Graphics);
+        bossBar = BossBar.Load(tools.Data, BossBarFileName, tools.Graphics);
         boxes = tools.ShowsBoxes ? new FightView() : null;
         goal = new SideFigureMotion(goalPictures, stepsPerSecond);
         restingPlace = new SideFigureMotion(goalPictures, stepsPerSecond);
@@ -106,6 +106,5 @@ internal sealed class HillsidePicture : IDisposable
         goalPictures.Dispose();
         enemies.Dispose();
         hearts.Dispose();
-        bossBar.Dispose();
     }
 }

@@ -151,7 +151,6 @@ internal sealed class RaceSpace : ISpace, IDisposable
     {
         map.Dispose();
         dial.Dispose();
-        painter.Dispose();
         font.Dispose();
         landShape.Dispose();
         startLine.Dispose();

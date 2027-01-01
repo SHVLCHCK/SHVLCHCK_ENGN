@@ -41,9 +41,7 @@ internal sealed class TrailGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = devices.Graphics.CreateTexture(whitePixel);
+        white = devices.Graphics.White;
         ground = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(200f, 1f, 200f)));
 
         snow = EffectWeather.Load(start.Data, "effects/footprints-in-snow.json");

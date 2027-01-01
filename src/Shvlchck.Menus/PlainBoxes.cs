@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -7,21 +7,14 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Menus;
 
 /// <summary>Draws boxes of one color on the screen. Every painter has its own, so that each can be disposed on its own.</summary>
-internal sealed class PlainBoxes : IDisposable
+internal sealed class PlainBoxes
 {
     /// <summary>One white pixel, which becomes every box.</summary>
     private readonly SpriteSheet white;
 
     public PlainBoxes(GraphicsDevice graphics)
     {
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
-    }
-
-    public void Dispose()
-    {
-        white.Texture.Dispose();
+        white = new SpriteSheet(graphics.White, pixelsPerUnit: 1f);
     }
 
     /// <summary>Draws a box whose place and size are in the unit of the design.</summary>

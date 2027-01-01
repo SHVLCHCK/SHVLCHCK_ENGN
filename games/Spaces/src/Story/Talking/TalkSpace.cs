@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -108,7 +108,6 @@ internal sealed class TalkSpace : ISpace, IDisposable
 
     public void Dispose()
     {
-        boxPainter.Dispose();
         font.Dispose();
     }
 

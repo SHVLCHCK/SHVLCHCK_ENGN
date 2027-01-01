@@ -34,9 +34,7 @@ internal sealed class SeaGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = devices.Graphics.CreateTexture(whitePixel);
+        white = devices.Graphics.White;
         box = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(CrateSize)));
 
         sea = EffectWater.Load(start.Data, "effects/gentle-sea.json");

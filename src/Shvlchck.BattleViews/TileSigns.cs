@@ -9,8 +9,7 @@ using Shvlchck.MapViews;
 namespace Shvlchck.BattleViews;
 
 /// <summary>Draws simple signs on a map with tiles: filled tiles, edges around them, and rows of small squares above somebody's head.</summary>
-/// <remarks>Dispose it to free its picture.</remarks>
-public sealed class TileSigns : IDisposable
+public sealed class TileSigns
 {
     private const float SpaceAroundTile = 0.05f;
     private const float EdgeWidth = 0.07f;
@@ -26,9 +25,7 @@ public sealed class TileSigns : IDisposable
     {
         ArgumentNullException.ThrowIfNull(graphics);
 
-        Image white = new(1, 1);
-        white.SetPixel(0, 0, Color.White);
-        square = new SpriteSheet(graphics.CreateTexture(white), pixelsPerUnit: 1f);
+        square = new SpriteSheet(graphics.White, pixelsPerUnit: 1f);
     }
 
     /// <summary>Fills a tile, with a little space around it.</summary>
@@ -68,12 +65,6 @@ public sealed class TileSigns : IDisposable
         Vector2 place = center + new Vector2((index - ((count - 1) / 2f)) * PipDistance, 0f);
         Draw(frame, place, new Vector2(PipDistance + 0.04f), PipEdge, MapLayers.Flying);
         Draw(frame, place, new Vector2(PipSize), color, MapLayers.Flying);
-    }
-
-    /// <summary>Frees the picture.</summary>
-    public void Dispose()
-    {
-        square.Texture.Dispose();
     }
 
     private void Draw(Frame frame, Vector2 middle, Vector2 size, Color color, int layer)

@@ -132,7 +132,7 @@ internal sealed class ActionRogueliteGame : Game
             menuPainter,
             new NightPagePainter(nightLook, menuPainter, shapes, picture.Shelf),
             new NightOverlay(
-                nightLook, bagLook, tunnels.File.Fade.Color, font, shapes, new BossBar(data, "boss-bar.json", graphics), hallLook.Title),
+                nightLook, bagLook, tunnels.File.Fade.Color, font, shapes, BossBar.Load(data, "boss-bar.json", graphics), hallLook.Title),
             new CardPainter(upgradeLook, fight, menus.Style, menuFont, shapes, picture.Shelf),
             new SupplyPainter(upgradeLook.Supply, fight.Heroine.Jars, fight.Carrying.Items[CarryingRules.Cake].Picture, font, shapes, picture.Shelf),
             CreateBagPainter(graphics, menuFont, shapes, picture.Shelf),

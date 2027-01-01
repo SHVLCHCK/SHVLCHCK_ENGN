@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Conversations;
@@ -134,7 +134,6 @@ internal sealed class PeopleSpace : ISpace, IDisposable
 
     public void Dispose()
     {
-        boxPainter.Dispose();
         font.Dispose();
 
         foreach (FigurePicture picture in pictures.Values)

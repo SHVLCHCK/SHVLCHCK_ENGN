@@ -51,9 +51,7 @@ internal sealed class Backdrops
         File = file;
         this.graphics = graphics;
         this.data = data;
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = graphics.CreateTexture(whitePixel);
+        white = graphics.White;
         plain = new SpriteSheet(white, pixelsPerUnit: 1f);
         grounds = LoadSheet("art/grounds.png");
         things = LoadSheet("art/things.png");

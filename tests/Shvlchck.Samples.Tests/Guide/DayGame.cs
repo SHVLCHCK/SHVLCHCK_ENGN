@@ -31,9 +31,7 @@ internal sealed class DayGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = devices.Graphics.CreateTexture(whitePixel);
+        white = devices.Graphics.White;
         box = devices.Graphics.CreateMesh(MeshData.CreateBox(Vector3.One));
 
         sky = EffectSky.Load(start.Data, "effects/whole-day.json");

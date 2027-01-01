@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -29,8 +29,8 @@ internal sealed class LanePicture : IDisposable
     public LanePicture(CornerTools tools, LaneField field, LaneLook look)
     {
         this.field = field;
-        ground = new MapGround(tools.Data, GroundFileName, field.Map, tools.Graphics);
-        MapFigureAnimations animations = new(tools.Data, look.Heroine.Animations, [Stand, Walk]);
+        ground = MapGround.Load(tools.Data, GroundFileName, field.Map, tools.Graphics);
+        MapFigureAnimations animations = MapFigureAnimations.Load(tools.Data, look.Heroine.Animations, [Stand, Walk]);
         heroine = new MapFigurePicture(animations, look.Heroine, tools.Graphics);
         heroineMotion = new MapFigureMotion(animations, Stand, tools.StepsPerSecond);
         heroineMotion.Restart(Stand, field.Walker.Facing.GetDirection());

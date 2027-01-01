@@ -56,7 +56,7 @@ internal sealed class HillsideField
         start = FindMark(HeroMark);
         Goal = FindMark(GoalMark);
         RestingPlace = FindMark(RestingPlaceMark);
-        SecondsOfThrow = Moves.GetMove(Throw).Sum(part => part.Seconds);
+        SecondsOfThrow = Moves.GetSeconds(Throw);
         BeginRun();
     }
 

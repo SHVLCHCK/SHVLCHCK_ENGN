@@ -45,9 +45,7 @@ internal sealed class WeatherGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
-        Image whitePixel = new(1, 1);
-        whitePixel.SetPixel(0, 0, Color.White);
-        white = devices.Graphics.CreateTexture(whitePixel);
+        white = devices.Graphics.White;
         ground = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(60f, 1f, 60f)));
         roof = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(6f, 0.2f, 5f)));
         camera.LookFrom(Eye, new Vector3(0f, 1f, 0f));

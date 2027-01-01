@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
@@ -58,9 +58,7 @@ internal sealed unsafe class WaterRenderer : IDisposable
         this.device = device;
         this.targetFormat = targetFormat;
         this.sampleCount = sampleCount;
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = device.CreateTexture(pixel);
+        white = device.White;
     }
 
     /// <summary>A texture for a pass in which water only hides what is behind it.</summary>
@@ -265,7 +263,6 @@ internal sealed unsafe class WaterRenderer : IDisposable
 
         skyMap?.Dispose();
         seaNet?.Dispose();
-        white.Dispose();
     }
 
     private bool HasMirror(in WaterInstance water)
