@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Signpost",
+  "about": "A wooden sign that points to the right.",
+  "kind": "thing",
+  "themes": ["village", "meadow", "forest"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 48, "height": 62 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

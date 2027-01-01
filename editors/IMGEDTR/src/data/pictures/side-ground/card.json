@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Ground from the side",
+  "about": "Ground with grass and slopes, loose earth, and ledges made of planks.",
+  "kind": "ground",
+  "themes": ["meadow", "burrow"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 128, "height": 128 },
+  "game": "Spadework",
+  "recipe": "sideGround"
+}

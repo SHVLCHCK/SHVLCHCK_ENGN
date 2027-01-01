@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Bee from the side",
+  "about": "A round bee that flies, turns and gets squashed.",
+  "kind": "animal",
+  "themes": ["meadow", "fight"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 56, "height": 48 },
+  "game": "Spadework",
+  "recipe": "sideFigure",
+  "shows": "fly"
+}

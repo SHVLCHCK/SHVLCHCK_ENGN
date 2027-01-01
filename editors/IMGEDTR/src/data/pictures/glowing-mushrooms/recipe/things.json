@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 3,
+  "things": {
+    "whole": {
+      "width": 44,
+      "height": 44,
+      "below": 6,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [0, 5, 15, 5],
+      "layers": [
+        { "material": "bone", "shape": "area", "points": [[-2, 3], [3, 3], [3, 22], [-2, 22]], "isRound": true },
+        { "material": "bone", "shape": "area", "points": [[-12, 2], [-9, 2], [-9, 12], [-12, 12]], "isRound": true },
+        { "material": "bone", "shape": "area", "points": [[9, 1], [12, 1], [12, 14], [9, 14]], "isRound": true },
+        { "material": "glow", "shape": "balls", "points": [[0, 24, 12, 8]] },
+        { "material": "glow", "shape": "balls", "points": [[-11, 13, 7, 5]] },
+        { "material": "glow", "shape": "balls", "points": [[11, 15, 7, 5]] },
+        { "material": "glow", "shape": "balls", "points": [[-4, 27, 2, 1.5], [4, 25, 1.5, 1], [-12, 15, 1.2, 1], [10, 17, 1.2, 1]], "tone": "light" }
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
-// 261228_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 using System.Globalization;
 using System.Text;
 
@@ -11,16 +11,25 @@ internal static class AnimationText
     /// <summary>How many pixels one tile of the game is wide.</summary>
     private const int PixelsPerTile = 32;
 
+    /// <summary>Writes the file for a game that has its pictures in <c>art</c> and its animations in <c>animations</c>.</summary>
     /// <param name="sheet">The pictures.</param>
     /// <param name="pictureName">The name of the file with them, without its folder and extension.</param>
     public static string Write(MotionSheet sheet, string pictureName)
     {
+        return Write(sheet, $"art/{pictureName}.png", "../../../../../../schemas/animations.schema.json");
+    }
+
+    /// <param name="sheet">The pictures.</param>
+    /// <param name="picture">The file with them, as a path from the data folder.</param>
+    /// <param name="schema">The path from the text file to its schema.</param>
+    public static string Write(MotionSheet sheet, string picture, string schema)
+    {
         FrameSize frame = sheet.Frame;
         StringBuilder text = new();
         text.Append("{\n");
-        text.Append("  \"$schema\": \"../../../../../../schemas/animations.schema.json\",\n");
+        text.Append(CultureInfo.InvariantCulture, $"  \"$schema\": \"{schema}\",\n");
         text.Append("  \"formatVersion\": 1,\n");
-        text.Append(CultureInfo.InvariantCulture, $"  \"picture\": \"art/{pictureName}.png\",\n");
+        text.Append(CultureInfo.InvariantCulture, $"  \"picture\": \"{picture}\",\n");
         text.Append(CultureInfo.InvariantCulture, $"  \"pixelsPerUnit\": {PixelsPerTile},\n");
         text.Append(CultureInfo.InvariantCulture, $"  \"frame\": {{ \"width\": {frame.Width}, \"height\": {frame.Height}, ");
         text.Append(CultureInfo.InvariantCulture, $"\"originX\": {frame.FeetX}, \"originY\": {frame.FeetY} }},\n");

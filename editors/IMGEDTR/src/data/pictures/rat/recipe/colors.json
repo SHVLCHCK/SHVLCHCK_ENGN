@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "ratFur": { "line": "#241c2a", "dark": "#51465a", "middle": "#796b80", "light": "#a897aa" },
+    "ratBack": { "line": "#241c2a", "dark": "#42384c", "middle": "#5e5268", "light": "#84748c" },
+    "ratSkin": { "line": "#6a2f38", "dark": "#b0646a", "middle": "#dd9490", "light": "#f6c0b4" },
+    "ratEye": { "line": "#3a0d12", "dark": "#a02028", "middle": "#e23a3a", "light": "#ff5a4a" }
+  }
+}

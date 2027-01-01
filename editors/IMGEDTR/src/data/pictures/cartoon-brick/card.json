@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon brick",
+  "about": "A red brick.",
+  "kind": "thing",
+  "themes": ["village", "fight"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 144, "height": 91 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

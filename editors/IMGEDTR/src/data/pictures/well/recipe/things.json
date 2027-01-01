@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 3,
+  "things": {
+    "whole": {
+      "width": 76,
+      "height": 92,
+      "below": 8,
+      "tilesWide": 2,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [2, 6, 34, 11],
+      "layers": [
+        { "material": "wood", "shape": "area", "points": [[-26, 24], [-21, 24], [-21, 72], [-26, 72]], "isRound": true },
+        { "material": "wood", "shape": "area", "points": [[21, 24], [26, 24], [26, 72], [21, 72]], "isRound": true },
+        { "material": "stone", "shape": "balls", "points": [[0, 28, 30, 12]], "tone": "light" },
+        { "material": "deepWater", "shape": "balls", "points": [[0, 28, 23, 8]], "tone": "line" },
+        { "material": "deepWater", "shape": "balls", "points": [[2, 26, 17, 5]], "tone": "dark" },
+        {
+          "material": "stone",
+          "shape": "area",
+          "points": [
+            [-30, 28],
+            [-27, 23],
+            [-18, 19],
+            [-8, 17],
+            [8, 17],
+            [18, 19],
+            [27, 23],
+            [30, 28],
+            [30, 10],
+            [24, 4],
+            [12, 0],
+            [-12, 0],
+            [-24, 4],
+            [-30, 10]
+          ],
+          "pattern": { "kind": "stones", "width": 11, "height": 8, "unevenness": 0.5 },
+          "isRound": true
+        },
+        { "material": "wood", "shape": "line", "points": [[-24, 56], [24, 56]], "thickness": 4 },
+        { "material": "straw", "shape": "line", "points": [[0, 56], [0, 40]], "thickness": 2 },
+        {
+          "material": "wood",
+          "shape": "area",
+          "points": [[-6, 40], [6, 40], [5, 30], [-5, 30]],
+          "isRound": true,
+          "pattern": { "kind": "boards", "width": 4, "height": 64, "unevenness": 0 }
+        },
+        {
+          "material": "redRoof",
+          "shape": "area",
+          "points": [[-34, 60], [34, 60], [27, 80], [-27, 80]],
+          "pattern": { "kind": "shingles", "width": 8, "height": 7, "unevenness": 0.25 }
+        },
+        { "material": "redRoof", "shape": "area", "points": [[-28, 79], [28, 79], [28, 82], [-28, 82]], "tone": "light" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "streak": { "dark": "#a99fae", "middle": "#e6dfe6", "light": "#ffffff" },
+    "jacket": { "dark": "#5e3a26", "middle": "#93613d", "light": "#b98353" },
+    "honey": { "dark": "#b06a12", "middle": "#f0a020", "light": "#ffd257" },
+    "storm": { "dark": "#3a3f78", "middle": "#6a74c8", "light": "#aab4f2" }
+  }
+}

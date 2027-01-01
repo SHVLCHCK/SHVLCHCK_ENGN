@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon rock",
+  "about": "A gray rock with a dark line around it.",
+  "kind": "thing",
+  "themes": ["meadow", "forest"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 128, "height": 128 },
+  "game": "MarbleRun",
+  "recipe": "code"
+}

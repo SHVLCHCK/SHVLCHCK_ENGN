@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Beetle from the side",
+  "about": "A beetle that walks, turns and gets squashed.",
+  "kind": "animal",
+  "themes": ["meadow", "burrow", "fight"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 56, "height": 40 },
+  "game": "Spadework",
+  "recipe": "sideFigure",
+  "shows": "walk"
+}

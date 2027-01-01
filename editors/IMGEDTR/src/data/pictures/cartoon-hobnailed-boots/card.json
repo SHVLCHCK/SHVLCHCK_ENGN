@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon hobnailed boots",
+  "about": "Two brown boots with iron nails below.",
+  "kind": "thing",
+  "themes": ["treasure", "fight"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 207, "height": 169 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

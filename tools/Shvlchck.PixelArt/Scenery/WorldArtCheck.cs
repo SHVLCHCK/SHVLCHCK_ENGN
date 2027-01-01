@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.PixelArt.Files;
 using Shvlchck.PixelArt.Puppets;
@@ -9,14 +9,17 @@ namespace Shvlchck.PixelArt.Scenery;
 /// <summary>Finds the mistakes in the text files of the world that no schema can find.</summary>
 internal static class WorldArtCheck
 {
+    /// <param name="colors">The colors.</param>
+    /// <param name="grounds">The grounds, or null when only things are drawn.</param>
+    /// <param name="things">The things, or null when only grounds are drawn.</param>
     /// <exception cref="ShvlchckException">Thrown when there is a mistake. The message lists all of them.</exception>
-    public static void ThrowIfWrong(ColorsFile colors, GroundsFile grounds, ThingsFile things)
+    public static void ThrowIfWrong(ColorsFile colors, GroundsFile? grounds, ThingsFile? things)
     {
         List<string> mistakes =
         [
-            .. grounds.Patterns.SelectMany(pattern => FindMistakes(pattern.Key, pattern.Value)),
-            .. grounds.Places.SelectMany(place => FindMistakes(place.Key, place.Value, grounds)),
-            .. things.Things.SelectMany(thing => FindMistakes(thing.Key, thing.Value)),
+            .. grounds?.Patterns.SelectMany(pattern => FindMistakes(pattern.Key, pattern.Value)) ?? [],
+            .. grounds?.Places.SelectMany(place => FindMistakes(place.Key, place.Value, grounds)) ?? [],
+            .. things?.Things.SelectMany(thing => FindMistakes(thing.Key, thing.Value)) ?? [],
             .. FindMissingMaterials(colors, grounds, things),
         ];
 
@@ -98,15 +101,17 @@ internal static class WorldArtCheck
         }
     }
 
-    private static IEnumerable<string> FindMissingMaterials(ColorsFile colors, GroundsFile grounds, ThingsFile things)
+    private static IEnumerable<string> FindMissingMaterials(ColorsFile colors, GroundsFile? grounds, ThingsFile? things)
     {
+        IReadOnlyList<GroundArt> patterns = [.. grounds?.Patterns.Values ?? []];
+        IReadOnlyList<ThingArt> allThings = [.. things?.Things.Values ?? []];
         IEnumerable<string?> names =
         [
-            ThingPicture.ShadowMaterial,
-            .. grounds.Patterns.Values.SelectMany(art => new[] { art.Material, art.Cells?.Material, art.Edge?.Bank?.Material }),
-            .. grounds.Patterns.Values.SelectMany(art => art.Stamps).SelectMany(stamp => new[] { stamp.Material, stamp.OtherMaterial }),
-            .. grounds.Places.Values.Select(place => place.Wall.Fringe?.Material),
-            .. things.Things.Values.SelectMany(thing => thing.Layers).Select(layer => layer.Material),
+            allThings.Any(thing => thing.Shadow is not null) ? ThingPicture.ShadowMaterial : null,
+            .. patterns.SelectMany(art => new[] { art.Material, art.Cells?.Material, art.Edge?.Bank?.Material }),
+            .. patterns.SelectMany(art => art.Stamps).SelectMany(stamp => new[] { stamp.Material, stamp.OtherMaterial }),
+            .. grounds?.Places.Values.Select(place => place.Wall.Fringe?.Material) ?? [],
+            .. allThings.SelectMany(thing => thing.Layers).Select(layer => layer.Material),
         ];
 
         return names

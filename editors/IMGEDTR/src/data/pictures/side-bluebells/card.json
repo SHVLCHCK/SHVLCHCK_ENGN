@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Bluebells from the side",
+  "about": "Two bluebells that bow their heads.",
+  "kind": "plant",
+  "themes": ["meadow", "forest"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 20, "height": 22 },
+  "game": "Spadework",
+  "recipe": "sideThings"
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": {
+    "whole": {
+      "parts": ["item-rolling-boots-1", "item-rolling-boots-2", "item-rolling-boots-3", "item-rolling-boots-4", "item-rolling-boots-5"],
+      "around": [0],
+      "above": [0]
+    }
+  },
+  "parts": {
+    "item-rolling-boots-1": {
+      "color": "scarf",
+      "blend": 3,
+      "lighter": -0.3,
+      "boxes": [{ "at": [0, 20, 13], "size": [5, 11, 5], "roundness": 2.6 }],
+      "balls": [{ "at": [0, 8.4, 8], "size": [6, 6, 9.4] }]
+    },
+    "item-rolling-boots-2": {
+      "color": "scarf",
+      "blend": 3,
+      "boxes": [{ "at": [0, 20, -7], "size": [5, 11, 5], "roundness": 2.6 }],
+      "balls": [{ "at": [0, 8.4, -12], "size": [6, 6, 9.4] }]
+    },
+    "item-rolling-boots-3": {
+      "color": "streak",
+      "lighter": -0.2,
+      "boxes": [{ "at": [1, 30, 13], "size": [5.4, 2, 5.8], "roundness": 1.6 }, { "at": [1, 30, -7], "size": [5.4, 2, 5.8], "roundness": 1.6 }]
+    },
+    "item-rolling-boots-4": {
+      "color": "wood",
+      "balls": [
+        { "at": [4, 3.4, 14], "size": [3.4, 3.4, 3.4] },
+        { "at": [4, 3.4, 3], "size": [3.4, 3.4, 3.4] },
+        { "at": [4, 3.4, -6], "size": [3.4, 3.4, 3.4] },
+        { "at": [4, 3.4, -17], "size": [3.4, 3.4, 3.4] }
+      ]
+    },
+    "item-rolling-boots-5": {
+      "color": "gold",
+      "sticks": [{ "points": [[6, 16, 7.6], [6, 18, 15]], "thickness": [0.9, 0.9] }, { "points": [[6, 16, -12.4], [6, 18, -5]], "thickness": [0.9, 0.9] }]
+    }
+  }
+}

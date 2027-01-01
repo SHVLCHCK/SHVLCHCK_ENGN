@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/post/post.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "whole": { "x": 0, "y": 0, "width": 28, "height": 62, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false }
+  }
+}

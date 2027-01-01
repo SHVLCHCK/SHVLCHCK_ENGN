@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon badger boots",
+  "about": "Dark boots that look like the feet of a badger, with claws.",
+  "kind": "thing",
+  "themes": ["treasure", "burrow"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 207, "height": 162 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

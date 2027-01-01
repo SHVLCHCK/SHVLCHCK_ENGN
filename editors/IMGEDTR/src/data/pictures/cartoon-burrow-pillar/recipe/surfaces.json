@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../schemas/cartoon/surfaces.schema.json",
+  "formatVersion": 1,
+  "size": 256,
+  "earth": {},
+  "walls": {
+    "burrow-pillar": {
+      "seed": 27,
+      "rows": 7,
+      "stonesInARow": 1,
+      "gap": 0.1,
+      "gapColor": "#2e1c14",
+      "stones": ["#6e4c36", "#7a563e", "#644430"],
+      "edges": 0.3,
+      "unevenness": 0.8,
+      "isUpright": true,
+      "grain": 0.9
+    }
+  },
+  "panels": {}
+}

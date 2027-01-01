@@ -1,9 +1,9 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
+using Shvlchck.CartoonArt;
+using Shvlchck.CartoonArt.Textures;
 using Shvlchck.Core;
 using Shvlchck.Games.ActionRoguelite.Art;
-using Shvlchck.Games.ActionRoguelite.Art.Cartoon;
-using Shvlchck.Games.ActionRoguelite.Art.Textures;
 using Shvlchck.Graphics;
 using Shvlchck.JointedFigures;
 using Shvlchck.Tests.Shared;

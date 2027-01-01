@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Far hills",
+  "about": "A light sky with clouds and blue hills, for the very back.",
+  "kind": "farAway",
+  "themes": ["meadow"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 1024, "height": 896 },
+  "game": "Spadework",
+  "recipe": "farAway"
+}

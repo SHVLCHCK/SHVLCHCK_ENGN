@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
@@ -6,6 +6,7 @@ using Shvlchck.Cli.Export;
 using Shvlchck.Cli.Figures;
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
+using Shvlchck.Cli.Pictures;
 using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
@@ -29,6 +30,7 @@ internal sealed class CommandLine(
     FiguresCommand figures,
     SongCommand song,
     EffectsCommand effects,
+    PicturesCommand pictures,
     ManualCommand manual,
     TextWriter output,
     TextWriter errors)
@@ -94,6 +96,14 @@ internal sealed class CommandLine(
           effects <effect> <program>
                              Copy an effect with its sounds into the data/effects folder of a game. It never replaces
                              another file, unless --replace is at the end.
+          pictures <options> List the pictures of our games that a new game can use, each with a sentence that says what can be
+                             seen, its style, its view and its size in pixels. Without options, it lists all of them:
+                               --kind <kind>          person, animal, house, plant, fence, thing, ground or far-away.
+                               --theme <theme>        Where it fits: village, farm, meadow, forest, burrow, cellar, indoors,
+                                                      treasure or fight.
+                               --style <style>        pixel-art, cartoon or realistic.
+                               --view <view>          from-above, from-the-side or in-3d.
+                               --reserved             List our main characters instead, which belong to our own stories.
           manual <folder>    Make web pages from the manual in <folder>/docs/man, one for each .md file. They are in
                              <folder>/docs/html, and the engine's own manual is that of the folder . itself. In the engine's
                              repository this also makes docs/index.html, which links to all manuals.
@@ -169,6 +179,9 @@ internal sealed class CommandLine(
 
             case ["effects", string effectName, string programPath, EffectsCommand.ReplaceOption]:
                 return effects.Copy(AppContext.BaseDirectory, effectName, programPath, canReplace: true);
+
+            case ["pictures", .. string[] options]:
+                return pictures.List(AppContext.BaseDirectory, options);
 
             case ["manual", string manualFolder]:
                 return manual.WritePages(manualFolder);

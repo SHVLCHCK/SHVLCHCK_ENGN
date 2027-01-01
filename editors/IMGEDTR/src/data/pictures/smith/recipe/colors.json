@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "moundStone": { "line": "#38373f", "dark": "#5f6069", "middle": "#83858c", "light": "#aeb0b2" },
+    "ink": { "line": "#0f0c14", "dark": "#0f0c14", "middle": "#0f0c14", "light": "#0f0c14" },
+    "skin": { "line": "#6e3527", "dark": "#b56f52", "middle": "#e3a583", "light": "#f8cfae" },
+    "shoe": { "line": "#1a1110", "dark": "#3a2620", "middle": "#5a3c2e", "light": "#805a44" },
+    "blackHair": { "line": "#0f0c14", "dark": "#1c1a22", "middle": "#2f2c36", "light": "#54505c" },
+    "greyCloth": { "line": "#1c1c24", "dark": "#3c3d49", "middle": "#5a5c6a", "light": "#80828f" },
+    "rustCloth": { "line": "#451a0c", "dark": "#84381c", "middle": "#b4552c", "light": "#dc8450" },
+    "leatherApron": { "line": "#1d120e", "dark": "#3e2a20", "middle": "#5e4231", "light": "#846249" },
+    "walkingStick": { "line": "#2e1712", "dark": "#6b3a26", "middle": "#a05f3a", "light": "#cf8f58" }
+  }
+}

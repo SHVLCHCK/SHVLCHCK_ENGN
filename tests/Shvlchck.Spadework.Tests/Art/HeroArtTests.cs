@@ -1,15 +1,15 @@
-// 261228_code
+// 270101_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework;
-using Shvlchck.Games.Spadework.Art;
-using Shvlchck.Games.Spadework.Art.Files;
-using Shvlchck.Games.Spadework.Art.Puppets;
 using Shvlchck.Graphics;
 using Shvlchck.PixelArt;
+using Shvlchck.PixelArt.Side;
+using Shvlchck.PixelArt.Side.Files;
+using Shvlchck.PixelArt.Side.Puppets;
 using Shvlchck.Tests.Shared;
-using Pose = Shvlchck.Games.Spadework.Art.Puppets.Pose;
+using Pose = Shvlchck.PixelArt.Side.Puppets.Pose;
 
 namespace Shvlchck.Spadework.Tests.Art;
 

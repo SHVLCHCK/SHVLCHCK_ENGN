@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.0.0 to 27.1.0.10.
+Versions after 27.1.0.0 to 27.1.0.11.
 
 ### Added
 
@@ -27,12 +27,14 @@ Versions after 27.1.0.0 to 27.1.0.10.
 - [Painted places](man/AI-Guide.md#painted-places) for any game: a light, lamps, things to click on, rain or fireflies, and a soft way from one place to the next. Common Ground has a hill by day and by night, and a room.
 - [What each side has seen](man/AI-Guide.md#remember-what-each-side-has-seen) on a grid, for games in which nobody sees the whole map. Common Ground has a small board game with it, and a key shows what the computer knows.
 - [Tips that show once](man/AI-Guide.md#tips-for-the-first-time), when the player needs them, also after the game was started again.
+- [A library of 161 pictures](man/Pictures.md) from our games that any game can use, in pixel art and as cartoons: people, animals, houses, plants, a fence, things and ground. The new command [`pictures`](man/Command-Line.md#pictures) lists them, and our main characters only when asked.
 - A clock with laps and checkpoints for any game, also for a ball on a course or somebody who runs.
 - [The plan](dev/Plan.md) of what comes next, and [the plan of IMGEDTR](dev/IMGEDTR-Plan.md), the Image Editor.
 
 ### Changed
 
 - The Common Ground before it stays in `games/CommonGround`, because `new` with `--like` starts games from its corners. The shelf starts the new one.
+- The program that draws cartoons, `tools/Shvlchck.CartoonArt`, and the one for pixel art from the side, in `tools/Shvlchck.PixelArt`, no longer belong to a single game. The pictures of the games are the same. The error `SPADEWORK2` of the second one is now `PIXELART2`.
 - The page **Try the controls** moved from SFXEDTR to the space with buttons for editors in Common Ground.
 - A new release has its downloads on the Releases page of GitHub, and no zip is added to the repository.
 - The downloads of SFXEDTR and Starter moved from the repository to the Releases page.

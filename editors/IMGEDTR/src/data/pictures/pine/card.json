@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Pine",
+  "about": "A tall dark pine.",
+  "kind": "plant",
+  "themes": ["forest"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 76, "height": 142 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

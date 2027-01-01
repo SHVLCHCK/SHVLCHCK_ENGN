@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/side-daisies/side-daisies.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "whole": { "x": 0, "y": 0, "width": 20, "height": 20, "left": 6, "top": 48 }
+  }
+}

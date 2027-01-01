@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Bees",
+  "about": "A small swarm of bees that flies.",
+  "kind": "animal",
+  "themes": ["farm", "meadow", "fight"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 48, "height": 60 },
+  "game": "TurnedEarth",
+  "recipe": "figure",
+  "shows": "fly-down"
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon spit",
+  "about": "A drop of green spit that flies to the right.",
+  "kind": "thing",
+  "themes": ["fight"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 157, "height": 82 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

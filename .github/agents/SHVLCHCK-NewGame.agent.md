@@ -6,7 +6,7 @@ description: The rules for starting a new game that adds features to the engine,
   SHVLCHCK New Game Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261230
+  Last updated: 270101
 -->
 
 # SHVLCHCK New Game Agent
@@ -57,7 +57,7 @@ Go through these in order.
    - The user decides what happens to a find. It goes into the engine as work of its own, apart from the new game, when it makes something better or faster without changing how a game plays. Older games then get it too. If it changes the feel a little, the engine offers it and each game chooses, as with the exact direction of a stick.
    - Or a new game or sequel is built around it, usually with something else that is new, and the older games stay as they are.
    - A find that has to wait goes under "To revisit" in [ROADMAP.md](../../docs/ROADMAP.md#to-revisit).
-5. **Write the plan.** Describe the game in plain words, what goes into data files, and the risks. Split the work into small steps, each with a prompt, a model, an effort and the reason for both, as "Choose the model and the effort" in `AGENTS.md` and "How the steps work" in `docs/dev/Plan.md` say. The riskiest part comes early.
+5. **Write the plan.** Describe the game in plain words, what goes into data files, and the risks. Split the work into small steps, each with a prompt, a model, an effort and the reason for both, as "Choose the model and the effort" in `AGENTS.md` and "How the steps work" in `docs/dev/Plan.md` say. The riskiest part comes early. Look into [the library of pictures](../../docs/man/Pictures.md) before you plan to draw something, and leave the Reserved ones alone unless the user asks for them. The last step adds to the library what other games could use, as [its agent file](SHVLCHCK-Pictures.agent.md) says.
 6. **The user decides** the name, the idea and the open questions. Nothing gets built before the user's yes.
 7. **Start clean.** The first step takes the version x.x.X.1, and each step after it is one higher. Add the plan to `docs/dev/Plan.md`, and ask for what only the user can supply, such as a cartridge or a song.
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon stool",
+  "about": "A round wooden stool with three legs.",
+  "kind": "thing",
+  "themes": ["indoors", "cellar"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 77, "height": 83 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

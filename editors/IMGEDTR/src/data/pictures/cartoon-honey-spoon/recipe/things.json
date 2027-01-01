@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": { "whole": { "parts": ["item-honey-spoon-1", "item-honey-spoon-2", "item-honey-spoon-3", "item-honey-spoon-4"], "around": [0], "above": [0] } },
+  "parts": {
+    "item-honey-spoon-1": { "color": "wood", "sticks": [{ "points": [[0, 37, 14], [0, 17, -3]], "thickness": [1.7, 1.7] }] },
+    "item-honey-spoon-2": { "color": "wood", "lighter": 0.3, "balls": [{ "at": [0, 12, -7.6], "size": [4, 8, 8] }] },
+    "item-honey-spoon-3": {
+      "color": "honey",
+      "lighter": 0.3,
+      "blend": 2,
+      "balls": [{ "at": [3.4, 12, -7.6], "size": [3, 5.8, 5.8] }],
+      "sticks": [{ "points": [[3.4, 10, -9], [3.4, -1, -9]], "thickness": [2.2, 1.3] }]
+    },
+    "item-honey-spoon-4": { "color": "honey", "lighter": 1.4, "balls": [{ "at": [7, 14.4, -5.6], "size": [0.7, 1.6, 1.6] }] }
+  }
+}

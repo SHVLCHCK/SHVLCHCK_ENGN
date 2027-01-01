@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Tree from the side",
+  "about": "A tree with a thick green crown.",
+  "kind": "plant",
+  "themes": ["meadow", "forest"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 92, "height": 116 },
+  "game": "Spadework",
+  "recipe": "sideThings"
+}

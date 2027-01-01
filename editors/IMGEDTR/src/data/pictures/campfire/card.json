@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Campfire",
+  "about": "A campfire in a ring of stones. It does not move.",
+  "kind": "thing",
+  "themes": ["forest", "meadow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 50, "height": 58 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

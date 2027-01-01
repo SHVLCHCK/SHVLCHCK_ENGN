@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon bundle",
+  "about": "A full bag with a spoon and a toy that look out of it.",
+  "kind": "thing",
+  "themes": ["treasure", "village"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 84, "height": 123 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon clover",
+  "about": "A clover with four leaves, for luck.",
+  "kind": "plant",
+  "themes": ["meadow", "treasure"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 158, "height": 202 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

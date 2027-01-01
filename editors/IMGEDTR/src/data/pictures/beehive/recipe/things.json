@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 3,
+  "things": {
+    "whole": {
+      "width": 40,
+      "height": 52,
+      "below": 6,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [1, 6, 17, 6],
+      "layers": [
+        { "material": "wood", "shape": "area", "points": [[-13, 4], [-9, 4], [-9, 12], [-13, 12]] },
+        { "material": "wood", "shape": "area", "points": [[9, 4], [13, 4], [13, 12], [9, 12]] },
+        { "material": "wood", "shape": "area", "points": [[-16, 11], [16, 11], [16, 15], [-16, 15]], "tone": "light" },
+        {
+          "material": "straw",
+          "shape": "area",
+          "points": [[-14, 15], [14, 15], [16, 21], [15, 29], [11, 36], [5, 41], [-5, 41], [-11, 36], [-15, 29], [-16, 21]],
+          "isRound": true,
+          "pattern": { "kind": "planks", "width": 4, "height": 9, "unevenness": 0.3 }
+        },
+        { "material": "straw", "shape": "balls", "points": [[0, 41, 3, 3]] },
+        { "material": "straw", "shape": "balls", "points": [[0, 21, 4, 4]], "tone": "line" }
+      ]
+    }
+  }
+}

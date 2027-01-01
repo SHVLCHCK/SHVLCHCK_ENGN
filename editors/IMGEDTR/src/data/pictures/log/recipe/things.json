@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 3,
+  "things": {
+    "whole": {
+      "width": 76,
+      "height": 38,
+      "below": 6,
+      "tilesWide": 2,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [1, 6, 32, 7],
+      "layers": [
+        {
+          "material": "bark",
+          "shape": "area",
+          "points": [[-28, 4], [28, 3], [30, 24], [-28, 24]],
+          "pattern": { "kind": "planks", "width": 3, "height": 11, "unevenness": 0.5 }
+        },
+        { "material": "bark", "shape": "area", "points": [[-28, 3], [28, 3], [28, 8], [-28, 8]], "tone": "dark" },
+        { "material": "bark", "shape": "area", "points": [[-28, 21], [26, 21], [26, 24], [-28, 24]], "tone": "light" },
+        { "material": "cutWood", "shape": "balls", "points": [[28, 14, 6, 11]], "tone": "middle" },
+        { "material": "cutWood", "shape": "balls", "points": [[28, 14, 4, 7]], "tone": "dark" },
+        { "material": "cutWood", "shape": "balls", "points": [[28, 14, 2, 4]], "tone": "light" },
+        { "material": "leaf", "shape": "leaves", "points": [[-14, 23, 5], [-6, 24, 4]] }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../../schemas/from-the-side/decorations.schema.json",
+  "formatVersion": 1,
+  "seed": 4,
+  "decorations": {
+    "whole": {
+      "width": 24,
+      "height": 56,
+      "inGround": 4,
+      "hangs": true,
+      "tilesWide": 1,
+      "tilesHigh": 2,
+      "hasLine": false,
+      "layers": [
+        { "material": "leaf", "shape": "line", "tone": "dark", "thickness": 1.4, "points": [[-5, 4], [-6, -12], [-4, -28], [-6, -44]] },
+        { "material": "leaf", "shape": "line", "tone": "dark", "thickness": 1.4, "points": [[5, 4], [6, -10], [4, -24]] },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [
+            [-8, -5, 2.6],
+            [-3, -11, 2.6],
+            [-8, -18, 2.6],
+            [-2, -25, 2.6],
+            [-7, -32, 2.4],
+            [-3, -38, 2.2],
+            [-6, -45, 2],
+            [3, -4, 2.6],
+            [8, -9, 2.6],
+            [3, -15, 2.4],
+            [6, -22, 2.2]
+          ]
+        }
+      ]
+    }
+  }
+}

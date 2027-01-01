@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Thin root",
+  "about": "A thin root that lies flat on the ground.",
+  "kind": "plant",
+  "themes": ["burrow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 44, "height": 28 },
+  "game": "TurnedEarth",
+  "recipe": "things"
+}

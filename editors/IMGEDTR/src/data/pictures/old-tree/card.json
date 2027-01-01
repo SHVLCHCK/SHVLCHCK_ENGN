@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Old tree",
+  "about": "A huge old tree with a wide crown and a hole in its trunk.",
+  "kind": "plant",
+  "themes": ["forest"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 168, "height": 186 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

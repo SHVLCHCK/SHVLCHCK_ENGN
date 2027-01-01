@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Tunnel door",
+  "about": "The way into a tunnel, open and filled up with earth.",
+  "kind": "thing",
+  "themes": ["burrow", "farm"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 40, "height": 36 },
+  "game": "TurnedEarth",
+  "recipe": "things"
+}

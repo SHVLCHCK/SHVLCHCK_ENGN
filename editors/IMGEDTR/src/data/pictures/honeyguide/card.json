@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Honeyguide",
+  "about": "A small bird that sits and flies. From 16 sides.",
+  "kind": "animal",
+  "themes": ["forest", "meadow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 40, "height": 48 },
+  "game": "DeepSett",
+  "recipe": "figure",
+  "shows": "perch-right"
+}

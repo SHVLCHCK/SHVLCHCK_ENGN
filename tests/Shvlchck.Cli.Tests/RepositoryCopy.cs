@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Tests.Shared;
 
@@ -27,6 +27,7 @@ internal static class RepositoryCopy
             "tests/Directory.Build.props",
             "tests/Shared",
             "tools/Shvlchck.Cli",
+            "tools/Shvlchck.PictureLibrary",
             "artifacts/native/sdl3");
     }
 

@@ -8,7 +8,7 @@
 
 </div>
 
-This manual is for people who make games with SHVLCHCK. If you would rather not type commands, start [the shelf](../../editors/Shelf/docs/man/README.md) with `start/Windows/Shelf.cmd` or, on a Mac, `start/MacOS/Shelf.command`. Open `docs/index.html` in a browser to find the engine and editor manuals offline. The links to game manuals there go to GitHub. This manual starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example. To let an AI agent make a whole game, follow [this page](New-Game-Prompt.md). [What the engine has](Engine-Systems.md) lists every system, and those that are missing.
+This manual is for people who make games with SHVLCHCK. If you would rather not type commands, start [the shelf](../../editors/Shelf/docs/man/README.md) with `start/Windows/Shelf.cmd` or, on a Mac, `start/MacOS/Shelf.command`. Open `docs/index.html` in a browser to find the engine and editor manuals offline. The links to game manuals there go to GitHub. This manual starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example. To let an AI agent make a whole game, follow [this page](New-Game-Prompt.md). [What the engine has](Engine-Systems.md) lists every system, and those that are missing. [The pictures](Pictures.md) of our games are there for yours.
 
 | CONTENTS |
 |---|
@@ -137,6 +137,7 @@ Pick the part you want to try. The middle column shows how to build it. The last
 | Give quests, keys and chests | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | [Common Ground](../../games/Spaces/src/QuestsAndThings/README.md) |
 | Tell a story with voices | [Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) and [speak with a voice](AI-Guide.md#speak-with-a-voice) | [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md#write-a-scene) |
 | Show people who blink and have feelings | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md#look-at-the-people-and-places) |
+| Find a picture for a new game | [Every picture of the library](Pictures.md) | [The command `pictures`](Command-Line.md#pictures) lists them |
 | Let something move softly | [A value that follows a goal](AI-Guide.md#a-value-that-follows-a-goal) | [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md#movement) |
 | Let the player drag things to places | [Drag things to places](AI-Guide.md#drag-things-to-places) | [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md#controls) |
 | Count laps | [Find a place on the road](AI-Guide.md#where-on-the-road-something-is) | [Roadworks](../../games/prototypes/Roadworks/docs/man/README.md#laps) |
@@ -172,6 +173,8 @@ For a card that follows a hand, see [MovingCard.cs](../../games/prototypes/CallA
 | Position, rotation and scale together | Give `SmoothedPose.StepTo` a `Pose` each update and draw at `GetBetween(frame.Blend)`. A positive `hop` adds an arc above the ground |
 
 Use `JumpTo` after a sudden change of place. When a texture looks restless in the distance, try the `smallerCopies` argument of `GraphicsDevice.CreateTexture`. Each copy halves the dimensions down to a minimum of one pixel. `Texture.SmallerCopies` tells you how many you got.
+
+[The page with pictures](Pictures.md) shows houses, trees, people, animals, ground and things that your game can use.
 
 Pictures are PNG files. Several parts can share one picture, and a white or gray part takes any color with `Tint`. The world is measured in units, with Y pointing **up** and 0,0 in the middle. The screen is measured in pixels, from the top left, with Y pointing down.
 

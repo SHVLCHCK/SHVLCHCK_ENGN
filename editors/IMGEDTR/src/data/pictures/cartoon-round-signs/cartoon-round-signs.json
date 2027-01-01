@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/cartoon-round-signs/cartoon-round-signs.png",
+  "pieces": {
+    "fight": { "x": 0, "y": 0, "width": 116, "height": 115 },
+    "treasure": { "x": 120, "y": 0, "width": 116, "height": 115 },
+    "lost": { "x": 240, "y": 0, "width": 116, "height": 115 },
+    "visitor": { "x": 360, "y": 0, "width": 116, "height": 115 },
+    "rest": { "x": 0, "y": 119, "width": 116, "height": 115 },
+    "key": { "x": 120, "y": 119, "width": 116, "height": 115 }
+  }
+}

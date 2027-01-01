@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": {
+    "whole": {
+      "parts": ["item-cracked-bell-1", "item-cracked-bell-2", "item-cracked-bell-3", "item-cracked-bell-4", "item-cracked-bell-5"],
+      "around": [0],
+      "above": [0]
+    }
+  },
+  "parts": {
+    "item-cracked-bell-1": {
+      "color": "gold",
+      "blend": 3,
+      "sticks": [{ "points": [[0, 31, 0], [0, 22, 0], [0, 11, 0]], "thickness": [6, 8.6, 11.6] }],
+      "cuts": [{ "at": [0, -6, 0], "size": [20, 13, 20] }]
+    },
+    "item-cracked-bell-2": { "color": "gold", "lighter": -0.5, "boxes": [{ "at": [1, 8, 0], "size": [13, 1.8, 15], "roundness": 1.6 }] },
+    "item-cracked-bell-3": { "color": "leather", "balls": [{ "at": [2, 3.6, 0], "size": [3.6, 3.6, 3.6] }] },
+    "item-cracked-bell-4": {
+      "color": "gold",
+      "lighter": -0.7,
+      "sticks": [{ "points": [[-2, 36, -3], [-2, 40.4, -3.4], [-2, 43, 0], [-2, 40.4, 3.4], [-2, 36, 3]], "thickness": [1.2, 1.2, 1.2, 1.2, 1.2] }]
+    },
+    "item-cracked-bell-5": { "color": "hair", "sticks": [{ "points": [[13, 10, -7], [13, 15, -4], [13, 18, -7], [12, 24, -3.4]], "thickness": [1, 0.9, 0.7, 0.2] }] }
+  }
+}

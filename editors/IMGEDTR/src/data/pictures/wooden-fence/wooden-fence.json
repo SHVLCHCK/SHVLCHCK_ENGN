@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/wooden-fence/wooden-fence.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "alone": { "x": 0, "y": 0, "width": 40, "height": 42, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "up": { "x": 44, "y": 0, "width": 40, "height": 66, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "right": { "x": 88, "y": 0, "width": 40, "height": 42, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "down": { "x": 132, "y": 0, "width": 40, "height": 42, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "left": { "x": 176, "y": 0, "width": 40, "height": 42, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "up-right": { "x": 220, "y": 0, "width": 40, "height": 66, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "up-down": { "x": 264, "y": 0, "width": 40, "height": 66, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "up-left": { "x": 308, "y": 0, "width": 40, "height": 66, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "right-down": { "x": 352, "y": 0, "width": 40, "height": 42, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "right-left": { "x": 396, "y": 0, "width": 40, "height": 42, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "down-left": { "x": 440, "y": 0, "width": 40, "height": 42, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "up-right-down": { "x": 0, "y": 70, "width": 40, "height": 66, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "up-right-left": { "x": 44, "y": 70, "width": 40, "height": 66, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "up-down-left": { "x": 88, "y": 70, "width": 40, "height": 66, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "right-down-left": { "x": 132, "y": 70, "width": 40, "height": 42, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "up-right-down-left": { "x": 176, "y": 70, "width": 40, "height": 66, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "gate-shut": { "x": 220, "y": 70, "width": 40, "height": 58, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "gate-open": { "x": 264, "y": 70, "width": 44, "height": 44, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": true },
+    "gate-side-shut": { "x": 312, "y": 70, "width": 40, "height": 104, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false },
+    "gate-side-open": { "x": 356, "y": 70, "width": 68, "height": 104, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": true }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Burrow ground",
+  "about": "The floor of a burrow with a path, soft earth, dark water and walls of earth.",
+  "kind": "ground",
+  "themes": ["burrow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 256, "height": 256 },
+  "game": "DeepSett",
+  "recipe": "grounds"
+}

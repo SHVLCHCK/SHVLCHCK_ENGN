@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "skin": { "dark": "#c98059", "middle": "#f2b58b", "light": "#fccfa9" },
+    "eye": { "dark": "#1b1016", "middle": "#4a2a22", "light": "#fffaf0" },
+    "streak": { "dark": "#a99fae", "middle": "#e6dfe6", "light": "#ffffff" },
+    "scarf": { "dark": "#8c1c22", "middle": "#cf3335", "light": "#ee5a4d" },
+    "leather": { "dark": "#331d17", "middle": "#5b3627", "light": "#84523a" },
+    "gold": { "dark": "#a8711d", "middle": "#efb53a", "light": "#ffe07d" },
+    "metal": { "dark": "#7788a3", "middle": "#b7c6da", "light": "#eef5ff" },
+    "wood": { "dark": "#6e4022", "middle": "#a86b38", "light": "#d09552" },
+    "fur": { "dark": "#433a4e", "middle": "#6f6380", "light": "#9b8fac" }
+  }
+}

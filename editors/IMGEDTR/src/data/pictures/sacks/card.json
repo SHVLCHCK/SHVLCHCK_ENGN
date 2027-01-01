@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Sacks",
+  "about": "Sacks of flour: one, two or three together.",
+  "kind": "thing",
+  "themes": ["farm", "cellar"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 36, "height": 46 },
+  "game": "TurnedEarth",
+  "recipe": "things"
+}

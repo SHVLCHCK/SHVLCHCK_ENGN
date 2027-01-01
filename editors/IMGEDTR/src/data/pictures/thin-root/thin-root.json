@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/thin-root/thin-root.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "whole": { "x": 0, "y": 0, "width": 44, "height": 28, "below": 0, "tilesWide": 1, "tilesDeep": 1, "isFlat": true }
+  }
+}

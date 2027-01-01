@@ -9,6 +9,8 @@ Programs for making things that games use. They are built with the SHVLCHCK engi
 | <a href="SFXEDTR/README.md"><img src="SFXEDTR/img/SFXEDTR-Cartridge.png" alt="SFXEDTR" width="192"></a> | An editor for special effects with a library of fire, smoke, explosions, fireworks, swings, shots, hits, street lamps, moods, skies, light that dazzles, and shock waves. Change one while it plays, or build one from parts, save it, and copy it into a game | [Manual](SFXEDTR/docs/man/README.md) | [Source](SFXEDTR/src) · [Download](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/releases/latest/download/SFXEDTR.zip) |
 | <a href="Shelf/README.md"><img src="Shelf/img/Shelf.png" alt="The shelf" width="192"></a> | A shelf of cartridges that starts an editor or makes a new game. Start it with `start/Windows/Shelf.cmd` in the engine's folder, or `start/MacOS/Shelf.command` on a Mac. It has no download, because it needs the engine's source | [Manual](Shelf/docs/man/README.md) | [Source](Shelf/src) |
 
+The next one is IMGEDTR, the Image Editor, as [its plan](../docs/dev/IMGEDTR-Plan.md) says. Its folder has only the library so far: [161 pictures](../docs/man/Pictures.md) that any game can use.
+
 ## How the folders work
 
 They are the same as for games:

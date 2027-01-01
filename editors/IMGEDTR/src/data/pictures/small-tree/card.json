@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Small tree",
+  "about": "A small tree with a round green crown, for maps with little room.",
+  "kind": "plant",
+  "themes": ["farm", "village", "meadow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 64, "height": 86 },
+  "game": "TurnedEarth",
+  "recipe": "things"
+}

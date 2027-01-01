@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Near hills",
+  "about": "Green hills with trees, in front of the sky. It repeats to the side.",
+  "kind": "farAway",
+  "themes": ["meadow", "forest"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 896, "height": 224 },
+  "game": "Spadework",
+  "recipe": "farAway"
+}

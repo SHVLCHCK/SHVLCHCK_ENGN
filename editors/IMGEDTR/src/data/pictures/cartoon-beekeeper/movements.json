@@ -1,0 +1,87 @@
+{
+  "$schema": "../../../../../../schemas/jointed-movements.schema.json",
+  "formatVersion": 1,
+  "movements": {
+    "stand": {
+      "seconds": 3.2,
+      "repeats": true,
+      "flowSeconds": 0.3,
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "body": { "high": 1, "turn": [0, 0, 0] },
+            "head": { "turn": [0, 0, 0] },
+            "right-hand": { "move": [0, 0, 0] },
+            "left-hand": { "move": [0, 0, 0] }
+          }
+        },
+        {
+          "at": 0.25,
+          "joints": { "body": { "high": 1.022, "turn": [0, 1, 0] }, "right-hand": { "move": [0, 0.8, 0] }, "left-hand": { "move": [0, 0.8, 0] } }
+        },
+        {
+          "at": 0.5,
+          "joints": {
+            "body": { "high": 1, "turn": [0, 0, 0] },
+            "head": { "turn": [2, 2, 5] },
+            "right-hand": { "move": [0, 0, 0] },
+            "left-hand": { "move": [0, 0, 0] }
+          }
+        },
+        {
+          "at": 0.75,
+          "joints": {
+            "body": { "high": 1.022, "turn": [0, -1, 0] },
+            "head": { "turn": [0, 0, -4] },
+            "right-hand": { "move": [0, 0.8, 0] },
+            "left-hand": { "move": [0, 0.8, 0] }
+          }
+        }
+      ]
+    },
+    "talk": {
+      "seconds": 1.7,
+      "repeats": true,
+      "flowSeconds": 0.18,
+      "poses": [
+        {
+          "at": 0,
+          "joints": {
+            "body": { "high": 1, "turn": [0, 0, 0] },
+            "head": { "turn": [0, 0, 0] },
+            "right-hand": { "move": [0, 1, 0] },
+            "left-hand": { "move": [2, 6, 0] }
+          }
+        },
+        {
+          "at": 0.2,
+          "joints": {
+            "body": { "high": 1.03, "turn": [-3, 2, 5] },
+            "head": { "turn": [-7, 3, 0] },
+            "right-hand": { "move": [1, 2, 0] },
+            "left-hand": { "move": [6, 13, -3] }
+          }
+        },
+        {
+          "at": 0.45,
+          "joints": {
+            "body": { "high": 0.985, "turn": [0, 0, 0] },
+            "head": { "turn": [4, -2, 0] },
+            "right-hand": { "move": [0, 0, 0] },
+            "left-hand": { "move": [4, 7, 2] }
+          }
+        },
+        {
+          "at": 0.7,
+          "joints": {
+            "body": { "high": 1.025, "turn": [-2, -2, -5] },
+            "head": { "turn": [-5, -3, 0] },
+            "right-hand": { "move": [2, 4, 1] },
+            "left-hand": { "move": [5, 11, -5] }
+          }
+        }
+      ]
+    }
+  }
+}

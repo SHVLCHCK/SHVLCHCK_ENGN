@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon jar of bees",
+  "about": "A jar with a bee in it.",
+  "kind": "thing",
+  "themes": ["farm", "fight"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 122, "height": 173 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

@@ -1,14 +1,14 @@
-// 261228_code
+// 270101_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework;
-using Shvlchck.Games.Spadework.Art.Drawing;
-using Shvlchck.Games.Spadework.Art.Files;
-using Shvlchck.Games.Spadework.Art.Puppets;
-using Shvlchck.Games.Spadework.Art.Scenery;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Graphics;
 using Shvlchck.PixelArt;
+using Shvlchck.PixelArt.Side.Drawing;
+using Shvlchck.PixelArt.Side.Files;
+using Shvlchck.PixelArt.Side.Puppets;
+using Shvlchck.PixelArt.Side.Scenery;
 using Shvlchck.Tests.Shared;
 using Shvlchck.TileMaps;
 

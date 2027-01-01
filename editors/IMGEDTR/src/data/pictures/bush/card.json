@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Bush",
+  "about": "A round bush with red berries.",
+  "kind": "plant",
+  "themes": ["village", "meadow", "forest"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 52, "height": 48 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

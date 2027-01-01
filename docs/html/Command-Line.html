@@ -73,6 +73,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><a href="#figures">figures</a></td></tr>
 <tr><td><a href="#song">song</a></td></tr>
 <tr><td><a href="#effects">effects</a></td></tr>
+<tr><td><a href="#pictures">pictures</a></td></tr>
 <tr><td><a href="#manual">manual</a></td></tr>
 <tr><td><a href="#shaders">shaders</a></td></tr>
 <tr><td><a href="#help">help</a></td></tr>
@@ -105,6 +106,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><a href="#figures"><code>figures &lt;program&gt;</code></a></td><td>Draws figures with joints from plain blocks</td></tr>
 <tr><td><a href="#song"><code>song &lt;file&gt; &lt;wav&gt;</code></a></td><td>Turns a song into a WAV file</td></tr>
 <tr><td><a href="#effects"><code>effects &lt;effect&gt; &lt;program&gt;</code></a></td><td>Lists the special effects of the library, or copies one into a game</td></tr>
+<tr><td><a href="#pictures"><code>pictures &lt;options&gt;</code></a></td><td>Lists the pictures of our games that a new game can use</td></tr>
 <tr><td><a href="#manual"><code>manual &lt;folder&gt;</code></a></td><td>Makes web pages from a manual</td></tr>
 <tr><td><a href="#manual"><code>manual &lt;folder&gt; &lt;file.html&gt;</code></a></td><td>Makes a single web page from a manual, with everything inside</td></tr>
 <tr><td><a href="#shaders"><code>shaders</code></a></td><td>Converts the engine's shaders</td></tr>
@@ -197,6 +199,20 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- effects heavy-hit games/StarCatch</code></pre>
 <p>This writes <code>data/effects/heavy-hit.json</code> and the sounds that the effect uses. The game keeps its copy, also when the library changes later. When the game has another file with one of these names, nothing is copied, and the command says which file it is. Put <code>--replace</code> at the end to replace it, which cannot be undone.</p>
 <p><a href="AI-Guide.html#play-an-effect-from-the-library">Play an effect from the library</a> shows how the game plays it.</p>
+<h2 id="pictures">pictures</h2>
+<p>Lists the pictures of our games that a new game can use, each with a sentence that says what can be seen, its style, its view and its size in pixels:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- pictures</code></pre>
+<p>Options make the list shorter, and they work together. This lists the plants in pixel art that are seen from above:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- pictures --kind plant --style pixel-art --view from-above</code></pre>
+<div class="table"><table>
+<tr><th>Option</th><th>What it can be</th></tr>
+<tr><td><code>--kind &lt;kind&gt;</code></td><td><code>person</code>, <code>animal</code>, <code>house</code>, <code>plant</code>, <code>fence</code>, <code>thing</code>, <code>ground</code> or <code>far-away</code></td></tr>
+<tr><td><code>--theme &lt;theme&gt;</code></td><td>Where it fits: <code>village</code>, <code>farm</code>, <code>meadow</code>, <code>forest</code>, <code>burrow</code>, <code>cellar</code>, <code>indoors</code>, <code>treasure</code> or <code>fight</code></td></tr>
+<tr><td><code>--style &lt;style&gt;</code></td><td><code>pixel-art</code>, <code>cartoon</code> or <code>realistic</code></td></tr>
+<tr><td><code>--view &lt;view&gt;</code></td><td><code>from-above</code>, <code>from-the-side</code> or <code>in-3d</code></td></tr>
+<tr><td><code>--reserved</code></td><td>Only our main characters. They belong to our own stories, so the other lists leave them out, and a game gets one only when somebody asks for it</td></tr>
+</table></div>
+<p><a href="Pictures.html">The page with pictures</a> shows what they look like. The pictures are in <code>editors/IMGEDTR/src/data/pictures</code>, a folder for each. To use one, copy its <code>.png</code> into the data folder of your game, and with it the <code>.json</code> of the same name, if there is one. That file says where the pieces or the movements are. In both, change the paths to the picture and to the schema. A command that does this for you will come later.</p>
 <h2 id="manual">manual</h2>
 <p>Makes web pages from the <code>.md</code> files in a folder <code>docs/man</code>, which always begin with <code>README.md</code>. A browser shows them without a connection, on a phone and on a large screen, and light or dark like the rest of the system. For a game you do not need this command, because <a href="#export">export</a> puts the manual into the download by default. In <code>game.json</code>, <code>bringsManual</code> controls the web page and <code>showsManual</code> controls the copy <a href="AI-Guide.html#the-manual-inside-the-game">inside the game</a>. A new game has both.</p>
 <p>Give the folder that has <code>docs</code> in it. For the engine's own manual, that is a dot:</p>

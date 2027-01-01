@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "mouth": { "dark": "#5e2118", "middle": "#8c3a2c", "light": "#b85a48" },
+    "eye": { "dark": "#1b1016", "middle": "#4a2a22", "light": "#fffaf0" },
+    "belly": { "dark": "#756b94", "middle": "#9d92be", "light": "#c6bce0" },
+    "snout": { "dark": "#c4636a", "middle": "#ee9396", "light": "#ffbdb8" },
+    "honey": { "dark": "#b06a12", "middle": "#f0a020", "light": "#ffd257" },
+    "toad": { "dark": "#4c6428", "middle": "#86a544", "light": "#bcd676" },
+    "cream": { "dark": "#b9a45c", "middle": "#e2d389", "light": "#f8eebb" }
+  }
+}

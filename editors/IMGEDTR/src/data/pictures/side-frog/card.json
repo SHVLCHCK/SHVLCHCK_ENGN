@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Frog from the side",
+  "about": "A frog that sits, jumps, turns and gets squashed.",
+  "kind": "animal",
+  "themes": ["meadow", "fight"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 64, "height": 64 },
+  "game": "Spadework",
+  "recipe": "sideFigure",
+  "shows": "sit"
+}

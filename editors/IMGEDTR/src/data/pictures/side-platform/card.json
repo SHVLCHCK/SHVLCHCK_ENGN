@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Platform from the side",
+  "about": "A wooden platform in pieces: its left end, its middle, its right end, and one that stands alone.",
+  "kind": "thing",
+  "themes": ["meadow", "burrow"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 64, "height": 80 },
+  "game": "Spadework",
+  "recipe": "sideFigure",
+  "shows": "alone"
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "streak": { "dark": "#a99fae", "middle": "#e6dfe6", "light": "#ffffff" },
+    "slime": { "dark": "#5f8f1c", "middle": "#a8dc3a", "light": "#e4ff8a" }
+  }
+}

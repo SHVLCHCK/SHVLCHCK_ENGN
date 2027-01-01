@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon honey spoon",
+  "about": "A wooden spoon that drips with honey.",
+  "kind": "thing",
+  "themes": ["farm", "indoors", "treasure"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 165, "height": 214 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

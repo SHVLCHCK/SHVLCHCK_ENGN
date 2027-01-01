@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "eye": { "dark": "#1b1016", "middle": "#4a2a22", "light": "#fffaf0" },
+    "streak": { "dark": "#a99fae", "middle": "#e6dfe6", "light": "#ffffff" },
+    "fur": { "dark": "#433a4e", "middle": "#6f6380", "light": "#9b8fac" },
+    "belly": { "dark": "#756b94", "middle": "#9d92be", "light": "#c6bce0" },
+    "snout": { "dark": "#c4636a", "middle": "#ee9396", "light": "#ffbdb8" },
+    "honey": { "dark": "#b06a12", "middle": "#f0a020", "light": "#ffd257" }
+  }
+}

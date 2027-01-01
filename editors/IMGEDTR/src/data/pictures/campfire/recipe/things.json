@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 3,
+  "things": {
+    "whole": {
+      "width": 50,
+      "height": 58,
+      "below": 6,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [0, 6, 19, 7],
+      "layers": [
+        {
+          "material": "stone",
+          "shape": "balls",
+          "points": [[-10, 14, 5, 4], [0, 16, 5, 4], [10, 14, 5, 4], [-16, 9, 5, 4], [16, 9, 5, 4]],
+          "tone": "dark"
+        },
+        { "material": "bark", "shape": "line", "points": [[-12, 6], [9, 15]], "thickness": 6 },
+        { "material": "bark", "shape": "line", "points": [[12, 6], [-9, 15]], "thickness": 6, "tone": "light" },
+        {
+          "material": "poppy",
+          "shape": "area",
+          "points": [[-10, 11], [0, 7], [10, 11], [12, 19], [8, 27], [7, 21], [3, 34], [-1, 43], [-3, 32], [-7, 25], [-9, 30], [-12, 20]]
+        },
+        { "material": "pollen", "shape": "area", "points": [[-7, 11], [0, 8], [7, 11], [8, 18], [5, 21], [1, 33], [-3, 22], [-7, 20]] },
+        { "material": "pollen", "shape": "area", "points": [[-4, 11], [0, 9], [4, 11], [4, 16], [0, 24], [-4, 16]], "tone": "light" },
+        { "material": "stone", "shape": "balls", "points": [[-12, 3, 5, 4], [-4, 1, 5, 4], [5, 1, 5, 4], [13, 3, 5, 4]] }
+      ]
+    }
+  }
+}

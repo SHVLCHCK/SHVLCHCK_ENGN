@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../schemas/from-the-side/world-colors.schema.json",
+  "formatVersion": 1,
+  "light": { "x": 0.45, "y": 0.68, "z": 0.57, "lightAbove": 0.86, "darkBelow": 0.35 },
+  "materials": {
+    "bark": { "line": "#33251f", "dark": "#563f33", "middle": "#735645", "light": "#94735a" },
+    "root": { "line": "#2b1d1c", "dark": "#5a4235", "middle": "#7d5f49", "light": "#9b7b5e" }
+  }
+}

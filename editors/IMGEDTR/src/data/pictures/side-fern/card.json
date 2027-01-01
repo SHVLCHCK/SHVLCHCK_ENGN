@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Fern from the side",
+  "about": "A fern with long leaves.",
+  "kind": "plant",
+  "themes": ["forest"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 30, "height": 20 },
+  "game": "Spadework",
+  "recipe": "sideThings"
+}

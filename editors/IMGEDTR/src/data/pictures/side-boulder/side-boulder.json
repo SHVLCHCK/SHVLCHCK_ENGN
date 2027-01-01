@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/side-boulder/side-boulder.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "whole": { "x": 0, "y": 0, "width": 34, "height": 24, "left": 15, "top": 52 }
+  }
+}

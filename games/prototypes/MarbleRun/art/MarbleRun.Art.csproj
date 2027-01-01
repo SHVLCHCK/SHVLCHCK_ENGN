@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../../../../tools/Shvlchck.CartoonArt/Shvlchck.CartoonArt.csproj" />
     <InternalsVisibleTo Include="Shvlchck.MarbleRun.Tests" />
   </ItemGroup>
 

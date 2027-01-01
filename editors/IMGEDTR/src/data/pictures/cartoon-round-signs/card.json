@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon signs for doors",
+  "about": "Six round wooden signs for doors: a pickaxe for a fight, a chest for a treasure, a house for something lost, a mole for a visitor, a lantern for a rest, and a key.",
+  "kind": "thing",
+  "themes": ["burrow", "cellar", "village"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 116, "height": 115 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

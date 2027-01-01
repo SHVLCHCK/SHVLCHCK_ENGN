@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/from-the-side/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": 0.35, "y": 0.72, "z": 0.6, "lightAbove": 0.86, "darkBelow": 0.38 },
+  "materials": {
+    "frog": { "line": "#12333f", "dark": "#1f5f70", "middle": "#3593a0", "light": "#7bd0c4" },
+    "belly": { "line": "#6a5a3a", "dark": "#b7a878", "middle": "#e2d6a4", "light": "#f8f2d0" },
+    "eye": { "line": "#0f0c14", "dark": "#c4c3d3", "middle": "#f1eef0", "light": "#ffffff" }
+  }
+}

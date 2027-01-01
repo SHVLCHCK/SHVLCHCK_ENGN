@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/side-bluebells/side-bluebells.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "whole": { "x": 0, "y": 0, "width": 20, "height": 22, "left": 6, "top": 50 }
+  }
+}

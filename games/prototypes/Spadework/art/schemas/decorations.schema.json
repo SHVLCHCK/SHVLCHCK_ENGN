@@ -12,6 +12,10 @@
       "description": "The version of this file format. It changes only when older files stop working.",
       "const": 1
     },
+    "seed": {
+      "description": "Another number gives other leaves. Left out, it is the one of tiles.json.",
+      "type": "integer"
+    },
     "decorations": {
       "description": "The decorations by name.",
       "type": "object",

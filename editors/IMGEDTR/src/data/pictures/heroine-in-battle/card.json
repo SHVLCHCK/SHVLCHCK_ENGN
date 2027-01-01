@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Heroine in battle",
+  "about": "Our heroine with her shovel, with the movements for battles in turns. From 4 sides.",
+  "kind": "person",
+  "themes": ["farm", "fight"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 96, "height": 104 },
+  "game": "TurnedEarth",
+  "isReserved": true,
+  "recipe": "person",
+  "shows": "stand-down"
+}

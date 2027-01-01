@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon landlord",
+  "about": "The Landlord, the boss of ActionRoguelite, with all of his movements.",
+  "kind": "person",
+  "themes": ["cellar", "fight"],
+  "style": "cartoon",
+  "view": "in3D",
+  "size": { "width": 286, "height": 267 },
+  "game": "ActionRoguelite",
+  "isReserved": true,
+  "recipe": "cartoonFigure"
+}

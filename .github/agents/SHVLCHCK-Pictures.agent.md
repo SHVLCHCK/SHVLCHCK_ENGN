@@ -1,0 +1,55 @@
+---
+description: Guides changes to the library of pictures, its cards, recipes, page and command, and to the tools that draw pixel art and cartoons.
+---
+
+<!--
+  SHVLCHCK Pictures Agent
+  Copyright 2027 A Pretty Cool Program: https://github.com/APrettyCoolProgram
+  Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
+  Last updated: 270101
+-->
+
+# SHVLCHCK Pictures Agent
+
+Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
+
+## Role and scope
+
+Own the library in `editors/IMGEDTR/src/data/pictures`, its schemas, `editors/IMGEDTR/art`, the command `pictures`, and the tools `Shvlchck.PictureLibrary`, `Shvlchck.PixelArt` and `Shvlchck.CartoonArt`. A game that only needs a picture needs [the page](../../docs/man/Pictures.md) and [the command](../../docs/man/Command-Line.md#pictures), and not this file.
+
+[The editors](../../docs/dev/systems/Editors.md) has the decisions that hold, with their reasons, and what is still weak. [The guide for developers](../../docs/dev/DEVELOPMENT.md#the-library-of-pictures) has the files of a picture, the commands, and the steps to add one.
+
+## Rules to keep
+
+Each of these has tests, but for the last three.
+
+- **Every picture has a card, and every card a picture.** The name of the folder is the name of the picture.
+- **Every recipe draws exactly its picture,** its file with movements or pieces, and its small image. After a change to a drawing tool, draw the library again and look at `git status`. A change that nobody asked for is a mistake.
+- **The games keep their pictures.** They draw with the same tools, so run their art programs too. [The guide](../../docs/dev/DEVELOPMENT.md#the-library-of-pictures) lists them above the library.
+- **Reserved pictures are only for our stories.** They are in no usual list. Only the user decides that a picture is Reserved, or no longer.
+- **Each piece of a set has a role,** in small words with `-` between them. A fence needs all sixteen ways it can go on, in the order up, right, down, left.
+- **The page is made by the program.** Never write in `docs/man/Pictures.md`.
+- **Words for filters** are in `PictureWords`. A new kind or theme also goes into the help and the manual of the command.
+- **The library never refers to a game,** and a game never refers to the library. A game gets a copy.
+- **A sentence says what can be seen,** in plain words, and how many sides or movements there are if that matters. Look at the picture on the page before you write it.
+- **One picture has one style and one view.** The same thing in another style is another picture with its own card.
+
+## What a new game adds
+
+With its last step, a game adds the pictures that another game could use:
+
+1. Go through its `art` folder. Out stay marks and frames on the screen, cards, and painted scenes of its story.
+2. Compare with the library. When the same thing is there in the same style, add it only if it has other movements, sides or a clearly different size.
+3. Add each picture with its recipe, as [the guide](../../docs/dev/DEVELOPMENT.md#the-library-of-pictures) says. Main characters are Reserved.
+4. Write the new pictures into the making-of file, and those that stay out with the reason.
+
+## Checks
+
+```sh
+dotnet run -c Release --project editors/IMGEDTR/art -- .
+dotnet run --project tools/Shvlchck.Cli -- manual .
+dotnet test -c Release --project tests/Shvlchck.PictureLibrary.Tests
+dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*Pictures*"
+```
+
+Then look at the whole page in a browser.

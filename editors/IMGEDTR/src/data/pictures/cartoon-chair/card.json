@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon chair",
+  "about": "A wooden chair with a high back.",
+  "kind": "thing",
+  "themes": ["indoors"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 79, "height": 145 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../schemas/picture-pieces.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/lantern/lantern.png",
+  "pixelsPerTile": 32,
+  "pieces": {
+    "lantern": { "x": 0, "y": 0, "width": 20, "height": 30, "below": 0, "tilesWide": 1, "tilesDeep": 1, "isFlat": true },
+    "light": { "x": 24, "y": 0, "width": 20, "height": 30, "below": 0, "tilesWide": 1, "tilesDeep": 1, "isFlat": true }
+  }
+}

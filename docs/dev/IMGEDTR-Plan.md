@@ -30,7 +30,8 @@ This is a plan. Nothing of it is built. It is from 2026-12-30 and called the edi
 ## In short
 
 - A library of pictures that any game can copy, and an editor to look through it, change colors and copy.
-- The first version starts with **about 95 pictures we already have**.
+- The first version starts with **161 pictures we already have**. [This page](../man/Pictures.md) shows them all.
+- **Step 1 is done** since 2027-01-01. [The editors](systems/Editors.md) has what was decided in it.
 - **7 steps, about 11 hours** (9 to 13).
 - Later you can ask for a whole theme overnight, such as "add city pictures".
 - It is part of [the foundation round](Plan.md#the-foundation-round): step 1 is step F11, and steps 2 to 7 are F17 to F22. [Chapter 3 there](Plan.md#3-the-steps) wins where the two differ.
@@ -68,16 +69,18 @@ These pictures are mock-ups. Nothing of them is built.
 
 Counted by name, each once, even where several games have a copy.
 
-| Group | Count | From |
+| Kind | Pixel art | Cartoon |
 |---|---|---|
-| Village things seen from above: houses, trees, well, chests, fence, gate, hive, sacks and so on | 43 | Deep Sett, Common Ground, Turned Earth |
-| Things seen from the side: plants, rocks, seed, spikes, platform and so on | 18 | Spadework, Common Ground |
-| Moving figures: 5 villagers and 8 animals and creatures | 13 | Deep Sett, Spadework, Common Ground |
-| **Reserved** figures: the three heroines and the honey badger | 4 | Deep Sett, Spadework, Turned Earth |
-| Grounds: village, forest, burrow, orchard, mill, two more | 7 | Deep Sett, Turned Earth, Spadework |
-| Far-away hills and trees | 2 | Spadework |
-| **Pixel art** | **87** | |
-| **Cartoon:** two trees, bush, rock, flowers, mushrooms, grass, stump | **8** | Marble Run |
+| People | 9 | 5 |
+| Animals and creatures | 8 | 7 |
+| Houses | 2 | 0 |
+| Plants | 21 | 7 |
+| Fences | 1 | 0 |
+| Things | 35 | 30 |
+| Ground and walls | 7 | 21 |
+| Far away | 2 | 0 |
+| **Reserved** | 4 | 2 |
+| **Together** | **89** | **72** |
 
 Left out for now: marks and frames on screen, cards, and the large painted scenes and people of Call a Spade and Well, Spoken.
 
@@ -117,7 +120,7 @@ A game gets only what it copies, so it stays small, and players can still change
 
 With a game's last step, the pictures other games could use go into the library, each with its recipe and a card (name, sentence, kind, style, view). Main characters go in as Reserved. Story scenes stay in their game. A test checks that every library picture has a card and still draws the same, and the rule goes into the agent files.
 
-ActionRoguelite is first. It is finished, so its pictures are collected in step 1.
+ActionRoguelite was first, in step 1. [The guide for developers](DEVELOPMENT.md#the-library-of-pictures) has the steps, and [the picture agent](../../.github/agents/SHVLCHCK-Pictures.agent.md) the rules.
 
 ## A whole theme overnight
 
@@ -136,8 +139,8 @@ Unlike an effect in SFXEDTR, a picture has to be drawn again for each style. One
 
 | Style | At the start | Later |
 |---|---|---|
-| Pixel art | 87 pictures | Grows with each game |
-| Cartoon | 8, plus what ActionRoguelite brings | A drawn village set (house, trees, fence, well, chest), about 2 hours more |
+| Pixel art | 89 pictures | Grows with each game |
+| Cartoon | 72 pictures: 64 from ActionRoguelite and 8 from Marble Run | A drawn village set (house, trees, fence, well, chest), about 2 hours more |
 | Realistic | None | Last. Wood, stone and ground should work when drawn by code; people and animals probably won't, so bring your own |
 
 ## Steps
@@ -146,7 +149,7 @@ Times are building time, estimated from the SFXEDTR steps. Each step is its own 
 
 | Step | What you see at the end | Model, effort | Hours |
 |---|---|---|---|
-| 1. Collect the library | A page with an image of every picture, and the `pictures` command listing them | Opus 5.6, high | 2 |
+| 1. Collect the library. **Done** | A page with an image of every picture, and the `pictures` command listing them | Opus 5.6, high | 2 |
 | 2. The editor opens | The Library page with cards, tags, the Reserved tab, search and moving figures. **You judge the look** | Opus 5.6, medium | 1.5 |
 | 3. Copy into a game | The button and the command put pictures into a game that then shows them. The AI pages are written | Sonnet 5.6, high | 1 |
 | 4. Change colors | Recolor a house, see it beside a person, save it as a new one | Opus 5.6, high | 2 |

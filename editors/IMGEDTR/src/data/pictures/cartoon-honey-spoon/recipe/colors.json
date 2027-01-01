@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": { "wood": { "dark": "#6e4022", "middle": "#a86b38", "light": "#d09552" }, "honey": { "dark": "#b06a12", "middle": "#f0a020", "light": "#ffd257" } }
+}

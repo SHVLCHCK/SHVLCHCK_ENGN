@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Beehive",
+  "about": "A round hive of straw on a wooden bench.",
+  "kind": "thing",
+  "themes": ["village", "farm", "meadow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 40, "height": 52 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

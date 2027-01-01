@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The library of pictures in editors/IMGEDTR/src/data/pictures: its cards, how its pictures are drawn again from their recipes, and the page
+       that shows all of them. No game needs it to run, because a game gets a copy of what it uses. -->
+  <PropertyGroup>
+    <!-- It looks at every pixel of the whole library, so it is fast in debug builds and tests too. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../Shvlchck.CartoonArt/Shvlchck.CartoonArt.csproj" />
+    <ProjectReference Include="../Shvlchck.PixelArt/Shvlchck.PixelArt.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.PictureLibrary.Tests" />
+  </ItemGroup>
+
+</Project>

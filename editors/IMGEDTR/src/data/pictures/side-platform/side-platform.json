@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../../../../schemas/animations.schema.json",
+  "formatVersion": 1,
+  "picture": "pictures/side-platform/side-platform.png",
+  "pixelsPerUnit": 32,
+  "frame": { "width": 64, "height": 80, "originX": 32, "originY": 74 },
+  "animations": {
+    "alone": {
+      "framesPerSecond": 1,
+      "repeats": true,
+      "moments": [],
+      "cells": [0]
+    },
+    "left": {
+      "framesPerSecond": 1,
+      "repeats": true,
+      "moments": [],
+      "cells": [1]
+    },
+    "middle": {
+      "framesPerSecond": 1,
+      "repeats": true,
+      "moments": [],
+      "cells": [2]
+    },
+    "right": {
+      "framesPerSecond": 1,
+      "repeats": true,
+      "moments": [],
+      "cells": [3]
+    }
+  }
+}

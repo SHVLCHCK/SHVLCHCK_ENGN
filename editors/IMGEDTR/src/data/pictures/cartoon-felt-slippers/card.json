@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon felt slippers",
+  "about": "Two soft blue slippers with yellow balls on their tips.",
+  "kind": "thing",
+  "themes": ["indoors", "treasure"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 220, "height": 122 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

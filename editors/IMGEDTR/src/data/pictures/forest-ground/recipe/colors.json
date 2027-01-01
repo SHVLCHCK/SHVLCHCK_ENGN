@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "looseEarth": { "line": "#4c2811", "dark": "#8a5224", "middle": "#b4783a", "light": "#dba664" },
+    "forestFloor": { "line": "#3d6644", "dark": "#5a8955", "middle": "#62915a", "light": "#6c9960" },
+    "trail": { "line": "#6f6a50", "dark": "#a39a7a", "middle": "#b1a888", "light": "#c0b899" },
+    "water": { "line": "#1f4c70", "dark": "#38759f", "middle": "#4286b0", "light": "#9fd3e2" },
+    "bank": { "line": "#33261f", "dark": "#5e4735", "middle": "#7c6047", "light": "#a08362" },
+    "cliffTop": { "line": "#2b4c36", "dark": "#335639", "middle": "#3b6340", "light": "#4c774b" },
+    "cliffFront": { "line": "#2f2a2c", "dark": "#4d4643", "middle": "#655c55", "light": "#83786c" },
+    "bark": { "line": "#2a1d1a", "dark": "#4f392e", "middle": "#6d5140", "light": "#927059" }
+  }
+}

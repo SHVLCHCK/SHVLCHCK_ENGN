@@ -168,7 +168,7 @@ The pictures of Marble Run, with its icon, are drawn by a program in `games/prot
 dotnet run --project games/prototypes/MarbleRun/art -- games/prototypes/MarbleRun/src/data/art
 ```
 
-The icon of the jukebox has a program too, which shares the drawing code of Marble Run:
+The icon of the jukebox has a program too:
 
 ```sh
 dotnet run --project games/prototypes/Jukebox/art -- games/prototypes/Jukebox/src/data/art
@@ -219,7 +219,56 @@ dotnet run --project editors/SFXEDTR/manual
 
 The icons of Deep Sett and Turned Earth are drawn by the same programs, in `IconArt.cs` of each.
 
-All six programs use `tools/Shvlchck.PixelArt`. Most of those of Deep Sett and Turned Earth is there, and its folder `Portraits` has the painter for Call a Spade and Well, Spoken. After a change there, run all six and look at `git status`: a picture that changed is listed, and so are the files with the animations.
+The figures, walls and things of ActionRoguelite are cartoons, drawn from its text files:
+
+```sh
+dotnet run --project games/prototypes/ActionRoguelite/art -- games/prototypes/ActionRoguelite
+```
+
+What these programs share is in two projects, so each of them is short:
+
+| Project | What it draws |
+|---|---|
+| `tools/Shvlchck.PixelArt` | Pixel art: people, animals, places and things seen from above, the same seen from the side in its folder `Side`, and large people in `Portraits` |
+| `tools/Shvlchck.CartoonArt` | Cartoons: figures and things made of round shapes, surfaces that repeat in `Textures`, and flat shapes with smooth edges in `Flat`, which also draw most icons |
+
+After a change there, run the programs above and the one of [the library of pictures](#the-library-of-pictures), and look at `git status`: a picture that changed is listed, and so are the files with the animations.
+
+### The library of pictures
+
+The pictures of our games that other games can use are in `editors/IMGEDTR/src/data/pictures`, and [this page](../man/Pictures.md) shows all of them. Each has a folder with these files:
+
+| File | What it is | Who writes it |
+|---|---|---|
+| `card.json` | The name, a sentence, the kind, themes, style, view and size, the game it was drawn for, and whether it is Reserved | You |
+| `recipe/` | The text files from which it is drawn. They are the same kinds of files as in the `art` folders of the games, with only what this picture needs | You |
+| `<name>.png` | The picture. A person with many movements can have a second one, such as `<name>-actions.png` | The program |
+| `<name>.json` | Where the movements or the pieces are in it. A picture that is only itself has none | The program |
+| `movements.json` | How the joints of a cartoon figure move | You |
+
+One program draws all of them, their small images and the page. It takes about a minute. With names at the end, it draws only those:
+
+```sh
+dotnet run -c Release --project editors/IMGEDTR/art -- .
+dotnet run -c Release --project editors/IMGEDTR/art -- . apple-tree rat
+```
+
+To change a color, change it in the picture's own `recipe/colors.json` and run the program. No game changes, because each has its own copy.
+
+**To add a picture,** for example with the last step of a new game:
+
+1. Make a folder with the name of the picture in small letters. A cartoon begins with `cartoon-`, and pixel art from the side with `side-`.
+2. Copy the card of a picture of the same kind, and write what can be seen. Only what another game could use belongs here, so leave out marks on the screen, cards and painted scenes of a story. Main characters get `"isReserved": true`.
+3. Put what it is drawn from into `recipe/`. Things that belong together, such as a chest that is shut and open, are one picture, and the name of each is its role. A single thing has the role `whole`.
+4. Run the program with its name. It says when the size on the card is wrong.
+5. Look at it on the page, read your sentence again, and make the web pages with `dotnet run --project tools/Shvlchck.Cli -- manual .`
+6. Run the tests. They draw every picture again and compare it with the saved one:
+
+```sh
+dotnet test -c Release --project tests/Shvlchck.PictureLibrary.Tests
+```
+
+[Its rules](../../.github/agents/SHVLCHCK-Pictures.agent.md) say what must stay as it is.
 
 In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:
 

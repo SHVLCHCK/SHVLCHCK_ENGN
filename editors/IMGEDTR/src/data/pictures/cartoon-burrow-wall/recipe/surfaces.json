@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../schemas/cartoon/surfaces.schema.json",
+  "formatVersion": 1,
+  "size": 256,
+  "earth": {
+    "burrow-wall": {
+      "seed": 13,
+      "dark": "#694533",
+      "middle": "#7b533c",
+      "light": "#8a6047",
+      "patches": 4,
+      "shares": [0.42, 0.38],
+      "pebbles": 14,
+      "pebbleSize": 0.034,
+      "pebbleColor": "#a08066",
+      "roots": { "count": 9, "width": 0.05, "winding": 0.09, "color": "#5a3a28" }
+    }
+  },
+  "walls": {},
+  "panels": {}
+}

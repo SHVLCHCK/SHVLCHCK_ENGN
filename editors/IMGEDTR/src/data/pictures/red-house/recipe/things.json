@@ -1,0 +1,88 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 3,
+  "things": {
+    "whole": {
+      "width": 196,
+      "height": 190,
+      "below": 8,
+      "tilesWide": 5,
+      "tilesDeep": 3,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [4, 0, 92, 7],
+      "layers": [
+        { "material": "plaster", "shape": "area", "points": [[-78, 0], [78, 0], [78, 66], [-78, 66]] },
+        {
+          "material": "stone",
+          "shape": "area",
+          "points": [[-78, 0], [78, 0], [78, 13], [-78, 13]],
+          "pattern": { "kind": "stones", "width": 12, "height": 7, "unevenness": 0.4 }
+        },
+        { "material": "plaster", "shape": "area", "points": [[-78, 54], [78, 54], [78, 66], [-78, 66]], "tone": "dark" },
+        { "material": "wood", "shape": "area", "points": [[-78, 12], [-72, 12], [-72, 66], [-78, 66]], "isRound": true },
+        { "material": "wood", "shape": "area", "points": [[72, 12], [78, 12], [78, 66], [72, 66]], "isRound": true },
+        { "material": "wood", "shape": "area", "points": [[-72, 12], [72, 12], [72, 16], [-72, 16]] },
+        { "material": "wood", "shape": "area", "points": [[2, 16], [6, 16], [6, 60], [2, 60]] },
+        { "material": "wood", "shape": "area", "points": [[-41, 0], [-11, 0], [-11, 44], [-17, 52], [-35, 52], [-41, 44]], "tone": "dark" },
+        {
+          "material": "wood",
+          "shape": "area",
+          "points": [[-38, 0], [-14, 0], [-14, 43], [-19, 49], [-33, 49], [-38, 43]],
+          "pattern": { "kind": "boards", "width": 6, "height": 64, "unevenness": 0.3 }
+        },
+        { "material": "iron", "shape": "area", "points": [[-38, 12], [-22, 12], [-22, 14], [-38, 14]] },
+        { "material": "iron", "shape": "area", "points": [[-38, 34], [-22, 34], [-22, 36], [-38, 36]] },
+        { "material": "iron", "shape": "balls", "points": [[-18, 24, 2, 2]], "tone": "light" },
+        { "material": "stone", "shape": "area", "points": [[-43, -3], [-9, -3], [-9, 2], [-43, 2]], "tone": "light" },
+        { "material": "wood", "shape": "area", "points": [[22, 22], [50, 22], [50, 48], [22, 48]], "tone": "dark" },
+        { "material": "glass", "shape": "area", "points": [[25, 25], [47, 25], [47, 45], [25, 45]] },
+        { "material": "glass", "shape": "area", "points": [[25, 37], [33, 45], [25, 45]], "tone": "light" },
+        { "material": "glass", "shape": "area", "points": [[37, 25], [47, 35], [47, 25]], "tone": "dark" },
+        { "material": "wood", "shape": "area", "points": [[35, 25], [37, 25], [37, 45], [35, 45]] },
+        { "material": "wood", "shape": "area", "points": [[25, 34], [47, 34], [47, 36], [25, 36]] },
+        {
+          "material": "redRoof",
+          "shape": "area",
+          "points": [[11, 22], [21, 22], [21, 48], [11, 48]],
+          "pattern": { "kind": "planks", "width": 5, "height": 64, "unevenness": 0 }
+        },
+        {
+          "material": "redRoof",
+          "shape": "area",
+          "points": [[51, 22], [61, 22], [61, 48], [51, 48]],
+          "pattern": { "kind": "planks", "width": 5, "height": 64, "unevenness": 0 }
+        },
+        { "material": "wood", "shape": "area", "points": [[20, 16], [52, 16], [52, 22], [20, 22]], "tone": "light" },
+        { "material": "leaf", "shape": "leaves", "points": [[26, 24, 4], [36, 24, 4], [46, 24, 4]] },
+        { "material": "poppy", "shape": "balls", "points": [[25, 26, 2, 2], [32, 27, 2, 2], [40, 26, 2, 2], [47, 27, 2, 2]] },
+        {
+          "material": "redRoof",
+          "shape": "area",
+          "points": [[-90, 60], [90, 60], [84, 146], [-84, 146]],
+          "pattern": { "kind": "shingles", "width": 10, "height": 8, "unevenness": 0.22 }
+        },
+        { "material": "redRoof", "shape": "area", "points": [[84, 60], [90, 60], [84, 146], [79, 146]], "tone": "dark" },
+        { "material": "redRoof", "shape": "area", "points": [[-90, 60], [-86, 60], [-81, 146], [-84, 146]], "tone": "light" },
+        { "material": "wood", "shape": "area", "points": [[-91, 57], [91, 57], [91, 61], [-91, 61]], "tone": "dark" },
+        {
+          "material": "redRoof",
+          "shape": "area",
+          "points": [[-86, 144], [86, 144], [86, 151], [-86, 151]],
+          "pattern": { "kind": "bricks", "width": 12, "height": 8, "unevenness": 0.2 }
+        },
+        { "material": "redRoof", "shape": "area", "points": [[-86, 149], [86, 149], [86, 151], [-86, 151]], "tone": "light" },
+        {
+          "material": "stone",
+          "shape": "area",
+          "points": [[41, 122], [63, 122], [63, 170], [41, 170]],
+          "pattern": { "kind": "bricks", "width": 9, "height": 6, "unevenness": 0.4 }
+        },
+        { "material": "stone", "shape": "area", "points": [[58, 122], [63, 122], [63, 170], [58, 170]], "tone": "dark" },
+        { "material": "stone", "shape": "area", "points": [[39, 168], [65, 168], [65, 174], [39, 174]], "tone": "light" },
+        { "material": "iron", "shape": "area", "points": [[44, 172], [60, 172], [60, 175], [44, 175]], "tone": "line" }
+      ]
+    }
+  }
+}

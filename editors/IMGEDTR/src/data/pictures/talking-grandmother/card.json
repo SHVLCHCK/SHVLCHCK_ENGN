@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Talking grandmother",
+  "about": "A grandmother with empty hands who stands and talks. From 4 sides.",
+  "kind": "person",
+  "themes": ["village"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 56, "height": 92 },
+  "game": "DeepSett",
+  "recipe": "figure",
+  "shows": "stand-down"
+}

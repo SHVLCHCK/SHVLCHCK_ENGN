@@ -1,0 +1,6 @@
+{
+  "$schema": "../../../../schemas/from-the-side/world-colors.schema.json",
+  "formatVersion": 1,
+  "light": { "x": 0.45, "y": 0.68, "z": 0.57, "lightAbove": 0.86, "darkBelow": 0.35 },
+  "materials": { "rock": { "line": "#3a3a42", "dark": "#5f646b", "middle": "#828a8c", "light": "#abb3ac" } }
+}

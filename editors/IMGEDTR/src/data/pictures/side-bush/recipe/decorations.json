@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../schemas/from-the-side/decorations.schema.json",
+  "formatVersion": 1,
+  "seed": 4,
+  "decorations": {
+    "whole": {
+      "width": 56,
+      "height": 34,
+      "inGround": 4,
+      "hangs": false,
+      "tilesWide": 2,
+      "tilesHigh": 1,
+      "hasLine": true,
+      "layers": [{ "material": "leaf", "shape": "leaves", "points": [[-15, 7, 9], [15, 8, 10], [0, 13, 13], [-8, 5, 8], [9, 4, 8]] }]
+    }
+  }
+}

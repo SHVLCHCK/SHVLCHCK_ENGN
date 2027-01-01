@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": { "whole": { "parts": ["item-honey-cake-1", "item-honey-cake-2", "item-honey-cake-3", "item-honey-cake-4"], "around": [0], "above": [0] } },
+  "parts": {
+    "item-honey-cake-1": { "color": "earth", "boxes": [{ "at": [0, 10, 0], "size": [10, 8, 17], "roundness": 3.6 }] },
+    "item-honey-cake-2": {
+      "color": "honey",
+      "blend": 2,
+      "boxes": [{ "at": [0.6, 18, 0], "size": [10.6, 3, 17.6], "roundness": 2.8 }],
+      "sticks": [
+        { "points": [[11, 17, 11], [11, 9, 11]], "thickness": [2.2, 2.2] },
+        { "points": [[11, 17, 3], [11, 12, 3]], "thickness": [2, 2] },
+        { "points": [[11, 17, -6], [11, 6.6, -6]], "thickness": [2.4, 2.4] },
+        { "points": [[11, 17, -13], [11, 11, -13]], "thickness": [2, 2] }
+      ]
+    },
+    "item-honey-cake-3": { "color": "streak", "balls": [{ "at": [4, 24, 0], "size": [5, 4, 6] }] },
+    "item-honey-cake-4": { "color": "scarf", "lighter": 0.3, "balls": [{ "at": [6, 29, 0], "size": [3, 3.2, 3.2] }] }
+  }
+}

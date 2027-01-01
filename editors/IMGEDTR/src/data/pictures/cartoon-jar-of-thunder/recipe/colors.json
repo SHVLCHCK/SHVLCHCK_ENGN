@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "leather": { "dark": "#331d17", "middle": "#5b3627", "light": "#84523a" },
+    "gold": { "dark": "#a8711d", "middle": "#efb53a", "light": "#ffe07d" },
+    "glass": { "dark": "#5b8f9a", "middle": "#9fd0d6", "light": "#e0f7f5" },
+    "storm": { "dark": "#3a3f78", "middle": "#6a74c8", "light": "#aab4f2" }
+  }
+}

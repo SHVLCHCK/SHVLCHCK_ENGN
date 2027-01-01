@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 5,
+  "things": {
+    "whole": {
+      "width": 64,
+      "height": 86,
+      "below": 8,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [2, 8, 21, 7],
+      "layers": [
+        {
+          "material": "bark",
+          "shape": "area",
+          "points": [[-9, 3], [-5, 5], [0, 3], [5, 5], [9, 3], [6, 11], [5, 34], [-5, 34], [-6, 11]],
+          "isRound": true,
+          "pattern": { "kind": "strands", "width": 2, "height": 14, "unevenness": 0.5 }
+        },
+        {
+          "material": "leaf",
+          "shape": "leaves",
+          "points": [[0, 63, 13], [-13, 55, 12], [13, 54, 12], [0, 48, 16], [-17, 41, 10], [17, 40, 10], [-6, 37, 11], [7, 36, 11]]
+        }
+      ]
+    }
+  }
+}

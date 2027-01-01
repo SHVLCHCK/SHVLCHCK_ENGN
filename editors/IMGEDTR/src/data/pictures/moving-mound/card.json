@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Moving mound",
+  "about": "A mound of earth that moves, because something digs below it.",
+  "kind": "thing",
+  "themes": ["burrow", "meadow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 96, "height": 80 },
+  "game": "DeepSett",
+  "recipe": "figure",
+  "shows": "move-down"
+}

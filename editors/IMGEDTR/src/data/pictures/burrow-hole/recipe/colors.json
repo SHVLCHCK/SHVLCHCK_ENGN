@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../schemas/from-above/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": -0.35, "y": 0.7, "z": 0.62, "lightAbove": 0.8, "darkBelow": 0.3 },
+  "materials": {
+    "looseEarth": { "line": "#4c2811", "dark": "#8a5224", "middle": "#b4783a", "light": "#dba664" },
+    "earthTop": { "line": "#1a1319", "dark": "#271d24", "middle": "#2e2329", "light": "#46363f" },
+    "earthFront": { "line": "#2a1d20", "dark": "#4b3532", "middle": "#61463e", "light": "#7d5d4f" },
+    "root": { "line": "#2b1d1c", "dark": "#5a4235", "middle": "#80624b", "light": "#a18162" }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 3,
+  "things": {
+    "whole": {
+      "width": 48,
+      "height": 62,
+      "below": 6,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [1, 5, 9, 4],
+      "layers": [
+        { "material": "wood", "shape": "area", "points": [[-3, 3], [3, 3], [3, 50], [-3, 50]], "isRound": true },
+        {
+          "material": "cutWood",
+          "shape": "area",
+          "points": [[-17, 30], [14, 30], [20, 37], [14, 44], [-17, 44]],
+          "pattern": { "kind": "planks", "width": 7, "height": 64, "unevenness": 0 }
+        },
+        { "material": "wood", "shape": "line", "points": [[-12, 38], [-4, 38]], "tone": "line", "thickness": 2 },
+        { "material": "wood", "shape": "line", "points": [[0, 38], [9, 38]], "tone": "line", "thickness": 2 }
+      ]
+    }
+  }
+}

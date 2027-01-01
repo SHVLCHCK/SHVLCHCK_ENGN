@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon red hat",
+  "about": "A red pointed hat with a white ball at its tip.",
+  "kind": "thing",
+  "themes": ["treasure", "indoors"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 185, "height": 174 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

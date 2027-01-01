@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../schemas/from-the-side/world-colors.schema.json",
+  "formatVersion": 1,
+  "light": { "x": 0.45, "y": 0.68, "z": 0.57, "lightAbove": 0.86, "darkBelow": 0.35 },
+  "materials": {
+    "stem": { "line": "#1f3b2b", "dark": "#33603a", "middle": "#4c7f42", "light": "#86b554" },
+    "petal": { "line": "#8c8aa0", "dark": "#c4c3d3", "middle": "#f1eef0", "light": "#ffffff" },
+    "pollen": { "line": "#8a5a1d", "dark": "#c98a2a", "middle": "#eeb93f", "light": "#fbdc78" }
+  }
+}

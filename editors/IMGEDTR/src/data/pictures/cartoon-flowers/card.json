@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon flowers",
+  "about": "Three flowers in pink, white and blue.",
+  "kind": "plant",
+  "themes": ["meadow"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 128, "height": 128 },
+  "game": "MarbleRun",
+  "recipe": "code"
+}

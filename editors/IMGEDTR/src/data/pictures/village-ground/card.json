@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Village ground",
+  "about": "Meadow with a path, soft earth, water, and walls of stone with grass on top.",
+  "kind": "ground",
+  "themes": ["village", "meadow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 256, "height": 256 },
+  "game": "DeepSett",
+  "recipe": "grounds"
+}

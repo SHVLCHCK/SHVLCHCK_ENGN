@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Tree",
+  "about": "A tree with a round green crown.",
+  "kind": "plant",
+  "themes": ["village", "meadow", "forest"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 92, "height": 132 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

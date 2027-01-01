@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 3.4,
+  "degreesFromAbove": 14,
+  "lines": { "color": "#1a0f14", "outside": 3, "inside": 2, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": { "whole": { "parts": ["bell-rope", "bell-crown", "bell-body", "bell-band", "bell-clapper"], "around": [0], "above": [10] } },
+  "parts": {
+    "bell-rope": { "color": "wood", "lighter": 0.25, "sticks": [{ "points": [[0, 150, 0], [0, 48, 0]], "thickness": [1.4, 1.4] }] },
+    "bell-crown": { "color": "gold", "lighter": -0.15, "balls": [{ "at": [0, 46, 0], "size": [4, 4.6, 4] }] },
+    "bell-body": {
+      "color": "gold",
+      "blend": 3,
+      "sticks": [{ "points": [[0, 38, 0], [0, 30, 0], [0, 20, 0]], "thickness": [6.6, 9.4, 12] }],
+      "balls": [{ "at": [0, 15, 0], "size": [16.4, 3, 16.4] }]
+    },
+    "bell-band": { "color": "gold", "lighter": -0.3, "balls": [{ "at": [0, 25, 0], "size": [11.8, 1.3, 11.8] }] },
+    "bell-clapper": { "color": "metal", "lighter": -0.25, "balls": [{ "at": [0, 9.4, 0], "size": [3.6, 3.8, 3.6] }] }
+  }
+}

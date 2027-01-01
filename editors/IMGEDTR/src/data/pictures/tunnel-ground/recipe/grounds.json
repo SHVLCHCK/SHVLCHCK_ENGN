@@ -1,0 +1,115 @@
+{
+  "$schema": "../../../../schemas/from-above/grounds.schema.json",
+  "formatVersion": 1,
+  "seed": 11,
+  "patterns": {
+    "burrow-floor": {
+      "material": "burrowFloor",
+      "darkSpots": 0.2,
+      "lightSpots": 0.12,
+      "spotSize": 32,
+      "stamps": [
+        { "material": "burrowFloor", "count": 9, "rows": [".LL.", "LmmL", "dddl", ".ll."] },
+        { "material": "burrowFloor", "count": 12, "rows": ["Ld", "dl"] }
+      ],
+      "seed": 11
+    },
+    "road": {
+      "material": "sand",
+      "darkSpots": 0.14,
+      "lightSpots": 0.18,
+      "spotSize": 16,
+      "stamps": [{ "material": "sand", "count": 12, "rows": [".LL.", "LmmL", "dddd"] }, { "material": "sand", "count": 14, "rows": ["Ld"] }],
+      "edge": { "inset": 2, "unevenness": 3, "roundness": 11, "rim": 1, "isRaised": false },
+      "seed": 1111
+    },
+    "stone-floor": {
+      "material": "burrowFloor",
+      "darkSpots": 0,
+      "lightSpots": 0,
+      "spotSize": 16,
+      "cells": { "material": "slab", "width": 16, "height": 16, "visible": 1, "gap": 1.2, "gapTone": "line", "roundness": 0.35 },
+      "stamps": [],
+      "edge": { "inset": 1, "unevenness": 2, "roundness": 6, "rim": 1, "isRaised": true },
+      "seed": 1311
+    },
+    "field": {
+      "material": "fieldEarth",
+      "darkSpots": 0.1,
+      "lightSpots": 0,
+      "spotSize": 16,
+      "cells": { "material": "fieldEarth", "width": 64, "height": 8, "visible": 1, "gap": 1, "gapTone": "dark", "roundness": 0.8 },
+      "stamps": [{ "material": "sprout", "count": 70, "rows": ["m.L.m", ".dmd.", "..d.."] }],
+      "edge": { "inset": 1, "unevenness": 2, "roundness": 8, "rim": 1, "isRaised": false },
+      "seed": 511
+    },
+    "gravel": {
+      "material": "burrowFloor",
+      "darkSpots": 0.3,
+      "lightSpots": 0.1,
+      "spotSize": 16,
+      "cells": { "material": "gravel", "width": 8, "height": 8, "visible": 0.55, "gap": 1, "gapTone": "dark", "roundness": 0.8 },
+      "stamps": [],
+      "edge": { "inset": 1, "unevenness": 4, "roundness": 11, "rim": 1, "isRaised": false },
+      "seed": 611
+    },
+    "earth": {
+      "material": "denEarth",
+      "darkSpots": 0.18,
+      "lightSpots": 0.12,
+      "spotSize": 16,
+      "stamps": [
+        { "material": "denClod", "count": 16, "rows": [".LL.", "LmmL", "dmmd", ".ll."] },
+        { "material": "denClod", "count": 22, "rows": ["Lm", "dl"] },
+        { "material": "root", "count": 3, "rows": ["m...", "mL..", ".mL.", "..mL", "...d"] }
+      ],
+      "edge": { "inset": 1, "unevenness": 3, "roundness": 12, "rim": 2, "isRaised": true },
+      "seed": 211
+    },
+    "water": {
+      "material": "water",
+      "darkSpots": 0.3,
+      "lightSpots": 0,
+      "spotSize": 32,
+      "stamps": [],
+      "edge": { "inset": 0, "unevenness": 3, "roundness": 13, "rim": 1, "isRaised": false, "bank": { "material": "bank", "height": 7 } },
+      "shimmer": { "pictures": 6, "count": 26, "length": 12 },
+      "seed": 1711
+    },
+    "ditch": {
+      "material": "ditchEarth",
+      "darkSpots": 0.2,
+      "lightSpots": 0.12,
+      "spotSize": 8,
+      "stamps": [{ "material": "ditchSide", "count": 10, "rows": ["Lm", "dl"] }],
+      "edge": { "inset": 2, "unevenness": 2, "roundness": 9, "rim": 2, "isRaised": false, "bank": { "material": "ditchSide", "height": 9 } },
+      "seed": 111
+    },
+    "earth-top": {
+      "material": "earthTop",
+      "darkSpots": 0.25,
+      "lightSpots": 0,
+      "spotSize": 16,
+      "stamps": [{ "material": "earthTop", "count": 16, "rows": [".LL.", "LddL", ".ll."] }],
+      "seed": 411
+    },
+    "earth-front": {
+      "material": "earthFront",
+      "darkSpots": 0.3,
+      "lightSpots": 0.12,
+      "spotSize": 8,
+      "stamps": [
+        { "material": "stone", "count": 14, "rows": [".LL..", "Lmmmd", "mmddl", ".lll."] },
+        { "material": "root", "count": 7, "rows": ["m...", "mL..", ".mL.", "..m.", "..mL", "...d"] }
+      ],
+      "seed": 311
+    }
+  },
+  "places": {
+    "burrow": {
+      "ground": "burrow-floor",
+      "marks": { "road": "road", "floor": "stone-floor", "field": "field", "rough": "gravel", "earth": "earth", "water": "water", "ditch": "ditch" },
+      "wall": { "top": "earth-top", "front": "earth-front", "roundness": 10, "unevenness": 3 }
+    }
+  }
+}

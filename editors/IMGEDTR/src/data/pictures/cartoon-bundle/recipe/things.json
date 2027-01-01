@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 3.4,
+  "degreesFromAbove": 14,
+  "lines": { "color": "#1a0f14", "outside": 3, "inside": 2, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": { "whole": { "parts": ["bag", "bag-top", "bag-string", "bag-spoon", "bag-doll"], "around": [0], "above": [16] } },
+  "parts": {
+    "bag": {
+      "color": "jacket",
+      "blend": 5,
+      "balls": [{ "at": [0, 8, 0], "size": [10, 8.4, 11.4] }, { "at": [0, 14, 0.6], "size": [6.4, 6, 7] }],
+      "marks": [
+        { "color": "jacket", "tone": "dark", "line": [[12.4, -4], [7, -6.4], [3, -5]], "thickness": 0.55 },
+        { "color": "jacket", "tone": "dark", "line": [[12, 4.6], [8, 6.6]], "thickness": 0.5 },
+        { "color": "scarf", "tone": "middle", "at": [7.4, 1], "size": [3.6, 3.6] },
+        { "color": "scarf", "tone": "light", "line": [[7.4, -1.4], [7.4, 3.4]], "thickness": 0.35 },
+        { "color": "scarf", "tone": "light", "line": [[9.8, 1], [5, 1]], "thickness": 0.35 }
+      ]
+    },
+    "bag-top": {
+      "color": "jacket",
+      "lighter": 0.1,
+      "balls": [
+        { "at": [0, 21, 0], "size": [4.6, 2.6, 6] },
+        { "at": [0, 22.4, -4], "size": [2.4, 2.6, 2.6] },
+        { "at": [0, 22.4, 4.6], "size": [2.4, 2.6, 2.6] }
+      ]
+    },
+    "bag-string": {
+      "color": "gold",
+      "balls": [{ "at": [0, 18.2, 0], "size": [5, 1.5, 5.4] }],
+      "sticks": [{ "points": [[4.8, 18, 1], [6.4, 14, 2.6], [6.6, 11.4, 2]], "thickness": [0.8, 0.7, 0.7] }]
+    },
+    "bag-spoon": {
+      "color": "metal",
+      "sticks": [{ "points": [[-1, 20, 3], [-1, 29, 6.4]], "thickness": [0.9, 0.8] }],
+      "balls": [{ "at": [-1, 31.4, 7.2], "size": [1.4, 3.2, 2.3], "turned": [0, 18, 0] }]
+    },
+    "bag-doll": {
+      "color": "leaf",
+      "balls": [{ "at": [-1, 26, -3.4], "size": [2.6, 3, 2.8] }],
+      "sticks": [{ "points": [[-1, 28, -3.4], [-1, 32, -5], [-1, 33.4, -7.6]], "thickness": [0.7, 0.6, 0.5] }]
+    }
+  }
+}

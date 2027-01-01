@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Mill ground",
+  "about": "The yard of a mill with a road, tiles, a field, tall grass, loose earth, water, a ditch and walls.",
+  "kind": "ground",
+  "themes": ["farm"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 256, "height": 256 },
+  "game": "TurnedEarth",
+  "recipe": "grounds"
+}

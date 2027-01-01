@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Mushrooms from the side",
+  "about": "A large red mushroom and a small one.",
+  "kind": "plant",
+  "themes": ["forest"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 22, "height": 18 },
+  "game": "Spadework",
+  "recipe": "sideThings"
+}

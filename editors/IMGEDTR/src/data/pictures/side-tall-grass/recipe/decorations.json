@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../schemas/from-the-side/decorations.schema.json",
+  "formatVersion": 1,
+  "seed": 4,
+  "decorations": {
+    "whole": {
+      "width": 20,
+      "height": 20,
+      "inGround": 4,
+      "hangs": false,
+      "tilesWide": 1,
+      "tilesHigh": 1,
+      "hasLine": false,
+      "layers": [
+        { "material": "stem", "shape": "line", "tone": "dark", "thickness": 1.2, "points": [[-3, -4], [-5, 5], [-8, 9]] },
+        { "material": "stem", "shape": "line", "tone": "middle", "thickness": 1.2, "points": [[-1, -4], [-2, 8], [-4, 13]] },
+        { "material": "stem", "shape": "line", "tone": "light", "thickness": 1.2, "points": [[1, -4], [1.5, 7], [4, 12]] },
+        { "material": "stem", "shape": "line", "tone": "dark", "thickness": 1.2, "points": [[3, -4], [5, 4], [8, 7]] },
+        { "material": "stem", "shape": "line", "tone": "middle", "thickness": 1.2, "points": [[0, -4], [0, 5], [1, 9]] }
+      ]
+    }
+  }
+}

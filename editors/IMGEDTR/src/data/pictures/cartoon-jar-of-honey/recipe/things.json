@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": { "whole": { "parts": ["jar-of-honey-1", "jar-of-honey-2", "jar-of-honey-3", "jar-of-honey-4"], "around": [0], "above": [0] } },
+  "parts": {
+    "jar-of-honey-1": {
+      "color": "honey",
+      "blend": 3,
+      "boxes": [{ "at": [0, 13.2, 0], "size": [9.6, 12.72, 11.28], "roundness": 6 }, { "at": [0, 26.4, 0], "size": [7.2, 2.4, 7.68], "roundness": 1.2 }]
+    },
+    "jar-of-honey-2": { "color": "leather", "lighter": 0.5, "boxes": [{ "at": [1, 30.48, 0], "size": [8.88, 2.88, 9.36], "roundness": 1.44 }] },
+    "jar-of-honey-3": { "color": "glass", "lighter": 1, "balls": [{ "at": [10.08, 18, 6.72], "size": [0.6, 4.08, 1.44] }] },
+    "jar-of-honey-4": { "color": "honey", "lighter": 0.8, "sticks": [{ "points": [[9, 24, 6], [10, 17, 6.4]], "thickness": [1.8, 1.6] }] }
+  }
+}

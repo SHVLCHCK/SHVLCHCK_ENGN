@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon jar of honey",
+  "about": "A jar full of honey.",
+  "kind": "thing",
+  "themes": ["farm", "village"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 122, "height": 173 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

@@ -1,0 +1,49 @@
+// 270101_code
+// 270101_documentation
+using Shvlchck.Core;
+
+namespace Shvlchck.PictureLibrary.Drawing;
+
+/// <summary>Draws the pictures of the library from their recipes.</summary>
+internal static class RecipeDrawing
+{
+    /// <summary>Draws one picture.</summary>
+    /// <param name="libraryFolder">The data folder with the library, such as <c>editors/IMGEDTR/src/data</c>.</param>
+    /// <param name="picture">The picture.</param>
+    /// <returns>What came out, or null for a picture without a recipe.</returns>
+    /// <exception cref="ShvlchckException">Thrown when a file of the recipe has a mistake.</exception>
+    public static DrawnPicture? Draw(string libraryFolder, LibraryPicture picture)
+    {
+        if (picture.Card.Recipe is not PictureRecipe kind)
+        {
+            return null;
+        }
+
+        if (kind == PictureRecipe.Code)
+        {
+            return Cartoons.DrawByCode(picture.Name);
+        }
+
+        using GameData recipe = GameData.OpenFolder(
+            Path.Combine(libraryFolder, PictureShelf.GetPath(picture.Name, PictureShelf.RecipeFolder)));
+        RecipePaths paths = new(picture.Name);
+        string? shows = picture.Card.Shows;
+
+        return kind switch
+        {
+            PictureRecipe.Things => FromAbove.DrawThings(recipe, paths),
+            PictureRecipe.Grounds => FromAbove.DrawGrounds(recipe, paths),
+            PictureRecipe.Figure => FromAbove.DrawFigure(recipe, paths, shows),
+            PictureRecipe.Person => FromAbove.DrawPerson(recipe, paths, shows),
+            PictureRecipe.SideThings => FromTheSide.DrawThings(recipe, paths),
+            PictureRecipe.SideGround => FromTheSide.DrawGround(recipe, paths),
+            PictureRecipe.SideFigure => FromTheSide.DrawFigure(recipe, paths, shows),
+            PictureRecipe.SidePerson => FromTheSide.DrawPerson(recipe, paths, shows),
+            PictureRecipe.FarAway => FromTheSide.DrawFarAway(recipe),
+            PictureRecipe.CartoonFigure => Cartoons.DrawFigure(recipe, paths, picture.Card.ShowsWith ?? []),
+            PictureRecipe.CartoonThings => Cartoons.DrawThings(recipe, paths),
+            PictureRecipe.CartoonSurface => Cartoons.DrawSurface(recipe),
+            _ => throw new InvalidOperationException($"Nothing draws the recipe {kind}."),
+        };
+    }
+}

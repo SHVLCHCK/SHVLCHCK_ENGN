@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Lantern",
+  "about": "A dark iron lantern, and the light in it as a piece of its own.",
+  "kind": "thing",
+  "themes": ["farm", "burrow", "cellar"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 20, "height": 30 },
+  "game": "TurnedEarth",
+  "recipe": "things"
+}

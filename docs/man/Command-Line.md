@@ -27,6 +27,7 @@ Not keen on typing? [The shelf](../../editors/Shelf/docs/man/README.md), started
 | [figures](#figures) |
 | [song](#song) |
 | [effects](#effects) |
+| [pictures](#pictures) |
 | [manual](#manual) |
 | [shaders](#shaders) |
 | [help](#help) |
@@ -74,6 +75,7 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 | [`figures <program>`](#figures) | Draws figures with joints from plain blocks |
 | [`song <file> <wav>`](#song) | Turns a song into a WAV file |
 | [`effects <effect> <program>`](#effects) | Lists the special effects of the library, or copies one into a game |
+| [`pictures <options>`](#pictures) | Lists the pictures of our games that a new game can use |
 | [`manual <folder>`](#manual) | Makes web pages from a manual |
 | [`manual <folder> <file.html>`](#manual) | Makes a single web page from a manual, with everything inside |
 | [`shaders`](#shaders) | Converts the engine's shaders |
@@ -273,6 +275,30 @@ dotnet run --project tools/Shvlchck.Cli -- effects heavy-hit games/StarCatch
 This writes `data/effects/heavy-hit.json` and the sounds that the effect uses. The game keeps its copy, also when the library changes later. When the game has another file with one of these names, nothing is copied, and the command says which file it is. Put `--replace` at the end to replace it, which cannot be undone.
 
 [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows how the game plays it.
+
+## pictures
+
+Lists the pictures of our games that a new game can use, each with a sentence that says what can be seen, its style, its view and its size in pixels:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- pictures
+```
+
+Options make the list shorter, and they work together. This lists the plants in pixel art that are seen from above:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- pictures --kind plant --style pixel-art --view from-above
+```
+
+| Option | What it can be |
+|---|---|
+| `--kind <kind>` | `person`, `animal`, `house`, `plant`, `fence`, `thing`, `ground` or `far-away` |
+| `--theme <theme>` | Where it fits: `village`, `farm`, `meadow`, `forest`, `burrow`, `cellar`, `indoors`, `treasure` or `fight` |
+| `--style <style>` | `pixel-art`, `cartoon` or `realistic` |
+| `--view <view>` | `from-above`, `from-the-side` or `in-3d` |
+| `--reserved` | Only our main characters. They belong to our own stories, so the other lists leave them out, and a game gets one only when somebody asks for it |
+
+[The page with pictures](Pictures.md) shows what they look like. The pictures are in `editors/IMGEDTR/src/data/pictures`, a folder for each. To use one, copy its `.png` into the data folder of your game, and with it the `.json` of the same name, if there is one. That file says where the pieces or the movements are. In both, change the paths to the picture and to the schema. A command that does this for you will come later.
 
 ## manual
 

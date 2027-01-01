@@ -1,10 +1,11 @@
-// 261228_code
+// 270101_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework.Art;
-using Shvlchck.Games.Spadework.Art.Figures;
-using Shvlchck.Games.Spadework.Art.Scenery;
 using Shvlchck.Graphics;
+using Shvlchck.PixelArt.Side;
+using Shvlchck.PixelArt.Side.Figures;
+using Shvlchck.PixelArt.Side.Scenery;
 
 // The text files are in the folder art of the game, and the pictures belong in its data folder.
 if (args is not [string gameFolder])

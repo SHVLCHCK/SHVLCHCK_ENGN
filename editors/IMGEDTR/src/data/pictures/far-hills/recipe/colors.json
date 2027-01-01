@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../schemas/from-the-side/world-colors.schema.json",
+  "formatVersion": 1,
+  "light": { "x": 0.45, "y": 0.68, "z": 0.57, "lightAbove": 0.86, "darkBelow": 0.35 },
+  "materials": {
+    "sky": { "line": "#79aec4", "dark": "#97c3cd", "middle": "#bfd9d1", "light": "#efe3c4" },
+    "cloud": { "line": "#c3d9d8", "dark": "#cddfdb", "middle": "#e2ebe0", "light": "#f8f4e6" },
+    "farthestHills": { "line": "#a9cac9", "dark": "#b3d0ca", "middle": "#a5c8c8", "light": "#b4d3ce" },
+    "farHills": { "line": "#86b0b3", "dark": "#a0c3bd", "middle": "#8fb8b8", "light": "#a1c6c1" },
+    "farTrees": { "line": "#7aa6aa", "dark": "#82adb0", "middle": "#8cb6b7", "light": "#99c0bd" }
+  }
+}

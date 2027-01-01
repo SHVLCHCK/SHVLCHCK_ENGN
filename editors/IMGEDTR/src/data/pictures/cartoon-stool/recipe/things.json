@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 3.4,
+  "degreesFromAbove": 14,
+  "lines": { "color": "#1a0f14", "outside": 3, "inside": 2, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": { "whole": { "parts": ["stool-seat", "stool-legs"], "around": [28], "above": [30] } },
+  "parts": {
+    "stool-seat": { "color": "leather", "lighter": 0.2, "balls": [{ "at": [0, 14, 0], "size": [10, 2.6, 10] }] },
+    "stool-legs": {
+      "color": "wood",
+      "joinedWith": "stool-legs",
+      "sticks": [
+        { "points": [[5, 13, 0], [8, 0, 0]], "thickness": [1.6, 1.3] },
+        { "points": [[-3, 13, 5], [-5, 0, 8]], "thickness": [1.6, 1.3] },
+        { "points": [[-3, 13, -5], [-5, 0, -8]], "thickness": [1.6, 1.3] }
+      ]
+    }
+  }
+}

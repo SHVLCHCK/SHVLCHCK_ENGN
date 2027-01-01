@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon boar",
+  "about": "A boar that walks, attacks and falls.",
+  "kind": "animal",
+  "themes": ["forest", "fight"],
+  "style": "cartoon",
+  "view": "in3D",
+  "size": { "width": 112, "height": 110 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonFigure"
+}

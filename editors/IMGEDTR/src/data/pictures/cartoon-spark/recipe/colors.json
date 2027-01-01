@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": { "streak": { "dark": "#a99fae", "middle": "#e6dfe6", "light": "#ffffff" }, "gold": { "dark": "#a8711d", "middle": "#efb53a", "light": "#ffe07d" } }
+}

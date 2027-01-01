@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": {
+    "whole": { "parts": ["item-beekeeper-hat-1", "item-beekeeper-hat-2", "item-beekeeper-hat-3", "item-beekeeper-hat-4"], "around": [0], "above": [0] }
+  },
+  "parts": {
+    "item-beekeeper-hat-1": { "color": "honey", "lighter": 0.5, "balls": [{ "at": [0, 30, 0], "size": [9, 8, 10] }] },
+    "item-beekeeper-hat-2": { "color": "scarf", "boxes": [{ "at": [1, 25.6, 0], "size": [9.6, 1.7, 10.6], "roundness": 1.4 }] },
+    "item-beekeeper-hat-3": { "color": "honey", "lighter": 0.3, "balls": [{ "at": [0, 23, 0], "size": [14, 2.8, 20] }] },
+    "item-beekeeper-hat-4": {
+      "color": "streak",
+      "lighter": -0.5,
+      "boxes": [{ "at": [0, 12, 0], "size": [8, 9.6, 12], "roundness": 4 }],
+      "marks": [
+        { "color": "fur", "tone": "middle", "line": [[3, -8], [20, -8]], "thickness": 0.3 },
+        { "color": "fur", "tone": "middle", "line": [[3, -4], [20, -4]], "thickness": 0.3 },
+        { "color": "fur", "tone": "middle", "line": [[3, 0], [20, 0]], "thickness": 0.3 },
+        { "color": "fur", "tone": "middle", "line": [[3, 4], [20, 4]], "thickness": 0.3 },
+        { "color": "fur", "tone": "middle", "line": [[3, 8], [20, 8]], "thickness": 0.3 },
+        { "color": "fur", "tone": "middle", "line": [[7, -11], [7, 11]], "thickness": 0.3 },
+        { "color": "fur", "tone": "middle", "line": [[11, -11], [11, 11]], "thickness": 0.3 },
+        { "color": "fur", "tone": "middle", "line": [[15, -11], [15, 11]], "thickness": 0.3 }
+      ]
+    }
+  }
+}

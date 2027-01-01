@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon bee",
+  "about": "A bee that looks angry. One picture without movements.",
+  "kind": "animal",
+  "themes": ["meadow", "farm", "fight"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 136, "height": 129 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

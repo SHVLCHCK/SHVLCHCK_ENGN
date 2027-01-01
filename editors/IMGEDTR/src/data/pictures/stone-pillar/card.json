@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Stone pillar",
+  "about": "A round pillar of gray stones.",
+  "kind": "thing",
+  "themes": ["burrow", "cellar"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 44, "height": 86 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

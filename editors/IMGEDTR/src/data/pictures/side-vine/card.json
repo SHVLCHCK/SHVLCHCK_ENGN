@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Vine from the side",
+  "about": "A vine with leaves that hangs from the ceiling.",
+  "kind": "plant",
+  "themes": ["burrow", "forest"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 24, "height": 56 },
+  "game": "Spadework",
+  "recipe": "sideThings"
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../schemas/from-the-side/colors.schema.json",
+  "formatVersion": 1,
+  "outline": "#0f0c14",
+  "light": { "x": 0.35, "y": 0.72, "z": 0.6, "lightAbove": 0.86, "darkBelow": 0.38 },
+  "materials": {
+    "gold": { "line": "#6b3f0c", "dark": "#c9861a", "middle": "#f7c632", "light": "#fff3a6" },
+    "glow": { "line": "#c9861a", "dark": "#f0b84a", "middle": "#ffe08a", "light": "#fff8d8" }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Window",
+  "about": "A small window for a wall, and the light in it as a piece of its own.",
+  "kind": "thing",
+  "themes": ["farm", "indoors"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 28, "height": 16 },
+  "game": "TurnedEarth",
+  "recipe": "things"
+}

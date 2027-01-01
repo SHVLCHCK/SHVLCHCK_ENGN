@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon pickaxe",
+  "about": "A pickaxe with a wooden handle.",
+  "kind": "thing",
+  "themes": ["burrow", "treasure", "fight"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 192, "height": 193 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

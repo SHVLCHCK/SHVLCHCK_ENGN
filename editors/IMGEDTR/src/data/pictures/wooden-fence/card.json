@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Wooden fence",
+  "about": "A wooden fence with a piece for every way it can go on, and a gate that opens.",
+  "kind": "fence",
+  "themes": ["village", "farm", "meadow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 68, "height": 104 },
+  "game": "CommonGround",
+  "recipe": "things"
+}

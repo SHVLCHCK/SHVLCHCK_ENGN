@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "scarf": { "dark": "#8c1c22", "middle": "#cf3335", "light": "#ee5a4d" },
+    "jacket": { "dark": "#5e3a26", "middle": "#93613d", "light": "#b98353" },
+    "gold": { "dark": "#a8711d", "middle": "#efb53a", "light": "#ffe07d" },
+    "metal": { "dark": "#7788a3", "middle": "#b7c6da", "light": "#eef5ff" },
+    "leaf": { "dark": "#4a8230", "middle": "#7fc046", "light": "#b6e66c" }
+  }
+}

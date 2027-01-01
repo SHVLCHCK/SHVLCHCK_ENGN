@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon bush",
+  "about": "A round green bush with red berries.",
+  "kind": "plant",
+  "themes": ["meadow", "village"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 128, "height": 128 },
+  "game": "MarbleRun",
+  "recipe": "code"
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../schemas/from-above/things.schema.json",
+  "formatVersion": 1,
+  "seed": 3,
+  "things": {
+    "whole": {
+      "width": 40,
+      "height": 40,
+      "below": 6,
+      "tilesWide": 1,
+      "tilesDeep": 1,
+      "isFlat": false,
+      "hasLine": true,
+      "shadow": [1, 5, 17, 6],
+      "layers": [
+        { "material": "stone", "shape": "balls", "points": [[0, 14, 16, 14]] },
+        { "material": "stone", "shape": "balls", "points": [[-3, 18, 11, 9]] },
+        { "material": "stone", "shape": "line", "points": [[6, 22], [8, 15], [4, 9]], "tone": "dark" },
+        { "material": "leaf", "shape": "balls", "points": [[-9, 5, 5, 3], [10, 4, 4, 2]], "tone": "dark" }
+      ]
+    }
+  }
+}

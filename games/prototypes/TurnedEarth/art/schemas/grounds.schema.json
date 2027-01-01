@@ -233,6 +233,12 @@
               "length"
             ],
             "additionalProperties": false
+          },
+          "seed": {
+            "description": "A seed of its own, so that it looks the same in another file. Left out, it gets one from the seed of the file.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200000
           }
         },
         "required": [

@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../../schemas/cartoon/figure.schema.json",
+  "formatVersion": 2,
+  "pixelsPerUnit": 5,
+  "degreesFromAbove": 0,
+  "lines": { "color": "#1a0f14", "outside": 4, "inside": 2.6, "depthForLine": 5 },
+  "light": { "from": [0.72, 0.7], "lightFrom": 0.88, "darkBelow": 0.42 },
+  "height": 40,
+  "build": { "joints": { "ground": { "at": [0, 0, 0] } }, "parts": [{ "picture": "whole", "on": "ground" }] },
+  "pictures": { "whole": { "parts": ["bee-1", "bee-2", "bee-3"], "around": [0], "above": [0] } },
+  "parts": {
+    "bee-1": {
+      "color": "streak",
+      "balls": [
+        { "at": [-1, 21.46, 1.1], "size": [1.76, 7.04, 3.74], "turned": [0, -24, 0] },
+        { "at": [-2, 20.8, -4.4], "size": [1.76, 5.94, 3.3], "turned": [0, 24, 0] }
+      ]
+    },
+    "bee-2": { "color": "gold", "balls": [{ "at": [0, 12, 0], "size": [7.26, 7.7, 11] }] },
+    "bee-3": {
+      "color": "eye",
+      "sticks": [
+        { "points": [[3.96, 18.82, 1.54], [7.04, 12, 1.98], [3.96, 5.4, 1.54]], "thickness": [1.38, 1.38, 1.38] },
+        { "points": [[3.3, 17.28, 6.6], [5.5, 12, 7.04], [3.3, 6.94, 6.6]], "thickness": [1.26, 1.26, 1.26] },
+        { "points": [[0, 12, 9.9], [0, 10.9, 14.3]], "thickness": [1.54, 0.22] }
+      ],
+      "balls": [{ "at": [6.16, 13.98, -6.16], "size": [1.1, 2.09, 1.43] }]
+    }
+  }
+}

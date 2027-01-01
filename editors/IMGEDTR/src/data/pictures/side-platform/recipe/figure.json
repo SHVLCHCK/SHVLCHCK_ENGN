@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../schemas/from-the-side/figure.schema.json",
+  "formatVersion": 1,
+  "frame": { "width": 64, "height": 80, "feetX": 32, "feetY": 74 },
+  "parts": [
+    {
+      "name": "plank",
+      "x": 0,
+      "y": 0,
+      "hasLine": false,
+      "layers": [
+        { "material": "wood", "tone": "middle", "shape": "area", "points": [[-16, 20], [16, 20], [16, 32], [-16, 32]] },
+        { "material": "wood", "tone": "light", "shape": "area", "points": [[-16, 29], [16, 29], [16, 31], [-16, 31]] },
+        { "material": "wood", "tone": "dark", "shape": "area", "points": [[-16, 21], [16, 21], [16, 24], [-16, 24]] },
+        { "material": "wood", "tone": "line", "shape": "area", "points": [[-16, 31], [16, 31], [16, 32], [-16, 32]] },
+        { "material": "wood", "tone": "line", "shape": "area", "points": [[-16, 20], [16, 20], [16, 21], [-16, 21]] },
+        { "material": "wood", "tone": "line", "shape": "area", "points": [[-1, 21], [0, 21], [0, 31], [-1, 31]] },
+        {
+          "material": "wood",
+          "tone": "dark",
+          "shape": "pixels",
+          "points": [[-10, 26], [-9, 26], [-8, 26], [5, 27], [6, 27], [10, 25], [11, 25], [12, 25]]
+        }
+      ]
+    },
+    {
+      "name": "plank-left-end",
+      "x": 0,
+      "y": 0,
+      "hasLine": false,
+      "layers": [
+        { "material": "iron", "tone": "line", "shape": "area", "points": [[-16, 19], [-9, 19], [-9, 33], [-16, 33]] },
+        { "material": "iron", "tone": "middle", "shape": "area", "points": [[-15, 20], [-10, 20], [-10, 32], [-15, 32]] },
+        { "material": "iron", "tone": "light", "shape": "area", "points": [[-15, 30], [-10, 30], [-10, 32], [-15, 32]] },
+        { "material": "iron", "tone": "line", "shape": "pixels", "points": [[-13, 25], [-12, 25], [-13, 26], [-12, 26]] }
+      ]
+    },
+    {
+      "name": "plank-right-end",
+      "x": 0,
+      "y": 0,
+      "hasLine": false,
+      "layers": [
+        { "material": "iron", "tone": "line", "shape": "area", "points": [[9, 19], [16, 19], [16, 33], [9, 33]] },
+        { "material": "iron", "tone": "middle", "shape": "area", "points": [[10, 20], [15, 20], [15, 32], [10, 32]] },
+        { "material": "iron", "tone": "light", "shape": "area", "points": [[10, 30], [15, 30], [15, 32], [10, 32]] },
+        { "material": "iron", "tone": "line", "shape": "pixels", "points": [[12, 25], [13, 25], [12, 26], [13, 26]] }
+      ]
+    }
+  ],
+  "motions": {
+    "left": { "frames": 1, "framesPerSecond": 1, "repeats": true, "moments": [], "shows": ["plank", "plank-left-end"], "moves": {} },
+    "middle": { "frames": 1, "framesPerSecond": 1, "repeats": true, "moments": [], "shows": ["plank"], "moves": {} },
+    "right": { "frames": 1, "framesPerSecond": 1, "repeats": true, "moments": [], "shows": ["plank", "plank-right-end"], "moves": {} },
+    "alone": { "frames": 1, "framesPerSecond": 1, "repeats": true, "moments": [], "shows": ["plank", "plank-left-end", "plank-right-end"], "moves": {} }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Tunnel ground",
+  "about": "Tunnels with a road, a stone floor, gravel, loose earth, water, a ditch and walls of earth.",
+  "kind": "ground",
+  "themes": ["burrow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 256, "height": 256 },
+  "game": "TurnedEarth",
+  "recipe": "grounds"
+}

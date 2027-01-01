@@ -59,8 +59,10 @@
     <Project Path="src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
   </Folder>
   <Folder Name="/tools/">
+    <Project Path="tools/Shvlchck.CartoonArt/Shvlchck.CartoonArt.csproj" />
     <Project Path="tools/Shvlchck.Cli/Shvlchck.Cli.csproj" />
     <Project Path="tools/Shvlchck.Measuring/Shvlchck.Measuring.csproj" />
+    <Project Path="tools/Shvlchck.PictureLibrary/Shvlchck.PictureLibrary.csproj" />
     <Project Path="tools/Shvlchck.PixelArt/Shvlchck.PixelArt.csproj" />
   </Folder>
   <Folder Name="/games/">
@@ -97,6 +99,7 @@
     <Project Path="games/Spaces/src/Spaces.csproj" />
   </Folder>
   <Folder Name="/editors/">
+    <Project Path="editors/IMGEDTR/art/IMGEDTR.Art.csproj" />
     <Project Path="editors/SFXEDTR/art/SFXEDTR.Art.csproj" />
     <Project Path="editors/SFXEDTR/manual/SFXEDTR.Manual.csproj" />
     <Project Path="editors/Shelf/src/Shelf.csproj" />
@@ -141,6 +144,7 @@
     <Project Path="tests/Shvlchck.Panels.Tests/Shvlchck.Panels.Tests.csproj" />
     <Project Path="tests/Shvlchck.Particles.Tests/Shvlchck.Particles.Tests.csproj" />
     <Project Path="tests/Shvlchck.Physics.Tests/Shvlchck.Physics.Tests.csproj" />
+    <Project Path="tests/Shvlchck.PictureLibrary.Tests/Shvlchck.PictureLibrary.Tests.csproj" />
     <Project Path="tests/Shvlchck.Platform.Tests/Shvlchck.Platform.Tests.csproj" />
     <Project Path="tests/Shvlchck.Platforming.Tests/Shvlchck.Platforming.Tests.csproj" />
     <Project Path="tests/Shvlchck.Quests.Tests/Shvlchck.Quests.Tests.csproj" />

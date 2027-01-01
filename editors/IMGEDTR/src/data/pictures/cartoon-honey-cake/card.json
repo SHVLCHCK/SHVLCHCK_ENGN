@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon honey cake",
+  "about": "A piece of cake with honey, cream and a cherry.",
+  "kind": "thing",
+  "themes": ["indoors", "village", "treasure"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 184, "height": 159 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

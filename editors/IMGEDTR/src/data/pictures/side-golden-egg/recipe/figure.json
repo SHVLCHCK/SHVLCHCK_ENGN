@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../schemas/from-the-side/figure.schema.json",
+  "formatVersion": 1,
+  "frame": { "width": 64, "height": 80, "feetX": 32, "feetY": 74 },
+  "parts": [
+    {
+      "name": "egg",
+      "x": 0,
+      "y": 16,
+      "layers": [
+        { "material": "gold", "shape": "round", "points": [[0, 0], [8.5, 11]] },
+        { "material": "gold", "tone": "light", "shape": "area", "points": [[1, 8], [4, 7], [5, 3], [3, 4]] },
+        { "material": "gold", "tone": "dark", "shape": "line", "thickness": 1.4, "points": [[-8, -2], [-4, -4], [0, -2], [4, -4], [8, -2]] }
+      ]
+    },
+    {
+      "name": "egg-spark",
+      "parent": "egg",
+      "x": 8,
+      "y": 10,
+      "hasLine": false,
+      "layers": [
+        { "material": "glow", "tone": "light", "shape": "line", "thickness": 1.3, "points": [[0, -4], [0, 4]] },
+        { "material": "glow", "tone": "light", "shape": "line", "thickness": 1.3, "points": [[-4, 0], [4, 0]] }
+      ]
+    },
+    {
+      "name": "egg-spark-two",
+      "parent": "egg",
+      "x": -9,
+      "y": -3,
+      "hasLine": false,
+      "layers": [
+        { "material": "glow", "tone": "light", "shape": "line", "thickness": 1.3, "points": [[0, -3], [0, 3]] },
+        { "material": "glow", "tone": "light", "shape": "line", "thickness": 1.3, "points": [[-3, 0], [3, 0]] }
+      ]
+    }
+  ],
+  "motions": {
+    "floating": {
+      "frames": 120,
+      "framesPerSecond": 60,
+      "repeats": true,
+      "moments": [],
+      "shows": ["egg", "egg-spark", "egg-spark-two"],
+      "moves": {
+        "egg": { "keys": [{ "at": 0, "y": 0 }, { "at": 30, "y": 3, "angle": 5 }, { "at": 60, "y": 0 }, { "at": 90, "y": 3, "angle": -5 }] },
+        "egg-spark": { "keys": [{ "at": 0, "wide": 0, "high": 0 }, { "at": 14, "wide": 1, "high": 1 }, { "at": 28, "wide": 0, "high": 0 }] },
+        "egg-spark-two": { "keys": [{ "at": 60, "wide": 0, "high": 0 }, { "at": 74, "wide": 1, "high": 1 }, { "at": 88, "wide": 0, "high": 0 }] }
+      }
+    }
+  }
+}

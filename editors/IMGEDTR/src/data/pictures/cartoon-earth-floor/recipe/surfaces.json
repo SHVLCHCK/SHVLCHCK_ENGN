@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../schemas/cartoon/surfaces.schema.json",
+  "formatVersion": 1,
+  "size": 256,
+  "earth": {
+    "floor": {
+      "seed": 11,
+      "dark": "#5a4036",
+      "middle": "#64483b",
+      "light": "#6e5042",
+      "patches": 5,
+      "shares": [0.4, 0.4],
+      "pebbles": 16,
+      "pebbleSize": 0.026,
+      "pebbleColor": "#8a6c5a"
+    }
+  },
+  "walls": {},
+  "panels": {}
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../schemas/cartoon/surfaces.schema.json",
+  "formatVersion": 1,
+  "size": 256,
+  "earth": {},
+  "walls": {
+    "roof-tiles": {
+      "seed": 25,
+      "rows": 8,
+      "stonesInARow": 8,
+      "gap": 0.1,
+      "gapColor": "#665a60",
+      "stones": ["#e8dede", "#fff6f4", "#d6caca"],
+      "edges": 0.35,
+      "unevenness": 0.2
+    }
+  },
+  "panels": {}
+}

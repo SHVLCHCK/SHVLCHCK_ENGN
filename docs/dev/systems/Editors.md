@@ -8,7 +8,7 @@
 
 </div>
 
-Editors make things that games use. They are in `editors/` and are built with the engine like a game. There are two today: **SFXEDTR** for special effects, and **the shelf**, which shows our editors and games as cartridges and starts new games. **IMGEDTR**, for images, and the rebuilt Soundtrack Editor come later, as [the plan](../Plan.md) says.
+Editors make things that games use. They are in `editors/` and are built with the engine like a game. There are two today: **SFXEDTR** for special effects, and **the shelf**, which shows our editors and games as cartridges and starts new games. **IMGEDTR**, for images, has its [library of pictures](../../man/Pictures.md) already, but the editor itself comes later, like the rebuilt Soundtrack Editor. [The plan](../Plan.md) says when.
 
 ## Libraries
 
@@ -38,6 +38,17 @@ None. Editors are programs, and games never use their code.
 - **The table of all effects in the manual is made by a test,** and the pictures of the manual by `dotnet run --project editors/SFXEDTR/manual`. A step that changes the editor changes its manual and pictures too.
 - **Bold text in the manual is only for names on the screen.** F1 opens the manual.
 
+**The library of pictures**
+
+- **It is in `editors/IMGEDTR/src/data/pictures`,** because it is the data of the editor that will show it. It stays when the old games leave, `export` puts it into the download of IMGEDTR, and no game refers to it, because a game gets a copy.
+- **Each picture is a folder:** a card, the picture with the file for its movements or pieces, and the recipe from which a program draws it again. The eight cartoon plants and stones of Marble Run are drawn by code, and their cards say `code`.
+- **A recipe is a file of the same kind as in the `art` folders of the games,** with only what one picture needs. Changing its colors changes no other picture.
+- **The drawing code is in three tools:** `PixelArt`, `CartoonArt` and `PictureLibrary`. The games draw with the first two as well.
+- **A set is a picture whose pieces have roles.** The roles of the fence are the ways it can go on, as `Shvlchck.MapViews` names them.
+- **Reserved pictures are our main characters.** No list shows them unless somebody asks.
+- **[The page with every picture](../../man/Pictures.md) is made from the cards,** and a test says when it is old.
+- **The command `pictures` reads only the cards.** It shares their code as source, because the tools that draw need SDL3, which `setup` may not have brought yet.
+
 **The shelf**
 
 - **`data/cartridges.json` lists the cartridges,** each a PNG of 346 by 461 pixels.
@@ -48,12 +59,15 @@ None. Editors are programs, and games never use their code.
 
 - SFXEDTR and the effects library have about 4,200 tests, more than all old games together. Step F14 looks for some that check the same thing twice.
 - A curve has at most 24 points.
-- SFXEDTR builds with two files of Marble Run, and its fighters come from Turned Earth. Step F12 has to move both first.
+- The files of SFXEDTR's fighters name the schemas of Turned Earth. Step F12 has to lead them to those of the library of pictures, which are the same.
+- Nothing copies a picture into a game yet. Until step F18, somebody has to copy the files and change two paths in them.
+- Few houses, one fence and no realistic pictures are in the library.
+- Drawing the whole library takes about a minute and a half, so name the pictures that changed.
 
 ## Read next
 
 - [The manual of SFXEDTR](../../../editors/SFXEDTR/docs/man/README.md) and [the list of editors](../../../editors/README.md)
-- [The rules for SFXEDTR](../../../.github/agents/SHVLCHCK-Effects.agent.md), and [how to change the shelf](../DEVELOPMENT.md#change-the-shelf)
+- [The rules for SFXEDTR](../../../.github/agents/SHVLCHCK-Effects.agent.md), [the rules for the pictures](../../../.github/agents/SHVLCHCK-Pictures.agent.md), [how to add a picture](../DEVELOPMENT.md#the-library-of-pictures), and [how to change the shelf](../DEVELOPMENT.md#change-the-shelf)
 
 **History:** steps 78, 79, 82b, 83, 87, 98 to 100, 102, in [the old design document](../Engine-Design.md#the-history-of-the-steps).
 

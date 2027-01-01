@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -139,13 +139,20 @@ public sealed partial class GamesListTests
 
     /// <summary>
     /// Gets the way to every program from the folder of its list. Our own games are one folder deeper than other programs, in
-    /// games/prototypes.
+    /// games/prototypes. A folder is a program once it has a project in src. IMGEDTR has only its data so far, so it is none yet.
     /// </summary>
     private static IEnumerable<string> FindPrograms(string folder)
     {
         return Directory.GetDirectories(folder)
             .SelectMany(program => Path.GetFileName(program) == "prototypes" ? Directory.GetDirectories(program) : [program])
+            .Where(HasProject)
             .Select(program => Path.GetRelativePath(folder, program).Replace('\\', '/'));
+    }
+
+    private static bool HasProject(string program)
+    {
+        string source = Path.Combine(program, "src");
+        return Directory.Exists(source) && Directory.EnumerateFiles(source, "*.csproj").Any();
     }
 
     /// <summary>The links to files of the repository, without the part of the page after a #.</summary>

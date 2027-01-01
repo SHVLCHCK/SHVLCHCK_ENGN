@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Tall grass from the side",
+  "about": "A tuft of tall grass.",
+  "kind": "plant",
+  "themes": ["meadow"],
+  "style": "pixelArt",
+  "view": "fromTheSide",
+  "size": { "width": 20, "height": 20 },
+  "game": "Spadework",
+  "recipe": "sideThings"
+}

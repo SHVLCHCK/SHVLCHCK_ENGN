@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Cartoon cracked bell",
+  "about": "A golden bell with a crack.",
+  "kind": "thing",
+  "themes": ["treasure", "village"],
+  "style": "cartoon",
+  "view": "fromTheSide",
+  "size": { "width": 158, "height": 229 },
+  "game": "ActionRoguelite",
+  "recipe": "cartoonThings"
+}

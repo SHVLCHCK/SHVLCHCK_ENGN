@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Burrow hole",
+  "about": "A large hole with roots that leads under the ground.",
+  "kind": "thing",
+  "themes": ["forest", "burrow"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 60, "height": 48 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

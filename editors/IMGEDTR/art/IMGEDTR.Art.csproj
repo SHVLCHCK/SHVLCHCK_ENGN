@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Draws the library of pictures from its recipes, and makes the page that shows them. docs/dev/DEVELOPMENT.md says how to start it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Editors.IMGEDTR.Art</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../tools/Shvlchck.PictureLibrary/Shvlchck.PictureLibrary.csproj" />
+  </ItemGroup>
+
+</Project>

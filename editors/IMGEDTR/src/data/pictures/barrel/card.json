@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Barrel",
+  "about": "A wooden barrel with two iron bands.",
+  "kind": "thing",
+  "themes": ["village", "farm", "cellar"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 36, "height": 50 },
+  "game": "DeepSett",
+  "recipe": "things"
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../schemas/cartoon/colors.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "streak": { "dark": "#a99fae", "middle": "#e6dfe6", "light": "#ffffff" },
+    "scarf": { "dark": "#8c1c22", "middle": "#cf3335", "light": "#ee5a4d" },
+    "fur": { "dark": "#433a4e", "middle": "#6f6380", "light": "#9b8fac" },
+    "honey": { "dark": "#b06a12", "middle": "#f0a020", "light": "#ffd257" }
+  }
+}

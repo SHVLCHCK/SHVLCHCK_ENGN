@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schemas/picture-card.schema.json",
+  "formatVersion": 1,
+  "name": "Crate",
+  "about": "A closed wooden crate.",
+  "kind": "thing",
+  "themes": ["village", "farm", "cellar"],
+  "style": "pixelArt",
+  "view": "fromAbove",
+  "size": { "width": 36, "height": 46 },
+  "game": "DeepSett",
+  "recipe": "things"
+}
