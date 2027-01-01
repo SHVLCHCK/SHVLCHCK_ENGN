@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Globalization;
 using Shvlchck.Core;
@@ -176,8 +176,8 @@ internal sealed record HeadlessArguments : GameArguments
         return text.Split('x') is [string width, string height]
             && int.TryParse(width, NumberStyles.None, CultureInfo.InvariantCulture, out int pixelsWide)
             && int.TryParse(height, NumberStyles.None, CultureInfo.InvariantCulture, out int pixelsHigh)
-            && pixelsWide is >= 1 and <= Graphics.Image.MaximumSize
-            && pixelsHigh is >= 1 and <= Graphics.Image.MaximumSize
+            && pixelsWide is >= 1 and <= Graphics.Image.LargestSize
+            && pixelsHigh is >= 1 and <= Graphics.Image.LargestSize
                 ? new ScreenSize(pixelsWide, pixelsHigh)
                 : throw new WrongArgumentsException($"--size is '{text}'. It must be a width and a height in pixels, such as 1280x720.");
     }

@@ -1,5 +1,5 @@
-// 261230_code
-// 261227_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
 using Shvlchck.Voices.Files;
@@ -49,7 +49,7 @@ public sealed class VoiceBank
 
     /// <summary>Reads the file of the voice editor and the game's own pronunciations.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The file of the editor. It is called <c>voices.json</c>, in any folder of the data.</param>
+    /// <param name="fileName">The file of the editor. It is called <c>voices.json</c>, in any folder of the data.</param>
     /// <param name="pronunciationNames">
     /// Files with more words, such as <c>voices/words.json</c>. When a word is in several files, the last one counts, and each counts
     /// more than the file of the editor. See <see cref="PronunciationsFile"/>.
@@ -59,22 +59,22 @@ public sealed class VoiceBank
     /// Thrown when a file is missing, was saved by another version of the editor, has mistakes or has another name than
     /// <c>voices.json</c>. The message lists all mistakes.
     /// </exception>
-    public static VoiceBank Load(GameData data, string name, params ReadOnlySpan<string> pronunciationNames)
+    public static VoiceBank Load(GameData data, string fileName, params ReadOnlySpan<string> pronunciationNames)
     {
         ArgumentNullException.ThrowIfNull(data);
-        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(fileName);
 
-        if (!IsVoicesFile(name))
+        if (!IsVoicesFile(fileName))
         {
             // The check command finds the mistakes in voices only by this name.
             throw new ShvlchckException(
                 VoiceErrorCodes.WrongFileName,
-                $"'{name}' is not the name of a file with voices. The file must be called {VoicesFileReader.FileName}, as the voice "
+                $"'{fileName}' is not the name of a file with voices. The file must be called {VoicesFileReader.FileName}, as the voice "
                     + $"editor exports it, such as voices/{VoicesFileReader.FileName}. Rename the file, and then correct its name where "
                     + "the game uses it.");
         }
 
-        VoiceBank bank = data.ReadChecked(() => Read(data.ReadBytes(name), name, data.Describe(name)));
+        VoiceBank bank = data.ReadChecked(() => Read(data.ReadBytes(fileName), fileName, data.Describe(fileName)));
 
         foreach (string pronunciationName in pronunciationNames)
         {

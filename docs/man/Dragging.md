@@ -42,7 +42,7 @@ In a bag of several rows, going to the next square one after the other is tiring
 | Member | What the game supplies |
 |---|---|
 | `GetThingAt` | What lies in a place, as a member of `Things`, or null when it is empty |
-| `GetMiddle` | The middle of a place on the picture, in pixels |
+| `GetCenter` | The middle of a place on the picture, in pixels |
 
 Then set `StepsRight` and `StepsUp` to −1, 0 or 1, and leave `StepsToNext` at 0. The keys go to the nearest place in that direction, also into another field of squares beside or below. While nothing is carried, they stop at empty squares too, and `KeyPlace` says where they are. While something is carried, they leave out places that refuse it.
 

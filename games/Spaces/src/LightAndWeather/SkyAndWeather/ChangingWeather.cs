@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -19,7 +19,7 @@ internal sealed class ChangingWeather
 
     public ChangingWeather(GameData data, SkyFile file)
     {
-        weathers = [.. file.Weathers.Select(choice => choice.File is string name ? EffectWeather.Read(data, name) : null)];
+        weathers = [.. file.Weathers.Select(choice => choice.File is string name ? EffectWeather.Load(data, name) : null)];
         secondsToChange = file.SecondsToChange;
         current = weathers.FirstOrDefault(weather => weather is not null)
             ?? throw DataMistake.In(SkyFile.FileName, "At least one of 'weathers' needs a file.");

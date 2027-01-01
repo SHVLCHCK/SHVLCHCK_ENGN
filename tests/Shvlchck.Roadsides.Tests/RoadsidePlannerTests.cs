@@ -99,11 +99,11 @@ public sealed class RoadsidePlannerTests
 
         for (float distance = 1f; distance < Land.Line.Length; distance += 3f)
         {
-            Vector3 eye = Land.Line.GetPlace(distance).Middle + (Vector3.UnitY * 2f);
+            Vector3 eye = Land.Line.GetPlace(distance).Center + (Vector3.UnitY * 2f);
 
             foreach (float ahead in new[] { 20f, 30f, 40f, 50f })
             {
-                Vector3 way = Land.Line.GetPlace(distance + ahead).Middle + (Vector3.UnitY * 0.5f) - eye;
+                Vector3 way = Land.Line.GetPlace(distance + ahead).Center + (Vector3.UnitY * 0.5f) - eye;
                 Assert.Null(world.LookAlong(eye, Vector3.Normalize(way), way.Length()));
             }
         }
@@ -124,7 +124,7 @@ public sealed class RoadsidePlannerTests
             // The road goes clockwise, so each corner goes to the right, and its outer side is the left one.
             RoadPosition position = Land.Line.FindNearest(sign.Foot);
             Vector3 front = Vector3.Transform(Vector3.UnitZ, sign.Rotation);
-            Vector3 toDriver = Vector3.Normalize(Land.Line.GetPlace(position.Place.Distance - 30f).Middle - sign.Foot);
+            Vector3 toDriver = Vector3.Normalize(Land.Line.GetPlace(position.Place.Distance - 30f).Center - sign.Foot);
             Assert.True(position.ToRight < 0f);
             Assert.False(sign.IsForLeftCorner);
             Assert.InRange(Vector3.Dot(front, toDriver), 0.9f, 1f);

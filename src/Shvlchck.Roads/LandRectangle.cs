@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261226_documentation
 namespace Shvlchck.Roads;
 
@@ -13,10 +13,10 @@ internal sealed record LandRectangle(double Left, double Near, int Columns, int 
     /// <summary>Finds the smallest rectangle that has enough land on each side of a road.</summary>
     public static LandRectangle Around(RoadLine line, double margin, double fieldSize)
     {
-        double left = RoundDown(line.Places.Min(place => place.Middle.X - place.HalfWidth) - margin, fieldSize);
-        double far = RoundDown(line.Places.Min(place => place.Middle.Z - place.HalfWidth) - margin, fieldSize);
-        double right = line.Places.Max(place => place.Middle.X + place.HalfWidth) + margin;
-        double near = line.Places.Max(place => place.Middle.Z + place.HalfWidth) + margin;
+        double left = RoundDown(line.Places.Min(place => place.Center.X - place.HalfWidth) - margin, fieldSize);
+        double far = RoundDown(line.Places.Min(place => place.Center.Z - place.HalfWidth) - margin, fieldSize);
+        double right = line.Places.Max(place => place.Center.X + place.HalfWidth) + margin;
+        double near = line.Places.Max(place => place.Center.Z + place.HalfWidth) + margin;
         int columns = (int)Math.Ceiling((right - left) / fieldSize);
         int rows = (int)Math.Ceiling((near - far) / fieldSize);
         return new LandRectangle(left, far + (rows * fieldSize), columns, rows, fieldSize);

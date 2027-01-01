@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -39,13 +39,13 @@ internal sealed class VisitShow
         found = Read(look.Found);
         ate = Read(look.Ate);
         upgraded = Read(look.Upgraded);
-        lastHeart = EffectScreen.Read(data, look.LastHeart);
+        lastHeart = EffectScreen.Load(data, look.LastHeart);
         lastHeart.HideAtOnce();
         lastHeartShare = look.LastHeartShare;
 
         Effect Read(string fileName)
         {
-            Effect effect = Effect.Read(data, fileName, ArtStyle.Cartoon);
+            Effect effect = Effect.Load(data, fileName, ArtStyle.Cartoon);
             player.Prepare(effect);
             return effect;
         }

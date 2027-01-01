@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -644,7 +644,7 @@ public sealed class FlatWeather(Weather weather)
             SoftTop = isOnGround ? 0.9f : 0f,
             Carried = carriedFog[number] + (middle * (1f - parallax)),
             Seconds = shownSeconds,
-            Chance = isNear ? 0.7f : 0.2f,
+            Seed = isNear ? 0.7f : 0.2f,
             Look = Look,
             Layer = isNear ? NearLayer : FarLayer,
         };

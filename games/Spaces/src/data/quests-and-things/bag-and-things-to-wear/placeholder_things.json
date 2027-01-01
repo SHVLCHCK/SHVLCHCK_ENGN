@@ -1,29 +1,29 @@
 {
   "$schema": "../../../../../../schemas/inventory.schema.json",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "things": {
     "yellow-block": {
       "name": "Yellow block",
-      "sentence": "It does nothing. Up to three lie in one square.",
+      "about": "It does nothing. Up to three lie in one square.",
       "kind": "block",
       "picture": "quests-and-things/bag-and-things-to-wear/placeholder_yellow-block.png",
       "mostInSquare": 3
     },
     "blue-hat": {
       "name": "Blue hat",
-      "sentence": "It belongs on the head.",
+      "about": "It belongs on the head.",
       "kind": "hat",
       "picture": "quests-and-things/bag-and-things-to-wear/placeholder_blue-hat.png"
     },
     "red-boots": {
       "name": "Red boots",
-      "sentence": "They belong on the feet.",
+      "about": "They belong on the feet.",
       "kind": "boots",
       "picture": "quests-and-things/bag-and-things-to-wear/placeholder_red-boots.png"
     },
     "green-boots": {
       "name": "Green boots",
-      "sentence": "They belong on the feet, too.",
+      "about": "They belong on the feet, too.",
       "kind": "boots",
       "picture": "quests-and-things/bag-and-things-to-wear/placeholder_green-boots.png"
     }

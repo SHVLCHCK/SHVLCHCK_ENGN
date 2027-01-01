@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -87,7 +87,7 @@ internal sealed record HillsideLook
     public required string GoalSound { get; init; }
 
     [DataValue("The sounds of the fight.")]
-    public required FightSoundsLook Sounds { get; init; }
+    public required FightSoundSettings Sounds { get; init; }
 }
 
 /// <summary>The code that .NET generates for reading and writing the files of the hillside.</summary>

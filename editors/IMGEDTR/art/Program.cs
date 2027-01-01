@@ -13,7 +13,7 @@ if (args is not [string engineFolder, .. string[] names])
 try
 {
     int count = LibraryWriter.Save(engineFolder, names);
-    Console.WriteLine($"Drew {count} pictures in {PictureShelf.DataFolder}/{PictureShelf.Folder}, and the page that shows them");
+    Console.WriteLine($"Drew {count} pictures in {LibraryPictures.DataFolder}/{LibraryPictures.Folder}, and the page that shows them");
     return 0;
 }
 catch (ShvlchckException exception)

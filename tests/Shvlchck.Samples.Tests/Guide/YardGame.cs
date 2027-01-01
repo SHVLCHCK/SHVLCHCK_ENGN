@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -35,10 +35,10 @@ internal sealed class YardGame(GameStart start) : Game
         ball = devices.Graphics.CreateMesh(MeshData.CreateBall(BallSize / 2f, 48));
         box = devices.Graphics.CreateMesh(MeshData.CreateBox(Vector3.One));
 
-        gold = EffectSurface.Read(start.Data, "effects/gold.json");
-        glass = EffectSurface.Read(start.Data, "effects/clear-glass.json");
-        paving = EffectSurface.Read(start.Data, "effects/paving.json");
-        lava = EffectSurface.Read(start.Data, "effects/lava.json");
+        gold = EffectSurface.Load(start.Data, "effects/gold.json");
+        glass = EffectSurface.Load(start.Data, "effects/clear-glass.json");
+        paving = EffectSurface.Load(start.Data, "effects/paving.json");
+        lava = EffectSurface.Load(start.Data, "effects/lava.json");
 
         // A solid ball of glass is as thick as it is wide.
         glass.Material.Thickness = BallSize;

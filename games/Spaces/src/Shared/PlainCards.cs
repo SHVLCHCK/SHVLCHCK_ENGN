@@ -103,15 +103,15 @@ internal sealed class PlainCards : IDisposable
         Movement.Step(View);
         isBehind = false;
 
-        foreach (CardMoment moment in Movement.Moments)
+        foreach (CardEvent moment in Movement.Events)
         {
-            if (moment.Kind != CardMomentKind.Arrived)
+            if (moment.Kind != CardEventKind.Arrived)
             {
-                tools.Mixer.PlayEffect(moment.Kind == CardMomentKind.SetOff ? setOffSound : turnSound);
+                tools.Mixer.PlayEffect(moment.Kind == CardEventKind.SetOff ? setOffSound : turnSound);
             }
         }
 
-        Movement.ClearMoments();
+        Movement.ClearEvents();
 
         if (!Movement.IsMoving)
         {
@@ -173,7 +173,7 @@ internal sealed class PlainCards : IDisposable
 
             if (counted.Contains(place))
             {
-                Write(frame, Movement.CountLying(place).ToString(CultureInfo.InvariantCulture), spot.Middle - new Vector2(0f, size.Y * 0.75f), Look.CountTiles, Look.Front, layer: 2);
+                Write(frame, Movement.CountLying(place).ToString(CultureInfo.InvariantCulture), spot.Center - new Vector2(0f, size.Y * 0.75f), Look.CountTiles, Look.Front, layer: 2);
             }
         }
 
@@ -215,18 +215,18 @@ internal sealed class PlainCards : IDisposable
         DrawPart(frame, flat, inner, Look.Front, layer + 1);
         Vector2 stripe = inner * new Vector2(1f, 0.16f);
         Vector2 up = new Vector2(-MathF.Sin(flat.Turn), MathF.Cos(flat.Turn)) * ((inner.Y - stripe.Y) * flat.Scale.Y / 2f);
-        DrawPart(frame, flat with { Middle = flat.Middle + up }, stripe, color, layer + 2);
-        DrawPart(frame, flat with { Middle = flat.Middle - up }, stripe, color, layer + 2);
+        DrawPart(frame, flat with { Center = flat.Center + up }, stripe, color, layer + 2);
+        DrawPart(frame, flat with { Center = flat.Center - up }, stripe, color, layer + 2);
 
         if (flat.Scale.X > LeastShareForNumber * flat.Scale.Y)
         {
-            Write(frame, WriteNumber(number), flat.Middle, size.Y * flat.Scale.Y * Look.NumberShare, color, layer + 3);
+            Write(frame, WriteNumber(number), flat.Center, size.Y * flat.Scale.Y * Look.NumberShare, color, layer + 3);
         }
     }
 
     private void DrawPart(Frame frame, in FlatCard card, Vector2 size, Color color, int layer)
     {
-        tools.Blocks.DrawTurned(frame, card.Middle, size * card.Scale, card.Turn, color, layer);
+        tools.Blocks.DrawTurned(frame, card.Center, size * card.Scale, card.Turn, color, layer);
     }
 
     private void Write(Frame frame, string words, Vector2 middle, float height, Color color, int layer)

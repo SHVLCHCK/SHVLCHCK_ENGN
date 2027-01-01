@@ -1,5 +1,5 @@
-// 261230_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
 using Shvlchck.Music.Arranging;
@@ -48,27 +48,27 @@ public sealed class Song
 
     /// <summary>Reads a project file of the Soundtrack Editor from the game's data.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The file's path from the data folder, such as "songs/castle.song".</param>
+    /// <param name="fileName">The file's path from the data folder, such as "songs/castle.song".</param>
     /// <returns>The song.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, was saved by another version of the editor, has mistakes or has another ending than
     /// ".song". The message lists all mistakes.
     /// </exception>
-    public static Song Load(GameData data, string name)
+    public static Song Load(GameData data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
-        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(fileName);
 
-        if (!name.EndsWith(FileExtension, StringComparison.Ordinal))
+        if (!fileName.EndsWith(FileExtension, StringComparison.Ordinal))
         {
             // The check command finds the mistakes in songs only by this ending.
             throw new ShvlchckException(
                 MusicErrorCodes.WrongEnding,
-                $"'{name}' is not the name of a song. Its file must end in {FileExtension}, such as songs/castle{FileExtension}. "
+                $"'{fileName}' is not the name of a song. Its file must end in {FileExtension}, such as songs/castle{FileExtension}. "
                     + "Rename the file, and then correct its name where the game uses it.");
         }
 
-        return data.ReadChecked(() => Read(data.ReadBytes(name), name, data.Describe(name)));
+        return data.ReadChecked(() => Read(data.ReadBytes(fileName), fileName, data.Describe(fileName)));
     }
 
     /// <summary>Reads a project file of the Soundtrack Editor that the player dragged onto the window.</summary>

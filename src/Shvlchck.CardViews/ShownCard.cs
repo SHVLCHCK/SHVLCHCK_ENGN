@@ -51,7 +51,7 @@ public sealed class ShownCard
 
     internal bool IsMoving => !movement.IsAtGoal;
 
-    internal Vector3 Speed => movement.Speed;
+    internal Vector3 Speed => movement.Velocity;
 
     /// <summary>Finds where to draw the card, for a picture between the last two steps.</summary>
     /// <param name="blend">How far the picture is between the two, from 0 to 1. It is <see cref="Frame.Blend"/>.</param>
@@ -73,7 +73,7 @@ public sealed class ShownCard
 
     /// <summary>Goes one step nearer to a goal.</summary>
     /// <returns>What can be seen in this step, or null.</returns>
-    internal CardMomentKind? StepTo(in Pose goal, float secondsBehind, float hop)
+    internal CardEventKind? StepTo(in Pose goal, float secondsBehind, float hop)
     {
         bool wasFrontUp = IsFrontUp;
         movement.SecondsBehind = secondsBehind;
@@ -90,11 +90,11 @@ public sealed class ShownCard
         if (IsFlying && movement.IsNear(goal, ArrivedDistance))
         {
             IsFlying = false;
-            return CardMomentKind.Arrived;
+            return CardEventKind.Arrived;
         }
 
-        return isSettingOff ? CardMomentKind.SetOff
-            : !IsFlying && !IsCarried && wasFrontUp != IsFrontUp ? CardMomentKind.TurnedOver
+        return isSettingOff ? CardEventKind.SetOff
+            : !IsFlying && !IsCarried && wasFrontUp != IsFrontUp ? CardEventKind.TurnedOver
             : null;
     }
 

@@ -327,7 +327,7 @@ public sealed class BossTests
     {
         for (int step = 0; step < seconds * StepsPerSecond; step++)
         {
-            Vector2 way = boss.Fighter.Middle - arena.Hero.Middle;
+            Vector2 way = boss.Fighter.Center - arena.Hero.Center;
             arena.Step(new HeroWish(way.Length() > 0.01f ? Vector2.Normalize(way) : Vector2.UnitX, "swing"));
         }
     }

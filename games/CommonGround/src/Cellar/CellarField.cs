@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -171,13 +171,13 @@ internal sealed class CellarField : IInventoryGame
         Place = place;
         VisitNumber++;
         Map = place.IsMirrored ? maps[place.Room].Mirror() : maps[place.Room];
-        ChestPlace = Map.FindMarks("chest").Select(mark => (Vector2?)mark.Middle).FirstOrDefault();
+        ChestPlace = Map.FindMarks("chest").Select(mark => (Vector2?)mark.Center).FirstOrDefault();
 
         // The way out of the last room leads into a new cellar.
         Ways = [.. Map.FindMarks(WayMark).OrderBy(mark => mark.Column).Take(Math.Max(1, place.LeadsTo.Count)).Select(mark => mark.BottomCenter)];
         Ground = new GroundThings(Grids, bag, File.WithinTiles);
         LayThings();
-        CountNumbers(Map.FindMarks(StartMark).First().Middle, Vector2.UnitY);
+        CountNumbers(Map.FindMarks(StartMark).First().Center, Vector2.UnitY);
     }
 
     private void LayThings()
@@ -187,7 +187,7 @@ internal sealed class CellarField : IInventoryGame
 
         foreach (TileMark mark in Map.FindMarks("thing").Where(_ => possible.Length > 0))
         {
-            Ground.Lay(new ThingStack(chance.Pick(possible)), mark.Middle);
+            Ground.Lay(new ThingStack(chance.Pick(possible)), mark.Center);
         }
     }
 

@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
@@ -45,7 +45,7 @@ public sealed class SingleSaveTests
         SingleSave saved = new(files, "Beginning");
         saved.Memory.AddFact("won");
         saved.Save(Place);
-        saved.StartAgain();
+        saved.Restart();
 
         Assert.All(new[] { saved, new SingleSave(files, "Beginning") }, one =>
         {
@@ -66,7 +66,7 @@ public sealed class SingleSaveTests
         GameMemory memory = new();
         memory.AddFact("has-a-house");
 
-        saved.StartAgain(memory, Place with { Title = "House" });
+        saved.Restart(memory, Place with { Title = "House" });
 
         Assert.Equal(before + 1, new SaveSlots(files, count: 1).GetGame(0)!.Number);
         Assert.All(new[] { saved, new SingleSave(files, "Beginning") }, one =>
@@ -75,7 +75,7 @@ public sealed class SingleSaveTests
             Assert.Equal(["has-a-house"], one.Memory.Facts);
         });
 
-        saved.StartAgain(new GameMemory());
+        saved.Restart(new GameMemory());
         Assert.Null(new SingleSave(files, "Beginning").Place);
     }
 

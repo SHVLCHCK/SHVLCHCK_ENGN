@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Audio;
 using Shvlchck.Battles;
@@ -7,7 +7,7 @@ using Shvlchck.Core;
 namespace Shvlchck.BattleViews;
 
 /// <summary>The files of the sounds of a battle, for data files.</summary>
-public sealed record BattleSoundsLook
+public sealed record BattleSoundSettings
 {
     /// <summary>Gets the sounds when an action begins, by its name.</summary>
     [DataValue("When an action begins, by its name.")]
@@ -30,7 +30,7 @@ public sealed class BattleSounds
     /// <param name="look">The files of the sounds.</param>
     /// <param name="mixer">What plays them.</param>
     /// <exception cref="ShvlchckException">Thrown when a sound is missing.</exception>
-    public BattleSounds(GameData data, BattleSoundsLook look, SoundMixer mixer)
+    public BattleSounds(GameData data, BattleSoundSettings look, SoundMixer mixer)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(look);

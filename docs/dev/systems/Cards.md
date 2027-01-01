@@ -22,7 +22,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 ## Public names
 
 - **Cards:** `CardDeck`, `CardKind`, `CardsFile`, `CardSeries`, `SingleCard`, `CardTable`, `CardPlace`, `CardSight`, `CardView`, `CardMove`
-- **CardViews:** `CardMovement`, `ShownCard`, `CardSpread`, `CardSize`, `CardMotion`, `CardMoment`, `CardMomentKind`, `CardCamera`, `FlatCard`
+- **CardViews:** `CardMovement`, `ShownCard`, `CardSpread`, `CardSize`, `CardMovementSettings`, `CardEvent`, `CardEventKind`, `CardCamera`, `FlatCard`
 - **Dragging:** `DragAndDrop`, `IDragGame`, `IDragMap`, `DragInput`, `DragKind`, `DragResult`, `DragEnd`, `DragSettings`
 - **Soft movements, in Graphics:** `SmoothedValue`, `SmoothedTurn`, `SmoothedPose`, `Pose`, `BlendedValue`
 

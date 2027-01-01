@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 
@@ -37,8 +37,8 @@ public readonly record struct RoadGate(RoadPlace Place, float Reach)
     /// <param name="share">When in the step it was in the gate, from 0 at its beginning to 1 at its end.</param>
     public bool IsCrossed(Vector3 before, Vector3 after, out float share)
     {
-        float wayBefore = Vector3.Dot(before - Place.Middle, Place.Forward);
-        float wayAfter = Vector3.Dot(after - Place.Middle, Place.Forward);
+        float wayBefore = Vector3.Dot(before - Place.Center, Place.Forward);
+        float wayAfter = Vector3.Dot(after - Place.Center, Place.Forward);
         share = 0f;
 
         if (wayBefore >= 0f || wayAfter < 0f)
@@ -47,7 +47,7 @@ public readonly record struct RoadGate(RoadPlace Place, float Reach)
         }
 
         share = wayBefore / (wayBefore - wayAfter);
-        Vector3 crossing = Vector3.Lerp(before, after, share) - Place.Middle;
+        Vector3 crossing = Vector3.Lerp(before, after, share) - Place.Center;
         return MathF.Abs(Vector3.Dot(crossing, Place.ToRight)) <= Reach && MathF.Abs(crossing.Y) <= HeightReach;
     }
 }

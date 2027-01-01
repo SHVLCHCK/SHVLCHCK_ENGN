@@ -1,5 +1,5 @@
-// 261230_code
-// 261228_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Audio;
@@ -49,7 +49,7 @@ public sealed class Sound
     /// A file can have loop points, which music programs write. Music and loops then play what comes before them only once.
     /// </remarks>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the WAV file, such as "sounds/hit.wav".</param>
+    /// <param name="fileName">The name of the WAV file, such as "sounds/hit.wav".</param>
     /// <returns>The sound.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, is damaged, is not a WAV file or is of a kind that is not supported.
@@ -57,10 +57,10 @@ public sealed class Sound
     /// <exception cref="ArgumentNullException">Thrown when the data or the name is missing.</exception>
     /// <exception cref="IOException">Thrown when the file is there and cannot be read.</exception>
     /// <exception cref="UnauthorizedAccessException">Thrown when the game is not allowed to read the file.</exception>
-    public static Sound Load(GameData data, string name)
+    public static Sound Load(GameData data, string fileName)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return data.ReadChecked(() => FromWav(data.ReadBytes(name), name));
+        return data.ReadChecked(() => FromWav(data.ReadBytes(fileName), fileName));
     }
 
     /// <summary>Makes a sound from samples that the game worked out itself.</summary>

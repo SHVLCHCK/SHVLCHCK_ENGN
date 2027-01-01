@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -82,15 +82,15 @@ public sealed class EffectScreen
 
     /// <summary>Reads a look of the screen from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/old-tv.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/old-tv.json</c>.</param>
     /// <returns>The look. It is there from the beginning. Call <see cref="HideAtOnce"/> when it should come later.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or is no look of the screen.
     /// </exception>
-    public static EffectScreen Read(GameData data, string name)
+    public static EffectScreen Load(GameData data, string fileName)
     {
-        EffectFile file = EffectReader.Read(data, name, style: null);
-        return file.Screen is null ? throw EffectFamilies.CreateError(data, name, file) : new EffectScreen(file);
+        EffectFile file = EffectReader.Read(data, fileName, style: null);
+        return file.Screen is null ? throw EffectFamilies.CreateError(data, fileName, file) : new EffectScreen(file);
     }
 
     /// <summary>Lets it come. It needs as long as the file says.</summary>

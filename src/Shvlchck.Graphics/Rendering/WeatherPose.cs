@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -44,7 +44,7 @@ internal readonly struct WeatherPose
         Sway = look.Sway * owner.Sway;
         Glow = owner.Kind == FallingKind.Ash ? owner.Glow : 0f;
         Reach = owner.Reach;
-        Chance = owner.Chance;
+        Chance = owner.Seed;
         Layer = owner.Layer;
         SnowLight = ColorScale.ToLinear(owner.SnowColor);
         Puddles = owner.Puddles;

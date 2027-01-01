@@ -73,14 +73,14 @@ internal sealed class RoadsidePlacer
     private void PlaceSignsAt(float corner, CornerSigns signs)
     {
         RoadPlace middle = land.Line.GetPlace(corner);
-        bool goesLeft = Vector3.Dot(middle.ToRight, land.Line.GetPlace(corner + 5f).Middle - middle.Middle) < 0f;
+        bool goesLeft = Vector3.Dot(middle.ToRight, land.Line.GetPlace(corner + 5f).Center - middle.Center) < 0f;
         float firstPlace = corner - ((signs.Count - 1) * signs.Gap / 2f);
 
         for (int number = 0; number < signs.Count; number++)
         {
             RoadPlace place = land.Line.GetPlace(firstPlace + (number * signs.Gap));
             Vector2 beside = ground.GetPlaceBeside(place, side: goesLeft ? 1f : -1f, signs.Distance);
-            Vector3 driver = land.Line.GetPlace(place.Distance - WayToSigns).Middle;
+            Vector3 driver = land.Line.GetPlace(place.Distance - WayToSigns).Center;
             TryPlace(signs.Kind, beside, GetTurnToward(new Vector2(driver.X, driver.Z) - beside), size: 1f, goesLeft);
         }
     }

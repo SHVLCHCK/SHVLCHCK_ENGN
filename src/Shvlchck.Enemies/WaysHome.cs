@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Fights;
@@ -46,8 +46,8 @@ internal sealed class WaysHome(TileMap? map, Dictionary<BoxSize, WayFinder> ways
 
         if (!enemy.FindsWays)
         {
-            Vector2 toMiddle = enemy.Fighter.Middle - enemy.Fighter.Feet;
-            return map.IsLineFree(enemy.Fighter.Middle, feet + toMiddle);
+            Vector2 toMiddle = enemy.Fighter.Center - enemy.Fighter.Feet;
+            return map.IsLineFree(enemy.Fighter.Center, feet + toMiddle);
         }
 
         return waysToGoal[enemy.Settings.Box].IsStraightWayFree(enemy.Fighter.Feet, feet);

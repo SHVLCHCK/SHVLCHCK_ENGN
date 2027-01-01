@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -76,7 +76,7 @@ internal sealed unsafe class ChangeRenderer : IDisposable
 
         Vector2 size = new(uniforms.Moment.X, 1f);
         Vector2 point = change.Look.Point;
-        pieces.Break(BreakMaterial.Glass, size, new Vector2(point.X - 0.5f, 0.5f - point.Y) * size, change.Look.Chance, BreakPattern.MostPieces);
+        pieces.Break(BreakMaterial.Glass, size, new Vector2(point.X - 0.5f, 0.5f - point.Y) * size, change.Look.Seed, BreakPattern.MostPieces);
 
         PicturePiecesUniforms ways = PicturePiecesUniforms.From(pieces, uniforms.Moment);
         PicturePieceUniforms borders = PicturePieceUniforms.From(pieces, uniforms);

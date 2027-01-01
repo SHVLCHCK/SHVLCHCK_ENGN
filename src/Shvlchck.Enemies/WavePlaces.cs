@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -57,7 +57,7 @@ internal sealed class WavePlaces(EnemyGroup group, RandomNumbers random, float t
     /// <summary>Goes once around the view, from a place that chance picks.</summary>
     private Enemy? BringToEdge(string name, Fighter hero)
     {
-        (Vector2 middle, Vector2 tiles) = View ?? (hero.Middle, UsualView);
+        (Vector2 middle, Vector2 tiles) = View ?? (hero.Center, UsualView);
         int left = (int)MathF.Floor(middle.X - (tiles.X / 2f)) - TilesOutside;
         int bottom = (int)MathF.Floor(middle.Y - (tiles.Y / 2f)) - TilesOutside;
         int right = (int)MathF.Floor(middle.X + (tiles.X / 2f)) + TilesOutside;

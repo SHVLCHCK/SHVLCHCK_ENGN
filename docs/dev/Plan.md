@@ -41,8 +41,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [136. Collect the images](#what-step-136-settled) | Done | A page with every image we have | Opus 5.6 | high |
 | [137. Let the games go](#what-step-137-settled) | Done | A smaller repository, with a list that links to the archive | Opus 5.6 | high |
 | [138. Copy an image into a game](#what-step-138-settled) | Done | A command puts a house, a villager and a fence into a game | Opus 5.6 | high |
-| [139. Use the same names everywhere](#the-next-step) | Next | Games play as before | Opus 5.6 | high |
-| [140. Keep one of each](#part-4-make-it-good) | Waiting | Games play as before | Opus 5.6 | high |
+| [139. Use the same names everywhere](#what-step-139-settled) | Done | Games play as before | Opus 5.6 | high |
+| [140. Keep one of each](#the-next-step) | Next | Games play as before | Opus 5.6 | high |
 | [141. Test like a person plays](#part-4-make-it-good) | Waiting | A page with pictures of every space | Opus 5.6 | medium |
 | [142. Start a new game the new way](#part-4-make-it-good) | Waiting | A game with two spaces and real pictures | Opus 5.6 | high |
 | [143. Open IMGEDTR](#part-5-image-editor-and-release) | Waiting | All images, to look through | Opus 5.6 | medium |
@@ -63,49 +63,47 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 139: Use the same names everywhere
+### Step 140: Keep one of each
 
-Step F13 of [the foundation round](#part-4-make-it-good). Its version is 27.1.0.14.
+Step F14 of [the foundation round](#part-4-make-it-good). Its version is 27.1.0.15.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it touches almost every library, game, editor and manual at once. Names are public, so games and other AI models will rely on them. A wrong merge of two parts that only look alike is hard to notice, and a good table of names needs a view of the whole engine.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it changes public parts that games and other AI models rely on, in many libraries at once. Two parts that only look alike are easily merged by mistake, and then a game plays differently in a way that no compiler notices.
 
 ```text
-Do step 139 of the SHVLCHCK game engine, which is step F13 of the foundation round: the same names everywhere. One word for one thing in the whole engine. Games play exactly as before. Its version is 27.1.0.14.
+Do step 140 of the SHVLCHCK game engine, which is step F14 of the foundation round: one of each. Parts that do nearly the same become one. Games play exactly as before. Its version is 27.1.0.15.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "Not in a step yet", "What step 137 settled", "What step 138 settled", and F13 and F14 with "F13 and F14: what I saw" in chapter 3 of "The foundation round". Then read docs/dev/Engine-Design.md, the pages in docs/dev/systems/, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-Refactoring.agent.md, .github/agents/SHVLCHCK-GameData.agent.md and .github/agents/SHVLCHCK-AIFirst.agent.md. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep", because the build outputs make other searches slow.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 139 settled", and F14 with "F13 and F14: what I saw" in chapter 3 of "The foundation round". Then read docs/dev/makingof/R27.01.00.14.md, which has the words in names, what stays and why, and "For F14, which merges". Read the pages in docs/dev/systems/ of the parts that you touch, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-Refactoring.agent.md and .github/agents/SHVLCHCK-GameData.agent.md. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep", because the build outputs make other searches slow.
 
-PART 1: PUT IN THE FIRST STEP OF THE SOUNDTRACK EDITOR
-After the renaming it would no longer fit, so it comes first, as "Not in a step yet" says.
-1. In the project's files are soundtrack-editor/S1-Compose.bundle, S1-Compose.patch and S1-Notes.md (/mnt/project-files/soundtrack-editor/). Read the notes completely. They say what was built, which finished files it changes, what was checked, and what is still to check on Windows.
-2. The bundle has one commit on the branch soundtrack-editor, made on 64fb199. development has moved on by more than 40 commits since. Fetch the branch as the notes say and take over its one commit with "git cherry-pick --no-commit". Do not merge the branch. If git cannot read the bundle, use the patch.
-3. Expect conflicts in Shvlchck.slnx, src/Shvlchck.Core/Shvlchck.Core.csproj, docs/TROUBLESHOOTING.md, docs/man/Command-Line.md, docs/man/Engine-Systems.md, docs/dev/DEVELOPMENT.md, docs/dev/Inspiration.md, the refactoring agent, and CommandLine.cs, Program.cs, the project file and CommandLineTests.cs of tools/Shvlchck.Cli. All of them are additions of a few lines. Keep both sides. In CommandLine.cs, "pictures <picture> <program>" came in with step 138. Every file of another game that the tests used has to come from tests/ now, because the old games are gone.
-4. Every library in src/ must be on a page in docs/dev/systems/, and the command "compose" in the help, in Command-Line.md and in the changelog. The notes have the sentences.
-5. Do "Still to check on Windows" in the notes: build, and run the tests of Composing, Music, Cli, Core and Engine. Make the same song in the old editor only if that works without the mouse, the keyboard and sound. Otherwise put it into ToTest.md.
-6. Commit this part on its own, so that the renaming can be undone without it.
+PART 1: THE LIST
+1. Before you change anything, write a list into docs/dev/makingof/R27.01.00.15.md with one line for each pair below: what both do, what differs, the lines that go away, who uses them, and the decision "merge", "share a part" or "stay", with the reason. Compare the code itself and not only the names.
+2. Merge only what is really the same. Two parts may stay when one of them would need a switch for what the other does, or when a game would then need a library that it does not want. A library is split or joined only for the reasons in docs/dev/systems/Engine-Base.md.
 
-PART 2: THE TABLE
-7. Before you rename anything, write a table of old and new names into docs/dev/makingof/R27.01.00.14.md, with one sentence for each rule. Count first. On 2027-01-01 there were:
-   - 45 public types that end in Settings, 30 in Look, 30 in File, 5 in Rules and 4 in Feel, partly for the same kind of thing.
-   - 36 public methods called Load, 45 called Read, 29 called Create and 5 called Open. Say what each word means, for example whether it needs the graphics card, and rename those that do not fit.
-   - Four cameras that follow something: FollowCamera and LevelCamera in Graphics, MapCamera in Grids, ChaseCamera in ChaseCameras.
-   - Two ways to find a path: WayFinder in TopDown and GridWays in Grids.
-   - PictureShelf exists twice, in Shvlchck.MapRooms and in tools/Shvlchck.PictureLibrary. PicturePart and PicturePiece, and MapThing and MapPiece, are close to each other.
-   Look for more: the same value with two names in data files, the same idea with two words in the manuals, and parameters that differ for the same thing.
-8. Rename only where somebody who knows one part would guess the other one wrong. A name that is merely not perfect stays. For each pair that looks alike and stays, write down why. Merging parts that do nearly the same is F14: write those into a list for it and do not merge them here.
+PART 2: WHAT TO LOOK AT, in this order
+3. What is the same twice: BoxSize in TopDown and CharacterSize in Platforming, and VoiceMode in Voices and VoicesSetting in Menus. Settings of players are saved with the second, and must still open.
+4. What games copy. GameFlow is in Starter, in both Common Grounds and in ActionRoguelite, and so is MenusFile. DataMistake is in three of them. What could serve another game with other names belongs in the engine, and the story of one game stays in it. Use what Starter and games/Spaces share as the measure. games/CommonGround is used by "new" with "--like", so its corners must still work. ActionRoguelite may keep its own, if changing it is a risk.
+5. How things are loaded: BossBar, HeartsPicture, PicturePieces, MapGround, SideGround and ScreenText take (GameData, file name, ..., GraphicsDevice) in their constructor, and everything else has a static Load. Choose one way and say why in the agent file for development.
+6. Fights and Battles: each has its own health, pushes and conditions. Look also at whether FightViews, BattleViews and MapViews draw the same thing twice, such as AttackPicture and AttackSigns, or figures from above and from the side.
+7. WayFinder in TopDown and GridWays in Grids, and the four cameras FollowCamera, LevelCamera, MapCamera and ChaseCamera: only whether they share code inside. Their names and uses stay, as step 139 decided.
+8. Conversations and Scenes, and Finds and Inventory: whether one can use the other's parts.
+9. Small libraries: StoryMaps has 95 lines and Travel 254.
+10. The two halves of tools/Shvlchck.PixelArt, from above and from the side. Each has files for figures, people and movements. Every picture that they draw stays the same to the last pixel, which the tests of the library of pictures check.
+11. Tests that check the same thing twice, in SFXEDTR and Effects. Delete none only to have fewer. Write down which ones you found.
+If this is too much for one step, finish 3 to 6, and say in the plan what is left and where it goes.
 
-PART 3: THE RENAMING
-9. Go through the table in small groups, and build and test after each. Change the code, the tests, the comments, all manuals and examples, the system pages, the agent files and the templates that "new" copies. Use exact names, never a blind replacement of a word.
-10. Names in data files are a format. If one changes, every file of our games, editors, tests and the library changes with it, its schema is saved again, and the number of its format goes up, so that the reader can say what to do with an old file. Saved games, settings and best results of players must still open. If that is not possible for a name, leave the name.
-11. Error codes stay as they are. The archive stays as it is: its games build with their own copy of the engine.
-12. docs/api is written again in F24, so leave it alone. Add the table of old and new names to docs/CHANGELOG.md, so that somebody with a game of their own can follow it.
+PART 3: THE CHANGE
+12. Go through the list one line at a time, and build and test after each. A commit for each larger merge makes it possible to undo one alone.
+13. A public name that goes away or changes gets a line in "Old and new names" in docs/CHANGELOG.md. When a data file changes, its formatVersion goes up, all our files and the schema change with it, and AdviceForOlder of its DataFormat says what to do. Saved games, settings and best results of players must still open.
+14. A library that goes away also leaves Shvlchck.slnx, its page in docs/dev/systems/, docs/man/Engine-Systems.md, the agent files and the projects of all games, tests and templates.
+15. Error codes stay with what they mean. A code of a part that is gone is not used again.
+16. docs/api is written again in F24, so leave it alone. The archive stays as it is.
 
-Tests: the recorded runs in tests/Shvlchck.Spaces.Tests and every saved picture stay exactly the same. If one changes, the renaming changed more than names: find out what, and do not save it again. This step touches what all games use, so run all tests at its end, in the background, and once "check" for every game, the export of Starter, and a new game with "new" in a temporary folder. Make a data file with an old name and see that the message helps.
+Tests: the recorded runs in tests/Shvlchck.Spaces.Tests and every saved picture stay exactly the same. If one changes, two parts were not the same: find out what differs, and do not save it again. New shared parts get tests of their own, and the tests of both old parts must still pass against them. At the end run all tests in the background, several projects at a time, and once "check" for every game, the export of Starter, and two new games in a temporary folder, one with "new" and one with "new" and "--like green".
 
-Done when the table has no open line, all tests pass, and a search for each old name finds only the changelog, the making-of files and the history.
+Done when every line of the list has a decision that is carried out, all tests pass, and no game has a copy of something that the engine has.
 
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 139 settled", and write the full prompt of step 140 (F14), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page. Correct the system pages that say "Step F14 looks at". In docs/dev/Plan.md set the status of the step, write "What step 140 settled", and write the full prompt of step 141 (F15), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
 
-Report in a few plain lines: what has one name now, what stayed and why, and what csb should look at.
+Report in a few plain lines: what became one, what stayed and why, how many lines went away, and what csb should look at.
 ```
 
 ***
@@ -192,7 +190,7 @@ When a step is finished, csb says **"Start the next step on a new thread"** in t
 | Move to SDL 3.6 | On its own and not within another step, so that a new problem has only one possible cause. Wait for the first bug-fix release of 3.6. The reason to move is that 3.4 probably stops getting fixes then. Afterward try a real gamepad, because 3.6 can read them through Microsoft GameInput. Try the setting `SDL_JOYSTICK_ASYNC` too: with a search for gamepads on a thread of its own, the engine could stop [leaving out DirectInput](systems/Engine-Base.md). The move needs both checksums, the tests of the structure layouts, and an export on Windows and on a real Mac |
 | Graphics quality: low, medium and high | Without a date. Water, grass and weather were never tried on a weak graphics card |
 | More for the settings page: window size, choice of screen, a limit for pictures per second, colors for color-blind players, stick sensitivity, languages | Later, without a date |
-| Rebuild the Soundtrack Editor with SHVLCHCK | Right after this round. Its first step is done and waits as `S1-Compose.bundle`, which goes in at the start of step F13. It then lives in `editors/`. [Menus](systems/Menus.md) says what `Shvlchck.Panels` still lacks for it |
+| Rebuild the Soundtrack Editor with SHVLCHCK | Right after this round. Its first step is done: `Shvlchck.Composing` and the command `compose` are in the engine since 27.1.0.14. The editor itself will live in `editors/`. [Menus](systems/Menus.md) says what `Shvlchck.Panels` still lacks for it |
 | The map of the new Common Ground in two levels | When the map gets too full, because it is made for the 44 places of today. First it shows only Common Ground and its spaces, without subspaces. A click on a space lets it glide to the middle, and its subspaces open around it. Escape goes back out. csb likes the idea (2026-12-31) |
 | Effects that need a new part of the engine, such as cloth, ropes and breaking waves | [Adding effects](Adding-Effects.md#later-and-not-for-us) has the list |
 
@@ -221,6 +219,17 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 139 settled
+
+Step F13 gave one word to one thing on 2027-01-01, as version 27.1.0.14. Before it, in a commit of its own, came the first step of the Soundtrack Editor: the library `Shvlchck.Composing` and the command `compose`.
+
+- **[The words in names](../../.github/agents/SHVLCHCK-Development.agent.md#words-in-names)** say what `File`, `Settings`, `Load`, `Read`, `Center`, `Seed` and others mean. Look there before naming something new.
+- **About 80 types, methods and values changed their names,** in the code, the tests, the manuals, the system pages and the agent files. [The changelog](../CHANGELOG.md#old-and-new-names) lists them for games of other people.
+- **Two kinds of data files have format version 2:** `box` instead of `size` for running and jumping, and `about` instead of `sentence` in an inventory. An older file gets a message that names the change, with the new `AdviceForOlder` of `DataFormat`. No file of a player changed.
+- **Three traps take the steps per second now,** like everything else.
+- **What looks alike and stays,** such as the four cameras and the two ways to find a path, is in [the making-of file](makingof/R27.01.00.14.md#alike-and-it-stays) with the reasons, and so is the list for F14.
+- **Not changed:** `docs/api`, the status documents and the web pages of the manuals, which are made again for a release, and the archive.
 
 ### What step 138 settled
 
@@ -565,22 +574,20 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 
 | Step | What happens | What you see or try | Model, effort | Hours |
 |---|---|---|---|---|
-| **F13. The same names everywhere** | [The next step](#the-next-step). One word for one thing in the whole engine | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
-| **F14. One of each** | Parts that do nearly the same become one, also the two halves of `PixelArt`, from above and from the side | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
+| **F13. The same names everywhere** | [What step 139 settled](#what-step-139-settled). Done in 27.1.0.14 | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
+| **F14. One of each** | [The next step](#the-next-step). Parts that do nearly the same become one, also the two halves of `PixelArt`, from above and from the side | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
 | **F15. A test that plays like a person** | It opens the real window, presses real buttons and takes a picture | A page with pictures of every space | Opus 5.6, medium | 1.25 |
 | **F16. Starting a new game** | A game starts nearly empty, takes the spaces it needs, and swaps placeholders. It is also offered music, best times and a few pictures. [The trial's text](Taking-a-Space.md) says what it starts from | Make a game with two spaces and turn the blue block into a real picture | Opus 5.6, high | 1.5 |
 
 **F13 and F14: what I saw**
 
-- `Settings`, `Feel`, `Look`, `File` and `Rules` are used for the same kind of thing. 25 methods are called `Load` and 40 are called `Read`.
 - Four cameras that follow something, in three libraries: `FollowCamera`, `LevelCamera`, `MapCamera`, `ChaseCamera`.
 - Two ways to find a path: `WayFinder` in TopDown and `GridWays` in Grids.
 - `Fights` and `Battles` each have their own health, pushes and conditions.
 - Look at whether `FightViews`, `BattleViews` and `MapViews` belong together, and likewise `Conversations` and `Scenes`, and `Finds` and the new bag.
 - Very small libraries: `StoryMaps` (95 lines), `Travel` (254).
-- Every game has its own copy of `GameFlow` (10 copies, 4,024 lines) and `MenusFile` (10 copies, 1,333 lines). `SoundPlayer`, `DataMistake` and `Notice` are copied as well. They belong in the engine.
-- **First put in the soundtrack editor's finished first step** (`S1-Compose.bundle`, made on commit 64fb199). After the renaming it would no longer fit.
-- F13 starts with a table of old and new names. Merge only what is really the same. When two parts only look alike, leave them and write down why.
+- Starter, both Common Grounds and ActionRoguelite each have their own copy of `GameFlow` and `MenusFile`, and three of them one of `DataMistake`. They belong in the engine.
+- F13 is done, and [its making-of](makingof/R27.01.00.14.md#for-f14-which-merges) has more for F14. Merge only what is really the same. When two parts only look alike, leave them and write down why.
 
 **F15: how**
 

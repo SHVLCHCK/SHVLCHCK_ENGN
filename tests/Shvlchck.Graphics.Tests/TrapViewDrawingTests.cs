@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
@@ -18,7 +18,7 @@ namespace Shvlchck.Graphics.Tests;
 public sealed class TrapViewDrawingTests : DrawingTest
 {
     private const int PixelsPerTile = 8;
-    private const float SecondsPerStep = 1f / 60f;
+    private const int StepsPerSecond = 60;
 
     private static readonly Color Blue = new(0f, 0f, 1f);
     private static readonly HitArea Blow = new(HitAreaShape.Circle, new Vector2(4f, 4f), Vector2.UnitX, 2f, 0f, 360f);
@@ -48,19 +48,19 @@ public sealed class TrapViewDrawingTests : DrawingTest
     {
         DugHoleSettings settings = new() { Begins = "trapped", TilesInFront = 0f, TilesWide = 3f, MostAtOnce = 1, MostHeld = 1, Seconds = 10f };
         DugHoleLook look = new() { Rim = "orange.png", RimWidth = 0.5f, RimHeight = 0f, Inside = Red, SecondsToOpen = 1f };
-        DugHoles holes = new(settings, CreateMap(), SecondsPerStep);
+        DugHoles holes = new(settings, CreateMap(), StepsPerSecond);
         Fighter digger = new Fight(60).Add(
             FightSide.Players, new FighterSettings { Health = 1, WhenHit = new WhenHit { DazedSeconds = 0f, StopsMove = false }, BeatenSeconds = 1f }, null, new Vector2(0.01f), new Vector2(4f, 4f));
         DugHolesPicture picture = new(look, holes.Reach, data, Device);
         Assert.NotNull(holes.Dig(digger));
 
-        picture.Step(holes.All, seconds: 0.2f);
+        picture.Step(holes.All, stepSeconds: 0.2f);
         picture.Draw(Frame, blend: 1f);
         Image small = Draw();
 
         for (int step = 0; step < 5; step++)
         {
-            picture.Step(holes.All, seconds: 0.2f);
+            picture.Step(holes.All, stepSeconds: 0.2f);
         }
 
         StartPicture();
@@ -109,7 +109,7 @@ public sealed class TrapViewDrawingTests : DrawingTest
     {
         PushingWallSettings settings = new() { WarnSeconds = 1f, Tiles = 2, TilesPerSecond = 2f, StaysSeconds = 5f, TilesPerSecondBack = 2f };
         PushingWallLook look = new() { Height = 1f, Sides = "red.png", Top = "red.png", Arrows = Blue, ArrowsApart = 1f, ArrowSize = 0.9f };
-        PushingWalls walls = new(settings, CreateMap(), SecondsPerStep);
+        PushingWalls walls = new(settings, CreateMap(), StepsPerSecond);
         PushingWallsPicture picture = new(look, settings, CreateRoomLook(), rows: 6, pictures, Device);
         const int InFirstTile = Middle - (5 * PixelsPerTile / 2);
 
@@ -126,7 +126,7 @@ public sealed class TrapViewDrawingTests : DrawingTest
 
         void StepWalls(float seconds)
         {
-            for (int step = 0; step < seconds / SecondsPerStep; step++)
+            for (int step = 0; step < seconds * StepsPerSecond; step++)
             {
                 walls.Step();
                 walls.Settle(hasRoom: true);
@@ -147,7 +147,7 @@ public sealed class TrapViewDrawingTests : DrawingTest
     {
         StruckBellSettings settings = new() { NearTiles = 3f, TilesWide = 1f, SecondsBetween = 10f, Begins = "dazed" };
         StruckBellLook look = new() { Picture = "red.png", Height = 1f, TilesUp = 1f, SwingDegrees = 10f, Ring = Red, RingReady = Blue, RingWidth = 0.4f };
-        StruckBell bell = new(new Vector2(4f, 4f), settings, SecondsPerStep);
+        StruckBell bell = new(new Vector2(4f, 4f), settings, StepsPerSecond);
         StruckBellPicture picture = new(look, settings, pictures, Device);
         const int OnRing = Middle + (int)(2.8f * PixelsPerTile);
 

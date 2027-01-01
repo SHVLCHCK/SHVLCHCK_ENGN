@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using System.Text.Json.Serialization;
@@ -124,7 +124,7 @@ public sealed class TileMapTests
 
         Assert.Equal([2, 0], map.FindMarks("rat").Select(mark => mark.Column));
         Assert.Empty(map.FindMarks("bat"));
-        Assert.Equal(new Vector2(1.5f, 0.5f), map.FindMarks("door").Single().Middle);
+        Assert.Equal(new Vector2(1.5f, 0.5f), map.FindMarks("door").Single().Center);
     }
 
     [Fact]

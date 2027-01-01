@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using System.Runtime.CompilerServices;
@@ -53,7 +53,7 @@ public sealed class PaintedSkyTests
 
         static ShootingStar FindFirst(int chance)
         {
-            SkyShootingStars stars = new() { PerMinute = 60f, Chance = chance };
+            SkyShootingStars stars = new() { PerMinute = 60f, Seed = chance };
             ShootingStar[] found = new ShootingStar[8];
             float seconds = 0f;
 

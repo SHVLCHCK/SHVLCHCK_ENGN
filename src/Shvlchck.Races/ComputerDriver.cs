@@ -125,7 +125,7 @@ internal sealed class ComputerDriver
     {
         float lookAhead = habits.LookAhead + (habits.LookAheadSeconds * MathF.Max(speed, 0f));
         RoadPlace goal = track.Line.GetPlace(distance + lookAhead);
-        Vector3 wayToGoal = goal.Middle + (goal.ToRight * chosenSide) - car.Body.Position;
+        Vector3 wayToGoal = goal.Center + (goal.ToRight * chosenSide) - car.Body.Position;
         Vector3 toGoal = FlatWays.Flatten(wayToGoal, otherwise: goal.Forward);
         Vector3 forward = FlatWays.Flatten(car.Forward, otherwise: goal.Forward);
         float ahead = FlatWays.GetShare(toGoal, forward);

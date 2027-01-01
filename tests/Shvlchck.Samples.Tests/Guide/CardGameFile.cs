@@ -16,7 +16,7 @@ internal sealed record CardGameFile
     public required CardSize Size { get; init; }
 
     [DataValue("How the cards move.")]
-    public required CardMotion Motion { get; init; }
+    public required CardMovementSettings Motion { get; init; }
 
     [DataValue("Where the deck lies.")]
     public required CardSpread Deck { get; init; }

@@ -5,7 +5,7 @@ using Shvlchck.Core;
 namespace Shvlchck.CardViews;
 
 /// <summary>How cards move. It can be a part of a data file.</summary>
-public sealed record CardMotion
+public sealed record CardMovementSettings
 {
     /// <summary>Gets how far a card stays behind when it makes room or comes up, in seconds.</summary>
     [DataValue("How far a card stays behind when it makes room or comes up, in seconds. It is there after about three times as long.", Minimum = 0, Maximum = 5)]

@@ -44,8 +44,8 @@ public sealed class CardSpreadTests
         // The left card leans to the left, which is against the clock, and the outer ones are lower.
         Assert.Equal(float.DegreesToRadians(10f), cards[0].Turn, 0.001f);
         Assert.Equal(0f, cards[2].Turn, 0.001f);
-        Assert.Equal(cards[0].Middle.Y, cards[4].Middle.Y, 0.001f);
-        Assert.True(cards[0].Middle.Y < cards[1].Middle.Y && cards[1].Middle.Y < cards[2].Middle.Y);
+        Assert.Equal(cards[0].Center.Y, cards[4].Center.Y, 0.001f);
+        Assert.True(cards[0].Center.Y < cards[1].Center.Y && cards[1].Center.Y < cards[2].Center.Y);
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class CardSpreadTests
     {
         Pose open = new(new Vector3(1f, 0.5f, 2f), Quaternion.Identity, Scale: 2f);
         FlatCard front = FlatCard.From(open);
-        Assert.Equal(new Vector2(1f, -2f), front.Middle);
+        Assert.Equal(new Vector2(1f, -2f), front.Center);
         Assert.Equal(new Vector2(2f, 2f), front.Scale);
         Assert.True(front.IsFrontUp);
 

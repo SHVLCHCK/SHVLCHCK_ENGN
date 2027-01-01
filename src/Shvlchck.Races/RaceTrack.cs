@@ -53,7 +53,7 @@ public sealed class RaceTrack
     public StandingPlace GetStandingPlace(float distance, float toRight = 0f)
     {
         RoadPlace place = Line.GetPlace(distance);
-        return new StandingPlace(place.Middle + (place.ToRight * toRight), Line.GetRotation(distance));
+        return new StandingPlace(place.Center + (place.ToRight * toRight), Line.GetRotation(distance));
     }
 
     /// <summary>How well tires hold at one of the <see cref="RoadLine.Places"/>.</summary>

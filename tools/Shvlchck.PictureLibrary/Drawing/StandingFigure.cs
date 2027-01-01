@@ -24,7 +24,7 @@ internal static class StandingFigure
     {
         if (wears.FirstOrDefault(word => file.Build.Parts.All(part => part.OnlyWith != word)) is string unknown)
         {
-            throw new ShvlchckException(PictureShelf.ErrorCode, $"'showsWith' on the card has '{unknown}', but no part of the figure has that in 'onlyWith'.");
+            throw new ShvlchckException(LibraryPictures.ErrorCode, $"'showsWith' on the card has '{unknown}', but no part of the figure has that in 'onlyWith'.");
         }
 
         Dictionary<string, CartoonPart> parts = [];

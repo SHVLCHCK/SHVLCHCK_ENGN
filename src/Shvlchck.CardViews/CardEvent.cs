@@ -3,7 +3,7 @@
 namespace Shvlchck.CardViews;
 
 /// <summary>What can be seen and heard when cards move.</summary>
-public enum CardMomentKind
+public enum CardEventKind
 {
     /// <summary>A card set off to another place, such as when it is drawn.</summary>
     SetOff = 0,
@@ -19,4 +19,4 @@ public enum CardMomentKind
 /// <param name="Kind">What happened.</param>
 /// <param name="From">The number of the place that the card left.</param>
 /// <param name="To">The number of the place to which it goes. For a card that was turned over, it is the same.</param>
-public readonly record struct CardMoment(CardMomentKind Kind, int From, int To);
+public readonly record struct CardEvent(CardEventKind Kind, int From, int To);

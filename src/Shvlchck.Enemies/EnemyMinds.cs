@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -134,7 +134,7 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
     public void AttackFromTheSide(Enemy enemy, Fighter goal)
     {
         Fighter fighter = enemy.Fighter;
-        Vector2 toGoal = goal.Middle - fighter.Middle;
+        Vector2 toGoal = goal.Center - fighter.Center;
 
         if (fighter.Move is not null)
         {
@@ -211,7 +211,7 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
         bool isRight = toGoal.X == 0f ? enemy.Side!.FacesRight : toGoal.X > 0f;
         enemy.Side!.Face(isRight);
         enemy.Fighter.TurnTo(enemy.AimsFreely ? toGoal : new Vector2(isRight ? 1f : -1f, 0f));
-        enemy.Fighter.NoteTarget(enemy.Fighter.Middle + toGoal);
+        enemy.Fighter.NoteTarget(enemy.Fighter.Center + toGoal);
     }
 
     private static bool IsAttacking(Fighter fighter)
@@ -227,17 +227,17 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
 
     private bool Sees(Fighter fighter, Fighter goal, EnemyNotices notices)
     {
-        return Lengths.IsWithin(goal.Middle - fighter.Middle, notices.WithinTiles) && IsLineFree(fighter, goal);
+        return Lengths.IsWithin(goal.Center - fighter.Center, notices.WithinTiles) && IsLineFree(fighter, goal);
     }
 
     private static bool IsTooFar(Fighter fighter, Fighter goal, EnemyNotices notices)
     {
-        return notices.GivesUpBeyondTiles is float tiles && !Lengths.IsWithin(goal.Middle - fighter.Middle, tiles);
+        return notices.GivesUpBeyondTiles is float tiles && !Lengths.IsWithin(goal.Center - fighter.Center, tiles);
     }
 
     private bool IsLineFree(Fighter fighter, Fighter goal)
     {
-        return map is null || map.IsLineFree(fighter.Middle, goal.Middle);
+        return map is null || map.IsLineFree(fighter.Center, goal.Center);
     }
 
     private Vector2 Stroll(Enemy enemy)
@@ -290,7 +290,7 @@ internal sealed class EnemyMinds(TileMap? map, WaysHome ways, RandomNumbers rand
     private MindStep Fight(Enemy enemy, Fighter goal, Vector2 wayToGoal)
     {
         Fighter fighter = enemy.Fighter;
-        Vector2 toGoal = goal.Middle - fighter.Middle;
+        Vector2 toGoal = goal.Center - fighter.Center;
         Vector2 look = Lengths.GetDirection(toGoal);
 
         if (fighter.Move is not null)

@@ -11,9 +11,9 @@ internal static class RealLibrary
 {
     public static string Engine { get; } = SavedSchema.FindRepository();
 
-    public static string Folder { get; } = Path.Combine(Engine, PictureShelf.DataFolder);
+    public static string Folder { get; } = Path.Combine(Engine, LibraryPictures.DataFolder);
 
-    public static PictureShelf Shelf { get; } = ReadShelf();
+    public static LibraryPictures Shelf { get; } = ReadShelf();
 
     /// <summary>Reads a picture or another PNG of the repository.</summary>
     public static Image LoadImage(string path)
@@ -28,9 +28,9 @@ internal static class RealLibrary
         return File.ReadAllText(path).ReplaceLineEndings("\n");
     }
 
-    private static PictureShelf ReadShelf()
+    private static LibraryPictures ReadShelf()
     {
         using GameData data = GameData.OpenFolder(Folder);
-        return PictureShelf.Read(data);
+        return LibraryPictures.Load(data);
     }
 }

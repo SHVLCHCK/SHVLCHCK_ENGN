@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.TrapViews;
 using Shvlchck.Traps;
@@ -99,7 +99,7 @@ internal sealed class FightShow
 
         Effect Read(string fileName)
         {
-            Effect effect = Effect.Read(data, fileName, ArtStyle.Cartoon);
+            Effect effect = Effect.Load(data, fileName, ArtStyle.Cartoon);
             player.Prepare(effect);
             return effect;
         }
@@ -149,7 +149,7 @@ internal sealed class FightShow
                     break;
 
                 case FightEventKind.PartBegan when happened.Fighter == visit.Heroine && happened.Fighter is { Part: StrikePart, Move: string move } && move == visit.Jar.Move:
-                    ShowShock(happened.Fighter.Middle, Fight.FindHitArea(happened.Fighter)!.Value.Tiles);
+                    ShowShock(happened.Fighter.Center, Fight.FindHitArea(happened.Fighter)!.Value.Tiles);
                     break;
 
                 case FightEventKind.Beaten:
@@ -162,7 +162,7 @@ internal sealed class FightShow
                     break;
 
                 case FightEventKind.PartBegan when happened.Fighter != visit.Heroine && happened.Fighter.Part is StrikePart:
-                    player.Start(slam, RoomShapes.ToWorld(happened.Fighter.Middle));
+                    player.Start(slam, RoomShapes.ToWorld(happened.Fighter.Center));
                     break;
             }
         }
@@ -252,7 +252,7 @@ internal sealed class FightShow
     {
         if (burstCount++ < MostBurstsInOneStep)
         {
-            PlayingEffect burst = player.Start(crumbs, RoomShapes.ToWorld(fighter.Middle, HitHeight));
+            PlayingEffect burst = player.Start(crumbs, RoomShapes.ToWorld(fighter.Center, HitHeight));
             burst.PointAlong(way == Vector2.Zero ? Vector3.UnitY : ToWorldWay(way));
 
             // Whoever is wide is also made of more earth.
@@ -333,7 +333,7 @@ internal sealed class FightShow
 
     private static Vector2 FindWay(in FightEvent happened)
     {
-        Vector2 way = happened.Fighter.Middle - (happened.Attacker?.Middle ?? happened.Fighter.Middle);
+        Vector2 way = happened.Fighter.Center - (happened.Attacker?.Center ?? happened.Fighter.Center);
         return way == Vector2.Zero ? Vector2.Zero : Vector2.Normalize(way);
     }
 

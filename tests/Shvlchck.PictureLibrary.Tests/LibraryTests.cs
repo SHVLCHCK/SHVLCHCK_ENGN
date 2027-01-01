@@ -127,6 +127,6 @@ public sealed class LibraryTests
     private static PicturePiecesFile ReadPieces(LibraryPicture picture)
     {
         using GameData data = GameData.OpenFolder(RealLibrary.Folder);
-        return data.Read(PictureShelf.GetPath(picture.Name, $"{picture.Name}.json"), PicturePiecesFile.Format);
+        return data.Read(LibraryPictures.GetPath(picture.Name, $"{picture.Name}.json"), PicturePiecesFile.Format);
     }
 }

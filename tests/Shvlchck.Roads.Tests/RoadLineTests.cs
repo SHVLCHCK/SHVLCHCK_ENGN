@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Tests.Shared;
@@ -25,7 +25,7 @@ public sealed class RoadLineTests
             RoadPlace next = Rectangle.Places[(index + 1) % Rectangle.Places.Count];
 
             // In a corner, the straight line between them is a little shorter than the way.
-            Assert.InRange(Vector3.Distance(place.Middle, next.Middle), Rectangle.PieceLength * 0.999f, Rectangle.PieceLength * 1.001f);
+            Assert.InRange(Vector3.Distance(place.Center, next.Center), Rectangle.PieceLength * 0.999f, Rectangle.PieceLength * 1.001f);
         }
     }
 
@@ -41,7 +41,7 @@ public sealed class RoadLineTests
         RoadPlace before = line.GetPlace(distance - 1f);
         RoadPlace after = line.GetPlace(distance + 1f);
         Assert.True(forward.Y > 0.05f);
-        AssertClose(Vector3.Normalize(after.Middle - before.Middle), forward);
+        AssertClose(Vector3.Normalize(after.Center - before.Center), forward);
     }
 
     [Fact]
@@ -50,20 +50,20 @@ public sealed class RoadLineTests
         // The middle of the first corner is 10 pi meters long. Then the road goes to the far side.
         float cornerLength = 10f * MathF.PI;
         RoadPlace onStraight = Rectangle.GetPlace(cornerLength + 30f);
-        AssertClose(new Vector3(0f, 0f, -50f), onStraight.Middle);
+        AssertClose(new Vector3(0f, 0f, -50f), onStraight.Center);
         AssertClose(-Vector3.UnitZ, onStraight.Forward);
         AssertClose(Vector3.UnitX, onStraight.ToRight);
 
         for (float distance = 0f; distance <= cornerLength; distance += 1f)
         {
-            Assert.Equal(20f, Vector3.Distance(new Vector3(20f, 0f, -20f), Rectangle.GetPlace(distance).Middle), 0.001f);
+            Assert.Equal(20f, Vector3.Distance(new Vector3(20f, 0f, -20f), Rectangle.GetPlace(distance).Center), 0.001f);
         }
     }
 
     [Fact]
     public void APointIsInTheMiddleOfItsCorner()
     {
-        Vector3 middle = Rectangle.GetPlace(Rectangle.PointDistances[1]).Middle;
+        Vector3 middle = Rectangle.GetPlace(Rectangle.PointDistances[1]).Center;
 
         float outward = 20f / MathF.Sqrt(2f);
         AssertClose(new Vector3(20f - outward, 0f, -80f - outward), middle);
@@ -98,7 +98,7 @@ public sealed class RoadLineTests
         for (int index = 0; index < line.Places.Count; index++)
         {
             Vector3 next = line.Places[(index + 1) % line.Places.Count].Forward;
-            Assert.True(Vector3.Dot(line.Places[index].Forward, next) > 0.995f, $"There is a sharp bend at {line.Places[index].Middle}.");
+            Assert.True(Vector3.Dot(line.Places[index].Forward, next) > 0.995f, $"There is a sharp bend at {line.Places[index].Center}.");
         }
     }
 
@@ -117,12 +117,12 @@ public sealed class RoadLineTests
         {
             (float from, float to) = (line.PointDistances[index], line.PointDistances[(index + 1) % points.Length]);
             (float first, float second) = (heights[index], heights[(index + 1) % points.Length]);
-            Assert.Equal(first, line.GetPlace(from).Middle.Y, 0.001f);
+            Assert.Equal(first, line.GetPlace(from).Center.Y, 0.001f);
             Assert.Equal((10f + first) / 2f, line.GetPlace(from).HalfWidth, 0.001f);
 
             for (float ahead = 0f; ahead < line.GetWayAhead(from, to); ahead += 1f)
             {
-                float height = line.GetPlace(from + ahead).Middle.Y;
+                float height = line.GetPlace(from + ahead).Center.Y;
                 Assert.InRange(height, MathF.Min(first, second) - 0.001f, MathF.Max(first, second) + 0.001f);
             }
         }
@@ -133,8 +133,8 @@ public sealed class RoadLineTests
     {
         RoadPlace place = Rectangle.GetPlace(50f);
 
-        AssertClose(place.Middle, Rectangle.GetPlace(50f + Rectangle.Length).Middle);
-        AssertClose(place.Middle, Rectangle.GetPlace(50f - Rectangle.Length).Middle);
+        AssertClose(place.Center, Rectangle.GetPlace(50f + Rectangle.Length).Center);
+        AssertClose(place.Center, Rectangle.GetPlace(50f - Rectangle.Length).Center);
         Assert.Equal(30f, Rectangle.GetWayAhead(Rectangle.Length - 10f, 20f), 0.001f);
     }
 
@@ -147,7 +147,7 @@ public sealed class RoadLineTests
     {
         RoadPlace place = Rectangle.GetPlace(distance);
 
-        RoadPosition found = Rectangle.FindNearest(place.Middle + (place.ToRight * toRight) + (Vector3.UnitY * 3f));
+        RoadPosition found = Rectangle.FindNearest(place.Center + (place.ToRight * toRight) + (Vector3.UnitY * 3f));
 
         Assert.Equal(distance, found.Place.Distance, 0.1f);
         Assert.Equal(toRight, found.ToRight, 0.05f);

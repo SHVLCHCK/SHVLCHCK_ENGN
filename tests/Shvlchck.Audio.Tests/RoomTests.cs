@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 
@@ -37,7 +37,7 @@ public sealed class RoomTests
     [MemberData(nameof(Rooms))]
     public void AnEchoDiesAwayAsWorkedOutAndNeverGrows(float size, float hardness, float? length)
     {
-        RoomSettings settings = new() { Size = size, Hardness = hardness, Strength = 1f, Length = length };
+        SoundRoomSettings settings = new() { Size = size, Hardness = hardness, Strength = 1f, Length = length };
         float[] echo = MakeEcho(settings, seconds: 6f);
         float worked = RoomAcoustics.Create(settings).Seconds;
         int window = Math.Max(1200, (int)(worked * Ear.Rate / 6f));
@@ -72,7 +72,7 @@ public sealed class RoomTests
 
         static float FindSeconds(float size, float hardness)
         {
-            return RoomAcoustics.Create(new RoomSettings { Size = size, Hardness = hardness, Strength = 1f }).Seconds;
+            return RoomAcoustics.Create(new SoundRoomSettings { Size = size, Hardness = hardness, Strength = 1f }).Seconds;
         }
     }
 
@@ -81,7 +81,7 @@ public sealed class RoomTests
     public void ASteadyNoiseInAStrongRoomEchoesAboutAsLoudAsItself(float size, float hardness, float? length)
     {
         RoomEcho echo = new();
-        echo.Begin(new RoomSettings { Size = size, Hardness = hardness, Strength = 1f, Length = length });
+        echo.Begin(new SoundRoomSettings { Size = size, Hardness = hardness, Strength = 1f, Length = length });
         ToneFilter lowTones = default;
         lowTones.Set(500f, ToneFilter.Even);
         Random random = new(5);
@@ -278,11 +278,11 @@ public sealed class RoomTests
 
     private static SoundRoom CreateRoom(float size, float hardness, float strength = 0.6f)
     {
-        return new SoundRoom(new RoomSettings { Size = size, Hardness = hardness, Strength = strength });
+        return new SoundRoom(new SoundRoomSettings { Size = size, Hardness = hardness, Strength = strength });
     }
 
     /// <summary>Makes what comes back from the walls after a single sample.</summary>
-    private static float[] MakeEcho(RoomSettings settings, float seconds)
+    private static float[] MakeEcho(SoundRoomSettings settings, float seconds)
     {
         RoomEcho echo = new();
         echo.Begin(settings);

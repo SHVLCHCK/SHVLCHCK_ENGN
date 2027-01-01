@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Enemies;
@@ -39,7 +39,7 @@ internal sealed class GreenPlayer
         holes = [.. field.Map.Marks.Where(mark => mark.Name == "hole").Select(mark => mark.BottomCenter + new Vector2(0f, 0.5f))];
     }
 
-    private Vector2 Here => @field.Heroine.Middle;
+    private Vector2 Here => @field.Heroine.Center;
 
     public GreenWish Choose()
     {
@@ -74,7 +74,7 @@ internal sealed class GreenPlayer
         Fighter fighter = enemy.Fighter;
         field.Fight.FindWarnedAreas(fighter, areas);
         float seconds = fighter.Part is WarnPart warn ? (1f - fighter.PartProgress) * warn.Seconds / fighter.Tempo : float.PositiveInfinity;
-        return new Sight(enemy.Name, fighter.Middle, fighter.Body, fighter.Aim, fighter.Move, fighter.PartIndex, seconds, [.. areas]);
+        return new Sight(enemy.Name, fighter.Center, fighter.Body, fighter.Aim, fighter.Move, fighter.PartIndex, seconds, [.. areas]);
     }
 
     private GreenWish FaceBadger(Sight badger)

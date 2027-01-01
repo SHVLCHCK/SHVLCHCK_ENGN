@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 
@@ -24,8 +24,8 @@ public sealed class LevelPlanMapTests
     public void TheNameOfALevelIsInItsMiddle()
     {
         LevelPlanMap map = new(Plan);
-        Assert.Equal(1f / 3f, map.FindMiddle(0), 0.0001f);
-        Assert.Equal(5f / 6f, map.FindMiddle(1), 0.0001f);
+        Assert.Equal(1f / 3f, map.FindCenter(0), 0.0001f);
+        Assert.Equal(5f / 6f, map.FindCenter(1), 0.0001f);
     }
 
     private static LevelPlanPlace Place(int number, int level, int row, int column, params int[] leadsTo)

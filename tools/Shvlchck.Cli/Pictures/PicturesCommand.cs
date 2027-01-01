@@ -63,7 +63,7 @@ internal sealed class PicturesCommand(TextWriter output, TextWriter errors)
         });
     }
 
-    private static string DescribeUnknown(string pictureName, PictureShelf shelf)
+    private static string DescribeUnknown(string pictureName, LibraryPictures shelf)
     {
         IReadOnlyList<string> similar = shelf.FindSimilarNames(pictureName);
         string nearest = similar.Count == 0 ? string.Empty : $" Did you mean {string.Join(", ", similar)}?";
@@ -86,13 +86,13 @@ internal sealed class PicturesCommand(TextWriter output, TextWriter errors)
     }
 
     /// <summary>Opens the library, and turns everything that can go wrong into a message.</summary>
-    private int Run<TOptions>(string startingFolder, Func<TOptions> readOptions, Func<GameData, PictureShelf, TOptions, int> use)
+    private int Run<TOptions>(string startingFolder, Func<TOptions> readOptions, Func<GameData, LibraryPictures, TOptions, int> use)
     {
         try
         {
             TOptions options = readOptions();
-            using GameData library = GameData.OpenFolder(Path.Combine(Workplace.FindFrom(startingFolder).EngineFolder, PictureShelf.DataFolder));
-            PictureShelf shelf = PictureShelf.Read(library);
+            using GameData library = GameData.OpenFolder(Path.Combine(Workplace.FindFrom(startingFolder).EngineFolder, LibraryPictures.DataFolder));
+            LibraryPictures shelf = LibraryPictures.Load(library);
 
             foreach (string problem in shelf.DescribeProblems())
             {

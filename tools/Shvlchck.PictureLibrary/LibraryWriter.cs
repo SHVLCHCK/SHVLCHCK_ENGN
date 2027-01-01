@@ -23,14 +23,14 @@ public static class LibraryWriter
     /// </exception>
     public static int Save(string engineFolder, IReadOnlyList<string> names)
     {
-        string libraryFolder = Path.Combine(engineFolder, PictureShelf.DataFolder);
+        string libraryFolder = Path.Combine(engineFolder, LibraryPictures.DataFolder);
         using GameData data = GameData.OpenFolder(libraryFolder);
-        PictureShelf shelf = PictureShelf.Read(data);
+        LibraryPictures shelf = LibraryPictures.Load(data);
         LibraryPicture[] chosen = [.. shelf.Pictures.Where(picture => names.Count == 0 || names.Contains(picture.Name))];
 
         if (names.Except(chosen.Select(picture => picture.Name)).FirstOrDefault() is string unknown)
         {
-            throw new ShvlchckException(PictureShelf.ErrorCode, $"There is no picture '{unknown}'. The names are the folders in {libraryFolder}/{PictureShelf.Folder}.");
+            throw new ShvlchckException(LibraryPictures.ErrorCode, $"There is no picture '{unknown}'. The names are the folders in {libraryFolder}/{LibraryPictures.Folder}.");
         }
 
         Directory.CreateDirectory(Path.Combine(engineFolder, PicturePage.ImageFolder));
@@ -55,7 +55,7 @@ public static class LibraryWriter
 
         if (!wrongSizes.IsEmpty)
         {
-            throw new ShvlchckException(PictureShelf.ErrorCode, string.Join(Environment.NewLine, wrongSizes.Order(StringComparer.Ordinal)));
+            throw new ShvlchckException(LibraryPictures.ErrorCode, string.Join(Environment.NewLine, wrongSizes.Order(StringComparer.Ordinal)));
         }
 
         return chosen.Length;
@@ -69,7 +69,7 @@ public static class LibraryWriter
             return null;
         }
 
-        string start = Path.Combine(libraryFolder, PictureShelf.Folder, picture.Name, picture.Name);
+        string start = Path.Combine(libraryFolder, LibraryPictures.Folder, picture.Name, picture.Name);
 
         foreach ((string ending, Graphics.Image sheet) in drawn.Sheets)
         {
@@ -85,6 +85,6 @@ public static class LibraryWriter
 
         return drawn.Size == picture.Card.Size
             ? null
-            : $"{PictureShelf.GetPath(picture.Name, PictureCard.FileName)}: 'size' has to be {{ \"width\": {drawn.Size.Width}, \"height\": {drawn.Size.Height} }}.";
+            : $"{LibraryPictures.GetPath(picture.Name, PictureCard.FileName)}: 'size' has to be {{ \"width\": {drawn.Size.Width}, \"height\": {drawn.Size.Height} }}.";
     }
 }

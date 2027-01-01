@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -40,7 +40,7 @@ internal struct PictureLooksUniforms
     {
         PictureLooksUniforms uniforms = new()
         {
-            Moment = new Vector4(size.AspectRatio, looks.Seconds, looks.Chance, size.Height),
+            Moment = new Vector4(size.AspectRatio, looks.Seconds, looks.Seed, size.Height),
         };
 
         uniforms.AddLens(looks);

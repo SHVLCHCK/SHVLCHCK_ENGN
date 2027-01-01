@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Globalization;
 using System.Numerics;
@@ -327,7 +327,7 @@ public sealed class EffectPageTests : IDisposable
         Open(TorchName);
         CopyToFirstGame();
         string copy = Path.Combine(games.Folder, "games/First/src/data/effects/torch.json");
-        Assert.Equal("Torch light (2D)", Effect.Read(GameData.OpenFolder(Path.Combine(games.Folder, "games/First/src/data")), "effects/torch.json").Name);
+        Assert.Equal("Torch light (2D)", Effect.Load(GameData.OpenFolder(Path.Combine(games.Folder, "games/First/src/data")), "effects/torch.json").Name);
 
         File.WriteAllText(copy, File.ReadAllText(copy).Replace("\"Torch light (2D)\"", "\"Other torch\""));
         editor.Play("press reload\nwait 1 step");

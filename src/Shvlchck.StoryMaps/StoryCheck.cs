@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Finds;
@@ -24,8 +24,8 @@ public static class StoryCheck
     public static void ThrowIfWrong(
         WalkArea area,
         string startMark,
-        FindsRules finds,
-        QuestRules quests,
+        FindsFile finds,
+        QuestsFile quests,
         IEnumerable<StoryPerson> people,
         IEnumerable<KeyValuePair<string, string>> factsOfPlaces,
         Func<string, string?> findSentenceMistake)
@@ -52,7 +52,7 @@ public static class StoryCheck
         FindsCheckResult result = FindsCheck.Walk(finds, new FindsWorld([area], new MarkInArea(area.FileName, startMark))
         {
             Sources = sources,
-            Goals = [.. quests.Quests.Select(quest => QuestRules.GetFinishedFact(quest.Id))],
+            Goals = [.. quests.Quests.Select(quest => QuestsFile.GetFinishedFact(quest.Id))],
         });
         result.ThrowIfWrong();
         quests.ThrowIfWrong(result.Facts, findSentenceMistake);

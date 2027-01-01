@@ -33,8 +33,8 @@ public sealed class RaceViewsDrawingTests(GraphicsCard graphicsCard) : DrawingTe
             Image picture = Draw(window, () =>
             {
                 map.Draw(Frame);
-                map.DrawDot(Frame, Track.Line.GetPlace(150f).Middle, new Color(0f, 1f, 0f));
-                map.DrawDot(Frame, Track.Line.GetPlace(300f).Middle, new Color(0f, 0f, 1f), isPlayer: true);
+                map.DrawDot(Frame, Track.Line.GetPlace(150f).Center, new Color(0f, 1f, 0f));
+                map.DrawDot(Frame, Track.Line.GetPlace(300f).Center, new Color(0f, 0f, 1f), isPlayer: true);
             });
 
             // Nothing is drawn outside of the margin and the size.

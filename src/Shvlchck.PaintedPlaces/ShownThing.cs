@@ -55,7 +55,7 @@ internal sealed class ShownThing
     }
 
     /// <summary>Gets where its middle is on its layer.</summary>
-    public Vector2 GetMiddle(float blend)
+    public Vector2 GetCenter(float blend)
     {
         return new Vector2(x.Get(blend), y.Get(blend) + (Ready.Height / 2f));
     }

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
@@ -8,12 +8,12 @@ using Shvlchck.Tests.Shared;
 namespace Shvlchck.Platforming.Tests;
 
 /// <summary>The file that says how running and jumping feel.</summary>
-public sealed class PlatformerFeelTests : IDisposable
+public sealed class PlatformerSettingsTests : IDisposable
 {
     private const string Contents = """
         {
-          "formatVersion": 1,
-          "size": { "tilesWide": 0.6, "tilesHigh": 1.8 },
+          "formatVersion": 2,
+          "box": { "tilesWide": 0.6, "tilesHigh": 1.8 },
           "run": {
             "tilesPerSecond": 7,
             "onGround": { "secondsToFullSpeed": 0.12, "secondsToStop": 0.08, "secondsToTurn": 0.06 },
@@ -37,13 +37,13 @@ public sealed class PlatformerFeelTests : IDisposable
     [Fact]
     public void TheSavedSchemaIsCurrent()
     {
-        SavedSchema.AssertAreCurrent((PlatformerFeel.Format.CreateSchema(), "schemas/platformer.schema.json"));
+        SavedSchema.AssertAreCurrent((PlatformerSettings.Format.CreateSchema(), "schemas/platformer.schema.json"));
     }
 
     [Fact]
     public void TheFileCanBeRead()
     {
-        PlatformerFeel feel = Load(Contents);
+        PlatformerSettings feel = Load(Contents);
 
         Assert.Equal((7f, 3.25f, 0.2f), (feel.Run.TilesPerSecond, feel.Jump.TilesHigh, feel.Helps.CornerNudgeTiles));
     }
@@ -57,17 +57,26 @@ public sealed class PlatformerFeelTests : IDisposable
     }
 
     [Fact]
+    public void AnOlderFileSaysWhichNameChanged()
+    {
+        string older = Contents.Replace("\"formatVersion\": 2", "\"formatVersion\": 1").Replace("\"box\"", "\"size\"");
+        string message = Assert.Throws<ShvlchckException>(() => Load(older)).Message;
+
+        Assert.Contains("'formatVersion' is 1. It must be 2. Since version 2, 'size' is called 'box'.", message);
+    }
+
+    [Fact]
     public void ValuesFromCodeAreCheckedToo()
     {
-        PlatformerFeel feel = TestFeel.Normal with { Jump = TestFeel.Normal.Jump with { ShortestTilesHigh = 9f } };
+        PlatformerSettings feel = TestFeel.Normal with { Jump = TestFeel.Normal.Jump with { ShortestTilesHigh = 9f } };
 
         Assert.Throws<ArgumentException>(() => new PlatformerCharacter(MapDrawing.Read("..", "##"), feel, new Vector2(1f, 1f), stepsPerSecond: 60));
     }
 
-    private PlatformerFeel Load(string contents)
+    private PlatformerSettings Load(string contents)
     {
         File.WriteAllText(folder.PathTo("feel.json"), contents);
         using GameData data = GameData.OpenFolder(folder.FullPath);
-        return PlatformerFeel.Load(data, "feel.json", stepsPerSecond: 60);
+        return PlatformerSettings.Load(data, "feel.json", stepsPerSecond: 60);
     }
 }

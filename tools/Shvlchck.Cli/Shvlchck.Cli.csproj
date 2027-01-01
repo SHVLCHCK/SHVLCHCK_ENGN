@@ -35,6 +35,7 @@
     <!-- The pictures command reads the cards and the pieces of the library. The library itself needs Graphics, because it also draws. -->
     <Compile Include="../../src/Shvlchck.Graphics/Pieces/*.cs" LinkBase="Pictures/Pieces" />
     <Compile Include="../Shvlchck.PictureLibrary/Picture*.cs" LinkBase="Pictures/Library" />
+    <Compile Include="../Shvlchck.PictureLibrary/LibraryPictures.cs" LinkBase="Pictures/Library" />
     <!-- The check command looks at the pages for settings and for the manual with the engine's own code. The Menus library needs Graphics. -->
     <Compile Include="../../src/Shvlchck.Menus/ControlsFile.cs" Link="Data/Settings/ControlsFile.cs" />
     <Compile Include="../../src/Shvlchck.Menus/ManualScreen.cs" Link="Data/Settings/ManualScreen.cs" />

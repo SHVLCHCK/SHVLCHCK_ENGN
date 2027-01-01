@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -112,7 +112,7 @@ public sealed class BreakingDrawingTests(GraphicsCard graphicsCard) : DrawingTes
         const int PixelSize = 4;
         SpriteSheet pixels = new(Device.CreateTexture(TestImages.CreatePlain(8, 8, Orange), TextureFilter.Pixelated), pixelsPerUnit: 1f);
         BreakPattern pattern = new();
-        pattern.Break(BreakMaterial.Clay, new Vector2(32f), Vector2.Zero, chance: 0.4f);
+        pattern.Break(BreakMaterial.Clay, new Vector2(32f), Vector2.Zero, seed: 0.4f);
         Frame.Draw(new BrokenPiece(pattern, 3), new Sprite(pixels) { Size = new Vector2(32f) });
         Image picture = Draw();
 
@@ -133,7 +133,7 @@ public sealed class BreakingDrawingTests(GraphicsCard graphicsCard) : DrawingTes
         foreach (MeshData data in new[] { MeshData.CreateBox(new Vector3(24f, 14f, 10f)), MeshData.CreateBall(12f) })
         {
             using Mesh whole = Device.CreateMesh(data);
-            using BrokenMesh broken = new(Device, data, material, new Vector3(3f, 2f, 5f), Color.White, chance: 0.6f);
+            using BrokenMesh broken = new(Device, data, material, new Vector3(3f, 2f, 5f), Color.White, seed: 0.6f);
             StartMeshScene();
             Frame.Draw(new MeshInstance(whole, White.Texture) { Tint = Orange });
             Image expected = Draw();
@@ -173,7 +173,7 @@ public sealed class BreakingDrawingTests(GraphicsCard graphicsCard) : DrawingTes
     public void ThePiecesOfGlassAreSmallestAtTheHit()
     {
         BreakPattern pattern = new();
-        pattern.Break(BreakMaterial.Glass, new Vector2(2f, 2f), new Vector2(-0.6f, 0.5f), chance: 0.2f, BreakPattern.MostPieces);
+        pattern.Break(BreakMaterial.Glass, new Vector2(2f, 2f), new Vector2(-0.6f, 0.5f), seed: 0.2f, BreakPattern.MostPieces);
         int[] byDistance = [.. Enumerable.Range(0, pattern.Count).OrderBy(piece => Vector2.Distance(pattern.GetCenter(piece), pattern.Hit))];
         int half = byDistance.Length / 2;
 
@@ -186,7 +186,7 @@ public sealed class BreakingDrawingTests(GraphicsCard graphicsCard) : DrawingTes
     {
         BreakPattern first = CreatePattern(material);
         BreakPattern second = CreatePattern(material);
-        second.Break(material, new Vector2(3f), Vector2.One, chance: 0.9f);
+        second.Break(material, new Vector2(3f), Vector2.One, seed: 0.9f);
         second.Break(material, first.Size, first.Hit, first.Chance);
 
         Assert.Equal(first.Seeds.ToArray(), second.Seeds.ToArray());
@@ -208,7 +208,7 @@ public sealed class BreakingDrawingTests(GraphicsCard graphicsCard) : DrawingTes
 
         Assert.Equal(without, MeasureGarbage());
         long before = GC.GetAllocatedBytesForCurrentThread();
-        pattern.Break(BreakMaterial.Glass, new Vector2(2f), Vector2.Zero, chance: 0.5f);
+        pattern.Break(BreakMaterial.Glass, new Vector2(2f), Vector2.Zero, seed: 0.5f);
         Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
     }
 
@@ -216,9 +216,9 @@ public sealed class BreakingDrawingTests(GraphicsCard graphicsCard) : DrawingTes
     public void WrongNumbersAreFoundAtOnce()
     {
         BreakPattern pattern = new();
-        Assert.ThrowsAny<ArgumentException>(() => pattern.Break(BreakMaterial.Glass, Vector2.Zero, Vector2.Zero, chance: 0f));
-        Assert.ThrowsAny<ArgumentException>(() => pattern.Break(BreakMaterial.Glass, Vector2.One, Vector2.Zero, chance: 0f, mostPieces: 1));
-        Assert.ThrowsAny<ArgumentException>(() => pattern.Break(BreakMaterial.Glass, Vector2.One, Vector2.Zero, chance: 0f, mostPieces: 33));
+        Assert.ThrowsAny<ArgumentException>(() => pattern.Break(BreakMaterial.Glass, Vector2.Zero, Vector2.Zero, seed: 0f));
+        Assert.ThrowsAny<ArgumentException>(() => pattern.Break(BreakMaterial.Glass, Vector2.One, Vector2.Zero, seed: 0f, mostPieces: 1));
+        Assert.ThrowsAny<ArgumentException>(() => pattern.Break(BreakMaterial.Glass, Vector2.One, Vector2.Zero, seed: 0f, mostPieces: 33));
         Assert.ThrowsAny<ArgumentException>(() => Frame.Draw(new BrokenPiece(pattern, 0), new Sprite(White)));
 
         // A single triangle has no inside.
@@ -234,14 +234,14 @@ public sealed class BreakingDrawingTests(GraphicsCard graphicsCard) : DrawingTes
     public void MetalBreaksIntoManyPlates()
     {
         BreakPattern pattern = new();
-        pattern.Break(BreakMaterial.Metal, new Vector2(1.1f, 0.5f), Vector2.Zero, chance: 0.35f, mostPieces: 14);
+        pattern.Break(BreakMaterial.Metal, new Vector2(1.1f, 0.5f), Vector2.Zero, seed: 0.35f, mostPieces: 14);
         Assert.InRange(pattern.Count, 8, 14);
     }
 
     private static BreakPattern CreatePattern(BreakMaterial material)
     {
         BreakPattern pattern = new();
-        pattern.Break(material, new Vector2(30f, 40f), new Vector2(5f, 8f), chance: 0.35f);
+        pattern.Break(material, new Vector2(30f, 40f), new Vector2(5f, 8f), seed: 0.35f);
         return pattern;
     }
 

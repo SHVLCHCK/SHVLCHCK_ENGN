@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -28,7 +28,7 @@ public sealed class PartsThatAreOffTests
             """{ "id": "tail", "kind": "ribbon", "color": "hot", "width": 1, "life": 1 }""",
         }.Select(SwitchOff));
         Effect effect = EffectSamples.Read($"{parts}, {EffectSamples.Sparks}");
-        PlayingEffect playing = player.Start(effect, Vector3.Zero, chance: 1);
+        PlayingEffect playing = player.Start(effect, Vector3.Zero, seed: 1);
 
         for (int step = 0; step < 30; step++)
         {
@@ -107,7 +107,7 @@ public sealed class PartsThatAreOffTests
     private float MeasureAfter(Effect effect)
     {
         player.Clear();
-        player.Start(effect, Vector3.Zero, chance: 5);
+        player.Start(effect, Vector3.Zero, seed: 5);
         Step(0.4f);
         return player.MeasurePaintedArea();
     }

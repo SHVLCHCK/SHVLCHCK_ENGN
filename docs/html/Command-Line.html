@@ -192,6 +192,18 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- song games/Spaces/src/data/sound/music/placeholder_common-ground.song</code></pre>
 <p>This saves <code>artifacts/songs/placeholder_common-ground.wav</code>. To choose the file, give its path after the song. It must end in <code>.wav</code>:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- song games/Spaces/src/data/sound/music/placeholder_common-ground.song artifacts/songs/castle.wav</code></pre>
+<h2 id="compose">compose</h2>
+<p>Composes a song and saves it as a project file of the <a href="https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR">Soundtrack Editor</a>, which games play too. The same options always give the same song, and the same file as in the editor.</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- compose artifacts/songs/castle.song --seed 7 --genre Orchestral --style &quot;Retro synth&quot;</code></pre>
+<p>The file ends in <code>.song</code> for a game, or in <code>.SHVLCHCK_SNDTRK_project</code> for the editor. To listen to the song, give the file to the <a href="#song">song command</a>. These are the options:</p>
+<div class="table"><table>
+<tr><th>Option</th><th>What it does</th></tr>
+<tr><td><code>--seed &lt;number&gt;</code></td><td>What the song follows from. Every number gives another song. 1 if it is not given</td></tr>
+<tr><td><code>--genre &lt;name&gt;</code></td><td>What is composed: <code>Adventure</code>, <code>Classical</code>, <code>Rock</code>, <code>Pop</code>, <code>Ambient</code>, <code>Horror</code>, <code>Synthwave</code> or <code>Orchestral</code>. Adventure if it is not given</td></tr>
+<tr><td><code>--style &lt;name&gt;</code></td><td>How it sounds: <code>Chiptune</code>, <code>Electronic</code>, <code>Realistic</code>, <code>Soft pads</code>, <code>Retro synth</code> or <code>Handheld</code>. Chiptune if it is not given</td></tr>
+<tr><td><code>--template &lt;name&gt;</code></td><td>A song for a purpose, instead of the other three: <code>Overworld</code>, <code>Night drive</code>, <code>Boss fight</code>, <code>Town</code>, <code>Menu</code>, <code>Arcade rush</code>, <code>Royal court</code>, <code>Neon dungeon</code>, <code>Drifting</code>, <code>Crypt</code>, <code>Chrome highway</code> or <code>Final battle</code></td></tr>
+<tr><td><code>--replace</code></td><td>Replaces the file if it exists, which cannot be undone. Without it, nothing is ever replaced</td></tr>
+</table></div>
 <h2 id="effects">effects</h2>
 <p>Lists the special effects in the library of <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/SFXEDTR/docs/man/README.md">SFXEDTR</a>, each with a sentence that says what it is, and whether it works in 2D or 3D:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- effects</code></pre>

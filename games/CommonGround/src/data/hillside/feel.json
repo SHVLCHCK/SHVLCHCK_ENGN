@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../schemas/platformer.schema.json",
-  "formatVersion": 1,
-  "size": { "tilesWide": 0.625, "tilesHigh": 1.875 },
+  "formatVersion": 2,
+  "box": { "tilesWide": 0.625, "tilesHigh": 1.875 },
   "run": {
     "tilesPerSecond": 7,
     "onGround": { "secondsToFullSpeed": 0.12, "secondsToStop": 0.08, "secondsToTurn": 0.06 },

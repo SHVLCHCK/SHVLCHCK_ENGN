@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Tests.Shared;
@@ -11,7 +11,7 @@ public sealed class GroundThingsTests
     private const int Bag = 0;
 
     private readonly ThingGrids grids = new(
-        new Dictionary<string, ThingRule> { ["hat"] = new("hat", 1, 0), ["coin"] = new("money", 5, 1) }, [GridRule.CreateOpen("bag", 2)]);
+        new Dictionary<string, ThingRule> { ["hat"] = new("hat", 1, 0), ["coin"] = new("money", 5, 1) }, [ThingGridRule.CreateOpen("bag", 2)]);
 
     private readonly GroundThings ground;
 

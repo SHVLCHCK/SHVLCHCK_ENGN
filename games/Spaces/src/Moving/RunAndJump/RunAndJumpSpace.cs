@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -25,8 +25,8 @@ internal sealed class RunAndJumpSpace : ISpace
         this.tools = tools;
         file = tools.Data.Read(RunAndJumpFile.FileName, RunAndJumpFile.Format);
         map = TileMap.Load(tools.Data, RunAndJumpFile.FileName, file.Map);
-        PlatformerFeel feel = PlatformerFeel.Load(tools.Data, RunAndJumpFile.FeelFileName, tools.StepsPerSecond);
-        size = new Vector2(feel.Size.TilesWide, feel.Size.TilesHigh);
+        PlatformerSettings feel = PlatformerSettings.Load(tools.Data, RunAndJumpFile.FeelFileName, tools.StepsPerSecond);
+        size = new Vector2(feel.Box.TilesWide, feel.Box.TilesHigh);
         Player = new PlatformerCharacter(
             map, feel, SpaceMaps.FindFeet(map, "player", RunAndJumpFile.FileName), tools.StepsPerSecond);
         camera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);

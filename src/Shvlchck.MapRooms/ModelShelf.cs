@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -58,7 +58,7 @@ public sealed class ModelShelf(ModelsFile file, PictureShelf pictures, GraphicsD
     public ModelMeshes Create(ModelBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        return new ModelMeshes([.. builder.Create().Select(CreateInstance)]);
+        return new ModelMeshes([.. builder.Build().Select(CreateInstance)]);
     }
 
     private MeshInstance CreateInstance(ModelSurface surface)

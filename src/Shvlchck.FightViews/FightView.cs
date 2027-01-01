@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -149,14 +149,14 @@ public sealed class FightView
         for (int stage = 0; fighter.StageCount > 1 && stage < fighter.StageCount; stage++)
         {
             float aside = (stage - ((fighter.StageCount - 1) / 2f)) * TilesApart;
-            Vector2 place = fighter.Middle + new Vector2(aside, (fighter.Body.Y / 2f) + TilesApart);
+            Vector2 place = fighter.Center + new Vector2(aside, (fighter.Body.Y / 2f) + TilesApart);
             DrawCircle(frame, place, DotRadius, EnemyColor, stage < fighter.Stage ? Outline : Filled);
         }
     }
 
     private static Painting CreateBox(Fighter fighter)
     {
-        return new Painting(PaintingPattern.Strip, fighter.Body) { Position = new Vector3(fighter.Middle, 0f) };
+        return new Painting(PaintingPattern.Strip, fighter.Body) { Position = new Vector3(fighter.Center, 0f) };
     }
 
     private void DrawArea(Frame frame, in HitArea area, Color color, float fullness)

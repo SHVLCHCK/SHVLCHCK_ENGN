@@ -106,8 +106,8 @@ public sealed class PicturesCommandTests : IDisposable
     {
         string game = games.AddGame("First");
         TemporaryGames.NameSchema(game);
-        using GameData library = GameData.OpenFolder(Path.Combine(Engine, PictureShelf.DataFolder));
-        PictureShelf shelf = PictureShelf.Read(library);
+        using GameData library = GameData.OpenFolder(Path.Combine(Engine, LibraryPictures.DataFolder));
+        LibraryPictures shelf = LibraryPictures.Load(library);
         PictureCopies copies = new(library, GameFolder.Open(game));
 
         Assert.All(shelf.Pictures, picture => Assert.Empty(copies.Copy(picture, canReplace: false)));

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -18,7 +18,7 @@ internal sealed class RidgeGame : Game
     private const int StepsPerSecond = 60;
     private readonly RidgeFile file;
     private readonly TileMap map;
-    private readonly PlatformerFeel feel;
+    private readonly PlatformerSettings feel;
     private readonly MovesFile moves;
     private readonly EnemiesFile kinds;
     private readonly RandomNumbers random;
@@ -33,7 +33,7 @@ internal sealed class RidgeGame : Game
         random = start.Random;
         file = start.Data.Read(RidgeFile.FileName, RidgeFile.Format);
         map = TileMap.Load(start.Data, RidgeFile.FileName, file.Map, "map");
-        feel = PlatformerFeel.Load(start.Data, "feel.json", StepsPerSecond);
+        feel = PlatformerSettings.Load(start.Data, "feel.json", StepsPerSecond);
         moves = MovesFile.Load(start.Data, "moves.json");
         kinds = EnemiesFile.Load(start.Data, "enemies.json", moves);
         BeginFight();
@@ -47,7 +47,7 @@ internal sealed class RidgeGame : Game
 
         Vector2 feet = map.Marks.Single(mark => mark.Name == "hero").BottomCenter;
         character = new PlatformerCharacter(map, feel, feet, StepsPerSecond);
-        hero = fight.Add(FightSide.Players, file.Hero, moves, new Vector2(feel.Size.TilesWide, feel.Size.TilesHigh), feet, "hero");
+        hero = fight.Add(FightSide.Players, file.Hero, moves, new Vector2(feel.Box.TilesWide, feel.Box.TilesHigh), feet, "hero");
         hero.TurnTo(Vector2.UnitX);
 
         foreach (TileMark mark in map.Marks.Where(mark => mark.Name != "hero"))
@@ -99,7 +99,7 @@ internal sealed class RidgeGame : Game
         if (hero.BounceTilesHigh > 0f)
         {
             // The hero jumped on somebody in this step, and goes up again.
-            character.Throw(hero.BounceTilesHigh, character.Speed.X);
+            character.Throw(hero.BounceTilesHigh, character.Velocity.X);
         }
     }
 

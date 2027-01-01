@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -19,7 +19,7 @@ public sealed class LeavingTests
     private static readonly EnemiesFile File = new()
     {
         MakesRoom = new MakingRoom { TilesApart = 0.1f, TilesPerSecond = 2.5f },
-        Things = new Dictionary<string, ThingSettings>
+        Things = new Dictionary<string, DroppedThingSettings>
         {
             ["heart"] = new() { FliesWithinTiles = 2f, TilesPerSecond = 10f, Seconds = 3f },
             ["key"] = new() { FliesWithinTiles = 0f, TilesPerSecond = 10f },

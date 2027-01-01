@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -80,7 +80,7 @@ public sealed class LandTests
 
         Assert.NotEmpty(left);
         Assert.Empty(right);
-        float roadHeight = Land.Line.FindNearest(new Vector3(0f, 0f, -50f)).Place.Middle.Y;
+        float roadHeight = Land.Line.FindNearest(new Vector3(0f, 0f, -50f)).Place.Center.Y;
         Assert.Equal(roadHeight + 1f, left.Max(GetHighest), 0.15f);
         Assert.All(left.SelectMany(GetCorners), corner => Assert.InRange(corner.X, -6.501f, -5.999f));
 

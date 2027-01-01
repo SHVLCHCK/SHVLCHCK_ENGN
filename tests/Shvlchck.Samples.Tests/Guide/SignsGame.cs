@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -42,10 +42,10 @@ internal sealed class SignsGame : Game
         MovesFile moves = MovesFile.Load(start.Data, "moves.json");
         fight = new Fight(StepsPerSecond, map.IsLineFree);
         enemies = new EnemyGroup(fight, EnemiesFile.Load(start.Data, "enemies.json", moves), map, start.Random, StepsPerSecond);
-        Vector2 boar = map.FindMarks("boar").First().Middle;
+        Vector2 boar = map.FindMarks("boar").First().Center;
         hero = fight.Add(FightSide.Players, file.Hero, moves, new Vector2(0.6f, 0.4f), boar - new Vector2(2.5f, 0f), "hero");
         enemies.Add("boar", boar);
-        camera.LookFrom(RoomShapes.ToWorld(hero.Middle) + new Vector3(0f, 9f, 7f), RoomShapes.ToWorld(hero.Middle));
+        camera.LookFrom(RoomShapes.ToWorld(hero.Center) + new Vector3(0f, 9f, 7f), RoomShapes.ToWorld(hero.Center));
     }
 
     public bool HasWarned { get; private set; }

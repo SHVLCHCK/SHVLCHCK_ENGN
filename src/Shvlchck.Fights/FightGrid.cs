@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 
@@ -44,7 +44,7 @@ internal sealed class FightGrid
         {
             if (IsThere(fighter))
             {
-                int drawer = FindDrawer(FindSquare(fighter.Middle.X), FindSquare(fighter.Middle.Y));
+                int drawer = FindDrawer(FindSquare(fighter.Center.X), FindSquare(fighter.Center.Y));
                 drawers[count++] = drawer;
                 begins[drawer + 1]++;
                 mostHalfSize = Vector2.Max(mostHalfSize, fighter.Body / 2f);
@@ -117,7 +117,7 @@ internal sealed class FightGrid
             {
                 int drawer = drawers[number++];
                 entries[nextPlaces[drawer]++] = new Entry(
-                    fighter, fighter.Rectangle, FindSquare(fighter.Middle.X), FindSquare(fighter.Middle.Y));
+                    fighter, fighter.Rectangle, FindSquare(fighter.Center.X), FindSquare(fighter.Center.Y));
             }
         }
     }

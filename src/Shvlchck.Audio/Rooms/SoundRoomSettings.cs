@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using Shvlchck.Core;
 
@@ -6,7 +6,7 @@ namespace Shvlchck.Audio;
 
 /// <summary>What a room sounds like, for data files. <see cref="SoundRoom"/> uses it.</summary>
 /// <remarks>How long its echo lasts is not in it, because that follows from the size and the walls, as in a real room.</remarks>
-public sealed record RoomSettings
+public sealed record SoundRoomSettings
 {
     /// <summary>What a file may say. Settings that are made in code are checked with the same numbers.</summary>
     internal const float SmallestSize = 1f;
@@ -33,7 +33,7 @@ public sealed record RoomSettings
         Minimum = SmallestSize, Maximum = LongestLength)]
     public float? Length { get; init; }
 
-    internal static void ThrowIfWrong(RoomSettings settings)
+    internal static void ThrowIfWrong(SoundRoomSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
         SoundMixer.ThrowIfOutside(settings.Size, SmallestSize, LargestSize, nameof(Size));

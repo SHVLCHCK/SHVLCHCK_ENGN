@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Globalization;
 using System.Numerics;
@@ -50,7 +50,7 @@ internal sealed class BagSpace : ISpace, IInventoryGame, IDisposable
 
         foreach (TileMark mark in map.Marks.Where(mark => things.Things.ContainsKey(mark.Name)))
         {
-            Ground.Lay(new ThingStack(mark.Name), mark.Middle);
+            Ground.Lay(new ThingStack(mark.Name), mark.Center);
         }
 
         Player = CreatePlayer(SpaceMaps.FindFeet(map, "player", BagFile.FileName));
@@ -152,7 +152,7 @@ internal sealed class BagSpace : ISpace, IInventoryGame, IDisposable
     /// <summary>The chest can only be used beside it. Everything else is always there.</summary>
     public bool IsOpen(int grid)
     {
-        return grid != chest || Vector2.Distance(chestTile.Middle, Player.Feet) <= file.WithinTiles * 1.5f;
+        return grid != chest || Vector2.Distance(chestTile.Center, Player.Feet) <= file.WithinTiles * 1.5f;
     }
 
     public int FindGoal(SquarePlace place)
@@ -210,8 +210,8 @@ internal sealed class BagSpace : ISpace, IInventoryGame, IDisposable
     private InventoryHint CreateHint(string name, InventoryThing thing)
     {
         return file.Worn.ContainsKey(name)
-            ? new InventoryHint(thing.Name, thing.Sentence, Lines: [new InventoryHintLine(WriteSpeed(file.Texts.Speed, CountSpeed([name])), Sign: 1)])
-            : new InventoryHint(thing.Name, thing.Sentence);
+            ? new InventoryHint(thing.Name, thing.About, Lines: [new InventoryHintLine(WriteSpeed(file.Texts.Speed, CountSpeed([name])), Sign: 1)])
+            : new InventoryHint(thing.Name, thing.About);
     }
 
     /// <summary>Each thing that the player wears is a line in its color, the first at the top of the block.</summary>

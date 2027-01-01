@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 namespace Shvlchck.Platforming;
 
 /// <summary>Works out speeds and gravity from the height and the times of a jump.</summary>
@@ -12,9 +12,9 @@ internal sealed class JumpCurve
     private readonly float fallGravity;
     private readonly float fastestFall;
 
-    /// <param name="feel">The values. Nothing can be wrong with them, see <see cref="PlatformerFeel.FindMistake"/>.</param>
+    /// <param name="feel">The values. Nothing can be wrong with them, see <see cref="PlatformerSettings.FindMistake"/>.</param>
     /// <param name="stepSeconds">How long a step is.</param>
-    public JumpCurve(JumpFeel feel, float stepSeconds)
+    public JumpCurve(JumpSettings feel, float stepSeconds)
     {
         this.stepSeconds = stepSeconds;
         fastestFall = feel.FastestFallTilesPerSecond;
@@ -41,7 +41,7 @@ internal sealed class JumpCurve
     /// <param name="feel">The values.</param>
     /// <param name="stepSeconds">How long a step is.</param>
     /// <returns>What is wrong and how to correct it, or null.</returns>
-    public static string? FindMistake(JumpFeel feel, float stepSeconds)
+    public static string? FindMistake(JumpSettings feel, float stepSeconds)
     {
         if (feel.SecondsToTop <= stepSeconds)
         {
@@ -97,7 +97,7 @@ internal sealed class JumpCurve
         return 2f * tilesHigh / seconds;
     }
 
-    private static float GetFirstRise(JumpFeel feel, float stepSeconds)
+    private static float GetFirstRise(JumpSettings feel, float stepSeconds)
     {
         float startSpeed = GetSpeedAtOneEnd(feel.TilesHigh, feel.SecondsToTop);
         float gravity = startSpeed / feel.SecondsToTop;

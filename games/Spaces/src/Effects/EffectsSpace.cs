@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -37,7 +37,7 @@ internal sealed class EffectsSpace : ISpace
 
         player = new EffectPlayer(tools.Graphics, ParticleView.Flat);
         sounds = new EffectSounds(tools.Data, tools.Mixer);
-        effects = [.. file.Effects.Select(shown => Effect.Read(tools.Data, shown.File))];
+        effects = [.. file.Effects.Select(shown => Effect.Load(tools.Data, shown.File))];
 
         foreach (Effect effect in effects)
         {

@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -155,21 +155,21 @@ public sealed class EffectWeather
 
     /// <summary>Reads a weather from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/thunderstorm.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/thunderstorm.json</c>.</param>
     /// <returns>The weather, over a dry world.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or has no weather.
     /// </exception>
-    public static EffectWeather Read(GameData data, string name)
+    public static EffectWeather Load(GameData data, string fileName)
     {
-        EffectFile file = EffectReader.Read(data, name, style: null);
+        EffectFile file = EffectReader.Read(data, fileName, style: null);
 
         if (file.Weather is null)
         {
-            throw EffectFamilies.CreateError(data, name, file);
+            throw EffectFamilies.CreateError(data, fileName, file);
         }
 
-        EffectFamilies.CheckView(data, name, file, EffectWorld.Space, "a weather", nameof(EffectFlatWeather));
+        EffectFamilies.CheckView(data, fileName, file, EffectWorld.Space, "a weather", nameof(EffectFlatWeather));
         return new EffectWeather(file);
     }
 

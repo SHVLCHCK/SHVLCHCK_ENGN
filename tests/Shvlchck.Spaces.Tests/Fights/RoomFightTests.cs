@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Engine;
@@ -38,12 +38,12 @@ public sealed class RoomFightTests
     {
         using HeadlessGame<SpacesGame> game = SpaceGames.Start(Name);
         RoomFightSpace space = game.Get<RoomFightSpace>();
-        TileMark pillar = space.Map.FindMarks("pillar").First(mark => mark.Middle.X > space.Player.Feet.X && mark.Middle.Y > space.Player.Feet.Y);
+        TileMark pillar = space.Map.FindMarks("pillar").First(mark => mark.Center.X > space.Player.Feet.X && mark.Center.Y > space.Player.Feet.Y);
 
         for (int step = 0; step < 200; step++)
         {
             // First to the height of the pillar, then against it.
-            float up = pillar.Middle.Y - 0.3f - space.Player.Feet.Y;
+            float up = pillar.Center.Y - 0.3f - space.Player.Feet.Y;
             game.Play(MathF.Abs(up) > 0.15f ? $"hold {(up > 0f ? "move-up" : "move-down")} for 1 step" : "hold move-right for 1 step");
         }
 

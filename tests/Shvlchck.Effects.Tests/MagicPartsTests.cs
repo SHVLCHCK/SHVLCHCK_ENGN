@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using System.Text.Json;
@@ -171,7 +171,7 @@ public sealed class MagicPartsTests
         {
             if (step % 6 == 0)
             {
-                player.Start(bolt, Vector3.Zero, chance: step).ReachTo(new Vector3(4f, 0f, 0f));
+                player.Start(bolt, Vector3.Zero, seed: step).ReachTo(new Vector3(4f, 0f, 0f));
             }
 
             player.Step(StepSeconds);
@@ -210,7 +210,7 @@ public sealed class MagicPartsTests
         (float Way, int Strengths) Measure(bool isCalm)
         {
             EffectPlayer player = new(graphics, ParticleView.Flat) { IsCalm = isCalm };
-            player.Start(EffectSamples.Read(flickering), Vector3.Zero, chance: 2).ReachTo(new Vector3(4f, 0f, 0f));
+            player.Start(EffectSamples.Read(flickering), Vector3.Zero, seed: 2).ReachTo(new Vector3(4f, 0f, 0f));
             Vector3[] before = [];
             HashSet<byte> strengths = [];
             float moved = 0f;
@@ -322,7 +322,7 @@ public sealed class MagicPartsTests
 
         foreach (string name in (string[])["poisoned", "frozen"])
         {
-            player.Start(Effect.Read(library, $"effects/magic-and-energy/{name}.json", ArtStyle.Realistic), Vector3.Zero).ShowOn(look);
+            player.Start(Effect.Load(library, $"effects/magic-and-energy/{name}.json", ArtStyle.Realistic), Vector3.Zero).ShowOn(look);
         }
 
         Step(player, 1f);
@@ -342,7 +342,7 @@ public sealed class MagicPartsTests
     public void CrystalsStandWhereTheyGrewAndLeaveTheMiddleEmpty(ParticleView view, ArtStyleName style, bool isMesh)
     {
         EffectPlayer player = new(graphics, view);
-        player.Start(EffectSamples.Read(Crystals, style: ArtStyle.Get(style)), Vector3.Zero, chance: 3);
+        player.Start(EffectSamples.Read(Crystals, style: ArtStyle.Get(style)), Vector3.Zero, seed: 3);
         Step(player, 0.5f);
         Draw(player);
 
@@ -410,7 +410,7 @@ public sealed class MagicPartsTests
         Effect[] effects =
         [
             .. ((string[])["shield-honeycomb", "chain-lightning", "steady-beam", "frozen", "burning", "black-hole", "tear-in-the-air", "fireball"])
-                .Select(name => Effect.Read(library, $"effects/magic-and-energy/{name}.json", ArtStyle.Realistic)),
+                .Select(name => Effect.Load(library, $"effects/magic-and-energy/{name}.json", ArtStyle.Realistic)),
         ];
         EffectPlayer player = new(graphics, ParticleView.Space);
         FigureLook look = new();
@@ -439,7 +439,7 @@ public sealed class MagicPartsTests
             if (step % 5 == 0)
             {
                 playing[now].End();
-                playing[now] = player.Start(effects[now], new Vector3(now, 0f, 0f), chance: step);
+                playing[now] = player.Start(effects[now], new Vector3(now, 0f, 0f), seed: step);
                 playing[now].ShowOn(look);
             }
 
@@ -483,7 +483,7 @@ public sealed class MagicPartsTests
     private PatternInstance[] Play(string part, Vector3? end, int chance, int steps, ParticleView view = ParticleView.Flat)
     {
         EffectPlayer player = new(graphics, view);
-        PlayingEffect playing = player.Start(EffectSamples.Read(part), Vector3.Zero, chance: chance);
+        PlayingEffect playing = player.Start(EffectSamples.Read(part), Vector3.Zero, seed: chance);
 
         if (end is Vector3 place)
         {

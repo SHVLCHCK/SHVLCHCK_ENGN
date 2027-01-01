@@ -26,7 +26,7 @@ public sealed class InstrumentTests
 
         foreach (RoadPlace place in track.Line.Places)
         {
-            Vector2 onMap = places.Find(place.Middle);
+            Vector2 onMap = places.Find(place.Center);
             Assert.InRange(onMap.X, most, places.Size.X - most);
             Assert.InRange(onMap.Y, most, places.Size.Y - most);
         }
@@ -54,7 +54,7 @@ public sealed class InstrumentTests
         {
             RoadPosition position = track.Line.FindNearest(corner);
             Assert.InRange(MathF.Abs(position.ToRight), 0f, halfWidth + 0.05f);
-            Assert.InRange(corner.Y - position.Place.Middle.Y, 0.01f, 0.05f);
+            Assert.InRange(corner.Y - position.Place.Center.Y, 0.01f, 0.05f);
         }
 
         for (int first = 0; first < corners.Length; first += 3)

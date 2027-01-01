@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Tests.Shared;
@@ -209,7 +209,7 @@ public sealed class SoundSpaceTests
     [Fact]
     public void ASoundAllAroundKeepsItsSides()
     {
-        space.ListenerRoom = new SoundRoom(new RoomSettings { Size = 10f, Hardness = 0.8f, Strength = 1f });
+        space.ListenerRoom = new SoundRoom(new SoundRoomSettings { Size = 10f, Hardness = 0.8f, Strength = 1f });
         space.MoveListener(new Vector2(900f, 0f));
         space.Play(new CountingEffect(0.5f, -0.25f), SoundPlace.Everywhere);
 
@@ -262,7 +262,7 @@ public sealed class SoundSpaceTests
     {
         SoundMixer without = new();
         SoundEcho[] echoes = [CreateEcho(), CreateEcho()];
-        SoundRoom room = new(new RoomSettings { Size = 20f, Hardness = 0.9f, Strength = 1f });
+        SoundRoom room = new(new SoundRoomSettings { Size = 20f, Hardness = 0.9f, Strength = 1f });
         space.ListenerRoom = room;
         space.PlayLoop(Ear.CreateTone(100), new SoundPlace(Vector2.Zero, Reach), volume: 0f);
 
@@ -324,7 +324,7 @@ public sealed class SoundSpaceTests
         Assert.Throws<ArgumentOutOfRangeException>(() => space.MoveListener(new Vector2(float.NaN, 0f)));
         Assert.Throws<ArgumentOutOfRangeException>(() => space.Play(Ear.CreateSteady(), place, volume: 2f));
         Assert.Throws<ArgumentException>(() => space.AddDoor(null, null, Vector2.Zero));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new SoundRoom(new RoomSettings { Size = 0f, Hardness = 0f, Strength = 0f }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SoundRoom(new SoundRoomSettings { Size = 0f, Hardness = 0f, Strength = 0f }));
     }
 
     [Fact]
@@ -332,8 +332,8 @@ public sealed class SoundSpaceTests
     {
         SoundRoom[] roomsOfHouse =
         [
-            new(new RoomSettings { Size = 4f, Hardness = 0.3f, Strength = 0.4f }),
-            new(new RoomSettings { Size = 20f, Hardness = 0.6f, Strength = 0.6f }),
+            new(new SoundRoomSettings { Size = 4f, Hardness = 0.3f, Strength = 0.4f }),
+            new(new SoundRoomSettings { Size = 20f, Hardness = 0.6f, Strength = 0.6f }),
         ];
         SoundDoor door = space.AddDoor(roomsOfHouse[0], roomsOfHouse[1], Vector2.Zero);
         MusicDip dip = new() { Volume = 0.2f, SecondsDown = 0.05f, SecondsHeld = 0.1f, SecondsUp = 0.2f };

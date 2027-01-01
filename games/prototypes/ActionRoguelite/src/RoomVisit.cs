@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Traps;
 using System.Numerics;
@@ -116,7 +116,7 @@ internal sealed class RoomVisit
         Fight = new Fight(stepsPerSecond, IsLineFree);
         Enemies = new EnemyGroup(Fight, files.Enemies, Map, random, stepsPerSecond);
         Waves = waves is null ? null : new EnemyWaves(Enemies, waves, random, stepsPerSecond);
-        Holes = new DugHoles(files.Fight.Holes, Map, secondsPerStep);
+        Holes = new DugHoles(files.Fight.Holes, Map, stepsPerSecond);
         SoftWalls = new SoftWalls(Map, Games.ActionRoguelite.Room.SoftWallMark, files.Fight.SoftWallHealth);
         Vector2 body = new(files.Heroine.Walk.Box.TilesWide, files.Heroine.Walk.Box.TilesHigh);
         Heroine = Fight.Add(FightSide.Players, files.Fight.Heroine, files.Moves, body, room.Start, HeroineName, beginning.Health);
@@ -124,7 +124,7 @@ internal sealed class RoomVisit
         tricks = new HeroineTricks(Fight, Heroine, files, Map, stepsPerSecond);
         bricks = new Bricks(files.Fight.Bricks, Enemies, random);
         Calls = new CallLimits(files.Fight.MostCalls);
-        Hall = room.File.Kind == RoomKinds.Hall ? new LandlordFight(room, files.Hall, Fight, Enemies, Map, Heroine, Holes, secondsPerStep) : null;
+        Hall = room.File.Kind == RoomKinds.Hall ? new LandlordFight(room, files.Hall, Fight, Enemies, Map, Heroine, Holes, stepsPerSecond) : null;
         wasWon = IsWon;
 
         foreach (Vector2 heart in room.Hearts)
@@ -388,7 +388,7 @@ internal sealed class RoomVisit
 
     private bool Reaches(Vector2 place)
     {
-        return Vector2.Distance(Heroine.Middle, place) <= files.Fight.ReachesTiles;
+        return Vector2.Distance(Heroine.Center, place) <= files.Fight.ReachesTiles;
     }
 
     /// <summary>After the fight, it is enough to go there.</summary>
@@ -418,7 +418,7 @@ internal sealed class RoomVisit
             }
         }
 
-        Ground.Step(Heroine.Middle);
+        Ground.Step(Heroine.Center);
 
         foreach (ThingStack taken in Ground.Taken)
         {

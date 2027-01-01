@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
@@ -134,7 +134,7 @@ public sealed class FightSignsDrawingTests(GraphicsCard graphicsCard) : DrawingT
 
     private static EnemiesFile WithHearts { get; } = BossFile with
     {
-        Things = new Dictionary<string, ThingSettings> { ["heart"] = new() { FliesWithinTiles = 1f, TilesPerSecond = 1f } },
+        Things = new Dictionary<string, DroppedThingSettings> { ["heart"] = new() { FliesWithinTiles = 1f, TilesPerSecond = 1f } },
     };
 
     private static FighterSettings HeroSettings { get; } = new() { Health = 5, WhenHit = new WhenHit { DazedSeconds = 0.2f, StopsMove = true }, BeatenSeconds = 1f };

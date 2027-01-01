@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using System.Text.Json.Serialization;
@@ -34,7 +34,7 @@ internal sealed class RobotGame : Game
         file = data.Read("robot.json", RobotFile.Format);
         map = TileMap.Load(data, "robot.json", file.Map, "map");
         map.IsSolidAboveAndBelow = true;
-        walker = new Walker(map, file.Walk, map.FindMarks("robot").First().Middle, StepsPerSecond);
+        walker = new Walker(map, file.Walk, map.FindMarks("robot").First().Center, StepsPerSecond);
         camera = new FollowCamera(file.Camera, RoomShapes.ToWorld(walker.Feet));
     }
 

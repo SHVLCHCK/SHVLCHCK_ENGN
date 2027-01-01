@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -688,7 +688,7 @@ public sealed class Frame
         {
             Color = piece.SideColor,
             Heat = piece.SideHeat,
-            Chance = piece.Pattern.Chance,
+            Seed = piece.Pattern.Chance,
             Reach = MathF.Max(piece.Pattern.Size.X, piece.Pattern.Size.Y) / 2f,
             Look = piece.Look,
         };

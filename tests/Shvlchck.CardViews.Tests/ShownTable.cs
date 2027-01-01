@@ -13,7 +13,7 @@ internal sealed class ShownTable
 
     public static readonly CardSize Size = new() { Width = 1.2f, Height = 1.7f, Thickness = 0.02f };
 
-    public static readonly CardMotion Motion = new()
+    public static readonly CardMovementSettings Motion = new()
     {
         SecondsBehind = 0.06f,
         FlySeconds = 0.1f,

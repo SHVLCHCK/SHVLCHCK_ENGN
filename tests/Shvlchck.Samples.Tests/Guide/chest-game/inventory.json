@@ -1,9 +1,9 @@
 {
   "$schema": "../../../../schemas/inventory.schema.json",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "things": {
-    "cheese": { "name": "Cheese", "sentence": "It is old, and very good.", "kind": "food", "picture": "cheese.png", "mostInSquare": 5 },
-    "boots": { "name": "Boots", "sentence": "They keep the rain out.", "kind": "clothes", "picture": "boots.png" }
+    "cheese": { "name": "Cheese", "about": "It is old, and very good.", "kind": "food", "picture": "cheese.png", "mostInSquare": 5 },
+    "boots": { "name": "Boots", "about": "They keep the rain out.", "kind": "clothes", "picture": "boots.png" }
   },
   "grids": [
     { "name": "bag", "squares": 4, "begins": { "cheese": 7, "boots": 1 } },

@@ -109,10 +109,10 @@ public sealed class Race
 
     /// <summary>Goes on by one step of the game: the drivers decide, the cars and the world move, and the places change.</summary>
     /// <param name="playerControls">What the player does. In the countdown, only the steering wheel moves.</param>
-    /// <param name="seconds">How long the step is.</param>
-    public void Step(in CarControls playerControls, float seconds)
+    /// <param name="stepSeconds">How long the step is.</param>
+    public void Step(in CarControls playerControls, float stepSeconds)
     {
-        NumberCheck.ThrowIfNotAboveZero(seconds, nameof(seconds));
+        NumberCheck.ThrowIfNotAboveZero(stepSeconds, nameof(stepSeconds));
         RaceState stateBefore = State;
 
         // All decide before the first one moves, so nobody has an advantage.
@@ -120,27 +120,27 @@ public sealed class Race
         {
             racer.Controls = stateBefore == RaceState.Countdown
                 ? new CarControls(0f, 0f, racer.IsPlayer ? playerControls.Steering : 0f)
-                : IsDrivenByComputer(racer) ? Decide(racer, seconds) : playerControls;
+                : IsDrivenByComputer(racer) ? Decide(racer, stepSeconds) : playerControls;
         }
 
-        Move(seconds);
+        Move(stepSeconds);
 
         if (stateBefore != RaceState.Countdown)
         {
             foreach (Racer racer in racers)
             {
-                racer.Look(seconds);
+                racer.Look(stepSeconds);
             }
         }
 
         if (stateBefore == RaceState.Running)
         {
             SortByPlace();
-            LookForTheEnd(seconds);
+            LookForTheEnd(stepSeconds);
         }
 
         HelpRacers();
-        SecondsUntilStart -= seconds;
+        SecondsUntilStart -= stepSeconds;
     }
 
     /// <summary>
@@ -333,7 +333,7 @@ public sealed class Race
 
     private bool IsFree(float distance, Racer racer)
     {
-        Vector3 place = Track.Line.GetPlace(distance).Middle;
+        Vector3 place = Track.Line.GetPlace(distance).Center;
 
         foreach (Racer other in racers)
         {

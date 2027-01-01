@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -136,21 +136,21 @@ public sealed class EffectWater
 
     /// <summary>Reads water from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/mountain-lake.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/mountain-lake.json</c>.</param>
     /// <returns>The water.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or is no water.
     /// </exception>
-    public static EffectWater Read(GameData data, string name)
+    public static EffectWater Load(GameData data, string fileName)
     {
-        EffectFile file = EffectReader.Read(data, name, style: null);
+        EffectFile file = EffectReader.Read(data, fileName, style: null);
 
         if (file.Water is null)
         {
-            throw EffectFamilies.CreateError(data, name, file);
+            throw EffectFamilies.CreateError(data, fileName, file);
         }
 
-        EffectFamilies.CheckView(data, name, file, EffectWorld.Space, "water", nameof(EffectSideWater));
+        EffectFamilies.CheckView(data, fileName, file, EffectWorld.Space, "water", nameof(EffectSideWater));
         return new EffectWater(file);
     }
 

@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -32,7 +32,7 @@ internal struct ChangeUniforms
 
         return new ChangeUniforms
         {
-            Moment = new Vector4(size.AspectRatio, change.Share, look.Chance, size.Height),
+            Moment = new Vector4(size.AspectRatio, change.Share, look.Seed, size.Height),
             Form = new Vector4((float)look.Form, look.Count > 0 ? look.Count : FindGoodCount(look.Form), look.EdgeWidth, look.Between is null ? 0f : 1f),
 
             // On a picture, Y points down.

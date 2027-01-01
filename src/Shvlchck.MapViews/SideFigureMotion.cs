@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Animation;
@@ -76,7 +76,7 @@ public sealed record SideFigureLook
 }
 
 /// <summary>The pictures of one kind of figure on the graphics card. Dispose it to free them.</summary>
-public sealed class SideFigurePictures : IDisposable
+public sealed class SideFigurePicture : IDisposable
 {
     private readonly AnimationSheet sheet;
     private readonly Vector2 shift;
@@ -88,7 +88,7 @@ public sealed class SideFigurePictures : IDisposable
     /// <param name="look">How the figure looks.</param>
     /// <param name="graphics">The graphics card.</param>
     /// <exception cref="ShvlchckException">Thrown when an animation is missing or a name is no pose.</exception>
-    public SideFigurePictures(GameData data, SideFigureLook look, GraphicsDevice graphics)
+    public SideFigurePicture(GameData data, SideFigureLook look, GraphicsDevice graphics)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(look);
@@ -126,7 +126,7 @@ public sealed class SideFigurePictures : IDisposable
     /// <param name="blend">How far the time is between two steps, which is <see cref="Frame.Blend"/>.</param>
     /// <param name="facesRight">Whether it looks to the right.</param>
     /// <param name="opacity">How solid it is, from 0 to 1.</param>
-    public void Draw(Frame frame, SideFigure figure, Vector2 feet, float blend, bool facesRight = true, float opacity = 1f)
+    public void Draw(Frame frame, SideFigureMotion figure, Vector2 feet, float blend, bool facesRight = true, float opacity = 1f)
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(figure);
@@ -148,9 +148,9 @@ public sealed class SideFigurePictures : IDisposable
 /// <summary>Knows which picture of one figure shows. It only follows what the figure does.</summary>
 /// <param name="pictures">The pictures of its kind.</param>
 /// <param name="stepsPerSecond">How many steps the game makes in a second.</param>
-public sealed class SideFigure(SideFigurePictures pictures, int stepsPerSecond)
+public sealed class SideFigureMotion(SideFigurePicture pictures, int stepsPerSecond)
 {
-    private readonly SideFigurePictures pictures = pictures ?? throw new ArgumentNullException(nameof(pictures));
+    private readonly SideFigurePicture pictures = pictures ?? throw new ArgumentNullException(nameof(pictures));
     private readonly AnimationPlayer player = pictures.CreatePlayer(stepsPerSecond);
     private SidePose? shown;
 

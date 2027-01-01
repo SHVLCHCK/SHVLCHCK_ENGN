@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -94,7 +94,7 @@ public sealed class DragMapTests
     public void AKeyGoesOnFromWhereTheMouseIs()
     {
         grids.Fill([4]);
-        Step(new DragInput { ScreenSize = Screen, MousePosition = grids.GetMiddle(4, Screen), HasMouseMoved = true });
+        Step(new DragInput { ScreenSize = Screen, MousePosition = grids.GetCenter(4, Screen), HasMouseMoved = true });
         Assert.Equal((4, null), (drag.Pointed, drag.KeyPlace));
         Step(Right);
         Assert.Equal(5, drag.KeyPlace);
@@ -214,7 +214,7 @@ public sealed class DragMapTests
             return Array.IndexOf(things, place) >= 0 ? place : null;
         }
 
-        public Vector2 GetMiddle(int place, ScreenSize screen)
+        public Vector2 GetCenter(int place, ScreenSize screen)
         {
             return place < BagSquares
                 ? new Vector2(200f + (place % 3 * SquareSize), 200f + (place / 3 * SquareSize))
@@ -223,7 +223,7 @@ public sealed class DragMapTests
 
         public int? FindThing(Vector2 mouse, ScreenSize screen)
         {
-            int[] below = [.. things.Where(thing => Vector2.Distance(GetMiddle(thing, screen), mouse) < SquareSize / 2f)];
+            int[] below = [.. things.Where(thing => Vector2.Distance(GetCenter(thing, screen), mouse) < SquareSize / 2f)];
             return below.Length > 0 ? below[0] : null;
         }
 

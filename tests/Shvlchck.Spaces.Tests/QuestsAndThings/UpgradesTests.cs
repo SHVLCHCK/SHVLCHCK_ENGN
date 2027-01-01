@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Engine;
@@ -19,7 +19,7 @@ public sealed class UpgradesTests
 
         for (int step = 0; step < 3000 && space.Offered.Count == 0; step++)
         {
-            Vector2 closest = space.Lying.MinBy(block => Vector2.Distance(block.Middle, space.Player.Feet))!.Middle;
+            Vector2 closest = space.Lying.MinBy(block => Vector2.Distance(block.Center, space.Player.Feet))!.Center;
             game.Play($"hold {SpaceGames.FindDirection(space.Player.Feet, closest)} for 1 step");
         }
 

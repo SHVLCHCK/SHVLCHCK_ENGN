@@ -13,14 +13,14 @@ public sealed class LibraryWriterTests
     {
         ShvlchckException exception = Assert.Throws<ShvlchckException>(() => LibraryWriter.Save(RealLibrary.Engine, ["no-such-tree"]));
 
-        Assert.Equal(PictureShelf.ErrorCode, exception.Code);
+        Assert.Equal(LibraryPictures.ErrorCode, exception.Code);
         Assert.Contains("There is no picture 'no-such-tree'", exception.Message);
     }
 
     [Fact]
     public void AFigureCannotWearWhatItDoesNotHave()
     {
-        using GameData recipe = GameData.OpenFolder(Path.Combine(RealLibrary.Folder, PictureShelf.GetPath("cartoon-clod", PictureShelf.RecipeFolder)));
+        using GameData recipe = GameData.OpenFolder(Path.Combine(RealLibrary.Folder, LibraryPictures.GetPath("cartoon-clod", LibraryPictures.RecipeFolder)));
         CartoonColorsFile colors = recipe.Read(CartoonColorsFile.FileName, CartoonColorsFile.Format);
         CartoonFigureFile figure = recipe.Read("figure.json", CartoonFigureFile.Format);
 

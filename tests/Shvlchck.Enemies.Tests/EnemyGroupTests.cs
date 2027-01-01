@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Fights;
@@ -118,7 +118,7 @@ public sealed class EnemyGroupTests
         // They are on all sides, not in a line.
         Assert.All(
             new[] { new Vector2(1f, 0f), new Vector2(-1f, 0f), new Vector2(0f, 1f), new Vector2(0f, -1f) },
-            side => Assert.True(crowd.Enemies.All.ToArray().Count(rat => Vector2.Dot(rat.Fighter.Middle - crowd.Hero.Middle, side) > 1f) > 40));
+            side => Assert.True(crowd.Enemies.All.ToArray().Count(rat => Vector2.Dot(rat.Fighter.Center - crowd.Hero.Center, side) > 1f) > 40));
     }
 
     [Fact]
@@ -275,7 +275,7 @@ public sealed class EnemyGroupTests
         {
             for (int second = first + 1; second < rats.Length; second++)
             {
-                Vector2 way = (rats[first].Middle - rats[second].Middle) / ((rats[first].Body + rats[second].Body) / 2f);
+                Vector2 way = (rats[first].Center - rats[second].Center) / ((rats[first].Body + rats[second].Body) / 2f);
                 deepest = MathF.Max(deepest, 1f - way.Length());
             }
         }

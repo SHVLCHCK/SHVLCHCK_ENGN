@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Conversations;
@@ -44,8 +44,8 @@ internal sealed class LaneField
 
         // Measuring the words needs no graphics card.
         font = Font.Load(data, look.Box.Font, graphics: null);
-        FindsRules finds = FindsRules.Load(data, LaneFile.FindsFileName);
-        QuestRules quests = QuestRules.Load(data, LaneFile.QuestsFileName);
+        FindsFile finds = FindsFile.Load(data, LaneFile.FindsFileName);
+        QuestsFile quests = QuestsFile.Load(data, LaneFile.QuestsFileName);
         Map = TileMap.Load(data, LaneFile.FileName, file.Map);
         Map.IsSolidAboveAndBelow = true;
         IReadOnlyList<StoryPerson> people = LoadPeople(data, finds, quests);
@@ -158,10 +158,10 @@ internal sealed class LaneField
         return (open ?? Quests.Quests.LastOrDefault(quest => quest.Status != QuestStatus.NotBegun))?.Says;
     }
 
-    private List<StoryPerson> LoadPeople(GameData data, FindsRules finds, QuestRules quests)
+    private List<StoryPerson> LoadPeople(GameData data, FindsFile finds, QuestsFile quests)
     {
         IEnumerable<string> otherFacts = finds.ListFacts()
-            .Concat(quests.Quests.Select(quest => QuestRules.GetFinishedFact(quest.Id)))
+            .Concat(quests.Quests.Select(quest => QuestsFile.GetFinishedFact(quest.Id)))
             .Concat(file.Ways.Values.Select(Story.GetWonFact));
         IReadOnlyDictionary<string, ConversationFile> conversations =
             ConversationFile.LoadAll(data, file.People.Values, look.Box, otherFacts);
@@ -291,7 +291,7 @@ internal sealed class LaneField
             Announce(look.Texts.Taken, changes.Where(change => change.Count < 0));
         }
 
-        foreach (QuestNews news in Quests.Step())
+        foreach (QuestEvent news in Quests.Step())
         {
             Events |= StoryEvents.QuestNews;
             notice.Add(look.Texts.New.Replace("{says}", news.Quest.Says, StringComparison.Ordinal));

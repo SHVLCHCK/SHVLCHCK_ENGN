@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 
 namespace Shvlchck.Platforming.Tests;
@@ -11,16 +11,16 @@ internal static class TestFeel
     /// <summary>Speeds change at once, so a test knows where the character is after each step.</summary>
     public static SpeedChange AtOnce { get; } = new() { SecondsToFullSpeed = 0f, SecondsToStop = 0f, SecondsToTurn = 0f };
 
-    public static PlatformerFeel Normal { get; } = new()
+    public static PlatformerSettings Normal { get; } = new()
     {
-        Size = new CharacterSize { TilesWide = 0.625f, TilesHigh = 1.875f },
-        Run = new RunFeel
+        Box = new CharacterSize { TilesWide = 0.625f, TilesHigh = 1.875f },
+        Run = new RunSettings
         {
             TilesPerSecond = 6f,
             OnGround = new SpeedChange { SecondsToFullSpeed = 0.2f, SecondsToStop = 0.1f, SecondsToTurn = 0.05f },
             InAir = new SpeedChange { SecondsToFullSpeed = 0.4f, SecondsToStop = 0.3f, SecondsToTurn = 0.15f },
         },
-        Jump = new JumpFeel
+        Jump = new JumpSettings
         {
             TilesHigh = 3.25f,
             ShortestTilesHigh = 1f,
@@ -32,8 +32,8 @@ internal static class TestFeel
         Helps = new JumpHelps { SecondsToJumpAfterEdge = 0.1f, SecondsToJumpBeforeLanding = 0.15f, CornerNudgeTiles = 0.2f },
     };
 
-    public static PlatformerFeel WithSpeed(float tilesPerSecond)
+    public static PlatformerSettings WithSpeed(float tilesPerSecond)
     {
-        return Normal with { Run = new RunFeel { TilesPerSecond = tilesPerSecond, OnGround = AtOnce, InAir = AtOnce } };
+        return Normal with { Run = new RunSettings { TilesPerSecond = tilesPerSecond, OnGround = AtOnce, InAir = AtOnce } };
     }
 }

@@ -19,7 +19,7 @@ internal static class PicturePage
     private const string ReservedHeading = "Reserved: our main characters";
 
     /// <summary>Writes the whole page.</summary>
-    public static string Write(PictureShelf shelf)
+    public static string Write(LibraryPictures shelf)
     {
         IReadOnlyList<LibraryPicture> usual = shelf.Find(new PictureFilter());
         IReadOnlyList<LibraryPicture> reserved = shelf.Find(new PictureFilter { IsForReserved = true });

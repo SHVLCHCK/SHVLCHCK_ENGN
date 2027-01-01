@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Enemies;
@@ -20,7 +20,7 @@ public sealed class DugHolesTests
         DugHole? hole = test.Holes.Dig(test.Digger);
 
         Assert.NotNull(hole);
-        Assert.Equal(test.Digger.Middle + Vector2.UnitX, hole.Place);
+        Assert.Equal(test.Digger.Center + Vector2.UnitX, hole.Place);
         Assert.Equal(1, test.Holes.All.Length);
     }
 

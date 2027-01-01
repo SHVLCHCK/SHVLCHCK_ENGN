@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -22,7 +22,7 @@ internal sealed class FightFromTheSideSpace : ISpace
 
     private readonly SpaceTools tools;
     private readonly FightFromTheSideFile file;
-    private readonly PlatformerFeel feel;
+    private readonly PlatformerSettings feel;
     private readonly MovesFile moves;
     private readonly EnemiesFile kinds;
     private readonly EnemyHomes homes;
@@ -36,7 +36,7 @@ internal sealed class FightFromTheSideSpace : ISpace
     {
         this.tools = tools;
         file = tools.Data.Read(FightFromTheSideFile.FileName, FightFromTheSideFile.Format);
-        feel = PlatformerFeel.Load(tools.Data, FightFromTheSideFile.FeelFileName, tools.StepsPerSecond);
+        feel = PlatformerSettings.Load(tools.Data, FightFromTheSideFile.FeelFileName, tools.StepsPerSecond);
         moves = MovesFile.Load(tools.Data, FightFromTheSideFile.MovesFileName);
         kinds = EnemiesFile.Load(tools.Data, FightFromTheSideFile.EnemiesFileName, moves);
         Map = TileMap.Load(tools.Data, FightFromTheSideFile.FileName, file.Map);
@@ -123,7 +123,7 @@ internal sealed class FightFromTheSideSpace : ISpace
         Vector2 feet = SpaceMaps.FindFeet(Map, "player", FightFromTheSideFile.FileName);
         Character = new PlatformerCharacter(Map, feel, feet, tools.StepsPerSecond);
         Player = Fight.Add(
-            FightSide.Players, file.Fighter, moves, new Vector2(feel.Size.TilesWide, feel.Size.TilesHigh), feet, "player");
+            FightSide.Players, file.Fighter, moves, new Vector2(feel.Box.TilesWide, feel.Box.TilesHigh), feet, "player");
         Player.TurnTo(Vector2.UnitX);
         homes.FillAll(Enemies);
         BeatenCount = 0;

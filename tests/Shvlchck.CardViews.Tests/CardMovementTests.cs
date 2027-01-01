@@ -18,7 +18,7 @@ public sealed class CardMovementTests
         Assert.False(shown.Movement.IsMoving);
         shown.AssertIsInPlace();
         shown.Step();
-        Assert.Empty(shown.Movement.Moments);
+        Assert.Empty(shown.Movement.Events);
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class CardMovementTests
         ShownCard last = shown.Movement.GetCards(TestTable.FarHand)[2];
         Assert.True(first is { IsFlying: true, IsWaiting: false, IsFrontUp: false, Card: not null });
         Assert.True(last is { IsFlying: true, IsWaiting: true, IsFrontUp: false, Card: null });
-        Assert.Equal([new CardMoment(CardMomentKind.SetOff, TestTable.Deck, TestTable.NearHand)], shown.Movement.Moments);
+        Assert.Equal([new CardEvent(CardEventKind.SetOff, TestTable.Deck, TestTable.NearHand)], shown.Movement.Events);
 
         int lying = 51;
 
@@ -55,7 +55,7 @@ public sealed class CardMovementTests
 
         Assert.Equal(46, lying);
         Assert.True(first.IsFrontUp);
-        Assert.Equal(4, shown.Movement.Moments.Count);
+        Assert.Equal(4, shown.Movement.Events.Count);
         shown.AssertIsInPlace();
     }
 
@@ -124,13 +124,13 @@ public sealed class CardMovementTests
         _ = shown.StepUntilStill();
         ShownCard lying = Assert.Single(shown.Movement.GetCards(TestTable.Pile));
         Assert.Null(lying.Card);
-        shown.Movement.ClearMoments();
+        shown.Movement.ClearEvents();
 
         shown.Table.SetSight(card, CardSight.Everybody);
         _ = shown.StepUntilStill();
         Assert.Same(lying, Assert.Single(shown.Movement.GetCards(TestTable.Pile)));
         Assert.Equal(card, lying.Card);
-        Assert.Equal([new CardMoment(CardMomentKind.TurnedOver, TestTable.Pile, TestTable.Pile)], shown.Movement.Moments);
+        Assert.Equal([new CardEvent(CardEventKind.TurnedOver, TestTable.Pile, TestTable.Pile)], shown.Movement.Events);
         shown.AssertIsInPlace();
     }
 
@@ -406,7 +406,7 @@ public sealed class CardMovementTests
                 _ = shown.Movement.FindPlace(new Vector2(600f, 300f), screen, camera, margin: 0.2f);
                 _ = shown.Movement.FindCard(new Vector2(600f, 600f), screen, camera, TestTable.NearHand);
                 shown.Step();
-                shown.Movement.ClearMoments();
+                shown.Movement.ClearEvents();
             }
         });
     }

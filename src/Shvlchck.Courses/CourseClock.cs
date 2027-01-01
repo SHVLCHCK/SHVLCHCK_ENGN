@@ -97,13 +97,13 @@ public sealed class CourseClock
     }
 
     /// <summary>Goes on by one step of the game, and forgets what happened in the one before.</summary>
-    /// <param name="seconds">How long the step is.</param>
+    /// <param name="stepSeconds">How long the step is.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the time is not above 0.</exception>
-    public void Step(float seconds)
+    public void Step(float stepSeconds)
     {
-        NumberCheck.ThrowIfNotAboveZero(seconds, nameof(seconds));
+        NumberCheck.ThrowIfNotAboveZero(stepSeconds, nameof(stepSeconds));
         Events = CourseEvents.None;
-        stepSeconds = State == CourseState.Running ? seconds : 0.0;
+        this.stepSeconds = State == CourseState.Running ? stepSeconds : 0.0;
 
         if (State != CourseState.Running)
         {
@@ -111,7 +111,7 @@ public sealed class CourseClock
         }
 
         double? leftBefore = SecondsLeft;
-        progress.Seconds += seconds;
+        progress.Seconds += stepSeconds;
 
         if (SecondsLeft is not double left)
         {
@@ -168,7 +168,7 @@ public sealed class CourseClock
     }
 
     /// <summary>Forgets everything, and waits for the start again.</summary>
-    public void StartAgain()
+    public void Restart()
     {
         progress = new Progress();
         lapTimes.Clear();

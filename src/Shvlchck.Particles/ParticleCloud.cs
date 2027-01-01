@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -123,11 +123,11 @@ public sealed class ParticleCloud
 
     /// <summary>Moves all of them on, and removes those whose time is over. Call it once in every step in which the game goes on.</summary>
     /// <remarks>When some of them burst, call <see cref="ParticleMaker.Step"/> instead.</remarks>
-    /// <param name="seconds">The length of the step.</param>
+    /// <param name="stepSeconds">The length of the step.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the length is below 0 or not an ordinary number.</exception>
-    public void Step(float seconds)
+    public void Step(float stepSeconds)
     {
-        NumberCheck.ThrowIfBelowZero(seconds, nameof(seconds));
+        NumberCheck.ThrowIfBelowZero(stepSeconds, nameof(stepSeconds));
         int kept = 0;
         burstingCount = 0;
 
@@ -135,15 +135,15 @@ public sealed class ParticleCloud
         {
             ref readonly Particle particle = ref particles[index];
 
-            if (particle.Habits.Burst is not null && particle.BurstsWithin(seconds))
+            if (particle.Habits.Burst is not null && particle.BurstsWithin(stepSeconds))
             {
                 bursting![burstingCount] = particle;
                 burstingCount++;
             }
 
-            if (particle.Age + seconds < particle.Seconds)
+            if (particle.Age + stepSeconds < particle.Seconds)
             {
-                particles[kept] = particle.Move(seconds, FindWind(particle));
+                particles[kept] = particle.Move(stepSeconds, FindWind(particle));
                 kept++;
             }
         }

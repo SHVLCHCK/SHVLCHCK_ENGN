@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -183,7 +183,7 @@ public sealed class InventoryPage : IDragMap<SquarePlace, SquarePlace>
     }
 
     /// <inheritdoc/>
-    public Vector2 GetMiddle(SquarePlace place, ScreenSize screen)
+    public Vector2 GetCenter(SquarePlace place, ScreenSize screen)
     {
         InventoryLayout layout = InventoryLayout.Choose(Look, screen);
         return layout.Fit.ToScreen(InventoryLayout.GetSquare(layout.Look, NameOf(place), place.Square).Center);
@@ -194,7 +194,7 @@ public sealed class InventoryPage : IDragMap<SquarePlace, SquarePlace>
     /// <param name="screen">The size of the picture.</param>
     /// <returns>Where it is on the picture, in pixels.</returns>
     /// <exception cref="ArgumentException">Thrown when the page has no button for this.</exception>
-    public Vector2 GetMiddle(InventoryCommand command, ScreenSize screen)
+    public Vector2 GetCenter(InventoryCommand command, ScreenSize screen)
     {
         InventoryLayout layout = InventoryLayout.Choose(Look, screen);
 

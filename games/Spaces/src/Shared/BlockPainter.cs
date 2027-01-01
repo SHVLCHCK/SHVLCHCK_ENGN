@@ -85,7 +85,7 @@ internal sealed class BlockPainter
     /// <param name="glow">How it shines by itself at night. Left out, it does not.</param>
     public void DrawThing(Frame frame, TileMark tile, Color color, float share = 1f, Glow glow = default)
     {
-        DrawRectangle(frame, tile.Middle, new Vector2(share), color, ThingLayer, glow);
+        DrawRectangle(frame, tile.Center, new Vector2(share), color, ThingLayer, glow);
     }
 
     /// <summary>Colors a part of the ground, such as water or a tile to which somebody can go.</summary>

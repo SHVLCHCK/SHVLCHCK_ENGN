@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -48,7 +48,7 @@ public sealed class ModelBuilderTests
 
         builder.Add(new PieceModel { Pieces = [CreatePiece(PieceShape.Box)], Line = 0f }, Vector3.Zero);
 
-        Assert.DoesNotContain(builder.Create(), surface => surface.Kind.IsLine);
+        Assert.DoesNotContain(builder.Build(), surface => surface.Kind.IsLine);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class ModelBuilderTests
 
         builder.Add(new PieceModel { Pieces = [CreatePiece(PieceShape.Box)], Line = 0f }, new Vector3(10f, 0f, 0f), degrees: 90f, size: 2f);
 
-        (Vector3 low, Vector3 high) = Measure(Assert.Single(builder.Create()));
+        (Vector3 low, Vector3 high) = Measure(Assert.Single(builder.Build()));
         AssertNear(new Vector3(9f, 0f, -2f), low);
         AssertNear(new Vector3(11f, 6f, 2f), high);
     }
@@ -72,7 +72,7 @@ public sealed class ModelBuilderTests
     {
         ModelBuilder builder = new(Line, Color.Black, 1f);
         builder.Add(new PieceModel { Pieces = pieces }, Vector3.Zero);
-        return builder.Create();
+        return builder.Build();
     }
 
     private static (Vector3 Low, Vector3 High) Measure(ModelSurface surface)

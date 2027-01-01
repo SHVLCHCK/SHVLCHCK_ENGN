@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -53,12 +53,12 @@ internal sealed class WeatherGame(GameStart start) : Game
         camera.LookFrom(Eye, new Vector3(0f, 1f, 0f));
 
         effects = new EffectPlayer(devices.Graphics, ParticleView.Space);
-        storm = EffectWeather.Read(start.Data, "effects/thunderstorm.json");
+        storm = EffectWeather.Load(start.Data, "effects/thunderstorm.json");
         storm.Weather.MirrorArea = new PuddleArea(new Vector2(-30f, -30f), new Vector2(30f, 30f), Height: 0f);
 
         sounds = new SoundMaker(devices.Mixer);
-        rain = sounds.Start(SoundRecipe.Read(start.Data, "effects/thunderstorm.json"), share: storm.Share);
-        thunder = SoundRecipe.Read(start.Data, "effects/sounds/thunder-over-the-hills.json");
+        rain = sounds.Start(SoundRecipe.Load(start.Data, "effects/thunderstorm.json"), share: storm.Share);
+        thunder = SoundRecipe.Load(start.Data, "effects/sounds/thunder-over-the-hills.json");
     }
 
     protected override void Update(StepTime time, InputState input)

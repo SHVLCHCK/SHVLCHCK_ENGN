@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -28,7 +28,7 @@ internal struct GroundMemoryUniforms
     {
         return new GroundMemoryUniforms
         {
-            Middle = memory.Middle,
+            Middle = memory.Center,
             Reach = memory.Reach,
             PicturesPerUnit = 1f / memory.Width,
             CellSize = memory.CellSize,

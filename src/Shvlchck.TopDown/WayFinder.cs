@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.TileMaps;
 
@@ -74,14 +74,14 @@ public sealed class WayFinder
     public Vector2 GoalFeet { get; private set; }
 
     /// <summary>Chooses the goal. It costs little while the goal stays in the same tile, so call it in each step when the goal moves.</summary>
-    /// <param name="middle">
+    /// <param name="center">
     /// The middle of the box of whoever is the goal, or another place in an empty tile. It is not the feet, which can be on the edge
     /// between two tiles.
     /// </param>
-    public void SetGoal(Vector2 middle)
+    public void SetGoal(Vector2 center)
     {
-        NumberCheck.ThrowIfNotFinite(middle, nameof(middle));
-        (int Column, int Row) tile = FindTile(middle);
+        NumberCheck.ThrowIfNotFinite(center, nameof(center));
+        (int Column, int Row) tile = FindTile(center);
 
         if (tile != goalTile)
         {
@@ -89,7 +89,7 @@ public sealed class WayFinder
             CountFrom(tile);
         }
 
-        GoalFeet = FindNearestFeet(tile, middle);
+        GoalFeet = FindNearestFeet(tile, center);
     }
 
     /// <summary>Finds all ways again. Call it after <see cref="TileMap.SetShape"/> opened or closed one, such as with a door.</summary>

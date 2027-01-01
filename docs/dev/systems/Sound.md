@@ -22,9 +22,9 @@ The engine mixes all sounds itself. It plays effects, loops, music that follows 
 
 ## Public names
 
-- **Audio:** `SoundMixer`, `Sound`, `SoundEntry`, `PlayingSound`, `SoundLoop`, `SoundEcho`, `EchoSettings`, `MusicDip`, `SoundFilter`, `SoundSpace`, `SoundPlace`, `SoundRoom`, `RoomSettings`, `SoundDoor`, `LiveSound`, `LiveMusic`, `LiveEffect`
+- **Audio:** `SoundMixer`, `Sound`, `SoundEntry`, `PlayingSound`, `SoundLoop`, `SoundEcho`, `EchoSettings`, `MusicDip`, `SoundFilter`, `SoundSpace`, `SoundPlace`, `SoundRoom`, `SoundRoomSettings`, `SoundDoor`, `LiveSound`, `LiveMusic`, `LiveEffect`
 - **Music:** `Song`, `SongPlayer`, `SongPosition`, `SongSection`, `SongLayer`, `SongStinger`, `GameMusic`, `GameMusicNames`, `MusicScreen`
-- **SoundMaking:** `SoundMaker`, `SoundRecipe`, `OngoingSound`, `EffectSounds`, `FilterReader`, `RoomReader`
+- **SoundMaking:** `SoundMaker`, `SoundRecipe`, `OngoingSound`, `EffectSounds`, `SoundFilters`, `SoundRooms`
 - **Voices:** `VoiceBank`, `SpeechPlayer`, `SpokenWord`, `VoiceMode`, `Feeling`, `FeelingsFile`, `PronunciationsFile`
 
 Errors: `SHV7001` to `SHV7007` for songs and `music.json`, and `SHV7101` for composing.

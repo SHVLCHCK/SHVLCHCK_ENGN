@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -31,7 +31,7 @@ internal sealed class HillsideField
     private const float SecondsAtGoal = 1f;
 
     private readonly HillsideFile file;
-    private readonly PlatformerFeel feel;
+    private readonly PlatformerSettings feel;
 
     private readonly EnemiesFile enemies;
     private readonly RandomNumbers random;
@@ -49,7 +49,7 @@ internal sealed class HillsideField
         this.random = random;
         this.stepsPerSecond = stepsPerSecond;
         file = data.Read(HillsideFile.FileName, HillsideFile.Format);
-        feel = PlatformerFeel.Load(data, HillsideFile.FeelFileName, stepsPerSecond);
+        feel = PlatformerSettings.Load(data, HillsideFile.FeelFileName, stepsPerSecond);
         Moves = MovesFile.Load(data, HillsideFile.MovesFileName);
         enemies = EnemiesFile.Load(data, HillsideFile.EnemiesFileName, Moves);
         Map = TileMap.Load(data, HillsideFile.FileName, file.Map, "map");
@@ -163,7 +163,7 @@ internal sealed class HillsideField
         Fight = new Fight(stepsPerSecond, Map.IsLineFree, isSeenFromTheSide: true);
         Enemies = new EnemyGroup(Fight, enemies, Map, random, stepsPerSecond);
         Character = new PlatformerCharacter(Map, feel, beginning, stepsPerSecond);
-        Vector2 body = new(feel.Size.TilesWide, feel.Size.TilesHigh);
+        Vector2 body = new(feel.Box.TilesWide, feel.Box.TilesHigh);
         Hero = Fight.Add(FightSide.Players, file.Hero, Moves, body, beginning, HeroMark);
         Hero.TurnTo(Vector2.UnitX);
         stepsAtGoal = 0;
@@ -209,7 +209,7 @@ internal sealed class HillsideField
         if (Hero.BounceTilesHigh > 0f)
         {
             float tilesHigh = isJumpHeld ? file.BounceTilesHighWithJump : Hero.BounceTilesHigh;
-            Character.Throw(tilesHigh, Character.Speed.X, canBeCutShort: isJumpHeld);
+            Character.Throw(tilesHigh, Character.Velocity.X, canBeCutShort: isJumpHeld);
         }
     }
 

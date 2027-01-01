@@ -20,12 +20,12 @@ public sealed class CardMovement
 {
     private readonly IReadOnlyList<CardSpread> spreads;
     private readonly CardSize size;
-    private readonly CardMotion motion;
+    private readonly CardMovementSettings motion;
     private readonly int stepsPerSecond;
     private readonly List<ShownCard>[] cardsIn;
     private readonly List<ShownCard> fromBelow = [];
     private readonly List<ShownCard> withoutPlace = [];
-    private readonly List<CardMoment> moments = [];
+    private readonly List<CardEvent> moments = [];
     private int seenMoves;
     private float secondsUntilNext;
 
@@ -43,7 +43,7 @@ public sealed class CardMovement
     /// <param name="stepsPerSecond">How many steps make one second, as in the <c>game.json</c> of the game.</param>
     /// <exception cref="ArgumentException">Thrown when there is not one spread for each place, or a setting is outside of its limits.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when there is not even one step in a second.</exception>
-    public CardMovement(CardView view, IReadOnlyList<CardSpread> spreads, CardSize size, CardMotion motion, int stepsPerSecond)
+    public CardMovement(CardView view, IReadOnlyList<CardSpread> spreads, CardSize size, CardMovementSettings motion, int stepsPerSecond)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(spreads);
@@ -98,8 +98,8 @@ public sealed class CardMovement
     /// </summary>
     public IReadOnlyList<ShownCard> FromBelow => fromBelow;
 
-    /// <summary>Gets what could be seen since the last <see cref="ClearMoments"/>, such as for sounds. The same is there only once.</summary>
-    public IReadOnlyList<CardMoment> Moments => moments;
+    /// <summary>Gets what could be seen since the last <see cref="ClearEvents"/>, such as for sounds. The same is there only once.</summary>
+    public IReadOnlyList<CardEvent> Events => moments;
 
     /// <summary>Gets whether any card is still on its way.</summary>
     public bool IsMoving
@@ -140,7 +140,7 @@ public sealed class CardMovement
     }
 
     /// <summary>Forgets what could be seen, after the game has played its sounds.</summary>
-    public void ClearMoments()
+    public void ClearEvents()
     {
         moments.Clear();
     }
@@ -392,7 +392,7 @@ public sealed class CardMovement
         }
 
         card.IsCarried = number is int name && name == carried?.Card;
-        CardMomentKind? moment;
+        CardEventKind? moment;
 
         if (card.IsCarried)
         {
@@ -413,9 +413,9 @@ public sealed class CardMovement
             card.Card = null;
         }
 
-        if (moment is CardMomentKind kind)
+        if (moment is CardEventKind kind)
         {
-            AddMoment(new CardMoment(kind, kind == CardMomentKind.TurnedOver ? card.Place : card.From, card.Place));
+            AddMoment(new CardEvent(kind, kind == CardEventKind.TurnedOver ? card.Place : card.From, card.Place));
         }
     }
 
@@ -427,7 +427,7 @@ public sealed class CardMovement
     }
 
     /// <summary>Much happens at once when movements are finished, and nobody wants to hear the same sound many times.</summary>
-    private void AddMoment(in CardMoment moment)
+    private void AddMoment(in CardEvent moment)
     {
         if (!moments.Contains(moment))
         {

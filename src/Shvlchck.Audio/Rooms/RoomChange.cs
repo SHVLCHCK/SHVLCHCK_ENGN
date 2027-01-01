@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 namespace Shvlchck.Audio;
 
@@ -26,7 +26,7 @@ internal sealed class RoomChange
 
     /// <summary>Goes to another room, or to other walls.</summary>
     /// <param name="wanted">What the room of the listener sounds like, or null for outside.</param>
-    public void GoTo(RoomSettings? wanted)
+    public void GoTo(SoundRoomSettings? wanted)
     {
         if (current.Is(wanted))
         {
@@ -64,16 +64,16 @@ internal sealed class RoomChange
         private float share;
         private int silentSamples;
 
-        public RoomSettings? Settings { get; private set; }
+        public SoundRoomSettings? Settings { get; private set; }
 
         public bool MustHurry { get; set; }
 
-        public bool Is(RoomSettings? wanted)
+        public bool Is(SoundRoomSettings? wanted)
         {
             return ReferenceEquals(Settings, wanted) || (Settings is not null && Settings == wanted);
         }
 
-        public void Begin(RoomSettings? settings)
+        public void Begin(SoundRoomSettings? settings)
         {
             Settings = settings;
             MustHurry = false;

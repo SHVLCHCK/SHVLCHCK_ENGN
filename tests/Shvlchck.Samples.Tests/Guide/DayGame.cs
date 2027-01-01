@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -36,7 +36,7 @@ internal sealed class DayGame(GameStart start) : Game
         white = devices.Graphics.CreateTexture(whitePixel);
         box = devices.Graphics.CreateMesh(MeshData.CreateBox(Vector3.One));
 
-        sky = EffectSky.Read(start.Data, "effects/whole-day.json");
+        sky = EffectSky.Load(start.Data, "effects/whole-day.json");
         camera.LookFrom(new Vector3(0f, 1.8f, 9f), new Vector3(0f, 2.6f, 0f));
     }
 

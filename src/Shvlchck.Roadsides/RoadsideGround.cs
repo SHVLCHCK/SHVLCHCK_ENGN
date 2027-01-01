@@ -37,7 +37,7 @@ internal sealed class RoadsideGround
     public float GetWayFromRoad(Vector2 place)
     {
         RoadPlace nearest = land.Line.FindNearest(new Vector3(place.X, 0f, place.Y)).Place;
-        return Vector2.Distance(place, new Vector2(nearest.Middle.X, nearest.Middle.Z)) - nearest.HalfWidth - land.Strip.EdgeWidth;
+        return Vector2.Distance(place, new Vector2(nearest.Center.X, nearest.Center.Z)) - nearest.HalfWidth - land.Strip.EdgeWidth;
     }
 
     /// <summary>A place beside the road, at a distance from the outer side of its edge.</summary>
@@ -46,7 +46,7 @@ internal sealed class RoadsideGround
     /// <param name="distance">How far it is from the edge.</param>
     public Vector2 GetPlaceBeside(in RoadPlace place, float side, float distance)
     {
-        Vector3 beside = place.Middle + (place.ToRight * side * (place.HalfWidth + land.Strip.EdgeWidth + distance));
+        Vector3 beside = place.Center + (place.ToRight * side * (place.HalfWidth + land.Strip.EdgeWidth + distance));
         return new Vector2(beside.X, beside.Z);
     }
 

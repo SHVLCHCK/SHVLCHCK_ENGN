@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
@@ -123,7 +123,7 @@ public sealed class DrawnPictureWithoutCardTests
 
     [Theory]
     [InlineData(0, 4)]
-    [InlineData(4, Image.MaximumSize + 1)]
+    [InlineData(4, Image.LargestSize + 1)]
     public void ASizeOutsideTheLimitsIsRefused(int width, int height)
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new DrawnPicture(GraphicsDevice.CreateWithoutCard(), width, height));

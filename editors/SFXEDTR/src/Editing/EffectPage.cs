@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261229_documentation
 using System.Globalization;
 using System.Numerics;
@@ -906,7 +906,7 @@ internal sealed class EffectPage
     /// <summary>Keeps the picture as large as its area, once that stopped changing.</summary>
     private void KeepView(int width, int height)
     {
-        (int Width, int Height) size = (Math.Clamp(width, 1, Image.MaximumSize), Math.Clamp(height, 1, Image.MaximumSize));
+        (int Width, int Height) size = (Math.Clamp(width, 1, Image.LargestSize), Math.Clamp(height, 1, Image.LargestSize));
         stepsWithSameSize = size == wantedSize ? stepsWithSameSize + 1 : 0;
         wantedSize = size;
         bool isRight = view is not null && (view.Texture.Width, view.Texture.Height) == size;

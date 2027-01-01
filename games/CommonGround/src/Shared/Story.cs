@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.SavedGames;
@@ -49,6 +49,6 @@ internal sealed class Story(PlayerFiles files)
 
     public void StartAgain()
     {
-        saved.StartAgain();
+        saved.Restart();
     }
 }

@@ -83,7 +83,7 @@ File names use only lowercase letters, digits, hyphens and dots, with `/` betwee
 3. A `DataFormat`, which gives the kind of file a name and a version. `data.Read("levels/first.json", LevelFile.Format)` then reads and checks a file.
 4. A saved schema, and a test that calls `SavedSchema.AssertAreCurrent` with all schemas of the game. The first run fails, and its message gives a command for each schema that has to be saved.
 
-Each file starts with `$schema`, the path from the file to its schema, and `formatVersion`. Neither is a property of the record. Raise the version when older files stop working or mean something else.
+Each file starts with `$schema`, the path from the file to its schema, and `formatVersion`. Neither is a property of the record. Raise the version when older files stop working or mean something else, and say in `AdviceForOlder` of the `DataFormat` what to change in them.
 
 Run the test again after changing a record. It fails until the new schemas are saved.
 

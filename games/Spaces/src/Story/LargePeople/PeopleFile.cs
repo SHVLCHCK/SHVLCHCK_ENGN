@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Conversations;
@@ -32,7 +32,7 @@ internal sealed record PeopleFile
     public required ConversationStyle Box { get; init; }
 
     [DataValue("How long a line stays when the scene goes on by itself.")]
-    public required SelfReadingStyle SelfReading { get; init; }
+    public required SelfReadingSettings SelfReading { get; init; }
 
     [DataValue("The line at the top.")]
     public required string TopText { get; init; }

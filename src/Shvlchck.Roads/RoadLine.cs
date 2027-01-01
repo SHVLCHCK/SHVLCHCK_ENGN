@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261226_documentation
 using System.Numerics;
 
@@ -115,7 +115,7 @@ public sealed class RoadLine
     public Quaternion GetRotation(float distance)
     {
         Vector3 forward = GetPlace(distance).Forward;
-        float rise = GetPlace(distance + 1f).Middle.Y - GetPlace(distance - 1f).Middle.Y;
+        float rise = GetPlace(distance + 1f).Center.Y - GetPlace(distance - 1f).Center.Y;
         Quaternion around = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Atan2(-forward.X, -forward.Z));
         Quaternion upward = Quaternion.CreateFromAxisAngle(Vector3.UnitX, MathF.Atan(rise / 2f));
         return around * upward;
@@ -130,7 +130,7 @@ public sealed class RoadLine
 
         for (int index = 0; index < places.Length; index++)
         {
-            float distance = GetFlatDistanceSquared(places[index].Middle, position);
+            float distance = GetFlatDistanceSquared(places[index].Center, position);
 
             if (distance < shortest)
             {
@@ -143,11 +143,11 @@ public sealed class RoadLine
 
         for (int look = 0; look < LooksForNearest; look++)
         {
-            float ahead = Vector3.Dot(position - place.Middle, place.Forward);
+            float ahead = Vector3.Dot(position - place.Center, place.Forward);
             place = GetPlace(place.Distance + Math.Clamp(ahead, -PieceLength, PieceLength));
         }
 
-        return new RoadPosition(place, Vector3.Dot(position - place.Middle, place.ToRight));
+        return new RoadPosition(place, Vector3.Dot(position - place.Center, place.ToRight));
     }
 
     private static float GetFlatDistanceSquared(Vector3 first, Vector3 second)

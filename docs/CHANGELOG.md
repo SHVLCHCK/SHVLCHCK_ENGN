@@ -36,6 +36,9 @@ Versions after 27.1.0.0 to 27.1.0.14.
 
 ### Changed
 
+- **The same names everywhere.** Many public names changed, and [the list of old and new names](#old-and-new-names) below says which. Two kinds of data files have a new `formatVersion`: in a file for running and jumping, `size` is now `box`, and in a file with the things of an inventory, `sentence` is now `about`. An older file gives an error that says so. Saved games, settings and best results open as before.
+- `DugHoles`, `PushingWalls` and `StruckBell` take the steps per second, like everything else, and no longer the seconds per step.
+- An error about a data file of an older version can say what to change, with `AdviceForOlder` of `DataFormat`. `check` says it too.
 - In `MapGroundFile` and `SideGroundFile`, the values that a picture of the library can bring may now be missing. Files of games stay as they are, but code that reads these two records itself has to expect `null`.
 - The ten finished games and five test programs are only in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) now, with their source, manuals and downloads. ActionRoguelite stays here.
 - Starter moved to `games/Starter`.
@@ -45,6 +48,37 @@ Versions after 27.1.0.0 to 27.1.0.14.
 - A new release has its downloads on the Releases page of GitHub, and no zip is added to the repository.
 - The downloads of SFXEDTR and Starter moved from the repository to the Releases page.
 - [The engine design](dev/Engine-Design.md) is a short page that leads to the others. Its plans of finished steps moved to the archive.
+
+#### Old and new names
+
+For a game of your own, replace each name on the left with the one on the right. The compiler finds all of them. [The making-of](dev/makingof/R27.01.00.14.md) says why each one changed.
+
+| Old | New |
+|---|---|
+| `PlatformerFeel`, `RunFeel`, `JumpFeel`, `PlatformerFeel.Size` | `PlatformerSettings`, `RunSettings`, `JumpSettings`, `PlatformerSettings.Box` |
+| `FindsRules`, `QuestRules` | `FindsFile`, `QuestsFile` |
+| `QuestNews`, `QuestNewsKind` | `QuestEvent`, `QuestEventKind` |
+| `CardMotion`, `CardMoment`, `CardMomentKind` | `CardMovementSettings`, `CardEvent`, `CardEventKind` |
+| `CardMovement.Moments`, `ClearMoments` | `Events`, `ClearEvents` |
+| `RoomSettings` in `Shvlchck.Audio` | `SoundRoomSettings` |
+| `RoomReader.Read`, `FilterReader.Read` | `SoundRooms.Load`, `SoundFilters.Load` |
+| `ThingSettings` in `Shvlchck.Enemies` | `DroppedThingSettings` |
+| `GridRule`, `ThingGrids.Load`, `InventoryThing.Sentence` | `ThingGridRule`, `ThingGrids.Restore`, `InventoryThing.About` |
+| `FightSoundsLook`, `BattleSoundsLook` | `FightSoundSettings`, `BattleSoundSettings` |
+| `SelfReadingStyle` | `SelfReadingSettings` |
+| `SideFigurePictures`, `SideFigure`, `SidePiece` | `SideFigurePicture`, `SideFigureMotion`, `SidePart` |
+| `Read` of `Effect`, of `EffectBlur` to `EffectWind`, and of `SoundRecipe` | `Load` |
+| `ModelBuilder.Create`, `RoomSurfaceBuilder.Create` | `Build` |
+| `StartAgain` of `CourseClock`, `TrackRun` and `SingleSave`, `GameMusic.BeginAgain` | `Restart` |
+| `PlatformerCharacter.Speed`, `SmoothedPose.Speed` | `Velocity` |
+| `Middle` of `Fighter`, `FlatCard`, `GroundMemory`, `RoadPlace` and `TileMark` | `Center` |
+| `GetMiddle` of `InventoryPage`, `ShownThing` and `IDragMap`, `LevelPlanMap.FindMiddle` | `GetCenter`, `FindCenter` |
+| `Chance` of `Painting`, `PatternPainting`, `Guise`, `FogBank`, `ChangeLook`, `PictureLooks`, `SilhouettePattern`, `GrassPlan`, `SkyShootingStars` and `Weather` | `Seed` |
+| `Image.MaximumSize` | `Image.LargestSize` |
+| `size` in a file for running and jumping | `box`, with `"formatVersion": 2` |
+| `sentence` in a file with the things of an inventory | `about`, with `"formatVersion": 2` |
+
+Parameters matter only to code that names them: `chance` is now `seed` where it chooses a look, `middle` is `center`, `speed` is `velocity` where it has a direction, `name` is `fileName` where it is the path of a file, and the `seconds` of a step are `stepSeconds`.
 
 ## [27.1.0.0] - 2026-12-31
 

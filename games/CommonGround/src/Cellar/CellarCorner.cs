@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -33,7 +33,7 @@ internal sealed class CellarCorner : ICorner
         font = Font.Load(tools.Data, "fonts/plain.json", tools.Graphics);
         bagPainter = new InventoryPainter(tools.Graphics, Field.PageLook, font, thingPictures);
         sounds = look.Sounds.ToDictionary(sound => sound.Key, sound => Sound.Load(tools.Data, sound.Value));
-        hints = Field.Things.Things.ToDictionary(thing => thing.Key, thing => new InventoryHint(thing.Value.Name, thing.Value.Sentence, Lines:
+        hints = Field.Things.Things.ToDictionary(thing => thing.Key, thing => new InventoryHint(thing.Value.Name, thing.Value.About, Lines:
             [.. Field.File.Worn.GetValueOrDefault(thing.Key, []).Select(change => new InventoryHintLine(look.Texts.Numbers[change.Number], Sign: 1))]));
     }
 

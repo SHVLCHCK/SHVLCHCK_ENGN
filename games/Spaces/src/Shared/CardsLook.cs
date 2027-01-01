@@ -17,7 +17,7 @@ internal sealed record CardsLook
     public required CardSize Size { get; init; }
 
     [DataValue("How the cards move.")]
-    public required CardMotion Motion { get; init; }
+    public required CardMovementSettings Motion { get; init; }
 
     [DataValue("The printed side.")]
     public required Color Front { get; init; }

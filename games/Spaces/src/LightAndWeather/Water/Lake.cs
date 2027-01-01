@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -25,7 +25,7 @@ internal sealed class Lake : IDisposable
         LakeSettings lake = file.Lake;
         size = new Vector2(lake.Width, lake.Depth);
         corner = new Vector2(lake.Middle.X, lake.Middle.Z) - (size / 2f);
-        waters = [.. lake.Waters.Select(name => EffectWater.Read(tools.Data, name))];
+        waters = [.. lake.Waters.Select(name => EffectWater.Load(tools.Data, name))];
 
         if (waters.Length == 0)
         {

@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Globalization;
 using System.Numerics;
@@ -150,7 +150,7 @@ public sealed class InventoryPainter : IDisposable
     private void DrawGrid(in Drawing drawing, InventoryPage page, int grid)
     {
         InventoryLayout layout = drawing.Layout;
-        GridRule rule = page.Grids.Grids[grid];
+        ThingGridRule rule = page.Grids.Grids[grid];
         ReadOnlySpan<ThingStack> squares = page.Grids.GetSquares(grid);
         MenuBox around = layout.GetAround(rule);
         InventoryGridLook place = layout.Look.Grids[rule.Name];

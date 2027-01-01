@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Graphics.Breaking;
 
@@ -50,27 +50,27 @@ public sealed class BreakPattern
     /// <param name="material">What the thing is made of.</param>
     /// <param name="size">Its width and height, in units of the world.</param>
     /// <param name="hit">Where it was hit, seen from its middle. The pieces of glass are smallest there.</param>
-    /// <param name="chance">A number from 0 to 1 that makes these pieces different from others.</param>
+    /// <param name="seed">A number from 0 to 1 that makes these pieces different from others.</param>
     /// <param name="mostPieces">How many pieces there are at most, from 2 to <see cref="MostPieces"/>.</param>
     /// <exception cref="ArgumentException">
     /// Thrown when one of the numbers is not possible.
     /// </exception>
-    public void Break(BreakMaterial material, Vector2 size, Vector2 hit, float chance, int mostPieces = 24)
+    public void Break(BreakMaterial material, Vector2 size, Vector2 hit, float seed, int mostPieces = 24)
     {
         NumberCheck.ThrowIfNotAboveZero(size.X, nameof(size));
         NumberCheck.ThrowIfNotAboveZero(size.Y, nameof(size));
         NumberCheck.ThrowIfNotFinite(hit, nameof(hit));
-        NumberCheck.ThrowIfNotFinite(chance, nameof(chance));
+        NumberCheck.ThrowIfNotFinite(seed, nameof(seed));
         ArgumentOutOfRangeException.ThrowIfLessThan(mostPieces, 2);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(mostPieces, MostPieces);
 
         Material = material;
         Size = size;
         Hit = Vector2.Clamp(hit, -size / 2f, size / 2f);
-        Chance = chance;
+        Chance = seed;
         Raggedness = BreakSeeds.FindRaggedness(material) * MathF.Min(size.X, size.Y);
         HeightWeight = BreakSeeds.FindHeightWeight(material, isSolid: false);
-        Count = BreakSeeds.Place(seeds, material, size, Hit, chance, mostPieces, isSolid: false);
+        Count = BreakSeeds.Place(seeds, material, size, Hit, seed, mostPieces, isSolid: false);
 
         for (int index = 0; index < Count; index++)
         {

@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -376,7 +376,7 @@ public sealed class PatternDrawingTests(GraphicsCard graphicsCard) : DrawingTest
 
     private static PatternPainting Create(PatternForm form)
     {
-        return new PatternPainting(new MixedPattern(form), new Vector2(PaintingSize)) { Seconds = 0.4f, Chance = 0.3f };
+        return new PatternPainting(new MixedPattern(form), new Vector2(PaintingSize)) { Seconds = 0.4f, Seed = 0.3f };
     }
 
     private float PaintLight(MixedPattern pattern)

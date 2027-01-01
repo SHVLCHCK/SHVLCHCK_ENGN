@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 
@@ -86,7 +86,7 @@ public sealed class Weapon
             IsFiring = true;
             stepsUntilNext = Math.Max(CountSteps(Settings.SecondsBetweenAttacks), 1);
             BeginPart(0);
-            fight.Note(new FightEvent(FightEventKind.WeaponFired, Owner, null, Settings.Move, 0, Owner.Middle, Name));
+            fight.Note(new FightEvent(FightEventKind.WeaponFired, Owner, null, Settings.Move, 0, Owner.Center, Name));
         }
         else if (Part is WarnPart warn && partSteps - partStep >= CountSteps(warn.StopsAimingBefore ?? 0f))
         {
@@ -124,7 +124,7 @@ public sealed class Weapon
         {
             WeaponAim.Ahead => Owner.Aim,
             WeaponAim.Nearest => fight.FindNearestOpponent(Owner, float.MaxValue) is Fighter nearest
-                ? FightGround.FindDirection(Owner.Middle, nearest.Middle, otherwise: Owner.Aim)
+                ? FightGround.FindDirection(Owner.Center, nearest.Center, otherwise: Owner.Aim)
                 : null,
             _ => new Vector2(1f, 0f),
         };

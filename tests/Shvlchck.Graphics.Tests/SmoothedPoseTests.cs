@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Tests.Shared;
@@ -24,12 +24,12 @@ public sealed class SmoothedPoseTests
             thing.StepTo(Right);
         }
 
-        float speed = thing.Speed.X;
+        float speed = thing.Velocity.X;
         thing.StepTo(Back);
 
         // It still goes on for a moment, only slower.
         Assert.True(speed > 3f);
-        Assert.InRange(thing.Speed.X, 0.7f * speed, speed);
+        Assert.InRange(thing.Velocity.X, 0.7f * speed, speed);
 
         for (int step = 0; step < 600; step++)
         {

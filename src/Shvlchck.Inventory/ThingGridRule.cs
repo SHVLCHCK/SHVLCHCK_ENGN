@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 namespace Shvlchck.Inventory;
 
@@ -17,15 +17,15 @@ public sealed record SquareRule(IReadOnlyList<string>? Accepts = null, bool IsNe
 /// <summary>A grid of squares, such as a bag, a chest or what somebody wears.</summary>
 /// <param name="Name">Its name, which saved games use.</param>
 /// <param name="Squares">What each of its squares accepts.</param>
-public sealed record GridRule(string Name, IReadOnlyList<SquareRule> Squares)
+public sealed record ThingGridRule(string Name, IReadOnlyList<SquareRule> Squares)
 {
     /// <summary>Makes a grid that accepts everything.</summary>
     /// <param name="name">Its name.</param>
     /// <param name="squares">How many squares it has.</param>
     /// <returns>The grid.</returns>
-    public static GridRule CreateOpen(string name, int squares)
+    public static ThingGridRule CreateOpen(string name, int squares)
     {
-        return new GridRule(name, [.. Enumerable.Repeat(new SquareRule(), squares)]);
+        return new ThingGridRule(name, [.. Enumerable.Repeat(new SquareRule(), squares)]);
     }
 }
 

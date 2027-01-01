@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -268,7 +268,7 @@ public sealed class RandomFightTests
         private bool HasRoomToGo(Enemy enemy)
         {
             WayFinder way = new(arena.Map, enemy.Settings.Box);
-            way.SetGoal(arena.Hero.Middle);
+            way.SetGoal(arena.Hero.Center);
             return way.CountTilesLeft(enemy.Fighter.Feet) != WayFinder.NoWay;
         }
 

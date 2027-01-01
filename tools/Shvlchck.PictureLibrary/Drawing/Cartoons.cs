@@ -54,6 +54,6 @@ internal static class Cartoons
         return SceneryArt.Names.Contains(method)
             ? DrawnPicture.Create(SceneryArt.Draw(method))
             : throw new ShvlchckException(
-                PictureShelf.ErrorCode, $"No method draws '{name}'. There is one for {string.Join(", ", SceneryArt.Names.Select(known => NameStart + known))}.");
+                LibraryPictures.ErrorCode, $"No method draws '{name}'. There is one for {string.Join(", ", SceneryArt.Names.Select(known => NameStart + known))}.");
     }
 }

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -242,7 +242,7 @@ internal sealed class GreenField
                 continue;
             }
 
-            Vector2 paws = fighter.Middle + (fighter.Aim * file.Holes.TilesInFront);
+            Vector2 paws = fighter.Center + (fighter.Aim * file.Holes.TilesInFront);
 
             foreach (Vector2 hole in holes)
             {

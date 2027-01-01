@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Graphics;
@@ -66,14 +66,14 @@ public sealed class PictureChanger : IDisposable
     }
 
     /// <summary>Lets time go by. Without it, the change stands still.</summary>
-    /// <param name="seconds">How much time went by.</param>
+    /// <param name="stepSeconds">How much time went by.</param>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when the time is below 0.
     /// </exception>
-    public void Step(float seconds)
+    public void Step(float stepSeconds)
     {
-        NumberCheck.ThrowIfBelowZero(seconds, nameof(seconds));
-        time = MathF.Min(time + seconds, length);
+        NumberCheck.ThrowIfBelowZero(stepSeconds, nameof(stepSeconds));
+        time = MathF.Min(time + stepSeconds, length);
     }
 
     /// <summary>Goes to a moment of the change, such as 0.5 for the middle.</summary>

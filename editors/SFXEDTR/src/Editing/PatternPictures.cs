@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -66,7 +66,7 @@ internal sealed class PatternPictures(GraphicsDevice graphics)
                 Color = Dim,
                 HotColor = Bright,
                 Seconds = Moment,
-                Chance = Chance,
+                Seed = Chance,
             });
         }
     }

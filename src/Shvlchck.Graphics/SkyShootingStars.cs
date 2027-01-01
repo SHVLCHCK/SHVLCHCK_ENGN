@@ -1,9 +1,9 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 namespace Shvlchck.Graphics;
 
 /// <summary>Shooting stars that cross a <see cref="Sky"/> now and then. Use them with <see cref="Sky.ShootingStars"/>.</summary>
-/// <remarks>When and where they come follows from <see cref="Sky.Seconds"/> and <see cref="Chance"/>, so it is the same in each run.</remarks>
+/// <remarks>When and where they come follows from <see cref="Sky.Seconds"/> and <see cref="Seed"/>, so it is the same in each run.</remarks>
 public sealed class SkyShootingStars
 {
     /// <summary>The most that can come in one minute.</summary>
@@ -34,5 +34,5 @@ public sealed class SkyShootingStars
     } = 1f;
 
     /// <summary>Gets or sets the number for chance. The same one gives the same shooting stars.</summary>
-    public int Chance { get; set; } = 1;
+    public int Seed { get; set; } = 1;
 }

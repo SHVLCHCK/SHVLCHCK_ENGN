@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261227_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -93,7 +93,7 @@ public sealed class DriveGameTests : IDisposable
     {
         Car car = world.Car;
         RoadLine line = world.Land.Line;
-        Vector3 way = line.GetPlace(line.FindNearest(car.Body.Position).Place.Distance + 10f).Middle - car.Body.Position;
+        Vector3 way = line.GetPlace(line.FindNearest(car.Body.Position).Place.Distance + 10f).Center - car.Body.Position;
         float right = (car.Forward.X * way.Z) - (car.Forward.Z * way.X);
         return new CarControls(car.ForwardSpeed < 10f ? 0.6f : 0f, 0f, Math.Clamp(right * 0.3f, -1f, 1f));
     }

@@ -49,7 +49,7 @@ public sealed class DriverTests
 
         for (int step = 0; step < 60 * 9 && racer.PutBackCount == 0; step++)
         {
-            racer.Car.Body.PlaceAt(road.Middle + (road.ToRight * 20f) + (Vector3.UnitY * 2f), Quaternion.Identity);
+            racer.Car.Body.PlaceAt(road.Center + (road.ToRight * 20f) + (Vector3.UnitY * 2f), Quaternion.Identity);
             lab.Step(default);
         }
 

@@ -23,7 +23,7 @@ The ground that all of them stand on is `TileMap` on the page [Levels](Levels.md
 ## Public names
 
 - **TopDown:** `Walker`, `WalkSettings`, `CornerHelp`, `BoxSize`, `Facing`, `FacingExtensions`, `WayFinder`
-- **Platforming:** `PlatformerCharacter`, `PlatformerInput`, `PlatformerFeel`, `RunFeel`, `SpeedChange`, `JumpFeel`, `JumpHelps`, `CharacterSize`
+- **Platforming:** `PlatformerCharacter`, `PlatformerInput`, `PlatformerSettings`, `RunSettings`, `SpeedChange`, `JumpSettings`, `JumpHelps`, `CharacterSize`
 - **Travel:** `AreaExit`, `AreaLinks`, `AreaJourney`, `ExitWatcher`, `ExitCheck`, `FadeSettings`
 
 Errors: `SHV10001` for an exit that leads nowhere, `SHV21001` for a feel that cannot work.
@@ -56,7 +56,7 @@ Errors: `SHV10001` for an exit that leads nowhere, `SHV21001` for a feel that ca
 ## What is still weak
 
 - `WayFinder` works for boxes up to 0.95 tiles wide and high, and for one goal. A larger one can get stuck in gaps of one tile.
-- Two path finders do similar work: this one, and `GridWays` for [games with turns](Computer-Turn.md). Step F14 looks at them.
+- Two path finders do similar work: this one, and `GridWays` for [games with turns](Computer-Turn.md). This one leads many to one goal, and the other finds all places within some steps. Step F14 looks at whether they share code.
 - No ladders and no swimming.
 - Nobody notices anybody else. Pushing people apart is part of [Fights](Fights.md).
 

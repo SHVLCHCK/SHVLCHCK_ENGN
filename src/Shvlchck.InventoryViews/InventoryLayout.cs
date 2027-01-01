@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -56,7 +56,7 @@ internal readonly record struct InventoryLayout(InventoryLayoutLook Look, Design
     }
 
     /// <summary>Gives the box around all squares of a grid.</summary>
-    public MenuBox GetAround(GridRule grid)
+    public MenuBox GetAround(ThingGridRule grid)
     {
         MenuBox first = GetSquare(Look, grid.Name, 0);
         MenuBox endOfRow = GetSquare(Look, grid.Name, Math.Min(Look.Grids[grid.Name].Columns, grid.Squares.Count) - 1);

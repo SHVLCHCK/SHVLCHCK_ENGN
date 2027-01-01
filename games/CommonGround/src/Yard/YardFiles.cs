@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.BattleViews;
@@ -32,7 +32,7 @@ internal sealed record YardLook
 internal sealed record YardSounds
 {
     [DataValue("The sounds during the battle.")]
-    public required BattleSoundsLook Battle { get; init; }
+    public required BattleSoundSettings Battle { get; init; }
 
     [DataValue("When the battle is won.", FileExtension = ".wav")]
     public required string Won { get; init; }

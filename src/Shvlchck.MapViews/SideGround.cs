@@ -16,7 +16,7 @@ public sealed class SideGround : IDisposable
     private readonly SideGroundParts parts;
     private readonly TileMap map;
     private readonly Dictionary<string, SpriteSheet> sheets = [];
-    private readonly (TileMark Mark, SidePiece Piece, SpriteSheet Sheet)[] things;
+    private readonly (TileMark Mark, SidePart Piece, SpriteSheet Sheet)[] things;
 
     /// <summary>Loads the pictures for a map.</summary>
     /// <param name="data">The game's data.</param>
@@ -64,7 +64,7 @@ public sealed class SideGround : IDisposable
             }
         }
 
-        foreach ((TileMark mark, SidePiece piece, SpriteSheet sheet) in things)
+        foreach ((TileMark mark, SidePart piece, SpriteSheet sheet) in things)
         {
             if (all.Contains(mark.BottomCenter))
             {
@@ -128,7 +128,7 @@ public sealed class SideGround : IDisposable
             DrawIf(hasTop, pieces.Top);
         }
 
-        void DrawIf(bool isVisible, SidePiece? piece)
+        void DrawIf(bool isVisible, SidePart? piece)
         {
             if (isVisible)
             {
@@ -137,7 +137,7 @@ public sealed class SideGround : IDisposable
         }
     }
 
-    private void DrawPiece(Frame frame, SpriteSheet sheet, SidePiece piece, int column, int row, int layer)
+    private void DrawPiece(Frame frame, SpriteSheet sheet, SidePart piece, int column, int row, int layer)
     {
         // The versions stand in the picture as on the map, so the lowest one belongs to row 0.
         int x = piece.X + (column % piece.Columns * piece.Width);

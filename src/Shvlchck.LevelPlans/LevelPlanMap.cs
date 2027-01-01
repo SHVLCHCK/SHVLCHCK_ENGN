@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 
@@ -43,7 +43,7 @@ public sealed class LevelPlanMap
     /// <summary>Gives the middle of a level from left to right, such as for its name.</summary>
     /// <param name="level">The level, counted from 0.</param>
     /// <returns>A number from 0 to 1.</returns>
-    public float FindMiddle(int level)
+    public float FindCenter(int level)
     {
         return plan.Places.Where(place => place.Level == level).Select(place => Find(place).X).Distinct().Average();
     }

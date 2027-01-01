@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -87,7 +87,7 @@ internal sealed class LeftClouds(Fight fight, FightGround ground, List<PendingHi
                 && ground.CanReach(cloud.Place, target)
                 && cloud.NoteHurt(target.Number))
             {
-                Vector2 direction = FightGround.FindDirection(cloud.Place, target.Middle, otherwise: new Vector2(0f, -1f));
+                Vector2 direction = FightGround.FindDirection(cloud.Place, target.Center, otherwise: new Vector2(0f, -1f));
                 hits.Add(new PendingHit(cloud.Owner, target, blow, cloud.Move, cloud.Name, cloud.Place, direction));
             }
         }

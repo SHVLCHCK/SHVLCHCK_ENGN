@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.ActionRoguelite.Tests.Upgrades;
@@ -119,7 +119,7 @@ public sealed class NewEnemiesTests
             visit.WaitUntil(() =>
             {
                 visit.Heroine.Heal(5);
-                visit.Step(new RoomWish(Vector2.Normalize(clod.Fighter.Middle - visit.Heroine.Middle), IsSwinging: true));
+                visit.Step(new RoomWish(Vector2.Normalize(clod.Fighter.Center - visit.Heroine.Center), IsSwinging: true));
                 return clod.Fighter.IsBeaten;
             }, 1200);
         }

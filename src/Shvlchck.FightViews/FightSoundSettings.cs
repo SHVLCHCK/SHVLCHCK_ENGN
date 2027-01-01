@@ -1,11 +1,11 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.FightViews;
 
 /// <summary>The files of the sounds of a fight, for data files.</summary>
-public sealed record FightSoundsLook
+public sealed record FightSoundSettings
 {
     /// <summary>Gets the sounds when a move begins, by the name of the move.</summary>
     [DataValue("When a move begins, by the name of the move. A move without one is silent.")]

@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 namespace Shvlchck.Audio;
 
@@ -24,7 +24,7 @@ internal readonly record struct RoomAcoustics(float Seconds, float HighSeconds)
     /// Uses the formula of Eyring, which is the one of Sabine for rooms that also may have soft walls: the more space there is for each
     /// piece of wall, and the less the walls swallow, the longer the echo.
     /// </summary>
-    public static RoomAcoustics Create(RoomSettings settings)
+    public static RoomAcoustics Create(SoundRoomSettings settings)
     {
         float width = settings.Size;
         float length = settings.Length ?? width;

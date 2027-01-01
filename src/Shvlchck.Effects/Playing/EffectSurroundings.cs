@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -30,15 +30,15 @@ public sealed class EffectMood
 
     /// <summary>Reads a mood from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/blue-night.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/blue-night.json</c>.</param>
     /// <returns>The mood.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or is no mood.
     /// </exception>
-    public static EffectMood Read(GameData data, string name)
+    public static EffectMood Load(GameData data, string fileName)
     {
-        EffectFile file = EffectReader.Read(data, name, style: null);
-        return file.Mood is null ? throw EffectFamilies.CreateError(data, name, file) : new EffectMood(file);
+        EffectFile file = EffectReader.Read(data, fileName, style: null);
+        return file.Mood is null ? throw EffectFamilies.CreateError(data, fileName, file) : new EffectMood(file);
     }
 
     /// <summary>Changes the light, the mood and the corners of a picture. Its flash and halos stay as they are.</summary>
@@ -92,16 +92,16 @@ public sealed class EffectBrightLight
 
     /// <summary>Reads a bright light from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/sun-glare.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/sun-glare.json</c>.</param>
     /// <returns>The bright light. Keep one for each view, because eyes remember what they are used to.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or is no bright light.
     /// </exception>
-    public static EffectBrightLight Read(GameData data, string name)
+    public static EffectBrightLight Load(GameData data, string fileName)
     {
-        EffectFile file = EffectReader.Read(data, name, style: null);
+        EffectFile file = EffectReader.Read(data, fileName, style: null);
         return file.BrightLight is null
-            ? throw EffectFamilies.CreateError(data, name, file)
+            ? throw EffectFamilies.CreateError(data, fileName, file)
             : new EffectBrightLight(file, data.ReadGameFile().StepsPerSecond);
     }
 
@@ -173,15 +173,15 @@ public sealed class EffectBlur
 
     /// <summary>Reads a background blur from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/toy-world.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/toy-world.json</c>.</param>
     /// <returns>The blur.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or is no background blur.
     /// </exception>
-    public static EffectBlur Read(GameData data, string name)
+    public static EffectBlur Load(GameData data, string fileName)
     {
-        EffectFile file = EffectReader.Read(data, name, style: null);
-        return file.Blur is null ? throw EffectFamilies.CreateError(data, name, file) : new EffectBlur(file);
+        EffectFile file = EffectReader.Read(data, fileName, style: null);
+        return file.Blur is null ? throw EffectFamilies.CreateError(data, fileName, file) : new EffectBlur(file);
     }
 
     /// <summary>Lets the focus move softly to another distance. It needs as long as the file says.</summary>

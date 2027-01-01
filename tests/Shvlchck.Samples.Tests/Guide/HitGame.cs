@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -53,11 +53,11 @@ internal sealed class HitGame(GameStart start) : Game
         {
             WordFont = Font.Load(data, "fonts/plain.json", devices.Graphics),
         };
-        swing = Effect.Read(data, "effects/heavy-axe.json");
-        splinters = Effect.Read(data, "effects/splinters.json");
-        heavy = Effect.Read(data, "effects/freeze-and-zoom.json");
-        damage = Effect.Read(data, "effects/damage.json");
-        flash = Effect.Read(data, "effects/white-flash.json");
+        swing = Effect.Load(data, "effects/heavy-axe.json");
+        splinters = Effect.Load(data, "effects/splinters.json");
+        heavy = Effect.Load(data, "effects/freeze-and-zoom.json");
+        damage = Effect.Load(data, "effects/damage.json");
+        flash = Effect.Load(data, "effects/white-flash.json");
     }
 
     protected override void Update(StepTime time, InputState input)

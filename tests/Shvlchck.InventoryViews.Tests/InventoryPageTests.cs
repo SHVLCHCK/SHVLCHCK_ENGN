@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Dragging;
@@ -38,7 +38,7 @@ public sealed class InventoryPageTests
     {
         PageExample example = new() { Screen = new ScreenSize(width, height) };
         SquarePlace apples = new(Bag, 0);
-        Assert.All(example.Page.Places, place => Assert.Equal(place, example.Page.FindPlace(example.Page.GetMiddle(place, example.Screen), example.Screen)));
+        Assert.All(example.Page.Places, place => Assert.Equal(place, example.Page.FindPlace(example.Page.GetCenter(place, example.Screen), example.Screen)));
 
         example.Click(apples);
         example.Click(new SquarePlace(Chest, 3));
@@ -69,7 +69,7 @@ public sealed class InventoryPageTests
     {
         PageExample example = new();
         example.Page.Step(new InventoryInput(
-            new DragInput { ScreenSize = example.Screen, MousePosition = example.Page.GetMiddle(new SquarePlace(Bag, 1), example.Screen) }, IsUsingAtMouse: true));
+            new DragInput { ScreenSize = example.Screen, MousePosition = example.Page.GetCenter(new SquarePlace(Bag, 1), example.Screen) }, IsUsingAtMouse: true));
         Assert.Equal("cap", example.Grids[new(Worn, 0)].Thing);
     }
 
@@ -102,7 +102,7 @@ public sealed class InventoryPageTests
     public void AStepInWhichNothingChangesMakesNoGarbage()
     {
         PageExample example = new();
-        InventoryInput rest = new(new DragInput { ScreenSize = example.Screen, MousePosition = example.Page.GetMiddle(new SquarePlace(Bag, 0), example.Screen) });
+        InventoryInput rest = new(new DragInput { ScreenSize = example.Screen, MousePosition = example.Page.GetCenter(new SquarePlace(Bag, 0), example.Screen) });
         GarbageCheck.AssertMakesNone(() => example.Page.Step(rest));
     }
 }

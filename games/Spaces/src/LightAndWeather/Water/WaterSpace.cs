@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -27,7 +27,7 @@ internal sealed class WaterSpace : ISpace, IDisposable
         file = tools.Data.Read(WaterFile.FileName, WaterFile.Format);
         Lake = new Lake(tools, file);
 
-        river = EffectWater.Read(tools.Data, WaterFile.RiverFileName);
+        river = EffectWater.Load(tools.Data, WaterFile.RiverFileName);
         river.River = new River(
             [.. file.River.Places.Select(place => new RiverPoint(place.Middle.ToVector(), place.Width) { Fall = place.Fall ?? 0f })],
             [.. file.River.Rocks.Select(rock => new RiverRock(new Vector2(rock.Middle.X, rock.Middle.Z), rock.Size.X / 2f))]);
@@ -108,7 +108,7 @@ internal sealed class WaterSpace : ISpace, IDisposable
     /// <summary>The river only knows that the water falls. The falling water itself is an effect at the foot of the fall.</summary>
     private void StartWaterfalls()
     {
-        Effect fall = Effect.Read(tools.Data, WaterFile.FallFileName);
+        Effect fall = Effect.Load(tools.Data, WaterFile.FallFileName);
 
         foreach (RiverPlaceSettings place in file.River.Places)
         {

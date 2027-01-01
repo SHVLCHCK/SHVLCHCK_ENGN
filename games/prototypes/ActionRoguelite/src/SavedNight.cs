@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Traps;
 using System.Globalization;
@@ -257,7 +257,7 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
 
         if (isAnother)
         {
-            save.StartAgain(memory, savedPlace);
+            save.Restart(memory, savedPlace);
         }
         else
         {
@@ -303,7 +303,7 @@ internal sealed class NightSave(PlayerFiles files, TextWriter? warnings = null)
     {
         GameMemory memory = CreateMemoryWithoutNight(KeptBricks + broughtHome);
         SetThings(memory, things);
-        save.StartAgain(memory);
+        save.Restart(memory);
     }
 
     /// <summary>

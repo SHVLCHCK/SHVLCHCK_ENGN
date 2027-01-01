@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
@@ -260,7 +260,7 @@ public sealed class GreenFieldTests : IDisposable
     {
         const float SecondsToRoll = 0.1f;
         const float SwingTiles = 1.6f;
-        Vector2 here = field.Heroine.Middle;
+        Vector2 here = field.Heroine.Center;
 
         foreach (Fighter fighter in field.Fight.Fighters)
         {
@@ -273,7 +273,7 @@ public sealed class GreenFieldTests : IDisposable
             }
         }
 
-        Vector2 way = field.Enemies.All.ToArray().Where(enemy => !enemy.Fighter.IsBeaten).Select(enemy => enemy.Fighter.Middle - here).MinBy(to => to.Length());
+        Vector2 way = field.Enemies.All.ToArray().Where(enemy => !enemy.Fighter.IsBeaten).Select(enemy => enemy.Fighter.Center - here).MinBy(to => to.Length());
         return new GreenWish(Vector2.Normalize(way), IsSwinging: way.Length() < SwingTiles && field.Heroine.Move is null);
     }
 

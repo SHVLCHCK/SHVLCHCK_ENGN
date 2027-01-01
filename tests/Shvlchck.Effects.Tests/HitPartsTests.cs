@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -112,7 +112,7 @@ public sealed class HitPartsTests
 
         for (int word = 0; word < Words; word++)
         {
-            player.Start(effect, Vector3.Zero, chance: word).Say(8);
+            player.Start(effect, Vector3.Zero, seed: word).Say(8);
         }
 
         player.Step(StepSeconds);
@@ -336,7 +336,7 @@ public sealed class HitPartsTests
         Effect[] effects =
         [
             .. ((string[])["metal-hit", "splinters", "sword", "damage", "scorch-mark", "copies-behind-a-dash", "freeze-and-zoom"])
-                .Select(name => Effect.Read(library, $"effects/hits/{name}.json", ArtStyle.Realistic)),
+                .Select(name => Effect.Load(library, $"effects/hits/{name}.json", ArtStyle.Realistic)),
         ];
 
         long[] leastOfStep = new long[200];
@@ -358,7 +358,7 @@ public sealed class HitPartsTests
 
                 if (step % 2 == 0)
                 {
-                    PlayingEffect playing = player.Start(effects[step / 2 % effects.Length], new Vector3(step % 13, step % 7, 0f), chance: step);
+                    PlayingEffect playing = player.Start(effects[step / 2 % effects.Length], new Vector3(step % 13, step % 7, 0f), seed: step);
                     playing.Say(step);
                     playing.ShowOn(look);
                     playing.Swing(Vector3.Zero, new Vector3(MathF.Cos(step), MathF.Sin(step), 0f));
@@ -422,7 +422,7 @@ public sealed class HitPartsTests
 
             if (step is 10 or 40)
             {
-                player.Start(effect, Vector3.Zero, chance: step);
+                player.Start(effect, Vector3.Zero, seed: step);
             }
 
             player.Step(StepSeconds);

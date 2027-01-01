@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Globalization;
 using System.Numerics;
@@ -27,7 +27,7 @@ internal sealed class SkySpace : ISpace, IDisposable
         this.tools = tools;
         file = tools.Data.Read(SkyFile.FileName, SkyFile.Format);
         world = new BlockWorld(tools, file.World, file.Map, SkyFile.FileName, SkyFile.ModelsFileName);
-        sky = EffectSky.Read(tools.Data, SkyFile.SkyFileName);
+        sky = EffectSky.Load(tools.Data, SkyFile.SkyFileName);
         Day = sky.Day ?? throw DataMistake.In(SkyFile.SkyFileName, "The sky needs an hour, because the day goes by here.");
         Weather = new ChangingWeather(tools.Data, file);
         footprints = new GroundMemory { MostDepth = file.Footprints.Depth };

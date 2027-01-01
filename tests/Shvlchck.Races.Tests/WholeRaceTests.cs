@@ -102,7 +102,7 @@ public sealed class WholeRaceTests
 
             if (!racer.IsPlayer)
             {
-                float height = racer.Car.Body.Position.Y - racer.PlaceOnRoad.Place.Middle.Y;
+                float height = racer.Car.Body.Position.Y - racer.PlaceOnRoad.Place.Center.Y;
                 Assert.True(!racer.PlaceOnRoad.IsOnRoad || height < 2f, $"{racer.Name} is {height} m above the road: {moment}.");
                 Assert.True(racer.PutBackCount <= 2, $"{racer.Name} is put back all the time: {moment}.");
             }

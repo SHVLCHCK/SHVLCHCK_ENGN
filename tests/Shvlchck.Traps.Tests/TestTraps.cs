@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -22,7 +22,7 @@ internal sealed class TestTraps
         Enemies = new EnemyGroup(Fight, File, map, new RandomNumbers(1), StepsPerSecond);
         Digger = Fight.Add(FightSide.Players, Settings, null, new Vector2(0.4f), digger);
         Digger.TurnTo(Vector2.UnitX);
-        Holes = new DugHoles(settings ?? Holds, map, 1f / StepsPerSecond);
+        Holes = new DugHoles(settings ?? Holds, map, StepsPerSecond);
     }
 
     public static DugHoleSettings Holds { get; } = new()

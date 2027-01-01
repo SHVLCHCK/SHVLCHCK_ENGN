@@ -50,12 +50,12 @@ internal static class RecipeComparison
     private static string? FindMistake(LibraryPicture picture)
     {
         Drawing.DrawnPicture drawn = RecipeDrawing.Draw(RealLibrary.Folder, picture)!;
-        string start = Path.Combine(RealLibrary.Folder, PictureShelf.Folder, picture.Name, picture.Name);
+        string start = Path.Combine(RealLibrary.Folder, LibraryPictures.Folder, picture.Name, picture.Name);
         string[] ownFiles =
         [
-            .. drawn.Sheets.Keys.Select(ending => PictureShelf.GetPath(picture.Name, $"{picture.Name}{ending}.png")),
-            .. drawn.Texts.Keys.Select(ending => PictureShelf.GetPath(picture.Name, $"{picture.Name}{ending}.json")),
-            .. picture.Card.Recipe == PictureRecipe.CartoonFigure ? [PictureShelf.GetPath(picture.Name, "movements.json")] : Array.Empty<string>(),
+            .. drawn.Sheets.Keys.Select(ending => LibraryPictures.GetPath(picture.Name, $"{picture.Name}{ending}.png")),
+            .. drawn.Texts.Keys.Select(ending => LibraryPictures.GetPath(picture.Name, $"{picture.Name}{ending}.json")),
+            .. picture.Card.Recipe == PictureRecipe.CartoonFigure ? [LibraryPictures.GetPath(picture.Name, "movements.json")] : Array.Empty<string>(),
         ];
 
         if (!ownFiles.Order(StringComparer.Ordinal).SequenceEqual(picture.FileNames.Order(StringComparer.Ordinal)))

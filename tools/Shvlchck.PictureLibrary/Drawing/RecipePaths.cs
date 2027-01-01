@@ -24,7 +24,7 @@ internal sealed class RecipePaths(string name)
     /// <param name="ending">What its file name has after the name of the picture.</param>
     public string GetSheet(string ending = DrawnPicture.First)
     {
-        return PictureShelf.GetPath(name, $"{name}{ending}.png");
+        return LibraryPictures.GetPath(name, $"{name}{ending}.png");
     }
 
     /// <summary>Writes the file that belongs to a sheet with pieces.</summary>

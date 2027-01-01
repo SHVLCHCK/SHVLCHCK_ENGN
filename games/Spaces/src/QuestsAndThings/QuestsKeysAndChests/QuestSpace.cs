@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -29,8 +29,8 @@ internal sealed class QuestSpace : ISpace
     {
         this.tools = tools;
         file = tools.Data.Read(QuestFile.FileName, QuestFile.Format);
-        FindsRules finds = FindsRules.Load(tools.Data, QuestFile.FindsFileName);
-        QuestRules quests = QuestRules.Load(tools.Data, QuestFile.QuestsFileName);
+        FindsFile finds = FindsFile.Load(tools.Data, QuestFile.FindsFileName);
+        QuestsFile quests = QuestsFile.Load(tools.Data, QuestFile.QuestsFileName);
         map = SpaceMaps.LoadFromAbove(tools.Data, QuestFile.FileName, file.Map);
         CheckThatQuestsCanBeDone(finds, quests, map.Copy());
 
@@ -153,12 +153,12 @@ internal sealed class QuestSpace : ISpace
     /// <summary>
     /// Plays the map in thought at the start. A key behind its own door, or a quest that can never be done, is then an error with its file.
     /// </summary>
-    private static void CheckThatQuestsCanBeDone(FindsRules finds, QuestRules quests, TileMap map)
+    private static void CheckThatQuestsCanBeDone(FindsFile finds, QuestsFile quests, TileMap map)
     {
         FindsWorld world = new([new WalkArea(QuestFile.FileName, map)], new MarkInArea(QuestFile.FileName, "player"))
         {
             Sources = [.. quests.ListFactRules().Select(rule => new FactSource(rule))],
-            Goals = [.. quests.Quests.Select(quest => QuestRules.GetFinishedFact(quest.Id))],
+            Goals = [.. quests.Quests.Select(quest => QuestsFile.GetFinishedFact(quest.Id))],
         };
         FindsCheckResult result = FindsCheck.Walk(finds, world);
         result.ThrowIfWrong();

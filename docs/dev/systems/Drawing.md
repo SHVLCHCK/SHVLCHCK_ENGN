@@ -76,7 +76,7 @@ Errors: `SHV2001` to `SHV2006`.
 - Model files, such as glTF, cannot be read. Shapes come from code or from data files.
 - Two see-through things that pass through each other can look wrong.
 - Texts have no outline and no colored words, letters do not move closer in pairs, and right-to-left languages are missing.
-- There are four cameras that follow something, in three libraries. Step F14 looks at them.
+- Four cameras follow something, in three libraries: in 3D, in a level from the side, over a map that the player moves, and behind a car. Their methods have the same names. Step F14 looks at whether they share code.
 - The Metal shaders were converted, but nobody has seen them draw. No weak graphics card was tried.
 
 ## Read next

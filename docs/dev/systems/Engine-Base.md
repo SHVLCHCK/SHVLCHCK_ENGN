@@ -75,7 +75,7 @@ The base is what every game stands on: the window, the loop, input, data files, 
 
 - **Everything that changes how a game looks or plays is in `data/`,** where possible. Logic stays in C#, and nothing calculates in a file.
 - **Strict:** an unknown name, a missing value or a wrong type is an error with file, line and what to do. Nothing is silently replaced.
-- **Each kind of file has a schema made from its C# type,** and a `formatVersion`. A new value that can be left out keeps the version. `DataFormat` can also read older versions.
+- **Each kind of file has a schema made from its C# type,** and a `formatVersion`. A new value that can be left out keeps the version. `DataFormat` can also read older versions, or say in `AdviceForOlder` what to change in an older file.
 - **The game and the `check` command use the same code.** Rules that no schema can express are in the game's own check or tests.
 - **Colors are text,** such as `"#2b2b2b"`, or `"#2b2b2b80"` for half see-through.
 

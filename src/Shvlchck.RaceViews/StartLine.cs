@@ -48,6 +48,6 @@ public static class StartLine
     /// <summary>Finds a place across the road, from -1 at its left edge to 1 at its right one.</summary>
     private static Vector3 Find(RoadPlace place, float side)
     {
-        return place.Middle + (place.ToRight * (side * place.HalfWidth)) + (Vector3.UnitY * Height);
+        return place.Center + (place.ToRight * (side * place.HalfWidth)) + (Vector3.UnitY * Height);
     }
 }

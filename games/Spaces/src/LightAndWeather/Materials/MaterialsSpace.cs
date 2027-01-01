@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -28,14 +28,14 @@ internal sealed class MaterialsSpace : ISpace
     {
         this.tools = tools;
         file = tools.Data.Read(MaterialsFile.FileName, MaterialsFile.Format);
-        surfaces = [.. file.Things.Select(thing => EffectSurface.Read(tools.Data, thing.File))];
+        surfaces = [.. file.Things.Select(thing => EffectSurface.Load(tools.Data, thing.File))];
 
         if (surfaces.Length == 0)
         {
             throw DataMistake.In(MaterialsFile.FileName, "There must be at least one thing.");
         }
 
-        floor = EffectSurface.Read(tools.Data, file.Floor);
+        floor = EffectSurface.Load(tools.Data, file.Floor);
 
         foreach (EffectSurface surface in surfaces)
         {

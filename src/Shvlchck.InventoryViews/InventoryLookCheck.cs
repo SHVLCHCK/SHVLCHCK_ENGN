@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Inventory;
@@ -10,14 +10,14 @@ namespace Shvlchck.InventoryViews;
 internal static class InventoryLookCheck
 {
     /// <summary>Finds all mistakes. Each begins with its line and column.</summary>
-    public static IEnumerable<string> FindMistakes(InventoryLookFile file, IReadOnlyList<GridRule> grids, byte[] contents)
+    public static IEnumerable<string> FindMistakes(InventoryLookFile file, IReadOnlyList<ThingGridRule> grids, byte[] contents)
     {
         return FindMistakesOfTexts(file, grids)
             .Concat(Enumerable.Range(0, file.Layouts.Count).SelectMany(layout => FindMistakesOfLayout(file, grids, layout)))
             .Select(mistake => $"{JsonPlaceFinder.FindValue(contents, mistake.Path)}: {mistake.Message}");
     }
 
-    private static IEnumerable<(string Path, string Message)> FindMistakesOfTexts(InventoryLookFile file, IReadOnlyList<GridRule> grids)
+    private static IEnumerable<(string Path, string Message)> FindMistakesOfTexts(InventoryLookFile file, IReadOnlyList<ThingGridRule> grids)
     {
         foreach (string name in Enum.GetValues<MoveAnswer>().Where(answer => answer != MoveAnswer.Done).Select(InventoryLookFile.GetName))
         {
@@ -51,7 +51,7 @@ internal static class InventoryLookCheck
         }
     }
 
-    private static IEnumerable<(string Path, string Message)> FindMistakesOfLayout(InventoryLookFile file, IReadOnlyList<GridRule> grids, int number)
+    private static IEnumerable<(string Path, string Message)> FindMistakesOfLayout(InventoryLookFile file, IReadOnlyList<ThingGridRule> grids, int number)
     {
         InventoryLayoutLook layout = file.Layouts[number];
         string path = $"layouts[{number}]";
@@ -74,7 +74,7 @@ internal static class InventoryLookCheck
     }
 
     private static IEnumerable<(string Path, string Message)> FindWrongGrids(
-        InventoryLookFile file, IReadOnlyList<GridRule> grids, InventoryLayoutLook layout, string path)
+        InventoryLookFile file, IReadOnlyList<ThingGridRule> grids, InventoryLayoutLook layout, string path)
     {
         foreach (string name in layout.Grids.Keys.Where(name => !grids.Any(grid => grid.Name == name)))
         {
@@ -89,7 +89,7 @@ internal static class InventoryLookCheck
     }
 
     private static IEnumerable<(string Path, string Message)> FindWrongBoxes(
-        InventoryLookFile file, IReadOnlyList<GridRule> grids, InventoryLayoutLook layout, string path)
+        InventoryLookFile file, IReadOnlyList<ThingGridRule> grids, InventoryLayoutLook layout, string path)
     {
         (string Path, string Name, MenuBox Box)[] boxes =
         [
@@ -126,7 +126,7 @@ internal static class InventoryLookCheck
         return box.Left < other.Right && other.Left < box.Right && box.Top < other.Bottom && other.Top < box.Bottom;
     }
 
-    private static string ListNames(IReadOnlyList<GridRule> grids)
+    private static string ListNames(IReadOnlyList<ThingGridRule> grids)
     {
         return string.Join(", ", grids.Select(grid => $"'{grid.Name}'"));
     }

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -61,7 +61,7 @@ internal struct SilhouettePatternUniforms
                 (float)pattern.Second,
                 PatternInstance.PackChoices(pattern.Mix, (int)PatternMask.Whole, pattern.Growth),
                 look.Seconds),
-            Repeats = new Vector4(pattern.Repeat, pattern.SecondRepeat, look.Chance, look.Look.HasHardEdges ? 1f : 0f),
+            Repeats = new Vector4(pattern.Repeat, pattern.SecondRepeat, look.Seed, look.Look.HasHardEdges ? 1f : 0f),
             Motion = new Vector4(pattern.Flow, pattern.Spin, pattern.Stretch),
             Shape = new Vector4(pattern.Wobble, pattern.Grown, pattern.Fill, look.Reach),
             Start = FindStart(fromCenter, silhouette.Sprite, pixelSize, camera),
@@ -89,7 +89,7 @@ internal struct SilhouettePatternUniforms
                 (float)pattern.Second,
                 PatternInstance.PackChoices(pattern.Mix, (int)PatternMask.Whole, pattern.Growth),
                 look.Seconds),
-            Repeats = new Vector4(pattern.Repeat, pattern.SecondRepeat, look.Chance, look.Look.HasHardEdges ? 1f : 0f),
+            Repeats = new Vector4(pattern.Repeat, pattern.SecondRepeat, look.Seed, look.Look.HasHardEdges ? 1f : 0f),
             Motion = new Vector4(pattern.Flow, pattern.Spin, pattern.Stretch),
             Shape = new Vector4(pattern.Wobble, 1f, pattern.Fill, look.Reach),
             Start = FindStart(fromCenter, guise.Sprite, pixelSize, camera),

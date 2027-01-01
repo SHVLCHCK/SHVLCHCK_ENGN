@@ -42,10 +42,10 @@ public sealed class ChangedFilesOfEveryKindTests : IDisposable
             Guide + "voice-game", "voices/voices.json", "\"voices\"", "\"noises\"", data => VoiceBank.Load(data, "voices/voices.json")),
         ["an effect that starts after nothing"] = (
             Guide + "spell-game", "effects/frozen.json", "\"startAfter\": \"ice\"", "\"startAfter\": \"fire\"",
-            data => Effect.Read(data, "effects/frozen.json")),
+            data => Effect.Load(data, "effects/frozen.json")),
         ["an effect whose sound is missing"] = (
             Guide + "spell-game", "effects/frozen.json", "sounds/ice-grow.wav", "sounds/nowhere.wav",
-            data => Effect.Read(data, "effects/frozen.json")),
+            data => Effect.Load(data, "effects/frozen.json")),
         ["a chest that begins with something unknown"] = (
             Guide + "chest-game", "inventory.json", "\"begins\": { \"cheese\": 7", "\"begins\": { \"bread\": 7",
             data => InventoryFile.Load(data, "inventory.json")),

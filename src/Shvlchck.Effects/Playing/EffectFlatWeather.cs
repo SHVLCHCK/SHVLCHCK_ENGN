@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -103,20 +103,20 @@ public sealed class EffectFlatWeather
 
     /// <summary>Reads a weather from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/downpour-2d.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/downpour-2d.json</c>.</param>
     /// <param name="style">How the game is drawn, or null for the style that the file was made for.</param>
     /// <returns>The weather, over a world without snow.</returns>
     /// <exception cref="ShvlchckException">Thrown when the file is missing, has mistakes or has no weather for a flat view.</exception>
-    public static EffectFlatWeather Read(GameData data, string name, ArtStyle? style = null)
+    public static EffectFlatWeather Load(GameData data, string fileName, ArtStyle? style = null)
     {
-        EffectFile file = EffectReader.Read(data, name, style?.Name);
+        EffectFile file = EffectReader.Read(data, fileName, style?.Name);
 
         if (file.Weather is null)
         {
-            throw EffectFamilies.CreateError(data, name, file);
+            throw EffectFamilies.CreateError(data, fileName, file);
         }
 
-        EffectFamilies.CheckView(data, name, file, EffectWorld.Flat, "a weather", nameof(EffectWeather));
+        EffectFamilies.CheckView(data, fileName, file, EffectWorld.Flat, "a weather", nameof(EffectWeather));
         return new EffectFlatWeather(file, style ?? ArtStyle.Get(file.Style));
     }
 

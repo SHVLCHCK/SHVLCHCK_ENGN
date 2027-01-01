@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -294,7 +294,7 @@ public sealed class HillsideFieldTests : IDisposable
     {
         Assert.InRange(fighter.Feet.X, 0f, field.Map.Columns);
         Assert.InRange(fighter.Feet.Y, 1f, field.Map.Rows + 5f);
-        Assert.NotEqual(TileShape.Solid, field.Map.GetShape((int)fighter.Middle.X, (int)fighter.Middle.Y));
+        Assert.NotEqual(TileShape.Solid, field.Map.GetShape((int)fighter.Center.X, (int)fighter.Center.Y));
     }
 
     /// <summary>Nobody but a toad has an attack, and each of its shots needs its full warning. A touch and a shot never hit twice at once.</summary>

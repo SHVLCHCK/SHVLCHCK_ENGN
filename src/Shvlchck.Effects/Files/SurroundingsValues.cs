@@ -1,11 +1,11 @@
 // 261229_code
-// 261229_documentation
+// 270101_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
 namespace Shvlchck.Effects;
 
-/// <summary>What a room sounds like, in the file of an effect. <c>RoomReader</c> of the library <c>Shvlchck.SoundMaking</c> uses it.</summary>
+/// <summary>What a room sounds like, in the file of an effect. <c>SoundRooms</c> of the library <c>Shvlchck.SoundMaking</c> uses it.</summary>
 public sealed record RoomValues
 {
     /// <summary>Gets how wide and high the room is, in meters.</summary>
@@ -25,7 +25,7 @@ public sealed record RoomValues
     public float? Length { get; init; }
 }
 
-/// <summary>What changes the tones of a sound, in the file of an effect. <c>FilterReader</c> of <c>Shvlchck.SoundMaking</c> uses it.</summary>
+/// <summary>What changes the tones of a sound, in the file of an effect. <c>SoundFilters</c> of <c>Shvlchck.SoundMaking</c> uses it.</summary>
 public sealed record FilterValues
 {
     private const float LowestTone = 10f;

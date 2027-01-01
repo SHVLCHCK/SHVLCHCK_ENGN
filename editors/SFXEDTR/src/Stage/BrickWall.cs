@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -35,7 +35,7 @@ internal sealed class BrickWall
             looks.Add(brick, new Look(
                 new SpriteSheet(fine, FinePixelsPerUnit),
                 new SpriteSheet(pixels, pixelsPerUnit),
-                new BrokenMesh(graphics, box, brick.Material, hit, Color.White, chance: 0.4f)));
+                new BrokenMesh(graphics, box, brick.Material, hit, Color.White, seed: 0.4f)));
         }
     }
 

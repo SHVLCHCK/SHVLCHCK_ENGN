@@ -58,7 +58,7 @@ public sealed class TrackMap : IDisposable
 
         SharpPicture CreateRoad(float width)
         {
-            Vector2[] line = [.. track.Line.Places.Select(place => places.Find(place.Middle))];
+            Vector2[] line = [.. track.Line.Places.Select(place => places.Find(place.Center))];
             return new SharpPicture(graphics, places.Size, canvas =>
             {
                 for (int index = 0; index < line.Length; index++)
@@ -138,7 +138,7 @@ public sealed class TrackMap : IDisposable
 
     private void AddStartLine(SmoothCanvas canvas, RoadPlace line)
     {
-        Vector2 middle = places.Find(line.Middle);
+        Vector2 middle = places.Find(line.Center);
         Vector2 toSide = new Vector2(line.ToRight.X, line.ToRight.Z) * look.RoadWidth * StartLineReach;
         canvas.AddLine(middle - toSide, middle + toSide, look.RoadWidth * StartLineThickness);
     }

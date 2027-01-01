@@ -46,7 +46,7 @@ public sealed record PictureFilter
 }
 
 /// <summary>All pictures of the library.</summary>
-public sealed class PictureShelf
+public sealed class LibraryPictures
 {
     /// <summary>The code of the error for a mistake in the library.</summary>
     public const string ErrorCode = "PICTURES1";
@@ -64,7 +64,7 @@ public sealed class PictureShelf
 
     private readonly IReadOnlyList<string> foldersWithoutCard;
 
-    private PictureShelf(IReadOnlyList<LibraryPicture> pictures, IReadOnlyList<string> foldersWithoutCard)
+    private LibraryPictures(IReadOnlyList<LibraryPicture> pictures, IReadOnlyList<string> foldersWithoutCard)
     {
         Pictures = pictures;
         this.foldersWithoutCard = foldersWithoutCard;
@@ -76,14 +76,14 @@ public sealed class PictureShelf
     /// <summary>Reads all cards.</summary>
     /// <param name="data">The data folder with the library.</param>
     /// <exception cref="ShvlchckException">Thrown when a card has a mistake.</exception>
-    public static PictureShelf Read(GameData data)
+    public static LibraryPictures Load(GameData data)
     {
         ILookup<string, string> filesByPicture = data.FileNames
             .Where(name => name.StartsWith(Folder + '/', StringComparison.Ordinal) && name.Count(letter => letter == '/') > 1)
             .ToLookup(name => name.Split('/')[1]);
         IGrouping<string, string>[] complete = [.. filesByPicture.Where(files => files.Contains(GetPath(files.Key, PictureCard.FileName)))];
 
-        return new PictureShelf(
+        return new LibraryPictures(
             [.. complete.OrderBy(files => files.Key, StringComparer.Ordinal).Select(files => ReadPicture(data, files.Key, files))],
             [.. filesByPicture.Except(complete).Select(files => files.Key).Order(StringComparer.Ordinal)]);
     }

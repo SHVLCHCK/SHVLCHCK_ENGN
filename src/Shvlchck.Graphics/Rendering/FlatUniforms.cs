@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using System.Runtime.CompilerServices;
@@ -55,7 +55,7 @@ internal struct BankUniforms
         {
             Area = fog.Area,
             Color = new Vector4(fog.Color.Red, fog.Color.Green, fog.Color.Blue, fog.Color.Alpha * fog.Amount),
-            Lumps = new Vector4(fog.LumpSize, fog.Lumps, fog.SoftTop, fog.Chance),
+            Lumps = new Vector4(fog.LumpSize, fog.Lumps, fog.SoftTop, fog.Seed),
             Movement = new Vector4(fog.Carried, 0f, 0f),
             Style = FlatStyle.Of(fog.Look, fog.Seconds),
         };

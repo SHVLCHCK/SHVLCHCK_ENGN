@@ -24,7 +24,7 @@ public sealed class PlaceShowTests : IDisposable
         Assert.Equal(["moon", "fire"], show.Things);
         Assert.Equal(50f, show.GetView(1f).Y);
         Assert.Equal(1f, show.ShownThings[0].GetPresence(1f));
-        Assert.Equal(new Vector2(60f, 10f), show.ShownThings[1].GetMiddle(1f));
+        Assert.Equal(new Vector2(60f, 10f), show.ShownThings[1].GetCenter(1f));
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class PlaceShowTests : IDisposable
             show.Step();
             Assert.False(show.IsChangingPicture);
             lights.Add(show.GetLight(1f).Light.Red);
-            fire.Add(show.ShownThings[0].GetMiddle(1f).X);
+            fire.Add(show.ShownThings[0].GetCenter(1f).X);
         }
 
         Assert.Equal("hill-night", show.Name);

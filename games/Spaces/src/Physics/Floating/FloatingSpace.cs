@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -35,7 +35,7 @@ internal sealed class FloatingSpace : ISpace
             throw DataMistake.In(FloatingFile.FileName, "There must be at least one of 'crates', because the key drops one.");
         }
 
-        sea = EffectWater.Read(tools.Data, FloatingFile.SeaFileName);
+        sea = EffectWater.Load(tools.Data, FloatingFile.SeaFileName);
         sea.AddRings(new Vector2(-file.RingArea / 2f), new Vector2(file.RingArea), file.RingCell, isWater: _ => true);
 
         world = new PhysicsWorld { Gravity = new Vector3(0f, -file.Gravity, 0f) };

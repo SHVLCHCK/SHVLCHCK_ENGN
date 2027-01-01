@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 
@@ -64,10 +64,10 @@ internal static class GrassScatterer
 
             for (; tried < (long)wanted; tried++)
             {
-                (float alongSecond, float alongThird) = FindPlaceOnTriangle(plan.Chance, tried);
+                (float alongSecond, float alongThird) = FindPlaceOnTriangle(plan.Seed, tried);
                 Vector3 position = start + (toSecond * alongSecond) + (toThird * alongThird);
 
-                if (plan.FindAmount is not null && plan.FindAmount(position) <= SteadyNoise.FindNumber(AmountRow, MixIn(plan.Chance, tried)))
+                if (plan.FindAmount is not null && plan.FindAmount(position) <= SteadyNoise.FindNumber(AmountRow, MixIn(plan.Seed, tried)))
                 {
                     continue;
                 }
@@ -79,7 +79,7 @@ internal static class GrassScatterer
 
                 Vector3 normal = Vector3.Normalize(
                     (normals[first] * (1f - alongSecond - alongThird)) + (normals[second] * alongSecond) + (normals[third] * alongThird));
-                blades.Add(CreateBlade(position, normal, MixIn(plan.Chance, tried)));
+                blades.Add(CreateBlade(position, normal, MixIn(plan.Seed, tried)));
             }
         }
 

@@ -415,7 +415,7 @@ height.StepTo(isLifted ? LiftedHeight : 0f);
 
 - `BlendedValue` is the same number, but remembers the step before by itself: `value.Get(frame.Blend)` is what to draw. Use it for several values that only the picture needs.
 - Give it the steps per second of your `game.json`, and call `StepTo` once in each `Update`. It almost reaches a goal that stands still after three times `secondsBehind`, and never goes past it when it starts from rest.
-- `JumpTo` puts it somewhere at once. `SecondsBehind` can change on the way. `Speed` says how fast it moves, for example to tilt a thing that is carried.
+- `JumpTo` puts it somewhere at once. `SecondsBehind` can change on the way. `Velocity` says how fast it moves and where to, for example to tilt a thing that is carried.
 - **Let movement only follow the rules.** Decide in the rules at once what happens, and let the picture come after. Then nobody has to wait for a movement, and a test without a window gets the same game.
 
 `SmoothedPose` does the same for a whole thing. A `Pose` is its place, its turn and its size. This coin jumps to the other side of a table, turns over on the way, and can be called back while it flies:
@@ -525,7 +525,7 @@ The parts below are from a game in which a day goes by in a minute, with fog in 
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/DayGame.cs -->
 ```csharp
-sky = EffectSky.Read(start.Data, "effects/whole-day.json");
+sky = EffectSky.Load(start.Data, "effects/whole-day.json");
 ```
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/DayGame.cs -->
@@ -584,8 +584,8 @@ The parts below are from a game with a lawn, three trees and a flag, in which gu
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
 ```csharp
-wind = EffectWind.Read(start.Data, "effects/gusts.json");
-grass = EffectGrass.Read(start.Data, "effects/meadow.json");
+wind = EffectWind.Load(start.Data, "effects/gusts.json");
+grass = EffectGrass.Load(start.Data, "effects/meadow.json");
 ```
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
@@ -624,7 +624,7 @@ pushes[0] = new GrassPush(BallPosition, BallRadius);
 frame.Draw(new Grass(lawn!, grass.Look) { Wind = wind!.Wind }, pushes);
 ```
 
-- **`GrassPlan.FindAmount`** says for each place how much grows there, from 0 to 1, for paths and bare spots. The same `Chance` gives the same meadow in each run.
+- **`GrassPlan.FindAmount`** says for each place how much grows there, from 0 to 1, for paths and bare spots. The same `Seed` gives the same meadow in each run.
 - **Up to eight things push the grass aside.** It stands up again as soon as they are gone. For grass that stays down, use [a memory of the ground](#footprints-tracks-and-fog-that-parts).
 - **In the distance there are fewer and wider blades,** without a jump. `FullDistance` is where that begins, and `Reach` where they end. Color the ground with `GroundColor`, and nobody sees that end.
 - **How much a game can afford:** a million blades around the camera cost under half a millisecond at 2560 by 1440 on a good graphics card. Without one, begin with 100,000. 20 bytes on the graphics card for each blade, at most 2 million in one field. Making a million takes about a quarter of a second, so do it in `Load`.
@@ -665,7 +665,7 @@ frame.Draw(new Flag(white!, new Vector3(-2f, 3f, 0f), new Vector2(1.5f, 1f)) { W
 **A whirlwind and a sandstorm** are in the library too:
 
 - The whirlwind is an effect that a game plays and moves with `MoveTo`. It only looks like one: what it does to things is a rule of your game. Push the grass at its foot.
-- The sandstorm is a wind and an effect in one file. Read it with `EffectWind` and give its `Haze` to `frame.UseHaze`. Play it with an `EffectPlayer`, and move it to the camera in each step. Give the sky the color of the haze, because haze does not cover the sky.
+- The sandstorm is a wind and an effect in one file. Load it with `EffectWind` and give its `Haze` to `frame.UseHaze`. Play it with an `EffectPlayer`, and move it to the camera in each step. Give the sky the color of the haze, because haze does not cover the sky.
 
 ### Rain, snow and thunderstorms
 
@@ -680,7 +680,7 @@ The parts below are from a game with a yard and a roof on posts, over which a th
 <!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
 ```csharp
 effects = new EffectPlayer(devices.Graphics, ParticleView.Space);
-storm = EffectWeather.Read(start.Data, "effects/thunderstorm.json");
+storm = EffectWeather.Load(start.Data, "effects/thunderstorm.json");
 ```
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
@@ -768,7 +768,7 @@ The parts below are from a game in which somebody walks over a snowy field with 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/TrailGame.cs -->
 ```csharp
 memory = new GroundMemory(reach: 10f, cellSize: 0.025f);
-footprints = EffectMarks.Read(start.Data, "effects/footprints-in-snow.json");
+footprints = EffectMarks.Load(start.Data, "effects/footprints-in-snow.json");
 footprints.SetUp(memory);
 ```
 
@@ -1066,7 +1066,7 @@ Read the water, and say where rings can run:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/LakeGame.cs -->
 ```csharp
-lake = EffectWater.Read(start.Data, "effects/mountain-lake.json");
+lake = EffectWater.Load(start.Data, "effects/mountain-lake.json");
 lake.AddRings(LakeCorner, LakeSize, cellSize: 0.1f, IsWater);
 ```
 
@@ -1129,7 +1129,7 @@ dotnet run --project tools/Shvlchck.Cli -- effects gentle-sea games/StarCatch
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/SeaGame.cs -->
 ```csharp
-sea = EffectWater.Read(start.Data, "effects/gentle-sea.json");
+sea = EffectWater.Load(start.Data, "effects/gentle-sea.json");
 sea.AddRings(corner: new Vector2(-10f), size: new Vector2(20f), cellSize: 0.1f, isWater: _ => true);
 ```
 
@@ -1187,7 +1187,7 @@ River river = new(
         new RiverPoint(new Vector3(8f, 0f, 9f), Width: 4f),
     ],
     [new RiverRock(new Vector2(0.8f, 1f), Radius: 0.5f)]);
-water = EffectWater.Read(start.Data, "effects/quiet-river.json");
+water = EffectWater.Load(start.Data, "effects/quiet-river.json");
 water.River = river;
 surface = devices.Graphics.CreateMesh(river.CreateSurface(cellSize: 0.2f));
 ```
@@ -1206,7 +1206,7 @@ water!.Draw(frame, surface!);
 ```csharp
 // The effect of the waterfall begins at the foot of the fall and looks the way that the water goes.
 effects = new EffectPlayer(devices.Graphics, ParticleView.Space);
-Effect waterfall = Effect.Read(start.Data, "effects/waterfall.json");
+Effect waterfall = Effect.Load(start.Data, "effects/waterfall.json");
 effects.Start(waterfall, new Vector3(0f, 0.2f, -4f)).PointAlong(Vector3.UnitZ);
 ```
 
@@ -1228,16 +1228,16 @@ The parts below are from a flat level with a pond, rain, slime and a hero of jel
 <!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
 ```csharp
 ArtStyle style = ArtStyle.PixelArt with { PixelsPerUnit = 32f };
-water = EffectSideWater.Read(start.Data, "effects/calm-pond-2d.json", style);
+water = EffectSideWater.Load(start.Data, "effects/calm-pond-2d.json", style);
 Pond = water.AddLine(left: -4f, right: 6f, height: -0.5f);
 
-rain = EffectFlatWeather.Read(start.Data, "effects/downpour-2d.json", style);
+rain = EffectFlatWeather.Load(start.Data, "effects/downpour-2d.json", style);
 rain.Falling.SetLedges(Ledges);
 rain.Falling.AddWater(Pond);
 
-slime = EffectSlime.Read(start.Data, "effects/green-slime-2d.json", style);
+slime = EffectSlime.Load(start.Data, "effects/green-slime-2d.json", style);
 slime.Place = new Vector2(-9f, 0f);
-jelly = EffectJelly.Read(start.Data, "effects/wobbling-jelly-2d.json", style);
+jelly = EffectJelly.Load(start.Data, "effects/wobbling-jelly-2d.json", style);
 ```
 
 - **The style decides how all of it looks:** `ArtStyle.Realistic` is smooth, `Cartoon` has hard edges and few colors, and `PixelArt` keeps to the pixels of the art. Set `PixelsPerUnit` to that of your pictures, or the pixels do not fit together.
@@ -1326,10 +1326,10 @@ The parts below are from a game with a yard of paving stones that gets wet, a go
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
 ```csharp
-gold = EffectSurface.Read(start.Data, "effects/gold.json");
-glass = EffectSurface.Read(start.Data, "effects/clear-glass.json");
-paving = EffectSurface.Read(start.Data, "effects/paving.json");
-lava = EffectSurface.Read(start.Data, "effects/lava.json");
+gold = EffectSurface.Load(start.Data, "effects/gold.json");
+glass = EffectSurface.Load(start.Data, "effects/clear-glass.json");
+paving = EffectSurface.Load(start.Data, "effects/paving.json");
+lava = EffectSurface.Load(start.Data, "effects/lava.json");
 ```
 
 Give it to a mesh in place of a texture:
@@ -1537,7 +1537,7 @@ frame.Draw(new Ribbon(), points[..tail.Count]);
 ```
 
 - **`Step` of the maker takes the place of `Step` of its cloud.** Without it, nothing bursts.
-- **`Heat` turns smoke into fire,** and `Wear` makes holes until nothing is left. Give each cloud another `Chance`, or all of them look the same.
+- **`Heat` turns smoke into fire,** and `Wear` makes holes until nothing is left. Give each cloud another `Seed`, or all of them look the same.
 - **`Softness` lets a cloud fade where it meets the ground,** in a world with depth. `IsLit` gives it the light of the sun and of lamps. The first cloud with softness makes the engine draw the distances, which costs a little.
 - **`Look` is for art styles:** few colors, hard edges, a dark outline, or pixels of one size. A band has no pixels. In pixel art, draw small squares instead, as the effects do.
 
@@ -1567,7 +1567,7 @@ In `games/StarCatch/src`, both begin with `../../../src/`. The parts below are f
 <!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGame.cs -->
 ```csharp
 effects = new EffectPlayer(devices.Graphics, ParticleView.Flat);
-heavyHit = Effect.Read(data, "effects/heavy-hit.json");
+heavyHit = Effect.Load(data, "effects/heavy-hit.json");
 effects.Prepare(heavyHit);
 sounds = new EffectSounds(data, devices.Mixer);
 sounds.Prepare("sounds/heavy-hit.wav");
@@ -1622,15 +1622,15 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 ```
 
 - **`Start` gives back the playing effect.** `MoveTo` lets it follow something, `PointAlong` turns what flies forward, and `Adjust` makes it larger, faster or stronger. `End` lets it finish softly, which an effect without an end needs, such as a torch. `Stop` takes it away at once.
-- **The same number for chance looks the same.** Give it to `Start` as `chance`. Without it, each start looks a little different. Never let a rule of the game depend on an effect.
-- **The art style** is the one in the file. For another one, give `Effect.Read` a style: `ArtStyle.Realistic`, `ArtStyle.Cartoon` or `ArtStyle.PixelArt`. [A game can also have its own](#how-often-an-effect-moves).
+- **The same seed looks the same.** Give it to `Start` as `seed`. Without it, each start looks a little different. Never let a rule of the game depend on an effect.
+- **The art style** is the one in the file. For another one, give `Effect.Load` a style: `ArtStyle.Realistic`, `ArtStyle.Cartoon` or `ArtStyle.PixelArt`. [A game can also have its own](#how-often-an-effect-moves).
 - **There is a limit:** 1,000 particles and 32 effects at once, unless you give the player other numbers. When there is no room, the least important goes first: smoke, puffs of fire, lamps and bends, then particles and pieces, and rings and flashes last. A part can say `"importance": "high"` in its file. An effect that goes on until the game ends it, such as a campfire, keeps its place. For very many hits at once, give the player more: 200 small explosions within one second need room for about 120 effects and 2,500 things.
 - **Wind:** `UseWind` of the player gives a direction and a strength. Smoke, embers and ash follow it.
 - **Fire goes on until you call `End`.** An explosion ends by itself. The files say in `height` how high an effect is, in units, so that you can choose a fitting `Adjust`.
-- **Lamps need `UseEffects` in 2D and `UseLight` in 3D.** Without it, they do not shine, and the rest of the effect plays. Moods are read with `EffectMood.Read` and used with `Apply` on a `WorldEffects`. A [sky](#sun-moon-clouds-and-the-time-of-day) is read with `EffectSky.Read`. It has a `Step` for `Update` and `Use(frame)` for `Draw`, which also brings its light, haze, fog and beams.
-- **[Bright light](#light-that-is-brighter-than-white) and [background blur](#blur-the-background-and-bend-the-picture)** are read with `EffectBrightLight.Read` and `EffectBlur.Read`. Both have a `Step` for `Update` and a `Use(frame)` for `Draw`. `FocusOn` of the blur moves the focus softly to another distance. A file does not make things bright: give your lamps and hot things a high `Glow` or `OwnLight`.
-- **[Water](#water-that-mirrors-the-world)** is read with `EffectWater.Read`. It has a `Step` for `Update`, and `Draw` for each area.
-- **[Materials](#metal-glass-wood-and-ground)** are read with `EffectSurface.Read`. Give their `Material` to a mesh. Only lava needs a `Step`.
+- **Lamps need `UseEffects` in 2D and `UseLight` in 3D.** Without it, they do not shine, and the rest of the effect plays. Moods are loaded with `EffectMood.Load` and used with `Apply` on a `WorldEffects`. A [sky](#sun-moon-clouds-and-the-time-of-day) is read with `EffectSky.Load`. It has a `Step` for `Update` and `Use(frame)` for `Draw`, which also brings its light, haze, fog and beams.
+- **[Bright light](#light-that-is-brighter-than-white) and [background blur](#blur-the-background-and-bend-the-picture)** are loaded with `EffectBrightLight.Load` and `EffectBlur.Load`. Both have a `Step` for `Update` and a `Use(frame)` for `Draw`. `FocusOn` of the blur moves the focus softly to another distance. A file does not make things bright: give your lamps and hot things a high `Glow` or `OwnLight`.
+- **[Water](#water-that-mirrors-the-world)** is loaded with `EffectWater.Load`. It has a `Step` for `Update`, and `Draw` for each area.
+- **[Materials](#metal-glass-wood-and-ground)** are loaded with `EffectSurface.Load`. Give their `Material` to a mesh. Only lava needs a `Step`.
 - **Bends are drawn with the particles.** In 2D, the `layer` that you give to `Draw` decides what they bend: everything on it and below it.
 - **Some effects write words or numbers,** such as `healing`, `damage` and `victory`. Give the player a font as `WordFont` before you start one, or `Start` stops the game. The `effects` command says so when you copy one.
 - **Words lie over the picture,** on the screen layer with the number that you give to `Draw`. Draw effects on a low layer, or a large word lies over your menus, such as a page with results.
@@ -1923,7 +1923,7 @@ ray.ReachTo(onShield);
 
 - **A beam goes through everything.** The game finds out what it hits, and says where it ends.
 - **A beam goes on** until `End`. Lightning ends by itself.
-- **The same number for chance gives the same lightning.** It is only a picture: decide first who is hit, and then start it.
+- **The same seed gives the same lightning.** It is only a picture: decide first who is hit, and then start it.
 - **Lightning counts as a flash.** When there are too many in one second, the next is only half as bright, so that a player still sees where it goes.
 
 **A shield ripples where it is hit.** Say where, and the ripple, the sparks and the sound come from there. Up to 8 ripples are seen at once:
@@ -2055,7 +2055,7 @@ ArtStyle faster = ArtStyle.PixelArt with { PicturesPerSecond = 24f };
 ArtStyle smooth = ArtStyle.PixelArt with { PicturesPerSecond = null };
 ```
 
-Give it to `Effect.Read` for every effect. A game that changes more of a style can keep it in a data file, read with `ArtStyle.Format`. In SFXEDTR, **Redraw** beside **Style** shows an effect with another number.
+Give it to `Effect.Load` for every effect. A game that changes more of a style can keep it in a data file, read with `ArtStyle.Format`. In SFXEDTR, **Redraw** beside **Style** shows an effect with another number.
 
 ### A picture that the game draws itself
 
@@ -3799,8 +3799,8 @@ Its feel is a file of your game. You say how high a jump goes and how long it ta
 ```json
 {
   "$schema": "../../../../schemas/platformer.schema.json",
-  "formatVersion": 1,
-  "size": { "tilesWide": 0.6, "tilesHigh": 1.8 },
+  "formatVersion": 2,
+  "box": { "tilesWide": 0.6, "tilesHigh": 1.8 },
   "run": {
     "tilesPerSecond": 7,
     "onGround": { "secondsToFullSpeed": 0.12, "secondsToStop": 0.08, "secondsToTurn": 0.06 },
@@ -3826,7 +3826,7 @@ Read it once, and make the character from it:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
 ```csharp
-feel = PlatformerFeel.Load(start.Data, "feel.json", StepsPerSecond);
+feel = PlatformerSettings.Load(start.Data, "feel.json", StepsPerSecond);
 ```
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/RidgeGame.cs -->
@@ -3848,7 +3848,7 @@ PlatformerInput wish = new(
 - **A jump is higher the longer the button is held,** from `shortestTilesHigh` to `tilesHigh`.
 - **`helps` forgives the player:** a jump a moment after an edge or a moment before landing still counts, and a head that just hits a corner slips past it. 0 turns each of them off.
 - **Down and jump** drop through a ledge.
-- **For animations and sounds** it says `IsOnGround`, `HasJumped`, `HasLanded`, `FacesRight`, `Speed` and `WalkedDistance`.
+- **For animations and sounds** it says `IsOnGround`, `HasJumped`, `HasLanded`, `FacesRight`, `Velocity` and `WalkedDistance`.
 - **`Throw`** sends it up, such as from a spring. **`Glide`** moves it for one step in another way, such as for a push or a dash, and walls and the ground still stop it.
 - **It cannot** climb ladders, swim or jump off walls. A game that needs that [stops and asks](Engine-Systems.md#the-rule).
 
@@ -4350,7 +4350,7 @@ slots.Save(0, memory, place);
 - `memory.SetThings("bag", things)` keeps what lies in the squares of a bag or a chest, as a list of `SavedThing` with `Square`, `Thing` and `Count`. `GetThings("bag")` gives it back, or null when the saved game is from before there was a bag. It only remembers. The rules of a bag are [not in the engine yet](Engine-Systems.md#systems-that-are-missing).
 - A damaged file or a full disk never stops the game. `Problem` says what went wrong, and `MenuPainter.DrawProblem` shows it.
 - The next version of your game reads old saved games too, but an area can be gone or have a wall somewhere else. Look whether `Walker.IsFree` is true, and let the player begin at a safe place otherwise.
-- **For a single saved game without slots,** take `SingleSave`. It has the memory and the place, `Save` and `StartAgain`. When something stays for the next try, such as a village, put it into a new `GameMemory` first and give that to `StartAgain`. The file is then replaced once, and never holds a game without it. `Story.cs` in Common Ground uses it.
+- **For a single saved game without slots,** take `SingleSave`. It has the memory and the place, `Save` and `Restart`. When something stays for the next try, such as a village, put it into a new `GameMemory` first and give that to `Restart`. The file is then replaced once, and never holds a game without it. `Story.cs` in Common Ground uses it.
 - To show the slots in a menu, make its lines in code with `menus.Title with { Items = [...] }`.
 
 ### What the parts for games seen from above cannot do
@@ -4477,7 +4477,7 @@ People give and take things with facts of a conversation. A part of a conversati
 FindsWorld world = new([new WalkArea(FileName, map)], new MarkInArea(FileName, "start"))
 {
     Sources = [.. quests.ListFactRules().Select(rule => new FactSource(rule))],
-    Goals = [.. quests.Quests.Select(quest => QuestRules.GetFinishedFact(quest.Id))],
+    Goals = [.. quests.Quests.Select(quest => QuestsFile.GetFinishedFact(quest.Id))],
 };
 FindsCheckResult result = FindsCheck.Walk(finds, world);
 result.ThrowIfWrong();
@@ -4550,8 +4550,8 @@ This is a bag with cheese and boots, and a chest. The things and the grids are i
 <!-- from tests/Shvlchck.Samples.Tests/Guide/chest-game/inventory.json -->
 ```json
 "things": {
-  "cheese": { "name": "Cheese", "sentence": "It is old, and very good.", "kind": "food", "picture": "cheese.png", "mostInSquare": 5 },
-  "boots": { "name": "Boots", "sentence": "They keep the rain out.", "kind": "clothes", "picture": "boots.png" }
+  "cheese": { "name": "Cheese", "about": "It is old, and very good.", "kind": "food", "picture": "cheese.png", "mostInSquare": 5 },
+  "boots": { "name": "Boots", "about": "They keep the rain out.", "kind": "clothes", "picture": "boots.png" }
 },
 "grids": [
   { "name": "bag", "squares": 4, "begins": { "cheese": 7, "boots": 1 } },
@@ -5155,7 +5155,7 @@ After `EndStep`, let the hero bounce who jumped on somebody:
 if (hero.BounceTilesHigh > 0f)
 {
     // The hero jumped on somebody in this step, and goes up again.
-    character.Throw(hero.BounceTilesHigh, character.Speed.X);
+    character.Throw(hero.BounceTilesHigh, character.Velocity.X);
 }
 ```
 
@@ -5607,10 +5607,10 @@ They need to be told what happens in each step:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/MineTraps.cs -->
 ```csharp
-holes = new DugHoles(hole, map, secondsPerStep);
+holes = new DugHoles(hole, map, stepsPerSecond);
 softWalls = new SoftWalls(map, mark: "soft", healthOfEach: 3);
-pushingWalls = new PushingWalls(pushing, map, secondsPerStep);
-bell = new StruckBell(map.FindMarks("bell").First().Middle, ringing, secondsPerStep);
+pushingWalls = new PushingWalls(pushing, map, stepsPerSecond);
+bell = new StruckBell(map.FindMarks("bell").First().Center, ringing, stepsPerSecond);
 ```
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/MineTraps.cs -->
@@ -5724,7 +5724,7 @@ view = new CardView(rules.Table, side: 0);
 
 ### Show the cards
 
-A `CardSpread` says how the cards of one place lie, and a `CardMotion` how all cards move. They are parts of your own data file:
+A `CardSpread` says how the cards of one place lie, and a `CardMovementSettings` how all cards move. They are parts of your own data file:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/card-game/table.json -->
 ```json
@@ -5756,7 +5756,7 @@ foreach (ShownCard card in cards.FromBelow)
 - Show the result of a round only when `IsMoving` is false. Otherwise it is there before the last card.
 - `card.Card` is null for a hidden card, so draw a back. A card that is turned over shows its front only from the middle of the turn.
 - **For flat cards,** turn each pose into a `FlatCard` with `FlatCard.From(pose)`. It has the middle, the turn and the size of the picture, which gets narrow while the card turns over, and `IsFrontUp`. [PlainCards.cs](../../games/Spaces/src/Shared/PlainCards.cs) does this. Draw in the order of `FromBelow`.
-- `Moments` says what can be heard: a card set off, arrived or was turned over. Play the sounds, then call `ClearMoments`.
+- `Events` says what can be heard: a card set off, arrived or was turned over. Play the sounds, then call `ClearEvents`.
 - `CountLying(place)` is how many cards a pile shows. That is not always what the rules count.
 - `IsCalm` is for players who want less movement. Cards then move faster and straight.
 
@@ -7071,7 +7071,7 @@ private MeshData CreateLandMesh()
 private void PutCarOnRoad(float distance)
 {
     RoadPlace place = Land.Line.GetPlace(distance);
-    Car.StandAt(new StandingPlace(place.Middle, Land.Line.GetRotation(distance)));
+    Car.StandAt(new StandingPlace(place.Center, Land.Line.GetRotation(distance)));
 }
 ```
 
@@ -7873,7 +7873,7 @@ music!.Play("arrived");
 | Quieter music in menus and in a pause | `menuVolume` and `pauseVolume`, with `Step(screen: MusicScreen.Pause)` |
 | The moods to stand still in a pause | `Step(isGoingOn: false)` |
 | A sound in place of a tune for players without music | `Play` returns `false` when no tune is heard |
-| The song to end after a race, and begin with the next one | `End()` or `End(waitsForTune: true)`, and `BeginAgain()` |
+| The song to end after a race, and begin with the next one | `End()` or `End(waitsForTune: true)`, and `Restart()` |
 | A calm beginning after the player starts again | `CalmDown()` |
 
 Its random numbers are its own, so a game plays the same with and without music. In tests, look at `Mood`, `Place` and `RequestedTune`, and put `music.ReportState(state.AddGroup("music"))` into the state report. [Common Ground](../../games/CommonGround/docs/man/README.md) has one song for all its corners, in `src/Shared/CornerMusic.cs`.
@@ -8010,8 +8010,8 @@ The parts below are from the game with [the thunderstorm](#rain-snow-and-thunder
 <!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
 ```csharp
 sounds = new SoundMaker(devices.Mixer);
-rain = sounds.Start(SoundRecipe.Read(start.Data, "effects/thunderstorm.json"), share: storm.Share);
-thunder = SoundRecipe.Read(start.Data, "effects/sounds/thunder-over-the-hills.json");
+rain = sounds.Start(SoundRecipe.Load(start.Data, "effects/thunderstorm.json"), share: storm.Share);
+thunder = SoundRecipe.Load(start.Data, "effects/sounds/thunder-over-the-hills.json");
 ```
 
 Then change it in `Update`:
@@ -8073,10 +8073,10 @@ sounds!.Play(footstep!, new SoundPlace(Player, reach: 25f, room));
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
 ```csharp
-church = new SoundRoom(RoomReader.Read(start.Data, "effects/sounds/church.json"));
+church = new SoundRoom(SoundRooms.Load(start.Data, "effects/sounds/church.json"));
 door = mixer.Space.AddDoor(from: church, to: null, DoorPlace);
 
-SoundRecipe fire = SoundRecipe.Read(start.Data, "effects/sounds/fireplace.json");
+SoundRecipe fire = SoundRecipe.Load(start.Data, "effects/sounds/fireplace.json");
 Fire = sounds.Start(fire, new SoundPlace(FirePlace, reach: 25f, church));
 ```
 
@@ -8089,9 +8089,9 @@ Space.ListenerRoom = room;
 
 - **A sound in another room comes through the doors:** from the side of the nearest one, duller, and from as far as the way is long. `door.Openness` goes from 0 for closed to 1. When no door leads there, the sound is not heard.
 - **Only the room of the listener echoes.** Somebody outside a church does not hear the echo in it. Going from one room to the next takes a moment.
-- **The numbers can be your own:** `new RoomSettings { Size = 6f, Hardness = 0.7f, Strength = 0.4f }`, with the size in meters.
+- **The numbers can be your own:** `new SoundRoomSettings { Size = 6f, Hardness = 0.7f, Strength = 0.4f }`, with the size in meters.
 
-**A filter** changes the tones of one sound with `new SoundPlace(…) { Filter = SoundFilter.BehindWall }`, or of everything except the music. `SoundFilter` also has `UnderWater`, `OldRadio` and `Telephone`, and `FilterReader` reads one from a file:
+**A filter** changes the tones of one sound with `new SoundPlace(…) { Filter = SoundFilter.BehindWall }`, or of everything except the music. `SoundFilter` also has `UnderWater`, `OldRadio` and `Telephone`, and `SoundFilters` reads one from a file:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
 ```csharp

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -33,7 +33,7 @@ internal sealed class BlastGame(GameStart start) : Game
     protected override void Load(GameDevices devices)
     {
         effects = new EffectPlayer(devices.Graphics, ParticleView.Flat);
-        heavyHit = Effect.Read(data, "effects/heavy-hit.json");
+        heavyHit = Effect.Load(data, "effects/heavy-hit.json");
         effects.Prepare(heavyHit);
         sounds = new EffectSounds(data, devices.Mixer);
         sounds.Prepare("sounds/heavy-hit.wav");

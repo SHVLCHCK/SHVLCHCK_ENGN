@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -90,7 +90,7 @@ internal sealed class ReadyTint(LookPart part, EffectFile file)
                 HotColor = hotColor,
                 Heat = heat,
                 Seconds = age,
-                Chance = chance,
+                Seed = chance,
                 Look = EffectDrawer.GetPaintingLook(style),
             });
     }

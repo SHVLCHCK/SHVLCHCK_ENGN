@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -83,15 +83,15 @@ public sealed class JointedActor
     /// <summary>Plays one step.</summary>
     /// <param name="feet">Where the figure stands now, in the world.</param>
     /// <param name="heading">Where it looks on the ground, as X and Z.</param>
-    /// <param name="seconds">How long the step is.</param>
-    public void Step(Vector3 feet, Vector2 heading, float seconds)
+    /// <param name="stepSeconds">How long the step is.</param>
+    public void Step(Vector3 feet, Vector2 heading, float stepSeconds)
     {
         Vector3 newPlace = feet * (figure.Height / height);
         previousDegrees = degrees;
-        degrees += MathF.IEEERemainder(GetDegrees(heading) - degrees, 360f) * (1f - MathF.Exp(-seconds / SecondsToTurn));
-        Player.Step(seconds, Vector3.Distance(newPlace, place));
+        degrees += MathF.IEEERemainder(GetDegrees(heading) - degrees, 360f) * (1f - MathF.Exp(-stepSeconds / SecondsToTurn));
+        Player.Step(stepSeconds, Vector3.Distance(newPlace, place));
         place = newPlace;
-        swinging.Step(Player.Pose, frames, place, GetTurn(degrees), seconds);
+        swinging.Step(Player.Pose, frames, place, GetTurn(degrees), stepSeconds);
         figure.Skeleton.Solve(Player.Pose, swinging.Pulls, frames);
     }
 

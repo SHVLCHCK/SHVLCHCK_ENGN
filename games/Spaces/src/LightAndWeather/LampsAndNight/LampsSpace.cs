@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -107,7 +107,7 @@ internal sealed class LampsSpace : ISpace, IDisposable
 
         foreach ((int number, (TileMark tile, LampSettings lamp)) in FindLitLamps())
         {
-            DrawLamp(frame, lamp, new Vector3(tile.Middle.X, lamp.TilesUp, -tile.Middle.Y), lamp.Strength, number);
+            DrawLamp(frame, lamp, new Vector3(tile.Center.X, lamp.TilesUp, -tile.Center.Y), lamp.Strength, number);
         }
     }
 
@@ -130,7 +130,7 @@ internal sealed class LampsSpace : ISpace, IDisposable
 
         foreach ((int number, (TileMark tile, LampSettings lamp)) in FindLitLamps())
         {
-            DrawLamp(frame, lamp, new Vector3(tile.Middle, 0f), lamp.FlatStrength, number);
+            DrawLamp(frame, lamp, new Vector3(tile.Center, 0f), lamp.FlatStrength, number);
         }
     }
 

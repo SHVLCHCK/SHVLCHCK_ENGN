@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 namespace Shvlchck.Audio;
 
@@ -8,16 +8,16 @@ namespace Shvlchck.Audio;
 /// </remarks>
 public sealed class SoundRoom
 {
-    private volatile RoomSettings settings;
+    private volatile SoundRoomSettings settings;
 
     /// <param name="settings">What the room sounds like.</param>
     /// <exception cref="ArgumentNullException">Thrown when there are no settings.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is outside the limits that a data file has.
     /// </exception>
-    public SoundRoom(RoomSettings settings)
+    public SoundRoom(SoundRoomSettings settings)
     {
-        RoomSettings.ThrowIfWrong(settings);
+        SoundRoomSettings.ThrowIfWrong(settings);
         this.settings = settings;
     }
 
@@ -26,12 +26,12 @@ public sealed class SoundRoom
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is outside the limits that a data file has.
     /// </exception>
-    public RoomSettings Settings
+    public SoundRoomSettings Settings
     {
         get => settings;
         set
         {
-            RoomSettings.ThrowIfWrong(value);
+            SoundRoomSettings.ThrowIfWrong(value);
             settings = value;
         }
     }

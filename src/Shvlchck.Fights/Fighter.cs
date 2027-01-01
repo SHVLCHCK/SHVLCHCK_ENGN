@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 
@@ -88,7 +88,7 @@ public sealed class Fighter
     public float BounceTilesHigh { get; private set; }
 
     /// <summary>Gets the middle of the body, in tiles.</summary>
-    public Vector2 Middle => Feet + new Vector2(0f, Body.Y / 2f);
+    public Vector2 Center => Feet + new Vector2(0f, Body.Y / 2f);
 
     /// <summary>Gets where the fighter aims, one tile long. During a move it changes only while a <see cref="WarnPart"/> still aims.</summary>
     public Vector2 Aim { get; private set; }
@@ -285,7 +285,7 @@ public sealed class Fighter
     public void AimAt(Vector2 place)
     {
         NumberCheck.ThrowIfNotFinite(place, nameof(place));
-        TurnTo(place - Middle);
+        TurnTo(place - Center);
         NoteTarget(place);
     }
 
@@ -633,7 +633,7 @@ public sealed class Fighter
 
         // Whoever begins something new is no longer pushed.
         pushSteps = 0;
-        fight.Note(new FightEvent(FightEventKind.MoveBegan, this, null, move, 0, Middle));
+        fight.Note(new FightEvent(FightEventKind.MoveBegan, this, null, move, 0, Center));
         BeginPart(fight, 0);
     }
 
@@ -646,7 +646,7 @@ public sealed class Fighter
         IsHidden = part is OwnPart { IsHidden: true };
         tilesOfJump = part is JumpPart jump ? CountTilesOfJump(jump, Feet) : 0f;
         marks.Clear();
-        fight.Note(new FightEvent(FightEventKind.PartBegan, this, null, Move, 0, Middle));
+        fight.Note(new FightEvent(FightEventKind.PartBegan, this, null, Move, 0, Center));
     }
 
     private void EndMove()

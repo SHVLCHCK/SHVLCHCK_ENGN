@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
@@ -35,7 +35,7 @@ public sealed class SceneReaderTests
     {
         SceneReader reader = Begin(new SceneReaderSettings
         {
-            Box = Box, Font = Font, StepsPerSecond = StepsPerSecond, SelfReading = new SelfReadingStyle { SecondsAfterLine = 1f, SecondsPerSilentLetter = 0.05f },
+            Box = Box, Font = Font, StepsPerSecond = StepsPerSecond, SelfReading = new SelfReadingSettings { SecondsAfterLine = 1f, SecondsPerSilentLetter = 0.05f },
         });
         Assert.False(reader.IsBoxVisible);
         Assert.Null(reader.Speaker);
@@ -348,7 +348,7 @@ public sealed class SceneReaderTests
             Box = Box,
             Font = Font,
             StepsPerSecond = StepsPerSecond,
-            SelfReading = new SelfReadingStyle { SecondsAfterLine = 1f, SecondsPerSilentLetter = 0.05f },
+            SelfReading = new SelfReadingSettings { SecondsAfterLine = 1f, SecondsPerSilentLetter = 0.05f },
         };
     }
 

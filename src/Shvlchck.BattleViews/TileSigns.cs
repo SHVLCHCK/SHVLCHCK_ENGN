@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -59,13 +59,13 @@ public sealed class TileSigns : IDisposable
 
     /// <summary>Draws one of the small squares of a row.</summary>
     /// <param name="frame">The frame.</param>
-    /// <param name="middle">The middle of the whole row.</param>
+    /// <param name="center">The middle of the whole row.</param>
     /// <param name="index">Which one it is, from the left.</param>
     /// <param name="count">How many the row has.</param>
     /// <param name="color">Its color.</param>
-    public void DrawPip(Frame frame, Vector2 middle, int index, int count, Color color)
+    public void DrawPip(Frame frame, Vector2 center, int index, int count, Color color)
     {
-        Vector2 place = middle + new Vector2((index - ((count - 1) / 2f)) * PipDistance, 0f);
+        Vector2 place = center + new Vector2((index - ((count - 1) / 2f)) * PipDistance, 0f);
         Draw(frame, place, new Vector2(PipDistance + 0.04f), PipEdge, MapLayers.Flying);
         Draw(frame, place, new Vector2(PipSize), color, MapLayers.Flying);
     }

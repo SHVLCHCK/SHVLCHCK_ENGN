@@ -265,7 +265,7 @@ public sealed class PlaceShow
 
     internal Vector2 FindMiddle(ShownThing thing, PaintedPicture picture, float blend)
     {
-        return PlaceLayers.FindOrigin(picture.Layers[thing.Ready.Thing.Layer], GetView(blend)) + thing.GetMiddle(blend);
+        return PlaceLayers.FindOrigin(picture.Layers[thing.Ready.Thing.Layer], GetView(blend)) + thing.GetCenter(blend);
     }
 
     internal Vector2 GetShake(float blend)

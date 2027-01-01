@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -210,7 +210,7 @@ internal sealed class WaterScene
     {
         if (fall is not null && place.Fall is RiverPlace edge)
         {
-            PlayingEffect playing = player.Start(fall, edge.Position, chance: 1);
+            PlayingEffect playing = player.Start(fall, edge.Position, seed: 1);
             playing.PointAlong(new Vector3(edge.Direction.X, 0f, edge.Direction.Y));
         }
     }

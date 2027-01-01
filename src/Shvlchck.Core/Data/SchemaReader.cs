@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Text.Json;
 
 namespace Shvlchck.Core.Data;
@@ -30,9 +30,11 @@ internal static class SchemaReader
         JsonElement versions = root.GetProperty("properties").GetProperty(DataFileShape.VersionProperty);
         bool isOnlyOne = versions.TryGetProperty("const", out JsonElement only);
         int version = (isOnlyOne ? only : versions.GetProperty("maximum")).GetInt32();
+        string adviceForOlder = FindText(versions, SchemaWriter.AdviceForOlderKeyword) ?? DataFileOrigin.Engine.AdviceForOlder;
         return new DataFileShape(
             root.GetProperty("title").GetString()!, version, root.GetProperty("description").GetString()!, ReadGroup(root))
         {
+            Origin = DataFileOrigin.Engine with { AdviceForOlder = adviceForOlder },
             OldestVersion = isOnlyOne ? version : versions.GetProperty("minimum").GetInt32(),
         };
     }

@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -41,8 +41,8 @@ internal sealed class RoomsScene
     {
         this.entry = entry;
         this.pictures = pictures;
-        First = new SoundRoom(RoomReader.Create(entry.First.Echo));
-        Second = new SoundRoom(RoomReader.Create(entry.Second.Echo));
+        First = new SoundRoom(SoundRooms.Create(entry.First.Echo));
+        Second = new SoundRoom(SoundRooms.Create(entry.Second.Echo));
     }
 
     /// <summary>The first room, which sounds like the effect when that is a room.</summary>
@@ -102,7 +102,7 @@ internal sealed class RoomsScene
     public void SetUp(EffectFile effect)
     {
         shown = effect;
-        First.Settings = RoomReader.Create(effect.Room ?? entry.First.Echo);
+        First.Settings = SoundRooms.Create(effect.Room ?? entry.First.Echo);
         TakeNoise();
     }
 

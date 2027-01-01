@@ -20,7 +20,7 @@ internal static class MotionSheets
         if (shownSheet is null)
         {
             throw new ShvlchckException(
-                PictureShelf.ErrorCode,
+                LibraryPictures.ErrorCode,
                 $"'shows' on the card is '{shows}', but there is no such movement. The movements are "
                     + $"{string.Join(", ", sheets.Values.SelectMany(sheet => sheet.Motions).Select(motion => motion.Name))}.");
         }

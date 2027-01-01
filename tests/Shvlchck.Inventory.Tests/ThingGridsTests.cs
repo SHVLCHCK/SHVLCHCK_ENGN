@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
@@ -149,7 +149,7 @@ public sealed class ThingGridsTests
     [Fact]
     public void PayingLeavesOneInASquareThatMustNotBeEmpty()
     {
-        ThingGrids pouch = new(Things, [new GridRule("pouch", [new SquareRule(["food"], IsNeeded: true), new SquareRule(["food"])])]);
+        ThingGrids pouch = new(Things, [new ThingGridRule("pouch", [new SquareRule(["food"], IsNeeded: true), new SquareRule(["food"])])]);
         pouch.Add(0, new ThingStack("cake", 7));
 
         Assert.Equal(MoveAnswer.TooFew, pouch.Remove(0, "cake", 8));
@@ -166,7 +166,7 @@ public sealed class ThingGridsTests
     [InlineData(5)]
     public void SendingToAPlaceForOneKindNeverSendsAPart(int there)
     {
-        ThingGrids meal = new(Things, [GridRule.CreateOpen("bag", 1), new GridRule("plate", [new SquareRule(["food"])])]);
+        ThingGrids meal = new(Things, [ThingGridRule.CreateOpen("bag", 1), new ThingGridRule("plate", [new SquareRule(["food"])])]);
         meal.Add(0, new ThingStack("cake", 3));
         meal.Add(1, new ThingStack("cake", there));
 
@@ -178,10 +178,10 @@ public sealed class ThingGridsTests
     [Fact]
     public void LoadingPutsNothingIntoAPlaceForOneKindInAnotherGrid()
     {
-        ThingGrids head = new(Things, [new GridRule("worn", [new SquareRule(["hat"])])]);
+        ThingGrids head = new(Things, [new ThingGridRule("worn", [new SquareRule(["hat"])])]);
         PlacedThing saved = new("cellar", 0, new ThingStack("cap"));
 
-        Assert.Equal([saved], head.Load([saved]));
+        Assert.Equal([saved], head.Restore([saved]));
         Assert.Empty(head.List());
     }
 
@@ -189,7 +189,7 @@ public sealed class ThingGridsTests
     [Fact]
     public void WhatNoLongerFitsGoesSomewhereElseAndIsNeverLostSilently()
     {
-        IReadOnlyList<PlacedThing> left = grids.Load(
+        IReadOnlyList<PlacedThing> left = grids.Restore(
         [
             new PlacedThing("bag", 0, new ThingStack("cake", 9)),
             new PlacedThing("bag", 99, new ThingStack("cap")),
@@ -207,7 +207,7 @@ public sealed class ThingGridsTests
     [Fact]
     public void AGridNeedsANameOfItsOwn()
     {
-        Assert.Throws<ArgumentException>(() => new ThingGrids(Things, [GridRule.CreateOpen("bag", 2), GridRule.CreateOpen("bag", 3)]));
+        Assert.Throws<ArgumentException>(() => new ThingGrids(Things, [ThingGridRule.CreateOpen("bag", 2), ThingGridRule.CreateOpen("bag", 3)]));
     }
 
     /// <summary>Whatever a player does in whatever order: nothing is lost or doubled, and everything lies where it may.</summary>
@@ -244,7 +244,7 @@ public sealed class ThingGridsTests
             {
                 Assert.Equal(expected, CountAll());
                 ThingGrids loaded = Create();
-                Assert.Empty(loaded.Load(grids.List()));
+                Assert.Empty(loaded.Restore(grids.List()));
                 Assert.Equal(grids.List(), loaded.List());
             }
         }
@@ -356,7 +356,7 @@ public sealed class ThingGridsTests
     /// <summary>Puts something into one square, whatever is in the others.</summary>
     private void Put(int grid, int square, string thing, int count)
     {
-        grids.Load([.. grids.List(), new PlacedThing(grids.Grids[grid].Name, square, new ThingStack(thing, count))]);
+        grids.Restore([.. grids.List(), new PlacedThing(grids.Grids[grid].Name, square, new ThingStack(thing, count))]);
     }
 
     private string[] Describe()
@@ -369,9 +369,9 @@ public sealed class ThingGridsTests
         return new ThingGrids(
             Things,
             [
-                GridRule.CreateOpen("bag", 12),
-                GridRule.CreateOpen("chest", 40),
-                new GridRule("worn", [new SquareRule(["weapon"], IsNeeded: true), new SquareRule(["hat"])]),
+                ThingGridRule.CreateOpen("bag", 12),
+                ThingGridRule.CreateOpen("chest", 40),
+                new ThingGridRule("worn", [new SquareRule(["weapon"], IsNeeded: true), new SquareRule(["hat"])]),
             ]);
     }
 }

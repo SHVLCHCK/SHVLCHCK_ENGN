@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -42,13 +42,13 @@ internal sealed class RiverGame(GameStart start) : Game
                 new RiverPoint(new Vector3(8f, 0f, 9f), Width: 4f),
             ],
             [new RiverRock(new Vector2(0.8f, 1f), Radius: 0.5f)]);
-        water = EffectWater.Read(start.Data, "effects/quiet-river.json");
+        water = EffectWater.Load(start.Data, "effects/quiet-river.json");
         water.River = river;
         surface = devices.Graphics.CreateMesh(river.CreateSurface(cellSize: 0.2f));
 
         // The effect of the waterfall begins at the foot of the fall and looks the way that the water goes.
         effects = new EffectPlayer(devices.Graphics, ParticleView.Space);
-        Effect waterfall = Effect.Read(start.Data, "effects/waterfall.json");
+        Effect waterfall = Effect.Load(start.Data, "effects/waterfall.json");
         effects.Start(waterfall, new Vector3(0f, 0.2f, -4f)).PointAlong(Vector3.UnitZ);
         camera.LookFrom(new Vector3(0f, 5f, 11f), new Vector3(0f, 0f, 0f));
     }

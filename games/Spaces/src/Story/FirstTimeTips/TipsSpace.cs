@@ -164,6 +164,6 @@ internal sealed class TipsSpace : ISpace
     private bool IsNear(TileMark mark)
     {
         Vector2 middle = Player.Feet + new Vector2(0f, file.Player.Box.TilesHigh / 2f);
-        return Vector2.Distance(mark.Middle, middle) <= file.WithinTiles;
+        return Vector2.Distance(mark.Center, middle) <= file.WithinTiles;
     }
 }

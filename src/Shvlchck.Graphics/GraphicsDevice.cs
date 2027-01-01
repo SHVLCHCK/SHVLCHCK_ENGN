@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -139,8 +139,8 @@ public sealed unsafe class GraphicsDevice : IDisposable
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(width, Image.MaximumSize);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(height, Image.MaximumSize);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(width, Image.LargestSize);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(height, Image.LargestSize);
         ObjectDisposedException.ThrowIf(isDisposed, this);
 
         if (!hasCard)

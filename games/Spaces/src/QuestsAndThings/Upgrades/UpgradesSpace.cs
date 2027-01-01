@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -156,7 +156,7 @@ internal sealed class UpgradesSpace : ISpace, IDisposable
     private void TakeBlocks()
     {
         Vector2 middle = Player.Feet + new Vector2(0f, file.Player.Box.TilesHigh / 2f);
-        int taken = lying.RemoveAll(block => Vector2.Distance(block.Middle, middle) <= numbers[UpgradesFile.Reach].Value);
+        int taken = lying.RemoveAll(block => Vector2.Distance(block.Center, middle) <= numbers[UpgradesFile.Reach].Value);
 
         if (taken == 0)
         {
@@ -182,7 +182,7 @@ internal sealed class UpgradesSpace : ISpace, IDisposable
     private void LayBlock()
     {
         TileMark[] free = [.. places.Where(place => !lying.Contains(place))];
-        TileMark[] far = [.. free.Where(place => Player is null || Vector2.Distance(place.Middle, Player.Feet) > 3f)];
+        TileMark[] far = [.. free.Where(place => Player is null || Vector2.Distance(place.Center, Player.Feet) > 3f)];
         lying.Add(tools.Random.Pick(far.Length > 0 ? far : free));
     }
 

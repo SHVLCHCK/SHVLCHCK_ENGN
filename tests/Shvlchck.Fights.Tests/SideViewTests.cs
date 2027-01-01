@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -246,7 +246,7 @@ public sealed class SideViewTests
 
             foreach (Fighter target in targets.Where(target => target.Health < 10))
             {
-                Assert.Contains(areas, area => Holds(area, target.Middle, slack: 0.1f));
+                Assert.Contains(areas, area => Holds(area, target.Center, slack: 0.1f));
             }
 
             // The place where it ends is an area of its own, after the pieces of the way.

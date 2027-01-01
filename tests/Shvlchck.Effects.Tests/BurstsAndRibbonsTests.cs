@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -242,7 +242,7 @@ public sealed class BurstsAndRibbonsTests
     public void TheNewPartsMakeNoGarbage(string name, ArtStyleName style)
     {
         string folder = "effects/fire-and-blasts/";
-        Effect effect = Effect.Read(Library, $"{folder}{name}.json", ArtStyle.Get(style));
+        Effect effect = Effect.Load(Library, $"{folder}{name}.json", ArtStyle.Get(style));
         EffectPlayer player = new(graphics, ParticleView.Space);
         PlayRound();
         long least = long.MaxValue;
@@ -259,7 +259,7 @@ public sealed class BurstsAndRibbonsTests
 
         void PlayRound()
         {
-            PlayingEffect playing = player.Start(effect, Vector3.Zero, chance: 1);
+            PlayingEffect playing = player.Start(effect, Vector3.Zero, seed: 1);
 
             for (int step = 0; step < 150; step++)
             {
@@ -274,7 +274,7 @@ public sealed class BurstsAndRibbonsTests
     [Fact]
     public void TheSameNumberGivesTheSameFireworks()
     {
-        Effect finale = Effect.Read(Library, "effects/fire-and-blasts/finale.json");
+        Effect finale = Effect.Load(Library, "effects/fire-and-blasts/finale.json");
 
         Assert.Equal(PlayFor(chance: 7), PlayFor(chance: 7));
         Assert.NotEqual(PlayFor(chance: 7), PlayFor(chance: 8));
@@ -314,7 +314,7 @@ public sealed class BurstsAndRibbonsTests
     private EffectPlayer Start(ParticleView view, string parts)
     {
         EffectPlayer player = new(graphics, view);
-        player.Start(EffectSamples.Read(parts), Vector3.Zero, chance: 1);
+        player.Start(EffectSamples.Read(parts), Vector3.Zero, seed: 1);
         return player;
     }
 

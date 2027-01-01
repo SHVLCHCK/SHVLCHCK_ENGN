@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Fights;
@@ -38,11 +38,13 @@ public sealed record StruckBellSettings
 /// </example>
 /// <param name="place">Its place on the ground.</param>
 /// <param name="settings">How it works.</param>
-/// <param name="secondsPerStep">How long one step is.</param>
-public sealed class StruckBell(Vector2 place, StruckBellSettings settings, float secondsPerStep)
+/// <param name="stepsPerSecond">How many steps the game makes in a second.</param>
+public sealed class StruckBell(Vector2 place, StruckBellSettings settings, int stepsPerSecond)
 {
     /// <summary>A blow counts a little beside its slice, because the bell is round.</summary>
     private const float DegreesBeside = 20f;
+
+    private readonly float secondsPerStep = 1f / stepsPerSecond;
 
     /// <summary>Gets its place on the ground, in tiles.</summary>
     public Vector2 Place { get; } = place;
@@ -80,7 +82,7 @@ public sealed class StruckBell(Vector2 place, StruckBellSettings settings, float
     public bool IsNear(Fighter fighter)
     {
         ArgumentNullException.ThrowIfNull(fighter);
-        return Vector2.Distance(fighter.Middle, Place) <= settings.NearTiles;
+        return Vector2.Distance(fighter.Center, Place) <= settings.NearTiles;
     }
 
     /// <summary>Lets a blow count when it reaches the bell.</summary>

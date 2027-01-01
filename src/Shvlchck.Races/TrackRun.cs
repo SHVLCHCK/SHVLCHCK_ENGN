@@ -60,11 +60,11 @@ public sealed class TrackRun
     /// <param name="before">Where the car was before the step.</param>
     /// <param name="after">Where it is now.</param>
     /// <param name="forward">Which way the car points.</param>
-    /// <param name="seconds">How long the step is.</param>
-    public void Step(Vector3 before, Vector3 after, Vector3 forward, float seconds)
+    /// <param name="stepSeconds">How long the step is.</param>
+    public void Step(Vector3 before, Vector3 after, Vector3 forward, float stepSeconds)
     {
         Clock.Start();
-        Clock.Step(seconds);
+        Clock.Step(stepSeconds);
 
         for (int number = 0; number < track.Checkpoints.Count; number++)
         {
@@ -78,16 +78,16 @@ public sealed class TrackRun
         RememberGoodPlace();
 
         // A car that backs up for a moment still points the right way, and does not need to be told.
-        bool isGoingBack = FlatWays.GetShare(after - before, Place.Place.Forward) < -track.Settings.WrongWaySpeed * seconds
+        bool isGoingBack = FlatWays.GetShare(after - before, Place.Place.Forward) < -track.Settings.WrongWaySpeed * stepSeconds
             && FlatWays.GetShare(forward, Place.Place.Forward) < 0f;
-        secondsWrongWay = isGoingBack ? secondsWrongWay + seconds : 0f;
+        secondsWrongWay = isGoingBack ? secondsWrongWay + stepSeconds : 0f;
     }
 
     /// <summary>Forgets all laps, and waits for the start again.</summary>
     /// <param name="position">Where the car is now.</param>
-    public void StartAgain(Vector3 position)
+    public void Restart(Vector3 position)
     {
-        Clock.StartAgain();
+        Clock.Restart();
         rememberedCheckpoint = null;
         goodDistance = track.LineDistance;
         MoveTo(position);
@@ -113,7 +113,7 @@ public sealed class TrackRun
     /// <summary>Begins at the start line, for a car that has just driven over it.</summary>
     internal void StartAtLine(Vector3 position)
     {
-        StartAgain(position);
+        Restart(position);
         Clock.Start();
         Clock.Pass(0);
         RememberGoodPlace();

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Enemies;
@@ -26,9 +26,9 @@ internal sealed class SlowPlayer(HillsideField field)
 
     public HillsideWish Choose()
     {
-        Vector2 here = field.Hero.Middle;
+        Vector2 here = field.Hero.Center;
         seen.Enqueue((
-            [.. field.Enemies.All.ToArray().Where(enemy => !enemy.Fighter.IsBeaten && enemy.Name != "boar").Select(enemy => enemy.Fighter.Middle)],
+            [.. field.Enemies.All.ToArray().Where(enemy => !enemy.Fighter.IsBeaten && enemy.Name != "boar").Select(enemy => enemy.Fighter.Center)],
             [.. field.Fight.Shots.ToArray().Where(shot => shot.Owner != field.Hero).Select(shot => shot.Place)],
             SeeBoar()));
 
@@ -44,7 +44,7 @@ internal sealed class SlowPlayer(HillsideField field)
             return FaceBoar(boar, here);
         }
 
-        stepsStuck = field.Character.IsOnGround && MathF.Abs(field.Character.Speed.X) < 0.1f ? stepsStuck + 1 : 0;
+        stepsStuck = field.Character.IsOnGround && MathF.Abs(field.Character.Velocity.X) < 0.1f ? stepsStuck + 1 : 0;
         bool isInDanger = enemies.Concat(shots).Any(place => IsAhead(place - here, JumpTiles));
         bool wantsToJump = field.Character.IsOnGround && (isInDanger || stepsStuck > 5);
         stepsOfJump = wantsToJump ? 1 : stepsOfJump > 0 ? stepsOfJump + 1 : 0;
@@ -55,7 +55,7 @@ internal sealed class SlowPlayer(HillsideField field)
     private BoarSight? SeeBoar()
     {
         Enemy? boar = field.Enemies.All.ToArray().FirstOrDefault(enemy => enemy is { Name: "boar", Fighter.IsBeaten: false });
-        return boar is null ? null : new BoarSight(boar.Fighter.Middle, boar.Home, boar.Fighter.Part, boar.Fighter.Move, boar.Fighter.Aim.X);
+        return boar is null ? null : new BoarSight(boar.Fighter.Center, boar.Home, boar.Fighter.Part, boar.Fighter.Move, boar.Fighter.Aim.X);
     }
 
     private HillsideWish FaceBoar(BoarSight boar, Vector2 here)

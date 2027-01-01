@@ -19,8 +19,8 @@ internal sealed class TrackMapPlaces
 
         foreach (RoadPlace place in line.Places)
         {
-            low = Vector2.Min(low, LookDown(place.Middle));
-            high = Vector2.Max(high, LookDown(place.Middle));
+            low = Vector2.Min(low, LookDown(place.Center));
+            high = Vector2.Max(high, LookDown(place.Center));
         }
 
         // The road with its edge and a dot fit on the map also at its outermost place.

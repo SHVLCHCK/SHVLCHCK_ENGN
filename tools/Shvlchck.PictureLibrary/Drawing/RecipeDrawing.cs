@@ -25,7 +25,7 @@ internal static class RecipeDrawing
         }
 
         using GameData recipe = GameData.OpenFolder(
-            Path.Combine(libraryFolder, PictureShelf.GetPath(picture.Name, PictureShelf.RecipeFolder)));
+            Path.Combine(libraryFolder, LibraryPictures.GetPath(picture.Name, LibraryPictures.RecipeFolder)));
         RecipePaths paths = new(picture.Name);
         string? shows = picture.Card.Shows;
 

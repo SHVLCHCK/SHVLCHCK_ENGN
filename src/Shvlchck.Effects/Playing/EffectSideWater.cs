@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -84,20 +84,20 @@ public sealed class EffectSideWater
 
     /// <summary>Reads water from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/calm-pond-2d.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/calm-pond-2d.json</c>.</param>
     /// <param name="style">How the game is drawn, or null for the style that the file was made for.</param>
     /// <returns>The water, without a pond yet.</returns>
     /// <exception cref="ShvlchckException">Thrown when the file is missing, has mistakes or is no water for a flat view.</exception>
-    public static EffectSideWater Read(GameData data, string name, ArtStyle? style = null)
+    public static EffectSideWater Load(GameData data, string fileName, ArtStyle? style = null)
     {
-        EffectFile file = EffectReader.Read(data, name, style?.Name);
+        EffectFile file = EffectReader.Read(data, fileName, style?.Name);
 
         if (file.Water is null)
         {
-            throw EffectFamilies.CreateError(data, name, file);
+            throw EffectFamilies.CreateError(data, fileName, file);
         }
 
-        EffectFamilies.CheckView(data, name, file, EffectWorld.Flat, "water", nameof(EffectWater));
+        EffectFamilies.CheckView(data, fileName, file, EffectWorld.Flat, "water", nameof(EffectWater));
         return new EffectSideWater(file, style ?? ArtStyle.Get(file.Style));
     }
 

@@ -24,9 +24,9 @@ The page that lists quests is `QuestsMenu` in [`Shvlchck.Menus`](Menus.md).
 
 ## Public names
 
-- **Quests:** `QuestRules`, `QuestEntry`, `QuestStepEntry`, `QuestLog`, `QuestState`, `QuestStatus`, `QuestNews`, `QuestNewsKind`
-- **Finds:** `FindsRules`, `ThingEntry`, `ChestEntry`, `DoorEntry`, `LockEntry`, `ChestsAndDoors`, `ChestOrDoor`, `Opening`, `OpeningOutcome`, `CarriedThings`, `CarriedThing`, `ThingChange`, `ThingWords`, `FactSource`, `MarkInArea`, `WalkArea`, `FindsWorld`, `FindsCheck`, `FindsCheckResult`
-- **Inventory:** `InventoryFile`, `ThingRule`, `GridRule`, `SquareRule`, `ThingGrids`, `InventoryGrid`, `InventoryPlace`, `SquarePlace`, `PlacedThing`, `InventoryThing`, `ThingStack`, `ThingMove`, `MoveAnswer`, `GroundThings`, `GroundThing`
+- **Quests:** `QuestsFile`, `QuestEntry`, `QuestStepEntry`, `QuestLog`, `QuestState`, `QuestStatus`, `QuestEvent`, `QuestEventKind`
+- **Finds:** `FindsFile`, `ThingEntry`, `ChestEntry`, `DoorEntry`, `LockEntry`, `ChestsAndDoors`, `ChestOrDoor`, `Opening`, `OpeningOutcome`, `CarriedThings`, `CarriedThing`, `ThingChange`, `ThingWords`, `FactSource`, `MarkInArea`, `WalkArea`, `FindsWorld`, `FindsCheck`, `FindsCheckResult`
+- **Inventory:** `InventoryFile`, `ThingRule`, `ThingGridRule`, `SquareRule`, `ThingGrids`, `InventoryGrid`, `InventoryPlace`, `SquarePlace`, `PlacedThing`, `InventoryThing`, `ThingStack`, `ThingMove`, `MoveAnswer`, `GroundThings`, `GroundThing`
 - **InventoryViews:** `IInventoryGame`, `InventoryPage`, `InventoryPainter`, `InventoryInput`, `InventoryCommand`, `InventoryReply`, `InventoryLookFile`, and the parts of the page, which begin with `Inventory`
 - **Numbers:** `NumberSettings`, `NumberCounter`, `NumberSource`, `NumberChange`, `NumberStep`, `NumberResult`, `NumberReason`, `UpgradeSettings`, `UpgradeOffers`, `UpgradesCheck`
 

@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -41,8 +41,8 @@ internal sealed class WindGame(GameStart start) : Game
         white = devices.Graphics.CreateTexture(whitePixel);
         ball = devices.Graphics.CreateMesh(MeshData.CreateBall(BallRadius));
 
-        wind = EffectWind.Read(start.Data, "effects/gusts.json");
-        grass = EffectGrass.Read(start.Data, "effects/meadow.json");
+        wind = EffectWind.Load(start.Data, "effects/gusts.json");
+        grass = EffectGrass.Load(start.Data, "effects/meadow.json");
 
         // Blades grow only where the ground is not steep, so the sides and the bottom of this box stay bare.
         MeshData land = Lift(MeshData.CreateBox(new Vector3(HalfLawn * 2f, 1f, HalfLawn * 2f)), -0.5f);

@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -22,7 +22,7 @@ public sealed class SurroundingsTests
     {
         WorldEffects effects = new();
 
-        EffectMood.Read(library, Night).Apply(effects);
+        EffectMood.Load(library, Night).Apply(effects);
 
         Assert.Equal(ReadColor("#5068b4"), effects.LightColor);
         Assert.Equal(0.35f, effects.DarkCorners, 4);
@@ -33,7 +33,7 @@ public sealed class SurroundingsTests
     {
         WorldEffects effects = new();
 
-        EffectMood.Read(library, Night).Apply(effects, share: 0f);
+        EffectMood.Load(library, Night).Apply(effects, share: 0f);
 
         Assert.Equal(Color.White, effects.LightColor);
         Assert.Equal(ColorMood.None, effects.Mood);
@@ -43,7 +43,7 @@ public sealed class SurroundingsTests
     [Fact]
     public void ASkyHasItsHazeAndItsSun()
     {
-        EffectSky sky = EffectSky.Read(library, Evening);
+        EffectSky sky = EffectSky.Load(library, Evening);
 
         Assert.Equal(ReadColor("#5a6f9e"), sky.Sky.TopColor);
         Assert.Equal(0.95f, sky.Haze.MostHaze, 4);
@@ -55,17 +55,17 @@ public sealed class SurroundingsTests
     [Fact]
     public void AFileOfAnotherFamilySaysWhatItIs()
     {
-        Assert.Contains("heavy-hit.json", Assert.Throws<ShvlchckException>(() => EffectMood.Read(library, Hit)).Message);
-        Assert.Contains("heavy-hit.json", Assert.Throws<ShvlchckException>(() => EffectSky.Read(library, Hit)).Message);
-        Assert.Contains("heavy-hit.json", Assert.Throws<ShvlchckException>(() => EffectBrightLight.Read(library, Hit)).Message);
-        Assert.Contains("glowing-metal.json", Assert.Throws<ShvlchckException>(() => EffectBlur.Read(library, Metal)).Message);
-        Assert.Contains("mill-battle.json", Assert.Throws<ShvlchckException>(() => Effect.Read(library, Night)).Message);
+        Assert.Contains("heavy-hit.json", Assert.Throws<ShvlchckException>(() => EffectMood.Load(library, Hit)).Message);
+        Assert.Contains("heavy-hit.json", Assert.Throws<ShvlchckException>(() => EffectSky.Load(library, Hit)).Message);
+        Assert.Contains("heavy-hit.json", Assert.Throws<ShvlchckException>(() => EffectBrightLight.Load(library, Hit)).Message);
+        Assert.Contains("glowing-metal.json", Assert.Throws<ShvlchckException>(() => EffectBlur.Load(library, Metal)).Message);
+        Assert.Contains("mill-battle.json", Assert.Throws<ShvlchckException>(() => Effect.Load(library, Night)).Message);
     }
 
     [Fact]
     public void ABrightLightHasTheValuesOfItsFileAndTheUsualOnesForTheRest()
     {
-        BrightLight light = EffectBrightLight.Read(library, Metal).BrightLight;
+        BrightLight light = EffectBrightLight.Load(library, Metal).BrightLight;
 
         Assert.Equal(7f, light.WhiteFrom);
         Assert.Equal(0.2f, light.GlareStrength, 4);
@@ -76,7 +76,7 @@ public sealed class SurroundingsTests
     [Fact]
     public void ABrightLightWithEyesGetsUsedToTheDark()
     {
-        EffectBrightLight light = EffectBrightLight.Read(library, Eyes);
+        EffectBrightLight light = EffectBrightLight.Load(library, Eyes);
 
         Assert.Equal(0.7f, light.BrightLight.Eyes!.Strength, 4);
         Assert.Equal(3.5f, light.BrightLight.Eyes.SecondsToDark);
@@ -86,7 +86,7 @@ public sealed class SurroundingsTests
     [Fact]
     public void AFocusMovesSoftlyAndArrives()
     {
-        EffectBlur blur = EffectBlur.Read(library, MovingFocus);
+        EffectBlur blur = EffectBlur.Load(library, MovingFocus);
         Assert.Equal(3.4f, blur.Distance);
 
         blur.FocusOn(blur.MovesTo!.Value);
@@ -101,7 +101,7 @@ public sealed class SurroundingsTests
     [Fact]
     public void AFocusCanTurnBackOnItsWay()
     {
-        EffectBlur blur = EffectBlur.Read(library, MovingFocus);
+        EffectBlur blur = EffectBlur.Load(library, MovingFocus);
         blur.FocusOn(40f);
         blur.Step(0.8f);
         float reached = blur.Distance;

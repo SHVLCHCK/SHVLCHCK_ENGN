@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -95,7 +95,7 @@ internal sealed class PlanningSpace : ISpace
         // The way that the computer has planned. It stays until the next one.
         for (int part = 1; part < plannedWay.Count; part++)
         {
-            blocks.DrawLine(frame, FindTile(plannedWay[part - 1]).Middle, FindTile(plannedWay[part]).Middle, blocks.Look.Weapon);
+            blocks.DrawLine(frame, FindTile(plannedWay[part - 1]).Center, FindTile(plannedWay[part]).Center, blocks.Look.Weapon);
         }
 
         blocks.DrawThing(frame, FindTile(Situation.Places[0]), blocks.Look.Player, 0.7f);

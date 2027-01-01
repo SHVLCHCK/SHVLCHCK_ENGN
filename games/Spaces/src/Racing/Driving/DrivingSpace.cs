@@ -117,6 +117,6 @@ internal sealed class DrivingSpace : ISpace, IDisposable
 
     private void PutCarOnRoad(float distance)
     {
-        Car.StandAt(new StandingPlace(Land.Line.GetPlace(distance).Middle, Land.Line.GetRotation(distance)));
+        Car.StandAt(new StandingPlace(Land.Line.GetPlace(distance).Center, Land.Line.GetRotation(distance)));
     }
 }

@@ -36,7 +36,7 @@ Own what lives outside the engine and how it is laid out, described, checked and
 - Use strict JSON in UTF-8 with camelCase property names. Include the unit in the name when it is not obvious, such as `speedPixelsPerSecond`.
 - Give every kind of file a format version and a JSON Schema. The schema is the format's reference: describe each property, its unit, its limits and whether it is required. Do not maintain a second full description in prose.
 - Change the schema, the C# type, the existing data files and the tests together.
-- Raise the format version when existing files would no longer load or would mean something different, and say how to update them.
+- Raise the format version when existing files would no longer load or would mean something different, and say how to update them: `AdviceForOlder` of the `DataFormat` is what the error message tells somebody with an older file, such as which name changed.
 - For files that players keep for years, such as saved games, set `OldestVersion` of the `DataFormat`, so that the older ones still load. What is new must be a value that can be null. `ChooseVersion` keeps the older number for contents without anything new.
 
 ## Loading and checking

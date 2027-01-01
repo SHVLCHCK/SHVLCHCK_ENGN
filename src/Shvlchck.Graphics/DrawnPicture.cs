@@ -1,5 +1,5 @@
 // 261228_code
-// 261228_documentation
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
 using Shvlchck.Graphics.Sdl3;
@@ -20,8 +20,8 @@ public sealed unsafe class DrawnPicture : IDisposable
 
     /// <summary>Makes a black picture. It stays on the graphics card until the game ends or <see cref="Dispose"/> frees it.</summary>
     /// <param name="device">The connection to the graphics card.</param>
-    /// <param name="width">The width in pixels, from 1 to <see cref="Image.MaximumSize"/>.</param>
-    /// <param name="height">The height in pixels, from 1 to <see cref="Image.MaximumSize"/>.</param>
+    /// <param name="width">The width in pixels, from 1 to <see cref="Image.LargestSize"/>.</param>
+    /// <param name="height">The height in pixels, from 1 to <see cref="Image.LargestSize"/>.</param>
     /// <param name="filter">How the picture looks when it is drawn larger, smaller or turned.</param>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when the width or height is outside its limits.

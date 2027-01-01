@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -26,6 +26,9 @@ internal static class SchemaWriter
 
     /// <summary>An ordinary keyword of schemas, which the engine uses only for an <see cref="Amount"/>.</summary>
     public const string AmountKeyword = "anyOf";
+
+    /// <summary>An ordinary keyword of schemas, which the engine uses only for what to do with a file of an older version.</summary>
+    public const string AdviceForOlderKeyword = "$comment";
 
     private static readonly JsonWriterOptions WriterOptions = new()
     {
@@ -253,6 +256,11 @@ internal static class SchemaWriter
             writer.WriteString("type", "integer");
             writer.WriteNumber("minimum", file.OldestVersion);
             writer.WriteNumber("maximum", file.Version);
+        }
+
+        if (file.Origin.AdviceForOlder != DataFileOrigin.Engine.AdviceForOlder)
+        {
+            writer.WriteString(AdviceForOlderKeyword, file.Origin.AdviceForOlder);
         }
 
         writer.WriteEndObject();

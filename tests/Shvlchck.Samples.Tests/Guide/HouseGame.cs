@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -41,13 +41,13 @@ internal sealed class HouseGame(GameStart start) : Game
     {
         mixer = devices.Mixer;
         sounds = new SoundMaker(mixer);
-        footstep = SoundRecipe.Read(start.Data, "effects/sounds/step-on-stone.json");
-        blast = SoundRecipe.Read(start.Data, "effects/sounds/far-blast.json");
+        footstep = SoundRecipe.Load(start.Data, "effects/sounds/step-on-stone.json");
+        blast = SoundRecipe.Load(start.Data, "effects/sounds/far-blast.json");
 
-        church = new SoundRoom(RoomReader.Read(start.Data, "effects/sounds/church.json"));
+        church = new SoundRoom(SoundRooms.Load(start.Data, "effects/sounds/church.json"));
         door = mixer.Space.AddDoor(from: church, to: null, DoorPlace);
 
-        SoundRecipe fire = SoundRecipe.Read(start.Data, "effects/sounds/fireplace.json");
+        SoundRecipe fire = SoundRecipe.Load(start.Data, "effects/sounds/fireplace.json");
         Fire = sounds.Start(fire, new SoundPlace(FirePlace, reach: 25f, church));
     }
 

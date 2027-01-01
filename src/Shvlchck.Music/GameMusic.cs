@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Music.Following;
@@ -207,7 +207,7 @@ public sealed class GameMusic
 
     /// <summary>
     /// Lets the song play its outro and end, for example after the finish of a race. Nothing is heard after it until
-    /// <see cref="BeginAgain"/>, or until the player comes to a place with another song.
+    /// <see cref="Restart"/>, or until the player comes to a place with another song.
     /// </summary>
     /// <param name="waitsForTune">Whether the outro waits until no short tune plays any more.</param>
     public void End(bool waitsForTune = false)
@@ -224,10 +224,10 @@ public sealed class GameMusic
 
     /// <summary>Begins the song again with its intro, for example with a new race. It need not have ended before.</summary>
     /// <remarks>Before the first <see cref="Step"/> this does nothing, because the song begins with its intro then.</remarks>
-    public void BeginAgain()
+    public void Restart()
     {
         isEndWaiting = false;
-        current?.BeginAgain();
+        current?.Restart();
     }
 
     /// <summary>Writes down what the music was asked for and what it plays, for the state report of the game.</summary>
@@ -289,7 +289,7 @@ public sealed class GameMusic
 
             if (song.IsEnding)
             {
-                song.BeginAgain();
+                song.Restart();
             }
         }
 

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 namespace Shvlchck.Finds;
 
@@ -12,7 +12,7 @@ internal static class Stuck
     private const int MostWays = 5000;
 
     public static void Find(
-        FindsRules rules, WalkPlan plan, FindsWorld world, WalkState most, List<string> mistakes, List<string> hints)
+        FindsFile rules, WalkPlan plan, FindsWorld world, WalkState most, List<string> mistakes, List<string> hints)
     {
         HashSet<string> usedUp =
         [
@@ -96,7 +96,7 @@ internal static class Stuck
         }
     }
 
-    private static string Describe(FindsRules rules, WalkPlan plan, WalkState state, int[] path, string missing)
+    private static string Describe(FindsFile rules, WalkPlan plan, WalkState state, int[] path, string missing)
     {
         Deed[] done = [.. path.Select(index => plan.Deeds[index]).Where(deed => deed.Name is not null)];
         Deed? blocked = plan.Deeds.Where((deed, index) => deed.Name is not null && !state.Done[index])

@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -45,15 +45,15 @@ public sealed class EffectGrass
 
     /// <summary>Reads the look of grass from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/meadow.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/meadow.json</c>.</param>
     /// <returns>The grass.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or is no grass.
     /// </exception>
-    public static EffectGrass Read(GameData data, string name)
+    public static EffectGrass Load(GameData data, string fileName)
     {
-        EffectFile file = EffectReader.Read(data, name, style: null);
-        return file.Grass is null ? throw EffectFamilies.CreateError(data, name, file) : new EffectGrass(file);
+        EffectFile file = EffectReader.Read(data, fileName, style: null);
+        return file.Grass is null ? throw EffectFamilies.CreateError(data, fileName, file) : new EffectGrass(file);
     }
 
     private static float LimitToPart(float value)

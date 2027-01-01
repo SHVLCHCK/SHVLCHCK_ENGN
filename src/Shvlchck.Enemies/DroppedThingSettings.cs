@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Core;
 
@@ -29,7 +29,7 @@ public sealed record EnemyLeaves
 }
 
 /// <summary>A thing that lies on the ground until the hero comes, for data files. What it does then is a rule of the game.</summary>
-public sealed record ThingSettings
+public sealed record DroppedThingSettings
 {
     /// <summary>Gets from how far away it flies to the hero.</summary>
     [DataValue(

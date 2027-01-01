@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using System.Text.Json;
@@ -140,7 +140,7 @@ internal sealed class SmallGame
         private readonly List<WalkArea> areas;
         private readonly Dictionary<string, ChestsAndDoors> rooms;
 
-        public Player(FindsRules finds, QuestRules quests, SmallGame game, GameMemory memory)
+        public Player(FindsFile finds, QuestsFile quests, SmallGame game, GameMemory memory)
         {
             areas = game.CreateAreas();
             Memory = memory;

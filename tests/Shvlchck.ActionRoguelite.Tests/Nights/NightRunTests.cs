@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -210,7 +210,7 @@ public sealed class NightRunTests
             run.Step(new RoomWish(guide.FindWay(visit, chest - Vector2.UnitY)));
         }
 
-        Assert.InRange(Vector2.Distance(visit.Heroine.Middle, chest), 0f, 1.2f);
+        Assert.InRange(Vector2.Distance(visit.Heroine.Center, chest), 0f, 1.2f);
         Assert.Equal((false, false), (visit.IsWon, visit.HasFoundThing));
 
         run.PlayUntil(new NightPlayer(1), () => visit.HasFoundThing);
@@ -431,7 +431,7 @@ public sealed class NightRunTests
     {
         foreach (Enemy enemy in visit.Enemies.All)
         {
-            Vector2 middle = enemy.Fighter.Middle;
+            Vector2 middle = enemy.Fighter.Center;
             Assert.True(
                 visit.Map.GetShape((int)MathF.Floor(middle.X), (int)MathF.Floor(middle.Y)) == TileShape.Empty,
                 $"'{enemy.Name}' stands in a wall or a pit of {name}, at {middle}.");

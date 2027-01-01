@@ -57,8 +57,8 @@ internal sealed class DriverViews
     {
         foreach (float side in (ReadOnlySpan<float>)[-SideShare, SideShare])
         {
-            Vector3 eye = from.Middle + (from.ToRight * from.HalfWidth * side) + (Vector3.UnitY * EyeHeight);
-            Vector3 seen = to.Middle + (to.ToRight * to.HalfWidth * side) + (Vector3.UnitY * SeenHeight);
+            Vector3 eye = from.Center + (from.ToRight * from.HalfWidth * side) + (Vector3.UnitY * EyeHeight);
+            Vector3 seen = to.Center + (to.ToRight * to.HalfWidth * side) + (Vector3.UnitY * SeenHeight);
             views.Add((eye, seen - eye));
         }
     }

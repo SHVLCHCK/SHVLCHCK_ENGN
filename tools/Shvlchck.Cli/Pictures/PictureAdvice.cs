@@ -19,13 +19,13 @@ internal sealed record PictureAdvice(IReadOnlyList<string> Lines, string Section
     /// <param name="copies">The library that it comes from.</param>
     public static PictureAdvice Create(LibraryPicture picture, PictureCopies copies)
     {
-        string path = PictureShelf.GetPath(picture.Name, picture.Name);
+        string path = LibraryPictures.GetPath(picture.Name, picture.Name);
         return copies.FindParts(picture) switch
         {
             PictureParts.Pieces => CreateForPieces(picture, copies.ReadPieces(picture), $"{path}.json"),
             PictureParts.Movements => CreateForMovements(picture),
             PictureParts.Joints => new(
-                [$"{path}.json has its joints, and {PictureShelf.GetPath(picture.Name, "movements.json")} its movements. JointedFigure loads both."],
+                [$"{path}.json has its joints, and {LibraryPictures.GetPath(picture.Name, "movements.json")} its movements. JointedFigure loads both."],
                 "Somebody with joints",
                 "Shvlchck.JointedFigures"),
             _ => CreateForWhole(picture, $"{path}.png"),

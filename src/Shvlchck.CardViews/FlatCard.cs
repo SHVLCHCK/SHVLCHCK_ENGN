@@ -8,11 +8,11 @@ namespace Shvlchck.CardViews;
 /// <summary>
 /// How a card looks from straight above, for a game that draws flat pictures. While a card turns over, it gets narrow and wide again.
 /// </summary>
-/// <param name="Middle">The middle of the card. Y points up, as everywhere in a flat picture.</param>
+/// <param name="Center">The middle of the card. Y points up, as everywhere in a flat picture.</param>
 /// <param name="Scale">How wide and how high it looks, compared with its usual size.</param>
 /// <param name="Turn">How far it is turned, in radians against the clock. It is right for <see cref="Sprite.Rotation"/>.</param>
 /// <param name="IsFrontUp">Whether the printed side can be seen.</param>
-public readonly record struct FlatCard(Vector2 Middle, Vector2 Scale, float Turn, bool IsFrontUp)
+public readonly record struct FlatCard(Vector2 Center, Vector2 Scale, float Turn, bool IsFrontUp)
 {
     /// <summary>Looks at a card from above.</summary>
     /// <param name="pose">Where the card is on its table.</param>

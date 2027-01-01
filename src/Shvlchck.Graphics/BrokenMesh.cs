@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Breaking;
@@ -23,7 +23,7 @@ public sealed class BrokenMesh : IDisposable
     /// <param name="material">What it is made of.</param>
     /// <param name="hit">Where it was hit, seen from its center. The pieces of glass are smallest there.</param>
     /// <param name="insideColor">The color of the inside, by which the texture is multiplied.</param>
-    /// <param name="chance">A number from 0 to 1 that makes these pieces different from others.</param>
+    /// <param name="seed">A number from 0 to 1 that makes these pieces different from others.</param>
     /// <param name="mostPieces">How many pieces there are at most, from 2 to <see cref="BreakPattern.MostPieces"/>.</param>
     /// <exception cref="ArgumentException">
     /// Thrown when one of the numbers is not possible, or the mesh is not closed.
@@ -32,17 +32,17 @@ public sealed class BrokenMesh : IDisposable
     /// Thrown when the graphics card cannot take the pieces.
     /// </exception>
     public BrokenMesh(
-        GraphicsDevice device, MeshData whole, BreakMaterial material, Vector3 hit, Color insideColor, float chance = 0f, int mostPieces = 18)
+        GraphicsDevice device, MeshData whole, BreakMaterial material, Vector3 hit, Color insideColor, float seed = 0f, int mostPieces = 18)
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(whole);
         NumberCheck.ThrowIfNotFinite(hit, nameof(hit));
-        NumberCheck.ThrowIfNotFinite(chance, nameof(chance));
+        NumberCheck.ThrowIfNotFinite(seed, nameof(seed));
         ArgumentOutOfRangeException.ThrowIfLessThan(mostPieces, 2);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(mostPieces, BreakPattern.MostPieces);
 
         Material = material;
-        pieces = MeshCutter.Cut(whole, SolidSeeds.Place(whole, material, hit, chance, mostPieces), insideColor);
+        pieces = MeshCutter.Cut(whole, SolidSeeds.Place(whole, material, hit, seed, mostPieces), insideColor);
         meshes = new Mesh[pieces.Length];
 
         for (int index = 0; index < pieces.Length; index++)

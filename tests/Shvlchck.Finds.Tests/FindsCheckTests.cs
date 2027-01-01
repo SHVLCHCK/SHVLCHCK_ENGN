@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.TileMaps;
@@ -122,7 +122,7 @@ public sealed class FindsCheckTests
     {
         TileMap home = Shvlchck.Tests.Shared.MarkedMaps.Read(TestFinds.Marks, "####", "#SE#", "####");
         TileMap cellar = Shvlchck.Tests.Shared.MarkedMaps.Read(TestFinds.Marks, "####", "#BK#", "####");
-        FindsRules rules = TestFinds.Load(Simple(""" "key-chest": { "holds": { "gate-key": 1, "small-key": 1 } } """));
+        FindsFile rules = TestFinds.Load(Simple(""" "key-chest": { "holds": { "gate-key": 1, "small-key": 1 } } """));
         WalkArea upstairs = new("home.json", home)
         {
             Exits = new Dictionary<string, MarkInArea> { ["end"] = new("cellar.json", "baker") },
@@ -139,7 +139,7 @@ public sealed class FindsCheckTests
     public void WhatANewGameBeginsWithAndWhatSourcesSetCount()
     {
         TileMap map = Shvlchck.Tests.Shared.MarkedMaps.Read(TestFinds.Marks, Room);
-        FindsRules rules = TestFinds.Load();
+        FindsFile rules = TestFinds.Load();
         FindsWorld world = new([new WalkArea("rooms.json", map)], Start)
         {
             Sources = [Asking, new FactSource(new FactRule(["asked"], ["was-asked-for-cake"]))],

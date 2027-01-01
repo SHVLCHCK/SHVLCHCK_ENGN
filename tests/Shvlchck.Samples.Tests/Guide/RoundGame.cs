@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -182,7 +182,7 @@ internal sealed class RoundGame : Game
 
         if (hero.Part is StrikePart { Area: SliceArea slice })
         {
-            DrawBox(frame, hero.Middle + (hero.Aim * slice.Tiles), new Vector2(0.3f), Color.White);
+            DrawBox(frame, hero.Center + (hero.Aim * slice.Tiles), new Vector2(0.3f), Color.White);
         }
 
         boxes?.Draw(frame, fight);

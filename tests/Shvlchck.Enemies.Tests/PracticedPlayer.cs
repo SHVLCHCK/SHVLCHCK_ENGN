@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Fights;
@@ -26,7 +26,7 @@ internal sealed class PracticedPlayer(TrialArena arena)
     public HeroWish Choose()
     {
         stepsUntilNextPress = Math.Max(0, stepsUntilNextPress - 1);
-        Vector2 here = arena.Hero.Middle;
+        Vector2 here = arena.Hero.Center;
         CountAttacks();
 
         if (stepsUntilNextPress == 0 && FindDanger(here) is Vector2 danger)
@@ -36,23 +36,23 @@ internal sealed class PracticedPlayer(TrialArena arena)
         }
 
         Fighter? nearest = arena.Enemies.All.ToArray().Select(enemy => enemy.Fighter).Where(enemy => !enemy.IsBeaten)
-            .MinBy(enemy => Vector2.Distance(enemy.Middle, here));
+            .MinBy(enemy => Vector2.Distance(enemy.Center, here));
 
         if (nearest is null)
         {
             return default;
         }
 
-        Vector2 toEnemy = nearest.Middle - here;
+        Vector2 toEnemy = nearest.Center - here;
 
-        if (toEnemy.Length() < SwingTiles && arena.Map.IsLineFree(here, nearest.Middle))
+        if (toEnemy.Length() < SwingTiles && arena.Map.IsLineFree(here, nearest.Center))
         {
             bool swings = stepsUntilNextPress == 0;
             stepsUntilNextPress = swings ? StepsBetweenSwings : stepsUntilNextPress;
             return new HeroWish(Vector2.Normalize(toEnemy), swings ? "swing" : null);
         }
 
-        way.SetGoal(nearest.Middle);
+        way.SetGoal(nearest.Center);
         Vector2 next = (way.FindNextFeet(arena.Hero.Feet) ?? arena.Hero.Feet) - arena.Hero.Feet;
         return new HeroWish(next == Vector2.Zero ? next : Vector2.Normalize(next));
     }
@@ -72,7 +72,7 @@ internal sealed class PracticedPlayer(TrialArena arena)
         foreach (Enemy enemy in arena.Enemies.All)
         {
             Fighter fighter = enemy.Fighter;
-            Vector2 toHero = here - fighter.Middle;
+            Vector2 toHero = here - fighter.Center;
             bool comesNow = fighter.Part is DashPart || (fighter.Part is WarnPart warn && (1f - fighter.PartProgress) * warn.Seconds < 0.08f);
             bool isSeen = stepsOfAttack[fighter.Number] > StepsToReact;
 

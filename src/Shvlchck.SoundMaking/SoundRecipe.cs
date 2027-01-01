@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
@@ -13,7 +13,7 @@ namespace Shvlchck.SoundMaking;
 /// </summary>
 /// <remarks>
 /// It is the section "sound" in the file of an effect. When the file also says what one sees, read that with its own class from the same
-/// file, such as <see cref="EffectWeather.Read"/>.
+/// file, such as <see cref="EffectWeather.Load"/>.
 /// </remarks>
 public sealed class SoundRecipe
 {
@@ -57,19 +57,19 @@ public sealed class SoundRecipe
 
     /// <summary>Reads a sound from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/downpour.json</c>.</param>
+    /// <param name="fileName">The name of the file, such as <c>effects/downpour.json</c>.</param>
     /// <returns>The sound, with the controls of the file used.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or has no sound.
     /// </exception>
-    public static SoundRecipe Read(GameData data, string name)
+    public static SoundRecipe Load(GameData data, string fileName)
     {
-        EffectFile file = EffectReader.Read(data, name, style: null);
+        EffectFile file = EffectReader.Read(data, fileName, style: null);
         return file.Sound is not null
-            ? new SoundRecipe(name, file)
+            ? new SoundRecipe(fileName, file)
             : throw new ShvlchckException(
                 DataErrorCodes.MistakeInFile,
-                $"{data.Describe(name)}: This effect has no sound that is made while it plays. Add 'sound' to the file, or do not read it "
+                $"{data.Describe(fileName)}: This effect has no sound that is made while it plays. Add 'sound' to the file, or do not read it "
                     + "as a sound.");
     }
 }

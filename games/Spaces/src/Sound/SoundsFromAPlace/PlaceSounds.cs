@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -30,21 +30,21 @@ internal sealed class PlaceSounds : IDisposable
         stepsPerSecond = tools.StepsPerSecond;
         space = tools.Mixer.Space;
         maker = new SoundMaker(tools.Mixer);
-        stepOutside = SoundRecipe.Read(tools.Data, file.StepOutside);
-        stepInHall = SoundRecipe.Read(tools.Data, file.StepInHall);
+        stepOutside = SoundRecipe.Load(tools.Data, file.StepOutside);
+        stepInHall = SoundRecipe.Load(tools.Data, file.StepInHall);
 
         // Without a door, nobody in the yard would hear the hall.
-        hall = new SoundRoom(RoomReader.Read(tools.Data, file.Hall));
+        hall = new SoundRoom(SoundRooms.Load(tools.Data, file.Hall));
         door = space.AddDoor(from: hall, to: null, doorPlace);
 
-        SoundRecipe beeRecipe = SoundRecipe.Read(tools.Data, file.Bee.File);
+        SoundRecipe beeRecipe = SoundRecipe.Load(tools.Data, file.Bee.File);
         beeFlight = beeRecipe.Movement ?? throw DataMistake.In(file.Bee.File, "The bee needs a 'movement'.");
-        Fire = maker.Start(SoundRecipe.Read(tools.Data, file.Fire.File), new SoundPlace(firePlace, file.Fire.Reach, hall), file.Fire.Volume);
-        River = maker.Start(SoundRecipe.Read(tools.Data, file.River.File), new SoundPlace(firePlace, file.River.Reach), file.River.Volume);
+        Fire = maker.Start(SoundRecipe.Load(tools.Data, file.Fire.File), new SoundPlace(firePlace, file.Fire.Reach, hall), file.Fire.Volume);
+        River = maker.Start(SoundRecipe.Load(tools.Data, file.River.File), new SoundPlace(firePlace, file.River.Reach), file.River.Volume);
         Bee = maker.Start(beeRecipe, new SoundPlace(firePlace, file.Bee.Reach), file.Bee.Volume);
 
         // Rain is everywhere. It still takes a place, because only a place can have a filter.
-        Rain = maker.Start(SoundRecipe.Read(tools.Data, file.Rain), SoundPlace.Everywhere, file.RainVolume, share: 0f);
+        Rain = maker.Start(SoundRecipe.Load(tools.Data, file.Rain), SoundPlace.Everywhere, file.RainVolume, share: 0f);
     }
 
     public OngoingSound Fire { get; }

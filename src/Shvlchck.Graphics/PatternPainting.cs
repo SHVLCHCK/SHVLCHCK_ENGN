@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -56,7 +56,7 @@ public readonly record struct PatternPainting(MixedPattern Pattern, Vector2 Size
     public float Seconds { get; init; }
 
     /// <summary>Gets a number from 0 to 1 that makes this one look different from others.</summary>
-    public float Chance { get; init; }
+    public float Seed { get; init; }
 
     /// <summary>
     /// Gets how far from the ground and other solid things its edge glows, in units of the world, or 0 for no such glow. With a flat camera, it
@@ -133,7 +133,7 @@ public readonly record struct PatternPainting(MixedPattern Pattern, Vector2 Size
         NumberCheck.ThrowIfNotPart(Halo, nameof(Halo));
         NumberCheck.ThrowIfNotPart(LightCover, nameof(LightCover));
         NumberCheck.ThrowIfNotFinite(Seconds, nameof(Seconds));
-        NumberCheck.ThrowIfNotFinite(Chance, nameof(Chance));
+        NumberCheck.ThrowIfNotFinite(Seed, nameof(Seed));
         NumberCheck.ThrowIfBelowZero(GroundGlow, nameof(GroundGlow));
         NumberCheck.ThrowIfNotFinite(GroundHeight ?? 0f, nameof(GroundHeight));
         NumberCheck.ThrowIfBelowZero(Softness, nameof(Softness));

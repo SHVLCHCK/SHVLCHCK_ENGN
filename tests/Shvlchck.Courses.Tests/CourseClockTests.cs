@@ -166,7 +166,7 @@ public class CourseClockTests
         StepAndPass(clock, 0);
         StepAndPass(clock, 0);
         clock.Return();
-        clock.StartAgain();
+        clock.Restart();
         Assert.Equal((CourseState.Ready, 0.0, 0, 0), (clock.State, clock.Seconds, clock.LapNumber, clock.ReturnCount));
         Assert.Empty(clock.LapTimes);
         Assert.Null(clock.LastLapSeconds);

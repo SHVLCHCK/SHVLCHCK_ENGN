@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -28,7 +28,7 @@ public sealed class CellarStoryTests
         Assert.Equal("It opens.", story.Use(new Vector2(3.6f, 1.2f)));
         Assert.True(story.Places.IsOpen("cellar-door"));
         Assert.Equal("Lamp", story.Use(new Vector2(6.5f, 1.5f)));
-        QuestNews news = Assert.Single(story.Step(), one => one.Kind == QuestNewsKind.Finished);
+        QuestEvent news = Assert.Single(story.Step(), one => one.Kind == QuestEventKind.Finished);
 
         Assert.Equal("You have the lamp.", news.Quest.Says);
     }

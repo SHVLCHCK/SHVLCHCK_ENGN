@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using Shvlchck.Core;
 
@@ -65,12 +65,12 @@ public sealed class PictureLooks
 
     /// <summary>Gets or sets a number from 0 to 1 that makes the drops, scratches and so on different from those of another game.</summary>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when it is not a number from 0 to 1.</exception>
-    public float Chance
+    public float Seed
     {
         get;
         set
         {
-            NumberCheck.ThrowIfNotPart(value, nameof(Chance));
+            NumberCheck.ThrowIfNotPart(value, nameof(Seed));
             field = value;
         }
     }

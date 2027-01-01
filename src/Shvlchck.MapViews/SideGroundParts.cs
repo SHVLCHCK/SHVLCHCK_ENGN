@@ -20,16 +20,16 @@ internal sealed record SideGroundParts
 
     public required IReadOnlyDictionary<TileShape, SideShape> Shapes { get; init; }
 
-    public required SidePiece Left { get; init; }
+    public required SidePart Left { get; init; }
 
-    public required SidePiece Right { get; init; }
+    public required SidePart Right { get; init; }
 
-    public required SidePiece TopLeftEnd { get; init; }
+    public required SidePart TopLeftEnd { get; init; }
 
-    public required SidePiece TopRightEnd { get; init; }
+    public required SidePart TopRightEnd { get; init; }
 
     /// <summary>Gets the things by their marks, each with the picture that it is in.</summary>
-    public required IReadOnlyDictionary<string, (SidePiece Piece, string Picture)> Things { get; init; }
+    public required IReadOnlyDictionary<string, (SidePart Piece, string Picture)> Things { get; init; }
 
     /// <summary>Reads the file, and the files with pieces that it names.</summary>
     /// <exception cref="ShvlchckException">Thrown when one of them is missing or has a mistake.</exception>
@@ -46,9 +46,9 @@ internal sealed record SideGroundParts
             ("topRightEnd", file.TopRightEnd));
 
         PieceFiles pieceFiles = new(data, fileName, file.PixelsPerTile);
-        Dictionary<string, (SidePiece Piece, string Picture)> things = [];
+        Dictionary<string, (SidePart Piece, string Picture)> things = [];
 
-        foreach ((string mark, SidePiece thing) in file.Things ?? new Dictionary<string, SidePiece>())
+        foreach ((string mark, SidePart thing) in file.Things ?? new Dictionary<string, SidePart>())
         {
             things.Add(mark, (thing, GetPicture(file, fileName)));
         }
@@ -88,7 +88,7 @@ internal sealed record SideGroundParts
     }
 
     private static SideGroundParts CreateFromPieces(
-        PicturePiecesFile file, string fileName, IReadOnlyDictionary<string, (SidePiece Piece, string Picture)> things)
+        PicturePiecesFile file, string fileName, IReadOnlyDictionary<string, (SidePart Piece, string Picture)> things)
     {
         Dictionary<TileShape, SideShape> shapes = [];
 
@@ -116,7 +116,7 @@ internal sealed record SideGroundParts
             Things = things,
         };
 
-        SidePiece GetEdge(string name)
+        SidePart GetEdge(string name)
         {
             return CreatePiece(file.GetPiece(fileName, GroundRole + name));
         }
@@ -134,16 +134,16 @@ internal sealed record SideGroundParts
     /// <summary>
     /// The file with the pieces counts from the tile on which a thing stands, or from which it hangs. Its mark is on the empty tile beside that one.
     /// </summary>
-    private static SidePiece CreateThing(PicturePiece piece, int pixelsPerTile)
+    private static SidePart CreateThing(PicturePiece piece, int pixelsPerTile)
     {
-        SidePiece thing = CreatePiece(piece);
+        SidePart thing = CreatePiece(piece);
         bool hangs = thing.Top < pixelsPerTile;
         return thing with { Top = thing.Top + (hangs ? pixelsPerTile : -pixelsPerTile) };
     }
 
-    private static SidePiece CreatePiece(PicturePiece piece)
+    private static SidePart CreatePiece(PicturePiece piece)
     {
-        return new SidePiece
+        return new SidePart
         {
             X = piece.X,
             Y = piece.Y,

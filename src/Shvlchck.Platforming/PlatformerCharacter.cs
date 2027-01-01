@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.TileMaps;
 
@@ -14,7 +14,7 @@ namespace Shvlchck.Platforming;
 /// </remarks>
 public sealed class PlatformerCharacter
 {
-    private readonly PlatformerFeel feel;
+    private readonly PlatformerSettings feel;
     private readonly TileBox box;
     private readonly JumpCurve jumpCurve;
     private readonly float stepSeconds;
@@ -38,13 +38,13 @@ public sealed class PlatformerCharacter
 
     /// <summary>Creates somebody who stands or falls at a place and looks to the right.</summary>
     /// <param name="map">The map.</param>
-    /// <param name="feel">How the character moves, from <see cref="PlatformerFeel.Load"/>.</param>
+    /// <param name="feel">How the character moves, from <see cref="PlatformerSettings.Load"/>.</param>
     /// <param name="feet">Where the feet are, in tiles from the lower left corner of the map. There must be room.</param>
     /// <param name="stepsPerSecond">How many steps make one second.</param>
     /// <param name="movingLedges">Ledges that move and carry the character, or null for none. Move them before each step.</param>
     /// <exception cref="ArgumentException">Thrown when values of the feel do not fit together. The message says what to do.</exception>
     public PlatformerCharacter(
-        TileMap map, PlatformerFeel feel, Vector2 feet, int stepsPerSecond, IReadOnlyList<MovingLedge>? movingLedges = null)
+        TileMap map, PlatformerSettings feel, Vector2 feet, int stepsPerSecond, IReadOnlyList<MovingLedge>? movingLedges = null)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(feel);
@@ -57,7 +57,7 @@ public sealed class PlatformerCharacter
 
         this.feel = feel;
         stepSeconds = 1f / stepsPerSecond;
-        box = new TileBox(map, feel.Size.TilesWide, feel.Size.TilesHigh, feet, movingLedges);
+        box = new TileBox(map, feel.Box.TilesWide, feel.Box.TilesHigh, feet, movingLedges);
         jumpCurve = new JumpCurve(feel.Jump, stepSeconds);
         stepsToJumpAfterEdge = CountSteps(feel.Helps.SecondsToJumpAfterEdge, stepsPerSecond);
         stepsToJumpBeforeLanding = CountSteps(feel.Helps.SecondsToJumpBeforeLanding, stepsPerSecond);
@@ -72,7 +72,7 @@ public sealed class PlatformerCharacter
     public Vector2 PreviousFeet { get; private set; }
 
     /// <summary>Gets the speed in tiles per second. On a slope it is the speed to the side, and Y is 0.</summary>
-    public Vector2 Speed => new(speedRight, speedUp);
+    public Vector2 Velocity => new(speedRight, speedUp);
 
     /// <summary>Gets whether the character stands on something. A fight wants to know it too, see <c>Fighter.MoveTo</c>.</summary>
     public bool IsOnGround { get; private set; }

@@ -47,23 +47,23 @@ public sealed record SideGroundFile
 
     /// <summary>Gets the wall at the left side of the ground.</summary>
     [DataValue("The wall at the left side of the ground.")]
-    public SidePiece? Left { get; init; }
+    public SidePart? Left { get; init; }
 
     /// <summary>Gets the wall at the right side.</summary>
     [DataValue("The wall at the right side.")]
-    public SidePiece? Right { get; init; }
+    public SidePart? Right { get; init; }
 
     /// <summary>Gets what hangs over the edge at the left side.</summary>
     [DataValue("The grass that hangs over the edge at the left side.")]
-    public SidePiece? TopLeftEnd { get; init; }
+    public SidePart? TopLeftEnd { get; init; }
 
     /// <summary>Gets what hangs over the edge at the right side.</summary>
     [DataValue("The grass that hangs over the edge at the right side.")]
-    public SidePiece? TopRightEnd { get; init; }
+    public SidePart? TopRightEnd { get; init; }
 
     /// <summary>Gets the things that only look nice, by their marks of the map.</summary>
     [DataValue("Plants and other things that only look nice, by their marks of the map. Left out, there are none.")]
-    public IReadOnlyDictionary<string, SidePiece>? Things { get; init; }
+    public IReadOnlyDictionary<string, SidePart>? Things { get; init; }
 }
 
 /// <summary>A thing that has a file with its pieces, such as one from the library, for data files.</summary>
@@ -83,15 +83,15 @@ public sealed record SideShape
 {
     /// <summary>Gets the whole tile.</summary>
     [DataValue("The whole tile.")]
-    public required SidePiece Body { get; init; }
+    public required SidePart Body { get; init; }
 
     /// <summary>Gets what grows on top, or null for nothing.</summary>
     [DataValue("The grass on top, where nothing is above it. Leave it out for none.")]
-    public SidePiece? Top { get; init; }
+    public SidePart? Top { get; init; }
 }
 
 /// <summary>A part of the picture, and where it belongs on a tile, for data files. All numbers are pixels.</summary>
-public sealed record SidePiece
+public sealed record SidePart
 {
     /// <summary>Gets how far it is from the left side of the picture.</summary>
     [DataValue("How far it is from the left side of the picture.", Minimum = 0)]

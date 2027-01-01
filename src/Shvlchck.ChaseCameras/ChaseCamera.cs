@@ -1,5 +1,5 @@
-// 261227_code
-// 261228_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Graphics;
 using Shvlchck.Physics;
@@ -85,22 +85,22 @@ public sealed class ChaseCamera
     /// <param name="heading">Which way it points. Up and down do not count.</param>
     /// <param name="velocity">How fast it moves, and where to.</param>
     /// <param name="world">What can be between the camera and the thing.</param>
-    /// <param name="seconds">How much time has passed.</param>
+    /// <param name="stepSeconds">How much time has passed.</param>
     /// <exception cref="ArgumentException">Thrown when the time is not above 0 and at most 1.</exception>
-    public void Follow(Vector3 place, Vector3 heading, Vector3 velocity, PhysicsWorld world, float seconds)
+    public void Follow(Vector3 place, Vector3 heading, Vector3 velocity, PhysicsWorld world, float stepSeconds)
     {
         ArgumentNullException.ThrowIfNull(world);
-        NumberCheck.ThrowIfOutside(seconds, 0.00001f, 1f, nameof(seconds));
+        NumberCheck.ThrowIfOutside(stepSeconds, 0.00001f, 1f, nameof(stepSeconds));
         previous = current;
         float speed = velocity.Length();
-        Turn(heading, velocity, seconds);
+        Turn(heading, velocity, stepSeconds);
 
         float wantedHeight = place.Y + settings.LookAbove;
-        float height = current.Target.Y + ((wantedHeight - current.Target.Y) * GetShare(settings.SecondsToRise, seconds));
+        float height = current.Target.Y + ((wantedHeight - current.Target.Y) * GetShare(settings.SecondsToRise, stepSeconds));
         Vector3 target = place with { Y = height };
 
         float wantedDistance = settings.Distance + (settings.DistancePerSpeed * speed);
-        distance += (wantedDistance - distance) * GetShare(settings.SecondsToTurn, seconds);
+        distance += (wantedDistance - distance) * GetShare(settings.SecondsToTurn, stepSeconds);
         current = new Pose(target, KeepInFrontOfWalls(place, GetWantedPosition(target), world));
     }
 

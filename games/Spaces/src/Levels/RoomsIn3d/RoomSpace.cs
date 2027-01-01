@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -97,13 +97,13 @@ internal sealed class RoomSpace : ISpace, IDisposable
 
         foreach (TileMark thing in things)
         {
-            models[thing.Name].Draw(frame, RoomShapes.ToWorld(thing.Middle), Quaternion.Identity);
+            models[thing.Name].Draw(frame, RoomShapes.ToWorld(thing.Center), Quaternion.Identity);
 
             if (file.Lamps.TryGetValue(thing.Name, out float tiles))
             {
                 frame.Draw(new Lamp(tiles)
                 {
-                    Position = RoomShapes.ToWorld(thing.Middle, file.LampTilesUp),
+                    Position = RoomShapes.ToWorld(thing.Center, file.LampTilesUp),
                     Color = tools.Rooms.Look.Lamp,
                     Strength = tools.Rooms.Look.LampStrength,
                 });

@@ -83,7 +83,7 @@ internal sealed class RaceLab
         Racer player = Race.Player;
         RoadPosition place = player.PlaceOnRoad;
         RoadPlace goal = Track.Line.GetPlace(place.Place.Distance + 8f + (player.Car.ForwardSpeed * 0.3f));
-        Vector3 way = FlatWays.Flatten(goal.Middle - player.Car.Body.Position, goal.Forward);
+        Vector3 way = FlatWays.Flatten(goal.Center - player.Car.Body.Position, goal.Forward);
         float toRight = FlatWays.GetShare(way, FlatWays.GetRight(player.Car.Forward));
         return new CarControls(player.Car.ForwardSpeed < 17f ? 1f : 0f, 0f, Math.Clamp(toRight * 3f, -1f, 1f));
     }

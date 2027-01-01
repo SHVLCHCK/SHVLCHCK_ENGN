@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -135,7 +135,7 @@ internal sealed class RoomPicture
         show = new FightShow(fightLook, data, effects, devices.Mixer, heroine, enemies);
         hall = new HallPicture(hallLook, roomLook.FindTunnel(roomLook.Levels.Count, RoomKinds.Hall).Look, hallRoom, files.Hall, data, effects, enemies, shelf, devices, acoustics);
         visitShow = new VisitShow(nightLook.Effects, data, effects);
-        lastingEffects = roomLook.ListEffects().ToDictionary(name => name, name => Effect.Read(data, name));
+        lastingEffects = roomLook.ListEffects().ToDictionary(name => name, name => Effect.Load(data, name));
 
         foreach (Effect effect in lastingEffects.Values)
         {

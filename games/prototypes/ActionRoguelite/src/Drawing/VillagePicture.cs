@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -110,7 +110,7 @@ internal sealed class VillagePicture
         effects.UseWind(meadow.Wind);
         maker = new SoundMaker(devices.Mixer);
         sounds = new EffectSounds(data, devices.Mixer, maker);
-        step = SoundRecipe.Read(data, file.Sounds.Step);
+        step = SoundRecipe.Load(data, file.Sounds.Step);
         mixer = devices.Mixer;
         feel = new EffectFeel { CanFreeze = false, Vibration = devices.Vibration };
         lasting = [.. file.Effects.Select(effect => Read(effect.Effect))];
@@ -121,7 +121,7 @@ internal sealed class VillagePicture
 
         Effect Read(string fileName)
         {
-            Effect effect = Effect.Read(data, fileName, ArtStyle.Cartoon);
+            Effect effect = Effect.Load(data, fileName, ArtStyle.Cartoon);
             effects.Prepare(effect);
             return effect;
         }

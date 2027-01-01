@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 
@@ -26,7 +26,7 @@ internal static class DragDirections
         where TThing : struct
         where TPlace : struct
     {
-        Vector2 start = map.GetMiddle(from, input.ScreenSize);
+        Vector2 start = map.GetCenter(from, input.ScreenSize);
 
         // On the picture Y points down. When two keys are pressed in the same step, the one to the side counts.
         Vector2 direction = input.StepsRight != 0 ? new Vector2(input.StepsRight, 0f) : new Vector2(0f, -input.StepsUp);
@@ -36,7 +36,7 @@ internal static class DragDirections
 
         for (int index = 0; index < places.Count; index++)
         {
-            float way = Measure(map.GetMiddle(places[index], input.ScreenSize) - start, direction);
+            float way = Measure(map.GetCenter(places[index], input.ScreenSize) - start, direction);
 
             if (way < least && (carried is not TThing thing || map.CanDrop(thing, places[index])))
             {

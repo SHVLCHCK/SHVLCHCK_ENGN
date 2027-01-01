@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
@@ -54,11 +54,11 @@ internal static class TestFinds
             "#########");
     }
 
-    public static FindsRules Load(string contents = Usual)
+    public static FindsFile Load(string contents = Usual)
     {
         using TemporaryFolder folder = new();
         File.WriteAllText(folder.PathTo("finds.json"), contents);
-        return FindsRules.Load(GameData.OpenFolder(folder.FullPath), "finds.json");
+        return FindsFile.Load(GameData.OpenFolder(folder.FullPath), "finds.json");
     }
 
     public static CarriedThings CreateCarried(GameMemory? memory = null)

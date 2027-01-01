@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -43,7 +43,7 @@ internal sealed record CrowdFile
     public required string HelpText { get; init; }
 
     [DataValue("The sounds.")]
-    public required FightSoundsLook Sounds { get; init; }
+    public required FightSoundSettings Sounds { get; init; }
 
     [DataValue("The map. The player begins at the mark 'player', and new blocks come at the mark that 'crowd' names.")]
     public required TileMapEntry Map { get; init; }

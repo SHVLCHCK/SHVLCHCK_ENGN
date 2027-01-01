@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Core;
 using Shvlchck.Finds;
@@ -25,9 +25,9 @@ internal sealed class CarryingRules
     public static IReadOnlyList<string> GridNames { get; } = [BagName, ChestName, WornName];
 
     private readonly Dictionary<string, ThingRule> thingRules;
-    private readonly GridRule[] grids;
+    private readonly ThingGridRule[] grids;
 
-    private CarryingRules(FindsRules finds, ItemsFile items, CarryingFile inventory, HeroineFile heroine)
+    private CarryingRules(FindsFile finds, ItemsFile items, CarryingFile inventory, HeroineFile heroine)
     {
         Finds = finds;
         Items = items.Items;
@@ -37,9 +37,9 @@ internal sealed class CarryingRules
             .ToDictionary(item => item.Key, item => item.Rule);
         grids =
         [
-            GridRule.CreateOpen(BagName, inventory.BagSquares),
-            GridRule.CreateOpen(ChestName, inventory.ChestSquares),
-            new GridRule(WornName, [.. inventory.Worn.Select(place => new SquareRule(place.Accepts, place.IsNeeded == true, place.Word))]),
+            ThingGridRule.CreateOpen(BagName, inventory.BagSquares),
+            ThingGridRule.CreateOpen(ChestName, inventory.ChestSquares),
+            new ThingGridRule(WornName, [.. inventory.Worn.Select(place => new SquareRule(place.Accepts, place.IsNeeded == true, place.Word))]),
         ];
         Tools = [.. heroine.Tools.Select(tool => items.Items.First(item => item.Value.Tool == tool.Name).Key)];
         Jars = [.. heroine.Jars.Select(jar => items.Items.First(item => item.Value.Jar == jar.Name).Key)];
@@ -47,7 +47,7 @@ internal sealed class CarryingRules
     }
 
     /// <summary>The names and sentences of all things. A chest or somebody in the village can give any of them.</summary>
-    public FindsRules Finds { get; }
+    public FindsFile Finds { get; }
 
     /// <summary>What each thing is in a bag and what it does.</summary>
     public IReadOnlyDictionary<string, ItemEntry> Items { get; }
@@ -67,7 +67,7 @@ internal sealed class CarryingRules
     /// <exception cref="ShvlchckException">Thrown when a file has a mistake.</exception>
     public static CarryingRules Load(GameData data, HeroineFile heroine, UpgradesFile upgrades)
     {
-        FindsRules finds = FindsRules.Load(data, FindsFileName);
+        FindsFile finds = FindsFile.Load(data, FindsFileName);
         ItemsFile items = data.Read(ItemsFile.FileName, ItemsFile.Format);
         CarryingFile inventory = data.Read(CarryingFile.FileName, CarryingFile.Format);
         CarryingCheck.ThrowIfWrong(finds, items, inventory, heroine, upgrades);
@@ -78,8 +78,8 @@ internal sealed class CarryingRules
     /// <param name="bagSquares">How many squares the bag has, or null for what inventory.json says.</param>
     public ThingGrids CreateGrids(int? bagSquares = null)
     {
-        GridRule[] rules = bagSquares is int squares && squares != Inventory.BagSquares
-            ? [GridRule.CreateOpen(BagName, squares), grids[1], grids[2]]
+        ThingGridRule[] rules = bagSquares is int squares && squares != Inventory.BagSquares
+            ? [ThingGridRule.CreateOpen(BagName, squares), grids[1], grids[2]]
             : grids;
         return new ThingGrids(thingRules, rules);
     }

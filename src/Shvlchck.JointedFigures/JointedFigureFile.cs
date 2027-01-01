@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -208,10 +208,10 @@ public sealed record JointedPartSide
     /// <summary>Gets where it is in the picture, and the place on which it hangs.</summary>
     [DataValue(
         "Where it is in the picture, in pixels: left, top, width and height. Then the place on which it hangs, from the left and top of this area.",
-        Minimum = -Image.MaximumSize, Maximum = Image.MaximumSize)]
+        Minimum = -Image.LargestSize, Maximum = Image.LargestSize)]
     public required IReadOnlyList<float> Inside { get; init; }
 
     /// <summary>Gets the same for its dark shape.</summary>
-    [DataValue("The same for its dark shape, which makes the line around the whole figure.", Minimum = -Image.MaximumSize, Maximum = Image.MaximumSize)]
+    [DataValue("The same for its dark shape, which makes the line around the whole figure.", Minimum = -Image.LargestSize, Maximum = Image.LargestSize)]
     public required IReadOnlyList<float> Line { get; init; }
 }

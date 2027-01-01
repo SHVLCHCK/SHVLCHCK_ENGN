@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -56,7 +56,7 @@ internal sealed class BlockWorld : IDisposable
     /// <summary>Gives the middle of the ground of each tile with a mark.</summary>
     public IReadOnlyList<Vector3> FindPlaces(string mark)
     {
-        return [.. Map.FindMarks(mark).Select(tile => RoomShapes.ToWorld(tile.Middle))];
+        return [.. Map.FindMarks(mark).Select(tile => RoomShapes.ToWorld(tile.Center))];
     }
 
     /// <summary>Lets the player walk, and the camera follow.</summary>
@@ -87,7 +87,7 @@ internal sealed class BlockWorld : IDisposable
 
         foreach (TileMark thing in things)
         {
-            models[thing.Name].Draw(frame, RoomShapes.ToWorld(thing.Middle), Quaternion.Identity);
+            models[thing.Name].Draw(frame, RoomShapes.ToWorld(thing.Center), Quaternion.Identity);
         }
 
         BlocksLook look = tools.Blocks.Look;

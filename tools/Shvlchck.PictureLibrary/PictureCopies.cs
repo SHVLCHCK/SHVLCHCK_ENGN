@@ -44,7 +44,7 @@ internal sealed class PictureCopies(GameData library, GameFolder game)
     /// <summary>Gives the whole path of the folder that the picture has in the game.</summary>
     public string GetFolder(LibraryPicture picture)
     {
-        return game.GetPath($"{PictureShelf.Folder}/{picture.Name}");
+        return game.GetPath($"{LibraryPictures.Folder}/{picture.Name}");
     }
 
     /// <summary>Finds out what is beside a picture.</summary>
@@ -62,7 +62,7 @@ internal sealed class PictureCopies(GameData library, GameFolder game)
     /// <summary>Reads the file with the pieces of a picture that has one.</summary>
     public PicturePiecesFile ReadPieces(LibraryPicture picture)
     {
-        return library.Read(PictureShelf.GetPath(picture.Name, $"{picture.Name}.json"), PicturePiecesFile.Format);
+        return library.Read(LibraryPictures.GetPath(picture.Name, $"{picture.Name}.json"), PicturePiecesFile.Format);
     }
 
     private string FindSchemaName(string fileName)

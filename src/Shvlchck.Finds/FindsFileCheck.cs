@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 namespace Shvlchck.Finds;
 
@@ -9,7 +9,7 @@ internal static class FindsFileCheck
     private const string ChestsGroup = "chests";
     private const string DoorsGroup = "doors";
 
-    public static IEnumerable<string> FindMistakes(FindsRules rules)
+    public static IEnumerable<string> FindMistakes(FindsFile rules)
     {
         return FindWrongThings(rules)
             .Concat(rules.Chests.SelectMany(chest => FindWrongChest(rules, chest.Key, chest.Value)))
@@ -20,16 +20,16 @@ internal static class FindsFileCheck
             .Concat(FindWrongGifts(rules, "takes", rules.Takes));
     }
 
-    private static IEnumerable<string> FindWrongThings(FindsRules rules)
+    private static IEnumerable<string> FindWrongThings(FindsFile rules)
     {
-        foreach (string thing in rules.Things.Keys.Where(name => !FindsRules.IsPossibleName(name)))
+        foreach (string thing in rules.Things.Keys.Where(name => !FindsFile.IsPossibleName(name)))
         {
             yield return rules.Describe(
-                ThingsGroup, thing, $"A thing cannot have the name '{thing}'. Use {FindsRules.NamePatternMeaning}.");
+                ThingsGroup, thing, $"A thing cannot have the name '{thing}'. Use {FindsFile.NamePatternMeaning}.");
         }
     }
 
-    private static IEnumerable<string> FindWrongChest(FindsRules rules, string name, ChestEntry chest)
+    private static IEnumerable<string> FindWrongChest(FindsFile rules, string name, ChestEntry chest)
     {
         if (chest.Holds is not { Count: > 0 } && chest.Sets is not { Count: > 0 })
         {
@@ -56,11 +56,11 @@ internal static class FindsFileCheck
         }
     }
 
-    private static IEnumerable<string> FindWrongLock(FindsRules rules, string group, string name, LockEntry entry)
+    private static IEnumerable<string> FindWrongLock(FindsFile rules, string group, string name, LockEntry entry)
     {
-        if (!FindsRules.IsPossibleName(name))
+        if (!FindsFile.IsPossibleName(name))
         {
-            yield return rules.Describe(group, name, $"'{name}' cannot be a name. Use {FindsRules.NamePatternMeaning}.");
+            yield return rules.Describe(group, name, $"'{name}' cannot be a name. Use {FindsFile.NamePatternMeaning}.");
         }
 
         if (entry.NeedsThing is string thing && !rules.Things.ContainsKey(thing))
@@ -81,13 +81,13 @@ internal static class FindsFileCheck
         }
     }
 
-    private static IEnumerable<string> FindWrongGifts(FindsRules rules, string group, IReadOnlyDictionary<string, string> gifts)
+    private static IEnumerable<string> FindWrongGifts(FindsFile rules, string group, IReadOnlyDictionary<string, string> gifts)
     {
         foreach ((string fact, string thing) in gifts)
         {
-            if (!FindsRules.IsPossibleName(fact))
+            if (!FindsFile.IsPossibleName(fact))
             {
-                yield return rules.Describe(group, fact, $"'{fact}' cannot be a fact. Use {FindsRules.NamePatternMeaning}.");
+                yield return rules.Describe(group, fact, $"'{fact}' cannot be a fact. Use {FindsFile.NamePatternMeaning}.");
             }
 
             if (!rules.Things.TryGetValue(thing, out ThingEntry? entry))
@@ -101,7 +101,7 @@ internal static class FindsFileCheck
         }
     }
 
-    private static string DescribeUnknown(FindsRules rules, string thing)
+    private static string DescribeUnknown(FindsFile rules, string thing)
     {
         return $"There is no thing '{thing}'. The things are {string.Join(", ", rules.Things.Keys)}.";
     }

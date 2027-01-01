@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -37,9 +37,9 @@ internal sealed class PlacesSpace : ISpace, IDisposable
         fire = FindTiles("fire")[0];
         river = FindTiles("river");
         hall = FindTiles("hall");
-        beeHome = FindTiles("bee")[0].Middle;
+        beeHome = FindTiles("bee")[0].Center;
         doorSound = Sound.Load(tools.Data, file.DoorSound);
-        Sounds = new PlaceSounds(tools, file, door.Middle, fire.Middle);
+        Sounds = new PlaceSounds(tools, file, door.Center, fire.Center);
         FollowSounds();
     }
 
@@ -66,7 +66,7 @@ internal sealed class PlacesSpace : ISpace, IDisposable
         camera.Follow(Player.Feet, input.ScreenSize);
 
         // Nobody closes the door while standing in it.
-        if (input.WasPressed("use") && Vector2.Distance(Player.Feet, door.Middle) > 1f)
+        if (input.WasPressed("use") && Vector2.Distance(Player.Feet, door.Center) > 1f)
         {
             Sounds.IsDoorOpen = !Sounds.IsDoorOpen;
             map.SetShape(door.Column, door.Row, Sounds.IsDoorOpen ? TileShape.Empty : TileShape.Solid);
@@ -97,7 +97,7 @@ internal sealed class PlacesSpace : ISpace, IDisposable
         }
 
         blocks.DrawThing(frame, fire, blocks.Look.Fire, 0.6f);
-        DrawWaves(frame, fire.Middle, blocks.Look.Fire);
+        DrawWaves(frame, fire.Center, blocks.Look.Fire);
         DrawWaves(frame, FindNearestOfRiver(), file.RiverColor);
         blocks.DrawBlock(frame, Bee - new Vector2(0f, 0.15f), new Vector2(0.3f), blocks.Look.Thing, Vector2.Zero);
         DrawWaves(frame, Bee, blocks.Look.Thing);
@@ -128,14 +128,14 @@ internal sealed class PlacesSpace : ISpace, IDisposable
 
     private Vector2 FindNearestOfRiver()
     {
-        return river.MinBy(tile => Vector2.DistanceSquared(tile.Middle, Player.Feet))!.Middle;
+        return river.MinBy(tile => Vector2.DistanceSquared(tile.Center, Player.Feet))!.Center;
     }
 
     private void DrawFloor(Frame frame, IEnumerable<TileMark> tiles, Color color)
     {
         foreach (TileMark tile in tiles)
         {
-            tools.Blocks.DrawGround(frame, tile.Middle - new Vector2(0.5f), Vector2.One, color);
+            tools.Blocks.DrawGround(frame, tile.Center - new Vector2(0.5f), Vector2.One, color);
         }
     }
 

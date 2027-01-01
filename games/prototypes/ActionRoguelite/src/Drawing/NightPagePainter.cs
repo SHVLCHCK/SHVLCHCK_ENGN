@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Globalization;
 using System.Numerics;
@@ -84,7 +84,7 @@ internal sealed class NightPagePainter(NightLookFile look, MenuPainter painter, 
         foreach (int level in plan.Places.Where(place => place.Kind != RoomKinds.Hall).Select(place => place.Level).Distinct())
         {
             string name = page.Level.Replace("{level}", (level + 1).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
-            painter.Write(frame, name, page.Text, area.Left + (map.FindMiddle(level) * area.Width), area.Top - page.Text.LineHeight);
+            painter.Write(frame, name, page.Text, area.Left + (map.FindCenter(level) * area.Width), area.Top - page.Text.LineHeight);
         }
 
         Vector2 Find(LevelPlanPlace place)

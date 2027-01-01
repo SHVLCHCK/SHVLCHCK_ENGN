@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -15,8 +15,8 @@ namespace Shvlchck.FightViews;
 /// </summary>
 public sealed class SideEnemyPictures : IDisposable
 {
-    private readonly Dictionary<string, SideFigurePictures> kinds;
-    private readonly Dictionary<Enemy, SideFigure> figures = [];
+    private readonly Dictionary<string, SideFigurePicture> kinds;
+    private readonly Dictionary<Enemy, SideFigureMotion> figures = [];
     private readonly string lookFile;
     private readonly int stepsPerSecond;
 
@@ -34,7 +34,7 @@ public sealed class SideEnemyPictures : IDisposable
 
         this.lookFile = lookFile;
         this.stepsPerSecond = stepsPerSecond;
-        kinds = looks.ToDictionary(kind => kind.Key, kind => new SideFigurePictures(data, kind.Value, graphics));
+        kinds = looks.ToDictionary(kind => kind.Key, kind => new SideFigurePicture(data, kind.Value, graphics));
     }
 
     /// <summary>Forgets everybody, for a fight that begins again.</summary>
@@ -50,9 +50,9 @@ public sealed class SideEnemyPictures : IDisposable
     {
         ArgumentNullException.ThrowIfNull(enemy);
 
-        if (!figures.TryGetValue(enemy, out SideFigure? figure))
+        if (!figures.TryGetValue(enemy, out SideFigureMotion? figure))
         {
-            figure = new SideFigure(FightViewErrorCodes.FindLook(kinds, enemy.Name, lookFile, "the enemy"), stepsPerSecond);
+            figure = new SideFigureMotion(FightViewErrorCodes.FindLook(kinds, enemy.Name, lookFile, "the enemy"), stepsPerSecond);
             figures.Add(enemy, figure);
         }
 
@@ -69,7 +69,7 @@ public sealed class SideEnemyPictures : IDisposable
         foreach (Enemy enemy in enemies)
         {
             // Somebody who came in this step has no picture before the next one.
-            if (figures.TryGetValue(enemy, out SideFigure? figure))
+            if (figures.TryGetValue(enemy, out SideFigureMotion? figure))
             {
                 Vector2 feet = Vector2.Lerp(enemy.Fighter.PreviousFeet, enemy.Fighter.Feet, blend);
                 kinds[enemy.Name].Draw(frame, figure, feet, blend, enemy.FacesRight);
@@ -80,7 +80,7 @@ public sealed class SideEnemyPictures : IDisposable
     /// <summary>Frees the pictures.</summary>
     public void Dispose()
     {
-        foreach (SideFigurePictures pictures in kinds.Values)
+        foreach (SideFigurePicture pictures in kinds.Values)
         {
             pictures.Dispose();
         }

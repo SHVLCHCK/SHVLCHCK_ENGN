@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -53,7 +53,7 @@ internal sealed class CellarPicture : IDisposable
         things = thingPictures.ToDictionary(thing => thing.Key, thing => new SpriteSheet(thing.Value, pixelsPerUnit: 1f));
         spot = new SoftSpot(graphics);
         effects = new EffectPlayer(graphics, ParticleView.Space);
-        taken = Effect.Read(data, look.Taken);
+        taken = Effect.Load(data, look.Taken);
         effects.Prepare(taken);
         JointedFigure figure = JointedFigure.Load(data, look.Person, look.Movements, graphics);
         person = new JointedActor(figure, Stand, FindFeet(1f), Vector2.UnitY, look.PersonTilesHigh);

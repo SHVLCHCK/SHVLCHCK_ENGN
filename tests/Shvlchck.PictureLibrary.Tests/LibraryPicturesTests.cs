@@ -62,7 +62,7 @@ public sealed class PictureShelfTests : IDisposable
     {
         AddPicture("oak", "Oak");
         AddPicture("hero", "Hero", more: """, "isReserved": true""");
-        PictureShelf shelf = Read();
+        LibraryPictures shelf = Read();
 
         Assert.Equal("oak", Assert.Single(shelf.Find(new PictureFilter())).Name);
         Assert.Equal("hero", Assert.Single(shelf.Find(new PictureFilter { IsForReserved = true })).Name);
@@ -72,10 +72,10 @@ public sealed class PictureShelfTests : IDisposable
         Assert.Empty(shelf.Find(new PictureFilter { View = PictureView.In3D }));
     }
 
-    private PictureShelf Read()
+    private LibraryPictures Read()
     {
         using GameData data = GameData.OpenFolder(folder.FullPath);
-        return PictureShelf.Read(data);
+        return LibraryPictures.Load(data);
     }
 
     private void AddPicture(string name, string title, string about = "An oak.", string themes = """["forest"]""", string more = "")
@@ -96,7 +96,7 @@ public sealed class PictureShelfTests : IDisposable
 
     private void Add(string picture, string fileName, string contents)
     {
-        string path = Path.Combine(folder.FullPath, PictureShelf.Folder, picture, fileName);
+        string path = Path.Combine(folder.FullPath, LibraryPictures.Folder, picture, fileName);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, contents);
     }

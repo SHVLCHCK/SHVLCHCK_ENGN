@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
@@ -153,18 +153,18 @@ internal sealed class PageExample : IInventoryGame
 
     public bool Click(SquarePlace place)
     {
-        return Click(Page.GetMiddle(place, Screen));
+        return Click(Page.GetCenter(place, Screen));
     }
 
     public bool Click(InventoryCommand command)
     {
-        return Click(Page.GetMiddle(command, Screen));
+        return Click(Page.GetCenter(command, Screen));
     }
 
     private static ThingGrids CreateGrids()
     {
         return new ThingGrids(
             new Dictionary<string, ThingRule> { ["apple"] = new("food", 10, 0), ["cap"] = new("hat", 1, 1) },
-            [GridRule.CreateOpen("bag", 6), GridRule.CreateOpen("chest", 4), new GridRule("worn", [new SquareRule(["hat"], Word: "Head")])]);
+            [ThingGridRule.CreateOpen("bag", 6), ThingGridRule.CreateOpen("chest", 4), new ThingGridRule("worn", [new SquareRule(["hat"], Word: "Head")])]);
     }
 }

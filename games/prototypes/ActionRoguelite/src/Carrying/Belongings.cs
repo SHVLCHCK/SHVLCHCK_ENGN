@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Games.ActionRoguelite.Files;
 using Shvlchck.Games.ActionRoguelite.Upgrades;
@@ -64,7 +64,7 @@ internal sealed class Belongings
     /// <summary>Puts everything where it was. She always has a tool in her hands, whatever a file says.</summary>
     public void Load(IReadOnlyList<PlacedThing> things)
     {
-        _ = Grids.Load(things);
+        _ = Grids.Restore(things);
         FillNeeded(toolSquare, Rules.Tools);
     }
 

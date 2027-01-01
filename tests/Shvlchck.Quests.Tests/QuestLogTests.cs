@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
@@ -37,11 +37,11 @@ public sealed class QuestLogTests
         }
         """;
 
-    private static QuestRules Load(string contents = Usual)
+    private static QuestsFile Load(string contents = Usual)
     {
         using TemporaryFolder folder = new();
         File.WriteAllText(folder.PathTo("quests.json"), contents);
-        return QuestRules.Load(GameData.OpenFolder(folder.FullPath), "quests.json");
+        return QuestsFile.Load(GameData.OpenFolder(folder.FullPath), "quests.json");
     }
 
     private static (GameMemory Memory, QuestLog Log) Begin()
@@ -53,7 +53,7 @@ public sealed class QuestLogTests
     [Fact]
     public void TheSavedSchemaIsCurrent()
     {
-        SavedSchema.AssertAreCurrent((QuestsFile.Format.CreateSchema(), "schemas/quests.schema.json"));
+        SavedSchema.AssertAreCurrent((QuestsFileContents.Format.CreateSchema(), "schemas/quests.schema.json"));
     }
 
     [Fact]
@@ -72,9 +72,9 @@ public sealed class QuestLogTests
         (GameMemory memory, QuestLog log) = Begin();
 
         memory.AddFact("heard");
-        QuestNews news = Assert.Single(log.Step());
+        QuestEvent news = Assert.Single(log.Step());
 
-        Assert.Equal((QuestNewsKind.NewStep, "Pick both."), (news.Kind, news.Quest.Says));
+        Assert.Equal((QuestEventKind.NewStep, "Pick both."), (news.Kind, news.Quest.Says));
         Assert.Empty(log.Step());
     }
 
@@ -90,7 +90,7 @@ public sealed class QuestLogTests
         Assert.Empty(log.Step());
         memory.AddFact("picked-b");
 
-        Assert.Equal([QuestNewsKind.Finished, QuestNewsKind.Began], log.Step().Select(one => one.Kind));
+        Assert.Equal([QuestEventKind.Finished, QuestEventKind.Began], log.Step().Select(one => one.Kind));
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public sealed class QuestLogTests
         (GameMemory memory, QuestLog log) = Begin();
         memory.AddFact("hoarse");
 
-        Assert.Equal(QuestNewsKind.Failed, Assert.Single(log.Step()).Kind);
+        Assert.Equal(QuestEventKind.Failed, Assert.Single(log.Step()).Kind);
         memory.AddFact("finished-the-feast");
         memory.AddFact("sung");
         log.Step();
@@ -146,7 +146,7 @@ public sealed class QuestLogTests
     {
         GameMemory memory = new();
         memory.AddFact("heard");
-        QuestRules newer = Load(Usual.Replace(
+        QuestsFile newer = Load(Usual.Replace(
             "\"quests\": [",
             "\"quests\": [ { \"id\": \"new\", \"name\": \"New\", \"steps\": [ { \"doneWith\": [\"x\"], \"says\": \"Do x.\" } ], \"finished\": \"Done.\" },",
             StringComparison.Ordinal));

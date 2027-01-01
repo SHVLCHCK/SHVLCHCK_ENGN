@@ -1,4 +1,4 @@
-// 261229_code
+// 270101_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -16,7 +16,7 @@ internal sealed class HearingPlace(SoundSpace space)
     /// <summary>Thunder is already as loud as its distance makes it, so its place only has to say the side.</summary>
     private const float ReachForDistance = 20f;
 
-    private readonly SoundRoom echoRoom = new(new RoomSettings { Size = 1f, Hardness = 0f, Strength = 0f });
+    private readonly SoundRoom echoRoom = new(new SoundRoomSettings { Size = 1f, Hardness = 0f, Strength = 0f });
     private RoomsScene? connected;
     private RoomValues? usedEcho;
 
@@ -108,7 +108,7 @@ internal sealed class HearingPlace(SoundSpace space)
         if (echo is not null && !ReferenceEquals(echo, usedEcho))
         {
             usedEcho = echo;
-            echoRoom.Settings = RoomReader.Create(echo);
+            echoRoom.Settings = SoundRooms.Create(echo);
         }
 
         roomOfAll = echo is null ? null : echoRoom;

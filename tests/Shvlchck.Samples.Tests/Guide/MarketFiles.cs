@@ -1,4 +1,4 @@
-// 261228_code
+// 270101_code
 // 261228_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Conversations;
@@ -17,7 +17,7 @@ internal sealed record MarketFile
     public required ConversationStyle Box { get; init; }
 
     [DataValue("How long a line stays when a scene goes on by itself.")]
-    public required SelfReadingStyle SelfReading { get; init; }
+    public required SelfReadingSettings SelfReading { get; init; }
 }
 
 /// <summary>What can happen in a scene of this game: everything that the engine knows, and somebody gets the bucket.</summary>

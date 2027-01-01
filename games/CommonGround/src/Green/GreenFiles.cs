@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -94,7 +94,7 @@ internal sealed record LookFile
     public required GreenTexts Texts { get; init; }
 
     [DataValue("The sounds of the fight.")]
-    public required FightSoundsLook Sounds { get; init; }
+    public required FightSoundSettings Sounds { get; init; }
 
     [DataValue("When a wave begins.", FileExtension = ".wav")]
     public required string WaveSound { get; init; }

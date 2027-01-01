@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -102,12 +102,12 @@ public sealed class SoftWallsPicture
     }
 
     /// <summary>Lets the trembling go on.</summary>
-    /// <param name="seconds">How long the step is.</param>
-    public void Step(float seconds)
+    /// <param name="stepSeconds">How long the step is.</param>
+    public void Step(float stepSeconds)
     {
         foreach (Block block in blocks)
         {
-            block.SecondsSinceHit = MathF.Min(block.SecondsSinceHit + seconds, SecondsOfTrembling);
+            block.SecondsSinceHit = MathF.Min(block.SecondsSinceHit + stepSeconds, SecondsOfTrembling);
         }
     }
 

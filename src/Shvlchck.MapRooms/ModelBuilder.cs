@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -65,7 +65,7 @@ public sealed class ModelBuilder(float usualLine, Color lineColor, float tilesPe
 
     /// <summary>Gives one shape for each kind of surface.</summary>
     /// <returns>The shapes. A <see cref="ModelShelf"/> puts them onto the graphics card.</returns>
-    public IReadOnlyList<ModelSurface> Create()
+    public IReadOnlyList<ModelSurface> Build()
     {
         return [.. surfaces.Select(surface => new ModelSurface(surface.Key, new MeshData([.. surface.Value.Vertices], [.. surface.Value.Indices])))];
     }

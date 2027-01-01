@@ -29,7 +29,7 @@ public sealed class EffectsTests : IDisposable
         for (int index = 0; index < file.Effects.Count; index++)
         {
             Assert.Equal(index, Space.Chosen);
-            Assert.StartsWith(Effect.Read(data, file.Effects[index].File).Name, Space.TopText, StringComparison.Ordinal);
+            Assert.StartsWith(Effect.Load(data, file.Effects[index].File).Name, Space.TopText, StringComparison.Ordinal);
             game.Play("wait 5 steps");
             Assert.Equal(1, Space.PlayingCount);
             game.Play("press move-right");

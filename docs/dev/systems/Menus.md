@@ -69,7 +69,7 @@ Each page of `Shvlchck.Menus` also has types that end in `Response`, `Texts` or 
 - A saved slot cannot be emptied. Results have no typed names and are not online.
 - A menu has no columns. Pages cannot be searched. Everything is in one language.
 - Choosing keys was never tried with a real gamepad. A second key cannot be added.
-- Ten games have a copy of `GameFlow` and `MenusFile`. Step F13 or F14 moves them into the engine.
+- Starter, both Common Grounds and ActionRoguelite each have a copy of `GameFlow` and `MenusFile`. Step F14 moves what they share into the engine.
 - **Panels:** no gamepad, no menu on a right click, the mouse pointer stays an arrow, and no Chinese, Japanese or Korean letters.
 - **Panels, for the Soundtrack Editor:** tables, a progress bar, radio buttons, lines and circles for its notes, windows of its own, and colors for a single control.
 
