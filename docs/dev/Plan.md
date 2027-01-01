@@ -44,8 +44,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [139. Use the same names everywhere](#what-step-139-settled) | Done | Games play as before | Opus 5.6 | high |
 | [140. Keep one of each](#what-step-140-settled) | Done | Games play as before | Opus 5.6 | high |
 | [141. Test like a person plays](#what-step-141-settled) | Done | A page with pictures of every space | Opus 5.6 | medium |
-| [142. Start a new game the new way](#the-next-step) | Next | A game with two spaces and real pictures | Opus 5.6 | high |
-| [143. Open IMGEDTR](#part-5-image-editor-and-release) | Waiting | All images, to look through | Opus 5.6 | medium |
+| [142. Start a new game the new way](#what-step-142-settled) | Done | A game with two spaces and real pictures | Opus 5.6 | high |
+| [143. Open IMGEDTR](#the-next-step) | Next | All images, to look through | Opus 5.6 | medium |
 | [144. Copy with a button](#part-5-image-editor-and-release) | Waiting | A click puts an image into a game | Sonnet 5.6 | medium |
 | [145. Change colors](#part-5-image-editor-and-release) | Waiting | A red house turns blue | Opus 5.6 | high |
 | [146. Fill the gaps of the library](#part-5-image-editor-and-release) | Waiting | Cartoon houses, fences and walls | Opus 5.6 | high |
@@ -63,53 +63,46 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 142: Start a new game the new way
+### Step 143: Open IMGEDTR
 
-Step F16 of [the foundation round](#part-4-make-it-good). Its version is 27.1.0.17.
+Step F17 of [the foundation round](#part-5-image-editor-and-release). Its version is 27.1.0.18.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the commands and the folders they make are what every later game stands on, and changing them afterward touches all of those games. Copying the code of a space into another game so that it builds is new and hard to get right for 39 places. The trial of F4 also showed that a good-looking command is not enough: fresh AIs have to find it easier than writing their own. That speaks for high.
+**Model:** `claude-opus-5-6` · **Effort:** medium · **Why:** it is a new program, and how its page looks and feels decides whether csb likes the whole editor, which speaks for Opus. Its parts are there already: the library of pictures, `Shvlchck.Panels`, and SFXEDTR as an example of an editor with a library page. It writes no file, so a mistake is easy to correct later. That makes medium enough.
 
 ```text
-Do step 142 of the SHVLCHCK game engine, which is step F16 of the foundation round: start a new game the new way. A game begins nearly empty, takes the spaces that it needs from Common Ground, and swaps the placeholders for real pictures. Its version is 27.1.0.17.
+Do step 143 of the SHVLCHCK game engine, which is step F17 of the foundation round: open IMGEDTR, the Image Editor. It shows every picture of our library on cards, with kinds, tags, search and a tab for the Reserved ones. Its version is 27.1.0.18.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 141 settled", "What step 129 settled", and F16 with "F16: the commands" in chapter 3 of "The foundation round". Then read docs/dev/Taking-a-Space.md, "What F16 should know" in docs/dev/makingof/R27.01.00.13.md, games/Spaces/docs/man/README.md, docs/man/Command-Line.md, docs/dev/systems/Editors.md and Menus.md, .github/agents/SHVLCHCK-NewGame.agent.md and SHVLCHCK-AIFirst.agent.md, and the code in tools/Shvlchck.Cli/New, tools/Shvlchck.Cli/Pictures, tools/Shvlchck.PictureLibrary, games/Starter and games/Spaces/src/Shared. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep", because the build outputs make other searches slow.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 142 settled", "What step 136 settled", and F17 to F22 in chapter 3 of "The foundation round". Then read docs/dev/IMGEDTR-Plan.md and look at its four mock-ups in docs/dev/imgedtr, and read docs/dev/systems/Editors.md and Menus.md, .github/agents/SHVLCHCK-Pictures.agent.md and SHVLCHCK-Panels.agent.md, docs/man/Pictures.md, and the code in tools/Shvlchck.PictureLibrary, src/Shvlchck.Panels and editors/SFXEDTR/src, above all how SFXEDTR builds its library page and starts from the repository. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep" and name the folders, because the build outputs make other searches slow.
 
-WHAT IS MISSING TODAY
-- "new" copies Starter with its round of a ball, and about ten files have to be deleted before something else can be built.
-- To take a space, somebody has to read a table in Taking-a-Space.md and copy folders, data, schemas, sounds, keys and libraries by hand. In the trial of F4, no AI did that.
-- A game made from a space looks plain. In the trial, the games from a corner of the old Common Ground looked better, because a corner brings pictures, music and best times.
+WHAT IS THERE
+- editors/IMGEDTR/src/data/pictures has 161 pictures. Each is a folder with a card (name, sentence, kind, style, view, theme, game, Reserved), the picture, the file with its movements or pieces, and the recipe. There is no program yet.
+- tools/Shvlchck.PictureLibrary reads the cards and copies a picture into a game. The command "pictures" uses it.
+- WalkingPicture in Shvlchck.MapViews, AnimationSheet in Shvlchck.Animation and PicturePieces in Shvlchck.Graphics show pictures that move or have pieces.
 
-csb uses the PC at the same time. Never use the system's mouse or keyboard, and take no picture of the screen. Look at games with "run" and with tools/Shvlchck.Walk, which stays behind the other windows. Close only what you started. Make trial games in a temporary folder, never in D:\SHVLCHCKGames, where csb's own games are.
+csb uses the PC at the same time. Never use the system's mouse or keyboard, and take no picture of the screen. Look at the editor with "run" and with pictures that it draws without a window. Close only what you started.
 
-PART 1: DECIDE FIRST
-1. Before you write code, make a list in docs/dev/makingof/R27.01.00.17.md: for each built place of Common Ground, which files, data, schemas, sounds, actions and libraries it needs, and which files of src/Shared. Get it from the code with a small program and not by eye. That program becomes the part of "add" that knows what to copy, so that no list has to be kept by hand.
-2. Decide where BlockPainter, FightPainter, RoomPainter, WorldPainter and the rest of src/Shared belong. AGENTS.md says "Systems belong in the engine". A painter of placeholders that every game would copy is probably a system. Write down the decision and the reason before you move anything. Pictures of Common Ground must stay the same.
+BUILD THIS
+1. The program editors/IMGEDTR/src, which starts like SFXEDTR, with a test project. It looks like SFXEDTR: the same font, colors and kinds of buttons, all from Shvlchck.Panels. What IMGEDTR needs and SFXEDTR has in its own code moves into Shvlchck.Panels, and is not copied.
+2. The page "Library": the kinds on the left with the number of pictures in each, cards in the middle, and a field for searching at the top. A card shows the picture, its name and its style. Pixel art stays sharp: it is enlarged only by whole numbers.
+3. Filters for style, view and theme, which work together with the search and the kind. The search finds names, sentences and tags. It says how many pictures are found, and when there is none, it says so and offers to take the filters away.
+4. The tabs "All", "Reserved" and "New". Reserved pictures are only in their own tab. "New" stays empty for now, with a sentence that says what will be there.
+5. Whoever moves is moving on the card when the pointer is on it or it is chosen, and stands still otherwise. All 161 at once would only be restless.
+6. A click on a card shows the picture large on the right, with its sentence, its tags, its size, its movements or pieces, and a person beside it who shows how large it is, when it is seen from above or from the side. Below are the command that copies it, with a button that puts it on the clipboard, and a button that opens its folder.
+7. Everything works with the keyboard too, as in SFXEDTR, and at 100, 150 and 200 percent.
+8. The command and the button to copy a picture into a game, changing colors, sets, and adding pictures are steps F18b to F22. Build none of them now, and show no buttons for them.
+9. It is no cartridge on the shelf yet, and has no download. That is F22. A short docs/man/README.md is enough, because every program has one.
 
-PART 2: THE COMMANDS
-3. "new MyGame <folder>" makes a nearly empty game: a window, a title screen, the settings with the keys, the manual, one empty screen to play on, and tests. Starter stays as it is, as an example and for the export. The lines that open a web page, close the window and set the volumes, which every game still has, are written into it.
-4. "add fights/from-above" copies that place into the game of the current folder: code with the right namespace, data, schemas, sounds, actions for the keys, libraries, and its tests where they fit. The game builds and its tests pass right afterward, without a change by hand, and the place can be opened in it. A second "add" works in the same game, also when both need the same shared files or use the same key. Like the command for pictures, it copies everything or nothing, replaces nothing without --replace, and says what to do next. Without a name, it lists the places with a sentence each.
-5. "placeholders" lists what is still a stand-in, with the file and the line that uses it. "swap placeholder_Arrow magic-arrow" puts a picture of the library, or a file of the game, in the place of a stand-in, and changes the name everywhere. When a block is drawn by code and not from a picture, the message names the place in the code and the part of the guide that shows how to draw the picture there. The names of the commands are suggestions.
-6. "new" also offers what makes a game look finished: music, best times and a few pictures of the library. Ask nothing when nobody asked for it: options such as --with music,best-times, and a short line at the end that names them.
-7. "export" gives a warning when placeholders are left, and still exports.
+SPEED: the library has many files. Measure how long the editor takes to open and how long a step takes while somebody scrolls. Opening should take less than two seconds, and scrolling should never stop. Load pictures when they are first seen, if that is needed.
 
-PART 3: TRY IT
-8. Make a game with two places that do not belong together, such as fights/from-above and quests-and-things/quests-keys-and-chests. Turn the blue block into a real picture. Look at pictures of it, play it with a script, and export it once.
-9. Let the tests add every built place to an empty game. Building 39 games is slow, so put many places into one game where they fit, and say how long it takes. A place that is added to SpaceList later must be tested by itself.
-10. The large trial with fresh AIs is step F23, not this one. "--like" and the old Common Ground stay until then.
+Tests: every picture of the library can be shown, large and on its card. The search and the filters, alone and together. No Reserved picture is outside its tab. Every button with the mouse and the keyboard. Saved pictures of the page at 100 and 200 percent. A new picture in the library needs no change in the editor. Run the tests of what you changed and of what uses it, such as SFXEDTR when Shvlchck.Panels changes. A full run is not needed.
 
-PART 4: SAY IT EVERYWHERE
-11. AGENTS.md, docs/man/New-Game-Prompt.md, docs/man/Engine-Systems.md, docs/man/AI-Guide.md, docs/man/Command-Line.md, .github/agents/SHVLCHCK-NewGame.agent.md, SHVLCHCK-Fights.agent.md and the text of the shelf's form for AI agents lead to the new way. What is still true in Taking-a-Space.md moves into the guide, and the page goes away. Commands for csb have to work in the Command Prompt.
+If this is too much for one step, finish 1 to 4 so that they run, and say what is left.
 
-Tests: each command with a good case, a wrong name, something already there, and a folder that is no game. Nothing may be half done after an error. Then run tools/Shvlchck.Walk: Common Ground and Starter must look and play as before.
-This step ends with a FULL test run, as the plan says. It took about 20 minutes in December. Run it in the background, a few projects at a time. A few tests of memory and the graphics card can fail in a full run and pass alone, so run those again alone and say so.
+Done when csb can open IMGEDTR with one command, look through all pictures, find the fence by typing "fence", and see the heroine only in the Reserved tab.
 
-If this is too much for one step, finish parts 1 and 2 up to "add" so that they run, and say what is left.
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, docs/dev/systems/Editors.md, editors/README.md, docs/dev/IMGEDTR-Plan.md (what is built now) and SHVLCHCK-Pictures.agent.md. In docs/dev/Plan.md set the status of the step, write "What step 143 settled", and write the full prompt of step 144 (F18b), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. There is no version on main after this step. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
 
-Done when one command makes a nearly empty game, "add" puts any built place into it so that it builds and its tests pass, "swap" turns a stand-in into a real picture, and "placeholders" says what is left.
-
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page, and the pages of the systems that changed. In docs/dev/Plan.md set the status of the step, write "What step 142 settled", and write the full prompt of step 143 (F17), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. There is no version on main after this step. Add what csb should look at to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
-
-Report in a few plain lines: what works now, the exact commands to make a game with two places, what is still a stand-in in it, and what csb should look at. Attach a picture of the trial game and a copy of the new Plan.md.
+Report in a few plain lines: what works now, the exact command that opens IMGEDTR in the Command Prompt, and what csb should judge: the look above all. Attach two pictures of it, the library and one chosen picture, and a copy of the new Plan.md.
 ```
 
 ***
@@ -226,6 +219,19 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
 
+### What step 142 settled
+
+Step F16 gave new games a new beginning on 2027-01-01, as version 27.1.0.17. [The making-of file](makingof/R27.01.00.17.md) has what each place needs and how the program finds it, and [New games](systems/New-Games.md) the decisions.
+
+- **`new` makes a nearly empty game** from `games/Blank`: a title screen, settings, a manual, a pause menu and one empty screen. `--with music,best-times,pictures` adds what makes a game look finished.
+- **`add fights/from-above` copies a place of Common Ground** with its code, data, sounds, keys and tests, all or nothing. Each of the 39 places works alone in an empty game, and all 39 work together in one.
+- **`placeholders` lists the stand-ins, and `swap` takes a picture or a sound instead.** `export` warns when some are left.
+- **The painters of blocks are an engine library now,** `Shvlchck.Placeholders`. Common Ground looks as before.
+- **A block becomes a person** with `WalkingPicture` and about 15 lines of code. [The guide](../man/AI-Guide.md#a-picture-instead-of-a-block) has the recipe.
+- **A new place is tested by itself,** alone and together with all others.
+- **Starter and `--like` stay** until the trial of F23.
+- **Still weak:** a place is an example and not half a game, so joining two of them is work in the code. Walls, doors and enemies need a few lines each before they have pictures. No fresh AI has tried it yet.
+
 ### What step 141 settled
 
 Step F15 built a walk that plays like a person on 2027-01-01, as version 27.1.0.16. [The making-of file](makingof/R27.01.00.16.md) has what SDL allows, and what the walk can and cannot find.
@@ -248,7 +254,7 @@ Step F14 made one of what was there twice on 2027-01-01, as version 27.1.0.15. [
 - **Parts that are shared now:** how the two kinds of heroes blink, and how the two halves of `Shvlchck.PixelArt` read, check and play movements.
 - **What looks alike and stays:** `Fights` and `Battles`, the ways of warning about an attack, the two ways to find a path, the four cameras, `Conversations` and `Scenes`, `Finds` and `Inventory`, and the small libraries `StoryMaps` and `Travel`. Do not look at them again without a new reason.
 - **No data file, saved game or picture changed.** The recorded runs are the same.
-- **Still in every game:** the few lines that open a web page, close the window and set the volumes, because no library knows the menus and also the window and the sound. F16 writes them into a new game.
+- **Still in every game:** the few lines that open a web page, close the window and set the volumes, because no library knows the menus and also the window and the sound. Since F16, a new game has them from the start.
 
 ### What step 139 settled
 
@@ -365,7 +371,7 @@ Step F5 built thirteen more places of the new Common Ground on 2026-12-31, as ve
 
 ### What step 129 settled
 
-Step F4 tried the new way once on 2026-12-31, as version 27.1.0.4. Four fresh AIs (Claude Sonnet 5.6, medium effort) each made a game from the same sentence: "Make a small game seen from above in which a miner walks through a cave, fights off three bats and opens a chest with a key." Two started from a corner of Common Ground (`green`), and two from nothing, with [the text for taking a space](Taking-a-Space.md).
+Step F4 tried the new way once on 2026-12-31, as version 27.1.0.4. Four fresh AIs (Claude Sonnet 5.6, medium effort) each made a game from the same sentence: "Make a small game seen from above in which a miner walks through a cave, fights off three bats and opens a chest with a key." Two started from a corner of Common Ground (`green`), and two from nothing, with a text that said what to copy by hand.
 
 | | Old way, first | Old way, second | New way, first | New way, second |
 |---|---|---|---|---|
@@ -607,7 +613,7 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 | **F13. The same names everywhere** | [What step 139 settled](#what-step-139-settled). Done in 27.1.0.14 | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
 | **F14. One of each** | [What step 140 settled](#what-step-140-settled). Done in 27.1.0.15 | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
 | **F15. A test that plays like a person** | [What step 141 settled](#what-step-141-settled). Done in 27.1.0.16 | A page with pictures of every space | Opus 5.6, medium | 1.25 |
-| **F16. Starting a new game** | [The next step](#the-next-step). A game starts nearly empty, takes the spaces it needs, and swaps placeholders. It is also offered music, best times and a few pictures. [The trial's text](Taking-a-Space.md) says what it starts from | Make a game with two spaces and turn the blue block into a real picture | Opus 5.6, high | 1.5 |
+| **F16. Starting a new game** | [What step 142 settled](#what-step-142-settled). Done in 27.1.0.17 | Make a game with two spaces and turn the blue block into a real picture | Opus 5.6, high | 1.5 |
 
 **F15: how**
 
@@ -615,7 +621,7 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 - It walks through the map, enters every space, presses its buttons and compares the picture with the last good one.
 - It runs before releases, or when csb says that the PC is free, and not with every test run. It takes pictures **of its own window only**, never of the screen.
 
-**F16: the commands** (the names are suggestions)
+**F16: the commands**, as they were planned. [The page about the commands](../man/Command-Line.md) has them as they are
 
 | Command | What it does |
 |---|---|
@@ -632,8 +638,8 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 
 | Step | What happens | What you see or try | Model, effort | Hours |
 |---|---|---|---|---|
-| **F17. IMGEDTR opens** | The library with cards, tags, search and the Reserved tab | Look through all images. **You judge the look** | Opus 5.6, medium | 1.5 |
-| **F18b. Copy into a game, the button** | The editor does what the command of F18a does, and can also swap a placeholder | A click puts an image into a game | Sonnet 5.6, medium | 0.5 |
+| **F17. IMGEDTR opens** | [The next step](#the-next-step). The library with cards, tags, search and the Reserved tab | Look through all images. **You judge the look** | Opus 5.6, medium | 1.5 |
+| **F18b. Copy into a game, the button** | The editor does what the command of F18a does, and can also swap a placeholder, with the code of the command `swap` | A click puts an image into a game | Sonnet 5.6, medium | 0.5 |
 | **F19. Change colors** | Recolor an image and save it as a new one | Make a red house blue | Opus 5.6, high | 2 |
 | **F19b. Fill the gaps of the library** | About 25 pictures that are missing, drawn as one theme: houses, fences and walls. **Cartoons seen from above first,** then pixel art | A cartoon village on a flat map | Opus 5.6, high | 1.75 |
 | **F20. Sets and the map** | Pieces that belong together, such as fences | Draw a fenced yard with a gate | Opus 5.6, medium | 1.5 |

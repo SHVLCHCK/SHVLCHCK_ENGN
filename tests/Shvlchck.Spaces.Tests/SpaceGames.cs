@@ -1,5 +1,5 @@
 // 270101_code
-// 261231_documentation
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -14,6 +14,9 @@ internal static class SpaceGames
 {
     /// <summary>The folder with the code and the data.</summary>
     public static readonly string Source = Path.Combine(SavedSchema.FindRepository(), "games/Spaces/src");
+
+    /// <summary>The actions that take the player out of a space, for a script.</summary>
+    public const string LeaveActions = "back-to-map and pause";
 
     /// <summary>The names of all spaces and subspaces that somebody has built.</summary>
     public static IEnumerable<string> BuiltNames =>
@@ -39,6 +42,13 @@ internal static class SpaceGames
         where T : ISpace
     {
         return Assert.IsType<T>(game.Game.Space);
+    }
+
+    /// <summary>Goes back to the map, and fails when the space does not let the player go.</summary>
+    public static void Leave(this HeadlessGame<SpacesGame> game)
+    {
+        game.Play("press back-to-map\nwait 2 steps");
+        Assert.Equal(GameScreen.Map, game.Game.Flow.Screen);
     }
 
     /// <summary>Plays the same line until something is true.</summary>
@@ -74,6 +84,6 @@ internal static class SpaceGames
 
     public static void AssertPlayed(this HeadlessGame<SpacesGame> game, string sound)
     {
-        Assert.Contains(game.PlayedSounds, played => played.File == $"sounds/placeholder_{sound}.wav");
+        Assert.Contains(game.PlayedSounds, played => played.File == sound);
     }
 }

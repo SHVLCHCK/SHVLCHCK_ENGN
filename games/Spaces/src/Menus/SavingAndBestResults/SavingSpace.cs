@@ -42,12 +42,12 @@ internal sealed class SavingSpace : ISpace, IDisposable
     {
         this.tools = tools;
         file = tools.Data.Read(SavingFile.FileName, SavingFile.Format);
-        map = SpaceMaps.LoadFromAbove(tools.Data, SavingFile.FileName, file.Map);
+        map = TileMap.LoadFromAbove(tools.Data, SavingFile.FileName, file.Map);
         blocks = [.. map.FindMarks("block")];
         Slots = new SaveSlots(tools.PlayerFiles, count: 2);
         records = GameRecords.Load(tools.Data, SavingFile.RecordsFileName, new SafePlayerFiles(tools.PlayerFiles), [TimesList]);
         Player = CreatePlayer();
-        camera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);
+        camera = file.View.CreateCamera(map.Size, Player.Feet, tools.StepsPerSecond);
         style = tools.Data.Read(MenusFile.FileName, MenusFile.Format).Style;
         _ = CreatePage();
         font = Font.Load(tools.Data, style.Font, tools.Graphics);
@@ -97,7 +97,7 @@ internal sealed class SavingSpace : ISpace, IDisposable
         else
         {
             steps++;
-            Player.Step(Steering.Read(input));
+            Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"));
             camera.Follow(Player.Feet, input.ScreenSize);
             TakeBlocks();
         }
@@ -221,7 +221,7 @@ internal sealed class SavingSpace : ISpace, IDisposable
 
     private Walker CreatePlayer()
     {
-        return new Walker(map, file.Player, SpaceMaps.FindFeet(map, "player", SavingFile.FileName), tools.StepsPerSecond);
+        return new Walker(map, file.Player, map.FindTile("player", SavingFile.FileName).BottomCenter, tools.StepsPerSecond);
     }
 
     private Menu<SavingLine> CreatePage()

@@ -8,11 +8,13 @@ using Shvlchck.Cli.Figures;
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Pictures;
+using Shvlchck.Cli.Places;
 using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
 using Shvlchck.Cli.Songs;
 using Shvlchck.Cli.Sounds;
+using Shvlchck.Cli.StandIns;
 using Shvlchck.Cli.Videos;
 
 namespace Shvlchck.Cli.Tests;
@@ -70,6 +72,13 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("The new command takes the game's name", "new", "Space", "Rocks", "Here")]
     [InlineData("With --like and the name of a corner", "new", "SpaceRocks", "--like")]
     [InlineData("With --like and the name of a corner", "new", "SpaceRocks", "C:/Games/Rocks", "--like")]
+    [InlineData("The new command takes the game's name", "new", "SpaceRocks", "--with")]
+    [InlineData("The add command takes the name of a place", "add", "fights/from-above", "a", "b")]
+    [InlineData("The add command takes the name of a place", "add", "fights/from-above", "--now")]
+    [InlineData("The placeholders command takes the game's folder", "placeholders", "a", "b")]
+    [InlineData("The swap command takes the name of a placeholder", "swap")]
+    [InlineData("The swap command takes the name of a placeholder", "swap", "placeholder_sword")]
+    [InlineData("The swap command takes the name of a placeholder", "swap", "placeholder_sword", "smith", "--now")]
     [InlineData("The run command takes the program's folder first", "run")]
     [InlineData("The run command takes the program's folder first", "run", "--steps", "5")]
     [InlineData("The check command takes one argument", "check")]
@@ -155,6 +164,8 @@ public sealed class CommandLineTests : IDisposable
         return new CommandLine(
             new SetupCommand(new Sdl3Installer(new VerifiedDownloader(new HttpClient(downloads))), output, errors),
             new NewCommand(output, errors),
+            new AddCommand(output, errors),
+            new StandInsCommand(output, errors),
             new RunCommand(new FakePrograms((_, _) => ""), output, errors),
             new CheckCommand(output, errors),
             new PackCommand(output, errors),

@@ -30,6 +30,7 @@ Exporting turns a game into one program with its own name and icon. Players do n
 - **One file:** native code with SDL3 built in, and the game's data as a pack inside. The pack is read in place and never unpacked, so a new version never runs with old data.
 - **Only the shaders of its own system are inside.** A new game has about 13 MB.
 - **`game.json` names the game,** its version, publisher and icon. The first release of a game is 1.0.0.
+- **Blocks and plain sounds that stand in for real ones give a warning,** and the export goes on. [New games](New-Games.md) has what counts as one.
 - **An extra file that the program would need stops the export.** So does a link in the manual to a file that is not there.
 - **Windows versions are built on Windows and Mac versions on a Mac.** A Mac needs macOS 14 or newer. Players choose *Open Anyway*, because the programs are not signed.
 - **Each game must offer its licenses itself,** with `ShowLicenses`.

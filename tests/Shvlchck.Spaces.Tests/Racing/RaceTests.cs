@@ -21,12 +21,12 @@ public sealed class RaceTests
         game.Play("hold move-up for 170 steps");
         Assert.Equal(RaceState.Countdown, space.Race.State);
         Assert.InRange(space.Race.Player.Car.ForwardSpeed, -0.5f, 0.5f);
-        game.AssertPlayed("menu-move");
+        game.AssertPlayed("sounds/placeholder_menu-move.wav");
 
         game.Play("hold move-up for 120 steps");
         Assert.Equal(RaceState.Running, space.Race.State);
         Assert.True(space.Race.Player.Car.ForwardSpeed > 8f);
-        game.AssertPlayed("open");
+        game.AssertPlayed("sounds/placeholder_open.wav");
     }
 
     [Fact]

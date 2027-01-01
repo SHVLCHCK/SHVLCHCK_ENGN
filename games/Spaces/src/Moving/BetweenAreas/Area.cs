@@ -1,7 +1,6 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.TileMaps;
 using Shvlchck.Travel;
 
@@ -14,7 +13,7 @@ internal sealed class Area
     {
         FileName = fileName;
         File = data.Read(fileName, AreaFile.Format);
-        Map = SpaceMaps.LoadFromAbove(data, fileName, File.Map);
+        Map = TileMap.LoadFromAbove(data, fileName, File.Map);
     }
 
     public string FileName { get; }

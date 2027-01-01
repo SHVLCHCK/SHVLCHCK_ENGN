@@ -1,13 +1,13 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Spaces.Shared;
 
 /// <summary>
-/// A place that shows how one system of the engine works. It knows nothing about the other spaces and nothing about the menus, so it can be
-/// copied into another game. A space that keeps something on the graphics card is also <see cref="IDisposable"/>.
+/// A place of the game. It knows nothing about the other places and nothing about the menus, so the command <c>add</c> can copy it into
+/// another game. A place that keeps something on the graphics card is also <see cref="IDisposable"/>.
 /// </summary>
 internal interface ISpace
 {
@@ -18,16 +18,22 @@ internal interface ISpace
     string HelpText { get; }
 
     /// <summary>
-    /// Whether all keys belong to the space now, such as while a page is open in it or somebody types. Then Escape closes the page and does
-    /// not lead back to the map, and a letter does not pause the game.
+    /// Whether all keys belong to the place now, such as while a page is open in it or somebody types. Then Escape closes the page and does
+    /// not leave the place, and a letter does not pause the game.
     /// </summary>
     bool KeepsAllKeys => false;
+
+    /// <summary>Whether the place is over. The game then goes back to where the player chose it.</summary>
+    bool IsOver => false;
+
+    /// <summary>Whether it plays music of its own. The music of the game then stops until the player leaves.</summary>
+    bool HasOwnMusic => false;
 
     /// <summary>Goes on by one step. Nobody calls it while the game is paused.</summary>
     void Step(InputState input);
 
     /// <summary>
-    /// Called in place of <see cref="Step"/> while the game is paused. Most spaces need nothing here. One with music, voices or sounds that go
+    /// Called in place of <see cref="Step"/> while the game is paused. Most places need nothing here. One with music, voices or sounds that go
     /// on makes them quiet.
     /// </summary>
     void Rest()

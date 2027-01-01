@@ -172,6 +172,39 @@ public sealed class TileMapTests
         TestLevel level = data.Read("level.json", TestLevel.Format);
         return TileMap.Load(data, "level.json", level.Cave.Map, "cave.map");
     }
+
+    [Fact]
+    public void ATileIsFoundByItsNameAndByItsPlace()
+    {
+        TileMap map = new(MapDrawing.ReadShapes(["...", "###"]), [new TileMark("chest", 2, 1), new TileMark("chest", 0, 1)]);
+
+        Assert.Equal(new Vector2(2.5f, 1f), map.FindTile("chest", "levels/meadow.json").BottomCenter);
+        Assert.Equal("chest", map.FindMark(new Vector2(0.9f, 1.1f)));
+        Assert.Null(map.FindMark(new Vector2(1.5f, 1.5f)));
+        Assert.Null(map.FindMark(new Vector2(-0.1f, 1.5f)));
+        Assert.Equal(new Vector2(3f, 2f), map.Size);
+    }
+
+    [Fact]
+    public void AMapThatIsTooLargeIsAMistakeInTheFile()
+    {
+        TileMap map = new(MapDrawing.ReadShapes(["...", "..."]));
+
+        map.ThrowIfLargerThan(6, "board.json");
+
+        Assert.Contains("6 tiles", Assert.Throws<ShvlchckException>(() => map.ThrowIfLargerThan(5, "board.json")).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AMissingTileIsAMistakeInTheFile()
+    {
+        TileMap map = new(MapDrawing.ReadShapes(["..."]));
+
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => map.FindTile("player", "levels/meadow.json"));
+
+        Assert.Contains("levels/meadow.json", mistake.Message, StringComparison.Ordinal);
+        Assert.Contains("'player'", mistake.Message, StringComparison.Ordinal);
+    }
 }
 
 /// <summary>A level file as a game could have it, with its map in a group.</summary>

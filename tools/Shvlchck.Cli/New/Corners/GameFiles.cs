@@ -1,12 +1,10 @@
-// 261230_code
-// 261230_documentation
-using System.Text.RegularExpressions;
-
+// 270101_code
+// 270101_documentation
 namespace Shvlchck.Cli.New.Corners;
 
 /// <summary>The files of a game or of its tests, in memory, by their paths from its folder with slashes.</summary>
 /// <remarks>Texts have line endings of a single character. Everything else is only copied.</remarks>
-internal sealed partial class GameFiles
+internal sealed class GameFiles
 {
     private static readonly string[] OutputFolders = ["bin", "obj", "release"];
     private static readonly string[] TextExtensions = [".cs", ".csproj", ".json", ".md"];
@@ -84,43 +82,28 @@ internal sealed partial class GameFiles
 
     /// <summary>Writes everything with the name of the new game.</summary>
     /// <param name="target">The full path of the new folder.</param>
-    /// <param name="name">The name of the new game.</param>
+    /// <param name="replaceName">Writes the name of the new game into a text or a path.</param>
     /// <param name="adapt">Gets the full path that a text file had and its text, and returns what to write instead.</param>
-    public void Write(string target, GameName name, Func<string, string, string>? adapt)
+    public void Write(string target, Func<string, string> replaceName, Func<string, string, string>? adapt)
     {
         foreach ((string path, string text) in Texts)
         {
             string adapted = adapt?.Invoke(Path.GetFullPath(Path.Combine(folder, path)), text) ?? text;
-            string named = ReplaceName(adapted, name);
-            string newPath = CreateFolderFor(target, path, name);
-            File.WriteAllText(newPath, path.EndsWith(".cs", StringComparison.Ordinal) ? StarterCopy.DateToday(named) : named);
+            string named = replaceName(adapted);
+            string newPath = CreateFolderFor(target, replaceName(path));
+            File.WriteAllText(newPath, path.EndsWith(".cs", StringComparison.Ordinal) ? CodeDates.DateToday(named) : named);
         }
 
         foreach (string path in Others)
         {
-            File.Copy(Path.Combine(folder, path), CreateFolderFor(target, path, name));
+            File.Copy(Path.Combine(folder, path), CreateFolderFor(target, replaceName(path)));
         }
     }
 
-    private static string CreateFolderFor(string target, string path, GameName name)
+    private static string CreateFolderFor(string target, string path)
     {
-        string newPath = Path.Combine(target, ReplaceName(path, name));
+        string newPath = Path.Combine(target, path);
         Directory.CreateDirectory(Path.GetDirectoryName(newPath)!);
         return newPath;
     }
-
-    private static string ReplaceName(string text, GameName name)
-    {
-        // All of them in one go, because the new name can contain the old one.
-        return Names().Replace(text, found => found.Value switch
-        {
-            "Common Ground" => name.Title,
-            "common-ground" => name.Id,
-            "COMMONGROUND" => name.Code.ToUpperInvariant(),
-            _ => name.Code,
-        });
-    }
-
-    [GeneratedRegex("CommonGround|Common Ground|common-ground|COMMONGROUND")]
-    private static partial Regex Names();
 }

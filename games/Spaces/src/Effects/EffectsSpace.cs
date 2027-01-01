@@ -6,6 +6,7 @@ using Shvlchck.Effects;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Particles;
+using Shvlchck.Placeholders;
 using Shvlchck.SoundMaking;
 
 namespace Shvlchck.Games.Spaces.Effects;

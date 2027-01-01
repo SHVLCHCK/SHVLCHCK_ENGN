@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -6,6 +6,7 @@ using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 using Shvlchck.Travel;
@@ -89,7 +90,7 @@ internal sealed class BetweenAreasSpace : ISpace
 
     private void Walk(InputState input)
     {
-        Player.Step(Steering.Read(input));
+        Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"));
 
         if (exits.Step(FindMark(Player.Feet)) is AreaExit exit)
         {
@@ -121,16 +122,16 @@ internal sealed class BetweenAreasSpace : ISpace
     private void Arrive(string areaFileName, string place)
     {
         Area = areas[areaFileName];
-        Vector2 feet = SpaceMaps.FindFeet(Area.Map, place, areaFileName);
+        Vector2 feet = Area.Map.FindTile(place, areaFileName).BottomCenter;
         Player = new Walker(Area.Map, file.Player, feet, tools.StepsPerSecond);
 
         // The watcher knows where the player arrives, so that a player on an exit does not go back at once.
         exits = new ExitWatcher(Area.File.Exits, FindMark(feet));
-        camera = file.View.CreateCamera(Area.Map, feet, tools.StepsPerSecond);
+        camera = file.View.CreateCamera(Area.Map.Size, feet, tools.StepsPerSecond);
     }
 
     private string? FindMark(Vector2 feet)
     {
-        return SpaceMaps.FindMark(Area.Map, feet + new Vector2(0f, file.Player.Box.TilesHigh / 2f));
+        return Area.Map.FindMark(feet + new Vector2(0f, file.Player.Box.TilesHigh / 2f));
     }
 }

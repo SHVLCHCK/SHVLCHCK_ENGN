@@ -25,7 +25,7 @@ public sealed class SettingsTests : IDisposable
     {
         game.Play("press change\nwait 2 steps");
         Assert.True(Space.IsShaking);
-        game.AssertPlayed("explosion");
+        game.AssertPlayed("sounds/placeholder_explosion.wav");
         game.PlayUntil("wait 1 step", () => !Space.IsShaking);
 
         Choose("calm", "press menu-select");
@@ -52,14 +52,13 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void EscapeClosesThePageAndOnlyThenLeadsToTheMap()
+    public void EscapeClosesThePageAndOnlyThenLeadsOut()
     {
-        game.Play("press use\nwait 2 steps\nhold menu-back and back-to-map and pause for 1 step\nwait 2 steps");
+        game.Play($"press use\nwait 2 steps\nhold menu-back and {SpaceGames.LeaveActions} for 1 step\nwait 2 steps");
         Assert.False(Space.IsPageOpen);
         Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
 
-        game.Play("press back-to-map\nwait 1 step");
-        Assert.Equal(GameScreen.Map, game.Game.Flow.Screen);
+        game.Leave();
     }
 
     private void Choose(string line, string script)

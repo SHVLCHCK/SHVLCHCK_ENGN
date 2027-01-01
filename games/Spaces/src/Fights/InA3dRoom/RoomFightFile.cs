@@ -5,7 +5,6 @@ using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.FightViews;
-using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 

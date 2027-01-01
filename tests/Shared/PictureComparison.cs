@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -46,6 +46,20 @@ internal static class PictureComparison
         }
 
         return count;
+    }
+
+    /// <summary>Looks at every tenth pixel between the texts at the top and at the bottom, which are as bright at night as by day.</summary>
+    /// <returns>How bright the picture is on average, from 0 to 1.</returns>
+    public static float MeasureBrightness(Image picture)
+    {
+        const int Between = 10;
+        int edge = (int)(picture.Height * 0.15f);
+        IEnumerable<Color> colors =
+            from row in Enumerable.Range(0, picture.Height / Between)
+            from column in Enumerable.Range(0, picture.Width / Between)
+            where row * Between > edge && row * Between < picture.Height - edge
+            select picture.GetPixel(column * Between, row * Between);
+        return colors.Average(color => (color.Red + color.Green + color.Blue) / 3f);
     }
 
     private static bool IsClose(Color expected, Color actual)

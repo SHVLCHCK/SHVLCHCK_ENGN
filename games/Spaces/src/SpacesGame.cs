@@ -7,6 +7,7 @@ using Shvlchck.Games.Spaces.Map;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using Shvlchck.Placeholders;
 
 namespace Shvlchck.Games.Spaces;
 
@@ -74,9 +75,7 @@ internal sealed class SpacesGame : Game
                 gameDevices.Window,
                 playerFiles,
                 graphics,
-                new BlockPainter(data, graphics),
-                new RoomPainter(data, graphics),
-                new WorldPainter(data, graphics),
+                new PlaceholderPainters(data, graphics, stepsPerSecond),
                 gameDevices.Mixer,
                 random,
                 stepsPerSecond,
@@ -112,6 +111,11 @@ internal sealed class SpacesGame : Game
         else if (isPlaying)
         {
             Space!.Step(input);
+
+            if (Space.IsOver)
+            {
+                Flow.LeaveSpace();
+            }
         }
         else if (Flow.Screen == GameScreen.Manual)
         {

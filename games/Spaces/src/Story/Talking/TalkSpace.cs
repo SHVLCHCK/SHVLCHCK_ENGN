@@ -6,6 +6,7 @@ using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.SavedGames;
 using Shvlchck.StoryMaps;
 using Shvlchck.TileMaps;
@@ -28,14 +29,14 @@ internal sealed class TalkSpace : ISpace, IDisposable
     {
         this.tools = tools;
         file = tools.Data.Read(TalkFile.FileName, TalkFile.Format);
-        map = SpaceMaps.LoadFromAbove(tools.Data, TalkFile.FileName, file.Map);
+        map = TileMap.LoadFromAbove(tools.Data, TalkFile.FileName, file.Map);
 
         // Reading them together finds a line that waits for a fact which nobody ever notes.
         IReadOnlyDictionary<string, ConversationFile> conversations = ConversationFile.LoadAll(tools.Data, file.People.Values, file.Box);
         People = [.. file.People.Select(person => new StoryPerson(person.Key, FindTile(person.Key), conversations[person.Value]))];
 
-        Player = new Walker(map, file.Player, SpaceMaps.FindFeet(map, "player", TalkFile.FileName), tools.StepsPerSecond);
-        camera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);
+        Player = new Walker(map, file.Player, map.FindTile("player", TalkFile.FileName).BottomCenter, tools.StepsPerSecond);
+        camera = file.View.CreateCamera(map.Size, Player.Feet, tools.StepsPerSecond);
         font = Font.Load(tools.Data, file.Box.Font, tools.Graphics);
         boxPainter = new ConversationPainter(file.Box, font, tools.Graphics);
         talkSound = Sound.Load(tools.Data, file.TalkSound);
@@ -66,7 +67,7 @@ internal sealed class TalkSpace : ISpace, IDisposable
             return;
         }
 
-        Player.Step(Steering.Read(input));
+        Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"));
         camera.Follow(Player.Feet, input.ScreenSize);
 
         if (input.WasPressed("use") && FindNear() is StoryPerson person)

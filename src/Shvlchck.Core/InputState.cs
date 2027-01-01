@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core.Input;
 
@@ -159,6 +159,21 @@ public sealed class InputState
     public float GetStrength(string action)
     {
         return strengths[FindIndex(action)];
+    }
+
+    /// <summary>Reads which way the player wants to go, from four keys or from a stick.</summary>
+    /// <param name="left">The name of the action in <c>input.json</c> that leads to the left, such as <c>move-left</c>.</param>
+    /// <param name="right">The same for the right.</param>
+    /// <param name="down">The same for down.</param>
+    /// <param name="up">The same for up.</param>
+    /// <returns>The way, where Y points up. It is at most one long, so that nobody is faster diagonally.</returns>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when there is no action with one of the names.
+    /// </exception>
+    public Vector2 GetDirection(string left, string right, string down, string up)
+    {
+        Vector2 way = new(GetStrength(right) - GetStrength(left), GetStrength(up) - GetStrength(down));
+        return way.Length() > 1f ? Vector2.Normalize(way) : way;
     }
 
     /// <summary>Moves on to the next step.</summary>

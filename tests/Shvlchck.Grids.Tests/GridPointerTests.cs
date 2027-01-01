@@ -1,6 +1,8 @@
-// 261227_code
+// 270101_code
 // 261227_documentation
 using System.Numerics;
+using Shvlchck.Core;
+using Shvlchck.Graphics;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Grids.Tests;
@@ -128,5 +130,22 @@ public sealed class GridPointerTests
     private void Point(Vector2? place, bool isUsed)
     {
         pointer.Step(new GridPointerInput { MousePlace = place, IsMouseUsed = isUsed }, StepSeconds);
+    }
+
+    [Fact]
+    public void TheMouseFindsATileAlsoBesideTheMap()
+    {
+        Camera camera = Camera.CreateForMap(columns: 4f, rows: 4f, tilesAround: 1f);
+        ScreenSize screen = new(600, 600);
+        InputState input = new([]);
+
+        input.Advance([], new Vector2(300f + 50f, 300f - 50f), screen);
+        Assert.Equal(new GridPlace(2, 2), GridPlace.FindBelowMouse(camera, input));
+
+        input.Advance([], new Vector2(10f, 590f), screen);
+        Assert.Equal(new GridPlace(-1, -1), GridPlace.FindBelowMouse(camera, input));
+
+        input.Advance([], mousePosition: null, screen);
+        Assert.Null(GridPlace.FindBelowMouse(camera, input));
     }
 }

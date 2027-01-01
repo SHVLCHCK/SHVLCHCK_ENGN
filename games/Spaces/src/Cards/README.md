@@ -23,9 +23,9 @@ Change the data first. Most ideas need nothing else.
 | **Counting cards:** 21, what an ace counts, and when the dealer stops | [placeholder_counting-cards.json](../data/cards/counting-cards/placeholder_counting-cards.json), at `rules` | [CountingRound.cs](CountingCards/CountingRound.cs) | None, because these are the rules of this game |
 | **Counting cards:** which cards there are | [placeholder_deck.json](../data/cards/counting-cards/placeholder_deck.json) | None | [Shvlchck.Cards](../../../../src/Shvlchck.Cards) |
 | **Counting cards:** the words, and where the cards lie | [placeholder_counting-cards.json](../data/cards/counting-cards/placeholder_counting-cards.json) | [CountingFile.cs](CountingCards/CountingFile.cs), [CountingSpace.cs](CountingCards/CountingSpace.cs) | [Shvlchck.CardViews](../../../../src/Shvlchck.CardViews) |
-| What both share: how cards look, move and sound | [placeholder_cards.json](../data/placeholder_cards.json) | [PlainCards.cs](../Shared/PlainCards.cs) | [Shvlchck.CardViews](../../../../src/Shvlchck.CardViews) |
+| What both share: how cards look, move and sound | [placeholder_cards.json](../data/placeholder_cards.json) | [PlainCards.cs](../../../../src/Shvlchck.Placeholders/PlainCards.cs) | [Shvlchck.CardViews](../../../../src/Shvlchck.CardViews) |
 
-**From blocks to pictures:** in the guide, [Card games](../../../../docs/man/AI-Guide.md#card-games) has all parts, and its example is a table in 3D. For flat cards with pictures, draw a [Sprite](../../../../docs/man/AI-Guide.md#draw) of a sprite sheet where `PlainCards.cs` draws blocks.
+**From blocks to pictures:** in the guide, [Card games](../../../../docs/man/AI-Guide.md#card-games) has all parts, and its example is a table in 3D. For flat cards with pictures, draw a [Sprite](../../../../docs/man/AI-Guide.md#draw) of a sprite sheet where [PlainCards.cs](../../../../src/Shvlchck.Placeholders/PlainCards.cs) draws blocks.
 
 ## What usually goes wrong
 

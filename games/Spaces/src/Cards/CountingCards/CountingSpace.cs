@@ -6,6 +6,7 @@ using Shvlchck.Cards;
 using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 
 namespace Shvlchck.Games.Spaces.Cards.CountingCards;
 
@@ -30,7 +31,7 @@ internal sealed class CountingSpace : ISpace, IDisposable
         CardDeck deck = CardDeck.Load(tools.Data, CountingFile.DeckFileName);
         ThrowIfWrong(deck);
         Round = new CountingRound(deck, file.Rules, tools.Random);
-        Cards = new PlainCards(tools, Round.Table, [file.Deck, file.Player, file.Dealer, file.Used], new Vector2(file.TilesWide, file.TilesHigh));
+        Cards = new PlainCards(tools.Placeholders, tools.Mixer, Round.Table, [file.Deck, file.Player, file.Dealer, file.Used], new Vector2(file.TilesWide, file.TilesHigh));
         wonSound = Sound.Load(tools.Data, file.WonSound);
         lostSound = Sound.Load(tools.Data, file.LostSound);
         Cards.Play(Round.Deal);
@@ -84,7 +85,8 @@ internal sealed class CountingSpace : ISpace, IDisposable
             Cards.Play(Round.Stop);
         }
 
-        Cards.Step(input);
+        Cards.Movement.IsCalm ^= input.WasPressed("change");
+        Cards.Step();
         ShowEnd(isAtOnce: false);
     }
 

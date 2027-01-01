@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/worlds.schema.json",
+  "$schema": "../../../../schemas/placeholder-worlds.schema.json",
   "formatVersion": 1,
   "skyTop": "#4d7fc4",
   "horizon": "#b9cbe0",

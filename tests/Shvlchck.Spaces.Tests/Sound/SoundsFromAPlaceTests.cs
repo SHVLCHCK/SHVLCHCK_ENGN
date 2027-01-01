@@ -42,7 +42,7 @@ public sealed class SoundsFromAPlaceTests : IDisposable
         Assert.True(Space.Sounds.IsDoorOpen);
         Assert.True(Space.IsInHall);
         Assert.Contains("echoes", Space.TopText);
-        game.AssertPlayed("open");
+        game.AssertPlayed("sounds/placeholder_open.wav");
     }
 
     [Fact]

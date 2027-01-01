@@ -36,6 +36,7 @@ using Shvlchck.PaintedPlaces;
 using Shvlchck.Panels;
 using Shvlchck.Particles;
 using Shvlchck.Physics;
+using Shvlchck.Placeholders;
 using Shvlchck.Platforming;
 using Shvlchck.Quests;
 using Shvlchck.Races;
@@ -121,6 +122,7 @@ public sealed class PublicApiTests
     private static readonly Assembly MapRoomsLibrary = typeof(RoomShapes).Assembly;
     private static readonly Assembly TrapsLibrary = typeof(DugHoles).Assembly;
     private static readonly Assembly TrapViewsLibrary = typeof(DugHolesPicture).Assembly;
+    private static readonly Assembly PlaceholdersLibrary = typeof(PlaceholderPainters).Assembly;
 
     [Fact]
     public void PlatformLibraryShowsNothingToGames()
@@ -145,7 +147,7 @@ public sealed class PublicApiTests
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary, SoundMakingLibrary,
             FightsLibrary, EnemiesLibrary, BattlesLibrary, FightViewsLibrary, MapViewsLibrary, BattleViewsLibrary, StoryMapsLibrary, PlatformingLibrary, RecordsLibrary, FindsLibrary, QuestsLibrary,
             NumbersLibrary, LevelPlansLibrary, InventoryLibrary, InventoryViewsLibrary, JointedFiguresLibrary, MapRoomsLibrary, TrapsLibrary, TrapViewsLibrary,
-            CoursesLibrary, RacesLibrary, RaceViewsLibrary, RoadsidesLibrary, CardsLibrary, CardViewsLibrary, PaintedPlacesLibrary, TipsLibrary,
+            CoursesLibrary, RacesLibrary, RaceViewsLibrary, RoadsidesLibrary, CardsLibrary, CardViewsLibrary, PaintedPlacesLibrary, TipsLibrary, PlaceholdersLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -241,6 +243,14 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.TileMaps"], GetEngineReferences(MapRoomsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Enemies", "Shvlchck.Fights", "Shvlchck.TileMaps"], GetEngineReferences(TrapsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Effects", "Shvlchck.Graphics", "Shvlchck.MapRooms", "Shvlchck.TileMaps", "Shvlchck.Traps"], GetEngineReferences(TrapViewsLibrary));
+
+        // Stand-ins can show everything that the spaces of Common Ground need. Nothing in the engine knows them, so a finished game leaves them out.
+        Assert.Equal(
+            [
+                "Shvlchck.Audio", "Shvlchck.CardViews", "Shvlchck.Cards", "Shvlchck.Cars", "Shvlchck.Core", "Shvlchck.Enemies", "Shvlchck.FightViews", "Shvlchck.Fights",
+                "Shvlchck.Graphics", "Shvlchck.MapRooms", "Shvlchck.Physics", "Shvlchck.Roads", "Shvlchck.TileMaps", "Shvlchck.TopDown",
+            ],
+            GetEngineReferences(PlaceholdersLibrary));
 
         // Scenes work without voices, music and figures, and figures work without scenes.
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(FiguresLibrary));

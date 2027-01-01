@@ -81,7 +81,8 @@ public sealed class WhatEachSideHasSeenTests
         HiddenGameSpace space = game.Get<HiddenGameSpace>();
         game.PlayUntil("press end-turn\nwait 75 steps", () => space.Game.CountBlocks(HiddenGame.Computer) == 1, mostTimes: 50);
 
-        Assert.Empty(game.PlayedSounds);
+        // A game that copied this place can have music of its own.
+        Assert.DoesNotContain(game.PlayedSounds, sound => !sound.IsMusic);
         Assert.DoesNotContain("1", space.TopText.Split('\n')[1]);
         Assert.Null(space.Game.Views[HiddenGame.Player].FindPiece(HiddenGame.Computer));
     }

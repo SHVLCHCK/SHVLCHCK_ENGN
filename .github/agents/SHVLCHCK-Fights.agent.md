@@ -53,7 +53,7 @@ Each of these has tests.
 
 ## Rules for Common Ground
 
-A new system gets a subspace in [the new Common Ground](../../games/Spaces/docs/man/README.md#add-a-space), `games/Spaces`. These rules are for the one before it, `games/CommonGround`, which stays as long as `new --like` copies from it. It gets no new corners.
+A new system gets a subspace in [the new Common Ground](../../games/Spaces/docs/man/README.md#add-a-space), `games/Spaces`. [The Spaces agent](SHVLCHCK-Spaces.agent.md) has its rules, and those of `new` and `add`. The rules below are for the one before it, `games/CommonGround`, which stays as long as `new --like` copies from it. It gets no new corners.
 
 - **Others copy from it.** So it has no system of its own. When a corner needs one, it goes into the engine, or the corner does without. That includes everything that draws: `src/Shared` has only what connects the corners to the menus, the music and the story.
 - **No corner uses another one,** and none has more than 700 lines of C#. `CornerRulesTests` checks both. When a corner gets longer, move what another game could use into the engine, and do not raise the limit.

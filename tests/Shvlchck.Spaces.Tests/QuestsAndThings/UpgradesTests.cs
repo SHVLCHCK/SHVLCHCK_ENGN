@@ -34,6 +34,6 @@ public sealed class UpgradesTests
         Assert.Empty(space.Offered);
         Assert.Equal(1, space.Owned[first]);
         Assert.Contains("x1", space.TopText);
-        game.AssertPlayed("open");
+        game.AssertPlayed("sounds/placeholder_open.wav");
     }
 }

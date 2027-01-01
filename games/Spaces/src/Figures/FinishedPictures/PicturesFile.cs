@@ -1,8 +1,8 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
-using Shvlchck.Games.Spaces.Shared;
+using Shvlchck.Graphics;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -21,7 +21,7 @@ internal sealed record PicturesFile
     public required WalkSettings Player { get; init; }
 
     [DataValue("How much of the map the picture shows.")]
-    public required ViewSettings View { get; init; }
+    public required LevelViewSettings View { get; init; }
 
     [DataValue("The line at the top, where {animation} is what the figure does, and {cell} the number of the picture.")]
     public required string TopText { get; init; }

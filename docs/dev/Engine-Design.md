@@ -68,6 +68,7 @@ What belongs to all of them, or to none:
 |---|---|
 | [The base of the engine](systems/Engine-Base.md) | The window, the loop, input, data files, the player's files, runs without a window |
 | [Drawing](systems/Drawing.md) | Sprites, 3D shapes, cameras, texts, pixel art |
+| [New games](systems/New-Games.md) | The nearly empty game, the places that it takes from Common Ground, and the stand-ins for pictures and sounds |
 | [Exporting](systems/Exporting.md) | The commands, one program from a game, manuals, the intro, portable games |
 | [The editors](systems/Editors.md) | SFXEDTR and the shelf |
 
@@ -104,7 +105,7 @@ These hold for the whole engine. Each system's page has its own.
 src/          the engine's libraries, and src/Shared with a few lines that several compile into themselves
 tools/        the commands (Shvlchck.Cli), and programs that measure, draw pixel art or make references for tests
 build/        build settings for every program made with the engine, also outside this repository
-games/        Common Ground in games/Spaces, the one before it in games/CommonGround, Starter in games/Starter, and our newest game in games/prototypes
+games/        Common Ground in games/Spaces, the one before it in games/CommonGround, the one that a new game copies in games/Blank, Starter in games/Starter, and our newest game in games/prototypes
 editors/      SFXEDTR and the shelf
 schemas/      descriptions of the engine's data files, made from the code
 tests/        a test project for each library, game and editor

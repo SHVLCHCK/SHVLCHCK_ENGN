@@ -6,6 +6,7 @@ using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.Spaces.LightAndWeather.SkyAndWeather;
@@ -26,7 +27,7 @@ internal sealed class SkySpace : ISpace, IDisposable
     {
         this.tools = tools;
         file = tools.Data.Read(SkyFile.FileName, SkyFile.Format);
-        world = new BlockWorld(tools, file.World, file.Map, SkyFile.FileName, SkyFile.ModelsFileName);
+        world = new BlockWorld(tools.Placeholders, file.World, file.Map, SkyFile.FileName, SkyFile.ModelsFileName);
         sky = EffectSky.Load(tools.Data, SkyFile.SkyFileName);
         Day = sky.Day ?? throw DataMistake.In(SkyFile.SkyFileName, "The sky needs an hour, because the day goes by here.");
         Weather = new ChangingWeather(tools.Data, file);
@@ -52,7 +53,7 @@ internal sealed class SkySpace : ISpace, IDisposable
     public void Step(InputState input)
     {
         float seconds = 1f / tools.StepsPerSecond;
-        world.Step(input);
+        world.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"), isSlow: input.IsDown("walk-slowly"));
 
         if (input.WasPressed("change"))
         {

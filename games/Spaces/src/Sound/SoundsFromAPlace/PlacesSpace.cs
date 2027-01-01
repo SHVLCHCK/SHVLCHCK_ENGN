@@ -6,6 +6,7 @@ using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -30,9 +31,9 @@ internal sealed class PlacesSpace : ISpace, IDisposable
     {
         this.tools = tools;
         file = tools.Data.Read(PlacesFile.FileName, PlacesFile.Format);
-        map = SpaceMaps.LoadFromAbove(tools.Data, PlacesFile.FileName, file.Map);
-        Player = new Walker(map, file.Player, SpaceMaps.FindFeet(map, "player", PlacesFile.FileName), tools.StepsPerSecond);
-        camera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);
+        map = TileMap.LoadFromAbove(tools.Data, PlacesFile.FileName, file.Map);
+        Player = new Walker(map, file.Player, map.FindTile("player", PlacesFile.FileName).BottomCenter, tools.StepsPerSecond);
+        camera = file.View.CreateCamera(map.Size, Player.Feet, tools.StepsPerSecond);
         door = FindTiles("door")[0];
         fire = FindTiles("fire")[0];
         river = FindTiles("river");
@@ -50,7 +51,7 @@ internal sealed class PlacesSpace : ISpace, IDisposable
     public Vector2 Bee => beeHome + Sounds.FindBee(seconds);
 
     /// <summary>The hall is where its floor is. The door belongs to the yard.</summary>
-    public bool IsInHall => SpaceMaps.FindMark(map, Player.Feet) is "hall" or "fire";
+    public bool IsInHall => map.FindMark(Player.Feet) is "hall" or "fire";
 
     public string TopText => file.TopText.Fill(
         ("place", IsInHall ? file.HallText : file.YardText),
@@ -62,7 +63,7 @@ internal sealed class PlacesSpace : ISpace, IDisposable
     public void Step(InputState input)
     {
         seconds += 1f / tools.StepsPerSecond;
-        Player.Step(Steering.Read(input));
+        Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"));
         camera.Follow(Player.Feet, input.ScreenSize);
 
         // Nobody closes the door while standing in it.

@@ -9,6 +9,7 @@ using Shvlchck.Floating;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Physics;
+using Shvlchck.Placeholders;
 
 namespace Shvlchck.Games.Spaces.Physics.Floating;
 
@@ -77,7 +78,7 @@ internal sealed class FloatingSpace : ISpace
         // First the water, then what floats on it, and then the world.
         sea.Step(seconds);
         floating.Step(seconds);
-        Boat.Drive(Steering.Read(input), floating.GetShareInWater(Boat.Body), seconds);
+        Boat.Drive(input.GetDirection("move-left", "move-right", "move-down", "move-up"), floating.GetShareInWater(Boat.Body), seconds);
         world.Step(seconds);
         ShowSplashes();
 

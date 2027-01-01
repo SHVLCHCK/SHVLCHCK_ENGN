@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 270101_documentation
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.New.Corners;
@@ -7,7 +7,7 @@ using Shvlchck.Cli.Setup;
 namespace Shvlchck.Cli.New;
 
 /// <summary>
-/// Makes a new game from games/Starter, or from a corner of games/CommonGround. Both are real games with tests of their own, so a copy
+/// Makes a new game from games/Blank, or from a corner of games/CommonGround. Both are real games with tests of their own, so a copy
 /// always works.
 /// </summary>
 internal sealed class NewCommand(TextWriter output, TextWriter errors)
@@ -22,15 +22,17 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
     /// <param name="gameFolder">
     /// An empty or new folder outside the repository for the game. Without it, the game is made in the repository.
     /// </param>
-    /// <param name="cornerName">The corner of Common Ground from which the game starts, such as green. Without it, that is Starter.</param>
-    public int Run(string startingFolder, string name, string? gameFolder = null, string? cornerName = null)
+    /// <param name="cornerName">The corner of Common Ground from which the game starts, such as green. Without it, that is Blank.</param>
+    /// <param name="extraNames">What the game begins with, such as <c>music,best-times</c>. A corner has everything already.</param>
+    public int Run(string startingFolder, string name, string? gameFolder = null, string? cornerName = null, string? extraNames = null)
     {
         try
         {
             Workplace workplace = Workplace.FindFrom(startingFolder);
             GameName gameName = new(name);
+            IReadOnlyList<GameExtra> extras = GameExtra.Find(extraNames);
             IGameTemplate template = cornerName is null
-                ? new StarterTemplate(workplace.EngineFolder)
+                ? new BlankTemplate(workplace.EngineFolder, extras)
                 : new CornerTemplate(workplace.EngineFolder, cornerName);
 
             if (gameFolder is not null)
@@ -46,6 +48,11 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
                 throw new NewGameException(
                     "Say where the new game should be, with a folder after its name. Without one it would be made in the engine's "
                         + "folder, which a game must not change.");
+            }
+
+            if (cornerName is null)
+            {
+                WriteExtras(extras);
             }
 
             return ExitCode.Success;
@@ -90,6 +97,7 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
             Test it:           dotnet test --project {testsFolder}
             Check its data:    dotnet run --project tools/Shvlchck.Cli -- check {gameFolder}
             Look at it:        dotnet run --project tools/Shvlchck.Cli -- run {gameFolder} --steps 120 --screenshots end
+            Take a place of Common Ground, such as a fight: dotnet run --project tools/Shvlchck.Cli -- add
 
             docs/man/AI-Guide.md explains how to go on.
             """);
@@ -116,9 +124,23 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
             Check its data:    dotnet run --project engine -- check .
             Look at it:        dotnet run --project engine -- run . --steps 120 --screenshots end
             Give it to others: dotnet run --project engine -- export .
+            Take a place of Common Ground, such as a fight: dotnet run --project engine -- add
 
             {Path.Combine(engineFolder, "docs", "man", "AI-Guide.md")} explains how to go on.
             """);
+    }
+
+    /// <summary>Nobody is asked anything, so this line says what else there is.</summary>
+    private void WriteExtras(IReadOnlyList<GameExtra> extras)
+    {
+        GameExtra[] others = [.. GameExtra.All.Except(extras)];
+
+        if (others.Length > 0)
+        {
+            output.WriteLine();
+            output.WriteLine($"A new game can also begin with {string.Join(", or with ", others.Select(extra => $"{extra.Name} ({extra.About})"))}: "
+                + $"--with {string.Join(',', others.Select(extra => extra.Name))} at the end of the command.");
+        }
     }
 
     private void WriteOrigin(IGameTemplate template)

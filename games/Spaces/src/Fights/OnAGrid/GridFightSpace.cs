@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -35,7 +35,7 @@ internal sealed class GridFightSpace : ISpace
         battleFile = BattleFile.Load(tools.Data, GridFightFile.BattleFileName, fighters);
         BeginBattle();
 
-        camera = SpaceMaps.CreateStillCamera(Battle.Columns, Battle.Rows, file.TilesAround);
+        camera = Camera.CreateForMap(Battle.Columns, Battle.Rows, file.TilesAround);
         painter = new GridFightPainter(tools.Blocks);
         attackSounds = file.AttackSounds.ToDictionary(sound => sound.Key, sound => Sound.Load(tools.Data, sound.Value));
         hitSound = Sound.Load(tools.Data, file.HitSound);

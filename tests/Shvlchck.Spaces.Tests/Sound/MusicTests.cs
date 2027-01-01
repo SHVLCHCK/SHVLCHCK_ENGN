@@ -55,7 +55,11 @@ public sealed class MusicTests : IDisposable
     [Fact]
     public void LeavingEndsTheMusic()
     {
-        game.Play("wait 30 steps\npress back-to-map\nwait 2 steps");
-        Assert.All(game.PlayedSounds.Where(sound => sound.IsMusic), sound => Assert.NotNull(sound.StoppedStep));
+        game.Play("wait 30 steps");
+        string[] songs = [.. game.PlayedSounds.Where(sound => sound.IsMusic).Select(sound => sound.File)];
+        Assert.NotEmpty(songs);
+
+        game.Leave();
+        Assert.All(game.PlayedSounds.Where(sound => songs.Contains(sound.File)), sound => Assert.NotNull(sound.StoppedStep));
     }
 }

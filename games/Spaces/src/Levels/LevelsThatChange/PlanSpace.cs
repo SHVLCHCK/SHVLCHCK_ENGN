@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -6,6 +6,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.LevelPlans;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -65,7 +66,7 @@ internal sealed class PlanSpace : ISpace
 
     public void Step(InputState input)
     {
-        Player.Step(Steering.Read(input));
+        Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"));
         int way = FindWay();
 
         if (input.WasPressed("use") || (way >= 0 && Place.LeadsTo.Count == 0))
@@ -83,7 +84,7 @@ internal sealed class PlanSpace : ISpace
     public void Draw(Frame frame, float blend)
     {
         BlockPainter blocks = tools.Blocks;
-        frame.UseCamera(SpaceMaps.CreateStillCamera(Map.Columns, Map.Rows + file.PlanTilesHigh, tilesAround: 2f));
+        frame.UseCamera(Camera.CreateForMap(Map.Columns, Map.Rows + file.PlanTilesHigh, tilesAround: 2f));
         blocks.DrawMap(frame, Map);
 
         foreach (TileMark way in Ways)
@@ -129,7 +130,7 @@ internal sealed class PlanSpace : ISpace
             map.SetShape(way.Column, way.Row, TileShape.Empty);
         }
 
-        return (map, new Walker(map, file.Player, SpaceMaps.FindFeet(map, "player", PlanFile.FileName), tools.StepsPerSecond));
+        return (map, new Walker(map, file.Player, map.FindTile("player", PlanFile.FileName).BottomCenter, tools.StepsPerSecond));
     }
 
     /// <summary>Gives the number of the way on which the player stands, or -1.</summary>

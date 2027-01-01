@@ -90,6 +90,12 @@ internal sealed class GameFlow : MenuFlow<GameScreen, MenuAction>
         return Screen == GameScreen.Playing && !IsLeavingSpace(input, menuInput);
     }
 
+    /// <summary>Goes back to the map, because the space is over.</summary>
+    public void LeaveSpace()
+    {
+        Do(MenuAction.Map);
+    }
+
     private bool IsLeavingSpace(InputState input, in MenuInput menuInput)
     {
         if (!DoesSpaceKeepKeys && input.WasPressed("back-to-map"))

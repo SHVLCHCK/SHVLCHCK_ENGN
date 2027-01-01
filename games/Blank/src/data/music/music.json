@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../../schemas/music.schema.json",
+  "formatVersion": 1,
+  "song": "music/theme.song",
+  "volume": 0.7,
+  "pauseVolume": 0.35,
+  "fadeInSeconds": 1,
+  "moods": [
+    { "name": "calm", "state": "exploration" }
+  ]
+}

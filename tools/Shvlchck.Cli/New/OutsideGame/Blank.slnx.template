@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Blank.csproj" />
+  <Project Path="tests/Shvlchck.Blank.Tests.csproj" />
+</Solution>

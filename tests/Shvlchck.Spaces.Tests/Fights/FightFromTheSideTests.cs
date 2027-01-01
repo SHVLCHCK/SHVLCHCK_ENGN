@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Engine;
@@ -23,7 +23,7 @@ public sealed class FightFromTheSideTests
         game.Play("hold jump for 12 steps");
 
         Assert.True(space.Player.Feet.Y > ground + 1f);
-        game.AssertPlayed("jump");
+        game.AssertPlayed("sounds/placeholder_jump.wav");
         game.PlayUntil("wait 1 step", () => space.Character.IsOnGround);
         Assert.Equal(ground, space.Player.Feet.Y, 0.01f);
     }
@@ -44,7 +44,7 @@ public sealed class FightFromTheSideTests
 
         Assert.Equal(1, space.BeatenCount);
         Assert.Contains("Beaten: 1", space.TopText);
-        game.AssertPlayed("sword");
+        game.AssertPlayed("sounds/placeholder_sword.wav");
     }
 
     [Theory]

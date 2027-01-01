@@ -18,7 +18,7 @@ Change the data first. Most ideas need nothing else.
 | **Between areas:** which areas there are, and the fade | [placeholder_between-areas.json](../data/moving/between-areas/placeholder_between-areas.json) | [BetweenAreasSpace.cs](BetweenAreas/BetweenAreasSpace.cs) | [Shvlchck.Travel](../../../../src/Shvlchck.Travel) |
 | **Between areas:** the map and the exits of one area | [placeholder_first-area.json](../data/moving/between-areas/placeholder_first-area.json) | [Area.cs](BetweenAreas/Area.cs) | The same |
 
-The colors of all blocks are in [placeholder_blocks.json](../data/placeholder_blocks.json), and [BlockPainter.cs](../Shared/BlockPainter.cs) draws them.
+The colors of all blocks are in [placeholder_blocks.json](../data/placeholder_blocks.json), and [BlockPainter.cs](../../../../src/Shvlchck.Placeholders/BlockPainter.cs) draws them.
 
 **From blocks to pictures:** in the guide, [Draw a map seen from above](../../../../docs/man/AI-Guide.md#draw-a-map-seen-from-above) and [An animation](../../../../docs/man/AI-Guide.md#an-animation) give the map and the blocks pictures, and [Ground that fits together](../../../../docs/man/AI-Guide.md#ground-that-fits-together) does it for the view from the side.
 

@@ -39,9 +39,9 @@ internal sealed class SettingsSpace : ISpace, IDisposable
         file = tools.Data.Read(SettingsSpaceFile.FileName, SettingsSpaceFile.Format);
         screen = tools.Data.Read(SettingsSpaceFile.PageFileName, SettingsScreen.Format);
         style = tools.Data.Read(MenusFile.FileName, MenusFile.Format).Style;
-        map = SpaceMaps.LoadFromAbove(tools.Data, SettingsSpaceFile.FileName, file.Map);
-        Player = new Walker(map, file.Player, SpaceMaps.FindFeet(map, "player", SettingsSpaceFile.FileName), tools.StepsPerSecond);
-        camera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);
+        map = TileMap.LoadFromAbove(tools.Data, SettingsSpaceFile.FileName, file.Map);
+        Player = new Walker(map, file.Player, map.FindTile("player", SettingsSpaceFile.FileName).BottomCenter, tools.StepsPerSecond);
+        camera = file.View.CreateCamera(map.Size, Player.Feet, tools.StepsPerSecond);
 
         // A game gives its own player files here. Then the settings are still there at the next start.
         Settings = new SettingsKeeper(
@@ -82,7 +82,7 @@ internal sealed class SettingsSpace : ISpace, IDisposable
             return;
         }
 
-        Player.Step(Steering.Read(input));
+        Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"));
         camera.Follow(Player.Feet, input.ScreenSize);
         shake.Step(1f / tools.StepsPerSecond);
 

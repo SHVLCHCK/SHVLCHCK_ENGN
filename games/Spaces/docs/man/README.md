@@ -115,7 +115,7 @@ You can change the pictures, sounds, texts and numbers of the game.
 4. Write its part of the page beside the code: what it does, which files to change, and what usually goes wrong. Also name the section of [the guide for AI models](../../../../docs/man/AI-Guide.md) that turns its blocks into pictures.
 5. Add its tests to [the test project](../../../../tests/Shvlchck.Spaces.Tests).
 
-The tests check these rules for every place that is built: at most 300 lines of code, no use of another space, a page whose links work, and names of pictures, sounds and data that begin with `placeholder_`.
+The tests check these rules for every place that is built: at most 300 lines of code, no use of another space, a page whose links work, and names of pictures, sounds and data that begin with `placeholder_`. Another test copies each place into an empty game with [the command `add`](../../../../docs/man/Command-Line.md#add), builds it there and runs its tests. So write the names of actions in the code of the place, where `add` finds them.
 
 [placeholder_map.json](../../src/data/placeholder_map.json) has the sizes, colors and words of the map, and [placeholder_blocks.json](../../src/data/placeholder_blocks.json) the colors of the blocks and lines in every space. [placeholder_worlds.json](../../src/data/placeholder_worlds.json) has the daylight of the open worlds in 3D.
 

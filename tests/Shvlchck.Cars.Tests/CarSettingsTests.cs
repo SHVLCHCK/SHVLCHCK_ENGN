@@ -1,4 +1,4 @@
-// 261227_code
+// 270101_code
 // 261227_documentation
 using System.Text.Json.Nodes;
 using Shvlchck.Core;
@@ -151,5 +151,14 @@ public sealed class CarSettingsTests
     private static JsonNode GetPart(JsonNode node, string name)
     {
         return node is JsonArray list ? list[int.Parse(name, System.Globalization.CultureInfo.InvariantCulture)]! : node[name]!;
+    }
+
+    [Fact]
+    public void KeysBecomeWhatTheDriverDoes()
+    {
+        InputState input = new(["gas", "brake", "left", "right"]);
+        input.Advance([1f, 0f, 0.25f, 1f], mousePosition: null, new ScreenSize(640, 480));
+
+        Assert.Equal(new CarControls(Throttle: 1f, Brake: 0f, Steering: 0.75f), CarControls.Read(input, "gas", "brake", "left", "right"));
     }
 }

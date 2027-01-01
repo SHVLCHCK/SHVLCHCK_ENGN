@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Engine;
@@ -32,7 +32,7 @@ public sealed class WaterTests
         game.Play("press use\nwait 2 steps");
 
         Assert.False(lake.Water.Rings!.IsCalm);
-        game.AssertPlayed("jump");
+        game.AssertPlayed("sounds/placeholder_jump.wav");
     }
 
     [Fact]

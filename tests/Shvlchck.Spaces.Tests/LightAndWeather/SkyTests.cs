@@ -1,12 +1,15 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Engine;
 using Shvlchck.Games.Spaces;
 using Shvlchck.Games.Spaces.LightAndWeather.SkyAndWeather;
+using Shvlchck.Graphics;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Spaces.Tests.LightAndWeather;
 
 /// <summary>Lets days and weathers go by with the real data.</summary>
+[Collection(SavedPicture.CollectionName)]
 public sealed class SkyTests
 {
     [Fact]
@@ -56,5 +59,22 @@ public sealed class SkyTests
         Assert.Equal(0, space.FootprintCount);
         game.Play("hold move-down for 30 steps");
         Assert.InRange(space.FootprintCount, 2, 8);
+    }
+
+    [Fact]
+    public void TheNightIsDarkerThanTheDay()
+    {
+        _ = SavedPicture.Draw(() =>
+        {
+            using HeadlessGame<SpacesGame> game = SpaceGames.Start("light-and-weather/sky-and-weather", canTakeScreenshots: true);
+            SkySpace space = game.Get<SkySpace>();
+            float day = PictureComparison.MeasureBrightness(game.TakeScreenshot());
+            game.PlayUntil("hold use for 10 steps", () => space.Day.Hours is > 0f and < 1f);
+            Image picture = game.TakeScreenshot();
+            float night = PictureComparison.MeasureBrightness(picture);
+
+            Assert.True(night < day * 0.6f, $"By day, the picture is {day} bright, and at night {night}.");
+            return picture;
+        });
     }
 }

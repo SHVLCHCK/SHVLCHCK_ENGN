@@ -5,6 +5,7 @@ using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -33,8 +34,8 @@ internal sealed class LampsSpace : ISpace, IDisposable
     {
         this.tools = tools;
         file = tools.Data.Read(LampsFile.FileName, LampsFile.Format);
-        world = new BlockWorld(tools, file.World, file.Map, LampsFile.FileName, LampsFile.ModelsFileName);
-        flatCamera = file.View.CreateCamera(world.Map, world.Player.Feet, tools.StepsPerSecond);
+        world = new BlockWorld(tools.Placeholders, file.World, file.Map, LampsFile.FileName, LampsFile.ModelsFileName);
+        flatCamera = file.View.CreateCamera(world.Map.Size, world.Player.Feet, tools.StepsPerSecond);
         lamps = [.. world.Map.Marks.Where(mark => file.Lamps.ContainsKey(mark.Name)).Select(mark => (mark, file.Lamps[mark.Name]))];
         moon = new Light
         {
@@ -63,7 +64,7 @@ internal sealed class LampsSpace : ISpace, IDisposable
     public void Step(InputState input)
     {
         seconds += 1.0 / tools.StepsPerSecond;
-        world.Step(input);
+        world.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"), isSlow: input.IsDown("walk-slowly"));
         flatCamera.Follow(Player.Feet, input.ScreenSize);
         IsFlat ^= input.WasPressed("change");
 

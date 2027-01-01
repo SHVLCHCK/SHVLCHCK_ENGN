@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Engine;
@@ -25,7 +25,7 @@ public sealed class PlanningTests
         Assert.InRange(space.Situation.Points[1], 1, 3);
         Assert.Equal(0, space.Situation.Points[0]);
         Assert.True(space.SituationsLookedAt > 50);
-        game.AssertPlayed("open");
+        game.AssertPlayed("sounds/placeholder_open.wav");
     }
 
     [Fact]

@@ -5,6 +5,7 @@ using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 
 namespace Shvlchck.Games.Spaces.LightAndWeather.Materials;
 

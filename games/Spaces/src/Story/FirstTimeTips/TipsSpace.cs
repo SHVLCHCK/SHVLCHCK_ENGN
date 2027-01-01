@@ -5,6 +5,7 @@ using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -33,11 +34,11 @@ internal sealed class TipsSpace : ISpace
     {
         this.tools = tools;
         file = tools.Data.Read(TipsSpaceFile.FileName, TipsSpaceFile.Format);
-        map = SpaceMaps.LoadFromAbove(tools.Data, TipsSpaceFile.FileName, file.Map);
+        map = TileMap.LoadFromAbove(tools.Data, TipsSpaceFile.FileName, file.Map);
         Tips = Shvlchck.Tips.FirstTimeTips.Load(
             tools.Data, TipsSpaceFile.TipsFileName, new SafePlayerFiles(tools.PlayerFiles), tools.StepsPerSecond, TipNames);
-        Player = new Walker(map, file.Player, SpaceMaps.FindFeet(map, "player", TipsSpaceFile.FileName), tools.StepsPerSecond);
-        camera = SpaceMaps.CreateStillCamera(map.Columns, map.Rows, tilesAround: 1f);
+        Player = new Walker(map, file.Player, map.FindTile("player", TipsSpaceFile.FileName).BottomCenter, tools.StepsPerSecond);
+        camera = Camera.CreateForMap(map.Columns, map.Rows, tilesAround: 1f);
         takeSound = Sound.Load(tools.Data, file.TakeSound);
         left = [.. map.Marks.Where(mark => mark.Name is Thing or Door or Danger)];
     }
@@ -65,7 +66,7 @@ internal sealed class TipsSpace : ISpace
 
     public void Step(InputState input)
     {
-        Vector2 way = Steering.Read(input);
+        Vector2 way = input.GetDirection("move-left", "move-right", "move-down", "move-up");
         hasWalked |= way != Vector2.Zero;
         Player.Step(way, isSlow: input.IsDown("walk-slowly"));
 

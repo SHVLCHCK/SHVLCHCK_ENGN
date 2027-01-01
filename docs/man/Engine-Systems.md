@@ -31,7 +31,7 @@ Before writing any code, list every system that the game needs and find each one
 
 Never build a missing system in the game, also not a small one, and also not when the description of the game asks for it. Never copy one from an older game. When the game is done, list every system that is in its own code. There should be none.
 
-**The one game to copy from is [Common Ground](../../games/Spaces/docs/man/README.md).** It has a small space for each of the systems on this page, and none of its own, also none that draw. [A new game can also start from a corner](AI-Guide.md#start-from-a-corner) of the Common Ground before it, and [this table](AI-Guide.md#fights-and-enemies) says which parts each kind of game needs.
+**The one game to copy from is [Common Ground](../../games/Spaces/docs/man/README.md).** It has a small space for each of the systems on this page, and none of its own, also none that draw. [The command `add`](Command-Line.md#add) copies a space into your game, where it works right away. [This table](AI-Guide.md#fights-and-enemies) says which parts each kind of game needs.
 
 ## A system or a rule of the game?
 
@@ -99,6 +99,8 @@ These change nothing: giving a system another name, building only a small part o
 | The boxes of a fight above the picture, and warnings on the ground | `Shvlchck.FightViews` | [See the boxes of a fight](AI-Guide.md#see-the-boxes-of-a-fight) | |
 | Drawing a map seen from above: the ground, walls, things, fences that join by themselves, and everybody in the right order. The ground of a level seen from the side | `Shvlchck.MapViews` | [Draw a map seen from above](AI-Guide.md#draw-a-map-seen-from-above) | The pictures themselves. [The library](Pictures.md) has some |
 | 161 pictures for any game: people, animals, houses, plants, a fence, things and grounds, and a command that copies one into your game | `PicturePieces` in `Shvlchck.Graphics`, and `Shvlchck.MapViews` for maps | [Pictures from the library](AI-Guide.md#pictures-from-the-library) | Realistic pictures, and cartoons seen from above |
+| Somebody from the library who stands and walks on a map seen from above | `WalkingPicture` in `Shvlchck.MapViews` | [A picture instead of a block](AI-Guide.md#a-picture-instead-of-a-block) | Swings and hits. `Shvlchck.FightViews` shows those |
+| Blocks, lines, plain cards and plain worlds, until the game has pictures | `Shvlchck.Placeholders` | [Take places from Common Ground](AI-Guide.md#take-places-from-common-ground) | Looking finished. [`placeholders`](Command-Line.md#placeholders) lists where a game still uses them |
 | Rooms in 3D from a tile map, with pillars, pits, models and things along the walls | `Shvlchck.MapRooms` | [A room from a map](AI-Guide.md#a-room-from-a-map) | [Limits](AI-Guide.md#what-the-parts-for-rooms-in-3d-cannot-do), such as stairs |
 | People and animals of parts that move at their joints and look in every direction, and a command that makes plain ones from blocks | `Shvlchck.JointedFigures` | [Somebody with joints](AI-Guide.md#somebody-with-joints) | Figures as one mesh, and feet that find uneven ground |
 | Pictures that stand in a lit world, and soft shadows below them | `Sprite.CreateStanding` and `SoftSpot` in `Shvlchck.Graphics` | [Sprites that stand in a 3D world](AI-Guide.md#sprites-that-stand-in-a-3d-world) | |
@@ -176,7 +178,7 @@ Engine version: <the version on the badge in the engine's README.md>
 
 ## A game that begins as a copy
 
-The best copy is made by [`new` with `--like`](Command-Line.md#start-from-a-corner-of-common-ground), from a corner of the Common Ground in `games/CommonGround`. It has only the engine's systems.
+The best way is not to copy a whole game. Make a nearly empty one with [`new`](Command-Line.md#new), and copy the places of Common Ground that it needs with [`add`](Command-Line.md#add). All of them have only the engine's systems. [`new` with `--like`](Command-Line.md#start-from-a-corner-of-the-old-common-ground) is the older way, from a corner of the Common Ground in `games/CommonGround`.
 
 The rule is the same for a game that somebody starts by copying another one from `games/`. A prototype that is copied to `games/<Name>` ends up one folder less deep, so every path in it that leads out of the game's folder needs one `../` less. A copy may keep what the copied game has, and you may change its rules, data, levels, texts and pictures. Do not add a system that the engine does not have, do not bring one over from another game, and do not grow one that came with the copy. In the list at the end, name the systems that came with the copy.
 

@@ -1,10 +1,11 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -24,11 +25,11 @@ internal sealed class TilesSpace : ISpace, IGroundTiles
     {
         this.tools = tools;
         file = tools.Data.Read(TilesFile.FileName, TilesFile.Format);
-        Map = SpaceMaps.LoadFromAbove(tools.Data, TilesFile.FileName, file.Map);
+        Map = TileMap.LoadFromAbove(tools.Data, TilesFile.FileName, file.Map);
         grounds = Map.Marks.Where(mark => file.Grounds.ContainsKey(mark.Name)).ToDictionary(mark => (mark.Column, mark.Row), mark => mark.Name);
         layout = new GroundLayout(this);
-        Player = new Walker(Map, file.Player, SpaceMaps.FindFeet(Map, "player", TilesFile.FileName), tools.StepsPerSecond);
-        camera = file.View.CreateCamera(Map, Player.Feet, tools.StepsPerSecond);
+        Player = new Walker(Map, file.Player, Map.FindTile("player", TilesFile.FileName).BottomCenter, tools.StepsPerSecond);
+        camera = file.View.CreateCamera(Map.Size, Player.Feet, tools.StepsPerSecond);
         buildSound = Sound.Load(tools.Data, file.BuildSound);
     }
 
@@ -72,7 +73,7 @@ internal sealed class TilesSpace : ISpace, IGroundTiles
 
     public void Step(InputState input)
     {
-        Player.Step(Steering.Read(input));
+        Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"));
         camera.Follow(Player.Feet, input.ScreenSize);
 
         if (input.WasPressed("use") && CanBuild)

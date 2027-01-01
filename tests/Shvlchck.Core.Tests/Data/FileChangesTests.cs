@@ -46,6 +46,29 @@ public sealed class FileChangesTests : IDisposable
         Assert.Equal(["blocked.txt", "old.txt"], Directory.EnumerateFileSystemEntries(folder).Select(Path.GetFileName).Order());
     }
 
+    [Fact]
+    public void ADeletedFileIsBackUnlessTheChangesAreKept()
+    {
+        File.WriteAllBytes(PathTo("old.txt"), [7]);
+
+        using (FileChanges changes = new())
+        {
+            changes.Delete(PathTo("old.txt"));
+            changes.Delete(PathTo("never-there.txt"));
+            Assert.False(File.Exists(PathTo("old.txt")));
+        }
+
+        Assert.Equal([7], File.ReadAllBytes(PathTo("old.txt")));
+
+        using (FileChanges changes = new())
+        {
+            changes.Delete(PathTo("old.txt"));
+            changes.Keep();
+        }
+
+        Assert.False(File.Exists(PathTo("old.txt")));
+    }
+
     private string PathTo(string name)
     {
         return Path.Combine(folder, name);

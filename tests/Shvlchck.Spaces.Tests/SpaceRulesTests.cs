@@ -139,10 +139,10 @@ public sealed partial class SpaceRulesTests
                 && !Path.GetRelativePath(folder, file).StartsWith("bin", StringComparison.Ordinal));
     }
 
-    /// <summary>Empty lines and comments are free, so that nobody saves on them.</summary>
+    /// <summary>Empty lines and comments are free, so that nobody saves on them. The names of the libraries are free too, because using more of them is good.</summary>
     private static int CountLinesOfCode(string file)
     {
-        return File.ReadLines(file).Count(line => line.Trim() is { Length: > 0 } text && !text.StartsWith("//", StringComparison.Ordinal));
+        return File.ReadLines(file).Count(line => line.Trim() is { Length: > 0 } text && !text.StartsWith("//", StringComparison.Ordinal) && !text.StartsWith("using Shvlchck.", StringComparison.Ordinal));
     }
 
     [GeneratedRegex(@"^namespace ([\w.]+);", RegexOptions.Multiline)]

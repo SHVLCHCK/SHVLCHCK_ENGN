@@ -1,8 +1,8 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
-using Shvlchck.Games.Spaces.Shared;
+using Shvlchck.Graphics;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spaces.Moving.RunAndJump;
@@ -17,7 +17,7 @@ internal sealed record RunAndJumpFile
         "run-and-jump", version: 1, "Running and jumping on a map that is seen from the side.", RunAndJumpJson.Default.RunAndJumpFile);
 
     [DataValue("How much of the map the picture shows.")]
-    public required ViewSettings View { get; init; }
+    public required LevelViewSettings View { get; init; }
 
     [DataValue("The line at the top.")]
     public required string TopText { get; init; }

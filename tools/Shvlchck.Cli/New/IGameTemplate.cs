@@ -5,7 +5,7 @@ namespace Shvlchck.Cli.New;
 /// <summary>A real game of this repository from which new games are made.</summary>
 internal interface IGameTemplate
 {
-    /// <summary>Gets the folder of the template, from the engine's folder, such as games/Starter.</summary>
+    /// <summary>Gets the folder of the template, from the engine's folder, such as games/Blank.</summary>
     string Folder { get; }
 
     /// <summary>Gets the file with the texts that name keys while the player plays, from the game's folder.</summary>

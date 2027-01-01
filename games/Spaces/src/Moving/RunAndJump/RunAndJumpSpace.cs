@@ -28,8 +28,8 @@ internal sealed class RunAndJumpSpace : ISpace
         PlatformerSettings feel = PlatformerSettings.Load(tools.Data, RunAndJumpFile.FeelFileName, tools.StepsPerSecond);
         size = new Vector2(feel.Box.TilesWide, feel.Box.TilesHigh);
         Player = new PlatformerCharacter(
-            map, feel, SpaceMaps.FindFeet(map, "player", RunAndJumpFile.FileName), tools.StepsPerSecond);
-        camera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);
+            map, feel, map.FindTile("player", RunAndJumpFile.FileName).BottomCenter, tools.StepsPerSecond);
+        camera = file.View.CreateCamera(map.Size, Player.Feet, tools.StepsPerSecond);
         jumpSound = Sound.Load(tools.Data, file.JumpSound);
     }
 

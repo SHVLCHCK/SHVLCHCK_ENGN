@@ -22,7 +22,7 @@ Change the data first. Most ideas need nothing else.
 | **Floating:** the crates, the camera and how far you can go | [placeholder_floating.json](../data/physics/floating/placeholder_floating.json) | [FloatingSpace.cs](Floating/FloatingSpace.cs) | [Shvlchck.Floating](../../../../src/Shvlchck.Floating) |
 | **Floating:** the boat, its size, weight, motor and rudder | The same, at `boat` | [Boat.cs](Floating/Boat.cs) | The same |
 | **Floating:** how high and long the waves are, and the color of the sea | [placeholder_sea.json](../data/physics/floating/placeholder_sea.json), which SFXEDTR can open | The same | [Shvlchck.Effects](../../../../src/Shvlchck.Effects) |
-| The sky, the haze and the sun | [placeholder_worlds.json](../data/placeholder_worlds.json) | [WorldPainter.cs](../Shared/WorldPainter.cs) | [Shvlchck.Graphics](../../../../src/Shvlchck.Graphics) |
+| The sky, the haze and the sun | [placeholder_worlds.json](../data/placeholder_worlds.json) | [WorldPainter.cs](../../../../src/Shvlchck.Placeholders/WorldPainter.cs) | [Shvlchck.Graphics](../../../../src/Shvlchck.Graphics) |
 
 **From blocks to pictures:** in the guide, [Physics](../../../../docs/man/AI-Guide.md#physics) and [Waves, rivers and things that float](../../../../docs/man/AI-Guide.md#waves-rivers-and-things-that-float) have more about the rules, [Metal, glass, wood and ground](../../../../docs/man/AI-Guide.md#metal-glass-wood-and-ground) gives balls, boats and crates a material, and [Play an effect from the library](../../../../docs/man/AI-Guide.md#play-an-effect-from-the-library) adds foam and splashes.
 

@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -6,6 +6,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Music;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -30,9 +31,9 @@ internal sealed class MusicSpace : ISpace, IDisposable
     {
         this.tools = tools;
         file = tools.Data.Read(MusicSpaceFile.FileName, MusicSpaceFile.Format);
-        map = SpaceMaps.LoadFromAbove(tools.Data, MusicSpaceFile.FileName, file.Map);
+        map = TileMap.LoadFromAbove(tools.Data, MusicSpaceFile.FileName, file.Map);
         Player = new Walker(map, file.Player, FindFeet("player"), tools.StepsPerSecond);
-        camera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);
+        camera = file.View.CreateCamera(map.Size, Player.Feet, tools.StepsPerSecond);
         followers = [.. file.Followers.Select(settings => (
             settings,
             new Walker(map, settings.Walk, FindFeet(settings.Mark), tools.StepsPerSecond),
@@ -55,12 +56,14 @@ internal sealed class MusicSpace : ISpace, IDisposable
 
     public string HelpText => file.HelpText;
 
+    public bool HasOwnMusic => true;
+
     /// <summary>At home, nobody follows the player.</summary>
-    public bool IsAtHome => SpaceMaps.FindMark(map, Player.Feet) == Home;
+    public bool IsAtHome => map.FindMark(Player.Feet) == Home;
 
     public void Step(InputState input)
     {
-        Player.Step(Steering.Read(input));
+        Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"));
         camera.Follow(Player.Feet, input.ScreenSize);
         Music.SetMood(Home, IsAtHome);
 
@@ -166,6 +169,6 @@ internal sealed class MusicSpace : ISpace, IDisposable
 
     private Vector2 FindFeet(string mark)
     {
-        return SpaceMaps.FindFeet(map, mark, MusicSpaceFile.FileName);
+        return map.FindTile(mark, MusicSpaceFile.FileName).BottomCenter;
     }
 }

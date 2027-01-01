@@ -7,6 +7,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Physics;
+using Shvlchck.Placeholders;
 using Shvlchck.Roads;
 
 namespace Shvlchck.Games.Spaces.Racing.Driving;
@@ -61,7 +62,7 @@ internal sealed class DrivingSpace : ISpace, IDisposable
     public void Step(InputState input)
     {
         float seconds = 1f / tools.StepsPerSecond;
-        StepCar(RoadWorld.ReadControls(input), seconds);
+        StepCar(CarControls.Read(input, "move-up", "move-down", "move-left", "move-right"), seconds);
 
         if (input.WasPressed("use") || Car.Body.Position.Y < Land.LowestHeight - DeepestFall)
         {

@@ -10,6 +10,7 @@ using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
 using Shvlchck.Physics;
+using Shvlchck.Placeholders;
 using Shvlchck.Races;
 using Shvlchck.RaceViews;
 using Shvlchck.Records;
@@ -170,7 +171,7 @@ internal sealed class RaceSpace : ISpace, IDisposable
         Racer player = Race.Player;
         int putBackBefore = player.PutBackCount;
         float countdownBefore = Race.SecondsUntilStart;
-        Race.Step(RoadWorld.ReadControls(input), seconds);
+        Race.Step(CarControls.Read(input, "move-up", "move-down", "move-left", "move-right"), seconds);
 
         if (input.WasPressed("use") && !player.HasFinished)
         {

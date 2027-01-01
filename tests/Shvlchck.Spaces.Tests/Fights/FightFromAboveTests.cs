@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Engine;
@@ -26,8 +26,8 @@ public sealed class FightFromAboveTests
 
         game.PlayUntil("wait 1 step", () => space.Fight.Shots.Length == 0);
         Assert.Equal(1, CountLostHealth(space));
-        AssertPlayed(game, "shot");
-        AssertPlayed(game, "hit");
+        AssertPlayed(game, "sounds/placeholder_shot.wav");
+        AssertPlayed(game, "sounds/placeholder_hit.wav");
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class FightFromAboveTests
 
         // The fireball takes one health and its explosion two, which is all that a red block has.
         Assert.Equal(1, space.BeatenCount);
-        AssertPlayed(game, "explosion");
+        AssertPlayed(game, "sounds/placeholder_explosion.wav");
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed class FightFromAboveTests
 
         Assert.Equal(0, space.Fight.Shots.Length);
         Assert.Equal(2, CountLostHealth(space));
-        AssertPlayed(game, "lightning");
+        AssertPlayed(game, "sounds/placeholder_lightning.wav");
     }
 
     [Fact]
@@ -71,8 +71,8 @@ public sealed class FightFromAboveTests
         Assert.Equal(health, space.Player.Health);
         game.PlayUntil("wait 1 step", () => space.Player.Health < health);
 
-        AssertPlayed(game, "warning");
-        AssertPlayed(game, "hurt");
+        AssertPlayed(game, "sounds/placeholder_warning.wav");
+        AssertPlayed(game, "sounds/placeholder_hurt.wav");
     }
 
     [Fact]
@@ -85,8 +85,8 @@ public sealed class FightFromAboveTests
 
         Assert.Equal(1, space.BeatenCount);
         Assert.Contains("Beaten: 1", space.TopText);
-        AssertPlayed(game, "sword");
-        AssertPlayed(game, "beaten");
+        AssertPlayed(game, "sounds/placeholder_sword.wav");
+        AssertPlayed(game, "sounds/placeholder_beaten.wav");
 
         game.PlayUntil("wait 1 step", () => FindEnemies(space).Length < all);
 
@@ -135,6 +135,6 @@ public sealed class FightFromAboveTests
 
     private static void AssertPlayed(HeadlessGame<SpacesGame> game, string sound)
     {
-        Assert.Contains(game.PlayedSounds, played => played.File == $"sounds/placeholder_{sound}.wav");
+        Assert.Contains(game.PlayedSounds, played => played.File == sound);
     }
 }

@@ -40,6 +40,7 @@ using Shvlchck.Games.Spaces.Story.Talking;
 using Shvlchck.Games.Spaces.TheComputersTurn.Planning;
 using Shvlchck.Games.Spaces.TheComputersTurn.WhatEachSideHasSeen;
 using Shvlchck.Games.Spaces.TheCrowd;
+using Shvlchck.Placeholders;
 using Shvlchck.Tests.Shared;
 using FigurePicturesFile = Shvlchck.Games.Spaces.Figures.FinishedPictures.PicturesFile;
 using PlainPicturesFile = Shvlchck.Games.Spaces.Art.PicturesFile;
@@ -56,14 +57,12 @@ public sealed class SchemaTests
         SavedSchema.AssertAreCurrent(
             (MenusFile.Format.CreateSchema(), $"{Folder}/menus.schema.json"),
             (MapLook.Format.CreateSchema(), $"{Folder}/map.schema.json"),
-            (BlocksLook.Format.CreateSchema(), $"{Folder}/blocks.schema.json"),
             (FromAboveFile.Format.CreateSchema(), $"{Folder}/from-above.schema.json"),
             (RunAndJumpFile.Format.CreateSchema(), $"{Folder}/run-and-jump.schema.json"),
             (BetweenAreasFile.Format.CreateSchema(), $"{Folder}/between-areas.schema.json"),
             (AreaFile.Format.CreateSchema(), $"{Folder}/area.schema.json"),
             (FightFromAboveFile.Format.CreateSchema(), $"{Folder}/fight-from-above.schema.json"),
             (QuestFile.Format.CreateSchema(), $"{Folder}/quest-map.schema.json"),
-            (RoomsLook.Format.CreateSchema(), $"{Folder}/rooms.schema.json"),
             (PlainPicturesFile.Format.CreateSchema(), $"{Folder}/plain-pictures.schema.json"),
             (FightFromTheSideFile.Format.CreateSchema(), $"{Folder}/side-fight.schema.json"),
             (GridFightFile.Format.CreateSchema(), $"{Folder}/grid-fight.schema.json"),
@@ -81,10 +80,8 @@ public sealed class SchemaTests
             (JointsFile.Format.CreateSchema(), $"{Folder}/joints.schema.json"),
             (PlanningFile.Format.CreateSchema(), $"{Folder}/planning.schema.json"),
             (HiddenGameFile.Format.CreateSchema(), $"{Folder}/what-each-side-has-seen.schema.json"),
-            (WorldsLook.Format.CreateSchema(), $"{Folder}/worlds.schema.json"),
             (DrivingFile.Format.CreateSchema(), $"{Folder}/driving.schema.json"),
             (RaceFile.Format.CreateSchema(), $"{Folder}/a-race.schema.json"),
-            (CardsLook.Format.CreateSchema(), $"{Folder}/plain-cards.schema.json"),
             (DeckAndHandFile.Format.CreateSchema(), $"{Folder}/deck-and-hand.schema.json"),
             (CountingFile.Format.CreateSchema(), $"{Folder}/counting-cards.schema.json"),
             (BallsFile.Format.CreateSchema(), $"{Folder}/balls.schema.json"),

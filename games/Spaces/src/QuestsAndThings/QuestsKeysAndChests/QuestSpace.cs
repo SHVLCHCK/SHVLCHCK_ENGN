@@ -7,6 +7,7 @@ using Shvlchck.Finds;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using Shvlchck.Placeholders;
 using Shvlchck.Quests;
 using Shvlchck.SavedGames;
 using Shvlchck.TileMaps;
@@ -31,7 +32,7 @@ internal sealed class QuestSpace : ISpace
         file = tools.Data.Read(QuestFile.FileName, QuestFile.Format);
         FindsFile finds = FindsFile.Load(tools.Data, QuestFile.FindsFileName);
         QuestsFile quests = QuestsFile.Load(tools.Data, QuestFile.QuestsFileName);
-        map = SpaceMaps.LoadFromAbove(tools.Data, QuestFile.FileName, file.Map);
+        map = TileMap.LoadFromAbove(tools.Data, QuestFile.FileName, file.Map);
         CheckThatQuestsCanBeDone(finds, quests, map.Copy());
 
         // The memory knows what is open and done. A game that saves gives it a saved game here.
@@ -40,8 +41,8 @@ internal sealed class QuestSpace : ISpace
         Places = new ChestsAndDoors(Carried, map);
         Quests = new QuestLog(quests, memory);
 
-        Player = new Walker(map, file.Player, SpaceMaps.FindFeet(map, "player", QuestFile.FileName), tools.StepsPerSecond);
-        camera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);
+        Player = new Walker(map, file.Player, map.FindTile("player", QuestFile.FileName).BottomCenter, tools.StepsPerSecond);
+        camera = file.View.CreateCamera(map.Size, Player.Feet, tools.StepsPerSecond);
         message = new Notice((int)(file.SecondsOfMessage * tools.StepsPerSecond));
         openSound = Sound.Load(tools.Data, file.OpenSound);
         lockedSound = Sound.Load(tools.Data, file.LockedSound);
@@ -73,7 +74,7 @@ internal sealed class QuestSpace : ISpace
     public void Step(InputState input)
     {
         message.Step();
-        Player.Step(Steering.Read(input));
+        Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"));
 
         if (input.WasPressed("use") && Places.FindNear(Player.Feet, file.WithinTiles) is ChestOrDoor near)
         {

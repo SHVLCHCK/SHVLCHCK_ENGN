@@ -10,8 +10,8 @@ using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Cli.Tests;
 
-/// <summary>Makes new games from the real games/Starter, in a temporary folder that looks like the repository.</summary>
-/// <remarks>Building such a game takes long, so no test does it. Starter itself is built and tested, and a copy only has other names.</remarks>
+/// <summary>Makes new games from the real games/Blank, in a temporary folder that looks like the repository.</summary>
+/// <remarks>Building such a game takes long, so OutsideGameBuildTests does it once. Blank itself is built and tested, and a copy only has other names and less in it.</remarks>
 public sealed class NewCommandTests : IDisposable
 {
     private const string Solution = """
@@ -33,13 +33,13 @@ public sealed class NewCommandTests : IDisposable
     {
         File.WriteAllText(folder.PathTo("Shvlchck.slnx"), Solution);
 
-        // The manual of Starter has links to the two pages of the engine.
+        // The manual of Blank has links to the two pages of the engine.
         RepositoryCopy.Add(
-            folder, "schemas", "games/Starter", "tests/Shvlchck.Starter.Tests", "docs/man/Exporting.md", "docs/dev/DEVELOPMENT.md");
-        Directory.CreateDirectory(folder.PathTo("games", "Starter", "src", "bin"));
-        Directory.CreateDirectory(folder.PathTo("games", "Starter", "release"));
-        File.WriteAllText(folder.PathTo("games", "Starter", "src", "bin", "Starter.dll"), "");
-        File.WriteAllText(folder.PathTo("games", "Starter", "release", "Starter.zip"), "");
+            folder, "schemas", "games/Blank", "tests/Shvlchck.Blank.Tests", "docs/man/Exporting.md", "docs/dev/DEVELOPMENT.md");
+        Directory.CreateDirectory(folder.PathTo("games", "Blank", "src", "bin"));
+        Directory.CreateDirectory(folder.PathTo("games", "Blank", "release"));
+        File.WriteAllText(folder.PathTo("games", "Blank", "src", "bin", "Blank.dll"), "");
+        File.WriteAllText(folder.PathTo("games", "Blank", "release", "Blank.zip"), "");
     }
 
     public void Dispose()
@@ -57,10 +57,9 @@ public sealed class NewCommandTests : IDisposable
             .. Directory.GetFiles(folder.PathTo("games", "SpaceRocks"), "*", SearchOption.AllDirectories),
             .. Directory.GetFiles(folder.PathTo("tests", "Shvlchck.SpaceRocks.Tests"), "*", SearchOption.AllDirectories),
         ];
-        Assert.DoesNotContain(files, file => file.Contains("Starter", StringComparison.Ordinal));
+        Assert.DoesNotContain(files, file => Path.GetFileName(file).Contains("Blank", StringComparison.Ordinal));
         Assert.DoesNotContain(files, file => file.EndsWith(".dll", StringComparison.Ordinal));
-        Assert.All(files.Where(IsText), file =>
-            Assert.DoesNotContain("starter", File.ReadAllText(file), StringComparison.OrdinalIgnoreCase));
+        Assert.All(files.Where(IsText), file => Assert.DoesNotMatch("Blank|Only with the", File.ReadAllText(file)));
         Assert.Contains("namespace Shvlchck.Games.SpaceRocks;", File.ReadAllText(folder.PathTo("games", "SpaceRocks", "src", "SpaceRocksGame.cs")));
         Assert.Contains(
             "../../games/SpaceRocks/src/SpaceRocks.csproj",
@@ -77,24 +76,24 @@ public sealed class NewCommandTests : IDisposable
         using GameData data = GameData.OpenFolder(Path.Combine(gameFolder, "src", "data"));
         Assert.Equal(("space-rocks", "Space Rocks"), (data.ReadGameFile().Id, data.ReadGameFile().Title));
         Assert.Contains("\"heading\": \"Space Rocks\"", System.Text.Encoding.UTF8.GetString(data.ReadBytes("menus.json")));
-        Assert.Equal(
-            File.ReadAllBytes(folder.PathTo("games", "Starter", "src", "data", "art", "parts.png")), data.ReadBytes("art/parts.png"));
+        string font = Path.Combine("src", "data", "fonts", "plain.png");
+        Assert.Equal(File.ReadAllBytes(folder.PathTo("games", "Blank", font)), File.ReadAllBytes(Path.Combine(gameFolder, font)));
     }
 
-    /// <summary>The name of the new game can contain the name of Starter, which must not be replaced a second time.</summary>
+    /// <summary>The name of the new game can contain the name of the template, which must not be replaced a second time.</summary>
     [Fact]
-    public void ANameThatBeginsWithStarterKeepsItsTitle()
+    public void ANameThatBeginsWithBlankKeepsItsTitle()
     {
-        Run("StarterKit");
-        string gameFolder = folder.PathTo("games", "StarterKit");
+        Run("BlankPages");
+        string gameFolder = folder.PathTo("games", "BlankPages");
 
         using GameData data = GameData.OpenFolder(Path.Combine(gameFolder, "src", "data"));
-        Assert.Equal(("starter-kit", "Starter Kit"), (data.ReadGameFile().Id, data.ReadGameFile().Title));
-        Assert.Contains("\"heading\": \"Starter Kit\"", System.Text.Encoding.UTF8.GetString(data.ReadBytes("menus.json")));
+        Assert.Equal(("blank-pages", "Blank Pages"), (data.ReadGameFile().Id, data.ReadGameFile().Title));
+        Assert.Contains("\"heading\": \"Blank Pages\"", System.Text.Encoding.UTF8.GetString(data.ReadBytes("menus.json")));
         string manual = File.ReadAllText(Path.Combine(gameFolder, "docs", "man", "README.md"));
-        Assert.StartsWith("# Starter Kit", manual);
-        Assert.Contains("dotnet run --project games/StarterKit/src", manual);
-        Assert.Contains("namespace Shvlchck.Games.StarterKit;", File.ReadAllText(Path.Combine(gameFolder, "src", "StarterKitGame.cs")));
+        Assert.StartsWith("# Blank Pages", manual);
+        Assert.Contains("dotnet run --project games/BlankPages/src", manual);
+        Assert.Contains("namespace Shvlchck.Games.BlankPages;", File.ReadAllText(Path.Combine(gameFolder, "src", "BlankPagesGame.cs")));
     }
 
     [Fact]
@@ -132,23 +131,55 @@ public sealed class NewCommandTests : IDisposable
     }
 
     [Fact]
-    public void TheCartridgeOfStarterStaysWithStarter()
+    public void ANewGameHasNothingThatNobodyAskedFor()
     {
-        string starterManualPath = folder.PathTo("games", "Starter", "docs", "man", "README.md");
-        string starterManual = File.ReadAllText(starterManualPath);
-
         Run("SpaceRocks");
 
-        string gameFolder = folder.PathTo("games", "SpaceRocks");
-        Assert.DoesNotContain(
-            Directory.GetFiles(gameFolder, "*", SearchOption.AllDirectories),
-            file => file.Contains("Cartridge", StringComparison.OrdinalIgnoreCase));
-        string manual = File.ReadAllText(Path.Combine(gameFolder, "docs", "man", "README.md"));
-        Assert.DoesNotContain("<div", manual);
-        Assert.DoesNotContain("<img", manual);
-        Assert.Contains("## Controls", manual);
-        Assert.Equal(starterManual, File.ReadAllText(starterManualPath));
-        Assert.True(File.Exists(folder.PathTo("games", "Starter", "img", "Starter-Cartridge.png")));
+        string source = folder.PathTo("games", "SpaceRocks", "src");
+        Assert.Equal(["BestTimes", "music", "pictures"], ExtraFolders().Except(FindFolders(source)).Order(StringComparer.Ordinal));
+        Assert.DoesNotContain("Shvlchck.Music", File.ReadAllText(Path.Combine(source, "SpaceRocks.csproj")));
+        Assert.DoesNotContain("musicVolume", File.ReadAllText(Path.Combine(source, "data", "settings-page.json")));
+    }
+
+    [Theory]
+    [InlineData("music", "music")]
+    [InlineData("best-times", "BestTimes")]
+    [InlineData("pictures", "pictures")]
+    [InlineData("music,best-times,pictures", "BestTimes", "music", "pictures")]
+    public void ANewGameHasTheExtrasThatSomebodyAskedFor(string extras, params string[] expectedFolders)
+    {
+        Assert.Equal(ExitCode.Success, new NewCommand(output, errors).Run(folder.FullPath, "SpaceRocks", null, null, extras));
+
+        string source = folder.PathTo("games", "SpaceRocks", "src");
+        Assert.Equal(expectedFolders, ExtraFolders().Intersect(FindFolders(source)).Order(StringComparer.Ordinal));
+        Assert.Equal(ExitCode.Success, new CheckCommand(output, errors).Run(source));
+        Assert.Equal(extras.Contains("music"), File.ReadAllText(Path.Combine(source, "SpaceRocks.csproj")).Contains("Shvlchck.Music"));
+        Assert.Equal(extras.Count(letter => letter == ',') < 2, output.ToString().Contains("A new game can also begin with"));
+    }
+
+    [Fact]
+    public void TwoGamesGetTwoSongs()
+    {
+        new NewCommand(output, errors).Run(folder.FullPath, "SpaceRocks", null, null, "music");
+        new NewCommand(output, errors).Run(folder.FullPath, "StarCatch", null, null, "music");
+
+        Assert.NotEqual(ReadSong("SpaceRocks"), ReadSong("StarCatch"));
+
+        string ReadSong(string game)
+        {
+            return File.ReadAllText(folder.PathTo("games", game, "src", "data", "music", "theme.song"));
+        }
+    }
+
+    [Fact]
+    public void AnUnknownExtraIsExplainedAndNothingIsMade()
+    {
+        Assert.Equal(ExitCode.Failed, new NewCommand(output, errors).Run(folder.FullPath, "SpaceRocks", null, null, "music,dragons"));
+
+        Assert.Contains("dragons", errors.ToString());
+        Assert.Contains("best-times", errors.ToString());
+        Assert.False(Directory.Exists(folder.PathTo("games", "SpaceRocks")));
+        Assert.Equal(Solution, File.ReadAllText(folder.PathTo("Shvlchck.slnx")));
     }
 
     [Fact]
@@ -159,8 +190,8 @@ public sealed class NewCommandTests : IDisposable
         string project = File.ReadAllText(folder.PathTo("games", "SpaceRocks", "src", "SpaceRocks.csproj"));
         Assert.Contains("\"../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj\"", project);
 
-        string look = File.ReadAllText(folder.PathTo("games", "SpaceRocks", "src", "data", "art", "look.json"));
-        Assert.Contains("\"../../schemas/look.schema.json\"", look);
+        string play = File.ReadAllText(folder.PathTo("games", "SpaceRocks", "src", "data", "play", "play.json"));
+        Assert.Contains("\"../../schemas/play.schema.json\"", play);
     }
 
     [Fact]
@@ -235,6 +266,7 @@ public sealed class NewCommandTests : IDisposable
         Assert.Contains("dotnet run --project games/SpaceRocks/src", output.ToString());
         Assert.Contains("dotnet test --project tests/Shvlchck.SpaceRocks.Tests", output.ToString());
         Assert.Contains("docs/man/AI-Guide.md", output.ToString());
+        Assert.Contains("--with music,best-times,pictures", output.ToString());
     }
 
     [Theory]
@@ -245,13 +277,13 @@ public sealed class NewCommandTests : IDisposable
     [InlineData("", "cannot be the name of a game")]
     [InlineData("Game", "'Game' is already the name of something")]
     [InlineData("Sprite", "'Sprite' is already the name of something")]
-    [InlineData("Starter", "games/Starter already exists.")]
+    [InlineData("Blank", "games/Blank already exists.")]
     public void ANameThatCannotBeUsedIsExplained(string name, string expected)
     {
         Assert.Equal(ExitCode.Failed, Run(name));
 
         Assert.Contains(expected, errors.ToString());
-        Assert.Equal([folder.PathTo("games", "Starter")], Directory.GetDirectories(folder.PathTo("games")));
+        Assert.Equal([folder.PathTo("games", "Blank")], Directory.GetDirectories(folder.PathTo("games")));
         Assert.Equal(Solution, File.ReadAllText(folder.PathTo("Shvlchck.slnx")));
     }
 
@@ -296,6 +328,16 @@ public sealed class NewCommandTests : IDisposable
         GameName name = new(code);
 
         Assert.Equal((title, id), (name.Title, name.Id));
+    }
+
+    private static string[] ExtraFolders()
+    {
+        return ["BestTimes", "music", "pictures"];
+    }
+
+    private static IEnumerable<string> FindFolders(string source)
+    {
+        return Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories).Select(path => Path.GetFileName(path)).Distinct();
     }
 
     private static bool IsText(string path)

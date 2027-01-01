@@ -70,6 +70,16 @@ public sealed class SpacesGameTests
     }
 
     [Fact]
+    public void ASpaceThatIsOverLeadsBackToTheMap()
+    {
+        using HeadlessGame<SpacesGame> game = SpaceGames.Start("fights/from-above");
+
+        game.Game.Flow.LeaveSpace();
+
+        Assert.Equal(GameScreen.Map, game.Game.Flow.Screen);
+    }
+
+    [Fact]
     public void TheKeysLeadIntoASpace()
     {
         using HeadlessGame<SpacesGame> game = SpaceGames.Start();

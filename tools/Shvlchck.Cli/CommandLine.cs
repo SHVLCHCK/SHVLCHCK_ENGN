@@ -1,5 +1,5 @@
 // 270101_code
-// 261231_documentation
+// 270101_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
 using Shvlchck.Cli.Export;
@@ -7,11 +7,13 @@ using Shvlchck.Cli.Figures;
 using Shvlchck.Cli.Manuals;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Pictures;
+using Shvlchck.Cli.Places;
 using Shvlchck.Cli.Run;
 using Shvlchck.Cli.Setup;
 using Shvlchck.Cli.Shaders;
 using Shvlchck.Cli.Songs;
 using Shvlchck.Cli.Sounds;
+using Shvlchck.Cli.StandIns;
 using Shvlchck.Cli.Videos;
 
 namespace Shvlchck.Cli;
@@ -20,6 +22,8 @@ namespace Shvlchck.Cli;
 internal sealed class CommandLine(
     SetupCommand setup,
     NewCommand newGame,
+    AddCommand add,
+    StandInsCommand standIns,
     RunCommand run,
     CheckCommand check,
     PackCommand pack,
@@ -36,9 +40,6 @@ internal sealed class CommandLine(
     TextWriter output,
     TextWriter errors)
 {
-    /// <summary>Comes before the corner of Common Ground from which a new game starts.</summary>
-    private const string LikeOption = "--like";
-
     /// <summary>Comes before the folder in which an export puts its zip.</summary>
     private const string ToOption = "--to";
 
@@ -52,14 +53,31 @@ internal sealed class CommandLine(
                              folder that holds its project or its src folder, such as
                              games/Starter.
           new <Name> <folder>
-                             Make a small game that works right away, with a test. The name looks like this: StarCatch.
-                             Without <folder>, it is in games/<Name> of the engine. With <folder>, an empty or new one
-                             outside the engine, the game is there and never changes the engine.
-                               --like <corner>        Start from a corner of games/CommonGround, such as --like green:
+                             Make a nearly empty game that works right away, with a title screen, settings, a manual, one
+                             empty screen to play on, and tests. The name looks like this: StarCatch. Without <folder>, it is in
+                             games/<Name> of the engine. With <folder>, an empty or new one outside the engine, the game is
+                             there and never changes the engine.
+                               --with <extras>        What it has from the start, such as --with music,best-times: music,
+                                                      best-times and pictures (somebody from the library who walks around).
+                               --like <corner>        Start from a corner of the old games/CommonGround, such as --like green:
                                                       green (seen from above, with waves of enemies), hillside (seen
                                                       from the side, with jumps), yard (a battle in turns), cellar (rooms
                                                       in 3D, a bag and a chest) or lane (a story with a quest, which has
                                                       all five).
+          add                List the places of Common Ground, each with a sentence that says what is in it.
+          add <place> <program>
+                             Copy a place into a game with everything that it needs, such as fights/from-above. It is on
+                             the title screen right away, and its tests pass. Without <program>, it goes into the game of the
+                             folder that you are in. It never replaces a file by itself.
+                               --replace              Get the original files of a place again, which loses your changes to them.
+                               --needs                Only list what the place needs, and copy nothing.
+          placeholders <program>
+                             List the pictures and sounds of a game that only stand in for real ones, and the lines that use
+                             them or that draw blocks. Without <program>, it looks at the game of the folder that you are in.
+          swap <placeholder> <new> <program>
+                             Put something real where a stand-in was, and change its name everywhere in the game. <new> is a
+                             picture of the library, such as smith, or a file in the data folder of the game.
+                               --replace              Replace files of the game that have the names of the new picture.
           run <program> <options>
                              Build a game and play it without a window, faster than real time. Prints the game's state,
                              and saves it with the screenshots in artifacts/runs. It needs --steps, --input or both:
@@ -134,17 +152,44 @@ internal sealed class CommandLine(
             case ["setup"]:
                 return await setup.RunAsync(AppContext.BaseDirectory);
 
-            case ["new", string name, LikeOption, string corner]:
-                return newGame.Run(AppContext.BaseDirectory, name, cornerName: corner);
+            case ["new", string name, .. string[] words] when NewOptions.Read(words) is NewOptions options:
+                return newGame.Run(AppContext.BaseDirectory, name, options.GameFolder, options.Corner, options.Extras);
 
-            case ["new", string name, string gameFolder, LikeOption, string corner]:
-                return newGame.Run(AppContext.BaseDirectory, name, gameFolder, corner);
+            case ["add"]:
+                return add.List(AppContext.BaseDirectory);
 
-            case ["new", string name]:
-                return newGame.Run(AppContext.BaseDirectory, name);
+            case ["add", string place, AddCommand.NeedsOption]:
+                return add.ShowNeeds(AppContext.BaseDirectory, place);
 
-            case ["new", string name, string gameFolder] when gameFolder != LikeOption:
-                return newGame.Run(AppContext.BaseDirectory, name, gameFolder);
+            case ["add", string place, AddCommand.ReplaceOption]:
+                return add.Add(place, Environment.CurrentDirectory, canReplace: true);
+
+            case ["add", string place]:
+                return add.Add(place, Environment.CurrentDirectory, canReplace: false);
+
+            case ["add", string place, string programPath] when !programPath.StartsWith('-'):
+                return add.Add(place, programPath, canReplace: false);
+
+            case ["add", string place, string programPath, AddCommand.ReplaceOption]:
+                return add.Add(place, programPath, canReplace: true);
+
+            case ["placeholders"]:
+                return standIns.List(Environment.CurrentDirectory);
+
+            case ["placeholders", string programPath]:
+                return standIns.List(programPath);
+
+            case ["swap", string oldName, string newName]:
+                return standIns.Swap(oldName, newName, Environment.CurrentDirectory, canReplace: false);
+
+            case ["swap", string oldName, string newName, AddCommand.ReplaceOption]:
+                return standIns.Swap(oldName, newName, Environment.CurrentDirectory, canReplace: true);
+
+            case ["swap", string oldName, string newName, string programPath] when !programPath.StartsWith('-'):
+                return standIns.Swap(oldName, newName, programPath, canReplace: false);
+
+            case ["swap", string oldName, string newName, string programPath, AddCommand.ReplaceOption]:
+                return standIns.Swap(oldName, newName, programPath, canReplace: true);
 
             case ["run", string programPath, .. string[] options] when !programPath.StartsWith('-'):
                 return await run.RunAsync(programPath, options);
@@ -232,7 +277,13 @@ internal sealed class CommandLine(
             [] => "No command was given.",
             ["setup", ..] => "The setup command takes no arguments.",
             ["new", ..] => "The new command takes the game's name, such as StarCatch, and then a folder if the game should be outside the engine's. "
-                + "With --like and the name of a corner at the end, such as --like green, it starts from that corner of games/CommonGround.",
+                + "With --like and the name of a corner at the end, such as --like green, it starts from that corner of games/CommonGround. "
+                + "With --with and the names of extras, such as --with music,best-times, it has them from the start.",
+            ["add", ..] => $"The add command takes the name of a place, such as fights/from-above, and then the game's folder if you are not in it. "
+                + $"{AddCommand.ReplaceOption} or {AddCommand.NeedsOption} comes last.",
+            ["placeholders", ..] => "The placeholders command takes the game's folder, or nothing when you are in it.",
+            ["swap", ..] => "The swap command takes the name of a placeholder, and the name of a picture in the library or a file of the game. "
+                + "The game's folder comes after them if you are not in it.",
             ["run", ..] => "The run command takes the program's folder first, and then its options.",
             ["check", ..] => "The check command takes one argument, the program's folder.",
             ["pack", ..] => "The pack command takes one argument, the program's folder.",

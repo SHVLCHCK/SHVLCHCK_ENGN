@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Engine;
@@ -22,7 +22,7 @@ public sealed class MapsFromTilesTests
         Assert.False(space.IsWall(column, row));
         game.Play("press use");
         Assert.True(space.IsWall(column, row));
-        game.AssertPlayed("open");
+        game.AssertPlayed("sounds/placeholder_open.wav");
 
         game.Play("hold move-up for 60 steps");
         Assert.True(space.Player.Feet.Y < row);

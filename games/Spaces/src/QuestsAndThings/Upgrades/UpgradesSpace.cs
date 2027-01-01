@@ -7,6 +7,7 @@ using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
 using Shvlchck.Numbers;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -53,7 +54,7 @@ internal sealed class UpgradesSpace : ISpace, IDisposable
         UpgradesCheck.ThrowIfWrong(tools.Data, UpgradesFile.FileName, offers);
         numbers = offers.CountNumbers(Owned);
 
-        map = SpaceMaps.LoadFromAbove(tools.Data, UpgradesFile.FileName, file.Map);
+        map = TileMap.LoadFromAbove(tools.Data, UpgradesFile.FileName, file.Map);
         places = [.. map.FindMarks("block")];
 
         if (places.Length <= file.BlocksLying)
@@ -66,8 +67,8 @@ internal sealed class UpgradesSpace : ISpace, IDisposable
             LayBlock();
         }
 
-        Player = CreatePlayer(SpaceMaps.FindFeet(map, "player", UpgradesFile.FileName));
-        camera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);
+        Player = CreatePlayer(map.FindTile("player", UpgradesFile.FileName).BottomCenter);
+        camera = file.View.CreateCamera(map.Size, Player.Feet, tools.StepsPerSecond);
         pageStyle = tools.Data.Read(MenusFile.FileName, MenusFile.Format).Style;
         font = Font.Load(tools.Data, pageStyle.Font, tools.Graphics);
         pagePainter = new MenuPainter(pageStyle, font, tools.Graphics);
@@ -106,7 +107,7 @@ internal sealed class UpgradesSpace : ISpace, IDisposable
         }
         else
         {
-            Player.Step(Steering.Read(input));
+            Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"));
             TakeBlocks();
         }
 

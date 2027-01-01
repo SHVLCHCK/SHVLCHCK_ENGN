@@ -5,6 +5,7 @@ using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TurnPlanning;
 
@@ -15,6 +16,9 @@ internal sealed class PlanningSpace : ISpace
 {
     /// <summary>The actions of the player, in the order of <see cref="BlockMove"/>.</summary>
     private static readonly string[] Actions = ["move-left", "move-right", "move-up", "move-down", "end-turn"];
+
+    /// <summary>The rules keep a bit for each tile in one number.</summary>
+    private const int MostTiles = 64;
 
     private readonly SpaceTools tools;
     private readonly PlanningFile file;
@@ -30,11 +34,12 @@ internal sealed class PlanningSpace : ISpace
     {
         this.tools = tools;
         file = tools.Data.Read(PlanningFile.FileName, PlanningFile.Format);
-        map = SpaceMaps.LoadBoard(tools.Data, PlanningFile.FileName, file.Map);
+        map = TileMap.Load(tools.Data, PlanningFile.FileName, file.Map);
+        map.ThrowIfLargerThan(MostTiles, PlanningFile.FileName);
         Game = new BlockGame(map, file.StepsPerTurn);
         planner = new TurnPlanner<BlockSituation, BlockMove>(Game);
         takeSound = Sound.Load(tools.Data, file.TakeSound);
-        camera = SpaceMaps.CreateStillCamera(map.Columns, map.Rows, tilesAround: 1.5f);
+        camera = Camera.CreateForMap(map.Columns, map.Rows, tilesAround: 1.5f);
         Situation = Begin();
     }
 

@@ -1,9 +1,10 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -22,11 +23,11 @@ internal sealed class FromAboveSpace : ISpace
     {
         blocks = tools.Blocks;
         file = tools.Data.Read(FromAboveFile.FileName, FromAboveFile.Format);
-        map = SpaceMaps.LoadFromAbove(tools.Data, FromAboveFile.FileName, file.Map);
+        map = TileMap.LoadFromAbove(tools.Data, FromAboveFile.FileName, file.Map);
         Player = new Walker(map, file.Player, FindFeet("player"), tools.StepsPerSecond);
         Follower = new Walker(map, file.Follower, FindFeet("follower"), tools.StepsPerSecond);
         wayToPlayer = new WayFinder(map, file.Follower.Box);
-        camera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);
+        camera = file.View.CreateCamera(map.Size, Player.Feet, tools.StepsPerSecond);
     }
 
     public Walker Player { get; }
@@ -39,7 +40,7 @@ internal sealed class FromAboveSpace : ISpace
 
     public void Step(InputState input)
     {
-        Player.Step(Steering.Read(input), isSlow: input.IsDown("walk-slowly"));
+        Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"), isSlow: input.IsDown("walk-slowly"));
         StepFollower();
         camera.Follow(Player.Feet, input.ScreenSize);
     }
@@ -84,6 +85,6 @@ internal sealed class FromAboveSpace : ISpace
 
     private Vector2 FindFeet(string mark)
     {
-        return SpaceMaps.FindFeet(map, mark, FromAboveFile.FileName);
+        return map.FindTile(mark, FromAboveFile.FileName).BottomCenter;
     }
 }

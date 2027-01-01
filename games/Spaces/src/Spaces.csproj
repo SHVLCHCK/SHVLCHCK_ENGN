@@ -36,6 +36,7 @@
     <ProjectReference Include="../../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Placeholders/Shvlchck.Placeholders.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Platforming/Shvlchck.Platforming.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Quests/Shvlchck.Quests.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.RaceViews/Shvlchck.RaceViews.csproj" />
@@ -53,6 +54,7 @@
     <ProjectReference Include="../../../src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Places.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Spaces.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Walk" />
     <InternalsVisibleTo Include="Shvlchck.Walk.Tests" />

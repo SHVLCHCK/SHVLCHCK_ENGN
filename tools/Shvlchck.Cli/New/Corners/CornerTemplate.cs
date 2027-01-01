@@ -1,5 +1,5 @@
 // 270101_code
-// 261230_documentation
+// 270101_documentation
 using System.Text.RegularExpressions;
 
 namespace Shvlchck.Cli.New.Corners;
@@ -45,7 +45,7 @@ internal sealed partial class CornerTemplate : IGameTemplate
 
     public void CopyGame(string target, GameName name, Func<string, string, string>? adapt = null)
     {
-        CreateGame().Write(target, name, adapt);
+        CreateGame().Write(target, text => ReplaceName(text, name), adapt);
     }
 
     public void CopyTests(string target, GameName name, Func<string, string, string>? adapt = null)
@@ -63,7 +63,7 @@ internal sealed partial class CornerTemplate : IGameTemplate
 
         // The pictures come along, and the program that draws them stays with Common Ground.
         tests.Change(TestProject, project => ArtReference().Replace(project, ""));
-        tests.Write(target, name, adapt);
+        tests.Write(target, text => ReplaceName(text, name), adapt);
     }
 
     private GameFiles CreateGame()
@@ -89,6 +89,18 @@ internal sealed partial class CornerTemplate : IGameTemplate
         }
 
         return files;
+    }
+
+    private static string ReplaceName(string text, GameName name)
+    {
+        // All of them in one go, because the new name can contain the old one.
+        return Names().Replace(text, found => found.Value switch
+        {
+            "Common Ground" => name.Title,
+            "common-ground" => name.Id,
+            "COMMONGROUND" => name.Code.ToUpperInvariant(),
+            _ => name.Code,
+        });
     }
 
     private GameFiles ReadGame()
@@ -128,6 +140,9 @@ internal sealed partial class CornerTemplate : IGameTemplate
             tests.Change(TestProject, project => project.Replace(link.Value, "", StringComparison.Ordinal));
         }
     }
+
+    [GeneratedRegex("CommonGround|Common Ground|common-ground|COMMONGROUND")]
+    private static partial Regex Names();
 
     [GeneratedRegex(@"(?m)^ *<Compile Include=""(?<path>[^""]*/(?<type>\w+)\.cs)"" .*\n")]
     private static partial Regex Links();

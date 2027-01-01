@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Text.RegularExpressions;
 
 namespace Shvlchck.Cli.New.Corners;
@@ -23,7 +23,7 @@ internal static partial class CornerCode
         ApplyMarks(files, [corner.Name]);
         RemoveLinesOf(files, others);
         RemoveUnused(files, $"src/{corner.FolderName}/");
-        RemoveUnusedLibraries(files);
+        RemoveUnusedLibraries(files, "src/CommonGround.csproj");
     }
 
     /// <summary>Applies the marks of all C# files.</summary>
@@ -92,10 +92,13 @@ internal static partial class CornerCode
         }
     }
 
-    private static void RemoveUnusedLibraries(GameFiles files)
+    /// <summary>Removes the engine's libraries from a project that no line with <c>using</c> names any more.</summary>
+    /// <param name="files">The files of the game.</param>
+    /// <param name="projectFile">The path of the project.</param>
+    public static void RemoveUnusedLibraries(GameFiles files, string projectFile)
     {
         string code = string.Concat(files.FindCode().Select(path => files.Texts[path]));
-        files.Change("src/CommonGround.csproj", project => References().Replace(project, reference =>
+        files.Change(projectFile, project => References().Replace(project, reference =>
         {
             string library = reference.Groups["library"].Value;
             return library == "Shvlchck.Engine" || Regex.IsMatch(code, $@"(?m)^using {Regex.Escape(library)}[;.]") ? reference.Value : "";

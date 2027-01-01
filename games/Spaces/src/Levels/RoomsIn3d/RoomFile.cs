@@ -1,8 +1,8 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
-using Shvlchck.Games.Spaces.Shared;
+using Shvlchck.Graphics;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -30,7 +30,7 @@ internal sealed record RoomFile
     public required float LampTilesUp { get; init; }
 
     [DataValue("The view of the map from above.")]
-    public required ViewSettings View { get; init; }
+    public required LevelViewSettings View { get; init; }
 
     [DataValue("The line at the top for the room in 3D.")]
     public required string RoomText { get; init; }

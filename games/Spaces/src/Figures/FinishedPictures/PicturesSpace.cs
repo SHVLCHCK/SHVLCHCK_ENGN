@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Animation;
@@ -6,6 +6,7 @@ using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -30,9 +31,9 @@ internal sealed class PicturesSpace : ISpace, IDisposable
     {
         this.tools = tools;
         file = tools.Data.Read(PicturesFile.FileName, PicturesFile.Format);
-        map = SpaceMaps.LoadFromAbove(tools.Data, PicturesFile.FileName, file.Map);
-        Player = new Walker(map, file.Player, SpaceMaps.FindFeet(map, "player", PicturesFile.FileName), tools.StepsPerSecond);
-        camera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);
+        map = TileMap.LoadFromAbove(tools.Data, PicturesFile.FileName, file.Map);
+        Player = new Walker(map, file.Player, map.FindTile("player", PicturesFile.FileName).BottomCenter, tools.StepsPerSecond);
+        camera = file.View.CreateCamera(map.Size, Player.Feet, tools.StepsPerSecond);
 
         // The names say what the code needs, so a missing animation is an error at the start.
         AnimationSheet sheet = AnimationSheet.Load(tools.Data, PicturesFile.FigureFileName, Stand, Walk, Wave);
@@ -52,7 +53,7 @@ internal sealed class PicturesSpace : ISpace, IDisposable
 
     public void Step(InputState input)
     {
-        Vector2 way = Steering.Read(input);
+        Vector2 way = input.GetDirection("move-left", "move-right", "move-down", "move-up");
         Player.Step(way);
         camera.Follow(Player.Feet, input.ScreenSize);
         looksLeft = way.X == 0f ? looksLeft : way.X < 0f;

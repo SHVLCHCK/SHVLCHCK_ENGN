@@ -124,6 +124,7 @@ public sealed class PicturesCommandTests : IDisposable
     [InlineData("far-hills", "FarPicture", "Pictures from the library", "MapViews")]
     [InlineData("cartoon-chest", "PicturePieces draws each by its name", "Pictures from the library", null)]
     [InlineData("child", "pictures/child/child.json has its movements", "An animation", "Animation")]
+    [InlineData("smith", "WalkingPicture is shorter", "An animation", "Animation")]
     [InlineData("cartoon-baker", "pictures/cartoon-baker/movements.json its movements", "Somebody with joints", "JointedFigures")]
     [InlineData("cartoon-tree", "pictures/cartoon-tree/cartoon-tree.png is one whole picture", "Draw", null)]
     [InlineData("cartoon-boards", "covers surfaces of a 3D world", "A room from a map", null)]

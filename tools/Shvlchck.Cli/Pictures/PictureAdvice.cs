@@ -85,10 +85,15 @@ internal sealed record PictureAdvice(IReadOnlyList<string> Lines, string Section
     private static PictureAdvice CreateForMovements(LibraryPicture picture)
     {
         string[] files = [.. picture.FileNames.Where(name => name.EndsWith(".json", StringComparison.Ordinal))];
-        return new(
-            [$"{string.Join(" and ", files)} {(files.Length == 1 ? "has" : "have")} its movements. AnimationSheet loads them, and AnimationPicture draws them."],
-            "An animation",
-            "Shvlchck.Animation");
+        List<string> lines =
+            [$"{string.Join(" and ", files)} {(files.Length == 1 ? "has" : "have")} its movements. AnimationSheet loads them, and AnimationPicture draws them."];
+
+        if (picture.Card is { Kind: PictureKind.Person, View: PictureView.FromAbove })
+        {
+            lines.Add("For somebody who stands and walks, WalkingPicture is shorter, as \"A picture instead of a block\" in the guide shows.");
+        }
+
+        return new(lines, "An animation", "Shvlchck.Animation");
     }
 
     private static PictureAdvice CreateForWhole(LibraryPicture picture, string path)

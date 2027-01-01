@@ -7,6 +7,7 @@ using Shvlchck.Core;
 using Shvlchck.Dragging;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 
 namespace Shvlchck.Games.Spaces.Cards.DeckAndHand;
 
@@ -35,7 +36,7 @@ internal sealed class DeckAndHandSpace : ISpace, IDragGame<int, int>, IDisposabl
         }
 
         places = [.. Enumerable.Range(MatchingCards.FirstPlace, file.Places.Count)];
-        cards = new PlainCards(tools, Game.Table, [file.Deck, file.Hand, file.OtherHand, .. file.Places], new Vector2(file.TilesWide, file.TilesHigh));
+        cards = new PlainCards(tools.Placeholders, tools.Mixer, Game.Table, [file.Deck, file.Hand, file.OtherHand, .. file.Places], new Vector2(file.TilesWide, file.TilesHigh));
         drag = new DragAndDrop<int, int>(file.Dragging);
         refusedSound = Sound.Load(tools.Data, file.RefusedSound);
         cards.Play(Game.Collect, Game.Deal);
@@ -89,7 +90,8 @@ internal sealed class DeckAndHandSpace : ISpace, IDragGame<int, int>, IDisposabl
         }
 
         ShowDragging(input);
-        cards.Step(input);
+        cards.Movement.IsCalm ^= input.WasPressed("change");
+        cards.Step();
     }
 
     /// <summary>A pause puts the carried card back, so that letting go of the button behind the menu drops nothing.</summary>

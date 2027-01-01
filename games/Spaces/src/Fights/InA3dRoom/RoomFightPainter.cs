@@ -1,13 +1,13 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.FightViews;
-using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.MapRooms;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spaces.Fights.InA3dRoom;

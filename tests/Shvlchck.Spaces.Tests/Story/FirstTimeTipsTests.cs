@@ -37,7 +37,7 @@ public sealed class FirstTimeTipsTests
             ReadAll(game, space, read);
             Assert.Equal(["danger", "door", "slowly", "thing", "walk"], read.Order());
             Assert.Contains("You have read all tips", space.TopText, StringComparison.Ordinal);
-            game.AssertPlayed("open");
+            game.AssertPlayed("sounds/placeholder_open.wav");
         }
 
         using HeadlessGame<SpacesGame> restarted = SpaceGames.Start(Name, playerFiles);

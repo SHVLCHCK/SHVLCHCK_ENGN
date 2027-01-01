@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -6,6 +6,7 @@ using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.JointedFigures;
 using Shvlchck.MapRooms;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -31,8 +32,8 @@ internal sealed class JointsSpace : ISpace, IDisposable
     {
         this.tools = tools;
         file = tools.Data.Read(JointsFile.FileName, JointsFile.Format);
-        TileMap map = SpaceMaps.LoadFromAbove(tools.Data, JointsFile.FileName, file.Map);
-        Player = new Walker(map, file.Player, SpaceMaps.FindFeet(map, "player", JointsFile.FileName), tools.StepsPerSecond);
+        TileMap map = TileMap.LoadFromAbove(tools.Data, JointsFile.FileName, file.Map);
+        Player = new Walker(map, file.Player, map.FindTile("player", JointsFile.FileName).BottomCenter, tools.StepsPerSecond);
         room = tools.Rooms.CreateRoom(map, Player.Feet);
         shadow = new SoftSpot(tools.Graphics);
 
@@ -56,7 +57,7 @@ internal sealed class JointsSpace : ISpace, IDisposable
 
     public void Step(InputState input)
     {
-        Player.Step(Steering.Read(input));
+        Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"));
         float seconds = 1f / tools.StepsPerSecond;
         room.Follow(Player.Feet, seconds);
         Figure.Player.Play(Player.Velocity.Length() > file.WalksFrom ? Walk : Stand);

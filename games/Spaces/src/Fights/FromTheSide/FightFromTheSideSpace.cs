@@ -9,6 +9,7 @@ using Shvlchck.Fights;
 using Shvlchck.FightViews;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.Platforming;
 using Shvlchck.TileMaps;
 
@@ -43,8 +44,8 @@ internal sealed class FightFromTheSideSpace : ISpace
         homes = new EnemyHomes(file.Homes, Map, tools.StepsPerSecond);
         BeginFight();
 
-        camera = file.View.CreateCamera(Map, Player.Feet, tools.StepsPerSecond);
-        painter = new FightPainter(tools, file.ShotLineTiles);
+        camera = file.View.CreateCamera(Map.Size, Player.Feet, tools.StepsPerSecond);
+        painter = new FightPainter(tools.Blocks, file.ShotLineTiles, tools.ShowsBoxes);
         sounds = new FightSounds(tools.Data, file.Sounds, tools.Mixer);
         jumpSound = Sound.Load(tools.Data, file.JumpSound);
         explosionSound = Sound.Load(tools.Data, file.ExplosionSound);
@@ -120,7 +121,7 @@ internal sealed class FightFromTheSideSpace : ISpace
         // Seen from the side, everybody stands on the ground, and a push goes only to the left or right.
         Fight = new Fight(tools.StepsPerSecond, Map.IsLineFree, isSeenFromTheSide: true);
         Enemies = new EnemyGroup(Fight, kinds, Map, tools.Random, tools.StepsPerSecond);
-        Vector2 feet = SpaceMaps.FindFeet(Map, "player", FightFromTheSideFile.FileName);
+        Vector2 feet = Map.FindTile("player", FightFromTheSideFile.FileName).BottomCenter;
         Character = new PlatformerCharacter(Map, feel, feet, tools.StepsPerSecond);
         Player = Fight.Add(
             FightSide.Players, file.Fighter, moves, new Vector2(feel.Box.TilesWide, feel.Box.TilesHigh), feet, "player");

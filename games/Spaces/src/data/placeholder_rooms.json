@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/rooms.schema.json",
+  "$schema": "../../../../schemas/placeholder-rooms.schema.json",
   "formatVersion": 1,
   "room": {
     "wallHeight": 1.2,

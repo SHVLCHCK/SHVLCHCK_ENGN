@@ -4,6 +4,7 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.Voices;
 
 namespace Shvlchck.Games.Spaces.Hearing.Voices;
@@ -38,7 +39,7 @@ internal sealed class VoicesSpace : ISpace, IDisposable
         FeelingsFile known = tools.Data.Read(VoicesSpaceFile.FeelingsFileName, FeelingsFile.Format);
         feelings = [(file.NoFeelingText, null), .. known.Feelings.Select(feeling => (feeling.Key, (Feeling?)feeling.Value))];
         nextLines = new int[file.Speakers.Count];
-        camera = SpaceMaps.CreateStillCamera(FindPlace(file.Speakers.Count - 1).X + file.TilesBetween, file.Tiles, tilesAround: 3f);
+        camera = Camera.CreateForMap(FindPlace(file.Speakers.Count - 1).X + file.TilesBetween, file.Tiles, tilesAround: 3f);
     }
 
     /// <summary>The number of the one who speaks when the player asks.</summary>

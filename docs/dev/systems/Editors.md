@@ -54,7 +54,7 @@ None. Editors are programs, and games never use their code.
 **The shelf**
 
 - **`data/cartridges.json` lists the cartridges,** each a PNG of 346 by 461 pixels.
-- **It starts with `start/Windows/Shelf.cmd` or `start/MacOS/Shelf.command`,** and uses the command `new`.
+- **It starts with `start/Windows/Shelf.cmd` or `start/MacOS/Shelf.command`,** and uses the command `new`, so it makes [a nearly empty game](New-Games.md).
 - **Its page about AI agents** shows the text of [New-Game-Prompt.md](../../man/New-Game-Prompt.md).
 
 ## What is still weak

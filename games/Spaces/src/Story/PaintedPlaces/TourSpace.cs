@@ -5,6 +5,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.PaintedPlaces;
+using Shvlchck.Placeholders;
 
 namespace Shvlchck.Games.Spaces.Story.PaintedPlaces;
 

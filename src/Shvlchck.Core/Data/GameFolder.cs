@@ -113,6 +113,24 @@ internal sealed class GameFolder
         return [];
     }
 
+    /// <summary>Changes a file so that it fits into the game. Only the way to the schema in a JSON file is different.</summary>
+    /// <param name="file">The file.</param>
+    /// <param name="usualSchema">The schema of a JSON file that does not name one.</param>
+    /// <exception cref="ShvlchckException">Thrown when the engine of the game is too old to have the schema.</exception>
+    public byte[] Adapt(CopiedFile file, string usualSchema)
+    {
+        if (!IsJson(file.Name))
+        {
+            return file.Contents;
+        }
+
+        string text = ToText(file.Contents);
+        string? named = JsonTextPatch.Find(text, DataFileShape.SchemaProperty)?.Trim('"').Split('/')[^1];
+        string schema = FindSchema(named ?? usualSchema);
+        string way = Path.GetRelativePath(Path.GetDirectoryName(GetPath(file.Name))!, schema).Replace('\\', '/');
+        return Encoding.UTF8.GetBytes(SetSchema(text, way));
+    }
+
     private static bool IsJson(string path)
     {
         return path.EndsWith(".json", StringComparison.Ordinal);
@@ -147,20 +165,6 @@ internal sealed class GameFolder
     private static string SetSchema(string text, string way)
     {
         return JsonTextPatch.Set(text, [DataFileShape.SchemaProperty], JsonTextPatch.Quote(way), before: DataFileShape.VersionProperty);
-    }
-
-    private byte[] Adapt(CopiedFile file, string usualSchema)
-    {
-        if (!IsJson(file.Name))
-        {
-            return file.Contents;
-        }
-
-        string text = ToText(file.Contents);
-        string? named = JsonTextPatch.Find(text, DataFileShape.SchemaProperty)?.Trim('"').Split('/')[^1];
-        string schema = FindSchema(named ?? usualSchema);
-        string way = Path.GetRelativePath(Path.GetDirectoryName(GetPath(file.Name))!, schema).Replace('\\', '/');
-        return Encoding.UTF8.GetBytes(SetSchema(text, way));
     }
 
     /// <summary>Goes up from the data folder to the root of the disk.</summary>

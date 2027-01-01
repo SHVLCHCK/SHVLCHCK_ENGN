@@ -1,6 +1,5 @@
 // 270101_code
 // 270101_documentation
-using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Grids;
 using Shvlchck.TileMaps;
 
@@ -42,7 +41,8 @@ internal sealed class HiddenGame : ISightWorld<BoardTile, BoardPiece>
     public HiddenGame(TileMap map, HiddenGameFile file)
     {
         (this.map, this.file, StepsLeft) = (map, file, file.StepsPerTurn);
-        places = [SpaceMaps.FindPlace(map, "player", HiddenGameFile.FileName), SpaceMaps.FindPlace(map, "computer", HiddenGameFile.FileName)];
+        TileMark[] starts = [map.FindTile("player", HiddenGameFile.FileName), map.FindTile("computer", HiddenGameFile.FileName)];
+        places = [.. starts.Select(tile => new GridPlace(tile.Column, tile.Row))];
         things = map.Marks.Where(mark => mark.Name is "door" or "block").ToDictionary(
             mark => new GridPlace(mark.Column, mark.Row), mark => mark.Name == "door" ? BoardGround.ClosedDoor : BoardGround.Block);
         Views = [new(Player, map.Columns, map.Rows), new(Computer, map.Columns, map.Rows)];

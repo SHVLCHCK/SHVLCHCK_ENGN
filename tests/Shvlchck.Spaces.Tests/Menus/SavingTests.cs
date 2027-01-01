@@ -65,7 +65,7 @@ public sealed class SavingTests
             Assert.Single(space.GetResults());
 
             // Escape closes the list, and a new game has begun.
-            game.Play("hold menu-back and back-to-map and pause for 1 step\nwait 2 steps");
+            game.Play($"hold menu-back and {SpaceGames.LeaveActions} for 1 step\nwait 2 steps");
             Assert.False(space.AreResultsOpen);
             Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
             Assert.Equal(5, space.BlocksLeft.Count());

@@ -67,6 +67,8 @@ Choose the **Starter** cartridge. Give the game a name and say where its folder 
 - **Open its folder,** or
 - **Use an AI Agent.**
 
+The game is nearly empty: a title screen, settings, a manual, a pause menu and one empty screen to play on. [Your first game](../../../../docs/man/README.md#your-first-game) shows how to copy a fight, a quest or a race into it with one command each.
+
 If the game does not run, it stays in its folder, and **Copy the details** gives you what to send when you ask for help.
 
 ## Use an AI agent

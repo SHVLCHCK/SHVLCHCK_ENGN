@@ -1,8 +1,9 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
-using Shvlchck.Games.Spaces.Shared;
+using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spaces.LightAndWeather.LampsAndNight;
@@ -44,7 +45,7 @@ internal sealed record LampsFile
     public required IReadOnlyDictionary<string, LampSettings> Lamps { get; init; }
 
     [DataValue("The view of the flat map.")]
-    public required ViewSettings View { get; init; }
+    public required LevelViewSettings View { get; init; }
 
     [DataValue("The sound when the lamps go on or out.", FileExtension = ".wav")]
     public required string SwitchSound { get; init; }

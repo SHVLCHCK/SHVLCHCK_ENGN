@@ -5,6 +5,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.MapRooms;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -25,9 +26,9 @@ internal sealed class RoomSpace : ISpace, IDisposable
     {
         this.tools = tools;
         file = tools.Data.Read(RoomFile.FileName, RoomFile.Format);
-        map = SpaceMaps.LoadFromAbove(tools.Data, RoomFile.FileName, file.Map);
-        Player = new Walker(map, file.Player, SpaceMaps.FindFeet(map, "player", RoomFile.FileName), tools.StepsPerSecond);
-        mapCamera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);
+        map = TileMap.LoadFromAbove(tools.Data, RoomFile.FileName, file.Map);
+        Player = new Walker(map, file.Player, map.FindTile("player", RoomFile.FileName).BottomCenter, tools.StepsPerSecond);
+        mapCamera = file.View.CreateCamera(map.Size, Player.Feet, tools.StepsPerSecond);
         room = tools.Rooms.CreateRoom(map, Player.Feet);
 
         ModelsFile modelsFile = ModelsFile.Load(tools.Data, RoomFile.ModelsFileName);
@@ -54,7 +55,7 @@ internal sealed class RoomSpace : ISpace, IDisposable
     public void Step(InputState input)
     {
         IsFlat ^= input.WasPressed("use");
-        Player.Step(Steering.Read(input));
+        Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"));
         room.Follow(Player.Feet, 1f / tools.StepsPerSecond);
         mapCamera.Follow(Player.Feet, input.ScreenSize);
     }

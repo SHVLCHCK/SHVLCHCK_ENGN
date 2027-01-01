@@ -1,11 +1,11 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Battles;
 using Shvlchck.Core;
-using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Grids;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spaces.Fights.OnAGrid;

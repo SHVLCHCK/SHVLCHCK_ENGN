@@ -27,7 +27,7 @@ public sealed class DeckAndHandTests
         Assert.All(space.Cards.View.GetCards(MatchingCards.OtherHand).ToArray(), card => Assert.Null(card));
         game.PlayUntil("wait 1 step", () => !space.Cards.Movement.IsMoving, mostTimes: 120);
         Assert.Equal(23, space.Cards.Movement.CountLying(MatchingCards.Deck));
-        game.AssertPlayed("menu-move");
+        game.AssertPlayed("sounds/placeholder_menu-move.wav");
     }
 
     [Theory]
@@ -74,7 +74,7 @@ public sealed class DeckAndHandTests
 
         Assert.Equal(MatchingCards.Hand, space.Game.Table.FindPlace(card));
         Assert.Contains("does not fit", space.TopText, StringComparison.Ordinal);
-        game.AssertPlayed("locked");
+        game.AssertPlayed("sounds/placeholder_locked.wav");
     }
 
     [Fact]

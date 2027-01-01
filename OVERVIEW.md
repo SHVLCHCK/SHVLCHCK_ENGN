@@ -23,7 +23,7 @@ dotnet run --project tools/Shvlchck.Cli -- setup
 dotnet run --project games/Spaces/src
 ```
 
-For a small game to read, see [Starter](games/Starter/src). It has a title screen, a ball to steer until the time is up, and a menu. It is what the `new` command copies.
+For a small game to read, see [Starter](games/Starter/src). It has a title screen, a ball to steer until the time is up, and a menu. The `new` command makes a nearly empty game, and [`add`](docs/man/Command-Line.md#add) copies parts of Common Ground into it.
 
 ```powershell
 dotnet run --project games/Starter/src
@@ -98,7 +98,7 @@ dotnet test
 | --- | --- |
 | [src/](src/) | Engine runtime, including its platform, graphics, audio, and optional libraries |
 | [tools/](tools/) | Command-line tools for working with the engine and its games |
-| [games/](games/) | Games: Common Ground, Starter and our newest, in [games/prototypes/](games/prototypes/). The older ones are in [an archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) |
+| [games/](games/) | Games: Common Ground, Starter, the nearly empty game that `new` copies, and our newest, in [games/prototypes/](games/prototypes/). The older ones are in [an archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) |
 | [editors/](editors/) | Programs for making things that games use, such as [SFXEDTR](editors/SFXEDTR/docs/man/README.md) with its library of special effects |
 | [tests/](tests/) | Engine, CLI, and game tests |
 | [schemas/](schemas/) | Shared JSON schemas |

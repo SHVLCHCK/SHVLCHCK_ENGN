@@ -35,7 +35,7 @@ Change the data first. Most ideas need nothing else.
 | **On a grid:** the fighters, their health, steps and attacks | [placeholder_fighters.json](../data/fights/on-a-grid/placeholder_fighters.json) | [GridFightSpace.cs](OnAGrid/GridFightSpace.cs) | [Shvlchck.Battles](../../../../src/Shvlchck.Battles) |
 | **On a grid:** the map, who stands where, and the goal | [placeholder_battle.json](../data/fights/on-a-grid/placeholder_battle.json) | The same | The same |
 | **On a grid:** the words, the sounds and how fast it is shown | [placeholder_grid-fight.json](../data/fights/on-a-grid/placeholder_grid-fight.json) | [GridFightPainter.cs](OnAGrid/GridFightPainter.cs) | The same |
-| How attacks look | [placeholder_blocks.json](../data/placeholder_blocks.json) | [FightPainter.cs](../Shared/FightPainter.cs) | [Shvlchck.FightViews](../../../../src/Shvlchck.FightViews) |
+| How attacks look | [placeholder_blocks.json](../data/placeholder_blocks.json) | [FightPainter.cs](../../../../src/Shvlchck.Placeholders/FightPainter.cs) | [Shvlchck.FightViews](../../../../src/Shvlchck.FightViews) |
 
 A new attack needs a move in `placeholder_moves.json`, an action with the same name in [input.json](../data/input.json) and [menus.json](../data/menus.json), and its name in the list at the top of the space's class.
 

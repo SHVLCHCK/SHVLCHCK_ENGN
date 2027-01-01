@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Engine;
@@ -54,7 +54,7 @@ public sealed class BallsAndPlatformsTests
         Assert.InRange(space.Player.Position.X, 0.5f, 4.5f);
         game.PlayUntil("hold move-right for 1 step", () => space.BallsInGoal == 1);
 
-        game.AssertPlayed("open");
+        game.AssertPlayed("sounds/placeholder_open.wav");
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public sealed class BallsAndPlatformsTests
         game.PlayUntil("wait 1 step", () => Vector3.Distance(space.Player.Position, start) < 0.2f);
         game.Play("wait 1 step");
 
-        game.AssertPlayed("leave");
+        game.AssertPlayed("sounds/placeholder_leave.wav");
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-// 261230_code
+// 270101_code
 // 261230_documentation
 using Shvlchck.Cli.New.Corners;
 
@@ -7,7 +7,7 @@ namespace Shvlchck.Cli.Tests;
 public sealed class CornerMarksTests
 {
     private const string Code = """
-        // 261230_code
+        // 270101_code
         // 261230_documentation
         internal sealed class Game
         {
@@ -33,7 +33,7 @@ public sealed class CornerMarksTests
     {
         Assert.Equal(
             """
-            // 261230_code
+            // 270101_code
             // 261230_documentation
             internal sealed class Game
             {
@@ -45,6 +45,16 @@ public sealed class CornerMarksTests
 
             """.ReplaceLineEndings("\n"),
             Apply(Code, "yard"));
+    }
+
+    /// <summary>A using line has no paragraph of its own, so its mark counts only for that line.</summary>
+    [Fact]
+    public void AMarkAboveAUsingLineIsOnlyForThatLine()
+    {
+        const string code = "// Only with the lane.\nusing Shvlchck.Quests;\nusing Shvlchck.Core;\n\nnamespace Games;\n";
+
+        Assert.Equal("using Shvlchck.Core;\n\nnamespace Games;\n", Apply(code, "yard"));
+        Assert.Equal("using Shvlchck.Quests;\nusing Shvlchck.Core;\n\nnamespace Games;\n", Apply(code, "lane"));
     }
 
     [Fact]
@@ -64,7 +74,7 @@ public sealed class CornerMarksTests
     [InlineData("// Only for tests.", "green", true)]
     public void AMarkBelowTheDatesIsForTheWholeFile(string mark, string corner, bool stays)
     {
-        string? code = Apply($"// 261230_code\n// 261230_documentation\n{mark}\nusing System;\n\ninternal sealed class Story;\n", corner);
+        string? code = Apply($"// 270101_code\n// 261230_documentation\n{mark}\nusing System;\n\ninternal sealed class Story;\n", corner);
 
         Assert.Equal(stays, code is not null);
         Assert.True(!stays || code!.Contains("class Story", StringComparison.Ordinal));

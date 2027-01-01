@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.0.0 to 27.1.0.16.
+Versions after 27.1.0.0 to 27.1.0.17.
 
 ### Added
 
@@ -31,6 +31,10 @@ Versions after 27.1.0.0 to 27.1.0.16.
 - [`pictures <picture> <program>`](man/Command-Line.md#pictures) copies a picture of the library into a game, and says how the game shows it. It replaces nothing without `--replace`.
 - [Maps show pictures of the library](man/AI-Guide.md#pictures-from-the-library) by the name of their file, seen from above and from the side: grounds, houses, plants, and a fence that joins by itself. `PicturePieces` gives the pieces to any other game.
 - [`compose`](man/Command-Line.md#compose), a command that composes a song from a seed and saves it as a project of the Soundtrack Editor.
+- [`add`](man/Command-Line.md#add) copies a place of Common Ground into a game, such as a fight, a quest or a race, with its data, sounds, keys and tests. It works right away. Without a name, it lists all 39.
+- [`placeholders`](man/Command-Line.md#placeholders) lists the blocks and plain sounds that still stand in for real ones, and [`swap`](man/Command-Line.md#swap) puts a picture or a sound in the place of one and changes its name everywhere. `export` warns when some are left.
+- `new --with music,best-times,pictures` gives a new game a song of its own, a list of best times, and a small village to walk in.
+- `Shvlchck.Placeholders`, which draws blocks, plain cards, plain rooms and plain worlds until a game has pictures, and [`WalkingPicture`](man/AI-Guide.md#a-picture-instead-of-a-block), which shows a person of the library who stands and walks.
 - A clock with laps and checkpoints for any game, also for a ball on a course or somebody who runs.
 - [`MenuFlow` and `PlayerPages`](man/AI-Guide.md#from-one-menu-to-the-next) lead from one menu to the next and make the pages for settings, keys and the manual, so that a game no longer needs its own code for it.
 - [A walk that plays like a person](dev/DEVELOPMENT.md#walk-through-the-games-like-a-person), for work on the engine: it opens Common Ground and Starter in a real window, presses the buttons of every space, and makes a page with a picture of each.
@@ -46,6 +50,7 @@ Versions after 27.1.0.0 to 27.1.0.16.
 - An error about a data file of an older version can say what to change, with `AdviceForOlder` of `DataFormat`. `check` says it too.
 - In `MapGroundFile` and `SideGroundFile`, the values that a picture of the library can bring may now be missing. Files of games stay as they are, but code that reads these two records itself has to expect `null`.
 - The ten finished games and five test programs are only in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) now, with their source, manuals and downloads. ActionRoguelite stays here.
+- [`new`](man/Command-Line.md#new) makes a nearly empty game, with a title screen, settings, a manual, a pause menu and one empty screen. Before, it was a copy of Starter with its round of a ball, which had to be taken out first. Starter stays as an example.
 - Starter moved to `games/Starter`.
 - The Common Ground before it stays in `games/CommonGround`, because `new` with `--like` starts games from its corners. The shelf starts the new one.
 - The program that draws cartoons, `tools/Shvlchck.CartoonArt`, and the one for pixel art from the side, in `tools/Shvlchck.PixelArt`, no longer belong to a single game. The pictures of the games are the same. The error `SPADEWORK2` of the second one is now `PIXELART2`.

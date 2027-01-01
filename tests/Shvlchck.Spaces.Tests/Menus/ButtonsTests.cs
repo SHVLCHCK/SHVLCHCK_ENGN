@@ -97,20 +97,19 @@ public sealed class ButtonsTests : IDisposable
     }
 
     [Fact]
-    public void EscapeClosesAQuestionAndOnlyThenLeadsToTheMap()
+    public void EscapeClosesAQuestionAndOnlyThenLeadsOut()
     {
         GiveKeyboardTo("Ask me something");
         game.Play("press key enter\nwait 2 steps");
         Assert.True(Space.Screen.HasPopup);
 
         // The real key does both at once.
-        game.Play("press back-to-map");
+        game.Play($"hold {SpaceGames.LeaveActions} for 1 step");
         Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
         game.Play("press key escape\nwait 2 steps");
         Assert.False(Space.Screen.HasPopup);
 
-        game.Play("press back-to-map\nwait 2 steps");
-        Assert.Equal(GameScreen.Map, game.Game.Flow.Screen);
+        game.Leave();
         Assert.Equal(TypingMode.Off, game.Typing);
     }
 

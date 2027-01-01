@@ -18,6 +18,9 @@ Not keen on typing? [The shelf](../../editors/Shelf/docs/man/README.md), started
 | [All commands](#all-commands) |
 | [setup](#setup) |
 | [new](#new) |
+| [add](#add) |
+| [placeholders](#placeholders) |
+| [swap](#swap) |
 | [check](#check) |
 | [run](#run) |
 | [pack](#pack) |
@@ -62,8 +65,12 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 | Command | What it does |
 |---|---|
 | [`setup`](#setup) | Downloads SDL3, which the engine needs |
-| [`new <Name> <folder>`](#new) | Makes a new game that works right away |
-| [`new <Name> <folder> --like <corner>`](#start-from-a-corner-of-common-ground) | Makes a new game with fights, jumping, a battle, a quest or a bag |
+| [`new <Name> <folder>`](#new) | Makes a nearly empty game that works right away |
+| [`new <Name> <folder> --with <extras>`](#new) | The same, with music, best times or pictures |
+| [`add <place> <program>`](#add) | Copies a place of Common Ground into a game, such as a fight or a quest, or lists them all |
+| [`placeholders <program>`](#placeholders) | Lists what in a game only stands in for real pictures and sounds |
+| [`swap <placeholder> <new> <program>`](#swap) | Puts a real picture or sound in its place |
+| [`new <Name> <folder> --like <corner>`](#start-from-a-corner-of-the-old-common-ground) | Makes a new game from a corner of the old Common Ground |
 | [`check <program>`](#check) | Lists every mistake in a game's data |
 | [`run <program> <options>`](#run) | Plays a game without a window |
 | [`pack <program>`](#pack) | Puts a game's data into one file |
@@ -91,7 +98,7 @@ dotnet run --project tools/Shvlchck.Cli -- setup
 
 ## new
 
-Makes a small game and a test project for it. The game has a title screen, a ball that the player steers until the time is up, a pause menu and a result screen. Change it into your own game. [Your first game](README.md#your-first-game) walks through this.
+Makes a nearly empty game and a test project for it. The game has a window, a title screen, the settings with the keys, a manual inside, a pause menu, and one empty screen to play on. Then copy whole systems into it with [add](#add), and change them into your own game. [Your first game](README.md#your-first-game) walks through this.
 
 With a folder after the name, the game gets that folder for itself, anywhere on the computer. This is the way for most games. The folder must be new or empty, and outside the engine's folder. A folder that only has `.git` or a folder `resources`, with the files collected for the game, counts as empty:
 
@@ -111,9 +118,25 @@ The name starts with a capital letter and has only the letters A to Z and digits
 
 In both places the new game gets `engine-version.json`, which says which version of the engine it was started with. Nothing reads it while the game runs. It helps later, when the engine has moved on and something behaves differently.
 
-### Start from a corner of Common Ground
+### Music, best times and pictures
 
-[The Common Ground in `games/CommonGround`](../../games/CommonGround/README.md) is the one before [the map with its spaces](../../games/Spaces/docs/man/README.md). It shows with pictures how the engine's fights, enemies, battles, quests and bags are used. With `--like <corner>`, the name of one of its corners, the new game starts from there and not from the ball. It works with and without a folder:
+A new game can have a few things from the start. Write their names after `--with`, with commas and without spaces:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" --with music,best-times
+```
+
+| Option `--with <extras>` | The new game has |
+|---|---|
+| `music` | A song that goes on from the title screen into the game. Each game gets a song of its own, which follows from its name |
+| `best-times` | A clock that the player stops, and a page with the best times |
+| `pictures` | Somebody who walks through a small village, from [the library of pictures](#pictures), in place of the empty screen |
+
+Without `--with`, the command names the three in its last lines and asks nothing.
+
+### Start from a corner of the old Common Ground
+
+[The Common Ground in `games/CommonGround`](../../games/CommonGround/README.md) is the one before [the map with its spaces](../../games/Spaces/docs/man/README.md). It shows with pictures how the engine's fights, enemies, battles, quests and bags are used. With `--like <corner>`, the name of one of its corners, the new game starts from there. It works with and without a folder:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" --like green
@@ -128,6 +151,61 @@ dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" -
 | `cellar` | Rooms in 3D that are put together anew each time, somebody with joints and a lamp, a bag and a chest. Its pictures and sounds are placeholders |
 
 It also has the title screen, the settings, the pause, the manual, the music and the tests of that corner, and nothing of the others. `README.md` beside the code of the corner, such as `src/Green/README.md`, says what is in which file. [The guide](AI-Guide.md#fights-and-enemies) says which corner is closest to which kind of game.
+
+## add
+
+[Common Ground](../../games/Spaces/docs/man/README.md) is a map with a place for each system of the engine, such as fights, quests, cards, water or cars. This command copies one of its places into your game. Without anything after it, it lists all places with a sentence for each:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- add
+```
+
+In the folder of a game outside the engine's, this copies the fight seen from above:
+
+```sh
+dotnet run --project engine -- add fights/from-above
+```
+
+For a game in the engine's folder, its folder comes last:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- add fights/from-above games/StarCatch
+```
+
+The place has a line on the title screen right away, and `dotnet run --project src -- fights/from-above` starts with it. The command copies the code, the data with their schemas, the sounds, the actions with their keys, and the tests, and adds the libraries of the engine that the place needs. Everything belongs to your game then, so change it as you like. Afterward it says how to play and test the place, and which page explains it.
+
+A game can have as many places as you like. Files that several places share, such as a sound, are there only once, and an action or a shared file that your game has already stays as it is. When anything goes wrong, nothing at all is changed.
+
+| Option | Meaning |
+|---|---|
+| `--replace` | Gets the original files of a place again. Without it, a place that the game already has is refused. Your changes to these files are lost |
+| `--needs` | Only lists what the place needs, and copies nothing |
+
+## placeholders
+
+Blocks and simple sounds stand in for real ones in every place of Common Ground. This command lists what is left of them in your game:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- placeholders games/StarCatch
+```
+
+It lists the files whose names begin with `placeholder_`, each with the file and line that uses it, and then the lines of code that draw a block where a picture could be. At the end it names the files that hold only numbers and texts, which you can change as they are. In the folder of a game outside the engine's, nothing comes after `placeholders`.
+
+## swap
+
+Puts something real where a stand-in was. The new one is a picture of [the library](#pictures), or a file that you put into the `src/data` folder of your game:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- swap placeholder_figure smith games/StarCatch
+```
+
+```sh
+dotnet run --project engine -- swap placeholder_sword sounds/my-sword.wav
+```
+
+It copies the picture if it is from the library, changes the name in the code, the data and the tests, and deletes the stand-in. A file can only take the place of one of its kind, such as a `.wav` of a `.wav`. When the game asks for movements that the new picture does not have, the command names them. Your game may have other files with the names of the new picture. They stay, unless `--replace` comes last.
+
+Most blocks have no file, because code draws them. For those, the command says in which lines, and [the guide](AI-Guide.md#a-picture-instead-of-a-block) shows how a picture takes their place.
 
 ## check
 
@@ -199,6 +277,8 @@ Makes a game that players can start without installing anything, as a zip in the
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- export games/Starter
 ```
+
+When something in the game still [stands in for a real picture or sound](#placeholders), the command says so at the end. The zip is made anyway, so that friends can try the game early.
 
 This replaces the game's earlier zip for the same system. With `--to <folder>`, the zip goes into another folder, such as for a download that is not a part of the repository:
 

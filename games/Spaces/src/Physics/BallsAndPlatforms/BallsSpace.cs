@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using Shvlchck.Audio;
@@ -6,6 +6,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Physics;
+using Shvlchck.Placeholders;
 
 namespace Shvlchck.Games.Spaces.Physics.BallsAndPlatforms;
 
@@ -75,7 +76,7 @@ internal sealed class BallsSpace : ISpace, IDisposable
     public void Step(InputState input)
     {
         float seconds = 1f / tools.StepsPerSecond;
-        Vector2 way = Steering.Read(input);
+        Vector2 way = input.GetDirection("move-left", "move-right", "move-down", "move-up");
         Player.Push = new Vector3(way.X, 0f, -way.Y) * file.Push;
 
         // The platform gets its place after the next step. When it had to wait for a ball, its timetable waits too.
@@ -95,8 +96,7 @@ internal sealed class BallsSpace : ISpace, IDisposable
 
     public void Draw(Frame frame, float blend)
     {
-        WorldPainter worlds = tools.Worlds;
-        BlocksLook look = tools.Blocks.Look;
+        (WorldPainter worlds, BlocksLook look) = (tools.Worlds, tools.Blocks.Look);
         frame.UseCamera(camera.GetCamera(blend));
         worlds.UseDaylight(frame);
         frame.Draw(new MeshInstance(ground, worlds.White));

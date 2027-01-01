@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -9,6 +9,7 @@ using Shvlchck.Fights;
 using Shvlchck.FightViews;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -39,7 +40,7 @@ internal sealed class RoomFightSpace : ISpace, IDisposable
         file = tools.Data.Read(RoomFightFile.FileName, RoomFightFile.Format);
         moves = MovesFile.Load(tools.Data, RoomFightFile.MovesFileName);
         kinds = EnemiesFile.Load(tools.Data, RoomFightFile.EnemiesFileName, moves);
-        Map = SpaceMaps.LoadFromAbove(tools.Data, RoomFightFile.FileName, file.Map);
+        Map = TileMap.LoadFromAbove(tools.Data, RoomFightFile.FileName, file.Map);
         homes = new EnemyHomes(file.Homes, Map, tools.StepsPerSecond);
         BeginFight();
 
@@ -65,7 +66,7 @@ internal sealed class RoomFightSpace : ISpace, IDisposable
 
     public void Step(InputState input)
     {
-        Vector2 way = Steering.Read(input);
+        Vector2 way = input.GetDirection("move-left", "move-right", "move-down", "move-up");
         Listen(input, way);
 
         // A new fight has to come before its first step begins.
@@ -115,7 +116,7 @@ internal sealed class RoomFightSpace : ISpace, IDisposable
         // The fight asks the map, so that nothing hits through a wall.
         Fight = new Fight(tools.StepsPerSecond, Map.IsLineFree);
         Enemies = new EnemyGroup(Fight, kinds, Map, tools.Random, tools.StepsPerSecond);
-        Vector2 feet = SpaceMaps.FindFeet(Map, "player", RoomFightFile.FileName);
+        Vector2 feet = Map.FindTile("player", RoomFightFile.FileName).BottomCenter;
         Vector2 body = new(file.Player.Box.TilesWide, file.Player.Box.TilesHigh);
         walker = new Walker(Map, file.Player, feet, tools.StepsPerSecond);
         Player = Fight.Add(FightSide.Players, file.Fighter, moves, body, feet, "player");

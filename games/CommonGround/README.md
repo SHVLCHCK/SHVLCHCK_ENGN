@@ -14,7 +14,7 @@ It is made to be copied from with the command below. Everything that a corner do
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" --like green
 ```
 
-`hillside`, `yard`, `lane` and `cellar` work too. [The page about the commands](../../docs/man/Command-Line.md#start-from-a-corner-of-common-ground) says what each one gives you.
+`hillside`, `yard`, `lane` and `cellar` work too. [The page about the commands](../../docs/man/Command-Line.md#start-from-a-corner-of-the-old-common-ground) says what each one gives you.
 
 There is no download. This starts it:
 

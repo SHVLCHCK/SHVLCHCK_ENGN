@@ -1,11 +1,11 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Numerics;
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
-using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Physics;
+using Shvlchck.Placeholders;
 
 namespace Shvlchck.Games.Spaces.Physics.BallsAndPlatforms;
 

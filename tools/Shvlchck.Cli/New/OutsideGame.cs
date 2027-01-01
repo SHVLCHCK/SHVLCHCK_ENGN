@@ -8,7 +8,7 @@ namespace Shvlchck.Cli.New;
 
 /// <summary>Makes a new game in a folder of its own, which uses the engine without ever changing it.</summary>
 /// <remarks>
-/// The game's files come from a template such as games/Starter, like those of a game in the repository. The files around them come from
+/// The game's files come from a template such as games/Blank, like those of a game in the repository. The files around them come from
 /// New/OutsideGame. build/Shvlchck.OutsideGame.targets says how such a game is built.
 /// </remarks>
 internal static partial class OutsideGame
@@ -102,9 +102,9 @@ internal static partial class OutsideGame
         foreach (string templatePath in Directory.EnumerateFiles(templatesFolder, "*" + TemplateExtension, SearchOption.AllDirectories))
         {
             string relativePath = Path.GetRelativePath(templatesFolder, templatePath)[..^TemplateExtension.Length];
-            string targetPath = Path.Combine(gameFolder, StarterCopy.ReplaceName(relativePath, name));
+            string targetPath = Path.Combine(gameFolder, BlankTemplate.ReplaceName(relativePath, name));
             Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
-            File.WriteAllText(targetPath, StarterCopy.ReplaceName(File.ReadAllText(templatePath).Replace(HelpFilePlace, helpFile), name));
+            File.WriteAllText(targetPath, BlankTemplate.ReplaceName(File.ReadAllText(templatePath).Replace(HelpFilePlace, helpFile), name));
         }
     }
 

@@ -5,6 +5,9 @@
     <InternalsVisibleTo Include="Shvlchck.Cli" />
     <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Core.Tests" />
+    <!-- Their tests pretend to press keys and to move the mouse. -->
+    <InternalsVisibleTo Include="Shvlchck.Cars.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Grids.Tests" />
     <!-- Effects are saved as the text that a person wrote, and their controls need the limits of each value. -->
     <InternalsVisibleTo Include="Shvlchck.Effects" />
     <InternalsVisibleTo Include="Shvlchck.Effects.Tests" />

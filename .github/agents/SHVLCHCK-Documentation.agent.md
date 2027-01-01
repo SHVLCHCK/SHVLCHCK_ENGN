@@ -164,7 +164,7 @@ dotnet run --project tools/Shvlchck.Cli -- help
 
 ### games/Starter/docs/
 
-The `new` command copies this folder into every new game and replaces `Starter` with the game's name. `NewCommandTests.cs` and `NewOutsideGameTests.cs` in `tests/Shvlchck.Cli.Tests/` check the copy. A page you add here goes into every new game too, so add one only when the user asks.
+Starter is an example that stays as it is. Since version 27.1.0.17, the `new` command copies `games/Blank/docs/` into every new game, and replaces `Blank` with the game's name. `NewCommandTests.cs` and `NewOutsideGameTests.cs` in `tests/Shvlchck.Cli.Tests/` check the copy. The rules below hold for both folders. A page that you add to Blank goes into every new game too, so add one only when the user asks.
 
 - The manual still begins with the `<div align="center">` block of the picture, as the very first characters. Add no other `<div` or `<img`.
 - Keep the `## Controls` heading, `dotnet run --project games/Starter/src` and the words `in the folder of the repository`.

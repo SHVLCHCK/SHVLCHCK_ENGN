@@ -9,6 +9,7 @@ using Shvlchck.Graphics;
 using Shvlchck.Inventory;
 using Shvlchck.InventoryViews;
 using Shvlchck.Numbers;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -44,7 +45,7 @@ internal sealed class BagSpace : ISpace, IInventoryGame, IDisposable
         Grids = things.CreateGrids();
         pageLook = InventoryLookFile.Load(tools.Data, BagFile.PageFileName, Grids.Grids);
 
-        map = SpaceMaps.LoadFromAbove(tools.Data, BagFile.FileName, file.Map);
+        map = TileMap.LoadFromAbove(tools.Data, BagFile.FileName, file.Map);
         chestTile = map.FindMarks("chest").FirstOrDefault() ?? throw DataMistake.In(BagFile.FileName, "The map has no tile with the mark 'chest'.");
         Ground = new GroundThings(Grids, bag, file.WithinTiles);
 
@@ -53,8 +54,8 @@ internal sealed class BagSpace : ISpace, IInventoryGame, IDisposable
             Ground.Lay(new ThingStack(mark.Name), mark.Center);
         }
 
-        Player = CreatePlayer(SpaceMaps.FindFeet(map, "player", BagFile.FileName));
-        camera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);
+        Player = CreatePlayer(map.FindTile("player", BagFile.FileName).BottomCenter);
+        camera = file.View.CreateCamera(map.Size, Player.Feet, tools.StepsPerSecond);
         font = Font.Load(tools.Data, "fonts/plain.json", tools.Graphics);
         pictures = InventoryPainter.LoadPictures(tools.Data, tools.Graphics, things);
         pagePainter = new InventoryPainter(tools.Graphics, pageLook, font, pictures);
@@ -99,7 +100,7 @@ internal sealed class BagSpace : ISpace, IInventoryGame, IDisposable
         }
         else
         {
-            Player.Step(Steering.Read(input));
+            Player.Step(input.GetDirection("move-left", "move-right", "move-down", "move-up"));
             Ground.Step(Player.Feet);
             PlaySound(Ground.Taken.Count > 0 ? InventoryDeed.Moved : Ground.WasRefused ? InventoryDeed.Refused : InventoryDeed.None);
         }

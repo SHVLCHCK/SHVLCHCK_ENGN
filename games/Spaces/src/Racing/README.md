@@ -26,8 +26,8 @@ Change the data first. Most ideas need nothing else.
 | **A race:** the map, the dial and the words | The same, at `map`, `dial` and `signs` | The same | [Shvlchck.RaceViews](../../../../src/Shvlchck.RaceViews) |
 | **A race:** the lists of best times | [placeholder_records.json](../data/racing/a-race/placeholder_records.json), and `resultsPage` in the file above | The same | [Shvlchck.Records](../../../../src/Shvlchck.Records) |
 | **A race:** how all cars drive | [placeholder_car.json](../data/racing/a-race/placeholder_car.json) | The same | [Shvlchck.Cars](../../../../src/Shvlchck.Cars) |
-| What both places share: the ground and the block cars | | [RoadWorld.cs](../Shared/RoadWorld.cs) | |
-| The sky, the haze and the sun | [placeholder_worlds.json](../data/placeholder_worlds.json) | [WorldPainter.cs](../Shared/WorldPainter.cs) | [Shvlchck.Graphics](../../../../src/Shvlchck.Graphics) |
+| What both places share: the ground and the block cars | | [RoadWorld.cs](../../../../src/Shvlchck.Placeholders/RoadWorld.cs) | |
+| The sky, the haze and the sun | [placeholder_worlds.json](../data/placeholder_worlds.json) | [WorldPainter.cs](../../../../src/Shvlchck.Placeholders/WorldPainter.cs) | [Shvlchck.Graphics](../../../../src/Shvlchck.Graphics) |
 
 **From blocks to pictures:** in the guide, [Cars and roads](../../../../docs/man/AI-Guide.md#cars-and-roads) has more about the road, the car and the race, [Metal, glass, wood and ground](../../../../docs/man/AI-Guide.md#metal-glass-wood-and-ground) makes asphalt, grass and paint, and [Sun, moon, clouds and the time of day](../../../../docs/man/AI-Guide.md#sun-moon-clouds-and-the-time-of-day) makes a sky.
 

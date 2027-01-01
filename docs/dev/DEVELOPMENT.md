@@ -28,7 +28,7 @@ Play a whole game. [Its manual](../../games/prototypes/ActionRoguelite/docs/man/
 dotnet run --project games/prototypes/ActionRoguelite/src
 ```
 
-Make a new game that runs right away. It is a copy of `games/Starter`, a small game with a title screen, a pause menu and a result screen, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/StarCatch/src`:
+Make a new game that runs right away. It is a copy of `games/Blank`, a nearly empty game with a title screen, settings, a pause menu and one empty screen to play on, and it gets a test project in `tests/`. [`add`](../man/Command-Line.md#add) copies places of Common Ground into it. Everything needed to work on the game is in `games/StarCatch/src`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch
@@ -454,6 +454,23 @@ dotnet test --project tests/Shvlchck.CommonGround.Tests
 ```sh
 dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*NewLikeCornerTests"
 dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*LikeCornerBuildTests"
+```
+
+## Change Common Ground or what new games begin with
+
+`new` copies `games/Blank`, and `add` copies places from `games/Spaces`, so a change to one of them changes the games that are made afterward. [New games](systems/New-Games.md) has the decisions, and [the Spaces agent](../../.github/agents/SHVLCHCK-Spaces.agent.md) the rules. A place that is added to `SpaceList` can be copied at once. This shows what a place brings along:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- add fights/from-above --needs
+```
+
+The first two test projects are fast. The third one plays each place with only the data that `add` copies, which takes under a minute. The last one puts all places into one game, builds it and runs its tests, which takes a few minutes:
+
+```sh
+dotnet test --project tests/Shvlchck.Spaces.Tests
+dotnet test --project tests/Shvlchck.Blank.Tests
+dotnet test --project tests/Shvlchck.Places.Tests
+dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*AllPlacesInOneGameTests"
 ```
 
 ## Change rooms in 3D, figures with joints and inventories

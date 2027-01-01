@@ -44,7 +44,7 @@ public sealed class EffectsTests : IDisposable
     public void ABlastIsHeardAndComesAgain()
     {
         game.Play("press move-right\npress move-right\nwait 10 steps");
-        game.AssertPlayed("big-blast");
+        game.AssertPlayed("sounds/placeholder_big-blast.wav");
         int heard = game.PlayedSounds.Count;
 
         game.PlayUntil("wait 5 steps", () => Space.PlayingCount == 0);

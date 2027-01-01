@@ -1,8 +1,8 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
-using Shvlchck.Games.Spaces.Shared;
+using Shvlchck.Graphics;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 using Shvlchck.Travel;
@@ -24,7 +24,7 @@ internal sealed record BetweenAreasFile
     public required WalkSettings Player { get; init; }
 
     [DataValue("How much of an area the picture shows.")]
-    public required ViewSettings View { get; init; }
+    public required LevelViewSettings View { get; init; }
 
     [DataValue("How the picture gets dark and bright again on the way.")]
     public required FadeSettings Fade { get; init; }

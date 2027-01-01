@@ -3,7 +3,6 @@
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
-using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Spaces.LightAndWeather.SkyAndWeather;

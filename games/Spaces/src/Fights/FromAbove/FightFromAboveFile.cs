@@ -5,7 +5,7 @@ using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.FightViews;
-using Shvlchck.Games.Spaces.Shared;
+using Shvlchck.Graphics;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -37,7 +37,7 @@ internal sealed record FightFromAboveFile
     public required float ShotLineTiles { get; init; }
 
     [DataValue("How much of the map the picture shows.")]
-    public required ViewSettings View { get; init; }
+    public required LevelViewSettings View { get; init; }
 
     [DataValue("The line at the top, where {beaten} is how many enemies were beaten.")]
     public required string TopText { get; init; }

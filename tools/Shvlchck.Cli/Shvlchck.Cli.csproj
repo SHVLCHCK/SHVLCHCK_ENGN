@@ -10,6 +10,7 @@
     <!-- Which files the engine's intro has. -->
     <Compile Include="../../src/Shvlchck.Engine/Intro/IntroVideoFile.cs" Link="Export/IntroVideoFile.cs" />
     <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Places.Tests" />
   </ItemGroup>
 
   <ItemGroup>

@@ -7,6 +7,7 @@ using Shvlchck.Effects;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Particles;
+using Shvlchck.Placeholders;
 
 namespace Shvlchck.Games.Spaces.LightAndWeather.Water;
 
@@ -64,7 +65,7 @@ internal sealed class WaterSpace : ISpace, IDisposable
             tools.Mixer.PlayEffect(splashSound);
         }
 
-        Vector2 way = Steering.Read(input);
+        Vector2 way = input.GetDirection("move-left", "move-right", "move-down", "move-up");
 
         Lake.Step(new Vector2(way.X, -way.Y), seconds);
         river.Step(seconds);

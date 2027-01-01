@@ -2,11 +2,11 @@
 // 270101_documentation
 namespace Shvlchck.Core.Data;
 
-/// <summary>Writes several files that belong together. Everything is as it was again, unless <see cref="Keep"/> is called before it is disposed.</summary>
+/// <summary>Writes and deletes several files that belong together. Everything is as it was again, unless <see cref="Keep"/> is called before it is disposed.</summary>
 internal sealed class FileChanges : IDisposable
 {
     /// <summary>What was there before each change, or null for nothing.</summary>
-    private readonly Stack<(string Path, byte[]? Before)> written = [];
+    private readonly Stack<(string Path, byte[]? Before)> changed = [];
 
     private readonly Stack<string> newFolders = [];
 
@@ -22,7 +22,7 @@ internal sealed class FileChanges : IDisposable
             AddFolder(Path.GetDirectoryName(path)!);
             byte[]? before = File.Exists(path) ? File.ReadAllBytes(path) : null;
             FileReplacement.Write(path, contents, canReplace);
-            written.Push((path, before));
+            changed.Push((path, before));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -33,17 +33,42 @@ internal sealed class FileChanges : IDisposable
         }
     }
 
+    /// <summary>Deletes a file. Nothing happens when it is not there.</summary>
+    /// <param name="path">The path of the file.</param>
+    /// <exception cref="ShvlchckException">Thrown when it cannot be deleted.</exception>
+    public void Delete(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return;
+        }
+
+        try
+        {
+            byte[] before = File.ReadAllBytes(path);
+            File.Delete(path);
+            changed.Push((path, before));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            throw new ShvlchckException(
+                DataErrorCodes.FileNotWritten,
+                $"Could not delete '{path}'. {exception.Message} Close other programs that use it, then try again.",
+                exception);
+        }
+    }
+
     /// <summary>Says that all changes stay.</summary>
     public void Keep()
     {
-        written.Clear();
+        changed.Clear();
         newFolders.Clear();
     }
 
     /// <summary>Undoes the changes, if nobody said that they stay.</summary>
     public void Dispose()
     {
-        while (written.TryPop(out (string Path, byte[]? Before) change))
+        while (changed.TryPop(out (string Path, byte[]? Before) change))
         {
             TryUndo(() =>
             {

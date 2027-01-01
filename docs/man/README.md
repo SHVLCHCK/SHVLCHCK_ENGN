@@ -50,7 +50,7 @@ dotnet run --project tools/Shvlchck.Cli -- setup
 
 ## Your first game
 
-A new game is a small one that already works: a title screen, a ball that you steer around a field until the time is up, a pause menu and a result screen. You change it into your own.
+A new game is nearly empty, but it already works: a title screen, settings, a manual, a pause menu and one empty screen to play on. You copy whole systems into it, such as a fight, and change them into your own game.
 
 **1. Make it.** The name starts with a capital letter and has only letters and digits:
 
@@ -64,23 +64,32 @@ The folder can be anywhere outside the engine's folder, and must be new or empty
 cd "C:/Games/Star Catch"
 ```
 
-**2. Play it.** A window opens. Choose **Play**, move the ball with the arrow keys or W, A, S and D, pause with Escape, and close the window to end:
+**2. Play it.** A window opens. Choose **Play** to see the empty screen, pause with Escape, and close the window to end:
 
 ```sh
 dotnet run --project src
 ```
 
-**3. Change something.** Open `src/data/rules.json` and make `playerSize` larger. Play again, and the ball is bigger. No code changed. The texts and colors of the menus are in `data/menus.json`.
+**3. Put something in.** [Common Ground](../../games/Spaces/docs/man/README.md) has a small working place for each system of the engine. This lists them, and the second command copies a fight into your game:
 
-The code to change is in `src/`. `Match.cs` has the rules, `GameFlow.cs` says which screen follows which, `StarCatchGame.cs` connects both to input, picture and sound, and `DataFiles.cs` describes the data files. [The guide](AI-Guide.md#the-files-of-a-game) explains each one.
+```sh
+dotnet run --project engine -- add
+dotnet run --project engine -- add fights/from-above
+```
 
-**4. Check the data.** A spelling mistake or a missing value is found without starting the game:
+Play again. The title screen has a new line, **Fights: from above**, and you are a blue block with a sword and a bow.
+
+**4. Change something.** Open `src/data/fights/from-above/placeholder_fight.json` and make `tilesPerSecond` larger. Play again, and you are faster. No code changed. The texts and colors of the menus are in `data/menus.json`.
+
+The code is in `src/`. `SpaceList.cs` has the places of the game, `Play/` is the empty one, and `Fights/FromAbove/` is the fight. [The guide](AI-Guide.md#the-files-of-a-game) explains each file, and [A picture instead of a block](AI-Guide.md#a-picture-instead-of-a-block) shows how the blue block becomes a person.
+
+**5. Check the data.** A spelling mistake or a missing value is found without starting the game:
 
 ```sh
 dotnet run --project engine -- check .
 ```
 
-**5. Look at it without a window.** This plays 120 steps, which is two seconds of the title screen, then prints the game's state and saves a picture:
+**6. Look at it without a window.** This plays 120 steps, which is two seconds of the title screen, then prints the game's state and saves a picture:
 
 ```sh
 dotnet run --project engine -- run . --steps 120 --screenshots end
@@ -89,9 +98,10 @@ dotnet run --project engine -- run . --steps 120 --screenshots end
 The picture and the state are in `artifacts/runs/StarCatch/`. To press keys too, make a file named `play.txt` with these lines:
 
 ```text
+press menu-down
 press menu-select
 hold move-left for 45 steps
-hold move-up for 30 steps
+press sword
 ```
 
 Then give it to the game:
@@ -100,15 +110,15 @@ Then give it to the game:
 dotnet run --project engine -- run . --input play.txt --screenshots end
 ```
 
-[Read the results of a run](Reading-a-Run.md) follows the ball through this script. It shows which picture to open and how to tell whether the ball reached the edge.
+[Read the results of a run](Reading-a-Run.md) follows a ball through such a script. It shows which picture to open and how to tell whether the ball reached the edge.
 
-**6. Test it.** The new game brings its own tests:
+**7. Test it.** The new game brings its own tests, and so does each place that you copy:
 
 ```sh
 dotnet test
 ```
 
-**7. Tell players who made it.** `src/data/game.json` has the title and the publisher. Write your own name there before anyone else plays the game, because their settings are kept in a folder with that name.
+**8. Tell players who made it.** `src/data/game.json` has the title and the publisher. Write your own name there before anyone else plays the game, because their settings are kept in a folder with that name.
 
 ### Where a game can be
 
@@ -232,7 +242,7 @@ For a game that is seen from above and shown [in 3D](AI-Guide.md#rooms-in-3d):
 
 A small one, `Shvlchck.StoryMaps`, finds who can be talked to on a map, and checks that its story can be finished.
 
-[Fights and enemies](AI-Guide.md#fights-and-enemies) shows how, and [Common Ground](../../games/Spaces/docs/man/README.md) is a game to try and to copy from. [A new game can start from a corner](Command-Line.md#start-from-a-corner-of-common-ground) of the Common Ground before it, with a hero, enemies and tests that already work.
+[Fights and enemies](AI-Guide.md#fights-and-enemies) shows how, and [Common Ground](../../games/Spaces/docs/man/README.md) is a game to try and to copy from. [The command `add`](Command-Line.md#add) copies a fight into your game, with enemies and tests that already work.
 
 Two more are for stories, and work with the same facts as conversations and saved games:
 

@@ -1,8 +1,8 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
-using Shvlchck.Games.Spaces.Shared;
+using Shvlchck.Graphics;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -34,7 +34,7 @@ internal sealed record SettingsSpaceFile
     public required string ShakeSound { get; init; }
 
     [DataValue("How much of the map the picture shows.")]
-    public required ViewSettings View { get; init; }
+    public required LevelViewSettings View { get; init; }
 
     [DataValue("A text in the room, which is as large as the player wants.")]
     public required string SignText { get; init; }

@@ -1,8 +1,8 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
-using Shvlchck.Games.Spaces.Shared;
+using Shvlchck.Graphics;
 using Shvlchck.Inventory;
 using Shvlchck.Numbers;
 using Shvlchck.TileMaps;
@@ -42,7 +42,7 @@ internal sealed record BagFile
     public required float WithinTiles { get; init; }
 
     [DataValue("How much of the map the picture shows.")]
-    public required ViewSettings View { get; init; }
+    public required LevelViewSettings View { get; init; }
 
     [DataValue("The words.")]
     public required BagTexts Texts { get; init; }

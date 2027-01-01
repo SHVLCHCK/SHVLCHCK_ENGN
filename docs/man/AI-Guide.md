@@ -7,7 +7,7 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 - Run the commands as this page shows them from the repository folder, the one with `Shvlchck.slnx`. A game in a folder of its own has [other commands](#where-the-game-is).
 - Do not add packages or other libraries, and do not change the engine in `src/` to make a game work.
 - **Use only systems that the engine has.** Before you write code, compare what the game needs with [the list of systems](Engine-Systems.md). If one is missing, such as a shop or experience, stop and tell the user. Never build it in the game, and do not copy it from an older game.
-- **Copy from `games/Spaces`, which is Common Ground, and from no other game.** It is a map with a small space for each system, and all of its systems are the engine's. [Its manual](../../games/Spaces/docs/man/README.md) lists them, and the `README.md` beside the code of each space says which files to read and what usually goes wrong. A new game can also [start from a corner](#start-from-a-corner) of the Common Ground before it. The games in `games/prototypes` are older, and some have systems of their own.
+- **Copy from `games/Spaces`, which is Common Ground, and from no other game.** It is a map with a small space for each system, and all of its systems are the engine's. Never copy its files by hand: [the command `add`](#take-places-from-common-ground) copies a space with everything that it needs. [Its manual](../../games/Spaces/docs/man/README.md) lists the spaces, and the `README.md` beside the code of each one says what usually goes wrong. The games in `games/prototypes` are older, and some have systems of their own.
 - **Whatever another game could use too belongs in the engine,** also a part that draws, such as fences that join or the bar of a boss. Look for it in the list before you write it. What makes your game itself stays in the game: its story, how points count, its levels and its pictures.
 - `AGENTS.md` has the rules for the folder that it is in. That of the repository also counts for the games in it.
 
@@ -15,9 +15,9 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 
 | When you need to | Read |
 |---|---|
-| Start a project | [Which systems there are](Engine-Systems.md) · [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
+| Start a project | [Which systems there are](Engine-Systems.md) · [Where the game is](#where-the-game-is) · [Take places from Common Ground](#take-places-from-common-ground) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
-| Put something on screen | [Draw](#draw) · [Pictures from the library](#pictures-from-the-library) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Settings](#a-page-for-settings) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
+| Put something on screen | [Draw](#draw) · [Pictures from the library](#pictures-from-the-library) · [A picture instead of a block](#a-picture-instead-of-a-block) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Settings](#a-page-for-settings) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
 | Choose the parts of a game | [2D levels](#2d-levels) · [Run and jump](#run-and-jump) · [Games seen from above](#games-seen-from-above) · [Which parts for which game](#fights-and-enemies) · [Quests and chests](#quests-doors-keys-and-chests) · [A bag](#things-in-a-bag-and-a-chest) · [Upgrades](#numbers-that-things-and-upgrades-change) · [Rooms in 3D](#rooms-in-3d) · [Stories](#stories-with-scenes-and-large-figures) · [Painted places](#painted-places) · [Cards](#card-games) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
 | Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Tips](#tips-for-the-first-time) · [Files beside the game](#files-beside-the-game) · [Files that players change](#files-that-players-change) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
 | Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
@@ -53,23 +53,59 @@ This guide shows the paths and commands of a game in the repository. For a game 
 
 All other paths, such as `src/Shvlchck.Engine`, `schemas/` and `games/Spaces`, are in the engine's folder. Read them there.
 
-### Start from a corner
+### Take places from Common Ground
 
-A new game is a small one with a ball. When yours has fights, jumping, battles, a story or a bag, let it start from the corner of `games/CommonGround` that is closest to it. That is the Common Ground before the one in `games/Spaces`, and it has pictures. The end of the command says which one:
+A new game is nearly empty. It has a window, a title screen, settings with the keys, a manual and one empty screen to play on, and all of that works. Do not write a fight, a quest, a bag or a card table from nothing. Copy the place of Common Ground that is closest to what the game needs, and change it:
+
+1. List the places. Each has a sentence that says what is in it:
+
+   ```sh
+   dotnet run --project tools/Shvlchck.Cli -- add
+   ```
+
+2. Copy the ones that the game needs, one after the other. A place brings its code, data, schemas, sounds, keys, libraries and tests:
+
+   ```sh
+   dotnet run --project tools/Shvlchck.Cli -- add fights/from-above games/StarCatch
+   dotnet run --project tools/Shvlchck.Cli -- add quests-and-things/quests-keys-and-chests games/StarCatch
+   ```
+
+   In a game with a folder of its own, this is `dotnet run --project engine -- add fights/from-above`.
+
+3. Run the tests. They pass right away. Each place has a line on the title screen, and `-- fights/from-above` after the command that starts the game begins right there.
+4. Read the page that the command names, such as `games/Spaces/src/Fights/README.md`. It says which file to change for what, and what usually goes wrong.
+5. Put the places together into your game. They are separate at first, and `SpaceList.cs` is the list. For a fight with a quest in it, choose the place that is closest to the game, such as the fight. Bring the parts of the other one into it: the lines that make them, step them and draw them. Then take the lines of the places that nobody needs any more out of `SpaceList.cs`, and delete their folders and tests.
+6. Replace the stand-ins. Everything is made of blocks and plain sounds, and the next command lists what is left. [A picture instead of a block](#a-picture-instead-of-a-block) shows how:
+
+   ```sh
+   dotnet run --project tools/Shvlchck.Cli -- placeholders games/StarCatch
+   ```
+
+   A file, such as a sound, is replaced with one command, which changes its name everywhere. The new file is in the data folder already:
+
+   ```sh
+   dotnet run --project tools/Shvlchck.Cli -- swap placeholder_sword sounds/my-sword.wav games/StarCatch
+   ```
+
+A place is a class with the interface `ISpace`. It is made from `SpaceTools`, which has the data, the graphics card, the sound and the random numbers. `Step` goes on with the rules, `Draw` only shows, and `ReportState` says what is true, for `run` and the tests. A place ends by itself when `IsOver` is true, and the title screen comes back.
+
+More than blocks is in the engine too: [a map with pictures](#draw-a-map-seen-from-above), [heroes, enemies and hearts](#draw-heroes-enemies-and-hearts), [night and lamps](#night-lamps-and-glow) and [music that follows the game](#music-that-follows-the-game).
+
+When you draw pictures with a program of your own, keep that program in the folder of the game, such as in `art/`. Otherwise nobody can change the pictures later.
+
+### Music, best times and pictures from the start
+
+`new` can give the game more than the empty screen. Its last lines name what there is:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" --like green
+dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch" --with music,best-times,pictures
 ```
 
-| `--like` | What the new game has |
-|---|---|
-| `green` | Seen from above: a hero who swings and rolls, rats, boars and toads, six waves, a boss with three stages, and a list of the best times |
-| `hillside` | Seen from the side: a hero who runs, jumps and throws, enemies that walk, hop, fly and spit, a small boss, and a best time |
-| `yard` | A battle in turns on tiles against the computer, on three levels |
-| `lane` | People to talk to, a quest, a chest, a key, a gate and one saved game. It has all five corners, because the quest leads through some of them |
-| `cellar` | Rooms in 3D that are put together anew each time, somebody with joints and a lamp, a bag, a chest and things to wear. All its pictures and sounds are placeholders |
+`music` is a song that follows the game, `best-times` is a clock with a list of the best times, and `pictures` is a village from the library in which somebody walks around. Take them when they fit the game. [The page about the commands](Command-Line.md#new) says more.
 
-The game has its title screen, settings, pause, manual, music and tests, and nothing of the other corners. The `README.md` beside its code, such as `src/Green/README.md`, says which file to read first. Then change its data in `src/data`, and its rules in the file whose name ends in `Field.cs`.
+### Start from a corner
+
+There is an older way for a game that needs finished pictures for a fight. `--like` starts from one of the corners of `games/CommonGround`, the Common Ground before the one in `games/Spaces`: `green`, `hillside`, `yard`, `lane` or `cellar`. [The page about the commands](Command-Line.md#start-from-a-corner-of-the-old-common-ground) says what each one has. Such a game is built in another way, so `add` does not work with it.
 
 ## Commands
 
@@ -84,7 +120,7 @@ dotnet test --project tests/Shvlchck.StarCatch.Tests
 dotnet run --project tools/Shvlchck.Cli -- export games/StarCatch
 ```
 
-1. **new** makes a small game that works: a title screen, a round in which you steer a ball around a field until the time is up, a pause menu and a result screen. It is a skeleton with no goal. Change it into your game step by step, starting with the rules in `Match.cs`.
+1. **new** makes a nearly empty game that works: a title screen, settings, a manual, a pause menu, and one empty screen to play on. [Take places from Common Ground](#take-places-from-common-ground) says how it becomes your game.
 2. **dotnet run** opens the window. This is for people. You cannot see it, and it does not end by itself.
 3. **check** reads all data files without starting the game, and lists every mistake with its file and line.
 4. **run** plays the game without a window. This is how you see what your game does.
@@ -159,12 +195,12 @@ games/StarCatch/
   release/              the exported game, made by the export command
   src/
     Program.cs          starts the game
-    StarCatchGame.cs    connects the rules and menus to the input, picture and sound
-    GameFlow.cs         which screen is shown: title, playing, paused or result
-    Match.cs            the rules of one round, without any drawing
-    DataFiles.cs        the C# types of the data files
-    data/               game.json, input.json, menus.json and everything a person may want to tune
-    schemas/            made from DataFiles.cs, see "Data files"
+    StarCatchGame.cs    connects the places and menus to the input, picture and sound
+    SpaceList.cs        the places of the game. The title screen has a line for each
+    Play/               the first place: its rules, and the C# types of its data
+    Shared/             what all places use, such as ISpace and SpaceTools
+    data/               game.json, input.json, menus.json, play/ and everything a person may want to tune
+    schemas/            made from the C# types of the data files, see "Data files"
     sounds/             descriptions of the sounds, see "Make sounds"
 tests/Shvlchck.StarCatch.Tests/
 ```
@@ -173,9 +209,9 @@ Keep everything that is needed to work on the game in `src/`. Change the manual 
 
 `Program.cs` only starts the game. Do not open windows or read arguments yourself:
 
-<!-- from games/Starter/src/Program.cs -->
+<!-- from games/Blank/src/Program.cs -->
 ```csharp
-return GameRunner.Run(args, start => new StarterGame(start));
+return args is [string first, .. string[] others] && SpaceList.Find(first) is SpaceEntry { Create: not null } space
 ```
 
 This is a complete game class. The names `move-left` and `move-right` are in its `input.json`:
@@ -2256,6 +2292,87 @@ frame.Draw(Sprite.CreateStanding(chest!.Sheet, chestPlace, height: 1f, view, fra
 - **The copy belongs to your game.** You can change it, and the library stays as it is. Copying the picture again never replaces a changed file, unless `--replace` is at the end.
 - **Pictures in two styles do not fit into one game.** Take either pixel art or cartoons.
 - Water from the library does not move yet. `MapGround` shows its first picture.
+
+### A picture instead of a block
+
+The places of Common Ground draw everything as blocks. The command `placeholders` lists the lines that do. This is how the blue block of the player becomes somebody from the library who stands and walks. It works the same for everybody on a map seen from above:
+
+1. Choose a person. The list says which movements they have, and `stand` and `walk` must be there. Then copy them into the game:
+
+   ```sh
+   dotnet run --project tools/Shvlchck.Cli -- pictures --kind person --style pixel-art
+   dotnet run --project tools/Shvlchck.Cli -- pictures smith games/StarCatch
+   ```
+
+2. Say in the data file of the place what the player looks like, and add the property to its C# type:
+
+<!-- from games/Blank/src/data/play/village.json -->
+```json
+"playerLook": { "animations": ["pictures/smith/smith.json"], "shadowTilesWide": 0.9, "shadowTilesDown": 0.05 },
+```
+
+<!-- from games/Blank/src/Play/VillageFile.cs -->
+```csharp
+[DataValue("What the player looks like. The pictures need the movements 'stand' and 'walk'.")]
+public required MapFigureLook PlayerLook { get; init; }
+```
+
+3. Load the pictures where the place loads everything else. `WalkingPicture` is in `Shvlchck.MapViews`. Free it in `Dispose`, and add `IDisposable` to the place if it does not have that yet:
+
+<!-- from games/Blank/src/Play/Village.cs -->
+```csharp
+playerPicture = new WalkingPicture(tools.Data, file.PlayerLook, tools.Graphics, tools.StepsPerSecond);
+```
+
+4. Tell it in each step where the player looks and how far they went:
+
+<!-- from games/Blank/src/Play/Village.cs -->
+```csharp
+playerPicture.Step(Player.Facing.GetDirection(), Vector2.Distance(Player.PreviousFeet, Player.Feet));
+```
+
+5. Replace the line that draws the block, such as `blocks.DrawBlock(frame, feet, ...)`:
+
+<!-- from games/Blank/src/Play/Village.cs -->
+```csharp
+playerPicture.Draw(frame, feet, blend);
+```
+
+The data file has a new value now, so run the tests. One of them says which command saves the schema again.
+
+**In a fight,** `FightPainter` draws everybody. Give it a method for those who have a picture. Whoever it returns false for stays a block:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SmithFightGame.cs -->
+```csharp
+painter = new FightPainter(blocks, shotLineTiles: 0.8f) { DrawPicture = DrawPlayer };
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SmithFightGame.cs -->
+```csharp
+private bool DrawPlayer(Frame frame, Fighter fighter, float blend)
+{
+    if (fighter != player || fighter.IsBeaten)
+    {
+        return false;
+    }
+
+    playerPicture!.Draw(frame, Vector2.Lerp(fighter.PreviousFeet, fighter.Feet, blend), blend);
+    return true;
+}
+```
+
+A fighter looks along `Aim`, so the step is `playerPicture.Step(player.Aim, Vector2.Distance(player.PreviousFeet, player.Feet))`. When everybody has pictures, with swings and hits, [the parts for fights](#draw-heroes-enemies-and-hearts) take the place of `FightPainter`.
+
+**For the rest of a place:**
+
+| The stand-in | What takes its place |
+|---|---|
+| `DrawMap` | `MapGround`, as in [the map with names](#pictures-from-the-library) |
+| `DrawThing`, for a chest or a door | `PicturePieces`, or `DrawThing` of `MapGround` with the pieces `shut` and `open` |
+| `PlainCards` | [The cards](#show-the-cards) with pictures of your own |
+| Blocks in a room in 3D | [Somebody with joints](#somebody-with-joints), and the pictures in `placeholder_rooms.json` for walls and ground |
+| Blocks in an open world | [A sprite that stands](#sprites-that-stand-in-a-3d-world), or models of your own |
+| A file such as `placeholder_sword.wav` | [The command `swap`](Command-Line.md#swap) changes its name everywhere |
 
 ### Sprites that stand in a 3D world
 
@@ -5786,7 +5903,7 @@ foreach (ShownCard card in cards.FromBelow)
 - When the player does something, call `Finish(view)` before the rules go on. Everything is then in its place, and nobody has to wait.
 - Show the result of a round only when `IsMoving` is false. Otherwise it is there before the last card.
 - `card.Card` is null for a hidden card, so draw a back. A card that is turned over shows its front only from the middle of the turn.
-- **For flat cards,** turn each pose into a `FlatCard` with `FlatCard.From(pose)`. It has the middle, the turn and the size of the picture, which gets narrow while the card turns over, and `IsFrontUp`. [PlainCards.cs](../../games/Spaces/src/Shared/PlainCards.cs) does this. Draw in the order of `FromBelow`.
+- **For flat cards,** turn each pose into a `FlatCard` with `FlatCard.From(pose)`. It has the middle, the turn and the size of the picture, which gets narrow while the card turns over, and `IsFrontUp`. [PlainCards.cs](../../src/Shvlchck.Placeholders/PlainCards.cs) does this. Draw in the order of `FromBelow`.
 - `Events` says what can be heard: a card set off, arrived or was turned over. Play the sounds, then call `ClearEvents`.
 - `CountLying(place)` is how many cards a pile shows. That is not always what the rules count.
 - `IsCalm` is for players who want less movement. Cards then move faster and straight.
@@ -8331,9 +8448,10 @@ These do not exist either, so do not look for them. Choose something else or lea
 
 These games show how the parts of the engine work together. **Copy only from `games/Spaces`, which is Common Ground, and from the corners of `games/CommonGround`.**
 
-- `games/Spaces` is a map with a space for each system, from moving to menus, made of plain blocks and lines. Each subspace has at most 300 lines of code, uses no other one, and has its data in a folder with the same name, such as `src/Fights/FromAbove` with `src/data/fights/from-above`. `dotnet run --project games/Spaces/src -- fights/from-above` starts right there.
+- `games/Spaces` is a map with a space for each system, from moving to menus, made of plain blocks and lines. Each subspace has at most 300 lines of code, uses no other one, and has its data in a folder with the same name, such as `src/Fights/FromAbove` with `src/data/fights/from-above`. `dotnet run --project games/Spaces/src -- fights/from-above` starts right there, and [`add`](#take-places-from-common-ground) copies one into your game.
 - `games/CommonGround` is the Common Ground before it. It has a corner for each kind of enemy, move or fight that the engine has, so far [enemies that attack, waves and a boss](#fights-and-enemies), [a hillside seen from the side](#fights-seen-from-the-side), [a battle in turns](#battles-in-turns), [a lane with a quest](#quests-doors-keys-and-chests) that leads through these three, and [a cellar in 3D](#rooms-in-3d) with [a bag](#things-in-a-bag-and-a-chest). Its music follows all corners, and its best results have a page. Each corner is a folder of its own, such as `src/Green` with `src/data/green`, and [a new game can start from it](#start-from-a-corner).
-- `games/Starter` is the small game that the `new` command copies, with menus, settings, a manual inside the program and a sound.
+- `games/Blank` is the nearly empty game that the `new` command copies. It has everything that `--with` offers.
+- `games/Starter` is a small finished game with menus, settings, a manual inside the program and a sound, in which a ball is steered until the time is up.
 - `games/prototypes/ActionRoguelite` is the dungeon game with which the engine grew last. It is a game to play and to look at. What it needed is [in the engine](Engine-Systems.md#the-engines-own-games), so do not copy its code.
 - The finished games before it, from Pong to "Well, Spoken", are in [an archive of their own](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) with their downloads and their code. They were built with older versions of the engine, and some have systems of their own. Play them and look at them, but do not copy or rebuild their systems.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.

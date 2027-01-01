@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Text.RegularExpressions;
 
 namespace Shvlchck.Cli.New.Corners;
@@ -10,7 +10,7 @@ namespace Shvlchck.Cli.New.Corners;
 /// </summary>
 /// <remarks>
 /// A paragraph ends at the next empty line, or where the block ends that it is in. A mark right below the two lines with dates is for the
-/// whole file. <c>// Only in Common Ground.</c> is for what no new game gets.
+/// whole file, and one above a line with <c>using</c> is only for that line. <c>// Only in Common Ground.</c> is for what no new game gets.
 /// </remarks>
 internal static partial class CornerMarks
 {
@@ -69,6 +69,11 @@ internal static partial class CornerMarks
 
     private static int SkipParagraph(string[] lines, int start, int indent, List<string> kept)
     {
+        if (start + 1 < lines.Length && lines[start + 1].StartsWith("using ", StringComparison.Ordinal))
+        {
+            return start + 2;
+        }
+
         int end = start;
 
         while (end < lines.Length && lines[end].Length > 0 && CountIndent(lines[end]) >= indent)

@@ -6,6 +6,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.Grids;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.Games.Spaces.TheComputersTurn.WhatEachSideHasSeen;
@@ -32,7 +33,7 @@ internal sealed class HiddenGameSpace : ISpace
         this.tools = tools;
         file = tools.Data.Read(HiddenGameFile.FileName, HiddenGameFile.Format);
         map = TileMap.Load(tools.Data, HiddenGameFile.FileName, file.Map);
-        camera = SpaceMaps.CreateStillCamera(map.Columns, map.Rows, tilesAround: 2f);
+        camera = Camera.CreateForMap(map.Columns, map.Rows, tilesAround: 2f);
         takeSound = Sound.Load(tools.Data, file.TakeSound);
         stepsPerMove = Math.Max(1, (int)(file.SecondsPerStep * tools.StepsPerSecond));
         (Game, stepsUntilMove) = (new HiddenGame(map, file), stepsPerMove);
@@ -114,7 +115,7 @@ internal sealed class HiddenGameSpace : ISpace
     /// <summary>A key leads to the next tile, and a click one step toward the tile below the mouse, by the way that the player knows.</summary>
     private GridDirection? ReadStep(InputState input)
     {
-        if (input.WasPressed("press") && SpaceMaps.FindPlaceBelowMouse(camera, input) is GridPlace goal)
+        if (input.WasPressed("press") && GridPlace.FindBelowMouse(camera, input) is GridPlace goal)
         {
             return new StepFinder(Game.Views[HiddenGame.Player]).Find(tile => tile == goal);
         }

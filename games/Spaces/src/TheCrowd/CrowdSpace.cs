@@ -1,4 +1,4 @@
-// 261231_code
+// 270101_code
 // 261231_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -9,6 +9,7 @@ using Shvlchck.Fights;
 using Shvlchck.FightViews;
 using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
+using Shvlchck.Placeholders;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -37,7 +38,7 @@ internal sealed class CrowdSpace : ISpace
         file = tools.Data.Read(CrowdFile.FileName, CrowdFile.Format);
         moves = MovesFile.Load(tools.Data, CrowdFile.MovesFileName);
         kinds = EnemiesFile.Load(tools.Data, CrowdFile.EnemiesFileName, moves);
-        map = SpaceMaps.LoadFromAbove(tools.Data, CrowdFile.FileName, file.Map);
+        map = TileMap.LoadFromAbove(tools.Data, CrowdFile.FileName, file.Map);
         crowd = new EnemyCrowd(file.Crowd, map, tools.Random, tools.StepsPerSecond);
 
         if (file.Crowd.Sizes.Count == 0 || !crowd.CanArrive)
@@ -46,8 +47,8 @@ internal sealed class CrowdSpace : ISpace
         }
 
         BeginFight();
-        camera = file.View.CreateCamera(map, Player.Feet, tools.StepsPerSecond);
-        painter = new FightPainter(tools, file.ShotLineTiles);
+        camera = file.View.CreateCamera(map.Size, Player.Feet, tools.StepsPerSecond);
+        painter = new FightPainter(tools.Blocks, file.ShotLineTiles, tools.ShowsBoxes);
         sounds = new FightSounds(tools.Data, file.Sounds, tools.Mixer);
         RulesClock = new FrameClock(tools.StepsPerSecond);
         PictureClock = new FrameClock(tools.StepsPerSecond);
@@ -112,7 +113,7 @@ internal sealed class CrowdSpace : ISpace
 
     private void StepFight(InputState input)
     {
-        Vector2 way = Steering.Read(input);
+        Vector2 way = input.GetDirection("move-left", "move-right", "move-down", "move-up");
         Listen(input, way);
 
         // A new fight has to come before its first step begins.
@@ -144,7 +145,7 @@ internal sealed class CrowdSpace : ISpace
     {
         Fight = new Fight(tools.StepsPerSecond, map.IsLineFree);
         Enemies = new EnemyGroup(Fight, kinds, map, tools.Random, tools.StepsPerSecond);
-        Vector2 feet = SpaceMaps.FindFeet(map, "player", CrowdFile.FileName);
+        Vector2 feet = map.FindTile("player", CrowdFile.FileName).BottomCenter;
         walker = new Walker(map, file.Player, feet, tools.StepsPerSecond);
         Player = Fight.Add(
             FightSide.Players, file.Fighter, moves, new Vector2(file.Player.Box.TilesWide, file.Player.Box.TilesHigh), feet, "player");

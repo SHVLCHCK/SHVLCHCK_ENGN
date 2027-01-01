@@ -1,4 +1,4 @@
-# Starter: instructions for AI models and people
+# Blank: instructions for AI models and people
 
 This folder is a game made with SHVLCHCK, a C# game engine. The engine is in another folder.
 
@@ -25,7 +25,7 @@ Do this before you write any code:
 3. If the engine has all of them, show the list and go on.
 4. If one is missing, STOP. Write no code, not even for the other parts. Tell the user which system is missing, suggest a version of the game that works without it, and fill in the request from that page. Then end your turn and wait for the user's answer.
 
-This also holds when the description asks for the system, when it would be small or only for this game, and when you would give it another name. Do not copy it from the games in the engine's folder: some have older systems of their own that the engine does not have. Only Common Ground there is made to be copied from, in `games/Spaces` and `games/CommonGround`, because all of its systems are the engine's.
+This also holds when the description asks for the system, when it would be small or only for this game, and when you would give it another name. Do not copy it from the games in the engine's folder: some have older systems of their own that the engine does not have. Only Common Ground there is made to be copied from, because all of its systems are the engine's. The command `add` copies its places.
 
 It holds for every later wish too, such as "add enemies", and when you notice only halfway that a system is missing.
 
@@ -46,13 +46,17 @@ dotnet run --project src
 dotnet test
 dotnet run --project engine -- check .
 dotnet run --project engine -- run . --steps 120 --screenshots end
+dotnet run --project engine -- add
+dotnet run --project engine -- add fights/from-above
+dotnet run --project engine -- placeholders .
+dotnet run --project engine -- swap placeholder_sword sounds/my-sword.wav .
 dotnet run --project engine -- sounds .
 dotnet run --project engine -- figures .
 dotnet run --project engine -- manual . artifacts/manual.html
 dotnet run --project engine -- export .
 ```
 
-The first one opens a window for a person, and does not end by itself. If the build says that SDL3 is missing, run `dotnet run --project engine -- setup` once.
+The first one opens a window for a person, and does not end by itself. `add` alone lists the places of Common Ground, each a small working example of a system of the engine, and with a name it copies that place into this game. Do that before you write a fight, a quest or a bag from nothing. "Take places from Common Ground" in the guide says how. `placeholders` lists the blocks and plain sounds that still wait for real ones, and `swap` puts a picture or a sound in the place of one. If the build says that SDL3 is missing, run `dotnet run --project engine -- setup` once.
 
 ## What is here
 
@@ -63,7 +67,7 @@ The first one opens a window for a person, and does not end by itself. If the bu
 | `docs/man/README.md` | Explains the game and its controls to players |
 | `release/` | The game for players, after the first export |
 | `engine-version.json` | The version of the engine that the game was started with. Leave it as it is |
-| `artifacts/` | What builds and runs make, such as screenshots in `artifacts/runs/Starter/`. It can be deleted |
+| `artifacts/` | What builds and runs make, such as screenshots in `artifacts/runs/Blank/`. It can be deleted |
 | `engine/`, `Directory.Build.props`, `Directory.Build.targets` | They connect the game to the engine. Do not change them. Builds bring `engine/schemas/` up to date |
 
 What is different from the guide:
