@@ -34,7 +34,7 @@ This is a plan. Nothing of it is built. It is from 2026-12-30 and called the edi
 - **Step 1 is done** since 2027-01-01. [The editors](systems/Editors.md) has what was decided in it.
 - **7 steps, about 11 hours** (9 to 13).
 - Later you can ask for a whole theme overnight, such as "add city pictures".
-- It is part of [the foundation round](Plan.md#the-foundation-round): step 1 is step F11, and steps 2 to 7 are F17 to F22. [Chapter 3 there](Plan.md#3-the-steps) wins where the two differ.
+- It is part of [the foundation round](Plan.md#the-foundation-round): step 1 is step F11, the command of step 3 comes next as F18a, and steps 2 to 7 are F17 to F22. F19b, a step that fills the gaps of the library, comes before step 5. [Chapter 3 there](Plan.md#3-the-steps) wins where the two differ.
 
 ## What the first version can do
 
@@ -110,7 +110,7 @@ The wooden fence is the one full set to start with. The stone wall in the mock-u
 It works like the effects library:
 
 - `pictures` lists every picture with one sentence, its style, view and size.
-- `pictures <name> <game folder>` copies it, with its pieces, into the game's data. `--replace` is needed to overwrite.
+- `pictures <name> <game folder>` (F18a) copies it, with its pieces, into the game's data. `--replace` is needed to overwrite.
 - One documentation page shows a small image of every picture.
 - The prompt for a new game gets a part "Choosing pictures": look in the library first, leave reserved pictures alone unless asked, and draw your own only if nothing fits.
 
@@ -127,7 +127,7 @@ ActionRoguelite was first, in step 1. [The guide for developers](DEVELOPMENT.md#
 You can do this once steps 1 to 3 are built. Sorting inside the editor comes with step 6.
 
 1. **You say** something like "add city pictures", with any wishes (modern or old, which style, things you must have).
-2. **I choose a list** and draw it: for a city, houses, shops, street lamps, benches, a car, a fountain, road pieces. About 25 still pictures, in pixel art unless you say otherwise. Moving people take much longer, so they are only drawn if you ask.
+2. **I choose a list** and draw it: for a city, houses, shops, street lamps, benches, a car, a fountain, road pieces. About 25 still pictures, as cartoons first unless you say otherwise. Moving people take much longer, so they are only drawn if you ask.
 3. **In the morning** you get one sheet showing all of them, and they are on the **New** tab, tagged "city".
 4. **You sort them:** Keep, Redo (with a few words, such as "roof too bright") or Remove. Before step 6 you can just tell me by number. Nothing you remove affects a game that already copied it.
 
@@ -140,7 +140,7 @@ Unlike an effect in SFXEDTR, a picture has to be drawn again for each style. One
 | Style | At the start | Later |
 |---|---|---|
 | Pixel art | 89 pictures | Grows with each game |
-| Cartoon | 72 pictures: 64 from ActionRoguelite and 8 from Marble Run | A drawn village set (house, trees, fence, well, chest), about 2 hours more |
+| Cartoon | 72 pictures: 64 from ActionRoguelite and 8 from Marble Run | **Comes first when more is drawn:** a village set seen from above (houses, trees, fences, walls, a well, a chest), about 2 hours more |
 | Realistic | None | Last. Wood, stone and ground should work when drawn by code; people and animals probably won't, so bring your own |
 
 ## Steps
@@ -151,7 +151,7 @@ Times are building time, estimated from the SFXEDTR steps. Each step is its own 
 |---|---|---|---|
 | 1. Collect the library. **Done** | A page with an image of every picture, and the `pictures` command listing them | Opus 5.6, high | 2 |
 | 2. The editor opens | The Library page with cards, tags, the Reserved tab, search and moving figures. **You judge the look** | Opus 5.6, medium | 1.5 |
-| 3. Copy into a game | The button and the command put pictures into a game that then shows them. The AI pages are written | Sonnet 5.6, high | 1 |
+| 3. Copy into a game. The command comes before step 2 | The button and the command put pictures into a game that then shows them. The AI pages are written | Sonnet 5.6, high | 1 |
 | 4. Change colors | Recolor a house, see it beside a person, save it as a new one | Opus 5.6, high | 2 |
 | 5. Sets and the map | Draw a fenced yard with gates, on any ground | Opus 5.6, medium | 1.5 |
 | 6. Your own and new pictures | Drop in a PNG and it is in the library. The New tab, with Keep, Redo and Remove | Sonnet 5.6, medium | 1.25 |
@@ -161,8 +161,10 @@ Times are building time, estimated from the SFXEDTR steps. Each step is its own 
 ## What csb decided
 
 1. Start with the pictures we have. Add themes later, overnight, when you ask.
-2. Everything goes in. The heroine and the badger are tagged Reserved, with their own tab.
+2. Everything goes in. The heroine, the honey badger and the Landlord are tagged Reserved, with their own tab. They stay so for now (2027-01-01).
 3. The large scenes, their people and the cards stay out for now.
+4. When more pictures are drawn, cartoons come first (2027-01-01).
+5. The next version on `main` comes with IMGEDTR, at the end of the round (2027-01-01).
 
 ***
 

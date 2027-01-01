@@ -16,17 +16,17 @@ You can try some of the game [demos](games/README.md) built with the engine. You
 
 Use a Windows x64 computer with Direct3D 12 graphics, the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), and an internet connection for initial setup and dependency restore. The repository specifies SDK 11.0.100 in [global.json](global.json).
 
-Clone or download the repository and open a terminal in the directory containing `Shvlchck.slnx`. The first command installs and verifies SDL3. The second launches Fixin', the game formerly called Breakout.
+Clone or download the repository and open a terminal in the directory containing `Shvlchck.slnx`. The first command installs and verifies SDL3. The second starts Common Ground, a map with a small space for each part of the engine.
 
 ```powershell
 dotnet run --project tools/Shvlchck.Cli -- setup
-dotnet run --project games/prototypes/Breakout/src
+dotnet run --project games/Spaces/src
 ```
 
-For a small rendering example, [MixedScene](games/prototypes/MixedScene/src) draws sprites and a rotating 3D crate in the same scene.
+For a small game to read, see [Starter](games/Starter/src). It has a title screen, a ball to steer until the time is up, and a menu. It is what the `new` command copies.
 
 ```powershell
-dotnet run --project games/prototypes/MixedScene/src
+dotnet run --project games/Starter/src
 ```
 
 ## Make your own game
@@ -98,7 +98,7 @@ dotnet test
 | --- | --- |
 | [src/](src/) | Engine runtime, including its platform, graphics, audio, and optional libraries |
 | [tools/](tools/) | Command-line tools for working with the engine and its games |
-| [games/](games/) | Games. Ours, the prototypes, are in [games/prototypes/](games/prototypes/) |
+| [games/](games/) | Games: Common Ground, Starter and our newest, in [games/prototypes/](games/prototypes/). The older ones are in [an archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) |
 | [editors/](editors/) | Programs for making things that games use, such as [SFXEDTR](editors/SFXEDTR/docs/man/README.md) with its library of special effects |
 | [tests/](tests/) | Engine, CLI, and game tests |
 | [schemas/](schemas/) | Shared JSON schemas |

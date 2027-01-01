@@ -52,4 +52,4 @@ Treat it as a change of every game with a car, and tell the user before making i
 
 ## Verification
 
-Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, `RaceTests` and `DrivingTests` in `tests/Shvlchck.Spaces.Tests`, and, after a change to cars, the camera or roads, `tests/Shvlchck.Roadworks.Tests`. Roadworks does not use the other four. Compare `Roadworks.txt`, `Roadworks-tracks.txt` and `Roadworks-race.txt` in `artifacts/recorded-runs` from before and after, as [the development guide](../../docs/dev/DEVELOPMENT.md#change-the-parts-for-cars-and-roads) says.
+Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, and `RaceTests`, `DrivingTests` and the recorded runs in `tests/Shvlchck.Spaces.Tests`. When a run changed, compare it from before and after, as [the development guide](../../docs/dev/DEVELOPMENT.md#change-the-parts-for-cars-and-roads) says.

@@ -20,13 +20,13 @@ Own how prototype games are planned and built, and when their code moves into th
 ## Choosing and scoping a game
 
 - Give each game one main technology to prove, such as physics or voice synthesis. State it, and what "proven" means, before writing code.
-- Start with Breakout. It proves the window, drawing, input, sound, JSON loading and exporting on Windows and Apple Silicon Macs.
+- We started with Breakout. It proved the window, drawing, input, sound, JSON loading and exporting on Windows and Apple Silicon Macs.
 - Build the smallest complete game that proves the technology: it starts, plays, ends and restarts. List what is left out.
 - The user chooses which game comes next. Suggest one, with the reason, when the current game is finished.
 
 ## Building a game
 
-- Keep everything needed to work on the game in `games/prototypes/<Name>/src/`: the project, code, data, schemas and build output. The user decided this on 2026-12-23, and moved our prototypes into `games/prototypes/` on 2026-12-28. Next to it are `docs/man/README.md`, a simple manual for players, and `release/`, where the export command puts the download, which is not committed: [downloads go on GitHub's Releases page](SHVLCHCK-Export.agent.md). List every game in `games/README.md`.
+- Keep everything needed to work on the game in `games/prototypes/<Name>/src/`: the project, code, data, schemas and build output. The user decided this on 2026-12-23, and moved our prototypes into `games/prototypes/` on 2026-12-28. Since 27.1.0.12, the finished ones are in [an archive of their own](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). Next to it are `docs/man/README.md`, a simple manual for players, and `release/`, where the export command puts the download, which is not committed: [downloads go on GitHub's Releases page](SHVLCHCK-Export.agent.md). List every game in `games/README.md`.
 - Use only the engine's public API. If the game needs engine internals, record the gap and fix the API instead of working around it.
 - Keep the game's rules, names and content in the game, and its data in its own folder as the [Game Data agent](SHVLCHCK-GameData.agent.md) describes.
 - Write a new feature in the game first. Keep it apart from the game's rules so that it can move later, but do not generalize it yet.

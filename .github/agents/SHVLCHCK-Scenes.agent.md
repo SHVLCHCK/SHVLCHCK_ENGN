@@ -50,4 +50,4 @@ Each of these has tests.
 
 ## Verification
 
-Run the tests of the library that you changed, `tests/Shvlchck.WellSpoken.Tests`, `tests/Shvlchck.Graphics.Tests`, and `tests/Shvlchck.Samples.Tests` for the examples in the guide. [The development guide](../../docs/dev/DEVELOPMENT.md#change-scenes-and-large-figures) says how to show that nothing changed for players.
+Run the tests of the library that you changed, `tests/Shvlchck.Graphics.Tests`, `tests/Shvlchck.Spaces.Tests`, and `tests/Shvlchck.Samples.Tests` for the examples in the guide. [The development guide](../../docs/dev/DEVELOPMENT.md#change-scenes-and-large-figures) says how to show that nothing changed for players.

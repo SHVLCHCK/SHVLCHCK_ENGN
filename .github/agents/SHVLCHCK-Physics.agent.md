@@ -63,7 +63,7 @@ Keep these true. Each one has tests.
 1. Name the game that needs the change, and check that the game cannot do it with what is there.
 2. Keep a copy of `artifacts/recorded-runs` from before the change.
 3. Write the tests first, with the smallest world that shows the behavior. `Lab`, `CrateLab` and `Ground` in the tests make one in a few lines.
-4. Run the physics tests, then those of the marble game and of Roadworks, then all.
+4. Run the physics tests, then `tests/Shvlchck.Spaces.Tests` with its recorded runs, then all.
 5. Compare the recorded runs, and measure the time of a step in a release build when the calculation changed.
 6. Bring the guide with its tested examples, the manual and [the known issues](../../docs/KNOWN-ISSUES.md#physics) up to date. Record ideas from other projects in `docs/dev/Inspiration.md`.
 7. Report what changed for games, the measurements, and what only the user can judge.

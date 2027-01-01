@@ -76,7 +76,7 @@ Errors: `SHV11001` for a conversation, `SHV15001` for a story, `SHV40001` for pa
 - Whoever goes on pressing the button after a conversation begins the next one.
 - **Painted places:** the view never scrolls through a picture, nobody finds a way in it, and nothing connects a place with sounds or music. The game does that by the name of the place.
 - **Tips:** nobody has read them as a new player yet, so the 12 seconds are a guess.
-- Well, Spoken and Call a Spade keep their own, older code.
+- Well, Spoken and Call a Spade, which are in the archive, have their own, older code.
 - `Conversations` and `Scenes` are looked at in step F14.
 
 ## Read next

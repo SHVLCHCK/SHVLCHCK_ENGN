@@ -59,8 +59,7 @@ None. Editors are programs, and games never use their code.
 
 - SFXEDTR and the effects library have about 4,200 tests, more than all old games together. Step F14 looks for some that check the same thing twice.
 - A curve has at most 24 points.
-- The files of SFXEDTR's fighters name the schemas of Turned Earth. Step F12 has to lead them to those of the library of pictures, which are the same.
-- Nothing copies a picture into a game yet. Until step F18, somebody has to copy the files and change two paths in them.
+- Nothing copies a picture into a game yet. Until the next step (138), somebody has to copy the files and change two paths in them.
 - Few houses, one fence and no realistic pictures are in the library.
 - Drawing the whole library takes about a minute and a half, so name the pictures that changed.
 

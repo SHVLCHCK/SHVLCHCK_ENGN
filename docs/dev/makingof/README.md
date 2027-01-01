@@ -228,3 +228,4 @@ The documents get smaller, and Common Ground is built again with all of the engi
 - [27.1.0.9](R27.01.00.09.md): step 134 (F9), decks, hands, piles and moving cards in the engine, and plain cards with a tiny game of 21 in the new Common Ground.
 - [27.1.0.10](R27.01.00.10.md): step 135 (F10), painted places, what each side has seen, and first-time tips in the engine, and a place for each of them in the new Common Ground.
 - [27.1.0.11](R27.01.00.11.md): step 136 (F11), 161 pictures of our games in one library, with a page that shows them and the command `pictures`.
+- [27.1.0.12](R27.01.00.12.md): step 137 (F12), the ten finished games and five test programs leave for the archive, and recorded runs of Common Ground take over from theirs.

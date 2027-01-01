@@ -16,16 +16,16 @@ Download SDL3 and check it. This is needed once, and again when the engine moves
 dotnet run --project tools/Shvlchck.Cli -- setup
 ```
 
-Play Fixin', the game formerly called Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. Space, Enter, the left mouse button or the bottom gamepad button starts the ball and goes on after a level. Escape, P or the gamepad's Start button pauses. The menus work with the same keys, the mouse and a gamepad:
+Look at [Common Ground](../../games/Spaces/docs/man/README.md), a map with a small space for everything that the engine can do:
 
 ```sh
-dotnet run --project games/prototypes/Breakout/src
+dotnet run --project games/Spaces/src
 ```
 
-Play Marble Run. [Its manual](../../games/prototypes/MarbleRun/docs/man/README.md) has the controls:
+Play a whole game. [Its manual](../../games/prototypes/ActionRoguelite/docs/man/README.md) has the controls:
 
 ```sh
-dotnet run --project games/prototypes/MarbleRun/src
+dotnet run --project games/prototypes/ActionRoguelite/src
 ```
 
 Make a new game that runs right away. It is a copy of `games/Starter`, a small game with a title screen, a pause menu and a result screen, and it gets a test project in `tests/`. Everything needed to work on the game is in `games/StarCatch/src`:
@@ -40,29 +40,7 @@ With a folder after the name, such as `new StarCatch "C:/Games/Star Catch"`, the
 
 [The list of games](../../games/README.md) has everything made with the engine. Add each new game to it.
 
-Open the Window sample. Its background slowly changes color, and closing the window ends it:
-
-```sh
-dotnet run --project games/prototypes/Window/src
-```
-
-Open the MixedScene sample. It shows sprites behind, in front of and passing through a turning crate, and the space bar switches between the flat and perspective views:
-
-```sh
-dotnet run --project games/prototypes/MixedScene/src
-```
-
-Save pictures of both views without opening a window:
-
-```sh
-dotnet run --project games/prototypes/MixedScene/src -- --save artifacts/pictures
-```
-
-Measure how many sprites the computer can draw. The number at the end is how many to try:
-
-```sh
-dotnet run -c Release --project games/prototypes/ManySprites/src -- 180000
-```
+Our older games and test programs, from Pong to "Well, Spoken", are in [an archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) with their downloads and their code.
 
 Build everything and run all the tests. They open no windows, and the ones that draw are skipped on a computer without a suitable graphics card and on a Mac:
 
@@ -70,20 +48,20 @@ Build everything and run all the tests. They open no windows, and the ones that 
 dotnet test
 ```
 
-Everything here has been tried by a person only on Windows. For macOS on Apple Silicon, GitHub's Mac has built and signed the Window sample and run it for 5 seconds, and on 2026-12-28 the editor SFXEDTR was exported and started on a real Mac, where it looked and sounded good.
+Everything here has been tried by a person only on Windows. For macOS on Apple Silicon, GitHub's Mac has built and signed a small program and run it for 5 seconds, and on 2026-12-28 the editor SFXEDTR was exported and started on a real Mac, where it looked and sounded good.
 
 ## Game data
 
 Everything a person might want to change in a game is in the `data/` folder next to its project, and starts with `game.json`. Read all of a program's data without starting it, and list every problem at once:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- check games/prototypes/MixedScene
+dotnet run --project tools/Shvlchck.Cli -- check games/Starter
 ```
 
-Put the data into one file, which is `artifacts/pack/mixed-scene-sample.pack` here. The export command does this by itself, so it is only useful for looking at a pack:
+Put the data into one file, which is `artifacts/pack/starter.pack` here. The export command does this by itself, so it is only useful for looking at a pack:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- pack games/prototypes/MixedScene
+dotnet run --project tools/Shvlchck.Cli -- pack games/Starter
 ```
 
 The engine opens the data, which works the same for the folder and for a pack. `Program.cs` only starts the game:
@@ -98,7 +76,7 @@ File names use only lowercase letters, digits, hyphens and dots, with `/` betwee
 
 ### Add a kind of data file
 
-`games/prototypes/MixedScene/src/SceneArt.cs` is a complete example. A new kind of file needs four things:
+`RulesFile` in `games/Starter/src/DataFiles.cs` is a complete example. A new kind of file needs four things:
 
 1. A record with `required` properties. Each one has a `[DataValue]` attribute that says what it means and what is allowed. Make a property nullable, and leave out `required`, when a file may leave it out. The types can be `string`, `bool`, `int`, `float`, `double`, `Color`, other records, lists, dictionaries with `string` keys, and enums that have a `DataEnumConverter`.
 2. A `JsonSerializerContext` class for the record, with camel case names. .NET fills it in during the build.
@@ -111,7 +89,7 @@ Run the test again after changing a record. It fails until the new schemas are s
 
 ### Connect keys and buttons to actions
 
-`data/input.json` names what a player can do and lists the keys, mouse buttons and gamepad controls for it. `games/prototypes/Breakout/src/data/input.json` is a complete example, and `schemas/input.schema.json` lists every control. The game asks for the action by its name in `Update`:
+`data/input.json` names what a player can do and lists the keys, mouse buttons and gamepad controls for it. `games/Starter/src/data/input.json` is a complete example, and `schemas/input.schema.json` lists every control. The game asks for the action by its name in `Update`:
 
 ```csharp
 protected override void Update(StepTime time, InputState input)
@@ -127,7 +105,7 @@ protected override void Update(StepTime time, InputState input)
 
 `start.PlayerFiles` reads and writes settings and saves in the player's own folder, with the same kind of record and `DataFormat`. These files have no `$schema`. Recordings, runs without a window and tests get `PlayerFiles.InMemory()` instead, which starts empty and keeps nothing.
 
-Fixin' keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows, and Marble Run its settings and best times in `marble-run` next to it. Delete a file there to start fresh. The results are in `results.json`. When it is missing, Fixin', Marble Run and Roadworks read the file from before version 26.12.9.6, `high-scores.json` or `best-times.json`, so delete that one too.
+Common Ground keeps its files in `%APPDATA%\Shovelchick\spaces` on Windows, and Starter in `starter` next to it. Delete a file there to start fresh. Best results are in `results.json`.
 
 ## Sound and text
 
@@ -144,16 +122,16 @@ protected override void Load(GameDevices devices)
 
 In `Update`, `mixer.PlayEffect(hit, volume: 0.8f, pan: -0.5f)` plays a sound a little to the left, and `mixer.PlayMusic` repeats a tune, or only the part between the loop points of its file. `mixer.PlayLoop` starts a sound that goes on, and gives a `SoundLoop` to change and stop it. `mixer.EffectsVolume` and `mixer.MusicVolume` are for the player's settings. A computer without sound needs no extra code. `SoundEntry` is the record for a sound file and its volume in a data file, and `PicturePart` in `Shvlchck.Graphics` is the one for a rectangle in a picture.
 
-The `sounds` command makes simple WAV files from the descriptions in a game's `src/sounds` folder. The same description always gives the same file, so a changed WAV file always has a changed description beside it in Git. A test fails when those of Marble Run or Spadework do not match:
+The `sounds` command makes simple WAV files from the descriptions in a game's `src/sounds` folder. The same description always gives the same file, so a changed WAV file always has a changed description beside it in Git. A test fails when those of a game do not match:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/MarbleRun
+dotnet run --project tools/Shvlchck.Cli -- sounds games/Starter
 ```
 
-A project file of the Soundtrack Editor can also play live. Copy it into the game's data with a name such as `songs/castle.song`, and give `mixer.PlayMusic` a `SongPlayer` from `Shvlchck.Music`. [The guide](../man/AI-Guide.md#play-a-song-of-the-soundtrack-editor) has examples, also for changing the song while it plays. The jukebox plays one, or any project that you drag onto its window, with a button for every change:
+A project file of the Soundtrack Editor can also play live. Copy it into the game's data with a name such as `songs/castle.song`, and give `mixer.PlayMusic` a `SongPlayer` from `Shvlchck.Music`. [The guide](../man/AI-Guide.md#play-a-song-of-the-soundtrack-editor) has examples, also for changing the song while it plays. The space for music in Common Ground changes one with keys:
 
 ```sh
-dotnet run --project games/prototypes/Jukebox/src
+dotnet run --project games/Spaces/src -- sound/music
 ```
 
 The `song` command plays a project file of the Soundtrack Editor into a WAV file in `artifacts/songs`, to listen to it. It holds the intro and then the loop twice, like the editor's own export in the state "boss":
@@ -162,50 +140,7 @@ The `song` command plays a project file of the Soundtrack Editor into a WAV file
 dotnet run -c Release --project tools/Shvlchck.Cli -- song "<project file>"
 ```
 
-The pictures of Marble Run, with its icon, are drawn by a program in `games/prototypes/MarbleRun/art`, and a test compares them too:
-
-```sh
-dotnet run --project games/prototypes/MarbleRun/art -- games/prototypes/MarbleRun/src/data/art
-```
-
-The icon of the jukebox has a program too:
-
-```sh
-dotnet run --project games/prototypes/Jukebox/art -- games/prototypes/Jukebox/src/data/art
-```
-
-The icon of Roadworks is a picture of its buggy, taken with the game's own shapes. After a change to the buggy, a test fails and names the file with the new picture. Look at it, and copy it to `games/prototypes/Roadworks/src/data/art/icon.png`:
-
-```sh
-dotnet test --project tests/Shvlchck.Roadworks.Tests
-```
-
-The hero of Spadework is a puppet in text files, in `games/prototypes/Spadework/art/hero`. The creatures and everything to touch are in `games/prototypes/Spadework/art/pieces`, and the ground, plants and backgrounds in `games/prototypes/Spadework/art/world`. One program draws all of it, and writes the files that name the animations and the pieces of the tiles. [The manual of Spadework](../../games/prototypes/Spadework/docs/man/README.md#change-how-she-looks-and-moves) says how to change a color or a pose:
-
-```sh
-dotnet run --project games/prototypes/Spadework/art -- games/prototypes/Spadework
-```
-
-The hero of Deep Sett is a puppet too, with round parts that can be seen from every side. Her text files are in `games/prototypes/DeepSett/art/hero`, and [the manual of Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md#how-she-is-drawn) explains them. The same program draws the animals and villagers in `games/prototypes/DeepSett/art/figures`, and the ground and all things in `games/prototypes/DeepSett/art/world`:
-
-```sh
-dotnet run --project games/prototypes/DeepSett/art -- games/prototypes/DeepSett
-```
-
-The people, raiders and places of Turned Earth are drawn in the same way, from its own copies of such files in `games/prototypes/TurnedEarth/art`:
-
-```sh
-dotnet run --project games/prototypes/TurnedEarth/art -- games/prototypes/TurnedEarth
-```
-
-The guests, cards and room of Call a Spade and the people, places and jars of Well, Spoken are drawn by two more programs. They take the data folder of the game:
-
-```sh
-dotnet run --project games/prototypes/CallASpade/art -- games/prototypes/CallASpade/src/data
-dotnet run --project games/prototypes/WellSpoken/art -- games/prototypes/WellSpoken/src/data
-```
-
-The figure in the training yard of SFXEDTR is the hero of Turned Earth with other weapons in her hands. Its text files are in `editors/SFXEDTR/art/fighter`. The program also draws the icon, and writes where each weapon is in every picture into `weapon-places.json`:
+The figure in the training yard of SFXEDTR is the heroine of our older games with other weapons in her hands. Its text files are in `editors/SFXEDTR/art/fighter`. The program also draws the icon, and writes where each weapon is in every picture into `weapon-places.json`:
 
 ```sh
 dotnet run --project editors/SFXEDTR/art -- editors/SFXEDTR
@@ -216,8 +151,6 @@ The pictures and animations of the [manual of SFXEDTR](../../editors/SFXEDTR/doc
 ```sh
 dotnet run --project editors/SFXEDTR/manual
 ```
-
-The icons of Deep Sett and Turned Earth are drawn by the same programs, in `IconArt.cs` of each.
 
 The figures, walls and things of ActionRoguelite are cartoons, drawn from its text files:
 
@@ -277,7 +210,7 @@ Text score = new(font, "Score 100") { Position = new Vector3(20f, 10f, 0f), Line
 frame.DrawOnScreen(score);
 ```
 
-`score.Measure()` gives its size, `WrapWidth` starts new lines, and `Alignment` centers it. `frame.DrawOnScreen` also draws sprites. A font is a PNG with white characters and a JSON file that says where each one is. `games/prototypes/Breakout/src/data/fonts/plain.json` is a complete example.
+`score.Measure()` gives its size, `WrapWidth` starts new lines, and `Alignment` centers it. `frame.DrawOnScreen` also draws sprites. A font is a PNG with white characters and a JSON file that says where each one is. `games/Starter/src/data/fonts/plain.json` is a complete example.
 
 ## Make the web pages of the manuals
 
@@ -298,12 +231,12 @@ Between two releases they may be older than the manual. A test compares them onl
 The run command plays a game much faster than real time, with a recording or a script as its input. It prints what the game reports about itself and saves pictures of the steps you choose:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- run games/prototypes/Breakout --input tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json --screenshots 0,450,end
+dotnet run --project tools/Shvlchck.Cli -- run games/Spaces --steps 120 --screenshots 0,60,end
 ```
 
-The result is in `artifacts/runs/Breakout/`. The same program, data, input and `--seed` give the same `state.json` every time on the same computer. [The command line tool](../man/Command-Line.md) lists the options and every other command, and [the guide for AI models](../man/AI-Guide.md#play-without-a-window) explains them and the scripts.
+The result is in `artifacts/runs/Spaces/`. The same program, data, input and `--seed` give the same `state.json` every time on the same computer. [The command line tool](../man/Command-Line.md) lists the options and every other command, and [the guide for AI models](../man/AI-Guide.md#play-without-a-window) explains them and the scripts.
 
-A game decides what it reports in `ReportState`. `games/prototypes/Breakout/src/StateReport.cs` is a complete example. In a test, `HeadlessGame.Start(start => new MyGame(start))` plays the real game the same way.
+A game decides what it reports in `ReportState`. `ReportState` in `games/Starter/src/StarterGame.cs` is a small example. In a test, `HeadlessGame.Start(start => new MyGame(start))` plays the real game the same way.
 
 The list `sounds` in `state.json` says which effects and music started, in which step, and how loud, and when a sound that goes on stopped. In a test, `PlayedSounds` of `HeadlessGame` has the same list. Nothing is collected while a person plays.
 
@@ -312,16 +245,16 @@ The list `sounds` in `state.json` says which effects and music started, in which
 Every game can write down what the player does and play it back in the window. The recording ends when the window closes:
 
 ```sh
-dotnet run --project games/prototypes/Breakout/src -- --record artifacts/my-game.json
+dotnet run --project games/Starter/src -- --record artifacts/my-game.json
 ```
 
 ```sh
-dotnet run --project games/prototypes/Breakout/src -- --play artifacts/my-game.json
+dotnet run --project games/Starter/src -- --play artifacts/my-game.json
 ```
 
 A recording that is already there is replaced only when the new one is complete, so it stays when the game cannot start.
 
-A recording starts like a new player and does not change the settings or high scores that are kept. It also holds the number that the random numbers follow from. It gives the same game only with the same program and data files. `tests/Shvlchck.Breakout.Tests/Recordings/` therefore has its own copy of the data that its recordings were made with. Changing a level of the real game does not break that test, but changing the rules in the code does. `RecordedGameTests.cs` says how to replace the recording.
+A recording starts like a new player and does not change the settings or results that are kept. It also holds the number that the random numbers follow from. It gives the same game only with the same program and data files. So a test that plays a recording fails after a change to the rules or the data, and the recording has to be made again.
 
 ## Change how manuals are read and shown
 
@@ -352,18 +285,18 @@ When the editor's sound or file format changes on purpose, make those files agai
 
 ## Change how music follows the game
 
-`GameMusic` in `src/Shvlchck.Music` decides which state and tune a song is asked for. Seven games use it. Six of them have lists of what their music did before it existed, in the folder `MusicLists` of their tests: 15 fixed rows of moments with every request, its step and its volume. A change to the engine must not change a line in them. When you change the music of one game on purpose, its test fails and leaves the new list in `artifacts/music-lists/`. Look at what changed, and copy it to the test when it is right.
+`GameMusic` in `src/Shvlchck.Music` decides which state and tune a song is asked for. Both Common Grounds and ActionRoguelite use it. The tests of the library check every request, its step and its volume. Until 27.1.0.11, six older games also had lists of what their music did, which left with them:
 
 ```sh
 dotnet test --project tests/Shvlchck.Music.Tests
-dotnet test --project tests/Shvlchck.Spadework.Tests
+dotnet test --project tests/Shvlchck.ActionRoguelite.Tests
 ```
 
 [Sound](systems/Sound.md) has the decisions about music that follows the game.
 
 ## Change the lists of results
 
-`src/Shvlchck.Records` keeps the results of players in `results.json`. Its format must stay readable, because players have it. `tests/Shvlchck.Records.Tests` checks equal, damaged and missing results, and the tests of Fixin', Marble Run and Roadworks read files from before the change. The page that shows them is `ResultsMenu` in `src/Shvlchck.Menus`, and knows only lines of text.
+`src/Shvlchck.Records` keeps the results of players in `results.json`. Its format must stay readable, because players have it. `tests/Shvlchck.Records.Tests` checks equal, damaged and missing results. The page that shows them is `ResultsMenu` in `src/Shvlchck.Menus`, and knows only lines of text.
 
 ## Change how voices sound
 
@@ -386,11 +319,11 @@ dotnet test --project tests/Shvlchck.TileMaps.Tests
 dotnet test --project tests/Shvlchck.Animation.Tests
 ```
 
-The recorded run of Spadework shows whether a change alters how boxes move. Keep a copy of `artifacts/recorded-runs/Spadework.txt` before the change, run `dotnet test --project tests/Shvlchck.Spadework.Tests` after it, and compare. `DeepSett.txt`, `DeepSett-fight.txt` and `tests/Shvlchck.DeepSett.Tests` do the same for walking and fighting seen from above.
+`moving.run-and-jump.txt` and `moving.from-above.txt` of [the recorded runs](#the-recorded-runs-of-common-ground) show whether a change alters how somebody runs, jumps and walks.
 
 ## Change the particles
 
-`src/Shvlchck.Particles` is carried only by games that name it in their project. Marble Run, Spadework, Deep Sett, Roadworks and Turned Earth do. [Particles and shaking](../man/AI-Guide.md#particles-and-shaking) in the guide shows how a game uses it. The four older games make each particle themselves, so a change to `ParticleCloud` can change their pictures. Compare screenshots of them before and after it. Its own tests need no game:
+`src/Shvlchck.Particles` is carried only by games that name it in their project. Both Common Grounds and ActionRoguelite do, and so do the libraries for effects and for painted places. [Particles and shaking](../man/AI-Guide.md#particles-and-shaking) in the guide shows how a game uses it. A change to `ParticleCloud` can change pictures, so compare screenshots from before and after it. Its own tests need no game:
 
 ```sh
 dotnet test --project tests/Shvlchck.Particles.Tests
@@ -458,7 +391,7 @@ dotnet test --project tests/Shvlchck.Quests.Tests
 dotnet test --project tests/Shvlchck.CommonGround.Tests
 ```
 
-`DeepSett.txt` and `DeepSett-fight.txt` in `artifacts/recorded-runs` show whether a change alters how somebody walks. Compare them from before and after, as for the tile maps.
+`moving.from-above` and `fights.from-above` in [the recorded runs](#the-recorded-runs-of-common-ground) show whether a change alters how somebody walks.
 
 Drawing a map, with fences, things and people, is in `src/Shvlchck.MapViews`, and a story on a map in `src/Shvlchck.StoryMaps`. The fence of Common Ground is drawn by a program from `games/CommonGround/art/world`, and a test compares it:
 
@@ -480,7 +413,7 @@ dotnet test --project tests/Shvlchck.Enemies.Tests
 dotnet test --project tests/Shvlchck.CommonGround.Tests
 ```
 
-[The trials](../../tests/Shvlchck.Enemies.Tests/Trials/README.md) are enemies and weapons of many kinds of games as files. Look at them before you change a format. `RandomFightTests` play an hour of random fights, and `SameEnemiesTests` in `tests/Shvlchck.DeepSett.Tests` compare rat, boar and toad with those of Deep Sett. `SameCreaturesTests` in `tests/Shvlchck.Spadework.Tests` do the same with beetle, frog and bee. `Spadework.txt` in `artifacts/recorded-runs` shows whether a change alters how somebody runs and jumps: compare it from before and after. Start a game with `--show-boxes` to [see the boxes](../man/AI-Guide.md#see-the-boxes-of-a-fight). A corner of `games/CommonGround` has a folder of its own in `src` and in `src/data` and one line in `src/Shared/CornerList.cs`, and uses no other corner. `CornerRulesTests` checks it. [The Fights agent](../../.github/agents/SHVLCHCK-Fights.agent.md#rules-for-common-ground) has the rules.
+[The trials](../../tests/Shvlchck.Enemies.Tests/Trials/README.md) are enemies and weapons of many kinds of games as files. Look at them before you change a format. `RandomFightTests` play an hour of random fights, and `DuelTests` let each enemy of the trials fight the same duels and compare how they end. [The recorded runs](#the-recorded-runs-of-common-ground) show whether a change alters how somebody fights, runs and jumps. Start a game with `--show-boxes` to [see the boxes](../man/AI-Guide.md#see-the-boxes-of-a-fight). A corner of `games/CommonGround` has a folder of its own in `src` and in `src/data` and one line in `src/Shared/CornerList.cs`, and uses no other corner. `CornerRulesTests` checks it. [The Fights agent](../../.github/agents/SHVLCHCK-Fights.agent.md#rules-for-common-ground) has the rules.
 
 `new --like green` makes a game from the real files of a corner, so a change to Common Ground changes such games too. `tools/Shvlchck.Cli/New/Corners` leaves out the other corners and whatever nobody uses any more. Paragraphs that belong to some corners only have a mark above them, such as `// Only with the lane.`. After a change to `games/CommonGround`, run these too. The second one builds and plays a game from each corner and takes a few minutes:
 
@@ -519,7 +452,7 @@ dotnet run --project games/CommonGround/art -- games/CommonGround
 dotnet test --project tests/Shvlchck.Physics.Tests
 ```
 
-The recorded runs of Marble Run show whether a change alters how balls roll. Keep a copy of the files in `artifacts/recorded-runs` before the change, run `dotnet test --project tests/Shvlchck.MarbleRun.Tests` after it, and compare. When every digit is the same, the games play the same. `Roadworks.txt` in the same folder shows it for bodies and for cars. It comes from `tests/Shvlchck.Roadworks.Tests`. `Roadworks-tracks.txt` shows it for the tracks: an automatic driver on each of them for 30 seconds. `Roadworks-race.txt` shows it for bodies that push each other: four cars in the first 30 seconds of a race. Both also change when the car, a track or a computer driver is changed on purpose.
+`physics.balls-and-platforms.txt` and `physics.floating.txt` of [the recorded runs](#the-recorded-runs-of-common-ground) show whether a change alters how balls and bodies move. The two runs with cars show it for cars.
 
 ## Change the parts for cars and roads
 
@@ -537,7 +470,7 @@ dotnet test --project tests/Shvlchck.RaceViews.Tests
 
 The tests of the races take about a minute, because computer drivers drive whole races on three tracks.
 
-`Roadworks.txt`, `Roadworks-tracks.txt` and `Roadworks-race.txt` in `artifacts/recorded-runs` show whether a change alters how a car drives or how a road is built. Compare them from before and after, as for the physics.
+`racing.driving.txt` and `racing.a-race.txt` of [the recorded runs](#the-recorded-runs-of-common-ground) show whether a change alters how a car drives, how a road is built and how cars push each other.
 
 ## Change the parts for games with turns
 
@@ -550,13 +483,9 @@ dotnet test --project tests/Shvlchck.Battles.Tests
 dotnet test --project tests/Shvlchck.Measuring.Tests
 ```
 
-For battles, `RandomBattleTests` play thousands of random ones, `OpponentTests` let the computer play against itself, and `EngineBattleTests` in `tests/Shvlchck.TurnedEarth.Tests` compare the rules with those of Turned Earth. [The trials](../../tests/Shvlchck.Battles.Tests/Trials/README.md) are battles of several kinds of games as files. Look at them before you change the format. [Fights](systems/Fights.md) has the reasons.
+For battles, `RandomBattleTests` play thousands of random ones, and `OpponentTests` let the computer play against itself. [The trials](../../tests/Shvlchck.Battles.Tests/Trials/README.md) are battles of several kinds of games as files. Look at them before you change the format. [Fights](systems/Fights.md) has the reasons.
 
-The battles of Turned Earth show whether a change alters how the opponent plays. Run this before and after the change with two different folders, and compare `battles.csv` in them. When every line is the same, the computer plays the same:
-
-```sh
-dotnet run --project games/prototypes/TurnedEarth/balance -- --battles 6 --output artifacts/balance-before
-```
+`OpponentTests` in the same folder show whether the computer still plays well. Whether it plays exactly the same can no longer be compared, because the balance program of Turned Earth left with the game. Measure a change to its strength with a small program and `tools/Shvlchck.Measuring`, as [the guide](../man/AI-Guide.md#measure-whether-a-game-is-fair) shows.
 
 ## Change the parts for card games
 
@@ -567,8 +496,6 @@ dotnet test --project tests/Shvlchck.Cards.Tests
 dotnet test --project tests/Shvlchck.CardViews.Tests
 ```
 
-Call a Spade has its own, older cards, so a change here never alters it.
-
 ## Change drag and drop and the soft movements
 
 Drag and drop (`src/Shvlchck.Dragging`) is a library that only games which name it in their project carry. The soft movements (`SmoothedValue`, `SmoothedTurn` and `SmoothedPose`) are in `src/Shvlchck.Graphics`. [Drag things to places](../man/AI-Guide.md#drag-things-to-places) and [A value that follows a goal](../man/AI-Guide.md#a-value-that-follows-a-goal) in the guide show how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Dragging.agent.md) say what a change must keep. Their own tests need no game:
@@ -578,7 +505,7 @@ dotnet test --project tests/Shvlchck.Dragging.Tests
 dotnet test --project tests/Shvlchck.Graphics.Tests
 ```
 
-`SmoothedValue` also moves the camera of a 2D level (`LevelCamera`), which Spadework and Deep Sett use. After a change to it, compare the pictures of these games and their recorded runs in `artifacts/recorded-runs` from before and after, as for the physics. The cards of Call a Spade have no recorded run. Its tests play whole games with the mouse, and single cards with clicks and keys.
+`SmoothedValue` also moves the camera of a 2D level (`LevelCamera`), which Common Ground uses. After a change to it, compare pictures of its spaces from before and after.
 
 ## Change buttons and text fields
 
@@ -613,11 +540,8 @@ Scenes (`src/Shvlchck.Scenes`) and large figures (`src/Shvlchck.Figures`) are li
 ```sh
 dotnet test --project tests/Shvlchck.Scenes.Tests
 dotnet test --project tests/Shvlchck.Figures.Tests
-dotnet test --project tests/Shvlchck.WellSpoken.Tests
 dotnet test --project tests/Shvlchck.Samples.Tests
 ```
-
-A change that should change nothing for players also needs a comparison of Well, Spoken from before and after: all ways through the story with `StoryWays`, and a whole story played step by step without a window, with the picture numbers, places and sounds of each step written into a file.
 
 ## Change painted places and first-time tips
 
@@ -628,7 +552,7 @@ dotnet test --project tests/Shvlchck.PaintedPlaces.Tests
 dotnet test --project tests/Shvlchck.Tips.Tests
 ```
 
-`tests/Shvlchck.Samples.Tests` compares a painted hill with a saved picture. Well, Spoken and Call a Spade have their own, older code, so a change here never alters them.
+`tests/Shvlchck.Samples.Tests` compares a painted hill with a saved picture.
 
 ## Change a shader
 
@@ -703,17 +627,13 @@ Clouds, glows, rings, stars, bands, marks and warning areas are not mixed. `Pain
 6. For effects, add the name to `ShapeForm` in `src/Shvlchck.Effects/Files/PaintedParts.cs` and to `ReadyShape` in `src/Shvlchck.Effects/Playing/ReadyPart.cs`, which turns it into a `PaintingPattern`. A value that only this pattern has gets a check in `PartChecker`. Save the schema again, which a failed test explains.
 7. Add it to `PaintingDrawingTests`: they check every pattern for whole pixels in pixel art, few colors in a cartoon, and no garbage.
 
-## Change what MixedScene looks like
+## Change a saved picture
 
-The tests compare MixedScene and an example of the guide with the pictures in `tests/Shvlchck.Samples.Tests/Pictures/`. When a picture should change, save new ones, look at them, and only then replace the old ones:
-
-```sh
-dotnet run --project games/prototypes/MixedScene/src -- --save tests/Shvlchck.Samples.Tests/Pictures
-```
+The tests compare some examples of the guide with the pictures in `tests/Shvlchck.Samples.Tests/Pictures/`. When a picture should change, save new ones, look at them, and only then replace the old ones.
 
 The `Forest` pictures show light, shadows and standing sprites. They come from `Guide/ForestGame.cs`, an example in the guide. When they differ, the test saves the new ones as `actual-Forest-*.png` in its build folder, and its message says where. Look at them, and then copy them over the old ones without `actual-`.
 
-The `PixelArt` pictures come from `Guide/PixelArtGame.cs` and work the same way. So do those of Spadework in `tests/Shvlchck.Spadework.Tests/Pictures/`, which show a level at five window sizes and one with every creature and thing. They have their own copies of the world's pictures, so a new color in the game does not change them. Both test projects share the code that compares pictures, in `tests/Shared/`.
+The `PixelArt` pictures come from `Guide/PixelArtGame.cs` and work the same way. The code that compares pictures is in `tests/Shared/`, and several test projects share it.
 
 ## Export a program
 
@@ -723,15 +643,15 @@ Exporting makes a program that runs on its own, without .NET or any other file. 
 - **On a Mac:** Apple's command line tools (`xcode-select --install`) and [CMake](https://cmake.org/download).
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
+dotnet run --project tools/Shvlchck.Cli -- export games/Starter
 ```
 
 The data is checked first, and a problem stops the export. The first export downloads SDL3's source and builds it, which can take a few minutes. [Exporting a game](../man/Exporting.md) explains names, icons, licenses and what players see. The zip is named after the project, and the program inside after the `title` in `game.json`:
 
 | System | Exported program |
 |---|---|
-| Windows | `games/prototypes/Breakout/release/Breakout.zip` |
-| macOS | `games/prototypes/Breakout/release/Breakout-macOS.zip` |
+| Windows | `games/Starter/release/Starter.zip` |
+| macOS | `games/Starter/release/Starter-macOS.zip` |
 
 Git ignores these zips. For a release, export with `--to artifacts/for-release/<version>`, put every program that we offer there, and publish them on GitHub's Releases page as one release whose tag is the version. The READMEs link to `releases/latest/download/<Name>.zip`, so every release needs all of them, and no other release may be the latest.
 
@@ -760,11 +680,17 @@ An editor knows the engine's types after the first build. The files that every s
 
 ## Automatic builds
 
-After a push to `development` or `main`, GitHub builds, tests and exports Fixin' on Windows. It also starts the exported game alone in another folder, but a failure there does not turn the run red, because GitHub's computers may have no usable graphics card. The step **See whether the exported game starts** has the answer. To get the exported program, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
+After a push to `development` or `main`, GitHub builds, tests and exports Starter on Windows. It also starts the exported game alone in another folder, but a failure there does not turn the run red, because GitHub's computers may have no usable graphics card. The step **See whether the exported game starts** has the answer. To get the exported program, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
 
 Nothing is built on a Mac automatically. Mac versions are built and tested by hand on a Mac, with `dotnet test` and then the [export command](../man/Exporting.md).
 
-The tests save every digit of five recorded runs in `artifacts/recorded-runs`: `MarbleRun.txt` goes around fixed ground, and `MarbleRun-pieces.txt` uses the platform, the bumper and the loose marbles. `Spadework.txt` is a tour through the platformer's test room, `DeepSett.txt` a walk through the test area that is seen from above, and `DeepSett-fight.txt` a fight against rats, a boar and a toad. To see whether Windows and a Mac give the same results, run the tests on both and compare the files.
+### The recorded runs of Common Ground
+
+`RecordedRunTests` in `tests/Shvlchck.Spaces.Tests` play eight spaces of Common Ground with fixed keys: running and jumping, walking from above, balls and platforms, floating, driving, a race, and a fight of each kind. They fail when a number in every 30th step is more than 0.01 away from the saved one, so a change that should not alter how things move has to leave them green.
+
+They also write every digit into `artifacts/recorded-runs`, as `racing.driving.txt` and so on. To see whether even the last digit stayed the same, keep a copy of that folder before a change and compare it afterwards. To see whether Windows and a Mac give the same results, run the tests on both and compare the files.
+
+When a change alters a run on purpose, the message of the failed test says how to keep the new one. Play that space first, because no test can tell how a movement feels.
 
 ## Contributing
 

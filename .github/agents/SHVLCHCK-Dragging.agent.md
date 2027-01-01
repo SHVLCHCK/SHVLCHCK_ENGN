@@ -45,4 +45,4 @@ Each of these has tests.
 
 ## Verification
 
-Run `tests/Shvlchck.Dragging.Tests`, `tests/Shvlchck.Graphics.Tests`, `tests/Shvlchck.Samples.Tests` for the examples in the guide, and `tests/Shvlchck.CallASpade.Tests`. After a change to `SmoothedValue`, also compare the pictures and recorded runs of the games with a `LevelCamera`, as [the development guide](../../docs/dev/DEVELOPMENT.md#change-drag-and-drop-and-the-soft-movements) says.
+Run `tests/Shvlchck.Dragging.Tests`, `tests/Shvlchck.Graphics.Tests`, `tests/Shvlchck.Samples.Tests` for the examples in the guide, and `tests/Shvlchck.CardViews.Tests` and `tests/Shvlchck.Spaces.Tests` for the cards. After a change to `SmoothedValue`, also compare pictures of the spaces with a `LevelCamera`, as [the development guide](../../docs/dev/DEVELOPMENT.md#change-drag-and-drop-and-the-soft-movements) says.

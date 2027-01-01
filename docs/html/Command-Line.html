@@ -87,7 +87,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p>The examples on this page are for games in the engine's folder. <strong>For a game in a folder of its own</strong>, open the terminal in the game's folder and start the commands like this. The <code>&lt;program&gt;</code> is then a dot:</p>
 <pre><code>dotnet run --project engine -- check .</code></pre>
 <p>Everything that a command makes is then saved in the game's folder, also where this page says <code>artifacts/</code>. Nothing in the engine's folder is ever changed.</p>
-<p>Where a command asks for a <code>&lt;program&gt;</code>, give the folder of a game, such as <code>games/prototypes/Breakout</code>. Its <code>src</code> folder or its <code>.csproj</code> file work too.</p>
+<p>Where a command asks for a <code>&lt;program&gt;</code>, give the folder of a game, such as <code>games/Starter</code>. Its <code>src</code> folder or its <code>.csproj</code> file work too.</p>
 <p>When a command cannot do its job, it says why. It returns 0 when all went well, 1 when something failed and 2 when the command was typed wrongly. <a href="#run">run</a> has two more.</p>
 <h2 id="all-commands">All commands</h2>
 <div class="table"><table>
@@ -138,18 +138,18 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p>It also has the title screen, the settings, the pause, the manual, the music and the tests of that corner, and nothing of the others. <code>README.md</code> beside the code of the corner, such as <code>src/Green/README.md</code>, says what is in which file. <a href="AI-Guide.html#fights-and-enemies">The guide</a> says which corner is closest to which kind of game.</p>
 <h2 id="check">check</h2>
 <p>Reads all of a game's data without starting the game, and lists every problem at once, such as a misspelled name or a missing value. <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a> explains each error code.</p>
-<pre><code>dotnet run --project tools/Shvlchck.Cli -- check games/prototypes/Breakout</code></pre>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- check games/Starter</code></pre>
 <p>In a game with <a href="#effects">effects</a>, it also finds what would never play right: a part that waits for itself, a color or curve that does not exist, a control that changes nothing, and more than three flashes in one second.</p>
 <p>In a game with <a href="AI-Guide.html#speak-with-a-voice">voices</a>, it also reads <code>voices.json</code> and looks at every text that a voice says. A name of a voice that does not exist is a problem. A line that starts with <code>Warning</code> is not: it lists words that no pronunciation is known for, and digits, which a voice leaves out. The game works anyway, and the command still ends with success.</p>
 <p>In a game that <a href="AI-Guide.html#the-manual-inside-the-game">shows its manual</a>, it also finds what the page could not show: a character that the font does not have, a picture that is missing, a link that leads nowhere, and Markdown that the engine does not know.</p>
-<p>For your own data files, follow <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Voices/src/CastFile.cs">CastFile.cs</a>. Mark the voice name with <code>IsVoiceName</code> and the lines with <code>IsSpoken</code> in <code>DataValue</code>. The checker looks for the voice in the same group as the line, then in the nearest enclosing group that names one. A curved apostrophe can split a word. Try a straight apostrophe before adding a <a href="Voices.html">pronunciation</a>.</p>
-<pre><code>dotnet run --project tools/Shvlchck.Cli -- check games/prototypes/Voices</code></pre>
+<p>For your own data files, follow <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/Spaces/src/Sound/Voices/VoicesSpaceFile.cs">VoicesSpaceFile.cs</a>. Mark the voice name with <code>IsVoiceName</code> and the lines with <code>IsSpoken</code> in <code>DataValue</code>. The checker looks for the voice in the same group as the line, then in the nearest enclosing group that names one. A curved apostrophe can split a word. Try a straight apostrophe before adding a <a href="Voices.html">pronunciation</a>.</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- check games/Spaces</code></pre>
 <h2 id="run">run</h2>
 <p>Builds a game and plays it without a window, much faster than real time. It prints what the game reports about itself, such as the score, and can save pictures. A <em>step</em> is one update of the game, and 60 steps are usually one second.</p>
 <p>This plays two seconds and saves a picture at the end:</p>
-<pre><code>dotnet run --project tools/Shvlchck.Cli -- run games/prototypes/Breakout --steps 120 --screenshots end</code></pre>
-<p>This plays a recording that is part of the repository, and saves three pictures:</p>
-<pre><code>dotnet run --project tools/Shvlchck.Cli -- run games/prototypes/Breakout --input tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json --screenshots 0,450,end</code></pre>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- run games/Starter --steps 120 --screenshots end</code></pre>
+<p>This plays what is in a <a href="AI-Guide.html#play-without-a-window">script</a> that you wrote, and saves three pictures:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- run games/Starter --input my-keys.txt --screenshots 0,60,end</code></pre>
 <p>Give <code>--steps</code>, <code>--input</code> or both.</p>
 <div class="table"><table>
 <tr><th>Option</th><th>Meaning</th></tr>
@@ -167,10 +167,10 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p>To compare two runs, give each a different output folder. <a href="Reading-a-Run.html">Read the results of a run</a> shows how to match a picture with the position and sounds the game reported at that step.</p>
 <h2 id="pack">pack</h2>
 <p>Checks a game's data and puts it into one file in <code>artifacts/pack/</code>. <code>export</code> does this by itself, so you only need <code>pack</code> to look at the file.</p>
-<pre><code>dotnet run --project tools/Shvlchck.Cli -- pack games/prototypes/Breakout</code></pre>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- pack games/Starter</code></pre>
 <h2 id="export">export</h2>
 <p>Makes a game that players can start without installing anything, as a zip in the game's <code>release</code> folder. The zip also has the game's manual as a web page, and a short text for players. Windows games are exported on Windows, and Mac games on a Mac. <a href="Exporting.html">Exporting a game</a> says what you need to install, and how to set the name and icon.</p>
-<pre><code>dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout</code></pre>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- export games/Starter</code></pre>
 <p>This replaces the game's earlier zip for the same system. With <code>--to &lt;folder&gt;</code>, the zip goes into another folder, such as for a download that is not a part of the repository:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/ActionRoguelite --to artifacts/release</code></pre>
 <h2 id="decoders">decoders</h2>
@@ -180,7 +180,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- decoders --build</code></pre>
 <h2 id="sounds">sounds</h2>
 <p>Makes WAV files from the sound descriptions in a game's <code>src/sounds</code> folder, and saves them in <code>src/data/sounds</code>. Only files that change are written. Run it again after you change a description. <a href="AI-Guide.html#make-sounds">Make sounds</a> shows what a description looks like.</p>
-<pre><code>dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/MarbleRun</code></pre>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- sounds games/Starter</code></pre>
 <p>With the file of an effect, it writes the sound that a game would make <a href="AI-Guide.html#sounds-that-are-made-while-they-play">while it plays</a>, such as rain or a step, so that you can listen to it. The last number is how many seconds of it you want. Without it, a sound that goes on has 20. A <a href="AI-Guide.html#sounds-that-come-from-a-place-and-rooms">filter and a movement</a> in the file are heard too, so a car comes from the left and passes. A file with only a room or a filter makes no sound, and the command says so:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- sounds editors/SFXEDTR/src/data/effects/sounds/heavy-rain.json artifacts/rain.wav 30</code></pre>
 <h2 id="figures">figures</h2>
@@ -189,9 +189,9 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p>The figures are plain on purpose, so that a new game can be played before somebody draws for it. A drawing program can write the same two files later, and nothing else changes.</p>
 <h2 id="song">song</h2>
 <p>Turns a project file of the <a href="https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR">Soundtrack Editor</a> into a WAV file, so that you can listen to it without a game. The file has the intro, and then the loop twice.</p>
-<pre><code>dotnet run --project tools/Shvlchck.Cli -- song games/prototypes/Jukebox/src/data/songs/test1.song</code></pre>
-<p>This saves <code>artifacts/songs/test1.wav</code>. To choose the file, give its path after the song. It must end in <code>.wav</code>:</p>
-<pre><code>dotnet run --project tools/Shvlchck.Cli -- song games/prototypes/Jukebox/src/data/songs/test1.song artifacts/songs/castle.wav</code></pre>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- song games/Spaces/src/data/sound/music/placeholder_common-ground.song</code></pre>
+<p>This saves <code>artifacts/songs/placeholder_common-ground.wav</code>. To choose the file, give its path after the song. It must end in <code>.wav</code>:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- song games/Spaces/src/data/sound/music/placeholder_common-ground.song artifacts/songs/castle.wav</code></pre>
 <h2 id="effects">effects</h2>
 <p>Lists the special effects in the library of <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/editors/SFXEDTR/docs/man/README.md">SFXEDTR</a>, each with a sentence that says what it is, and whether it works in 2D or 3D:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- effects</code></pre>
@@ -241,8 +241,8 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- help</code></pre>
 <h2 id="options-of-a-game">Options of a game</h2>
 <p>A game has options of its own. They are not commands of the tool: you give them to the game, and it opens a window. <code>--record</code> saves what you do while you play, and <code>--play</code> shows it again. <code>--intro</code> shows <a href="Exporting.html#show-the-engines-intro">the engine's intro</a> first, if the game has it. Exported games ignore all of them.</p>
-<pre><code>dotnet run --project games/prototypes/Breakout/src -- --record artifacts/my-game.json</code></pre>
-<pre><code>dotnet run --project games/prototypes/Breakout/src -- --play artifacts/my-game.json</code></pre>
+<pre><code>dotnet run --project games/Starter/src -- --record artifacts/my-game.json</code></pre>
+<pre><code>dotnet run --project games/Starter/src -- --play artifacts/my-game.json</code></pre>
 <pre><code>dotnet run --project src -- --intro</code></pre>
 <p>The last one is for a game in a folder of its own, because no game in the engine's folder has the intro.</p>
 <hr>

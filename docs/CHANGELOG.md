@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.0.0 to 27.1.0.11.
+Versions after 27.1.0.0 to 27.1.0.12.
 
 ### Added
 
@@ -33,6 +33,8 @@ Versions after 27.1.0.0 to 27.1.0.11.
 
 ### Changed
 
+- The ten finished games and five test programs are only in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) now, with their source, manuals and downloads. ActionRoguelite stays here.
+- Starter moved to `games/Starter`.
 - The Common Ground before it stays in `games/CommonGround`, because `new` with `--like` starts games from its corners. The shelf starts the new one.
 - The program that draws cartoons, `tools/Shvlchck.CartoonArt`, and the one for pixel art from the side, in `tools/Shvlchck.PixelArt`, no longer belong to a single game. The pictures of the games are the same. The error `SPADEWORK2` of the second one is now `PIXELART2`.
 - The page **Try the controls** moved from SFXEDTR to the space with buttons for editors in Common Ground.

@@ -48,7 +48,7 @@ Leave these alone:
 - `docs/dev/Engine-Design.md`, `docs/dev/Plan.md`, `docs/dev/systems/`, `docs/dev/Inspiration.md`, `docs/dev/makingof/` and `docs/rn/`
 - the released sections of `docs/CHANGELOG.md`, unless one is wrong. New lines go under `Unreleased`, as [the changelog agent](Repository-Changelog.md#release-format) says.
 - the version badge in the root `README.md`
-- everything in the folder of the game that is being built at the moment. Finished games are fine, Turned Earth included.
+- everything in the folder of the game that is being built at the moment. Finished games are fine. Those in the archive get no more changes.
 - everything that is not a documentation page, apart from `docs/index.json`, such as code, data, schemas, solution and project files, `AGENTS.md`, `.github/` (apart from [the status documents](#the-status-documents)), and the templates in `tools/`
 
 ## Manuals

@@ -57,12 +57,12 @@ Each of these has tests.
 - **There is no chance in the rules.** Only the opponent draws random numbers, to choose among turns that are nearly equal.
 - **A turn of a condition counts only for whoever could still do something in it.**
 - **New fields of the files are optional,** so that files from before stay right. Write a battle that needs them into the trials first.
-- **Turned Earth keeps rules of its own.** `EngineBattleTests` only compares what both have.
+- **Turned Earth has rules of its own.** It is in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES), and no test compares the two any more.
 
 ## Changing how the opponent chooses
 
-Any change to the order of the search, to how equal scores are handled or to how random numbers are used changes every battle of Turned Earth. That is allowed only on purpose. Tell the user before making it, because levels were chosen with the old behavior.
+Any change to the order of the search, to how equal scores are handled or to how random numbers are used changes every battle of every game. That is allowed only on purpose. Tell the user before making it, because the levels of games were chosen with the old behavior.
 
 ## Verification
 
-Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, `tests/Shvlchck.TurnedEarth.Tests` and `tests/Shvlchck.CallASpade.Tests`. For a change to battles alone, `tests/Shvlchck.Battles.Tests`, `EngineBattleTests` and `tests/Shvlchck.CommonGround.Tests` are enough. Then save the report of Turned Earth from before and after, and compare `battles.csv` as [the development guide](../../docs/dev/DEVELOPMENT.md#change-the-parts-for-games-with-turns) says.
+Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, `tests/Shvlchck.Spaces.Tests` and `tests/Shvlchck.CommonGround.Tests`. For a change to battles alone, `tests/Shvlchck.Battles.Tests` and `tests/Shvlchck.CommonGround.Tests` are enough. Then compare battles from before and after as [the development guide](../../docs/dev/DEVELOPMENT.md#change-the-parts-for-games-with-turns) says.

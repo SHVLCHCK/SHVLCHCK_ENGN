@@ -47,4 +47,4 @@ Each of these has tests.
 
 ## Verification
 
-Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, and `tests/Shvlchck.DeepSett.Tests`. For a change to walking, compare `artifacts/recorded-runs/DeepSett.txt` and `DeepSett-fight.txt` from before and after, as [the development guide](../../docs/dev/DEVELOPMENT.md#change-the-parts-for-games-seen-from-above) says.
+Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, and `tests/Shvlchck.Spaces.Tests`. For a change to walking, compare its recorded runs from before and after, as [the development guide](../../docs/dev/DEVELOPMENT.md#change-the-parts-for-games-seen-from-above) says.

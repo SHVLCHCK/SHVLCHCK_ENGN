@@ -42,4 +42,4 @@ Each of these has tests.
 
 ## Verification
 
-Run `tests/Shvlchck.Cards.Tests`, `tests/Shvlchck.CardViews.Tests`, `tests/Shvlchck.Samples.Tests` for the example in the guide, and `tests/Shvlchck.Spaces.Tests` for both places in Common Ground. Then look at pictures of both, made [without a window](../../docs/dev/DEVELOPMENT.md#play-a-game-without-a-window). Call a Spade has its own, older cards and does not use these libraries.
+Run `tests/Shvlchck.Cards.Tests`, `tests/Shvlchck.CardViews.Tests`, `tests/Shvlchck.Samples.Tests` for the example in the guide, and `tests/Shvlchck.Spaces.Tests` for both places in Common Ground. Then look at pictures of both, made [without a window](../../docs/dev/DEVELOPMENT.md#play-a-game-without-a-window). Call a Spade, which is in the archive, has its own, older cards.

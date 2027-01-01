@@ -26,7 +26,7 @@ Own `src/Shvlchck.Fights`, `src/Shvlchck.Enemies`, `src/Shvlchck.FightViews`, `s
 - **They know no story and no game.** A thing, a fact, a mood and a mark are only names. What a heart does when it is picked up is a rule of the game.
 - **`Fights`, `Enemies`, `Finds` and `Quests` draw nothing and play no sound.** They say what happened in this step. `FightViews` shows it and lets it be heard, from pictures and sounds that the game names.
 - **A picture never changes a fight.** What `FightViews` does is worked out from the fight in each step.
-- **Deep Sett, Spadework and Turned Earth keep fights of their own,** which are older. Do not switch them over, and do not copy from them. csb decided this.
+- **Deep Sett, Spadework and Turned Earth have fights of their own,** which are older. They are in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES). Do not copy from them. csb decided this.
 
 ## Rules for fights and enemies
 
@@ -77,7 +77,7 @@ Games that others made keep these names. Change one only with the user's yes, wi
 
 Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, and `tests/Shvlchck.CommonGround.Tests`. In addition:
 
-- **For `Enemies` or `Fights`,** `SameEnemiesTests` in `tests/Shvlchck.DeepSett.Tests`, and what [the development guide](../../docs/dev/DEVELOPMENT.md#change-fights-and-enemies) lists. Measure how long a step of a large crowd takes before and after.
-- **For `Platforming`,** `tests/Shvlchck.Spadework.Tests`.
-- **For `GameMusic` and `Records`,** the tests of the finished games that use them.
+- **For `Enemies` or `Fights`,** `DuelTests` in `tests/Shvlchck.Enemies.Tests`, the recorded runs in `tests/Shvlchck.Spaces.Tests`, and what [the development guide](../../docs/dev/DEVELOPMENT.md#change-fights-and-enemies) lists. Measure how long a step of a large crowd takes before and after.
+- **For `Platforming`,** the recorded runs in `tests/Shvlchck.Spaces.Tests`.
+- **For `GameMusic` and `Records`,** `tests/Shvlchck.ActionRoguelite.Tests` and `tests/Shvlchck.Spaces.Tests`.
 - **For Common Ground or the copies of its corners,** `NewLikeCornerTests`, `CornerMarksTests` and `LikeCornerBuildTests` in `tests/Shvlchck.Cli.Tests`. The last one builds a game from each corner and takes a few minutes.

@@ -67,7 +67,7 @@ The files are `moves.json`, `enemies.json`, `waves.json`, `weapons.json`, `battl
 - **`BattleTurns` lets the picture finish** before the next command.
 - **The format was tried with several kinds of games,** and [the trials](../../../tests/Shvlchck.Battles.Tests/Trials/README.md) say which.
 
-**The finished games keep their own fights.** Deep Sett, Spadework and Turned Earth are older than these libraries. Do not copy from them.
+**The archived games have their own fights.** Deep Sett, Spadework and Turned Earth are older than these libraries. Do not copy from them.
 
 ## What is still weak
 

@@ -84,7 +84,7 @@ Errors: `SHV12001` for a car whose numbers do not fit together, `SHV13001` for a
 - A driver who creeps up behind a car that stands still can get stuck there, and is put back on the road after a few seconds.
 - All cars of a race drive with the same file, and there is one player.
 - Drivers do not defend their place, and make no mistakes on purpose.
-- An engine cannot be heard. Roadworks has a sound of its own in `src/Playback`.
+- An engine cannot be heard. Roadworks, which is in the archive, has a sound of its own in `src/Playback`.
 - A car has four wheels, no handbrake and no damage, and drives only on surfaces that never move.
 - A road goes around once. It has no crossings, bridges, forks or loose ends, and does not lean in corners.
 - The camera does not see other cars.

@@ -14,7 +14,7 @@ This page says what we build next: the steps that are still to come, the rules f
 |---|
 | [The steps to come](#steps) |
 | [The next step](#the-next-step) |
-| [Where we stand after F11](#where-we-stand-after-f11) |
+| [Where we stand after F11](#where-we-stand-after-f11), with what csb answered |
 | [How the steps work](#how-the-steps-work) |
 | [Rules for every step](#rules-for-every-step) |
 | [Not in a step yet](#not-in-a-step-yet) |
@@ -39,21 +39,23 @@ This page says what we build next: the steps that are still to come, the rules f
 | [134. Rescue the cards](#what-step-134-settled) | Done | Plain cards to draw and play, and a tiny game of 21 | Opus 5.6 | high |
 | [135. Rescue three smaller parts](#what-step-135-settled) | Done | Three more places on the map | Opus 5.6 | medium |
 | [136. Collect the images](#what-step-136-settled) | Done | A page with every image we have | Opus 5.6 | high |
-| [137. Let the games go](#part-3-rescue-then-let-go) | Waiting for csb's yes | A smaller repository, with a shelf that links to the archive | Opus 5.6 | high |
-| [138. Use the same names everywhere](#part-4-make-it-good-a-proposal-until-we-have-talked-after-f11) | Proposal | Games play as before | Opus 5.6 | high |
-| [139. Keep one of each](#part-4-make-it-good-a-proposal-until-we-have-talked-after-f11) | Proposal | Games play as before | Opus 5.6 | high |
-| [140. Test like a person plays](#part-4-make-it-good-a-proposal-until-we-have-talked-after-f11) | Proposal | A page with pictures of every space | Opus 5.6 | medium |
-| [141. Start a new game the new way](#part-4-make-it-good-a-proposal-until-we-have-talked-after-f11) | Proposal | A game with two spaces and a real picture | Opus 5.6 | high |
-| [142. Open IMGEDTR](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | All images, to look through | Opus 5.6 | medium |
-| [143. Copy an image into a game](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | An image appears in a game | Sonnet 5.6 | high |
-| [144. Change colors](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | A red house turns blue | Opus 5.6 | high |
-| [145. Make sets and draw the map](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | A fenced yard with a gate | Opus 5.6 | medium |
-| [146. Add images of your own](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | Your own image in the library | Sonnet 5.6 | medium |
-| [147. Finish IMGEDTR](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | IMGEDTR stands on the shelf | Opus 5.6 | medium |
-| [148. Let fresh AIs make three games](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | Three small games that do not look alike | Opus 5.6 | medium |
-| [149. Close the round and release](#part-5-image-editor-and-release-a-proposal-until-we-have-talked-after-f11) | Proposal | A release on main | Opus 5.6 | high |
+| [137. Let the games go](#what-step-137-settled) | Done | A smaller repository, with a list that links to the archive | Opus 5.6 | high |
+| [138. Copy an image into a game](#the-next-step) | Next | A command puts a house, a villager and a fence into a game | Opus 5.6 | high |
+| [139. Use the same names everywhere](#part-4-make-it-good) | Waiting | Games play as before | Opus 5.6 | high |
+| [140. Keep one of each](#part-4-make-it-good) | Waiting | Games play as before | Opus 5.6 | high |
+| [141. Test like a person plays](#part-4-make-it-good) | Waiting | A page with pictures of every space | Opus 5.6 | medium |
+| [142. Start a new game the new way](#part-4-make-it-good) | Waiting | A game with two spaces and real pictures | Opus 5.6 | high |
+| [143. Open IMGEDTR](#part-5-image-editor-and-release) | Waiting | All images, to look through | Opus 5.6 | medium |
+| [144. Copy with a button](#part-5-image-editor-and-release) | Waiting | A click puts an image into a game | Sonnet 5.6 | medium |
+| [145. Change colors](#part-5-image-editor-and-release) | Waiting | A red house turns blue | Opus 5.6 | high |
+| [146. Fill the gaps of the library](#part-5-image-editor-and-release) | Waiting | Cartoon houses, fences and walls | Opus 5.6 | high |
+| [147. Make sets and draw the map](#part-5-image-editor-and-release) | Waiting | A fenced yard with a gate | Opus 5.6 | medium |
+| [148. Add images of your own](#part-5-image-editor-and-release) | Waiting | Your own image in the library | Sonnet 5.6 | medium |
+| [149. Finish IMGEDTR](#part-5-image-editor-and-release) | Waiting | IMGEDTR stands on the shelf | Opus 5.6 | medium |
+| [150. Let fresh AIs make three games](#part-5-image-editor-and-release) | Waiting | Three small games that do not look alike | Opus 5.6 | medium |
+| [151. Close the round and release](#part-5-image-editor-and-release) | Waiting | A release on main | Opus 5.6 | high |
 
-Status is one of Waiting, Next, In progress, Done or Proposal. The plan of the round calls these steps F1 to F24, so step 128 is F3. Steps 1 to 125 were finished before this round.
+Status is one of Waiting, Next, In progress, Done or Proposal. The plan of the round calls these steps F1 to F24, so step 128 is F3. Since csb changed the order on 2027-01-01, step 138 is the first half of F18, step 139 is F13, and step 146 is F19b, which is new. Steps 1 to 125 were finished before this round.
 
 After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the game CarRacing2. [The roadmap](../ROADMAP.md) has everything after that.
 
@@ -61,19 +63,62 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-There is none yet. The round stops after step 136 until csb and Claude have talked about [where we stand](#where-we-stand-after-f11). Step 137 (F12) needs csb's yes, and its prompt is written after the talk.
+### Step 138: Copy an image into a game
+
+The first half of step F18 of [the foundation round](#part-3-rescue-then-let-go), and the command of step 3 in [the plan of IMGEDTR](IMGEDTR-Plan.md#steps). Its version is 27.1.0.13. csb agreed on 2027-01-01 that it comes right after F12.
+
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the plan had Sonnet 5.6 for it. But 58 of the 161 pictures have a file with their pieces that no part of the engine can read yet, so this step also adds something public to the engine. New games and other AI models will rely on that and on the command.
+
+```text
+Do step 138 of the SHVLCHCK game engine, which is the first half of step F18 of the foundation round: the command that copies a picture of the library into a game, so that the game can show it. The button for it in IMGEDTR is the other half and comes later. Its version is 27.1.0.13.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 136 settled", "What step 137 settled", and F16 and F18 in chapter 3 of "The foundation round". Then read docs/dev/IMGEDTR-Plan.md ("How an AI making a game finds and copies pictures"), docs/dev/systems/Editors.md, docs/dev/systems/Levels.md, .github/agents/SHVLCHCK-Pictures.agent.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-AIFirst.agent.md, "pictures" and "effects" in docs/man/Command-Line.md, and docs/dev/makingof/R27.01.00.11.md and R27.01.00.12.md. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository.
+
+What there is:
+- The library is in editors/IMGEDTR/src/data/pictures, a folder for each picture, with card.json, a .png, often one or two .json files, and the recipe. tools/Shvlchck.PictureLibrary has the cards (PictureShelf, PictureCard) and the pieces (PicturePiecesFile). tools/Shvlchck.Cli/Pictures has the command, which only lists.
+- tools/Shvlchck.Cli/Effects/EffectsCommand.cs copies an effect into a game: "effects <effect> <program>" and --replace. Do it in the same way, so that somebody who knows one command knows both.
+- 59 pictures are only a PNG. The others have a file for their movements (animations.schema.json), for joints and their movements (jointed-figure.schema.json and jointed-movements.schema.json), or for their pieces (picture-pieces.schema.json). In each of them, "$schema" and the path to the picture have to fit the new place. Count them yourself before you build.
+
+Work in this order:
+1. Look at how a game gets each of these kinds onto the screen today. The engine reads movements and joints. Nothing in src/ reads the file with the pieces, so a game with the wooden fence would need a reader of its own, and AGENTS.md says that a system belongs in the engine. Find the smallest right place for it: see what MapFences in Shvlchck.MapViews and the sprites of Shvlchck.Graphics need, and extend that instead of adding a library, if it fits. The library of pictures and the engine must use the same format and the same schema, and the schema must be where a game can name it. Write your decision and its reasons into docs/dev/makingof/R27.01.00.13.md before you build.
+2. Add copying: "pictures <picture> <program>" with the name from the list, and --replace at the end. It copies the PNG and the files beside it into data/pictures/<name>/ of the game, and changes the paths in them. The card and the recipe stay in the library. It works for a game in games/, and for one in a folder of its own. When a different file has the same name, nothing is copied, and the command says which file it is. The same file again is no mistake. An unknown name leads to the nearest names and to the list. A Reserved picture is copied only with --reserved, and the message says why.
+3. After copying, the command says in a few lines what the game has now and how to show it: which part of the guide has the example for this kind, and which library the game's project lacks.
+4. Write the guide: one tested example for a picture with pieces, above all a fence that joins, and a line for each other kind that leads to the example there is. Use pictures from the library.
+5. Show it in games/Spaces only if a place there can show it without a new system. Its pictures stay placeholders. If not, say so in the making-of file.
+6. Everything else that belongs to it: the help of the command, docs/man/Command-Line.md, docs/man/Pictures.md (a program writes it, so change that program), docs/man/Engine-Systems.md, docs/man/New-Game-Prompt.md with a part "Choosing pictures" (look in the library first, leave Reserved ones alone unless somebody asks, draw your own only if nothing fits), the web pages (the command "manual ."), docs/dev/systems/Editors.md and Levels.md, docs/dev/IMGEDTR-Plan.md, docs/KNOWN-ISSUES.md, docs/TROUBLESHOOTING.md for new error codes, and the picture agent.
+
+Do not build the editor, do not change colors, and do not draw new pictures. Do not build the commands "add", "swap" and "placeholders": that is F16, which will use what you build here. Write into your report what F16 should know.
+
+Tests: every picture of the library can be copied into an empty game, and "check" finds nothing wrong there. The copy of each kind can be loaded and drawn by a game. Nothing is replaced without --replace, a half-finished copy leaves nothing behind, and Reserved pictures need --reserved. It works for a game with a folder of its own. Tests that draw with the graphics card belong to the collection of SavedPicture. Then make a small game with "new" in a temporary folder, copy a house, a villager and the fence into it, show them with what the guide says, and look at the picture yourself.
+
+Done when that game shows the three pictures without a reader of its own, and the tests of the new parts, the commands, the library, the guide and the documents pass.
+
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 138 settled", and write the full prompt of step 139 (F13), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+
+Report in a few plain lines: what works now, the exact command to try it, and what csb should look at. Attach the picture of the small game.
+```
 
 ***
 
 ## Where we stand after F11
 
-Written for the talk with csb on 2027-01-01. "I" is Claude and "you" is csb.
+Written for the talk with csb on 2027-01-01, and answered by csb on the same day. "I" is Claude and "you" is csb. The tables are from before the answers.
+
+**What csb answered**
+
+| Question | Answer | What follows |
+|---|---|---|
+| 1. May the old games leave? | Yes | Step 137 (F12) removed them. csb did not say whether the downloads of the archive were played |
+| 2. Does the order change as in the table below? | Yes | The command that copies pictures comes right after F12. F14, F16, F18 and F20 are changed as the table says, and filling the gaps of the library is a step of its own (F19b) |
+| 3. Are the right pictures Reserved? | Those for now | The heroine, the honey badger and the Landlord stay Reserved |
+| 4. Which style comes first when more is drawn? | Cartoons | F19b draws cartoons first |
+| 5. When does a new version go to `main`? | With the Image Editor | There is no version on `main` after F16. The next one comes at the end of the round |
 
 **What we have now**
 
 | Part | How it looks |
 |---|---|
-| The archive | All ten games, the five test programs and the first Common Ground, with source, manuals and downloads. No box for the sixteen downloads is ticked in `ToTest.md` yet |
+| The archive | All ten games, the five test programs and the first Common Ground, with source, manuals and downloads. No box for the sixteen downloads was ticked in `ToTest.md` then |
 | The new Common Ground | 39 of 44 places. The other 5 wait for later games. Nobody has played most of them with real keys, a gamepad or sound |
 | The rescued systems | Races, cards, painted places, what each side has seen, and tips. They are eight new libraries and a part of a ninth, and each has a place on the map. Nothing on the rescue list is missing |
 | The pictures | 161 in one library, each with a card, and all but 8 with a recipe. [This page](../man/Pictures.md) shows them |
@@ -96,14 +141,6 @@ Written for the talk with csb on 2027-01-01. "I" is Claude and "you" is csb.
 | F20. Sets and the map | Draw two or three more sets first, or move it behind F21 | With one fence, there is little to try on the map |
 | A new step | Fill the gaps of the library once, as a theme overnight: houses, fences, walls and cartoons from above | It helps every later game more than the page for your own pictures (F21) |
 | F23. The large trial | Keep it, and do not remove `--like` before it | It shows whether the changes above were enough |
-
-**What only you can answer**
-
-1. **May the old games leave (F12)?** Please play the sixteen downloads of the archive first. The list is in `ToTest.md`.
-2. **Do I change the order as in the table,** so that copying pictures comes before the new way of starting a game?
-3. **Are the right pictures Reserved?** They are the heroine in all four versions, the honey badger and the Landlord. The villagers, the mole with the hat and the lantern mole are free for any game now.
-4. **Which style comes first when I draw more:** pixel art, where most is there, or cartoons, where most is missing?
-5. **Do you want a version on `main` after F16,** or only at the end with IMGEDTR?
 
 ***
 
@@ -161,7 +198,7 @@ Step F1 filled [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) on
 - **Both releases are published** since 2026-12-31: `prototypes-1` in the archive, and `27.1.0.0` with its tag in the engine's repository.
 - **SFXEDTR's and Starter's zips left the engine's repository.** Their links lead to `releases/latest/download/`.
 - **csb's folders `TheOriginalExperiments` and `TheNewExperiments`** in the archive are never opened, listed, searched, changed or staged.
-- **Still weak:** nobody has played the sixteen downloads, and csb does so before F12. Nothing was tried on a Mac. The source in the archive is for reading, and only the engine copy builds. Building after the makers of SDL3 have removed their downloads was not tried.
+- **Still weak:** it is not known whether anybody has played the sixteen downloads. Nothing was tried on a Mac. The source in the archive is for reading, and only the engine copy builds. Building after the makers of SDL3 have removed their downloads was not tried.
 
 ### What step 127 settled
 
@@ -174,6 +211,20 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 137 settled
+
+Step F12 let the finished games go on 2027-01-01, as version 27.1.0.12. The ten games and five test programs are only in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) now. ActionRoguelite stays until the next game is finished, and then leaves in the same way.
+
+- **The downloads were checked first.** All 15 were loaded from the archive, are the same files that we made for it, and start. Nobody played them in this step.
+- **The removal is a commit of its own,** after everything that depended on the games had moved. `git revert` of that one commit brings them back.
+- **Starter is in `games/Starter`,** and `new` copies it from there. Tests and GitHub's check export it instead of Breakout.
+- **The tests have their own copies** of the few files that they read from old games: songs, voices, pictures, conversations and an area of Deep Sett.
+- **Eight recorded runs in `tests/Shvlchck.Spaces.Tests`** now notice when physics, floating, cars, races, walking, jumping or fights change by accident. [Development](DEVELOPMENT.md#the-recorded-runs-of-common-ground) says how to use them. `DuelTests` in the tests of the enemies took over from `SameEnemiesTests`.
+- **Links to old games lead to the archive,** also in old notes. The examples in the manuals use Starter, Common Ground and ActionRoguelite.
+- **A full run has 12,631 tests and took 20 minutes.** Before it were 14,713 tests and 24 to 25 minutes.
+- **What we lost:** the exact comparison of how the computer plays, which used the balance program of Turned Earth, the lists of what the music of six games did, and the tests that read results from before version 26.12.9.6.
+- **Found for the next step:** 58 of the 161 pictures have a file with their pieces that no library of the engine can read. So step 138 is larger than F18 was in the plan, and has Opus 5.6 instead of Sonnet 5.6.
 
 ### What step 136 settled
 
@@ -291,7 +342,7 @@ Step F3 built the map and the first three spaces of the new Common Ground on 202
 
 ## The foundation round
 
-csb agreed to this plan on 2026-12-31. The steps up to F11 are built one after the other. Then csb and Claude look at the plan again together, so F12 to F24 are a proposal until then. In this chapter, "I" is Claude and "you" is csb.
+csb agreed to this plan on 2026-12-31. After F11, csb and Claude looked at it again, and [csb's answers](#where-we-stand-after-f11) changed the order of the steps after F12. This chapter has the new order. In this chapter, "I" is Claude and "you" is csb.
 
 **What changed after the plan was written:**
 
@@ -299,6 +350,7 @@ csb agreed to this plan on 2026-12-31. The steps up to F11 are built one after t
 - One of csb's own folders in the archive is called `TheOriginalExperiments`.
 - F7 also moved the page "Try the controls" out of SFXEDTR (csb, 2026-12-31).
 - What F1 and F2 had to do has left this chapter, because both are done.
+- The command that copies pictures is the first half of F18 and comes right after F12. F19b fills the gaps of the library. There is no version on `main` before the end of the round (csb, 2027-01-01).
 
 ### The plan on one page
 
@@ -311,15 +363,15 @@ csb agreed to this plan on 2026-12-31. The steps up to F11 are built one after t
 | **Prototypes** | Games where we invent and prove new systems, which then move into the engine |
 | **Common Ground** | One simple space for each system, made of blocks and lines, where everything is shown and tested together |
 
-**The order.** It is 24 steps and about 37 hours of my work (30 to 45), one step after the other.
+**The order.** It is 26 steps and about 39 hours of my work (30 to 45), one step after the other.
 
 | Part | Steps | Hours | What you have afterward |
 |---|---|---|---|
 | 1. Save everything | F1, F2 | 3 | Every finished game and the old documents are safe in `SHVLCHCK_PROTOTYPES`. The big design document is split into short pages |
 | 2. The new Common Ground | F3 to F7 | 7 | A map you can click, with a space for each system |
-| 3. Rescue, then let go | F8 to F12 | 8¼ | Races, cards and painted places are in the engine. The ten old games leave the main repository |
+| 3. Rescue, then let go | F8 to F12, F18a | 9½ | Races, cards and painted places are in the engine. The ten old games leave the main repository, and a command copies pictures into new ones |
 | 4. Make it good | F13 to F16 | 5¾ | Tidy names, no duplicates, a test that plays like a person, and a new way to start a game |
-| 5. Image Editor and release | F17 to F24 | 12¾ | IMGEDTR works, the old way of copying is gone, and one release closes the round |
+| 5. Image Editor and release | F17 to F24, with F19b | 14 | IMGEDTR works, the old way of copying is gone, and one release closes the round |
 
 The soundtrack editor comes right after that.
 
@@ -331,7 +383,7 @@ The soundtrack editor comes right after that.
 - Three large systems exist only in old games and must be rescued: **racing, cards and painted places**. I found two small ones as well: what each side has seen (needed for the strategy games) and first-time tips.
 - The old games can't simply be deleted. The engine's tests, SFXEDTR and the automatic check on GitHub use some of their files. Step F12 takes care of that first.
 
-**What you do.** Push after the steps, as you do now. Look at the new Common Ground after F3. Play each archived game for a few minutes before the old games leave in F12. Do ChatGPT's rounds at the end, and publish the downloads once more then. [Chapter 6](#6-what-csb-does-click-by-click) has the clicks.
+**What you do.** Push after the steps, as you do now. Look at the new Common Ground after F3. Do ChatGPT's rounds at the end, and publish the downloads once more then. [Chapter 6](#6-what-csb-does-click-by-click) has the clicks.
 
 **What you decided on December 31.**
 
@@ -339,7 +391,7 @@ The soundtrack editor comes right after that.
 |---|---|
 | 1. Which systems do we rescue? | **Racing, cards, painted places, what each side has seen, and first-time tips.** Everything else stays in the archive |
 | 2. When are the Mac versions built? | **You take care of them, with low priority.** F1 keeps everything they need, so they can still be built after the old games leave |
-| 3. How far do I build without stopping? | **Up to and including F11. Then we stop and look at the plan again together.** F12 to F24 are a proposal until then |
+| 3. How far do I build without stopping? | **Up to and including F11. Then we stop and look at the plan again together.** We did so on 2027-01-01 |
 | 4. How do we take over old code? | **We bring it up to date with what we've learned since.** We check whether the engine can do it already, then rebuild it today's way (the rule is in chapter 1) |
 | 5. Where do the downloads go? | **On GitHub's Releases page,** for the engine and for the archive. The repositories only link to them, so they stop growing with every new version |
 | 6. What happens between ActionRoguelite and this round? | **Only ChatGPT's code review, my fixes and the release.** Refactoring and the documentation are part of this round (F13, F14, F24) |
@@ -436,7 +488,7 @@ These are exact counts, read from a build of version 26.12.9.20: 14,397 tests in
 | Pong (Paddle Duel) | 22 | | | |
 | **Together** | **2,679** | | **Together** | **11,718** |
 
-- **Time.** A full run took about 20 minutes on csb's PC on December 30, when we had 12,817 tests. I couldn't measure the time per game properly: my cloud computer has no graphics card, so its times don't count. I expect a full run to get a few minutes shorter. F12 measures it before and after.
+- **Time.** A full run took about 20 minutes on csb's PC on December 30, when we had 12,817 tests. I couldn't measure the time per game properly: my cloud computer has no graphics card, so its times don't count. Before F12, a full run had 14,713 tests and took 24 to 25 minutes (2026-12-31). [What step 137 settled](#what-step-137-settled) has the time after it.
 - **The larger gain.** The old games, the five test programs and the games' tests are about 134,600 of our 467,800 lines of code (29%). All of them must be repaired today whenever the engine changes.
 - **Size.** 1,882 of 7,353 files leave, which is 152 of 342 MB. The download of the repository gets that much smaller. A *clone* doesn't, because Git keeps the full history (408 MB). The history stays as it is, since rewriting it is risky and gains little. About 275 MB of it are game downloads, so putting them on the Releases page stops most of the growth. In F1, another 50 MB leave the folder: the downloads of SFXEDTR and Starter.
 - **Honest note.** SFXEDTR and the Effects library have 4,227 tests together, more than all the old games. F14 looks for tests there that check the same thing twice, but doesn't delete any just to have fewer.
@@ -444,7 +496,7 @@ These are exact counts, read from a build of version 26.12.9.20: 14,397 tests in
 
 ### 3. The steps
 
-These are [steps 126 to 149](#steps). The times are my own working time, estimated from how long the ActionRoguelite steps took (60 to 95 minutes each).
+These are [steps 126 to 151](#steps). The times are my own working time, estimated from how long the ActionRoguelite steps took (60 to 95 minutes each).
 
 **No new `.zip` is committed.** Exports for a release go into `artifacts/for-release/<version>/`.
 
@@ -478,22 +530,23 @@ These are [steps 126 to 149](#steps). The times are my own working time, estimat
 | **F9. Cards** | [What step 134 settled](#what-step-134-settled). Done in 27.1.0.9 | Draw, hold and play plain cards, and a tiny game of 21 | Opus 5.6, high | 1.5 |
 | **F10. Three smaller ones** | [What step 135 settled](#what-step-135-settled). Done in 27.1.0.10 | Three more places on the map | Opus 5.6, medium | 1.25 |
 | **F11. Collect the images** | [What step 136 settled](#what-step-136-settled). Done in 27.1.0.11 | A page with every image we have | Opus 5.6, high | 2 |
-| **F12. Let the games go** | What still depends on them is moved first. Then the ten games and the five test programs leave the repository | A smaller repository, and `games/README.md` as a shelf with links to the archive | Opus 5.6, high | 2 |
+| **F12. Let the games go** | [What step 137 settled](#what-step-137-settled). Done in 27.1.0.12 | A smaller repository, and `games/README.md` with a link to the archive | Opus 5.6, high | 2 |
+| **F18a. Copy into a game, the command** | [The next step](#the-next-step). `pictures <picture> <program>` copies a picture with its pieces or movements, and the engine learns to read the pieces | A house, a villager and a fence in a game | Opus 5.6, high | 1.25 |
 
 - F8 to F10 follow **the rule for old code** in chapter 1. Each step starts with a short list: what the engine can already do, what gets rebuilt, and what we do differently today.
 - F8 to F10: the old games aren't changed to use the new version. They stay as they are and serve as the comparison: the new space has to do everything that the old game's system did, except where the list says that we changed it on purpose.
-- **After F11 we stop.** [Where we stand after F11](#where-we-stand-after-f11) is for the talk. Then csb and Claude decide together how it goes on.
-- **F12 starts only after csb's yes.** It doesn't wait for a Mac version. The list of what to move first is in chapter 5. Remove the games in one commit of their own, so that it can be undone with one click. Their old downloads leave with them, so check first that every game's download in the archive works.
-- *F12 is done when* a full test run passes, GitHub's automatic check is green, SFXEDTR and the shelf start, and a search finds no link to a removed folder.
+- **After F11 we stopped,** and [csb answered](#where-we-stand-after-f11) how it goes on.
+- **F12 removed the games in one commit of their own,** so that it can be undone with one click.
+- **F18a comes right after F12,** so that a new game can begin with real pictures, which is what the trial of F4 missed. It does not need the editor.
 
-#### Part 4: Make it good (a proposal until we have talked after F11)
+#### Part 4: Make it good
 
 | Step | What happens | What you see or try | Model, effort | Hours |
 |---|---|---|---|---|
 | **F13. The same names everywhere** | One word for one thing in the whole engine | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
-| **F14. One of each** | Parts that do nearly the same become one | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
+| **F14. One of each** | Parts that do nearly the same become one, also the two halves of `PixelArt`, from above and from the side | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
 | **F15. A test that plays like a person** | It opens the real window, presses real buttons and takes a picture | A page with pictures of every space | Opus 5.6, medium | 1.25 |
-| **F16. Starting a new game** | A game starts nearly empty, takes the spaces it needs, and swaps placeholders. [The trial's text](Taking-a-Space.md) says what it starts from | Make a game with two spaces and turn the blue block into a real picture | Opus 5.6, high | 1.5 |
+| **F16. Starting a new game** | A game starts nearly empty, takes the spaces it needs, and swaps placeholders. It is also offered music, best times and a few pictures. [The trial's text](Taking-a-Space.md) says what it starts from | Make a game with two spaces and turn the blue block into a real picture | Opus 5.6, high | 1.5 |
 
 **F13 and F14: what I saw**
 
@@ -524,22 +577,24 @@ These are [steps 126 to 149](#steps). The times are my own working time, estimat
 
 `export` gives a warning when placeholders are left. `AGENTS.md`, the prompt for new games, `Engine-Systems.md` and `AI-Guide.md` change to the new way here.
 
-**After F16 there is a full test run and a safe point.** If csb wants a new version on `main` before the Image Editor is done, this is the place for it.
+**After F16 there is a full test run,** but no version on `main`. The next one comes with the Image Editor, at the end of the round (csb, 2027-01-01).
 
-#### Part 5: Image Editor and release (a proposal until we have talked after F11)
+#### Part 5: Image Editor and release
 
 | Step | What happens | What you see or try | Model, effort | Hours |
 |---|---|---|---|---|
 | **F17. IMGEDTR opens** | The library with cards, tags, search and the Reserved tab | Look through all images. **You judge the look** | Opus 5.6, medium | 1.5 |
-| **F18. Copy into a game** | A button and a command, which also swap placeholders | An image appears in a game | Sonnet 5.6, high | 1 |
+| **F18b. Copy into a game, the button** | The editor does what the command of F18a does, and can also swap a placeholder | A click puts an image into a game | Sonnet 5.6, medium | 0.5 |
 | **F19. Change colors** | Recolor an image and save it as a new one | Make a red house blue | Opus 5.6, high | 2 |
+| **F19b. Fill the gaps of the library** | About 25 pictures that are missing, drawn as one theme: houses, fences and walls. **Cartoons seen from above first,** then pixel art | A cartoon village on a flat map | Opus 5.6, high | 1.75 |
 | **F20. Sets and the map** | Pieces that belong together, such as fences | Draw a fenced yard with a gate | Opus 5.6, medium | 1.5 |
 | **F21. Your own images** | Drop in a file. The New tab with Keep, Redo and Remove | Add an image of your own | Sonnet 5.6, medium | 1.25 |
 | **F22. Finish IMGEDTR** | Manual, cartridge, the export for Windows, website. The download is published with F24's release | It stands on the shelf | Opus 5.6, medium | 1.5 |
 | **F23. The large trial** | Fresh AIs make three different games in the new way. Then the old copying (`--like`) is removed | Three small games that don't look alike | Opus 5.6, medium | 1.5 |
 | **F24. Closing round** | Fixes from ChatGPT's review, the full documentation, status, version, downloads, release | A release on `main` | Opus 5.6, high | 2.5 |
 
-- F17 to F22 are steps 2 to 7 of [the IMGEDTR plan](IMGEDTR-Plan.md), which has their details.
+- F17 to F22 are steps 2 to 7 of [the IMGEDTR plan](IMGEDTR-Plan.md), which has their details. F18a is the command of its step 3.
+- F19b comes before F20, because with one fence there is little to try on the map. The heroine, the honey badger and the Landlord stay Reserved for now.
 - F23: `--like` is mentioned in about 18 files. Remove it only if the trial went well. The old Common Ground leaves with it.
 - F24 follows our usual order: ChatGPT's review, Claude's fixes, a short refactoring of what is new since F14, ChatGPT's documentation, Claude's check, version, csb's push and release. The engine reference in `docs/api` (41 pages) must be written again, because many names have changed.
 - F24's documentation also covers what had no documentation round before this one: the nine fight steps, the intro and ActionRoguelite.
@@ -599,6 +654,8 @@ Each version that csb releases gets one release on the engine's Releases page. I
 
 ### 5. What could go wrong
 
+F12 took care of the first three parts of this chapter. They stay here as the list for ActionRoguelite, the next game to leave.
+
 #### Links and lists that break when the games leave
 
 | Place | What happens to it | Fixed in |
@@ -631,14 +688,14 @@ The recorded runs of Marble Run, Deep Sett, Spadework, Roadworks, Breakout and P
 
 | What | What we do about it |
 |---|---|
-| An archived game doesn't start later | csb plays each one before F12, and the engine copy is unpacked, built and tried in F1 |
+| An archived game doesn't start later | In F12, each download of the ten games and five test programs was started once from the archive, and the engine copy is unpacked, built and tried in F1 |
 | A game doesn't work on the Mac | No game has been started on a real Mac so far, so this can happen. The tag `27.1.0.0` and the engine copy from F1 let us fix it later, even after the games have left |
 | Renaming breaks csb's own small games | They use their own engine folder for each version, so older ones keep working |
 | The new way of starting games isn't better for AIs | F4 finds that out early, and `--like` stays until F23 |
 | Blocks and lines get copied into finished games | The `placeholders` list, and the warning in `export` |
 | Something private gets into the public archive | `.github/development/` is left out, and every zip's file list is checked |
 | A download link leads nowhere | Each release holds the complete set of downloads, and every link is opened after publishing |
-| The round gets too long | There is a safe point after F16. IMGEDTR could then follow as its own release |
+| The round gets too long | After F16, everything but IMGEDTR is done and tested. csb wants the next version on `main` only with IMGEDTR, and can still change that then |
 
 #### The page for each space
 
@@ -653,8 +710,7 @@ A test checks that every space has its page and that the files named in it exist
 ### 6. What csb does, click by click
 
 - **After F3:** open Common Ground, click around and tell me whether you like it. Ten minutes are enough.
-- **Before F12:** play each game of the archive for a few minutes. The list is in `ToTest.md`, so you can tick them off.
-- **After F11:** we stop and look at the plan again together. The old games leave only after your yes.
+- **Whenever you like:** play the games of the archive for a few minutes. The list is in `ToTest.md`, so you can tick them off.
 - **Whenever you like:** build the Mac versions. The steps are in the archive's `How-to-build.md`, and no step waits for them. To add one, open the release, click the pencil, drag the `-macOS.zip` into the box and click *Update release*.
 - **After F17:** tell me whether you like the look of IMGEDTR.
 - **For F22:** draw a cartridge for IMGEDTR, or let me draw it.
@@ -679,7 +735,7 @@ These follow from what we agreed. Say so if you want one of them changed.
 - Git's history isn't rewritten.
 - The documents zip is a normal file in the archive, because it is small and never changes. Everything larger is a download on the Releases page.
 - `Where-is-the-MacOS-version.md` goes away together with the committed downloads. One line in each README says the same.
-- There is one release at the end, with a safe point after F16.
+- There is one release at the end, together with IMGEDTR (csb, 2027-01-01).
 - The steps run one after the other, because they all change the same engine folder.
 
 ***

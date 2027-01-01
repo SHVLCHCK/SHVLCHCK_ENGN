@@ -4,7 +4,7 @@
   <br>
   <br>
 
-[![Release 27.1.0.11](https://img.shields.io/badge/Release-27.1.0.11-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
+[![Release 27.1.0.12](https://img.shields.io/badge/Release-27.1.0.12-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)&nbsp;&nbsp;
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
@@ -83,7 +83,7 @@ An AI agent is a program that can read and change files and run commands on your
 
 - [More about SHVLCHCK](OVERVIEW.md): what the engine can do, its sample games, and how to work on the engine itself
 - [Common Ground](games/Spaces/docs/man/README.md), a map of what the engine can do, with a small place to try for each part
-- [Game demos](games/README.md), some of which you can download and play
+- [Game demos](games/README.md), and [our older games](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES), which you can download and play
 - [SFXEDTR](editors/SFXEDTR/README.md), an editor with a library of special effects for games
 - [The shelf](editors/Shelf/README.md), which starts the editors and makes new games
 - [Troubleshooting](docs/TROUBLESHOOTING.md) if something does not work

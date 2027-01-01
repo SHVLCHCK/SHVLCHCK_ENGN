@@ -53,7 +53,7 @@ dotnet run --project engine -- check .
 
 Everything that a command makes is then saved in the game's folder, also where this page says `artifacts/`. Nothing in the engine's folder is ever changed.
 
-Where a command asks for a `<program>`, give the folder of a game, such as `games/prototypes/Breakout`. Its `src` folder or its `.csproj` file work too.
+Where a command asks for a `<program>`, give the folder of a game, such as `games/Starter`. Its `src` folder or its `.csproj` file work too.
 
 When a command cannot do its job, it says why. It returns 0 when all went well, 1 when something failed and 2 when the command was typed wrongly. [run](#run) has two more.
 
@@ -134,7 +134,7 @@ It also has the title screen, the settings, the pause, the manual, the music and
 Reads all of a game's data without starting the game, and lists every problem at once, such as a misspelled name or a missing value. [Troubleshooting](../TROUBLESHOOTING.md) explains each error code.
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- check games/prototypes/Breakout
+dotnet run --project tools/Shvlchck.Cli -- check games/Starter
 ```
 
 In a game with [effects](#effects), it also finds what would never play right: a part that waits for itself, a color or curve that does not exist, a control that changes nothing, and more than three flashes in one second.
@@ -143,10 +143,10 @@ In a game with [voices](AI-Guide.md#speak-with-a-voice), it also reads `voices.j
 
 In a game that [shows its manual](AI-Guide.md#the-manual-inside-the-game), it also finds what the page could not show: a character that the font does not have, a picture that is missing, a link that leads nowhere, and Markdown that the engine does not know.
 
-For your own data files, follow [CastFile.cs](../../games/prototypes/Voices/src/CastFile.cs). Mark the voice name with `IsVoiceName` and the lines with `IsSpoken` in `DataValue`. The checker looks for the voice in the same group as the line, then in the nearest enclosing group that names one. A curved apostrophe can split a word. Try a straight apostrophe before adding a [pronunciation](Voices.md).
+For your own data files, follow [VoicesSpaceFile.cs](../../games/Spaces/src/Sound/Voices/VoicesSpaceFile.cs). Mark the voice name with `IsVoiceName` and the lines with `IsSpoken` in `DataValue`. The checker looks for the voice in the same group as the line, then in the nearest enclosing group that names one. A curved apostrophe can split a word. Try a straight apostrophe before adding a [pronunciation](Voices.md).
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- check games/prototypes/Voices
+dotnet run --project tools/Shvlchck.Cli -- check games/Spaces
 ```
 
 ## run
@@ -156,13 +156,13 @@ Builds a game and plays it without a window, much faster than real time. It prin
 This plays two seconds and saves a picture at the end:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- run games/prototypes/Breakout --steps 120 --screenshots end
+dotnet run --project tools/Shvlchck.Cli -- run games/Starter --steps 120 --screenshots end
 ```
 
-This plays a recording that is part of the repository, and saves three pictures:
+This plays what is in a [script](AI-Guide.md#play-without-a-window) that you wrote, and saves three pictures:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- run games/prototypes/Breakout --input tests/Shvlchck.Breakout.Tests/Recordings/menus-and-losing.json --screenshots 0,450,end
+dotnet run --project tools/Shvlchck.Cli -- run games/Starter --input my-keys.txt --screenshots 0,60,end
 ```
 
 Give `--steps`, `--input` or both.
@@ -189,7 +189,7 @@ To compare two runs, give each a different output folder. [Read the results of a
 Checks a game's data and puts it into one file in `artifacts/pack/`. `export` does this by itself, so you only need `pack` to look at the file.
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- pack games/prototypes/Breakout
+dotnet run --project tools/Shvlchck.Cli -- pack games/Starter
 ```
 
 ## export
@@ -197,7 +197,7 @@ dotnet run --project tools/Shvlchck.Cli -- pack games/prototypes/Breakout
 Makes a game that players can start without installing anything, as a zip in the game's `release` folder. The zip also has the game's manual as a web page, and a short text for players. Windows games are exported on Windows, and Mac games on a Mac. [Exporting a game](Exporting.md) says what you need to install, and how to set the name and icon.
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
+dotnet run --project tools/Shvlchck.Cli -- export games/Starter
 ```
 
 This replaces the game's earlier zip for the same system. With `--to <folder>`, the zip goes into another folder, such as for a download that is not a part of the repository:
@@ -225,7 +225,7 @@ dotnet run --project tools/Shvlchck.Cli -- decoders --build
 Makes WAV files from the sound descriptions in a game's `src/sounds` folder, and saves them in `src/data/sounds`. Only files that change are written. Run it again after you change a description. [Make sounds](AI-Guide.md#make-sounds) shows what a description looks like.
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/MarbleRun
+dotnet run --project tools/Shvlchck.Cli -- sounds games/Starter
 ```
 
 With the file of an effect, it writes the sound that a game would make [while it plays](AI-Guide.md#sounds-that-are-made-while-they-play), such as rain or a step, so that you can listen to it. The last number is how many seconds of it you want. Without it, a sound that goes on has 20. A [filter and a movement](AI-Guide.md#sounds-that-come-from-a-place-and-rooms) in the file are heard too, so a car comes from the left and passes. A file with only a room or a filter makes no sound, and the command says so:
@@ -249,13 +249,13 @@ The figures are plain on purpose, so that a new game can be played before somebo
 Turns a project file of the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR) into a WAV file, so that you can listen to it without a game. The file has the intro, and then the loop twice.
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- song games/prototypes/Jukebox/src/data/songs/test1.song
+dotnet run --project tools/Shvlchck.Cli -- song games/Spaces/src/data/sound/music/placeholder_common-ground.song
 ```
 
-This saves `artifacts/songs/test1.wav`. To choose the file, give its path after the song. It must end in `.wav`:
+This saves `artifacts/songs/placeholder_common-ground.wav`. To choose the file, give its path after the song. It must end in `.wav`:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- song games/prototypes/Jukebox/src/data/songs/test1.song artifacts/songs/castle.wav
+dotnet run --project tools/Shvlchck.Cli -- song games/Spaces/src/data/sound/music/placeholder_common-ground.song artifacts/songs/castle.wav
 ```
 
 ## effects
@@ -344,11 +344,11 @@ dotnet run --project tools/Shvlchck.Cli -- help
 A game has options of its own. They are not commands of the tool: you give them to the game, and it opens a window. `--record` saves what you do while you play, and `--play` shows it again. `--intro` shows [the engine's intro](Exporting.md#show-the-engines-intro) first, if the game has it. Exported games ignore all of them.
 
 ```sh
-dotnet run --project games/prototypes/Breakout/src -- --record artifacts/my-game.json
+dotnet run --project games/Starter/src -- --record artifacts/my-game.json
 ```
 
 ```sh
-dotnet run --project games/prototypes/Breakout/src -- --play artifacts/my-game.json
+dotnet run --project games/Starter/src -- --play artifacts/my-game.json
 ```
 
 ```sh

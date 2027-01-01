@@ -1,5 +1,7 @@
 # SHVLCHCK: Engine workflow
 
+**Since 27.1.0.12, the finished prototypes are in [an archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES), and Common Ground exists.** [Common Ground's recorded runs](../../docs/dev/DEVELOPMENT.md#the-recorded-runs-of-common-ground) now notice what the old games noticed before. The rest of this page is from before that, and is brought up to date for the next release.
+
 Reviewed for 26.12.9.0. Common Ground is **planned** and does not exist yet. Everything else here exists today, unless it says otherwise.
 
 ## Like you're five

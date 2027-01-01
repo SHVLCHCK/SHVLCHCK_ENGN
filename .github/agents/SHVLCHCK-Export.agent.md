@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own how a game becomes something a player can start: building, packing data, naming, signing and checking the result. The [Game Data agent](SHVLCHCK-GameData.agent.md) owns the data itself.
 
-**The build approach below is proven on Windows, but not on a Mac.** Breakout went through the whole workflow on Windows, except on a computer without developer tools. On a Mac, GitHub has built and signed a sample, and started it for 5 seconds. On 2026-12-28 a person exported and started the editor SFXEDTR on their own Mac, and it looked and sounded good. No game has been started there. Update the table under "Still unproven" as each part is tested, and do not describe a part as working before then.
+**The build approach below is proven on Windows, but not on a Mac.** Our first game, Breakout, went through the whole workflow on Windows, except on a computer without developer tools. On a Mac, GitHub has built and signed a sample, and started it for 5 seconds. On 2026-12-28 a person exported and started the editor SFXEDTR on their own Mac, and it looked and sounded good. No game has been started there. Update the table under "Still unproven" as each part is tested, and do not describe a part as working before then.
 
 ## What the player gets
 
@@ -30,13 +30,13 @@ Own how a game becomes something a player can start: building, packing data, nam
 - Beside the program lie `docs/manual.html`, the whole manual as one web page, and `README.txt`, a short text for somebody who only plays. The program never needs them. `"bringsManual": false` in `game.json` leaves the web page out.
 - A program with `"showsManual": true` carries its manual in its pack, in the folder `manual/`: the text, the pictures and the first picture of each animation. It never needs `docs/` or a connection for its own page. The line is separate from `bringsManual`, because finished games have no page for it and their packs must not grow.
 
-- A program with `"engineIntro": "full"` or `"short"` in its `game.json` shows the engine's intro before the game loads. Any error in it starts the game without it. Without the line, the program has no video, no decoder and none of the code: `ExportCommandTests` and `BreakoutExportTests` check the settings, and a comparison of sizes showed it. No finished game has the line.
+- A program with `"engineIntro": "full"` or `"short"` in its `game.json` shows the engine's intro before the game loads. Any error in it starts the game without it. Without the line, the program has no video, no decoder and none of the code: `ExportCommandTests` and `StarterExportTests` check the settings, and a comparison of sizes showed it. No finished game has the line.
 
 ## Approach
 
 The `export` command in `tools/Shvlchck.Cli` does the building. The settings for exported programs are in `build/Shvlchck.Game.props` and `build/Shvlchck.Game.targets`, which a program's folder imports the way `games/` does. A game in a folder of its own gets them through `build/Shvlchck.OutsideGame.targets`. Its export saves everything in the game's folder and never writes into the engine's.
 
-- `export` puts a game into its `release/` folder, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. In the engine's repository Git ignores it. **No zip is committed.** Downloads go on GitHub's Releases page. The user decided this on 2026-12-31. The finished prototypes keep their old zips until they move to the archive, and no test may write there.
+- `export` puts a game into its `release/` folder, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac. In the engine's repository Git ignores it. **No zip is committed.** Downloads go on GitHub's Releases page. The user decided this on 2026-12-31. A test checks it, and no test may write into a `release/` folder.
 - **Prepare the downloads of a release:** export every program that we still offer with `--to artifacts/for-release/<version>`, with the same names as before. The user publishes them as one release whose tag is the version. The READMEs link to `releases/latest/download/<Name>.zip`, so a release with one of them missing leaves a dead link, and no other release, such as that of the video decoders, may be the latest. **After the user has published, open every download link.** Never publish anything yourself.
 - The finished prototypes are in [SHVLCHCK_PROTOTYPES](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES), each release of which stays as it is, apart from Mac versions being added. The user's own folders there, `TheOriginalExperiments` and `TheNewExperiments`, are never opened, listed, searched, changed or staged.
 - The user builds the Mac versions on their own Mac from time to time, because GitHub often had no free Mac. The user decided this on 2026-12-24, and the GitHub workflow no longer has a Mac job. A Mac version is added to the release that has the Windows one.

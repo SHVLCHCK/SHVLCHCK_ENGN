@@ -86,21 +86,21 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p>In the folder of a game that has <a href="README.html#where-a-game-can-be">a folder of its own</a>, run this:</p>
 <pre><code>dotnet run --project engine -- export .</code></pre>
 <p>For a game in the engine's <code>games/</code> folder, run this in the engine's folder:</p>
-<pre><code>dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout</code></pre>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- export games/Starter</code></pre>
 <p>The command first checks the game's data and its manual, and any problem stops it. It then packs the data, compiles the game and puts the data inside. The first export also downloads and builds SDL3, which can take a few minutes.</p>
 <div class="table"><table>
 <tr><th>System</th><th>Result</th></tr>
-<tr><td>Windows</td><td><code>games/prototypes/Breakout/release/Breakout.zip</code></td></tr>
-<tr><td>macOS</td><td><code>games/prototypes/Breakout/release/Breakout-macOS.zip</code></td></tr>
+<tr><td>Windows</td><td><code>games/Starter/release/Starter.zip</code></td></tr>
+<tr><td>macOS</td><td><code>games/Starter/release/Starter-macOS.zip</code></td></tr>
 </table></div>
 <p>A game with a folder of its own has its zip in <code>release/</code> there. Its export never writes into the engine's folder: it uses the SDL3 that the engine has already built, or builds one in the game's <code>artifacts/</code>.</p>
 <p>To put the zip somewhere else, such as into a folder with everything for one release, add <code>--to</code> and that folder:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/ActionRoguelite --to artifacts/release</code></pre>
-<p>A new export replaces the zip for its system. Give players only this zip. A game in a folder of its own keeps it in its <code>release/</code> folder. In the engine's repository, Git ignores it: the engine's downloads go on GitHub's Releases page, so that the repository does not grow with every new version. Only the finished prototypes still have their old zips beside them. <code>artifacts/publish/</code> has files for finding the cause of a crash, which players do not need.</p>
+<p>A new export replaces the zip for its system. Give players only this zip. A game in a folder of its own keeps it in its <code>release/</code> folder. In the engine's repository, Git ignores it: the engine's downloads go on GitHub's Releases page, so that the repository does not grow with every new version. Our older games have theirs in <a href="https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES">the archive</a>. <code>artifacts/publish/</code> has files for finding the cause of a crash, which players do not need.</p>
 <h2 id="what-is-in-the-zip">What is in the zip</h2>
 <div class="table"><table>
 <tr><th>File</th><th>What it is</th></tr>
-<tr><td><code>Fixin'.exe</code>, or <code>Fixin'.app</code> on a Mac</td><td>The game. It needs none of the other files</td></tr>
+<tr><td><code>Starter.exe</code>, or <code>Starter.app</code> on a Mac</td><td>The game. It needs none of the other files</td></tr>
 <tr><td><code>docs/manual.html</code></td><td>The whole manual as one web page with its pictures inside. It opens in every browser, also without a connection</td></tr>
 <tr><td><code>README.txt</code></td><td>How to start the game, and where its saves and settings are. It is for somebody who only wants to play</td></tr>
 </table></div>
@@ -184,7 +184,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <blockquote>
 <p><strong>Careful:</strong> Everything in the game's data can be read by players, also the end of the story. Never put a password or a key there.</p>
 </blockquote>
-<p>The finished games in <code>games/prototypes/</code> do not have this. To leave it out of a new game, remove <code>canBePortable</code>. The game can then not be portable either.</p>
+<p>Our older games do not have this. To leave it out of a new game, remove <code>canBePortable</code>. The game can then not be portable either.</p>
 <h2 id="show-the-engines-intro">Show the engine's intro</h2>
 <p>A game can start with the engine's intro, a video with sound. This line in <code>game.json</code> turns it on:</p>
 <pre><code>&quot;engineIntro&quot;: &quot;full&quot;</code></pre>
@@ -210,7 +210,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p><strong>On a Mac, the intro has not been tried yet.</strong></p>
 <h2 id="licenses">Licenses</h2>
 <p>An exported game contains the engine, SDL3 and parts of .NET. With <a href="#show-the-engines-intro">the engine's intro</a>, it also contains dav1d and Opus. Their licenses ask you to pass their notices on, so the export command puts all of them in the game.</p>
-<p>The game must offer a way to read them. Call <code>ShowLicenses()</code> on the window that <code>Load</code> gets as <code>devices.Window</code>. It opens the texts in the player's text program. Fixin' has a <strong>Licenses</strong> line in its settings, and a game made with the <code>new</code> command has one on its title screen. The command cannot notice when a game leaves this out.</p>
+<p>The game must offer a way to read them. Call <code>ShowLicenses()</code> on the window that <code>Load</code> gets as <code>devices.Window</code>. It opens the texts in the player's text program. A game made with the <code>new</code> command has a <strong>Licenses</strong> line on its title screen. The command cannot notice when a game leaves this out.</p>
 <p>If your game uses pictures, sounds or fonts by other people, put each license into the game's data as <code>&lt;name&gt;-license.txt</code>, such as <code>fonts/roboto-license.txt</code>. The export command adds all of them to the texts. Whether a license allows what you do with it is still yours to find out.</p>
 <h2 id="what-differs-from-the-development-build">What differs from the development build</h2>
 <ul>
@@ -247,7 +247,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td>macOS</td><td>macOS 14 or newer on Apple Silicon. Intel Macs do not work</td></tr>
 </table></div>
 <h2 id="what-players-see-on-windows">What players see on Windows</h2>
-<p>The game is not signed, because a certificate costs money. This part comes from the documents of Microsoft and has not been tried with Fixin'.</p>
+<p>The game is not signed, because a certificate costs money. This part comes from the documents of Microsoft and has not been tried with one of our games.</p>
 <ul>
 <li><strong>&quot;Windows protected your PC&quot;</strong> can appear when the file was downloaded. The player clicks <strong>More info</strong>, then <strong>Run anyway</strong>. Windows can stop showing it once many people have downloaded the same file. Every new version is a new file and starts again. <a href="https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation">Microsoft explains it here</a>.
 </li>
@@ -255,7 +255,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 </li>
 </ul>
 <h2 id="what-players-see-on-a-mac">What players see on a Mac</h2>
-<p>The game has only the free kind of signature that Apple Silicon requires, which does not say who made it. This part comes from Apple's documents and has not been tried with Fixin'.</p>
+<p>The game has only the free kind of signature that Apple Silicon requires, which does not say who made it. This part comes from Apple's documents and has not been tried with one of our games.</p>
 <ol>
 <li>The player opens the game. macOS refuses and says &quot;Apple could not verify&quot; that it is free of malware. The player closes the message.
 </li>

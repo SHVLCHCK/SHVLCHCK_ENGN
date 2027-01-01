@@ -37,7 +37,7 @@ Put our own spin on things. Study other projects for ideas, then write our own d
 - **What makes one game itself stays in the game:** its story, how points count, its levels, its pictures, and the lines that connect parts of the engine.
 - **A game that grows the engine** may build something new first. Its last step moves that into the engine, and Common Ground then shows it. [The rules for new games](.github/agents/SHVLCHCK-NewGame.agent.md) say which games may do this.
 - **Values that change how a game looks or plays** stay in its data files, also when the code that reads them is in the engine.
-- **The finished games in `games/prototypes`** stay as they are.
+- **Our older games** are in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) and stay as they are. `games/prototypes` has only the games with which we grow the engine now.
 
 ## Record the work
 

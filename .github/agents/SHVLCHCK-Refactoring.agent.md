@@ -72,7 +72,7 @@ Every project belongs to exactly one chunk. A library or tool brings its test pr
 | **5. Sound and command line** | `src/Shvlchck.Audio`, `src/Shvlchck.Music`, `src/Shvlchck.Voices`, `tools/Shvlchck.Cli`, `tools/Shvlchck.SongReferences`, `tools/Shvlchck.VoiceReferences` | `tests/Shvlchck.Audio.Tests`, `tests/Shvlchck.Music.Tests`, `tests/Shvlchck.Voices.Tests`, `tests/Shvlchck.Cli.Tests` |
 | **6. Games and shared parts** | everything in `games/`, and the shared build files (`Directory.*`, `global.json`, `Shvlchck.slnx`, `.github/workflows`) | `tests/Shared`, `tests/Shvlchck.Samples.Tests` and the test projects of the games |
 
-Chunk 6 is by far the most code, but most of it is finished games. Do not read them all for things to tidy. Look for copies of what the engine has, for slow or doubled tests, and at the living parts: `games/Starter`, which the `new` command copies, the test programs `Window`, `MixedScene`, `ManySprites` and `Voices`, and the shared test code.
+In chunk 6, look for copies of what the engine has, for slow or doubled tests, and at `games/Starter`, which the `new` command copies, and the shared test code. The finished games are in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) and need no round.
 
 `tools/Shvlchck.SongReferences` needs the Soundtrack Editor next to this repository, and `tools/Shvlchck.VoiceReferences` a copy of the voice editor. Neither is in the solution.
 
@@ -81,11 +81,11 @@ Chunk 6 is by far the most code, but most of it is finished games. Do not read t
 | Chunk | Last done | Version | Left over |
 |---|---|---|---|
 | 1. Drawing | 2026-12-27 | 26.12.5.14 | Glow with smooth edges: the world and the glow each keep a depth with four samples, and sharing one could save about 59 MB at 2560 by 1440 for each picture in progress. `ScenePipelines` and `GlowPipelines` have the same three properties and `Dispose`. A `Font` cannot be freed, so reading the data again leaves the old one in memory. That happens only during development, and needs a new public method and a change in every game. |
-| 2. Foundation | 2026-12-28 | 26.12.7.8 | `ValueFinder` and `JsonPlaceFinder` both follow a path through a JSON file, but one stops at the nearest place and gives a line, and the other gives an error and a column. Checking all data of Well, Spoken takes about 50 ms at its start, and remembering more patterns would save 5 to 7. `SceneReader` has 424 lines, but all of them share its state. |
+| 2. Foundation | 2026-12-28 | 26.12.7.8 | `ValueFinder` and `JsonPlaceFinder` both follow a path through a JSON file, but one stops at the nearest place and gives a line, and the other gives an error and a column. Checking all data of a whole visual novel takes about 50 ms at its start, and remembering more patterns would save 5 to 7. `SceneReader` has 424 lines, but all of them share its state. |
 | 3. 2D worlds and pixel art | never | | |
 | 4. 3D worlds | never | | |
 | 5. Sound and command line | never | | |
-| 6. Games and shared parts | never | | Found during chunk 1: `PlayingAndDrawingMakeNoGarbage` of Spadework can fail by a few kilobytes when all tests run at once, because it does not allow for what the runtime counts by mistake, as `GarbageCheck` does. `FightingMakesNoGarbage` of Deep Sett did the same once, during step 77 |
+| 6. Games and shared parts | never | |  |
 
 Replace a row's left-over list at each round. Keep it to a short line per finding.
 

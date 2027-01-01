@@ -153,7 +153,7 @@ The engine has none of these. A game that needs one stops here. This list has th
 | Ladders, ropes and swimming | Climbing, swinging, diving | `Shvlchck.Platforming` | Ledges and slopes |
 | Several players | Networks, online play, split screen, two gamepads | `Shvlchck.Platform` | Players who take turns |
 
-Some of our games in `games/prototypes/` have such systems of their own, because [the engine grows through them](#the-engines-own-games). They are not part of the engine, so do not use or copy them. Deep Sett, Spadework and Turned Earth also have fights of their own, which are older than `Shvlchck.Fights`, `Shvlchck.Enemies` and `Shvlchck.Battles`.
+Some of our older games in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) have such systems of their own, because [the engine grew through them](#the-engines-own-games). They are not part of the engine, so do not use or copy them. Deep Sett, Spadework and Turned Earth also have fights of their own, which are older than `Shvlchck.Fights`, `Shvlchck.Enemies` and `Shvlchck.Battles`.
 
 ## Ask for a missing system
 

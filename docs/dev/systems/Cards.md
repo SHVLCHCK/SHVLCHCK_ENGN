@@ -72,7 +72,7 @@ The engine has what every card game needs: a deck, hands and piles, what each si
 - No cards with powers, and no building of a deck. CardGame2 will show what they need.
 - Places lie still: no hand that scrolls and no table that turns. A table cannot be saved as it is.
 - Flat texts cannot turn, so the plain cards of Common Ground lie in straight rows.
-- Call a Spade keeps its own, older cards.
+- Call a Spade has its own, older cards. It is in the archive.
 - One thing is carried at a time, to places from a list. A list does not scroll by itself meanwhile.
 - Soft movements have no fixed end time and no curve to choose, and they hop only upward.
 

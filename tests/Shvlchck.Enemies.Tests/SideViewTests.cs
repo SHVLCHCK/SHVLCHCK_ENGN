@@ -1,5 +1,5 @@
 // 261230_code
-// 261230_documentation
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
@@ -11,7 +11,7 @@ using Shvlchck.TileMaps;
 
 namespace Shvlchck.Enemies.Tests;
 
-/// <summary>Enemies in a game that is seen from the side. Spadework's tests compare the ways of beetle, frog and bee.</summary>
+/// <summary>Enemies in a game that is seen from the side. The ways of beetle, frog and bee are those of Spadework.</summary>
 public sealed class SideViewTests : IDisposable
 {
     private static readonly string[] Hall =

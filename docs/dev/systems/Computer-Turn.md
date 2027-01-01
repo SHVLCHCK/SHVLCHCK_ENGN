@@ -64,7 +64,7 @@ Battles in turns, which use both, are on the page [Fights](Fights.md).
 
 - Squares only, no slanted ways, sight up to 12 tiles, and the view does not zoom.
 - Two sides, one turn and one answer ahead.
-- A `SideView` forgets where somebody was seen last, and knows no lamps and no noises. `Battles` does not use it yet, so nobody is hidden in its battles. Turned Earth keeps its own, older classes.
+- A `SideView` forgets where somebody was seen last, and knows no lamps and no noises. `Battles` does not use it yet, so nobody is hidden in its battles. Turned Earth, which is in the archive, has its own, older classes.
 - `GridWays` and `WayFinder` do similar work, as [Moving](Moving.md) says.
 
 ## Read next
