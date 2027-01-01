@@ -1,6 +1,7 @@
 // 270101_code
 // 270101_documentation
 using Shvlchck.Core;
+using Shvlchck.Core.Data;
 
 namespace Shvlchck.PictureLibrary;
 
@@ -59,6 +60,8 @@ public sealed class PictureShelf
     /// <summary>The folder of a picture with what it is drawn from. A game does not get it.</summary>
     public const string RecipeFolder = "recipe";
 
+    private const int MostSimilarNames = 5;
+
     private readonly IReadOnlyList<string> foldersWithoutCard;
 
     private PictureShelf(IReadOnlyList<LibraryPicture> pictures, IReadOnlyList<string> foldersWithoutCard)
@@ -97,6 +100,28 @@ public sealed class PictureShelf
     public IReadOnlyList<LibraryPicture> Find(PictureFilter filter)
     {
         return [.. Pictures.Where(filter.Fits)];
+    }
+
+    /// <summary>Finds a picture by the name of its folder, or by the name that people read. Gives null when there is none.</summary>
+    public LibraryPicture? FindByName(string name)
+    {
+        return Pictures.FirstOrDefault(picture => string.Equals(picture.Name, name, StringComparison.OrdinalIgnoreCase))
+            ?? Pictures.FirstOrDefault(picture => string.Equals(picture.Card.Name, name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Finds the names that somebody could have meant with one that does not exist. Our main characters are left out.</summary>
+    /// <returns>A few names, with the closest one first.</returns>
+    public IReadOnlyList<string> FindSimilarNames(string name)
+    {
+        string[] words = name.ToLowerInvariant().Split([' ', '-'], StringSplitOptions.RemoveEmptyEntries);
+        string[] names = [.. Pictures.Where(picture => !picture.IsReserved).Select(picture => picture.Name)];
+        IEnumerable<string> withSameWords = names
+            .Select(candidate => (Name: candidate, Shared: candidate.Split('-').Count(words.Contains)))
+            .Where(candidate => candidate.Shared > 0)
+            .OrderByDescending(candidate => candidate.Shared)
+            .Select(candidate => candidate.Name);
+        string? close = CloseName.Find(name, names);
+        return [.. (close is null ? withSameWords : withSameWords.Prepend(close)).Distinct().Take(MostSimilarNames)];
     }
 
     /// <summary>Says what is wrong with the library and how to correct it. Each mistake is a sentence of its own.</summary>

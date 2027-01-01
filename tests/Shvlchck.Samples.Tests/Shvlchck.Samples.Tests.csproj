@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shared/MapDrawing.cs" Link="MapDrawing.cs" />
     <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
     <Compile Include="../Shared/SavedPicture.cs" Link="SavedPicture.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
@@ -20,6 +21,7 @@
     <ProjectReference Include="../../src/Shvlchck.JointedFigures/Shvlchck.JointedFigures.csproj" />
     <ProjectReference Include="../../src/Shvlchck.LevelPlans/Shvlchck.LevelPlans.csproj" />
     <ProjectReference Include="../../src/Shvlchck.MapRooms/Shvlchck.MapRooms.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.MapViews/Shvlchck.MapViews.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Numbers/Shvlchck.Numbers.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Traps/Shvlchck.Traps.csproj" />
     <ProjectReference Include="../../src/Shvlchck.TrapViews/Shvlchck.TrapViews.csproj" />

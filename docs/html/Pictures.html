@@ -56,6 +56,8 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p>Every picture that a new game can use: 161 of them. They come from our games, and a game gets a copy of its own.</p>
 <p>The command <code>pictures</code> lists the same ones, and can look for a kind, a theme, a style or a view:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- pictures</code></pre>
+<p>To copy one into a game, give its name and the folder of the game. Then the command says how the game shows it, and <a href="AI-Guide.html#pictures-from-the-library">the guide</a> has examples:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- pictures red-house games/StarCatch</code></pre>
 <ul>
 <li>Each name belongs to a folder in <code>editors/IMGEDTR/src/data/pictures</code>, with the picture, its card and mostly the recipe from which it is drawn.
 </li>
@@ -187,7 +189,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><strong>far-hills</strong>: A light sky with clouds and blue hills, for the very back. <em>pixel art, from the side, 1024 x 896</em></td><td><strong>near-hills</strong>: Green hills with trees, in front of the sky. It repeats to the side. <em>pixel art, from the side, 896 x 224</em></td></tr>
 </table></div>
 <h2 id="reserved-our-main-characters">Reserved: our main characters</h2>
-<p>They belong to our stories. Use one only when somebody asks for it. The command lists them with <code>pictures --reserved</code>.</p>
+<p>They belong to our stories. Use one only when somebody asks for it. The command lists them with <code>pictures --reserved</code>, and copies one only with <code>--reserved</code> at the end.</p>
 <div class="table"><table>
 <tr><td><img src="../man/img/pictures/heroine-from-above.png" alt="Heroine from above" width="56" height="154"></td><td><img src="../man/img/pictures/heroine-in-battle.png" alt="Heroine in battle" width="56" height="154"></td><td><img src="../man/img/pictures/honey-badger.png" alt="Honey badger" width="62" height="163"></td><td><img src="../man/img/pictures/heroine-from-the-side.png" alt="Heroine from the side" width="82" height="128"></td></tr>
 <tr><td><strong>heroine-from-above</strong>: Our heroine with her shovel. She walks, runs, rolls, swings and digs. From 16 sides. <em>pixel art, from above, 56 x 92</em></td><td><strong>heroine-in-battle</strong>: Our heroine with her shovel, with the movements for battles in turns. From 4 sides. <em>pixel art, from above, 96 x 104</em></td><td><strong>honey-badger</strong>: The giant honey badger of Deep Sett, with all movements of a boss. From 16 sides. <em>pixel art, from above, 168 x 232</em></td><td><strong>heroine-from-the-side</strong>: Our heroine with her shovel, for games with running and jumping. She looks to the right. <em>pixel art, from the side, 80 x 90</em></td></tr>

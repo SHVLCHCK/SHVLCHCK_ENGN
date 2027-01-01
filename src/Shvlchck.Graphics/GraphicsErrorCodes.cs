@@ -1,4 +1,4 @@
-// 261226_code
+// 270101_code
 // 261226_documentation
 namespace Shvlchck.Graphics;
 
@@ -16,4 +16,6 @@ internal static class GraphicsErrorCodes
     public const string WrongFont = "SHV2005";
 
     public const string NoSmoothEdges = "SHV2006";
+
+    public const string WrongPiece = "SHV2007";
 }

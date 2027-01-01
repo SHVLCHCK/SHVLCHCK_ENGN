@@ -1,5 +1,7 @@
 // 270101_code
 // 270101_documentation
+using Shvlchck.Graphics;
+
 namespace Shvlchck.PictureLibrary.Drawing;
 
 /// <summary>Finds how large a picture with pieces is.</summary>

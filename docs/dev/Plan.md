@@ -40,8 +40,8 @@ This page says what we build next: the steps that are still to come, the rules f
 | [135. Rescue three smaller parts](#what-step-135-settled) | Done | Three more places on the map | Opus 5.6 | medium |
 | [136. Collect the images](#what-step-136-settled) | Done | A page with every image we have | Opus 5.6 | high |
 | [137. Let the games go](#what-step-137-settled) | Done | A smaller repository, with a list that links to the archive | Opus 5.6 | high |
-| [138. Copy an image into a game](#the-next-step) | Next | A command puts a house, a villager and a fence into a game | Opus 5.6 | high |
-| [139. Use the same names everywhere](#part-4-make-it-good) | Waiting | Games play as before | Opus 5.6 | high |
+| [138. Copy an image into a game](#what-step-138-settled) | Done | A command puts a house, a villager and a fence into a game | Opus 5.6 | high |
+| [139. Use the same names everywhere](#the-next-step) | Next | Games play as before | Opus 5.6 | high |
 | [140. Keep one of each](#part-4-make-it-good) | Waiting | Games play as before | Opus 5.6 | high |
 | [141. Test like a person plays](#part-4-make-it-good) | Waiting | A page with pictures of every space | Opus 5.6 | medium |
 | [142. Start a new game the new way](#part-4-make-it-good) | Waiting | A game with two spaces and real pictures | Opus 5.6 | high |
@@ -63,39 +63,49 @@ After the round come [the Soundtrack Editor](#not-in-a-step-yet) and then the ga
 
 ## The next step
 
-### Step 138: Copy an image into a game
+### Step 139: Use the same names everywhere
 
-The first half of step F18 of [the foundation round](#part-3-rescue-then-let-go), and the command of step 3 in [the plan of IMGEDTR](IMGEDTR-Plan.md#steps). Its version is 27.1.0.13. csb agreed on 2027-01-01 that it comes right after F12.
+Step F13 of [the foundation round](#part-4-make-it-good). Its version is 27.1.0.14.
 
-**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** the plan had Sonnet 5.6 for it. But 58 of the 161 pictures have a file with their pieces that no part of the engine can read yet, so this step also adds something public to the engine. New games and other AI models will rely on that and on the command.
+**Model:** `claude-opus-5-6` · **Effort:** high · **Why:** it touches almost every library, game, editor and manual at once. Names are public, so games and other AI models will rely on them. A wrong merge of two parts that only look alike is hard to notice, and a good table of names needs a view of the whole engine.
 
 ```text
-Do step 138 of the SHVLCHCK game engine, which is the first half of step F18 of the foundation round: the command that copies a picture of the library into a game, so that the game can show it. The button for it in IMGEDTR is the other half and comes later. Its version is 27.1.0.13.
+Do step 139 of the SHVLCHCK game engine, which is step F13 of the foundation round: the same names everywhere. One word for one thing in the whole engine. Games play exactly as before. Its version is 27.1.0.14.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "What step 136 settled", "What step 137 settled", and F16 and F18 in chapter 3 of "The foundation round". Then read docs/dev/IMGEDTR-Plan.md ("How an AI making a game finds and copies pictures"), docs/dev/systems/Editors.md, docs/dev/systems/Levels.md, .github/agents/SHVLCHCK-Pictures.agent.md, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-GameData.agent.md, .github/agents/SHVLCHCK-AIFirst.agent.md, "pictures" and "effects" in docs/man/Command-Line.md, and docs/dev/makingof/R27.01.00.11.md and R27.01.00.12.md. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Work on the branch development. Before you start, read AGENTS.md and docs/dev/Plan.md: "Rules for every step", "Not in a step yet", "What step 137 settled", "What step 138 settled", and F13 and F14 with "F13 and F14: what I saw" in chapter 3 of "The foundation round". Then read docs/dev/Engine-Design.md, the pages in docs/dev/systems/, .github/agents/SHVLCHCK-Development.agent.md, .github/agents/SHVLCHCK-Refactoring.agent.md, .github/agents/SHVLCHCK-GameData.agent.md and .github/agents/SHVLCHCK-AIFirst.agent.md. .github/development/ is off-limits, except ClaudeOnly, also for searches over the whole repository. Search with "git grep", because the build outputs make other searches slow.
 
-What there is:
-- The library is in editors/IMGEDTR/src/data/pictures, a folder for each picture, with card.json, a .png, often one or two .json files, and the recipe. tools/Shvlchck.PictureLibrary has the cards (PictureShelf, PictureCard) and the pieces (PicturePiecesFile). tools/Shvlchck.Cli/Pictures has the command, which only lists.
-- tools/Shvlchck.Cli/Effects/EffectsCommand.cs copies an effect into a game: "effects <effect> <program>" and --replace. Do it in the same way, so that somebody who knows one command knows both.
-- 59 pictures are only a PNG. The others have a file for their movements (animations.schema.json), for joints and their movements (jointed-figure.schema.json and jointed-movements.schema.json), or for their pieces (picture-pieces.schema.json). In each of them, "$schema" and the path to the picture have to fit the new place. Count them yourself before you build.
+PART 1: PUT IN THE FIRST STEP OF THE SOUNDTRACK EDITOR
+After the renaming it would no longer fit, so it comes first, as "Not in a step yet" says.
+1. In the project's files are soundtrack-editor/S1-Compose.bundle, S1-Compose.patch and S1-Notes.md (/mnt/project-files/soundtrack-editor/). Read the notes completely. They say what was built, which finished files it changes, what was checked, and what is still to check on Windows.
+2. The bundle has one commit on the branch soundtrack-editor, made on 64fb199. development has moved on by more than 40 commits since. Fetch the branch as the notes say and take over its one commit with "git cherry-pick --no-commit". Do not merge the branch. If git cannot read the bundle, use the patch.
+3. Expect conflicts in Shvlchck.slnx, src/Shvlchck.Core/Shvlchck.Core.csproj, docs/TROUBLESHOOTING.md, docs/man/Command-Line.md, docs/man/Engine-Systems.md, docs/dev/DEVELOPMENT.md, docs/dev/Inspiration.md, the refactoring agent, and CommandLine.cs, Program.cs, the project file and CommandLineTests.cs of tools/Shvlchck.Cli. All of them are additions of a few lines. Keep both sides. In CommandLine.cs, "pictures <picture> <program>" came in with step 138. Every file of another game that the tests used has to come from tests/ now, because the old games are gone.
+4. Every library in src/ must be on a page in docs/dev/systems/, and the command "compose" in the help, in Command-Line.md and in the changelog. The notes have the sentences.
+5. Do "Still to check on Windows" in the notes: build, and run the tests of Composing, Music, Cli, Core and Engine. Make the same song in the old editor only if that works without the mouse, the keyboard and sound. Otherwise put it into ToTest.md.
+6. Commit this part on its own, so that the renaming can be undone without it.
 
-Work in this order:
-1. Look at how a game gets each of these kinds onto the screen today. The engine reads movements and joints. Nothing in src/ reads the file with the pieces, so a game with the wooden fence would need a reader of its own, and AGENTS.md says that a system belongs in the engine. Find the smallest right place for it: see what MapFences in Shvlchck.MapViews and the sprites of Shvlchck.Graphics need, and extend that instead of adding a library, if it fits. The library of pictures and the engine must use the same format and the same schema, and the schema must be where a game can name it. Write your decision and its reasons into docs/dev/makingof/R27.01.00.13.md before you build.
-2. Add copying: "pictures <picture> <program>" with the name from the list, and --replace at the end. It copies the PNG and the files beside it into data/pictures/<name>/ of the game, and changes the paths in them. The card and the recipe stay in the library. It works for a game in games/, and for one in a folder of its own. When a different file has the same name, nothing is copied, and the command says which file it is. The same file again is no mistake. An unknown name leads to the nearest names and to the list. A Reserved picture is copied only with --reserved, and the message says why.
-3. After copying, the command says in a few lines what the game has now and how to show it: which part of the guide has the example for this kind, and which library the game's project lacks.
-4. Write the guide: one tested example for a picture with pieces, above all a fence that joins, and a line for each other kind that leads to the example there is. Use pictures from the library.
-5. Show it in games/Spaces only if a place there can show it without a new system. Its pictures stay placeholders. If not, say so in the making-of file.
-6. Everything else that belongs to it: the help of the command, docs/man/Command-Line.md, docs/man/Pictures.md (a program writes it, so change that program), docs/man/Engine-Systems.md, docs/man/New-Game-Prompt.md with a part "Choosing pictures" (look in the library first, leave Reserved ones alone unless somebody asks, draw your own only if nothing fits), the web pages (the command "manual ."), docs/dev/systems/Editors.md and Levels.md, docs/dev/IMGEDTR-Plan.md, docs/KNOWN-ISSUES.md, docs/TROUBLESHOOTING.md for new error codes, and the picture agent.
+PART 2: THE TABLE
+7. Before you rename anything, write a table of old and new names into docs/dev/makingof/R27.01.00.14.md, with one sentence for each rule. Count first. On 2027-01-01 there were:
+   - 45 public types that end in Settings, 30 in Look, 30 in File, 5 in Rules and 4 in Feel, partly for the same kind of thing.
+   - 36 public methods called Load, 45 called Read, 29 called Create and 5 called Open. Say what each word means, for example whether it needs the graphics card, and rename those that do not fit.
+   - Four cameras that follow something: FollowCamera and LevelCamera in Graphics, MapCamera in Grids, ChaseCamera in ChaseCameras.
+   - Two ways to find a path: WayFinder in TopDown and GridWays in Grids.
+   - PictureShelf exists twice, in Shvlchck.MapRooms and in tools/Shvlchck.PictureLibrary. PicturePart and PicturePiece, and MapThing and MapPiece, are close to each other.
+   Look for more: the same value with two names in data files, the same idea with two words in the manuals, and parameters that differ for the same thing.
+8. Rename only where somebody who knows one part would guess the other one wrong. A name that is merely not perfect stays. For each pair that looks alike and stays, write down why. Merging parts that do nearly the same is F14: write those into a list for it and do not merge them here.
 
-Do not build the editor, do not change colors, and do not draw new pictures. Do not build the commands "add", "swap" and "placeholders": that is F16, which will use what you build here. Write into your report what F16 should know.
+PART 3: THE RENAMING
+9. Go through the table in small groups, and build and test after each. Change the code, the tests, the comments, all manuals and examples, the system pages, the agent files and the templates that "new" copies. Use exact names, never a blind replacement of a word.
+10. Names in data files are a format. If one changes, every file of our games, editors, tests and the library changes with it, its schema is saved again, and the number of its format goes up, so that the reader can say what to do with an old file. Saved games, settings and best results of players must still open. If that is not possible for a name, leave the name.
+11. Error codes stay as they are. The archive stays as it is: its games build with their own copy of the engine.
+12. docs/api is written again in F24, so leave it alone. Add the table of old and new names to docs/CHANGELOG.md, so that somebody with a game of their own can follow it.
 
-Tests: every picture of the library can be copied into an empty game, and "check" finds nothing wrong there. The copy of each kind can be loaded and drawn by a game. Nothing is replaced without --replace, a half-finished copy leaves nothing behind, and Reserved pictures need --reserved. It works for a game with a folder of its own. Tests that draw with the graphics card belong to the collection of SavedPicture. Then make a small game with "new" in a temporary folder, copy a house, a villager and the fence into it, show them with what the guide says, and look at the picture yourself.
+Tests: the recorded runs in tests/Shvlchck.Spaces.Tests and every saved picture stay exactly the same. If one changes, the renaming changed more than names: find out what, and do not save it again. This step touches what all games use, so run all tests at its end, in the background, and once "check" for every game, the export of Starter, and a new game with "new" in a temporary folder. Make a data file with an old name and see that the message helps.
 
-Done when that game shows the three pictures without a reader of its own, and the tests of the new parts, the commands, the library, the guide and the documents pass.
+Done when the table has no open line, all tests pass, and a search for each old name finds only the changelog, the making-of files and the history.
 
-Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 138 settled", and write the full prompt of step 139 (F13), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
+Raise the version, and update the making-of file with its line in docs/dev/makingof/README.md, the changelog and the release notes page. In docs/dev/Plan.md set the status of the step, write "What step 139 settled", and write the full prompt of step 140 (F14), with its model, its effort and the reasons, in the place of this one. Commit as "Rules for every step" says. Never push. If csb should look at something, add it to .github/development/ClaudeOnly/ToTest.md, without committing it and without changing csb's ticks or notes.
 
-Report in a few plain lines: what works now, the exact command to try it, and what csb should look at. Attach the picture of the small game.
+Report in a few plain lines: what has one name now, what stayed and why, and what csb should look at.
 ```
 
 ***
@@ -211,6 +221,18 @@ Step F2 split the old design document on 2026-12-31, as version 27.1.0.2.
 - **The history is in [the documents zip](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES/blob/main/documents/documents-2026-12-31.zip)** of the archive. Links in old making-of files that led to a section of the old document lead to [a short page part](Engine-Design.md#the-history-of-the-steps) that says how to find it.
 - **PCTREDTR is now IMGEDTR,** the Image Editor. [Its plan](IMGEDTR-Plan.md) is in the repository, so that a new AI can find it.
 - **Two fresh AIs (Claude Sonnet 5.6) got the same five questions,** one with the old documents and one with the new. The new ones took 27 seconds and 4 calls, with all five answers sure. The old ones took 35 seconds and 7 calls, and one answer was put together from tables and not sure. Each was asked once, so the times say little. The clearer answers count more.
+
+### What step 138 settled
+
+The first half of step F18 added the command that copies a picture of the library into a game on 2027-01-01, as version 27.1.0.13.
+
+- **`pictures <picture> <program>`** works like the command for effects. It copies all files or none, replaces nothing without `--replace`, and copies a main character only with `--reserved`. Then it says how the game shows the picture.
+- **The engine reads the pieces now.** `PicturePieces` is in `Shvlchck.Graphics`, and the maps of `Shvlchck.MapViews` take grounds, houses and fences by the name of their file, from above and from the side. No library was added. [Levels](systems/Levels.md) and [the editors](systems/Editors.md) have the decisions.
+- **All 161 pictures can be copied,** and `check` finds nothing wrong. Three small games in the tests show one of each kind, and [the guide](../man/AI-Guide.md#pictures-from-the-library) uses them as its examples.
+- **The prompt for new games** tells an AI to look into the library before it draws.
+- **Common Ground did not change,** because its pictures are placeholders and no place there draws a map with pictures.
+- **Still weak:** the water of the library does not move on a map, a way stops at a gate, and nobody has made a whole game with the command yet.
+- **For F16:** [the making-of file](makingof/R27.01.00.13.md#what-f16-should-know) lists what it can use.
 
 ### What step 137 settled
 
@@ -531,19 +553,19 @@ These are [steps 126 to 151](#steps). The times are my own working time, estimat
 | **F10. Three smaller ones** | [What step 135 settled](#what-step-135-settled). Done in 27.1.0.10 | Three more places on the map | Opus 5.6, medium | 1.25 |
 | **F11. Collect the images** | [What step 136 settled](#what-step-136-settled). Done in 27.1.0.11 | A page with every image we have | Opus 5.6, high | 2 |
 | **F12. Let the games go** | [What step 137 settled](#what-step-137-settled). Done in 27.1.0.12 | A smaller repository, and `games/README.md` with a link to the archive | Opus 5.6, high | 2 |
-| **F18a. Copy into a game, the command** | [The next step](#the-next-step). `pictures <picture> <program>` copies a picture with its pieces or movements, and the engine learns to read the pieces | A house, a villager and a fence in a game | Opus 5.6, high | 1.25 |
+| **F18a. Copy into a game, the command** | [What step 138 settled](#what-step-138-settled). Done in 27.1.0.13 | A house, a villager and a fence in a game | Opus 5.6, high | 1.25 |
 
 - F8 to F10 follow **the rule for old code** in chapter 1. Each step starts with a short list: what the engine can already do, what gets rebuilt, and what we do differently today.
 - F8 to F10: the old games aren't changed to use the new version. They stay as they are and serve as the comparison: the new space has to do everything that the old game's system did, except where the list says that we changed it on purpose.
 - **After F11 we stopped,** and [csb answered](#where-we-stand-after-f11) how it goes on.
 - **F12 removed the games in one commit of their own,** so that it can be undone with one click.
-- **F18a comes right after F12,** so that a new game can begin with real pictures, which is what the trial of F4 missed. It does not need the editor.
+- **F18a came right after F12,** so that a new game can begin with real pictures, which is what the trial of F4 missed. It did not need the editor.
 
 #### Part 4: Make it good
 
 | Step | What happens | What you see or try | Model, effort | Hours |
 |---|---|---|---|---|
-| **F13. The same names everywhere** | One word for one thing in the whole engine | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
+| **F13. The same names everywhere** | [The next step](#the-next-step). One word for one thing in the whole engine | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
 | **F14. One of each** | Parts that do nearly the same become one, also the two halves of `PixelArt`, from above and from the side | Nothing new. Games play as before | Opus 5.6, high | 1.5 |
 | **F15. A test that plays like a person** | It opens the real window, presses real buttons and takes a picture | A page with pictures of every space | Opus 5.6, medium | 1.25 |
 | **F16. Starting a new game** | A game starts nearly empty, takes the spaces it needs, and swaps placeholders. It is also offered music, best times and a few pictures. [The trial's text](Taking-a-Space.md) says what it starts from | Make a game with two spaces and turn the blue block into a real picture | Opus 5.6, high | 1.5 |

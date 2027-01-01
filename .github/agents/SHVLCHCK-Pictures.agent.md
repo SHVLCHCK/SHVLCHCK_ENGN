@@ -30,6 +30,8 @@ Each of these has tests, but for the last three.
 - **Each piece of a set has a role,** in small words with `-` between them. A fence needs all sixteen ways it can go on, in the order up, right, down, left.
 - **The page is made by the program.** Never write in `docs/man/Pictures.md`.
 - **Words for filters** are in `PictureWords`. A new kind or theme also goes into the help and the manual of the command.
+- **The engine reads the pieces.** `PicturePiecesFile` is in `Shvlchck.Graphics` and its schema in `schemas/`, so the library and the games use the same format. A new role for a ground or a fence needs `Shvlchck.MapViews` to know it.
+- **Every picture can be copied,** and the game's `check` finds nothing wrong. A new kind of file beside a picture needs `PictureCopies`, a line in `PictureAdvice`, and an example in [the guide](../../docs/man/AI-Guide.md#pictures-from-the-library).
 - **The library never refers to a game,** and a game never refers to the library. A game gets a copy.
 - **A sentence says what can be seen,** in plain words, and how many sides or movements there are if that matters. Look at the picture on the page before you write it.
 - **One picture has one style and one view.** The same thing in another style is another picture with its own card.
@@ -50,6 +52,7 @@ dotnet run -c Release --project editors/IMGEDTR/art -- .
 dotnet run --project tools/Shvlchck.Cli -- manual .
 dotnet test -c Release --project tests/Shvlchck.PictureLibrary.Tests
 dotnet test --project tests/Shvlchck.Cli.Tests -- --filter-class "*Pictures*"
+dotnet test --project tests/Shvlchck.MapViews.Tests
 ```
 
 Then look at the whole page in a browser.

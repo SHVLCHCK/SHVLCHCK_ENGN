@@ -17,7 +17,7 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 |---|---|
 | Start a project | [Which systems there are](Engine-Systems.md) · [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
-| Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Settings](#a-page-for-settings) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
+| Put something on screen | [Draw](#draw) · [Pictures from the library](#pictures-from-the-library) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Settings](#a-page-for-settings) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
 | Choose the parts of a game | [2D levels](#2d-levels) · [Run and jump](#run-and-jump) · [Games seen from above](#games-seen-from-above) · [Which parts for which game](#fights-and-enemies) · [Quests and chests](#quests-doors-keys-and-chests) · [A bag](#things-in-a-bag-and-a-chest) · [Upgrades](#numbers-that-things-and-upgrades-change) · [Rooms in 3D](#rooms-in-3d) · [Stories](#stories-with-scenes-and-large-figures) · [Painted places](#painted-places) · [Cards](#card-games) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
 | Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Tips](#tips-for-the-first-time) · [Files beside the game](#files-beside-the-game) · [Files that players change](#files-that-players-change) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
 | Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
@@ -2132,6 +2132,133 @@ protected override void Draw(Frame frame)
 
 For levels that are larger than the window, see [2D levels](#2d-levels).
 
+### Pictures from the library
+
+[161 pictures](Pictures.md) of houses, people, plants, things and grounds are ready for any game. [The command `pictures`](Command-Line.md#pictures) lists them, and copies one into `data/pictures` of your game:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- pictures wooden-fence games/StarCatch
+```
+
+Then it says what the game has now and how to show it. That depends on what is beside the picture:
+
+| Beside the picture | For | How to show it |
+|---|---|---|
+| A file with its pieces | Houses, plants, fences, things and grounds of maps | By its name in `ground.json`, as below |
+| The same, for no map | `cartoon-chest`, `cartoon-round-signs` | `PicturePieces`, as below |
+| A file with its movements | People and animals in pixel art, and things that move | [An animation](#an-animation), or `MapPeople` on a map, as below |
+| A file with its joints, and `movements.json` | Cartoon people and animals in 3D | [Somebody with joints](#somebody-with-joints) |
+| Nothing | Cartoon things and plants | [A sprite](#draw), which can also [stand in a 3D world](#sprites-that-stand-in-a-3d-world) |
+| Nothing | `far-hills` and `near-hills` | `FarPicture.LoadAll` of `Shvlchck.MapViews`, behind a level |
+| Nothing | Cartoon grounds and walls | The pictures of [a room from a map](#a-room-from-a-map) |
+
+**A map needs only names.** This is the whole `ground.json` of a farm with a house, a tree and a fence:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/farm-game/ground.json -->
+```json
+"pixelsPerTile": 32,
+"groundPieces": "pictures/village-ground/village-ground.json",
+"pieces": {
+  "house": { "file": "pictures/red-house/red-house.json" },
+  "fence": { "file": "pictures/wooden-fence/wooden-fence.json", "joins": ["gate"] },
+  "gate": { "file": "pictures/wooden-fence/wooden-fence.json", "piece": "gate-shut", "fromSide": "gate-side-shut" },
+  "tree": { "file": "pictures/apple-tree/apple-tree.json" }
+}
+```
+
+Each name in `pieces` is a mark in the legend of [the map](#a-level-from-text):
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/farm-game/farm.json -->
+```json
+"p": { "shape": "empty", "mark": "path" },
+"H": { "shape": "solid", "mark": "house" },
+"h": { "shape": "solid", "mark": "covered" },
+"f": { "shape": "solid", "mark": "fence" },
+"g": { "shape": "solid", "mark": "gate" },
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/farm-game/farm.json -->
+```json
+"...hhhhh..ffffffff..",
+"...hhhhh..f......f..",
+"...Hhhhh..f.t..t.f..",
+".....p....f......f..",
+".....pppppg...c..f..",
+".....p....f......f..",
+".....p....fffgffff..",
+```
+
+- **`groundPieces`** brings the ground and the walls. Its other grounds are marks with their own names, such as `path` and `water`. A solid tile without a mark is a wall.
+- **A fence joins by itself** when it has `joins`. The list names the other marks that it connects to, such as a gate, and can be empty. `fromSide` is the gate in a fence that goes up and down.
+- **Something larger than a tile,** such as a house of 5 x 3 tiles, has its mark on the lower left one. The others are solid, with any mark that `ground.json` does not have. Without a mark they would be walls.
+- **`piece`** chooses one of several pieces, such as `shut` or `open`. The command lists them after copying. Draw what changes while the game runs with `DrawThing`.
+- **All pictures of a map have the same `pixelsPerTile`.** In the library it is 32. Things that your game draws itself go into [`things`](#draw-a-map-seen-from-above), beside `pieces`.
+
+Load and draw it like any [map seen from above](#draw-a-map-seen-from-above). The child comes from the library too, and `people` in the data names its file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/farm-game/farm.json -->
+```json
+"child": { "animations": ["pictures/child/child.json"], "shadowTilesWide": 0.6, "shadowTilesDown": 0.1 }
+```
+
+<!-- from games/CommonGround/src/CommonGround.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.MapViews/Shvlchck.MapViews.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/FarmGame.cs -->
+```csharp
+map = TileMap.Load(start.Data, "farm.json", farm.Map);
+ground = new MapGround(start.Data, "ground.json", map, devices.Graphics);
+
+MapPerson[] who = [.. map.Marks.Where(mark => farm.People.ContainsKey(mark.Name)).Select(mark => new MapPerson(mark.Name, mark))];
+people = new MapPeople(start.Data, who, farm.People, "farm.json", devices.Graphics, stepsPerSecond, feetAboveTile: 0.25f);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/FarmGame.cs -->
+```csharp
+order.Clear();
+ground!.Draw(frame, TilesInView.Find(view, frame.ScreenSize), order);
+people!.AddTo(order);
+order.Sort();
+
+for (int index = 0; index < order.Count; index++)
+{
+    if (!ground.DrawStanding(frame, order[index]))
+    {
+        people.Draw(frame, order[index].Number, frame.Blend);
+    }
+}
+```
+
+**A map from the side** works the same way with `SideGround`. The mark of a tree or a bush is on the empty tile above the ground, and that of a vine on the empty tile below the ground from which it hangs:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/picture-kinds/side.json -->
+```json
+"groundPieces": "pictures/side-ground/side-ground.json",
+"pieces": {
+  "tree": { "file": "pictures/side-tree/side-tree.json" },
+  "vine": { "file": "pictures/side-vine/side-vine.json" }
+}
+```
+
+**Without a map,** `PicturePieces` gives each piece by its name, here for a cartoon chest in a 3D world:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/PictureKindsGame.cs -->
+```csharp
+chest = new PicturePieces(start.Data, "pictures/cartoon-chest/cartoon-chest.json", devices.Graphics, TextureFilter.Smooth);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/PictureKindsGame.cs -->
+```csharp
+frame.Draw(Sprite.CreateStanding(chest!.Sheet, chestPlace, height: 1f, view, frame.ScreenSize, chest.GetRegion("open")));
+```
+
+- **The copy belongs to your game.** You can change it, and the library stays as it is. Copying the picture again never replaces a changed file, unless `--replace` is at the end.
+- **Pictures in two styles do not fit into one game.** Take either pixel art or cartoons.
+- Water from the library does not move yet. `MapGround` shows its first picture.
+
 ### Sprites that stand in a 3D world
 
 A sprite faces the positive Z direction and looks squashed from above. `Facing` changes that. This tree stands upright and turns only around the vertical axis:
@@ -3885,7 +4012,7 @@ The next examples are parts of one small game. Its code is in the files that beg
 
 ### Draw a map seen from above
 
-`Shvlchck.MapViews` draws the ground, walls, things and people of a [tile map](#a-level-from-text). `ground.json` says which part of which picture each thing is. A mark in the map, such as `tree`, is the name of a thing there:
+`Shvlchck.MapViews` draws the ground, walls, things and people of a [tile map](#a-level-from-text). `ground.json` says which part of which picture each thing is. With [pictures from the library](#pictures-from-the-library), a name is enough. For pictures of your own, write their places. A mark in the map, such as `tree`, is the name of a thing there:
 
 <!-- from games/CommonGround/src/data/ground/ground.json -->
 ```json
@@ -3939,7 +4066,7 @@ for (int index = 0; index < order.Count; index++)
 
 `joins` names the other marks that a fence connects to, also one for which your game draws the gate itself. `pieces` names a picture for each of the 16 cases, from `alone` and `left` to `up-right-down-left`, always in the order up, right, down, left. A case that is not there is drawn with the plain `fence`. A fence that ends at a wall or at the edge of the map goes on up to it. A gate in a fence that goes up and down has a picture of its own in `fromSide`. Hedges, walls and pipes work the same way.
 
-The pictures of the fence in Common Ground are drawn by a small program, `games/CommonGround/art`. Change its colors in `world/colors.json`, or copy the pictures as they are.
+The pictures of the fence in Common Ground are drawn by a small program, `games/CommonGround/art`. The same fence is in the library as [`wooden-fence`](#pictures-from-the-library), with all 16 cases and its gates.
 
 ### Walk in every direction
 

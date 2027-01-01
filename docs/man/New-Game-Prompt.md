@@ -19,6 +19,7 @@ You tell an AI agent what game you want, and it makes it with SHVLCHCK, in a fol
 | [Without the shelf](#without-the-shelf) |
 | [The prompt](#the-prompt) |
 | [Choosing special effects](#choosing-special-effects) |
+| [Choosing pictures](#choosing-pictures) |
 | [What it asks for on the way](#what-it-asks-for-on-the-way) |
 | [How to go on](#how-to-go-on) |
 | [Keep a version that works](#keep-a-version-that-works) |
@@ -159,6 +160,17 @@ The engine has a library of finished effects with sounds: hits, things that brea
 - Do not use everything at once. Small things get small effects, and the player must always see what is going on.
 - If an effect is missing, use the closest one and say so at the end.
 
+PICTURES:
+The engine has a library of pictures for any game: people, animals, houses, plants, a fence, things and grounds, in pixel art and as cartoons. Look there before you draw anything.
+1. List them. Run this in the engine's folder. docs/man/Pictures.md there shows what they look like:
+   dotnet run --project tools/Shvlchck.Cli -- pictures
+2. Choose one style for the whole game, pixel art or cartoon, that fits the description. Pictures that the description or RESOURCES name come first.
+3. Copy each one into the game, also from the engine's folder. The command then says how the game shows it:
+   dotnet run --project tools/Shvlchck.Cli -- pictures <picture> "<folder for the game>"
+4. Show it as "Pictures from the library" in docs/man/AI-Guide.md says. Write no reader for its pieces and no code for fences that join: the engine has both.
+- Reserved pictures are the main characters of other games. Leave them alone, unless the description asks for one by its name.
+- Draw a picture of your own only if nothing in the library fits, in the same style, and say at the end which ones you drew.
+
 RULES:
 - The files that are listed under RESOURCES are in the folder "resources" of the game. Look at each one before you begin, and use it only for what it says. Draw in the style of an example of the art style as closely as the engine allows. Copy a file to be used in the game into src/data: the engine reads PNG pictures, WAV sounds and .song files, and no MP3 or OGG. If you cannot open, hear or use a file, say so at the end.
 - The engine is read-only. If it has a bug, do not work around it by changing the engine. Say what is wrong, and suggest a simpler way for the game.
@@ -178,6 +190,7 @@ WHEN YOU ARE DONE:
 - Then say how to play it, which values change how it feels, what you could not check, and what you missed in the engine.
 - List every system that is in the game's own code, or say that there is none.
 - List which effect plays at which moment.
+- List the pictures from the library that the game uses, and those that you drew.
 ```
 
 To get a file for other people too, add this line at the end: `Then export the game, and say where the file is.`
@@ -185,6 +198,14 @@ To get a file for other people too, add this line at the end: `Then export the g
 ## Choosing special effects
 
 The AI agent picks effects that fit your game. To choose them yourself, open SFXEDTR, look around, and name the ones you like in the description: "Bricks of glass break with Shattering glass, and every hit shows a Damage number." To change one, edit it in SFXEDTR and copy it into your game.
+
+## Choosing pictures
+
+The AI agent looks in [the library of pictures](Pictures.md) first, which has people, animals, houses, plants, a fence, things and grounds. To choose them yourself, look at that page and name the ones you like in the description: "The hero is the villager child, and the red house stands at the lake."
+
+- **Choose one style,** pixel art or cartoon. The two do not fit into one game.
+- **The main characters of our own games are Reserved.** The agent leaves them alone unless you ask for one.
+- **The agent draws a picture of its own only if nothing in the library fits.** You can also give it pictures that you made or may use.
 
 ## What it asks for on the way
 

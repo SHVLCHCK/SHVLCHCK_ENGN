@@ -1,5 +1,7 @@
 // 270101_code
 // 270101_documentation
+using Shvlchck.Graphics;
+
 namespace Shvlchck.PictureLibrary.Drawing;
 
 /// <summary>The paths that the drawn files of a picture name.</summary>
@@ -16,7 +18,7 @@ internal sealed class RecipePaths(string name)
     public const string JointedFigureSchema = EngineSchemas + "jointed-figure.schema.json";
 
     /// <summary>The path to the schema for pieces.</summary>
-    public const string PiecesSchema = "../../../schemas/picture-pieces.schema.json";
+    public const string PiecesSchema = EngineSchemas + "picture-pieces.schema.json";
 
     /// <summary>Gives the path of a sheet, from the data folder.</summary>
     /// <param name="ending">What its file name has after the name of the picture.</param>

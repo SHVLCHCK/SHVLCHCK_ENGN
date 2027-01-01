@@ -26,7 +26,7 @@ Change the data first. Most ideas need nothing else.
 | **Rooms in 3D:** the look of walls and floors, the camera and the light | [placeholder_rooms.json](../data/placeholder_rooms.json) | [RoomPainter.cs](../Shared/RoomPainter.cs) | The same |
 | **Levels that change:** the rooms, and the rules for putting them together | [placeholder_plan.json](../data/levels/levels-that-change/placeholder_plan.json) | [PlanSpace.cs](LevelsThatChange/PlanSpace.cs) | [Shvlchck.LevelPlans](../../../../src/Shvlchck.LevelPlans) |
 
-**From blocks to pictures:** in the guide, [Ground that fits together](../../../../docs/man/AI-Guide.md#ground-that-fits-together) and [Draw a map seen from above](../../../../docs/man/AI-Guide.md#draw-a-map-seen-from-above) give a map pictures, [A room from a map](../../../../docs/man/AI-Guide.md#a-room-from-a-map) does it for a room, and [Rooms that are different each time](../../../../docs/man/AI-Guide.md#rooms-that-are-different-each-time) has more for plans.
+**From blocks to pictures:** in the guide, [Ground that fits together](../../../../docs/man/AI-Guide.md#ground-that-fits-together) and [Draw a map seen from above](../../../../docs/man/AI-Guide.md#draw-a-map-seen-from-above) give a map pictures, [Pictures from the library](../../../../docs/man/AI-Guide.md#pictures-from-the-library) has houses, plants and a fence for it, [A room from a map](../../../../docs/man/AI-Guide.md#a-room-from-a-map) does it for a room, and [Rooms that are different each time](../../../../docs/man/AI-Guide.md#rooms-that-are-different-each-time) has more for plans.
 
 ## What usually goes wrong
 

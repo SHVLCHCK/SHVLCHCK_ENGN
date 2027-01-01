@@ -212,7 +212,22 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><code>--view &lt;view&gt;</code></td><td><code>from-above</code>, <code>from-the-side</code> or <code>in-3d</code></td></tr>
 <tr><td><code>--reserved</code></td><td>Only our main characters. They belong to our own stories, so the other lists leave them out, and a game gets one only when somebody asks for it</td></tr>
 </table></div>
-<p><a href="Pictures.html">The page with pictures</a> shows what they look like. The pictures are in <code>editors/IMGEDTR/src/data/pictures</code>, a folder for each. To use one, copy its <code>.png</code> into the data folder of your game, and with it the <code>.json</code> of the same name, if there is one. That file says where the pieces or the movements are. In both, change the paths to the picture and to the schema. A command that does this for you will come later.</p>
+<p><a href="Pictures.html">The page with pictures</a> shows what they look like. To copy one into a game, give its name from the list and the game's folder:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- pictures wooden-fence games/StarCatch</code></pre>
+<p>This writes <code>data/pictures/wooden-fence/wooden-fence.png</code>, and beside it the file that says where its pieces, movements or joints are, if it has one. Then the command says how the game shows this picture, and which library its project still needs. <a href="AI-Guide.html#pictures-from-the-library">Pictures from the library</a> has the examples.</p>
+<div class="table"><table>
+<tr><th>After the folder</th><th>What it does</th></tr>
+<tr><td><code>--replace</code></td><td>Replaces files of the game that have the same names but are different. This cannot be undone. Without it, nothing is copied then, and the command says which files they are</td></tr>
+<tr><td><code>--reserved</code></td><td>Copies one of our main characters. Without it, the command refuses, because they belong to our own stories</td></tr>
+</table></div>
+<ul>
+<li>The game keeps its copy, also when the library changes later. You can change it as you like.
+</li>
+<li>Either all files are copied or none.
+</li>
+<li>A name that does not exist leads to the nearest ones.
+</li>
+</ul>
 <h2 id="manual">manual</h2>
 <p>Makes web pages from the <code>.md</code> files in a folder <code>docs/man</code>, which always begin with <code>README.md</code>. A browser shows them without a connection, on a phone and on a large screen, and light or dark like the rest of the system. For a game you do not need this command, because <a href="#export">export</a> puts the manual into the download by default. In <code>game.json</code>, <code>bringsManual</code> controls the web page and <code>showsManual</code> controls the copy <a href="AI-Guide.html#the-manual-inside-the-game">inside the game</a>. A new game has both.</p>
 <p>Give the folder that has <code>docs</code> in it. For the engine's own manual, that is a dot:</p>

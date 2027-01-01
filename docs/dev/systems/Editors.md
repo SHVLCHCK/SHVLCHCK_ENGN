@@ -47,7 +47,9 @@ None. Editors are programs, and games never use their code.
 - **A set is a picture whose pieces have roles.** The roles of the fence are the ways it can go on, as `Shvlchck.MapViews` names them.
 - **Reserved pictures are our main characters.** No list shows them unless somebody asks.
 - **[The page with every picture](../../man/Pictures.md) is made from the cards,** and a test says when it is old.
-- **The command `pictures` reads only the cards.** It shares their code as source, because the tools that draw need SDL3, which `setup` may not have brought yet.
+- **`pictures <picture> <program>` copies,** like `effects`. `PictureCopies` finds what is beside a picture by its schema and changes only `$schema`, because all other paths already start at the data folder. `PictureAdvice` has the lines that say how to show it.
+- **All files are copied or none.** `GameFolder` in `Shvlchck.Core` knows the folder of a game, its schemas and what is there. Effects use it too, and so will the button in IMGEDTR.
+- **The command does not draw.** It shares the code as source, because the tools that draw need SDL3, which `setup` may not have brought yet.
 
 **The shelf**
 
@@ -59,7 +61,6 @@ None. Editors are programs, and games never use their code.
 
 - SFXEDTR and the effects library have about 4,200 tests, more than all old games together. Step F14 looks for some that check the same thing twice.
 - A curve has at most 24 points.
-- Nothing copies a picture into a game yet. Until the next step (138), somebody has to copy the files and change two paths in them.
 - Few houses, one fence and no realistic pictures are in the library.
 - Drawing the whole library takes about a minute and a half, so name the pictures that changed.
 

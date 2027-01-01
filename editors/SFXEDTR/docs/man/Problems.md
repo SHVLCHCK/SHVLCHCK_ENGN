@@ -98,7 +98,7 @@ The line beside the buttons for saving says how things are.
 | "… has this version." | The game is up to date |
 | "… has a version that differs from this one." | One of the two was changed. **Copy** brings the version of the library into the game |
 | "There is no game in '…'. Choose the folder of a game, which has game.json in its src/data folder." | Press **Another folder** and choose the folder that has the whole game in it |
-| "The game in '…' has no effect.schema.json, so its engine is older than effects. Bring the engine up to date and build the game once. That also brings the game's schemas up to date." | The game was made with an older engine. Do what the message says, or let your AI agent do it |
+| "The game in '…' has no effect.schema.json, so its engine is too old for this copy. Bring the engine up to date and build the game once. That also brings the game's schemas up to date." | The game was made with an older engine. Do what the message says, or let your AI agent do it |
 | "Nothing is copied while the editor is only tested. It would go to …." | Only a program that tests the editor sees this |
 
 ## You want everything back as it was

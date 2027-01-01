@@ -10,6 +10,12 @@ The command `pictures` lists the same ones, and can look for a kind, a theme, a 
 dotnet run --project tools/Shvlchck.Cli -- pictures
 ```
 
+To copy one into a game, give its name and the folder of the game. Then the command says how the game shows it, and [the guide](AI-Guide.md#pictures-from-the-library) has examples:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- pictures red-house games/StarCatch
+```
+
 - Each name belongs to a folder in `editors/IMGEDTR/src/data/pictures`, with the picture, its card and mostly the recipe from which it is drawn.
 - The images here are not in their real size, which is below each of them in pixels. Something that moves shows one of its pictures.
 - Two styles do not fit into one game: choose **pixel art** or **cartoon** first.
@@ -153,7 +159,7 @@ dotnet run --project tools/Shvlchck.Cli -- pictures
 
 ## Reserved: our main characters
 
-They belong to our stories. Use one only when somebody asks for it. The command lists them with `pictures --reserved`.
+They belong to our stories. Use one only when somebody asks for it. The command lists them with `pictures --reserved`, and copies one only with `--reserved` at the end.
 
 | | | | |
 |---|---|---|---|

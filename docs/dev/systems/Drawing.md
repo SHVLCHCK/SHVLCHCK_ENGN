@@ -21,7 +21,7 @@ Drawing puts sprites, 3D models and texts into one picture. A flat game and a 3D
 | Group | Names |
 |---|---|
 | The picture | `Frame`, `GraphicsDevice`, `ScreenArea` |
-| Pictures | `Texture`, `TextureFilter`, `Image`, `PixelRegion`, `PicturePart`, `DrawnPicture` |
+| Pictures | `Texture`, `TextureFilter`, `Image`, `PixelRegion`, `PicturePart`, `DrawnPicture`, `PicturePieces`, `PicturePiecesFile`, `PicturePiece` |
 | Sprites | `Sprite`, `SpriteFacing`, `SpriteSheet`, `SpriteFigure`, `SoftSpot` |
 | 3D shapes | `Mesh`, `MeshData`, `MeshVertex`, `MeshInstance` |
 | Cameras | `Camera`, `CameraView`, `FollowCamera`, `FollowCameraSettings`, `LevelCamera`, `LevelCameraSettings`, `CameraWaitingArea`, `CameraLookAhead`, `ViewShake` |

@@ -1,5 +1,5 @@
-// 261231_code
-// 261231_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -70,23 +70,26 @@ public readonly record struct Sprite(SpriteSheet Sheet)
     /// frame.Draw(Sprite.CreateStanding(chest, foot, height: 1.1f, camera.GetCamera(blend), frame.ScreenSize));
     /// </code>
     /// </remarks>
-    /// <param name="sheet">The picture. All of it is drawn, and its lower edge stands on the ground.</param>
+    /// <param name="sheet">The picture. Its lower edge stands on the ground.</param>
     /// <param name="foot">The point on the ground where it stands.</param>
     /// <param name="height">How high it is, in units of the world. Its width follows from the picture.</param>
     /// <param name="camera">The camera of the frame.</param>
     /// <param name="screen">The size of the picture, such as <see cref="Frame.ScreenSize"/>.</param>
+    /// <param name="region">The part of the picture to draw, such as a piece of <see cref="PicturePieces"/>, or null for all of it.</param>
     /// <returns>The sprite.</returns>
     /// <exception cref="ArgumentException">Thrown when the screen has no size, or a part of the place is not an ordinary number.</exception>
-    public static Sprite CreateStanding(SpriteSheet sheet, Vector3 foot, float height, Camera camera, ScreenSize screen)
+    public static Sprite CreateStanding(SpriteSheet sheet, Vector3 foot, float height, Camera camera, ScreenSize screen, PixelRegion? region = null)
     {
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(camera);
         float stretched = height * camera.GetUprightStretch(foot, screen);
+        PixelRegion part = region ?? new PixelRegion(0, 0, sheet.Texture.Width, sheet.Texture.Height);
 
         return new Sprite(sheet)
         {
+            Region = region,
             Position = foot + (Vector3.UnitY * stretched / 2f),
-            Size = new Vector2(height * sheet.Texture.Width / sheet.Texture.Height, stretched),
+            Size = new Vector2(height * part.Width / part.Height, stretched),
             Facing = SpriteFacing.Upright,
             IsLit = true,
         };

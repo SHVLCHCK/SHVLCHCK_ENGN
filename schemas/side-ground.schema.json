@@ -12,8 +12,35 @@
       "description": "The version of this file format. It changes only when older files stop working.",
       "const": 1
     },
+    "groundPieces": {
+      "description": "The file with the pieces of a ground from the library, such as 'pictures/side-ground/side-ground.json'. With it, leave out the shapes and the four pieces for the sides.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "pieces": {
+      "description": "Things that have a file with their pieces, such as those from the library, with their marks of the map. The mark is on the empty tile above the ground, or below the ground from which it hangs. Left out, there are none.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "description": "The file with the pieces of its picture, such as 'pictures/side-tree/side-tree.json'.",
+            "type": "string",
+            "x-dataFile": ".json"
+          },
+          "piece": {
+            "description": "The role of the piece in that file. Left out, it is the whole picture.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false
+      }
+    },
     "picture": {
-      "description": "The picture with all pieces.",
+      "description": "The picture with the pieces that have numbers here. Left out, all pictures are from the library.",
       "type": "string",
       "x-dataFile": ".png"
     },
@@ -367,7 +394,7 @@
       "additionalProperties": false
     },
     "things": {
-      "description": "Plants and other things that only look nice, by their marks of the map.",
+      "description": "Plants and other things that only look nice, by their marks of the map. Left out, there are none.",
       "type": "object",
       "additionalProperties": {
         "type": "object",
@@ -427,14 +454,7 @@
   },
   "required": [
     "formatVersion",
-    "picture",
-    "pixelsPerTile",
-    "shapes",
-    "left",
-    "right",
-    "topLeftEnd",
-    "topRightEnd",
-    "things"
+    "pixelsPerTile"
   ],
   "additionalProperties": false
 }

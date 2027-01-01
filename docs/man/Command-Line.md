@@ -298,7 +298,22 @@ dotnet run --project tools/Shvlchck.Cli -- pictures --kind plant --style pixel-a
 | `--view <view>` | `from-above`, `from-the-side` or `in-3d` |
 | `--reserved` | Only our main characters. They belong to our own stories, so the other lists leave them out, and a game gets one only when somebody asks for it |
 
-[The page with pictures](Pictures.md) shows what they look like. The pictures are in `editors/IMGEDTR/src/data/pictures`, a folder for each. To use one, copy its `.png` into the data folder of your game, and with it the `.json` of the same name, if there is one. That file says where the pieces or the movements are. In both, change the paths to the picture and to the schema. A command that does this for you will come later.
+[The page with pictures](Pictures.md) shows what they look like. To copy one into a game, give its name from the list and the game's folder:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- pictures wooden-fence games/StarCatch
+```
+
+This writes `data/pictures/wooden-fence/wooden-fence.png`, and beside it the file that says where its pieces, movements or joints are, if it has one. Then the command says how the game shows this picture, and which library its project still needs. [Pictures from the library](AI-Guide.md#pictures-from-the-library) has the examples.
+
+| After the folder | What it does |
+|---|---|
+| `--replace` | Replaces files of the game that have the same names but are different. This cannot be undone. Without it, nothing is copied then, and the command says which files they are |
+| `--reserved` | Copies one of our main characters. Without it, the command refuses, because they belong to our own stories |
+
+- The game keeps its copy, also when the library changes later. You can change it as you like.
+- Either all files are copied or none.
+- A name that does not exist leads to the nearest ones.
 
 ## manual
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "picture-pieces",
-  "description": "Where the pieces of a picture of the library are, each with its role. A program writes it.",
+  "description": "Where the pieces of a picture are, each with its role. The library of pictures writes it.",
   "type": "object",
   "properties": {
     "$schema": {

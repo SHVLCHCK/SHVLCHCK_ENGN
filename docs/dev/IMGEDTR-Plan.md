@@ -110,7 +110,7 @@ The wooden fence is the one full set to start with. The stone wall in the mock-u
 It works like the effects library:
 
 - `pictures` lists every picture with one sentence, its style, view and size.
-- `pictures <name> <game folder>` (F18a) copies it, with its pieces, into the game's data. `--replace` is needed to overwrite.
+- `pictures <name> <game folder>` copies it, with its pieces, into the game's data, and says how to show it. `--replace` is needed to overwrite, and `--reserved` for our main characters. It is there since 27.1.0.13.
 - One documentation page shows a small image of every picture.
 - The prompt for a new game gets a part "Choosing pictures": look in the library first, leave reserved pictures alone unless asked, and draw your own only if nothing fits.
 
@@ -151,7 +151,7 @@ Times are building time, estimated from the SFXEDTR steps. Each step is its own 
 |---|---|---|---|
 | 1. Collect the library. **Done** | A page with an image of every picture, and the `pictures` command listing them | Opus 5.6, high | 2 |
 | 2. The editor opens | The Library page with cards, tags, the Reserved tab, search and moving figures. **You judge the look** | Opus 5.6, medium | 1.5 |
-| 3. Copy into a game. The command comes before step 2 | The button and the command put pictures into a game that then shows them. The AI pages are written | Sonnet 5.6, high | 1 |
+| 3. Copy into a game. The command is **done** | The button and the command put pictures into a game that then shows them. The AI pages are written | Sonnet 5.6, high | 1 |
 | 4. Change colors | Recolor a house, see it beside a person, save it as a new one | Opus 5.6, high | 2 |
 | 5. Sets and the map | Draw a fenced yard with gates, on any ground | Opus 5.6, medium | 1.5 |
 | 6. Your own and new pictures | Drop in a PNG and it is in the library. The New tab, with Keep, Redo and Remove | Sonnet 5.6, medium | 1.25 |

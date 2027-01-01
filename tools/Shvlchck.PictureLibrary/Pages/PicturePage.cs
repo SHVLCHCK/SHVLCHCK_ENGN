@@ -34,6 +34,8 @@ internal static class PicturePage
         text.Append(CultureInfo.InvariantCulture, $"Every picture that a new game can use: {shelf.Pictures.Count} of them. They come from our games, and a game gets a copy of its own.\n\n");
         text.Append("The command `pictures` lists the same ones, and can look for a kind, a theme, a style or a view:\n\n");
         text.Append("```sh\ndotnet run --project tools/Shvlchck.Cli -- pictures\n```\n\n");
+        text.Append("To copy one into a game, give its name and the folder of the game. Then the command says how the game shows it, and [the guide](AI-Guide.md#pictures-from-the-library) has examples:\n\n");
+        text.Append("```sh\ndotnet run --project tools/Shvlchck.Cli -- pictures red-house games/StarCatch\n```\n\n");
         text.Append("- Each name belongs to a folder in `editors/IMGEDTR/src/data/pictures`, with the picture, its card and mostly the recipe from which it is drawn.\n");
         text.Append("- The images here are not in their real size, which is below each of them in pixels. Something that moves shows one of its pictures.\n");
         text.Append("- Two styles do not fit into one game: choose **pixel art** or **cartoon** first.\n");
@@ -51,7 +53,7 @@ internal static class PicturePage
 
             if (heading == ReservedHeading)
             {
-                text.Append("They belong to our stories. Use one only when somebody asks for it. The command lists them with `pictures --reserved`.\n\n");
+                text.Append("They belong to our stories. Use one only when somebody asks for it. The command lists them with `pictures --reserved`, and copies one only with `--reserved` at the end.\n\n");
             }
 
             WriteTable(text, pictures);

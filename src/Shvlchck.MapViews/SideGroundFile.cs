@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.MapViews;
@@ -7,7 +7,10 @@ namespace Shvlchck.MapViews;
 /// <summary>
 /// The contents of a <c>ground.json</c>: where the pictures of the ground and the things of a map are that is seen from the side.
 /// </summary>
-/// <remarks>The format is <c>schemas/side-ground.schema.json</c>.</remarks>
+/// <remarks>
+/// The format is <c>schemas/side-ground.schema.json</c>. The ground is either a picture of the library, in <see cref="GroundPieces"/>, or a picture of the
+/// game, with the numbers for each piece in it.
+/// </remarks>
 public sealed record SideGroundFile
 {
     /// <summary>Gets the format, for reading the file and making its schema.</summary>
@@ -17,9 +20,22 @@ public sealed record SideGroundFile
         "Where the pictures of the ground and the things of a map are that is seen from the side.",
         MapViewsJson.Default.SideGroundFile);
 
-    /// <summary>Gets the picture with all pieces.</summary>
-    [DataValue("The picture with all pieces.", FileExtension = ".png")]
-    public required string Picture { get; init; }
+    /// <summary>Gets the file with the pieces of a ground from the library.</summary>
+    [DataValue(
+        "The file with the pieces of a ground from the library, such as 'pictures/side-ground/side-ground.json'. With it, leave out the shapes and the "
+            + "four pieces for the sides.",
+        FileExtension = ".json")]
+    public string? GroundPieces { get; init; }
+
+    /// <summary>Gets the things from the library, by their marks of the map.</summary>
+    [DataValue(
+        "Things that have a file with their pieces, such as those from the library, with their marks of the map. The mark is on the empty tile above the "
+            + "ground, or below the ground from which it hangs. Left out, there are none.")]
+    public IReadOnlyDictionary<string, SideMapPiece>? Pieces { get; init; }
+
+    /// <summary>Gets the picture with the pieces that have numbers here.</summary>
+    [DataValue("The picture with the pieces that have numbers here. Left out, all pictures are from the library.", FileExtension = ".png")]
+    public string? Picture { get; init; }
 
     /// <summary>Gets how many pixels a tile is wide and high.</summary>
     [DataValue("How many pixels a tile is wide and high.", Minimum = 4, Maximum = 256)]
@@ -27,27 +43,39 @@ public sealed record SideGroundFile
 
     /// <summary>Gets the pieces for each shape of a tile.</summary>
     [DataValue("The pieces for each shape of a tile, such as 'solid', 'ledge' or 'steepUpRight'. The map needs one for every shape in it.")]
-    public required IReadOnlyDictionary<string, SideShape> Shapes { get; init; }
+    public IReadOnlyDictionary<string, SideShape>? Shapes { get; init; }
 
     /// <summary>Gets the wall at the left side of the ground.</summary>
     [DataValue("The wall at the left side of the ground.")]
-    public required SidePiece Left { get; init; }
+    public SidePiece? Left { get; init; }
 
     /// <summary>Gets the wall at the right side.</summary>
     [DataValue("The wall at the right side.")]
-    public required SidePiece Right { get; init; }
+    public SidePiece? Right { get; init; }
 
     /// <summary>Gets what hangs over the edge at the left side.</summary>
     [DataValue("The grass that hangs over the edge at the left side.")]
-    public required SidePiece TopLeftEnd { get; init; }
+    public SidePiece? TopLeftEnd { get; init; }
 
     /// <summary>Gets what hangs over the edge at the right side.</summary>
     [DataValue("The grass that hangs over the edge at the right side.")]
-    public required SidePiece TopRightEnd { get; init; }
+    public SidePiece? TopRightEnd { get; init; }
 
     /// <summary>Gets the things that only look nice, by their marks of the map.</summary>
-    [DataValue("Plants and other things that only look nice, by their marks of the map.")]
-    public required IReadOnlyDictionary<string, SidePiece> Things { get; init; }
+    [DataValue("Plants and other things that only look nice, by their marks of the map. Left out, there are none.")]
+    public IReadOnlyDictionary<string, SidePiece>? Things { get; init; }
+}
+
+/// <summary>A thing that has a file with its pieces, such as one from the library, for data files.</summary>
+public sealed record SideMapPiece
+{
+    /// <summary>Gets the file with the pieces of its picture.</summary>
+    [DataValue("The file with the pieces of its picture, such as 'pictures/side-tree/side-tree.json'.", FileExtension = ".json")]
+    public required string File { get; init; }
+
+    /// <summary>Gets the role of the piece.</summary>
+    [DataValue("The role of the piece in that file. Left out, it is the whole picture.")]
+    public string? Piece { get; init; }
 }
 
 /// <summary>The pieces for one shape of a tile, for data files.</summary>

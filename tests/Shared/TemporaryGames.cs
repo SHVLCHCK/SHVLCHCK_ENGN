@@ -1,8 +1,8 @@
-// 261228_code
-// 261228_documentation
+// 270101_code
+// 270101_documentation
 namespace Shvlchck.Tests.Shared;
 
-/// <summary>A folder that is built like the repository, with small games into which effects can be copied.</summary>
+/// <summary>A folder that is built like the repository, with small games into which effects and pictures can be copied.</summary>
 internal sealed class TemporaryGames : IDisposable
 {
     public TemporaryGames()
@@ -10,7 +10,7 @@ internal sealed class TemporaryGames : IDisposable
         Folder = Directory.CreateTempSubdirectory("shvlchck-games-").FullName;
         Directory.CreateDirectory(Path.Combine(Folder, "editors"));
         Directory.CreateDirectory(Path.Combine(Folder, "games"));
-        AddSchema(Folder, "schemas");
+        AddSchemas(Folder, "schemas");
     }
 
     public string Folder { get; }
@@ -34,7 +34,7 @@ internal sealed class TemporaryGames : IDisposable
     public string AddGameOutside(string name)
     {
         string folder = AddGame(Path.Combine(Folder, "outside", name), name, hasLibrary: false);
-        AddSchema(folder, "engine/schemas");
+        AddSchemas(folder, "engine/schemas");
         return folder;
     }
 
@@ -54,6 +54,14 @@ internal sealed class TemporaryGames : IDisposable
         return target;
     }
 
+    /// <summary>Lets game.json name its schema, as the check command wants it.</summary>
+    /// <param name="game">The folder of the game, in games/.</param>
+    public static void NameSchema(string game)
+    {
+        string path = Path.Combine(game, "src/data/game.json");
+        File.WriteAllText(path, File.ReadAllText(path).Replace("{ \"formatVersion\"", "{ \"$schema\": \"../../../../schemas/game.schema.json\", \"formatVersion\""));
+    }
+
     public void Dispose()
     {
         Directory.Delete(Folder, recursive: true);
@@ -71,10 +79,14 @@ internal sealed class TemporaryGames : IDisposable
         return folder;
     }
 
-    private static void AddSchema(string folder, string schemas)
+    private static void AddSchemas(string folder, string schemas)
     {
         string target = Path.Combine(folder, schemas);
         Directory.CreateDirectory(target);
-        File.Copy(Path.Combine(SavedSchema.FindRepository(), "schemas/effect.schema.json"), Path.Combine(target, "effect.schema.json"));
+
+        foreach (string schema in Directory.EnumerateFiles(Path.Combine(SavedSchema.FindRepository(), "schemas")))
+        {
+            File.Copy(schema, Path.Combine(target, Path.GetFileName(schema)));
+        }
     }
 }

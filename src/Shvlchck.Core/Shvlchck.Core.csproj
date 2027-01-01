@@ -3,6 +3,7 @@
   <ItemGroup>
     <!-- The check and pack commands use the same code as games, so that they can never disagree. -->
     <InternalsVisibleTo Include="Shvlchck.Cli" />
+    <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Core.Tests" />
     <!-- Effects are saved as the text that a person wrote, and their controls need the limits of each value. -->
     <InternalsVisibleTo Include="Shvlchck.Effects" />
@@ -10,6 +11,9 @@
     <!-- The engine fills in what the player does, which games can only read. -->
     <InternalsVisibleTo Include="Shvlchck.Engine" />
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+    <!-- A copy of a picture has to find the schemas of its game, as a copy of an effect does. -->
+    <InternalsVisibleTo Include="Shvlchck.PictureLibrary" />
+    <InternalsVisibleTo Include="Shvlchck.PictureLibrary.Tests" />
     <!-- The list of the pages of a manual is written into the pack of a game. -->
     <InternalsVisibleTo Include="Shvlchck.Manuals" />
     <InternalsVisibleTo Include="Shvlchck.Manuals.Tests" />

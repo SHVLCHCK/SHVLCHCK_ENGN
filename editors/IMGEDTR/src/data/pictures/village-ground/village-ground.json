@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../schemas/picture-pieces.schema.json",
+  "$schema": "../../../../../../schemas/picture-pieces.schema.json",
   "formatVersion": 1,
   "picture": "pictures/village-ground/village-ground.png",
   "pixelsPerTile": 32,

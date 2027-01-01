@@ -99,7 +99,6 @@ public sealed class LibraryTests
         const string Schemas = "editors/IMGEDTR/src/schemas";
         SavedSchema.AssertAreCurrent(
             (PictureCard.Format.CreateSchema(), $"{Schemas}/picture-card.schema.json"),
-            (PicturePiecesFile.Format.CreateSchema(), $"{Schemas}/picture-pieces.schema.json"),
             (PixelArt.ColorsFile.Format.CreateSchema(), $"{Schemas}/from-above/colors.schema.json"),
             (PixelArt.Files.FigureFile.Format.CreateSchema(), $"{Schemas}/from-above/figure.schema.json"),
             (GroundsFile.Format.CreateSchema(), $"{Schemas}/from-above/grounds.schema.json"),

@@ -1,5 +1,7 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
+using System.Collections.Immutable;
+
 namespace Shvlchck.MapViews;
 
 /// <summary>The sides on which a piece of a fence goes on.</summary>
@@ -18,33 +20,39 @@ internal sealed class MapFences
 {
     private const int SetsOfSides = 16;
 
-    private readonly MapGroundFile file;
+    private readonly IReadOnlyDictionary<string, MapThing> things;
     private readonly string?[,] marks;
     private readonly Func<int, int, bool> isWall;
     private readonly Dictionary<string, Fence> fences = [];
 
-    /// <param name="file">The things and fences.</param>
+    /// <param name="things">The things, by their marks.</param>
+    /// <param name="fences">The fences, by their marks.</param>
     /// <param name="fileName">The file, for messages.</param>
     /// <param name="marks">The marks of the map, by column and row.</param>
     /// <param name="isWall">Says whether a wall is at a column and row, which can be outside of the map.</param>
     /// <exception cref="Core.ShvlchckException">Thrown when the file names a thing or a side that does not exist.</exception>
-    public MapFences(MapGroundFile file, string fileName, string?[,] marks, Func<int, int, bool> isWall)
+    public MapFences(
+        IReadOnlyDictionary<string, MapThing> things,
+        IReadOnlyDictionary<string, MapFence> fences,
+        string fileName,
+        string?[,] marks,
+        Func<int, int, bool> isWall)
     {
-        this.file = file;
+        this.things = things;
         this.marks = marks;
         this.isWall = isWall;
 
-        foreach ((string name, MapThing thing) in file.Things)
+        foreach ((string name, MapThing thing) in things)
         {
-            if (thing.FromSide is string side && !file.Things.ContainsKey(side))
+            if (thing.FromSide is string side && !things.ContainsKey(side))
             {
                 throw MapViewErrorCodes.CreateError(fileName, $"'things.{name}.fromSide' is '{side}', but 'things' has no '{side}'. Add it, or name another thing.");
             }
         }
 
-        foreach ((string mark, MapFence fence) in file.Fences ?? new Dictionary<string, MapFence>())
+        foreach ((string mark, MapFence fence) in fences)
         {
-            fences.Add(mark, CreateFence(mark, fence, fileName));
+            this.fences.Add(mark, CreateFence(mark, fence, fileName));
         }
     }
 
@@ -56,9 +64,12 @@ internal sealed class MapFences
             return fence.Pieces[(int)FindSides(fence, column, row)];
         }
 
-        MapThing thing = file.Things[name];
-        return thing.FromSide is string side && IsInUprightFence(column, row) ? file.Things[side] : thing;
+        MapThing thing = things[name];
+        return thing.FromSide is string side && IsInUprightFence(column, row) ? things[side] : thing;
     }
+
+    /// <summary>Gets the names of all sets of sides, in the order of their numbers.</summary>
+    internal static ImmutableArray<string> AllNames { get; } = [.. Enumerable.Range(0, SetsOfSides).Select(sides => GetName((FenceSides)sides))];
 
     /// <summary>Names a set of sides as the file does, such as <c>up-right</c>.</summary>
     internal static string GetName(FenceSides sides)
@@ -71,25 +82,24 @@ internal sealed class MapFences
 
     private Fence CreateFence(string mark, MapFence fence, string fileName)
     {
-        if (!file.Things.TryGetValue(mark, out MapThing? usual))
+        if (!things.TryGetValue(mark, out MapThing? usual))
         {
             throw MapViewErrorCodes.CreateError(fileName, $"'fences' has '{mark}', but 'things' has no '{mark}'. Add it. It is drawn where no other piece fits.");
         }
 
         MapThing[] pieces = [.. Enumerable.Repeat(usual, SetsOfSides)];
-        string[] names = [.. Enumerable.Range(0, SetsOfSides).Select(sides => GetName((FenceSides)sides))];
 
         foreach ((string sides, string thing) in fence.Pieces)
         {
-            int index = Array.IndexOf(names, sides);
+            int index = AllNames.IndexOf(sides);
 
             if (index < 0)
             {
                 throw MapViewErrorCodes.CreateError(
-                    fileName, $"'fences.{mark}.pieces' has '{sides}', which is no set of sides. Use one of these: {string.Join(", ", names)}.");
+                    fileName, $"'fences.{mark}.pieces' has '{sides}', which is no set of sides. Use one of these: {string.Join(", ", AllNames)}.");
             }
 
-            pieces[index] = file.Things.TryGetValue(thing, out MapThing? piece)
+            pieces[index] = things.TryGetValue(thing, out MapThing? piece)
                 ? piece
                 : throw MapViewErrorCodes.CreateError(
                     fileName, $"'fences.{mark}.pieces.{sides}' is '{thing}', but 'things' has no '{thing}'. Add it, or name another thing.");

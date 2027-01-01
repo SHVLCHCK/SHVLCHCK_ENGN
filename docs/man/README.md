@@ -137,7 +137,7 @@ Pick the part you want to try. The middle column shows how to build it. The last
 | Give quests, keys and chests | [Quests, doors, keys and chests](AI-Guide.md#quests-doors-keys-and-chests) | [Common Ground](../../games/Spaces/src/QuestsAndThings/README.md) |
 | Tell a story with voices | [Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) and [speak with a voice](AI-Guide.md#speak-with-a-voice) | [Common Ground](../../games/Spaces/src/Story/README.md) |
 | Show people who blink and have feelings | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | [Common Ground](../../games/Spaces/src/Story/README.md) |
-| Find a picture for a new game | [Every picture of the library](Pictures.md) | [The command `pictures`](Command-Line.md#pictures) lists them |
+| Find a picture for a new game | [Every picture of the library](Pictures.md) | [The command `pictures`](Command-Line.md#pictures) lists them and copies one into your game |
 | Let something move softly | [A value that follows a goal](AI-Guide.md#a-value-that-follows-a-goal) | [Common Ground](../../games/Spaces/src/Cards/README.md) |
 | Let the player drag things to places | [Drag things to places](AI-Guide.md#drag-things-to-places) | [Common Ground](../../games/Spaces/src/Cards/README.md) |
 | Count laps | [Find a place on the road](AI-Guide.md#where-on-the-road-something-is) | [Common Ground](../../games/Spaces/src/Racing/README.md) |

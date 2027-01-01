@@ -118,7 +118,7 @@ public sealed partial class ManualTests
     [InlineData("Library/NewEffect.cs")]
     [InlineData("Library/LibraryPage.cs", "… … with ", "Rest the mouse", "Click one")]
     [InlineData("EffectsEditor.cs", "The editor has not", "The program stopped", ", ")]
-    [InlineData("../../../src/Shvlchck.Effects/Files/GameEffects.cs", "Could not write")]
+    [InlineData("../../../src/Shvlchck.Core/Data/GameFolder.cs")]
     public void EveryMessageIsExplained(string file, params string[] leftOut)
     {
         string code = File.ReadAllText(Path.Combine(ManualFiles.EditorFolder, "src", file));

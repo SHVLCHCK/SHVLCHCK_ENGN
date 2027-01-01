@@ -25,8 +25,8 @@ Levels are maps drawn with letters in a JSON file. One set of libraries reads th
 ## Public names
 
 - **TileMaps:** `TileMap`, `TileMapEntry`, `TileEntry`, `TileShape`, `TileShapeExtensions`, `TileMark`, `MarkedTiles`, `TileBox`, `MovingLedge`, `TileRange`, `GroundLayout`, `IGroundTiles`, `TileQuarter`, `QuarterCase`
-- **MapViews, from above:** `MapGround`, `MapGroundFile`, `MapFence`, `MapThing`, `MapPeople`, `MapPerson`, `MapFigurePicture`, `MapFigureLook`, `MapFigureMotion`, `MapFigureAnimations`, `MapLayers`, `MapOrder`, `Standing`, `StandingKind`, `PatternPlace`, `TilesInView`
-- **MapViews, from the side:** `SideGround`, `SideGroundFile`, `SidePiece`, `SideShape`, `SideFigure`, `SideFigureLook`, `SideFigurePictures`, `SidePose`, `FarPicture`
+- **MapViews, from above:** `MapGround`, `MapGroundFile`, `MapFence`, `MapThing`, `MapPiece`, `MapPeople`, `MapPerson`, `MapFigurePicture`, `MapFigureLook`, `MapFigureMotion`, `MapFigureAnimations`, `MapLayers`, `MapOrder`, `Standing`, `StandingKind`, `PatternPlace`, `TilesInView`
+- **MapViews, from the side:** `SideGround`, `SideGroundFile`, `SidePiece`, `SideMapPiece`, `SideShape`, `SideFigure`, `SideFigureLook`, `SideFigurePictures`, `SidePose`, `FarPicture`
 - **StoryMaps:** `StoryCheck`, `StoryPerson`
 - **LevelPlans:** `LevelPlanRules`, `LevelPlanMaker`, `LevelPlan`, `LevelPlanCheck`, `LevelPlanRulesCheck`, and the parts of a plan, which begin with `LevelPlan` too
 - **MapRooms:** `RoomShapes`, `RoomLook`, `RoomMeshes`, `RoomPictures`, `RoomSurfaceBuilder`, `WallThings`, `PlacedWallThing`, `ModelsFile`, `ModelShelf`, `ModelBuilder`, `PictureShelf`, and the parts of a room, which begin with `Room`
@@ -50,6 +50,8 @@ Errors: `SHV8001` for a map, with its line and column.
 - **A level is one file with a `legend` and `rows`.** A character can have a `mark`, which is a name that only the game understands.
 - **Tiles are put together from quarters** by `GroundLayout`, which looks at the neighbors. So a map never names an edge. A fence is one mark too, and the right one of its 16 pictures is found.
 - **What stands on a tile hides its ground,** which then comes from its neighbors.
+- **A map takes pictures of [the library](../../man/Pictures.md) by the name of their file.** `groundPieces` and `pieces` stand beside the numbers that a game writes itself, and both end in the same parts (`MapGroundParts`, `SideGroundParts`). So there is one way to draw a map. The roles of a fence are the names of its 16 cases.
+- **Something wider than a tile** has its mark on the lower left one.
 
 **Levels that change**
 
@@ -67,6 +69,8 @@ Errors: `SHV8001` for a map, with its line and column.
 - A map has one layer. Slopes exist only in the view from the side, and there are no walls between two tiles and no ceilings with a slope.
 - Two trees of a kind look the same, because one mark has one picture.
 - Slanted ways and ponds have steps, because they follow the tiles.
+- The water of the library has several pictures, and only the first is shown. A way stops at a gate, because the gate hides its ground.
+- Ground seen from the side has pieces for its lower edges that `SideGround` does not draw.
 - Rooms in 3D have no stairs. A round hole needs a rectangle of tiles.
 - `StoryCheck` looks at one map, not at several connected ones.
 - `StoryMaps` has 95 lines. Step F14 looks at whether it stays a library.

@@ -4,11 +4,14 @@ using Shvlchck.PictureLibrary;
 
 namespace Shvlchck.Cli.Pictures;
 
-/// <summary>Reads the options that say which pictures somebody looks for.</summary>
+/// <summary>Reads the options that say which pictures somebody looks for, and how one is copied.</summary>
 internal static class PictureOptions
 {
     /// <summary>The option for our main characters.</summary>
     public const string Reserved = "--reserved";
+
+    /// <summary>The option with which other files of the game may be replaced.</summary>
+    public const string Replace = "--replace";
 
     private const string Kind = "--kind";
     private const string Theme = "--theme";
@@ -40,11 +43,22 @@ internal static class PictureOptions
                 Style => filter with { Style = ReadValue<PictureStyle>(option, word) },
                 View => filter with { View = ReadValue<PictureView>(option, word) },
                 _ => throw new PictureOptionException(
-                    $"The pictures command does not know '{option}'. It has {Kind}, {Theme}, {Style}, {View} and {Reserved}."),
+                    $"The pictures command does not know '{option}'. It has {Kind}, {Theme}, {Style}, {View} and {Reserved}. "
+                        + "To copy a picture into a game, write its name and then the folder of the game."),
             };
         }
 
         return filter;
+    }
+
+    /// <summary>Reads what follows the picture and the game.</summary>
+    /// <exception cref="PictureOptionException">Thrown when an option does not exist.</exception>
+    public static (bool IsForReserved, bool CanReplace) ReadForCopy(IReadOnlyList<string> options)
+    {
+        string? unknown = options.FirstOrDefault(option => option is not (Reserved or Replace));
+        return unknown is null
+            ? (options.Contains(Reserved), options.Contains(Replace))
+            : throw new PictureOptionException($"Copying a picture does not know '{unknown}'. After the folder of the game it has {Reserved} and {Replace}.");
     }
 
     private static TValue ReadValue<TValue>(string option, string? word)

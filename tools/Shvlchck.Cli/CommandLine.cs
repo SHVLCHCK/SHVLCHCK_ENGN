@@ -104,6 +104,11 @@ internal sealed class CommandLine(
                                --style <style>        pixel-art, cartoon or realistic.
                                --view <view>          from-above, from-the-side or in-3d.
                                --reserved             List our main characters instead, which belong to our own stories.
+          pictures <picture> <program>
+                             Copy a picture with the files beside it into the data/pictures folder of a game, and say how the
+                             game shows it. It never replaces another file by itself.
+                               --replace              Replace files of the game that have the same names but are different.
+                               --reserved             Copy one of our main characters, which belong to our own stories.
           manual <folder>    Make web pages from the manual in <folder>/docs/man, one for each .md file. They are in
                              <folder>/docs/html, and the engine's own manual is that of the folder . itself. In the engine's
                              repository this also makes docs/index.html, which links to all manuals.
@@ -179,6 +184,10 @@ internal sealed class CommandLine(
 
             case ["effects", string effectName, string programPath, EffectsCommand.ReplaceOption]:
                 return effects.Copy(AppContext.BaseDirectory, effectName, programPath, canReplace: true);
+
+            case ["pictures", string pictureName, string programPath, .. string[] options]
+                when !pictureName.StartsWith('-') && !programPath.StartsWith('-'):
+                return pictures.Copy(AppContext.BaseDirectory, pictureName, programPath, options);
 
             case ["pictures", .. string[] options]:
                 return pictures.List(AppContext.BaseDirectory, options);

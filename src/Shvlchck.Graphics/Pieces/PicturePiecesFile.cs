@@ -4,17 +4,24 @@ using System.Globalization;
 using System.Text;
 using Shvlchck.Core;
 
-namespace Shvlchck.PictureLibrary;
+namespace Shvlchck.Graphics;
 
 /// <summary>Where the pieces are in a picture that has several, or that needs to know where it stands. It has the name of the picture.</summary>
+/// <remarks>
+/// The format is <c>schemas/picture-pieces.schema.json</c>. Draw them with <see cref="PicturePieces"/>, or name the file in the <c>ground.json</c> of a
+/// map.
+/// </remarks>
 public sealed record PicturePiecesFile
 {
+    /// <summary>The role of a piece that is the whole picture.</summary>
+    public const string Whole = "whole";
+
     /// <summary>Gets the format, for reading the file and making its schema.</summary>
     public static DataFormat<PicturePiecesFile> Format { get; } = new(
         "picture-pieces",
         version: 1,
-        "Where the pieces of a picture of the library are, each with its role. A program writes it.",
-        PictureLibraryJson.Default.PicturePiecesFile);
+        "Where the pieces of a picture are, each with its role. The library of pictures writes it.",
+        PicturePiecesJson.Default.PicturePiecesFile);
 
     /// <summary>Gets the picture with all pieces.</summary>
     [DataValue("The picture with all pieces.", FileExtension = ".png")]
@@ -27,6 +34,27 @@ public sealed record PicturePiecesFile
     /// <summary>Gets the pieces by their roles.</summary>
     [DataValue("The pieces by their roles, such as 'shut' and 'open'. The only piece of a picture is 'whole'.")]
     public required IReadOnlyDictionary<string, PicturePiece> Pieces { get; init; }
+
+    /// <summary>Finds a piece.</summary>
+    /// <param name="fileName">The name of this file, for the message.</param>
+    /// <param name="role">Its role. Without one it is <see cref="Whole"/>, or the only piece there is.</param>
+    /// <exception cref="ShvlchckException">Thrown when the picture has no such piece, or several and no role was given.</exception>
+    public PicturePiece GetPiece(string fileName, string? role = null)
+    {
+        if (role is null && Pieces.Count == 1)
+        {
+            return Pieces.Values.First();
+        }
+
+        if (Pieces.TryGetValue(role ?? Whole, out PicturePiece? piece))
+        {
+            return piece;
+        }
+
+        string problem = role is null ? "has several pieces, so say which one" : $"has no piece '{role}'";
+        throw new ShvlchckException(
+            GraphicsErrorCodes.WrongPiece, $"{fileName} {problem}. It has these: {string.Join(", ", Pieces.Keys)}.");
+    }
 
     /// <summary>Writes the file. Each piece is on one line, so that a person can read it.</summary>
     /// <param name="schema">The path from the file to its schema.</param>

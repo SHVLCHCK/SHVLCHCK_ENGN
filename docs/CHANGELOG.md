@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions after 27.1.0.0 to 27.1.0.12.
+Versions after 27.1.0.0 to 27.1.0.13.
 
 ### Added
 
@@ -28,11 +28,14 @@ Versions after 27.1.0.0 to 27.1.0.12.
 - [What each side has seen](man/AI-Guide.md#remember-what-each-side-has-seen) on a grid, for games in which nobody sees the whole map. Common Ground has a small board game with it, and a key shows what the computer knows.
 - [Tips that show once](man/AI-Guide.md#tips-for-the-first-time), when the player needs them, also after the game was started again.
 - [A library of 161 pictures](man/Pictures.md) from our games that any game can use, in pixel art and as cartoons: people, animals, houses, plants, a fence, things and ground. The new command [`pictures`](man/Command-Line.md#pictures) lists them, and our main characters only when asked.
+- [`pictures <picture> <program>`](man/Command-Line.md#pictures) copies a picture of the library into a game, and says how the game shows it. It replaces nothing without `--replace`.
+- [Maps show pictures of the library](man/AI-Guide.md#pictures-from-the-library) by the name of their file, seen from above and from the side: grounds, houses, plants, and a fence that joins by itself. `PicturePieces` gives the pieces to any other game.
 - A clock with laps and checkpoints for any game, also for a ball on a course or somebody who runs.
 - [The plan](dev/Plan.md) of what comes next, and [the plan of IMGEDTR](dev/IMGEDTR-Plan.md), the Image Editor.
 
 ### Changed
 
+- In `MapGroundFile` and `SideGroundFile`, the values that a picture of the library can bring may now be missing. Files of games stay as they are, but code that reads these two records itself has to expect `null`.
 - The ten finished games and five test programs are only in [the archive](https://github.com/SHVLCHCK/SHVLCHCK_PROTOTYPES) now, with their source, manuals and downloads. ActionRoguelite stays here.
 - Starter moved to `games/Starter`.
 - The Common Ground before it stays in `games/CommonGround`, because `new` with `--like` starts games from its corners. The shelf starts the new one.

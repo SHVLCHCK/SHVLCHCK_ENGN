@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 270101_code
+// 270101_documentation
 using System.Net;
 using System.Text.RegularExpressions;
 using Shvlchck.Tests.Shared;
@@ -84,12 +84,24 @@ public sealed partial class OutsideGamePagesTests
     [Fact]
     public void ThePromptTellsTheAgentAboutTheEffects()
     {
-        string[] part = GetLinesBetween(Read(PromptPage), "SPECIAL EFFECTS:", "RULES:");
+        string[] part = GetLinesBetween(Read(PromptPage), "SPECIAL EFFECTS:", "PICTURES:");
 
         Assert.Contains("   dotnet run --project tools/Shvlchck.Cli -- effects", part);
         Assert.Contains("   dotnet run --project tools/Shvlchck.Cli -- effects <effect> \"<folder for the game>\"", part);
         Assert.Contains(part, line => line.Contains("Do not build an effect that it already has.", StringComparison.Ordinal));
         Assert.Contains("- List which effect plays at which moment.", Read(PromptPage).ReplaceLineEndings("\n").Split('\n'));
+    }
+
+    /// <summary>An agent looks into the library before it draws, and leaves our main characters alone.</summary>
+    [Fact]
+    public void ThePromptTellsTheAgentAboutThePictures()
+    {
+        string[] part = GetLinesBetween(Read(PromptPage), "PICTURES:", "RULES:");
+
+        Assert.Contains("   dotnet run --project tools/Shvlchck.Cli -- pictures", part);
+        Assert.Contains("   dotnet run --project tools/Shvlchck.Cli -- pictures <picture> \"<folder for the game>\"", part);
+        Assert.Contains(part, line => line.StartsWith("- Reserved pictures are", StringComparison.Ordinal));
+        Assert.Contains(part, line => line.StartsWith("- Draw a picture of your own only if", StringComparison.Ordinal));
     }
 
     private static string[] GetLinesBetween(string text, string firstLine, string lastLine)

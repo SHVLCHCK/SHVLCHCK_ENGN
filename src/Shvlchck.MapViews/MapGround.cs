@@ -1,5 +1,5 @@
-// 261230_code
-// 261230_documentation
+// 270101_code
+// 270101_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -16,7 +16,7 @@ namespace Shvlchck.MapViews;
 public sealed class MapGround : IDisposable
 {
     private readonly string fileName;
-    private readonly MapGroundFile file;
+    private readonly MapGroundParts parts;
     private readonly TileMap map;
     private readonly GroundLayout layout;
     private readonly string?[,] marks;
@@ -36,7 +36,7 @@ public sealed class MapGround : IDisposable
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(graphics);
 
-        file = data.Read(fileName, MapGroundFile.Format);
+        parts = MapGroundParts.Read(data, fileName);
         this.fileName = fileName;
         this.map = map;
         marks = new string?[map.Columns, map.Rows];
@@ -46,17 +46,17 @@ public sealed class MapGround : IDisposable
             marks[mark.Column, mark.Row] = mark.Name;
         }
 
-        fences = new MapFences(file, fileName, marks, IsWall);
+        fences = new MapFences(parts.Things, parts.Fences, fileName, marks, IsWall);
         layout = new GroundLayout(new MapGrounds(this));
-        grounds = CreateSheet(data, file.GroundPicture, graphics);
+        grounds = CreateSheet(data, parts.Picture, graphics);
 
-        foreach (string picture in file.Things.Values.Select(GetPicture).Distinct())
+        foreach (string picture in parts.Things.Values.Select(thing => thing.Picture!).Distinct())
         {
             things.Add(picture, CreateSheet(data, picture, graphics));
         }
 
-        int largest = file.Things.Values.Select(thing => Math.Max(thing.Part.Width, thing.Part.Height)).DefaultIfEmpty(0).Max();
-        MostTilesAround = (int)MathF.Ceiling((float)largest / file.PixelsPerTile);
+        int largest = parts.Things.Values.Select(FindReach).DefaultIfEmpty(0).Max();
+        MostTilesAround = (int)MathF.Ceiling((float)largest / parts.PixelsPerTile);
     }
 
     /// <summary>Gets how many tiles around its own tile a thing can reach.</summary>
@@ -93,7 +93,7 @@ public sealed class MapGround : IDisposable
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(thing);
 
-        if (!file.Things.ContainsKey(thing))
+        if (!parts.Things.ContainsKey(thing))
         {
             throw MapViewErrorCodes.CreateError(fileName, $"'things' has no '{thing}', which the game wants to draw. Add it.");
         }
@@ -140,9 +140,16 @@ public sealed class MapGround : IDisposable
         }
     }
 
+    /// <summary>Gives how many pixels a thing reaches from its tile, at most.</summary>
+    private int FindReach(MapThing thing)
+    {
+        int coveredBesideTile = ((thing.TilesWide ?? 1) - 1) * parts.PixelsPerTile;
+        return Math.Max(thing.Part.Width, Math.Max(thing.Part.Height, coveredBesideTile));
+    }
+
     private SpriteSheet CreateSheet(GameData data, string picture, GraphicsDevice graphics)
     {
-        return new SpriteSheet(graphics.CreateTexture(Image.Load(data, picture), TextureFilter.Pixelated), file.PixelsPerTile);
+        return new SpriteSheet(graphics.CreateTexture(Image.Load(data, picture), TextureFilter.Pixelated), parts.PixelsPerTile);
     }
 
     private void DrawTile(Frame frame, int column, int row, MapOrder order)
@@ -155,7 +162,7 @@ public sealed class MapGround : IDisposable
             return;
         }
 
-        DrawPart(frame, FindTile(file.Ground, 0, column, row, file.GroundTiles), new Vector2(column, row), MapLayers.Ground);
+        DrawPart(frame, FindTile(parts.Ground, 0, column, row, parts.GroundTiles), new Vector2(column, row), MapLayers.Ground);
 
         if (layout.GetGround(column, row) is string ground)
         {
@@ -163,11 +170,11 @@ public sealed class MapGround : IDisposable
             for (int index = 0; index < TileQuarter.All.Count; index++)
             {
                 TileQuarter quarter = TileQuarter.All[index];
-                DrawQuarter(frame, file.LaidGrounds[ground], layout.FindCaseOfGround(ground, column, row, quarter), column, row, quarter, row, MapLayers.Ground);
+                DrawQuarter(frame, parts.LaidGrounds[ground], layout.FindCaseOfGround(ground, column, row, quarter), column, row, quarter, row, MapLayers.Ground);
             }
         }
 
-        if (marks[column, row] is not string mark || !file.Things.ContainsKey(mark))
+        if (marks[column, row] is not string mark || !parts.Things.ContainsKey(mark))
         {
             return;
         }
@@ -187,15 +194,15 @@ public sealed class MapGround : IDisposable
     /// <summary>Draws the front of a wall, and its upper side one tile higher.</summary>
     private void DrawWall(Frame frame, int column, int row)
     {
-        int half = file.PixelsPerTile / 2;
+        int half = parts.PixelsPerTile / 2;
 
         for (int side = 0; side < 2 && !layout.IsWall(column, row - 1); side++)
         {
             int pattern = layout.IsWall(column + (side * 2) - 1, row) ? 0 : 1;
-            PixelRegion tile = FindTile(file.WallFront, pattern, column, 0, file.PatternTiles);
+            PixelRegion tile = FindTile(parts.WallFront, pattern, column, 0, parts.PatternTiles);
             DrawPart(
                 frame,
-                new PixelRegion(tile.X + (side * half), file.WallFront.Y, half, file.PixelsPerTile),
+                new PixelRegion(tile.X + (side * half), parts.WallFront.Y, half, parts.PixelsPerTile),
                 new Vector2(column + (side * 0.5f), row),
                 MapLayers.Standing);
         }
@@ -203,20 +210,15 @@ public sealed class MapGround : IDisposable
         for (int index = 0; index < TileQuarter.All.Count; index++)
         {
             TileQuarter quarter = TileQuarter.All[index];
-            DrawQuarter(frame, file.WallTop, layout.FindCaseOfWall(column, row, quarter), column, row, quarter, row + 1, MapLayers.Standing);
+            DrawQuarter(frame, parts.WallTop, layout.FindCaseOfWall(column, row, quarter), column, row, quarter, row + 1, MapLayers.Standing);
         }
     }
 
     private void DrawThing(Frame frame, MapThing thing, int column, int row, int layer)
     {
-        float tilesWide = (float)thing.Part.Width / file.PixelsPerTile;
-        Vector2 lowerLeft = new(column + ((1f - tilesWide) / 2f), row - ((float)thing.Below / file.PixelsPerTile));
-        DrawPart(frame, thing.Part.Pixels, lowerLeft, layer, things[GetPicture(thing)]);
-    }
-
-    private string GetPicture(MapThing thing)
-    {
-        return thing.Picture ?? file.ThingPicture;
+        float tilesWide = (float)thing.Part.Width / parts.PixelsPerTile;
+        Vector2 lowerLeft = new(column + (((thing.TilesWide ?? 1) - tilesWide) / 2f), row - ((float)thing.Below / parts.PixelsPerTile));
+        DrawPart(frame, thing.Part.Pixels, lowerLeft, layer, things[thing.Picture!]);
     }
 
     /// <summary>Outside of the map everything is wall.</summary>
@@ -228,15 +230,15 @@ public sealed class MapGround : IDisposable
     private void DrawQuarter(
         Frame frame, PatternPlace place, QuarterCase edges, int column, int row, TileQuarter quarter, int drawnRow, int layer)
     {
-        int half = file.PixelsPerTile / 2;
-        PixelRegion tile = FindTile(place, (int)edges, column, row, file.PatternTiles);
+        int half = parts.PixelsPerTile / 2;
+        PixelRegion tile = FindTile(place, (int)edges, column, row, parts.PatternTiles);
         PixelRegion region = new(tile.X + (quarter.IsRight ? half : 0), tile.Y + (quarter.IsUpper ? 0 : half), half, half);
         DrawPart(frame, region, new Vector2(column + (quarter.IsRight ? 0.5f : 0f), drawnRow + (quarter.IsUpper ? 0.5f : 0f)), layer);
     }
 
     private void DrawPart(Frame frame, PixelRegion region, Vector2 lowerLeft, int layer, SpriteSheet? sheet = null)
     {
-        Vector2 size = new Vector2(region.Width, region.Height) / file.PixelsPerTile;
+        Vector2 size = new Vector2(region.Width, region.Height) / parts.PixelsPerTile;
         frame.Draw(new Sprite(sheet ?? grounds)
         {
             Region = region,
@@ -249,7 +251,7 @@ public sealed class MapGround : IDisposable
     /// <summary>Finds the part of a pattern that a tile shows. Rows count up, and pixels down.</summary>
     private PixelRegion FindTile(PatternPlace place, int pattern, int column, int row, int tilesOfPattern)
     {
-        int size = file.PixelsPerTile;
+        int size = parts.PixelsPerTile;
         int x = place.X + (pattern * tilesOfPattern * size) + (column % tilesOfPattern * size);
         int y = place.Y + ((tilesOfPattern - 1 - (row % tilesOfPattern)) * size);
         return new PixelRegion(x, y, size, size);
@@ -264,7 +266,7 @@ public sealed class MapGround : IDisposable
 
         public string? GetGround(int column, int row)
         {
-            return picture.marks[column, row] is string mark && picture.file.LaidGrounds.ContainsKey(mark) ? mark : null;
+            return picture.marks[column, row] is string mark && picture.parts.LaidGrounds.ContainsKey(mark) ? mark : null;
         }
 
         public bool IsWall(int column, int row)

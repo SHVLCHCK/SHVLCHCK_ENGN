@@ -73,7 +73,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><th>When you need to</th><th>Read</th></tr>
 <tr><td>Start a project</td><td><a href="Engine-Systems.html">Which systems there are</a> · <a href="#where-the-game-is">Where the game is</a> · <a href="#commands">Commands</a> · <a href="#the-files-of-a-game">The files of a game</a></td></tr>
 <tr><td>Make one change and check it</td><td><a href="#work-in-small-steps">Work in small steps</a> · <a href="#play-without-a-window">Play without a window</a> · <a href="Reading-a-Run.html">Read the results</a> · <a href="#test">Test</a></td></tr>
-<tr><td>Put something on screen</td><td><a href="#draw">Draw</a> · <a href="#a-value-that-follows-a-goal">Soft movement</a> · <a href="#input">Input</a> · <a href="#drag-things-to-places">Drag and drop</a> · <a href="#menus">Menus</a> · <a href="#a-page-for-settings">Settings</a> · <a href="#buttons-sliders-and-text-fields">Buttons and text fields</a> · <a href="#sound">Sound</a></td></tr>
+<tr><td>Put something on screen</td><td><a href="#draw">Draw</a> · <a href="#pictures-from-the-library">Pictures from the library</a> · <a href="#a-value-that-follows-a-goal">Soft movement</a> · <a href="#input">Input</a> · <a href="#drag-things-to-places">Drag and drop</a> · <a href="#menus">Menus</a> · <a href="#a-page-for-settings">Settings</a> · <a href="#buttons-sliders-and-text-fields">Buttons and text fields</a> · <a href="#sound">Sound</a></td></tr>
 <tr><td>Choose the parts of a game</td><td><a href="#2d-levels">2D levels</a> · <a href="#run-and-jump">Run and jump</a> · <a href="#games-seen-from-above">Games seen from above</a> · <a href="#fights-and-enemies">Which parts for which game</a> · <a href="#quests-doors-keys-and-chests">Quests and chests</a> · <a href="#things-in-a-bag-and-a-chest">A bag</a> · <a href="#numbers-that-things-and-upgrades-change">Upgrades</a> · <a href="#rooms-in-3d">Rooms in 3D</a> · <a href="#stories-with-scenes-and-large-figures">Stories</a> · <a href="#painted-places">Painted places</a> · <a href="#card-games">Cards</a> · <a href="#games-with-turns-on-a-grid">Turns</a> · <a href="#physics">Physics</a> · <a href="#cars-and-roads">Cars and roads</a></td></tr>
 <tr><td>Keep a game repeatable</td><td><a href="#data-files">Data files</a> · <a href="#what-is-kept-for-the-player">Player files</a> · <a href="#tips-for-the-first-time">Tips</a> · <a href="#files-beside-the-game">Files beside the game</a> · <a href="#files-that-players-change">Files that players change</a> · <a href="#random-numbers">Random numbers</a> · <a href="#report-the-state">Report the state</a></td></tr>
 <tr><td>Find a problem</td><td><a href="#common-mistakes">Common mistakes</a> · <a href="#what-the-engine-does-not-have">Limits</a> · <a href="#larger-examples">Larger examples</a></td></tr>
@@ -1764,6 +1764,92 @@ private readonly Camera camera = new() { ViewHeight = 11.25f, MinimumViewWidth =
 </li>
 </ul>
 <p>For levels that are larger than the window, see <a href="#2d-levels">2D levels</a>.</p>
+<h3 id="pictures-from-the-library">Pictures from the library</h3>
+<p><a href="Pictures.html">161 pictures</a> of houses, people, plants, things and grounds are ready for any game. <a href="Command-Line.html#pictures">The command <code>pictures</code></a> lists them, and copies one into <code>data/pictures</code> of your game:</p>
+<pre><code>dotnet run --project tools/Shvlchck.Cli -- pictures wooden-fence games/StarCatch</code></pre>
+<p>Then it says what the game has now and how to show it. That depends on what is beside the picture:</p>
+<div class="table"><table>
+<tr><th>Beside the picture</th><th>For</th><th>How to show it</th></tr>
+<tr><td>A file with its pieces</td><td>Houses, plants, fences, things and grounds of maps</td><td>By its name in <code>ground.json</code>, as below</td></tr>
+<tr><td>The same, for no map</td><td><code>cartoon-chest</code>, <code>cartoon-round-signs</code></td><td><code>PicturePieces</code>, as below</td></tr>
+<tr><td>A file with its movements</td><td>People and animals in pixel art, and things that move</td><td><a href="#an-animation">An animation</a>, or <code>MapPeople</code> on a map, as below</td></tr>
+<tr><td>A file with its joints, and <code>movements.json</code></td><td>Cartoon people and animals in 3D</td><td><a href="#somebody-with-joints">Somebody with joints</a></td></tr>
+<tr><td>Nothing</td><td>Cartoon things and plants</td><td><a href="#draw">A sprite</a>, which can also <a href="#sprites-that-stand-in-a-3d-world">stand in a 3D world</a></td></tr>
+<tr><td>Nothing</td><td><code>far-hills</code> and <code>near-hills</code></td><td><code>FarPicture.LoadAll</code> of <code>Shvlchck.MapViews</code>, behind a level</td></tr>
+<tr><td>Nothing</td><td>Cartoon grounds and walls</td><td>The pictures of <a href="#a-room-from-a-map">a room from a map</a></td></tr>
+</table></div>
+<p><strong>A map needs only names.</strong> This is the whole <code>ground.json</code> of a farm with a house, a tree and a fence:</p>
+<pre><code>&quot;pixelsPerTile&quot;: 32,
+&quot;groundPieces&quot;: &quot;pictures/village-ground/village-ground.json&quot;,
+&quot;pieces&quot;: {
+  &quot;house&quot;: { &quot;file&quot;: &quot;pictures/red-house/red-house.json&quot; },
+  &quot;fence&quot;: { &quot;file&quot;: &quot;pictures/wooden-fence/wooden-fence.json&quot;, &quot;joins&quot;: [&quot;gate&quot;] },
+  &quot;gate&quot;: { &quot;file&quot;: &quot;pictures/wooden-fence/wooden-fence.json&quot;, &quot;piece&quot;: &quot;gate-shut&quot;, &quot;fromSide&quot;: &quot;gate-side-shut&quot; },
+  &quot;tree&quot;: { &quot;file&quot;: &quot;pictures/apple-tree/apple-tree.json&quot; }
+}</code></pre>
+<p>Each name in <code>pieces</code> is a mark in the legend of <a href="#a-level-from-text">the map</a>:</p>
+<pre><code>&quot;p&quot;: { &quot;shape&quot;: &quot;empty&quot;, &quot;mark&quot;: &quot;path&quot; },
+&quot;H&quot;: { &quot;shape&quot;: &quot;solid&quot;, &quot;mark&quot;: &quot;house&quot; },
+&quot;h&quot;: { &quot;shape&quot;: &quot;solid&quot;, &quot;mark&quot;: &quot;covered&quot; },
+&quot;f&quot;: { &quot;shape&quot;: &quot;solid&quot;, &quot;mark&quot;: &quot;fence&quot; },
+&quot;g&quot;: { &quot;shape&quot;: &quot;solid&quot;, &quot;mark&quot;: &quot;gate&quot; },</code></pre>
+<pre><code>&quot;...hhhhh..ffffffff..&quot;,
+&quot;...hhhhh..f......f..&quot;,
+&quot;...Hhhhh..f.t..t.f..&quot;,
+&quot;.....p....f......f..&quot;,
+&quot;.....pppppg...c..f..&quot;,
+&quot;.....p....f......f..&quot;,
+&quot;.....p....fffgffff..&quot;,</code></pre>
+<ul>
+<li><strong><code>groundPieces</code></strong> brings the ground and the walls. Its other grounds are marks with their own names, such as <code>path</code> and <code>water</code>. A solid tile without a mark is a wall.
+</li>
+<li><strong>A fence joins by itself</strong> when it has <code>joins</code>. The list names the other marks that it connects to, such as a gate, and can be empty. <code>fromSide</code> is the gate in a fence that goes up and down.
+</li>
+<li><strong>Something larger than a tile,</strong> such as a house of 5 x 3 tiles, has its mark on the lower left one. The others are solid, with any mark that <code>ground.json</code> does not have. Without a mark they would be walls.
+</li>
+<li><strong><code>piece</code></strong> chooses one of several pieces, such as <code>shut</code> or <code>open</code>. The command lists them after copying. Draw what changes while the game runs with <code>DrawThing</code>.
+</li>
+<li><strong>All pictures of a map have the same <code>pixelsPerTile</code>.</strong> In the library it is 32. Things that your game draws itself go into <a href="#draw-a-map-seen-from-above"><code>things</code></a>, beside <code>pieces</code>.
+</li>
+</ul>
+<p>Load and draw it like any <a href="#draw-a-map-seen-from-above">map seen from above</a>. The child comes from the library too, and <code>people</code> in the data names its file:</p>
+<pre><code>&quot;child&quot;: { &quot;animations&quot;: [&quot;pictures/child/child.json&quot;], &quot;shadowTilesWide&quot;: 0.6, &quot;shadowTilesDown&quot;: 0.1 }</code></pre>
+<pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.MapViews/Shvlchck.MapViews.csproj&quot; /&gt;
+&lt;ProjectReference Include=&quot;../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj&quot; /&gt;</code></pre>
+<pre><code>map = TileMap.Load(start.Data, &quot;farm.json&quot;, farm.Map);
+ground = new MapGround(start.Data, &quot;ground.json&quot;, map, devices.Graphics);
+
+MapPerson[] who = [.. map.Marks.Where(mark =&gt; farm.People.ContainsKey(mark.Name)).Select(mark =&gt; new MapPerson(mark.Name, mark))];
+people = new MapPeople(start.Data, who, farm.People, &quot;farm.json&quot;, devices.Graphics, stepsPerSecond, feetAboveTile: 0.25f);</code></pre>
+<pre><code>order.Clear();
+ground!.Draw(frame, TilesInView.Find(view, frame.ScreenSize), order);
+people!.AddTo(order);
+order.Sort();
+
+for (int index = 0; index &lt; order.Count; index++)
+{
+    if (!ground.DrawStanding(frame, order[index]))
+    {
+        people.Draw(frame, order[index].Number, frame.Blend);
+    }
+}</code></pre>
+<p><strong>A map from the side</strong> works the same way with <code>SideGround</code>. The mark of a tree or a bush is on the empty tile above the ground, and that of a vine on the empty tile below the ground from which it hangs:</p>
+<pre><code>&quot;groundPieces&quot;: &quot;pictures/side-ground/side-ground.json&quot;,
+&quot;pieces&quot;: {
+  &quot;tree&quot;: { &quot;file&quot;: &quot;pictures/side-tree/side-tree.json&quot; },
+  &quot;vine&quot;: { &quot;file&quot;: &quot;pictures/side-vine/side-vine.json&quot; }
+}</code></pre>
+<p><strong>Without a map,</strong> <code>PicturePieces</code> gives each piece by its name, here for a cartoon chest in a 3D world:</p>
+<pre><code>chest = new PicturePieces(start.Data, &quot;pictures/cartoon-chest/cartoon-chest.json&quot;, devices.Graphics, TextureFilter.Smooth);</code></pre>
+<pre><code>frame.Draw(Sprite.CreateStanding(chest!.Sheet, chestPlace, height: 1f, view, frame.ScreenSize, chest.GetRegion(&quot;open&quot;)));</code></pre>
+<ul>
+<li><strong>The copy belongs to your game.</strong> You can change it, and the library stays as it is. Copying the picture again never replaces a changed file, unless <code>--replace</code> is at the end.
+</li>
+<li><strong>Pictures in two styles do not fit into one game.</strong> Take either pixel art or cartoons.
+</li>
+<li>Water from the library does not move yet. <code>MapGround</code> shows its first picture.
+</li>
+</ul>
 <h3 id="sprites-that-stand-in-a-3d-world">Sprites that stand in a 3D world</h3>
 <p>A sprite faces the positive Z direction and looks squashed from above. <code>Facing</code> changes that. This tree stands upright and turns only around the vertical axis:</p>
 <pre><code>frame.Draw(new Sprite(sprites!)
@@ -3240,7 +3326,7 @@ background.Draw(frame, view, layer: -1);</code></pre>
 &lt;ProjectReference Include=&quot;../../../src/Shvlchck.Travel/Shvlchck.Travel.csproj&quot; /&gt;</code></pre>
 <p>The next examples are parts of one small game. Its code is in the files that begin with <code>Village</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>village-game</code> there. <code>games/Spaces</code> has each of these parts in a space of its own.</p>
 <h3 id="draw-a-map-seen-from-above">Draw a map seen from above</h3>
-<p><code>Shvlchck.MapViews</code> draws the ground, walls, things and people of a <a href="#a-level-from-text">tile map</a>. <code>ground.json</code> says which part of which picture each thing is. A mark in the map, such as <code>tree</code>, is the name of a thing there:</p>
+<p><code>Shvlchck.MapViews</code> draws the ground, walls, things and people of a <a href="#a-level-from-text">tile map</a>. <code>ground.json</code> says which part of which picture each thing is. With <a href="#pictures-from-the-library">pictures from the library</a>, a name is enough. For pictures of your own, write their places. A mark in the map, such as <code>tree</code>, is the name of a thing there:</p>
 <pre><code>&quot;tree&quot;: { &quot;part&quot;: { &quot;x&quot;: 252, &quot;y&quot;: 194, &quot;width&quot;: 92, &quot;height&quot;: 132 }, &quot;below&quot;: 8, &quot;isFlat&quot;: false },</code></pre>
 <p><code>isFlat</code> is for what lies on the ground, so that everybody walks over it. Everything else stands: whoever is farther down on the map is drawn in front of it. <code>MapOrder</code> sorts that. The parts below draw the lane of Common Ground:</p>
 <pre><code>ground = new MapGround(tools.Data, GroundFileName, field.Map, tools.Graphics);</code></pre>
@@ -3270,7 +3356,7 @@ int number = people.Count + 1;</code></pre>
   &quot;fence&quot;: {
     &quot;joins&quot;: [&quot;gate&quot;, &quot;lane-gate&quot;],</code></pre>
 <p><code>joins</code> names the other marks that a fence connects to, also one for which your game draws the gate itself. <code>pieces</code> names a picture for each of the 16 cases, from <code>alone</code> and <code>left</code> to <code>up-right-down-left</code>, always in the order up, right, down, left. A case that is not there is drawn with the plain <code>fence</code>. A fence that ends at a wall or at the edge of the map goes on up to it. A gate in a fence that goes up and down has a picture of its own in <code>fromSide</code>. Hedges, walls and pipes work the same way.</p>
-<p>The pictures of the fence in Common Ground are drawn by a small program, <code>games/CommonGround/art</code>. Change its colors in <code>world/colors.json</code>, or copy the pictures as they are.</p>
+<p>The pictures of the fence in Common Ground are drawn by a small program, <code>games/CommonGround/art</code>. The same fence is in the library as <a href="#pictures-from-the-library"><code>wooden-fence</code></a>, with all 16 cases and its gates.</p>
 <h3 id="walk-in-every-direction">Walk in every direction</h3>
 <p>Seen from above, nothing falls. Close the map on all sides, and use only the shapes <code>empty</code> and <code>solid</code> in it:</p>
 <pre><code>// Seen from above, the map needs a wall on all four sides.
