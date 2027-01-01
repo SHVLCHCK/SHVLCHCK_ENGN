@@ -121,6 +121,8 @@ The library `Shvlchck.Music` is the exception to writing our own code. It takes 
 - The low-pass filter and the equalizers use formulas from Robert Bristow-Johnson's public *Audio EQ Cookbook*.
 - The reverb works like *Freeverb*, which Jezar at Dreampoint gave to the public domain.
 
+The library `Shvlchck.Composing` takes over the rest of the same editor in the same way: composing, genres, templates, locks, variations, and opening and saving projects. A project that it saves is the same, byte for byte.
+
 The library `Shvlchck.Voices` does the same with the two synthesizers of csb's own [voice editor](https://github.com/SHVLCHCK/SHVLCHCK_VSYNTHEDTR) (Apache 2.0, version 0.1.3), with its spelling rules and its 27 short words, because csb wants the voices to sound the same in both. The order of the calculations is the same. The structure, the names, the reading of files and the errors are the engine's, and it makes a line in small pieces while it is heard, where the editor makes the whole line at once. The times of words, the mouth, the feelings and the second file of words are new.
 
 The library `Shvlchck.Panels` takes over how csb's own [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR) (Apache 2.0) describes its controls, and parts of their code, such as the text field and undo. The code that reads a `.ttf` file and paints its letters comes from there too. Ours describes the controls in the fixed steps of the engine and draws them later, works with the keyboard alone and gets its look from a data file. Of Godot, only the lists of what its text field, its divided areas and its color picker can do were read. Nothing was taken from them.

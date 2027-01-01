@@ -39,9 +39,10 @@ RunCommand run = new(programs, Console.Out, Console.Error);
 SoundsCommand sounds = new(Console.Out, Console.Error);
 FiguresCommand figures = new(Console.Out, Console.Error);
 SongCommand song = new(Console.Out, Console.Error);
+ComposeCommand compose = new(Console.Out, Console.Error);
 EffectsCommand effects = new(Console.Out, Console.Error);
 PicturesCommand pictures = new(Console.Out, Console.Error);
 ManualCommand manual = new(Console.Out, Console.Error);
 CommandLine commandLine = new(
-    setup, newGame, run, check, pack, export, decoders, shaders, sounds, figures, song, effects, pictures, manual, Console.Out, Console.Error);
+    setup, newGame, run, check, pack, export, decoders, shaders, sounds, figures, song, compose, effects, pictures, manual, Console.Out, Console.Error);
 return await commandLine.RunAsync(args);

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Composes songs, and changes and saves the project files of the Soundtrack Editor. Games only play songs, so none of them needs it. -->
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../Shvlchck.Music/Shvlchck.Music.csproj" />
+    <!-- The compose command writes a song that the editor can open. -->
+    <InternalsVisibleTo Include="Shvlchck.Cli" />
+    <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Composing.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Genres/*.json" LogicalName="Genres.%(Filename)" />
+    <EmbeddedResource Include="Stingers/*.json" LogicalName="Stingers.%(Filename)" />
+    <EmbeddedResource Include="Templates/templates.json" LogicalName="Templates" />
+  </ItemGroup>
+
+</Project>

@@ -49,6 +49,7 @@ public sealed class CommandLineTests : IDisposable
         Assert.Contains("shaders", output.ToString());
         Assert.Contains("sounds <program>", output.ToString());
         Assert.Contains("song <file>", output.ToString());
+        Assert.Contains("compose <file>", output.ToString());
         Assert.Empty(errors.ToString());
     }
 
@@ -80,6 +81,8 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("The sounds command takes the program's folder, or the file of an effect", "sounds", "a.json", "a.wav", "5", "now")]
     [InlineData("The song command takes the song's project file", "song")]
     [InlineData("The song command takes the song's project file", "song", "a.json", "a.wav", "now")]
+    [InlineData("The compose command takes the song's file first", "compose")]
+    [InlineData("The compose command takes the song's file first", "compose", "--seed", "5")]
     [InlineData("The pictures command does not know", "pictures", "now")]
     [InlineData("The manual command takes the folder that holds docs/man", "manual")]
     [InlineData("The manual command takes the folder that holds docs/man", "manual", ".", "a.html", "now")]
@@ -161,6 +164,7 @@ public sealed class CommandLineTests : IDisposable
             new SoundsCommand(output, errors),
             new FiguresCommand(output, errors),
             new SongCommand(output, errors),
+            new ComposeCommand(output, errors),
             new EffectsCommand(output, errors),
             new PicturesCommand(output, errors),
             new ManualCommand(output, errors),

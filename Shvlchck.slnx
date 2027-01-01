@@ -8,6 +8,7 @@
     <Project Path="src/Shvlchck.CardViews/Shvlchck.CardViews.csproj" />
     <Project Path="src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
     <Project Path="src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
+    <Project Path="src/Shvlchck.Composing/Shvlchck.Composing.csproj" />
     <Project Path="src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
     <Project Path="src/Shvlchck.Core/Shvlchck.Core.csproj" />
     <Project Path="src/Shvlchck.Courses/Shvlchck.Courses.csproj" />
@@ -92,6 +93,7 @@
     <Project Path="tests/Shvlchck.ChaseCameras.Tests/Shvlchck.ChaseCameras.Tests.csproj" />
     <Project Path="tests/Shvlchck.Cli.Tests/Shvlchck.Cli.Tests.csproj" />
     <Project Path="tests/Shvlchck.CommonGround.Tests/Shvlchck.CommonGround.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Composing.Tests/Shvlchck.Composing.Tests.csproj" />
     <Project Path="tests/Shvlchck.Core.Tests/Shvlchck.Core.Tests.csproj" />
     <Project Path="tests/Shvlchck.Courses.Tests/Shvlchck.Courses.Tests.csproj" />
     <Project Path="tests/Shvlchck.Dragging.Tests/Shvlchck.Dragging.Tests.csproj" />

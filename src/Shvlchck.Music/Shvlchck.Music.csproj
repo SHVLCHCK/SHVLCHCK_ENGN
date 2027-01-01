@@ -7,6 +7,9 @@
     <InternalsVisibleTo Include="Shvlchck.Cli" />
     <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Music.Tests" />
+    <!-- Composing makes the songs that this library plays, and uses the same notes, settings and files. -->
+    <InternalsVisibleTo Include="Shvlchck.Composing" />
+    <InternalsVisibleTo Include="Shvlchck.Composing.Tests" />
   </ItemGroup>
 
   <ItemGroup>

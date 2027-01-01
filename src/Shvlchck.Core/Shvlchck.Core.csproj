@@ -23,6 +23,9 @@
     <!-- Songs are JSON files of another program, and are checked like the engine's own. -->
     <InternalsVisibleTo Include="Shvlchck.Music" />
     <InternalsVisibleTo Include="Shvlchck.Music.Tests" />
+    <!-- The same files are changed and saved. -->
+    <InternalsVisibleTo Include="Shvlchck.Composing" />
+    <InternalsVisibleTo Include="Shvlchck.Composing.Tests" />
     <!-- Voices are a JSON file of another program too. -->
     <InternalsVisibleTo Include="Shvlchck.Voices" />
     <InternalsVisibleTo Include="Shvlchck.SoundMaking" />

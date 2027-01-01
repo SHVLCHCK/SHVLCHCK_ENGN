@@ -29,6 +29,7 @@ internal sealed class CommandLine(
     SoundsCommand sounds,
     FiguresCommand figures,
     SongCommand song,
+    ComposeCommand compose,
     EffectsCommand effects,
     PicturesCommand pictures,
     ManualCommand manual,
@@ -92,6 +93,14 @@ internal sealed class CommandLine(
                              picture and a file in src/data/figures. Run it again after changing a block.
           song <file> <wav>  Play a project file of the Soundtrack Editor into a WAV file, to listen to it: the intro, and
                              then the loop twice. Without <wav>, it is saved in artifacts/songs.
+          compose <file> <options>
+                             Compose a song and save it as a project file of the Soundtrack Editor. The same options always
+                             give the same song. <file> ends in .song for a game, or in .SHVLCHCK_SNDTRK_project for the editor.
+                               --seed <number>        What the song follows from. 1 if it is not given.
+                               --genre <name>         What is composed, such as Rock. Adventure if it is not given.
+                               --style <name>         How it sounds, such as "Soft pads". Chiptune if it is not given.
+                               --template <name>      A song for a purpose, such as "Boss fight", instead of the other three.
+                               --replace              Replace the file if it exists. Without it, nothing is ever replaced.
           effects            List the special effects of the library in SFXEDTR, each with a sentence that says what it is.
           effects <effect> <program>
                              Copy an effect with its sounds into the data/effects folder of a game. It never replaces
@@ -176,6 +185,9 @@ internal sealed class CommandLine(
             case ["song", string songPath, string wavPath]:
                 return song.Run(AppContext.BaseDirectory, songPath, wavPath);
 
+            case ["compose", string songPath, .. string[] options] when !songPath.StartsWith('-'):
+                return compose.Run(songPath, options);
+
             case ["effects"]:
                 return effects.List(AppContext.BaseDirectory);
 
@@ -229,6 +241,7 @@ internal sealed class CommandLine(
             ["sounds", ..] => "The sounds command takes the program's folder, or the file of an effect, the WAV file to save and the seconds.",
             ["figures", ..] => "The figures command takes one argument, the program's folder.",
             ["song", ..] => "The song command takes the song's project file, and then the WAV file to save if you want to choose it.",
+            ["compose", ..] => "The compose command takes the song's file first, and then its options.",
             ["effects", ..] => "The effects command takes nothing, or the name of an effect and the game's folder.",
             ["manual", ..] => "The manual command takes the folder that holds docs/man, and then the .html file to save if you want only one.",
             ["shaders", ..] => "The shaders command takes no arguments.",

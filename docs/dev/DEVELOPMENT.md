@@ -283,6 +283,16 @@ dotnet test --project tests/Shvlchck.Music.Tests
 
 When the editor's sound or file format changes on purpose, make those files again with a copy of its repository. `tools/Shvlchck.SongReferences/Program.cs` has the command.
 
+## Change how songs are composed
+
+`src/Shvlchck.Composing` composes, changes, opens and saves the projects of the Soundtrack Editor. Games do not use it. The same seed must always give the same song, so a change may not alter which random numbers are drawn, or their order. The order of the notes counts too, because it decides which voice plays them. The tests compare whole saved files with those of the editor's own code:
+
+```sh
+dotnet test --project tests/Shvlchck.Composing.Tests
+```
+
+`tools/Shvlchck.ComposingReferences/Program.cs` has the command that makes those files again.
+
 ## Change how music follows the game
 
 `GameMusic` in `src/Shvlchck.Music` decides which state and tune a song is asked for. Both Common Grounds and ActionRoguelite use it. The tests of the library check every request, its step and its volume. Until 27.1.0.11, six older games also had lists of what their music did, which left with them:

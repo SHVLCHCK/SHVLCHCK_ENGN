@@ -16,6 +16,7 @@ The engine mixes all sounds itself. It plays effects, loops, music that follows 
 |---|---|---|
 | `Shvlchck.Audio` | The mixer, sound files, loops, echoes, places and rooms. Every game has it | `Core` |
 | `Shvlchck.Music` | Plays songs of the Soundtrack Editor live, and lets music follow the game | `Audio`, `Core` |
+| `Shvlchck.Composing` | Composes, changes and saves songs of the Soundtrack Editor. Only tools and editors use it, and it has no public types | `Core`, `Music` |
 | `Shvlchck.SoundMaking` | Rain, thunder, fire, steps and more, calculated while they play | `Audio`, `Core`, `Effects` |
 | `Shvlchck.Voices` | Voices from the file of the voice editor | `Audio`, `Core` |
 
@@ -26,7 +27,7 @@ The engine mixes all sounds itself. It plays effects, loops, music that follows 
 - **SoundMaking:** `SoundMaker`, `SoundRecipe`, `OngoingSound`, `EffectSounds`, `FilterReader`, `RoomReader`
 - **Voices:** `VoiceBank`, `SpeechPlayer`, `SpokenWord`, `VoiceMode`, `Feeling`, `FeelingsFile`, `PronunciationsFile`
 
-Errors: `SHV7001` to `SHV7007` for songs and `music.json`.
+Errors: `SHV7001` to `SHV7007` for songs and `music.json`, and `SHV7101` for composing.
 
 ## Decisions that hold
 
@@ -44,6 +45,9 @@ Errors: `SHV7001` to `SHV7007` for songs and `music.json`.
 
 - **The samples are the same as in the editor.** A test compares checksums. When the editor's sound changes on purpose, `tools/Shvlchck.SongReferences` makes them again.
 - **States and sections change at the next bar, stingers begin at the next beat.** After `End`, only `GoTo` with the intro begins anew.
+- **The same seed gives the same song, byte for byte.** A change in `Shvlchck.Composing` may not alter which random numbers are drawn, or their order. The order of notes counts too, because it decides which voice plays them. The composer's version in the files stays 2 for as long as that holds.
+- **Whole files are compared with those of the old editor,** and not only their notes, because then nothing can be forgotten. `tools/Shvlchck.ComposingReferences` makes them again.
+- **Composing is hidden from games,** so its types can still change while the new Soundtrack Editor is built.
 - **`GameMusic` follows `music.json`.** A mood is true until the game says otherwise. A place can choose another state for a mood. A pause stops the time of the moods.
 
 **Calculated sounds**

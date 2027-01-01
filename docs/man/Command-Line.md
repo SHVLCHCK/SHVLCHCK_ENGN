@@ -258,6 +258,24 @@ This saves `artifacts/songs/placeholder_common-ground.wav`. To choose the file, 
 dotnet run --project tools/Shvlchck.Cli -- song games/Spaces/src/data/sound/music/placeholder_common-ground.song artifacts/songs/castle.wav
 ```
 
+## compose
+
+Composes a song and saves it as a project file of the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR), which games play too. The same options always give the same song, and the same file as in the editor.
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- compose artifacts/songs/castle.song --seed 7 --genre Orchestral --style "Retro synth"
+```
+
+The file ends in `.song` for a game, or in `.SHVLCHCK_SNDTRK_project` for the editor. To listen to the song, give the file to the [song command](#song). These are the options:
+
+| Option | What it does |
+|---|---|
+| `--seed <number>` | What the song follows from. Every number gives another song. 1 if it is not given |
+| `--genre <name>` | What is composed: `Adventure`, `Classical`, `Rock`, `Pop`, `Ambient`, `Horror`, `Synthwave` or `Orchestral`. Adventure if it is not given |
+| `--style <name>` | How it sounds: `Chiptune`, `Electronic`, `Realistic`, `Soft pads`, `Retro synth` or `Handheld`. Chiptune if it is not given |
+| `--template <name>` | A song for a purpose, instead of the other three: `Overworld`, `Night drive`, `Boss fight`, `Town`, `Menu`, `Arcade rush`, `Royal court`, `Neon dungeon`, `Drifting`, `Crypt`, `Chrome highway` or `Final battle` |
+| `--replace` | Replaces the file if it exists, which cannot be undone. Without it, nothing is ever replaced |
+
 ## effects
 
 Lists the special effects in the library of [SFXEDTR](../../editors/SFXEDTR/docs/man/README.md), each with a sentence that says what it is, and whether it works in 2D or 3D:
