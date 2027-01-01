@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../schemas/joints.schema.json",
+  "formatVersion": 1,
+  "player": {
+    "box": { "tilesWide": 0.6, "tilesHigh": 0.5 },
+    "tilesPerSecond": 3.5,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.07,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+  "tilesHigh": 1.6,
+  "walksFrom": 0.3,
+  "topText": "Below: {below}. Over it: {over}",
+  "helpText": "Wave: {use}.  Hat: {next-attack}.  Walk: {move-up}, {move-left}, {move-down} and {move-right}.  Map: {back-to-map}.  Pause: {pause}.",
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "empty", "mark": "player" },
+      "O": { "shape": "solid", "mark": "pillar" }
+    },
+    "rows": [
+      "####################",
+      "#..................#",
+      "#..................#",
+      "#...O.........O....#",
+      "#...O.........O....#",
+      "#..................#",
+      "#........P.........#",
+      "#..................#",
+      "#...O.........O....#",
+      "#...O.........O....#",
+      "#..................#",
+      "#..................#",
+      "####################"
+    ]
+  }
+}

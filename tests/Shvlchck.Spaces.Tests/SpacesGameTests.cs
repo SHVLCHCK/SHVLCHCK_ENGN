@@ -88,7 +88,7 @@ public sealed class SpacesGameTests
 
     [Theory]
     [InlineData("cards")]
-    [InlineData("fights/on-a-grid")]
+    [InlineData("fights/in-turns-without-a-map")]
     [InlineData("effects")]
     public void WhatIsMissingIsOnlySelected(string name)
     {

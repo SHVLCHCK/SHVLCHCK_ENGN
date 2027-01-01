@@ -82,7 +82,7 @@ The files are `moves.json`, `enemies.json`, `waves.json`, `weapons.json`, `battl
 
 ## Read next
 
-- [The space Fights](../../../games/Spaces/src/Fights/README.md) in the new Common Ground, to see a fight from above with plain blocks and lines
+- [The space Fights](../../../games/Spaces/src/Fights/README.md) in the new Common Ground, to see fights from above, from the side, in a 3D room and on a grid with plain blocks and lines
 - [Fights and enemies](../../man/AI-Guide.md#fights-and-enemies) and [Battles in turns](../../man/AI-Guide.md#battles-in-turns) in the guide
 - [The rules for changing fights](../../../.github/agents/SHVLCHCK-Fights.agent.md) and [for changing battles](../../../.github/agents/SHVLCHCK-Turns.agent.md)
 - To see the areas of every blow while developing, start a fight with `--show-boxes`

@@ -1,7 +1,6 @@
 // 261231_code
 // 261231_documentation
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -58,8 +57,7 @@ internal sealed class FightFromAboveSpace : ISpace
 
     public int BeatenCount { get; private set; }
 
-    public string TopText =>
-        file.TopText.Replace("{beaten}", BeatenCount.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    public string TopText => file.TopText.Fill(("beaten", BeatenCount));
 
     public string HelpText => file.HelpText;
 
@@ -91,7 +89,7 @@ internal sealed class FightFromAboveSpace : ISpace
     public void Draw(Frame frame, float blend)
     {
         frame.UseCamera(camera.GetCamera(blend, frame.ScreenSize));
-        painter.Draw(frame, this, Fight.IsFrozen ? 1f : blend);
+        painter.Draw(frame, Map, Fight, Player, Enemies, Fight.IsFrozen ? 1f : blend);
     }
 
     public void ReportState(GameState state)

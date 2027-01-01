@@ -75,15 +75,24 @@ internal sealed class SpacesGame : Game
         ManualMenu manualPage = new(
             manual, manualScreen, menus.Style, Font.Load(data, manualScreen.Font, graphics), graphics, Flow.Settings, keys);
 
+        ScreenText words = new(data, ScreenTextFileName, controls, menus.Keys, Flow.Settings, graphics);
         devices = new Devices(
             gameDevices.Window,
             gameDevices.Mixer,
             new MapPainter(data, mapLook, graphics),
             new MenuPainter(menus.Style, Font.Load(data, menus.Style.Font, graphics), graphics),
             manualPage,
-            new ScreenText(data, ScreenTextFileName, controls, menus.Keys, Flow.Settings, graphics),
+            words,
             new SpaceTools(
-                data, new BlockPainter(data, graphics), gameDevices.Mixer, random, stepsPerSecond, showsBoxes),
+                data,
+                graphics,
+                new BlockPainter(data, graphics),
+                new RoomPainter(data, graphics),
+                gameDevices.Mixer,
+                random,
+                stepsPerSecond,
+                showsBoxes,
+                words.NameControls),
             Sound.Load(data, menus.MoveSound),
             Sound.Load(data, menus.SelectSound));
         devices.Window.IsFullScreen = Settings.IsFullScreen;
@@ -181,8 +190,17 @@ internal sealed class SpacesGame : Game
         }
         else if (Space is not null)
         {
-            words.Draw(frame, words.NameControls(Space.TopText), isAtTop: true);
-            words.Draw(frame, words.NameControls(Space.HelpText), isAtTop: false);
+            WriteLine(frame, words, Space.TopText, isAtTop: true);
+            WriteLine(frame, words, Space.HelpText, isAtTop: false);
+        }
+    }
+
+    /// <summary>A space that says nothing now, such as while a page is open, gets no dark area either.</summary>
+    private static void WriteLine(Frame frame, ScreenText words, string text, bool isAtTop)
+    {
+        if (text.Length > 0)
+        {
+            words.Draw(frame, words.NameControls(text), isAtTop);
         }
     }
 
@@ -207,16 +225,24 @@ internal sealed class SpacesGame : Game
     {
         if (Flow.Space is null)
         {
-            Space = null;
+            CloseSpace();
         }
         else if (Flow.VisitNumber != shownVisit)
         {
+            CloseSpace();
             shownVisit = Flow.VisitNumber;
 
             // The files of a space are read while somebody plays. When a player changed one of them and made a mistake, the space is made
             // again with the original file.
             Space = data.ReadChecked(() => Flow.Space.Create!(loaded.Tools));
         }
+    }
+
+    /// <summary>A space with a room in 3D frees its shapes on the graphics card.</summary>
+    private void CloseSpace()
+    {
+        (Space as IDisposable)?.Dispose();
+        Space = null;
     }
 
     /// <summary>Does what the player asked for in this step, and plays the sounds of the map and the menus.</summary>

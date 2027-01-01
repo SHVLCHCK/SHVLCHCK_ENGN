@@ -1,0 +1,193 @@
+{
+  "$schema": "../src/schemas/plain-pictures.schema.json",
+  "formatVersion": 1,
+  "colors": {
+    "x": "#3a4560", "g": "#5b688a", "G": "#647296", "w": "#7c8ab0", "W": "#8795bb", "t": "#4a5674", "y": "#ffcf4a", "b": "#7fc8ff", "r": "#ff6b5e", "n": "#6fdc7a", "p": "#d4d4d4", "q": "#f2f2f2", "k": "#20242e", "h": "#7fb2ff", "c": "#3f8cff", "d": "#2a5cab"
+  },
+  "pictures": {
+    "rooms/placeholder_ground.png": {
+      "pixelsPerSquare": 8,
+      "rows": [
+        "xxxxxxxxxxxxxxxx",
+        "xgggggggxGGGGGGG",
+        "xgggggggxGGGGGGG",
+        "xgggggggxGGGGGGG",
+        "xgggggggxGGGGGGG",
+        "xgggggggxGGGGGGG",
+        "xgggggggxGGGGGGG",
+        "xgggggggxGGGGGGG",
+        "xxxxxxxxxxxxxxxx",
+        "xGGGGGGGxggggggg",
+        "xGGGGGGGxggggggg",
+        "xGGGGGGGxggggggg",
+        "xGGGGGGGxggggggg",
+        "xGGGGGGGxggggggg",
+        "xGGGGGGGxggggggg",
+        "xGGGGGGGxggggggg"
+      ]
+    },
+    "rooms/placeholder_wall.png": {
+      "pixelsPerSquare": 32,
+      "rows": [
+        "wwWW",
+        "wwWW",
+        "WWww",
+        "WWww"
+      ]
+    },
+    "rooms/placeholder_wall-top.png": {
+      "pixelsPerSquare": 32,
+      "rows": [
+        "tt",
+        "tt"
+      ]
+    },
+    "quests-and-things/bag-and-things-to-wear/placeholder_yellow-block.png": {
+      "pixelsPerSquare": 8,
+      "rows": [
+        "........",
+        ".yyyyyy.",
+        ".yyyyyy.",
+        ".yyyyyy.",
+        ".yyyyyy.",
+        ".yyyyyy.",
+        ".yyyyyy.",
+        "........"
+      ]
+    },
+    "quests-and-things/bag-and-things-to-wear/placeholder_blue-hat.png": {
+      "pixelsPerSquare": 8,
+      "rows": [
+        "........",
+        "........",
+        "..bbbb..",
+        "..bbbb..",
+        "..bbbb..",
+        "bbbbbbbb",
+        "........",
+        "........"
+      ]
+    },
+    "quests-and-things/bag-and-things-to-wear/placeholder_red-boots.png": {
+      "pixelsPerSquare": 8,
+      "rows": [
+        "........",
+        ".rr..rr.",
+        ".rr..rr.",
+        ".rr..rr.",
+        ".rr..rr.",
+        ".rrr.rrr",
+        ".rrr.rrr",
+        "........"
+      ]
+    },
+    "quests-and-things/bag-and-things-to-wear/placeholder_green-boots.png": {
+      "pixelsPerSquare": 8,
+      "rows": [
+        "........",
+        ".nn..nn.",
+        ".nn..nn.",
+        ".nn..nn.",
+        ".nn..nn.",
+        ".nnn.nnn",
+        ".nnn.nnn",
+        "........"
+      ]
+    },
+    "story/large-people/placeholder_person.png": {
+      "pixelsPerSquare": 1,
+      "rows": [
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "pppppppppppppppppppppppppppp....................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "qqqqqqqqqqqqqqqqqqqqqqqq........................",
+        "..............kkkk......kkkk....................",
+        "..............kkkk......kkkk....................",
+        "..............kkkk......kkkk....................",
+        "kkkk......kkkkkkkk......kkkk....................",
+        "..............kkkk......kkkk....................",
+        "................................................",
+        "................................k......kk......k",
+        ".kkkkkk..kkkkkk.kkkkkkkkkkkkkkkk.kkkkkk..kkkkkk.",
+        "k......kkkkkkkkk.........kkkkkk..........kkkkkk.",
+        ".........kkkkkk..........kkkkkk..........kkkkkk.",
+        "................................................"
+      ]
+    },
+    "figures/finished-pictures/placeholder_figure.png": {
+      "pixelsPerSquare": 1,
+      "rows": [
+        "...hhhhhhhh......hhhhhhhh......hhhhhhhh......hhhhhhhh......hhhhhhhh.dd",
+        "...hhhhhhhh......hhhhhhhh......hhhhhhhh......hhhhhhhh......hhhhhhhh.dd",
+        "...hhhkhhkh......hhhkhhkh......hhhkhhkh......hhhkhhkhdd....hhhkhhkh.dd",
+        "...hhhkhhkh......hhhkhhkh......hhhkhhkh......hhhkhhkhdd....hhhkhhkh.dd",
+        "...hhhhhhhh......hhhhhhhh......hhhhhhhh......hhhhhhhhdd....hhhhhhhddd.",
+        "...hhhhhhhh......hhhhhhhh......hhhhhhhh......hhhhhhhhdd....hhhhhhhddd.",
+        "..ddccccccdd....ddccccccdd....ddccccccdd....ddcccccc.dd...ddccccccddd.",
+        "..ddccccccdd....ddccccccdd....ddccccccdd....ddcccccc......ddcccccc....",
+        "..ddccccccdd....ddccccccdd....ddccccccdd....ddcccccc......ddcccccc....",
+        "..ddccccccdd....ddccccccdd....ddccccccdd....ddcccccc......ddcccccc....",
+        "..ddccccccdd....ddccccccdd....ddccccccdd....ddcccccc......ddcccccc....",
+        "....cccccc........cccccc........cccccc........cccccc........cccccc....",
+        "....dd..dd......dd.....dd........dddd.........dd..dd........dd..dd....",
+        "....dd..dd......dd.....dd........dddd.........dd..dd........dd..dd....",
+        "....dd..dd......dd.....dd........dddd.........dd..dd........dd..dd....",
+        "....dd..dd.............dd........dd...........dd..dd........dd..dd...."
+      ]
+    }
+  }
+}

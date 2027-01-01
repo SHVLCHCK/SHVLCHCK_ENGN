@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../../../schemas/scene.schema.json",
+  "formatVersion": 1,
+  "title": "Two blocks",
+  "beginnings": [{ "needs": ["told-a-joke"], "goTo": "again" }, { "goTo": "hello" }],
+  "parts": {
+    "hello": {
+      "lines": [
+        {
+          "before": [{ "enter": "blue" }, { "wait": 0.5 }],
+          "who": "blue",
+          "says": "Is somebody here?"
+        },
+        {
+          "before": [{ "enter": "green" }, { "wait": 0.6 }],
+          "who": "green",
+          "feeling": "glad",
+          "says": "I am! I came as soon as I heard you."
+        },
+        { "who": "blue", "feeling": "glad", "says": "What shall we do?" }
+      ],
+      "choices": [{ "text": "Tell a joke", "goTo": "joke" }, { "text": "Say nothing", "goTo": "silence" }]
+    },
+    "joke": {
+      "sets": ["told-a-joke"],
+      "lines": [
+        { "who": "blue", "says": "Two blocks meet. One of them says: you look a bit square today." },
+        {
+          "before": [{ "who": "green", "feels": "glad" }],
+          "who": "green",
+          "feeling": "glad",
+          "says": "That is the best joke I know!"
+        }
+      ],
+      "goTo": "end"
+    },
+    "silence": {
+      "lines": [
+        {
+          "before": [{ "who": "green", "feels": "sad" }],
+          "who": "green",
+          "feeling": "sad",
+          "says": "Well, then I will go again."
+        },
+        {
+          "before": [{ "leave": "green" }, { "wait": 1 }],
+          "who": "blue",
+          "feeling": "sad",
+          "says": "Oh. Now it is quiet."
+        }
+      ],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [
+        {
+          "before": [{ "enter": "blue" }, { "enter": "green" }, { "wait": 0.8 }],
+          "who": "green",
+          "feeling": "glad",
+          "says": "I still laugh about your joke."
+        }
+      ],
+      "goTo": "end"
+    }
+  },
+  "ending": "over"
+}

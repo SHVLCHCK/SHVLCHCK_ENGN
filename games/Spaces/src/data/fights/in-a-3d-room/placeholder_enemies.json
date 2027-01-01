@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../../schemas/enemies.schema.json",
+  "formatVersion": 1,
+  "makesRoom": { "tilesApart": 0.2, "tilesPerSecond": 2.5 },
+  "mostAttackersAtOnce": 2,
+  "enemies": {
+    "red-block": {
+      "health": 3,
+      "box": { "tilesWide": 0.8, "tilesHigh": 0.8 },
+      "goes": { "kind": "walk", "tilesPerSecond": 2.8, "secondsToFullSpeed": 0.15 },
+      "before": { "kind": "stroll", "tiles": 1.5, "secondsOfRest": { "least": 1, "most": 3 } },
+      "notices": { "withinTiles": 6, "givesUpBeyondTiles": 11 },
+      "waitsAtTiles": 2.5,
+      "attacks": [{ "move": "red-sword", "withinTiles": 1.5 }],
+      "secondsBetweenAttacks": { "least": 0.6, "most": 1.4 },
+      "whenHit": { "dazedSeconds": 0.35, "stopsMove": true },
+      "beatenSeconds": 0.3
+    }
+  }
+}

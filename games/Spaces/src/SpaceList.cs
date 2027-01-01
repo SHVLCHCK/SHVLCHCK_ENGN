@@ -1,11 +1,24 @@
 // 261231_code
 // 261231_documentation
 using Shvlchck.Games.Spaces.Fights.FromAbove;
+using Shvlchck.Games.Spaces.Fights.FromTheSide;
+using Shvlchck.Games.Spaces.Fights.InA3dRoom;
+using Shvlchck.Games.Spaces.Fights.OnAGrid;
+using Shvlchck.Games.Spaces.Figures.FinishedPictures;
+using Shvlchck.Games.Spaces.Figures.WithJoints;
+using Shvlchck.Games.Spaces.Levels.LevelsThatChange;
+using Shvlchck.Games.Spaces.Levels.MapsFromTiles;
+using Shvlchck.Games.Spaces.Levels.RoomsIn3d;
 using Shvlchck.Games.Spaces.Moving.BetweenAreas;
 using Shvlchck.Games.Spaces.Moving.FromAbove;
 using Shvlchck.Games.Spaces.Moving.RunAndJump;
+using Shvlchck.Games.Spaces.QuestsAndThings.BagAndThingsToWear;
 using Shvlchck.Games.Spaces.QuestsAndThings.QuestsKeysAndChests;
+using Shvlchck.Games.Spaces.QuestsAndThings.Upgrades;
 using Shvlchck.Games.Spaces.Shared;
+using Shvlchck.Games.Spaces.Story.LargePeople;
+using Shvlchck.Games.Spaces.Story.Talking;
+using Shvlchck.Games.Spaces.TheComputersTurn.Planning;
 
 namespace Shvlchck.Games.Spaces;
 
@@ -35,9 +48,9 @@ internal static class SpaceList
             Subspaces =
             [
                 new("fights/from-above", "From above", "Sword, arrow, fireball and lightning against red blocks.", tools => new FightFromAboveSpace(tools)),
-                new("fights/from-the-side", "From the side", "The same attacks while you run and jump."),
-                new("fights/on-a-grid", "On a grid", "A battle in turns, tile by tile."),
-                new("fights/in-a-3d-room", "In a 3D room", "A fight in a room with walls and light."),
+                new("fights/from-the-side", "From the side", "The same attacks while you run and jump.", tools => new FightFromTheSideSpace(tools)),
+                new("fights/on-a-grid", "On a grid", "A battle in turns, tile by tile.", tools => new GridFightSpace(tools)),
+                new("fights/in-a-3d-room", "In a 3D room", "A fight in a room with walls and light.", tools => new RoomFightSpace(tools)),
                 new("fights/in-turns-without-a-map", "In turns without a map", "Two rows that take turns."),
             ],
         },
@@ -50,8 +63,8 @@ internal static class SpaceList
                     "Quests, keys and chests",
                     "A quest leads you to a key, a door and a chest.",
                     tools => new QuestSpace(tools)),
-                new("quests-and-things/bag-and-things-to-wear", "Bag and things to wear", "Put things into a bag, and wear them."),
-                new("quests-and-things/upgrades", "Upgrades", "Things that make you stronger."),
+                new("quests-and-things/bag-and-things-to-wear", "Bag and things to wear", "Put things into a bag, and wear them.", tools => new BagSpace(tools)),
+                new("quests-and-things/upgrades", "Upgrades", "Things that make you stronger.", tools => new UpgradesSpace(tools)),
                 new("quests-and-things/shops", "Shops", "Buy and sell."),
             ],
         },
@@ -59,8 +72,8 @@ internal static class SpaceList
         {
             Subspaces =
             [
-                new("story/talking", "Talking", "Conversations with choices."),
-                new("story/large-people", "Large people", "People who fill the picture while they speak."),
+                new("story/talking", "Talking", "Conversations with choices.", tools => new TalkSpace(tools)),
+                new("story/large-people", "Large people", "People who fill the picture while they speak.", tools => new PeopleSpace(tools)),
                 new("story/painted-places", "Painted places", "Whole pictures as places."),
                 new("story/first-time-tips", "First-time tips", "Help that shows only once."),
             ],
@@ -95,9 +108,9 @@ internal static class SpaceList
         {
             Subspaces =
             [
-                new("levels/maps-from-tiles", "Maps from tiles", "A map that is drawn as text."),
-                new("levels/rooms-in-3d", "Rooms in 3D", "Rooms with walls from the same text."),
-                new("levels/levels-that-change", "Levels that change", "Rooms that are different each time."),
+                new("levels/maps-from-tiles", "Maps from tiles", "A map that is drawn as text.", tools => new TilesSpace(tools)),
+                new("levels/rooms-in-3d", "Rooms in 3D", "Rooms with walls from the same text.", tools => new RoomSpace(tools)),
+                new("levels/levels-that-change", "Levels that change", "Rooms that are different each time.", tools => new PlanSpace(tools)),
             ],
         },
         new("light-and-weather", "Light and weather", "What the world looks like.")
@@ -114,8 +127,8 @@ internal static class SpaceList
         {
             Subspaces =
             [
-                new("figures/finished-pictures", "Finished pictures", "Figures that are drawn picture by picture."),
-                new("figures/with-joints", "With joints", "Figures whose parts move."),
+                new("figures/finished-pictures", "Finished pictures", "Figures that are drawn picture by picture.", tools => new PicturesSpace(tools)),
+                new("figures/with-joints", "With joints", "Figures whose parts move.", tools => new JointsSpace(tools)),
             ],
         },
         new("sound", "Sound", "Everything that can be heard.")
@@ -131,7 +144,7 @@ internal static class SpaceList
         {
             Subspaces =
             [
-                new("the-computers-turn/planning", "Planning", "The computer chooses the best move."),
+                new("the-computers-turn/planning", "Planning", "The computer chooses the best move.", tools => new PlanningSpace(tools)),
                 new("the-computers-turn/what-each-side-has-seen", "What each side has seen", "Nobody knows more than they saw."),
             ],
         },

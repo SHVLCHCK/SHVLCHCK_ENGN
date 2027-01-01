@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../schemas/planning.schema.json",
+  "formatVersion": 1,
+  "stepsPerTurn": 3,
+  "computer": { "plansKept": 40, "plansAnswered": 12, "answersKept": 12, "mostSituations": 6000, "almostEqual": 0 },
+  "situationsPerStep": 300,
+  "secondsPerMove": 0.35,
+  "texts": {
+    "ownTurn": "Your turn. Steps left: {steps}.\nYou: {own}  Computer: {other}",
+    "otherTurn": "The computer's turn.\nYou: {own}  Computer: {other}",
+    "won": "You win with {own} to {other}.",
+    "lost": "The computer wins with {other} to {own}.",
+    "even": "Both have {own}. Nobody wins.",
+    "help": "Take more yellow blocks than the computer: {move-up}, {move-left}, {move-down} and {move-right}.  End turn: {end-turn}.\nSituations that the computer looked at: {looked}.  Map: {back-to-map}.",
+    "again": "Once more: {use}.  Map: {back-to-map}."
+  },
+  "takeSound": "sounds/placeholder_open.wav",
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "empty", "mark": "player" },
+      "C": { "shape": "empty", "mark": "computer" },
+      "o": { "shape": "empty", "mark": "block" }
+    },
+    "rows": ["..o....oC", ".#..o..#.", "o...#.o..", "..o.#...o", ".#..o..#.", "Po....o.."]
+  }
+}

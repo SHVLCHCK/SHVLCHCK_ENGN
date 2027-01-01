@@ -20,6 +20,8 @@ Change the data first. Most ideas need nothing else.
 
 The colors of all blocks are in [placeholder_blocks.json](../data/placeholder_blocks.json), and [BlockPainter.cs](../Shared/BlockPainter.cs) draws them.
 
+**From blocks to pictures:** in the guide, [Draw a map seen from above](../../../../docs/man/AI-Guide.md#draw-a-map-seen-from-above) and [An animation](../../../../docs/man/AI-Guide.md#an-animation) give the map and the blocks pictures, and [Ground that fits together](../../../../docs/man/AI-Guide.md#ground-that-fits-together) does it for the view from the side.
+
 ## What usually goes wrong
 
 - **The first jump does nothing.** The mark `player` was one tile above the ground, so the block was still falling. Put the mark into the row right above the ground.

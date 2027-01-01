@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../schemas/room.schema.json",
+  "formatVersion": 1,
+  "player": {
+    "box": { "tilesWide": 0.7, "tilesHigh": 0.7 },
+    "tilesPerSecond": 5,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.07,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+  "tilesHigh": 1,
+  "lamps": { "lantern": 5 },
+  "lampTilesUp": 1.6,
+  "view": {
+    "tilesWide": 20,
+    "tilesHigh": 11.25,
+    "camera": {
+      "waitingArea": { "width": 0, "up": 0, "down": 0 },
+      "lookAhead": { "distance": 0, "secondsBehind": 0 },
+      "heightAboveFeet": 0.4,
+      "secondsBehind": 0.12,
+      "secondsBehindInHeight": 0.12,
+      "edgeSpace": 3
+    }
+  },
+  "roomText": "The same text as a room in 3D",
+  "mapText": "This is all that the rules know",
+  "helpText": "Switch: {use}.  Walk: {move-up}, {move-left}, {move-down} and {move-right}.  Map: {back-to-map}.  Pause: {pause}.",
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "empty", "mark": "player" },
+      "O": { "shape": "solid", "mark": "pillar" },
+      "=": { "shape": "solid", "mark": "step" },
+      "o": { "shape": "solid", "mark": "hole" },
+      "T": { "shape": "empty", "mark": "table" },
+      "C": { "shape": "empty", "mark": "chest" },
+      "L": { "shape": "empty", "mark": "lantern" }
+    },
+    "rows": [
+      "####################",
+      "#........##........#",
+      "#.C......##.....L..#",
+      "#........##........#",
+      "#...O....##....O...#",
+      "#..................#",
+      "#..................#",
+      "#...O....P.....O...#",
+      "#.............oo...#",
+      "#..===........oo...#",
+      "#..===...T.........#",
+      "#.L................#",
+      "####################"
+    ]
+  }
+}

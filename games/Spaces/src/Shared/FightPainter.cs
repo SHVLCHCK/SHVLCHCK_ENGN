@@ -5,13 +5,14 @@ using Shvlchck.Core;
 using Shvlchck.Enemies;
 using Shvlchck.Fights;
 using Shvlchck.FightViews;
-using Shvlchck.Games.Spaces.Shared;
 using Shvlchck.Graphics;
 using Shvlchck.TileMaps;
 
-namespace Shvlchck.Games.Spaces.Fights.FromAbove;
+namespace Shvlchck.Games.Spaces.Shared;
 
-/// <summary>Draws the fight as blocks and lines. It only watches the rules and never changes them.</summary>
+/// <summary>
+/// Draws a fight as blocks and lines, seen from above or from the side. It only watches the rules and never changes them.
+/// </summary>
 internal sealed class FightPainter(SpaceTools tools, float shotLineTiles)
 {
     /// <summary>How exactly a line of lightning finds the wall that stops it, in tiles.</summary>
@@ -21,35 +22,41 @@ internal sealed class FightPainter(SpaceTools tools, float shotLineTiles)
     private readonly FightView? boxes = tools.ShowsBoxes ? new FightView() : null;
     private readonly List<HitArea> warnedAreas = [];
 
-    public void Draw(Frame frame, FightFromAboveSpace space, float blend)
+    /// <param name="frame">The frame.</param>
+    /// <param name="map">The map.</param>
+    /// <param name="fight">The fight.</param>
+    /// <param name="player">Who the player is in it.</param>
+    /// <param name="enemies">Everybody else.</param>
+    /// <param name="blend">How far the picture is between the last two steps.</param>
+    public void Draw(Frame frame, TileMap map, Fight fight, Fighter player, EnemyGroup enemies, float blend)
     {
-        blocks.DrawMap(frame, space.Map);
+        blocks.DrawMap(frame, map);
 
-        foreach (Enemy enemy in space.Enemies.All)
+        foreach (Enemy enemy in enemies.All)
         {
-            DrawWarning(frame, space.Fight, enemy.Fighter);
+            DrawWarning(frame, fight, enemy.Fighter);
             Color color = enemy.Activity == EnemyActivity.Following ? blocks.Look.Enemy : blocks.Look.CalmEnemy;
             DrawFighter(frame, enemy.Fighter, color, blend);
         }
 
-        DrawFighter(frame, space.Player, blocks.Look.Player, blend);
+        DrawFighter(frame, player, blocks.Look.Player, blend);
 
-        foreach (Fighter fighter in space.Fight.Fighters)
+        foreach (Fighter fighter in fight.Fighters)
         {
-            DrawStrike(frame, space.Map, fighter);
+            DrawStrike(frame, map, fighter);
         }
 
-        foreach (Shot shot in space.Fight.Shots)
+        foreach (Shot shot in fight.Shots)
         {
             DrawShot(frame, shot, blend);
         }
 
-        foreach (Cloud explosion in space.Fight.Clouds)
+        foreach (Cloud explosion in fight.Clouds)
         {
             DrawExplosion(frame, explosion);
         }
 
-        boxes?.Draw(frame, space.Fight);
+        boxes?.Draw(frame, fight);
     }
 
     private void DrawFighter(Frame frame, Fighter fighter, Color color, float blend)

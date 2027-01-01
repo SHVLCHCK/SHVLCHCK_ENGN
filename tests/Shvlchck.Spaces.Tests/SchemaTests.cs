@@ -1,13 +1,27 @@
 // 261231_code
 // 261231_documentation
 using Shvlchck.Games.Spaces.Fights.FromAbove;
+using Shvlchck.Games.Spaces.Fights.FromTheSide;
+using Shvlchck.Games.Spaces.Fights.InA3dRoom;
+using Shvlchck.Games.Spaces.Fights.OnAGrid;
+using Shvlchck.Games.Spaces.Figures.WithJoints;
+using Shvlchck.Games.Spaces.Levels.LevelsThatChange;
+using Shvlchck.Games.Spaces.Levels.MapsFromTiles;
+using Shvlchck.Games.Spaces.Levels.RoomsIn3d;
 using Shvlchck.Games.Spaces.Map;
 using Shvlchck.Games.Spaces.Moving.BetweenAreas;
 using Shvlchck.Games.Spaces.Moving.FromAbove;
 using Shvlchck.Games.Spaces.Moving.RunAndJump;
+using Shvlchck.Games.Spaces.QuestsAndThings.BagAndThingsToWear;
 using Shvlchck.Games.Spaces.QuestsAndThings.QuestsKeysAndChests;
+using Shvlchck.Games.Spaces.QuestsAndThings.Upgrades;
 using Shvlchck.Games.Spaces.Shared;
+using Shvlchck.Games.Spaces.Story.LargePeople;
+using Shvlchck.Games.Spaces.Story.Talking;
+using Shvlchck.Games.Spaces.TheComputersTurn.Planning;
 using Shvlchck.Tests.Shared;
+using FigurePicturesFile = Shvlchck.Games.Spaces.Figures.FinishedPictures.PicturesFile;
+using PlainPicturesFile = Shvlchck.Games.Spaces.Art.PicturesFile;
 
 namespace Shvlchck.Spaces.Tests;
 
@@ -27,6 +41,21 @@ public sealed class SchemaTests
             (BetweenAreasFile.Format.CreateSchema(), $"{Folder}/between-areas.schema.json"),
             (AreaFile.Format.CreateSchema(), $"{Folder}/area.schema.json"),
             (FightFromAboveFile.Format.CreateSchema(), $"{Folder}/fight-from-above.schema.json"),
-            (QuestFile.Format.CreateSchema(), $"{Folder}/quest-map.schema.json"));
+            (QuestFile.Format.CreateSchema(), $"{Folder}/quest-map.schema.json"),
+            (RoomsLook.Format.CreateSchema(), $"{Folder}/rooms.schema.json"),
+            (PlainPicturesFile.Format.CreateSchema(), $"{Folder}/plain-pictures.schema.json"),
+            (FightFromTheSideFile.Format.CreateSchema(), $"{Folder}/side-fight.schema.json"),
+            (GridFightFile.Format.CreateSchema(), $"{Folder}/grid-fight.schema.json"),
+            (RoomFightFile.Format.CreateSchema(), $"{Folder}/room-fight.schema.json"),
+            (BagFile.Format.CreateSchema(), $"{Folder}/bag-map.schema.json"),
+            (UpgradesFile.Format.CreateSchema(), $"{Folder}/upgrades.schema.json"),
+            (TalkFile.Format.CreateSchema(), $"{Folder}/talk.schema.json"),
+            (PeopleFile.Format.CreateSchema(), $"{Folder}/people.schema.json"),
+            (TilesFile.Format.CreateSchema(), $"{Folder}/tiles.schema.json"),
+            (RoomFile.Format.CreateSchema(), $"{Folder}/room.schema.json"),
+            (PlanFile.Format.CreateSchema(), $"{Folder}/plan.schema.json"),
+            (FigurePicturesFile.Format.CreateSchema(), $"{Folder}/pictures.schema.json"),
+            (JointsFile.Format.CreateSchema(), $"{Folder}/joints.schema.json"),
+            (PlanningFile.Format.CreateSchema(), $"{Folder}/planning.schema.json"));
     }
 }

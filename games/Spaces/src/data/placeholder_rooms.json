@@ -1,0 +1,25 @@
+{
+  "$schema": "../schemas/rooms.schema.json",
+  "formatVersion": 1,
+  "room": {
+    "wallHeight": 1.2,
+    "frontWallHeight": 0.3,
+    "pictures": { "ground": "rooms/placeholder_ground.png", "sides": "rooms/placeholder_wall.png", "top": "rooms/placeholder_wall-top.png" },
+    "tilesPerPicture": 2,
+    "corners": { "darkness": 0.35, "reach": 0.5, "darknessOutside": 0.8 },
+    "edges": { "width": 0.06, "darknessInside": 0.3 },
+    "kinds": {
+      "pillar": { "height": 1.8 },
+      "step": { "height": 0.5 },
+      "hole": { "hole": { "depth": 1.5 } }
+    }
+  },
+  "camera": { "degreesDown": 55, "degreesAround": 0, "distance": 30, "degreesOfView": 21, "secondsBehind": 0.15, "secondsBehindInHeight": 0.15 },
+  "light": "#c8d4f5",
+  "shadeStrength": 0.45,
+  "lightStrength": 0.5,
+  "lamp": "#ffe2b0",
+  "lampStrength": 1.2,
+  "lampTiles": 7,
+  "lampTilesUp": 1.6
+}

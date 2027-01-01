@@ -16,12 +16,14 @@ internal sealed class BlockPainter
     /// <summary>Where areas on the ground are drawn, such as warnings.</summary>
     public const int GroundLayer = 2;
 
+    /// <summary>Where people are drawn.</summary>
+    public const int BlockLayer = 4;
+
     /// <summary>Where lines are drawn, above all blocks.</summary>
     public const int LineLayer = 6;
 
     private const int WallLayer = 1;
     private const int ThingLayer = 3;
-    private const int BlockLayer = 4;
     private const int MarkLayer = 5;
 
     /// <summary>How many pieces show the slope of one tile.</summary>
@@ -85,6 +87,16 @@ internal sealed class BlockPainter
         DrawRectangle(frame, tile.Middle, new Vector2(share), color, ThingLayer);
     }
 
+    /// <summary>Colors a part of the ground, such as water or a tile to which somebody can go.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="corner">The lower left corner.</param>
+    /// <param name="size">The width and height.</param>
+    /// <param name="color">The color.</param>
+    public void DrawGround(Frame frame, Vector2 corner, Vector2 size, Color color)
+    {
+        DrawRectangle(frame, corner + (size / 2f), size, color, GroundLayer);
+    }
+
     /// <summary>Draws a line from one place to another, such as a sword, an arrow or lightning.</summary>
     /// <param name="frame">The frame.</param>
     /// <param name="from">Where it begins, in tiles.</param>
@@ -94,6 +106,48 @@ internal sealed class BlockPainter
     public void DrawLine(Frame frame, Vector2 from, Vector2 to, Color color, float timesAsThick = 1f)
     {
         DrawStrip(frame, from, to, Look.LineTiles * timesAsThick, color, LineLayer);
+    }
+
+    /// <summary>Draws a thin line below everything that stands on the ground, such as between the tiles of a board.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="from">Where it begins, in tiles.</param>
+    /// <param name="to">Where it ends.</param>
+    /// <param name="color">The color, or null for that of walls.</param>
+    public void DrawGridLine(Frame frame, Vector2 from, Vector2 to, Color? color = null)
+    {
+        DrawStrip(frame, from, to, Look.LineTiles / 3f, color ?? Look.Wall, WallLayer);
+    }
+
+    /// <summary>Draws the lines between all tiles, for a game in which every tile counts.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="columns">How many tiles are side by side.</param>
+    /// <param name="rows">How many are above each other.</param>
+    public void DrawGridLines(Frame frame, int columns, int rows)
+    {
+        for (int column = 1; column < columns; column++)
+        {
+            DrawGridLine(frame, new Vector2(column, 0f), new Vector2(column, rows));
+        }
+
+        for (int row = 1; row < rows; row++)
+        {
+            DrawGridLine(frame, new Vector2(0f, row), new Vector2(columns, row));
+        }
+    }
+
+    /// <summary>Draws the edge of an area, such as the tile that the player points at.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="corner">The lower left corner.</param>
+    /// <param name="size">The width and height.</param>
+    /// <param name="color">The color.</param>
+    public void DrawFrame(Frame frame, Vector2 corner, Vector2 size, Color color)
+    {
+        Vector2 right = new(size.X, 0f);
+        Vector2 up = new(0f, size.Y);
+        DrawLine(frame, corner, corner + right, color);
+        DrawLine(frame, corner + up, corner + up + right, color);
+        DrawLine(frame, corner, corner + up, color);
+        DrawLine(frame, corner + right, corner + right + up, color);
     }
 
     /// <summary>Draws the health of somebody as a line above their block.</summary>

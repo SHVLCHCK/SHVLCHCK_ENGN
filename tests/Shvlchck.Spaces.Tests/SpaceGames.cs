@@ -1,5 +1,6 @@
 // 261231_code
 // 261231_documentation
+using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Spaces;
@@ -42,5 +43,30 @@ internal static class SpaceGames
         }
 
         Assert.True(isTrue(), $"It did not happen while '{script}' was played {mostTimes} times.");
+    }
+
+    /// <summary>Holds the keys that lead to a place, until the player is there. Nothing may be in the way.</summary>
+    public static void WalkTo(this HeadlessGame<SpacesGame> game, Func<Vector2> findFeet, Vector2 place, float within = 0.15f)
+    {
+        for (int step = 0; step < 900 && Vector2.Distance(findFeet(), place) > within; step++)
+        {
+            game.Play($"hold {FindDirection(findFeet(), place)} for 1 step");
+        }
+
+        Assert.True(Vector2.Distance(findFeet(), place) <= within, $"The player is at {findFeet()} and did not come to {place}.");
+    }
+
+    /// <summary>Gives the key that leads from one place to another, sideways first.</summary>
+    public static string FindDirection(Vector2 from, Vector2 to)
+    {
+        Vector2 way = to - from;
+        return MathF.Abs(way.X) > 0.1f
+            ? way.X > 0f ? "move-right" : "move-left"
+            : way.Y > 0f ? "move-up" : "move-down";
+    }
+
+    public static void AssertPlayed(this HeadlessGame<SpacesGame> game, string sound)
+    {
+        Assert.Contains(game.PlayedSounds, played => played.File == $"sounds/placeholder_{sound}.wav");
     }
 }

@@ -22,7 +22,7 @@ For each subspace that your game needs:
 |---|---|---|
 | Its folder | `<Space>/<Subspace>/`, such as `Fights/FromAbove/` | Change the namespace `Shvlchck.Games.Spaces` to your game's |
 | Its data | `data/<space>/<subspace>/` | Fix the `"$schema"` paths, and copy the schemas from `schemas/` that they name |
-| What all spaces share | `Shared/` | `BlockPainter`, `BlocksLook`, `ISpace`, `SpaceTools`, `DataMistake`, `Steering`, `ViewSettings` and `data/placeholder_blocks.json`. `GameFlow`, `MenusFile`, `SharedJson` and `SpaceMaps` belong to the frame around the map, so take them only if the space's code asks for them |
+| What all spaces share | `Shared/` | `BlockPainter`, `BlocksLook`, `ISpace`, `SpaceTools`, `SpaceTexts`, `DataMistake`, `Steering`, `ViewSettings` and `data/placeholder_blocks.json`. Fights also need `FightPainter`. Rooms in 3D need `RoomPainter`, `RoomsLook`, `data/placeholder_rooms.json` and the pictures in `data/rooms/`. `GameFlow`, `MenusFile`, `SharedJson` and `SpaceMaps` belong to the frame around the map, so take them only if the space's code asks for them |
 | Its sounds | `sounds/placeholder_*.json` | Copy the ones that its data names, and run the command `sounds` |
 | Its libraries | The `ProjectReference` lines of `Spaces.csproj` | A game in a folder of its own already has all of them |
 | Its keys | `data/input.json` and `data/menus.json` | Add the actions that its code asks for |

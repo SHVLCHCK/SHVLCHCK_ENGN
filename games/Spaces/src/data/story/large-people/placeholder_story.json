@@ -1,0 +1,5 @@
+{
+  "$schema": "../../../../../../schemas/story.schema.json",
+  "formatVersion": 1,
+  "scenes": ["story/large-people/placeholder_scene.json"]
+}

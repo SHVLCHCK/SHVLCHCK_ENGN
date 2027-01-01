@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <ProjectReference Include="../../games/Spaces/art/Spaces.Art.csproj" />
     <ProjectReference Include="../../games/Spaces/src/Spaces.csproj" />
   </ItemGroup>
 

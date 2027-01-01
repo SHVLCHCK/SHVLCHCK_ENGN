@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../../../schemas/fighters.schema.json",
+  "formatVersion": 1,
+  "fighters": {
+    "blue-sword": { "health": 6, "steps": 4, "actions": ["sword", "fireball"] },
+    "blue-bow": { "health": 4, "steps": 4, "actions": ["arrow", "lightning"] },
+    "red-block": { "health": 3, "steps": 4, "actions": ["red-sword"] },
+    "red-bow": { "health": 2, "steps": 3, "actions": ["red-arrow"] }
+  },
+  "actions": {
+    "sword": { "way": "beside", "damage": 2, "pushTiles": 1, "damageWhenPushedAgainst": 1 },
+    "fireball": { "way": "throw", "reach": 4, "damage": 2, "uses": 1 },
+    "arrow": { "way": "throw", "reach": 5, "damage": 1 },
+    "lightning": { "way": "throw", "reach": 3, "damage": 1, "condition": "dazed", "uses": 2 },
+    "red-sword": { "way": "beside", "damage": 1 },
+    "red-arrow": { "way": "throw", "reach": 4, "damage": 1 }
+  },
+  "conditions": {
+    "dazed": { "turns": 1, "missesTurn": true }
+  }
+}

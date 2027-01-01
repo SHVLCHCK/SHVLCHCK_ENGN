@@ -11,10 +11,14 @@ Common Ground is in the middle, the spaces are around it, and their subspaces ar
 | Space | What you can do there |
 |---|---|
 | [Moving](../../src/Moving/README.md) | Walk between walls while a small block follows you, run and jump, and go from one area to the next |
-| [Fights](../../src/Fights/README.md) | Fight red blocks with a sword, an arrow, a fireball and lightning |
-| [Quests and things](../../src/QuestsAndThings/README.md) | Follow a quest to a chest with a key, through a door and to a second chest |
+| [Fights](../../src/Fights/README.md) | Fight red blocks with a sword, an arrow, a fireball and lightning, seen from above, from the side and in a 3D room, or in turns on a grid |
+| [Quests and things](../../src/QuestsAndThings/README.md) | Follow a quest to a chest with a key, put on things from a bag, and choose upgrades |
+| [Story](../../src/Story/README.md) | Talk to green blocks who remember what you say, and watch a scene with large people |
+| [Levels](../../src/Levels/README.md) | Build walls on a map, see a map as a room in 3D, and walk through rooms in an order that is new each time |
+| [Figures](../../src/Figures/README.md) | Let a figure of finished pictures and one with joints walk and wave |
+| [The computer's turn](../../src/TheComputersTurn/README.md) | Play a small board game against the computer and see its plan |
 
-You are the blue block. Red blocks are enemies, and the white mark on a block shows where it faces.
+You are the blue block. Red blocks are enemies, green ones talk, and the white mark on a block shows where it faces.
 
 ## Controls
 
@@ -29,7 +33,12 @@ You are the blue block. Red blocks are enemies, and the white mark on a block sh
 | Shoot an arrow | K | | Left face button |
 | Throw a fireball | L | | Top button |
 | Strike with lightning | I | | Right face button |
-| Open a chest or a door | E, Space or Enter | | Bottom button |
+| Open a chest or a door, talk, wave, build a wall | E, Space or Enter | | Bottom button |
+| Open and close the bag | B or Tab | | Top button |
+| Choose a tile or a block to attack, on a grid | Arrow keys, or W, A, S and D, then Enter or Space | Point and click | Left stick or direction buttons, then the bottom button |
+| Take a choice back | Backspace | Right click | Right face button |
+| Next attack, or the hat | Q | | Right shoulder button |
+| End your turn | T | | Top button |
 | Back to the map | Escape | | Back button |
 | Pause | P | | Start button |
 | Open the menu from the map | Escape or Backspace | Click the middle | Right face button |
@@ -84,12 +93,27 @@ You can change the pictures, sounds, texts and numbers of the game.
 
 1. The list in [SpaceList.cs](../../src/SpaceList.cs) has all 15 spaces with their subspaces. The map draws itself from it, and a place without code is dashed.
 2. Put the code into the folder with the name of the place, such as `src/Fights/OnAGrid` for `fights/on-a-grid`, and its data into `src/data/fights/on-a-grid`. Give the place its class in the list.
-3. Write its part of the page beside the code: what it does, which files to change, and what usually goes wrong.
-4. Add its tests to [the test project](../../../../tests/Shvlchck.Spaces.Tests).
+3. If it needs a picture, describe the plainest one that works, as [the few pictures](#the-few-pictures) says.
+4. Write its part of the page beside the code: what it does, which files to change, and what usually goes wrong. Also name the section of [the guide for AI models](../../../../docs/man/AI-Guide.md) that turns its blocks into pictures.
+5. Add its tests to [the test project](../../../../tests/Shvlchck.Spaces.Tests).
 
 The tests check these rules for every place that is built: at most 300 lines of code, no use of another space, a page whose links work, and names of pictures, sounds and data that begin with `placeholder_`.
 
 [placeholder_map.json](../../src/data/placeholder_map.json) has the sizes, colors and words of the map, and [placeholder_blocks.json](../../src/data/placeholder_blocks.json) the colors of the blocks and lines in every space.
+
+## The few pictures
+
+Almost everything is drawn by the engine as blocks and lines. The few pictures are described as rows of letters in [pictures.json](../../art/pictures.json). A test compares them with the saved ones, so after a change, draw them again:
+
+```sh
+dotnet run --project games/Spaces/art -- games/Spaces
+```
+
+The figure with joints is described in [placeholder_person.json](../../src/Figures/with-joints/placeholder_person.json). The engine draws it from all sides:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- figures games/Spaces
+```
 
 ## Start the game
 

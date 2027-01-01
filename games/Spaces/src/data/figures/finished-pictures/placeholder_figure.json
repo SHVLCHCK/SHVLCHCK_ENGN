@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../../../schemas/animations.schema.json",
+  "formatVersion": 1,
+  "picture": "figures/finished-pictures/placeholder_figure.png",
+  "pixelsPerUnit": 10,
+  "frame": { "width": 14, "height": 16, "originX": 7, "originY": 16 },
+  "animations": {
+    "stand": { "framesPerSecond": 1, "repeats": true, "moments": [], "cells": [0] },
+    "walk": { "framesPerUnit": 3, "usualUnitsPerSecond": 5, "repeats": true, "moments": [], "cells": [1, 0, 2, 0] },
+    "wave": { "framesPerSecond": 8, "repeats": false, "moments": [{ "name": "top", "frame": 1 }], "cells": [3, 4, 3, 4, 3] }
+  }
+}

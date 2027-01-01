@@ -73,6 +73,7 @@ Errors: `SHV8001` for a map, with its line and column.
 
 ## Read next
 
+- [The space Levels](../../../games/Spaces/src/Levels/README.md) in the new Common Ground, to see a map whose tiles change, a room in 3D from a map, and rooms in a new order each time
 - [2D levels](../../man/AI-Guide.md#2d-levels), [Draw a map seen from above](../../man/AI-Guide.md#draw-a-map-seen-from-above) and [Rooms in 3D](../../man/AI-Guide.md#rooms-in-3d) in the guide
 - [The rules for tile maps](../../../.github/agents/SHVLCHCK-TileMaps.agent.md), [for the view from above](../../../.github/agents/SHVLCHCK-SeenFromAbove.agent.md) and [for rooms, plans and traps](../../../.github/agents/SHVLCHCK-RoomsAndThings.agent.md)
 

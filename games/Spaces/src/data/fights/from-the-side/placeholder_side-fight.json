@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../schemas/side-fight.schema.json",
+  "formatVersion": 1,
+  "fighter": {
+    "health": 6,
+    "whenHit": { "dazedSeconds": 0.2, "stopsMove": true, "safeSeconds": 1 },
+    "beatenSeconds": 1,
+    "rememberSeconds": 0.2
+  },
+  "homes": { "kinds": ["red-walker", "red-thrower"], "secondsUntilNew": 8, "tilesFromHero": 9 },
+  "shotLineTiles": 0.8,
+  "view": {
+    "tilesWide": 20,
+    "tilesHigh": 11.25,
+    "camera": {
+      "waitingArea": { "width": 1.5, "up": 3.75, "down": 0.5 },
+      "lookAhead": { "distance": 3, "secondsBehind": 0.4 },
+      "heightAboveFeet": 1.5,
+      "secondsBehind": 0.15,
+      "secondsBehindInHeight": 0.3,
+      "edgeSpace": 3
+    }
+  },
+  "topText": "Jump over the red blocks, or beat them. Those on top throw. Beaten: {beaten}",
+  "helpText": "Jump: {jump}.  Sword: {sword}.  Arrow: {arrow}.  Fireball: {fireball}.  Lightning: {lightning}.  Map: {back-to-map}.",
+  "sounds": {
+    "moves": {
+      "sword": "sounds/placeholder_sword.wav",
+      "lightning": "sounds/placeholder_lightning.wav",
+      "red-shot": "sounds/placeholder_warning.wav"
+    },
+    "enemyHit": "sounds/placeholder_hit.wav",
+    "enemyDrivenOff": "sounds/placeholder_beaten.wav",
+    "heroHit": "sounds/placeholder_hurt.wav",
+    "heroDrivenOff": "sounds/placeholder_beaten.wav",
+    "shotFired": "sounds/placeholder_shot.wav",
+    "shotSweptAway": "sounds/placeholder_hit.wav",
+    "pitchRange": 0.08
+  },
+  "jumpSound": "sounds/placeholder_jump.wav",
+  "explosionSound": "sounds/placeholder_explosion.wav",
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "=": { "shape": "ledge" },
+      "/": { "shape": "steepUpRight" },
+      "P": { "shape": "empty", "mark": "player" },
+      "W": { "shape": "empty", "mark": "red-walker" },
+      "T": { "shape": "empty", "mark": "red-thrower" }
+    },
+    "rows": [
+      "#..............................................#",
+      "#..............................................#",
+      "#..............................................#",
+      "#..............................................#",
+      "#..............................................#",
+      "#........................T.....................#",
+      "#......................=====...................#",
+      "#..............................................#",
+      "#...................................T..........#",
+      "#...............====..............#####........#",
+      "#.............................../######........#",
+      "#...P........W...............W./#######....W...#",
+      "################################################",
+      "################################################"
+    ]
+  }
+}

@@ -10,4 +10,5 @@ namespace Shvlchck.Games.Spaces.Shared;
 [JsonSerializable(typeof(BlocksLook))]
 [JsonSerializable(typeof(MapLook))]
 [JsonSerializable(typeof(MenusFile))]
+[JsonSerializable(typeof(RoomsLook))]
 internal sealed partial class SharedJson : JsonSerializerContext;

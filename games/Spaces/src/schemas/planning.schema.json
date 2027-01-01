@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "planning",
+  "description": "A small board game against the computer.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "stepsPerTurn": {
+      "description": "How many steps each side has in a turn.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "computer": {
+      "description": "How much the computer compares.",
+      "type": "object",
+      "properties": {
+        "plansKept": {
+          "description": "How many beginnings of a turn are kept after each move.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "plansAnswered": {
+          "description": "For how many whole turns the best answer of the other side is imagined. 0 does not think about an answer.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "answersKept": {
+          "description": "How many beginnings of an answer are kept after each move. Without answers it does not matter.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "mostSituations": {
+          "description": "How many situations are looked at in one turn at the most, which is how long it thinks.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "almostEqual": {
+          "description": "How far the score of a plan may be below the best one, so that chance can still choose it. 0 always takes the best one.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      },
+      "required": [
+        "plansKept",
+        "plansAnswered",
+        "answersKept",
+        "mostSituations",
+        "almostEqual"
+      ],
+      "additionalProperties": false
+    },
+    "situationsPerStep": {
+      "description": "How many situations it looks at in one step of the game, so that the picture never stops.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "secondsPerMove": {
+      "description": "How long each step of the computer shows, in seconds.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 5
+    },
+    "texts": {
+      "description": "The words.",
+      "type": "object",
+      "properties": {
+        "ownTurn": {
+          "description": "The line at the top in the turn of the player.",
+          "type": "string"
+        },
+        "otherTurn": {
+          "description": "The line at the top while the computer thinks or moves.",
+          "type": "string"
+        },
+        "won": {
+          "description": "The line at the top when the player has won.",
+          "type": "string"
+        },
+        "lost": {
+          "description": "The line at the top when the computer has won.",
+          "type": "string"
+        },
+        "even": {
+          "description": "The line at the top when both have the same.",
+          "type": "string"
+        },
+        "help": {
+          "description": "The line at the bottom. {looked} is how many situations the computer looked at. Names of actions in braces become keys.",
+          "type": "string"
+        },
+        "again": {
+          "description": "The line at the bottom after the end.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ownTurn",
+        "otherTurn",
+        "won",
+        "lost",
+        "even",
+        "help",
+        "again"
+      ],
+      "additionalProperties": false
+    },
+    "takeSound": {
+      "description": "The sound when somebody takes a block.",
+      "type": "string",
+      "x-dataFile": ".wav"
+    },
+    "map": {
+      "description": "The board, with at most 64 tiles. The sides begin at the marks 'player' and 'computer', and blocks lie at 'block'.",
+      "type": "object",
+      "properties": {
+        "legend": {
+          "description": "What each character of the drawing in 'rows' is. A name here is one character that a US keyboard has, but not a space, a double quote or a backslash.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "description": "The ground of the tile. A ledge holds only what comes from above. A slope is named after the way that it goes up. A steep one is one tile long. A gentle one is two tiles long, so its low half and its high half stand side by side.",
+                "enum": [
+                  "empty",
+                  "solid",
+                  "ledge",
+                  "steepUpRight",
+                  "steepUpLeft",
+                  "gentleUpRightLow",
+                  "gentleUpRightHigh",
+                  "gentleUpLeftLow",
+                  "gentleUpLeftHigh"
+                ]
+              },
+              "mark": {
+                "description": "A name for what is at the tile. The game decides which names it knows and what they mean. Leave it out for a tile that is only ground or empty.",
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "patternErrorMessage": "lowercase letters, digits and single hyphens, such as start"
+              }
+            },
+            "required": [
+              "shape"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rows": {
+          "description": "The map as a drawing made of text, with one text for each row of tiles, from the top to the bottom. Each character is a tile that 'legend' explains. All rows need the same number of characters.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "legend",
+        "rows"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "stepsPerTurn",
+    "computer",
+    "situationsPerStep",
+    "secondsPerMove",
+    "texts",
+    "takeSound",
+    "map"
+  ],
+  "additionalProperties": false
+}

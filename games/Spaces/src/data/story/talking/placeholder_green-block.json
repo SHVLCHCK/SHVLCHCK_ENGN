@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [{ "needs": ["greeted-other"], "goTo": "thanks" }, { "needs": ["has-greeting"], "goTo": "waiting" }, { "goTo": "hello" }],
+  "parts": {
+    "hello": {
+      "lines": [
+        { "who": "Green block", "says": "Hello! Behind that wall is another green block." },
+        { "who": "Green block", "says": "Will you say hello from me?" }
+      ],
+      "choices": [{ "text": "Yes, of course", "goTo": "yes" }, { "text": "Not now", "goTo": "no" }]
+    },
+    "yes": {
+      "sets": ["has-greeting"],
+      "lines": [{ "who": "Green block", "says": "Thank you! It is to the right, behind the wall." }],
+      "goTo": "end"
+    },
+    "no": { "lines": [{ "who": "Green block", "says": "Then ask me again later." }], "goTo": "end" },
+    "waiting": { "lines": [{ "who": "Green block", "says": "Have you been there? It is to the right, behind the wall." }], "goTo": "end" },
+    "thanks": { "lines": [{ "who": "Green block", "says": "You did it. Now we know each other." }], "goTo": "end" }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../schemas/upgrades.schema.json",
+  "formatVersion": 1,
+  "player": {
+    "box": { "tilesWide": 0.8, "tilesHigh": 0.8 },
+    "tilesPerSecond": 5,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.07,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+  "numbers": {
+    "speed": { "start": 4, "least": 1, "most": 10 },
+    "reach": { "start": 0.7, "least": 0.5, "most": 4 },
+    "worth": { "start": 1, "least": 1, "most": 3 }
+  },
+  "upgrades": {
+    "faster-legs": { "text": "Faster legs", "most": 4, "changes": [{ "number": "speed", "times": 1.25 }] },
+    "longer-arms": { "text": "Longer arms", "most": 4, "changes": [{ "number": "reach", "add": 0.5 }] },
+    "double-blocks": { "text": "Blocks count more", "most": 2, "changes": [{ "number": "worth", "add": 1 }] },
+    "light-shoes": { "text": "Light shoes", "most": 2, "changes": [{ "number": "speed", "add": 0.8 }] },
+    "magnet": { "text": "Magnet", "most": 1, "changes": [{ "number": "reach", "times": 1.5 }] }
+  },
+  "blocksLying": 5,
+  "worthPerUpgrade": 3,
+  "view": {
+    "tilesWide": 20,
+    "tilesHigh": 11.25,
+    "camera": {
+      "waitingArea": { "width": 0, "up": 0, "down": 0 },
+      "lookAhead": { "distance": 0, "secondsBehind": 0 },
+      "heightAboveFeet": 0.4,
+      "secondsBehind": 0.12,
+      "secondsBehindInHeight": 0.12,
+      "edgeSpace": 3
+    }
+  },
+  "page": { "heading": "Choose one", "note": "It counts at once.", "headingTop": 150, "noteTop": 240, "itemsTop": 330 },
+  "topText": "Blocks until the next upgrade: {count}\nYou have: {owned}",
+  "allOwnedText": "You have every upgrade: {owned}",
+  "helpText": "Take the yellow blocks.  Walk: {move-up}, {move-left}, {move-down} and {move-right}.  Map: {back-to-map}.  Pause: {pause}.",
+  "takeSound": "sounds/placeholder_open.wav",
+  "chooseSound": "sounds/placeholder_menu-select.wav",
+  "map": {
+    "legend": {
+      "#": { "shape": "solid" },
+      ".": { "shape": "empty" },
+      "P": { "shape": "empty", "mark": "player" },
+      "o": { "shape": "empty", "mark": "block" }
+    },
+    "rows": [
+      "########################",
+      "#......................#",
+      "#..o....o.....o.....o..#",
+      "#......................#",
+      "#....##..........##....#",
+      "#....##...o......##.o..#",
+      "#......................#",
+      "#..o.......P...o.......#",
+      "#......................#",
+      "#....##..........##....#",
+      "#.o..##...o..o...##..o.#",
+      "#......................#",
+      "########################"
+    ]
+  }
+}
